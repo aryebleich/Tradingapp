@@ -28,6 +28,9 @@ export function roundTrips(fills) {
 }
 
 const sum = a => a.reduce((x, y) => x + y, 0);
+const WEEK = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+// The moods a member can note on a trade (the trade journal; registry J-04). Private to the member.
+export const MOODS = ['calm', 'confident', 'unsure', 'anxious', 'excited', 'fomo', 'frustrated', 'tired'];
 export function tripStats(trips) {
   const wins = trips.filter(t => t.pnl > 0), losses = trips.filter(t => t.pnl < 0);
   const gw = sum(wins.map(t => t.pnl)), gl = -sum(losses.map(t => t.pnl));
@@ -40,7 +43,9 @@ export function tripStats(trips) {
     profitFactor: gl > 0 ? +(gw / gl).toFixed(2) : null, expectancy: trips.length ? +((gw - gl) / trips.length).toFixed(2) : null,
     avgHoldDays: trips.length ? +(sum(trips.map(t => t.holdDays)) / trips.length).toFixed(1) : null,
     best: trips.reduce((b, t) => (!b || t.pnl > b.pnl ? t : b), null), worst: trips.reduce((b, t) => (!b || t.pnl < b.pnl ? t : b), null),
-    byWeekday: by(t => day(t.closedAt)), byHour: by(t => String(Math.floor(nyTime(t.openedAt).minutes / 60)).padStart(2, '0') + ':00'),
+    byWeekday: by(t => day(t.closedAt)).sort((x, y) => WEEK.indexOf(x.key) - WEEK.indexOf(y.key)),
+    byHour: by(t => String(Math.floor(nyTime(t.openedAt).minutes / 60)).padStart(2, '0') + ':00').sort((x, y) => x.key.localeCompare(y.key)),
+    byMood: by(t => t.mood || '').filter(x => x.key),
   };
 }
 
@@ -100,16 +105,19 @@ export function insightsRouter({ summarize }) {
   r.get('/journal', async (req, res) => {
     const account = acctOf(req), uid = req.user.id;
     const fills = await all('SELECT * FROM fills WHERE user_id = ? AND account = ? ORDER BY at, id', uid, account);
-    const notes = new Map((await all('SELECT fill_id, note, tags FROM journal_notes WHERE user_id = ?', uid)).map(n => [n.fill_id, n]));
-    const trips = roundTrips(fills).reverse().slice(0, 300).map(t => ({ ...t, note: notes.get(t.exitFill)?.note || '', tags: notes.get(t.exitFill)?.tags || '' }));
+    const notes = new Map((await all('SELECT fill_id, note, tags, mood, plan FROM journal_notes WHERE user_id = ?', uid)).map(n => [n.fill_id, n]));
+    const withNotes = t => ({ ...t, note: notes.get(t.exitFill)?.note || '', tags: notes.get(t.exitFill)?.tags || '', mood: notes.get(t.exitFill)?.mood || '', plan: notes.get(t.exitFill)?.plan || '' });
+    const all3 = roundTrips(fills).map(withNotes);
+    const trips = [...all3].reverse().slice(0, 300);
     const open = fills.filter(f => f.side === 'buy').slice(-20).reverse().map(f => ({ ...f, note: notes.get(f.id)?.note || '', tags: notes.get(f.id)?.tags || '' }));
-    res.json({ trips, recentBuys: open, stats: tripStats(roundTrips(fills)) });
+    res.json({ trips, recentBuys: open, stats: tripStats(all3), moods: MOODS });
   });
   r.put('/journal/:fillId', async (req, res) => {
     const f = await one('SELECT id FROM fills WHERE id = ? AND user_id = ?', +req.params.fillId, req.user.id);
     if (!f) throw Object.assign(new Error('No such trade'), { status: 404 });
     const note = String(req.body.note || '').slice(0, 2000), tags = String(req.body.tags || '').split(',').map(t => t.trim()).filter(Boolean).slice(0, 10).join(',');
-    await run('INSERT INTO journal_notes (fill_id, user_id, note, tags, at) VALUES (?,?,?,?,?) ON CONFLICT(fill_id) DO UPDATE SET note = excluded.note, tags = excluded.tags, at = excluded.at', f.id, req.user.id, note, tags, now());
+    const mood = MOODS.includes(req.body.mood) ? req.body.mood : '', plan = String(req.body.plan || '').slice(0, 500);
+    await run('INSERT INTO journal_notes (fill_id, user_id, note, tags, mood, plan, at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(fill_id) DO UPDATE SET note = excluded.note, tags = excluded.tags, mood = excluded.mood, plan = excluded.plan, at = excluded.at', f.id, req.user.id, note, tags, mood, plan, now());
     res.json({ ok: true });
   });
   return r;

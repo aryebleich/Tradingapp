@@ -29,13 +29,13 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 287 features.
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 1 | 9 | 2 |
-| 14. Professional trade journal | 5 | 3 | 4 |
+| 14. Professional trade journal | 7 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 9 | 3 | 2 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 10 | 7 | 1 |
-| **All** | **121** | **114** | **52** |
+| **All** | **123** | **114** | **50** |
 
 ### The 20 biggest gaps
 
@@ -47,22 +47,22 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 2 | T-16 | Trading hotkeys | missing | 4/2 |
 | 3 | I-03 | Congressional stock trading tracker | missing | 4/2 |
 | 4 | F-08 | Discounted cash flow models | missing | 4/2 |
-| 5 | J-08 | Time-of-day performance | missing | 4/2 |
-| 6 | T-05 | Multiple synchronized charts | partial | 4/2 |
-| 7 | S-04 | Unusual volume scanner | partial | 4/2 |
-| 8 | S-05 | Breakout scanner | partial | 4/2 |
-| 9 | S-13 | Dividend scanner | partial | 4/2 |
-| 10 | S-19 | Financial market heatmaps | partial | 4/2 |
-| 11 | I-05 | SEC filings monitor | partial | 4/2 |
-| 12 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 13 | N-03 | Economic calendars | partial | 4/2 |
-| 14 | F-02 | Balance sheets | partial | 4/2 |
-| 15 | F-03 | Income statements | partial | 4/2 |
-| 16 | F-04 | Cash flow statements | partial | 4/2 |
-| 17 | F-07 | Valuation calculators | partial | 4/2 |
-| 18 | F-10 | Company financial health scores | partial | 4/2 |
-| 19 | AC-08 | AI financial tutor | partial | 4/2 |
-| 20 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 5 | T-05 | Multiple synchronized charts | partial | 4/2 |
+| 6 | S-04 | Unusual volume scanner | partial | 4/2 |
+| 7 | S-05 | Breakout scanner | partial | 4/2 |
+| 8 | S-13 | Dividend scanner | partial | 4/2 |
+| 9 | S-19 | Financial market heatmaps | partial | 4/2 |
+| 10 | I-05 | SEC filings monitor | partial | 4/2 |
+| 11 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 12 | N-03 | Economic calendars | partial | 4/2 |
+| 13 | F-02 | Balance sheets | partial | 4/2 |
+| 14 | F-03 | Income statements | partial | 4/2 |
+| 15 | F-04 | Cash flow statements | partial | 4/2 |
+| 16 | F-07 | Valuation calculators | partial | 4/2 |
+| 17 | F-10 | Company financial health scores | partial | 4/2 |
+| 18 | AC-08 | AI financial tutor | partial | 4/2 |
+| 19 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 20 | AP-02 | iPhone application | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -338,11 +338,11 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | J-01 | Automatic trade imports | done | src/insights.js automatic journal (every connected account) | — | Portfolio | Free | member | 4/2 |
 | J-02 | Trading performance analytics | done | src/insights.js, #/insights | — | Portfolio | Free | — | 4/2 |
 | J-03 | Win and loss statistics | done | src/insights.js round trips | — | Portfolio | Free | — | 4/1 |
-| J-04 | Trading psychology journal | missing | — | A note, mood and plan per trade, private to the member | Portfolio | Pro | — | 3/2 |
+| J-04 | Trading psychology journal | done | src/insights.js journal notes with mood and plan, #/insights?tab=journal, a By mood table | Prompts before and after a trade | Portfolio | Pro | — | 3/2 |
 | J-05 | Risk-to-reward calculations | done | src/tradetools/math.js, #/tradetools | — | Portfolio | Free | — | 3/1 |
 | J-06 | Trading mistake detection | partial | src/extras.js coach | Rules that flag oversizing, no stop, revenge trades | Portfolio | Elite | — | 4/3 |
 | J-07 | Best-performing strategies | done | src/insights.js P/L by strategy | — | Portfolio | Free | — | 3/1 |
-| J-08 | Time-of-day performance | missing | — | P/L by hour and weekday from the journal | Portfolio | Pro | — | 4/2 |
+| J-08 | Time-of-day performance | done | src/insights.js tripStats byHour and byWeekday, #/insights overview | — | Portfolio | Pro | — | 4/2 |
 | J-09 | AI performance coaching | partial | src/extras.js coach | An AI review with the data it used and its confidence | AI | Elite | — | 4/3 |
 | J-10 | Daily trading reports | partial | src/brief.js (weekly) | An end-of-day report (opt-in) | Portfolio | Pro | — | 3/2 |
 | J-11 | Historical trade replay | missing | — | A trade drawn on the chart of its day | Portfolio | Elite | — | 3/3 |

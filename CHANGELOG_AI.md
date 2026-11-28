@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-28: Claude, JRN-01: the trade journal by hour, and a mood and plan per trade
+
+- src/insights.js: journal notes keep a mood (calm, confident, unsure, anxious, excited, FOMO, frustrated or tired) and a plan (entry, stop and target, up to 500 characters) next to the note and tags; an unknown mood is dropped. The stats add P/L by hour opened (New York), keep the weekdays in calendar order, and add a By mood table from the moods noted on closed trades. Migrations add journal_notes.mood and plan.
+- public/pages/analytics.js: the Insights overview shows a By hour table under By weekday, with a note that a few trades say little. The Journal tab has a mood menu and a plan field on each trade, a By mood table, and says the notes are private. Yiddish added.
+- test/journal.test.js. Registry J-04 and J-08 done.
+
 ## 2026-11-28: Claude, ALERT-01: news and volume-spike alerts
 
 - src/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.

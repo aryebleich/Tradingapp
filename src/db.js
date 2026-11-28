@@ -904,6 +904,8 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS traffic (day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, kind, key))',
   'CREATE TABLE IF NOT EXISTS traffic_visitors (day TEXT NOT NULL, kind TEXT NOT NULL, hash TEXT NOT NULL, PRIMARY KEY (day, kind, hash))',
   // Batch 23: hedge-fund option hedges.
+  'ALTER TABLE journal_notes ADD COLUMN mood TEXT',
+  'ALTER TABLE journal_notes ADD COLUMN plan TEXT',
   'ALTER TABLE ai_funds ADD COLUMN hedge TEXT',
   'ALTER TABLE ai_funds ADD COLUMN hedge_plan TEXT',
   // Batch 23: the Home AI analysis of today's profit and loss (one saved answer per account).
