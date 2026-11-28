@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-28 13:55",
-      "lastSha": "d0e2842",
-      "next": "FIX-01 was finished by Claude. Codex loop runs only leave the brief until OWN-08 (pull requests from Actions); in ChatGPT, take the next Codex row (REV-02B).",
+      "task": "REV-02B",
+      "state": "active",
+      "updated": "2026-11-28 20:07",
+      "lastSha": "b6b757f",
+      "next": "Working on REV-02B in GitHub Actions (run 46184725405).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "REV-02B",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-11-28 20:07",
         "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "DATA-01",
         "state": "ready",
