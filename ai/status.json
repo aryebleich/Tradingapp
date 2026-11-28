@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "JRN-01",
-      "state": "active",
-      "updated": "2026-11-28 23:38",
-      "lastSha": "d6216a3",
-      "next": "Working on JRN-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-28 23:46",
+      "lastSha": "273342c",
+      "next": "Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "JRN-01",
-        "state": "active",
-        "priority": 8,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-11-28 23:38",
-        "task": "Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -367,6 +357,15 @@
     ],
     "done": [
       {
+        "id": "JRN-01",
+        "state": "done",
+        "priority": 8,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-28 23:46",
+        "task": "Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md."
+      },
+      {
         "id": "ALERT-01",
         "state": "done",
         "priority": 7,
@@ -644,6 +643,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-28 23:46 UTC",
+      "assistant": "Claude",
+      "task": "JRN-01",
+      "state": "done",
+      "last_sha": "273342c",
+      "changed": "src/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done",
+      "checks": "npm test 667 pass, clean-check clean, page gate app/insights PASS (the By hour table first pushed the what-if disclosure 148px down at 390px, so it moved to its own card below it)",
+      "blockers": "none",
+      "next_action": "Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)"
+    },
+    {
       "at": "2026-11-28 20:08 UTC",
       "assistant": "Codex",
       "task": "REV-02B",
@@ -741,17 +751,6 @@
       "checks": "npm test 656 pass; clean check; actionlint on ai-loop, release-gates, batch-close; page gate re-measured on the six pages with prices",
       "blockers": "single blocker: GitHub → Settings → Actions → General → Workflow permissions ('Read and write' and 'Allow GitHub Actions to create and approve pull requests'). The proxy refuses that API path and the workflows' token can never get the administration permission. Until then the loop merges task branches without a pull request, and Codex via @codex can't be asked. Also by GitHub's rule the built-in token can't push workflow files.",
       "next_action": "Claude: SCAN-01 (premarket and after-hours scanners). Codex: FIX-01, or batch the open task branches (AGENTS.md)."
-    },
-    {
-      "at": "2026-11-27 13:46 UTC",
-      "assistant": "Claude",
-      "task": "REV-03",
-      "state": "done",
-      "last_sha": "0d0c595",
-      "changed": "src/trial-notice.js (in-app notice 3 days and 1 day before, opt-in emails once per stage), /me fields, Plans & billing opt-in, the trial banner; also the AI loop PR fix (5129ce3)",
-      "checks": "npm test 649 pass; clean check; page gate on Plans & billing and Home",
-      "blockers": "OWN-08 (Actions may not open pull requests) blocks the AI loop's task runs",
-      "next_action": "Claude: SCAN-01 (premarket and after-hours scanners). Codex: AI-04B once OWN-08 is done."
     }
   ]
 }
