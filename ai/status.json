@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-28 13:43",
-      "lastSha": "fa4f6d1",
-      "next": "Claude: FEAT-03 (congressional trades) or ALERT-01. Grok: RES-04 (price ladder review) or RES-05 (data licensing).",
+      "task": "ALERT-01",
+      "state": "active",
+      "updated": "2026-11-28 18:38",
+      "lastSha": "91b3b9a",
+      "next": "Working on ALERT-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "ALERT-01",
+        "state": "active",
+        "priority": 7,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-28 18:38",
+        "task": "Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -106,15 +116,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "ALERT-01",
-        "state": "ready",
-        "priority": 7,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "TRUST-02",

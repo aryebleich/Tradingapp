@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| ALERT-01 | Claude | active | main | 2026-11-28 18:38 | — |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -26,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-11-28 13:43 | fa4f6d1 | Claude: FEAT-03 (congressional trades) or ALERT-01. Grok: RES-04 (price ladder review) or RES-05 (data licensing). | — |
+| Claude | ALERT-01 | active | 2026-11-28 18:38 | 91b3b9a | Working on ALERT-01 in Claude Code. | — |
 | Codex | — | idle | 2026-11-28 13:55 | d0e2842 | FIX-01 was finished by Claude. Codex loop runs only leave the brief until OWN-08 (pull requests from Actions); in ChatGPT, take the next Codex row (REV-02B). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -36,6 +37,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| ALERT-01 | active | 7 | Codex | Claude | 2026-11-28 18:38 | Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md. |
 | REV-02B | ready | 2 | Codex | — | — | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
 | DATA-01 | ready | 3 | Codex | — | — | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
@@ -44,7 +46,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
 | CI-01 | ready | 5 | Codex | — | — | Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main. |
 | SCAN-02 | ready | 6 | Codex | — | — | Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md. |
-| ALERT-01 | ready | 7 | Codex | — | — | Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md. |
 | TRUST-02 | ready | 7 | Claude | — | — | Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide "Require two-factor sign-in" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests. |
 | JRN-01 | ready | 8 | Codex | — | — | Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md. |
 | AI-01 | ready | 8 | Claude | — | — | Phase B. AI usage and caps in Admin: spend and tokens per day and month per provider, a monthly cap per provider ($0 default for per-use billing), and calls stop at the cap with a clear reason. Done when the tests with mocks pass. |
