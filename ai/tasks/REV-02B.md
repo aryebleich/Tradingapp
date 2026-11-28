@@ -5,3 +5,5 @@ Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages 
 Rules: AGENTS.md. One branch for this task: ai/task-rev-02b. Every assistant continues from here and adds to Progress.
 
 ## Progress
+
+### 2026-11-28 20:08 UTC · codex starts (run 46184725405)
