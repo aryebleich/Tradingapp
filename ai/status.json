@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-28 18:42",
-      "lastSha": "3744008",
-      "next": "Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05.",
+      "task": "JRN-01",
+      "state": "active",
+      "updated": "2026-11-28 23:38",
+      "lastSha": "d6216a3",
+      "next": "Working on JRN-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "JRN-01",
+        "state": "active",
+        "priority": 8,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-28 23:38",
+        "task": "Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -115,15 +125,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide \"Require two-factor sign-in\" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests."
-      },
-      {
-        "id": "JRN-01",
-        "state": "ready",
-        "priority": 8,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "AI-01",
