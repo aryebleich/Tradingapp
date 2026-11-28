@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ALERT-01",
-      "state": "active",
-      "updated": "2026-11-28 18:38",
-      "lastSha": "91b3b9a",
-      "next": "Working on ALERT-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-28 18:42",
+      "lastSha": "3744008",
+      "next": "Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05.",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "ALERT-01",
-        "state": "active",
-        "priority": 7,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-11-28 18:38",
-        "task": "Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -376,6 +366,15 @@
     ],
     "done": [
       {
+        "id": "ALERT-01",
+        "state": "done",
+        "priority": 7,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-28 18:42",
+        "task": "Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md."
+      },
+      {
         "id": "FIX-01",
         "state": "done",
         "priority": 1,
@@ -644,6 +643,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-28 18:42 UTC",
+      "assistant": "Claude",
+      "task": "ALERT-01",
+      "state": "done",
+      "last_sha": "3744008",
+      "changed": "src/event-alerts.js (news once per headline, volume spike once a day in session, opt-out), a 10-minute job, /api/event-alerts, the card on #/schedule, Yiddish; registry AL-05, N-13, AL-02 done",
+      "checks": "npm test 665 pass; clean check; page gate on #/schedule",
+      "blockers": "none for code; OWN-08 still keeps Codex's loop runs empty",
+      "next_action": "Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05."
+    },
+    {
       "at": "2026-11-28 13:43 UTC",
       "assistant": "Claude",
       "task": "FIX-01",
@@ -740,17 +750,6 @@
       "changed": "see the commits",
       "checks": "see the run",
       "blockers": "the run failed (run 45986190634)",
-      "next_action": "Any assistant: take AI-04B again from ai/task-ai-04b"
-    },
-    {
-      "at": "2026-11-27 02:13 UTC",
-      "assistant": "Codex",
-      "task": "AI-04B",
-      "state": "ready",
-      "last_sha": "6094daa",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "the run failed (run 45926986309)",
       "next_action": "Any assistant: take AI-04B again from ai/task-ai-04b"
     }
   ]
