@@ -784,6 +784,18 @@ CREATE TABLE IF NOT EXISTS exec_audit (
   hash TEXT NOT NULL UNIQUE,
   at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS event_alerts (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  symbol TEXT NOT NULL,
+  kind TEXT NOT NULL,
+  factor REAL,
+  active INTEGER NOT NULL DEFAULT 1,
+  last_key TEXT,
+  last_sent_at INTEGER,
+  created_at INTEGER NOT NULL,
+  UNIQUE (user_id, symbol, kind)
+);
 CREATE TABLE IF NOT EXISTS insider_tx (
   accession TEXT NOT NULL,
   line INTEGER NOT NULL,

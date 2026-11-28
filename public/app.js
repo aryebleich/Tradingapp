@@ -1987,6 +1987,20 @@ routes.schedule = async view => {
   act($('button', $('#al', view)), async () => { await api('/alerts', { body: form($('#al', view)) }); render(); });
   $$('[data-c]', view).forEach(b => (b.onclick = async () => { await api('/schedule/' + b.dataset.c, { method: 'DELETE' }); render(); }));
   $$('[data-a]', view).forEach(b => (b.onclick = async e => { e.preventDefault(); await api('/alerts/' + b.dataset.a, { method: 'DELETE' }); render(); }));
+  // News and volume alerts (src/event-alerts.js, ALERT-01), at the end of the page so nothing above moves.
+  const ev = document.createElement('div'); ev.className = 'card'; ev.id = 'evAlerts'; view.append(ev);
+  const drawEv = async () => {
+    const d = await api('/event-alerts').catch(() => null); if (!d) { ev.remove(); return; }
+    ev.innerHTML = `<h2>News and volume alerts</h2><p class="mu" style="margin-top:0">Get a message when a stock you follow is in the news, or trades unusually heavily for the time of day. They come the same way as your other alerts (notifications on devices where you turned them on, texts on paid plans, otherwise email).</p>
+      <form class="row" id="evForm" style="align-items:flex-end"><label>Symbol<input name="symbol" required placeholder="AAPL" autocomplete="off" spellcheck="false"></label>
+        <label>Alert me on<select name="kind">${Object.entries(d.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
+        <label>Spike at (× usual volume)<input name="factor" type="number" min="1.5" max="10" step="0.5" value="3"></label><button>Add alert</button></form><div class="err" role="alert"></div>
+      ${d.alerts.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="News and volume alerts"><table class="slim"><thead><tr><th>Symbol</th><th>On</th><th>Last sent</th><th></th></tr></thead><tbody data-no-fig>${d.alerts.map(a => `<tr><td data-no-tr><b>${esc(a.symbol)}</b></td><td>${esc(d.kinds[a.kind] || a.kind)}${a.kind === 'volume' ? ` (${a.factor}×)` : ''}</td><td>${a.last_sent_at ? esc(new Date(a.last_sent_at).toLocaleString()) : '—'}</td><td><button type="button" class="small ghost" data-ev="${a.id}" data-on="${a.active ? 0 : 1}">${a.active ? 'Turn off' : 'Turn on'}</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mu">No news or volume alerts yet.</p>'}
+      <p class="mu small-print">News and volume tell you something happened, not which way a price will go. Information, not advice.</p>`;
+    $('#evForm', ev).onsubmit = async e => { e.preventDefault(); $('.err', ev).textContent = ''; try { await api('/event-alerts', { body: form($('#evForm', ev)) }); await drawEv(); } catch (err) { $('.err', ev).textContent = err.message; } };
+    $$('[data-ev]', ev).forEach(b => (b.onclick = async () => { await api('/event-alerts/' + b.dataset.ev, { method: 'PUT', body: { active: b.dataset.on === '1' } }); await drawEv(); }));
+  };
+  drawEv();
 };
 
 // ---------- text & hotline ----------

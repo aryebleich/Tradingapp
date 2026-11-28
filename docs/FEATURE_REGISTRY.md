@@ -22,7 +22,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 287 features.
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
 | 6. Complete portfolio management | 15 | 1 | 0 |
-| 7. Financial news and intelligence center | 6 | 5 | 4 |
+| 7. Financial news and intelligence center | 7 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
 | 9. Fundamental research terminal | 5 | 8 | 2 |
 | 10. Global multi-asset platform | 4 | 8 | 0 |
@@ -30,12 +30,12 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 287 features.
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 1 | 9 | 2 |
 | 14. Professional trade journal | 5 | 3 | 4 |
-| 15. Advanced alerts and monitoring | 7 | 4 | 3 |
+| 15. Advanced alerts and monitoring | 9 | 3 | 2 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 10 | 7 | 1 |
-| **All** | **118** | **115** | **54** |
+| **All** | **121** | **114** | **52** |
 
 ### The 20 biggest gaps
 
@@ -46,23 +46,23 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 1 | S-07 | Penny stock scanner | missing | 3/1 |
 | 2 | T-16 | Trading hotkeys | missing | 4/2 |
 | 3 | I-03 | Congressional stock trading tracker | missing | 4/2 |
-| 4 | N-13 | Real-time news alerts | missing | 4/2 |
-| 5 | F-08 | Discounted cash flow models | missing | 4/2 |
-| 6 | J-08 | Time-of-day performance | missing | 4/2 |
-| 7 | AL-05 | News alerts | missing | 4/2 |
-| 8 | T-05 | Multiple synchronized charts | partial | 4/2 |
-| 9 | S-04 | Unusual volume scanner | partial | 4/2 |
-| 10 | S-05 | Breakout scanner | partial | 4/2 |
-| 11 | S-13 | Dividend scanner | partial | 4/2 |
-| 12 | S-19 | Financial market heatmaps | partial | 4/2 |
-| 13 | I-05 | SEC filings monitor | partial | 4/2 |
-| 14 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 15 | N-03 | Economic calendars | partial | 4/2 |
-| 16 | F-02 | Balance sheets | partial | 4/2 |
-| 17 | F-03 | Income statements | partial | 4/2 |
-| 18 | F-04 | Cash flow statements | partial | 4/2 |
-| 19 | F-07 | Valuation calculators | partial | 4/2 |
-| 20 | F-10 | Company financial health scores | partial | 4/2 |
+| 4 | F-08 | Discounted cash flow models | missing | 4/2 |
+| 5 | J-08 | Time-of-day performance | missing | 4/2 |
+| 6 | T-05 | Multiple synchronized charts | partial | 4/2 |
+| 7 | S-04 | Unusual volume scanner | partial | 4/2 |
+| 8 | S-05 | Breakout scanner | partial | 4/2 |
+| 9 | S-13 | Dividend scanner | partial | 4/2 |
+| 10 | S-19 | Financial market heatmaps | partial | 4/2 |
+| 11 | I-05 | SEC filings monitor | partial | 4/2 |
+| 12 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 13 | N-03 | Economic calendars | partial | 4/2 |
+| 14 | F-02 | Balance sheets | partial | 4/2 |
+| 15 | F-03 | Income statements | partial | 4/2 |
+| 16 | F-04 | Cash flow statements | partial | 4/2 |
+| 17 | F-07 | Valuation calculators | partial | 4/2 |
+| 18 | F-10 | Company financial health scores | partial | 4/2 |
+| 19 | AC-08 | AI financial tutor | partial | 4/2 |
+| 20 | AL-06 | Portfolio risk alerts | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -217,7 +217,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | N-10 | Social media sentiment tracking | done | src/sentiment.js (StockTwits) | — | Intelligence | Pro | — | 3/2 |
 | N-11 | Global economic events | missing | — | Central banks and major releases worldwide on the calendar | Intelligence | Pro | — | 2/3 |
 | N-12 | Personalized financial newsletters | partial | src/brief.js weekly brief | A daily email or in-app letter built from the member's holdings (opt-in) | Intelligence | Pro | — | 3/2 |
-| N-13 | Real-time news alerts | missing | — | A headline about a watched symbol sends an alert (with AL-05) | Intelligence | Pro | member | 4/2 |
+| N-13 | Real-time news alerts | done | src/event-alerts.js news alerts on watched symbols, through push, text or email | Real-time push the moment a headline lands (the job checks every 10 minutes) | Intelligence | Pro | member | 4/2 |
 | N-14 | Historical news archives | missing | — | Search past headlines per symbol (from the broker news API's history) | Intelligence | Elite | member | 2/3 |
 | N-15 | Geopolitical risk monitoring | missing | — | A risk index from news topics, explained, never a prediction | Intelligence | Elite | — | 2/4 |
 
@@ -353,10 +353,10 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AL-01 | Price alerts | done | src/scheduler.js, src/streams.js (on the tick), #/schedule | — | Scanner | Free | — | 5/1 |
-| AL-02 | Volume alerts | partial | src/scanner.js volume rules | A one-tap volume spike alert | Scanner | Pro | — | 3/2 |
+| AL-02 | Volume alerts | done | src/event-alerts.js volume-spike alerts against the 20-day average for the same time of day | — | Scanner | Pro | — | 3/2 |
 | AL-03 | Technical indicator alerts | done | src/scanner.js rules, src/scripts.js alerts | — | Scanner | Pro | — | 4/2 |
 | AL-04 | Options activity alerts | missing | — | Alerts on unusual flow for watched symbols (S-08 data) | Scanner | Elite | licensed | 3/3 |
-| AL-05 | News alerts | missing | — | A headline on a watched symbol alerts (N-13) | Scanner | Pro | member | 4/2 |
+| AL-05 | News alerts | done | src/event-alerts.js (a job every 10 minutes), /api/event-alerts, the News and volume alerts card on #/schedule | Alerts on AI-detected events (AL-09) | Scanner | Pro | member | 4/2 |
 | AL-06 | Portfolio risk alerts | partial | src/risk.js limits | Alerts on drawdown, concentration and margin before limits trip | Portfolio | Pro | — | 4/2 |
 | AL-07 | Insider transaction alerts | missing | — | Form 4 on a watched symbol alerts (I-04) | Intelligence | Pro | delayed | 3/2 |
 | AL-08 | Custom conditional alerts | done | src/scripts.js, src/scanner.js | — | Scanner | Pro | — | 4/2 |

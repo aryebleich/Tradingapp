@@ -1,0 +1,78 @@
+// Event alerts (queue row ALERT-01, registry AL-05, N-13, AL-02): a member watches a symbol for
+//   - news: a new headline about it (from the market-data news feed), once per headline;
+//   - volume: a volume spike, today's volume so far at least `factor` times the 20-day average for the
+//     same share of the session (so 11 AM is compared with an average 11 AM), once per day.
+// Alerts go through the member's usual channels (src/notify-user.js: push on devices that turned it on,
+// text on paid plans with a verified phone, otherwise email). One tap turns an alert off (active = 0),
+// and nothing is sent for an alert that is off. Information, not advice.
+import { all, run, one, now } from './db.js';
+
+export const KINDS = { news: 'News about it', volume: 'Volume spike' };
+const MAX_PER_USER = 25;
+const ok = s => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(s);
+
+export async function addAlert(userId, { symbol, kind, factor = 3 } = {}) {
+  symbol = String(symbol || '').trim().toUpperCase();
+  if (!ok(symbol)) throw Object.assign(new Error('Check the symbol'), { status: 400 });
+  if (!Object.hasOwn(KINDS, kind)) throw Object.assign(new Error('Pick news or volume'), { status: 400 });
+  const f = Math.min(10, Math.max(1.5, +factor || 3));
+  if ((await one('SELECT COUNT(*) n FROM event_alerts WHERE user_id = ? AND active = 1', userId)).n >= MAX_PER_USER) throw Object.assign(new Error(`Up to ${MAX_PER_USER} event alerts at a time.`), { status: 400 });
+  await run(`INSERT INTO event_alerts (user_id, symbol, kind, factor, active, created_at) VALUES (?,?,?,?,1,?)
+    ON CONFLICT(user_id, symbol, kind) DO UPDATE SET active = 1, factor = excluded.factor`, userId, symbol, kind, kind === 'volume' ? f : null, now());
+  return listAlerts(userId);
+}
+export const listAlerts = userId => all('SELECT id, symbol, kind, factor, active, last_sent_at FROM event_alerts WHERE user_id = ? ORDER BY active DESC, symbol', userId);
+export const setActive = (userId, id, on) => run('UPDATE event_alerts SET active = ? WHERE id = ? AND user_id = ?', on ? 1 : 0, +id, userId);
+
+// Share of a regular session (9:30 to 16:00 New York) that has passed at t, from 0 to 1.
+export function sessionShare(t = Date.now()) {
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(t));
+  const m = (+p.find(x => x.type === 'hour').value % 24) * 60 + +p.find(x => x.type === 'minute').value;
+  return Math.min(1, Math.max(0, (m - 570) / 390));
+}
+// A spike: today's volume so far against the 20-day average scaled to the same share of the day.
+export function isSpike(todayVolume, avgDailyVolume, share, factor) {
+  if (!(todayVolume > 0 && avgDailyVolume > 0 && share >= 0.05)) return null; // the first 20 minutes are too noisy
+  const expected = avgDailyVolume * share, ratio = todayVolume / expected;
+  return ratio >= factor ? +ratio.toFixed(1) : null;
+}
+
+// The job (every 10 minutes). D: the market-data module; send(userId, text): the notifier. Returns the count sent.
+export async function runEventAlerts(t = Date.now(), { D, send } = {}) {
+  D ||= await import('./alpaca/data.js');
+  if (D.dataEnabled && !D.dataEnabled()) return 0;
+  send ||= async (userId, msg) => (await import('./notify-user.js')).notifyUser(userId, msg);
+  const rows = await all('SELECT * FROM event_alerts WHERE active = 1');
+  if (!rows.length) return 0;
+  let sent = 0;
+  // News: one request for every watched symbol; a headline is sent once per alert (last_key keeps the newest id).
+  const newsRows = rows.filter(r => r.kind === 'news');
+  if (newsRows.length) {
+    const items = await D.news({ symbols: [...new Set(newsRows.map(r => r.symbol))].join(','), limit: 50 }).catch(() => []);
+    for (const r of newsRows) {
+      const fresh = items.filter(n => (n.symbols || []).includes(r.symbol) && String(n.id) > String(r.last_key || '') && Date.parse(n.created_at || 0) >= r.created_at).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      if (!fresh.length) continue;
+      const last = fresh[fresh.length - 1];
+      if (!(await run('UPDATE event_alerts SET last_key = ?, last_sent_at = ? WHERE id = ? AND active = 1 AND COALESCE(last_key, \'\') = ?', String(last.id), t, r.id, r.last_key || '')).changes) continue;
+      await send(r.user_id, `${r.symbol} news: ${String(last.headline || '').slice(0, 140)}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ''}. Information, not advice. Turn this alert off in Alerts.`).catch(() => {});
+      sent++;
+    }
+  }
+  // Volume: only during the session, once per symbol and day.
+  const volRows = rows.filter(r => r.kind === 'volume'), share = sessionShare(t), day = new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  if (volRows.length && share > 0 && share < 1) {
+    const syms = [...new Set(volRows.map(r => r.symbol))];
+    const [snaps, hist] = await Promise.all([D.snapshots(syms).catch(() => ({})), D.bars(syms, { timeframe: '1Day', start: new Date(t - 40 * 864e5).toISOString().slice(0, 10), limit: 1000 }).catch(() => ({}))]);
+    for (const r of volRows) {
+      if (r.last_key === day) continue;
+      const past = (hist[r.symbol] || []).filter(b => String(b.t).slice(0, 10) < day).slice(-20);
+      const avg = past.length >= 10 ? past.reduce((a, b) => a + (+b.v || 0), 0) / past.length : 0;
+      const ratio = isSpike(+snaps[r.symbol]?.dailyBar?.v || 0, avg, share, r.factor || 3);
+      if (!ratio) continue;
+      if (!(await run('UPDATE event_alerts SET last_key = ?, last_sent_at = ? WHERE id = ? AND active = 1 AND COALESCE(last_key, \'\') != ?', day, t, r.id, day)).changes) continue;
+      await send(r.user_id, `${r.symbol} volume spike: about ${ratio}x its usual volume for this time of day. Volume alone says nothing about direction. Information, not advice.`).catch(() => {});
+      sent++;
+    }
+  }
+  return sent;
+}

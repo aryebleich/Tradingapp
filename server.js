@@ -1369,6 +1369,10 @@ api.post('/push/test', U, wrap(async (req, res) => {
   const W = await import('./src/webpush.js');
   res.json(await W.pushToUser(req.user.id, { title: 'Brightolio', body: 'Notifications work on this device.', url: '/app#/settings', kind: 'alerts' }));
 }));
+// Event alerts (src/event-alerts.js): news and volume spikes on watched symbols; one tap turns one off.
+api.get('/event-alerts', U, wrap(async (req, res) => { const E = await import('./src/event-alerts.js'); res.json({ alerts: await E.listAlerts(req.user.id), kinds: E.KINDS }); }));
+api.post('/event-alerts', U, wrap(async (req, res) => res.json({ alerts: await (await import('./src/event-alerts.js')).addAlert(req.user.id, req.body || {}) })));
+api.put('/event-alerts/:id', U, wrap(async (req, res) => { const E = await import('./src/event-alerts.js'); await E.setActive(req.user.id, req.params.id, req.body?.active === true); res.json({ alerts: await E.listAlerts(req.user.id) }); }));
 // Insider trades from SEC Form 4 (src/insiders.js): the market list and one stock's filings. Public, delayed data.
 api.get('/insiders', U, wrap(async (req, res) => {
   const I = await import('./src/insiders.js'), q = req.query;

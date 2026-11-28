@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-28: Claude, ALERT-01: news and volume-spike alerts
+
+- src/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.
+- A job every 10 minutes (src/jobs.js eventalerts), the event_alerts table, /api/event-alerts, and a "News and volume alerts" card at the end of #/schedule, with the note that news and volume say nothing about direction. Yiddish added.
+- test/event-alerts.test.js: the spike maths, once per headline and per day, the session window, the opt-out, and members can't change each other's alerts. Registry AL-05, N-13 and AL-02 done.
+
 ## 2026-11-28: Claude, FIX-01 (taken over from Codex): the homepage FAQ no longer flakes in the page gate
 
 - The page gate read the homepage FAQ answers (inside closed <details>) as visible on some runs and hidden on others: Chromium sometimes lays out a closed details' content. test/layout/run.mjs now counts text inside a closed <details> as shown (one tap away), as the reviewed baseline recorded it; text in a hidden tab panel still counts as hidden.
