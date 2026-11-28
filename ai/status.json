@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "REV-02B",
-      "state": "active",
-      "updated": "2026-11-28 20:07",
-      "lastSha": "b6b757f",
-      "next": "Working on REV-02B in GitHub Actions (run 46184725405).",
+      "state": "ready",
+      "updated": "2026-11-28 20:08",
+      "lastSha": "75f3dd5",
+      "next": "Any assistant: take REV-02B again from ai/task-rev-02b",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "REV-02B",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-11-28 20:07",
-        "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "REV-02B",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-11-28 20:08",
+        "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
+      },
       {
         "id": "DATA-01",
         "state": "ready",
@@ -644,6 +643,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-28 20:08 UTC",
+      "assistant": "Codex",
+      "task": "REV-02B",
+      "state": "ready",
+      "last_sha": "75f3dd5",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "the run failed (run 46184725405)",
+      "next_action": "Any assistant: take REV-02B again from ai/task-rev-02b"
+    },
+    {
       "at": "2026-11-28 18:42 UTC",
       "assistant": "Claude",
       "task": "ALERT-01",
@@ -741,17 +751,6 @@
       "checks": "npm test 649 pass; clean check; page gate on Plans & billing and Home",
       "blockers": "OWN-08 (Actions may not open pull requests) blocks the AI loop's task runs",
       "next_action": "Claude: SCAN-01 (premarket and after-hours scanners). Codex: AI-04B once OWN-08 is done."
-    },
-    {
-      "at": "2026-11-27 10:56 UTC",
-      "assistant": "Codex",
-      "task": "AI-04B",
-      "state": "ready",
-      "last_sha": "acaa5f6",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "the run failed (run 45986190634)",
-      "next_action": "Any assistant: take AI-04B again from ai/task-ai-04b"
     }
   ]
 }
