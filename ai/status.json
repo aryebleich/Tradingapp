@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "PAPER-02",
-      "state": "active",
-      "updated": "2026-11-29 18:39",
-      "lastSha": null,
-      "next": "Working on PAPER-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-29 18:55",
+      "lastSha": "2066092",
+      "next": "PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PAPER-02",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-11-29 18:39",
-        "task": "Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -421,6 +411,15 @@
     ],
     "done": [
       {
+        "id": "PAPER-02",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 18:55",
+        "task": "Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper."
+      },
+      {
         "id": "README-02",
         "state": "done",
         "priority": 3,
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 18:55 UTC",
+      "assistant": "Claude",
+      "task": "PAPER-02",
+      "state": "done",
+      "last_sha": "2066092",
+      "changed": "Free plan on paper: strategy optimizer (credits), AI morning picks, AI intraday, automatic AI-signal trades; growth.js forms for everyone with real accounts labelled; the plan comparison updated; DECISIONS.md PAPER-02",
+      "checks": "npm test 692 pass 0 fail 0 cancelled; clean-check; gate signals, bots, funding, pricing, home PASS; test/paper-for-all.test.js with a real free member",
+      "blockers": "none",
+      "next_action": "PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js)"
+    },
+    {
       "at": "2026-11-29 18:36 UTC",
       "assistant": "Claude",
       "task": "README-02",
@@ -876,17 +886,6 @@
       "checks": "npm test 675 pass 0 fail 0 todo; clean-check clean; page gate on dashboard/trade/schedule/settings/signals: no disclosure moved; #/trade figures fail on unchanged code too (FIX-03); actionlint not run (download refused), YAML parse and bash -n instead",
       "blockers": "none. The Admin route counts are private, so the busiest pages were chosen by hand. PR #68's fixes are on main; the owner may close it.",
       "next_action": "FIX-03: make the #/trade figures check independent of today's date (date-picker days and the countdown)"
-    },
-    {
-      "at": "2026-11-29 01:19 UTC",
-      "assistant": "Codex",
-      "task": "REV-02B",
-      "state": "ready",
-      "last_sha": "2d97493",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "the run failed (run 46210587885)",
-      "next_action": "Any assistant: take REV-02B again from ai/task-rev-02b"
     }
   ]
 }
