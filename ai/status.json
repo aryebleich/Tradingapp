@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DATA-01",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-11-29 10:27",
-      "lastSha": "0007977",
-      "next": "Working on DATA-01 in GitHub Actions (run 46252377930).",
+      "lastSha": "3a2d4d1",
+      "next": "Claude or Grok: take DATA-01 from ai/task-data-01",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "DATA-01",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-11-29 10:27",
-        "task": "Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure \"Delayed\" or \"End of day\" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "DATA-01",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-11-29 10:27",
+        "task": "Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure \"Delayed\" or \"End of day\" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -653,6 +652,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 10:27 UTC",
+      "assistant": "Codex",
+      "task": "DATA-01",
+      "state": "ready",
+      "last_sha": "3a2d4d1",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DATA-01 from ai/task-data-01"
+    },
+    {
       "at": "2026-11-29 06:22 UTC",
       "assistant": "Claude",
       "task": "FIX-03",
@@ -750,17 +760,6 @@
       "checks": "see the run",
       "blockers": "the run failed (run 46099404941)",
       "next_action": "Any assistant: take FIX-01 again from ai/task-fix-01"
-    },
-    {
-      "at": "2026-11-27 23:48 UTC",
-      "assistant": "Claude",
-      "task": "FEAT-02",
-      "state": "done",
-      "last_sha": "53a385b",
-      "changed": "src/insiders.js (Form 4 parsing, per-stock view, 30-minute EDGAR job into insider_tx, cluster filter), /api/insiders, #/insiders page, guide text, a link from the stock page, Yiddish; registry S-11 and I-04 done",
-      "checks": "npm test 662 pass; clean check; README check; page gate on Research and the stock analyzer",
-      "blockers": "none for code; OWN-08 still limits the AI loop",
-      "next_action": "Claude: FEAT-03 (congressional trades, I-03) or ALERT-01; Codex: FIX-01. Follow-up: insider alerts on watched symbols (AL-07)."
     }
   ]
 }
