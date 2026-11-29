@@ -14,6 +14,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - public/pages/growth.js: the settings forms show for everyone; real accounts are disabled with "Unlock with Pro" (picks) and the real-money switch "Unlock with Elite" (intraday).
 - Tests: test/paper-for-all.test.js (a real free member, not the first account, which is the owner: it starts each on paper, and real money is still refused). The old-rule assertions in test/newspicks.test.js, test/intraday.test.js and test/aitrade.test.js now check the new rule. While writing the test I found the first signup on a fresh database is the owner (an admin with every plan), so a test of plan limits must sign up an owner first.
 - DECISIONS.md: PAPER-02.
+- Follow-up from my own review: the plan comparison (src/fees.js) still said the free plan could only read the picks and the intraday rules, and listed no intraday for Pro; it now says "Paper" for both.
 
 ## 2026-11-29: Claude, README-02: the private README shows active work and a ranked setup list
 
