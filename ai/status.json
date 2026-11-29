@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "REV-02B",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-11-29 01:19",
-      "lastSha": "59e6eb4",
-      "next": "Working on REV-02B in GitHub Actions (run 46210587885).",
+      "lastSha": "2d97493",
+      "next": "Any assistant: take REV-02B again from ai/task-rev-02b",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "REV-02B",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-11-29 01:19",
-        "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "REV-02B",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-11-29 01:19",
+        "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
+      },
       {
         "id": "DATA-01",
         "state": "ready",
@@ -644,6 +643,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 01:19 UTC",
+      "assistant": "Codex",
+      "task": "REV-02B",
+      "state": "ready",
+      "last_sha": "2d97493",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "the run failed (run 46210587885)",
+      "next_action": "Any assistant: take REV-02B again from ai/task-rev-02b"
+    },
+    {
       "at": "2026-11-28 23:46 UTC",
       "assistant": "Claude",
       "task": "JRN-01",
@@ -741,17 +751,6 @@
       "checks": "npm test 659 pass; clean check; page gate on #/scanner passes and its screenshot shows the card",
       "blockers": "none for code; OWN-08 (Actions may not open pull requests) still limits the AI loop",
       "next_action": "Claude: FEAT-02 (insider Form 4 tracker, from docs/research/insider-congressional.md). Codex: FIX-01."
-    },
-    {
-      "at": "2026-11-27 15:37 UTC",
-      "assistant": "Claude",
-      "task": "AI-04B",
-      "state": "done",
-      "last_sha": "2952f95",
-      "changed": "LOOP-01 (no owner gate, Owner later, Unfinished tasks overview, batch pull requests, the loop merges without a pull request when GitHub refuses one), PRICE-01 (Admin → Prices with currency and effective date, Stripe live switch off, no price in the code), AI-04B (evidence on picks, signals, options AI). Choices: the app's plan names stay; the live-trading and email/text guards are the existing member opt-in and provider keys; tests enter prices through setPrice (taken over from Codex)",
-      "checks": "npm test 656 pass; clean check; actionlint on ai-loop, release-gates, batch-close; page gate re-measured on the six pages with prices",
-      "blockers": "single blocker: GitHub → Settings → Actions → General → Workflow permissions ('Read and write' and 'Allow GitHub Actions to create and approve pull requests'). The proxy refuses that API path and the workflows' token can never get the administration permission. Until then the loop merges task branches without a pull request, and Codex via @codex can't be asked. Also by GitHub's rule the built-in token can't push workflow files.",
-      "next_action": "Claude: SCAN-01 (premarket and after-hours scanners). Codex: FIX-01, or batch the open task branches (AGENTS.md)."
     }
   ]
 }
