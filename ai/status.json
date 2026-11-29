@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "QA-03",
-      "state": "active",
-      "updated": "2026-11-29 19:15",
-      "lastSha": "a9e74b5",
-      "next": "Working on QA-03 in GitHub Actions (run 46299869230).",
+      "state": "ready",
+      "updated": "2026-11-29 19:16",
+      "lastSha": "4497ef4",
+      "next": "Claude or Grok: take QA-03 from ai/task-qa-03",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "QA-03",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-11-29 19:15",
-        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "QA-03",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-11-29 19:16",
+        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 19:16 UTC",
+      "assistant": "Codex",
+      "task": "QA-03",
+      "state": "ready",
+      "last_sha": "4497ef4",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take QA-03 from ai/task-qa-03"
+    },
+    {
       "at": "2026-11-29 18:55 UTC",
       "assistant": "Claude",
       "task": "PAPER-02",
@@ -876,17 +886,6 @@
       "checks": "npm test pass; clean-check clean; gate.sh app/trade PASS with the browser pinned to 2026-11-16 and 2026-12-03",
       "blockers": "none",
       "next_action": "DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority)"
-    },
-    {
-      "at": "2026-11-29 06:15 UTC",
-      "assistant": "Claude",
-      "task": "REV-02B",
-      "state": "done",
-      "last_sha": "1cb06d7",
-      "changed": "Taken over from Codex. FIX-02 first (ai-loop.yml read every run as failed: joined step outcomes never equal success; ported from PR #68, plus blocked-on-publish and a failing run when the hand-off can't be saved). BUG-003/004/005 fixed with tests (margin room inside the fill transaction, early P/L refresh charged only after success, options orders through the app's order review). REV-02B: test/paid-controls-server.test.js maps all 20 paid labels to their server check; Pro stat-arb baskets raised to free's 30; labels added for scheduled orders, the trading PIN and the second webhook. (taken over from Codex)",
-      "checks": "npm test 675 pass 0 fail 0 todo; clean-check clean; page gate on dashboard/trade/schedule/settings/signals: no disclosure moved; #/trade figures fail on unchanged code too (FIX-03); actionlint not run (download refused), YAML parse and bash -n instead",
-      "blockers": "none. The Admin route counts are private, so the busiest pages were chosen by hand. PR #68's fixes are on main; the owner may close it.",
-      "next_action": "FIX-03: make the #/trade figures check independent of today's date (date-picker days and the countdown)"
     }
   ]
 }

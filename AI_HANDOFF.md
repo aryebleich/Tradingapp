@@ -27,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-11-29 18:55 | 2066092 | PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js) | — |
-| Codex | QA-03 | active | 2026-11-29 19:15 | a9e74b5 | Working on QA-03 in GitHub Actions (run 46299869230). | — |
+| Codex | QA-03 | ready | 2026-11-29 19:16 | 4497ef4 | Claude or Grok: take QA-03 from ai/task-qa-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -36,7 +36,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| QA-03 | active | 2 | Codex | Codex | 2026-11-29 19:15 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
+| QA-03 | ready | 2 | Codex | — | 2026-11-29 19:16 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | PNL-02 | ready | 4 | Claude | — | — | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
@@ -141,6 +141,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-29 19:16 UTC · Codex · QA-03 · ready
+- **Last SHA:** 4497ef4
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take QA-03 from ai/task-qa-03
 
 ### 2026-11-29 18:55 UTC · Claude · PAPER-02 · done
 - **Last SHA:** 2066092
