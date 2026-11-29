@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-29 18:36",
-      "lastSha": "b492c1f",
-      "next": "PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse",
+      "task": "PAPER-02",
+      "state": "active",
+      "updated": "2026-11-29 18:39",
+      "lastSha": null,
+      "next": "Working on PAPER-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "PAPER-02",
+        "state": "active",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 18:39",
+        "task": "Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -43,15 +53,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
-      },
-      {
-        "id": "PAPER-02",
-        "state": "ready",
-        "priority": 3,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper."
       },
       {
         "id": "CHART-01",

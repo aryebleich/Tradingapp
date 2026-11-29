@@ -13,7 +13,7 @@ export const AI_PLAN = {
     // AI bots: one bot at a time, checked once a day, on practice money.
     bots: 1, botEveryMin: 1440, botsLive: false, nlBuilds: 3, marketplaceCopy: false, backtestYears: 5,
     // AI signals: today's top 3, no automatic orders, no custom engines.
-    signals: 3, signalAuto: 'off', customSignals: false,
+    signals: 3, signalAuto: 'paper', customSignals: false, // PAPER-02: automatic signal trades on paper for everyone
     // Market intelligence: end-of-day options flow, no earnings summaries.
     optionsFlow: 'eod', earningsSummaries: 0, darkPool: true, whales: 3,
     // Chart co-pilot questions a day.

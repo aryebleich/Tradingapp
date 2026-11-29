@@ -66,7 +66,8 @@ before(async () => {
 after(() => s?.close());
 
 test('routes: Pro to use, Elite and the password for real money, one placement a day, the kill switch', async () => {
-  assert.equal((await free('/newspicks/settings', { enabled: true }, 'PUT')).status, 402);
+  assert.equal((await free('/newspicks/settings', { enabled: true }, 'PUT')).status, 200, 'free on the practice account (PAPER-02)');
+  assert.equal((await free('/newspicks/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'a real account needs a paid plan');
   const ok = await pro('/newspicks/settings', { enabled: true, mode: 'approve', budget: 500, perStock: 200 }, 'PUT');
   assert.equal(ok.status, 200); assert.equal(ok.body.settings.account, 'paper');
   const live = await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');

@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, PAPER-02: every advanced algorithm and AI strategy on paper for everyone
+
+- The owner's item 7: on the practice account, the free plan now runs what was paid-only. Paid plans change limits and real money only.
+  - The strategy optimizer (server.js /backtest): every plan; it still spends its 3 credits (the free plan has 100 a month).
+  - AI morning picks (src/newspicks.js): settings and "approve" on the practice account for everyone; a real account still needs a paid plan, real money Elite with the password.
+  - AI intraday trading (src/intraday.js): turning it on for paper is free; real money still needs Elite with the password.
+  - Automatic AI-signal trades (src/aiplans.js): the free plan's signalAuto is now 'paper' (the job already kept 'paper' plans off real accounts).
+- public/pages/growth.js: the settings forms show for everyone; real accounts are disabled with "Unlock with Pro" (picks) and the real-money switch "Unlock with Elite" (intraday).
+- Tests: test/paper-for-all.test.js (a real free member, not the first account, which is the owner: it starts each on paper, and real money is still refused). The old-rule assertions in test/newspicks.test.js, test/intraday.test.js and test/aitrade.test.js now check the new rule. While writing the test I found the first signup on a fresh database is the owner (an admin with every plan), so a test of plan limits must sign up an owner first.
+- DECISIONS.md: PAPER-02.
+
 ## 2026-11-29: Claude, README-02: the private README shows active work and a ranked setup list
 
 - src/readme-auto.js `boardSections(status)`: two sections built from ai/status.json every time the README is read and at every start (each push deploys): "Active work" (now, the next five by priority, waiting; each task once, one short line each) and "Admin setup, most important first" (the "Owner later" items in OWNER_RANK order: backups, then what unblocks the team, prices, legal, data licences, loop tokens, Render clean-up). They sit right after "What you need to do" and are replaced in place, never added twice.

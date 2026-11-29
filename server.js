@@ -1028,7 +1028,7 @@ api.post('/backtest', U, wrap(async (req, res) => {
   const cfg = { entry: b.entry, exit: b.exit, sl: b.sl, tp: b.tp, ts: b.ts, size: b.size, cost: b.cost, capital: b.capital || 10000 };
   const warm = warmupFor(cfg);
   if (/\{/.test(cfg.entry + cfg.exit)) {
-    if (!isPaid(req.user)) throw upgrade('The strategy optimizer');
+    // Every plan may optimize (PAPER-02): it runs on price history, no account; the credits pay for the work.
     await CR.spend(req.user, 'optimize', { memo: String(req.body.symbol || '').slice(0, 10) });
     // The optimizer and the backtest run in the CPU pool (src/cpu.js): never on the request thread.
     return res.json({ optimize: await cpu('cpu-tasks', 'optimizeRun', [bars.closes, cfg, warm, bars.dates]), source: bars.source });

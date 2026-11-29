@@ -196,7 +196,8 @@ test('AI signals: nightly engine, plan-limited list, automatic trades with movin
   const c = s.client(), u = await c.signup('signals@example.com');
   const g = (await c('/aisignals')).body;
   assert.equal(g.day, '2026-11-11'); assert.equal(g.signals.length, 3); assert.equal(g.total, 6);
-  assert.equal((await c('/aisignals/auto', { enabled: true }, 'PUT')).status, 402);
+  assert.equal((await c('/aisignals/auto', { enabled: true }, 'PUT')).status, 200, 'free: automatic signal trades on the practice account (PAPER-02)');
+  assert.equal((await c('/aisignals/auto', { enabled: true, account: 'alpaca' }, 'PUT')).status, 402, 'free: not on a real account');
   await plan(u.id, 'pro');
   assert.equal((await c('/aisignals/auto', { enabled: true, account: 'alpaca' }, 'PUT')).status, 402); // real accounts: Elite
   assert.equal((await c('/aisignals/auto', { enabled: true, account: 'paper', perTradeUsd: 1000, maxOpen: 2, minWinRate: 55 }, 'PUT')).status, 200);

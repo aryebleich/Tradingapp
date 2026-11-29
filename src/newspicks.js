@@ -162,8 +162,9 @@ export const newspicksRouter = (() => {
   }));
   // Saving settings. Turning on a real account needs the Elite plan, the password and the step-up check.
   r.put('/settings', (req, res, next) => (req.body?.live || (req.body?.account && req.body.account !== 'paper') ? stepUpGuard(req, res, next) : next()), wrap(async (req, res) => {
-    if (!isPaid(req.user)) throw Object.assign(bad('AI morning picks are part of the Pro plan'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     const prev = (await getSetting(req.user.id, 'newspicks', {})) || {}, s = cleanSettings(req.body || {}, prev);
+    // Everyone runs the AI picks on the practice account (PAPER-02); a real account needs a paid plan.
+    if (!isPaid(req.user) && (s.live || s.account !== 'paper')) throw Object.assign(bad('AI morning picks on a real account are part of the Pro plan; on the practice account they are free'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     if (s.live && !prev.live) {
       if (!ELITE(req.user)) throw Object.assign(bad('Real-money AI picks are part of the Elite plan'), { status: 402, upgrade: true, feature: 'AI picks on a real account' });
       if (!confirmsIdentity(req.user, req.body)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Enter your password to turn on real money', 401);
@@ -173,8 +174,8 @@ export const newspicksRouter = (() => {
   }));
   // Approve today's proposal (approve mode): the same guards as automatic.
   r.post('/approve', stepUpGuard, wrap(async (req, res) => {
-    if (!isPaid(req.user)) throw Object.assign(bad('AI morning picks are part of the Pro plan'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     const s = cleanSettings((await getSetting(req.user.id, 'newspicks', {})) || {}), picks = await todays(nyTime().day);
+    if (!isPaid(req.user) && s.account !== 'paper') throw Object.assign(bad('AI morning picks on a real account are part of the Pro plan; on the practice account they are free'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     if (!picks.length) throw bad('No picks today yet. They are made at 9:00 New York time on trading days.', 409);
     res.json(await placeFor(req.user.id, s, picks));
   }));
