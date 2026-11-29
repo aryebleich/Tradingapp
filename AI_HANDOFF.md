@@ -115,6 +115,15 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-07 | Prices: enter each plan and credit price, its currency and the date it takes effect in Admin → Prices (no AI sets prices), then switch Stripe to live in Admin when ready. Until then the plans page shows no price for a plan without one, and Stripe stays in test mode. |
 | OWN-08 | GitHub → Settings → Actions → General → Workflow permissions: choose "Read and write permissions" and tick "Allow GitHub Actions to create and approve pull requests". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request). |
 
+## Scheduled runs
+
+The scheduled tasks that continue this work. Each run updates its line, so the next run knows where to pick up. The work itself is always on main (or the task branch `ai/task-<id>`); a run continues the first row of "Unfinished tasks".
+
+| Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
+| --- | --- | --- | --- | --- | --- |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 06:25 (by hand) | ok: FIX-02, BUG-003/004/005, REV-02B, FIX-03 pushed | Continue the first unfinished row, else DATA-01 |
+| AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
+
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
