@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DATA-01 | Codex | active | ai/task-data-01 | 2026-11-29 10:27 UTC | Claude or Grok: take DATA-01 from ai/task-data-01 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -27,7 +26,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | DATA-01 | active | 2026-11-29 13:38 | — | Working on DATA-01 in Claude Code (taken over from Codex). | — |
+| Claude | — | idle | 2026-11-29 13:49 | e5771d1 | CHART-01: linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account (first ready row by priority) | — |
 | Codex | DATA-01 | ready | 2026-11-29 10:27 | 3a2d4d1 | Claude or Grok: take DATA-01 from ai/task-data-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -37,7 +36,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DATA-01 | active | 3 | Codex | Claude | 2026-11-29 13:38 | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -71,6 +69,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| DATA-01 | done | 3 | Codex | Claude | 2026-11-29 13:49 | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | FIX-03 | done | 1 | Claude | Claude | 2026-11-29 06:22 | The page gate fails on #/trade with unchanged code: the date-picker days and the "(in 10d 22h)" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks. |
 | REV-02B | done | 2 | Codex | Claude | 2026-11-29 06:15 | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
 | JRN-01 | done | 8 | Codex | Claude | 2026-11-28 23:46 | Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md. |
@@ -122,12 +121,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 13:38 | working: DATA-01 (taken over from Codex) | Continue DATA-01 if unfinished, else the first unfinished row |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 14:05 | ok: DATA-01 done (taken over from Codex), e5771d1 | Continue the first unfinished row, else CHART-01 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-29 13:49 UTC · Claude · DATA-01 · done
+- **Last SHA:** e5771d1
+- **Changed:** public/fresh.js (freshBadge: Real-time, Delayed up to 15 min, End of day, closed, simulated, with the source; unknown reads as delayed); used on #/trade (ticket, market tiles, legend), charts (daily/weekly End of day; intraday Delayed up to 15 min, the conservative choice), scanner results, the stock page and the risk page; registry T-01 and SEC-16 updated (still partial: license OWN-06) (taken over from Codex)
+- **Checks:** npm test 679 pass 0 fail; clean-check clean; page gate trade/chart/scanner/stock/risk PASS
+- **Blockers:** none
+- **Next action:** CHART-01: linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account (first ready row by priority)
 
 ### 2026-11-29 10:27 UTC · Codex · DATA-01 · ready
 - **Last SHA:** 3a2d4d1
