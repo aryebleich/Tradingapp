@@ -102,3 +102,8 @@ test('BUG-005: options orders, closes and exercises use the app\'s order review,
   assert.match(a, /function reviewOrder\(/); assert.match(a, /const shared = \{ reviewOrder,/);
   assert.match(a, /Real-money account\./, 'a live account says so in the review');
 });
+
+test('SWEEP-01: #/strategy without an id shows the library instead of asking for strategy "null"', () => {
+  const s = read('public/pages/strategies.js');
+  assert.match(s, /const id = q\.get\('id'\);\n  if \(!id\) return library\(view, q\);/);
+});

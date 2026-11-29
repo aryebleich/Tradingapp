@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FIX-04",
+      "task": "SWEEP-01",
       "state": "active",
-      "updated": "2026-11-29 17:23",
+      "updated": "2026-11-29 17:44",
       "lastSha": null,
-      "next": "Working on FIX-04 in Claude Code.",
+      "next": "Working on SWEEP-01 in Claude Code.",
       "reset": null
     },
     {
@@ -34,26 +34,17 @@
   "queue": {
     "active": [
       {
-        "id": "FIX-04",
+        "id": "SWEEP-01",
         "state": "active",
         "priority": 1,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-29 17:23",
-        "task": "Owner item 8. The market overview on #/trade shows a symbol twice when it has no separate name (\"SPY SPY\"). Done when each tile shows the symbol once, with a test."
+        "updated": "2026-11-29 17:44",
+        "task": "Owner item 12. Full error and bug sweep (beta: no sign-off needed): server errors in the logs and tests, console errors on every page, broken buttons. Each bug found is fixed and pushed with a test. Done when a sweep finds none left."
       }
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "SWEEP-01",
-        "state": "ready",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 12. Full error and bug sweep (beta: no sign-off needed): server errors in the logs and tests, console errors on every page, broken buttons. Each bug found is fixed and pushed with a test. Done when a sweep finds none left."
-      },
       {
         "id": "QA-03",
         "state": "ready",
@@ -466,6 +457,15 @@
     ],
     "done": [
       {
+        "id": "FIX-04",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 17:44",
+        "task": "Owner item 8. The market overview on #/trade shows a symbol twice when it has no separate name (\"SPY SPY\"). Done when each tile shows the symbol once, with a test."
+      },
+      {
         "id": "DATA-01",
         "state": "done",
         "priority": 3,
@@ -779,6 +779,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 17:44 UTC",
+      "assistant": "Claude",
+      "task": "FIX-04",
+      "state": "done",
+      "last_sha": "9f83422",
+      "changed": "tileName() in public/pages/trading.js: the symbol once when there is no separate name; #/markets baseline re-measured",
+      "checks": "npm test 680 pass; clean-check; gate trade+markets PASS",
+      "blockers": "none",
+      "next_action": "SWEEP-01: console and server errors on every page"
+    },
+    {
       "at": "2026-11-29 13:49 UTC",
       "assistant": "Claude",
       "task": "DATA-01",
@@ -876,17 +887,6 @@
       "checks": "homepage gate 3 passes in a row; npm test; clean check",
       "blockers": "Codex can't work loop tasks until OWN-08: its runs leave only the brief and hand the row back",
       "next_action": "Claude: FEAT-03 (congressional trades) or ALERT-01. Grok: RES-04 (price ladder review) or RES-05 (data licensing)."
-    },
-    {
-      "at": "2026-11-28 11:50 UTC",
-      "assistant": "Codex",
-      "task": "FIX-01",
-      "state": "ready",
-      "last_sha": "7b79368",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "the run failed (run 46141697304)",
-      "next_action": "Any assistant: take FIX-01 again from ai/task-fix-01"
     }
   ]
 }

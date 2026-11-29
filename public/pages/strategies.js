@@ -63,7 +63,8 @@ const rcPill = r => { const [t, c] = RC[r.status] || [r.status, '']; return `<sp
 
 async function detail(view, q) {
   const id = q.get('id');
-  const [s, accts] = await Promise.all([H.api('/library/' + id), H.accounts()]);
+  if (!id) return library(view, q); // #/strategy with no id: the library, not a request for strategy "null" (SWEEP-01)
+  const [s, accts] = await Promise.all([H.api('/library/' + encodeURIComponent(id)), H.accounts()]);
   accName = a => H.acctLabel(accts.find(x => x.id === a) || { id: a, name: a });
   // The rules you edit (with your ticker slots); the engine runs them once every slot has a ticker.
   let spec = JSON.parse(JSON.stringify(s.design || s.spec)), overrides = {}, last = null;

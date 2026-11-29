@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, SWEEP-01 part 2: every page in a browser, watching for errors
+
+- A sweep (in the scratchpad, reusing the page gate's setup: the mock broker, a test server and a signed-up owner) opened all 135 app routes at 1280 px and recorded uncaught errors, console errors and failed API calls (5xx, and 4xx other than the expected 401/402/403), and read the server log.
+- Found one: #/strategy opened without an id asked the server for strategy "null" (a 400). public/pages/strategies.js now shows the strategy library instead, and the id is URL-encoded. Test in test/bugfixes.test.js. Everything else: no errors, and nothing in the server log.
+
 ## 2026-11-29: Claude, SWEEP-01 part 1: the page gate across all 90 pages
 
 - Ran test/layout/gate.sh on every page at 4 widths. No disclosure moved, no new accessibility violation, no sideways scroll. Flagged were only numbers that follow the real calendar (the gate's browser runs on a fixed day, the server on the real one) and today's own changes:
