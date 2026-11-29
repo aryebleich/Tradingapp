@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, ALP-02: Alpaca shown one way, and a "Contact Alpaca" button
+
+- public/alpaca-ui.js: the Alpaca mark, `alpacaButton(label, href)` (black on Alpaca yellow, theme.css .alpbtn) and `contactAlpacaButton()` to Alpaca's support (alpaca.markets/support, a new tab, said to screen readers). The pages had three copies of the mark; now one.
+- Contact Alpaca sits beside "Open or connect Alpaca" / "Manage" on the brokers page, in Settings' "Connect an existing Alpaca account" card (with a line that account questions such as approval, transfers and statements go to Alpaca), and on the notice shown while an Alpaca account is being reviewed. "Connect with Alpaca" (OAuth) uses the shared mark.
+- The mark is Brightolio's own simple drawing, not Alpaca's logo file (no third-party asset in the repo).
+- test/alpaca-ui.test.js. Checked: the gate on #/accounts passes, the error sweep on #/brokers and #/account is clean, and a screenshot of #/brokers shows both buttons.
+
 ## 2026-11-29: Claude, SWEEP-01 part 2: every page in a browser, watching for errors
 
 - A sweep (in the scratchpad, reusing the page gate's setup: the mock broker, a test server and a signed-up owner) opened all 135 app routes at 1280 px and recorded uncaught errors, console errors and failed API calls (5xx, and 4xx other than the expected 401/402/403), and read the server log.

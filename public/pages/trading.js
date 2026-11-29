@@ -1,5 +1,6 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
+import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
@@ -52,7 +53,7 @@ async function needConnection(view, title) {
   // Practice money and the other brokerages trade from the order ticket on Home.
   view.innerHTML = `<h1>${title}</h1><div class="card"><h2>${pending ? 'Your account is being reviewed' : 'This page works with an Alpaca account'}</h2>
     <p class="mu">${pending ? `Application status: <b>${H.esc(s.broker.account.status)}</b>. Trading opens once it is ACTIVE.` : 'The full trading screen (charts, every order type, options) runs on Alpaca accounts for now. With practice money or any other brokerage you connected (Schwab, tastytrade, Tradier, TradeStation), trade from the order ticket on Home.'}</p>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a href="#/dashboard"><button type="button">Trade from Home</button></a><a href="${pending ? '#/account' : '#/brokers'}"><button type="button" class="ghost">${pending ? 'Check status' : 'Choose your brokerage'}</button></a></div></div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap"><a href="#/dashboard"><button type="button">Trade from Home</button></a><a href="${pending ? '#/account' : '#/brokers'}"><button type="button" class="ghost">${pending ? 'Check status' : 'Choose your brokerage'}</button></a>${pending ? contactAlpacaButton() : ''}</div></div>`;
   return null;
 }
 
@@ -133,7 +134,7 @@ async function account(view, q) {
   ${conn ? '<details class="card"><summary style="cursor:pointer"><b>Other ways to connect</b> <span class="mu">(existing Alpaca account or API keys)</span></summary><div style="margin-top:12px">' : ''}
   <div class="grid">
     <div class="card"><h2>Connect an existing Alpaca account</h2>
-      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthGo" class="alpbtn"><svg class="alp-mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M8 2h2v3h3V2h2v4.500c1.200.900 2 2.300 2 3.900V13h-3.500v9h-4v-7.200C7.400 14.300 6 12.400 6 10.200c0-1.600.800-2.900 2-3.700V2zm2 7.200a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span>Connect with Alpaca</span></button>') : '<p class="mu">OAuth is not configured on this server yet.</p>'}<div class="err"></div></div>
+      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthGo" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>') : '<p class="mu">OAuth is not configured on this server yet.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
     <form class="card" id="keysForm"><h2>Use API keys</h2>
       <p class="mu">${s.keys.connected ? `Keys saved (${s.keys.live ? '<b class="warn">live</b>' : 'paper'}). Enter new ones to replace them.` : 'From the Alpaca dashboard → API keys. Stored encrypted.'}</p>
       <label>API key ID<input name="keyId" autocomplete="off" required></label><label>Secret key<input name="secret" type="password" autocomplete="off" required></label>
