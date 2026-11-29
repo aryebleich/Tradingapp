@@ -36,6 +36,8 @@ test('the file: new requests are added, and the status an assistant set wins ove
   const p = F.parseFile(two);
   assert.deepEqual({ ...p.get(1), text: undefined }, { id: 1, status: 'queued', task: 'SCAN-03', text: undefined, note: 'on the board' });
   assert.equal(F.mergeFile(two, [{ id: 1, text: 'x' }, { id: 2, text: 'y' }]), two, 'running it again changes nothing');
+  const empty = F.HEADER + '\n_No requests yet._\n';
+  assert.equal(F.mergeFile(empty, []), empty, 'no requests: the file stays as it is (no empty commit)');
 });
 
 test('Admin saves a request; the workflow publishes it and brings the status back', async () => {
