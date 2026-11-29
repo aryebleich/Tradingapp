@@ -437,6 +437,11 @@ async function privateReadme(view, q) {
   <div class="card"><h2>Public README</h2><p class="mu" style="margin-top:0">The README on GitHub (<code data-no-tr>${H.esc(d.repo)}</code>) is a separate, public description written for Google and AI search: what Brightolio does, its features and common questions. It never contains this private README; a check after every push fails if it mentions admin, setup, keys, business figures or Yiddish Labs.</p></div>`;
   const ta = { value: text };
   H.$('#rmView', view).innerHTML = md(text);
+  // The two sections built from the board change with every board update: live content, not figures (the page gate).
+  for (const h of H.$$('#rmView h2', view).filter(x => /^(Active work|Admin setup, most important first)$/.test(x.textContent.trim()))) {
+    const box = document.createElement('div'); box.dataset.noFig = ''; h.before(box);
+    for (let n = h; n && !(n !== h && n.tagName === 'H2');) { const next = n.nextElementSibling; box.append(n); n = next; }
+  }
   // A PDF of the README, with page numbers at the bottom.
   H.$('#rmDown', view).onclick = async e => {
     const err = H.$('.err', e.target.closest('.card')); err.textContent = '';

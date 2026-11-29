@@ -54,7 +54,7 @@ test('the public README is for search; the private one is edited and imported in
     // The README keeps the owner's text and gains the sections that come with the code (readme-auto.js),
     // with the generated Product overview right under the title.
     const rt = (await owner('/admin/site/readme')).body.text;
-    assert.ok(rt.startsWith('# Edited\n\n<!-- auto:owner-todo -->\n## What you need to do'), rt.slice(0, 120)); assert.match(rt, /<!-- \/auto:owner-todo -->\n\n<!-- auto:overview -->\n## Product overview/); assert.match(rt, /<!-- \/auto:overview -->\n\nNew text\./); assert.match(rt, /<!-- auto:owner-faq -->/);
+    assert.ok(rt.startsWith('# Edited\n\n<!-- auto:owner-todo -->\n## What you need to do'), rt.slice(0, 120)); assert.match(rt, /<!-- \/auto:owner-todo -->\n\n<!-- auto:active-work -->\n## Active work[\s\S]*<!-- \/auto:admin-setup -->\n\n<!-- auto:overview -->\n## Product overview/); assert.match(rt, /<!-- \/auto:overview -->\n\nNew text\./); assert.match(rt, /<!-- auto:owner-faq -->/);
     // A large guide fits.
     assert.equal((await owner('/admin/site/readme', { text: 'x'.repeat(300e3) }, 'PUT')).status, 200);
     await owner('/admin/site/readme', { text: '# Edited\n\nNew text.' }, 'PUT');

@@ -211,10 +211,31 @@ export function organize(text) {
   }
   return out.map(o => o.auto ?? o.text).join('\n').replace(/\n{3,}/g, '\n\n').replace(/^\n+/, '');
 }
+// From the board (ai/status.json, README-02): what is being worked on now, and the owner's setup list ranked
+// most important first. Rebuilt every time the README is read and at every start (each push deploys).
+// The ranking: data safety, then what unblocks the team, then revenue, then legal and licences, then clean-up.
+export const OWNER_RANK = ['OWN-03', 'OWN-08', 'OWN-07', 'OWN-04', 'OWN-06', 'OWN-05', 'OWN-02', 'OWN-01'];
+const firstSentence = t => { const s = String(t || '').replace(/^Owner item \d+[^.]*\.\s*/, '').replace(/^Phase [^.]*\.\s*/, '').replace(/\s+/g, ' ').trim(); const m = s.match(/^.{20,}?[.!?](\s|$)/), f = (m ? m[0] : s).trim(); return f.length > 160 ? f.slice(0, 157).replace(/\s+\S*$/, '') + '…' : f; };
+export function boardSections(status) {
+  if (!status?.queue) return [];
+  const seen = new Set(), line = r => { if (seen.has(r.id)) return null; seen.add(r.id); return `- **${r.id}** (${r.claimedBy || r.suggested || 'anyone'}, ${r.state}): ${firstSentence(r.task)}`; };
+  const now = [...(status.queue.active || []), ...(status.queue.paused || [])].map(line).filter(Boolean);
+  const next = [...(status.queue.ready || [])].sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99)).map(line).filter(Boolean).slice(0, 5);
+  const blocked = (status.queue.blocked || []).map(line).filter(Boolean);
+  const work = [now.length ? `### Now\n${now.join('\n')}` : '### Now\n- Nothing is being worked on at this moment.', next.length ? `### Next\n${next.join('\n')}` : '', blocked.length ? `### Waiting\n${blocked.join('\n')}` : ''].filter(Boolean).join('\n\n');
+  const rank = id => { const i = OWNER_RANK.indexOf(id); return i < 0 ? 99 : i; };
+  const own = [...new Map((status.owner || []).map(o => [o.id, o])).values()].sort((a, b) => rank(a.id) - rank(b.id) || a.id.localeCompare(b.id));
+  const setup = own.length ? own.map((o, i) => `${i + 1}. **${o.id}**: ${String(o.task).replace(/\s+/g, ' ').trim()}`).join('\n') : 'Nothing is waiting on you.';
+  return [
+    { id: 'active-work', title: 'Active work', md: `Only what is in progress or next, from the shared board (AI_HANDOFF.md). Rebuilt at every deploy.\n\n${work}` },
+    { id: 'admin-setup', title: 'Admin setup, most important first', md: `Steps only you can take (the "Owner later" table on the board). None of them blocks the assistants' work.\n\n${setup}` },
+  ];
+}
+
 const START = id => `<!-- auto:${id} -->`, END = id => `<!-- /auto:${id} -->`;
 // The stored README with every code section in place (replaced, or added at the end). `top` is
 // the generated Product overview: it is replaced in place, or put right after the title.
-export function mergeSections(text, top = null) {
+export function mergeSections(text, top = null, board = []) {
   let out = String(text || '');
   const put = (id, title, md, first) => {
     const block = `${START(id)}\n## ${title}\n${md.trim()}\n${END(id)}`;
@@ -225,6 +246,16 @@ export function mergeSections(text, top = null) {
   };
   if (top) put('overview', 'Product overview', top, true);
   put(TODO.id, TODO.title, TODO.md, true); // above everything else, right under the title
+  // The board's two sections: right after "What you need to do" the first time (so its checklist stays at
+  // the top), then kept in place.
+  let after = TODO.id;
+  for (const s of board) {
+    const block = `${START(s.id)}\n## ${s.title}\n${s.md.trim()}\n${END(s.id)}`;
+    const a = out.indexOf(START(s.id)), b = out.indexOf(END(s.id));
+    if (a >= 0 && b > a) out = out.slice(0, a) + block + out.slice(b + END(s.id).length);
+    else { const e = out.indexOf(END(after)); out = e >= 0 ? out.slice(0, e + END(after).length) + '\n\n' + block + out.slice(e + END(after).length) : `${out.trimEnd()}\n\n${block}\n`; }
+    after = s.id;
+  }
   for (const s of SECTIONS) put(s.id, s.title, s.md, false);
   return out;
 }

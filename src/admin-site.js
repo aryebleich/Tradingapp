@@ -331,7 +331,9 @@ const readme = async () => {
   // Sections that come with the code (src/readme-auto.js) are kept current with every change.
   const { mergeSections, organize } = await import('./readme-auto.js'), { overviewMd } = await import('./readme-overview.js');
   // Then put in order: nothing said twice (organize), every time it is read and at every start.
-  const top = await overviewMd().catch(() => null), merged = organize(mergeSections(text, top));
+  const { boardSections } = await import('./readme-auto.js');
+  const status = await import('node:fs').then(fs => JSON.parse(fs.readFileSync(new URL('../ai/status.json', import.meta.url), 'utf8'))).catch(() => null);
+  const top = await overviewMd().catch(() => null), merged = organize(mergeSections(text, top, boardSections(status)));
   if (merged !== text && !r.unreadable) await saveReadme(merged).catch(() => {}); // an unreadable copy is kept, so a restored key can still open it
   return { ...r, text: merged };
 };

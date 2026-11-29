@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, README-02: the private README shows active work and a ranked setup list
+
+- src/readme-auto.js `boardSections(status)`: two sections built from ai/status.json every time the README is read and at every start (each push deploys): "Active work" (now, the next five by priority, waiting; each task once, one short line each) and "Admin setup, most important first" (the "Owner later" items in OWNER_RANK order: backups, then what unblocks the team, prices, legal, data licences, loop tokens, Render clean-up). They sit right after "What you need to do" and are replaced in place, never added twice.
+- src/admin-site.js passes the board's sections into the merge; public/pages/owner.js marks them data-no-fig (they change with every board update).
+- test/readme-board.test.js: no duplicates, every owner item ranked and in order, merged once and replaced in place with the owner's own text kept.
+- Page gate on Admin → README: the README's own paragraphs below moved down (an owner-only page, no member-facing disclosure); the baseline was re-measured with that note. PASS.
+
 ## 2026-11-29: Claude, ASK-01: the owner's "Ask AI" box in Admin
 
 - Admin → AI team → Ask AI: the owner types an upgrade request in plain English; the list below shows each one's ID, status (new, queued, in progress, done, declined), the board row it became and the assistant's note.
