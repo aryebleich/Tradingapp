@@ -791,7 +791,7 @@ async function markets(view, q) {
   const STATUS = { open: ['Open', 'pos'], 'pre-market': ['Pre-market', 'warn'], 'after-hours': ['After hours', 'warn'], closed: ['Closed', ''] };
   // The same wording as the Home clock and the order desk (the shared calendar's label).
   const [stT, stC] = [s.label ? s.label.split(' · ')[0] : (STATUS[s.status] || [s.status])[0], (STATUS[s.status] || ['', ''])[1]];
-  const badge = r => freshBadge(r.freshness, r.source || '');
+  const badge = r => (r.price == null ? '' : freshBadge(r.freshness, r.source || ''));
   const chg = r => (r.changePct == null ? '<span class="mu">-</span>' : `<span class="${H.cls(r.changePct)}">${r.change >= 0 ? '+' : ''}${fmt(r.change)} (${H.pct(r.changePct, 2)})</span>`);
   const tile = r => `<a class="stat mtile" href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-s="${H.esc(r.symbol)}"><span>${H.esc(r.name || r.symbol)} <b class="mu" data-no-tr>${H.esc(r.symbol)}</b></span><b data-px>${r.price == null ? '-' : fmt(r.price)}</b><span data-chg>${chg(r)}</span>${badge(r)}</a>`;
   const maxAbs = Math.max(1, ...d.sectors.map(x => Math.abs(x.changePct || 0)));

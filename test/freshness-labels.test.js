@@ -37,3 +37,7 @@ test('the trade, chart, scanner and stock pages label prices through the one hel
   // The chart never claims real time for intraday bars it can't vouch for.
   assert.match(fs.readFileSync('public/chart.js', 'utf8'), /freshBadge\(\['1Day', '1Week'\]\.includes\(this\.cfg\.tf\) \|\| !d\.ohlc \? 'close' : 'delayed'/);
 });
+
+test('a market tile without a price shows no freshness label', () => {
+  assert.match(fs.readFileSync('public/pages/trading.js', 'utf8'), /const badge = r => \(r\.price == null \? '' : freshBadge\(r\.freshness, r\.source \|\| ''\)\);/);
+});
