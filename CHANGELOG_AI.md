@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, REV-02B part 2: labels on the paid controls that had none
+
+- The other way round from part 1: server plan checks with no label, so a free member found out only after clicking. Now labelled from public/paid-controls.js (and mapped in test/paid-controls-server.test.js):
+  - Scheduled trades: the "When" picker on the order ticket (Home and #/trade) and on #/schedule shows "Scheduled orders · Unlock with Pro" once a time other than Now is picked (whenHtml({ locked })); nothing changes on load.
+  - Trading by text and phone: a line under "Trading PIN" in Settings.
+  - More than one webhook: the limit card's button on #/signals says "Unlock with Pro".
+- The "10 most-used pages by Admin → Analytics route counts" can't be read from here (the counts are private, on the server), so these were chosen as the busiest pages of the app (the order ticket, Settings, Signals) plus every remaining unlabelled server check. The strategy optimizer has no control of its own on the pages (its check sits inside the backtest route), so there was nothing to label.
+- test/paid-controls.test.js scans app.js, trading.js and signals.js too.
+- Page gate (dashboard, trade, schedule, settings, signals): no disclosure moved. #/trade fails its figures check on unchanged code as well (date-picker days and a countdown that change with today's date); that is FIX-03, next.
+
 ## 2026-11-29: Claude, REV-02B (taken over from Codex), part 1: every paid label has a server check; Pro baskets fixed
 
 - test/paid-controls-server.test.js: each of the 17 labels in public/paid-controls.js is mapped to the code on the server that enforces it (a 402 with that feature, a trimmed free answer, or a plan check), and a new label fails until it is mapped. The Elite labels sit on Elite checks.

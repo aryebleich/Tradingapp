@@ -1,3 +1,4 @@
+import { unlockLabel } from '../paid-controls.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
@@ -578,7 +579,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         <div id="tkCost"></div><div id="tkBear"></div>
         <div class="kv" style="margin-top:12px"><span>Estimated ${st.side === 'buy' ? 'cost' : 'proceeds'}</span><span id="est">-</span>
           ${acct ? `<span>Buying power</span><span>${usd(kind === 'option' ? acct.optionsBuyingPower ?? acct.buyingPower : kind === 'crypto' ? acct.nonMarginableBuyingPower ?? acct.cash : acct.buyingPower)}</span>` : ''}</div>
-        ${kind === 'stock' ? whenHtml() : ''}
+        ${kind === 'stock' ? whenHtml({ locked: H.paid?.() === false ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
         ${st.side === 'buy' && kind === 'stock' ? '<div id="tkCard" class="qcard"></div>' : ''}
         <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button><div class="err" id="tkErr"></div>
       </form>`;

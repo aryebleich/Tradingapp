@@ -1,4 +1,4 @@
-import { accountPlanSuffix } from './paid-controls.js';
+import { accountPlanSuffix, unlockLabel } from './paid-controls.js';
 // Where things are (public/):
 //   app.html, app.js   the app's page and its core: sign-in, menu, page switching, shared helpers
 //   pages/             one file per area of the app (trading, strategies, AI studio, admin, ...)
@@ -1645,7 +1645,7 @@ const ticketHtml = (a, symbol = 'SPY') => `<form class="card ticket" id="ticket"
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
       <label class="check qshort" hidden><input type="checkbox" name="allow_short"> ${state.account === 'paper' ? 'Sell short (practice money: no minimum balance)' : 'Sell short (I do not own it; margin account with $2,000+ needed)'}</label>
       <div id="qGuide"></div><div id="qCost"></div><div id="qBear"></div>
-      ${whenHtml()}
+      ${whenHtml({ locked: isPaid(ME) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades') })}
       <div id="qCard" class="qcard"></div>
       <button id="qPlace">Review order</button> <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>
       ${a.live ? '<p class="warn">This sends a real order with real money.</p>' : ''}
@@ -1947,7 +1947,7 @@ routes.schedule = async view => {
       <label class="brk" hidden>Stop-loss limit (optional)<input name="stopLossLimit" type="number" step="any"></label></div>
     <div class="row"><label>Price condition<select name="condOp"><option value="">None: always run</option><option value="above">Only if the price is above</option><option value="below">Only if the price is below</option></select></label>
       <label id="cpL" hidden>Price level<input name="condPrice" type="number" step="any" min="0"></label></div>
-    ${whenHtml({ repeat: true, kinds: [['at', 'At a date and time'], ['close', 'Before the close'], ['open', 'At the next open'], ['delay', 'After a delay']] })}
+    ${whenHtml({ repeat: true, locked: isPaid(ME) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades'), kinds: [['at', 'At a date and time'], ['close', 'Before the close'], ['open', 'At the next open'], ['delay', 'After a delay']] })}
     <p class="mu" style="font-size:12.5px;margin:4px 0 10px">Times are New York (exchange) time. Weekends and market holidays are skipped; on early-close days the market closes at 1:00 PM. An order that cannot be sent within its window is cancelled, never sent late.</p>
     <p class="mu" id="editing" hidden></p>
     <div class="row"><button id="schGo">Review</button><button type="button" class="ghost" id="schStop" hidden>Stop editing</button></div><div class="err"></div></form>
@@ -2312,7 +2312,7 @@ routes.settings = async view => {
       <p class="mu">${ME.phone ? esc(ME.phone) + (ME.phoneVerified ? ' · verified' : ' · not verified') : 'Not set'}</p>
       <label>Mobile number<input name="phone" placeholder="+17185551234" value="${esc(ME.phone || '')}"></label><button>Send code</button>
       <label>Code<input name="code" inputmode="numeric"></label><button type="button" id="phv">Verify</button><div class="err"></div>
-      <h3>Trading PIN</h3>${pw ? '' : '<p class="mu">Add a password in the Password card first.</p>'}<label>Account password<input type="password" name="pinpw"></label><label>New PIN (4-8 digits)<input name="pin" inputmode="numeric"></label><button type="button" id="pinb">Save PIN</button><div class="err"></div></form>
+      <h3>Trading PIN</h3>${isPaid(ME) ? '' : `<p class="mu small-print">Trading by text and phone: <a href="#/funding">${esc(unlockLabel('Trading by text and phone'))}</a></p>`}${pw ? '' : '<p class="mu">Add a password in the Password card first.</p>'}<label>Account password<input type="password" name="pinpw"></label><label>New PIN (4-8 digits)<input name="pin" inputmode="numeric"></label><button type="button" id="pinb">Save PIN</button><div class="err"></div></form>
     <form class="card" id="taxs"><h2>Taxes</h2><p class="mu" style="margin-top:0">Where you live and roughly what you earn set your tax rates automatically, and they update every January.</p>
       <div id="taxBox"><p class="mu">Loading…</p></div></form>
     <form class="card" id="pw"><h2>${pw ? 'Password' : 'Add a password'}</h2>${ME.google ? '<p class="mu"><span class="pill">Google</span> Sign in with Google is connected.</p>' : ''}${ME.github ? '<p class="mu"><span class="pill">GitHub</span> Sign in with GitHub is connected.</p>' : ''}

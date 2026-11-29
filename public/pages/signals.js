@@ -1,4 +1,4 @@
-import { accountPlanSuffix } from '../paid-controls.js';
+import { accountPlanSuffix, unlockLabel } from '../paid-controls.js';
 // Webhooks page: private URLs that turn TradingView / TrendSpider / Zapier alerts into orders,
 // with sizing and risk rules per webhook, a test sender and the signal log.
 let H; // helpers from app.js
@@ -75,7 +75,7 @@ async function signals(view, q) {
       <p class="mu" style="font-size:12px;margin:6px 0 0">Keep this URL private: anyone who has it can send orders within this webhook's rules. ${h.lastAt ? 'Last signal ' + H.date(h.lastAt) : 'No signals yet'}.</p>
       <div class="row" style="margin-top:12px"><button class="small ghost" data-test>Send test signal</button><a class="small" href="#/signals?edit=${h.id}"><button class="small ghost" type="button">Edit</button></a><button class="small ghost" data-rotate>New URL</button><button class="small ghost danger-t" data-del>Delete</button></div>
     </div>`).join('') || ''}</div>
-  ${hooks.length < limit || editing ? hookForm(editing, paid) : `<div class="card upsellcard"><h2>You are using ${hooks.length} of ${limit} webhook${limit > 1 ? 's' : ''}</h2><p class="mu">${paid ? 'Delete one to create another.' : 'Pro includes 10 webhooks and can send alerts to your Alpaca account.'}</p>${paid ? '' : '<a href="#/funding"><button type="button">See Pro</button></a>'}</div>`}
+  ${hooks.length < limit || editing ? hookForm(editing, paid) : `<div class="card upsellcard"><h2>You are using ${hooks.length} of ${limit} webhook${limit > 1 ? 's' : ''}</h2><p class="mu">${paid ? 'Delete one to create another.' : 'Pro includes 10 webhooks and can send alerts to your Alpaca account.'}</p>${paid ? '' : `<a href="#/funding"><button type="button">${H.esc(unlockLabel('More than one webhook'))}</button></a>`}</div>`}
   <div class="card"><h2>Alert message</h2><p class="mu" style="margin-top:0">In TradingView: create an alert, turn on <b>Webhook URL</b> and paste your URL, then use one of these as the message. Accepted actions are <code>buy</code>, <code>sell</code> and <code>exit</code>; size with <code>quantity</code> or <code>dollars</code>.</p>
     <div class="chips" id="tpls">${Object.keys(TEMPLATES).map((k, i) => `<button type="button" class="${i ? '' : 'on'}" data-t="${H.esc(k)}">${H.esc(k)}</button>`).join('')}</div>
     <pre id="tpl">${H.esc(TEMPLATES['TradingView strategy'])}</pre><button class="small ghost" id="copyTpl">Copy message</button>

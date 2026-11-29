@@ -19,9 +19,11 @@ export const countdown = ms => {
 };
 export const KINDS = [['now', 'Now'], ['at', 'At a date and time'], ['close', 'Before the close'], ['open', 'At the next open'], ['delay', 'After a delay']];
 
-export function whenHtml({ repeat = false, kinds = KINDS } = {}) {
+//   whenHtml({ locked })         locked: a line shown once a time other than Now is picked (a free plan)
+export function whenHtml({ repeat = false, kinds = KINDS, locked = '' } = {}) {
   return `<fieldset class="when"><legend>When</legend>
     <div class="chips when-kinds" role="radiogroup" aria-label="When">${kinds.map(([k, n], i) => `<button type="button" role="radio" data-kind="${k}" aria-checked="${i === 0}" class="${i === 0 ? 'on' : ''}">${n}</button>`).join('')}</div>
+    ${locked ? `<p class="mu small-print when-lock" hidden><a href="#/funding">${esc(locked)}</a></p>` : ''}
     <div class="when-at" hidden>
       <div class="chips when-quick" aria-label="Quick picks"><button type="button" data-q="open930">Market open</button><button type="button" data-q="close30">30 min before close</button><button type="button" data-q="close0">At close</button><button type="button" data-q="nextopen">Next open</button></div>
       <div class="when-pick"><div class="when-date"></div><div class="when-clock"></div></div>
@@ -52,6 +54,7 @@ export function wireWhen(root, { api, order = () => ({}), onChange = () => {} } 
     kind = k;
     box.querySelectorAll('[data-kind]').forEach(b => { const on = b.dataset.kind === k; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
     $('.when-at').hidden = k !== 'at'; $('.when-close').hidden = k !== 'close'; $('.when-delay').hidden = k !== 'delay';
+    const lock = box.querySelector('.when-lock'); if (lock) lock.hidden = k === 'now';
     refresh(); onChange(k);
   };
   box.querySelectorAll('[data-kind]').forEach(b => (b.onclick = () => setKind(b.dataset.kind)));

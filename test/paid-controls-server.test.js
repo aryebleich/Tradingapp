@@ -26,6 +26,9 @@ const SERVER = {
   'Dividend safety scores': ['src/income.js', /if \(!paid\) rows\.forEach\(\(r, i\) => \{ if \(i >= 3 && r\.safety\) \{ r\.safety = null/],
   'Live statistical arbitrage refresh': ['src/statarb.js', /export const LIMITS = \{ free: \{ symbols: \d+, refresh: \d+ \}/],
   'Full premarket and after-hours lists': ['src/scanner.js', /rows: paid \? d\.rows : d\.rows\.slice\(0, 5\)/],
+  'Scheduled trades': ['server.js', /api\.post\('\/schedule', U, needPlan\('Scheduled trades'\)/],
+  'Trading by text and phone': ['server.js', /api\.post\('\/pin', U, needPlan\('Trading by text and phone'\)/],
+  'More than one webhook': ['src/signals.js', /upgrade\('More than one webhook'\)/],
 };
 
 test('every paid control on the pages has a server check (REV-02B)', () => {
