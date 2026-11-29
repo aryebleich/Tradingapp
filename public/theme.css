@@ -1157,6 +1157,8 @@ body.nohelp .pguide, body.nohelp .gl, body.nohelp .onboard, body.nohelp .glpop, 
 .pnlwhy .pw-bar i { display: block; height: 100%; border-radius: 3px; } .pnlwhy .pw-bar i.up { background: var(--gr, #16a34a); } .pnlwhy .pw-bar i.down { background: var(--rd, #dc2626); }
 html[dir="rtl"] .pnlwhy .pw-bar i { margin-inline-start: 0; }
 .pnlwhy .pw-factors p { margin: 0; font-size: 14px; }
+.pnlwhy .pw-holdings { margin: 8px 0; } .pnlwhy .pw-holdings summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.pnlwhy .pw-hl { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 8px; font-size: 14px; } .pnlwhy .pw-hl li { line-height: 1.45; }
 .pnlwhy .pw-news { display: block; font-size: 12.5px; margin-top: 4px; overflow-wrap: anywhere; }
 .pnlwhy .pw-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
 .pnlwhy .pw-note { margin: 6px 0 0; }

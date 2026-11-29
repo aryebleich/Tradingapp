@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, PNL-02: the Home AI box explains each holding's move
+
+- src/pnlwhy.js `holdingLines()`: one line per holding (biggest P&L first, up to 20): how it moved today and why, from the attribution that was already there (market × its beta, its sector's ETF, and what's left): "mostly with the market (S&P 500 +1.00%)", "mostly with Energy stocks", its own news headline with the source and link when the stock moved on its own, or plainly "no headline about it was found, so the reason isn't known". The parts add up to the holding's P&L.
+- News is now fetched for every holding (up to 20), not only the six biggest movers, plus the day's general market headlines. The AI summary gets each holding's line and the market headlines too.
+- public/pages/pnlwhy.js: "Each holding (n)" and "The market today", folded under the factors, so the card's height and the disclosures below don't change until opened.
+- test/pnl-holdings.test.js. Page gate on Home: only the new line's figures were added (a +$100 holding at +10.00%); the baseline was re-measured with that note.
+
 ## 2026-11-29: Claude, PAPER-02: every advanced algorithm and AI strategy on paper for everyone
 
 - The owner's item 7: on the practice account, the free plan now runs what was paid-only. Paid plans change limits and real money only.
