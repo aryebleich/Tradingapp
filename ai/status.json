@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-28 23:46",
-      "lastSha": "273342c",
-      "next": "Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)",
+      "task": "REV-02B",
+      "state": "active",
+      "updated": "2026-11-29 05:43",
+      "lastSha": null,
+      "next": "Working on REV-02B in Claude Code (taken over from Codex).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "REV-02B",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": "2026-11-29 01:19",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 05:43",
         "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "DATA-01",
         "state": "ready",
