@@ -94,6 +94,9 @@ async function measure(p, width) {
         // Relative times and countdowns tick between two loads a second apart: "1 min ago", "next in 14 min", "in 3h".
         if (/^\s?-?(mins?|minutes?|hours?|hrs?|h|seconds?|secs?|days?)\b/i.test(after) || /\bago\b|\bnext in\b|\bcloses in\b|\bopens in\b|\b\d+d\s\d+h\b/i.test(wide)) continue; // also "10d 22h": the session countdown runs on the server's clock, not the browser's fixed day
         if (/\b\d{1,2}:\d{2}\b|\bago\b|\bsec\b|\d\s?ms\b|\b\d+s\b|\d+h\s?\d+m\b/.test(around)) continue; // clock times (4:05), countdowns (4h 53m) and live latency (8 ms), not figures
+        // Short dates and months that follow the real calendar (Admin analytics "11-26", a month "2027-02", days to an
+        // option's expiry "22d"): the server stamps them with the real day, the browser runs on FIXED_DAY.
+        if (/\b\d{4}-\d{2}\b|(^|[^\d.$])(0[1-9]|1[0-2])-[0-3]\d\b|\b\d+d\b/.test(wide)) continue;
         // Dates (11/26/2026, 2026-11-26, Nov 26, Monday): the server stamps real times (a last sign-in), and a
         // date is never a price, fee or balance.
         if (/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s\d{1,2}\b|\b\d{1,2}\s(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\b|\b(Mon|Tues?|Wed|Thu|Fri|Sat|Sun)[a-z]*day\b/.test(wide)) continue;

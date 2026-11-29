@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, SWEEP-01 part 1: the page gate across all 90 pages
+
+- Ran test/layout/gate.sh on every page at 4 widths. No disclosure moved, no new accessibility violation, no sideways scroll. Flagged were only numbers that follow the real calendar (the gate's browser runs on a fixed day, the server on the real one) and today's own changes:
+  - test/layout/run.mjs: short dates and months (Admin analytics "11-26", a month "2027-02") and days to an option's expiry ("22d") aren't counted as figures; public/pages/optionsdesk.js: the expiry chips carry data-no-fig, so their changing dates don't read as removed controls.
+  - Re-measured with that note: dashboard and schedule (the date picker, FIX-03), admin-readme (the bug list fixed this morning), admin-analytics, business, options. Gate on those six: PASS.
+
 ## 2026-11-29: Claude, the owner's 13 items on the board; FIX-04: one symbol per market tile
 
 - AI_HANDOFF.md: the owner's 13 items as queue rows, ranked: bugs first (FIX-04, SWEEP-01, QA-03), then the owner's tools (ALP-02, ASK-01, README-02), then PAPER-02, PNL-02, MOVE-01, UX-01, AITOOLS-01, HOME-02, INVEST-01 and DEVICE-01. Anything needing legal review (card hardware, money transmission, funds, futures beyond paper, IRA) is marked needs-legal-review: research and a switched-off prototype only.
