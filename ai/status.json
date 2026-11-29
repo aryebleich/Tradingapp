@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-29 18:55",
-      "lastSha": "2066092",
-      "next": "PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js)",
+      "task": "PNL-02",
+      "state": "active",
+      "updated": "2026-11-29 23:37",
+      "lastSha": null,
+      "next": "Working on PNL-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "PNL-02",
+        "state": "active",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 23:37",
+        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -61,15 +71,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
-      },
-      {
-        "id": "PNL-02",
-        "state": "ready",
-        "priority": 4,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
       },
       {
         "id": "MOVE-01",
