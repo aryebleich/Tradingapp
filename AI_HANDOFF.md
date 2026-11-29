@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| REV-02B | Codex | ready | ai/task-rev-02b | 2026-11-28 20:08 UTC | Any assistant: take REV-02B again from ai/task-rev-02b |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -26,8 +27,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-11-28 18:42 | 3744008 | Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05. | — |
-| Codex | REV-02B | active | 2026-11-28 20:07 | b6b757f | Working on REV-02B in GitHub Actions (run 46184725405). | — |
+| Claude | — | idle | 2026-11-28 23:46 | 273342c | Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01) | — |
+| Codex | REV-02B | active | 2026-11-29 01:19 | 59e6eb4 | Working on REV-02B in GitHub Actions (run 46210587885). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -36,7 +37,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| REV-02B | active | 2 | Codex | Codex | 2026-11-28 20:07 | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
+| REV-02B | active | 2 | Codex | Codex | 2026-11-29 01:19 | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
 | DATA-01 | ready | 3 | Codex | — | — | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -45,7 +46,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CI-01 | ready | 5 | Codex | — | — | Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main. |
 | SCAN-02 | ready | 6 | Codex | — | — | Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md. |
 | TRUST-02 | ready | 7 | Claude | — | — | Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide "Require two-factor sign-in" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests. |
-| JRN-01 | ready | 8 | Codex | — | — | Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md. |
 | AI-01 | ready | 8 | Claude | — | — | Phase B. AI usage and caps in Admin: spend and tokens per day and month per provider, a monthly cap per provider ($0 default for per-use billing), and calls stop at the cap with a clear reason. Done when the tests with mocks pass. |
 | PAGES-01 | ready | 8 | Codex | — | — | The GitHub Pages deploy fails with "No artifacts named github-pages". Done when a Pages run is green. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -72,6 +72,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| JRN-01 | done | 8 | Codex | Claude | 2026-11-28 23:46 | Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md. |
 | ALERT-01 | done | 7 | Codex | Claude | 2026-11-28 18:42 | Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md. |
 | FIX-01 | done | 1 | Codex | Claude | 2026-11-28 13:43 | The page gate's homepage FAQ answers at 1440 px are sometimes read as "no longer visible" (seen twice, passes on rerun). Done when the gate waits for the FAQ to settle and three runs in a row pass. See docs/FEATURE_REGISTRY.md. |
 | FEAT-02 | done | 10 | Claude | Claude | 2026-11-27 23:48 | Insider Form 4 tracker (S-11 + I-04), from docs/research/insider-congressional.md: market buys list, cluster filter, per-symbol strip, EDGAR links, lag and not-advice copy, Plus alerts optional. Done when pages and tests are on main and registry rows are updated. |
@@ -117,6 +118,20 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-28 23:46 UTC · Claude · JRN-01 · done
+- **Last SHA:** 273342c
+- **Changed:** src/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done
+- **Checks:** npm test 667 pass, clean-check clean, page gate app/insights PASS (the By hour table first pushed the what-if disclosure 148px down at 390px, so it moved to its own card below it)
+- **Blockers:** none
+- **Next action:** Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)
+
+### 2026-11-28 20:08 UTC · Codex · REV-02B · ready
+- **Last SHA:** 75f3dd5
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** the run failed (run 46184725405)
+- **Next action:** Any assistant: take REV-02B again from ai/task-rev-02b
 
 ### 2026-11-28 18:42 UTC · Claude · ALERT-01 · done
 - **Last SHA:** 3744008

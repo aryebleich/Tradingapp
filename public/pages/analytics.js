@@ -62,7 +62,9 @@ async function insights(view, q) {
       ${d.bySource.map(r => `<tr><td>${H.esc(r.source)}</td><td>${r.trades}</td><td>${r.winRate}%</td><td class="${H.cls(r.pnl)}">${H.money(r.pnl)}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">No closed trades yet</td></tr>'}</table></div>
       <h3 style="margin-top:16px">By weekday</h3><div class="tablewrap"><table><tr><th>Day</th><th>Trades</th><th>Win rate</th><th>P/L</th></tr>${s.byWeekday.map(r => `<tr><td>${H.esc(r.key)}</td><td>${r.trades}</td><td>${r.winRate}%</td><td class="${H.cls(r.pnl)}">${H.money(r.pnl)}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">-</td></tr>'}</table></div></div>
   </div>
-  <div class="card"><h2>What if the market moves?</h2><p class="mu">Profit or loss on today's holdings if every position moved by the same percentage.</p><canvas class="chart" id="wiCh" style="height:200px"></canvas></div>`;
+  <div class="card"><h2>What if the market moves?</h2><p class="mu">Profit or loss on today's holdings if every position moved by the same percentage.</p><canvas class="chart" id="wiCh" style="height:200px"></canvas></div>
+  <div class="card"><h2>By hour opened (New York)</h2><div class="tablewrap"><table><tr><th>Hour</th><th>Trades</th><th>Win rate</th><th>P/L</th></tr>${(s.byHour || []).map(r => `<tr><td>${H.esc(r.key)}</td><td>${r.trades}</td><td>${r.winRate}%</td><td class="${H.cls(r.pnl)}">${H.money(r.pnl)}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">-</td></tr>'}</table></div>
+      <p class="mu small-print">A few trades in an hour or a day say little; look for patterns over many trades.</p></div>`;
   H.drawChart(H.$('#twrCh', view), d.twr.series.map(x => 100 + x.twr), { base: 100, unit: '' });
   bars(H.$('#symCh', view), d.bySymbol.slice(0, 12).map(r => ({ k: r.symbol, v: r.total })));
   bars(H.$('#wiCh', view), d.whatIf.map(r => ({ k: (r.move > 0 ? '+' : '') + r.move + '%', v: r.pnl })));
@@ -76,14 +78,16 @@ async function journal(view, head, account) {
     <div class="tablewrap"><table id="jt"><tr><th>Closed</th><th>Symbol</th><th>Qty</th><th>Entry → exit</th><th>P/L</th><th>Held</th><th>Opened by</th><th>Notes</th></tr>
     ${d.trips.map(t => `<tr data-f="${t.exitFill}" data-text="${H.esc(`${t.symbol} ${t.tags} ${t.note} ${t.source}`.toLowerCase())}"><td>${H.date(t.closedAt)}</td><td>${H.esc(t.symbol)}</td><td>${+t.qty}</td><td>${H.money(t.entry)} → ${H.money(t.exit)}</td>
       <td class="${H.cls(t.pnl)}">${H.money(t.pnl)} <span class="small-print">${pc(t.pnlPct)}</span></td><td>${t.holdDays < 1 ? Math.round(t.holdDays * 24) + ' h' : t.holdDays + ' d'}</td><td>${H.esc(t.source)}</td>
-      <td class="jn"><input class="note" value="${H.esc(t.note)}" placeholder="What happened?" aria-label="Note"><input class="tags" value="${H.esc(t.tags)}" placeholder="tags, comma separated" aria-label="Tags"></td></tr>`).join('') || '<tr><td colspan="8" class="mu">No closed trades yet. Trades appear here automatically.</td></tr>'}
-    </table></div><div class="err" id="jErr"></div></div>`;
+      <td class="jn"><input class="note" value="${H.esc(t.note)}" placeholder="What happened?" aria-label="Note"><input class="tags" value="${H.esc(t.tags)}" placeholder="tags, comma separated" aria-label="Tags">
+        <select class="mood" aria-label="How you felt"><option value="">Mood</option>${(d.moods || []).map(m => `<option value="${m}" ${t.mood === m ? 'selected' : ''}>${m === 'fomo' ? 'FOMO' : m}</option>`).join('')}</select><input class="plan" value="${H.esc(t.plan || '')}" placeholder="The plan (entry, stop, target)" aria-label="Plan"></td></tr>`).join('') || '<tr><td colspan="8" class="mu">No closed trades yet. Trades appear here automatically.</td></tr>'}
+    </table></div><div class="err" id="jErr"></div><p class="mu small-print">Your notes, moods and plans are private to you.</p></div>
+    ${d.stats?.byMood?.length ? `<div class="card"><h2>By mood</h2><div class="tablewrap" tabindex="0" role="region" aria-label="By mood"><table><tr><th>Mood</th><th>Trades</th><th>Win rate</th><th>P/L</th></tr>${d.stats.byMood.map(r => `<tr><td>${H.esc(r.key === 'fomo' ? 'FOMO' : r.key)}</td><td>${r.trades}</td><td>${r.winRate}%</td><td class="${H.cls(r.pnl)}">${H.money(r.pnl)}</td></tr>`).join('')}</table></div><p class="mu small-print">From the moods you noted on closed trades.</p></div>` : ''}`;
   wireTabs(view, 'insights', '&account=' + encodeURIComponent(account));
   H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=journal&account=${e.target.value}`);
   H.$('#jFind', view).oninput = e => { const s = e.target.value.trim().toLowerCase(); H.$$('#jt tr[data-f]', view).forEach(tr => (tr.hidden = !!s && !tr.dataset.text.includes(s))); };
-  H.$$('#jt tr[data-f] input', view).forEach(i => (i.onchange = async () => {
+  H.$$('#jt tr[data-f] input, #jt tr[data-f] select', view).forEach(i => (i.onchange = async () => {
     const tr = i.closest('tr');
-    try { await H.api('/insights/journal/' + tr.dataset.f, { method: 'PUT', body: { note: H.$('.note', tr).value, tags: H.$('.tags', tr).value } }); i.classList.add('saved'); setTimeout(() => i.classList.remove('saved'), 1200); }
+    try { await H.api('/insights/journal/' + tr.dataset.f, { method: 'PUT', body: { note: H.$('.note', tr).value, tags: H.$('.tags', tr).value, mood: H.$('.mood', tr).value, plan: H.$('.plan', tr).value } }); i.classList.add('saved'); setTimeout(() => i.classList.remove('saved'), 1200); }
     catch (e) { H.$('#jErr', view).textContent = e.message; }
   }));
 }
