@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-29 13:49",
-      "lastSha": "e5771d1",
-      "next": "CHART-01: linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account (first ready row by priority)",
+      "task": "FIX-04",
+      "state": "active",
+      "updated": "2026-11-29 17:23",
+      "lastSha": null,
+      "next": "Working on FIX-04 in Claude Code.",
       "reset": null
     },
     {
@@ -32,9 +32,73 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "FIX-04",
+        "state": "active",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 17:23",
+        "task": "Owner item 8. The market overview on #/trade shows a symbol twice when it has no separate name (\"SPY SPY\"). Done when each tile shows the symbol once, with a test."
+      }
+    ],
     "paused": [],
     "ready": [
+      {
+        "id": "SWEEP-01",
+        "state": "ready",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 12. Full error and bug sweep (beta: no sign-off needed): server errors in the logs and tests, console errors on every page, broken buttons. Each bug found is fixed and pushed with a test. Done when a sweep finds none left."
+      },
+      {
+        "id": "QA-03",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken."
+      },
+      {
+        "id": "ALP-02",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 11. Clean up the Alpaca integration (one place for connect, status and help), and a \"Contact Alpaca\" button in black on Alpaca yellow with an Alpaca mark. Done when the Alpaca pages share one connect flow and the button is in, with tests."
+      },
+      {
+        "id": "ASK-01",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 1. Admin \"Ask AI\" box: the owner types upgrade requests in plain English; each is saved, exported to ai/requests.md (no private data) for every assistant to read at each push, and each request shows its status (new, queued as <ID>, in progress, done). Done when the box, the file and its test are in."
+      },
+      {
+        "id": "README-02",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 4. The private README (Admin → README): a short \"Active work\" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates."
+      },
+      {
+        "id": "PAPER-02",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -54,6 +118,24 @@
         "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
       },
       {
+        "id": "PNL-02",
+        "state": "ready",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
+      },
+      {
+        "id": "MOVE-01",
+        "state": "ready",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests."
+      },
+      {
         "id": "HOTKEY-01",
         "state": "ready",
         "priority": 4,
@@ -61,6 +143,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "UX-01",
+        "state": "ready",
+        "priority": 5,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
       },
       {
         "id": "RES-04",
@@ -81,6 +172,15 @@
         "task": "Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main."
       },
       {
+        "id": "AITOOLS-01",
+        "state": "ready",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live."
+      },
+      {
         "id": "SCAN-02",
         "state": "ready",
         "priority": 6,
@@ -90,6 +190,15 @@
         "task": "Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md."
       },
       {
+        "id": "HOME-02",
+        "state": "ready",
+        "priority": 7,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper."
+      },
+      {
         "id": "TRUST-02",
         "state": "ready",
         "priority": 7,
@@ -97,6 +206,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide \"Require two-factor sign-in\" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests."
+      },
+      {
+        "id": "INVEST-01",
+        "state": "ready",
+        "priority": 8,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy."
       },
       {
         "id": "AI-01",
@@ -115,6 +233,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "The GitHub Pages deploy fails with \"No artifacts named github-pages\". Done when a Pages run is green."
+      },
+      {
+        "id": "DEVICE-01",
+        "state": "ready",
+        "priority": 9,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item 2. Trading device, needs-legal-review (card and payment hardware, money transmission): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live."
       },
       {
         "id": "RES-05",
