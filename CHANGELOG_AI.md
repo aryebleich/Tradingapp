@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, REV-02B (taken over from Codex), part 1: every paid label has a server check; Pro baskets fixed
+
+- test/paid-controls-server.test.js: each of the 17 labels in public/paid-controls.js is mapped to the code on the server that enforces it (a 402 with that feature, a trimmed free answer, or a plan check), and a new label fails until it is mapped. The Elite labels sit on Elite checks.
+- Bug found by that test: src/statarb.js gave Pro baskets 15 stocks while the free plan got 30 (the free limits were raised for "algorithms for all" on 2026-11-15, Pro was left behind). Pro now holds 30 like free and Elite; no plan lost anything. The test checks every paid plan gets at least the free limits.
+- Codex's two loop runs on REV-02B did no work; the cause was the loop bug fixed in FIX-02.
+
 ## 2026-11-29: Claude, BUG-003: practice margin room is read inside the fill's transaction
 
 - src/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
