@@ -320,6 +320,9 @@ app.get('/internal/ai-loop/budget', internalAuth, async (req, res) => res.json((
 app.post('/internal/ai-loop/run', express.json(), internalAuth, async (req, res) => {
   try { res.json(await (await import('./src/ai-loop.js')).recordRun(req.body || {})); } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
 });
+// The owner's "Ask AI" requests for the ai-requests workflow (src/ai-requests.js): the list, and the statuses back.
+app.get('/internal/ai-requests', internalAuth, async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ requests: (await Q.listRequests()).map(r => ({ id: r.id, text: r.text, at: r.at })) }); });
+app.post('/internal/ai-requests/status', express.json({ limit: '200kb' }), internalAuth, async (req, res) => { try { res.json(await (await import('./src/ai-requests.js')).applyStatuses(req.body?.statuses)); } catch (e) { res.status(500).json({ error: 'could not save the statuses' }); } });
 app.post('/internal/standby', express.json(), internalAuth, async (req, res) => {
   const on = req.body?.on !== false;
   if (on) process.env.STANDBY = '1'; else delete process.env.STANDBY;
@@ -1379,6 +1382,11 @@ api.get('/insiders', U, wrap(async (req, res) => {
   res.json(await I.marketList({ code: q.code || 'P', minValue: +q.minValue || 0, role: String(q.role || '').slice(0, 30), cluster: q.cluster === '1', days: Math.min(90, Math.max(1, +q.days || 30)) }));
 }));
 api.get('/insiders/:symbol', U, wrap(async (req, res) => res.json(await (await import('./src/insiders.js')).forSymbol(req.params.symbol))));
+// The owner's "Ask AI" box (src/ai-requests.js, ASK-01): Admin saves requests; the ai-requests workflow
+// publishes them to ai/requests.md with CRON_SECRET and sends back the statuses the assistants set there.
+api.get('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ requests: await Q.listRequests(), statuses: Q.STATUSES }); }));
+api.post('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ request: await Q.addRequest(req.body?.text), requests: await Q.listRequests() }); }));
+
 // --- billing, funding, fees ---
 api.post('/billing/checkout', U, wrap(async (req, res) => {
   if (!Object.hasOwn(PLANS, req.body.plan) || req.body.plan === 'free') throw new Error('Pick a paid plan');

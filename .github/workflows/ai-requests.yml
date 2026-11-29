@@ -1,0 +1,39 @@
+name: AI requests
+# The owner's "Ask AI" box (Admin → AI team, ASK-01): brings new requests from the server into
+# ai/requests.md, which every assistant reads at the start of each session, and sends the statuses they
+# wrote there back to Admin. Uses the same CRON_SECRET as the other server checks; the file is public, so
+# the server scrubs emails, phone numbers and key-like strings before it saves a request.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  push:
+    branches: [main]
+    paths: ['ai/requests.md']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ai-requests
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: main }
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .node-version, check-latest: true }
+      - name: Bring the requests in and send the statuses back
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          case "${APP_URL:-}" in https://*brightolio.com*) ;; *) export APP_URL="https://app.brightolio.com";; esac
+          node scripts/ai-requests.mjs sync
+      - name: Commit the file when it changed
+        run: |
+          if git diff --quiet -- ai/requests.md; then echo "ai/requests.md is up to date"; exit 0; fi
+          git -c user.name="ai-requests" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "handoff: new owner requests in ai/requests.md" -- ai/requests.md
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          echo "::warning::could not push ai/requests.md (main moved); the next run brings the requests in"

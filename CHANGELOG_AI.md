@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, ASK-01: the owner's "Ask AI" box in Admin
+
+- Admin → AI team → Ask AI: the owner types an upgrade request in plain English; the list below shows each one's ID, status (new, queued, in progress, done, declined), the board row it became and the assistant's note.
+- src/ai-requests.js (the owner_requests table, Admin GET/POST /api/admin/ai-requests) and src/ai-requests-file.js (no database: scrubbing and reading and writing the file). The repository is public, so emails, phone numbers and key-like strings are blanked before a request is saved, and the box says the text is published.
+- ai/requests.md: the file every assistant reads at the start of each session (AGENTS.md step 1 and the three web prompts now say so). The assistants queue each new request and set its heading, e.g. `### R-3 · queued · UX-02`.
+- .github/workflows/ai-requests.yml (hourly, on a change to the file, or by hand) with scripts/ai-requests.mjs: GET /internal/ai-requests with the existing CRON_SECRET, merge into ai/requests.md (the assistants' statuses win), commit, and POST the statuses back to /internal/ai-requests/status. No new secret; nothing prints it. Checked with a YAML parse and bash -n (actionlint isn't available here).
+- test/ai-requests.test.js: scrubbing, the merge keeping an assistant's status, Admin only, the internal routes need the secret, and a full round trip against the test server.
+
 ## 2026-11-29: Claude, ALP-02: Alpaca shown one way, and a "Contact Alpaca" button
 
 - public/alpaca-ui.js: the Alpaca mark, `alpacaButton(label, href)` (black on Alpaca yellow, theme.css .alpbtn) and `contactAlpacaButton()` to Alpaca's support (alpaca.markets/support, a new tab, said to screen readers). The pages had three copies of the mark; now one.

@@ -38,6 +38,7 @@ Grok normally doesn't push code. It writes its result as a research note or a re
 1. **Catch up.**
    - Run `git fetch origin main` and `git pull --ff-only origin main`.
    - Read AI_HANDOFF.md (Assistants, Queue, the newest Hand-offs), the newest sections of [CHANGELOG_AI.md](CHANGELOG_AI.md) and `git log --oneline -15`.
+   - Read [ai/requests.md](ai/requests.md): the owner's requests from Admin → AI team → Ask AI. Queue each `new` one as a row (or say why not) and change its heading to the status and the row's ID, for example `### R-3 · queued · UX-02`, with a `- Note:` line. Keep the status current as the row moves (in progress, done). The statuses go back to Admin every hour.
    - Read the other assistants' latest commits before starting, so nothing is done twice.
    - If the board and the commits disagree, trust the commits and fix the board first.
 2. **Claim one task.**

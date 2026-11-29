@@ -232,12 +232,26 @@ async function questionsCard(view) {
 async function agentsPage(view) {
   await codingAgentsPage(view);
   const at = H.$('.admintabs', view); if (!at) return;
-  at.insertAdjacentHTML('afterend', '<div id="aiWork"></div><div id="aiTeam"></div>');
+  at.insertAdjacentHTML('afterend', '<div id="askAi"></div><div id="aiWork"></div><div id="aiTeam"></div>');
+  await askCard(H.$('#askAi', view)).catch(() => {});
   await workCard(H.$('#aiWork', view)).catch(() => {});
   await teamCard(H.$('#aiTeam', view));
   // The Chat job: shown only when the server says this admin may use it.
   const st = await fetch('/api/admin/aichat/status', { headers: { 'X-Requested-With': 'qp' } }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   if (st) H.$('#aiTeam', view).insertAdjacentHTML('afterbegin', '<div class="card"><h2>Chat</h2><p class="mu" style="margin-top:0">A normal conversation with the AI team\'s model: replies stream as they are written, with the model\'s thinking shown separately.</p><a href="#/admin-aichat"><button type="button" tabindex="-1">Open chat</button></a></div>');
+}
+// ---------- Admin → AI team → Ask AI (ASK-01): the owner's upgrade requests, and where each stands ----------
+const ASK_PILL = { new: '', queued: 'warn', 'in progress': 'warn', done: 'pos', declined: 'neg' };
+async function askCard(el) {
+  const d = await H.api('/admin/ai-requests');
+  const rows = d.requests.map(r => `<tr><td data-no-tr>R-${r.id}</td><td>${H.esc(r.text)}${r.note ? `<div class="mu small-print">${H.esc(r.note)}</div>` : ''}</td><td><span class="pill ${ASK_PILL[r.status] || ''}">${H.esc(r.status)}</span>${r.task ? ` <b data-no-tr>${H.esc(r.task)}</b>` : ''}</td><td>${H.date(r.at)}</td></tr>`).join('');
+  el.innerHTML = `<form class="card" id="askF"><h2>Ask AI</h2>
+    <p class="mu" style="margin-top:0">Describe an upgrade in plain English. Every assistant (Claude, Codex, Grok) reads these requests at the start of each session, queues them on the board and marks where each stands here.</p>
+    <label>Your request<textarea name="text" rows="3" maxlength="2000" required placeholder="For example: add a sector filter to the scanner"></textarea></label>
+    <p class="mu small-print">The requests are published in the public repository (ai/requests.md) so the assistants can read them. Emails, phone numbers and key-like text are removed before saving; don't write anything private.</p>
+    <button>Send to the AI team</button><div class="err"></div>
+    ${rows ? `<div class="tablewrap" style="margin-top:12px"><table><tr><th>ID</th><th>Request</th><th>Status</th><th>Sent</th></tr>${rows}</table></div>` : '<p class="mu">No requests yet.</p>'}</form>`;
+  H.act(H.$('#askF button', el), async () => { await H.api('/admin/ai-requests', { body: { text: H.$('#askF [name=text]', el).value } }); await askCard(el); return 'Saved. It reaches the assistants within the hour.'; });
 }
 // ---------- Admin → AI team → Work status: Claude, Codex and Grok on the shared board ----------
 // Read from ai/status.json (generated from AI_HANDOFF.md, deployed with the code), plus the caps and

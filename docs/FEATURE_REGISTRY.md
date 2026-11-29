@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 287 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 288 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 287 features.
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 10 | 7 | 1 |
-| **All** | **123** | **114** | **50** |
+| 19. Security and infrastructure | 11 | 7 | 1 |
+| **All** | **124** | **114** | **50** |
 
 ### The 20 biggest gaps
 
@@ -446,6 +446,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | SEC-16 | Market data licensing and access controls | partial | data delay by plan (src/aiplans.js: end of day, 15-minute delay, real time); public/fresh.js labels every delayed or end-of-day price with its source (test/freshness-labels.test.js) | A source-by-source license table (see Data sources, OWN-06) | Security | Free | licensed | 4/2 |
 | SEC-17 | Subscription and billing management | done | src/fees.js, src/prices.js (Admin → Prices, #/admin-prices), src/stripe-client.js, #/funding (Stripe test mode) | Live billing waits for the owner; every price is entered by the owner | Security | Free | — | 5/2 |
 | SEC-18 | Customer support administration | done | Admin → Support inbox (#/admin-support) | — | Security | Free | — | 4/1 |
+| SEC-19 | Owner requests to the AI team (Ask AI) | done | src/ai-requests.js, src/ai-requests-file.js, Admin → AI team → Ask AI (#/admin-agents), ai/requests.md, .github/workflows/ai-requests.yml | — | Security | Free | — | 4/2 |
 
 ## Data sources and their terms
 

@@ -18,6 +18,7 @@ You normally don't write app code. Your result is a research note or a review th
 **1. Read the current state first.** Use your GitHub connection to the repo when you have one; otherwise the public raw links:
 - Board (who is on what, the queue, the hand-offs, the "Owner later" items): https://raw.githubusercontent.com/aryebleich/Tradingapp/main/AI_HANDOFF.md
 - The same in JSON: https://raw.githubusercontent.com/aryebleich/Tradingapp/main/ai/status.json
+- The owner's requests from Admin (each with its status): https://raw.githubusercontent.com/aryebleich/Tradingapp/main/ai/requests.md
 - The rules, which always win over this prompt: https://raw.githubusercontent.com/aryebleich/Tradingapp/main/AGENTS.md
 
 Read the newest hand-off's **Next action**. If it is addressed to Grok, that is your task. Otherwise take the first `ready` row suggested for Grok, such as RES-01 or RES-02. If none is ready, review the most recent work and say what would earn the most trust or revenue next. An `active` row belongs to its assistant for 3 hours after its last update.
