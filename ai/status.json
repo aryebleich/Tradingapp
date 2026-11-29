@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "README-02",
-      "state": "active",
-      "updated": "2026-11-29 18:22",
-      "lastSha": null,
-      "next": "Working on README-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-29 18:36",
+      "lastSha": "b492c1f",
+      "next": "PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "README-02",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-29 18:22",
-        "task": "Owner item 4. The private README (Admin → README): a short \"Active work\" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -430,6 +420,15 @@
     ],
     "done": [
       {
+        "id": "README-02",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 18:36",
+        "task": "Owner item 4. The private README (Admin → README): a short \"Active work\" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates."
+      },
+      {
         "id": "ASK-01",
         "state": "done",
         "priority": 2,
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 18:36 UTC",
+      "assistant": "Claude",
+      "task": "README-02",
+      "state": "done",
+      "last_sha": "b492c1f",
+      "changed": "src/readme-auto.js boardSections (Active work; Admin setup ranked by OWNER_RANK), merged after the checklist at every read and start; owner.js marks them data-no-fig; batch7 test expects the new order",
+      "checks": "npm test 690 pass 0 fail 0 cancelled; clean-check; gate Admin → README PASS after a noted re-measure",
+      "blockers": "none",
+      "next_action": "PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse"
+    },
+    {
       "at": "2026-11-29 18:22 UTC",
       "assistant": "Claude",
       "task": "ASK-01",
@@ -876,17 +886,6 @@
       "checks": "see the run",
       "blockers": "the run failed (run 46210587885)",
       "next_action": "Any assistant: take REV-02B again from ai/task-rev-02b"
-    },
-    {
-      "at": "2026-11-28 23:46 UTC",
-      "assistant": "Claude",
-      "task": "JRN-01",
-      "state": "done",
-      "last_sha": "273342c",
-      "changed": "src/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done",
-      "checks": "npm test 667 pass, clean-check clean, page gate app/insights PASS (the By hour table first pushed the what-if disclosure 148px down at 390px, so it moved to its own card below it)",
-      "blockers": "none",
-      "next_action": "Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)"
     }
   ]
 }
