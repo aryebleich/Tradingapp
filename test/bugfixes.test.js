@@ -84,8 +84,10 @@ test('BUG-002: account data is kept only for this browser session (sessionStorag
   assert.doesNotMatch(src, /localStorage\.(set|get)Item\(KEEP_KEY/);
   assert.match(src, /sessionStorage\.setItem\(KEEP_KEY/);
 });
-test('BUG-003 (review required): practice margin room is worked out outside the fill transaction', { todo: 'Review: margin logic' }, () => {
-  assert.doesNotMatch(read('src/brokers.js'), /const marginRoom = margin \? await accountSummary/);
+test('BUG-003: practice margin room is worked out inside the fill transaction (test/margin-race.test.js)', () => {
+  const s = read('src/brokers.js');
+  assert.doesNotMatch(s, /const marginRoom = margin \? await accountSummary/);
+  assert.match(s, /const marginRoom = margin \? await roomIn\(t\.all, a\.cash\)/);
 });
 test('BUG-004: an early P/L refresh is charged only after the analysis succeeds', () => {
   const s = read('src/pnlwhy.js');

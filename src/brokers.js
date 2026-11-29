@@ -162,8 +162,8 @@ export async function accountSummary(userId, account) {
 // Records a fill and updates the average-cost position inside one transaction. `check` runs first
 // in the same transaction, so two simultaneous paper orders cannot both spend the same cash.
 export async function recordFill(userId, account, symbol, side, qty, price, source, { brokerId = null, check, at = now(), expected = null, signalAt = null } = {}) {
-  await tx(async ({ one, run }) => {
-    if (check) await check(one);
+  await tx(async ({ one, all, run }) => {
+    if (check) await check(one, { one, all });
     if (brokerId && await one('SELECT id FROM fills WHERE broker_order_id = ?', brokerId)) return;
     // An order placed by an automation left its expected price and real source behind.
     const intent = brokerId ? await one('SELECT expected_price, signal_at, source FROM order_intents WHERE broker_order_id = ?', brokerId) : null;
@@ -377,10 +377,17 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   if (!(qty > 0)) throw new Error('Amount is too small');
   const margin = await marginOn(userId, 'paper');
   // With margin on, buying power is Reg T: everything held may be up to twice the equity.
-  const marginRoom = margin ? await accountSummary(userId, 'paper').then(s => Math.max(0, 2 * s.equity - s.positions.reduce((t, x) => t + Math.abs(x.value), 0))) : 0;
-  await recordFill(userId, 'paper', symbol, side, qty, price, source, { expected, signalAt, check: async one => {
+  // The prices come first (a network call); the cash and holdings are read again inside the fill's transaction,
+  // so two orders at once can't both use the same margin room (BUG-003). A holding opened meanwhile counts at its cost.
+  const marks = margin ? new Map((await accountSummary(userId, 'paper')).positions.map(x => [x.symbol, x.price])).set(symbol, price) : null;
+  const roomIn = async (all, cash) => {
+    const vals = (await all("SELECT symbol, qty, avg_price FROM positions WHERE user_id = ? AND account = 'paper' AND qty != 0", userId)).map(r => r.qty * (marks.get(r.symbol) ?? r.avg_price));
+    return Math.max(0, 2 * (cash + vals.reduce((t, v) => t + v, 0)) - vals.reduce((t, v) => t + Math.abs(v), 0));
+  };
+  await recordFill(userId, 'paper', symbol, side, qty, price, source, { expected, signalAt, check: async (one, t) => {
     if (side === 'buy') {
       const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
+      const marginRoom = margin ? await roomIn(t.all, a.cash) : 0;
       if (qty * price > Math.max(a.cash, margin ? marginRoom : 0) + 1e-6) throw new Error(margin ? `Not enough buying power ($${Math.max(a.cash, marginRoom).toFixed(2)} with margin)` : `Not enough paper cash ($${a.cash.toFixed(2)}). Switch on margin for this account to borrow.`);
     } else {
       const p = await one("SELECT qty FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, symbol);

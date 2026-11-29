@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, BUG-003: practice margin room is read inside the fill's transaction
+
+- src/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
+- test/margin-race.test.js: two margin buys sent together that each fit alone: one fills, the other is refused for buying power, and one alone still fits. Honest note: on the old code this test also passed (the second order happened to read after the first fill), so it checks the behaviour, not the interleaving; test/bugfixes.test.js checks the room is read inside the transaction.
+- All three bugs the audit held back (BUG-003, 004, 005) are fixed; their Admin questions (src/questions.js) are answered by these commits.
+
 ## 2026-11-29: Claude, BUG-004: an early P/L refresh is charged only after it works
 
 - src/pnlwhy.js: the early refresh of the Home P/L analysis took its credits before the analysis ran, so a failed analysis still cost credits. The balance is now checked first (too few credits says so before any work), and the credits are taken only after the analysis has worked. Of the audit's options ("charge only after success", "refund on failure", "keep as is"), this is the one that never takes a member's credits for nothing.

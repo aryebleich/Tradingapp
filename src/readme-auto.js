@@ -10,7 +10,7 @@ Everything that is waiting on you, in order. This list is kept up to date by the
 - [ ] **Regulatory status**: the exact statement for the footer, and which Alpaca disclosures must appear (legal item L6).
 - [ ] **Alpaca referral**: is there a referral or payment arrangement? If yes it must be disclosed next to "we suggest Alpaca" (L1).
 - [ ] **Sources** for the "922% a year" backtest example (L3) and "about 10% a year since 1957" for the S&P 500 (L4), or say they should be relabelled or removed.
-- [ ] **Three bugs held back by the safety rules** (they touch money logic): BUG-003 practice margin race, BUG-004 AI refresh credits charged before it succeeds, BUG-005 options orders use the plain browser confirm. Say "fix BUG-003/004/005" and they will be fixed with tests.
+- [x] **The three bugs once held back by the safety rules** are fixed with tests (2026-11-29): BUG-003 practice margin race, BUG-004 AI refresh credits now taken only after it works, BUG-005 options orders use the app's order review.
 
 ### 2. Legal sign-off before switching things on
 - [ ] Have LEGAL_REVIEW.md items L1 to L12 checked.
