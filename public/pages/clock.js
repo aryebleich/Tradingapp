@@ -104,6 +104,7 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 export function datePicker(el, { value, min, onChange = () => {} } = {}) {
   let sel = value, month = value.slice(0, 7);
   el.classList.add('dpk');
+  el.dataset.noFig = ''; // a control: its days follow the market calendar, they aren't figures (the page gate)
   const draw = async () => {
     const [y, mo] = month.split('-').map(Number), first = `${month}-01`, days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     const c = await calendar(first, `${month}-${pad(days)}`), info = new Map((c.days || []).map(d => [d.day, d]));

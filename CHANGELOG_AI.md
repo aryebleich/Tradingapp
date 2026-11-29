@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, FIX-03: the page gate on #/trade no longer depends on the day it runs
+
+- The gate pins the browser to FIXED_DAY, but #/trade shows two things worked out on the server's real clock: the date picker's days (the market calendar) and the session countdown "(in 10d 22h)". So #/trade failed its figures check on unchanged code once the real date moved.
+- public/pages/clock.js: the date picker carries data-no-fig (a control, not figures). test/layout/run.mjs: "Nd Nh" countdowns are skipped like the "4h 53m" ones already were. The app/trade baseline was re-measured with that note.
+- Checked: gate.sh passes on app/trade with the browser pinned to 2026-11-16 and to 2026-12-03.
+
 ## 2026-11-29: Claude, REV-02B part 2: labels on the paid controls that had none
 
 - The other way round from part 1: server plan checks with no label, so a free member found out only after clicking. Now labelled from public/paid-controls.js (and mapped in test/paid-controls-server.test.js):

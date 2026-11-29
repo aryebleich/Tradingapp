@@ -92,7 +92,7 @@ async function measure(p, width) {
         const around = n.textContent.slice(Math.max(0, m.index - 4), m.index + m[0].length + 4);
         const after = n.textContent.slice(m.index + m[0].length), wide = n.textContent.slice(Math.max(0, m.index - 14), m.index + m[0].length + 14);
         // Relative times and countdowns tick between two loads a second apart: "1 min ago", "next in 14 min", "in 3h".
-        if (/^\s?-?(mins?|minutes?|hours?|hrs?|h|seconds?|secs?|days?)\b/i.test(after) || /\bago\b|\bnext in\b|\bcloses in\b|\bopens in\b/i.test(wide)) continue;
+        if (/^\s?-?(mins?|minutes?|hours?|hrs?|h|seconds?|secs?|days?)\b/i.test(after) || /\bago\b|\bnext in\b|\bcloses in\b|\bopens in\b|\b\d+d\s\d+h\b/i.test(wide)) continue; // also "10d 22h": the session countdown runs on the server's clock, not the browser's fixed day
         if (/\b\d{1,2}:\d{2}\b|\bago\b|\bsec\b|\d\s?ms\b|\b\d+s\b|\d+h\s?\d+m\b/.test(around)) continue; // clock times (4:05), countdowns (4h 53m) and live latency (8 ms), not figures
         // Dates (11/26/2026, 2026-11-26, Nov 26, Monday): the server stamps real times (a last sign-in), and a
         // date is never a price, fee or balance.
