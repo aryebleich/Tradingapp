@@ -91,6 +91,11 @@ test('BUG-004 (review required): early P/L refresh charges credits before the an
   const s = read('src/pnlwhy.js');
   assert.ok(s.indexOf("CR.spend(user, 'pnlwhy'") > s.indexOf('const data = await analyze(user, account);'));
 });
-test('BUG-005 (review required): options orders use a plain browser confirm', { todo: 'Review: order entry' }, () => {
-  assert.doesNotMatch(read('public/pages/optionsdesk.js'), /if \(!confirm\(`\$\{side === 'buy'/);
+test('BUG-005: options orders, closes and exercises use the app\'s order review, not the browser confirm', () => {
+  const s = read('public/pages/optionsdesk.js');
+  assert.doesNotMatch(s, /[^.\w]confirm\(/, 'no plain confirm() left on the options desk');
+  assert.equal((s.match(/await H\.reviewOrder\(/g) || []).length, 3, 'open, close and exercise');
+  const a = read('public/app.js');
+  assert.match(a, /function reviewOrder\(/); assert.match(a, /const shared = \{ reviewOrder,/);
+  assert.match(a, /Real-money account\./, 'a live account says so in the review');
 });

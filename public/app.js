@@ -1296,6 +1296,24 @@ routes.mfa = view => {
 // sign-ins), a tick box and, for upgrades, the word UPGRADE. Resolves with the fields or null.
 // onOpen({ dialog, ok }) lets a caller keep its part of the dialog up to date (Equalize positions);
 // the password, the tick box and the buttons stay the same for every caller.
+function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order' }) {
+  const acct = (ACCTS?.list || []).find(a => a.id === account);
+  const live = !!acct?.live;
+  return new Promise(resolve => {
+    const d = document.createElement('dialog'); d.className = 'secure orderreview';
+    d.setAttribute('aria-labelledby', 'orH');
+    d.innerHTML = `<form method="dialog"><h2 id="orH">${esc(title)}</h2>
+      ${live ? '<p class="warn"><b>Real-money account.</b> This order uses real money at your brokerage.</p>' : ''}
+      <div class="tablewrap"><table>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td data-no-tr>${esc(v)}</td></tr>`).join('')}
+        <tr><th scope="row">Account</th><td data-no-tr>${esc(acct?.name || account || '')}</td></tr></table></div>
+      ${note ? `<p class="mu small-print">${esc(note)}</p>` : ''}
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button value="yes">${esc(okText)}</button></div></form>`;
+    document.body.append(d);
+    d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };
+    d.showModal();
+    d.querySelector('button[value=no]').focus();
+  });
+}
 function secureConfirm({ title, html = '', word = null, okText = 'Confirm', className = '', onOpen = null }) {
   return new Promise(resolve => {
     const d = document.createElement('dialog'); d.className = 'secure' + (className ? ' ' + className : '');
@@ -2501,7 +2519,7 @@ const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page'
 // The line under every AI answer: how sure it is, what it was built on, and that it promises nothing
 // (src/ai-evidence.js, registry A-19).
 const evidenceHtml = ev => (ev ? `<p class="mu small-print evidence">${esc(ev.confidenceText)}${ev.basis?.length ? ` Based on: ${esc(ev.basis.join(', '))}.` : ''} ${esc(ev.notAdvice)}</p>` : '');
-const shared = { evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
+const shared = { reviewOrder, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
 lazyRoutes(() => import('./pages/studio.js'), 'registerStudio', shared, ["ai", "agents", "code"]);
 lazyRoutes(() => import('./pages/aichat.js'), 'registerAiChat', shared, ["admin-aichat"]);
 lazyRoutes(() => import('./pages/tradetools.js'), 'registerTradeTools', shared, ["tradetools"]);

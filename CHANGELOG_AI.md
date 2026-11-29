@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, BUG-005: options orders go through the app's order review
+
+- public/app.js: `reviewOrder()`, one order-review dialog in the app's style (what is sent, a real-money warning on a live account, the account, Cancel and Send, focus on Cancel), shared with the pages. The server still checks step-up on the order routes.
+- public/pages/optionsdesk.js: opening, closing and exercising an option use it instead of the browser's plain confirm box. Held back earlier for sign-off (order entry); fixed now under the owner's "bugs first, pick the most reasonable option" brief, with the option the audit proposed ("the app's review dialog").
+- test/bugfixes.test.js: BUG-005 is a real test now, not a todo.
+
 ## 2026-11-29: Claude, FIX-02: the AI loop read every run as failed (from PR #68)
 
 - .github/workflows/ai-loop.yml, the hand-off step: OUTCOME joined the outcomes of all five assistant steps, and the skipped ones report "skipped", so it read e.g. "skippedskippedskippedskippedsuccess" and never "success". Every loop run was handed back as "the run failed" (the REV-02B rows Codex claimed and returned). It now takes the outcome of the step that ran for that assistant. Ported from PR #68 (ai/task-handoff-readiness), which conflicts with main after LOOP-01.
