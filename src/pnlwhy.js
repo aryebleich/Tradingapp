@@ -144,8 +144,12 @@ export async function getAnalysis(user, account, { refresh = false } = {}) {
   const due = !row || Date.now() - row.at >= every;
   let charged = 0;
   if (row && !due && !refresh) return { ...JSON.parse(row.data), nextAt: row.at + every, everyMin: every / 60e3, cost: c.cost };
-  if (row && !due && refresh && c.cost > 0) { const CR = await import('./credits.js'); await CR.spend(user, 'pnlwhy', { memo: 'AI P/L analysis refreshed early' }); charged = c.cost; }
+  // An early refresh is charged only once the analysis has worked (BUG-004): the balance is checked first, so a
+  // member without the credits hears it before any work, and a failed analysis costs nothing.
+  const early = row && !due && refresh && c.cost > 0, CR = early ? await import('./credits.js') : null;
+  if (early && (await CR.balance(user)).total < c.cost) throw CR.outOfCredits('pnlwhy');
   const data = await analyze(user, account);
+  if (early) { await CR.spend(user, 'pnlwhy', { memo: 'AI P/L analysis refreshed early' }); charged = c.cost; }
   await run('INSERT INTO pnl_why (user_id, account, data, at) VALUES (?,?,?,?) ON CONFLICT(user_id, account) DO UPDATE SET data = excluded.data, at = excluded.at', user.id, account, JSON.stringify(data), data.at);
   return { ...data, nextAt: data.at + every, everyMin: every / 60e3, cost: c.cost, charged };
 }

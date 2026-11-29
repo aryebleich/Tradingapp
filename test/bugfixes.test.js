@@ -87,9 +87,10 @@ test('BUG-002: account data is kept only for this browser session (sessionStorag
 test('BUG-003 (review required): practice margin room is worked out outside the fill transaction', { todo: 'Review: margin logic' }, () => {
   assert.doesNotMatch(read('src/brokers.js'), /const marginRoom = margin \? await accountSummary/);
 });
-test('BUG-004 (review required): early P/L refresh charges credits before the analysis succeeds', { todo: 'Review: billing' }, () => {
+test('BUG-004: an early P/L refresh is charged only after the analysis succeeds', () => {
   const s = read('src/pnlwhy.js');
   assert.ok(s.indexOf("CR.spend(user, 'pnlwhy'") > s.indexOf('const data = await analyze(user, account);'));
+  assert.ok(s.indexOf("throw CR.outOfCredits('pnlwhy')") < s.indexOf('const data = await analyze(user, account);'), 'too few credits is said before any work');
 });
 test('BUG-005: options orders, closes and exercises use the app\'s order review, not the browser confirm', () => {
   const s = read('public/pages/optionsdesk.js');

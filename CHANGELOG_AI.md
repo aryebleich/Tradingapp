@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, BUG-004: an early P/L refresh is charged only after it works
+
+- src/pnlwhy.js: the early refresh of the Home P/L analysis took its credits before the analysis ran, so a failed analysis still cost credits. The balance is now checked first (too few credits says so before any work), and the credits are taken only after the analysis has worked. Of the audit's options ("charge only after success", "refund on failure", "keep as is"), this is the one that never takes a member's credits for nothing.
+- test/bugfixes.test.js: BUG-004 is a real test now; test/batch23.test.js still checks that a working early refresh costs its 2 credits.
+
 ## 2026-11-29: Claude, BUG-005: options orders go through the app's order review
 
 - public/app.js: `reviewOrder()`, one order-review dialog in the app's style (what is sent, a real-money warning on a live account, the account, Cancel and Send, focus on Cancel), shared with the pages. The server still checks step-up on the order routes.
