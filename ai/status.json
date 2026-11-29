@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FIX-03",
-      "state": "active",
-      "updated": "2026-11-29 06:15",
-      "lastSha": null,
-      "next": "Working on FIX-03 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-29 06:22",
+      "lastSha": "9c21a8e",
+      "next": "DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FIX-03",
-        "state": "active",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-29 06:15",
-        "task": "The page gate fails on #/trade with unchanged code: the date-picker days and the \"(in 10d 22h)\" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -358,6 +348,15 @@
     ],
     "done": [
       {
+        "id": "FIX-03",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 06:22",
+        "task": "The page gate fails on #/trade with unchanged code: the date-picker days and the \"(in 10d 22h)\" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks."
+      },
+      {
         "id": "REV-02B",
         "state": "done",
         "priority": 2,
@@ -653,6 +652,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 06:22 UTC",
+      "assistant": "Claude",
+      "task": "FIX-03",
+      "state": "done",
+      "last_sha": "9c21a8e",
+      "changed": "public/pages/clock.js data-no-fig on the date picker; test/layout/run.mjs skips Nd Nh countdowns; app/trade baseline re-measured",
+      "checks": "npm test pass; clean-check clean; gate.sh app/trade PASS with the browser pinned to 2026-11-16 and 2026-12-03",
+      "blockers": "none",
+      "next_action": "DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority)"
+    },
+    {
       "at": "2026-11-29 06:15 UTC",
       "assistant": "Claude",
       "task": "REV-02B",
@@ -750,17 +760,6 @@
       "checks": "npm test 662 pass; clean check; README check; page gate on Research and the stock analyzer",
       "blockers": "none for code; OWN-08 still limits the AI loop",
       "next_action": "Claude: FEAT-03 (congressional trades, I-03) or ALERT-01; Codex: FIX-01. Follow-up: insider alerts on watched symbols (AL-07)."
-    },
-    {
-      "at": "2026-11-27 19:59 UTC",
-      "assistant": "Codex",
-      "task": "FIX-01",
-      "state": "ready",
-      "last_sha": "91632b6",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "the run failed (run 46060401500)",
-      "next_action": "Any assistant: take FIX-01 again from ai/task-fix-01"
     }
   ]
 }

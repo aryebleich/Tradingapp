@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FIX-03 | Claude | active | main | 2026-11-29 06:15 | — |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -27,7 +26,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | FIX-03 | active | 2026-11-29 06:15 | — | Working on FIX-03 in Claude Code. | — |
+| Claude | — | idle | 2026-11-29 06:22 | 9c21a8e | DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority) | — |
 | Codex | REV-02B | ready | 2026-11-29 01:19 | 2d97493 | Any assistant: take REV-02B again from ai/task-rev-02b | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -37,7 +36,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FIX-03 | active | 1 | Claude | Claude | 2026-11-29 06:15 | The page gate fails on #/trade with unchanged code: the date-picker days and the "(in 10d 22h)" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks. |
 | DATA-01 | ready | 3 | Codex | — | — | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -72,6 +70,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| FIX-03 | done | 1 | Claude | Claude | 2026-11-29 06:22 | The page gate fails on #/trade with unchanged code: the date-picker days and the "(in 10d 22h)" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks. |
 | REV-02B | done | 2 | Codex | Claude | 2026-11-29 06:15 | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
 | JRN-01 | done | 8 | Codex | Claude | 2026-11-28 23:46 | Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md. |
 | ALERT-01 | done | 7 | Codex | Claude | 2026-11-28 18:42 | Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md. |
@@ -119,6 +118,13 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-29 06:22 UTC · Claude · FIX-03 · done
+- **Last SHA:** 9c21a8e
+- **Changed:** public/pages/clock.js data-no-fig on the date picker; test/layout/run.mjs skips Nd Nh countdowns; app/trade baseline re-measured
+- **Checks:** npm test pass; clean-check clean; gate.sh app/trade PASS with the browser pinned to 2026-11-16 and 2026-12-03
+- **Blockers:** none
+- **Next action:** DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority)
 
 ### 2026-11-29 06:15 UTC · Claude · REV-02B · done
 - **Last SHA:** 1cb06d7
