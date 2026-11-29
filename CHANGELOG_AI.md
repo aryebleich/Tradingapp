@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, the owner's 13 items on the board; FIX-04: one symbol per market tile
+
+- AI_HANDOFF.md: the owner's 13 items as queue rows, ranked: bugs first (FIX-04, SWEEP-01, QA-03), then the owner's tools (ALP-02, ASK-01, README-02), then PAPER-02, PNL-02, MOVE-01, UX-01, AITOOLS-01, HOME-02, INVEST-01 and DEVICE-01. Anything needing legal review (card hardware, money transmission, funds, futures beyond paper, IRA) is marked needs-legal-review: research and a switched-off prototype only.
+- My own slip: the push that added the rows (0195ab5) went out with test/ai-status.test.js failing (three rows had no "Done when"); the test step's result wasn't checked before the push. Fixed in 9e6da12 within minutes; pushes now go through a script that refuses unless the suite reads "# fail 0" and the clean check passes. The failure was in the board check only, not in site code.
+- FIX-04: the market overview's watchlist tiles read "AAPL AAPL" (no separate name). public/pages/trading.js `tileName()` shows a name only when it differs from the symbol. test/market-tiles.test.js. Page gate on trade and markets: PASS.
+
 ## 2026-11-29: Claude, DATA-01 (taken over from Codex): one freshness label on every price
 
 - public/fresh.js: `freshBadge(freshness, source)`, the one way a page says how fresh a price is: Real-time, Real-time (IEX), Delayed up to 15 min, End of day, Market closed: last price, Simulated prices, with the data source, and a plain-words tooltip. A freshness the page doesn't know reads "Delayed: last known price", never live.
