@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "REV-02B",
+      "task": "FIX-03",
       "state": "active",
-      "updated": "2026-11-29 05:43",
+      "updated": "2026-11-29 06:15",
       "lastSha": null,
-      "next": "Working on REV-02B in Claude Code (taken over from Codex).",
+      "next": "Working on FIX-03 in Claude Code.",
       "reset": null
     },
     {
@@ -34,13 +34,13 @@
   "queue": {
     "active": [
       {
-        "id": "REV-02B",
+        "id": "FIX-03",
         "state": "active",
-        "priority": 2,
-        "suggested": "Codex",
+        "priority": 1,
+        "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-29 05:43",
-        "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
+        "updated": "2026-11-29 06:15",
+        "task": "The page gate fails on #/trade with unchanged code: the date-picker days and the \"(in 10d 22h)\" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks."
       }
     ],
     "paused": [],
@@ -358,6 +358,15 @@
     ],
     "done": [
       {
+        "id": "REV-02B",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 06:15",
+        "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
+      },
+      {
         "id": "JRN-01",
         "state": "done",
         "priority": 8,
@@ -644,6 +653,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 06:15 UTC",
+      "assistant": "Claude",
+      "task": "REV-02B",
+      "state": "done",
+      "last_sha": "1cb06d7",
+      "changed": "Taken over from Codex. FIX-02 first (ai-loop.yml read every run as failed: joined step outcomes never equal success; ported from PR #68, plus blocked-on-publish and a failing run when the hand-off can't be saved). BUG-003/004/005 fixed with tests (margin room inside the fill transaction, early P/L refresh charged only after success, options orders through the app's order review). REV-02B: test/paid-controls-server.test.js maps all 20 paid labels to their server check; Pro stat-arb baskets raised to free's 30; labels added for scheduled orders, the trading PIN and the second webhook. (taken over from Codex)",
+      "checks": "npm test 675 pass 0 fail 0 todo; clean-check clean; page gate on dashboard/trade/schedule/settings/signals: no disclosure moved; #/trade figures fail on unchanged code too (FIX-03); actionlint not run (download refused), YAML parse and bash -n instead",
+      "blockers": "none. The Admin route counts are private, so the busiest pages were chosen by hand. PR #68's fixes are on main; the owner may close it.",
+      "next_action": "FIX-03: make the #/trade figures check independent of today's date (date-picker days and the countdown)"
+    },
+    {
       "at": "2026-11-29 01:19 UTC",
       "assistant": "Codex",
       "task": "REV-02B",
@@ -741,17 +761,6 @@
       "checks": "see the run",
       "blockers": "the run failed (run 46060401500)",
       "next_action": "Any assistant: take FIX-01 again from ai/task-fix-01"
-    },
-    {
-      "at": "2026-11-27 18:47 UTC",
-      "assistant": "Claude",
-      "task": "SCAN-01",
-      "state": "done",
-      "last_sha": "8cb96bf",
-      "changed": "src/extscan.js, GET /api/scanners/extended, the premarket and after-hours card at the end of #/scanner, Yiddish, registry S-02 and S-03 done",
-      "checks": "npm test 659 pass; clean check; page gate on #/scanner passes and its screenshot shows the card",
-      "blockers": "none for code; OWN-08 (Actions may not open pull requests) still limits the AI loop",
-      "next_action": "Claude: FEAT-02 (insider Form 4 tracker, from docs/research/insider-congressional.md). Codex: FIX-01."
     }
   ]
 }

@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| REV-02B | Codex | active | ai/task-rev-02b | 2026-11-29 01:19 UTC | Any assistant: take REV-02B again from ai/task-rev-02b |
+| FIX-03 | Claude | active | main | 2026-11-29 06:15 | — |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -27,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | REV-02B | active | 2026-11-29 05:43 | — | Working on REV-02B in Claude Code (taken over from Codex). | — |
+| Claude | FIX-03 | active | 2026-11-29 06:15 | — | Working on FIX-03 in Claude Code. | — |
 | Codex | REV-02B | ready | 2026-11-29 01:19 | 2d97493 | Any assistant: take REV-02B again from ai/task-rev-02b | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -37,7 +37,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| REV-02B | active | 2 | Codex | Claude | 2026-11-29 05:43 | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
+| FIX-03 | active | 1 | Claude | Claude | 2026-11-29 06:15 | The page gate fails on #/trade with unchanged code: the date-picker days and the "(in 10d 22h)" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks. |
 | DATA-01 | ready | 3 | Codex | — | — | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -72,6 +72,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| REV-02B | done | 2 | Codex | Claude | 2026-11-29 06:15 | Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in. |
 | JRN-01 | done | 8 | Codex | Claude | 2026-11-28 23:46 | Phase 2, trade journal (registry J-08, J-04). Performance by hour and weekday, and a private note, mood and plan per trade. Done when #/insights shows both with tests. See docs/FEATURE_REGISTRY.md. |
 | ALERT-01 | done | 7 | Codex | Claude | 2026-11-28 18:42 | Phase 2, alerts (registry AL-05, N-13, AL-02). News alerts for watched symbols and a one-tap volume-spike alert, through the existing email and text channels and push once APP-02 lands. Done when tests cover the trigger and the opt-out. See docs/FEATURE_REGISTRY.md. |
 | FIX-01 | done | 1 | Codex | Claude | 2026-11-28 13:43 | The page gate's homepage FAQ answers at 1440 px are sometimes read as "no longer visible" (seen twice, passes on rerun). Done when the gate waits for the FAQ to settle and three runs in a row pass. See docs/FEATURE_REGISTRY.md. |
@@ -118,6 +119,13 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-29 06:15 UTC · Claude · REV-02B · done
+- **Last SHA:** 1cb06d7
+- **Changed:** Taken over from Codex. FIX-02 first (ai-loop.yml read every run as failed: joined step outcomes never equal success; ported from PR #68, plus blocked-on-publish and a failing run when the hand-off can't be saved). BUG-003/004/005 fixed with tests (margin room inside the fill transaction, early P/L refresh charged only after success, options orders through the app's order review). REV-02B: test/paid-controls-server.test.js maps all 20 paid labels to their server check; Pro stat-arb baskets raised to free's 30; labels added for scheduled orders, the trading PIN and the second webhook. (taken over from Codex)
+- **Checks:** npm test 675 pass 0 fail 0 todo; clean-check clean; page gate on dashboard/trade/schedule/settings/signals: no disclosure moved; #/trade figures fail on unchanged code too (FIX-03); actionlint not run (download refused), YAML parse and bash -n instead
+- **Blockers:** none. The Admin route counts are private, so the busiest pages were chosen by hand. PR #68's fixes are on main; the owner may close it.
+- **Next action:** FIX-03: make the #/trade figures check independent of today's date (date-picker days and the countdown)
 
 ### 2026-11-29 01:19 UTC · Codex · REV-02B · ready
 - **Last SHA:** 2d97493
