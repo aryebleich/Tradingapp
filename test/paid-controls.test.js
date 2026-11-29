@@ -22,3 +22,9 @@ test('every stock and growth lock resolves to a known plan, including Elite cont
   assert.equal(unlockLabel('AI morning picks with real money'), 'Unlock with Elite');
   assert.throws(() => unlockLabel('unknown'));
 });
+
+test('the trade page gets the plan, so its "When" picker can show the scheduled-orders label', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /^registerTrading\(routes, \{ paid: \(\) => isPaid\(ME\),/m);
+  assert.match(readFileSync(new URL('../public/pages/trading.js', import.meta.url), 'utf8'), /whenHtml\(\{ locked: !H\.paid\(\) \?/);
+});

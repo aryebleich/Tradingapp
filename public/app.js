@@ -2507,7 +2507,7 @@ function lazyRoutes(load, fn, helpers, keys) {
   }).catch(e => { loading = null; throw e; }));
   for (const k of keys) routes[k] = Object.assign(async (view, q) => { await ensure(); return routes[k](view, q); }, { lazyOf: fn });
 }
-registerTrading(routes, { accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state });
+registerTrading(routes, { paid: () => isPaid(ME), accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state });
 // Trade, Positions and Orders follow the account chosen in the side panel: the full screens for an
 // Alpaca account, simple pages (pages/simple.js) for practice money and the other brokerages.
 for (const k of ['trade', 'positions', 'orders']) {
