@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PNL-02 | Claude | active | main | 2026-11-29 23:37 | — |
 | QA-03 | Codex | ready | ai/task-qa-03 | 2026-11-29 19:16 UTC | Claude or Grok: take QA-03 from ai/task-qa-03 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
@@ -28,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | PNL-02 | active | 2026-11-29 23:37 | — | Working on PNL-02 in Claude Code. | — |
+| Claude | — | idle | 2026-11-29 23:44 | 4a31442 | MOVE-01: why a stock or index moved, from the companies that drove the index move (weight × return) and their news | — |
 | Codex | QA-03 | ready | 2026-11-29 19:16 | 4497ef4 | Claude or Grok: take QA-03 from ai/task-qa-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -38,7 +37,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PNL-02 | active | 4 | Claude | Claude | 2026-11-29 23:37 | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
 | QA-03 | ready | 2 | Codex | — | 2026-11-29 19:16 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -79,6 +77,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| PNL-02 | done | 4 | Claude | Claude | 2026-11-29 23:44 | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
 | PAPER-02 | done | 3 | Codex | Claude | 2026-11-29 18:55 | Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper. |
 | README-02 | done | 3 | Claude | Claude | 2026-11-29 18:36 | Owner item 4. The private README (Admin → README): a short "Active work" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates. |
 | ASK-01 | done | 2 | Claude | Claude | 2026-11-29 18:22 | Owner item 1. Admin "Ask AI" box: the owner types upgrade requests in plain English; each is saved, exported to ai/requests.md (no private data) for every assistant to read at each push, and each request shows its status (new, queued as <ID>, in progress, done). Done when the box, the file and its test are in. |
@@ -137,12 +136,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 23:38 | working: PNL-02 | Continue PNL-02 if unfinished, else MOVE-01 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 23:58 | ok: PNL-02 done (4a31442) | Continue the first unfinished row, else MOVE-01 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-29 23:44 UTC · Claude · PNL-02 · done
+- **Last SHA:** 4a31442
+- **Changed:** src/pnlwhy.js holdingLines (each holding: market, sector, or its own news; 'not known' when none), news for every holding plus market headlines, given to the AI too; Home shows them folded; registry A-03
+- **Checks:** npm test 694 pass; clean-check; gate Home PASS after a noted re-measure (new figures only)
+- **Blockers:** none
+- **Next action:** MOVE-01: why a stock or index moved, from the companies that drove the index move (weight × return) and their news
 
 ### 2026-11-29 19:16 UTC · Codex · QA-03 · ready
 - **Last SHA:** 4497ef4

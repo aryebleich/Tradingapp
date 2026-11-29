@@ -94,7 +94,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A-01 | AI trading copilot | done | src/chat.js, src/aitrading.js, public/pages/studio.js, #/ai | Confidence on each answer (A-19) | AI | Free | — | 5/2 |
 | A-02 | AI stock research | done | src/stock.js, src/research.js, #/analyze | — | AI | Free | — | 5/2 |
-| A-03 | AI portfolio analysis | done | src/pnlwhy.js, src/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
+| A-03 | AI portfolio analysis | done | src/pnlwhy.js (today's P&L by factor, and each holding's move with its news or the market or sector behind it), src/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
 | A-04 | AI-powered market scanner | partial | src/aisignals.js (nightly), #/aisignals | Scans run on demand in plain words, with the matches explained | AI | Elite | — | 4/3 |
 | A-05 | AI news interpretation | done | src/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
 | A-06 | AI earnings analysis | done | src/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |

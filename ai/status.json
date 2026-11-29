@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "PNL-02",
-      "state": "active",
-      "updated": "2026-11-29 23:37",
-      "lastSha": null,
-      "next": "Working on PNL-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-29 23:44",
+      "lastSha": "4a31442",
+      "next": "MOVE-01: why a stock or index moved, from the companies that drove the index move (weight × return) and their news",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PNL-02",
-        "state": "active",
-        "priority": 4,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-29 23:37",
-        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -412,6 +402,15 @@
     ],
     "done": [
       {
+        "id": "PNL-02",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 23:44",
+        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
+      },
+      {
         "id": "PAPER-02",
         "state": "done",
         "priority": 3,
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 23:44 UTC",
+      "assistant": "Claude",
+      "task": "PNL-02",
+      "state": "done",
+      "last_sha": "4a31442",
+      "changed": "src/pnlwhy.js holdingLines (each holding: market, sector, or its own news; 'not known' when none), news for every holding plus market headlines, given to the AI too; Home shows them folded; registry A-03",
+      "checks": "npm test 694 pass; clean-check; gate Home PASS after a noted re-measure (new figures only)",
+      "blockers": "none",
+      "next_action": "MOVE-01: why a stock or index moved, from the companies that drove the index move (weight × return) and their news"
+    },
+    {
       "at": "2026-11-29 19:16 UTC",
       "assistant": "Codex",
       "task": "QA-03",
@@ -876,17 +886,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DATA-01 from ai/task-data-01"
-    },
-    {
-      "at": "2026-11-29 06:22 UTC",
-      "assistant": "Claude",
-      "task": "FIX-03",
-      "state": "done",
-      "last_sha": "9c21a8e",
-      "changed": "public/pages/clock.js data-no-fig on the date picker; test/layout/run.mjs skips Nd Nh countdowns; app/trade baseline re-measured",
-      "checks": "npm test pass; clean-check clean; gate.sh app/trade PASS with the browser pinned to 2026-11-16 and 2026-12-03",
-      "blockers": "none",
-      "next_action": "DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority)"
     }
   ]
 }
