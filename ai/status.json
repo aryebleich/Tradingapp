@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "REV-02B",
-      "state": "ready",
-      "updated": "2026-11-29 01:19",
-      "lastSha": "2d97493",
-      "next": "Any assistant: take REV-02B again from ai/task-rev-02b",
+      "task": "DATA-01",
+      "state": "active",
+      "updated": "2026-11-29 10:27",
+      "lastSha": "0007977",
+      "next": "Working on DATA-01 in GitHub Actions (run 46252377930).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "DATA-01",
-        "state": "ready",
+        "state": "active",
         "priority": 3,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-11-29 10:27",
         "task": "Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure \"Delayed\" or \"End of day\" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "CHART-01",
         "state": "ready",
