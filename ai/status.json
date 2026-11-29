@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ALP-02",
+      "task": "README-02",
       "state": "active",
-      "updated": "2026-11-29 18:04",
+      "updated": "2026-11-29 18:22",
       "lastSha": null,
-      "next": "Working on ALP-02 in Claude Code.",
+      "next": "Working on README-02 in Claude Code.",
       "reset": null
     },
     {
@@ -34,13 +34,13 @@
   "queue": {
     "active": [
       {
-        "id": "ALP-02",
+        "id": "README-02",
         "state": "active",
-        "priority": 2,
+        "priority": 3,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-29 18:04",
-        "task": "Owner item 11. Clean up the Alpaca integration (one place for connect, status and help), and a \"Contact Alpaca\" button in black on Alpaca yellow with an Alpaca mark. Done when the Alpaca pages share one connect flow and the button is in, with tests."
+        "updated": "2026-11-29 18:22",
+        "task": "Owner item 4. The private README (Admin → README): a short \"Active work\" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates."
       }
     ],
     "paused": [],
@@ -53,24 +53,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
-      },
-      {
-        "id": "ASK-01",
-        "state": "ready",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 1. Admin \"Ask AI\" box: the owner types upgrade requests in plain English; each is saved, exported to ai/requests.md (no private data) for every assistant to read at each push, and each request shows its status (new, queued as <ID>, in progress, done). Done when the box, the file and its test are in."
-      },
-      {
-        "id": "README-02",
-        "state": "ready",
-        "priority": 3,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 4. The private README (Admin → README): a short \"Active work\" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates."
       },
       {
         "id": "PAPER-02",
@@ -448,6 +430,24 @@
     ],
     "done": [
       {
+        "id": "ASK-01",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 18:22",
+        "task": "Owner item 1. Admin \"Ask AI\" box: the owner types upgrade requests in plain English; each is saved, exported to ai/requests.md (no private data) for every assistant to read at each push, and each request shows its status (new, queued as <ID>, in progress, done). Done when the box, the file and its test are in."
+      },
+      {
+        "id": "ALP-02",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-29 18:22",
+        "task": "Owner item 11. Clean up the Alpaca integration (one place for connect, status and help), and a \"Contact Alpaca\" button in black on Alpaca yellow with an Alpaca mark. Done when the Alpaca pages share one connect flow and the button is in, with tests."
+      },
+      {
         "id": "SWEEP-01",
         "state": "done",
         "priority": 1,
@@ -779,6 +779,28 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-29 18:22 UTC",
+      "assistant": "Claude",
+      "task": "ASK-01",
+      "state": "done",
+      "last_sha": "c420541",
+      "changed": "Admin → AI team → Ask AI; src/ai-requests.js + src/ai-requests-file.js; ai/requests.md; .github/workflows/ai-requests.yml + scripts/ai-requests.mjs (hourly, CRON_SECRET, statuses back to Admin); AGENTS.md step 1 and the web prompts read ai/requests.md; registry SEC-19",
+      "checks": "npm test 687 pass; clean-check; gate admin-agents PASS; error sweep clean; YAML parse and bash -n on the workflow (no actionlint here). GitHub push protection caught a fake Stripe-style key in a test; replaced with a neutral string before it was pushed",
+      "blockers": "The workflow needs CRON_SECRET in the repository secrets (it is already used by other workflows)",
+      "next_action": "README-02: the private README's Active work section and the ranked Admin setup list, built from the board"
+    },
+    {
+      "at": "2026-11-29 18:22 UTC",
+      "assistant": "Claude",
+      "task": "ALP-02",
+      "state": "done",
+      "last_sha": "172679b",
+      "changed": "public/alpaca-ui.js (mark, yellow Alpaca button, Contact Alpaca to alpaca.markets/support); used on #/brokers, Settings and the review notice",
+      "checks": "npm test pass; gate #/accounts PASS; error sweep #/brokers and #/account clean; screenshot checked",
+      "blockers": "none",
+      "next_action": "ASK-01"
+    },
+    {
       "at": "2026-11-29 18:04 UTC",
       "assistant": "Claude",
       "task": "SWEEP-01",
@@ -865,28 +887,6 @@
       "checks": "npm test 667 pass, clean-check clean, page gate app/insights PASS (the By hour table first pushed the what-if disclosure 148px down at 390px, so it moved to its own card below it)",
       "blockers": "none",
       "next_action": "Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)"
-    },
-    {
-      "at": "2026-11-28 20:08 UTC",
-      "assistant": "Codex",
-      "task": "REV-02B",
-      "state": "ready",
-      "last_sha": "75f3dd5",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "the run failed (run 46184725405)",
-      "next_action": "Any assistant: take REV-02B again from ai/task-rev-02b"
-    },
-    {
-      "at": "2026-11-28 18:42 UTC",
-      "assistant": "Claude",
-      "task": "ALERT-01",
-      "state": "done",
-      "last_sha": "3744008",
-      "changed": "src/event-alerts.js (news once per headline, volume spike once a day in session, opt-out), a 10-minute job, /api/event-alerts, the card on #/schedule, Yiddish; registry AL-05, N-13, AL-02 done",
-      "checks": "npm test 665 pass; clean check; page gate on #/schedule",
-      "blockers": "none for code; OWN-08 still keeps Codex's loop runs empty",
-      "next_action": "Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05."
     }
   ]
 }
