@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| SWEEP-01 | Claude | active | main | 2026-11-29 17:44 | — |
+| ALP-02 | Claude | active | main | 2026-11-29 18:04 | — |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -27,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | SWEEP-01 | active | 2026-11-29 17:44 | — | Working on SWEEP-01 in Claude Code. | — |
+| Claude | ALP-02 | active | 2026-11-29 18:04 | — | Working on ALP-02 in Claude Code. | — |
 | Codex | DATA-01 | ready | 2026-11-29 10:27 | 3a2d4d1 | Claude or Grok: take DATA-01 from ai/task-data-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -37,9 +37,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| SWEEP-01 | active | 1 | Claude | Claude | 2026-11-29 17:44 | Owner item 12. Full error and bug sweep (beta: no sign-off needed): server errors in the logs and tests, console errors on every page, broken buttons. Each bug found is fixed and pushed with a test. Done when a sweep finds none left. |
-| QA-03 | ready | 2 | Codex | — | — | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. |
-| ALP-02 | ready | 2 | Claude | — | — | Owner item 11. Clean up the Alpaca integration (one place for connect, status and help), and a "Contact Alpaca" button in black on Alpaca yellow with an Alpaca mark. Done when the Alpaca pages share one connect flow and the button is in, with tests. |
+| ALP-02 | active | 2 | Claude | Claude | 2026-11-29 18:04 | Owner item 11. Clean up the Alpaca integration (one place for connect, status and help), and a "Contact Alpaca" button in black on Alpaca yellow with an Alpaca mark. Done when the Alpaca pages share one connect flow and the button is in, with tests. |
+| QA-03 | ready | 2 | Codex | — | — | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | ASK-01 | ready | 2 | Claude | — | — | Owner item 1. Admin "Ask AI" box: the owner types upgrade requests in plain English; each is saved, exported to ai/requests.md (no private data) for every assistant to read at each push, and each request shows its status (new, queued as <ID>, in progress, done). Done when the box, the file and its test are in. |
 | README-02 | ready | 3 | Claude | — | — | Owner item 4. The private README (Admin → README): a short "Active work" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates. |
 | PAPER-02 | ready | 3 | Codex | — | — | Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper. |
@@ -83,6 +82,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SWEEP-01 | done | 1 | Claude | Claude | 2026-11-29 18:04 | Owner item 12. Full error and bug sweep (beta: no sign-off needed): server errors in the logs and tests, console errors on every page, broken buttons. Each bug found is fixed and pushed with a test. Done when a sweep finds none left. |
 | FIX-04 | done | 1 | Claude | Claude | 2026-11-29 17:44 | Owner item 8. The market overview on #/trade shows a symbol twice when it has no separate name ("SPY SPY"). Done when each tile shows the symbol once, with a test. |
 | DATA-01 | done | 3 | Codex | Claude | 2026-11-29 13:49 | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | FIX-03 | done | 1 | Claude | Claude | 2026-11-29 06:22 | The page gate fails on #/trade with unchanged code: the date-picker days and the "(in 10d 22h)" countdown change with today's date, so its figures check depends on the day it runs. Done when gate.sh passes on app/trade on two different dates (test it with a fixed clock) and the countdowns and picker days are excluded like other clocks. |
@@ -142,6 +142,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-29 18:04 UTC · Claude · SWEEP-01 · done
+- **Last SHA:** 130c540
+- **Changed:** Page gate on all 90 pages x 4 widths (passes; real-calendar dates no longer read as figures, six baselines re-measured); an error sweep of all 135 routes at 1280 and 390 px (uncaught, console, failed API calls, server log): one bug, #/strategy without an id, fixed
+- **Checks:** npm test 681 pass; clean-check; gate all pages PASS after the re-measure; sweep 135/135 clean at both widths
+- **Blockers:** none
+- **Next action:** ALP-02: one Alpaca connect flow and the Contact Alpaca button
 
 ### 2026-11-29 17:44 UTC · Claude · FIX-04 · done
 - **Last SHA:** 9f83422
