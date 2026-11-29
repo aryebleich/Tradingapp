@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, DATA-01 (taken over from Codex): one freshness label on every price
+
+- public/fresh.js: `freshBadge(freshness, source)`, the one way a page says how fresh a price is: Real-time, Real-time (IEX), Delayed up to 15 min, End of day, Market closed: last price, Simulated prices, with the data source, and a plain-words tooltip. A freshness the page doesn't know reads "Delayed: last known price", never live.
+- #/trade: the ticket's quote line, the market tiles and the "What the price labels mean" legend use it (the legend said "Previous close", now "End of day" like everywhere else). The risk page's "now" price too.
+- Charts: daily and weekly bars say "End of day · <source>". Intraday Alpaca bars say "Delayed up to 15 min · Alpaca": the page can't tell which Alpaca feed the server uses, so it never claims more than that (the conservative choice).
+- Scanner results and the stock page's technical read (both from daily closes) say "End of day" with the source; simulated data says so.
+- test/freshness-labels.test.js: the helper's words, every level the server sends has words, the four pages use the helper and no hand-built badge is left. Registry T-01 and SEC-16 updated (still partial: the data license, OWN-06).
+- Page gate on trade, chart, scanner, stock and risk: PASS.
+
 ## 2026-11-29: Claude, FIX-03: the page gate on #/trade no longer depends on the day it runs
 
 - The gate pins the browser to FIXED_DAY, but #/trade shows two things worked out on the server's real clock: the date picker's days (the market calendar) and the session countdown "(in 10d 22h)". So #/trade failed its figures check on unchanged code once the real date moved.

@@ -1,4 +1,5 @@
 import { unlockLabel } from '../paid-controls.js';
+import { freshBadge } from '../fresh.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
@@ -496,7 +497,7 @@ async function trade(view, q) {
       // Only a real live source replaces the feed's price; a "last known price" fallback does not.
       if (!H.$('#px', view) || !(d.price > 0) || !d.sourceId || /no live source/i.test(d.source || '')) return;
       livePx = true; showPx(d.price, prevClose);
-      H.$('#ba', view).innerHTML = `${d.bid && d.ask ? `Bid ${fmt(d.bid)} · Ask ${fmt(d.ask)} · ` : ''}${H.esc(d.source)}${d.freshness ? ` <span class="fresh ${H.esc(d.freshness.level)}">${H.esc(d.freshness.label)}</span>` : ''}`;
+      H.$('#ba', view).innerHTML = `${d.bid && d.ask ? `Bid ${fmt(d.bid)} · Ask ${fmt(d.ask)} · ` : ''}${freshBadge(d.freshness, d.source)}`;
     }).catch(() => {});
     // Stocks and ETFs; crypto keeps its own live stream and snapshot.
     if (kind === 'stock') {
@@ -790,7 +791,7 @@ async function markets(view, q) {
   const STATUS = { open: ['Open', 'pos'], 'pre-market': ['Pre-market', 'warn'], 'after-hours': ['After hours', 'warn'], closed: ['Closed', ''] };
   // The same wording as the Home clock and the order desk (the shared calendar's label).
   const [stT, stC] = [s.label ? s.label.split(' · ')[0] : (STATUS[s.status] || [s.status])[0], (STATUS[s.status] || ['', ''])[1]];
-  const badge = r => r.freshness ? `<span class="fresh ${H.esc(r.freshness.level)}" data-fresh title="${H.esc((d.labels[r.freshness.level] || r.freshness.label) + (r.source ? ' · ' + r.source : ''))}">${H.esc(r.freshness.label)}</span>` : '';
+  const badge = r => freshBadge(r.freshness, r.source || '');
   const chg = r => (r.changePct == null ? '<span class="mu">-</span>' : `<span class="${H.cls(r.changePct)}">${r.change >= 0 ? '+' : ''}${fmt(r.change)} (${H.pct(r.changePct, 2)})</span>`);
   const tile = r => `<a class="stat mtile" href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-s="${H.esc(r.symbol)}"><span>${H.esc(r.name || r.symbol)} <b class="mu" data-no-tr>${H.esc(r.symbol)}</b></span><b data-px>${r.price == null ? '-' : fmt(r.price)}</b><span data-chg>${chg(r)}</span>${badge(r)}</a>`;
   const maxAbs = Math.max(1, ...d.sectors.map(x => Math.abs(x.changePct || 0)));
@@ -811,7 +812,7 @@ async function markets(view, q) {
     <div class="card"><div class="row" style="justify-content:space-between"><h2>Most active</h2><div class="chips" id="by"><button data-v="volume" class="${by === 'volume' ? 'on' : ''}">Volume</button><button data-v="trades" class="${by === 'trades' ? 'on' : ''}">Trades</button></div></div><div id="active"><p class="mu">Loading…</p></div></div>
   </div>
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
-  <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li><span class="fresh ${k}">${H.esc({ realtime: 'Real-time', 'realtime-iex': 'Real-time (IEX)', delayed: 'Delayed up to 15 min', close: 'Previous close', closed: 'Market closed: last price' }[k])}</span> ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
+  <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
   const link = sym => `<a href="#/trade?symbol=${encodeURIComponent(sym)}">${H.esc(sym)}</a>`;
   const need = '<p class="mu">Movers and most active need a market-data connection (an Alpaca account or the server\'s Alpaca data key).</p>';
   A('/data/most-actives?top=15&by=' + by).then(x => (H.$('#active', view).innerHTML = `<table><tr><th>Symbol</th><th class="num">Volume</th><th class="num">Trades</th></tr>${(x.most_actives || []).map(a => `<tr><td>${link(a.symbol)}</td><td class="num">${fmtInt(a.volume)}</td><td class="num">${fmtInt(a.trade_count)}</td></tr>`).join('')}</table>`)).catch(() => (H.$('#active', view).innerHTML = need));

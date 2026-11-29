@@ -5,6 +5,7 @@
 import { detect, PATTERNS } from './patterns.js';
 import { analyze } from './chartai.js';
 import { canvasNote } from './i18n.js';
+import { freshBadge } from './fresh.js';
 import { INDICATORS, GROUPS, byId, compute } from './indicators.js';
 import { run as runScript, backtest as scriptBacktest, EXAMPLE as SCRIPT_EXAMPLE } from './script.js';
 let H;
@@ -84,11 +85,11 @@ async function loadBars(symbol, tf) {
   try {
     const d = await H.api(`/alpaca/data/bars?symbols=${encodeURIComponent(symbol)}&timeframe=${tf}&start=${start}&limit=5000`);
     const rows = d[symbol] || Object.values(d)[0];
-    if (rows?.length) return { bars: rows.map(r => ({ t: Date.parse(r.t), o: r.o, h: r.h, l: r.l, c: r.c, v: r.v || 0 })), ohlc: true };
+    if (rows?.length) return { bars: rows.map(r => ({ t: Date.parse(r.t), o: r.o, h: r.h, l: r.l, c: r.c, v: r.v || 0 })), ohlc: true, source: 'Alpaca' };
   } catch (e) { if (tf !== '1Day') throw new Error('Intraday charts need the market-data source on the server'); }
   if (tf !== '1Day') throw new Error('Intraday charts need the market-data source on the server');
   const p = (await H.api(`/code/prices?symbols=${encodeURIComponent(symbol)}&start=${start.slice(0, 10)}`))[symbol];
-  return { bars: p.close.map((c, i) => ({ t: Date.parse(p.dates[i]), o: p.close[i - 1] ?? c, h: Math.max(c, p.close[i - 1] ?? c), l: Math.min(c, p.close[i - 1] ?? c), c, v: 0 })), ohlc: false, synthetic: p.source === 'synthetic' };
+  return { bars: p.close.map((c, i) => ({ t: Date.parse(p.dates[i]), o: p.close[i - 1] ?? c, h: Math.max(c, p.close[i - 1] ?? c), l: Math.min(c, p.close[i - 1] ?? c), c, v: 0 })), ohlc: false, synthetic: p.source === 'synthetic', source: p.source };
 }
 
 // ---------- settings (remembered on this device) ----------
@@ -328,7 +329,8 @@ class Panel {
       const rb = H.$('.regbadge', this.el), rn = this.reg.now;
       if (rb) { rb.className = `regbadge ${rn || ''}`; rb.textContent = this.cfg.tf === '1Day' || this.cfg.tf === '1Week' ? (rn === 'bull' ? '▲ Bull trend' : rn === 'bear' ? '▼ Bear trend' : 'Mixed trend') : ''; rb.title = 'Bull: price and the 50-day average above the 200-day average. Bear: both below.'; }
       capBadge(this.sym, H.$('.capbadge', this.el));
-      note.textContent = !d.ohlc ? (d.synthetic ? 'Simulated daily prices: connect a market-data source for real candles and volume.' : 'Daily closes only: connect a market-data source for full candles and volume.') : 'Scroll to zoom, drag to pan.';
+      const fr = d.synthetic ? freshBadge('synthetic') : freshBadge(['1Day', '1Week'].includes(this.cfg.tf) || !d.ohlc ? 'close' : 'delayed', d.source || '');
+      note.innerHTML = fr + ' ' + H.esc(!d.ohlc ? (d.synthetic ? 'Simulated daily prices: connect a market-data source for real candles and volume.' : 'Daily closes only: connect a market-data source for full candles and volume.') : 'Scroll to zoom, drag to pan.');
       this.drawings = load(this.dkey, []);
     } catch (e) { note.textContent = e.message; }
     this.draw();

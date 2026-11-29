@@ -1,5 +1,6 @@
 // Portfolio & risk (with practice tools), plain-language research, tokenized securities and
 // investor protection. Every number is explained in plain words; every summary links its source.
+import { freshBadge } from '../fresh.js';
 let H;
 export function registerRiskPages(routes, helpers) { H = helpers; Object.assign(routes, { riskview, research, tokenized, protection }); }
 const fmtM = x => (x == null ? '-' : H.money(x));
@@ -178,7 +179,7 @@ async function tokenized(view) {
       const qd = await H.api('/market/overview/quotes?symbols=' + encodeURIComponent(s)), row = qd[0];
       if (!row || row.price == null) throw new Error('No price for ' + s);
       const fair = row.price * ratio, gap = (tp / fair - 1) * 100;
-      o.innerHTML = `<div class="stats" style="margin-top:12px"><div class="stat"><span>${H.esc(s)} now</span><b>${H.money(row.price)}</b><small class="mu"><span class="fresh ${H.esc(row.freshness?.level || '')}">${H.esc(row.freshness?.label || '')}</span></small></div>
+      o.innerHTML = `<div class="stats" style="margin-top:12px"><div class="stat"><span>${H.esc(s)} now</span><b>${H.money(row.price)}</b><small class="mu">${freshBadge(row.freshness, row.source || '')}</small></div>
         <div class="stat"><span>The token should be worth</span><b>${H.money(fair)}</b></div>
         <div class="stat"><span>The token trades</span><b class="${Math.abs(gap) < 0.5 ? '' : 'neg'}">${Math.abs(gap).toFixed(2)}% ${gap >= 0 ? 'above' : 'below'}</b></div></div>
         ${Math.abs(gap) > 2 ? '<p class="mu">A gap this big can mean low trading, a closed stock market, or doubts about the issuer.</p>' : ''}`;

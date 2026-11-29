@@ -1,4 +1,5 @@
 import { accountPlanSuffix, unlockLabel } from '../paid-controls.js';
+import { freshBadge } from '../fresh.js';
 // Build & share: the 24/7 scanner, rule-based portfolios (backtest, deploy with scheduled
 // contributions, community), the signal fleet (channels, mirroring into many accounts) and the
 // strategy marketplace.
@@ -100,7 +101,7 @@ async function scanner(view) {
     H.$('#scanOut', view).innerHTML = `<div class="card"><h2>${hits} of ${rows.length} match</h2><div class="tablewrap"><table><tr><th>Symbol</th><th>Match</th><th>Price</th><th>RSI</th><th>1 month</th><th>From 52w high</th><th>Above 200-day</th><th>Patterns</th></tr>
       ${rows.map(r => `<tr class="${r.match ? 'hit' : ''}"><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}">${H.esc(r.symbol)}</a></td><td>${r.match ? '<span class="pill ok">match</span>' : `<span class="mu">${H.esc(r.reason || 'no')}</span>`}</td>
         <td>${r.price != null ? H.money(r.price) : '-'}</td><td>${r.rsi14 ?? '-'}</td><td class="${H.cls(r.roc1m)}">${pc(r.roc1m)}</td><td>${pc(r.fromHighPct)}</td><td>${r.aboveSma200 == null ? '-' : r.aboveSma200 ? 'yes' : 'no'}</td><td>${(r.patterns || []).map(p => H.esc(meta.patterns[p])).join(', ')}</td></tr>`).join('')}
-      </table></div>${rows.some(r => r.dataSource === 'synthetic') ? '<p class="mu small-print">Simulated prices: no market data source is set on the server.</p>' : ''}</div>`;
+      </table></div>${rows.some(r => r.dataSource === 'synthetic') ? '<p class="mu small-print">Simulated prices: no market data source is set on the server.</p>' : `<p class="mu small-print">Prices: ${freshBadge('close', [...new Set(rows.map(r => r.dataSource).filter(Boolean))].join(', '))}</p>`}</div>`;
   });
   H.act(H.$('button', sf), async () => {
     await H.api('/scanners', { body: { ...spec(), ...H.form(sf) } });

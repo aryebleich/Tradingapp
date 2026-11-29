@@ -1,4 +1,5 @@
 import { unlockLabel } from '../paid-controls.js';
+import { freshBadge } from '../fresh.js';
 // The stock page sections (Research → Stock & fund analyzer, #/analyze?symbol=X&view=…), the
 // comparison (#/analyze/compare) and the growth-at-a-price scanner (#/scanner/valuescan).
 // Data: /api/stock (src/stock.js). Every figure says where it comes from; estimates and indicative
@@ -133,7 +134,7 @@ function drawTech(el, sym, view, d) {
       + card('Price and averages', `${svgLines([{ name: 'Price', values: c, cls: 'p' }, { name: '20-day', values: avg(20), cls: 'a1' }, { name: '50-day', values: avg(50), cls: 'a2' }, { name: '200-day', values: avg(200), cls: 'a3' }], { label: `Price of ${sym} with moving averages`, levels: [...t.support.map(v => ({ v, kind: 'sup' })), ...t.resistance.map(v => ({ v, kind: 'res' }))] })}
         ${b[0]?.v != null ? `<h3>Volume</h3>${svgBars(b.slice(-40).map(x => ({ label: '', value: x.v })), { h: 80, label: 'Daily volume, last 40 days', fmt: () => '' })}` : ''}
         <h3>RSI (14)</h3>${svgLines([{ name: 'RSI', values: rsi.slice(-260), cls: 'p' }], { h: 90, label: 'RSI', levels: [{ v: 70, kind: 'res' }, { v: 30, kind: 'sup' }] })}
-        <p><a href="#/chart?symbol=${encodeURIComponent(sym)}">Open the full chart with every indicator →</a></p><p class="mu small-print">Data: ${H.esc(d.source || '')}${d.full ? '' : ' (daily closes only: volume and ranges need market data)'}. ${H.esc(t.note)}</p>${NOTE}`);
+        <p><a href="#/chart?symbol=${encodeURIComponent(sym)}">Open the full chart with every indicator →</a></p><p class="mu small-print">Prices: ${freshBadge(d.source === 'synthetic' ? 'synthetic' : 'close', d.source === 'synthetic' ? '' : d.source || '')}${d.full ? '' : ' (daily closes only: volume and ranges need market data)'}. ${H.esc(t.note)}</p>${NOTE}`);
     return;
   }
   if (!s.available) { el.innerHTML = card('Supply & demand', `<div class="empty"><b>${H.esc(s.note)}</b><a href="#/analyze?symbol=${encodeURIComponent(sym)}&view=technicals">See technicals →</a></div>`); return; }
