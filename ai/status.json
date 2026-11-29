@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "REV-02B",
-      "state": "ready",
-      "updated": "2026-11-28 20:08",
-      "lastSha": "75f3dd5",
-      "next": "Any assistant: take REV-02B again from ai/task-rev-02b",
+      "state": "active",
+      "updated": "2026-11-29 01:19",
+      "lastSha": "59e6eb4",
+      "next": "Working on REV-02B in GitHub Actions (run 46210587885).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "REV-02B",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": "2026-11-28 20:08",
+        "claimedBy": "Codex",
+        "updated": "2026-11-29 01:19",
         "task": "Follow-up of REV-02 (PR #60): label the paid controls on the 10 most-used pages by Admin → Analytics route counts, and add a test that every entry in public/paid-controls.js matches a server check (upgrade() or needPlan()). Done when both are in."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "DATA-01",
         "state": "ready",
