@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-29: Claude, FIX-02: the AI loop read every run as failed (from PR #68)
+
+- .github/workflows/ai-loop.yml, the hand-off step: OUTCOME joined the outcomes of all five assistant steps, and the skipped ones report "skipped", so it read e.g. "skippedskippedskippedskippedsuccess" and never "success". Every loop run was handed back as "the run failed" (the REV-02B rows Codex claimed and returned). It now takes the outcome of the step that ran for that assistant. Ported from PR #68 (ai/task-handoff-readiness), which conflicts with main after LOOP-01.
+- Also from PR #68: a failed publish step sets the row to blocked with its reason, and a hand-off that could not be saved after 3 tries fails the run instead of passing quietly. New: Codex on the ChatGPT plan with no pull request (GitHub refuses to open one until OWN-08) hands the row back naming OWN-08 instead of "the run failed".
+- test/ai-loop.test.js: a regression test. actionlint wasn't available here (downloading it was refused), so the workflow was checked by a YAML parse and bash -n on the changed step.
+
 ## 2026-11-28: Claude, JRN-01: the trade journal by hour, and a mood and plan per trade
 
 - src/insights.js: journal notes keep a mood (calm, confident, unsure, anxious, excited, FOMO, frustrated or tired) and a plan (entry, stop and target, up to 500 characters) next to the note and tags; an unknown mood is dropped. The stats add P/L by hour opened (New York), keep the weekdays in calendar order, and add a By mood table from the moods noted on closed trades. Migrations add journal_notes.mood and plan.

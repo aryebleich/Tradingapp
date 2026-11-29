@@ -245,3 +245,14 @@ test('Grok as a coder never touches workflows, the board, the rules or secrets',
     assert.throws(() => G.checkPatch(`--- a/${f}\n+++ b/${f}\n@@ -1 +1 @@\n-a\n+b\n`), /may not change/, f);
   assert.throws(() => G.checkPatch('nothing here'), /no file/);
 });
+
+test('ai-loop.yml hand-off (FIX-02, PR #68): the outcome of the step that ran, a failed publish blocks, and an unsaved hand-off fails the run', async () => {
+  const fs3 = await import('node:fs'), y = fs3.readFileSync('.github/workflows/ai-loop.yml', 'utf8');
+  const outcome = y.match(/^\s+OUTCOME: (.*)$/m)[1];
+  assert.doesNotMatch(outcome, /\}\}\$\{\{/, 'joining the steps\' outcomes reads "skippedsuccess", never "success"');
+  for (const id of ['claude', 'grokwork', 'grokcode', 'codexgh', 'codex']) assert.match(outcome, new RegExp(`steps\\.${id}\\.outcome`), id);
+  assert.match(y, /PUBLISHED: \$\{\{ steps\.pr\.outcome \}\}/);
+  assert.match(y, /if \[ "\$PUBLISHED" != success \]; then\n\s+state=blocked/);
+  assert.match(y, /\[ -z "\$PR" \]; then\n\s+state=ready; blockers="Codex can only be asked on a pull request[^\n]*OWN-08/);
+  assert.match(y, /recorded=true && break[\s\S]{0,120}\[ "\$recorded" = true \] \|\| \{[^}]*exit 1; \}/);
+});
