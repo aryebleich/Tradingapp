@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| DATA-01 | Codex | active | ai/task-data-01 | 2026-11-29 10:27 UTC | Claude or Grok: take DATA-01 from ai/task-data-01 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -26,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-11-29 06:22 | 9c21a8e | DATA-01: label every delayed or end-of-day figure with its source from one helper (first ready row by priority) | — |
+| Claude | DATA-01 | active | 2026-11-29 13:38 | — | Working on DATA-01 in Claude Code (taken over from Codex). | — |
 | Codex | DATA-01 | ready | 2026-11-29 10:27 | 3a2d4d1 | Claude or Grok: take DATA-01 from ai/task-data-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -36,7 +37,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DATA-01 | ready | 3 | Codex | — | 2026-11-29 10:27 | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
+| DATA-01 | active | 3 | Codex | Claude | 2026-11-29 13:38 | Phase 1, data (registry SEC-16, T-01). Label every delayed or end-of-day figure "Delayed" or "End of day" with its source, from one helper. Done when a test finds no unlabelled delayed quote on the trade, chart, scanner and stock pages. See docs/FEATURE_REGISTRY.md. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -121,7 +122,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 06:25 (by hand) | ok: FIX-02, BUG-003/004/005, REV-02B, FIX-03 pushed | Continue the first unfinished row, else DATA-01 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-29 13:38 | working: DATA-01 (taken over from Codex) | Continue DATA-01 if unfinished, else the first unfinished row |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
