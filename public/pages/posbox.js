@@ -129,3 +129,39 @@ export function mountPositions(H, el, rows, opts = {}) {
   };
   draw();
 }
+
+// The value-over-time card (both Positions pages): daily account values [{ day: 'YYYY-MM-DD', equity }].
+export const RANGES = [['1m', '1M', 31], ['3m', '3M', 92], ['ytd', 'YTD', null], ['1y', '1Y', 366], ['all', 'All', Infinity]];
+export function rangeOf(history, key, today = new Date().toISOString().slice(0, 10)) {
+  const list = (history || []).filter(x => x && x.day && +x.equity > 0).sort((a, b) => (a.day < b.day ? -1 : 1));
+  const r = RANGES.find(x => x[0] === key) || RANGES[3];
+  const from = r[0] === 'ytd' ? today.slice(0, 4) + '-01-01' : r[2] === Infinity ? '' : new Date(Date.parse(today) - r[2] * 864e5).toISOString().slice(0, 10);
+  return list.filter(x => x.day >= from);
+}
+// Change, high, low and the largest drop from a peak over the range (drawdown, as a negative percent).
+export function rangeStats(list) {
+  if (!list.length) return null;
+  const first = +list[0].equity, last = +list[list.length - 1].equity;
+  let peak = first, dd = 0, high = first, low = first;
+  for (const x of list) { const v = +x.equity; peak = Math.max(peak, v); high = Math.max(high, v); low = Math.min(low, v); dd = Math.min(dd, peak ? (v / peak - 1) * 100 : 0); }
+  return { first, last, change: last - first, changePct: first ? (last / first - 1) * 100 : null, high, low, drawdown: dd, days: list.length };
+}
+export function mountHistory(H, el, history, { key = 'qp_pos_range' } = {}) {
+  let range = '3m'; try { range = localStorage.getItem(key) || '3m'; } catch {}
+  const draw = () => {
+    const list = rangeOf(history, range), s = rangeStats(list);
+    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Value over time</h2>
+      <div class="chips" role="group" aria-label="Time range" data-no-fig>${RANGES.map(([k, t]) => `<button type="button" data-rg="${k}" aria-pressed="${k === range}" class="${k === range ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      ${s && s.days > 1 ? `<canvas class="pb-hist" aria-label="Account value over the range"></canvas>
+      <div class="pb-facts mu"><span>Change: <b class="${H.cls(s.change)}">${H.money(s.change)}</b> <span class="${H.cls(s.changePct)}">${s.changePct == null ? '' : H.pct(s.changePct, 2)}</span></span>
+        <span>High: ${H.money(s.high)}</span><span>Low: ${H.money(s.low)}</span>
+        <span title="The largest drop from a high point during the range">Largest drop: <span class="${s.drawdown < 0 ? 'neg' : ''}">${s.drawdown.toFixed(2)}%</span></span><span>${s.days} days</span></div>
+      <p class="mu small-print" style="margin:6px 0 0">Past values; they do not predict future results.</p>`
+      : rangeOf(history, 'all').length > 1 ? `<p class="mu" style="margin-bottom:0">No values in this range. <button type="button" class="small ghost" data-rg="all">Show all ${rangeOf(history, 'all').length} days</button></p>`
+      : '<p class="mu" style="margin-bottom:0">Not enough history yet. A value is saved each day, so the chart fills in over time.</p>'}`;
+    H.$$('[data-rg]', el).forEach(b => (b.onclick = () => { range = b.dataset.rg; try { localStorage.setItem(key, range); } catch {} draw(); }));
+    const cv = H.$('.pb-hist', el);
+    if (cv) H.drawChart(cv, list.map(x => +x.equity), { base: +list[0].equity, dates: list.map(x => x.day), legend: false });
+  };
+  draw();
+}

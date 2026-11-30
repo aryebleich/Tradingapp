@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, Positions: value over time
+
+- Both Positions pages end with a "Value over time" card (public/pages/posbox.js mountHistory): the account's daily values with the ranges 1M, 3M, YTD, 1Y and All (kept on the device), and the change in dollars and percent, the high, the low and the largest drop from a high point over the range, with a past-values note. When the range is empty but older values exist, it offers "Show all". The Alpaca page loads the history after the page is drawn, into a fixed slot at the end, so nothing above it moves.
+- test/posbox.test.js: the ranges (YTD, a zero value left out) and the stats (a 120 to 90 drop is -25%). Sweep at 1280 and 390 on both pages: no errors, the chart draws. Gate on positions PASS (the range chips are controls, marked data-no-fig).
+
 ## 2026-11-30: Claude, owner request: better Positions pages and Total box
 
 - Both Positions pages (paper and other brokers in simple.js; Alpaca in trading.js) now share public/pages/posbox.js, as Home's table does. The Total box shows the total value (holdings and cash), today's P&L in dollars and percent (or "needs market data"), the total unrealized P&L with its percent, the cost basis, cash with buying power, the number of positions up and down, today's best and worst holding, the largest holding's weight (a "concentrated" note above 25%), how many are up or down today, and an allocation bar of the 6 largest holdings, Other and cash.

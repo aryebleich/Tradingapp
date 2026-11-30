@@ -1417,3 +1417,5 @@ td.nowrap { white-space: nowrap; }
 .pb-wbar i { display: block; height: 100%; background: var(--ac, #3b82f6); border-radius: 2px; }
 .pb-act { white-space: nowrap; }
 .pb-count:empty { display: none; }
+.pb-hist { width: 100%; height: 220px; display: block; margin-top: 10px; }
+@media (max-width: 520px) { .pb-hist { height: 170px; } }

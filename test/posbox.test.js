@@ -2,7 +2,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { summarize, view, toCsv, enrich } from '../public/pages/posbox.js';
+import { summarize, view, toCsv, enrich, rangeOf, rangeStats } from '../public/pages/posbox.js';
+
+test('value over time: the ranges and the change, high, low and largest drop', () => {
+  const h = [['2025-11-01', 100], ['2026-06-01', 120], ['2026-09-15', 90], ['2026-10-15', 110], ['2026-11-29', 108], ['2026-11-30', 0]].map(([day, equity]) => ({ day, equity }));
+  const today = '2026-11-30';
+  assert.deepEqual(rangeOf(h, 'all', today).map(x => x.equity), [100, 120, 90, 110, 108], 'a zero value is left out');
+  assert.deepEqual(rangeOf(h, '1m', today).map(x => x.equity), [108]);
+  assert.deepEqual(rangeOf(h, '3m', today).map(x => x.equity), [90, 110, 108]);
+  assert.deepEqual(rangeOf(h, 'ytd', today).map(x => x.equity), [120, 90, 110, 108]);
+  const s = rangeStats(rangeOf(h, 'all', today));
+  assert.equal(s.change, 8); assert.ok(Math.abs(s.changePct - 8) < 1e-9);
+  assert.equal(s.high, 120); assert.equal(s.low, 90);
+  assert.ok(Math.abs(s.drawdown - -25) < 1e-9, '120 down to 90 is the largest drop');
+  assert.equal(rangeStats([]), null);
+});
 
 const rows = [
   { symbol: 'AAPL', qty: 10, avg: 100, price: 110, value: 1100, day: 20, pl: 100 },

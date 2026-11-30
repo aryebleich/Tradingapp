@@ -729,7 +729,8 @@ async function positions(view) {
     ${longs >= 2 ? '<button class="small" id="eqPos" title="Put the same dollar amount in every holding of this account">Equalize positions</button>' : ''}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}</div></div>
   <div id="eqPosBox"></div>
   ${PB.totalBox(H, t, { bp: ac?.buyingPower ?? null })}
-  <div class="card" id="posList"></div>`;
+  <div class="card" id="posList"></div>
+  <div class="card" id="posHist"><h2 style="margin:0">Value over time</h2><p class="mu" style="margin-bottom:0">Loading…</p></div>`;
   // Crypto positions are reported as BTCUSD; the price stream uses BTC/USD.
   const streamSym = p => (p.assetClass === 'crypto' && !p.symbol.includes('/') ? p.symbol.replace(/(USDT|USDC|USD|BTC)$/, '/$1') : p.symbol);
   const back = Object.fromEntries(ps.filter(p => p.assetClass !== 'us_option').map(p => [streamSym(p), p.symbol]));
@@ -756,6 +757,7 @@ async function positions(view) {
       try { await A('/positions/' + encodeURIComponent(b.dataset.ex) + '/exercise' + (qs ? '?' + qs : ''), { body: {} }); H.render(); } catch (e) { alert(e.message); }
     }));
   };
+  H.api('/account?account=' + encodeURIComponent(acct)).then(x => { const el = H.$('#posHist', view); if (el) PB.mountHistory(H, el, x.history || [], { key: 'qp_pos_range_alp' }); }, () => { const el = H.$('#posHist', view); if (el) el.hidden = true; });
   const raw = Object.fromEntries(ps.map(p => [p.symbol, p]));
   PB.mountPositions(H, H.$('#posList', view), rows, { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
     sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
