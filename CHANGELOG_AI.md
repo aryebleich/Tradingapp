@@ -17,6 +17,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Setup over USB serial (wifi, token, server https only, show, forget, test); show prints only the lengths of the password and key. Pure logic in include/app_logic.h with Unity tests (serial commands, the touch layout), run here with g++ and in the Device firmware workflow.
 - Admin → Devices (public/pages/devices-admin.js): add a device with its key shown once, the list with firmware and last seen, revoke. test/device-board.test.js: pinned roots, no insecure TLS, no secret printed, only the 3 paper routes, a buy only from the confirm screen, the page. Browser check at 1280 and 390: a key is made and the device listed, no errors.
 - Shared file: public/app.js gains one Admin tab and one lazy route (noted for the merge with main).
+## 2026-11-30: Claude, the page gate matches on GitHub and here
+
+- On GitHub, sealing the gate from SEC took the differences from 264 controls and 35 disclosures to 24 controls and 4 figures, and the end-to-end flows passed there. The rest came from the developer's own shell leaking into the local baseline:
+  - A GITHUB_TOKEN in the environment showed the AI team's task form locally only. The gate's server now runs with GITHUB_TOKEN and GH_TOKEN empty.
+  - The session IP addresses in Settings (127.0.0.1 here, different on GitHub) are marked as live data (data-no-fig).
+- A local run now shows exactly what GitHub showed; settings and admin-agents re-measured in the sealed setup; the full gate PASS.
+
+## 2026-11-30: Claude, UX-02 step 5: Trade's account box (scheduled run)
+
+- Trade, "This account": the value ran to the edge of its box at 1280 px and the help mark after "Buying power" wrapped to its own line. The figures now scale with the width and never break inside a number, and the labels stay on one line. Checked at 1280 and 1024.
+- Whole shares show without decimals (5, not 5.0000) in Trade's positions table and in "You hold 3 SPY".
+- Gate on trade, dashboard and positions PASS.
+- Open pull request #68 (ai-loop hand-off repair, 2026-11-27) is superseded: FIX-02 on main covers its three behaviours (the outcome of the step that ran, a failed publish blocks, an unsaved hand-off fails the run). Left for the owner to close.
+
 ## 2026-11-30: Claude, owner request: Plans & billing always shown; two sections combined
 
 - Plans & billing is in the main list of the menu, on every page and on phones (the menu), instead of inside the folded "Account & help" group.

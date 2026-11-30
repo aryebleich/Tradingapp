@@ -19,8 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | Claude | active | ai/task-device | 2026-11-30 18:19 UTC | Flash 0.2.0 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool: Web Serial with esptool-js, the firmware images and SHA-256 sums from the Device firmware workflow artifact, an |
-| UX-02 | Claude | active | main | 2026-11-30 18:19 UTC | UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, ga |
+| DEV-CYD | Claude | active | ai/task-device | 2026-11-30 20:42 UTC | Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow) |
+| UX-02 | Claude | active | ai/task-ux-02 | 2026-11-30 20:47 UTC | Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-02 | active | 2026-11-30 18:19 | 49e294b | UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, gate at both | — |
+| Claude | UX-02 | active | 2026-11-30 20:47 | 54beef8 | Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390 | — |
 | Codex | DEV-CYD | ready | 2026-11-30 11:39 | fe37f69 | Claude or Grok: take DEV-CYD from ai/task-dev-cyd | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,8 +53,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 18:19 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| UX-02 | active | 2 | Claude | Claude | 2026-11-30 18:19 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
+| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 20:42 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
+| UX-02 | active | 2 | Claude | Claude | 2026-11-30 20:47 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -72,6 +72,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MEAS-01 | ready | 9 | Claude | — | — | Measurement in Admin (docs/research/growth-plan.md): free-to-Pro conversion, the AI-credit attach rate, churn, and support tickets about surprise charges. Done when Admin shows the four numbers from the database, with tests on the math. |
 | FUND-01 | ready | 10 | Codex | — | — | Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md. |
 | FEAT-01 | ready | 11 | Claude | — | — | Phase B. Dividend scanner: about 2,000 symbols, yield, safety, growth and scores, labelled not advice. Done when the scanner page and its tests are on main. |
+| GIVE-02 | ready | 11 | Claude | — | — | Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server. |
 | FEAT-03 | ready | 11 | Codex | — | 2026-11-26 22:13 | Congressional PTR tracker (I-03), from docs/research/insider-congressional.md: House + Senate table with amount ranges, 45-day lag label, official filing links, not-advice copy. Done when the page and tests are on main and the registry row is updated. |
 | ONB-01 | ready | 12 | Claude | — | — | Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both. |
 | OPS-02 | blocked | 30 | Claude | — | — | The Turso recovery window, scheduled from 2026-12-01 00:30 UTC. Done when its report and checks are read and written up. |
@@ -159,12 +160,33 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 14:09 | ok: LETF-01 and SECT-01 done (b471855) | The first unfinished row, else the highest-value ready row (UX-02 next) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 20:55 | ok: UX-02 steps 1-5, GIVE-01 (Daffy), header total value, menu merges, DEV-CYD 0.2.1 (54beef8) | The first unfinished row, else the highest-value ready row (UX-02 next) |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 20:47 UTC · Claude · UX-02 · active
+- **Last SHA:** 54beef8
+- **Changed:** Scheduled run: Trade's account box fits at 1280 and 1024 (figures scale, no break inside a number), whole shares without decimals. PR #68 is superseded by FIX-02 on main (left for the owner to close).
+- **Checks:** npm test 739 pass; gate on trade, dashboard, positions PASS
+- **Blockers:** None
+- **Next action:** Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390
+
+### 2026-11-30 20:42 UTC · Claude · UX-02 · active
+- **Last SHA:** 2dfae25
+- **Changed:** Steps 2 to 4 and the owner's header request: dark-mode contrast checked by the gate on every push; tap targets; Home key numbers first; the header shows the total value (holdings and cash) of the account in view, all accounts or a group, chosen in its menu; Plans & billing in the main menu; Workspace a tab of Chart, Weekly brief a tab of Performance. GIVE-01 (Daffy) also on main. The page gate is sealed from SEC (it failed on GitHub with live data).
+- **Checks:** npm test 739 pass; full gate PASS in light and dark; all end-to-end checks passed
+- **Blockers:** None
+- **Next action:** Watch the next task-branch run of release-gates.yml: with the gate sealed from SEC it should pass on GitHub; if it still differs, read the printed excerpt. Then UX-02 on Trade at 390 and 1280.
+
+### 2026-11-30 20:42 UTC · Claude · DEV-CYD · active
+- **Last SHA:** d32b34c
+- **Changed:** Firmware 0.2.1: the home screen shows the owner's Daffy fund (available to give) when the server sends it; /device/v1/home adds giving only for an admin's device, read only. Main merged into ai/task-device; the gate baseline re-measured for the admin pages with the Devices tab.
+- **Checks:** npm test 747 pass on the branch; Unity logic tests pass; gate on the admin pages PASS
+- **Blockers:** Testing on the owner's board needs the board
+- **Next action:** Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow)
 
 ### 2026-11-30 18:19 UTC · Claude · UX-02 · active
 - **Last SHA:** 49e294b

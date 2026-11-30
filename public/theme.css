@@ -1471,3 +1471,7 @@ button.toppnl:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px;
 .hdrpnl { flex-shrink: 0; } button.toppnl { overflow: visible; }
 #viewAs.viewas { max-width: 190px; min-width: 110px; flex: 0 1 190px; }
 @media (max-width: 900px) { #connBadge { display: none !important; } }
+/* UX-02 Trade: the account figures fit their boxes (they ran to the edge at 1280), and a label keeps its help mark on its line. */
+.acctstats .stat { min-width: 0; }
+.acctstats .stat b { font-size: clamp(15px, 1.22vw, 22px); overflow-wrap: normal; white-space: nowrap; }
+.acctstats .stat > span { white-space: nowrap; }
