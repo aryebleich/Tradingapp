@@ -816,6 +816,22 @@ async function markets(view, q) {
   </div>
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
   <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
+  // Two late cards, each in its own slot at the end, in a fixed order: "why it moved", then the leveraged ETFs.
+  const whySlot = document.createElement('div'), letfSlot = document.createElement('div'); view.append(whySlot, letfSlot);
+  // Leveraged ETFs (LETF-01): by type, with the multiple, the underlying index, the day's move and each price's source
+  // and time, under a risk note. Added at the end, so nothing above it moves while it loads.
+  H.api('/market/overview/leveraged').then(L => {
+    if (!L?.groups?.length || !view.isConnected || H.$('#letf', view)) return;
+    const lev = x => `${x < 0 ? '−' : ''}${Math.abs(x)}×${x < 0 ? ' inverse' : ''}`, tm = t => (t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'letf';
+    el.innerHTML = `<h2>Leveraged ETFs</h2><p class="banner warn" role="note"><b>High risk.</b> ${H.esc(L.risk)}</p>
+      ${L.groups.map(g => `<h3>${H.esc(g.name)}</h3><ul class="letflist" aria-label="${H.esc(g.name)} leveraged ETFs">${g.funds.map(f => `<li>
+        <a class="lf-fund" href="#/trade?symbol=${encodeURIComponent(f.symbol)}"><b data-no-tr>${H.esc(f.symbol)}</b><span class="mu">${H.esc(f.name)}</span></a>
+        <span class="lf-lev pill ${f.leverage < 0 ? 'neg' : ''}">${lev(f.leverage)}</span>
+        <span class="lf-chg ${H.cls(f.changePct)}">${f.changePct == null ? '-' : (f.changePct >= 0 ? '+' : '') + f.changePct.toFixed(2) + '%'}</span>
+        <span class="lf-meta mu small-print">Tracks ${H.esc(f.underlying)}${f.price == null ? '' : ` · ${fmt(f.price)} · ${freshBadge(f.freshness, f.source || '')} <span data-no-fig>${tm(f.at)}</span>`}</span></li>`).join('')}</ul>`).join('')}`;
+    letfSlot.replaceWith(el);
+  }).catch(() => {});
   // Why the market moved today (MOVE-01): the large companies whose market value changed most, and their news. Added at
   // the end, so nothing above it moves while it loads.
   H.api('/market/why').then(w => {
@@ -824,7 +840,7 @@ async function markets(view, q) {
     el.innerHTML = `<h2>Why the market moved today</h2><p><b>${H.esc(w.headline)}</b></p><p class="mu">${H.esc(w.summary || '')}</p>
       ${(w.lines || []).length ? `<ul class="pw-hl">${w.lines.map(l => `<li><b data-no-tr>${link(l.symbol)}</b> <span class="${H.cls(l.changePct)}">${l.changePct >= 0 ? '+' : ''}${(+l.changePct).toFixed(2)}%</span> ${H.esc(l.text.replace(/^\S+ /, ''))}${l.news ? ` <a class="pw-news" href="${H.esc(H.safeUrl(l.news.url))}" target="_blank" rel="noopener">${H.esc(l.news.source || 'News')} ↗</a>` : ''}</li>`).join('')}</ul>` : '<p class="mu">Not enough data on the largest companies right now.</p>'}
       <p class="mu small-print">${H.esc(w.note)}</p>${H.evidenceHtml ? H.evidenceHtml(w.evidence) : ''}`;
-    view.append(el);
+    whySlot.replaceWith(el);
   }).catch(() => {});
   const link = sym => `<a href="#/trade?symbol=${encodeURIComponent(sym)}">${H.esc(sym)}</a>`;
   const need = '<p class="mu">Movers and most active need a market-data connection (an Alpaca account or the server\'s Alpaca data key).</p>';

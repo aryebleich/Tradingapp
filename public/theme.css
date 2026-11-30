@@ -1371,3 +1371,11 @@ td.nowrap { white-space: nowrap; }
 /* How to earn (#/earn, UX-01). */
 .earnway h2 { display: flex; align-items: center; gap: 10px; } .earnno { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent, #4f7cff); color: #fff; font-size: 14px; flex: none; }
 .earnway .chip { text-decoration: none; }
+
+/* Leveraged ETFs on Market Overview (LETF-01): one compact entry per fund on every screen size. */
+.letflist { list-style: none; padding: 0; margin: 6px 0 14px; }
+.letflist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bd); }
+.letflist .lf-fund { display: flex; flex-direction: column; min-width: 0; text-decoration: none; }
+.letflist .lf-fund .mu { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.letflist .lf-chg { font-variant-numeric: tabular-nums; text-align: right; min-width: 64px; }
+.letflist .lf-meta { grid-column: 1 / -1; }

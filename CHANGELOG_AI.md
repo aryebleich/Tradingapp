@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, LETF-01: leveraged ETFs on Market Overview
+
+- #/markets now ends with "Leveraged ETFs": 21 widely traded funds (ProShares, Direxion) grouped by type: broad market (S&P 500, Nasdaq-100, Dow, Russell 2000), technology, semiconductors, financials, health care and energy, bull and bear. Each fund once, with its multiple (3×, −3× inverse), the index it tracks, the day's move and price, and where every price came from with its freshness and time. A risk note sits above the list: high-risk, for experienced investors, a one-day aim that resets daily, the prospectus is the authority, not advice; nothing calls them safe.
+- src/leveraged.js (the list, groups, the note), GET /api/market/overview/leveraged, every overview row now carries the time it was fetched (`at`). On phones each fund is one compact entry (a first version as a table stacked each fund into a tall card).
+- Found by the page gate: the two late cards ("why it moved" and this one) went in whichever order they loaded, so one could push the other's note 1,300 px down; each now has a fixed slot at the end.
+- test/leveraged.test.js (no duplicates, a multiple and an index on every fund, the risk note's words, the route). Registry M-13. Gate on #/markets: PASS after re-measuring with a note; error sweep clean.
+
 ## 2026-11-30: Claude, VAL-02 (Stream A): your holdings as businesses; B-04: the loop uses a row's own branch
 
 - #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
