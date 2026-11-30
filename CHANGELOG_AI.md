@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-02 step 5: Trade's account box (scheduled run)
+
+- Trade, "This account": the value ran to the edge of its box at 1280 px and the help mark after "Buying power" wrapped to its own line. The figures now scale with the width and never break inside a number, and the labels stay on one line. Checked at 1280 and 1024.
+- Whole shares show without decimals (5, not 5.0000) in Trade's positions table and in "You hold 3 SPY".
+- Gate on trade, dashboard and positions PASS.
+- Open pull request #68 (ai-loop hand-off repair, 2026-11-27) is superseded: FIX-02 on main covers its three behaviours (the outcome of the step that ran, a failed publish blocks, an unsaved hand-off fails the run). Left for the owner to close.
+
 ## 2026-11-30: Claude, owner request: Plans & billing always shown; two sections combined
 
 - Plans & billing is in the main list of the menu, on every page and on phones (the menu), instead of inside the folded "Account & help" group.
