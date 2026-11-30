@@ -57,6 +57,18 @@ async function riskview(view, q) {
     H.$('#mvOut', out).innerHTML = `Your holdings would ${loss < 0 ? 'lose' : 'gain'} about <b class="${H.cls(loss)}">${fmtM(Math.abs(loss))}</b> (${pc(d.equity ? loss / d.equity * 100 : 0)} of the total), leaving about ${fmtM(d.equity + loss)}.`;
   };
   slide.oninput = show; show();
+  // Portfolio fundamentals (VAL-02), added at the end so nothing above it moves while it loads.
+  H.api('/portfolio/fundamentals?account=' + encodeURIComponent(account)).then(f => {
+    if (!f || f.off || !view.isConnected || H.$('#pfund', view) || !(f.holdings || []).length) return;
+    const n = (x, s = '') => (x == null ? '-' : x + s), row = (k, a, b, s = '') => `<tr><th scope="row">${k}</th><td class="num">${n(a, s)}</td><td class="num">${n(b, s)}</td></tr>`;
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'pfund';
+    el.innerHTML = `<h2>Your holdings as businesses</h2>${(f.lines || []).map(l => `<p>${H.esc(l)}</p>`).join('')}
+      <div class="tablewrap"><table><tr><th></th><th class="num">Your holdings</th><th class="num">The market</th></tr>
+        ${row('P/E (price per dollar of profit)', f.mine.pe, f.market.pe)}${row('Earnings growth, last year', f.mine.epsGrowth, f.market.epsGrowth, '%')}${row('Revenue growth, last year', f.mine.revenueGrowth, f.market.revenueGrowth, '%')}${row('Net margin', f.mine.netMargin, f.market.netMargin, '%')}${row('In companies with losses', f.mine.lossShare, f.market.lossShare, '%')}</table></div>
+      <h3>Sector mix</h3><div class="tablewrap"><table><tr><th>Sector</th><th class="num">Yours</th><th class="num">The market</th></tr>${f.mix.slice(0, 11).map(x => `<tr><td>${H.esc(x.sector)}</td><td class="num">${x.mine}%</td><td class="num">${x.market}%</td></tr>`).join('')}</table></div>
+      <p class="mu small-print">${f.coverage < 100 ? `Covers ${f.coverage}% of what you hold${f.notCovered.length ? ` (not covered: ${f.notCovered.slice(0, 8).map(H.esc).join(', ')})` : ''}. ` : ''}${H.esc(f.note)}</p>`;
+    view.append(el);
+  }).catch(() => {});
 }
 
 // ---------------------------------------------------------------- Plain-language research

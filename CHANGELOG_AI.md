@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, VAL-02 (Stream A): your holdings as businesses; B-04: the loop uses a row's own branch
+
+- #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
+- Checked: the gate and the error sweep on #/riskview pass, but the test server can't reach SEC filings, so the card itself wasn't seen rendered there (the logic is tested; the live site has the filings).
+- B-04: the AI loop named a task's branch only from its ID, so a Codex run made ai/task-dev-cyd for DEV-CYD (whose work is on ai/task-device). A row may now name its branch in its text (scripts/ai-status.mjs branchFor, used by the loop and the board's overview). The stray branch holds only a brief and is left in place.
+
 ## 2026-11-30: Claude, QA-03 part 1 (taken over from Codex): a click-through of every page
 
 - A click-through (in the scratchpad, on a local test server with the mock broker, so no click can trade or send anything real) opened all 137 routes at 1280 px and clicked up to 10 safe buttons, tabs and links on each (never sign out, delete account, lock, close all or reset), recording uncaught errors, console errors and failed API calls.

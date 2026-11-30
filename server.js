@@ -1416,6 +1416,17 @@ api.get('/market/categories', U, wrap(async (req, res) => {
   res.json(catCache);
 }));
 
+// Portfolio fundamentals (src/portfolio-fundamentals.js, VAL-02): the holdings' P/E, growth, margin and sector mix
+// beside the 125 largest US companies, from SEC filings and today's prices. Information, not advice.
+api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
+  const account = ['paper', 'all'].includes(req.query.account) || /^alpaca(:\d{1,3})?$/.test(req.query.account || '') ? req.query.account : 'paper';
+  const [{ positionsOf }, F, P, PF] = await Promise.all([import('./src/pnlwhy.js'), import('./src/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/portfolio-fundamentals.js')]);
+  const [{ positions }, s] = await Promise.all([positionsOf(req.user.id, account), F.screen(req.user.id).catch(() => null)]);
+  if (!s?.all?.length) return res.json({ off: true, note: 'Company figures from SEC filings are not available right now.' });
+  res.json({ account, year: s.year, ...PF.portfolioFundamentals(positions.filter(p => !p.symbol.includes('/')), s.all, P.sectorOf),
+    note: `From the companies' ${s.year} annual filings with the SEC and today's prices; the market is the 125 largest US companies weighted by market value (a stand-in for the S&P 500). Dividend yield is not covered here yet. Information, not advice.` });
+}));
+
 // --- billing, funding, fees ---
 api.post('/billing/checkout', U, wrap(async (req, res) => {
   if (!Object.hasOwn(PLANS, req.body.plan) || req.body.plan === 'free') throw new Error('Pick a paid plan');

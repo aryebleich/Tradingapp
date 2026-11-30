@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 291 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
 | 3. Advanced market scanners | 6 | 11 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
-| 6. Complete portfolio management | 15 | 1 | 0 |
+| 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
 | 9. Fundamental research terminal | 6 | 7 | 2 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **127** | **113** | **50** |
+| **All** | **128** | **113** | **50** |
 
 ### The 20 biggest gaps
 
@@ -200,6 +200,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | P-14 | Portfolio stress testing | done | src/portfoliorisk.js | — | Portfolio | Pro | — | 4/2 |
 | P-15 | Investment scenario simulations | done | src/insights.js what-if, src/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/books.js, src/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
+| P-17 | Portfolio fundamentals vs the market | done | src/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
 
 ## 7. Financial news and intelligence center
 

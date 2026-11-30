@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "DEV-CYD",
+      "task": "VAL-02",
       "state": "active",
-      "updated": "2026-11-30 13:39",
+      "updated": "2026-11-30 13:44",
       "lastSha": null,
-      "next": "Working on DEV-CYD in GitHub Actions.",
+      "next": "Working on VAL-02 in GitHub Actions.",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-11-30 13:39",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
+      {
+        "id": "VAL-02",
+        "state": "active",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 13:44",
+        "task": "Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px."
       }
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "VAL-02",
-        "state": "ready",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px."
-      },
       {
         "id": "CHART-01",
         "state": "ready",
