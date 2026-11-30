@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| UX-01 | Claude | active | main | 2026-11-30 01:35 | — |
 | QA-03 | Codex | ready | ai/task-qa-03 | 2026-11-30 01:27 UTC | Claude or Grok: take QA-03 from ai/task-qa-03 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
@@ -28,7 +27,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 **Phase 1: development** (the owner's order, 2026-11-30): build the development items below, ranked by value, visible progress first. Bugs are only fixed now when they block the feature being built; every other bug goes on the list below. Phase 2 (bug fixing by severity, then every page on desktop and mobile) starts once the development items are done or each is blocked and written up.
 
-Development, ranked: UX-01 (company overview before a buy, company categories, small phones) · AITOOLS-01 · HOME-02 (P/E view and scanner first) · CHART-01 · AIP-01 · HOTKEY-01 · SCAN-02 · FUND-01 · FEAT-01 · FEAT-03.
+Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 (P/E view and scanner first) · CHART-01 · AIP-01 · HOTKEY-01 · SCAN-02 · FUND-01 · FEAT-01 · FEAT-03.
 
 | Bug | Severity | Where | What happens | Found |
 | --- | --- | --- | --- | --- |
@@ -40,7 +39,7 @@ Development, ranked: UX-01 (company overview before a buy, company categories, s
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-01 | active | 2026-11-30 01:35 | — | Working on UX-01 in Claude Code. | — |
+| Claude | — | idle | 2026-11-30 01:59 | 5f5ebc3 | AITOOLS-01: rank the new AI tools by user value in docs/research/ai-tools.md and build the first | — |
 | Codex | QA-03 | ready | 2026-11-30 01:27 | ea6c297 | Claude or Grok: take QA-03 from ai/task-qa-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -50,7 +49,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| UX-01 | active | 5 | Claude | Claude | 2026-11-30 01:35 | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | QA-03 | ready | 2 | Codex | — | 2026-11-30 01:27 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -89,6 +87,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| UX-01 | done | 5 | Claude | Claude | 2026-11-30 01:59 | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | MOVE-01 | done | 4 | Claude | Claude | 2026-11-30 00:00 | Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests. |
 | PNL-02 | done | 4 | Claude | Claude | 2026-11-29 23:44 | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
 | PAPER-02 | done | 3 | Codex | Claude | 2026-11-29 18:55 | Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper. |
@@ -149,12 +148,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 00:00 | ok: PNL-02 and MOVE-01 done (774a0cf) | Continue the first unfinished row, else UX-01 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 01:59 | ok: Phase 1, UX-01 done (5f5ebc3) | Continue the first unfinished row, else AITOOLS-01 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 01:59 UTC · Claude · UX-01 · done
+- **Last SHA:** 5f5ebc3
+- **Changed:** #/categories (companies by sector, every large company now in its sector); the pre-buy card shows the category and why it moved today; #/earn (How to earn) in the main menu; phone layouts checked by screenshot
+- **Checks:** npm test 704 pass 0 fail 0 cancelled; clean-check; gate Home, trade, positions, categories PASS after a noted re-measure; error sweep clean at 390 px
+- **Blockers:** none
+- **Next action:** AITOOLS-01: rank the new AI tools by user value in docs/research/ai-tools.md and build the first
 
 ### 2026-11-30 01:27 UTC · Codex · QA-03 · ready
 - **Last SHA:** ea6c297

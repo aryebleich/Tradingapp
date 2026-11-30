@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "UX-01",
-      "state": "active",
-      "updated": "2026-11-30 01:35",
-      "lastSha": null,
-      "next": "Working on UX-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-30 01:59",
+      "lastSha": "5f5ebc3",
+      "next": "AITOOLS-01: rank the new AI tools by user value in docs/research/ai-tools.md and build the first",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "UX-01",
-        "state": "active",
-        "priority": 5,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-30 01:35",
-        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -393,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "UX-01",
+        "state": "done",
+        "priority": 5,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 01:59",
+        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
+      },
       {
         "id": "MOVE-01",
         "state": "done",
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 01:59 UTC",
+      "assistant": "Claude",
+      "task": "UX-01",
+      "state": "done",
+      "last_sha": "5f5ebc3",
+      "changed": "#/categories (companies by sector, every large company now in its sector); the pre-buy card shows the category and why it moved today; #/earn (How to earn) in the main menu; phone layouts checked by screenshot",
+      "checks": "npm test 704 pass 0 fail 0 cancelled; clean-check; gate Home, trade, positions, categories PASS after a noted re-measure; error sweep clean at 390 px",
+      "blockers": "none",
+      "next_action": "AITOOLS-01: rank the new AI tools by user value in docs/research/ai-tools.md and build the first"
+    },
+    {
       "at": "2026-11-30 01:27 UTC",
       "assistant": "Codex",
       "task": "QA-03",
@@ -876,17 +886,6 @@
       "checks": "npm test 681 pass; clean-check; gate all pages PASS after the re-measure; sweep 135/135 clean at both widths",
       "blockers": "none",
       "next_action": "ALP-02: one Alpaca connect flow and the Contact Alpaca button"
-    },
-    {
-      "at": "2026-11-29 17:44 UTC",
-      "assistant": "Claude",
-      "task": "FIX-04",
-      "state": "done",
-      "last_sha": "9f83422",
-      "changed": "tileName() in public/pages/trading.js: the symbol once when there is no separate name; #/markets baseline re-measured",
-      "checks": "npm test 680 pass; clean-check; gate trade+markets PASS",
-      "blockers": "none",
-      "next_action": "SWEEP-01: console and server errors on every page"
     }
   ]
 }
