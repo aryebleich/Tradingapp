@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, owner request: the header shows total value of the chosen accounts
+
+- The header figure is now the **total value** (holdings plus cash) with **today's change** in dollars and percent. It used to show today's and the unrealized P&L.
+  - It covers what the member chooses in its menu: the account in view (it follows the account switcher), all Alpaca accounts (real and test money never mixed, from /combined), or one of the member's groups.
+  - The choice is kept on the device.
+  - With cash only it still shows the value; today comes from yesterday's value, or from the holdings' change when there is none.
+- The design: the account's name in small type, the value in bold with tabular figures, and today's change in a soft green or red tag, with a menu arrow.
+  - Up to 1100 px the label and percent drop out.
+  - On phones the value and today's change stack.
+  - The account-name pill hides at 900 px and below, and the owner's "View as" menu is capped at 190 px, so the header fits at every width (checked at 1440, 1280, 1024, 900, 768 and 390).
+- test/top-pnl.test.js: the figure for each choice and the menu. Full gate PASS.
+
 ## 2026-11-30: Claude, GIVE-01: Daffy (owner request), and a sealed page gate
 
 - Admin → Keys:

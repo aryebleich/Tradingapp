@@ -1095,9 +1095,7 @@ function attachLogos(root) {
 new MutationObserver(() => { labelTables($('#view')); attachLogos($('#view')); if (helpOn()) attachGlossary($('#view')); }).observe($('#view'), { childList: true, subtree: true });
 // Shows which Alpaca account trading goes to (sandbox, paper or live).
 let badgeAt = 0;
-// The P&L chip in the header (owner request): today's profit or loss and the total unrealized P&L of the account in
-// view, always on screen, linking to Positions. Refreshed on each page change (at most every 30 seconds) and every
-// minute while the page is visible. Pure numbers come from pnlTotals (also used by the positions pages).
+// pnlTotals: today's and the total unrealized P&L of a list of holdings (the positions pages, Home and the header).
 function pnlTotals(positions = [], equity = 0) {
   let today = 0, todayKnown = false, total = 0, cost = 0;
   for (const p of positions) {
@@ -1107,20 +1105,63 @@ function pnlTotals(positions = [], equity = 0) {
   const start = equity - today;
   return { today: todayKnown ? today : null, todayPct: todayKnown && start > 0 ? today / start * 100 : null, total, totalPct: cost > 0 ? total / cost * 100 : null };
 }
-let topPnlAt = 0, topPnlAcct = null;
+// The header figure (owner request): the total value (holdings plus cash) of what the member chose, with today's change.
+// The choice: the account in view, all Alpaca accounts, or one of the member's groups (Accounts page), kept on the
+// device. hdrFigure turns an /account or /combined answer into { label, value, today, todayPct }.
+function hdrFigure(scope, d, label) {
+  if (!d) return null;
+  if (scope === 'view') {
+    const eq = +d.equity || 0, last = +d.lastEquity || 0;
+    let today = last ? eq - last : null, pct = last ? (eq - last) / last * 100 : null;
+    if (today == null) { const t = pnlTotals(d.positions || [], eq); today = t.today; pct = t.todayPct; }
+    return { label, value: eq, today, todayPct: pct };
+  }
+  const t = d.totals || {}, prev = (+t.equity || 0) - (+t.dayPl || 0);
+  return { label, value: +t.equity || 0, today: t.dayPl ?? null, todayPct: t.dayPl != null && prev > 0 ? t.dayPl / prev * 100 : null };
+}
+let topPnlAt = 0, topPnlAcct = null, hdrGroups = null;
+const hdrScope = () => { try { return localStorage.getItem('qp_hdr_scope') || 'view'; } catch { return 'view'; } };
 async function refreshTopPnl(force) {
   const el = $('#topPnl'); if (!el || !ME) return;
-  if (!force && topPnlAcct === state.account && Date.now() - topPnlAt < 30e3) return;
-  topPnlAt = Date.now(); topPnlAcct = state.account;
+  const scope = hdrScope(), key = scope + '|' + state.account;
+  if (!force && topPnlAcct === key && Date.now() - topPnlAt < 30e3) return;
+  topPnlAt = Date.now(); topPnlAcct = key;
   try {
-    const a = await api('/account?light=1&account=' + encodeURIComponent(state.account));
-    const t = pnlTotals(a.positions || [], +a.equity || 0);
-    if (!(a.positions || []).length) { el.hidden = true; return; }
-    const sgn = x => (x > 0 ? '+' : x < 0 ? '-' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
-    el.innerHTML = `${t.today == null ? '' : `<span class="tp-day ${cls(t.today)}"><em>Today</em> <b>${m(t.today)}</b>${t.todayPct == null ? '' : ` <small>(${sgn(t.todayPct)}${Math.abs(t.todayPct).toFixed(2)}%)</small>`}</span>`}<span class="tp-tot ${cls(t.total)}"><em>Total</em> <b>${m(t.total)}</b></span>`;
+    let f;
+    if (scope === 'view') {
+      const list = await accounts().catch(() => []), acc = list.find(x => x.id === state.account);
+      f = hdrFigure('view', await api('/account?light=1&account=' + encodeURIComponent(state.account)), acc ? acctLabel(acc) : 'This account');
+    } else {
+      const d = await api('/combined?view=' + encodeURIComponent(scope) + '&history=0');
+      hdrGroups = d.groups || hdrGroups;
+      f = hdrFigure(scope, d, scope === 'all' ? 'All accounts' : d.group?.name || 'Group');
+    }
+    if (!f) { el.hidden = true; return; }
+    const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
+    el.innerHTML = `<span class="tp-lbl">${esc(f.label)}</span><b class="tp-val">${money(f.value)}</b>${f.today == null ? '' : `<span class="tp-day ${cls(f.today)}">${m(f.today)}${f.todayPct == null ? '' : `<small> ${sgn(f.todayPct)}${Math.abs(f.todayPct).toFixed(2)}%</small>`}</span>`}<span class="tp-caret" aria-hidden="true">▾</span>`;
+    el.setAttribute('aria-label', `${f.label}: total value ${money(f.value)}${f.today == null ? '' : `, today ${m(f.today)}`}. Choose what this shows`);
     el.hidden = false;
-  } catch { el.hidden = true; }
+  } catch { if (scope !== 'view') { try { localStorage.setItem('qp_hdr_scope', 'view'); } catch {} return refreshTopPnl(true); } el.hidden = true; }
 }
+// The chip's menu: what the header shows, and a link to Positions.
+async function toggleHdrPop() {
+  let pop = $('#hdrPop'); const b = $('#topPnl');
+  if (pop) { pop.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const alp = (await accounts().catch(() => [])).filter(x => /^alpaca/.test(x.id) && x.connected);
+  if (hdrGroups == null && alp.length) hdrGroups = await api('/combined/groups').catch(() => []);
+  const cur = hdrScope(), opt = (k, t, sub = '') => `<button type="button" role="menuitemradio" aria-checked="${cur === k}" class="${cur === k ? 'on' : ''}" data-scope="${esc(k)}"><b>${esc(t)}</b>${sub ? `<small class="mu">${esc(sub)}</small>` : ''}</button>`;
+  pop = document.createElement('div'); pop.id = 'hdrPop'; pop.className = 'hdrpop'; pop.setAttribute('role', 'menu');
+  pop.innerHTML = `<p class="mu small-print" style="margin:0 0 6px">Show in the header: total value (holdings and cash) and today's change</p>
+    ${opt('view', 'The account in view', 'follows the account you switch to')}
+    ${alp.length ? opt('all', 'All accounts', `${alp.length} Alpaca account${alp.length === 1 ? '' : 's'}; real and test money never mixed`) : ''}
+    ${(hdrGroups || []).map(g => opt('g:' + g.id, g.name, `group · ${g.accounts.length} account${g.accounts.length === 1 ? '' : 's'}`)).join('')}
+    <div class="row" style="justify-content:space-between;margin-top:6px;gap:8px"><a href="#/positions">Open Positions →</a><a href="#/accounts">Make a group</a></div>`;
+  b.after(pop); b.setAttribute('aria-expanded', 'true');
+  pop.querySelectorAll('[data-scope]').forEach(x => (x.onclick = () => { try { localStorage.setItem('qp_hdr_scope', x.dataset.scope); } catch {} pop.remove(); b.setAttribute('aria-expanded', 'false'); refreshTopPnl(true); }));
+  pop.querySelectorAll('a').forEach(x => (x.onclick = () => { pop.remove(); b.setAttribute('aria-expanded', 'false'); }));
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!pop.contains(e.target) && e.target !== b && !b.contains(e.target)) { pop.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off); } }), 0);
+}
+if ($('#topPnl')) $('#topPnl').onclick = e => { e.stopPropagation(); toggleHdrPop(); };
 setInterval(() => { if (document.visibilityState === 'visible') refreshTopPnl(true); }, 60e3);
 async function updateBadge(force) {
   if (!force && Date.now() - badgeAt < 60e3) return;
