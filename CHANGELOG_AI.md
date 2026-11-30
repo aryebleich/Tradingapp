@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, the page gate matches on GitHub and here
+
+- On GitHub, sealing the gate from SEC took the differences from 264 controls and 35 disclosures to 24 controls and 4 figures, and the end-to-end flows passed there. The rest came from the developer's own shell leaking into the local baseline:
+  - A GITHUB_TOKEN in the environment showed the AI team's task form locally only. The gate's server now runs with GITHUB_TOKEN and GH_TOKEN empty.
+  - The session IP addresses in Settings (127.0.0.1 here, different on GitHub) are marked as live data (data-no-fig).
+- A local run now shows exactly what GitHub showed; settings and admin-agents re-measured in the sealed setup; the full gate PASS.
+
 ## 2026-11-30: Claude, UX-02 step 5: Trade's account box (scheduled run)
 
 - Trade, "This account": the value ran to the edge of its box at 1280 px and the help mark after "Buying power" wrapped to its own line. The figures now scale with the width and never break inside a number, and the labels stay on one line. Checked at 1280 and 1024.

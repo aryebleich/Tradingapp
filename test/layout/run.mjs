@@ -31,6 +31,8 @@ if (!B) {
     ...process.env, PORT: String(PORT), FREE_DATA: 'off', NODE_ENV: 'test', DB_FILE: path.join(os.tmpdir(), `qp-layout-${Date.now()}.db`),
     // No outside data, as in a sealed container: on CI the runner has internet, and live SEC figures changed the pages.
     SEC_DATA_URL: 'http://127.0.0.1:9', SEC_WWW_URL: 'http://127.0.0.1:9',
+    // No keys from the machine that runs the gate (a GITHUB_TOKEN in a developer's shell showed the AI team form locally only).
+    GITHUB_TOKEN: '', GH_TOKEN: '',
     BROKER_API_KEY: 'BKEY', BROKER_API_SECRET: 'BSECRET', BROKER_BASE_URL: mock.url, ALPACA_TRADING_URL: mock.url, ALPACA_DATA_URL: mock.url,
     ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET', ALPACA_STREAM_URL: 'ws://127.0.0.1:1' } });
   server.stderr.on('data', () => {});
