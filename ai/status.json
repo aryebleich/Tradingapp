@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEV-CYD",
-      "state": "active",
-      "updated": "2026-11-30 11:38",
-      "lastSha": "7c30d72",
-      "next": "Working on DEV-CYD in GitHub Actions (run 46411221414).",
+      "state": "ready",
+      "updated": "2026-11-30 11:39",
+      "lastSha": "fe37f69",
+      "next": "Claude or Grok: take DEV-CYD from ai/task-dev-cyd",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "DEV-CYD",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-11-30 11:38",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "DEV-CYD",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-11-30 11:39",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
       {
         "id": "VAL-02",
         "state": "ready",
@@ -815,6 +814,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 11:39 UTC",
+      "assistant": "Codex",
+      "task": "DEV-CYD",
+      "state": "ready",
+      "last_sha": "fe37f69",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEV-CYD from ai/task-dev-cyd"
+    },
+    {
       "at": "2026-11-30 03:44 UTC",
       "assistant": "Claude",
       "task": "QA-03",
@@ -912,17 +922,6 @@
       "checks": "npm test 692 pass 0 fail 0 cancelled; clean-check; gate signals, bots, funding, pricing, home PASS; test/paper-for-all.test.js with a real free member",
       "blockers": "none",
       "next_action": "PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js)"
-    },
-    {
-      "at": "2026-11-29 18:36 UTC",
-      "assistant": "Claude",
-      "task": "README-02",
-      "state": "done",
-      "last_sha": "b492c1f",
-      "changed": "src/readme-auto.js boardSections (Active work; Admin setup ranked by OWNER_RANK), merged after the checklist at every read and start; owner.js marks them data-no-fig; batch7 test expects the new order",
-      "checks": "npm test 690 pass 0 fail 0 cancelled; clean-check; gate Admin → README PASS after a noted re-measure",
-      "blockers": "none",
-      "next_action": "PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse"
     }
   ]
 }
