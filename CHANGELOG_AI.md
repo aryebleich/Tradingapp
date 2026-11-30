@@ -11,6 +11,29 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Setup over USB serial (wifi, token, server https only, show, forget, test); show prints only the lengths of the password and key. Pure logic in include/app_logic.h with Unity tests (serial commands, the touch layout), run here with g++ and in the Device firmware workflow.
 - Admin → Devices (public/pages/devices-admin.js): add a device with its key shown once, the list with firmware and last seen, revoke. test/device-board.test.js: pinned roots, no insecure TLS, no secret printed, only the 3 paper routes, a buy only from the confirm screen, the page. Browser check at 1280 and 390: a key is made and the device listed, no errors.
 - Shared file: public/app.js gains one Admin tab and one lazy route (noted for the merge with main).
+## 2026-11-30: Claude, the end-to-end gate is green again (it failed every task branch)
+
+- The release gate's end-to-end flows had failed on every task branch since 2026-11-29 with 4 steps (options desk, watchlists, admin menu, strategy backtest), so no task branch could merge by itself. Only the options desk step was really broken; the other three failed because it left its ticket open.
+  - Since BUG-005 (2026-11-29) an options order goes through the app's order review, and the step never confirmed it. It now does.
+  - The mock's option contracts expire on 2026-11-20, and after that date the desk (rightly) will not buy them. The step now runs in its own browser context, with the same sign-in, and the browser clock set to 2026-11-10; the other steps keep the real time.
+- The two position steps read the Qty column, which this session's redesign had folded away; it is back (see UX-02 step 1).
+- Run here: all end-to-end checks passed.
+
+## 2026-11-30: Claude, UX-02 step 1: contrast in light and dark; Positions keeps its Qty column
+
+- The page gate checks accessibility in the light theme only, so the dark theme had never been checked. axe's colour-contrast rule over every page in the menu, both themes, found 16 failures on 10 pages in dark and 3 more in light. Fixed:
+  - Buy and Danger buttons use new solid-fill tokens --gr-fill #15803d (5.0:1 with white) and --rd-fill #d93036 (4.7:1). Before, they were 2.27:1 and 3.48:1 in dark, and Buy was 3.37:1 in light too.
+  - The Get started language chips used undefined tokens (--ink, --line) and were black on the dark card (1.03:1).
+  - The options expiry days, the calendar early-close and holiday tags, the SEO counters and the SERP preview, and the order-desk strip all get colours for each theme.
+  - The 10 pages now pass the contrast rule in both themes.
+- Positions: the Qty column is back (the redesign had folded it into the line under the symbol; the end-to-end tests read it, and "never remove a feature"). It is sortable, and whole shares show without decimals as before. The sort arrow is now drawn by CSS, so the column names and the phone card labels stay plain. A redraw after a sort or filter keeps the phone card labels. test/e2e/run.mjs reads the quantity by its column name, as the phone test already did.
+- Gate: positions re-measured for these intended changes; dashboard, trade, start, calendar, options and settings PASS.
+
+## 2026-11-30: Claude, Positions: value over time
+
+- Both Positions pages end with a "Value over time" card (public/pages/posbox.js mountHistory): the account's daily values with the ranges 1M, 3M, YTD, 1Y and All (kept on the device), and the change in dollars and percent, the high, the low and the largest drop from a high point over the range, with a past-values note. When the range is empty but older values exist, it offers "Show all". The Alpaca page loads the history after the page is drawn, into a fixed slot at the end, so nothing above it moves.
+- test/posbox.test.js: the ranges (YTD, a zero value left out) and the stats (a 120 to 90 drop is -25%). Sweep at 1280 and 390 on both pages: no errors, the chart draws. Gate on positions PASS (the range chips are controls, marked data-no-fig).
+
 ## 2026-11-30: Claude, owner request: better Positions pages and Total box
 
 - Both Positions pages (paper and other brokers in simple.js; Alpaca in trading.js) now share public/pages/posbox.js, as Home's table does. The Total box shows the total value (holdings and cash), today's P&L in dollars and percent (or "needs market data"), the total unrealized P&L with its percent, the cost basis, cash with buying power, the number of positions up and down, today's best and worst holding, the largest holding's weight (a "concentrated" note above 25%), how many are up or down today, and an allocation bar of the 6 largest holdings, Other and cash.

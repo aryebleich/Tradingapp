@@ -32,7 +32,8 @@ export async function positions(view, q, H) {
   const t = PB.summarize(rows, { cash: a.cash == null ? null : +a.cash, equity: a.equity == null ? null : +a.equity });
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions ${badge(a)}</h1><span class="mu">${H.esc(await acctName(H))}</span></div>
   ${PB.totalBox(H, t, { bp: a.buyingPower ?? null })}
-  <div class="card" id="posList"></div><div class="err" id="posErr"></div>`;
+  <div class="card" id="posList"></div><div class="err" id="posErr"></div>
+  <div class="card" id="posHist"></div>`;
   const wire = () => {
     H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
       const { closeLater } = await import('./when.js');
@@ -47,6 +48,7 @@ export async function positions(view, q, H) {
       catch (e) { b.disabled = false; H.$('#posErr', view).textContent = e.message; }
     }));
   };
+  PB.mountHistory(H, H.$('#posHist', view), a.history || []);
   PB.mountPositions(H, H.$('#posList', view), rows, { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
     actions: p => `<button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` });
 }

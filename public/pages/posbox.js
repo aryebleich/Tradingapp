@@ -5,7 +5,7 @@
 // A row: { symbol, qty, avg, price, value, day, pl, side, kind }, where day is today's P&L in dollars (null when
 // unknown) and pl the total unrealized P&L.
 
-export const POS_SORTS = [['symbol', 'Symbol'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['dayPct', 'Today %'], ['pl', 'Total P/L'], ['plPct', 'Total %']];
+export const POS_SORTS = [['symbol', 'Symbol'], ['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['dayPct', 'Today %'], ['pl', 'Total P/L'], ['plPct', 'Total %']];
 
 // Adds what every view needs: cost, the P&L percents and the weight (share of the holdings plus cash).
 export function enrich(rows, cash = 0) {
@@ -53,6 +53,8 @@ export function toCsv(rows) {
   return [head, ...rows.map(p => [q(p.symbol), p.side || (p.qty < 0 ? 'short' : 'long'), p.qty, r2(p.avg), r2(p.price), r2(p.value), r2(p.cost), r2(p.weight), r2(p.day), r2(p.dayPct), r2(p.pl), r2(p.plPct)])].map(r => r.join(',')).join('\n') + '\n';
 }
 
+// Whole shares without decimals (10), fractions with up to 4 (0.1234).
+export const qtyTxt = (H, q) => (Number.isInteger(+q) ? (+q).toLocaleString('en-US') : H.num(+q, 4));
 const pctTxt = (H, x, d = 2) => (x == null || !isFinite(x) ? '' : H.pct(x, d));
 
 // The Total box (HTML).
@@ -88,7 +90,7 @@ export function mountPositions(H, el, rows, opts = {}) {
   try { st = { ...st, ...JSON.parse(localStorage.getItem(key) || '{}'), q: '' }; } catch {}
   const save = () => { try { localStorage.setItem(key, JSON.stringify({ k: st.k, dir: st.dir, show: st.show })); } catch {} };
   const shows = [['all', 'All'], ['win', 'Winners'], ['lose', 'Losers'], ['upday', 'Up today'], ['downday', 'Down today']];
-  const cols = [['symbol', 'Symbol'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['pl', 'Total P/L']];
+  const cols = [['symbol', 'Symbol'], ['qty', 'Qty'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['pl', 'Total P/L']];
   el.innerHTML = `<div class="row pb-tools">
       <input type="search" class="pb-q" placeholder="Find a symbol" aria-label="Find a symbol in your positions">
       <div class="chips" role="group" aria-label="Show">${shows.map(([k, t]) => `<button type="button" data-show="${k}" aria-pressed="${st.show === k}" class="${st.show === k ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -99,13 +101,14 @@ export function mountPositions(H, el, rows, opts = {}) {
   const table = H.$('.pb-table', el);
   const draw = () => {
     const list = view(rows, st, opts.cash || 0), nc = c => (c === 'symbol' ? '' : ' class="num"');
-    const head = cols.map(([c, t]) => { const on = c === st.k || (c === 'day' && st.k === 'dayPct') || (c === 'pl' && st.k === 'plPct'); return `<th${nc(c)} aria-sort="${on ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${on ? ' on' : ''}" data-sort="${c}">${t}<span aria-hidden="true">${on ? (st.dir === 'asc' ? '▲' : '▼') : ''}</span></button></th>`; }).join('') + (opts.actions ? '<th><span class="sr-only">Actions</span></th>' : '');
-    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${H.esc(p.symbol)}</b></a><small class="mu pos-sub">${H.num(p.qty, 4)} · avg ${H.money(p.avg)}${opts.sub ? opts.sub(p) : ''}</small></td>
-      <td class="num"${opts.priceAttr ? ' ' + opts.priceAttr : ''}>${H.money(p.price)}</td><td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>
+    const head = cols.map(([c, t]) => { const on = c === st.k || (c === 'day' && st.k === 'dayPct') || (c === 'pl' && st.k === 'plPct'); return `<th${nc(c)} aria-sort="${on ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${on ? ' on' : ''}" data-sort="${c}" data-arrow="${on ? (st.dir === 'asc' ? '▲' : '▼') : ''}">${t}</button></th>`; }).join('') + (opts.actions ? '<th><span class="sr-only">Actions</span></th>' : '');
+    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${H.esc(p.symbol)}</b></a><small class="mu pos-sub">avg ${H.money(p.avg)}${opts.sub ? opts.sub(p) : ''}</small></td>
+      <td class="num">${qtyTxt(H, p.qty)}</td><td class="num"${opts.priceAttr ? ' ' + opts.priceAttr : ''}>${H.money(p.price)}</td><td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>
       <td class="num">${p.weight == null ? '-' : p.weight.toFixed(1) + '%'}<span class="pb-wbar" aria-hidden="true"><i style="width:${Math.min(100, p.weight || 0).toFixed(1)}%"></i></span></td>
       <td class="num ${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}${p.dayPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.dayPct, 2)}</small>`}</td>
       <td class="num ${H.cls(p.pl)}">${H.money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.plPct, 2)}</small>`}</td>${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
     const span = cols.length + (opts.actions ? 1 : 0);
+    delete table.dataset.labeled;
     table.innerHTML = `<tr>${head}</tr>${body || `<tr><td colspan="${span}" class="mu">${rows.length ? 'No positions match. <button type="button" class="small ghost" data-clear>Show all</button>' : opts.empty || 'No positions yet. <a href="#/trade">Place a trade</a> and it shows up here.'}</td></tr>`}`;
     H.$('.pb-count', el).textContent = rows.length && list.length !== rows.length ? `Showing ${list.length} of ${rows.length} positions.` : '';
     H.$$('[data-sort]', table).forEach(b => (b.onclick = () => { const c = b.dataset.sort; st.dir = st.k === c ? (st.dir === 'asc' ? 'desc' : 'asc') : c === 'symbol' ? 'asc' : 'desc'; st.k = c; sync(); }));
@@ -126,6 +129,42 @@ export function mountPositions(H, el, rows, opts = {}) {
     const blob = new Blob([toCsv(view(rows, st, opts.cash || 0))], { type: 'text/csv' }), a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = `${opts.file || 'positions'}-${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  draw();
+}
+
+// The value-over-time card (both Positions pages): daily account values [{ day: 'YYYY-MM-DD', equity }].
+export const RANGES = [['1m', '1M', 31], ['3m', '3M', 92], ['ytd', 'YTD', null], ['1y', '1Y', 366], ['all', 'All', Infinity]];
+export function rangeOf(history, key, today = new Date().toISOString().slice(0, 10)) {
+  const list = (history || []).filter(x => x && x.day && +x.equity > 0).sort((a, b) => (a.day < b.day ? -1 : 1));
+  const r = RANGES.find(x => x[0] === key) || RANGES[3];
+  const from = r[0] === 'ytd' ? today.slice(0, 4) + '-01-01' : r[2] === Infinity ? '' : new Date(Date.parse(today) - r[2] * 864e5).toISOString().slice(0, 10);
+  return list.filter(x => x.day >= from);
+}
+// Change, high, low and the largest drop from a peak over the range (drawdown, as a negative percent).
+export function rangeStats(list) {
+  if (!list.length) return null;
+  const first = +list[0].equity, last = +list[list.length - 1].equity;
+  let peak = first, dd = 0, high = first, low = first;
+  for (const x of list) { const v = +x.equity; peak = Math.max(peak, v); high = Math.max(high, v); low = Math.min(low, v); dd = Math.min(dd, peak ? (v / peak - 1) * 100 : 0); }
+  return { first, last, change: last - first, changePct: first ? (last / first - 1) * 100 : null, high, low, drawdown: dd, days: list.length };
+}
+export function mountHistory(H, el, history, { key = 'qp_pos_range' } = {}) {
+  let range = '3m'; try { range = localStorage.getItem(key) || '3m'; } catch {}
+  const draw = () => {
+    const list = rangeOf(history, range), s = rangeStats(list);
+    el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Value over time</h2>
+      <div class="chips" role="group" aria-label="Time range" data-no-fig>${RANGES.map(([k, t]) => `<button type="button" data-rg="${k}" aria-pressed="${k === range}" class="${k === range ? 'on' : ''}">${t}</button>`).join('')}</div></div>
+      ${s && s.days > 1 ? `<canvas class="pb-hist" aria-label="Account value over the range"></canvas>
+      <div class="pb-facts mu"><span>Change: <b class="${H.cls(s.change)}">${H.money(s.change)}</b> <span class="${H.cls(s.changePct)}">${s.changePct == null ? '' : H.pct(s.changePct, 2)}</span></span>
+        <span>High: ${H.money(s.high)}</span><span>Low: ${H.money(s.low)}</span>
+        <span title="The largest drop from a high point during the range">Largest drop: <span class="${s.drawdown < 0 ? 'neg' : ''}">${s.drawdown.toFixed(2)}%</span></span><span>${s.days} days</span></div>
+      <p class="mu small-print" style="margin:6px 0 0">Past values; they do not predict future results.</p>`
+      : rangeOf(history, 'all').length > 1 ? `<p class="mu" style="margin-bottom:0">No values in this range. <button type="button" class="small ghost" data-rg="all">Show all ${rangeOf(history, 'all').length} days</button></p>`
+      : '<p class="mu" style="margin-bottom:0">Not enough history yet. A value is saved each day, so the chart fills in over time.</p>'}`;
+    H.$$('[data-rg]', el).forEach(b => (b.onclick = () => { range = b.dataset.rg; try { localStorage.setItem(key, range); } catch {} draw(); }));
+    const cv = H.$('.pb-hist', el);
+    if (cv) H.drawChart(cv, list.map(x => +x.equity), { base: +list[0].equity, dates: list.map(x => x.day), legend: false });
   };
   draw();
 }
