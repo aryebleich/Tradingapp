@@ -40,5 +40,5 @@ export function mergeFile(md, rows) {
   for (const r of rows) if (!have.has(r.id)) have.set(r.id, { id: r.id, status: 'new', task: '', text: scrub(r.text), note: '' });
   const body = [...have.values()].sort((a, b) => a.id - b.id).map(r =>
     `### R-${r.id} · ${r.status}${r.task ? ' · ' + r.task : ''}\n${r.text.split('\n').map(x => '> ' + x).join('\n')}${r.note ? '\n- Note: ' + r.note : ''}\n`).join('\n');
-  return HEADER + '\n' + body;
+  return HEADER + '\n' + (body || '_No requests yet._\n');
 }

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 288 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 288 features.
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
 | 6. Complete portfolio management | 15 | 1 | 0 |
-| 7. Financial news and intelligence center | 7 | 5 | 3 |
+| 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
 | 9. Fundamental research terminal | 5 | 8 | 2 |
 | 10. Global multi-asset platform | 4 | 8 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 288 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **124** | **114** | **50** |
+| **All** | **125** | **114** | **50** |
 
 ### The 20 biggest gaps
 
@@ -94,7 +94,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A-01 | AI trading copilot | done | src/chat.js, src/aitrading.js, public/pages/studio.js, #/ai | Confidence on each answer (A-19) | AI | Free | — | 5/2 |
 | A-02 | AI stock research | done | src/stock.js, src/research.js, #/analyze | — | AI | Free | — | 5/2 |
-| A-03 | AI portfolio analysis | done | src/pnlwhy.js, src/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
+| A-03 | AI portfolio analysis | done | src/pnlwhy.js (today's P&L by factor, and each holding's move with its news or the market or sector behind it), src/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
 | A-04 | AI-powered market scanner | partial | src/aisignals.js (nightly), #/aisignals | Scans run on demand in plain words, with the matches explained | AI | Elite | — | 4/3 |
 | A-05 | AI news interpretation | done | src/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
 | A-06 | AI earnings analysis | done | src/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
@@ -220,6 +220,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | N-13 | Real-time news alerts | done | src/event-alerts.js news alerts on watched symbols, through push, text or email | Real-time push the moment a headline lands (the job checks every 10 minutes) | Intelligence | Pro | member | 4/2 |
 | N-14 | Historical news archives | missing | — | Search past headlines per symbol (from the broker news API's history) | Intelligence | Elite | member | 2/3 |
 | N-15 | Geopolitical risk monitoring | missing | — | A risk index from news topics, explained, never a prediction | Intelligence | Elite | — | 2/4 |
+| N-16 | Why the market moved (the companies behind an index move) | done | src/index-movers.js, GET /api/market/why, #/markets | Exact index points need licensed index weights (OWN-06) | Intelligence | Free | — | 4/2 |
 
 ## 8. Advanced options trading
 

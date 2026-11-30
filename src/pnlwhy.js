@@ -80,6 +80,22 @@ export function plainFactors(a, news = {}) {
   return f.sort((x, y) => Math.abs(y.impact) - Math.abs(x.impact));
 }
 
+// One line per holding (PNL-02): what moved it today and why, citing its own news when the stock moved on its
+// own, or the market or its sector when that was most of the move. Never a reason that isn't in the data.
+export function holdingLines(a, news = {}) {
+  return [...a.rows].sort((x, y) => Math.abs(y.pnl) - Math.abs(x.pnl)).slice(0, 20).map(r => {
+    const parts = [['market', r.market], ['sector', r.sector$], ['own', r.own]], [main] = [...parts].sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
+    const n = news[r.symbol]?.[0], move = r.changePct == null ? 'had no price change today' : `moved ${pct(r.changePct)}`;
+    let kind, text;
+    if (r.changePct == null) { kind = 'other'; text = `${r.symbol} ${move}.`; }
+    else if (main[0] === 'market') { kind = 'market'; text = `${r.symbol} ${move}, mostly with the market (S&P 500 ${pct(a.spyPct)}${r.beta !== 1 ? `; it tends to move ${r.beta}× the market` : ''}).`; }
+    else if (main[0] === 'sector') { kind = 'sector'; text = `${r.symbol} ${move}, mostly with ${r.sector} stocks today.`; }
+    else if (n) { kind = 'news'; text = `${r.symbol} ${move}, more than the market and its sector explain. In the news: "${n.headline}"`; }
+    else { kind = 'stock'; text = `${r.symbol} ${move}, more than the market and its sector explain; no headline about it was found, so the reason isn't known.`; }
+    return { symbol: r.symbol, pnl: r.pnl, changePct: r.changePct, kind, text, market: r.market, sector: r.sector$, own: r.own, ...(n && kind === 'news' ? { news: { headline: n.headline, source: n.source, url: n.url } } : {}) };
+  });
+}
+
 const SCHEMA = { type: 'object', additionalProperties: false, required: ['headline', 'summary', 'factors'], properties: {
   headline: { type: 'string' }, summary: { type: 'string' },
   factors: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'impact', 'kind', 'text'], properties: {
@@ -114,18 +130,22 @@ export async function analyze(user, account) {
   // News on the holdings that moved most, and on the market.
   const news = {};
   try {
-    const items = await D.news({ symbols: a.movers.map(m => m.symbol).filter(s => !s.includes('/')).slice(0, 6), limit: 30, start: new Date(at - 36 * 3600e3).toISOString() });
+    const held = [...a.rows].sort((x, y) => Math.abs(y.pnl) - Math.abs(x.pnl)).map(r => r.symbol).filter(s => !s.includes('/')).slice(0, 20);
+    const items = await D.news({ symbols: held, limit: 50, start: new Date(at - 36 * 3600e3).toISOString() });
     for (const n of items) for (const s of n.symbols || []) (news[s] ||= []).length < 3 && news[s].push({ headline: n.headline, source: n.source, url: n.url, at: n.created_at });
   } catch {}
+  let marketNews = [];
+  try { marketNews = ((await D.news({ limit: 6, start: new Date(at - 24 * 3600e3).toISOString() })) || []).slice(0, 5).map(n => ({ headline: n.headline, source: n.source, url: n.url, at: n.created_at })); } catch {}
+  const holdings = holdingLines(a, news);
   const market = Object.fromEntries(['SPY', 'QQQ', 'IWM', 'TLT'].map(s => [s, snaps[s]?.changePct != null ? r2(snaps[s].changePct) : null]));
-  const base = { at, account, total: a.total, equity, totalPct: equity ? r2(a.total / (equity - a.total) * 100) : null, market, attribution: { market: a.market, sectors: a.sectors, movers: a.movers }, news };
+  const base = { at, account, total: a.total, equity, totalPct: equity ? r2(a.total / (equity - a.total) * 100) : null, market, attribution: { market: a.market, sectors: a.sectors, movers: a.movers }, news, holdings, marketNews };
   const plain = plainFactors(a, news);
   const { llmEnabled, jsonCall, llmInfo } = await import('./llm.js');
   if (llmEnabled()) {
     try {
       const out = await jsonCall({
         system: 'You explain to one investor why their portfolio gained or lost money today. Use only the numbers and headlines given: never invent prices, news or reasons, and when the cause is not in the data say the stock moved with no clear news. Name 3 to 6 factors, biggest first, each with its dollar impact from the data (negative for a loss). Plain English a beginner understands, calm, no hype. Never recommend buying or selling. "watch" lists up to 3 things to keep an eye on (earnings dates, a big holding that moves a lot), as facts.',
-        user: JSON.stringify({ todayPnl: a.total, equity, sp500Pct: a.spyPct, nasdaqPct: market.QQQ, smallCapsPct: market.IWM, longBondsPct: market.TLT, marketPart: a.market, sectorParts: a.sectors, holdings: a.rows.map(r => ({ symbol: r.symbol, sector: r.sector, changePct: r.changePct, pnl: r.pnl, value: r.value, marketPart: r.market, sectorPart: r.sector$, ownPart: r.own, beta: r.beta, short: r.short })).slice(0, 25), news }),
+        user: JSON.stringify({ holdings: holdings.map(h => ({ symbol: h.symbol, pnl: h.pnl, why: h.text })), marketHeadlines: marketNews.map(n => n.headline), todayPnl: a.total, equity, sp500Pct: a.spyPct, nasdaqPct: market.QQQ, smallCapsPct: market.IWM, longBondsPct: market.TLT, marketPart: a.market, sectorParts: a.sectors, holdings: a.rows.map(r => ({ symbol: r.symbol, sector: r.sector, changePct: r.changePct, pnl: r.pnl, value: r.value, marketPart: r.market, sectorPart: r.sector$, ownPart: r.own, beta: r.beta, short: r.short })).slice(0, 25), news }),
         schema: SCHEMA, maxTokens: 1500,
       });
       return { ...base, ...out, factors: (out.factors || []).slice(0, 6), engine: llmInfo()?.name || 'AI' };
