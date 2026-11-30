@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -28,14 +28,14 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
 | 10. Global multi-asset platform | 4 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
-| 13. Brightolio Academy | 1 | 9 | 2 |
+| 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 9 | 3 | 2 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **126** | **113** | **50** |
+| **All** | **127** | **113** | **50** |
 
 ### The 20 biggest gaps
 
@@ -331,6 +331,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AC-10 | Educational market simulations | partial | #/ofi lab sample, #/sp500 projection | Guided scenarios on the paper account (a crash, a rally) | Academy | Free | — | 3/3 |
 | AC-11 | Professional instructor marketplace | missing | — | Instructors publish courses (MK-07) | Academy | Pro | — | 2/4 |
 | AC-12 | Course completion certificates | missing | — | A certificate page per finished course (not a license or credential) | Academy | Free | — | 2/2 |
+| AC-13 | How investing can earn money (the earn path) | done | #/earn (public/pages/earn.js): growth, index funds, dividends, interest, time and trading, each with its risks and a link to try it on paper | — | Academy | Free | — | 4/1 |
 
 ## 14. Professional trade journal
 
@@ -490,6 +491,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/institutions | I-01, I-02 |
 | #/insiders | I-04, S-11 |
 | #/categories | F-11 |
+| #/earn | AC-13 |
 | #/rates | I-16, N-06 |
 | #/scanner | S-18, S-17 |
 | #/leaders | S-06 |
@@ -637,6 +639,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | guides.js | AC-01 |
 | insiders.js | I-04, S-11 |
 | categories.js | F-11 |
+| earn.js | AC-13 |
 | instruments.js | M-04 |
 | invest.js | M-04 |
 | luach.js | N-03 |

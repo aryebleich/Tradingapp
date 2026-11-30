@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
+
+- #/earn, "How investing can earn money", in the main menu right after Get started: company growth, index funds, dividends, interest, time and steady investing, and trading. Each says how it earns, what can go wrong, and links to the page to try it on the practice account (companies by category, a company's overview, the S&P 500 plan, diversification, dividends, rates, long-term plans, strategies, backtests), then "Before real money". No return figures and no promises; it says so.
+- test/earn.test.js (every link is a real page; no percentages or promises; in the menu). Registry AC-13. Screenshot at 390 px and the error sweep checked.
+- The page gate on Home and #/trade (run for this change) also showed the new figures of part 2's "Today" line on the pre-buy card, which I hadn't gated then; both baselines were re-measured with that note. PASS.
+
 ## 2026-11-30: Claude, UX-01 part 2 (Phase 1): the overview before a buy says the category and why it moved today
 
 - The company card shown before every buy (Home's ticket and #/trade) now has a line under the description: the company's category (a pill linking to its list on #/categories) and "Today: moved -8.00%, more than the market and its sector explain. In the news: …", or "mostly with the market (S&P 500 +0.20%)", or that the reason isn't known.

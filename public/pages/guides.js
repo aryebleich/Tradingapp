@@ -122,6 +122,8 @@ const G = {
   institutions: ['Institutional portfolios', 'Large investment firms report their US stock holdings every quarter (form 13F). This page shows what they own and what they changed.',
     ['The data is up to 45 days old when it is published.'],
     'A famous investor owning a stock is not a reason by itself to buy it.'],
+  earn: ['How to earn', 'The honest ways money is made with investments: growth, index funds, dividends, interest, time and trading, with what can go wrong with each.',
+    ['Read one way at a time; each has a link to try it.', 'Try it on the practice account first.', 'Nothing here promises a return.']],
   categories: ['Companies by category', 'The largest US companies grouped by what they do: technology, health care, finance and the rest, with each sector\'s fund and every company\'s move today.',
     ['Pick a category to see its companies.', 'Open a company for its overview, earnings and news before you buy.', 'A sector fund (XLK, XLV and so on) holds the whole sector at once.']],
   insiders: ['Insider trades', 'Company officers, directors and large owners must report their trades in the company\'s stock on Form 4, usually within two business days. This page lists those reports.',

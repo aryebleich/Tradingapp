@@ -1367,3 +1367,7 @@ td.nowrap { white-space: nowrap; }
 
 /* The overview before a buy: its category and why it moved today (UX-01). */
 .precard .pc-today { font-size: 13.5px; margin: 6px 0; line-height: 1.45; } .precard .pc-today .pill { text-decoration: none; margin-right: 4px; }
+
+/* How to earn (#/earn, UX-01). */
+.earnway h2 { display: flex; align-items: center; gap: 10px; } .earnno { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent, #4f7cff); color: #fff; font-size: 14px; flex: none; }
+.earnway .chip { text-decoration: none; }
