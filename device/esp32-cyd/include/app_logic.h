@@ -50,4 +50,58 @@ inline bool askConfirm(Flow &f, double price) { if (f.screen != S_BUY || !(price
 inline bool confirm(Flow &f) { if (f.screen != S_CONFIRM) return false; f.screen = S_SENDING; return true; }
 inline void result(Flow &f, bool ok) { if (f.screen == S_SENDING) f.screen = ok ? S_DONE : S_FAILED; }
 inline void cancel(Flow &f) { if (f.screen != S_SENDING) { f.screen = S_HOME; f.pick = -1; f.price = 0; } }
+
+// Setup over the USB serial port (115200 baud), one command per line, saved on the board:
+//   wifi <name> <password>   (a name with spaces goes in double quotes)
+//   token bdv_...            (from Settings -> Devices; revocable there)
+//   server https://host      (default https://app.brightolio.com; https only)
+//   show | forget | test     (show never prints the password or the token, only their length)
+enum Cmd { C_NONE, C_WIFI, C_TOKEN, C_SERVER, C_SHOW, C_FORGET, C_TEST, C_BAD };
+struct Parsed { Cmd cmd = C_NONE; char a[65] = {0}; char b[65] = {0}; const char *why = ""; };
+// The next word of line (quoted or not) into out; returns the rest, or nullptr when there is none.
+inline const char *word(const char *p, char *out, size_t n) {
+  while (*p == ' ' || *p == '\t') p++;
+  if (!*p) { out[0] = 0; return nullptr; }
+  size_t j = 0; const bool q = *p == '"'; if (q) p++;
+  while (*p && (q ? *p != '"' : (*p != ' ' && *p != '\t'))) { if (j + 1 < n) out[j++] = *p; p++; }
+  if (q && *p == '"') p++;
+  out[j] = 0; return p;
+}
+inline bool startsWith(const char *s, const char *pre) { return strncmp(s, pre, strlen(pre)) == 0; }
+inline Parsed parse(const char *line) {
+  Parsed r; char verb[12]; const char *p = word(line, verb, sizeof verb);
+  if (!p) return r;
+  if (!strcmp(verb, "show")) { r.cmd = C_SHOW; return r; }
+  if (!strcmp(verb, "forget")) { r.cmd = C_FORGET; return r; }
+  if (!strcmp(verb, "test")) { r.cmd = C_TEST; return r; }
+  if (!strcmp(verb, "wifi")) {
+    p = word(p, r.a, sizeof r.a); if (p) word(p, r.b, sizeof r.b);
+    if (!r.a[0] || strlen(r.a) > 32) { r.cmd = C_BAD; r.why = "wifi needs a network name (up to 32 characters)"; return r; }
+    if (r.b[0] && strlen(r.b) < 8) { r.cmd = C_BAD; r.why = "a Wi-Fi password has at least 8 characters"; return r; }
+    r.cmd = C_WIFI; return r;
+  }
+  if (!strcmp(verb, "token")) {
+    word(p, r.a, sizeof r.a); size_t n = strlen(r.a);
+    bool ok = startsWith(r.a, "bdv_") && n >= 24 && n <= 84;
+    for (size_t i = 4; ok && i < n; i++) { char c = r.a[i]; ok = (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'; }
+    if (!ok) { r.cmd = C_BAD; r.why = "token looks like bdv_ followed by letters and digits (Settings -> Devices)"; r.a[0] = 0; return r; }
+    r.cmd = C_TOKEN; return r;
+  }
+  if (!strcmp(verb, "server")) {
+    word(p, r.a, sizeof r.a); size_t n = strlen(r.a);
+    while (n && r.a[n - 1] == '/') r.a[--n] = 0;
+    if (!startsWith(r.a, "https://") || n < 12 || strchr(r.a + 8, '/')) { r.cmd = C_BAD; r.why = "server is https://host only (no http, no path)"; return r; }
+    r.cmd = C_SERVER; return r;
+  }
+  r.cmd = C_BAD; r.why = "commands: wifi, token, server, show, forget, test"; return r;
+}
+
+// The app's touch layout on the 240 x 320 screen (portrait): a header, then one row per watchlist symbol, and two
+// big buttons on the buy and confirm screens.
+constexpr int HDR_H = 74, ROW_Y = 84, ROW_H = 40, BTN_Y = 256, BTN_H = 52;
+// The watchlist row under y, or -1.
+inline int rowAt(int y, int count) { if (y < ROW_Y) return -1; int i = (y - ROW_Y) / ROW_H; return i < count && i < WATCH_MAX ? i : -1; }
+// The two buttons: 0 = left (Cancel / No), 1 = right (Buy / Yes), -1 = neither. A gap in the middle avoids a
+// tap landing on the wrong one.
+inline int buttonAt(int x, int y, int w) { if (y < BTN_Y || y >= BTN_Y + BTN_H) return -1; if (x >= 8 && x < w / 2 - 6) return 0; if (x >= w / 2 + 6 && x < w - 8) return 1; return -1; }
 }  // namespace app

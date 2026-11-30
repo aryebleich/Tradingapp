@@ -425,7 +425,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AP-10 | Multi-monitor desktop support | done | public/chart.js pop-out windows | — | Apps | Elite | — | 3/1 |
 | AP-11 | Cross-device notifications | done | push on every device that turned it on (src/webpush.js), email and SMS (src/notify-user.js) | — | Apps | Free | — | 4/2 |
 | AP-12 | Custom themes and layouts | done | public/app.js themes (light, dark, system) | — | Apps | Free | — | 2/1 |
-| AP-13 | Brightolio device (a paper-trading touch terminal) | partial | device/esp32-cyd (ESP32-2432S028R firmware: blink and touch tests, the app logic), src/devices.js (a revocable token per device, rate-limited routes, paper buys through placeOrder and src/risk.js), docs/device/ | The device's app screens and Wi-Fi, the Admin flashing page (Web Serial, esptool-js, SHA-256 checks, firmware registry), OTA updates with rollback; biometrics and card readers need other hardware and a legal review (DEV-BIO, DEV-CARD) | Apps | Free | — | 3/4 |
+| AP-13 | Brightolio device (a paper-trading touch terminal) | partial | device/esp32-cyd (ESP32-2432S028R firmware 0.2.0: blink and touch tests; the app: Wi-Fi and serial setup, HTTPS verified against pinned roots, home with the paper value and watchlist, Buy 1 share with a confirm screen), src/devices.js (a revocable token per device, rate-limited routes, paper buys through placeOrder and src/risk.js), #/admin-devices (add a device and its key shown once, list, revoke), docs/device/ | Testing on the owner's board, the Admin flashing page (Web Serial, esptool-js, SHA-256 checks, firmware registry), OTA updates with rollback; biometrics and card readers need other hardware and a legal review (DEV-BIO, DEV-CARD) | Apps | Free | — | 3/4 |
 
 ## 19. Security and infrastructure
 
@@ -604,6 +604,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-ai | A-19 |
 | #/admin-aichat | A-01 |
 | #/admin-routing | E-08 |
+| #/admin-devices | AP-13 |
 | #/admin-keys | SEC-02 |
 | #/admin-security | SEC-01 |
 | #/admin-data | SEC-16, T-01 |
@@ -633,6 +634,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | clock.js | N-03 |
 | combined.js | P-01 |
 | comms.js | SEC-18 |
+| devices-admin.js | AP-13 |
 | extras.js | J-06 |
 | glossary.js | AC-04 |
 | growth.js | S-14 |

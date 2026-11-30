@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, DEV-CYD part 5: the app on the board (ai/task-device)
+
+- Firmware 0.2.0 (device/esp32-cyd/src/app.cpp): Wi-Fi, then HTTPS to the member's Brightolio server verified against include/roots.h only: ISRG Root X1 and X2 (Let's Encrypt, Caddy's default) and USERTrust RSA and ECC (ZeroSSL, Caddy's fallback). tools/make_roots.sh builds it from the Mozilla CA store and prints the SHA-256 fingerprints; there is no insecure mode. The clock is set by NTP before the first call, so certificate dates check.
+- Screens: home (paper value, cash, 5 watchlist prices, refreshed every 30 seconds), tap a symbol for "Buy 1 share", then a confirm screen; only the confirm screen sends, once. Errors show in plain words (key refused, slow down, offline). Holding a finger on the screen at power-on opens the bring-up tests.
+- Setup over USB serial (wifi, token, server https only, show, forget, test); show prints only the lengths of the password and key. Pure logic in include/app_logic.h with Unity tests (serial commands, the touch layout), run here with g++ and in the Device firmware workflow.
+- Admin → Devices (public/pages/devices-admin.js): add a device with its key shown once, the list with firmware and last seen, revoke. test/device-board.test.js: pinned roots, no insecure TLS, no secret printed, only the 3 paper routes, a buy only from the confirm screen, the page. Browser check at 1280 and 390: a key is made and the device listed, no errors.
+- Shared file: public/app.js gains one Admin tab and one lazy route (noted for the merge with main).
+
 ## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
 
 - #/earn, "How investing can earn money", in the main menu right after Get started: company growth, index funds, dividends, interest, time and steady investing, and trading. Each says how it earns, what can go wrong, and links to the page to try it on the practice account (companies by category, a company's overview, the S&P 500 plan, diversification, dividends, rates, long-term plans, strategies, backtests), then "Before real money". No return figures and no promises; it says so.

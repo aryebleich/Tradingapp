@@ -3,6 +3,8 @@
 // named colour bars; the serial port (115200 baud) logs the chip, flash size, MAC and every pin.
 // Step 2, the touch test: tap the colour screen to open it. It shows the raw and calibrated coordinates and a
 // crosshair where you touch; "Calibrate" asks for taps on four targets and saves the result on the board.
+// The app (src/app.cpp) starts instead once it is set up (Wi-Fi and the device key); hold a finger on the screen
+// while powering on to open these bring-up tests again.
 // Pure logic is in include/ (tested on the computer); this file is the hardware part only.
 #include <Arduino.h>
 #include <Preferences.h>
@@ -10,6 +12,7 @@
 #include "lgfx_cyd.h"
 #include "test_pattern.h"
 #include "touch_cal.h"
+#include "app.h"
 
 #ifndef BRIGHTOLIO_FW_VERSION
 #define BRIGHTOLIO_FW_VERSION "dev"
@@ -26,6 +29,7 @@ static touchcal::Cal cal = touchcal::DEFAULT_CAL;
 enum Screen { COLOURS, TOUCH, CALIBRATE };
 static Screen screen = COLOURS;
 static int calStep = 0;
+static bool appMode = false;
 static touchcal::Point calRaw[4], calScr[4];
 
 static void led(bool r, bool g, bool b) {  // active low
@@ -104,6 +108,11 @@ void setup() {
   tft.init(); tft.setRotation(0); tft.setBrightness(255);
   Serial.printf("[brightolio] display %dx%d initialised, backlight on GPIO %d\n", tft.width(), tft.height(), board::TFT_BACKLIGHT);
   loadCal();
+  // The app, unless it is not set up yet or a finger is on the screen at power-on (the bring-up tests).
+  touchcal::Point held;
+  const bool hold = rawTouch(held);
+  if (brightapp::ready() && !hold) { appMode = true; brightapp::setup(tft, cal); return; }
+  if (!brightapp::ready()) Serial.println("[brightolio] not set up yet: type show, then follow the README (Set up the app)");
   drawColours();
   Serial.println("[brightolio] colour test drawn: red, green, blue, white, yellow, cyan, magenta, black (top to bottom); tap for the touch test");
 }
@@ -112,6 +121,12 @@ void loop() {
   static uint32_t last = 0, lastDot = 0;
   if (millis() - last > 5000) { last = millis(); Serial.printf("[brightolio] alive %lus, free heap %u\n", (unsigned long)(millis() / 1000), ESP.getFreeHeap()); }
   touchcal::Point raw;
+  if (appMode) {
+    if (!rawTouch(raw)) { brightapp::loop(false, 0, 0); delay(10); return; }
+    const auto at = touchcal::map(cal, raw, tft.width(), tft.height());
+    waitRelease(); brightapp::loop(true, at.x, at.y); return;
+  }
+  brightapp::serial();
   if (!rawTouch(raw)) { delay(10); return; }
   const int w = tft.width(), h = tft.height();
   const auto s = touchcal::map(cal, raw, w, h);
