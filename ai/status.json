@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-11-30 20:47",
-      "lastSha": "54beef8",
-      "next": "Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390",
+      "updated": "2026-11-30 22:13",
+      "lastSha": "ed222ed",
+      "next": "UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests",
       "reset": null
     },
     {
@@ -48,7 +48,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-30 20:47",
+        "updated": "2026-11-30 22:13",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -851,6 +851,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 22:13 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "ed222ed",
+      "changed": "Release gates green on GitHub for the first time in the last 100 runs (run 46521303455, ai/task-device 4d6609b): end-to-end, the page gate and the production-mode page gate all PASS. Fixed on the way: the options e2e step (BUG-005 review, mock expiry), the gate sealed from SEC and from developer keys, session IPs as live data, and the production-mode gate's http://localhost start (GATE_STAGING=1 only).",
+      "checks": "release-gates.yml success on GitHub; npm test 0 fail; both gate modes PASS here",
+      "blockers": "None. Watch: Admin → Upgrades at 768 px once rendered nearly empty in a production-mode run here (passed twice on rerun), so possibly a slow-load flake",
+      "next_action": "UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests"
+    },
+    {
       "at": "2026-11-30 20:47 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -948,17 +959,6 @@
       "checks": "npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)",
       "blockers": "Dividend yield not covered yet; exact S&P weights need a license (OWN-06)",
       "next_action": "Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)"
-    },
-    {
-      "at": "2026-11-30 11:39 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "fe37f69",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-dev-cyd"
     }
   ]
 }
