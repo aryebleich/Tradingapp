@@ -2406,7 +2406,7 @@ routes.settings = async view => {
 // The owner's pages, in four groups (each its own menu section; the tab row shows its group).
 const ADMIN_GROUPS = [
   ['Owner: people', [['admin', 'Overview'], ['admin-users', 'Users'], ['admin-admins', 'Admins'], ['admin-support', 'Support inbox'], ['admin-comms', 'Calls, texts & email'], ['admin-phone', 'Phone line'], ['admin-phoneaccts', 'Phone & text accounts']]],
-  ['Owner: money', [['admin-money', 'Money & fees'], ['admin-prices', 'Prices'], ['admin-sponsored', 'Sponsored news'], ['admin-upgrades', 'Upgrades']]],
+  ['Owner: money', [['admin-money', 'Money & fees'], ['admin-prices', 'Prices'], ['admin-giving', 'Giving'], ['admin-sponsored', 'Sponsored news'], ['admin-upgrades', 'Upgrades']]],
   ['Owner: site & content', [['admin-readme', 'Overview'], ['admin-seo', 'SEO'], ['admin-strategies', 'Original strategies'], ['admin-trust', 'Trust']]],
   ['Owner: technical', [['admin-agents', 'AI team'], ['admin-ai', 'AI & privacy'], ['admin-routing', 'Routing'], ['admin-keys', 'Keys'], ['admin-security', 'Security'], ['admin-data', 'Market data'], ['admin-hosting', 'Hosting'], ['admin-database', 'Database'], ['admin-analytics', 'Analytics'], ['admin-setup', 'Setup']]],
 ];
@@ -2577,6 +2577,7 @@ registerAddons(routes, shared);
 lazyRoutes(() => import('./pages/instruments.js'), 'registerInstruments', shared, ["invest"]);
 registerStart(routes, shared);
 lazyRoutes(() => import('./pages/analytics-admin.js'), 'registerAnalyticsAdmin', shared, ["admin-analytics"]);
+lazyRoutes(() => import('./pages/giving-admin.js'), 'registerGivingAdmin', shared, ['admin-giving']); // Daffy (src/daffy.js)
 lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["admin-data", "admin-comms", "admin-strategies", "admin-seo", "admin-agents", "admin-hosting", "admin-database"]);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
 initSearch(shared, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],

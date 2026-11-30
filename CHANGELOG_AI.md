@@ -4,6 +4,26 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, GIVE-01: Daffy (owner request), and a sealed page gate
+
+- Admin → Keys:
+  - DAFFY_API_KEY is a secret in a new "Giving" group: last 4 characters only, and a read-only test call to /users/me.
+  - DAFFY_USERNAME is your public Daffy name, shown as typed.
+  - A Daffy key added by hand under any other DAFFY name (DAFFY, DAFFY_API, DAFFY_KEY…) is also a secret and can be tested. Before this, such a name was shown in full.
+  - Names are kept as entered. No other key changes.
+- src/daffy.js, public.daffy.org/v1 with the X-Api-Key header:
+  - It reads the profile, fund balance, donations, contributions, gifts and charities (search and EIN).
+  - The key goes only to Daffy and is removed from every error.
+- Admin → Giving (Owner: money):
+  - the fund (value, available, invested, pending), donations, contributions and gifts, and a charity search;
+  - one clear message when Daffy cannot be reached.
+- Giving from the site:
+  - Behind the new legal gate L-DAFFY "Giving through Daffy from the site", off by default.
+  - It then needs the Admin unlock, a confirm with the password and the word GIVE, at least $10, and a valid EIN. It is audited (daffy_donation).
+  - Nothing on the site gives on its own.
+- docs/research/daffy.md: every API endpoint, what is built, and what the owner checks before switching giving on (the donation body fields). LEGAL_REVIEW.md L-DAFFY. Registry GIVE-01. test/daffy.test.js (6 tests, a fake fetch: nothing reached Daffy).
+- The page gate's test server cannot reach SEC any more (SEC_DATA_URL and SEC_WWW_URL point to a closed local port). On GitHub the runner has internet, and live SEC figures changed Home, Trade and Markets: 264 control and 35 disclosure differences that never appeared in a sealed run. The market-cap pills get dark-mode colours (they failed contrast when SEC data showed).
+
 ## 2026-11-30: Claude, UX-02 step 4: Home puts the key numbers first
 
 - Home showed its number tiles (total value, today, total P/L, buying power, cash) below a 320 px chart. At 1280 they were at the bottom of the screen, and at 390 only two were visible. They now come first, above the chart.

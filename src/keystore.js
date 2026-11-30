@@ -39,6 +39,7 @@ export function secret(name) {
   return v === undefined ? '' : String(v);
 }
 export const has = name => secret(name).trim() !== '';
+export const storedNames = () => [...store.keys()]; // names only (Daffy finds a key saved under any DAFFY name)
 export const source = name => (store.has(name) ? 'admin' : String(process.env[name] ?? '').trim() ? 'env' : 'missing');
 export const last4 = v => { const s = String(v ?? ''); return s.length <= 4 ? '•'.repeat(s.length) : s.slice(-4); };
 

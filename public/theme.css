@@ -1448,3 +1448,6 @@ td.nowrap { white-space: nowrap; }
 .set-sec input[type=checkbox]::after, dialog.geardlg input[type=checkbox]::after { width: 18px; height: 18px; }
 .set-sec input[type=checkbox]:checked::after, dialog.geardlg input[type=checkbox]:checked::after { transform: translateX(20px); }
 html[dir="rtl"] .set-sec input[type=checkbox]:checked::after { transform: translateX(-20px); }
+/* UX-02 dark mode: the market-cap pills (their light-theme blues, purples and ambers are too dark on a dark card). */
+:root[data-theme="dark"] .pill.cap-mega, :root[data-theme="dark"] .pill.cap-large { color: #93c5fd; } :root[data-theme="dark"] .pill.cap-mid { color: #c4b5fd; } :root[data-theme="dark"] :is(.pill.cap-small, .pill.cap-micro, .pill.cap-nano) { color: #fcd34d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .pill.cap-mega, :root:not([data-theme="light"]) .pill.cap-large { color: #93c5fd; } :root:not([data-theme="light"]) .pill.cap-mid { color: #c4b5fd; } :root:not([data-theme="light"]) :is(.pill.cap-small, .pill.cap-micro, .pill.cap-nano) { color: #fcd34d; } }

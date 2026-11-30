@@ -29,6 +29,8 @@ if (!B) {
   const PORT = +arg('--port', 3170); B = `http://localhost:${PORT}`;
   server = spawn(process.execPath, ['server.js'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'], env: {
     ...process.env, PORT: String(PORT), FREE_DATA: 'off', NODE_ENV: 'test', DB_FILE: path.join(os.tmpdir(), `qp-layout-${Date.now()}.db`),
+    // No outside data, as in a sealed container: on CI the runner has internet, and live SEC figures changed the pages.
+    SEC_DATA_URL: 'http://127.0.0.1:9', SEC_WWW_URL: 'http://127.0.0.1:9',
     BROKER_API_KEY: 'BKEY', BROKER_API_SECRET: 'BSECRET', BROKER_BASE_URL: mock.url, ALPACA_TRADING_URL: mock.url, ALPACA_DATA_URL: mock.url,
     ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET', ALPACA_STREAM_URL: 'ws://127.0.0.1:1' } });
   server.stderr.on('data', () => {});
