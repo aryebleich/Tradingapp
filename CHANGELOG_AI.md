@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, owner request: Plans & billing always shown; two sections combined
+
+- Plans & billing is in the main list of the menu, on every page and on phones (the menu), instead of inside the folded "Account & help" group.
+- Combined, only where one entry did the same job as another (the owner asked to combine only where it reads better):
+  - Workspace becomes a tab of Chart ("Workspace (several charts)"): both are chart layouts.
+  - The Weekly brief becomes a tab of Performance: it is a summary of the same performance.
+  - The old addresses open their tab (#/workspace → #/chart/workspace, #/brief → #/insights/brief); no page was removed.
+- Not combined: Settings with Security & protection. Settings already has its own section tabs, so a second row of tabs would add clutter, not remove it. Get started with How to earn: Get started hides itself after setup, and How to earn would go with it.
+- test/e2e/run.mjs checks Plans & billing in the menu and the two new redirects; all end-to-end checks passed. Full gate: only the admin README's generated menu summary changed (re-measured).
+
 ## 2026-11-30: Claude, owner request: the header shows total value of the chosen accounts
 
 - The header figure is now the **total value** (holdings plus cash) with **today's change** in dollars and percent. It used to show today's and the unrealized P&L.

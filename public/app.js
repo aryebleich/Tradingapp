@@ -478,18 +478,18 @@ async function showUpgrade(feature) {
 // Pages of add-ons the user can switch off (Settings → Add-ons) leave the menu when off.
 const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu: the everyday pages always show; every other group starts folded and opens with its arrow.
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview']];
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['scanner', 'Scanners'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
-  ['Trade tools', [['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['workspace', 'Workspace'], ['text', 'Phone & text']]],
+  ['Trade tools', [['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
   ['Automate', [['strategies', 'Strategies'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
-  ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs'], ['brief', 'Weekly brief']]],
-  ['Account & help', [['accounts', 'Accounts'], ['funding', 'Plans & billing'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['settings', 'Settings']]],
+  ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs']]],
+  ['Account & help', [['accounts', 'Accounts'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['settings', 'Settings']]],
 ];
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
 // entry's own page (#/bots); the others live at #/<entry>/<tab> (#/bots/aibots), and their old
@@ -501,6 +501,7 @@ const HUBS = {
   scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price']]],
   ai: ['AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
+  chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
   text: ['Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]],
   wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
@@ -511,7 +512,7 @@ const HUBS = {
   pairs: ['Pairs & stat arb', [['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['livepairs', 'Live ratio'], ['ofi', 'Order flow (OFI) lab']]],
   marketplace: ['Marketplace', [['marketplace', 'Overview'], ['traders', 'Top traders'], ['aimarket', 'AI strategy marketplace'], ['sharedstrategies', 'Strategies'], ['sharedportfolios', 'Portfolios'], ['signalchannels', 'Signal channels']]],
   developers: ['Developers', [['developers', 'Developer API'], ['agenthub', 'Agents & API'], ['code', 'Code lab'], ['quantconnect', 'Cloud algorithms'], ['alpaca-dev', 'Alpaca AI & CLI tools']]],
-  insights: ['Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing']]],
+  insights: ['Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
   riskview: ['Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
   tax: ['Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
   money: ['All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
