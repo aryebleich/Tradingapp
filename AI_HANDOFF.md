@@ -33,6 +33,7 @@ Development, ranked: UX-01 (company overview before a buy, company categories, s
 | Bug | Severity | Where | What happens | Found |
 | --- | --- | --- | --- | --- |
 | B-01 | low | npm test | One full-suite run failed once (2026-11-29 18:57 UTC) and passed on the rerun with no change; the failing test wasn't captured | Claude |
+| B-03 | medium | npm test | The number of tests that run varies between identical runs (698, 700, 702 on 2026-11-30) with 0 failed and 0 cancelled, so some test file sometimes registers fewer tests; likely the same cause as B-01. Until it's found, Claude's pushes also require at least 695 tests to run | Claude |
 | B-02 | low | the AI loop | Codex's loop runs hand rows back (QA-03, DATA-01, REV-02B) because GitHub won't let the workflows open pull requests; needs OWN-08, not code | Claude |
 
 ## Assistants
