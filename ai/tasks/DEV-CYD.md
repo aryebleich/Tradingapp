@@ -5,3 +5,5 @@ Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow 
 Rules: AGENTS.md. One branch for this task: ai/task-dev-cyd. Every assistant continues from here and adds to Progress.
 
 ## Progress
+
+### 2026-11-30 11:39 UTC · codex starts (run 46411221414), taken over from claude
