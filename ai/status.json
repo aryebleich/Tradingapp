@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "QA-03",
-      "state": "ready",
-      "updated": "2026-11-29 19:16",
-      "lastSha": "4497ef4",
-      "next": "Claude or Grok: take QA-03 from ai/task-qa-03",
+      "state": "active",
+      "updated": "2026-11-30 01:26",
+      "lastSha": "6f52ed8",
+      "next": "Working on QA-03 in GitHub Actions (run 46334934041).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "QA-03",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": "2026-11-29 19:16",
+        "claimedBy": "Codex",
+        "updated": "2026-11-30 01:26",
         "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "CHART-01",
         "state": "ready",
