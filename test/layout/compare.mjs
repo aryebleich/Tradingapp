@@ -110,4 +110,6 @@ const md = [`# Layout comparison against the golden baseline\n\n${pages.length} 
   visual.sort((a, b) => b.pct - a.pct).map(v => `| ${v.page} | ${v.width} | ${v.pct}% | ${v.hOld} → ${v.hNew} |`).join('\n') + '\n'].join('\n');
 fs.writeFileSync(path.join(DIR, 'REPORT.md'), md);
 console.log(hard.length ? `FAIL: ${hard.map(([k, v]) => `${k} ${v.length}`).join(', ')}` : 'PASS', '→', path.join(DIR, 'REPORT.md'));
+// On CI the report is only an artifact; print the first lines of each failing section into the log too.
+if (hard.length && process.env.CI) for (const [k, v] of hard) console.log(`\n${k} (${v.length}), first 12:\n` + v.slice(0, 12).map(x => '  ' + String(x).slice(0, 300)).join('\n'));
 process.exit(hard.length ? 1 : 0);
