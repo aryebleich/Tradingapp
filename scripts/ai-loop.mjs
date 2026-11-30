@@ -10,7 +10,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, setRow, sortQueue, addHandoff, render, utcNow } from './ai-status.mjs';
+import { build, setRow, sortQueue, addHandoff, render, utcNow, branchFor } from './ai-status.mjs';
+export { branchFor };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const NAME = { claude: 'Claude', codex: 'Codex', grok: 'Grok' };
@@ -76,7 +77,6 @@ export function pick({ assistant = 'auto', task = null, keys = [], budget = null
 // Grok first. Every assistant continues from the task branch and its progress note, never from scratch.
 export const CHAIN = ['claude', 'grok', 'codex'];
 export const RESEARCH_CHAIN = ['grok', 'claude', 'codex'];
-export const branchFor = id => 'ai/task-' + String(id).toLowerCase();
 const NAMES = Object.fromEntries(Object.entries(NAME).map(([k, v]) => [v, k]));
 
 // How an assistant may run now (key or plan, and room under its cap), or why not.
@@ -131,7 +131,7 @@ export function chainPick({ task = null, keys = [], budget = null, status, now =
     if (r) { skipped.push({ assistant: a, why: `at its usage limit until ${new Date(r).toISOString().slice(0, 16).replace('T', ' ')} UTC` }); resets.push(r); continue; }
     if (failedOn(a, row.id, status)) { skipped.push({ assistant: a, why: 'failed after 3 tries on this task' }); continue; }
     const before = row.claimedBy && row.claimedBy !== NAME[a] ? row.claimedBy : null;
-    return { assistant: a, name: NAME[a], billing: acc.billing, task: row.id, title: row.task, branch: branchFor(row.id), takeoverFrom: before, skipped };
+    return { assistant: a, name: NAME[a], billing: acc.billing, task: row.id, title: row.task, branch: branchFor(row.id, row.task), takeoverFrom: before, skipped };
   }
   // Everyone usable is at a limit: wait for the first reset (the hourly schedule continues it there).
   if (resets.length) return { wait: new Date(Math.min(...resets)).toISOString(), task: row.id, skipped };

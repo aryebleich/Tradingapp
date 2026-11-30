@@ -7,6 +7,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// A row may name its own branch in its text ("branch ai/task-device"); otherwise ai/task-<id> (B-04: DEV-CYD's work is on ai/task-device).
+export const branchFor = (id, task = '') => String(task).match(/\bbranch (ai\/task-[a-z0-9-]+)/i)?.[1] || 'ai/task-' + String(id).toLowerCase();
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const RAW = {
   board: 'https://raw.githubusercontent.com/aryebleich/Tradingapp/main/AI_HANDOFF.md',
@@ -100,10 +103,10 @@ function section(md, title) {
 // row that is active, paused or blocked, and every ready row the loop already started (its newest hand-off
 // is not done), with its owner, branch, last update and next action. An assistant continues the first one.
 export function openOverview(md) {
-  const rows = table(md, 'Queue').map(r => ({ id: clean(r.id), state: clean(r.state), who: dash(r.claimed_by) || dash(r.suggested), updated: dash(r.updated) }));
+  const rows = table(md, 'Queue').map(r => ({ id: clean(r.id), state: clean(r.state), who: dash(r.claimed_by) || dash(r.suggested), updated: dash(r.updated), task: r.task_and_done_when || r.task || '' }));
   const hs = handoffs(md), last = id => hs.find(h => h.task === id);
   const open = rows.filter(r => ['active', 'paused', 'blocked'].includes(r.state) || (r.state === 'ready' && last(r.id) && last(r.id).state !== 'done'));
-  const branch = r => { const h = last(r.id); return h && /ai-loop run|ai\/task-/.test(Object.values(h).join(' ')) ? `ai/task-${r.id.toLowerCase()}` : 'main'; };
+  const branch = r => { const h = last(r.id); return h && /ai-loop run|ai\/task-/.test(Object.values(h).join(' ')) ? branchFor(r.id, r.task) : 'main'; };
   const cell = x => String(x || '—').replace(/\|/g, '/').replace(/\s+/g, ' ').slice(0, 220);
   const lines = ['<!-- open:start -->', '## Unfinished tasks', '',
     'Rebuilt by `npm run ai:status`. Start every session by continuing the first row: its branch and its note `ai/tasks/<ID>.md`, never from scratch, and write "taken over from <assistant>" in the hand-off.', ''];
