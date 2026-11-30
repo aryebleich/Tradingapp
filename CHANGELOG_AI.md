@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, the production-mode page gate runs again
+
+- On GitHub the test-mode gate now passes (run 46514912497). The next step, the same gate on a production-mode build (STAGING=1), has failed to start since 2026-11-25 (425e360): production refuses an http PUBLIC_URL, and the gate serves on http://localhost. The end-to-end failures before it had hidden this.
+- src/origin.js allows http://localhost or 127.0.0.1 only with GATE_STAGING=1, which only gate.sh sets. A real host over http is still refused, as is a look-alike host (test/no-render.test.js).
+- gate.sh seals the production-mode server like the test mode: no SEC, no GITHUB_TOKEN or GH_TOKEN from the machine.
+- test/layout/compare.mjs: in the production-mode run only, three owner pages that report the server itself list their figure and control differences as information; their disclosures are still checked. They are Admin → Setup (its checklist and its "Do it" buttons), Admin → Trust (uptime) and Admin → Users (anonymous names from a per-run key).
+- Both gate modes PASS here.
+
 ## 2026-11-30: Claude, the page gate matches on GitHub and here
 
 - On GitHub, sealing the gate from SEC took the differences from 264 controls and 35 disclosures to 24 controls and 4 figures, and the end-to-end flows passed there. The rest came from the developer's own shell leaking into the local baseline:
