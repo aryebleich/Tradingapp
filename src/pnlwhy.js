@@ -96,6 +96,18 @@ export function holdingLines(a, news = {}) {
   });
 }
 
+// Why one stock moved today (UX-01: the overview before a buy): one share, through the same attribution as a holding.
+// deps (for tests): snapshots(symbols), news(symbol) → [{ headline, source, url }], sectorOf(symbol).
+export async function whyToday(symbol, deps) {
+  const sector = deps.sectorOf(symbol), etf = SECTOR_ETF[sector];
+  const snaps = await deps.snapshots([symbol, 'SPY', ...(etf ? [etf] : [])]).catch(() => ({}));
+  if (snaps[symbol]?.changePct == null) return null;
+  const a = attribute({ positions: [{ symbol, qty: 1, price: snaps[symbol].price, value: snaps[symbol].price }], snaps, sectorOf: deps.sectorOf });
+  const items = await deps.news(symbol).catch(() => []);
+  const [line] = holdingLines(a, { [symbol]: (items || []).slice(0, 1) });
+  return { changePct: line.changePct, kind: line.kind, text: line.text, ...(line.news ? { news: line.news } : {}), spyPct: a.spyPct, sector };
+}
+
 const SCHEMA = { type: 'object', additionalProperties: false, required: ['headline', 'summary', 'factors'], properties: {
   headline: { type: 'string' }, summary: { type: 'string' },
   factors: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['name', 'impact', 'kind', 'text'], properties: {

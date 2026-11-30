@@ -1364,3 +1364,6 @@ td.nowrap { white-space: nowrap; }
 .catlist .cl-co .mu { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .catlist .cl-px, .catlist .cl-chg { font-variant-numeric: tabular-nums; text-align: right; }
 .catlist .cl-tr { font-size: 13px; padding: 6px 4px; }
+
+/* The overview before a buy: its category and why it moved today (UX-01). */
+.precard .pc-today { font-size: 13.5px; margin: 6px 0; line-height: 1.45; } .precard .pc-today .pill { text-decoration: none; margin-right: 4px; }

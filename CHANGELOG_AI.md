@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-01 part 2 (Phase 1): the overview before a buy says the category and why it moved today
+
+- The company card shown before every buy (Home's ticket and #/trade) now has a line under the description: the company's category (a pill linking to its list on #/categories) and "Today: moved -8.00%, more than the market and its sector explain. In the news: …", or "mostly with the market (S&P 500 +0.20%)", or that the reason isn't known.
+- src/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
+- test/prebuy-today.test.js. Checked: the card route answers with the category on the test server, and the error sweep on Home and #/trade at 390 px is clean.
+
 ## 2026-11-30: Claude, UX-01 part 1 (Phase 1, development): companies by category
 
 - #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
