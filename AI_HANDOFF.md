@@ -19,12 +19,14 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | Claude | active | main | 2026-11-30 02:10 | — |
+| DEV-CYD | Claude | active | ai/task-dev-cyd | 2026-11-30 02:13 UTC | Owner: bench test steps 1 and 2 with the cyd build from the artifact; Claude: step 2 of the firmware, the touch test with calibration |
 | QA-03 | Codex | ready | ai/task-qa-03 | 2026-11-30 01:27 UTC | Claude or Grok: take QA-03 from ai/task-qa-03 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
 ## Current phase and bug list
+
+**Two streams** (the owner's order, 2026-11-30): Brightolio development on main (row by row, Phase 1 below), and the device stream DEV-CYD on the branch ai/task-device (device/esp32-cyd/, docs/device/, and later the Admin flashing page). If both touch one file, the device stream stops and the Brightolio change goes first. Last update 2026-11-30 02:13 UTC.
 
 **Phase 1: development** (the owner's order, 2026-11-30): build the development items below, ranked by value, visible progress first. Bugs are only fixed now when they block the feature being built; every other bug goes on the list below. Phase 2 (bug fixing by severity, then every page on desktop and mobile) starts once the development items are done or each is blocked and written up.
 
@@ -40,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-11-30 01:59 | 5f5ebc3 | AITOOLS-01: rank the new AI tools by user value in docs/research/ai-tools.md and build the first | — |
+| Claude | DEV-CYD | active | 2026-11-30 02:13 | d7abe15 | Owner: bench test steps 1 and 2 with the cyd build from the artifact; Claude: step 2 of the firmware, the touch test with calibration | — |
 | Codex | QA-03 | ready | 2026-11-30 01:27 | ea6c297 | Claude or Grok: take QA-03 from ai/task-qa-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -50,7 +52,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 02:10 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
+| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 02:13 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | QA-03 | ready | 2 | Codex | — | 2026-11-30 01:27 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -158,6 +160,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 02:13 UTC · Claude · DEV-CYD · active
+- **Last SHA:** d7abe15
+- **Changed:** Branch ai/task-device: docs/device/board-research.md (chip, flash, CH340, pins, both display revisions, LovyanGFX chosen, factory restore, sources); device/esp32-cyd blink test (RGB LED, backlight, eight named colour bars, serial log of chip, flash, MAC and pins at 115200), cyd and cyd2usb builds; docs/device/bench-test.md; .github/workflows/device-build.yml; test/device-board.test.js; the clean check keeps device/ (scripts/clean-check.mjs is shared with main; no Brightolio change touches it)
+- **Checks:** npm test 706 pass on the branch; clean-check clean; the Device firmware workflow built both images and ran the logic tests on GitHub (run 46339219157, artifact brightolio-cyd-firmware with SHA256SUMS); not yet run on the board
+- **Blockers:** PlatformIO can't download its toolchain in this container (the registry host is refused), so builds run on GitHub
+- **Next action:** Owner: bench test steps 1 and 2 with the cyd build from the artifact; Claude: step 2 of the firmware, the touch test with calibration
 
 ### 2026-11-30 01:59 UTC · Claude · UX-01 · done
 - **Last SHA:** 5f5ebc3
