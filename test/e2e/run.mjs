@@ -81,6 +81,7 @@ const confirmDialog = async (p, tap) => { await p.waitForSelector('dialog[open]'
 console.log('Desktop (1360x900)');
 {
   const p = await browser.newPage({ viewport: { width: 1360, height: 900 } });
+  const p0 = p;
   const { step, done } = harness(p, 'desktop');
   await step('register', async () => {
     await p.goto(B + '/app#/register'); await p.fill('input[name=email]', 'desk@example.com'); await p.fill('input[name=password]', 'Str0ngPassword'); await p.check('input[name=agree]');
@@ -209,15 +210,22 @@ console.log('Desktop (1360x900)');
     await p.click('#of button'); await confirmDialog(p); await p.waitForSelector('#of .ok');
     await p.screenshot({ path: path.join(OUT, 'desktop-options.png'), fullPage: true });
   });
+  // The mock's option contracts expire on 2026-11-20 and the desk (rightly) will not buy an expired one, so this step
+  // runs in its own tab with the browser clock set before that date; the other steps keep the real time.
   await step('options desk: chain, one contract, buy to open', async () => {
+    const oc = await browser.newContext({ viewport: { width: 1360, height: 900 }, storageState: await p0.context().storageState() }), p = await oc.newPage();
+    try {
+    await p.clock.setFixedTime(new Date('2026-11-10T15:30:00Z'));
     await p.goto(B + '/app#/options?underlying=AAPL&exp=2026-11-20'); await p.waitForSelector('.optchain');
     if (!(await p.$('.optchain td.itm'))) throw new Error('no in-the-money shading');
     await p.click('td.pick[data-sym=AAPL261120C00150000] >> nth=0'); await p.waitForSelector('.optct');
     await p.waitForSelector('text=Return if the price moves'); await p.waitForSelector('text=Time decay');
     await p.click('#place'); await p.waitForSelector('.optct .err:has-text("risk disclosure")');
-    await p.check('#ack'); await p.click('#place'); await p.waitForSelector('.optct .ok');
+    // Since BUG-005 the order goes through the app's order review first.
+    await p.check('#ack'); await p.click('#place'); await confirmDialog(p); await p.waitForSelector('.optct .ok');
     await p.click('[data-t=ai]'); await p.waitForSelector('#sf'); await p.click('#sf button'); await p.waitForSelector('text=Open in the Options lab');
     await p.screenshot({ path: path.join(OUT, 'options-desk.png'), fullPage: true });
+    } finally { await oc.close(); }
   });
   await step('watchlists', async () => {
     await p.goto(B + '/app#/watchlists'); await p.fill('#nw [name=name]', 'Tech'); await p.click('#nw button'); await p.waitForSelector('#add');

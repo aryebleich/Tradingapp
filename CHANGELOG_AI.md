@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, the end-to-end gate is green again (it failed every task branch)
+
+- The release gate's end-to-end flows had failed on every task branch since 2026-11-29 with 4 steps (options desk, watchlists, admin menu, strategy backtest), so no task branch could merge by itself. Only the options desk step was really broken; the other three failed because it left its ticket open.
+  - Since BUG-005 (2026-11-29) an options order goes through the app's order review, and the step never confirmed it. It now does.
+  - The mock's option contracts expire on 2026-11-20, and after that date the desk (rightly) will not buy them. The step now runs in its own browser context, with the same sign-in, and the browser clock set to 2026-11-10; the other steps keep the real time.
+- The two position steps read the Qty column, which this session's redesign had folded away; it is back (see UX-02 step 1).
+- Run here: all end-to-end checks passed.
+
 ## 2026-11-30: Claude, UX-02 step 1: contrast in light and dark; Positions keeps its Qty column
 
 - The page gate checks accessibility in the light theme only, so the dark theme had never been checked. axe's colour-contrast rule over every page in the menu, both themes, found 16 failures on 10 pages in dark and 3 more in light. Fixed:
