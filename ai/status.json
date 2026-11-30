@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "QA-03",
+      "task": "DEV-CYD",
       "state": "active",
-      "updated": "2026-11-30 02:28",
-      "lastSha": null,
-      "next": "Working on QA-03 in Claude Code (taken over from Codex).",
+      "updated": "2026-11-30 02:52",
+      "lastSha": "fc240a6",
+      "next": "The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-30 02:13",
+        "updated": "2026-11-30 02:52",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
       },
       {
@@ -806,6 +806,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 02:52 UTC",
+      "assistant": "Claude",
+      "task": "DEV-CYD",
+      "state": "active",
+      "last_sha": "fc240a6",
+      "changed": "Branch ai/task-device: step 2 the touch test (raw and calibrated coordinates, a crosshair) with a 4-point calibration saved on the board; the app's pure logic (money text, a 5-symbol watchlist, the paper buy that needs a confirm screen); device routes src/devices.js (a revocable token per device stored as a hash, register, home, a confirmed paper buy of 1 share through placeOrder and src/risk.js, rate limits, audit); docs/device/first-flash.md; the phone check in bench-test.md; registry AP-13. server.js and src/db.js are shared with main: two small additions, no Brightolio change pending in them",
+      "checks": "npm test 709 pass on the branch; clean-check; Device firmware build green for the touch test (run 46342558650) after fixing an Arduino macro clash (DEFAULT) that broke run 46341904153",
+      "blockers": "none for code; the board itself needs the owner's bench test (flashing from Android is not proven for the CH340, see bench-test step 0)",
+      "next_action": "The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash"
+    },
+    {
       "at": "2026-11-30 02:13 UTC",
       "assistant": "Claude",
       "task": "DEV-CYD",
@@ -903,17 +914,6 @@
       "checks": "npm test 687 pass; clean-check; gate admin-agents PASS; error sweep clean; YAML parse and bash -n on the workflow (no actionlint here). GitHub push protection caught a fake Stripe-style key in a test; replaced with a neutral string before it was pushed",
       "blockers": "The workflow needs CRON_SECRET in the repository secrets (it is already used by other workflows)",
       "next_action": "README-02: the private README's Active work section and the ranked Admin setup list, built from the board"
-    },
-    {
-      "at": "2026-11-29 18:22 UTC",
-      "assistant": "Claude",
-      "task": "ALP-02",
-      "state": "done",
-      "last_sha": "172679b",
-      "changed": "public/alpaca-ui.js (mark, yellow Alpaca button, Contact Alpaca to alpaca.markets/support); used on #/brokers, Settings and the review notice",
-      "checks": "npm test pass; gate #/accounts PASS; error sweep #/brokers and #/account clean; screenshot checked",
-      "blockers": "none",
-      "next_action": "ASK-01"
     }
   ]
 }
