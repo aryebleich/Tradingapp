@@ -26,7 +26,7 @@ export function md(src) {
     } else if (/^\s*[-*] /.test(l)) {
       const items = []; while (i < lines.length && /^\s*[-*] /.test(lines[i])) items.push(lines[i++].replace(/^\s*[-*] /, '')); i--;
       out.push(`<ul>${items.map(x => `<li>${inline(x)}</li>`).join('')}</ul>`);
-    } else if (/^#{1,4} /.test(l)) out.push(`<p><b>${inline(l.replace(/^#+ /, ''))}</b></p>`);
+    } else if (/^#{1,4} /.test(l)) out.push(`<p class="mdh" data-h="${l.match(/^#+/)[0].length}"><b>${inline(l.replace(/^#+ /, ''))}</b></p>`); // a heading, drawn as a bold line; data-h is its level
     else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
   }
   return out.join('');

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 291 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 294 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 291 features.
 | 3. Advanced market scanners | 6 | 11 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
-| 6. Complete portfolio management | 15 | 1 | 0 |
+| 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
 | 9. Fundamental research terminal | 6 | 7 | 2 |
-| 10. Global multi-asset platform | 4 | 8 | 0 |
+| 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 291 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 6 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **127** | **114** | **50** |
+| **All** | **130** | **114** | **50** |
 
 ### The 20 biggest gaps
 
@@ -185,7 +185,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P-01 | Multiple brokerage accounts in one dashboard | done | src/consolidate.js, src/money.js, #/accounts | — | Portfolio | Free | member | 5/3 |
-| P-02 | Real-time profit and loss | done | #/positions, #/dashboard | — | Portfolio | Free | member | 5/2 |
+| P-02 | Real-time profit and loss | done | #/positions, #/dashboard | public/pages/posbox.js, public/pages/simple.js, public/pages/trading.js | Portfolio | Free | member | 5/2 |
 | P-03 | Historical portfolio performance | done | src/insights.js, src/longterm.js, #/longterm | — | Portfolio | Free | — | 4/2 |
 | P-04 | Net worth dashboard | done | src/money.js, src/brief.js, #/money | — | Portfolio | Pro | — | 4/2 |
 | P-05 | Dividend income forecasting | done | src/income.js, #/dividends | — | Portfolio | Free | — | 4/2 |
@@ -200,6 +200,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | P-14 | Portfolio stress testing | done | src/portfoliorisk.js | — | Portfolio | Pro | — | 4/2 |
 | P-15 | Investment scenario simulations | done | src/insights.js what-if, src/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/books.js, src/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
+| P-17 | Portfolio fundamentals vs the market | done | src/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
 
 ## 7. Financial news and intelligence center
 
@@ -277,6 +278,8 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | M-10 | Mutual funds | partial | src/search.js, #/lowcost | Fund pages with costs and holdings (N-PORT, free) | Terminal | Free | delayed | 3/2 |
 | M-11 | Global indexes | partial | src/overview.js (US indexes) | Major world indexes on the overview | Terminal | Free | — | 3/2 |
 | M-12 | Fixed income | partial | #/alpaca-tools, #/rates | Treasury ladder and yield curve tools | Terminal | Pro | — | 2/3 |
+| M-13 | Leveraged ETFs on the market overview | done | src/leveraged.js (21 funds by type: broad market, technology, semiconductors, financials, health care, energy; multiple, underlying index), /api/market/overview/leveraged, #/markets with a risk note and each price's source and time | More funds and their expense ratios; never a recommendation | Terminal | Free | — | 3/1 |
+| M-14 | Sectors in detail on the market overview | done | #/markets (Sectors in detail): each sector's fund and its six largest companies with the day's move, no symbol repeated on the page (src/categories.js, /api/market/categories) | A size-weighted treemap (S-19) | Terminal | Free | — | 3/1 |
 
 ## 11. Brightolio Social
 
@@ -482,7 +485,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/positions | P-02 |
 | #/orders | T-09 |
 | #/watchlists | AP-06 |
-| #/markets | S-19, M-11 |
+| #/markets | S-19, M-11, M-13, M-14 |
 | #/analyze | A-02, F-01 |
 | #/earnings | A-06, S-15 |
 | #/compare | F-09 |
@@ -657,6 +660,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |
+| posbox.js | P-02 |
 | protect.js | SEC-01 |
 | retirement.js | P-12 |
 | riskpages.js | P-07 |

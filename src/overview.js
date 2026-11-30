@@ -30,7 +30,7 @@ async function fetchRow(symbol, userId) {
   const price = q?.price ?? closes.at(-1) ?? null;
   const fresh = q?.source ? DS.freshness(q.source, sess.open || crypto) : { level: 'close', label: 'Previous close' };
   const r = { symbol, price, prevClose, change: price && prevClose ? price - prevClose : null, changePct: price && prevClose ? (price / prevClose - 1) * 100 : null,
-    source: q?.source ? DS.PROVIDERS[q.source]?.name || q.source : b?.source ? DS.PROVIDERS[b.source]?.name || b.source : null, freshness: fresh };
+    source: q?.source ? DS.PROVIDERS[q.source]?.name || q.source : b?.source ? DS.PROVIDERS[b.source]?.name || b.source : null, freshness: fresh, at: Date.now() };
   return r;
 }
 export async function rows(symbols, userId) {
@@ -50,6 +50,11 @@ export const overviewRouter = (() => {
     const sectors = named(SECTORS, data).sort((a, b) => (b.changePct ?? -1e9) - (a.changePct ?? -1e9));
     res.json({ session: session(), indexes: named(INDEXES, data), sectors, crypto: named(CRYPTO, data), watch: watch.map(s => data.find(d => d.symbol === s) || { symbol: s }),
       labels: { realtime: 'Real-time: prices as they trade', 'realtime-iex': 'Real-time from the IEX exchange only (a small share of trading)', delayed: 'Up to about 15 minutes late', close: 'The previous day\'s closing price', closed: 'The market is closed: the last price before the close' } });
+  });
+  // Leveraged ETFs (src/leveraged.js, LETF-01): grouped, one row per symbol, each price with its source and time.
+  r.get('/leveraged', async (req, res) => {
+    const L = await import('./leveraged.js');
+    res.json({ groups: L.grouped(await rows(L.symbols(), req.user.id)), risk: L.RISK_NOTE });
   });
   r.get('/quotes', async (req, res) => {
     const syms = [...new Set(String(req.query.symbols || '').split(',').map(s => s.trim().toUpperCase()).filter(Boolean))].slice(0, 30);

@@ -1074,7 +1074,8 @@ api.get('/account', U, wrap(async (req, res) => {
     const snaps = await dataSnapshots(s.positions.map(p => p.symbol)).catch(() => ({}));
     for (const p of s.positions) { const prev = snaps[p.symbol]?.prevDailyBar?.c; p.dayPl = prev && p.price ? +(p.qty * (p.price - prev)).toFixed(2) : null; }
   }
-  res.json({ ...s, history: await portfolioHistory(req.user.id, a).catch(() => []) });
+  // light=1 (the header's P&L chip): no history, which is the heavy part.
+  res.json({ ...s, history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
@@ -1414,6 +1415,17 @@ api.get('/market/categories', U, wrap(async (req, res) => {
   const names = Object.fromEntries(F.UNIVERSE.map(s => [s, (tick[s.replace('.', '-')] || tick[s])?.name]).filter(([, n]) => n));
   catCache = { at: Date.now(), categories: C.groupCompanies({ universe: F.UNIVERSE, sectorOf: P.sectorOf, snaps, names, etfs }), live: D.dataEnabled(), note: 'Grouped by each company\'s usual sector. Prices from the market-data source; information, not advice.' };
   res.json(catCache);
+}));
+
+// Portfolio fundamentals (src/portfolio-fundamentals.js, VAL-02): the holdings' P/E, growth, margin and sector mix
+// beside the 125 largest US companies, from SEC filings and today's prices. Information, not advice.
+api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
+  const account = ['paper', 'all'].includes(req.query.account) || /^alpaca(:\d{1,3})?$/.test(req.query.account || '') ? req.query.account : 'paper';
+  const [{ positionsOf }, F, P, PF] = await Promise.all([import('./src/pnlwhy.js'), import('./src/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/portfolio-fundamentals.js')]);
+  const [{ positions }, s] = await Promise.all([positionsOf(req.user.id, account), F.screen(req.user.id).catch(() => null)]);
+  if (!s?.all?.length) return res.json({ off: true, note: 'Company figures from SEC filings are not available right now.' });
+  res.json({ account, year: s.year, ...PF.portfolioFundamentals(positions.filter(p => !p.symbol.includes('/')), s.all, P.sectorOf),
+    note: `From the companies' ${s.year} annual filings with the SEC and today's prices; the market is the 125 largest US companies weighted by market value (a stand-in for the S&P 500). Dividend yield is not covered here yet. Information, not advice.` });
 }));
 
 // --- billing, funding, fees ---

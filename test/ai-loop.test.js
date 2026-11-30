@@ -256,3 +256,10 @@ test('ai-loop.yml hand-off (FIX-02, PR #68): the outcome of the step that ran, a
   assert.match(y, /\[ -z "\$PR" \]; then\n\s+state=ready; blockers="Codex can only be asked on a pull request[^\n]*OWN-08/);
   assert.match(y, /recorded=true && break[\s\S]{0,120}\[ "\$recorded" = true \] \|\| \{[^}]*exit 1; \}/);
 });
+
+test('B-04: a row can name its own branch ("branch ai/task-device"), else ai/task-<id>', async () => {
+  const { branchFor } = await import('../scripts/ai-loop.mjs');
+  assert.equal(branchFor('DEV-CYD', 'Device stream (branch ai/task-device; the board)'), 'ai/task-device');
+  assert.equal(branchFor('VAL-02', 'Equity research: the portfolio view'), 'ai/task-val-02');
+  assert.match(fsx.readFileSync('AI_HANDOFF.md', 'utf8'), /\| DEV-CYD \| [^|]+ \| [^|]+ \| ai\/task-device \|/, 'the overview shows the device branch');
+});

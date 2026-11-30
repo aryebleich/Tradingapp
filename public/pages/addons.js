@@ -81,7 +81,8 @@ async function taxpilot(view, q) {
   H.act(H.$('button', f), async () => { const v = H.form(f); await H.api('/taxpilot', { method: 'PUT', body: { minLoss: +v.minLoss, minLossPct: +v.minLossPct, swap: v.swap, weekly: v.weekly } }); return 'Saved'; });
   const lf = H.$('#lotf', view);
   H.act(H.$('button', lf), async () => {
-    const v = H.form(lf), r = await H.api(`/taxpilot/lots?account=${encodeURIComponent(v.account)}&symbol=${encodeURIComponent(v.symbol)}${v.qty ? '&qty=' + encodeURIComponent(v.qty) : ''}`);
+    const v = H.form(lf); if (!String(v.symbol || '').trim()) throw new Error('Enter the symbol of a stock you bought, for example AAPL.');
+    const r = await H.api(`/taxpilot/lots?account=${encodeURIComponent(v.account)}&symbol=${encodeURIComponent(v.symbol)}${v.qty ? '&qty=' + encodeURIComponent(v.qty) : ''}`);
     const M = { tax: 'Lowest tax first', fifo: 'First in, first out', hifo: 'Highest cost first' };
     H.$('#lotOut', view).innerHTML = `<p>Selling ${r.qty} of ${r.have} shares at about ${H.money(r.price)}.${r.saves > 0 ? ` <b>Lowest-tax order saves about ${H.money(r.saves)}</b> compared with first-in-first-out.` : ''}</p>
       <table class="slim"><tr><th>Order</th><th>Gain or loss</th><th>Tax (about)</th></tr>${Object.entries(r.methods).map(([k, m]) => `<tr><td>${M[k]}</td><td class="${H.cls(m.gain)}">${H.money(m.gain)}</td><td>${H.money(m.tax)}</td></tr>`).join('')}</table>

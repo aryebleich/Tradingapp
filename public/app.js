@@ -422,7 +422,9 @@ function applyTheme(t) {
 }
 let theme = (() => { try { return localStorage.getItem('qp_theme') || 'auto'; } catch { return 'auto'; } })();
 applyTheme(theme);
-$('#themeBtn').onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem('qp_theme', theme); } catch {} applyTheme(theme); render(); };
+// The theme is chosen in Settings → Display (it used to be a header button; the owner moved it there).
+const setTheme = t => { theme = THEMES.includes(t) ? t : 'auto'; try { localStorage.setItem('qp_theme', theme); } catch {} applyTheme(theme); };
+if ($('#themeBtn')) $('#themeBtn').onclick = () => { setTheme(THEMES[(THEMES.indexOf(theme) + 1) % 3]); render(); };
 
 // ---------- upgrade window: shown when a paid feature or a plan limit is reached ----------
 // Honest and specific: it names the plan that unlocks the feature (the next plan up from the member's
@@ -824,7 +826,7 @@ async function render(opts) {
     drawModeBtn();
     $('#navLogout').onclick = e => { e.preventDefault(); $('#logout').click(); };
     }
-    updateBadge();
+    updateBadge(); refreshTopPnl();
   }
   const show = () => { for (const c of [...$('#view').children]) if (c !== view) c.remove(); view.style.cssText = ''; scrollTo(0, keepY); };
   try {
@@ -1093,6 +1095,33 @@ function attachLogos(root) {
 new MutationObserver(() => { labelTables($('#view')); attachLogos($('#view')); if (helpOn()) attachGlossary($('#view')); }).observe($('#view'), { childList: true, subtree: true });
 // Shows which Alpaca account trading goes to (sandbox, paper or live).
 let badgeAt = 0;
+// The P&L chip in the header (owner request): today's profit or loss and the total unrealized P&L of the account in
+// view, always on screen, linking to Positions. Refreshed on each page change (at most every 30 seconds) and every
+// minute while the page is visible. Pure numbers come from pnlTotals (also used by the positions pages).
+function pnlTotals(positions = [], equity = 0) {
+  let today = 0, todayKnown = false, total = 0, cost = 0;
+  for (const p of positions) {
+    if (p.dayPl != null) { today += +p.dayPl; todayKnown = true; }
+    total += +(p.pnl ?? 0); cost += Math.abs(+(p.avgPrice ?? 0) * +(p.qty ?? 0));
+  }
+  const start = equity - today;
+  return { today: todayKnown ? today : null, todayPct: todayKnown && start > 0 ? today / start * 100 : null, total, totalPct: cost > 0 ? total / cost * 100 : null };
+}
+let topPnlAt = 0, topPnlAcct = null;
+async function refreshTopPnl(force) {
+  const el = $('#topPnl'); if (!el || !ME) return;
+  if (!force && topPnlAcct === state.account && Date.now() - topPnlAt < 30e3) return;
+  topPnlAt = Date.now(); topPnlAcct = state.account;
+  try {
+    const a = await api('/account?light=1&account=' + encodeURIComponent(state.account));
+    const t = pnlTotals(a.positions || [], +a.equity || 0);
+    if (!(a.positions || []).length) { el.hidden = true; return; }
+    const sgn = x => (x > 0 ? '+' : x < 0 ? '-' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
+    el.innerHTML = `${t.today == null ? '' : `<span class="tp-day ${cls(t.today)}"><em>Today</em> <b>${m(t.today)}</b>${t.todayPct == null ? '' : ` <small>(${sgn(t.todayPct)}${Math.abs(t.todayPct).toFixed(2)}%)</small>`}</span>`}<span class="tp-tot ${cls(t.total)}"><em>Total</em> <b>${m(t.total)}</b></span>`;
+    el.hidden = false;
+  } catch { el.hidden = true; }
+}
+setInterval(() => { if (document.visibilityState === 'visible') refreshTopPnl(true); }, 60e3);
 async function updateBadge(force) {
   if (!force && Date.now() - badgeAt < 60e3) return;
   badgeAt = Date.now();
@@ -2294,6 +2323,7 @@ routes.settings = async view => {
       <div style="display:grid;gap:6px">${[['colorful', 'Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next'], ['one', 'One color'], ['custom', 'A color I pick']].map(([k, t]) => `<label class="chk"><input type="radio" name="chartMode" value="${k}" ${(PREFS.chart.mode || 'colorful') === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
       <div id="chartColorL" ${PREFS.chart.mode === 'custom' ? '' : 'hidden'} style="margin-top:10px"><div class="colorpicks">${['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#0f172a'].map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="${c}" class="${(PREFS.chart.color || '').toLowerCase() === c ? 'on' : ''}"></button>`).join('')}<label class="anycolor" title="Any color">Any color<input type="color" id="chartColor" value="${esc(PREFS.chart.color || '#2563eb')}"></label></div></div>
       <div class="swatches" ${PREFS.chart.mode === 'colorful' || !PREFS.chart.mode ? '' : 'hidden'} id="chartSw">${Object.values(RICH_STATES).map(v => `<span><i style="background:${v.color}"></i>${esc(v.label)}</span>`).join('')}</div></div>
+    <div class="card" id="themeCard"><h2>Theme</h2><p class="mu" style="margin-top:0">How Brightolio looks on this device. Automatic follows your phone or computer.</p><div class="chips" role="radiogroup" aria-label="Theme">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${theme === k}" class="${theme === k ? 'on' : ''}" data-theme-pick="${k}">${t}</button>`).join('')}</div></div>
     <div class="card"><h2>Calm mode</h2><label class="chk"><input type="checkbox" id="calmT" ${document.body.classList.contains('calm') ? 'checked' : ''}> No flashing prices, colors or celebrations (recommended)</label>
       <p class="mu small-print">Trading decisions go better without constant movement on the screen. Your long-term results are on the <a href="#/longterm">Long-term view</a>.</p></div>
     <div class="card" id="language"><h2>Language</h2>
@@ -2348,6 +2378,7 @@ routes.settings = async view => {
     const v = $('#delpw', view).value; await api('/auth/delete', { body: { password: v, confirm: v } }); location.href = '/';
   });
   if ($('#calmT', view)) $('#calmT', view).onchange = e => setCalm(e.target.checked);
+  $$('[data-theme-pick]', view).forEach(b => (b.onclick = () => { setTheme(b.dataset.themePick); $$('[data-theme-pick]', view).forEach(x => { const on = x.dataset.themePick === theme; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }));
   const savePnl = async () => { PREFS.portfolio = (await api('/prefs/portfolio', { method: 'PUT', body: { value: { ...PREFS.portfolio, mode: $('[name=pnlMode]:checked', view)?.value, hideToday: $('#hideToday', view).checked } } })).value; };
   $$('[name=pnlMode]', view).forEach(r => (r.onchange = savePnl));
   const saveChart = async () => {
@@ -2509,7 +2540,7 @@ function lazyRoutes(load, fn, helpers, keys) {
   }).catch(e => { loading = null; throw e; }));
   for (const k of keys) routes[k] = Object.assign(async (view, q) => { await ensure(); return routes[k](view, q); }, { lazyOf: fn });
 }
-registerTrading(routes, { paid: () => isPaid(ME), safeUrl, evidenceHtml, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state });
+registerTrading(routes, { paid: () => isPaid(ME), safeUrl, evidenceHtml, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state });
 // Trade, Positions and Orders follow the account chosen in the side panel: the full screens for an
 // Alpaca account, simple pages (pages/simple.js) for practice money and the other brokerages.
 for (const k of ['trade', 'positions', 'orders']) {
@@ -2521,7 +2552,7 @@ const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page'
 // The line under every AI answer: how sure it is, what it was built on, and that it promises nothing
 // (src/ai-evidence.js, registry A-19).
 const evidenceHtml = ev => (ev ? `<p class="mu small-print evidence">${esc(ev.confidenceText)}${ev.basis?.length ? ` Based on: ${esc(ev.basis.join(', '))}.` : ''} ${esc(ev.notAdvice)}</p>` : '');
-const shared = { reviewOrder, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
+const shared = { reviewOrder, pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
 lazyRoutes(() => import('./pages/studio.js'), 'registerStudio', shared, ["ai", "agents", "code"]);
 lazyRoutes(() => import('./pages/aichat.js'), 'registerAiChat', shared, ["admin-aichat"]);
 lazyRoutes(() => import('./pages/tradetools.js'), 'registerTradeTools', shared, ["tradetools"]);

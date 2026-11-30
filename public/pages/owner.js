@@ -438,9 +438,11 @@ async function privateReadme(view, q) {
   const ta = { value: text };
   H.$('#rmView', view).innerHTML = md(text);
   // The two sections built from the board change with every board update: live content, not figures (the page gate).
-  for (const h of H.$$('#rmView h2', view).filter(x => /^(Active work|Admin setup, most important first)$/.test(x.textContent.trim()))) {
+  // (The README's headings are drawn as bold lines, p.mdh with their level in data-h; it looked for h2 before and found none.)
+  const isTop = n => n?.matches?.('p.mdh') && +n.dataset.h <= 2;
+  for (const h of H.$$('#rmView p.mdh', view).filter(x => +x.dataset.h === 2 && /^(Active work|Admin setup, most important first)$/.test(x.textContent.trim()))) {
     const box = document.createElement('div'); box.dataset.noFig = ''; h.before(box);
-    for (let n = h; n && !(n !== h && n.tagName === 'H2');) { const next = n.nextElementSibling; box.append(n); n = next; }
+    for (let n = h; n && !(n !== h && isTop(n));) { const next = n.nextElementSibling; box.append(n); n = next; }
   }
   // A PDF of the README, with page numbers at the bottom.
   H.$('#rmDown', view).onclick = async e => {

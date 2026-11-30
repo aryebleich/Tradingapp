@@ -1371,3 +1371,49 @@ td.nowrap { white-space: nowrap; }
 /* How to earn (#/earn, UX-01). */
 .earnway h2 { display: flex; align-items: center; gap: 10px; } .earnno { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent, #4f7cff); color: #fff; font-size: 14px; flex: none; }
 .earnway .chip { text-decoration: none; }
+
+/* Leveraged ETFs on Market Overview (LETF-01): one compact entry per fund on every screen size. */
+.letflist { list-style: none; padding: 0; margin: 6px 0 14px; }
+.letflist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 2px 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--bd); }
+.letflist .lf-fund { display: flex; flex-direction: column; min-width: 0; text-decoration: none; }
+.letflist .lf-fund .mu { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.letflist .lf-chg { font-variant-numeric: tabular-nums; text-align: right; min-width: 64px; }
+.letflist .lf-meta { grid-column: 1 / -1; }
+
+/* Sectors in detail on Market Overview (SECT-01): one column on phones, two or three side by side on wide screens. */
+.sectgrid { display: grid; grid-template-columns: 1fr; gap: 14px 24px; }
+@media (min-width: 900px) { .sectgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1300px) { .sectgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sectbox h3 a { text-decoration: none; }
+
+/* The header's P&L chip (owner request): today's and the total P&L of the account in view, always visible. */
+.toppnl { display: inline-flex; align-items: baseline; gap: 10px; padding: 4px 10px; border: 1px solid var(--bd); border-radius: 999px; text-decoration: none; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.toppnl em { font-style: normal; color: var(--mu); font-size: 11.5px; }
+.toppnl b { font-weight: 700; }
+.toppnl small { font-size: 11.5px; }
+@media (max-width: 900px) { .toppnl .tp-tot, .toppnl small { display: none; } .toppnl { padding: 3px 8px; } }
+.toppnl { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }
+
+/* The positions pages' Total box and table tools (public/pages/posbox.js). */
+.posbox .stat .pb-sub { display: block; font-size: 12px; margin-top: 2px; }
+.pb-facts { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; margin: 12px 0 0; }
+.pb-alloc { display: flex; height: 10px; border-radius: 999px; overflow: hidden; margin: 12px 0 6px; background: var(--bd); gap: 2px; }
+.pb-seg { display: block; min-width: 3px; flex: 0 0 auto; }
+.pb-seg[data-i="0"], .pb-dot[data-i="0"] { background: #3b82f6; }
+.pb-seg[data-i="1"], .pb-dot[data-i="1"] { background: #14b8a6; }
+.pb-seg[data-i="2"], .pb-dot[data-i="2"] { background: #f59e0b; }
+.pb-seg[data-i="3"], .pb-dot[data-i="3"] { background: #a855f7; }
+.pb-seg[data-i="4"], .pb-dot[data-i="4"] { background: #ec4899; }
+.pb-seg[data-i="5"], .pb-dot[data-i="5"] { background: #84cc16; }
+.pb-seg[data-i="6"], .pb-dot[data-i="6"] { background: #64748b; }
+.pb-seg.cash, .pb-dot.cash { background: #94a3b8; }
+.pb-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 0; margin: 0; font-size: 12.5px; }
+.pb-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-inline-end: 5px; vertical-align: 0; }
+.pb-tools { gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.pb-tools .pb-q { flex: 1 1 160px; min-width: 0; max-width: 260px; margin: 0; }
+.pb-tools .pb-sort { display: inline-flex; gap: 6px; align-items: center; margin: 0; font-size: 13px; }
+.pb-tools .pb-sort select { width: auto; margin: 0; }
+.pb-wbar { display: block; height: 3px; background: var(--bd); border-radius: 2px; margin-top: 4px; min-width: 40px; }
+.pb-wbar i { display: block; height: 100%; background: var(--ac, #3b82f6); border-radius: 2px; }
+.pb-act { white-space: nowrap; }
+.pb-count:empty { display: none; }

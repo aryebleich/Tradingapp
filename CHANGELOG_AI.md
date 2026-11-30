@@ -11,6 +11,55 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Setup over USB serial (wifi, token, server https only, show, forget, test); show prints only the lengths of the password and key. Pure logic in include/app_logic.h with Unity tests (serial commands, the touch layout), run here with g++ and in the Device firmware workflow.
 - Admin → Devices (public/pages/devices-admin.js): add a device with its key shown once, the list with firmware and last seen, revoke. test/device-board.test.js: pinned roots, no insecure TLS, no secret printed, only the 3 paper routes, a buy only from the confirm screen, the page. Browser check at 1280 and 390: a key is made and the device listed, no errors.
 - Shared file: public/app.js gains one Admin tab and one lazy route (noted for the merge with main).
+## 2026-11-30: Claude, owner request: better Positions pages and Total box
+
+- Both Positions pages (paper and other brokers in simple.js; Alpaca in trading.js) now share public/pages/posbox.js, as Home's table does. The Total box shows the total value (holdings and cash), today's P&L in dollars and percent (or "needs market data"), the total unrealized P&L with its percent, the cost basis, cash with buying power, the number of positions up and down, today's best and worst holding, the largest holding's weight (a "concentrated" note above 25%), how many are up or down today, and an allocation bar of the 6 largest holdings, Other and cash.
+- The table: sortable column headers and a Sort menu (also Today % and Total %), the filters All, Winners, Losers, Up today and Down today, a symbol search, a weight bar per row, the cost under the value, today's percent under today's P&L, and Export CSV of the rows shown. The sort and filter are kept on the device. Close, Close later, Exercise, Close all, Equalize and live prices still work. Options count their 100-share multiplier in the cost.
+- test/posbox.test.js (7 tests). Browser sweep at 1280 and 390 on both pages, with clicks on sort, filters, search and CSV: no errors. Gate on positions and dashboard: figures changed only by the new format (re-measured on purpose), then PASS.
+
+## 2026-11-30: Claude, owner request: the P&L always on screen
+
+- The header now shows a P&L chip on every page: today's profit or loss with its percent of yesterday's value, and the total unrealized P&L, for the account in view, linking to Positions. It refreshes on each page change (at most every 30 seconds) and every minute while the page is visible, through GET /api/account?light=1 (no history, the heavy part). On screens up to 900 px it shows today's figure only, so the header never scrolls sideways (the gate caught that at 768 px).
+- pnlTotals() is shared with the pages (the positions pages use it next). test/top-pnl.test.js; screenshots at 1280 and 390 checked; gate on dashboard, positions, trade, settings, markets and tradetools PASS.
+
+## 2026-11-30: Claude, owner request: the theme moves to Settings; page-gate and README fixes
+
+- The light/dark switch left the header: Settings now has a Theme card (Automatic, Light, Dark), saved on the device as before (qp_theme). test/theme-settings.test.js.
+- Bug in my README-02 work: the private README draws its headings as bold lines (<p><b>), not <h2>, so the board sections were never marked as live content. public/pages/studio.js now tags headings (p.mdh with data-h, same look) and owner.js uses that.
+- The page gate: controls inside data-no-fig areas (the live AI work board, the options expiry chips, the date picker) are skipped like their figures, so a calendar change no longer reads as a removed button; Admin → Analytics counts (the gate's own page views) are excused like Admin → Data's live counter. Re-measured with notes: admin-agents, options, schedule, admin-readme, admin-analytics, bizreports, retirement; #/earn and Admin → Prices added to the baseline.
+
+## 2026-11-30: Claude, owner request: leveraged ETFs ranked by today's move
+
+- #/markets → Leveraged ETFs: ranked by today's move by default (biggest gain first, funds without a price last), each entry naming its group; a switch "By today's move / By type" (kept on this device) shows the groups, each also ranked by the day's move. The risk note stays above the list. test/leveraged.test.js; gate and click-through on #/markets clean.
+
+## 2026-11-30: Claude, SECT-01: sectors in detail on Market Overview, and no symbol twice
+
+- #/markets ends with "Sectors in detail": every sector with its fund's move today and its six largest companies with price and move (from the companies-by-category data, cached 5 minutes), one column on phones, two side by side on desktop and three on wide screens. A company already in the watchlist tiles isn't repeated there.
+- test/market-overview-dupes.test.js: the page's lists (indexes, sector funds, crypto, the companies, the leveraged ETFs) each hold a symbol once and never overlap.
+- Found by the page gate: placed before the leveraged ETFs, this card pushed their risk note 1,500 to 4,000 px down; it now comes last, so no note moves. Registry M-14. Gate PASS after re-measuring with a note; error sweep clean; desktop screenshot checked.
+
+## 2026-11-30: Claude, LETF-01: leveraged ETFs on Market Overview
+
+- #/markets now ends with "Leveraged ETFs": 21 widely traded funds (ProShares, Direxion) grouped by type: broad market (S&P 500, Nasdaq-100, Dow, Russell 2000), technology, semiconductors, financials, health care and energy, bull and bear. Each fund once, with its multiple (3×, −3× inverse), the index it tracks, the day's move and price, and where every price came from with its freshness and time. A risk note sits above the list: high-risk, for experienced investors, a one-day aim that resets daily, the prospectus is the authority, not advice; nothing calls them safe.
+- src/leveraged.js (the list, groups, the note), GET /api/market/overview/leveraged, every overview row now carries the time it was fetched (`at`). On phones each fund is one compact entry (a first version as a table stacked each fund into a tall card).
+- Found by the page gate: the two late cards ("why it moved" and this one) went in whichever order they loaded, so one could push the other's note 1,300 px down; each now has a fixed slot at the end.
+- test/leveraged.test.js (no duplicates, a multiple and an index on every fund, the risk note's words, the route). Registry M-13. Gate on #/markets: PASS after re-measuring with a note; error sweep clean.
+
+## 2026-11-30: Claude, VAL-02 (Stream A): your holdings as businesses; B-04: the loop uses a row's own branch
+
+- #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
+- Checked: the gate and the error sweep on #/riskview pass, but the test server can't reach SEC filings, so the card itself wasn't seen rendered there (the logic is tested; the live site has the filings).
+- B-04: the AI loop named a task's branch only from its ID, so a Codex run made ai/task-dev-cyd for DEV-CYD (whose work is on ai/task-device). A row may now name its branch in its text (scripts/ai-status.mjs branchFor, used by the loop and the board's overview). The stray branch holds only a brief and is left in place.
+
+## 2026-11-30: Claude, QA-03 part 1 (taken over from Codex): a click-through of every page
+
+- A click-through (in the scratchpad, on a local test server with the mock broker, so no click can trade or send anything real) opened all 137 routes at 1280 px and clicked up to 10 safe buttons, tabs and links on each (never sign out, delete account, lock, close all or reset), recording uncaught errors, console errors and failed API calls.
+- Real bugs found and fixed:
+  - #/chart → Replay threw "Cannot read properties of undefined": on a history shorter than 20 bars the replay window ran past the data (k = max(20, …) without a cap). public/chart.js clamps it to the bars there are, in replay and step, and Replay on an empty chart does nothing.
+  - #/taxpilot → Compare with no symbol asked the server for lots of "" (a 404 with a message); the form now asks for the symbol first.
+- Not bugs (left as they are): the 400s from pressing Add, Save, Post or Import on empty forms (the server's validation, shown on the page), #/institutions and the currency converter (the test server can't reach SEC filings or the FX source), and "حفظ" ("Save" in Arabic: the click-through had pressed the language switch on an earlier page).
+- test/bugfixes.test.js; the re-run on #/chart and #/taxpilot is clean.
+- At 390 px (all 137 routes): no uncaught errors at all. One more real bug: the AI scenario page's own example chip "Inflation comes in hot" didn't match any built-in scenario, so without an AI it answered 422; src/aitools.js matches it now (a test checks every chip on the page), and an empty event says "Describe an event first" instead of the 422 hint.
 
 ## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
 
