@@ -17,7 +17,7 @@ const exists = f => tracked.includes(f);
 // Files that are entry points or configuration on their own.
 // ai/: the shared work board (status.json) and the paste-in prompts, read by web chats and workflows.
 // research/: offline projects (R) that the app links to or downloads but does not import.
-const KEEP = [/^ai\//, /^docs\//, /^research\//, /^\.github\//, /^android\//, /^deploy\//, /^\.devcontainer\//, /^security\//, /^edge\//, /^i18n\//, /^README\.md$/, /^[^/]+$/, /^test\/(setup|mock-[\w-]+)\.js$/, /^test\/[\w-]+\.test\.js$/, /^test\/e2e\/run\.mjs$/,
+const KEEP = [/^ai\//, /^device\//, /^docs\//, /^research\//, /^\.github\//, /^android\//, /^deploy\//, /^\.devcontainer\//, /^security\//, /^edge\//, /^i18n\//, /^README\.md$/, /^[^/]+$/, /^test\/(setup|mock-[\w-]+)\.js$/, /^test\/[\w-]+\.test\.js$/, /^test\/e2e\/run\.mjs$/,
   /^scripts\/yi_more\.json$/, /^ad\/brightolio-ad[\w-]*\.(mp4|jpg)$/];
 
 // Follow imports (static, dynamic, and import('./x' + ...) prefixes) from a set of starting files.
