@@ -4,6 +4,25 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
+
+- #/earn, "How investing can earn money", in the main menu right after Get started: company growth, index funds, dividends, interest, time and steady investing, and trading. Each says how it earns, what can go wrong, and links to the page to try it on the practice account (companies by category, a company's overview, the S&P 500 plan, diversification, dividends, rates, long-term plans, strategies, backtests), then "Before real money". No return figures and no promises; it says so.
+- test/earn.test.js (every link is a real page; no percentages or promises; in the menu). Registry AC-13. Screenshot at 390 px and the error sweep checked.
+- The page gate on Home and #/trade (run for this change) also showed the new figures of part 2's "Today" line on the pre-buy card, which I hadn't gated then; both baselines were re-measured with that note. PASS.
+
+## 2026-11-30: Claude, UX-01 part 2 (Phase 1): the overview before a buy says the category and why it moved today
+
+- The company card shown before every buy (Home's ticket and #/trade) now has a line under the description: the company's category (a pill linking to its list on #/categories) and "Today: moved -8.00%, more than the market and its sector explain. In the news: …", or "mostly with the market (S&P 500 +0.20%)", or that the reason isn't known.
+- src/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
+- test/prebuy-today.test.js. Checked: the card route answers with the category on the test server, and the error sweep on Home and #/trade at 390 px is clean.
+
+## 2026-11-30: Claude, UX-01 part 1 (Phase 1, development): companies by category
+
+- #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
+- src/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
+- On a phone the first version (a table) stacked each company into a tall card; it is now one line per company, and the categories are pills with the chosen one filled. Checked with screenshots at 390 px and the error sweep.
+- test/categories.test.js; registry F-11 done, #/categories and categories.js listed; help text in guides.js.
+
 ## 2026-11-30: Claude, MOVE-01: why the market moved, from the companies that moved it
 
 - src/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.

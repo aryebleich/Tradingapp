@@ -1403,6 +1403,19 @@ api.get('/market/why', U, wrap(async (req, res) => {
   res.json(whyCache);
 }));
 
+// Companies by category (src/categories.js, UX-01): the large companies by sector, with today's moves. The same
+// for everyone, so it is worked out at most every 5 minutes.
+let catCache = null;
+api.get('/market/categories', U, wrap(async (req, res) => {
+  if (catCache && Date.now() - catCache.at < 5 * 60e3) return res.json(catCache);
+  const [C, F, P, O, D] = await Promise.all([import('./src/categories.js'), import('./src/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/overview.js'), import('./src/alpaca/data.js')]);
+  const etfs = O.SECTORS, syms = [...F.UNIVERSE, ...etfs.map(([e]) => e)];
+  const [snaps, tick] = await Promise.all([D.dataEnabled() ? D.snapshots(syms).catch(() => ({})) : {}, F.tickerCiks().catch(() => ({}))]);
+  const names = Object.fromEntries(F.UNIVERSE.map(s => [s, (tick[s.replace('.', '-')] || tick[s])?.name]).filter(([, n]) => n));
+  catCache = { at: Date.now(), categories: C.groupCompanies({ universe: F.UNIVERSE, sectorOf: P.sectorOf, snaps, names, etfs }), live: D.dataEnabled(), note: 'Grouped by each company\'s usual sector. Prices from the market-data source; information, not advice.' };
+  res.json(catCache);
+}));
+
 // --- billing, funding, fees ---
 api.post('/billing/checkout', U, wrap(async (req, res) => {
   if (!Object.hasOwn(PLANS, req.body.plan) || req.body.plan === 'free') throw new Error('Pick a paid plan');

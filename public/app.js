@@ -476,7 +476,7 @@ async function showUpgrade(feature) {
 // Pages of add-ons the user can switch off (Settings → Add-ons) leave the menu when off.
 const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu: the everyday pages always show; every other group starts folded and opens with its arrow.
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview']];
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview']];
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
@@ -495,7 +495,7 @@ const NAV = [
 // every feature, setting and saved item stays exactly where it was.
 const HUBS = {
   analyze: ['Stock & fund analyzer', [['analyze', 'Stock & fund analyzer'], ['earnings', 'Earnings vs expectations'], ['compare', 'Compare stocks']]],
-  research: ['Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['rates', 'Rates vs stocks']]],
+  research: ['Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['categories', 'Companies by category'], ['rates', 'Rates vs stocks']]],
   scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price']]],
   ai: ['AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
@@ -679,6 +679,7 @@ const ICONS = {
   invest: '<path d="M4 19h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>',
   rules: '<path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 14l2 2 3-4"/>',
   start: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
+  earn: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
   android: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
   values: '<path d="M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
@@ -1623,6 +1624,7 @@ function preBuyCard(box, symbol, { compact = false } = {}) {
     const ne = c.nextEarnings ? `${esc(c.nextEarnings.date)}${c.nextEarnings.estimated ? ' (estimated)' : ''}` : '-';
     box.innerHTML = `<aside class="precard" aria-label="About ${esc(symbol)}"><div class="pc-head"><b data-no-tr>${esc(symbol)}</b> <span>${esc(c.name || '')}</span><button type="button" class="link small pc-hide" title="Don't show this card for ${esc(symbol)}">Don't show for this stock</button></div>
       ${c.about ? `<p class="pc-about">${esc(c.about)}</p>` : ''}
+      ${c.category || c.today ? `<p class="pc-today">${c.category ? `<a class="pill" href="#/categories?c=${encodeURIComponent(c.category)}">${esc(c.category)}</a> ` : ''}${c.today ? `<b>Today:</b> ${esc(c.today.text.replace(/^\S+ /, ''))}${c.today.news ? ` <a href="${esc(safeUrl(c.today.news.url))}" target="_blank" rel="noopener">${esc(c.today.news.source || 'News')} ↗</a>` : ''}` : ''}</p>` : ''}
       ${c.etf ? '' : `<div class="pc-facts"><span><em>Market value</em> ${m(c.marketCap)}</span><span><em>P/E</em> ${c.pe ?? '-'}${c.sectorPE ? ` <small>vs sector ${c.sectorPE}</small>` : ''}</span><span><em>Dividend</em> ${c.dividendYield ? c.dividendYield + '%' : 'none'}</span>
         <span><em>52-week</em> ${c.range52 ? `${money(c.range52.low)}–${money(c.range52.high)}` : '-'}</span><span><em>Last earnings</em> ${esc(c.lastEarnings || '-')}</span><span><em>Next earnings</em> ${ne}</span></div>`}
       ${!compact && (c.strength || c.risk) ? `<p class="pc-sr">${c.strength ? `<span class="pos">+ ${esc(c.strength)}</span>` : ''}${c.risk ? `<span class="neg">− ${esc(c.risk)}</span>` : ''}</p>` : ''}
@@ -2669,6 +2671,8 @@ lazyRoutes(() => import('./pages/playbooks.js'), 'registerPlaybooks', shared, ["
     if (!n) { n = document.createElement('div'); n.id = 'offlineNote'; n.className = 'banner'; n.setAttribute('role', 'status'); n.textContent = "You're offline. Watchlists show what was saved on your last visit; trading needs a connection."; document.body.prepend(n); } };
   addEventListener('offline', note); addEventListener('online', note); }
 lazyRoutes(() => import('./pages/insiders.js'), 'registerInsiders', shared, ["insiders"]);
+lazyRoutes(() => import('./pages/categories.js'), 'registerCategories', shared, ["categories"]);
+lazyRoutes(() => import('./pages/earn.js'), 'registerEarn', shared, ["earn"]);
 lazyRoutes(() => import('./pages/combined.js'), 'registerCombined', shared, ["accounts"]);
 lazyRoutes(() => import('./pages/business.js'), 'registerBusiness', shared, ["currencies", "business", "invoices", "books", "bank", "inventory", "payroll", "bizreports"]);
 lazyRoutes(() => import('./pages/social.js'), 'registerSocial', shared, ["traders", "robo"]);

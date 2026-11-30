@@ -496,7 +496,14 @@ export const stockRouter = (() => {
   r.get('/:symbol/card', wrap(async (req, res) => {
     const s = String(req.params.symbol).toUpperCase(); if (!SYM.test(s)) throw bad('Check the symbol');
     const hidden = ((await getSetting(req.user.id, 'precard:hide', [])) || []).includes(s);
-    res.json(hidden ? { symbol: s, hidden: true } : await cardFor(s, req.user.id));
+    if (hidden) return res.json({ symbol: s, hidden: true });
+    const card = await cardFor(s, req.user.id), { sectorOf } = await import('./portfoliorisk.js');
+    const today = D.dataEnabled() ? await cached(`today:${s}`, 5 * 60e3, async () => (await import('./pnlwhy.js')).whyToday(s, {
+      sectorOf, snapshots: syms => D.snapshots(syms),
+      news: async sym => ((await D.news({ symbols: [sym], limit: 3, start: new Date(Date.now() - 36 * 3600e3).toISOString() })) || []).map(n => ({ headline: n.headline, source: n.source, url: n.url })),
+    })).catch(() => null) : null;
+    const category = sectorOf(s);
+    res.json({ ...card, category: category === 'Other' ? null : category, today });
   }));
   r.get('/:symbol/technicals', wrap(async (req, res) => {
     const s = String(req.params.symbol).toUpperCase(); if (!SYM.test(s)) throw bad('Check the symbol');

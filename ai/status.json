@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-30 00:00",
-      "lastSha": "774a0cf",
-      "next": "UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout",
+      "task": "DEV-CYD",
+      "state": "active",
+      "updated": "2026-11-30 02:13",
+      "lastSha": "d7abe15",
+      "next": "Owner: bench test steps 1 and 2 with the cyd build from the artifact; Claude: step 2 of the firmware, the touch test with calibration",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "QA-03",
-      "state": "active",
-      "updated": "2026-11-30 01:26",
-      "lastSha": "6f52ed8",
-      "next": "Working on QA-03 in GitHub Actions (run 46334934041).",
+      "state": "ready",
+      "updated": "2026-11-30 01:27",
+      "lastSha": "ea6c297",
+      "next": "Claude or Grok: take QA-03 from ai/task-qa-03",
       "reset": null
     },
     {
@@ -34,17 +34,26 @@
   "queue": {
     "active": [
       {
-        "id": "QA-03",
+        "id": "DEV-CYD",
         "state": "active",
         "priority": 2,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-11-30 01:26",
-        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 02:13",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "QA-03",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-11-30 01:27",
+        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -71,15 +80,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "UX-01",
-        "state": "ready",
-        "priority": 5,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
       },
       {
         "id": "RES-04",
@@ -239,6 +239,24 @@
     ],
     "later": [
       {
+        "id": "DEV-BIO",
+        "state": "later",
+        "priority": 20,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Fingerprint and face approval of trades on a device: needs a board with that hardware (the CYD has neither) and a legal review of biometric data. Research only until both. Done when the research note names the hardware and the legal review is written."
+      },
+      {
+        "id": "DEV-CARD",
+        "state": "later",
+        "priority": 20,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Tap or swipe a debit card to fund the brokerage cash: needs a certified card reader, a payment processor and a legal review (money transmission, PCI DSS). Nothing built until then. Done when the research note and the legal review are written."
+      },
+      {
         "id": "OPT-01",
         "state": "later",
         "priority": 30,
@@ -393,6 +411,15 @@
       }
     ],
     "done": [
+      {
+        "id": "UX-01",
+        "state": "done",
+        "priority": 5,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 01:59",
+        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
+      },
       {
         "id": "MOVE-01",
         "state": "done",
@@ -779,6 +806,39 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 02:13 UTC",
+      "assistant": "Claude",
+      "task": "DEV-CYD",
+      "state": "active",
+      "last_sha": "d7abe15",
+      "changed": "Branch ai/task-device: docs/device/board-research.md (chip, flash, CH340, pins, both display revisions, LovyanGFX chosen, factory restore, sources); device/esp32-cyd blink test (RGB LED, backlight, eight named colour bars, serial log of chip, flash, MAC and pins at 115200), cyd and cyd2usb builds; docs/device/bench-test.md; .github/workflows/device-build.yml; test/device-board.test.js; the clean check keeps device/ (scripts/clean-check.mjs is shared with main; no Brightolio change touches it)",
+      "checks": "npm test 706 pass on the branch; clean-check clean; the Device firmware workflow built both images and ran the logic tests on GitHub (run 46339219157, artifact brightolio-cyd-firmware with SHA256SUMS); not yet run on the board",
+      "blockers": "PlatformIO can't download its toolchain in this container (the registry host is refused), so builds run on GitHub",
+      "next_action": "Owner: bench test steps 1 and 2 with the cyd build from the artifact; Claude: step 2 of the firmware, the touch test with calibration"
+    },
+    {
+      "at": "2026-11-30 01:59 UTC",
+      "assistant": "Claude",
+      "task": "UX-01",
+      "state": "done",
+      "last_sha": "5f5ebc3",
+      "changed": "#/categories (companies by sector, every large company now in its sector); the pre-buy card shows the category and why it moved today; #/earn (How to earn) in the main menu; phone layouts checked by screenshot",
+      "checks": "npm test 704 pass 0 fail 0 cancelled; clean-check; gate Home, trade, positions, categories PASS after a noted re-measure; error sweep clean at 390 px",
+      "blockers": "none",
+      "next_action": "AITOOLS-01: rank the new AI tools by user value in docs/research/ai-tools.md and build the first"
+    },
+    {
+      "at": "2026-11-30 01:27 UTC",
+      "assistant": "Codex",
+      "task": "QA-03",
+      "state": "ready",
+      "last_sha": "ea6c297",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take QA-03 from ai/task-qa-03"
+    },
+    {
       "at": "2026-11-30 00:00 UTC",
       "assistant": "Claude",
       "task": "MOVE-01",
@@ -854,39 +914,6 @@
       "checks": "npm test pass; gate #/accounts PASS; error sweep #/brokers and #/account clean; screenshot checked",
       "blockers": "none",
       "next_action": "ASK-01"
-    },
-    {
-      "at": "2026-11-29 18:04 UTC",
-      "assistant": "Claude",
-      "task": "SWEEP-01",
-      "state": "done",
-      "last_sha": "130c540",
-      "changed": "Page gate on all 90 pages x 4 widths (passes; real-calendar dates no longer read as figures, six baselines re-measured); an error sweep of all 135 routes at 1280 and 390 px (uncaught, console, failed API calls, server log): one bug, #/strategy without an id, fixed",
-      "checks": "npm test 681 pass; clean-check; gate all pages PASS after the re-measure; sweep 135/135 clean at both widths",
-      "blockers": "none",
-      "next_action": "ALP-02: one Alpaca connect flow and the Contact Alpaca button"
-    },
-    {
-      "at": "2026-11-29 17:44 UTC",
-      "assistant": "Claude",
-      "task": "FIX-04",
-      "state": "done",
-      "last_sha": "9f83422",
-      "changed": "tileName() in public/pages/trading.js: the symbol once when there is no separate name; #/markets baseline re-measured",
-      "checks": "npm test 680 pass; clean-check; gate trade+markets PASS",
-      "blockers": "none",
-      "next_action": "SWEEP-01: console and server errors on every page"
-    },
-    {
-      "at": "2026-11-29 13:49 UTC",
-      "assistant": "Claude",
-      "task": "DATA-01",
-      "state": "done",
-      "last_sha": "e5771d1",
-      "changed": "public/fresh.js (freshBadge: Real-time, Delayed up to 15 min, End of day, closed, simulated, with the source; unknown reads as delayed); used on #/trade (ticket, market tiles, legend), charts (daily/weekly End of day; intraday Delayed up to 15 min, the conservative choice), scanner results, the stock page and the risk page; registry T-01 and SEC-16 updated (still partial: license OWN-06) (taken over from Codex)",
-      "checks": "npm test 679 pass 0 fail; clean-check clean; page gate trade/chart/scanner/stock/risk PASS",
-      "blockers": "none",
-      "next_action": "CHART-01: linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account (first ready row by priority)"
     }
   ]
 }

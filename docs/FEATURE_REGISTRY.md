@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -24,18 +24,18 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
 | 6. Complete portfolio management | 15 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
-| 9. Fundamental research terminal | 5 | 8 | 2 |
+| 9. Fundamental research terminal | 6 | 7 | 2 |
 | 10. Global multi-asset platform | 4 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
-| 13. Brightolio Academy | 1 | 9 | 2 |
+| 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 9 | 3 | 2 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **125** | **114** | **50** |
+| **All** | **127** | **113** | **50** |
 
 ### The 20 biggest gaps
 
@@ -255,7 +255,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | F-08 | Discounted cash flow models | missing | — | A DCF with the member's inputs, defaults from filings, labelled an illustration | Intelligence | Pro | — | 4/2 |
 | F-09 | Competitor comparisons | done | #/compare | — | Intelligence | Free | — | 4/2 |
 | F-10 | Company financial health scores | partial | src/income.js dividend safety | Piotroski F-score and Altman Z from filings, explained | Intelligence | Pro | — | 4/2 |
-| F-11 | Industry analysis | partial | src/fundamentals.js industry, src/stock.js sector | Industry pages with peers and their figures | Intelligence | Pro | — | 3/3 |
+| F-11 | Industry analysis | done | src/categories.js (companies by sector with each sector fund and today's moves), #/categories, src/fundamentals.js industry, src/stock.js sector | Industry pages with peers' figures side by side (beyond the sector lists) | Intelligence | Pro | — | 3/3 |
 | F-12 | Earnings history | done | src/stock.js (8-K dates, EPS) | — | Intelligence | Free | — | 3/1 |
 | F-13 | Corporate management profiles | missing | — | Officers and directors from proxy and Form 3/4 filings | Intelligence | Elite | delayed | 2/3 |
 | F-14 | Global company database | partial | src/search.js (US listings and funds) | Companies outside the US need a licensed feed | Intelligence | Ultimate | licensed | 3/5 |
@@ -331,6 +331,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AC-10 | Educational market simulations | partial | #/ofi lab sample, #/sp500 projection | Guided scenarios on the paper account (a crash, a rally) | Academy | Free | — | 3/3 |
 | AC-11 | Professional instructor marketplace | missing | — | Instructors publish courses (MK-07) | Academy | Pro | — | 2/4 |
 | AC-12 | Course completion certificates | missing | — | A certificate page per finished course (not a license or credential) | Academy | Free | — | 2/2 |
+| AC-13 | How investing can earn money (the earn path) | done | #/earn (public/pages/earn.js): growth, index funds, dividends, interest, time and trading, each with its risks and a link to try it on paper | — | Academy | Free | — | 4/1 |
 
 ## 14. Professional trade journal
 
@@ -489,6 +490,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/intel | I-07, S-08 |
 | #/institutions | I-01, I-02 |
 | #/insiders | I-04, S-11 |
+| #/categories | F-11 |
+| #/earn | AC-13 |
 | #/rates | I-16, N-06 |
 | #/scanner | S-18, S-17 |
 | #/leaders | S-06 |
@@ -635,6 +638,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | guides-more.js | AC-02 |
 | guides.js | AC-01 |
 | insiders.js | I-04, S-11 |
+| categories.js | F-11 |
+| earn.js | AC-13 |
 | instruments.js | M-04 |
 | invest.js | M-04 |
 | luach.js | N-03 |
