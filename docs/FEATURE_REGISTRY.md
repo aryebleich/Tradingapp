@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 291 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -33,9 +33,9 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 290 features.
 | 15. Advanced alerts and monitoring | 9 | 3 | 2 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
-| 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
+| 18. Mobile and desktop ecosystem | 6 | 6 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **127** | **113** | **50** |
+| **All** | **127** | **114** | **50** |
 
 ### The 20 biggest gaps
 
@@ -425,6 +425,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AP-10 | Multi-monitor desktop support | done | public/chart.js pop-out windows | — | Apps | Elite | — | 3/1 |
 | AP-11 | Cross-device notifications | done | push on every device that turned it on (src/webpush.js), email and SMS (src/notify-user.js) | — | Apps | Free | — | 4/2 |
 | AP-12 | Custom themes and layouts | done | public/app.js themes (light, dark, system) | — | Apps | Free | — | 2/1 |
+| AP-13 | Brightolio device (a paper-trading touch terminal) | partial | device/esp32-cyd (ESP32-2432S028R firmware: blink and touch tests, the app logic), src/devices.js (a revocable token per device, rate-limited routes, paper buys through placeOrder and src/risk.js), docs/device/ | The device's app screens and Wi-Fi, the Admin flashing page (Web Serial, esptool-js, SHA-256 checks, firmware registry), OTA updates with rollback; biometrics and card readers need other hardware and a legal review (DEV-BIO, DEV-CARD) | Apps | Free | — | 3/4 |
 
 ## 19. Security and infrastructure
 

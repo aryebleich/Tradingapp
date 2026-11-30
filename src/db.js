@@ -784,6 +784,17 @@ CREATE TABLE IF NOT EXISTS exec_audit (
   hash TEXT NOT NULL UNIQUE,
   at INTEGER NOT NULL
 );
+CREATE TABLE IF NOT EXISTS devices (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  watchlist TEXT,
+  fw_version TEXT,
+  created_at INTEGER NOT NULL,
+  last_seen INTEGER,
+  revoked_at INTEGER
+);
 CREATE TABLE IF NOT EXISTS owner_requests (
   id INTEGER PRIMARY KEY,
   text TEXT NOT NULL,

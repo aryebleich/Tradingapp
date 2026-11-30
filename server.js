@@ -1644,6 +1644,8 @@ api.post('/admin/ledger/:id', U, auth.requireAdmin, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
+// The member's devices (src/devices.js, DEV-CYD): register one (its token shown once), list them, revoke one.
+api.use('/devices', (await import('./src/devices.js')).memberRouter());
 api.use((req, res) => res.status(404).json({ error: 'Not found' }));
 api.use((err, req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });
@@ -1656,6 +1658,8 @@ api.use((err, req, res, _next) => {
 // The developer API (personal API keys, no cookies, so no CSRF header): before the session API.
 app.use('/api/v1', v1Router({ accountsFor, accountSummary }));
 app.get('/developers', (req, res) => res.redirect(302, '/app#/developers'));
+// Brightolio devices (src/devices.js, DEV-CYD): a device uses only its own token, never a cookie. Paper only.
+app.use('/device/v1', (await import('./src/devices.js')).deviceRouter({ placeOrder, lastPrice, accountSummary }));
 app.use('/api', api);
 const pub = path.join(here, 'public');
 // Marketing pages get absolute social-preview image URLs (crawlers ignore relative ones).
