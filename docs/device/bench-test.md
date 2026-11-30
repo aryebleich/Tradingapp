@@ -30,3 +30,17 @@ micro-USB port, or a USB-A to USB-C cable (a C-to-C cable won't power it).
 ## What to send back
 
 The display line ("ILI9341" or "ST7789"), which build looked right, the flash size and the first three bytes of the MAC (the rest is not needed). Never send a token or password.
+
+## Step 3: the touch test and calibration
+
+1. On the colour screen, **tap anywhere**. The touch test opens ("Touch test: touch anywhere").
+2. Touch and drag: a green line shows `raw x,y` (the touch chip's own numbers) and `screen x,y` (pixels), and a cyan cross follows your finger. The serial log prints the same about four times a second.
+3. Tap **Calibrate**. A yellow cross appears near each corner in turn (top-left, top-right, bottom-right, bottom-left): tap its centre, with a fingernail or a stylus for accuracy.
+4. After the fourth tap it says **"Calibration saved"** (kept on the board through restarts), or **"Try again"** if a tap was too far off; the old calibration then stays.
+5. Check: touch the four corners and the middle; the cross should land under your finger within a few pixels.
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| Nothing happens when you tap | No touch readings | Note it; tell Claude "touch dead" (the touch pins or the IRQ line differ on your board) |
+| The cross moves the wrong way (left-right or up-down swapped) | The panel is mounted rotated | Calibrate refuses swapped taps; tell Claude which way it moves |
+| "Try again" every time | Taps too far from the cross | Use a stylus and tap the exact centre |
