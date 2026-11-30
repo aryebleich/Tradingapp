@@ -1,0 +1,39 @@
+name: Device firmware
+# Builds the Brightolio bring-up firmware for the ESP32-2432S028R ("Cheap Yellow Display", device/esp32-cyd)
+# for both display revisions, runs its pure-logic tests, and keeps the images with their SHA-256 hashes as an
+# artifact (the Admin flashing page and its firmware registry use them). Nothing is flashed or deployed here.
+on:
+  push:
+    branches: [ai/task-device, main]
+    paths: ['device/**', '.github/workflows/device-build.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.12' }
+      - name: Install PlatformIO
+        run: pip install platformio==6.1.16
+      - name: Logic tests (on the runner)
+        working-directory: device/esp32-cyd
+        run: pio test -e native
+      - name: Build both display revisions
+        working-directory: device/esp32-cyd
+        run: pio run -e cyd -e cyd2usb
+      - name: Collect the images and their hashes
+        working-directory: device/esp32-cyd
+        run: |
+          mkdir -p out
+          for e in cyd cyd2usb; do
+            d=.pio/build/$e
+            cp "$d/firmware.bin" "out/$e-firmware.bin"; cp "$d/bootloader.bin" "out/$e-bootloader.bin"; cp "$d/partitions.bin" "out/$e-partitions.bin"
+          done
+          cp "$(find ~/.platformio -name boot_app0.bin | head -1)" out/boot_app0.bin
+          (cd out && sha256sum *.bin > SHA256SUMS && cat SHA256SUMS)
+      - uses: actions/upload-artifact@v7
+        with: { name: brightolio-cyd-firmware, path: device/esp32-cyd/out/, retention-days: 90 }

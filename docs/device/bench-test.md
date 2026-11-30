@@ -1,0 +1,32 @@
+# Bench test: the steps CI can't run (for the owner, with the board in hand)
+
+Board: ESP32-2432S028R ("Cheap Yellow Display"). Firmware: device/esp32-cyd/ (branch `ai/task-device`).
+Before you start: a USB cable that carries data (not a charge-only cable). On the 2-USB board, use the
+micro-USB port, or a USB-A to USB-C cable (a C-to-C cable won't power it).
+
+## Step 1: the computer sees the board
+
+1. Plug the board in. The red power LED on the back lights up (it already does on your board).
+2. On Windows, Device Manager → Ports should show **USB-SERIAL CH340 (COMx)**; on a Mac `ls /dev/cu.*` shows `cu.usbserial-…` or `cu.wchusbserial…`; on Linux `ls /dev/ttyUSB*`. In Chrome, Admin → Devices → Flash will list it when you press Connect.
+3. If nothing appears: try another cable first (most failures are charge-only cables), then install the CH340 driver from the chip maker (WCH). Write down whether it says CH340 or CP210x.
+
+## Step 2: flash the blink test and check the screen
+
+1. Flash the `cyd` build (the original micro-USB board): Admin → Devices → Flash (once that page is live), or from a computer with PlatformIO: `cd device/esp32-cyd && pio run -e cyd -t upload`.
+   - If the upload can't connect: hold **BOOT**, press and release **RST**, release **BOOT**, then try again (this is download mode).
+2. After it restarts you should see, in this order:
+   - the RGB LED on the front blinks **red, green, blue** (about a second);
+   - the screen lights up and shows a header "Brightolio bring-up 0.1.0-bringup" and the display type;
+   - eight bars, top to bottom: **red, green, blue, white, yellow, cyan, magenta, black**, each with its name.
+3. Open the serial monitor at **115200** baud (`pio device monitor`, or Admin → Devices → Flash → Log). It prints the chip, flash size (4194304 bytes), the MAC address, every pin, and "alive" every 5 seconds.
+
+| What you see | What it means | What to do |
+| --- | --- | --- |
+| Everything as above | The board works | Note the MAC, go on to the touch test |
+| LED blinks, serial prints, screen stays dark | The backlight is on another pin | Tell Claude "backlight dark"; the next build tries GPIO 27 |
+| Colours wrong (e.g. the "red" bar is cyan) or the picture is noise | Your board is the 2-USB revision (ST7789) | Flash the `cyd2usb` build instead |
+| Nothing on serial, no LED | The upload didn't happen | Repeat step 2.1 with download mode |
+
+## What to send back
+
+The display line ("ILI9341" or "ST7789"), which build looked right, the flash size and the first three bytes of the MAC (the rest is not needed). Never send a token or password.
