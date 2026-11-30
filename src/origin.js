@@ -11,6 +11,9 @@ export const publicUrl = () => (process.env.PUBLIC_URL || 'http://localhost:3000
 export function missingPublicUrl(env = process.env) {
   if (env.NODE_ENV !== 'production') return null;
   const u = String(env.PUBLIC_URL || '').trim();
+  // The page gate's production-mode run (test/layout/gate.sh, STAGING=1) serves on http://localhost only; nothing else
+  // can use this, and a real host is never allowed over http.
+  if (env.GATE_STAGING === '1' && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/?$/.test(u)) return null;
   if (!u) return 'PUBLIC_URL is not set. Set it in the server .env to the site address (https://app.brightolio.com), then start again.';
   if (!/^https:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(u)) return `PUBLIC_URL must be the site's https address (https://app.brightolio.com), not ${u.slice(0, 80)}.`;
   return null;

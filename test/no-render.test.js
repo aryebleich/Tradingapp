@@ -85,6 +85,11 @@ test('PUBLIC_URL is required in production, and must be the https address of the
   assert.match(missingPublicUrl({ NODE_ENV: 'production', PUBLIC_URL: 'https://app.brightolio.com/some/path' }), /https address/);
   assert.equal(missingPublicUrl({ NODE_ENV: 'production', PUBLIC_URL: 'https://app.brightolio.com' }), null);
   assert.equal(missingPublicUrl({ NODE_ENV: 'test' }), null, 'tests and development need no address');
+  // The page gate's production-mode run: http://localhost only, and only with GATE_STAGING=1.
+  assert.equal(missingPublicUrl({ NODE_ENV: 'production', GATE_STAGING: '1', PUBLIC_URL: 'http://localhost:3195' }), null);
+  assert.match(missingPublicUrl({ NODE_ENV: 'production', GATE_STAGING: '1', PUBLIC_URL: 'http://app.brightolio.com' }), /https address/, 'never a real host over http');
+  assert.match(missingPublicUrl({ NODE_ENV: 'production', PUBLIC_URL: 'http://localhost:3195' }), /https address/, 'not without the gate');
+  assert.match(missingPublicUrl({ NODE_ENV: 'production', GATE_STAGING: '1', PUBLIC_URL: 'http://localhost.evil.com' }), /https address/);
 });
 
 test('the app refuses to start in production without PUBLIC_URL, and says why', () => {
