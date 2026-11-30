@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, MOVE-01: why the market moved, from the companies that moved it
+
+- src/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.
+- GET /api/market/why (signed in; the same for everyone, so worked out at most every 10 minutes). The card "Why the market moved today" at the end of #/markets, with the evidence line and a not-advice note.
+- public/app.js: the trade pages now get safeUrl and evidenceHtml (they had neither; the card's news links needed them).
+- Found by the page gate: with no company data the card read "Among the 0 largest US companies, market value changed by +$0.0B"; it now says the company data isn't available.
+- test/index-movers.test.js. Registry N-16. Page gate on #/markets: only the new card's figures; the baseline was re-measured with that note. The error sweep on #/markets is clean.
+- ASK-01 follow-up (79eeb5b): the first real run of the requests workflow worked end to end (0 requests), but removed the "No requests yet" line in an empty commit; an empty sync now changes nothing.
+
 ## 2026-11-29: Claude, PNL-02: the Home AI box explains each holding's move
 
 - src/pnlwhy.js `holdingLines()`: one line per holding (biggest P&L first, up to 20): how it moved today and why, from the attribution that was already there (market × its beta, its sector's ETF, and what's left): "mostly with the market (S&P 500 +1.00%)", "mostly with Energy stocks", its own news headline with the source and link when the stock moved on its own, or plainly "no headline about it was found, so the reason isn't known". The parts add up to the holding's P&L.

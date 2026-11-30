@@ -816,6 +816,16 @@ async function markets(view, q) {
   </div>
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
   <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
+  // Why the market moved today (MOVE-01): the large companies whose market value changed most, and their news. Added at
+  // the end, so nothing above it moves while it loads.
+  H.api('/market/why').then(w => {
+    if (!w || w.off || !view.isConnected || H.$('#whyMoved', view)) return;
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'whyMoved';
+    el.innerHTML = `<h2>Why the market moved today</h2><p><b>${H.esc(w.headline)}</b></p><p class="mu">${H.esc(w.summary || '')}</p>
+      ${(w.lines || []).length ? `<ul class="pw-hl">${w.lines.map(l => `<li><b data-no-tr>${link(l.symbol)}</b> <span class="${H.cls(l.changePct)}">${l.changePct >= 0 ? '+' : ''}${(+l.changePct).toFixed(2)}%</span> ${H.esc(l.text.replace(/^\S+ /, ''))}${l.news ? ` <a class="pw-news" href="${H.esc(H.safeUrl(l.news.url))}" target="_blank" rel="noopener">${H.esc(l.news.source || 'News')} ↗</a>` : ''}</li>`).join('')}</ul>` : '<p class="mu">Not enough data on the largest companies right now.</p>'}
+      <p class="mu small-print">${H.esc(w.note)}</p>${H.evidenceHtml ? H.evidenceHtml(w.evidence) : ''}`;
+    view.append(el);
+  }).catch(() => {});
   const link = sym => `<a href="#/trade?symbol=${encodeURIComponent(sym)}">${H.esc(sym)}</a>`;
   const need = '<p class="mu">Movers and most active need a market-data connection (an Alpaca account or the server\'s Alpaca data key).</p>';
   A('/data/most-actives?top=15&by=' + by).then(x => (H.$('#active', view).innerHTML = `<table><tr><th>Symbol</th><th class="num">Volume</th><th class="num">Trades</th></tr>${(x.most_actives || []).map(a => `<tr><td>${link(a.symbol)}</td><td class="num">${fmtInt(a.volume)}</td><td class="num">${fmtInt(a.trade_count)}</td></tr>`).join('')}</table>`)).catch(() => (H.$('#active', view).innerHTML = need));

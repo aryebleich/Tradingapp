@@ -1387,6 +1387,22 @@ api.get('/insiders/:symbol', U, wrap(async (req, res) => res.json(await (await i
 api.get('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ requests: await Q.listRequests(), statuses: Q.STATUSES }); }));
 api.post('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ request: await Q.addRequest(req.body?.text), requests: await Q.listRequests() }); }));
 
+// Why the market moved today (src/index-movers.js, MOVE-01): the large companies whose market value changed most,
+// and their news. The same for everyone, so it is worked out at most every 10 minutes.
+let whyCache = null;
+api.get('/market/why', U, wrap(async (req, res) => {
+  if (whyCache && Date.now() - whyCache.at < 10 * 60e3) return res.json(whyCache);
+  const D = await import('./src/alpaca/data.js'), F = await import('./src/fundamentals.js'), M = await import('./src/index-movers.js');
+  if (!D.dataEnabled()) return res.json({ off: true, note: 'Needs market data, which is not set up on this server.' });
+  const deps = {
+    snapshots: syms => D.snapshots(syms),
+    news: syms => D.news({ symbols: syms, limit: 20, start: new Date(Date.now() - 36 * 3600e3).toISOString() }),
+    companies: async syms => { const [t, f] = await Promise.all([F.tickerCiks(), F.frames()]); return Object.fromEntries(syms.map(s => { const c = t[s.replace('.', '-')] || t[s]; return [s, { name: c?.name, shares: c ? f.sh?.[c.cik] : null }]; })); },
+  };
+  whyCache = await M.whyMoved(deps, F.UNIVERSE);
+  res.json(whyCache);
+}));
+
 // --- billing, funding, fees ---
 api.post('/billing/checkout', U, wrap(async (req, res) => {
   if (!Object.hasOwn(PLANS, req.body.plan) || req.body.plan === 'free') throw new Error('Pick a paid plan');
