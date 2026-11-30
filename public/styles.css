@@ -40,7 +40,7 @@ canvas { width: 100%; height: 280px; display: block; }
 .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: var(--bg); border: 1px solid var(--bd); }
 .seg { display: inline-flex; border: 1px solid var(--bd); border-radius: 8px; overflow: hidden; }
 .seg button { margin: 0; border-radius: 0; background: transparent; color: var(--tx); }
-.seg button.on { background: var(--ac); color: #fff; }
+.seg button.on { background: var(--ac-fill, var(--ac)); color: #fff; }
 .auth { max-width: 400px; margin: 40px auto; }
 .hero { text-align: center; margin: 30px auto 10px; max-width: 640px; }
 .hero h1 { font-size: 32px; }
@@ -78,7 +78,7 @@ main { max-width: none; margin: 0; width: 100%; padding: 20px 24px 40px; min-wid
 .quote .px { font-size: 30px; font-weight: 800; }
 .chips { display: flex; gap: 6px; flex-wrap: wrap; }
 .chips button { margin: 0; padding: 4px 10px; font-size: 13px; background: transparent; color: var(--tx); border: 1px solid var(--bd); }
-.chips button.on { background: var(--ac); color: #fff; border-color: var(--ac); }
+.chips button.on { background: var(--ac-fill, var(--ac)); color: #fff; border-color: var(--ac-fill, var(--ac)); }
 .ticket .seg { display: flex; width: 100%; }
 .ticket .seg button { flex: 1; }
 .ticket .seg button.buy.on { background: var(--gr-fill, var(--gr)); }
@@ -210,7 +210,7 @@ body.noscroll { overflow: hidden; }
 .viewtabs a { text-decoration: none; }
 .sharebar { display: inline-block; width: 70px; height: 6px; border-radius: 3px; background: var(--bd); vertical-align: middle; overflow: hidden; }
 .sharebar i { display: block; height: 100%; background: var(--ac, #4f7cff); border-radius: 3px; }
-tr.dim td, label.dim { opacity: .62; }
+tr.dim td, label.dim { color: var(--mu); }
 .checks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0; }
 .grouplist li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
 .stat small { display: block; font-size: 12px; margin-top: 2px; }

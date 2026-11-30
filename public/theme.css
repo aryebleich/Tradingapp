@@ -12,8 +12,8 @@
 :root {
   --bg: #f4f6fb; --bg2: #eceff7; --card: #ffffff; --tx: #0b1220; --mu: #5d6a85; --bd: #e2e7f0; --input: #ffffff;
   --ac: #5b5bf6; --ac2: #8b5cf6; --acs: color-mix(in srgb, var(--ac) 12%, transparent);
-  --gr: #12a150; --rd: #e5484d; --warn: #c26a00;
-  --gr-fill: #15803d; --rd-fill: #d93036;
+  --gr: #117a3a; --rd: #c62828; --warn: #c26a00;
+  --gr-fill: #15803d; --rd-fill: #d93036; --ac-fill: #5b5bf6;
   --grad: linear-gradient(135deg, #5b5bf6 0%, #8b5cf6 100%);
   --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06);
   --shadow-lg: 0 12px 40px rgba(16, 24, 40, .14);
@@ -1324,7 +1324,7 @@ dialog.when-dialog { max-width: 560px; width: calc(100% - 32px); }
 .dpk-wd { text-align: center; font-size: 11.5px; color: var(--mu); padding: 2px 0; }
 .dpk-grid button { margin: 0; min-height: 32px; padding: 0; font-size: 13.5px; font-variant-numeric: tabular-nums; background: transparent; color: var(--tx); box-shadow: none; border: 1px solid transparent; border-radius: 8px; }
 .dpk-grid button:hover:not(.off) { background: var(--bg2); }
-.dpk-grid button.on { background: var(--ac); color: #fff; }
+.dpk-grid button.on { background: var(--ac-fill, var(--ac)); color: #fff; }
 .dpk-grid button.off { color: var(--mu); opacity: .45; text-decoration: line-through; cursor: not-allowed; }
 .dpk-grid button.early { border-color: color-mix(in srgb, var(--warn) 55%, transparent); }
 .dpk-key { font-size: 12px; margin: 8px 0 0; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }

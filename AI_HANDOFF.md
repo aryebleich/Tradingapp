@@ -19,8 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | Claude | active | ai/task-device | 2026-11-30 13:49 UTC | Add the root-certificate bundle to the firmware build (verified HTTPS to app.brightolio.com, no insecure mode), then the device screens: home (paper value), the watchlist, Buy 1 share with its confirm, over /device/v1 |
-| UX-02 | Claude | active | main | 2026-11-30 17:16 | — |
+| DEV-CYD | Claude | active | ai/task-device | 2026-11-30 18:19 UTC | Flash 0.2.0 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool: Web Serial with esptool-js, the firmware images and SHA-256 sums from the Device firmware workflow artifact, an |
+| UX-02 | Claude | active | main | 2026-11-30 18:19 UTC | UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, ga |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-02 | active | 2026-11-30 17:16 | — | Working on UX-02 in Claude Code. | — |
+| Claude | UX-02 | active | 2026-11-30 18:19 | 49e294b | UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, gate at both | — |
 | Codex | DEV-CYD | ready | 2026-11-30 11:39 | fe37f69 | Claude or Grok: take DEV-CYD from ai/task-dev-cyd | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,8 +53,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 13:49 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| UX-02 | active | 2 | Claude | Claude | 2026-11-30 17:16 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
+| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 18:19 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
+| UX-02 | active | 2 | Claude | Claude | 2026-11-30 18:19 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -165,6 +165,20 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 18:19 UTC · Claude · UX-02 · active
+- **Last SHA:** 49e294b
+- **Changed:** Step 1 (contrast): axe colour-contrast over every page in both themes (the gate checks light only): 19 failures fixed with solid-fill tokens --gr-fill/--rd-fill for Buy and Danger buttons and theme-aware colours for tags, counters and chips. Positions: the Qty column is back, CSS sort arrows, phone labels kept after a redraw. The end-to-end gate is green again (options step confirms the BUG-005 order review and pins the clock before the mock's expiry).
+- **Checks:** npm test 726 pass; the 10 affected pages pass the contrast rule in light and dark; gate PASS on dashboard, trade, start, calendar, options, settings (positions re-measured on purpose); all end-to-end checks passed
+- **Blockers:** None
+- **Next action:** UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, gate at both
+
+### 2026-11-30 18:19 UTC · Claude · DEV-CYD · active
+- **Last SHA:** c87ab37
+- **Changed:** Firmware 0.2.0 on ai/task-device: Wi-Fi and USB-serial setup (wifi, token, server https only, show, forget, test), HTTPS verified against pinned roots (include/roots.h: ISRG X1/X2, USERTrust RSA/ECC, from tools/make_roots.sh, no insecure mode), home (paper value, cash, 5 prices), Buy 1 share with a confirm screen; Admin → Devices (a device key shown once, list, revoke). Main merged in twice (changelog and registry-summary conflicts only; public/app.js gains one Admin tab and one lazy route).
+- **Checks:** npm test 733 pass, clean check; Unity logic tests run here with g++ and in the Device firmware workflow; both boards build on GitHub (run 46469569159 success); Admin → Devices browser check at 1280 and 390
+- **Blockers:** None for the code. Testing on the owner's board needs the board (owner).
+- **Next action:** Flash 0.2.0 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool: Web Serial with esptool-js, the firmware images and SHA-256 sums from the Device firmware workflow artifact, and the serial setup typed from the page
 
 ### 2026-11-30 14:09 UTC · Claude · SECT-01 · done
 - **Last SHA:** b471855
