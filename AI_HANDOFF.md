@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | Claude | active | ai/task-device | 2026-11-30 20:42 UTC | Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow) |
-| UX-02 | Claude | active | ai/task-ux-02 | 2026-11-30 22:13 UTC | UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests |
+| UX-02 | Claude | active | ai/task-ux-02 | 2026-11-30 23:53 UTC | UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-02 | active | 2026-11-30 22:13 | ed222ed | UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests | — |
+| Claude | UX-02 | active | 2026-11-30 23:53 | b7a2307 | UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub | — |
 | Codex | DEV-CYD | ready | 2026-11-30 11:39 | fe37f69 | Claude or Grok: take DEV-CYD from ai/task-dev-cyd | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 20:42 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| UX-02 | active | 2 | Claude | Claude | 2026-11-30 22:13 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
+| UX-02 | active | 2 | Claude | Claude | 2026-11-30 23:53 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -160,12 +160,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 20:55 | ok: UX-02 steps 1-5, GIVE-01 (Daffy), header total value, menu merges, DEV-CYD 0.2.1 (54beef8) | The first unfinished row, else the highest-value ready row (UX-02 next) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 23:58 | ok: release gates green on GitHub; UX-02 step 6 (b7a2307) | The first unfinished row, else the highest-value ready row (UX-02 next) |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 23:53 UTC · Claude · UX-02 · active
+- **Last SHA:** b7a2307
+- **Changed:** Scheduled run: compact positions and orders cards on phones (about half the height), whole shares in orders. Release gates green on GitHub (run 46521303455).
+- **Checks:** npm test 739 pass; gate on positions and orders PASS; all end-to-end checks passed
+- **Blockers:** None. PR #68 is superseded by FIX-02 (owner to close)
+- **Next action:** UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub
 
 ### 2026-11-30 22:13 UTC · Claude · UX-02 · active
 - **Last SHA:** ed222ed

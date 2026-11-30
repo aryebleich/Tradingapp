@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-11-30 22:13",
-      "lastSha": "ed222ed",
-      "next": "UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests",
+      "updated": "2026-11-30 23:53",
+      "lastSha": "b7a2307",
+      "next": "UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub",
       "reset": null
     },
     {
@@ -48,7 +48,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-30 22:13",
+        "updated": "2026-11-30 23:53",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -851,6 +851,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 23:53 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "b7a2307",
+      "changed": "Scheduled run: compact positions and orders cards on phones (about half the height), whole shares in orders. Release gates green on GitHub (run 46521303455).",
+      "checks": "npm test 739 pass; gate on positions and orders PASS; all end-to-end checks passed",
+      "blockers": "None. PR #68 is superseded by FIX-02 (owner to close)",
+      "next_action": "UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub"
+    },
+    {
       "at": "2026-11-30 22:13 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -948,17 +959,6 @@
       "checks": "Branch ai/task-device unchanged since fc240a6: 709 pass there, the touch-test firmware builds on GitHub (run 46342558650)",
       "blockers": "none; the owner's bench test is still to come",
       "next_action": "Add the root-certificate bundle to the firmware build (verified HTTPS to app.brightolio.com, no insecure mode), then the device screens: home (paper value), the watchlist, Buy 1 share with its confirm, over /device/v1"
-    },
-    {
-      "at": "2026-11-30 13:46 UTC",
-      "assistant": "Claude",
-      "task": "VAL-02",
-      "state": "done",
-      "last_sha": "b9f736b",
-      "changed": "src/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17",
-      "checks": "npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)",
-      "blockers": "Dividend yield not covered yet; exact S&P weights need a license (OWN-06)",
-      "next_action": "Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)"
     }
   ]
 }
