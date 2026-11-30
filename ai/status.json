@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-11-30 00:00",
-      "lastSha": "774a0cf",
-      "next": "UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout",
+      "task": "UX-01",
+      "state": "active",
+      "updated": "2026-11-30 01:35",
+      "lastSha": null,
+      "next": "Working on UX-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "UX-01",
+        "state": "active",
+        "priority": 5,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 01:35",
+        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -70,15 +80,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "UX-01",
-        "state": "ready",
-        "priority": 5,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a \"how to earn\" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy."
       },
       {
         "id": "RES-04",

@@ -19,15 +19,27 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| QA-03 | Codex | ready | ai/task-qa-03 | 2026-11-29 19:16 UTC | Claude or Grok: take QA-03 from ai/task-qa-03 |
+| UX-01 | Claude | active | main | 2026-11-30 01:35 | — |
+| QA-03 | Codex | ready | ai/task-qa-03 | 2026-11-30 01:27 UTC | Claude or Grok: take QA-03 from ai/task-qa-03 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
+
+## Current phase and bug list
+
+**Phase 1: development** (the owner's order, 2026-11-30): build the development items below, ranked by value, visible progress first. Bugs are only fixed now when they block the feature being built; every other bug goes on the list below. Phase 2 (bug fixing by severity, then every page on desktop and mobile) starts once the development items are done or each is blocked and written up.
+
+Development, ranked: UX-01 (company overview before a buy, company categories, small phones) · AITOOLS-01 · HOME-02 (P/E view and scanner first) · CHART-01 · AIP-01 · HOTKEY-01 · SCAN-02 · FUND-01 · FEAT-01 · FEAT-03.
+
+| Bug | Severity | Where | What happens | Found |
+| --- | --- | --- | --- | --- |
+| B-01 | low | npm test | One full-suite run failed once (2026-11-29 18:57 UTC) and passed on the rerun with no change; the failing test wasn't captured | Claude |
+| B-02 | low | the AI loop | Codex's loop runs hand rows back (QA-03, DATA-01, REV-02B) because GitHub won't let the workflows open pull requests; needs OWN-08, not code | Claude |
 
 ## Assistants
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-11-30 00:00 | 774a0cf | UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout | — |
+| Claude | UX-01 | active | 2026-11-30 01:35 | — | Working on UX-01 in Claude Code. | — |
 | Codex | QA-03 | ready | 2026-11-30 01:27 | ea6c297 | Claude or Grok: take QA-03 from ai/task-qa-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -37,11 +49,11 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| UX-01 | active | 5 | Claude | Claude | 2026-11-30 01:35 | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | QA-03 | ready | 2 | Codex | — | 2026-11-30 01:27 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
-| UX-01 | ready | 5 | Claude | — | — | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
 | CI-01 | ready | 5 | Codex | — | — | Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main. |
 | AITOOLS-01 | ready | 6 | Claude | — | — | Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live. |
