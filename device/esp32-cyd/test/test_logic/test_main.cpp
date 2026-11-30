@@ -2,6 +2,8 @@
 #include <unity.h>
 #include "../../include/test_pattern.h"
 #include "../../include/touch_cal.h"
+#include "../../include/app_logic.h"
+#include <string.h>
 
 void setUp() {}
 void tearDown() {}
@@ -46,11 +48,40 @@ void test_calibration_refuses_bad_taps() {
   TEST_ASSERT_FALSE(check(fit(off, scr), off, scr, 240, 320));
 }
 
+void test_money_and_percent_text() {
+  char b[32];
+  app::money(12345.678, b, sizeof b); TEST_ASSERT_EQUAL_STRING("$12,345.68", b);
+  app::money(-5, b, sizeof b); TEST_ASSERT_EQUAL_STRING("-$5.00", b);
+  app::pct(1.234, b, sizeof b); TEST_ASSERT_EQUAL_STRING("+1.23%", b);
+}
+
+void test_watchlist_holds_five_valid_symbols_once() {
+  app::Watchlist w;
+  TEST_ASSERT_TRUE(app::add(w, "aapl")); TEST_ASSERT_EQUAL_STRING("AAPL", w.sym[0]);
+  TEST_ASSERT_FALSE(app::add(w, "AAPL")); TEST_ASSERT_FALSE(app::add(w, "BAD SYM"));
+  TEST_ASSERT_TRUE(app::add(w, "MSFT") && app::add(w, "BRK.B") && app::add(w, "SPY") && app::add(w, "NVDA"));
+  TEST_ASSERT_FALSE(app::add(w, "TSLA")); TEST_ASSERT_EQUAL(5, w.count);
+}
+
+void test_paper_buy_needs_the_confirm_screen() {
+  app::Watchlist w; app::add(w, "AAPL"); app::Flow f;
+  TEST_ASSERT_FALSE(app::confirm(f));                       // nothing to confirm on the home screen
+  app::pickSymbol(f, 0, w); TEST_ASSERT_FALSE(app::confirm(f));  // the buy screen alone can't send
+  TEST_ASSERT_FALSE(app::askConfirm(f, 0));                 // no price, no confirm screen
+  TEST_ASSERT_TRUE(app::askConfirm(f, 190.5)); TEST_ASSERT_TRUE(app::confirm(f));
+  TEST_ASSERT_FALSE(app::confirm(f));                       // a second tap sends nothing
+  app::cancel(f); TEST_ASSERT_EQUAL(app::S_SENDING, f.screen);  // a sent order can't be "cancelled" on screen
+  app::result(f, true); TEST_ASSERT_EQUAL(app::S_DONE, f.screen);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_rgb565);
   RUN_TEST(test_bars_fill_the_screen_below_the_header);
   RUN_TEST(test_calibration_fits_and_maps_back);
   RUN_TEST(test_calibration_refuses_bad_taps);
+  RUN_TEST(test_money_and_percent_text);
+  RUN_TEST(test_watchlist_holds_five_valid_symbols_once);
+  RUN_TEST(test_paper_buy_needs_the_confirm_screen);
   return UNITY_END();
 }

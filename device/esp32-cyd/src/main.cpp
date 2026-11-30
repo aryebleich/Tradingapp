@@ -22,7 +22,7 @@ static const char *PANEL = "ILI9341 (micro-USB board)";
 
 static LGFX_CYD tft;
 static Preferences prefs;
-static touchcal::Cal cal = touchcal::DEFAULT;
+static touchcal::Cal cal = touchcal::DEFAULT_CAL;
 enum Screen { COLOURS, TOUCH, CALIBRATE };
 static Screen screen = COLOURS;
 static int calStep = 0;

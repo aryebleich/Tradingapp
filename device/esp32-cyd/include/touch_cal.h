@@ -9,7 +9,7 @@ struct Point { int x, y; };
 struct Cal { float ax, bx, ay, by; };  // screen = a * raw + b, per axis
 
 // A sensible default for the CYD before calibration (raw ~300..3900 by ~200..3700 onto 240 x 320).
-constexpr Cal DEFAULT = {240.0f / 3600.0f, -240.0f * 300.0f / 3600.0f, 320.0f / 3500.0f, -320.0f * 200.0f / 3500.0f};
+constexpr Cal DEFAULT_CAL = {240.0f / 3600.0f, -240.0f * 300.0f / 3600.0f, 320.0f / 3500.0f, -320.0f * 200.0f / 3500.0f};
 
 inline int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 

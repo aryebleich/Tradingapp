@@ -44,3 +44,11 @@ The display line ("ILI9341" or "ST7789"), which build looked right, the flash si
 | Nothing happens when you tap | No touch readings | Note it; tell Claude "touch dead" (the touch pins or the IRQ line differ on your board) |
 | The cross moves the wrong way (left-right or up-down swapped) | The panel is mounted rotated | Calibrate refuses swapped taps; tell Claude which way it moves |
 | "Try again" every time | Taps too far from the cross | Use a stylus and tap the exact centre |
+
+## Step 0 (optional): can your phone flash the board?
+
+Flashing from an Android phone is possible but not proven for this board: Chrome on Android reaches the CH340
+through WebUSB (esptool-js with its web-serial-polyfill), and some phones or Chrome versions don't see it.
+1. Connect the board to the phone with a USB-OTG adapter and a data cable.
+2. Open Admin → Devices → Flash in Chrome (once that page is live) and press Connect.
+3. If the phone lists "USB Serial" (or CH340), the phone can flash it. If nothing appears, use a computer with Chrome, or esptool (docs/device/first-flash.md option B), and tell Claude the phone model and Chrome version.
