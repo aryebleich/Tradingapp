@@ -13,6 +13,7 @@
   --bg: #f4f6fb; --bg2: #eceff7; --card: #ffffff; --tx: #0b1220; --mu: #5d6a85; --bd: #e2e7f0; --input: #ffffff;
   --ac: #5b5bf6; --ac2: #8b5cf6; --acs: color-mix(in srgb, var(--ac) 12%, transparent);
   --gr: #12a150; --rd: #e5484d; --warn: #c26a00;
+  --gr-fill: #15803d; --rd-fill: #d93036;
   --grad: linear-gradient(135deg, #5b5bf6 0%, #8b5cf6 100%);
   --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 4px 16px rgba(16, 24, 40, .06);
   --shadow-lg: 0 12px 40px rgba(16, 24, 40, .14);
@@ -62,12 +63,12 @@ button:active:not(:disabled) { transform: translateY(1px); }
 button:focus-visible, a:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--acs); }
 button.ghost { background: var(--card); box-shadow: none; border: 1px solid var(--bd); }
 button.ghost:hover:not(:disabled) { background: var(--bg2); box-shadow: none; }
-button.danger { background: var(--rd); }
+button.danger { background: var(--rd-fill, var(--rd)); }
 button.small { border-radius: 8px; }
 .seg { border-radius: var(--r-sm); background: var(--bg2); padding: 3px; border: 1px solid var(--bd); gap: 3px; }
 .seg button { border-radius: 8px; box-shadow: none; background: transparent; color: var(--mu); }
 .seg button.on { background: var(--card); color: var(--tx); box-shadow: var(--shadow); }
-.ticket .seg button.buy.on { background: var(--gr); color: #fff; }
+.ticket .seg button.buy.on { background: var(--gr-fill, var(--gr)); color: #fff; }
 .ticket .seg button.sell.on { background: var(--rd); color: #fff; }
 .chips button { border-radius: 999px; box-shadow: none; background: var(--card); color: var(--mu); font-weight: 600; }
 .chips button.on { background: var(--tx); color: var(--card); border-color: var(--tx); }
@@ -830,7 +831,7 @@ dialog.search #sq { width: 100%; font-size: 17px; padding: 12px 14px; }
 .st-choices.two { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 /* Language chooser (Get started): large buttons, 16 px text, targets 44 px or taller */
 .st-langs { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin: 8px 0 18px; }
-.st-lang { min-height: 52px; padding: 10px 14px; font-size: 16px; font-weight: 600; border: 2px solid var(--line, #d0d7de); border-radius: 12px; background: var(--card, #fff); color: var(--ink, #111); cursor: pointer; }
+.st-lang { min-height: 52px; padding: 10px 14px; font-size: 16px; font-weight: 600; border: 2px solid var(--bd, #d0d7de); border-radius: 12px; background: var(--card, #fff); color: var(--tx, #111); cursor: pointer; }
 .st-lang.on { border-color: var(--accent, #2563eb); box-shadow: 0 0 0 2px var(--accent, #2563eb) inset; }
 .st-choice { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; text-align: start; padding: 14px 16px; border-radius: 12px; border: 1.5px solid var(--line, rgba(127,127,127,.25)) !important; background: var(--card, transparent) !important; color: var(--tx) !important; font: inherit; cursor: pointer; text-decoration: none; position: relative; box-shadow: none !important; min-height: 0; transform: none; }
 .st-choice:hover { border-color: var(--accent, #4f7cff) !important; }
@@ -1183,7 +1184,7 @@ html[dir="rtl"] .switch-row input[type=checkbox]:checked::after { transform: tra
 .optchain tr.atmrow td, table.scen tr.atmrow td { border-top: 2px solid var(--ac); border-bottom: 2px solid var(--ac); }
 .optchain td.pick { cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
 .optchain td.pick:hover { background: color-mix(in srgb, var(--ac) 18%, transparent); }
-.expchips { margin: 10px 0; } .expchips small { opacity: .7; margin-inline-start: 3px; }
+.expchips { margin: 10px 0; } .expchips small { color: var(--mu); margin-inline-start: 3px; } .expchips .on small { color: inherit; }
 .optct .decaybar { display: block; height: 6px; border-radius: 3px; background: var(--ac); opacity: .7; }
 table.scen td small { display: block; font-size: 11px; opacity: .8; }
 details.optrisk { margin-top: 14px; padding: 12px 16px; border: 1px solid var(--bd); border-radius: 12px; font-size: 13.5px; }
@@ -1419,3 +1420,21 @@ td.nowrap { white-space: nowrap; }
 .pb-count:empty { display: none; }
 .pb-hist { width: 100%; height: 220px; display: block; margin-top: 10px; }
 @media (max-width: 520px) { .pb-hist { height: 170px; } }
+
+/* UX-02 contrast (dark theme): colours fixed for the light theme get their dark-theme counterparts. */
+:root[data-theme="dark"] .cal-d .tag.early, :root[data-theme="dark"] .seopage .cnt.warn { color: var(--warn); }
+:root[data-theme="dark"] .serp-url, :root[data-theme="dark"] .serp-desc { color: var(--mu); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .cal-d .tag.early, :root:not([data-theme="light"]) .seopage .cnt.warn { color: var(--warn); }
+  :root:not([data-theme="light"]) .serp-url, :root:not([data-theme="light"]) .serp-desc { color: var(--mu); }
+  :root:not([data-theme="light"]) .serp-title { color: #8ab4f8; }
+}
+/* UX-02 contrast (light theme): the order desk strip is always dark, so its muted text is light; small green counts use the darker fill green; holiday tags use the text colour. */
+.deskstrip .mu { color: #94a3b8; }
+.seopage .cnt.pos { color: var(--gr-fill, #15803d); }
+.cal-d .tag.hol { color: var(--tx); }
+.cal-d .tag.early { color: #92400e; }
+:root[data-theme="dark"] .seopage .cnt.pos { color: var(--gr); }
+:root[data-theme="dark"] .cal-d .tag.early { color: var(--warn); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .seopage .cnt.pos { color: var(--gr); } :root:not([data-theme="light"]) .cal-d .tag.early { color: var(--warn); } }
+.pb-table .sortbtn::after { content: attr(data-arrow); margin-inline-start: 4px; }

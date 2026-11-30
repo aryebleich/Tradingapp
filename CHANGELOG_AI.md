@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-02 step 1: contrast in light and dark; Positions keeps its Qty column
+
+- The page gate checks accessibility in the light theme only, so the dark theme had never been checked. axe's colour-contrast rule over every page in the menu, both themes, found 16 failures on 10 pages in dark and 3 more in light. Fixed:
+  - Buy and Danger buttons use new solid-fill tokens --gr-fill #15803d (5.0:1 with white) and --rd-fill #d93036 (4.7:1). Before, they were 2.27:1 and 3.48:1 in dark, and Buy was 3.37:1 in light too.
+  - The Get started language chips used undefined tokens (--ink, --line) and were black on the dark card (1.03:1).
+  - The options expiry days, the calendar early-close and holiday tags, the SEO counters and the SERP preview, and the order-desk strip all get colours for each theme.
+  - The 10 pages now pass the contrast rule in both themes.
+- Positions: the Qty column is back (the redesign had folded it into the line under the symbol; the end-to-end tests read it, and "never remove a feature"). It is sortable, and whole shares show without decimals as before. The sort arrow is now drawn by CSS, so the column names and the phone card labels stay plain. A redraw after a sort or filter keeps the phone card labels. test/e2e/run.mjs reads the quantity by its column name, as the phone test already did.
+- Gate: positions re-measured for these intended changes; dashboard, trade, start, calendar, options and settings PASS.
+
 ## 2026-11-30: Claude, Positions: value over time
 
 - Both Positions pages end with a "Value over time" card (public/pages/posbox.js mountHistory): the account's daily values with the ranges 1M, 3M, YTD, 1Y and All (kept on the device), and the change in dollars and percent, the high, the low and the largest drop from a high point over the range, with a past-values note. When the range is empty but older values exist, it offers "Show all". The Alpaca page loads the history after the page is drawn, into a fixed slot at the end, so nothing above it moves.

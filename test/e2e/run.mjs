@@ -200,7 +200,7 @@ console.log('Desktop (1360x900)');
     await p.goto(B + '/app#/positions'); await p.waitForSelector('[data-close]');
     await p.click('[data-close]'); await p.selectOption('dialog[open] [name=mode]', 'qty'); await p.fill('dialog[open] [name=amount]', '4'); await p.click('dialog[open] button[value=yes]');
     await p.waitForTimeout(1800);
-    const q = await p.textContent('tr[data-sym=AAPL] td:nth-child(3)'); if (q.trim() !== '6') throw new Error('qty ' + q);
+    const q = await p.textContent('tr[data-sym=AAPL] td[data-label=Qty]'); if (q.trim() !== '6') throw new Error('qty ' + q);
   });
   await step('markets & news', async () => { await p.goto(B + '/app#/markets'); await p.waitForSelector('text=NVDA'); await p.waitForSelector('text=Apple beats estimates'); });
   await step('options spread', async () => {
