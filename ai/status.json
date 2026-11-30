@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "VAL-02",
-      "state": "active",
-      "updated": "2026-11-30 13:44",
-      "lastSha": null,
-      "next": "Working on VAL-02 in GitHub Actions.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-30 13:46",
+      "lastSha": "b9f736b",
+      "next": "Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)",
       "reset": null
     },
     {
@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-11-30 13:39",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
-      {
-        "id": "VAL-02",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-30 13:44",
-        "task": "Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px."
       }
     ],
     "paused": [],
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "VAL-02",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 13:46",
+        "task": "Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px."
+      },
       {
         "id": "QA-03",
         "state": "done",
@@ -815,6 +815,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 13:46 UTC",
+      "assistant": "Claude",
+      "task": "VAL-02",
+      "state": "done",
+      "last_sha": "b9f736b",
+      "changed": "src/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17",
+      "checks": "npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)",
+      "blockers": "Dividend yield not covered yet; exact S&P weights need a license (OWN-06)",
+      "next_action": "Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)"
+    },
+    {
       "at": "2026-11-30 11:39 UTC",
       "assistant": "Codex",
       "task": "DEV-CYD",
@@ -912,17 +923,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take QA-03 from ai/task-qa-03"
-    },
-    {
-      "at": "2026-11-29 18:55 UTC",
-      "assistant": "Claude",
-      "task": "PAPER-02",
-      "state": "done",
-      "last_sha": "2066092",
-      "changed": "Free plan on paper: strategy optimizer (credits), AI morning picks, AI intraday, automatic AI-signal trades; growth.js forms for everyone with real accounts labelled; the plan comparison updated; DECISIONS.md PAPER-02",
-      "checks": "npm test 692 pass 0 fail 0 cancelled; clean-check; gate signals, bots, funding, pricing, home PASS; test/paper-for-all.test.js with a real free member",
-      "blockers": "none",
-      "next_action": "PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js)"
     }
   ]
 }

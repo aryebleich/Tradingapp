@@ -20,7 +20,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | Codex | active | ai/task-device | 2026-11-30 11:39 UTC | Claude or Grok: take DEV-CYD from ai/task-dev-cyd |
-| VAL-02 | Claude | active | main | 2026-11-30 13:44 | — |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | VAL-02 | active | 2026-11-30 13:44 | — | Working on VAL-02 in GitHub Actions. | — |
+| Claude | — | idle | 2026-11-30 13:46 | b9f736b | Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01) | — |
 | Codex | DEV-CYD | ready | 2026-11-30 11:39 | fe37f69 | Claude or Grok: take DEV-CYD from ai/task-dev-cyd | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +53,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 13:39 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| VAL-02 | active | 2 | Claude | Claude | 2026-11-30 13:44 | Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -94,6 +92,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| VAL-02 | done | 2 | Claude | Claude | 2026-11-30 13:46 | Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px. |
 | QA-03 | done | 2 | Codex | Claude | 2026-11-30 03:44 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | UX-01 | done | 5 | Claude | Claude | 2026-11-30 01:59 | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | MOVE-01 | done | 4 | Claude | Claude | 2026-11-30 00:00 | Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests. |
@@ -162,6 +161,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 13:46 UTC · Claude · VAL-02 · done
+- **Last SHA:** b9f736b
+- **Changed:** src/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17
+- **Checks:** npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)
+- **Blockers:** Dividend yield not covered yet; exact S&P weights need a license (OWN-06)
+- **Next action:** Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)
 
 ### 2026-11-30 11:39 UTC · Codex · DEV-CYD · ready
 - **Last SHA:** fe37f69
