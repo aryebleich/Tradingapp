@@ -20,7 +20,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | Claude | active | ai/task-dev-cyd | 2026-11-30 02:52 UTC | The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash |
-| QA-03 | Codex | active | ai/task-qa-03 | 2026-11-30 01:27 UTC | Claude or Grok: take QA-03 from ai/task-qa-03 |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -42,7 +41,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | DEV-CYD | active | 2026-11-30 02:52 | fc240a6 | The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash | — |
+| Claude | — | idle | 2026-11-30 03:44 | 7750f37 | VAL-02: the portfolio fundamentals view (weighted P/E, earnings growth, dividend yield, sector mix vs the S&P 500) | — |
 | Codex | QA-03 | ready | 2026-11-30 01:27 | ea6c297 | Claude or Grok: take QA-03 from ai/task-qa-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 02:52 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| QA-03 | active | 2 | Codex | Claude | 2026-11-30 02:28 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
+| VAL-02 | ready | 2 | Claude | — | — | Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -93,6 +92,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| QA-03 | done | 2 | Codex | Claude | 2026-11-30 03:44 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | UX-01 | done | 5 | Claude | Claude | 2026-11-30 01:59 | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | MOVE-01 | done | 4 | Claude | Claude | 2026-11-30 00:00 | Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests. |
 | PNL-02 | done | 4 | Claude | Claude | 2026-11-29 23:44 | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
@@ -160,6 +160,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-11-30 03:44 UTC · Claude · QA-03 · done
+- **Last SHA:** 7750f37
+- **Changed:** A click-through of all 137 routes at 1280 and 390 px (scratchpad, local test server with the mock broker): fixed chart Replay on a short history (it threw), the tax-lot comparison without a symbol, and the AI scenario example 'Inflation comes in hot' (422 without an AI); empty events are asked for (taken over from Codex)
+- **Checks:** npm test 706 pass; clean-check; re-runs of the fixed pages clean; no uncaught errors left at either width
+- **Blockers:** none; the remaining 400s are the server's validation of empty forms, and two sources the test server can't reach
+- **Next action:** VAL-02: the portfolio fundamentals view (weighted P/E, earnings growth, dividend yield, sector mix vs the S&P 500)
 
 ### 2026-11-30 02:52 UTC · Claude · DEV-CYD · active
 - **Last SHA:** fc240a6

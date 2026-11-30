@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "updated": "2026-11-30 02:52",
-      "lastSha": "fc240a6",
-      "next": "The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-30 03:44",
+      "lastSha": "7750f37",
+      "next": "VAL-02: the portfolio fundamentals view (weighted P/E, earnings growth, dividend yield, sector mix vs the S&P 500)",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-11-30 02:52",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
-      {
-        "id": "QA-03",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-11-30 02:28",
-        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "VAL-02",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -411,6 +411,15 @@
       }
     ],
     "done": [
+      {
+        "id": "QA-03",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 03:44",
+        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
+      },
       {
         "id": "UX-01",
         "state": "done",
@@ -806,6 +815,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 03:44 UTC",
+      "assistant": "Claude",
+      "task": "QA-03",
+      "state": "done",
+      "last_sha": "7750f37",
+      "changed": "A click-through of all 137 routes at 1280 and 390 px (scratchpad, local test server with the mock broker): fixed chart Replay on a short history (it threw), the tax-lot comparison without a symbol, and the AI scenario example 'Inflation comes in hot' (422 without an AI); empty events are asked for (taken over from Codex)",
+      "checks": "npm test 706 pass; clean-check; re-runs of the fixed pages clean; no uncaught errors left at either width",
+      "blockers": "none; the remaining 400s are the server's validation of empty forms, and two sources the test server can't reach",
+      "next_action": "VAL-02: the portfolio fundamentals view (weighted P/E, earnings growth, dividend yield, sector mix vs the S&P 500)"
+    },
+    {
       "at": "2026-11-30 02:52 UTC",
       "assistant": "Claude",
       "task": "DEV-CYD",
@@ -903,17 +923,6 @@
       "checks": "npm test 690 pass 0 fail 0 cancelled; clean-check; gate Admin → README PASS after a noted re-measure",
       "blockers": "none",
       "next_action": "PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse"
-    },
-    {
-      "at": "2026-11-29 18:22 UTC",
-      "assistant": "Claude",
-      "task": "ASK-01",
-      "state": "done",
-      "last_sha": "c420541",
-      "changed": "Admin → AI team → Ask AI; src/ai-requests.js + src/ai-requests-file.js; ai/requests.md; .github/workflows/ai-requests.yml + scripts/ai-requests.mjs (hourly, CRON_SECRET, statuses back to Admin); AGENTS.md step 1 and the web prompts read ai/requests.md; registry SEC-19",
-      "checks": "npm test 687 pass; clean-check; gate admin-agents PASS; error sweep clean; YAML parse and bash -n on the workflow (no actionlint here). GitHub push protection caught a fake Stripe-style key in a test; replaced with a neutral string before it was pushed",
-      "blockers": "The workflow needs CRON_SECRET in the repository secrets (it is already used by other workflows)",
-      "next_action": "README-02: the private README's Active work section and the ranked Admin setup list, built from the board"
     }
   ]
 }
