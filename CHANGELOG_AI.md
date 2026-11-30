@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, QA-03 part 1 (taken over from Codex): a click-through of every page
+
+- A click-through (in the scratchpad, on a local test server with the mock broker, so no click can trade or send anything real) opened all 137 routes at 1280 px and clicked up to 10 safe buttons, tabs and links on each (never sign out, delete account, lock, close all or reset), recording uncaught errors, console errors and failed API calls.
+- Real bugs found and fixed:
+  - #/chart → Replay threw "Cannot read properties of undefined": on a history shorter than 20 bars the replay window ran past the data (k = max(20, …) without a cap). public/chart.js clamps it to the bars there are, in replay and step, and Replay on an empty chart does nothing.
+  - #/taxpilot → Compare with no symbol asked the server for lots of "" (a 404 with a message); the form now asks for the symbol first.
+- Not bugs (left as they are): the 400s from pressing Add, Save, Post or Import on empty forms (the server's validation, shown on the page), #/institutions and the currency converter (the test server can't reach SEC filings or the FX source), and "حفظ" ("Save" in Arabic: the click-through had pressed the language switch on an earlier page).
+- test/bugfixes.test.js; the re-run on #/chart and #/taxpilot is clean. Next: the same click-through at 390 px.
+
 ## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
 
 - #/earn, "How investing can earn money", in the main menu right after Get started: company growth, index funds, dividends, interest, time and steady investing, and trading. Each says how it earns, what can go wrong, and links to the page to try it on the practice account (companies by category, a company's overview, the S&P 500 plan, diversification, dividends, rates, long-term plans, strategies, backtests), then "Before real money". No return figures and no promises; it says so.

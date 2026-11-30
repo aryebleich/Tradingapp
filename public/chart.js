@@ -190,7 +190,7 @@ async function chartPage(view, q) {
   // Replay: the active chart is cut back to a point in its history, then plays forward bar by bar.
   const rpBar = H.$('#rpBar', view); let rpTimer = null;
   const rpPanel = () => panels[active];
-  const rpShow = () => { const p = rpPanel(); H.$('#rpAt', view).textContent = p.full ? `${tlabel(p.bars.at(-1).t, cfg.tf, true)} · ${p.bars.length} of ${p.full.length}` : ''; };
+  const rpShow = () => { const p = rpPanel(); H.$('#rpAt', view).textContent = p?.full && p.bars?.length ? `${tlabel(p.bars.at(-1).t, cfg.tf, true)} · ${p.bars.length} of ${p.full.length}` : ''; };
   const rpStop = () => { clearInterval(rpTimer); rpTimer = null; H.$('#rpPlay', view).textContent = '⏵ Play'; };
   H.$('#rpBtn', view).onclick = () => { rpBar.hidden = false; rpPanel().replay(+H.$('#rpPos', view).value / 100); rpShow(); };
   H.$('#rpPos', view).oninput = e => { rpStop(); rpPanel().replay(+e.target.value / 100); rpShow(); };
@@ -285,14 +285,15 @@ class Panel {
   }
   get sym() { return this.cfg.symbols[this.i] || 'SPY'; }
   replay(frac) {
+    if (!this.bars?.length && !this.full?.length) return; // nothing loaded yet: no replay (QA-03: it threw on an empty chart)
     if (!this.full) this.full = this.bars;
-    if (!this.full?.length) return;
-    const k = Math.max(20, Math.min(this.full.length, Math.round(this.full.length * frac)));
+    // At least 20 bars, but never more than there are (a short history ran view.end past the data; QA-03).
+    const k = Math.min(this.full.length, Math.max(20, Math.round(this.full.length * frac)));
     this.bars = this.full.slice(0, k); this.view = { end: k, n: Math.min(k, this.view.n || 120) }; this.memo = null; this.draw();
   }
   stepReplay(d) {
     if (!this.full) return false;
-    const k = Math.max(20, Math.min(this.full.length, this.bars.length + d));
+    const k = Math.min(this.full.length, Math.max(20, this.bars.length + d));
     if (k === this.bars.length) return false;
     const atEnd = this.view.end >= this.bars.length;
     this.bars = this.full.slice(0, k); if (atEnd) this.view.end = k; this.memo = null; this.draw();
