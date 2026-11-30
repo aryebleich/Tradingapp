@@ -836,12 +836,24 @@ async function markets(view, q) {
     if (!L?.groups?.length || !view.isConnected || H.$('#letf', view)) return;
     const lev = x => `${x < 0 ? '−' : ''}${Math.abs(x)}×${x < 0 ? ' inverse' : ''}`, tm = t => (t ? new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '');
     const el = document.createElement('div'); el.className = 'card'; el.id = 'letf';
-    el.innerHTML = `<h2>Leveraged ETFs</h2><p class="banner warn" role="note"><b>High risk.</b> ${H.esc(L.risk)}</p>
-      ${L.groups.map(g => `<h3>${H.esc(g.name)}</h3><ul class="letflist" aria-label="${H.esc(g.name)} leveraged ETFs">${g.funds.map(f => `<li>
+    // Ranked by today's move (the default), or grouped by type; the choice is kept on this device.
+    let mode = 'move'; try { mode = localStorage.getItem('qp_letf') === 'type' ? 'type' : 'move'; } catch {}
+    const byMove = (a, b) => (b.changePct ?? -1e9) - (a.changePct ?? -1e9);
+    const item = f => `<li>
         <a class="lf-fund" href="#/trade?symbol=${encodeURIComponent(f.symbol)}"><b data-no-tr>${H.esc(f.symbol)}</b><span class="mu">${H.esc(f.name)}</span></a>
         <span class="lf-lev pill ${f.leverage < 0 ? 'neg' : ''}">${lev(f.leverage)}</span>
         <span class="lf-chg ${H.cls(f.changePct)}">${f.changePct == null ? '-' : (f.changePct >= 0 ? '+' : '') + f.changePct.toFixed(2) + '%'}</span>
-        <span class="lf-meta mu small-print">Tracks ${H.esc(f.underlying)}${f.price == null ? '' : ` · ${fmt(f.price)} · ${freshBadge(f.freshness, f.source || '')} <span data-no-fig>${tm(f.at)}</span>`}</span></li>`).join('')}</ul>`).join('')}`;
+        <span class="lf-meta mu small-print">${mode === 'move' ? `${H.esc(f.group)} · ` : ''}Tracks ${H.esc(f.underlying)}${f.price == null ? '' : ` · ${fmt(f.price)} · ${freshBadge(f.freshness, f.source || '')} <span data-no-fig>${tm(f.at)}</span>`}</span></li>`;
+    const ranked = () => L.groups.flatMap(g => g.funds.map(f => ({ ...f, group: g.name }))).sort(byMove);
+    const draw = () => {
+      el.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Leveraged ETFs</h2>
+        <div class="chips" role="tablist" aria-label="Order">${[['move', "By today's move"], ['type', 'By type']].map(([k, t]) => `<button type="button" role="tab" aria-selected="${mode === k}" class="${mode === k ? 'on' : ''}" data-lfm="${k}">${t}</button>`).join('')}</div></div>
+        <p class="banner warn" role="note"><b>High risk.</b> ${H.esc(L.risk)}</p>
+        ${mode === 'move' ? `<ul class="letflist" aria-label="Leveraged ETFs by today's move">${ranked().map(item).join('')}</ul>`
+          : L.groups.map(g => `<h3>${H.esc(g.name)}</h3><ul class="letflist" aria-label="${H.esc(g.name)} leveraged ETFs">${g.funds.map(f => ({ ...f, group: g.name })).sort(byMove).map(item).join('')}</ul>`).join('')}`;
+      H.$$('[data-lfm]', el).forEach(b => (b.onclick = () => { mode = b.dataset.lfm; try { localStorage.setItem('qp_letf', mode); } catch {} draw(); }));
+    };
+    draw();
     letfSlot.replaceWith(el);
   }).catch(() => {});
   // Why the market moved today (MOVE-01): the large companies whose market value changed most, and their news. Added at

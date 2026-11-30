@@ -31,4 +31,7 @@ test('the route: groups with each price\'s source and time; the card on #/market
   if (f) { assert.ok(f.source); assert.ok(f.at > 0); assert.ok(f.freshness); }
   const t = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(t, /H\.api\('\/market\/overview\/leveraged'\)/); assert.match(t, /<p class="banner warn" role="note"><b>High risk\.<\/b>/); assert.match(t, /<ul class="letflist"/);
+  assert.match(t, /const ranked = \(\) => L\.groups\.flatMap\(.*\)\.sort\(byMove\);/, "ranked by today's move");
+  assert.match(t, /const byMove = \(a, b\) => \(b\.changePct \?\? -1e9\) - \(a\.changePct \?\? -1e9\);/, 'biggest gain first, no price last');
+  assert.match(t, /let mode = 'move';/, 'ranked is the default');
 });

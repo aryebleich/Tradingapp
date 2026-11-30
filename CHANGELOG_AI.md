@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, owner request: leveraged ETFs ranked by today's move
+
+- #/markets → Leveraged ETFs: ranked by today's move by default (biggest gain first, funds without a price last), each entry naming its group; a switch "By today's move / By type" (kept on this device) shows the groups, each also ranked by the day's move. The risk note stays above the list. test/leveraged.test.js; gate and click-through on #/markets clean.
+
 ## 2026-11-30: Claude, SECT-01: sectors in detail on Market Overview, and no symbol twice
 
 - #/markets ends with "Sectors in detail": every sector with its fund's move today and its six largest companies with price and move (from the companies-by-category data, cached 5 minutes), one column on phones, two side by side on desktop and three on wide screens. A company already in the watchlist tiles isn't repeated there.
