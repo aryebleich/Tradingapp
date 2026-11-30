@@ -4,6 +4,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-02 step 2: the page gate checks dark mode on every push
+
+- test/layout/run.mjs: after the light-theme axe run at 1440 and 390 px, each page is shown as on a device set to dark mode (Playwright emulateMedia, which is what "Automatic" shows there on the app and the public site), with transitions off so colours are final, and axe's colour-contrast rule runs again (m.axeDark). test/layout/compare.mjs fails on any dark-mode contrast failure the baseline does not have; the baseline from before has none, so every one counts.
+- The first full run found more, all fixed. Light theme:
+  - Gain and loss text: --gr #12a150 → #117a3a and --rd #e5484d → #c62828. The old colours were 3.36:1 and 3.91:1 on white; the new ones are 4.5:1 or more on every light background.
+  - Dimmed rows use the muted colour instead of opacity.
+  - Dark mode:
+  - Selected chips, segments and date-picker days are filled with a new --ac-fill #5b5bf6 (4.9:1 with white). The dark accent #7c7cff is 3.39:1.
+  - The home page's risk pills (#ff7a7a, and the warning colour instead of a light-theme orange).
+  - A light-mode override in layout.css was more specific than its own dark rule, so the home page's kicker labels and the yearly-price note kept their light colours in dark mode. They follow the system setting now.
+- test/gate-dark.test.js: the gate's dark run and its failure rule; the fills and the light text colours meet 4.5:1; no text colour from an undefined token.
+- Full gate, 91 pages × 4 widths, light and dark: PASS.
+
 ## 2026-11-30: Claude, the end-to-end gate is green again (it failed every task branch)
 
 - The release gate's end-to-end flows had failed on every task branch since 2026-11-29 with 4 steps (options desk, watchlists, admin menu, strategy backtest), so no task branch could merge by itself. Only the options desk step was really broken; the other three failed because it left its ticket open.

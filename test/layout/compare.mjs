@@ -4,7 +4,7 @@
 //     100 px lower, readable (at least 12 px and AA contrast of 4.5:1, or no worse than before)
 //   - figures: the same list of numbers, character for character (clocks, countdowns, latencies excluded)
 //   - controls: every control of the baseline page is still on the page
-//   - axe: no rule with more violations than the baseline; no new page-level horizontal scroll
+//   - axe: no rule with more violations than the baseline (and no dark-theme contrast failure); no new page-level horizontal scroll
 // Writes REPORT.md next to current.json. Exit code 1 if a hard gate fails.
 //   node test/layout/compare.mjs [DIR]
 import fs from 'node:fs';
@@ -63,6 +63,11 @@ for (const pg of pages) for (const w of widths) {
   const nc = multiset(n.controls);
   for (const [k, c] of multiset(o.controls)) if ((nc.get(k) || 0) < c) fail.controls.push(`${at}: control "${k}" ${c}→${nc.get(k) || 0}`);
   // axe and overflow
+  // Dark-theme colour contrast (UX-02): no more failures than the baseline has; a baseline from before has none.
+  if (n.axeDark) {
+    const before = Object.fromEntries((o.axeDark || []).map(v => [v.id, v.n]));
+    for (const v of n.axeDark) if (v.n > (before[v.id] || 0)) fail.axe.push(`${at} (dark theme): ${v.id} ${before[v.id] || 0}→${v.n} (${v.targets.slice(0, 2).join(' | ')})`);
+  }
   if (o.axe && n.axe) {
     const before = Object.fromEntries(o.axe.map(v => [v.id, v.n]));
     for (const v of n.axe) if (v.n > (before[v.id] || 0)) fail.axe.push(`${at}: ${v.id} ${before[v.id] || 0}→${v.n} (${v.targets.slice(0, 2).join(' | ')})`);

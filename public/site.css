@@ -10,7 +10,7 @@
 /* Public pages: homepage, pricing, legal, contact. Same design tokens as the app (theme.css). */
 :root {
   --bg: #ffffff; --bg2: #f5f7fc; --card: #ffffff; --tx: #0b1220; --mu: #5d6a85; --bd: #e4e8f1;
-  --ac: #5b5bf6; --ac2: #8b5cf6; --gr: #12a150; --rd: #e5484d;
+  --ac: #5b5bf6; --ac2: #8b5cf6; --gr: #117a3a; --rd: #c62828;
   --grad: linear-gradient(135deg, #5b5bf6 0%, #8b5cf6 100%);
   --ink: #070a12; --ink2: #0f1524;
   --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 8px 24px rgba(16, 24, 40, .07);
@@ -577,3 +577,4 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 /* the risk line under the final sign-up box: the footer disclosure's first sentence, readable on the band */
 .band.final .riskline { color: inherit; opacity: .92; text-align: start; margin: 12px 0 0; font-size: 13px; }
 .band.final .riskline a { color: inherit; text-decoration: underline; }
+

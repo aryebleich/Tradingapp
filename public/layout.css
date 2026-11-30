@@ -24,7 +24,7 @@ html.lv2:not([data-theme="dark"]) { --gr: #0d7b3d; --rd: #c03c40; --warn: #a2590
 html.lv2:not([data-theme="dark"]) :is(.pill.neg, .neg.pill, .risk.neg) { color: var(--rd-ink); }
 html.lv2:not([data-theme="dark"]) :is(.pill.pos, .pos.pill, .risk.pos) { color: var(--gr-ink); }
 html.lv2:not([data-theme="dark"]) :is(.pill.warn, .warn.pill, .risk.warn) { color: var(--warn-ink); }
-@media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) :is(.pill.neg, .neg.pill, .risk.neg) { color: var(--rd); } html.lv2:not([data-theme="light"]) :is(.pill.pos, .pos.pill, .risk.pos) { color: var(--gr); } html.lv2:not([data-theme="light"]) :is(.pill.warn, .warn.pill) { color: var(--warn); } html.lv2:not([data-theme="light"]) .risk.warn { color: #c26a00; } }
+@media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) :is(.pill.neg, .neg.pill, .risk.neg) { color: #ff7a7a; } html.lv2:not([data-theme="light"]) :is(.pill.pos, .pos.pill, .risk.pos) { color: var(--gr); } html.lv2:not([data-theme="light"]) :is(.pill.warn, .warn.pill) { color: var(--warn); } html.lv2:not([data-theme="light"]) .risk.warn { color: var(--warn, #f5b041); } }
 @media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) { --gr: #22c55e; --rd: #f05252; --warn: #f5b041; --ac: #7c7cff; } }
 
 /* ---------- focus and targets (WCAG 2.4.7, 2.4.11, 2.5.8) ---------- */
@@ -159,9 +159,9 @@ html.lv2 body.signedin #view { min-height: 100vh; min-height: 100dvh; }
 /* public site contrast (light mode): the hero caption (a disclosure) on the dark demo panel, the
    kicker label on the grey section background, and the "2 months free" badge */
 html.lv2 .term .figcap { color: var(--cap-on-dark); }
-html.lv2:not([data-theme="dark"]) section.alt .kicker { color: var(--ac-ink); }
-html.lv2:not([data-theme="dark"]) .toggle em { color: var(--gr-ink); }
-@media (prefers-color-scheme: dark) { html.lv2 section.alt .kicker { color: var(--ac); } html.lv2 .toggle em { color: var(--gr); } }
+html.lv2 section.alt .kicker { color: var(--ac-ink); } /* the public site has no attribute dark mode, so these follow the system setting only */
+html.lv2 .toggle em { color: var(--gr-ink); }
+@media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) section.alt .kicker { color: var(--ac); } html.lv2:not([data-theme="light"]) .toggle em { color: var(--gr); } }
 
 /* ---------- Equalize positions: choose the holdings (DESIGN_SYSTEM.md, "Confirm dialogs with a table") ---------- */
 html.lv2 dialog.secure.eqpdlg { --dlg-pad: 20px; padding: var(--dlg-pad); overflow-x: hidden; max-width: 640px; width: min(640px, calc(100vw - 24px)); max-height: calc(100dvh - 32px); overflow-y: auto; }

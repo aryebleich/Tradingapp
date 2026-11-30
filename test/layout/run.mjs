@@ -154,6 +154,12 @@ await Promise.all(Array.from({ length: JOBS }, async () => { for (let pg; (pg = 
           await p.addScriptTag({ content: axeSrc });
           const ax = await p.evaluate(async () => (await axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'], resultTypes: ['violations'] })).violations.map(v => ({ id: v.id, impact: v.impact, n: v.nodes.length, targets: v.nodes.slice(0, 5).map(n => n.target.join(' ')) })));
           m.axe = ax;
+          // UX-02: the same page on a device set to dark mode (what "Automatic" shows there, on the app and the public
+          // site alike), colour contrast only, then back to light. Transitions are off so colours are final.
+          await p.evaluate(() => { const st = document.createElement('style'); st.id = 'gateNoAnim'; st.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }'; document.head.append(st); });
+          await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(150);
+          m.axeDark = await p.evaluate(async () => (await axe.run(document, { runOnly: ['color-contrast'], resultTypes: ['violations'] })).violations.map(v => ({ id: v.id, n: v.nodes.length, targets: v.nodes.slice(0, 5).map(n => n.target.join(' ')) })));
+          await p.emulateMedia({ colorScheme: 'light' }); await p.evaluate(() => document.getElementById('gateNoAnim')?.remove()); await p.waitForTimeout(100);
         }
         const file = `${pg.id.replace(/\W+/g, '_')}-${w}.png`;
         await p.screenshot({ path: path.join(OUT, 'shots', file), fullPage: true, timeout: 20000 }).catch(() => p.screenshot({ path: path.join(OUT, 'shots', file) }));
