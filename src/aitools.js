@@ -30,7 +30,7 @@ export const PRESETS = [
   [/oil (jumps|spikes|rises|soars|surge)|oil price (up|rise)|opec cut/i, 'Oil price spike', { 'Broad market': -2, Energy: 10, 'Consumer discretionary': -4, Industrials: -3, Materials: 2, Technology: -1.5, Bonds: -1, 'Gold and metals': 2 }],
   [/tech (sell|crash|drop)|ai bubble|chips? (fall|crash)/i, 'Technology sell-off', { 'Broad market': -6, Technology: -15, Communication: -10, 'Consumer discretionary': -7, 'Consumer staples': 1, Utilities: 1.5, Bonds: 2, Crypto: -12, 'Leveraged index funds': -18 }],
   [/crypto (crash|falls|drop)|bitcoin (crash|falls|drop)/i, 'Crypto crash', { Crypto: -35, Technology: -2, Financials: -1 }],
-  [/inflation (rises|jumps|hot|higher)|cpi (hot|higher|jumps)/i, 'Inflation runs hot', { 'Broad market': -3, Technology: -5, Energy: 4, Materials: 3, Bonds: -4, 'Gold and metals': 4, 'Real estate': -3, 'Consumer staples': -1 }],
+  [/inflation\b.*\b(rises|jumps|hot|higher)|hot inflation|cpi (hot|higher|jumps)/i, 'Inflation runs hot', { 'Broad market': -3, Technology: -5, Energy: 4, Materials: 3, Bonds: -4, 'Gold and metals': 4, 'Real estate': -3, 'Consumer staples': -1 }],
   [/war|conflict|attack|geopolitic/i, 'Geopolitical shock', { 'Broad market': -5, Energy: 6, Industrials: -2, 'Gold and metals': 6, Bonds: 2, Crypto: -8, Technology: -6 }],
 ];
 const SCEN = { type: 'object', additionalProperties: false, required: ['name', 'summary', 'shocks', 'assumptions'], properties: {
@@ -45,6 +45,7 @@ export function applyShocks(positions, shocks, sectorOf) {
   return { rows, total, value, pct: value ? r2(total / value * 100) : 0 };
 }
 export async function scenario(user, text, account) {
+  if (!String(text || '').trim()) throw bad('Describe an event first, for example "The Fed cuts rates by half a point".', 400);
   const { positionsOf } = await import('./pnlwhy.js'), { sectorOf } = await import('./portfoliorisk.js');
   const { positions, equity } = await positionsOf(user.id, account);
   let s, engine = null;

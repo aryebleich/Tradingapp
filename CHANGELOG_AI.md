@@ -11,7 +11,8 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
   - #/chart → Replay threw "Cannot read properties of undefined": on a history shorter than 20 bars the replay window ran past the data (k = max(20, …) without a cap). public/chart.js clamps it to the bars there are, in replay and step, and Replay on an empty chart does nothing.
   - #/taxpilot → Compare with no symbol asked the server for lots of "" (a 404 with a message); the form now asks for the symbol first.
 - Not bugs (left as they are): the 400s from pressing Add, Save, Post or Import on empty forms (the server's validation, shown on the page), #/institutions and the currency converter (the test server can't reach SEC filings or the FX source), and "حفظ" ("Save" in Arabic: the click-through had pressed the language switch on an earlier page).
-- test/bugfixes.test.js; the re-run on #/chart and #/taxpilot is clean. Next: the same click-through at 390 px.
+- test/bugfixes.test.js; the re-run on #/chart and #/taxpilot is clean.
+- At 390 px (all 137 routes): no uncaught errors at all. One more real bug: the AI scenario page's own example chip "Inflation comes in hot" didn't match any built-in scenario, so without an AI it answered 422; src/aitools.js matches it now (a test checks every chip on the page), and an empty event says "Describe an event first" instead of the 422 hint.
 
 ## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
 

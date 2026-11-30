@@ -116,3 +116,10 @@ test('QA-03: chart replay on an empty chart does nothing (it threw), and the lot
   assert.match(c, /const k = Math\.min\(this\.full\.length, Math\.max\(20, this\.bars\.length \+ d\)\);/);
   assert.match(read('public/pages/addons.js'), /if \(!String\(v\.symbol \|\| ''\)\.trim\(\)\) throw new Error\('Enter the symbol/);
 });
+
+test('QA-03: every example chip on the AI scenario page works without an AI ("Inflation comes in hot" answered 422)', async () => {
+  const { PRESETS } = await import('../src/aitools.js');
+  const chips = read('public/pages/aitools.js').match(/<div class="chips">\$\{\[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1));
+  assert.ok(chips.length >= 5);
+  for (const c of chips) assert.ok(PRESETS.some(([re]) => re.test(c)), c);
+});
