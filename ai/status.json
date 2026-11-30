@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "DEV-CYD",
+      "task": "LETF-01",
       "state": "active",
-      "updated": "2026-11-30 13:49",
-      "lastSha": "fc240a6",
-      "next": "Add the root-certificate bundle to the firmware build (verified HTTPS to app.brightolio.com, no insecure mode), then the device screens: home (paper value), the watchlist, Buy 1 share with its confirm, over /device/v1",
+      "updated": "2026-11-30 13:52",
+      "lastSha": null,
+      "next": "Working on LETF-01 in GitHub Actions.",
       "reset": null
     },
     {
@@ -41,10 +41,37 @@
         "claimedBy": "Claude",
         "updated": "2026-11-30 13:49",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
+      {
+        "id": "LETF-01",
+        "state": "active",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 13:52",
+        "task": "Owner item (2026-11-30): a leveraged ETF section in Market Overview, grouped by type (broad market, tech, semiconductors, financials, health care, energy): the day's move, the leverage multiple, the underlying index, the source and time of every price, one row per symbol, and a clear risk note (high risk, for experienced investors, daily reset; never \"safe\"). Done when it is on #/markets with tests and the gate passes at 390 px."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "SECT-01",
+        "state": "ready",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item: a sector-by-sector view on Market Overview with more tickers per sector (the sector fund and its largest companies with the day's move), no duplicate symbols anywhere on the page. Done when it is on #/markets with a no-duplicates test."
+      },
+      {
+        "id": "UX-02",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
