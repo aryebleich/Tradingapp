@@ -374,3 +374,8 @@ html.was-in header#top[hidden] { display: flex; visibility: hidden; }
   html.lv2 #view h1 { max-width: 100%; overflow-wrap: anywhere; }
   html.lv2 #view h1 .pinfo-hint { white-space: nowrap; }
 }
+
+/* UX-02: Home's empty chart (a new account) is a short box. */
+html.lv2 .dash-chart.nodata canvas { height: 72px; }
+/* The tile figures scale with the width (one line on desktop) and wrap on phones instead of being cut off. */
+html.lv2 .dash-kpis .stat b { font-size: clamp(17px, 1.45vw, 24px); white-space: normal; text-overflow: clip; overflow: visible; }

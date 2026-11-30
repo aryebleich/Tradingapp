@@ -3,7 +3,7 @@
 // changes anything: it reads an account, a list of models or one quote.
 // Values are never part of anything here; the tests receive the value and return ok or a short
 // reason with the value removed.
-export const GROUPS = ['AI', 'Brokers', 'Market data', 'Payments', 'Email and SMS', 'Hosting and backups', 'GitHub', 'Sign-in', 'Settings and other'];
+export const GROUPS = ['AI', 'Brokers', 'Market data', 'Payments', 'Email and SMS', 'Hosting and backups', 'GitHub', 'Sign-in', 'Giving', 'Settings and other'];
 
 // t(v, get): the request to make, with v the key's value and get(name) another key (a pair's other half).
 const bearer = v => ({ authorization: `Bearer ${v}` });
@@ -96,6 +96,9 @@ const K = [
   ['GOOGLE_CLIENT_SECRET', 'Sign-in', 'Sign in with Google: the client secret.', 'optional', 'https://console.cloud.google.com/apis/credentials'],
   ['GITHUB_CLIENT_ID', 'Sign-in', 'Sign in with GitHub: the OAuth app\'s client ID.', 'optional', 'https://github.com/settings/developers'],
   ['GITHUB_CLIENT_SECRET', 'Sign-in', 'Sign in with GitHub: the client secret.', 'optional', 'https://github.com/settings/developers'],
+  // Giving: Daffy, the donor-advised fund (https://docs.daffy.org). The key is the owner's own, from daffy.org/settings/developers.
+  ['DAFFY_API_KEY', 'Giving', 'Daffy (donor-advised fund): your API key, sent as X-Api-Key to public.daffy.org. Admin → Giving and the device show your fund balance, donations and gifts; giving from the site stays off until you switch it on.', 'optional', 'https://www.daffy.org/settings/developers', v => ({ url: 'https://public.daffy.org/v1/users/me', headers: { 'X-Api-Key': v }, okIf: j => !!(j && (j.id || j.username || j.name)) })],
+  ['DAFFY_USERNAME', 'Giving', 'Daffy: your public Daffy username (the name on daffy.org/@name). Not a secret; shown as you typed it.', 'optional', null],
   ['QBO_CLIENT_ID', 'Settings and other', 'QuickBooks Online (bookkeeping export).', 'optional', 'https://developer.intuit.com/app/developer/dashboard'],
   ['QBO_CLIENT_SECRET', 'Settings and other', 'QuickBooks client secret.', 'optional', 'https://developer.intuit.com/app/developer/dashboard'], ['QBO_ENV', 'Settings and other', 'QuickBooks environment.', 'optional', null],
   ['ANDROID_CERT_SHA256', 'Settings and other', 'The Android app\'s signing fingerprint (links open in the app).', 'optional', null],
@@ -103,5 +106,7 @@ const K = [
 ];
 export const CATALOG = new Map(K.map(([name, group, what, need, url, test]) => [name, { name, group, what, need, url, test: test || null }]));
 // Names that hold a secret (the rest are plain settings, shown in full).
-export const isSecret = k => /SECRET|TOKEN|PASSWORD|_KEY$|_KEY_|KEY_ID|_SID$|PAR_URL$/.test(k) && !/(BASE|TRADING|TOKEN)_URL$|^PUBLIC_URL$/.test(k);
-export const describe = name => CATALOG.get(name) || { name, group: 'Settings and other', what: 'A setting added by hand.', need: 'optional', url: null, test: null };
+export const isSecret = k => (/SECRET|TOKEN|PASSWORD|_KEY$|_KEY_|KEY_ID|_SID$|PAR_URL$/.test(k) && !/(BASE|TRADING|TOKEN)_URL$|^PUBLIC_URL$/.test(k))
+  // Daffy: any name added by hand (DAFFY, DAFFY_API, DAFFY_KEY…) is a secret, except its name or username field.
+  || (/DAFFY/.test(k) && !/(^|_)(USER)?NAME$|_URL$/.test(k));
+export const describe = name => CATALOG.get(name) || (/DAFFY/.test(name) ? { name, group: 'Giving', what: isSecret(name) ? 'A Daffy secret added by hand (shown only by its last 4 characters).' : 'A Daffy setting added by hand.', need: 'optional', url: null, test: isSecret(name) ? CATALOG.get('DAFFY_API_KEY').test : null } : { name, group: 'Settings and other', what: 'A setting added by hand.', need: 'optional', url: null, test: null });

@@ -610,3 +610,11 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
 ## PAPER-02 (2026-11-29): paper for everyone
 
 The owner asked that everyone can run the advanced algorithms and AI strategies in paper mode. Decision: on the practice account the free plan runs the strategy optimizer (with its credits), AI morning picks, AI intraday trading and automatic AI-signal trades. Plans differ in limits (how many, how often, credits) and in real money (Pro for a real account, Elite for real-money AI automation, always with the password and step-up). Reason: people should see a strategy work, losses included, before paying; nothing on paper costs anyone money.
+
+## 2026-11-30 · Menu: what is combined (Claude, owner request)
+
+Combined only where two entries did the same job: Workspace into Chart (both chart layouts), and the Weekly brief into Performance (a summary of it). Plans & billing joins the main list so it is always shown. Not combined:
+- Settings with Security & protection: a second row of tabs on Settings.
+- Get started with How to earn: Get started hides itself after setup.
+
+Old addresses redirect to the tabs, so no link breaks.

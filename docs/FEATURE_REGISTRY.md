@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 294 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 295 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 294 features.
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 6 | 1 |
-| 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **130** | **114** | **50** |
+| 19. Security and infrastructure | 11 | 8 | 1 |
+| **All** | **130** | **115** | **50** |
 
 ### The 20 biggest gaps
 
@@ -436,6 +436,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | SEC-01 | Two-factor authentication and passkeys | done | src/auth.js TOTP, src/security.js passkeys, src/mfa-policy.js, #/security | — | Security | Free | — | 5/1 |
 | SEC-02 | Encrypted financial information | done | src/crypto.js (AES-256-GCM for broker keys at rest), src/keystore.js | — | Security | Free | — | 5/1 |
+| GIVE-01 | Giving with Daffy (the owner's donor-advised fund) | partial | src/daffy.js, src/keys-catalog.js (DAFFY_API_KEY secret, DAFFY_USERNAME shown), public/pages/giving-admin.js, #/admin-giving, docs/research/daffy.md | Giving from the site is behind the L-DAFFY switch (off); the device's Giving line; members' own Daffy keys | Security | Free | legal | 4/3 |
 | SEC-03 | Secure brokerage connections | done | OAuth and encrypted keys (src/ext/brokers.js) | — | Security | Free | — | 5/1 |
 | SEC-04 | Fraud detection | partial | Stripe checks, sign-in lockout and rate limits (src/auth.js) | Signals on unusual sign-ins and withdrawals, with review | Security | Free | — | 3/3 |
 | SEC-05 | Account activity monitoring | done | sessions and sign-in history (src/security.js), #/security | — | Security | Free | — | 4/1 |
@@ -608,6 +609,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-aichat | A-01 |
 | #/admin-routing | E-08 |
 | #/admin-devices | AP-13 |
+| #/admin-giving | GIVE-01 |
 | #/admin-keys | SEC-02 |
 | #/admin-security | SEC-01 |
 | #/admin-data | SEC-16, T-01 |
@@ -639,6 +641,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | comms.js | SEC-18 |
 | devices-admin.js | AP-13 |
 | extras.js | J-06 |
+| giving-admin.js | GIVE-01 |
 | glossary.js | AC-04 |
 | growth.js | S-14 |
 | guides-more.js | AC-02 |

@@ -864,6 +864,25 @@ api.post('/admin/prices', async (req, res) => {
     res.json({ price: r, prices: await P.priceBoard(await packIds()) });
   } catch (e) { res.status(e.status || 400).json({ error: e.message }); }
 });
+// Admin → Giving (src/daffy.js): the owner's Daffy fund with the key in Admin → Keys. Reading is open to admins; a
+// donation also needs the "Giving through Daffy" switch, the Admin unlock and confirm: true, and is audited.
+api.get('/admin/daffy', async (req, res) => {
+  const D = await import('./src/daffy.js'), G = await import('./src/legal-gates.js');
+  res.json({ ...(await D.summary()), givingOn: G.legalGate('daffyGiving'), unlocked: (await import('./src/server-admin.js')).isUnlocked(req), min: D.MIN_DONATION });
+});
+api.get('/admin/daffy/charities', async (req, res) => res.json(await (await import('./src/daffy.js')).searchCharities(req.query.q)));
+api.get('/admin/daffy/charities/:ein', async (req, res) => res.json(await (await import('./src/daffy.js')).charity(req.params.ein)));
+api.post('/admin/daffy/donations', async (req, res) => {
+  const D = await import('./src/daffy.js'), G = await import('./src/legal-gates.js');
+  if (!G.legalGate('daffyGiving')) return res.status(403).json({ error: 'Giving from the site is off. Turn on "Giving through Daffy from the site" in Admin → Security → Legal gates.' });
+  if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to give.', adminUnlock: true });
+  if (req.body?.confirm !== true) return res.status(400).json({ error: 'Confirm the donation first.' });
+  try {
+    const r = await D.donate(req.body);
+    await audit(req.user.id, 'daffy_donation', { ein: String(req.body.ein || '').replace(/\D/g, ''), amount: +req.body.amount, ok: r.ok }, req.ip);
+    res.status(r.ok ? 200 : 502).json(r);
+  } catch (e) { res.status(e.status || 400).json({ error: e.message }); }
+});
 api.get('/admin/security/legal-gates', async (req, res) => {
   const G = await import('./src/legal-gates.js');
   const log = await all("SELECT a.at, a.detail, u.email FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.event = 'legal_gate_changed' ORDER BY a.id DESC LIMIT 20").catch(() => []);

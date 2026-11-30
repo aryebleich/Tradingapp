@@ -45,3 +45,12 @@ test('Admin → Devices adds a device with its key shown once, lists and revokes
   assert.match(p, /method: 'DELETE'/);
   assert.doesNotMatch(p, /localStorage|sessionStorage|console\./, 'the key is never stored or logged in the browser');
 });
+
+test('the device shows the owner\'s Daffy fund read only, and only on an admin\'s device (GIVE-01)', () => {
+  const dev = fs.readFileSync('src/devices.js', 'utf8'), app = fs.readFileSync('device/esp32-cyd/src/app.cpp', 'utf8');
+  const g = dev.slice(dev.indexOf('export async function givingFor'), dev.indexOf('const wrap = fn =>'));
+  assert.ok(g.indexOf("u?.role !== 'admin'") > 0 && g.indexOf("u?.role !== 'admin'") < g.indexOf("import('./daffy.js')"), 'the role is checked before Daffy is touched');
+  assert.match(g, /D\.call\('\/users\/me\/balance'\)/); assert.doesNotMatch(g, /donat|POST/i, 'read only');
+  assert.match(dev, /giving: await givingFor\(req\.device\.user_id\)/);
+  assert.match(app, /giving = d\["giving"\]\.is<JsonObject>\(\)/); assert.doesNotMatch(app, /daffy\.org|X-Api-Key/i, 'the device never talks to Daffy itself');
+});

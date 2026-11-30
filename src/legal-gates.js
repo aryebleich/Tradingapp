@@ -15,6 +15,8 @@ export const GATES = {
     what: 'Personalized advice, adviser portals and the performance fee on profits. Also needs registered-adviser mode.' },
   brokerPerTrade: { review: 'L-MP4', title: 'Brokerage pay per trade', rows: [],
     what: 'The partner commission on orders in brokerage accounts opened through Brightolio.' },
+  daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
+    what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };
 
 const stored = () => { const v = siteGet('legalGates', {}); return v && typeof v === 'object' ? v : {}; };

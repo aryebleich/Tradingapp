@@ -478,18 +478,18 @@ async function showUpgrade(feature) {
 // Pages of add-ons the user can switch off (Settings → Add-ons) leave the menu when off.
 const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu: the everyday pages always show; every other group starts folded and opens with its arrow.
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview']];
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['scanner', 'Scanners'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
-  ['Trade tools', [['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['workspace', 'Workspace'], ['text', 'Phone & text']]],
+  ['Trade tools', [['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
   ['Automate', [['strategies', 'Strategies'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
-  ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs'], ['brief', 'Weekly brief']]],
-  ['Account & help', [['accounts', 'Accounts'], ['funding', 'Plans & billing'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['settings', 'Settings']]],
+  ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs']]],
+  ['Account & help', [['accounts', 'Accounts'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['settings', 'Settings']]],
 ];
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
 // entry's own page (#/bots); the others live at #/<entry>/<tab> (#/bots/aibots), and their old
@@ -501,6 +501,7 @@ const HUBS = {
   scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price']]],
   ai: ['AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
+  chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
   text: ['Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]],
   wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
@@ -511,7 +512,7 @@ const HUBS = {
   pairs: ['Pairs & stat arb', [['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['livepairs', 'Live ratio'], ['ofi', 'Order flow (OFI) lab']]],
   marketplace: ['Marketplace', [['marketplace', 'Overview'], ['traders', 'Top traders'], ['aimarket', 'AI strategy marketplace'], ['sharedstrategies', 'Strategies'], ['sharedportfolios', 'Portfolios'], ['signalchannels', 'Signal channels']]],
   developers: ['Developers', [['developers', 'Developer API'], ['agenthub', 'Agents & API'], ['code', 'Code lab'], ['quantconnect', 'Cloud algorithms'], ['alpaca-dev', 'Alpaca AI & CLI tools']]],
-  insights: ['Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing']]],
+  insights: ['Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
   riskview: ['Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
   tax: ['Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
   money: ['All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
@@ -1095,9 +1096,7 @@ function attachLogos(root) {
 new MutationObserver(() => { labelTables($('#view')); attachLogos($('#view')); if (helpOn()) attachGlossary($('#view')); }).observe($('#view'), { childList: true, subtree: true });
 // Shows which Alpaca account trading goes to (sandbox, paper or live).
 let badgeAt = 0;
-// The P&L chip in the header (owner request): today's profit or loss and the total unrealized P&L of the account in
-// view, always on screen, linking to Positions. Refreshed on each page change (at most every 30 seconds) and every
-// minute while the page is visible. Pure numbers come from pnlTotals (also used by the positions pages).
+// pnlTotals: today's and the total unrealized P&L of a list of holdings (the positions pages, Home and the header).
 function pnlTotals(positions = [], equity = 0) {
   let today = 0, todayKnown = false, total = 0, cost = 0;
   for (const p of positions) {
@@ -1107,20 +1106,63 @@ function pnlTotals(positions = [], equity = 0) {
   const start = equity - today;
   return { today: todayKnown ? today : null, todayPct: todayKnown && start > 0 ? today / start * 100 : null, total, totalPct: cost > 0 ? total / cost * 100 : null };
 }
-let topPnlAt = 0, topPnlAcct = null;
+// The header figure (owner request): the total value (holdings plus cash) of what the member chose, with today's change.
+// The choice: the account in view, all Alpaca accounts, or one of the member's groups (Accounts page), kept on the
+// device. hdrFigure turns an /account or /combined answer into { label, value, today, todayPct }.
+function hdrFigure(scope, d, label) {
+  if (!d) return null;
+  if (scope === 'view') {
+    const eq = +d.equity || 0, last = +d.lastEquity || 0;
+    let today = last ? eq - last : null, pct = last ? (eq - last) / last * 100 : null;
+    if (today == null) { const t = pnlTotals(d.positions || [], eq); today = t.today; pct = t.todayPct; }
+    return { label, value: eq, today, todayPct: pct };
+  }
+  const t = d.totals || {}, prev = (+t.equity || 0) - (+t.dayPl || 0);
+  return { label, value: +t.equity || 0, today: t.dayPl ?? null, todayPct: t.dayPl != null && prev > 0 ? t.dayPl / prev * 100 : null };
+}
+let topPnlAt = 0, topPnlAcct = null, hdrGroups = null;
+const hdrScope = () => { try { return localStorage.getItem('qp_hdr_scope') || 'view'; } catch { return 'view'; } };
 async function refreshTopPnl(force) {
   const el = $('#topPnl'); if (!el || !ME) return;
-  if (!force && topPnlAcct === state.account && Date.now() - topPnlAt < 30e3) return;
-  topPnlAt = Date.now(); topPnlAcct = state.account;
+  const scope = hdrScope(), key = scope + '|' + state.account;
+  if (!force && topPnlAcct === key && Date.now() - topPnlAt < 30e3) return;
+  topPnlAt = Date.now(); topPnlAcct = key;
   try {
-    const a = await api('/account?light=1&account=' + encodeURIComponent(state.account));
-    const t = pnlTotals(a.positions || [], +a.equity || 0);
-    if (!(a.positions || []).length) { el.hidden = true; return; }
-    const sgn = x => (x > 0 ? '+' : x < 0 ? '-' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
-    el.innerHTML = `${t.today == null ? '' : `<span class="tp-day ${cls(t.today)}"><em>Today</em> <b>${m(t.today)}</b>${t.todayPct == null ? '' : ` <small>(${sgn(t.todayPct)}${Math.abs(t.todayPct).toFixed(2)}%)</small>`}</span>`}<span class="tp-tot ${cls(t.total)}"><em>Total</em> <b>${m(t.total)}</b></span>`;
+    let f;
+    if (scope === 'view') {
+      const list = await accounts().catch(() => []), acc = list.find(x => x.id === state.account);
+      f = hdrFigure('view', await api('/account?light=1&account=' + encodeURIComponent(state.account)), acc ? acctLabel(acc) : 'This account');
+    } else {
+      const d = await api('/combined?view=' + encodeURIComponent(scope) + '&history=0');
+      hdrGroups = d.groups || hdrGroups;
+      f = hdrFigure(scope, d, scope === 'all' ? 'All accounts' : d.group?.name || 'Group');
+    }
+    if (!f) { el.hidden = true; return; }
+    const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
+    el.innerHTML = `<span class="tp-lbl">${esc(f.label)}</span><b class="tp-val">${money(f.value)}</b>${f.today == null ? '' : `<span class="tp-day ${cls(f.today)}">${m(f.today)}${f.todayPct == null ? '' : `<small> ${sgn(f.todayPct)}${Math.abs(f.todayPct).toFixed(2)}%</small>`}</span>`}<span class="tp-caret" aria-hidden="true">▾</span>`;
+    el.setAttribute('aria-label', `${f.label}: total value ${money(f.value)}${f.today == null ? '' : `, today ${m(f.today)}`}. Choose what this shows`);
     el.hidden = false;
-  } catch { el.hidden = true; }
+  } catch { if (scope !== 'view') { try { localStorage.setItem('qp_hdr_scope', 'view'); } catch {} return refreshTopPnl(true); } el.hidden = true; }
 }
+// The chip's menu: what the header shows, and a link to Positions.
+async function toggleHdrPop() {
+  let pop = $('#hdrPop'); const b = $('#topPnl');
+  if (pop) { pop.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const alp = (await accounts().catch(() => [])).filter(x => /^alpaca/.test(x.id) && x.connected);
+  if (hdrGroups == null && alp.length) hdrGroups = await api('/combined/groups').catch(() => []);
+  const cur = hdrScope(), opt = (k, t, sub = '') => `<button type="button" role="menuitemradio" aria-checked="${cur === k}" class="${cur === k ? 'on' : ''}" data-scope="${esc(k)}"><b>${esc(t)}</b>${sub ? `<small class="mu">${esc(sub)}</small>` : ''}</button>`;
+  pop = document.createElement('div'); pop.id = 'hdrPop'; pop.className = 'hdrpop'; pop.setAttribute('role', 'menu');
+  pop.innerHTML = `<p class="mu small-print" style="margin:0 0 6px">Show in the header: total value (holdings and cash) and today's change</p>
+    ${opt('view', 'The account in view', 'follows the account you switch to')}
+    ${alp.length ? opt('all', 'All accounts', `${alp.length} Alpaca account${alp.length === 1 ? '' : 's'}; real and test money never mixed`) : ''}
+    ${(hdrGroups || []).map(g => opt('g:' + g.id, g.name, `group · ${g.accounts.length} account${g.accounts.length === 1 ? '' : 's'}`)).join('')}
+    <div class="row" style="justify-content:space-between;margin-top:6px;gap:8px"><a href="#/positions">Open Positions →</a><a href="#/accounts">Make a group</a></div>`;
+  b.after(pop); b.setAttribute('aria-expanded', 'true');
+  pop.querySelectorAll('[data-scope]').forEach(x => (x.onclick = () => { try { localStorage.setItem('qp_hdr_scope', x.dataset.scope); } catch {} pop.remove(); b.setAttribute('aria-expanded', 'false'); refreshTopPnl(true); }));
+  pop.querySelectorAll('a').forEach(x => (x.onclick = () => { pop.remove(); b.setAttribute('aria-expanded', 'false'); }));
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!pop.contains(e.target) && e.target !== b && !b.contains(e.target)) { pop.remove(); b.setAttribute('aria-expanded', 'false'); document.removeEventListener('click', off); } }), 0);
+}
+if ($('#topPnl')) $('#topPnl').onclick = e => { e.stopPropagation(); toggleHdrPop(); };
 setInterval(() => { if (document.visibilityState === 'visible') refreshTopPnl(true); }, 60e3);
 async function updateBadge(force) {
   if (!force && Date.now() - badgeAt < 60e3) return;
@@ -1464,7 +1506,11 @@ async function homeBasic() {
   const base = a.startCash ?? a.history[0]?.equity ?? a.equity;
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const prevOf = b => b.lastEquity || [...(b.history || [])].reverse().find(x => x.day < today)?.equity;
-  const nums = b => { const prev = prevOf(b), pl = cent(b.equity - base); return { equity: b.equity, cash: b.cash, bp: b.buyingPower ?? b.cash, prev, day: prev ? cent(b.equity - prev) : null, pl, plPct: base ? pl / base * 100 : 0 }; };
+  const nums = b => {
+    let prev = prevOf(b), day = prev ? cent(b.equity - prev) : null; const pl = cent(b.equity - base);
+    if (day == null) { const t = pnlTotals(b.positions || [], +b.equity || 0); if (t.today != null) { day = cent(t.today); prev = b.equity - t.today; } } // UX-02: no saved value from yesterday yet
+    return { equity: b.equity, cash: b.cash, bp: b.buyingPower ?? b.cash, prev, day, pl, plPct: base ? pl / base * 100 : 0 };
+  };
   // The chart: the daily snapshots in the chosen range (1D compares with the day before).
   const history = async range => {
     const days = RANGE_DAYS[range], h = a.history || [];
@@ -1557,13 +1603,13 @@ routes.dashboard = async (view, q) => {
   <div class="dash">
   ${action}
   ${fresh ? `<div class="card onboard welcome-hero"><div><h2>Welcome! Let's get you started</h2><p class="mu" style="margin:0">A 2-minute guided setup: what you want to do, how practice money works, and your first practice purchase. Nothing uses real money.</p></div><a href="#/start"><button type="button">Start the guided setup</button></a></div>` : ''}
+  <div class="stats dash-kpis" style="--n:${kpis.length}">${kpis.join('')}</div>
   <section class="card dash-chart" aria-label="Portfolio value over time">
     <div class="chips dash-ranges" id="periods" role="group" aria-label="Time range">${HOME_RANGES.map(([k, t]) => `<button type="button" data-p="${k}" class="${k === range ? 'on' : ''}" aria-pressed="${k === range}">${t}</button>`).join('')}</div>
     <canvas id="eqc"></canvas>
     ${statementRow(src.acct)}
     <p class="mu small-print" id="eqUpdated" style="margin:6px 0 0;text-align:end" aria-live="off" ${P.mode === 'since' ? 'hidden' : ''}>Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
   </section>
-  <div class="stats dash-kpis" style="--n:${kpis.length}">${kpis.join('')}</div>
   <div class="dash-main">
     <div class="dash-col">
       <div class="card dash-positions"><div class="dash-ch"><h2>Positions <span class="pill count" aria-label="${src.positions.length} open positions">${src.positions.length}</span></h2><a href="#/positions">All positions →</a></div><div id="posBox">${positionsTable(src.positions, n.equity, sort)}</div>
@@ -1593,7 +1639,7 @@ routes.dashboard = async (view, q) => {
   };
   // The chart: the chosen range, redrawn in place (the range is remembered in this browser).
   let cur = range, hist = await src.history(range);
-  const canvas = $('#eqc', view), draw = () => drawChart(canvas, hist.values, { base: hist.base, dates: hist.dates, time: hist.time, legend: false });
+  const canvas = $('#eqc', view), draw = () => { canvas.closest('.dash-chart')?.classList.toggle('nodata', (hist.values || []).length < 2); drawChart(canvas, hist.values, { base: hist.base, dates: hist.dates, time: hist.time, legend: false }); };
   draw(); addEventListener('qp:homeresize', draw); onLeave(() => removeEventListener('qp:homeresize', draw));
   $$('#periods button', view).forEach(b => (b.onclick = async () => {
     cur = b.dataset.p; try { localStorage.setItem('qp_period', cur); } catch {}
@@ -2402,7 +2448,7 @@ routes.settings = async view => {
 // The owner's pages, in four groups (each its own menu section; the tab row shows its group).
 const ADMIN_GROUPS = [
   ['Owner: people', [['admin', 'Overview'], ['admin-users', 'Users'], ['admin-admins', 'Admins'], ['admin-support', 'Support inbox'], ['admin-comms', 'Calls, texts & email'], ['admin-phone', 'Phone line'], ['admin-phoneaccts', 'Phone & text accounts']]],
-  ['Owner: money', [['admin-money', 'Money & fees'], ['admin-prices', 'Prices'], ['admin-sponsored', 'Sponsored news'], ['admin-upgrades', 'Upgrades']]],
+  ['Owner: money', [['admin-money', 'Money & fees'], ['admin-prices', 'Prices'], ['admin-giving', 'Giving'], ['admin-sponsored', 'Sponsored news'], ['admin-upgrades', 'Upgrades']]],
   ['Owner: site & content', [['admin-readme', 'Overview'], ['admin-seo', 'SEO'], ['admin-strategies', 'Original strategies'], ['admin-trust', 'Trust']]],
   ['Owner: technical', [['admin-agents', 'AI team'], ['admin-ai', 'AI & privacy'], ['admin-routing', 'Routing'], ['admin-keys', 'Keys'], ['admin-security', 'Security'], ['admin-devices', 'Devices'], ['admin-data', 'Market data'], ['admin-hosting', 'Hosting'], ['admin-database', 'Database'], ['admin-analytics', 'Analytics'], ['admin-setup', 'Setup']]],
 ];
@@ -2574,6 +2620,7 @@ lazyRoutes(() => import('./pages/instruments.js'), 'registerInstruments', shared
 registerStart(routes, shared);
 lazyRoutes(() => import('./pages/analytics-admin.js'), 'registerAnalyticsAdmin', shared, ["admin-analytics"]);
 lazyRoutes(() => import('./pages/devices-admin.js'), 'registerDevicesAdmin', shared, ['admin-devices']); // DEV-CYD: device keys
+lazyRoutes(() => import('./pages/giving-admin.js'), 'registerGivingAdmin', shared, ['admin-giving']); // Daffy (src/daffy.js)
 lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["admin-data", "admin-comms", "admin-strategies", "admin-seo", "admin-agents", "admin-hosting", "admin-database"]);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
 initSearch(shared, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],

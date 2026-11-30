@@ -1,4 +1,4 @@
-// The Brightolio app on the board (DEV-CYD part 5): Wi-Fi, verified HTTPS to the member's Brightolio server with
+// The Brightolio app on the board (DEV-CYD part 5; the Daffy line, GIVE-01): Wi-Fi, verified HTTPS to the member's Brightolio server with
 // the device's own token, and three screens: home (paper value, cash and the 5-symbol watchlist), "Buy 1 share"
 // and its confirm screen. Paper only: the server fixes the account to paper and the device has no other order.
 // Setup is over the USB serial port (app::parse in include/app_logic.h); the token is shown once in Settings ->
@@ -28,6 +28,7 @@ char ssid[33], pass[65], token[85], server[65];
 app::Watchlist watch;
 double prices[app::WATCH_MAX];
 double equity = 0, cash = 0;
+double giving = -1;  // the owner's Daffy fund available to give (GIVE-01), or -1 when the server sends none
 bool haveHome = false;
 app::Flow flow;
 char status[48] = "Starting";
@@ -68,6 +69,7 @@ void drawHome() {
   else tft->drawString("--", 8, 26);
   tft->setFont(&fonts::Font2); tft->setTextColor(0xC618, 0x10A2);
   if (haveHome) { char c[40]; app::money(cash, m, sizeof m); snprintf(c, sizeof c, "Cash %s", m); tft->drawString(c, 8, 54); }
+  if (haveHome && giving >= 0) { char g[40]; app::money(giving, m, sizeof m); snprintf(g, sizeof g, "Giving %s", m); tft->setTextColor(0x87F0, 0x10A2); tft->drawRightString(g, tft->width() - 8, 54); }  // read only
   tft->setTextColor(0xC618, TFT_BLACK);
   for (int i = 0; i < watch.count; i++) {
     const int y = app::ROW_Y + i * app::ROW_H;
@@ -178,6 +180,7 @@ void fetchHome() {
   if (code != 200) { say(code); return; }
   JsonDocument d; if (deserializeJson(d, r)) { strcpy(status, "Bad reply"); return; }
   equity = d["equity"] | 0.0; cash = d["cash"] | 0.0; haveHome = true;
+  giving = d["giving"].is<JsonObject>() ? (d["giving"]["available"] | -1.0) : -1.0;
   for (int i = 0; i < watch.count; i++) prices[i] = 0;
   for (JsonObject x : d["watch"].as<JsonArray>()) {
     const char *s = x["symbol"] | "";

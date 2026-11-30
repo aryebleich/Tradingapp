@@ -43,6 +43,18 @@ export async function deviceFor(header) {
   return d || null;
 }
 
+// The Daffy fund on the device (GIVE-01), read only: the key in Admin → Keys is the owner's own fund, so only a device
+// that belongs to an admin shows it; anyone else gets null. The device never gives.
+export async function givingFor(userId, D = null) {
+  const u = await one('SELECT role FROM users WHERE id = ?', userId).catch(() => null);
+  if (u?.role !== 'admin') return null;
+  D ||= await import('./daffy.js');
+  if (!D.configured()) return null;
+  const r = await D.call('/users/me/balance');
+  const b = r.ok ? D.shapeBalance(r.data) : null;
+  return b ? { available: b.available, amount: b.amount } : null;
+}
+
 const wrap = fn => (req, res) => fn(req, res).catch(e => res.status(e.status || 400).json({ error: e.status ? e.message : 'Not available right now' }));
 
 // The member's side, signed in (mounted at /api/devices): register a device, list them, revoke one.
@@ -77,7 +89,7 @@ export function deviceRouter(deps) {
     const watch = JSON.parse(req.device.watchlist || '[]');
     const prices = await Promise.all(watch.map(async sym => ({ symbol: sym, price: await deps.lastPrice(sym, req.device.user_id).catch(() => null) })));
     await run('UPDATE devices SET last_seen = ? WHERE id = ?', now(), req.device.id);
-    res.json({ mode: 'paper', equity: Math.round((+s.equity || 0) * 100) / 100, cash: Math.round((+s.cash || 0) * 100) / 100, watch: prices });
+    res.json({ mode: 'paper', equity: Math.round((+s.equity || 0) * 100) / 100, cash: Math.round((+s.cash || 0) * 100) / 100, watch: prices, giving: await givingFor(req.device.user_id) });
   }));
   // A paper buy of 1 share of a symbol on the device's own watchlist. Paper only: the account is fixed.
   r.post('/paper-buy', dev(6, 60e3), wrap(async (req, res) => {

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, DEV-CYD: the Daffy line on the device (GIVE-01, ai/task-device)
+
+- /device/v1/home adds `giving` (the Daffy fund's available balance and value) only for a device that belongs to an admin, because the key in Admin → Keys is the owner's own fund. Anyone else gets null. It is read only, through src/daffy.js and its one-minute cache.
+- Firmware 0.2.1: the home screen shows "Giving $X" on the right of the cash line when the server sends it. The device never talks to Daffy itself and never gives.
+- Main merged in (the conflicts in public/app.js and the registry were kept from both sides; the gate baseline re-measured for the admin pages with the Devices tab). npm test 747 pass; Unity logic tests pass here.
+
 ## 2026-11-30: Claude, DEV-CYD part 5: the app on the board (ai/task-device)
 
 - Firmware 0.2.0 (device/esp32-cyd/src/app.cpp): Wi-Fi, then HTTPS to the member's Brightolio server verified against include/roots.h only: ISRG Root X1 and X2 (Let's Encrypt, Caddy's default) and USERTrust RSA and ECC (ZeroSSL, Caddy's fallback). tools/make_roots.sh builds it from the Mozilla CA store and prints the SHA-256 fingerprints; there is no insecure mode. The clock is set by NTP before the first call, so certificate dates check.
@@ -11,6 +17,56 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Setup over USB serial (wifi, token, server https only, show, forget, test); show prints only the lengths of the password and key. Pure logic in include/app_logic.h with Unity tests (serial commands, the touch layout), run here with g++ and in the Device firmware workflow.
 - Admin → Devices (public/pages/devices-admin.js): add a device with its key shown once, the list with firmware and last seen, revoke. test/device-board.test.js: pinned roots, no insecure TLS, no secret printed, only the 3 paper routes, a buy only from the confirm screen, the page. Browser check at 1280 and 390: a key is made and the device listed, no errors.
 - Shared file: public/app.js gains one Admin tab and one lazy route (noted for the merge with main).
+## 2026-11-30: Claude, owner request: Plans & billing always shown; two sections combined
+
+- Plans & billing is in the main list of the menu, on every page and on phones (the menu), instead of inside the folded "Account & help" group.
+- Combined, only where one entry did the same job as another (the owner asked to combine only where it reads better):
+  - Workspace becomes a tab of Chart ("Workspace (several charts)"): both are chart layouts.
+  - The Weekly brief becomes a tab of Performance: it is a summary of the same performance.
+  - The old addresses open their tab (#/workspace → #/chart/workspace, #/brief → #/insights/brief); no page was removed.
+- Not combined: Settings with Security & protection. Settings already has its own section tabs, so a second row of tabs would add clutter, not remove it. Get started with How to earn: Get started hides itself after setup, and How to earn would go with it.
+- test/e2e/run.mjs checks Plans & billing in the menu and the two new redirects; all end-to-end checks passed. Full gate: only the admin README's generated menu summary changed (re-measured).
+
+## 2026-11-30: Claude, owner request: the header shows total value of the chosen accounts
+
+- The header figure is now the **total value** (holdings plus cash) with **today's change** in dollars and percent. It used to show today's and the unrealized P&L.
+  - It covers what the member chooses in its menu: the account in view (it follows the account switcher), all Alpaca accounts (real and test money never mixed, from /combined), or one of the member's groups.
+  - The choice is kept on the device.
+  - With cash only it still shows the value; today comes from yesterday's value, or from the holdings' change when there is none.
+- The design: the account's name in small type, the value in bold with tabular figures, and today's change in a soft green or red tag, with a menu arrow.
+  - Up to 1100 px the label and percent drop out.
+  - On phones the value and today's change stack.
+  - The account-name pill hides at 900 px and below, and the owner's "View as" menu is capped at 190 px, so the header fits at every width (checked at 1440, 1280, 1024, 900, 768 and 390).
+- test/top-pnl.test.js: the figure for each choice and the menu. Full gate PASS.
+
+## 2026-11-30: Claude, GIVE-01: Daffy (owner request), and a sealed page gate
+
+- Admin → Keys:
+  - DAFFY_API_KEY is a secret in a new "Giving" group: last 4 characters only, and a read-only test call to /users/me.
+  - DAFFY_USERNAME is your public Daffy name, shown as typed.
+  - A Daffy key added by hand under any other DAFFY name (DAFFY, DAFFY_API, DAFFY_KEY…) is also a secret and can be tested. Before this, such a name was shown in full.
+  - Names are kept as entered. No other key changes.
+- src/daffy.js, public.daffy.org/v1 with the X-Api-Key header:
+  - It reads the profile, fund balance, donations, contributions, gifts and charities (search and EIN).
+  - The key goes only to Daffy and is removed from every error.
+- Admin → Giving (Owner: money):
+  - the fund (value, available, invested, pending), donations, contributions and gifts, and a charity search;
+  - one clear message when Daffy cannot be reached.
+- Giving from the site:
+  - Behind the new legal gate L-DAFFY "Giving through Daffy from the site", off by default.
+  - It then needs the Admin unlock, a confirm with the password and the word GIVE, at least $10, and a valid EIN. It is audited (daffy_donation).
+  - Nothing on the site gives on its own.
+- docs/research/daffy.md: every API endpoint, what is built, and what the owner checks before switching giving on (the donation body fields). LEGAL_REVIEW.md L-DAFFY. Registry GIVE-01. test/daffy.test.js (6 tests, a fake fetch: nothing reached Daffy).
+- The page gate's test server cannot reach SEC any more (SEC_DATA_URL and SEC_WWW_URL point to a closed local port). On GitHub the runner has internet, and live SEC figures changed Home, Trade and Markets: 264 control and 35 disclosure differences that never appeared in a sealed run. The market-cap pills get dark-mode colours (they failed contrast when SEC data showed).
+
+## 2026-11-30: Claude, UX-02 step 4: Home puts the key numbers first
+
+- Home showed its number tiles (total value, today, total P/L, buying power, cash) below a 320 px chart. At 1280 they were at the bottom of the screen, and at 390 only two were visible. They now come first, above the chart.
+- A new account's chart (fewer than 2 daily values) is a 72 px box with its note, not 320 px of empty space.
+- "Today" on a new paper account said "-" while the header said +$1,619: Home only used yesterday's saved value. Without one, it now uses the holdings' change against the previous close (pnlTotals, the header's figure), so the two agree.
+- Tile figures scale with the width (one line on desktop) and wrap on phones instead of being cut off with "…".
+- test/home-fold.test.js. Screenshots at 1280 and 390; gate on dashboard PASS with no differences.
+
 ## 2026-11-30: Claude, UX-02 step 3: tap targets and a header that fits
 
 - The gate's small-target count (information) had risen on 79 page widths. Nearly all of it was one header button: at tablet widths the new P&L chip squeezed "Close all positions" to 18 px wide.

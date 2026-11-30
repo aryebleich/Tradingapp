@@ -386,10 +386,10 @@ console.log('Settings → Language');
   // The menu is organized by what members want to do: six groups, merged pages with tabs, and every
   // old address opening its tab on the merged page (docs/archive/STRUCTURE_AUDIT.md).
   await step('menu lists the merged pages; old addresses open their tab', async () => {
-    for (const k of ['chart', 'ai', 'scanner', 'options', 'portfolios', 'signals', 'insights', 'riskview', 'values', 'money', 'brief', 'tax', 'invest', 'analyze', 'short', 'text', 'strategies', 'bots', 'developers', 'accounts']) await p.waitForSelector(`#nav a[href="#/${k}"]`, { state: 'attached' });
+    for (const k of ['chart', 'ai', 'scanner', 'options', 'portfolios', 'signals', 'insights', 'riskview', 'values', 'money', 'tax', 'funding', 'invest', 'analyze', 'short', 'text', 'strategies', 'bots', 'developers', 'accounts']) await p.waitForSelector(`#nav a[href="#/${k}"]`, { state: 'attached' });
     const groups = await p.$$eval('#nav button.grp.sec', b => b.map(x => x.dataset.g).filter(g => !/^(Owner|Admin|My business)/.test(g)));
     if (groups.length < 6 || groups.length > 8) throw new Error('member menu groups: ' + groups.join(', '));
-    for (const [old, now] of [['optionslab', 'options/optionslab'], ['fleet', 'signals/fleet'], ['risk', 'riskview/risk'], ['private', 'money/private'], ['rules', 'portfolios/rules'], ['taxpilot', 'tax/taxpilot'], ['leaders', 'scanner/leaders'], ['margin', 'riskview/margin'], ['aifunds', 'portfolios/aifunds'], ['hotline', 'text/hotline'], ['aibots', 'bots/aibots'], ['backtest', 'strategies/backtest']]) {
+    for (const [old, now] of [['workspace', 'chart/workspace'], ['brief', 'insights/brief'], ['optionslab', 'options/optionslab'], ['fleet', 'signals/fleet'], ['risk', 'riskview/risk'], ['private', 'money/private'], ['rules', 'portfolios/rules'], ['taxpilot', 'tax/taxpilot'], ['leaders', 'scanner/leaders'], ['margin', 'riskview/margin'], ['aifunds', 'portfolios/aifunds'], ['hotline', 'text/hotline'], ['aibots', 'bots/aibots'], ['backtest', 'strategies/backtest']]) {
       await p.goto(B + '/app#/' + old); await p.waitForFunction(h => location.hash === h, '#/' + now, { timeout: 10000 });
       await p.waitForSelector(`.hubtabs a[aria-current="page"][href="#/${now}"]`, { timeout: 15000 });
       if (!(await p.$(`#nav a.on[href="#/${now.split('/')[0]}"]`))) throw new Error(old + ': the menu does not mark its entry');
