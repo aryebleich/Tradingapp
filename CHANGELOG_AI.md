@@ -11,6 +11,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Setup over USB serial (wifi, token, server https only, show, forget, test); show prints only the lengths of the password and key. Pure logic in include/app_logic.h with Unity tests (serial commands, the touch layout), run here with g++ and in the Device firmware workflow.
 - Admin → Devices (public/pages/devices-admin.js): add a device with its key shown once, the list with firmware and last seen, revoke. test/device-board.test.js: pinned roots, no insecure TLS, no secret printed, only the 3 paper routes, a buy only from the confirm screen, the page. Browser check at 1280 and 390: a key is made and the device listed, no errors.
 - Shared file: public/app.js gains one Admin tab and one lazy route (noted for the merge with main).
+## 2026-11-30: Claude, UX-02 step 3: tap targets and a header that fits
+
+- The gate's small-target count (information) had risen on 79 page widths. Nearly all of it was one header button: at tablet widths the new P&L chip squeezed "Close all positions" to 18 px wide.
+  - The button no longer shrinks.
+  - The P&L chip is at least 32 px tall and shows only today's figure up to 1100 px, so "Sign out" stays on screen at 1024.
+  - On tablets the owner's "View as" menu (owners only) gives way, 110 to 150 px, so the chip keeps a readable figure.
+- Settings switches are 44 × 24 (they were 40 × 22, under the 24 px minimum), in Settings and the gear dialog.
+- Headers checked by screenshot at 390, 768, 1024 and 1180. Full gate PASS; the small-target list is down from 79 entries to 4.
+
 ## 2026-11-30: Claude, UX-02 step 2: the page gate checks dark mode on every push
 
 - test/layout/run.mjs: after the light-theme axe run at 1440 and 390 px, each page is shown as on a device set to dark mode (Playwright emulateMedia, which is what "Automatic" shows there on the app and the public site), with transitions off so colours are final, and axe's colour-contrast rule runs again (m.axeDark). test/layout/compare.mjs fails on any dark-mode contrast failure the baseline does not have; the baseline from before has none, so every one counts.
