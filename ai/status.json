@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-11-30 14:06",
-      "lastSha": "51d6827",
-      "next": "SECT-01 is pushed with it; then UX-02 page by page",
+      "updated": "2026-11-30 14:09",
+      "lastSha": "b471855",
+      "next": "UX-02: start the design refresh with Market Overview and Home (contrast and spacing tokens in light and dark, one purpose per page, the key numbers above the fold on desktop, stacked on phones)",
       "reset": null
     },
     {
@@ -45,15 +45,6 @@
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "SECT-01",
-        "state": "ready",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item: a sector-by-sector view on Market Overview with more tickers per sector (the sector fund and its largest companies with the day's move), no duplicate symbols anywhere on the page. Done when it is on #/markets with a no-duplicates test."
-      },
       {
         "id": "UX-02",
         "state": "ready",
@@ -420,6 +411,15 @@
       }
     ],
     "done": [
+      {
+        "id": "SECT-01",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 14:09",
+        "task": "Owner item: a sector-by-sector view on Market Overview with more tickers per sector (the sector fund and its largest companies with the day's move), no duplicate symbols anywhere on the page. Done when it is on #/markets with a no-duplicates test."
+      },
       {
         "id": "LETF-01",
         "state": "done",
@@ -842,6 +842,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 14:09 UTC",
+      "assistant": "Claude",
+      "task": "SECT-01",
+      "state": "done",
+      "last_sha": "b471855",
+      "changed": "Sectors in detail on #/markets (each sector's fund and six largest companies), placed last; no symbol twice on the page (test); registry M-14",
+      "checks": "npm test 715 pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; desktop screenshot checked",
+      "blockers": "none",
+      "next_action": "UX-02: start the design refresh with Market Overview and Home (contrast and spacing tokens in light and dark, one purpose per page, the key numbers above the fold on desktop, stacked on phones)"
+    },
+    {
       "at": "2026-11-30 14:06 UTC",
       "assistant": "Claude",
       "task": "LETF-01",
@@ -939,17 +950,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take QA-03 from ai/task-qa-03"
-    },
-    {
-      "at": "2026-11-30 00:00 UTC",
-      "assistant": "Claude",
-      "task": "MOVE-01",
-      "state": "done",
-      "last_sha": "774a0cf",
-      "changed": "src/index-movers.js + GET /api/market/why: the large companies whose market value changed most today with their news; the card on #/markets; the trade pages get safeUrl and evidenceHtml; registry N-16. Also ASK-01 follow-up (empty sync changes nothing; the workflow now works end to end)",
-      "checks": "npm test 698 pass; clean-check; gate #/markets PASS after a noted re-measure; error sweep clean",
-      "blockers": "Exact index points need licensed weights (OWN-06); the card says it shows market-value changes",
-      "next_action": "UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout"
     }
   ]
 }
