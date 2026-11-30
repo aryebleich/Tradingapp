@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOVE-01",
-      "state": "active",
-      "updated": "2026-11-29 23:50",
-      "lastSha": null,
-      "next": "Working on MOVE-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-30 00:00",
+      "lastSha": "774a0cf",
+      "next": "UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOVE-01",
-        "state": "active",
-        "priority": 4,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-29 23:50",
-        "task": "Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -402,6 +392,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOVE-01",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 00:00",
+        "task": "Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests."
+      },
       {
         "id": "PNL-02",
         "state": "done",
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 00:00 UTC",
+      "assistant": "Claude",
+      "task": "MOVE-01",
+      "state": "done",
+      "last_sha": "774a0cf",
+      "changed": "src/index-movers.js + GET /api/market/why: the large companies whose market value changed most today with their news; the card on #/markets; the trade pages get safeUrl and evidenceHtml; registry N-16. Also ASK-01 follow-up (empty sync changes nothing; the workflow now works end to end)",
+      "checks": "npm test 698 pass; clean-check; gate #/markets PASS after a noted re-measure; error sweep clean",
+      "blockers": "Exact index points need licensed weights (OWN-06); the card says it shows market-value changes",
+      "next_action": "UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout"
+    },
+    {
       "at": "2026-11-29 23:44 UTC",
       "assistant": "Claude",
       "task": "PNL-02",
@@ -876,17 +886,6 @@
       "checks": "npm test 679 pass 0 fail; clean-check clean; page gate trade/chart/scanner/stock/risk PASS",
       "blockers": "none",
       "next_action": "CHART-01: linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account (first ready row by priority)"
-    },
-    {
-      "at": "2026-11-29 10:27 UTC",
-      "assistant": "Codex",
-      "task": "DATA-01",
-      "state": "ready",
-      "last_sha": "3a2d4d1",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DATA-01 from ai/task-data-01"
     }
   ]
 }
