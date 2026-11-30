@@ -715,20 +715,21 @@ async function positions(view) {
   if (acct === 'alpaca' && !(await needConnection(view, 'Positions'))) return;
   const qs = acct === 'alpaca' ? '' : `acct=${encodeURIComponent(acct)}`;
   const ps = await A('/positions' + (qs ? '?' + qs : ''));
-  const tot = k => ps.reduce((a, p) => a + (p[k] || 0), 0);
   const longs = ps.filter(p => p.assetClass !== 'us_option' && p.side === 'long').length;
+  // The Total box and the sortable, filterable table come from posbox.js (shared with the other Positions page).
+  // Cash and buying power come from the account when it answers; without them the box shows the holdings only.
+  const PB = await import('./posbox.js');
+  const ac = await A('/account' + (qs ? '?' + qs : '')).catch(() => null);
+  const optMult = p => (p.assetClass === 'us_option' ? 100 : 1);
+  const rows = ps.map(p => ({ symbol: p.symbol, qty: (p.side === 'short' ? -1 : 1) * Math.abs(+p.qty), avg: +p.avgEntry, mult: optMult(p), price: +p.price, value: +p.marketValue || 0, day: p.todayPl ?? null, pl: +p.unrealizedPl || 0, side: p.side, kind: p.assetClass, qtyAvailable: p.qtyAvailable }));
+  const cash = ac?.cash == null ? null : +ac.cash;
+  const t = PB.summarize(rows, { cash, equity: ac?.equity == null ? null : +ac.equity });
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions</h1>
     <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${alp.length > 1 ? `<span class="pill" id="posAcct">${H.esc(acctName)}</span>` : ''}
     ${longs >= 2 ? '<button class="small" id="eqPos" title="Put the same dollar amount in every holding of this account">Equalize positions</button>' : ''}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}</div></div>
   <div id="eqPosBox"></div>
-  <div class="card"><div class="stats"><div class="stat"><span>Market value</span><b>${usd(tot('marketValue'))}</b></div><div class="stat"><span>Today</span><b class="${H.cls(tot('todayPl'))}">${usd(tot('todayPl'))}</b></div>
-    <div class="stat"><span>Unrealized P/L</span><b class="${H.cls(tot('unrealizedPl'))}">${usd(tot('unrealizedPl'))}</b></div><div class="stat"><span>Positions</span><b>${ps.length}</b></div></div></div>
-  <div class="card tablewrap"><table><tr><th>Symbol</th><th>Side</th><th class="num">Qty</th><th class="num">Avg entry</th><th class="num">Price</th><th class="num">Market value</th><th class="num">Today</th><th class="num">Total P/L</th><th></th></tr>
-  ${ps.map(p => `<tr data-sym="${H.esc(p.symbol)}"><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}">${H.esc(p.symbol)}</a> <span class="mu" style="font-size:12px">${H.esc(p.assetClass)}</span></td><td>${H.esc(p.side)}</td>
-    <td class="num">${fmt(p.qty, p.qty % 1 ? 4 : 0)}</td><td class="num">${fmt(p.avgEntry)}</td><td class="num" data-px>${fmt(p.price)}</td><td class="num">${usd(p.marketValue)}</td>
-    <td class="num ${H.cls(p.todayPl)}">${usd(p.todayPl)}</td><td class="num ${H.cls(p.unrealizedPl)}">${usd(p.unrealizedPl)} (${H.pct(p.unrealizedPlPct)})</td>
-    <td><button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button>${p.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.side === 'short' ? -Math.abs(p.qtyAvailable) : p.qtyAvailable}">Close later</button>`}${p.assetClass === 'us_option' && p.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="mu">No open positions. <a href="#/trade">Place a trade</a></td></tr>'}
-  </table></div>`;
+  ${PB.totalBox(H, t, { bp: ac?.buyingPower ?? null })}
+  <div class="card" id="posList"></div>`;
   // Crypto positions are reported as BTCUSD; the price stream uses BTC/USD.
   const streamSym = p => (p.assetClass === 'crypto' && !p.symbol.includes('/') ? p.symbol.replace(/(USDT|USDC|USD|BTC)$/, '/$1') : p.symbol);
   const back = Object.fromEntries(ps.filter(p => p.assetClass !== 'us_option').map(p => [streamSym(p), p.symbol]));
@@ -736,23 +737,30 @@ async function positions(view) {
     const cell = H.$(`tr[data-sym="${CSS.escape(back[u.symbol] || u.symbol)}"] [data-px]`, view);
     if (cell && u.price != null) { const old = +cell.textContent.replace(/,/g, ''); cell.textContent = fmt(u.price); flash(cell, u.price >= old); }
   });
-  H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
-    const f = await formBox(`Close ${b.dataset.close}`, `<p class="mu">Available: ${b.dataset.qty}</p>
-      <label>How much<select name="mode"><option value="all">Entire position</option><option value="qty">A quantity</option><option value="percentage">A percentage</option></select></label>
-      <label>Quantity or percent (for partial)<input name="amount" type="number" step="any" min="0"></label>`, 'Close position');
-    if (!f) return;
-    const q2 = [f.mode === 'qty' ? 'qty=' + f.amount : f.mode === 'percentage' ? 'percentage=' + f.amount : '', qs].filter(Boolean).join('&');
-    try { await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' }); } catch (e) { return alert(e.message); }
-    setTimeout(H.render, 1200);
-  }));
-  H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
-    const msg = await closeLater(H.api, { account: H.state?.account || 'alpaca', symbol: b.dataset.later, qty: +b.dataset.qty, live: !!H.$('.pill.warn', document.getElementById('top')) });
-    if (msg) alert(msg);
-  }));
-  H.$$('[data-ex]', view).forEach(b => (b.onclick = async () => {
-    if (!(await confirmBox('Exercise option?', `<p>Exercise <b>${H.esc(b.dataset.ex)}</b> now?</p>`, 'Exercise'))) return;
-    try { await A('/positions/' + encodeURIComponent(b.dataset.ex) + '/exercise' + (qs ? '?' + qs : ''), { body: {} }); H.render(); } catch (e) { alert(e.message); }
-  }));
+  const wire = () => {
+    H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
+      const f = await formBox(`Close ${b.dataset.close}`, `<p class="mu">Available: ${b.dataset.qty}</p>
+        <label>How much<select name="mode"><option value="all">Entire position</option><option value="qty">A quantity</option><option value="percentage">A percentage</option></select></label>
+        <label>Quantity or percent (for partial)<input name="amount" type="number" step="any" min="0"></label>`, 'Close position');
+      if (!f) return;
+      const q2 = [f.mode === 'qty' ? 'qty=' + f.amount : f.mode === 'percentage' ? 'percentage=' + f.amount : '', qs].filter(Boolean).join('&');
+      try { await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' }); } catch (e) { return alert(e.message); }
+      setTimeout(H.render, 1200);
+    }));
+    H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
+      const msg = await closeLater(H.api, { account: H.state?.account || 'alpaca', symbol: b.dataset.later, qty: +b.dataset.qty, live: !!H.$('.pill.warn', document.getElementById('top')) });
+      if (msg) alert(msg);
+    }));
+    H.$$('[data-ex]', view).forEach(b => (b.onclick = async () => {
+      if (!(await confirmBox('Exercise option?', `<p>Exercise <b>${H.esc(b.dataset.ex)}</b> now?</p>`, 'Exercise'))) return;
+      try { await A('/positions/' + encodeURIComponent(b.dataset.ex) + '/exercise' + (qs ? '?' + qs : ''), { body: {} }); H.render(); } catch (e) { alert(e.message); }
+    }));
+  };
+  const raw = Object.fromEntries(ps.map(p => [p.symbol, p]));
+  PB.mountPositions(H, H.$('#posList', view), rows, { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
+    sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
+    empty: 'No open positions. <a href="#/trade">Place a trade</a>',
+    actions: p => { const r = raw[p.symbol]; return `<button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } });
   if (H.$('#closeAll', view)) H.$('#closeAll', view).onclick = async () => {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
     await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); setTimeout(H.render, 1500);

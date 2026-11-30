@@ -1,0 +1,131 @@
+// The positions pages' shared parts (owner request): a fuller Total box and a positions table that can be
+// sorted, filtered and exported, used by both Positions pages (paper and other brokers in simple.js, Alpaca in
+// trading.js), like the table on Home. Everything here is pure except mountPositions, which draws into the page.
+//
+// A row: { symbol, qty, avg, price, value, day, pl, side, kind }, where day is today's P&L in dollars (null when
+// unknown) and pl the total unrealized P&L.
+
+export const POS_SORTS = [['symbol', 'Symbol'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['dayPct', 'Today %'], ['pl', 'Total P/L'], ['plPct', 'Total %']];
+
+// Adds what every view needs: cost, the P&L percents and the weight (share of the holdings plus cash).
+export function enrich(rows, cash = 0) {
+  const gross = rows.reduce((s, p) => s + Math.abs(+p.value || 0), 0) + Math.max(0, +cash || 0);
+  return rows.map(p => {
+    const cost = Math.abs((+p.avg || 0) * (+p.qty || 0) * (+p.mult || 1)), prev = (+p.value || 0) - (p.day ?? 0);
+    return { ...p, cost, plPct: cost ? (+p.pl || 0) / cost * 100 : null, dayPct: p.day == null || !prev ? null : p.day / Math.abs(prev) * 100, weight: gross ? Math.abs(+p.value || 0) / gross * 100 : null };
+  });
+}
+
+// The Total box's numbers.
+export function summarize(rows, { cash = null, equity = null } = {}) {
+  const list = enrich(rows, cash || 0);
+  const sum = k => list.reduce((s, p) => s + (+p[k] || 0), 0);
+  const value = sum('value'), cost = sum('cost'), pl = sum('pl');
+  const known = list.filter(p => p.day != null), day = known.length ? known.reduce((s, p) => s + p.day, 0) : null;
+  const total = equity ?? (cash == null ? value : value + cash), start = day == null ? null : total - day;
+  const byDay = known.filter(p => p.dayPct != null).sort((a, b) => b.dayPct - a.dayPct);
+  const top = [...list].sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
+  return {
+    count: list.length, value, cost, pl, plPct: cost ? pl / cost * 100 : null, day, dayPct: start ? day / Math.abs(start) * 100 : null, total, cash,
+    up: list.filter(p => p.pl > 0).length, down: list.filter(p => p.pl < 0).length,
+    upToday: known.filter(p => p.day > 0).length, downToday: known.filter(p => p.day < 0).length,
+    best: byDay[0] || null, worst: byDay.length > 1 ? byDay[byDay.length - 1] : null, largest: top[0] || null,
+    // The allocation bar: the 6 largest holdings, then "Other", then cash.
+    alloc: [...top.slice(0, 6).map(p => ({ label: p.symbol, pct: p.weight || 0 })),
+      ...(top.length > 6 ? [{ label: 'Other', pct: top.slice(6).reduce((s, p) => s + (p.weight || 0), 0) }] : []),
+      ...(cash > 0 && (value + cash) ? [{ label: 'Cash', pct: cash / (Math.abs(value) + cash) * 100, cash: true }] : [])].filter(x => x.pct > 0.05),
+  };
+}
+
+// Sorting and the filter chips (all, winners, losers, up today, down today) plus a symbol search.
+export function view(rows, { k = 'value', dir = 'desc', show = 'all', q = '' } = {}, cash = 0) {
+  const d = dir === 'asc' ? 1 : -1, s = String(q || '').trim().toUpperCase();
+  const keep = { all: () => true, win: p => p.pl > 0, lose: p => p.pl < 0, upday: p => p.day > 0, downday: p => p.day < 0 }[show] || (() => true);
+  return enrich(rows, cash).filter(p => keep(p) && (!s || p.symbol.toUpperCase().includes(s)))
+    .sort((x, y) => (k === 'symbol' ? x.symbol.localeCompare(y.symbol) : (x[k] ?? -Infinity) - (y[k] ?? -Infinity)) * d || Math.abs(y.value) - Math.abs(x.value));
+}
+
+// A CSV of the rows as shown (numbers unformatted, for a spreadsheet).
+export function toCsv(rows) {
+  const r2 = x => (x == null || !isFinite(x) ? '' : String(Math.round(x * 100) / 100));
+  const q = x => (/[",\n]/.test(x) ? `"${String(x).replace(/"/g, '""')}"` : String(x));
+  const head = ['Symbol', 'Side', 'Quantity', 'Average price', 'Price', 'Value', 'Cost', 'Weight %', 'Today $', 'Today %', 'Total P/L $', 'Total P/L %'];
+  return [head, ...rows.map(p => [q(p.symbol), p.side || (p.qty < 0 ? 'short' : 'long'), p.qty, r2(p.avg), r2(p.price), r2(p.value), r2(p.cost), r2(p.weight), r2(p.day), r2(p.dayPct), r2(p.pl), r2(p.plPct)])].map(r => r.join(',')).join('\n') + '\n';
+}
+
+const pctTxt = (H, x, d = 2) => (x == null || !isFinite(x) ? '' : H.pct(x, d));
+
+// The Total box (HTML).
+export function totalBox(H, t, { bp = null } = {}) {
+  const st = (label, val, c = '', sub = '', title = '') => `<div class="stat"${title ? ` title="${H.esc(title)}"` : ''}><span>${label}</span><b class="${c}">${val}</b>${sub ? `<small class="mu pb-sub">${sub}</small>` : ''}</div>`;
+  const mover = p => (p ? `<a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a> <span class="${H.cls(p.dayPct)}">${pctTxt(H, p.dayPct)}</span>` : '-');
+  const bar = t.alloc.length ? `<div class="pb-alloc" role="img" aria-label="Allocation: ${H.esc(t.alloc.map(a => `${a.label} ${a.pct.toFixed(1)}%`).join(', '))}">${t.alloc.map((a, i) => `<span class="pb-seg${a.cash ? ' cash' : ''}" data-i="${i}" style="flex-basis:${a.pct.toFixed(2)}%" title="${H.esc(a.label)} ${a.pct.toFixed(1)}%"></span>`).join('')}</div>
+    <ul class="pb-legend">${t.alloc.map((a, i) => `<li><i class="pb-dot${a.cash ? ' cash' : ''}" data-i="${i}"></i>${H.esc(a.label)} <span class="mu">${a.pct.toFixed(1)}%</span></li>`).join('')}</ul>` : '';
+  return `<section class="card posbox" aria-label="Totals">
+    <div class="stats">
+      ${st('Total value', H.money(t.total), '', t.cash == null ? 'holdings' : `holdings ${H.money(t.value)}`)}
+      ${st('Today', t.day == null ? '-' : H.money(t.day), H.cls(t.day), t.day == null ? 'needs market data' : pctTxt(H, t.dayPct), "Today's change of the holdings, against the previous close")}
+      ${st('Total P/L', H.money(t.pl), H.cls(t.pl), pctTxt(H, t.plPct), 'Unrealized: price now against the average price paid')}
+      ${st('Cost basis', H.money(t.cost), '', 'what the holdings cost')}
+      ${t.cash == null ? '' : st('Cash', H.money(t.cash), '', bp == null ? '' : `buying power ${H.money(bp)}`)}
+      ${st('Positions', String(t.count), '', `<span class="pos">${t.up} up</span> · <span class="neg">${t.down} down</span>`, 'Up or down since bought')}
+    </div>
+    ${t.count ? `<div class="pb-facts mu">
+      <span>Best today: ${mover(t.best)}</span><span>Worst today: ${mover(t.worst)}</span>
+      ${t.largest ? `<span>Largest: <a href="#/trade?symbol=${encodeURIComponent(t.largest.symbol)}" data-no-tr>${H.esc(t.largest.symbol)}</a> ${(t.largest.weight || 0).toFixed(1)}%${t.largest.weight > 25 ? ' <span class="pill warn" title="One holding is more than a quarter of the account">concentrated</span>' : ''}</span>` : ''}
+      ${t.day == null ? '' : `<span>Today: <span class="pos">${t.upToday} up</span> · <span class="neg">${t.downToday} down</span></span>`}
+    </div>${bar}` : ''}
+  </section>`;
+}
+
+// Draws the controls and the table into el, and redraws them on a sort or filter without reloading the page.
+// opts: { key (the localStorage name), cash, actions(p) → HTML for the last column, sub(p) → extra text under the
+// symbol, rowAttr(p) → extra attributes, priceAttr (attribute on the price cell, for live prices), bind(el) after
+// each draw, empty (HTML), file (the CSV's name) }.
+export function mountPositions(H, el, rows, opts = {}) {
+  const key = opts.key || 'qp_pos_view';
+  let st = { k: 'value', dir: 'desc', show: 'all', q: '' };
+  try { st = { ...st, ...JSON.parse(localStorage.getItem(key) || '{}'), q: '' }; } catch {}
+  const save = () => { try { localStorage.setItem(key, JSON.stringify({ k: st.k, dir: st.dir, show: st.show })); } catch {} };
+  const shows = [['all', 'All'], ['win', 'Winners'], ['lose', 'Losers'], ['upday', 'Up today'], ['downday', 'Down today']];
+  const cols = [['symbol', 'Symbol'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['pl', 'Total P/L']];
+  el.innerHTML = `<div class="row pb-tools">
+      <input type="search" class="pb-q" placeholder="Find a symbol" aria-label="Find a symbol in your positions">
+      <div class="chips" role="group" aria-label="Show">${shows.map(([k, t]) => `<button type="button" data-show="${k}" aria-pressed="${st.show === k}" class="${st.show === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+      <label class="pb-sort">Sort <select aria-label="Sort by">${POS_SORTS.map(([k, t]) => `<option value="${k}"${k === st.k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+      <button type="button" class="small ghost pb-dir" aria-label="Reverse the order">${st.dir === 'asc' ? '▲' : '▼'}</button>
+      <button type="button" class="small ghost pb-csv" ${rows.length ? '' : 'disabled'}>Export CSV</button>
+    </div><div class="tablewrap"><table class="postable pb-table"></table></div><p class="mu small-print pb-count" aria-live="polite"></p>`;
+  const table = H.$('.pb-table', el);
+  const draw = () => {
+    const list = view(rows, st, opts.cash || 0), nc = c => (c === 'symbol' ? '' : ' class="num"');
+    const head = cols.map(([c, t]) => { const on = c === st.k || (c === 'day' && st.k === 'dayPct') || (c === 'pl' && st.k === 'plPct'); return `<th${nc(c)} aria-sort="${on ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${on ? ' on' : ''}" data-sort="${c}">${t}<span aria-hidden="true">${on ? (st.dir === 'asc' ? '▲' : '▼') : ''}</span></button></th>`; }).join('') + (opts.actions ? '<th><span class="sr-only">Actions</span></th>' : '');
+    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${H.esc(p.symbol)}</b></a><small class="mu pos-sub">${H.num(p.qty, 4)} · avg ${H.money(p.avg)}${opts.sub ? opts.sub(p) : ''}</small></td>
+      <td class="num"${opts.priceAttr ? ' ' + opts.priceAttr : ''}>${H.money(p.price)}</td><td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>
+      <td class="num">${p.weight == null ? '-' : p.weight.toFixed(1) + '%'}<span class="pb-wbar" aria-hidden="true"><i style="width:${Math.min(100, p.weight || 0).toFixed(1)}%"></i></span></td>
+      <td class="num ${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}${p.dayPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.dayPct, 2)}</small>`}</td>
+      <td class="num ${H.cls(p.pl)}">${H.money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.plPct, 2)}</small>`}</td>${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
+    const span = cols.length + (opts.actions ? 1 : 0);
+    table.innerHTML = `<tr>${head}</tr>${body || `<tr><td colspan="${span}" class="mu">${rows.length ? 'No positions match. <button type="button" class="small ghost" data-clear>Show all</button>' : opts.empty || 'No positions yet. <a href="#/trade">Place a trade</a> and it shows up here.'}</td></tr>`}`;
+    H.$('.pb-count', el).textContent = rows.length && list.length !== rows.length ? `Showing ${list.length} of ${rows.length} positions.` : '';
+    H.$$('[data-sort]', table).forEach(b => (b.onclick = () => { const c = b.dataset.sort; st.dir = st.k === c ? (st.dir === 'asc' ? 'desc' : 'asc') : c === 'symbol' ? 'asc' : 'desc'; st.k = c; sync(); }));
+    if (H.$('[data-clear]', table)) H.$('[data-clear]', table).onclick = () => { st.show = 'all'; st.q = ''; H.$('.pb-q', el).value = ''; sync(); };
+    opts.bind?.(el, list);
+  };
+  const sync = () => {
+    save();
+    H.$$('[data-show]', el).forEach(b => { const on = b.dataset.show === st.show; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    H.$('.pb-sort select', el).value = st.k; H.$('.pb-dir', el).textContent = st.dir === 'asc' ? '▲' : '▼';
+    draw();
+  };
+  H.$('.pb-q', el).oninput = e => { st.q = e.target.value; draw(); };
+  H.$$('[data-show]', el).forEach(b => (b.onclick = () => { st.show = b.dataset.show; sync(); }));
+  H.$('.pb-sort select', el).onchange = e => { st.k = e.target.value; st.dir = st.k === 'symbol' ? 'asc' : 'desc'; sync(); };
+  H.$('.pb-dir', el).onclick = () => { st.dir = st.dir === 'asc' ? 'desc' : 'asc'; sync(); };
+  H.$('.pb-csv', el).onclick = () => {
+    const blob = new Blob([toCsv(view(rows, st, opts.cash || 0))], { type: 'text/csv' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = `${opts.file || 'positions'}-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  draw();
+}

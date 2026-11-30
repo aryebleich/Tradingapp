@@ -185,7 +185,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | P-01 | Multiple brokerage accounts in one dashboard | done | src/consolidate.js, src/money.js, #/accounts | — | Portfolio | Free | member | 5/3 |
-| P-02 | Real-time profit and loss | done | #/positions, #/dashboard | — | Portfolio | Free | member | 5/2 |
+| P-02 | Real-time profit and loss | done | #/positions, #/dashboard | public/pages/posbox.js, public/pages/simple.js, public/pages/trading.js | Portfolio | Free | member | 5/2 |
 | P-03 | Historical portfolio performance | done | src/insights.js, src/longterm.js, #/longterm | — | Portfolio | Free | — | 4/2 |
 | P-04 | Net worth dashboard | done | src/money.js, src/brief.js, #/money | — | Portfolio | Pro | — | 4/2 |
 | P-05 | Dividend income forecasting | done | src/income.js, #/dividends | — | Portfolio | Free | — | 4/2 |
@@ -657,6 +657,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |
+| posbox.js | P-02 |
 | protect.js | SEC-01 |
 | retirement.js | P-12 |
 | riskpages.js | P-07 |

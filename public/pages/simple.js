@@ -26,26 +26,29 @@ export async function trade(view, q, H) {
 export async function positions(view, q, H) {
   const account = H.state.account;
   let a; try { a = await H.api('/account?account=' + account); } catch (e) { return failed(view, 'Positions', e, H); }
-  const ps = [...a.positions].sort((x, y) => Math.abs(y.value) - Math.abs(x.value));
-  const value = ps.reduce((s, p) => s + (p.value || 0), 0), pnl = ps.reduce((s, p) => s + (p.pnl || 0), 0);
+  // The Total box and the sortable, filterable table come from posbox.js (also used by the Alpaca page).
+  const PB = await import('./posbox.js');
+  const rows = a.positions.map(p => ({ symbol: p.symbol, qty: +p.qty, avg: +p.avgPrice, price: +p.price, value: +p.value || 0, day: p.dayPl ?? null, pl: +p.pnl || 0, qtyAvailable: p.qtyAvailable ?? p.qty }));
+  const t = PB.summarize(rows, { cash: a.cash == null ? null : +a.cash, equity: a.equity == null ? null : +a.equity });
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions ${badge(a)}</h1><span class="mu">${H.esc(await acctName(H))}</span></div>
-  <div class="card"><div class="stats"><div class="stat"><span>Market value</span><b>${H.money(value)}</b></div><div class="stat"><span>Unrealized P/L</span><b class="${H.cls(pnl)}">${H.money(pnl)}</b></div><div class="stat"><span>Cash</span><b>${H.money(a.cash)}</b></div><div class="stat"><span>Positions</span><b>${ps.length}</b></div></div></div>
-  <div class="card tablewrap"><table><tr><th>Symbol</th><th class="num">Qty</th><th class="num">Avg price</th><th class="num">Price</th><th class="num">Value</th><th class="num">Share</th><th class="num">P/L</th><th></th></tr>
-  ${ps.map(p => { const cost = p.avgPrice * p.qty, pct = cost ? p.pnl / Math.abs(cost) * 100 : null; return `<tr><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a></td><td class="num">${H.num(p.qty, 4)}</td><td class="num">${H.money(p.avgPrice)}</td><td class="num">${H.money(p.price)}</td><td class="num">${H.money(p.value)}</td><td class="num">${a.equity ? (p.value / a.equity * 100).toFixed(1) + '%' : '-'}</td>
-    <td class="num ${H.cls(p.pnl)}">${H.money(p.pnl)}${pct == null ? '' : ` (${H.pct(pct, 1)})`}</td><td><button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable ?? p.qty}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button></td></tr>`; }).join('') || '<tr><td colspan="8" class="mu">No positions yet. <a href="#/trade">Place a trade</a> and it shows up here.</td></tr>'}
-  </table></div><div class="err" id="posErr"></div>`;
-  H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
-    const { closeLater } = await import('./when.js');
-    const msg = await closeLater(H.api, { account, symbol: b.dataset.later, qty: +b.dataset.qty, live: !!a.live });
-    if (msg) { const e = H.$('#posErr', view); e.className = 'ok'; e.textContent = msg; }
-  }));
-  H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
-    const qty = +b.dataset.qty, sym = b.dataset.close, short = qty < 0;
-    if (!confirm(`${a.live ? 'LIVE ORDER WITH REAL MONEY\n' : ''}${short ? 'Buy back' : 'Sell'} ${Math.abs(qty)} ${sym} at the market price?`)) return;
-    b.disabled = true;
-    try { await H.api('/orders', { body: { account, symbol: sym, side: short ? 'buy' : 'sell', qty: Math.abs(qty) } }); setTimeout(H.render, 800); }
-    catch (e) { b.disabled = false; H.$('#posErr', view).textContent = e.message; }
-  }));
+  ${PB.totalBox(H, t, { bp: a.buyingPower ?? null })}
+  <div class="card" id="posList"></div><div class="err" id="posErr"></div>`;
+  const wire = () => {
+    H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
+      const { closeLater } = await import('./when.js');
+      const msg = await closeLater(H.api, { account, symbol: b.dataset.later, qty: +b.dataset.qty, live: !!a.live });
+      if (msg) { const e = H.$('#posErr', view); e.className = 'ok'; e.textContent = msg; }
+    }));
+    H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
+      const qty = +b.dataset.qty, sym = b.dataset.close, short = qty < 0;
+      if (!confirm(`${a.live ? 'LIVE ORDER WITH REAL MONEY\n' : ''}${short ? 'Buy back' : 'Sell'} ${Math.abs(qty)} ${sym} at the market price?`)) return;
+      b.disabled = true;
+      try { await H.api('/orders', { body: { account, symbol: sym, side: short ? 'buy' : 'sell', qty: Math.abs(qty) } }); setTimeout(H.render, 800); }
+      catch (e) { b.disabled = false; H.$('#posErr', view).textContent = e.message; }
+    }));
+  };
+  PB.mountPositions(H, H.$('#posList', view), rows, { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
+    actions: p => `<button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` });
 }
 
 export async function orders(view, q, H) {

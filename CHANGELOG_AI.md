@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, owner request: better Positions pages and Total box
+
+- Both Positions pages (paper and other brokers in simple.js; Alpaca in trading.js) now share public/pages/posbox.js, as Home's table does. The Total box shows the total value (holdings and cash), today's P&L in dollars and percent (or "needs market data"), the total unrealized P&L with its percent, the cost basis, cash with buying power, the number of positions up and down, today's best and worst holding, the largest holding's weight (a "concentrated" note above 25%), how many are up or down today, and an allocation bar of the 6 largest holdings, Other and cash.
+- The table: sortable column headers and a Sort menu (also Today % and Total %), the filters All, Winners, Losers, Up today and Down today, a symbol search, a weight bar per row, the cost under the value, today's percent under today's P&L, and Export CSV of the rows shown. The sort and filter are kept on the device. Close, Close later, Exercise, Close all, Equalize and live prices still work. Options count their 100-share multiplier in the cost.
+- test/posbox.test.js (7 tests). Browser sweep at 1280 and 390 on both pages, with clicks on sort, filters, search and CSV: no errors. Gate on positions and dashboard: figures changed only by the new format (re-measured on purpose), then PASS.
+
 ## 2026-11-30: Claude, owner request: the P&L always on screen
 
 - The header now shows a P&L chip on every page: today's profit or loss with its percent of yesterday's value, and the total unrealized P&L, for the account in view, linking to Positions. It refreshes on each page change (at most every 30 seconds) and every minute while the page is visible, through GET /api/account?light=1 (no history, the heavy part). On screens up to 900 px it shows today's figure only, so the header never scrolls sideways (the gate caught that at 768 px).
