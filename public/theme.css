@@ -1385,3 +1385,11 @@ td.nowrap { white-space: nowrap; }
 @media (min-width: 900px) { .sectgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1300px) { .sectgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .sectbox h3 a { text-decoration: none; }
+
+/* The header's P&L chip (owner request): today's and the total P&L of the account in view, always visible. */
+.toppnl { display: inline-flex; align-items: baseline; gap: 10px; padding: 4px 10px; border: 1px solid var(--bd); border-radius: 999px; text-decoration: none; font-size: 13px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.toppnl em { font-style: normal; color: var(--mu); font-size: 11.5px; }
+.toppnl b { font-weight: 700; }
+.toppnl small { font-size: 11.5px; }
+@media (max-width: 900px) { .toppnl .tp-tot, .toppnl small { display: none; } .toppnl { padding: 3px 8px; } }
+.toppnl { min-width: 0; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; }

@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, owner request: the P&L always on screen
+
+- The header now shows a P&L chip on every page: today's profit or loss with its percent of yesterday's value, and the total unrealized P&L, for the account in view, linking to Positions. It refreshes on each page change (at most every 30 seconds) and every minute while the page is visible, through GET /api/account?light=1 (no history, the heavy part). On screens up to 900 px it shows today's figure only, so the header never scrolls sideways (the gate caught that at 768 px).
+- pnlTotals() is shared with the pages (the positions pages use it next). test/top-pnl.test.js; screenshots at 1280 and 390 checked; gate on dashboard, positions, trade, settings, markets and tradetools PASS.
+
 ## 2026-11-30: Claude, owner request: the theme moves to Settings; page-gate and README fixes
 
 - The light/dark switch left the header: Settings now has a Theme card (Automatic, Light, Dark), saved on the device as before (qp_theme). test/theme-settings.test.js.

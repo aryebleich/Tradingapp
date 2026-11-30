@@ -1074,7 +1074,8 @@ api.get('/account', U, wrap(async (req, res) => {
     const snaps = await dataSnapshots(s.positions.map(p => p.symbol)).catch(() => ({}));
     for (const p of s.positions) { const prev = snaps[p.symbol]?.prevDailyBar?.c; p.dayPl = prev && p.price ? +(p.qty * (p.price - prev)).toFixed(2) : null; }
   }
-  res.json({ ...s, history: await portfolioHistory(req.user.id, a).catch(() => []) });
+  // light=1 (the header's P&L chip): no history, which is the heavy part.
+  res.json({ ...s, history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
