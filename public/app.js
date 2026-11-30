@@ -422,7 +422,9 @@ function applyTheme(t) {
 }
 let theme = (() => { try { return localStorage.getItem('qp_theme') || 'auto'; } catch { return 'auto'; } })();
 applyTheme(theme);
-$('#themeBtn').onclick = () => { theme = THEMES[(THEMES.indexOf(theme) + 1) % 3]; try { localStorage.setItem('qp_theme', theme); } catch {} applyTheme(theme); render(); };
+// The theme is chosen in Settings → Display (it used to be a header button; the owner moved it there).
+const setTheme = t => { theme = THEMES.includes(t) ? t : 'auto'; try { localStorage.setItem('qp_theme', theme); } catch {} applyTheme(theme); };
+if ($('#themeBtn')) $('#themeBtn').onclick = () => { setTheme(THEMES[(THEMES.indexOf(theme) + 1) % 3]); render(); };
 
 // ---------- upgrade window: shown when a paid feature or a plan limit is reached ----------
 // Honest and specific: it names the plan that unlocks the feature (the next plan up from the member's
@@ -2294,6 +2296,7 @@ routes.settings = async view => {
       <div style="display:grid;gap:6px">${[['colorful', 'Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next'], ['one', 'One color'], ['custom', 'A color I pick']].map(([k, t]) => `<label class="chk"><input type="radio" name="chartMode" value="${k}" ${(PREFS.chart.mode || 'colorful') === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
       <div id="chartColorL" ${PREFS.chart.mode === 'custom' ? '' : 'hidden'} style="margin-top:10px"><div class="colorpicks">${['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#0f172a'].map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="${c}" class="${(PREFS.chart.color || '').toLowerCase() === c ? 'on' : ''}"></button>`).join('')}<label class="anycolor" title="Any color">Any color<input type="color" id="chartColor" value="${esc(PREFS.chart.color || '#2563eb')}"></label></div></div>
       <div class="swatches" ${PREFS.chart.mode === 'colorful' || !PREFS.chart.mode ? '' : 'hidden'} id="chartSw">${Object.values(RICH_STATES).map(v => `<span><i style="background:${v.color}"></i>${esc(v.label)}</span>`).join('')}</div></div>
+    <div class="card" id="themeCard"><h2>Theme</h2><p class="mu" style="margin-top:0">How Brightolio looks on this device. Automatic follows your phone or computer.</p><div class="chips" role="radiogroup" aria-label="Theme">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${theme === k}" class="${theme === k ? 'on' : ''}" data-theme-pick="${k}">${t}</button>`).join('')}</div></div>
     <div class="card"><h2>Calm mode</h2><label class="chk"><input type="checkbox" id="calmT" ${document.body.classList.contains('calm') ? 'checked' : ''}> No flashing prices, colors or celebrations (recommended)</label>
       <p class="mu small-print">Trading decisions go better without constant movement on the screen. Your long-term results are on the <a href="#/longterm">Long-term view</a>.</p></div>
     <div class="card" id="language"><h2>Language</h2>
@@ -2348,6 +2351,7 @@ routes.settings = async view => {
     const v = $('#delpw', view).value; await api('/auth/delete', { body: { password: v, confirm: v } }); location.href = '/';
   });
   if ($('#calmT', view)) $('#calmT', view).onchange = e => setCalm(e.target.checked);
+  $$('[data-theme-pick]', view).forEach(b => (b.onclick = () => { setTheme(b.dataset.themePick); $$('[data-theme-pick]', view).forEach(x => { const on = x.dataset.themePick === theme; x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }));
   const savePnl = async () => { PREFS.portfolio = (await api('/prefs/portfolio', { method: 'PUT', body: { value: { ...PREFS.portfolio, mode: $('[name=pnlMode]:checked', view)?.value, hideToday: $('#hideToday', view).checked } } })).value; };
   $$('[name=pnlMode]', view).forEach(r => (r.onchange = savePnl));
   const saveChart = async () => {

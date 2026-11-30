@@ -55,7 +55,8 @@ for (const pg of pages) for (const w of widths) {
   // Reviewed exception: Admin → Data shows a live counter of incoming stream events ("0 / 75"); it rises
   // between the old and the new page load a second apart. Only differences in that counter are excused.
   // (live API-usage counters such as "0 / 75" and call counts): plain integers under 1000 only, never $ or %.
-  const live = pg.id === 'app/admin-data' && diff.every(x => /^\d{1,3} \d+→\d+ /.test(x));
+  // Admin → Analytics counts the page views of the gate run itself, so they change with how many pages a run visits.
+  const live = ['app/admin-data', 'app/admin-analytics'].includes(pg.id) && diff.every(x => /^\d{1,3} \d+→\d+ /.test(x));
   if (diff.length && live) info.live.push(`${at}: ${diff.join(', ')} (live event counter)`);
   else if (diff.length) fail.figures.push(`${at}: ${diff.slice(0, 12).join(', ')}`);
   // Controls

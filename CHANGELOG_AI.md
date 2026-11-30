@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, owner request: the theme moves to Settings; page-gate and README fixes
+
+- The light/dark switch left the header: Settings now has a Theme card (Automatic, Light, Dark), saved on the device as before (qp_theme). test/theme-settings.test.js.
+- Bug in my README-02 work: the private README draws its headings as bold lines (<p><b>), not <h2>, so the board sections were never marked as live content. public/pages/studio.js now tags headings (p.mdh with data-h, same look) and owner.js uses that.
+- The page gate: controls inside data-no-fig areas (the live AI work board, the options expiry chips, the date picker) are skipped like their figures, so a calendar change no longer reads as a removed button; Admin → Analytics counts (the gate's own page views) are excused like Admin → Data's live counter. Re-measured with notes: admin-agents, options, schedule, admin-readme, admin-analytics, bizreports, retirement; #/earn and Admin → Prices added to the baseline.
+
 ## 2026-11-30: Claude, owner request: leveraged ETFs ranked by today's move
 
 - #/markets → Leveraged ETFs: ranked by today's move by default (biggest gain first, funds without a price last), each entry naming its group; a switch "By today's move / By type" (kept on this device) shows the groups, each also ranked by the day's move. The risk note stays above the list. test/leveraged.test.js; gate and click-through on #/markets clean.
