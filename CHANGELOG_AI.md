@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-02 step 4: Home puts the key numbers first
+
+- Home showed its number tiles (total value, today, total P/L, buying power, cash) below a 320 px chart. At 1280 they were at the bottom of the screen, and at 390 only two were visible. They now come first, above the chart.
+- A new account's chart (fewer than 2 daily values) is a 72 px box with its note, not 320 px of empty space.
+- "Today" on a new paper account said "-" while the header said +$1,619: Home only used yesterday's saved value. Without one, it now uses the holdings' change against the previous close (pnlTotals, the header's figure), so the two agree.
+- Tile figures scale with the width (one line on desktop) and wrap on phones instead of being cut off with "…".
+- test/home-fold.test.js. Screenshots at 1280 and 390; gate on dashboard PASS with no differences.
+
 ## 2026-11-30: Claude, UX-02 step 3: tap targets and a header that fits
 
 - The gate's small-target count (information) had risen on 79 page widths. Nearly all of it was one header button: at tablet widths the new P&L chip squeezed "Close all positions" to 18 px wide.

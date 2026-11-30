@@ -1464,7 +1464,11 @@ async function homeBasic() {
   const base = a.startCash ?? a.history[0]?.equity ?? a.equity;
   const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const prevOf = b => b.lastEquity || [...(b.history || [])].reverse().find(x => x.day < today)?.equity;
-  const nums = b => { const prev = prevOf(b), pl = cent(b.equity - base); return { equity: b.equity, cash: b.cash, bp: b.buyingPower ?? b.cash, prev, day: prev ? cent(b.equity - prev) : null, pl, plPct: base ? pl / base * 100 : 0 }; };
+  const nums = b => {
+    let prev = prevOf(b), day = prev ? cent(b.equity - prev) : null; const pl = cent(b.equity - base);
+    if (day == null) { const t = pnlTotals(b.positions || [], +b.equity || 0); if (t.today != null) { day = cent(t.today); prev = b.equity - t.today; } } // UX-02: no saved value from yesterday yet
+    return { equity: b.equity, cash: b.cash, bp: b.buyingPower ?? b.cash, prev, day, pl, plPct: base ? pl / base * 100 : 0 };
+  };
   // The chart: the daily snapshots in the chosen range (1D compares with the day before).
   const history = async range => {
     const days = RANGE_DAYS[range], h = a.history || [];
@@ -1557,13 +1561,13 @@ routes.dashboard = async (view, q) => {
   <div class="dash">
   ${action}
   ${fresh ? `<div class="card onboard welcome-hero"><div><h2>Welcome! Let's get you started</h2><p class="mu" style="margin:0">A 2-minute guided setup: what you want to do, how practice money works, and your first practice purchase. Nothing uses real money.</p></div><a href="#/start"><button type="button">Start the guided setup</button></a></div>` : ''}
+  <div class="stats dash-kpis" style="--n:${kpis.length}">${kpis.join('')}</div>
   <section class="card dash-chart" aria-label="Portfolio value over time">
     <div class="chips dash-ranges" id="periods" role="group" aria-label="Time range">${HOME_RANGES.map(([k, t]) => `<button type="button" data-p="${k}" class="${k === range ? 'on' : ''}" aria-pressed="${k === range}">${t}</button>`).join('')}</div>
     <canvas id="eqc"></canvas>
     ${statementRow(src.acct)}
     <p class="mu small-print" id="eqUpdated" style="margin:6px 0 0;text-align:end" aria-live="off" ${P.mode === 'since' ? 'hidden' : ''}>Updated ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>
   </section>
-  <div class="stats dash-kpis" style="--n:${kpis.length}">${kpis.join('')}</div>
   <div class="dash-main">
     <div class="dash-col">
       <div class="card dash-positions"><div class="dash-ch"><h2>Positions <span class="pill count" aria-label="${src.positions.length} open positions">${src.positions.length}</span></h2><a href="#/positions">All positions →</a></div><div id="posBox">${positionsTable(src.positions, n.equity, sort)}</div>
@@ -1593,7 +1597,7 @@ routes.dashboard = async (view, q) => {
   };
   // The chart: the chosen range, redrawn in place (the range is remembered in this browser).
   let cur = range, hist = await src.history(range);
-  const canvas = $('#eqc', view), draw = () => drawChart(canvas, hist.values, { base: hist.base, dates: hist.dates, time: hist.time, legend: false });
+  const canvas = $('#eqc', view), draw = () => { canvas.closest('.dash-chart')?.classList.toggle('nodata', (hist.values || []).length < 2); drawChart(canvas, hist.values, { base: hist.base, dates: hist.dates, time: hist.time, legend: false }); };
   draw(); addEventListener('qp:homeresize', draw); onLeave(() => removeEventListener('qp:homeresize', draw));
   $$('#periods button', view).forEach(b => (b.onclick = async () => {
     cur = b.dataset.p; try { localStorage.setItem('qp_period', cur); } catch {}
