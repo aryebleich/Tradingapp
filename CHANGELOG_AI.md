@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-01 part 1 (Phase 1, development): companies by category
+
+- #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
+- src/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
+- On a phone the first version (a table) stacked each company into a tall card; it is now one line per company, and the categories are pills with the chosen one filled. Checked with screenshots at 390 px and the error sweep.
+- test/categories.test.js; registry F-11 done, #/categories and categories.js listed; help text in guides.js.
+
 ## 2026-11-30: Claude, MOVE-01: why the market moved, from the companies that moved it
 
 - src/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.

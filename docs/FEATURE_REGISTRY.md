@@ -24,7 +24,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
 | 6. Complete portfolio management | 15 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
-| 9. Fundamental research terminal | 5 | 8 | 2 |
+| 9. Fundamental research terminal | 6 | 7 | 2 |
 | 10. Global multi-asset platform | 4 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 289 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **125** | **114** | **50** |
+| **All** | **126** | **113** | **50** |
 
 ### The 20 biggest gaps
 
@@ -255,7 +255,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | F-08 | Discounted cash flow models | missing | — | A DCF with the member's inputs, defaults from filings, labelled an illustration | Intelligence | Pro | — | 4/2 |
 | F-09 | Competitor comparisons | done | #/compare | — | Intelligence | Free | — | 4/2 |
 | F-10 | Company financial health scores | partial | src/income.js dividend safety | Piotroski F-score and Altman Z from filings, explained | Intelligence | Pro | — | 4/2 |
-| F-11 | Industry analysis | partial | src/fundamentals.js industry, src/stock.js sector | Industry pages with peers and their figures | Intelligence | Pro | — | 3/3 |
+| F-11 | Industry analysis | done | src/categories.js (companies by sector with each sector fund and today's moves), #/categories, src/fundamentals.js industry, src/stock.js sector | Industry pages with peers' figures side by side (beyond the sector lists) | Intelligence | Pro | — | 3/3 |
 | F-12 | Earnings history | done | src/stock.js (8-K dates, EPS) | — | Intelligence | Free | — | 3/1 |
 | F-13 | Corporate management profiles | missing | — | Officers and directors from proxy and Form 3/4 filings | Intelligence | Elite | delayed | 2/3 |
 | F-14 | Global company database | partial | src/search.js (US listings and funds) | Companies outside the US need a licensed feed | Intelligence | Ultimate | licensed | 3/5 |
@@ -489,6 +489,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/intel | I-07, S-08 |
 | #/institutions | I-01, I-02 |
 | #/insiders | I-04, S-11 |
+| #/categories | F-11 |
 | #/rates | I-16, N-06 |
 | #/scanner | S-18, S-17 |
 | #/leaders | S-06 |
@@ -635,6 +636,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | guides-more.js | AC-02 |
 | guides.js | AC-01 |
 | insiders.js | I-04, S-11 |
+| categories.js | F-11 |
 | instruments.js | M-04 |
 | invest.js | M-04 |
 | luach.js | N-03 |
