@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, UX-02 step 6: compact positions and orders on phones (scheduled run)
+
+- On phones every table row became a card with one label and value per line: 8 lines a holding (about 300 px, two on a screen) and 7 lines an order. Both are compact cards now:
+  - Positions (both pages): symbol and value on top, quantity and today, price and total P/L, then weight next to Close and Close later. About half the height.
+  - Orders: symbol and side, amount and price, time and status, source next to Cancel.
+- Orders show whole shares without decimals (2, not 2.0000).
+- The phone labels stay on the cells (the end-to-end phone test reads the Qty cell by its label). Gate on positions and orders PASS; all end-to-end checks passed.
+
 ## 2026-11-30: Claude, the production-mode page gate runs again
 
 - On GitHub the test-mode gate now passes (run 46514912497). The next step, the same gate on a production-mode build (STAGING=1), has failed to start since 2026-11-25 (425e360): production refuses an http PUBLIC_URL, and the gate serves on http://localhost. The end-to-end failures before it had hidden this.
