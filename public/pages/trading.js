@@ -817,7 +817,19 @@ async function markets(view, q) {
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
   <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
   // Two late cards, each in its own slot at the end, in a fixed order: "why it moved", then the leveraged ETFs.
-  const whySlot = document.createElement('div'), letfSlot = document.createElement('div'); view.append(whySlot, letfSlot);
+  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'); view.append(whySlot, letfSlot, sectSlot);
+  // Sectors in detail (SECT-01): each sector's fund and its six largest companies with the day's move. A symbol
+  // already on this page (the watchlist tiles above) isn't repeated here.
+  H.api('/market/categories').then(C => {
+    if (!C?.categories?.length || !view.isConnected || H.$('#sectDetail', view)) return;
+    const shown = new Set((d.watch || []).map(w => w.symbol)), pc2 = x => (x == null ? '-' : (x >= 0 ? '+' : '') + (+x).toFixed(2) + '%');
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'sectDetail';
+    el.innerHTML = `<h2>Sectors in detail</h2><p class="mu" style="margin-top:0">Each sector's fund and its largest companies today.${shown.size ? ' Your watchlist symbols are in the tiles above.' : ''}</p>
+      <div class="sectgrid">${C.categories.map(c => { const cos = c.companies.filter(x => !shown.has(x.symbol)).slice(0, 6); return `<section class="sectbox"><div class="row" style="justify-content:space-between;align-items:baseline"><h3 style="margin:0"><a href="#/categories?c=${encodeURIComponent(c.name)}">${H.esc(c.name)}</a></h3>${c.etf ? `<span class="small-print"><span data-no-tr>${H.esc(c.etf)}</span> <b class="${H.cls(c.etfChangePct)}">${pc2(c.etfChangePct)}</b></span>` : ''}</div>
+        <ul class="catlist">${cos.map(x => `<li><a class="cl-co" href="#/trade?symbol=${encodeURIComponent(x.symbol)}"><b data-no-tr>${H.esc(x.symbol)}</b><span class="mu">${H.esc(x.name === x.symbol ? '' : x.name)}</span></a><span class="cl-px">${x.price == null ? '-' : fmt(x.price)}</span><span class="cl-chg ${H.cls(x.changePct)}">${pc2(x.changePct)}</span><span></span></li>`).join('')}</ul></section>`; }).join('')}</div>
+      <p class="mu small-print">${H.esc(C.note || '')}</p>`;
+    sectSlot.replaceWith(el);
+  }).catch(() => {});
   // Leveraged ETFs (LETF-01): by type, with the multiple, the underlying index, the day's move and each price's source
   // and time, under a risk note. Added at the end, so nothing above it moves while it loads.
   H.api('/market/overview/leveraged').then(L => {

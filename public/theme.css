@@ -1379,3 +1379,9 @@ td.nowrap { white-space: nowrap; }
 .letflist .lf-fund .mu { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .letflist .lf-chg { font-variant-numeric: tabular-nums; text-align: right; min-width: 64px; }
 .letflist .lf-meta { grid-column: 1 / -1; }
+
+/* Sectors in detail on Market Overview (SECT-01): one column on phones, two or three side by side on wide screens. */
+.sectgrid { display: grid; grid-template-columns: 1fr; gap: 14px 24px; }
+@media (min-width: 900px) { .sectgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1300px) { .sectgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.sectbox h3 a { text-decoration: none; }

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-11-30: Claude, SECT-01: sectors in detail on Market Overview, and no symbol twice
+
+- #/markets ends with "Sectors in detail": every sector with its fund's move today and its six largest companies with price and move (from the companies-by-category data, cached 5 minutes), one column on phones, two side by side on desktop and three on wide screens. A company already in the watchlist tiles isn't repeated there.
+- test/market-overview-dupes.test.js: the page's lists (indexes, sector funds, crypto, the companies, the leveraged ETFs) each hold a symbol once and never overlap.
+- Found by the page gate: placed before the leveraged ETFs, this card pushed their risk note 1,500 to 4,000 px down; it now comes last, so no note moves. Registry M-14. Gate PASS after re-measuring with a note; error sweep clean; desktop screenshot checked.
+
 ## 2026-11-30: Claude, LETF-01: leveraged ETFs on Market Overview
 
 - #/markets now ends with "Leveraged ETFs": 21 widely traded funds (ProShares, Direxion) grouped by type: broad market (S&P 500, Nasdaq-100, Dow, Russell 2000), technology, semiconductors, financials, health care and energy, bull and bear. Each fund once, with its multiple (3×, −3× inverse), the index it tracks, the day's move and price, and where every price came from with its freshness and time. A risk note sits above the list: high-risk, for experienced investors, a one-day aim that resets daily, the prospectus is the authority, not advice; nothing calls them safe.

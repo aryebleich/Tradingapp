@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 292 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 293 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -25,7 +25,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 292 features.
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
 | 9. Fundamental research terminal | 6 | 7 | 2 |
-| 10. Global multi-asset platform | 5 | 8 | 0 |
+| 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 292 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 7 | 1 |
-| **All** | **129** | **113** | **50** |
+| **All** | **130** | **113** | **50** |
 
 ### The 20 biggest gaps
 
@@ -279,6 +279,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | M-11 | Global indexes | partial | src/overview.js (US indexes) | Major world indexes on the overview | Terminal | Free | — | 3/2 |
 | M-12 | Fixed income | partial | #/alpaca-tools, #/rates | Treasury ladder and yield curve tools | Terminal | Pro | — | 2/3 |
 | M-13 | Leveraged ETFs on the market overview | done | src/leveraged.js (21 funds by type: broad market, technology, semiconductors, financials, health care, energy; multiple, underlying index), /api/market/overview/leveraged, #/markets with a risk note and each price's source and time | More funds and their expense ratios; never a recommendation | Terminal | Free | — | 3/1 |
+| M-14 | Sectors in detail on the market overview | done | #/markets (Sectors in detail): each sector's fund and its six largest companies with the day's move, no symbol repeated on the page (src/categories.js, /api/market/categories) | A size-weighted treemap (S-19) | Terminal | Free | — | 3/1 |
 
 ## 11. Brightolio Social
 
@@ -483,7 +484,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/positions | P-02 |
 | #/orders | T-09 |
 | #/watchlists | AP-06 |
-| #/markets | S-19, M-11, M-13 |
+| #/markets | S-19, M-11, M-13, M-14 |
 | #/analyze | A-02, F-01 |
 | #/earnings | A-06, S-15 |
 | #/compare | F-09 |

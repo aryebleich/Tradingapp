@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "LETF-01",
-      "state": "active",
-      "updated": "2026-11-30 13:52",
-      "lastSha": null,
-      "next": "Working on LETF-01 in GitHub Actions.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-11-30 14:06",
+      "lastSha": "51d6827",
+      "next": "SECT-01 is pushed with it; then UX-02 page by page",
       "reset": null
     },
     {
@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-11-30 13:49",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
-      {
-        "id": "LETF-01",
-        "state": "active",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-30 13:52",
-        "task": "Owner item (2026-11-30): a leveraged ETF section in Market Overview, grouped by type (broad market, tech, semiconductors, financials, health care, energy): the day's move, the leverage multiple, the underlying index, the source and time of every price, one row per symbol, and a clear risk note (high risk, for experienced investors, daily reset; never \"safe\"). Done when it is on #/markets with tests and the gate passes at 390 px."
       }
     ],
     "paused": [],
@@ -429,6 +420,15 @@
       }
     ],
     "done": [
+      {
+        "id": "LETF-01",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-11-30 14:06",
+        "task": "Owner item (2026-11-30): a leveraged ETF section in Market Overview, grouped by type (broad market, tech, semiconductors, financials, health care, energy): the day's move, the leverage multiple, the underlying index, the source and time of every price, one row per symbol, and a clear risk note (high risk, for experienced investors, daily reset; never \"safe\"). Done when it is on #/markets with tests and the gate passes at 390 px."
+      },
       {
         "id": "VAL-02",
         "state": "done",
@@ -842,6 +842,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 14:06 UTC",
+      "assistant": "Claude",
+      "task": "LETF-01",
+      "state": "done",
+      "last_sha": "51d6827",
+      "changed": "src/leveraged.js, /api/market/overview/leveraged, the section on #/markets (21 funds by type, multiple, index, each price's source and time, a risk note); registry M-13",
+      "checks": "npm test pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; phone screenshot checked",
+      "blockers": "none",
+      "next_action": "SECT-01 is pushed with it; then UX-02 page by page"
+    },
+    {
       "at": "2026-11-30 13:49 UTC",
       "assistant": "Claude",
       "task": "DEV-CYD",
@@ -939,17 +950,6 @@
       "checks": "npm test 698 pass; clean-check; gate #/markets PASS after a noted re-measure; error sweep clean",
       "blockers": "Exact index points need licensed weights (OWN-06); the card says it shows market-value changes",
       "next_action": "UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout"
-    },
-    {
-      "at": "2026-11-29 23:44 UTC",
-      "assistant": "Claude",
-      "task": "PNL-02",
-      "state": "done",
-      "last_sha": "4a31442",
-      "changed": "src/pnlwhy.js holdingLines (each holding: market, sector, or its own news; 'not known' when none), news for every holding plus market headlines, given to the AI too; Home shows them folded; registry A-03",
-      "checks": "npm test 694 pass; clean-check; gate Home PASS after a noted re-measure (new figures only)",
-      "blockers": "none",
-      "next_action": "MOVE-01: why a stock or index moved, from the companies that drove the index move (weight × return) and their news"
     }
   ]
 }
