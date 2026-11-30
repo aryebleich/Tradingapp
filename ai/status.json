@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "QA-03",
-      "state": "active",
-      "updated": "2026-11-30 01:26",
-      "lastSha": "6f52ed8",
-      "next": "Working on QA-03 in GitHub Actions (run 46334934041).",
+      "state": "ready",
+      "updated": "2026-11-30 01:27",
+      "lastSha": "ea6c297",
+      "next": "Claude or Grok: take QA-03 from ai/task-qa-03",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "QA-03",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-11-30 01:26",
-        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "QA-03",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-11-30 01:27",
+        "task": "Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.)"
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -779,6 +778,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-11-30 01:27 UTC",
+      "assistant": "Codex",
+      "task": "QA-03",
+      "state": "ready",
+      "last_sha": "ea6c297",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take QA-03 from ai/task-qa-03"
+    },
+    {
       "at": "2026-11-30 00:00 UTC",
       "assistant": "Claude",
       "task": "MOVE-01",
@@ -876,17 +886,6 @@
       "checks": "npm test 680 pass; clean-check; gate trade+markets PASS",
       "blockers": "none",
       "next_action": "SWEEP-01: console and server errors on every page"
-    },
-    {
-      "at": "2026-11-29 13:49 UTC",
-      "assistant": "Claude",
-      "task": "DATA-01",
-      "state": "done",
-      "last_sha": "e5771d1",
-      "changed": "public/fresh.js (freshBadge: Real-time, Delayed up to 15 min, End of day, closed, simulated, with the source; unknown reads as delayed); used on #/trade (ticket, market tiles, legend), charts (daily/weekly End of day; intraday Delayed up to 15 min, the conservative choice), scanner results, the stock page and the risk page; registry T-01 and SEC-16 updated (still partial: license OWN-06) (taken over from Codex)",
-      "checks": "npm test 679 pass 0 fail; clean-check clean; page gate trade/chart/scanner/stock/risk PASS",
-      "blockers": "none",
-      "next_action": "CHART-01: linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account (first ready row by priority)"
     }
   ]
 }
