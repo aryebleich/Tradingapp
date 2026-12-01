@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEV-CYD",
-      "state": "active",
-      "updated": "2026-12-01 02:10",
-      "lastSha": "195618a",
-      "next": "Working on DEV-CYD in GitHub Actions (run 46559024828).",
+      "state": "ready",
+      "updated": "2026-12-01 02:11",
+      "lastSha": "236534c",
+      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
       "reset": null
     },
     {
@@ -34,15 +34,6 @@
   "queue": {
     "active": [
       {
-        "id": "DEV-CYD",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-01 02:10",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
-      {
         "id": "UX-02",
         "state": "active",
         "priority": 2,
@@ -54,6 +45,15 @@
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "DEV-CYD",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-01 02:11",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -851,6 +851,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-01 02:11 UTC",
+      "assistant": "Codex",
+      "task": "DEV-CYD",
+      "state": "ready",
+      "last_sha": "236534c",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
+    },
+    {
       "at": "2026-11-30 23:53 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -948,17 +959,6 @@
       "checks": "npm test pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; phone screenshot checked",
       "blockers": "none",
       "next_action": "SECT-01 is pushed with it; then UX-02 page by page"
-    },
-    {
-      "at": "2026-11-30 13:49 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "last_sha": "fc240a6",
-      "changed": "No new device code this run: B-04 fixed so the loop and the board use ai/task-device for this row (a Codex run had made ai/task-dev-cyd from main with only a brief; left in place, not used)",
-      "checks": "Branch ai/task-device unchanged since fc240a6: 709 pass there, the touch-test firmware builds on GitHub (run 46342558650)",
-      "blockers": "none; the owner's bench test is still to come",
-      "next_action": "Add the root-certificate bundle to the firmware build (verified HTTPS to app.brightolio.com, no insecure mode), then the device screens: home (paper value), the watchlist, Buy 1 share with its confirm, over /device/v1"
     }
   ]
 }
