@@ -10,6 +10,7 @@ These rules apply to all three assistants on this repo: **Claude** (Claude Code)
 - The paste-in prompts for the web chats are in [ai/prompts/](ai/prompts/). Update them whenever this loop changes.
 
 **The plan documents** (all assistants work from the same ones):
+- [BRIGHTOLIO_DEVELOPMENT_CONTEXT.md](BRIGHTOLIO_DEVELOPMENT_CONTEXT.md): **permanent product + hardware context**. Read this at the start of every session. It contains the hardware roadmap (4.0" high-end terminal + mini POS), Android version strategy, professional trading vision, feature priorities, and instructions for Claude Code.
 - [docs/research/master-plan.md](docs/research/master-plan.md): the owner's master plan (its prices and revenue figures are proposals to test).
 - [docs/MASTER_ROADMAP.md](docs/MASTER_ROADMAP.md): the phases and the status of each.
 - [docs/FEATURE_REGISTRY.md](docs/FEATURE_REGISTRY.md): every feature, with its status, files, tier, product and legal or data flag. **Every pull request that adds or changes a feature updates its row**; `npm test` fails when a page or route isn't listed (`node scripts/registry.mjs` rebuilds the summary).
@@ -38,6 +39,7 @@ Grok normally doesn't push code. It writes its result as a research note or a re
 1. **Catch up.**
    - Run `git fetch origin main` and `git pull --ff-only origin main`.
    - Read AI_HANDOFF.md (Assistants, Queue, the newest Hand-offs), the newest sections of [CHANGELOG_AI.md](CHANGELOG_AI.md) and `git log --oneline -15`.
+   - **Read [BRIGHTOLIO_DEVELOPMENT_CONTEXT.md](BRIGHTOLIO_DEVELOPMENT_CONTEXT.md)** for the current product vision, hardware roadmap and feature priorities.
    - Read [ai/requests.md](ai/requests.md): the owner's requests from Admin → AI team → Ask AI. Queue each `new` one as a row (or say why not) and change its heading to the status and the row's ID, for example `### R-3 · queued · UX-02`, with a `- Note:` line. Keep the status current as the row moves (in progress, done). The statuses go back to Admin every hour.
    - Read the other assistants' latest commits before starting, so nothing is done twice.
    - If the board and the commits disagree, trust the commits and fix the board first.
