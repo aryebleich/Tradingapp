@@ -23,7 +23,7 @@
     "ai:status": "node scripts/ai-status.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.99.0",
+    "@anthropic-ai/sdk": "^1.14.0",
     "@libsql/client": "^0.18.0",
     "@simplewebauthn/server": "^13.3.3",
     "compression": "^1.8.2",
