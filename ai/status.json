@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "UX-02",
-      "state": "active",
-      "updated": "2026-12-02 16:09",
-      "lastSha": "4109ab7",
-      "next": "Working on UX-02 in GitHub Actions (run 46922985632).",
+      "state": "ready",
+      "updated": "2026-12-02 16:10",
+      "lastSha": "396da36",
+      "next": "Claude or Grok: take UX-02 from ai/task-ux-02",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "UX-02",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-02 16:09",
-        "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "UX-02",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-02 16:10",
+        "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
+      },
       {
         "id": "DEV-CYD",
         "state": "ready",
@@ -851,6 +850,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-02 16:10 UTC",
+      "assistant": "Codex",
+      "task": "UX-02",
+      "state": "ready",
+      "last_sha": "396da36",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take UX-02 from ai/task-ux-02"
+    },
+    {
       "at": "2026-12-01 19:22 UTC",
       "assistant": "Codex",
       "task": "UX-02",
@@ -948,17 +958,6 @@
       "checks": "npm test 733 pass, clean check; Unity logic tests run here with g++ and in the Device firmware workflow; both boards build on GitHub (run 46469569159 success); Admin → Devices browser check at 1280 and 390",
       "blockers": "None for the code. Testing on the owner's board needs the board (owner).",
       "next_action": "Flash 0.2.0 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool: Web Serial with esptool-js, the firmware images and SHA-256 sums from the Device firmware workflow artifact, and the serial setup typed from the page"
-    },
-    {
-      "at": "2026-11-30 14:09 UTC",
-      "assistant": "Claude",
-      "task": "SECT-01",
-      "state": "done",
-      "last_sha": "b471855",
-      "changed": "Sectors in detail on #/markets (each sector's fund and six largest companies), placed last; no symbol twice on the page (test); registry M-14",
-      "checks": "npm test 715 pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; desktop screenshot checked",
-      "blockers": "none",
-      "next_action": "UX-02: start the design refresh with Market Overview and Home (contrast and spacing tokens in light and dark, one purpose per page, the key numbers above the fold on desktop, stacked on phones)"
     }
   ]
 }
