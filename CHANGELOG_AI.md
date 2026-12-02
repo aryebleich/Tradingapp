@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-02: Claude, security: ws advisory fixed
+
+- npm audit (production dependencies): one high advisory, ws 8.22.0 (GHSA-37g9-w4hg-h9qr, memory exhaustion through unlimited automatic pong replies), pulled in by @libsql/client. npm audit fix moves it to ws 8.23.1, a lockfile change only. npm audit: 0 vulnerabilities. The secrets scan: no secrets in 693 tracked files.
+
 ## 2026-11-30: Claude, UX-02 step 6: compact positions and orders on phones (scheduled run)
 
 - On phones every table row became a card with one label and value per line: 8 lines a holding (about 300 px, two on a screen) and 7 lines an order. Both are compact cards now:

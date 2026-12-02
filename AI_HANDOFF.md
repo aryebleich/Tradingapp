@@ -19,8 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | Claude | active | ai/task-device | 2026-11-30 20:42 UTC | Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow) |
-| UX-02 | Claude | active | ai/task-ux-02 | 2026-11-30 23:53 UTC | UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub |
+| UX-02 | Codex | ready | ai/task-ux-02 | 2026-12-02 16:10 UTC | Claude or Grok: take UX-02 from ai/task-ux-02 |
+| DEV-CYD | Codex | ready | ai/task-device | 2026-12-01 02:11 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
