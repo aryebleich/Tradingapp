@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| ASSET-01 | Claude | active | main | 2026-12-02 17:40 | — |
 | UX-02 | Codex | ready | ai/task-ux-02 | 2026-12-02 16:10 UTC | Claude or Grok: take UX-02 from ai/task-ux-02 |
 | DEV-CYD | Codex | ready | ai/task-device | 2026-12-01 02:11 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
 | OPS-02 | Claude | blocked | main | — | — |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-02 | active | 2026-11-30 23:53 | b7a2307 | UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub | — |
+| Claude | ASSET-01 | active | 2026-12-02 17:40 | — | Working on ASSET-01 in Claude Code. | — |
 | Codex | UX-02 | ready | 2026-12-02 16:10 | 396da36 | Claude or Grok: take UX-02 from ai/task-ux-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,6 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| ASSET-01 | active | 1 | Claude | Claude | 2026-12-02 17:40 | Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/data/assetProfiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in. |
 | UX-02 | ready | 2 | Claude | — | 2026-12-02 16:10 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | DEV-CYD | ready | 2 | Claude | — | 2026-12-01 02:11 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
