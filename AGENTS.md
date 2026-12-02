@@ -11,6 +11,7 @@ These rules apply to all three assistants on this repo: **Claude** (Claude Code)
 
 **The plan documents** (all assistants work from the same ones):
 - [BRIGHTOLIO_DEVELOPMENT_CONTEXT.md](BRIGHTOLIO_DEVELOPMENT_CONTEXT.md): **permanent product + hardware context**. Read this at the start of every session. It contains the hardware roadmap (4.0" high-end terminal + mini POS), Android version strategy, professional trading vision, feature priorities, and instructions for Claude Code.
+- [docs/ASSET_PROFILES_FEATURE.md](docs/ASSET_PROFILES_FEATURE.md): **Interactive Asset & Company Overview** feature specification (click any ticker → detailed company/fund profile drawer). High owner priority.
 - [docs/research/master-plan.md](docs/research/master-plan.md): the owner's master plan (its prices and revenue figures are proposals to test).
 - [docs/MASTER_ROADMAP.md](docs/MASTER_ROADMAP.md): the phases and the status of each.
 - [docs/FEATURE_REGISTRY.md](docs/FEATURE_REGISTRY.md): every feature, with its status, files, tier, product and legal or data flag. **Every pull request that adds or changes a feature updates its row**; `npm test` fails when a page or route isn't listed (`node scripts/registry.mjs` rebuilds the summary).
