@@ -90,6 +90,7 @@ Claude Code should treat the following as the long-term product direction when i
 - One-click / hotkey trading
 - Portfolio analytics (P&L, exposure, risk metrics)
 - Watchlists with smart alerts
+- **Interactive Asset & Company Overview** (click any ticker → detailed company/fund profile drawer) — see `docs/ASSET_PROFILES_FEATURE.md`
 
 **B. Crypto + Traditional Finance Convergence**
 - Unified portfolio view (stocks + crypto + cash)
@@ -160,11 +161,12 @@ When implementing, prioritize in this order:
 1. **Solid core trading interface** (charts + order ticket + positions)
 2. **Real-time market data reliability**
 3. **Clean authentication + security foundation**
-4. **Responsive design that works beautifully on small 3.1–4.0" screens**
-5. **Hardware terminal optimized mode** (larger touch targets, simplified navigation when needed)
-6. **Deposit / payment flow** (including future NFC)
-7. **Portfolio & performance analytics**
-8. **AI-assisted features** (start simple)
+4. **Interactive Asset & Company Overview** (see `docs/ASSET_PROFILES_FEATURE.md`) — high owner priority
+5. **Responsive design that works beautifully on small 3.1–4.0" screens**
+6. **Hardware terminal optimized mode** (larger touch targets, simplified navigation when needed)
+7. **Deposit / payment flow** (including future NFC)
+8. **Portfolio & performance analytics**
+9. **AI-assisted features** (start simple)
 
 ---
 
@@ -187,11 +189,12 @@ When implementing, prioritize in this order:
 When you start any Brightolio-related task:
 
 1. Read this entire file first.
-2. Treat the hardware specifications above as the current physical product roadmap.
-3. Prefer solutions that work well on both web and the small dedicated terminals.
-4. Aim for professional, institutional-quality results rather than consumer-toy features.
-5. When suggesting or implementing new features, align them with current global trading platform standards (2025–2026).
-6. Keep security and reliability as non-negotiable.
+2. Read `docs/ASSET_PROFILES_FEATURE.md` if working on research / portfolio / ticker-related UI.
+3. Treat the hardware specifications above as the current physical product roadmap.
+4. Prefer solutions that work well on both web and the small dedicated terminals.
+5. Aim for professional, institutional-quality results rather than consumer-toy features.
+6. When suggesting or implementing new features, align them with current global trading platform standards (2025–2026).
+7. Keep security and reliability as non-negotiable.
 
 ---
 
