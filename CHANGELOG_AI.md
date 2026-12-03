@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · Dependabot #82 (@anthropic-ai/sdk 0.99.0 → 1.14.0)
+
+- Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/llm.js, src/aichat/engine.js, src/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
+- Checks: 747 tests pass, the clean check passes, npm audit (production) finds 0; a client built from 1.14 has messages.create, messages.stream and beta.messages.create, and its typed errors still work.
+
 ## 2026-12-03: Claude, owner request: maintenance never pauses trading; the "under maintenance" line removed
 
 - src/brokers.js placeOrder and src/paperorders.js no longer refuse orders in maintenance mode, and src/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
