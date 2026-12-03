@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-03 17:24",
-      "lastSha": null,
-      "next": "Working on UX-02 in Claude Code.",
+      "updated": "2026-12-03 17:52",
+      "lastSha": "71e76fc",
+      "next": "Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm).",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-03 17:24",
+        "updated": "2026-12-03 17:52",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 17:52 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "71e76fc",
+      "changed": "Step 1 of the owner's UX brief: one design system (src/design-tokens.js → theme.css, site.css; npm run tokens; test/design-tokens.test.js), one blue-teal brand, paper/live colours, DESIGN_SYSTEM.md; the home page on it (no duplicate top bar, filled primary CTA, 'Sample data' demo, full-width stat tiles, 44px phone tap targets) (taken over from Codex)",
+      "checks": "npm test 758/758, clean check, page gate (axe 0 new; disclosures only moved), baseline re-written",
+      "blockers": "none",
+      "next_action": "Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm)."
+    },
+    {
       "at": "2026-12-03 17:23 UTC",
       "assistant": "Claude",
       "task": "TREND-02",
@@ -993,17 +1004,6 @@
       "checks": "release-gates.yml success on GitHub; npm test 0 fail; both gate modes PASS here",
       "blockers": "None. Watch: Admin → Upgrades at 768 px once rendered nearly empty in a production-mode run here (passed twice on rerun), so possibly a slow-load flake",
       "next_action": "UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests"
-    },
-    {
-      "at": "2026-11-30 20:47 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "54beef8",
-      "changed": "Scheduled run: Trade's account box fits at 1280 and 1024 (figures scale, no break inside a number), whole shares without decimals. PR #68 is superseded by FIX-02 on main (left for the owner to close).",
-      "checks": "npm test 739 pass; gate on trade, dashboard, positions PASS",
-      "blockers": "None",
-      "next_action": "Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390"
     }
   ]
 }
