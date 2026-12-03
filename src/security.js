@@ -16,7 +16,7 @@ import { one, all, run, now, audit } from './db.js';
 import { requireUser, rateLimit, createSession, publicUser } from './auth.js';
 import { verifySecret, verifyTotp, randomToken } from './core/crypto.js';
 import { getSetting, setSetting } from './settings.js';
-import { setKill } from './risk.js';
+import { setKill } from './trading/risk.js';
 import { notifyUser } from './notify-user.js';
 import { llmEnabled, toolChat } from './ai/llm.js';
 

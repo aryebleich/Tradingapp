@@ -117,7 +117,7 @@ test('wealth builder: fundamentals, habits, diversification, automatic investing
     assert.equal((await c('/wealth/settings', { rebalanceReminder: true }, 'PUT')).status, 200);
     assert.equal((await c('/wealth/settings')).body.rebalanceReminder, true);
     assert.deepEqual((await c('/wealth/holdings-news?account=paper')).body, []);
-    const { rebalanceReminders } = await import('../src/wealth.js');
+    const { rebalanceReminders } = await import('../src/wealth/wealth.js');
     assert.equal(await rebalanceReminders(Date.UTC(2026, 6, 15, 16)), 1);
     assert.equal(await rebalanceReminders(Date.UTC(2026, 6, 16, 16)), 0);
     assert.ok(await one('SELECT id FROM users WHERE id = ?', u.id));

@@ -4,10 +4,10 @@
 // records and calculates; it does not offer, sell or arrange private securities (the platforms
 // listed are links only).
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
-import { accountSummary } from './trading/brokers.js';
-import { accountsFor } from './ext/routes.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
+import { accountSummary } from '../trading/brokers.js';
+import { accountsFor } from '../ext/routes.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const num = (v, lo = -1e12, hi = 1e12) => { const n = +v; if (!Number.isFinite(n) || n < lo || n > hi) throw bad('Enter a valid number'); return Math.round(n * 100) / 100; };

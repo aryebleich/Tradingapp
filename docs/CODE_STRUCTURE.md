@@ -44,4 +44,5 @@ Rules:
 | trading (33 modules), core: crypto, reliability | moved |
 | market (31 modules; profiles to trading) | moved |
 | ai (23 modules; lessons to trading) | moved |
-| wealth, messaging, admin, core | moving next, one commit each |
+| wealth (23 modules; risk guardrails to trading) | moved |
+| messaging, admin, core | moving next, one commit each |

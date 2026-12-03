@@ -35,8 +35,8 @@ Object.assign(process.env, { STOCKTWITS_URL: F + '/st', SEC_DATA_URL: F + '/sec-
 const { serve } = await import('./client.js');
 const { payoff, buildTemplate, incomeCandidates, bs } = await import('../src/trading/options.js');
 const { scoreText } = await import('../src/market/sentiment.js');
-const { plan, tickerFor } = await import('../src/roundup.js');
-const { roundTrips, twr, execution } = await import('../src/insights.js');
+const { plan, tickerFor } = await import('../src/wealth/roundup.js');
+const { roundTrips, twr, execution } = await import('../src/wealth/insights.js');
 const { run } = await import('../src/db.js');
 
 let srv; before(async () => { srv = await serve(); await srv.client().signup('owner@example.com'); }); after(() => { srv.close(); fake.close(); });

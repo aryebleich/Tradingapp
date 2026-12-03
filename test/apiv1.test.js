@@ -94,7 +94,7 @@ test('OpenAPI spec and docs page are published', async () => {
 });
 
 test('account types: business types with entity name, only where the broker supports them', async () => {
-  const R = await import('../src/retirement.js');
+  const R = await import('../src/wealth/retirement.js');
   assert.ok(R.supportFor('paper').types.includes('business_llc'));
   assert.ok(!R.supportFor('alpaca').types.includes('business_llc'));
   assert.ok(R.supportFor('alpaca').types.includes('roth_ira'), 'IRA labels are kept');

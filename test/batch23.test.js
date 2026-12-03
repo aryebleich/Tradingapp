@@ -25,7 +25,7 @@ let ownerReady;
 const ownerUp = () => (ownerReady ||= owner('/auth/register', { email: 'site-owner@example.com', password: 'Str0ngPassword!9' }));
 
 test('P/L attribution: market, sector and the stock itself add up to the day', async () => {
-  const { attribute, plainFactors } = await import('../src/pnlwhy.js');
+  const { attribute, plainFactors } = await import('../src/wealth/pnlwhy.js');
   const snaps = { SPY: { changePct: -1 }, XLK: { changePct: -3 }, AAPL: { price: 194, changePct: -3, prevDailyBar: { c: 200 } }, XOM: { price: 101, changePct: 1, prevDailyBar: { c: 100 } } };
   const a = attribute({ positions: [{ symbol: 'AAPL', qty: 10, price: 194, value: 1940 }, { symbol: 'XOM', qty: -5, price: 101, value: -505 }], snaps, betas: { AAPL: 1.2 }, sectorOf: s => (s === 'AAPL' ? 'Technology' : 'Energy') });
   assert.equal(a.total, -65); // AAPL -60, the XOM short -5

@@ -4,9 +4,9 @@
 // own; a year whose tables are not here yet is estimated by indexing the latest one for inflation
 // (as the IRS does) and marked as estimated until the tables are added. Estimates only.
 import express from 'express';
-import { all, run } from './db.js';
-import { requireUser } from './auth.js';
-import { getSetting, setSetting } from './settings.js';
+import { all, run } from '../db.js';
+import { requireUser } from '../auth.js';
+import { getSetting, setSetting } from '../settings.js';
 
 // Upper limits of the 10, 12, 22, 24, 32 and 35% brackets (37% above), standard deduction, and the
 // top of the 0% and 15% long-term capital gains rates.

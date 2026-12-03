@@ -2,10 +2,10 @@
 // (Sharpe, Sortino, max drawdown), and how diversified the holdings are (largest position,
 // concentration index, effective number of independent bets from return correlations).
 import express from 'express';
-import { all } from './db.js';
-import { requireUser } from './auth.js';
-import { accountSummary, getBars, ACCOUNT_IDS } from './trading/brokers.js';
-import { stressTest } from './market/research.js';
+import { all } from '../db.js';
+import { requireUser } from '../auth.js';
+import { accountSummary, getBars, ACCOUNT_IDS } from '../trading/brokers.js';
+import { stressTest } from '../market/research.js';
 
 const yearsAgo = n => new Date(Date.now() - n * 365 * 864e5).toISOString().slice(0, 10);
 export function riskStats(values) {

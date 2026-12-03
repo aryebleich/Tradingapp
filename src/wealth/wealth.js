@@ -5,15 +5,15 @@
 // tax-advantaged account limits (client) · core-satellite plans (built as a rule-based portfolio)
 // · sector and region diversification · twice-yearly rebalance reminders.
 import express from 'express';
-import { all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
-import { getBars, accountSummary, placeOrder, ACCOUNT_IDS } from './trading/brokers.js';
-import { isPaid } from './trading/fees.js';
-import { getSetting, setSetting } from './settings.js';
-import { get, secData, secWww, secCached, companyFacts, companySubmissions } from './market/institutions.js';
-import { tradingForAccount } from './alpaca/connections.js';
-import { notifyUser } from './notify-user.js';
-import { nyTime } from './time.js';
+import { all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
+import { getBars, accountSummary, placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
+import { isPaid } from '../trading/fees.js';
+import { getSetting, setSetting } from '../settings.js';
+import { get, secData, secWww, secCached, companyFacts, companySubmissions } from '../market/institutions.js';
+import { tradingForAccount } from '../alpaca/connections.js';
+import { notifyUser } from '../notify-user.js';
+import { nyTime } from '../time.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const upgrade = feature => Object.assign(new Error(`${feature} is part of the Pro plan`), { status: 402, upgrade: true, feature });
@@ -264,7 +264,7 @@ wealthRouter.post('/autoinvest', async (req, res) => {
 
 // Today's headlines about what the user holds, for the moving news pop-ups.
 wealthRouter.get('/holdings-news', async (req, res) => {
-  const { news } = await import('./alpaca/data.js');
+  const { news } = await import('../alpaca/data.js');
   const s = await accountSummary(req.user.id, acctOf(req)).catch(() => ({ positions: [] }));
   const syms = [...new Set((s.positions || []).map(p => p.symbol).filter(x => x && !x.includes('/')))].slice(0, 25);
   if (!syms.length) return res.json([]);

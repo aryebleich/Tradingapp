@@ -98,7 +98,7 @@ test('a monthly statement PDF on every plan', async () => {
     await u('/orders', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 2 });
     assert.equal((await u('/statement?account=paper')).status, 200);
     assert.equal((await u('/statement?account=paper&month=2999-01')).status, 400);
-    const { statementMarkdown } = await import('../src/statement.js');
+    const { statementMarkdown } = await import('../src/wealth/statement.js');
     const md = await statementMarkdown(await one('SELECT * FROM users WHERE id = ?', me.id), 'paper', new Date().toISOString().slice(0, 7));
     assert.match(md, /# Account statement: /); assert.match(md, /\| \d{4}-\d{2}-\d{2} \| BUY \| 2 \| AAPL \|/); assert.match(md, /investment advice/); assert.match(md, /\| Value at the start \| \$100,000\.00 \|/);
   } finally { s.close(); }

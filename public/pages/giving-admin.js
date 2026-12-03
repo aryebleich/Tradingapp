@@ -1,4 +1,4 @@
-// Admin → Giving (src/daffy.js): the owner's Daffy fund, with the key from Admin → Keys. The fund balance, recent
+// Admin → Giving (src/wealth/daffy.js): the owner's Daffy fund, with the key from Admin → Keys. The fund balance, recent
 // donations, contributions and gifts, and a charity search by name or EIN. Giving from here (real charitable money)
 // shows only with the Admin switch "Giving through Daffy from the site" on, and asks for a confirm first.
 let H;

@@ -6,7 +6,7 @@ import { all, one, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
 import { getSetting, setSetting } from './settings.js';
 import { nyTime, stockSession, isCryptoSymbol } from './time.js';
-import { realizedGains } from './tax.js';
+import { realizedGains } from './wealth/tax.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);
@@ -424,7 +424,7 @@ export const extrasRouter = (() => {
   }));
 
   r.get('/shailos', need('shailos'), wrap(async (req, res) => {
-    const a = await summary(req.user.id, acctId(req.query.account)), list = shailos(a.positions || []), block = await (await import('./values.js')).shabbosBlock(req.user.id).catch(() => null);
+    const a = await summary(req.user.id, acctId(req.query.account)), list = shailos(a.positions || []), block = await (await import('./wealth/values.js')).shabbosBlock(req.user.id).catch(() => null);
     res.json({ list, shabbosOn: !!(await getSetting(req.user.id, 'values', null))?.shabbos, restingNow: !!block });
   }));
 

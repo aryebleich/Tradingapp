@@ -15,7 +15,7 @@ import express from 'express';
 import { one, all, run, now, audit } from '../db.js';
 import { requireUser, confirmsIdentity } from '../auth.js';
 import { placeOrder, lastPrice, accountSummary, ACCOUNT_IDS, isAlpaca, isExt, validSymbol, riskDeps } from './brokers.js';
-import { checkOrder, killed } from '../risk.js';
+import { checkOrder, killed } from './risk.js';
 import { isPaid } from './fees.js';
 import { stepUpGuard } from '../security.js';
 import { notifyUser } from '../notify-user.js';

@@ -2,10 +2,10 @@
 // a daily loss stop, an emergency kill switch, and a guardian that closes positions at a
 // stop-loss or take-profit level on any connected account.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { nyTime, stockSession, isCryptoSymbol } from './time.js';
-import { requireUser } from './auth.js';
-import { getSetting } from './settings.js';
+import { one, all, run, now, audit } from '../db.js';
+import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
+import { requireUser } from '../auth.js';
+import { getSetting } from '../settings.js';
 
 export const DEFAULTS = {
   maxOrderUsd: 0,        // largest single buy, $ (0 = no limit)
@@ -100,7 +100,7 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
     const ack = await getSetting(userId, 'ack:' + cls);
     if (!ack || Date.now() - ack.at > 12 * 3600e3) throw Object.assign(bad(`Please read and confirm the ${cls} risk notice first.`), { needsAck: cls });
     if (s.cooldownMin) {
-      const { roundTrips } = await import('./insights.js');
+      const { roundTrips } = await import('../wealth/insights.js');
       const recent = (await all('SELECT * FROM fills WHERE user_id = ? AND at > ? ORDER BY at, id', userId, Date.now() - 30 * 864e5));
       const lastLoss = roundTrips(recent).filter(t => t.pnl < 0).at(-1);
       const wait = lastLoss ? lastLoss.closedAt + s.cooldownMin * 60e3 - Date.now() : 0;

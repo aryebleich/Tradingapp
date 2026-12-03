@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const C = await import('../src/market/categories.js');
-const { sectorOf } = await import('../src/portfoliorisk.js');
+const { sectorOf } = await import('../src/wealth/portfoliorisk.js');
 const { UNIVERSE } = await import('../src/market/fundamentals.js');
 const { SECTORS } = await import('../src/market/overview.js');
 

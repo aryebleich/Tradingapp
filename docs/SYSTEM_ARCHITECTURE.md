@@ -34,13 +34,13 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
 | Terminal | src/trading/brokers.js, src/trading/desk.js, src/trading/paperorders.js, src/trading/orderqueue.js, src/trading/execution.js, src/trading/optionsdesk.js, src/trading/options.js | trading.js, orderdesk.js, public/chart.js, optionsdesk.js, optionslab.js |
 | AI | src/ai/llm.js, src/ai/chat.js, src/ai/aitrading.js, src/ai/aitools.js, src/ai/chartcopilot.js, src/market/research.js, src/ai/aiplans.js, src/ai/aiaccess.js | studio.js, aitools.js, aitrade.js |
 | Scanner | src/market/scanner.js, src/trading/engine.js (rule language), src/market/plainresearch.js, src/market/stock.js, src/ai/aisignals.js | signals.js, growth.js |
-| AutoTrade | src/trading/engine.js, src/trading/playbooks.js, src/rotation/*, src/ai/aibots.js, src/trading/signals.js, src/scheduler.js, src/jobs.js, src/risk.js | strategies.js, playbooks.js, build.js |
-| Portfolio | src/trading/consolidate.js, src/insights.js, src/portfoliorisk.js, src/tax.js, src/taxpilot.js, src/money.js, src/income.js, src/retirement.js | riskpages.js, money.js, retirement.js, wealth.js |
+| AutoTrade | src/trading/engine.js, src/trading/playbooks.js, src/rotation/*, src/ai/aibots.js, src/trading/signals.js, src/scheduler.js, src/jobs.js, src/trading/risk.js | strategies.js, playbooks.js, build.js |
+| Portfolio | src/trading/consolidate.js, src/wealth/insights.js, src/wealth/portfoliorisk.js, src/wealth/tax.js, src/wealth/taxpilot.js, src/wealth/money.js, src/wealth/income.js, src/wealth/retirement.js | riskpages.js, money.js, retirement.js, wealth.js |
 | Intelligence | src/market/intel.js, src/market/institutions.js, src/market/events.js, src/market/sentiment.js, src/market/rates.js, src/market/fundamentals.js | stock.js, invest.js |
 | Social and Marketplace | src/trading/profiles.js, src/trading/fleet.js, src/market/market.js | social.js, profile.js |
 | Academy | src/trading/lessons.js, the guides | guides.js, guides-more.js, glossary.js, start.js |
 | Developer Cloud | src/apiv1.js, src/ai/mcp.js, src/ai/agentic.js, src/code.js, src/trading/quantconnect.js | — |
-| Enterprise | src/business/*, src/books.js, src/statement.js (pieces only) | business.js |
+| Enterprise | src/business/*, src/wealth/books.js, src/wealth/statement.js (pieces only) | business.js |
 | Security | src/auth.js, src/security.js, src/mfa-policy.js, src/core/crypto.js, src/keystore.js, src/core/reliability.js, src/trust.js | protect.js, owner.js |
 
 ## Data flow
@@ -51,7 +51,7 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
    - live prices come over src/market/streams.js and the live channel (SSE).
 2. **An order:**
    - the order ticket checks the session, the holding and the costs (src/trading/desk.js);
-   - the server checks the risk limits, the kill switch, the pattern-day-trader rule and maintenance mode (src/risk.js, src/trading/pdt.js);
+   - the server checks the risk limits, the kill switch, the pattern-day-trader rule and maintenance mode (src/trading/risk.js, src/trading/pdt.js);
    - real-money orders need step-up confirmation (stepUpGuard in server.js);
    - automated orders go through the durable queue (src/trading/orderqueue.js) with an idempotency key, then to the member's own broker.
    - Paper is the default; paper and live never mix (src/trading/routingcheck.js checks it after every deploy).

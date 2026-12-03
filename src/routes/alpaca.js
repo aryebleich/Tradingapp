@@ -12,7 +12,7 @@ import { breaker, chaos } from '../core/reliability.js';
 import { quoteAt, auditAppend } from '../trading/execution.js';
 import { getSetting } from '../settings.js';
 import crypto from 'node:crypto';
-import { checkOrder, logOrder } from '../risk.js';
+import { checkOrder, logOrder } from '../trading/risk.js';
 import { isPaid } from '../trading/fees.js';
 import { recordCommission } from '../billing/revenue.js';
 import { applyStatus, adoptAccount, history, kycBus, feedStatus } from '../alpaca/kyc.js';

@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 const { run } = await import('../src/db.js');
-const { runGuardian } = await import('../src/risk.js');
+const { runGuardian } = await import('../src/trading/risk.js');
 const { accountSummary, placeOrder } = await import('../src/trading/brokers.js');
 
 let srv; before(async () => { srv = await serve(); }); after(() => srv.close());

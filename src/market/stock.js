@@ -497,8 +497,8 @@ export const stockRouter = (() => {
     const s = String(req.params.symbol).toUpperCase(); if (!SYM.test(s)) throw bad('Check the symbol');
     const hidden = ((await getSetting(req.user.id, 'precard:hide', [])) || []).includes(s);
     if (hidden) return res.json({ symbol: s, hidden: true });
-    const card = await cardFor(s, req.user.id), { sectorOf } = await import('../portfoliorisk.js');
-    const today = D.dataEnabled() ? await cached(`today:${s}`, 5 * 60e3, async () => (await import('../pnlwhy.js')).whyToday(s, {
+    const card = await cardFor(s, req.user.id), { sectorOf } = await import('../wealth/portfoliorisk.js');
+    const today = D.dataEnabled() ? await cached(`today:${s}`, 5 * 60e3, async () => (await import('../wealth/pnlwhy.js')).whyToday(s, {
       sectorOf, snapshots: syms => D.snapshots(syms),
       news: async sym => ((await D.news({ symbols: [sym], limit: 3, start: new Date(Date.now() - 36 * 3600e3).toISOString() })) || []).map(n => ({ headline: n.headline, source: n.source, url: n.url })),
     })).catch(() => null) : null;

@@ -134,7 +134,7 @@ test('trust: status checks, incidents, and only the audit stage the admin enters
 });
 
 test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger in maaser', async () => {
-  const { hebrewDate, gematria, yearDays, zmanim } = await import('../src/zmanim.js');
+  const { hebrewDate, gematria, yearDays, zmanim } = await import('../src/wealth/zmanim.js');
   assert.equal(hebrewDate('2026-10-30').text, '19 Cheshvan 5787');
   assert.equal(hebrewDate('2026-10-30').yi, 'י״ט חשון תשפ״ז');
   assert.equal(hebrewDate('2027-03-23').text, '14 Adar II 5787');
@@ -174,8 +174,8 @@ test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger 
     await o('/luach/tzedakah/' + t.items[0].id, null, 'DELETE');
     assert.equal((await u('/luach/tzedakah?year=' + yr)).body.items.length, 2, 'cannot remove another user\'s gift');
     // Reminders: due a few hours before candle lighting, once.
-    const { runLuachReminders } = await import('../src/luach.js');
-    const { upcoming } = await import('../src/zmanim.js');
+    const { runLuachReminders } = await import('../src/wealth/luach.js');
+    const { upcoming } = await import('../src/wealth/zmanim.js');
     const next = upcoming('jerusalem', Date.now(), 1)[0];
     assert.equal(await runLuachReminders(next.starts - 3 * 3600e3), 1);
     assert.equal(await runLuachReminders(next.starts - 2 * 3600e3), 0);
@@ -184,7 +184,7 @@ test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger 
 
 test('add-ons: switches, cap table, K-1s, weekly brief, tax autopilot', async () => {
   const { capStats } = await import('../src/trading/altlive.js');
-  const { bestLots, openLots, SWAPS } = await import('../src/taxpilot.js');
+  const { bestLots, openLots, SWAPS } = await import('../src/wealth/taxpilot.js');
   // Cap table: 1,000,000 shares before; bought 50,000 more in the A round; ownership after each round.
   const st = capStats({ myShares: 1050000, options: 10000, strike: 0.5, rounds: [{ name: 'Seed', price: 1, sharesAfter: 10e6, myNewShares: 0 }, { name: 'A', price: 3, sharesAfter: 15e6, myNewShares: 50000, preMoney: 30e6, raised: 15e6 }] });
   assert.equal(st.rounds[0].ownership, 10); assert.equal(st.rounds[1].ownership, 7); assert.equal(st.rounds[1].postMoney, 45e6);
@@ -225,7 +225,7 @@ test('add-ons: switches, cap table, K-1s, weekly brief, tax autopilot', async ()
     const tp = (await u('/taxpilot')).body; assert.ok(Array.isArray(tp.candidates)); assert.equal(tp.options.minLoss, 200);
     const { run } = await import('../src/db.js');
     await run('INSERT INTO tax_pilot (user_id, options) VALUES (?, ?)', me.id, JSON.stringify({ blocked: { VOO: Date.now() + 5 * day } })).catch(() => run('UPDATE tax_pilot SET options = ? WHERE user_id = ?', JSON.stringify({ blocked: { VOO: Date.now() + 5 * day } }), me.id));
-    const { washBlock } = await import('../src/taxpilot.js');
+    const { washBlock } = await import('../src/wealth/taxpilot.js');
     assert.ok(await washBlock(me.id, 'alpaca', 'VOO', 'buy')); assert.equal(await washBlock(me.id, 'paper', 'VOO', 'buy'), null); assert.equal(await washBlock(me.id, 'alpaca', 'VOO', 'sell'), null);
     assert.ok((await u('/taxpilot')).body.blocked.VOO);
     assert.equal((await u('/taxpilot/blocked/VOO', null, 'DELETE')).status, 200);

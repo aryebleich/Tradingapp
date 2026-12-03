@@ -34,7 +34,7 @@ Sources: the Daffy docs as found by web search on 2026-11-30. This environment c
 ## What is built (GIVE-01)
 
 - **Admin → Keys:** `DAFFY_API_KEY` is a secret: only its last 4 characters show, and it has a test call to `/users/me`. `DAFFY_USERNAME` is your public Daffy name, shown as you typed it. A Daffy key added by hand under any other DAFFY name is also treated as a secret, unless it is a name field. Names are kept exactly as entered.
-- **src/daffy.js:**
+- **src/wealth/daffy.js:**
   - It finds the key under `DAFFY_API_KEY`, or any secret DAFFY name.
   - It reads the profile, balance, donations, contributions, gifts and charities, cached for a minute.
   - The key goes only in the header to public.daffy.org. It is removed from every error and never returned.
@@ -46,7 +46,7 @@ Sources: the Daffy docs as found by web search on 2026-11-30. This environment c
 
 ## Before switching giving on (owner)
 
-1. Check the `POST /donations` body against the live Donations page. Brightolio sends `{ ein, amount, note?, visibility }` with `visibility` `private` unless chosen. If the docs name the fields differently, they need changing in `donationBody` in src/daffy.js.
+1. Check the `POST /donations` body against the live Donations page. Brightolio sends `{ ein, amount, note?, visibility }` with `visibility` `private` unless chosen. If the docs name the fields differently, they need changing in `donationBody` in src/wealth/daffy.js.
 2. Decide whether donations from the site are wanted at all; giving on daffy.org works without it.
 
 ## Next

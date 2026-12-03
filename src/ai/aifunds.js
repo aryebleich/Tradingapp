@@ -8,7 +8,7 @@ import { one, all, run, now, audit } from '../db.js';
 import { requireUser } from '../auth.js';
 import { getBars, lastPrice, accountSummary, placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
 import { UNIVERSE } from '../market/fundamentals.js';
-import { leaders } from '../invest.js';
+import { leaders } from '../wealth/invest.js';
 import { llmEnabled, jsonCall } from './llm.js';
 import { nyTime } from '../time.js';
 import { stepUpGuard } from '../security.js';

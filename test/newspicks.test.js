@@ -90,7 +90,7 @@ test('routes: Pro to use, Elite and the password for real money, one placement a
   // the kill switch stops it
   const u = await one("SELECT id FROM users WHERE email = 'np-pro@example.com'");
   await run('DELETE FROM newspicks_trades WHERE user_id = ?', u.id);
-  await (await import('../src/risk.js')).setKill(u.id, true);
+  await (await import('../src/trading/risk.js')).setKill(u.id, true);
   const k = await pro('/newspicks/approve', {});
   assert.equal(k.status, 409); assert.match(k.body.error, /kill switch/);
 });

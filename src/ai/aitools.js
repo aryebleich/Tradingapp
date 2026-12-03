@@ -46,7 +46,7 @@ export function applyShocks(positions, shocks, sectorOf) {
 }
 export async function scenario(user, text, account) {
   if (!String(text || '').trim()) throw bad('Describe an event first, for example "The Fed cuts rates by half a point".', 400);
-  const { positionsOf } = await import('../pnlwhy.js'), { sectorOf } = await import('../portfoliorisk.js');
+  const { positionsOf } = await import('../wealth/pnlwhy.js'), { sectorOf } = await import('../wealth/portfoliorisk.js');
   const { positions, equity } = await positionsOf(user.id, account);
   let s, engine = null;
   const L = await ai();
@@ -135,7 +135,7 @@ export async function theme(user, text) {
 const H2H = { type: 'object', additionalProperties: false, required: ['summary', 'growth', 'value', 'income', 'safety', 'points'], properties: { summary: { type: 'string' },
   growth: { type: 'string' }, value: { type: 'string' }, income: { type: 'string' }, safety: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } } };
 export async function compare(user, a, b) {
-  const { profile } = await import('../market/fundamentals.js'), { technicals } = await import('../invest.js'), { getBars } = await import('../trading/brokers.js');
+  const { profile } = await import('../market/fundamentals.js'), { technicals } = await import('../wealth/invest.js'), { getBars } = await import('../trading/brokers.js');
   const start = new Date(Date.now() - 560 * 864e5).toISOString().slice(0, 10);
   const one = async s => {
     const [p, bars] = await Promise.all([profile(s, user.id).catch(e => ({ error: e.message })), getBars(s, start, user.id).catch(() => null)]);

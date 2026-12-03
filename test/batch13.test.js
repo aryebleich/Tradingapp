@@ -159,7 +159,7 @@ test('futures, mutual funds and savings; rates and a local mortgage view', async
 });
 
 test('tax rates: set from state, filing status and income, and the new year\'s tables each January', async () => {
-  const T = await import('../src/taxrates.js');
+  const T = await import('../src/wealth/taxrates.js');
   const r = T.ratesFor({ state: 'NY', filing: 'single', income: 75000 }, 2026);
   assert.equal(r.taxable, 58900); assert.equal(r.federal, 0.22); assert.equal(r.longTerm, 0.15); assert.equal(r.stateRate, 0.055); assert.equal(r.niit, 0);
   assert.equal(T.ratesFor({ state: 'TX', filing: 'mfj', income: 120000 }, 2026).federal, 0.12);

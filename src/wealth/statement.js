@@ -2,10 +2,10 @@
 // next to the S&P 500 (SPY), the worst drop, every fill and the positions at the end. It reports
 // the user's own results only; nothing in it is a recommendation.
 import express from 'express';
-import { all } from './db.js';
-import { requireUser } from './auth.js';
-import { accountSummary, portfolioHistory, getBars, ACCOUNT_IDS } from './trading/brokers.js';
-import { markdownPdf } from './pdf.js';
+import { all } from '../db.js';
+import { requireUser } from '../auth.js';
+import { accountSummary, portfolioHistory, getBars, ACCOUNT_IDS } from '../trading/brokers.js';
+import { markdownPdf } from '../pdf.js';
 
 const usd = x => (x == null || !Number.isFinite(+x) ? '-' : (x < 0 ? '-$' : '$') + Math.abs(+x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pct = x => (x == null || !Number.isFinite(x) ? '-' : `${x >= 0 ? '+' : ''}${x.toFixed(2)}%`);

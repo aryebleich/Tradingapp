@@ -5,7 +5,7 @@ import express from 'express';
 import { requireUser, rateLimit } from '../auth.js';
 import { screen, fiscalYear } from './fundamentals.js';
 import { filing } from './research.js';
-import { sectorOf } from '../portfoliorisk.js';
+import { sectorOf } from '../wealth/portfoliorisk.js';
 import { spend } from '../billing/credits.js';
 import { validSymbol } from '../trading/brokers.js';
 import * as D from '../alpaca/data.js';

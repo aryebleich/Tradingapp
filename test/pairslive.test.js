@@ -143,12 +143,12 @@ test('the engine on Paper: opens both legs, closes at the cutoff, and the kill s
   // Weekend: nothing happens.
   assert.ok((await E.runPair(row, nyAt('2026-11-28', 600))).idle);
   // Kill switch: the bot pauses and sends nothing.
-  await (await import('../src/risk.js')).setKill(me.id, true);
+  await (await import('../src/trading/risk.js')).setKill(me.id, true);
   const before = (await fills('SELECT COUNT(*) n FROM fills WHERE user_id = ?', me.id))[0].n;
   const k = await E.runPair(row, nyAt(day, 11 * 60)); assert.equal(k.paused, 'kill switch');
   assert.equal((await fills('SELECT COUNT(*) n FROM fills WHERE user_id = ?', me.id))[0].n, before);
   assert.equal((await one('SELECT status FROM live_pairs WHERE id = ?', bot.id)).status, 'paused');
-  await (await import('../src/risk.js')).setKill(me.id, false);
+  await (await import('../src/trading/risk.js')).setKill(me.id, false);
   void realLast; void run;
 });
 
@@ -156,7 +156,7 @@ test('risk limits block the opening: the max position and the risk-control order
   const { one } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
   assert.throws(() => E.cleanParams({ dollars: 9000, maxPositionUsd: 5000 }), /over your maximum position/);
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
-  const R = await import('../src/risk.js'); await R.saveRisk(me.id, { maxOrderUsd: 100 });
+  const R = await import('../src/trading/risk.js'); await R.saveRisk(me.id, { maxOrderUsd: 100 });
   const bot = (await u('/pairslive', { a: 'KO', b: 'PEP', dollars: 2000, historyMin: 100, barMin: 5, entryPct: 0.5, exitPct: 0.1, stopPct: 5 })).body;
   await u(`/pairslive/${bot.id}/start`, {});
   const day = '2026-11-25', t = nyAt(day, 11 * 60);

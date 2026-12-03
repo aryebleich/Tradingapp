@@ -1,8 +1,8 @@
-// Diversification (src/diversify.js): the score and its parts, fund overlap, correlation and the
+// Diversification (src/wealth/diversify.js): the score and its parts, fund overlap, correlation and the
 // suggestions with their previews (never orders).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { score, suggestions, overlaps, avgCorrelation, preview } from '../src/diversify.js';
+import { score, suggestions, overlaps, avgCorrelation, preview } from '../src/wealth/diversify.js';
 
 const h = (symbol, value, sector, region = 'United States', type = 'Stocks') => ({ symbol, value, sector, region, type });
 

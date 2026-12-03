@@ -3,7 +3,7 @@ import { one, all, run, now } from './db.js';
 import { nyTime, nextNyRun, extendedSession, stockSession, nextOpenAt, nextCloseAt } from './time.js';
 import { DEFAULT_GRACE_MIN, CLS_CUTOFF_BEFORE_CLOSE_MIN, OPG_CUTOFF_BEFORE_OPEN_MIN } from './trading/schedule-plan.js';
 import { runExtraJobs } from './jobs.js';
-import { shabbosBlock } from './values.js';
+import { shabbosBlock } from './wealth/values.js';
 import { placeOrder, getBars, lastPrice, snapshotEquity, accountSummary, syncAlpacaFills } from './trading/brokers.js';
 import { latestSignal } from './trading/engine.js';
 import { sendSms, sendEmail } from './notify.js';

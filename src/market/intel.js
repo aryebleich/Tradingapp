@@ -99,7 +99,7 @@ export async function darkPool(symbol, days = 25) {
 
 // ---------- whale wallets ----------
 export async function checkWhales(t = now()) {
-  const { walletAmount } = await import('../money.js'), { notifyUser } = await import('../notify-user.js');
+  const { walletAmount } = await import('../wealth/money.js'), { notifyUser } = await import('../notify-user.js');
   let n = 0;
   for (const w of await all('SELECT * FROM whale_wallets')) {
     const bal = await walletAmount(w.chain, w.address).catch(() => null); if (bal == null) continue;
@@ -147,7 +147,7 @@ export const intelRouter = (() => {
     if (chain === 'btc' ? !/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,90}$/.test(address) : !/^0x[a-fA-F0-9]{40}$/.test(address)) throw bad(`That is not a ${chain === 'btc' ? 'Bitcoin' : 'Ethereum'} address`);
     const threshold = Math.max(0.01, +b.threshold || (chain === 'btc' ? 100 : 1000));
     await run('INSERT OR IGNORE INTO whale_wallets (user_id, chain, address, label, threshold) VALUES (?,?,?,?,?)', req.user.id, chain, address, String(b.label || '').slice(0, 40) || null, threshold);
-    const { walletAmount } = await import('../money.js'); const bal = await walletAmount(chain, address).catch(() => null);
+    const { walletAmount } = await import('../wealth/money.js'); const bal = await walletAmount(chain, address).catch(() => null);
     if (bal != null) await run('UPDATE whale_wallets SET balance = ?, checked_at = ? WHERE user_id = ? AND chain = ? AND address = ?', bal, now(), req.user.id, chain, address);
     res.json({ ok: true, balance: bal });
   });

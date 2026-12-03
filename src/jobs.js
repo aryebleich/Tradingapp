@@ -4,15 +4,15 @@ import { accountSummary, placeOrder, lastPrice } from './trading/brokers.js';
 import { drain } from './trading/orderqueue.js';
 import { jobAllowed, setVolatility } from './core/reliability.js';
 import { snapshotMargins } from './trading/margin.js';
-import { runGuardian } from './risk.js';
+import { runGuardian } from './trading/risk.js';
 import { notifyUser } from './notify-user.js';
 import { runAgents } from './ai/ml.js';
 import { runScanners, runIntradayBots } from './market/scanner.js';
 import { runBaskets } from './trading/baskets.js';
 import { runIncomeBots } from './trading/options.js';
-import { runRoundups } from './roundup.js';
-import { runDrip, rebalanceReminders } from './wealth.js';
-import { monthlyBooksEmail } from './books.js';
+import { runRoundups } from './wealth/roundup.js';
+import { runDrip, rebalanceReminders } from './wealth/wealth.js';
+import { monthlyBooksEmail } from './wealth/books.js';
 
 const slot = (t, min) => Math.floor(t / (min * 60e3));
 // When a job may run, from the shared market calendar (no database): 'session' = the regular session
@@ -34,17 +34,17 @@ export const JOBS = [
   ['textApplyPurge', 360, async () => (await import('./textapply.js')).purgeOld()],
   // The public status page's checks.
   // Opt-in reminders before Shabbos and Yom Tov (the luach).
-  ['luach', 30, async t => (await import('./luach.js')).runLuachReminders(t)],
+  ['luach', 30, async t => (await import('./wealth/luach.js')).runLuachReminders(t)],
   // Add-ons: K-1 reminders, the weekly brief, tax autopilot.
   ['k1remind', 1440, async t => (await import('./trading/altlive.js')).k1Reminders(t)],
-  ['brief', 60, async t => (await import('./brief.js')).weeklyBriefs(t)],
-  ['taxpilot', 60, async t => (await import('./taxpilot.js')).weeklyScan(t)],
+  ['brief', 60, async t => (await import('./wealth/brief.js')).weeklyBriefs(t)],
+  ['taxpilot', 60, async t => (await import('./wealth/taxpilot.js')).weeklyScan(t)],
   // Market data sources: measure each one hourly so "fastest first" stays current.
   ['databench', 60, async () => (await import('./market/datasources.js')).benchmark('SPY')],
   // Paper limit / stop orders: fill the ones that reached their price.
   ['paperorders', 1, async t => (await import('./trading/paperorders.js')).runPaperOrders(t), 'extended24'],
   // Tax rates on automatic move to the new year's tables in January.
-  ['taxyear', 1440, async t => (await import('./taxrates.js')).yearlyUpdate(t)],
+  ['taxyear', 1440, async t => (await import('./wealth/taxrates.js')).yearlyUpdate(t)],
   ['status', 5, async t => (await import('./trust.js')).checkAll(t)],
   // Rules across accounts: check due rules on weekdays after 10:30 New York (approval needed).
   ['rules', 30, async t => (await import('./trading/rules.js')).runRules(t), 'tradingDay'],
@@ -60,7 +60,7 @@ export const JOBS = [
   ['statements', 60, async t => (await import('./extras.js')).runStatements(t)],
   // One app for all your money: bank balances, transactions and crypto wallets, every 6 hours.
   ['money', 360, async () => {
-    const { all, run, now } = await import('./db.js'); const M = await import('./money.js');
+    const { all, run, now } = await import('./db.js'); const M = await import('./wealth/money.js');
     let n = 0;
     for (const u of await all('SELECT DISTINCT user_id FROM money_items')) { await M.refreshAll(u.user_id); n++; }
     for (const w of await all('SELECT * FROM crypto_wallets')) { const a = await M.walletAmount(w.chain, w.address).catch(() => null); if (a != null) { await run('UPDATE crypto_wallets SET amount = ?, checked_at = ? WHERE id = ?', a, now(), w.id); n++; } }
@@ -85,7 +85,7 @@ export const JOBS = [
   ['scanners', 1, t => runScanners(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('./market/stock.js')).runValueAlerts()],
-  ['reminders', 15, async t => (await import('./income.js')).runReminders(t)],
+  ['reminders', 15, async t => (await import('./wealth/income.js')).runReminders(t)],
   // AI morning news picks: picks at 9:00, members at 9:35, stops and the close (New York time).
   ['newspicks', 5, async t => (await import('./market/newspicks.js')).tick(t), 'tradingDay'],
   // (Named ruleIntraday: it used to share the name 'intraday' with the intraday bots below, so the two

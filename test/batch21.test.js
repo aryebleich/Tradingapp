@@ -4,7 +4,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { technicals, rsi, earningsScore, leaders, callPrice, shortPaths, fundRows } from '../src/invest.js';
+import { technicals, rsi, earningsScore, leaders, callPrice, shortPaths, fundRows } from '../src/wealth/invest.js';
 import { buildBook, tradesFor, targets } from '../src/ai/aifunds.js';
 
 // A fake SEC: two companies on exchanges, one over the counter.

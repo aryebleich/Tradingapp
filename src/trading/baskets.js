@@ -14,7 +14,7 @@ import { cpu } from '../cpu.js';
 import { symbolsOf, UNIVERSES } from '../market/scanner.js';
 import { nyTime, stockSession } from '../time.js';
 import { isPaid } from './fees.js';
-import { killed } from '../risk.js';
+import { killed } from './risk.js';
 import { notifyUser } from '../notify-user.js';
 import * as B from '../alpaca/broker.js';
 

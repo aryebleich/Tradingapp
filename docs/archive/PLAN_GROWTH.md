@@ -6,20 +6,20 @@ Written as a product lead would before building. The benchmark is what Robinhood
 
 | Area | Already there | Where |
 |---|---|---|
-| Stock page | Stock & fund analyzer: price trend, P/E, P/B, P/S, net margin, growth (one year, SEC data), technicals (50/200-day, RSI), earnings vs expectations (Finnhub key) | `public/pages/invest.js` (analyze), `src/invest.js /analyze`, `src/market/fundamentals.js` |
-| Fundamentals | SEC XBRL frames (one year, all filers); company facts for a 5-year checklist | `src/market/fundamentals.js`, `src/wealth.js fundamentals()` |
+| Stock page | Stock & fund analyzer: price trend, P/E, P/B, P/S, net margin, growth (one year, SEC data), technicals (50/200-day, RSI), earnings vs expectations (Finnhub key) | `public/pages/invest.js` (analyze), `src/wealth/invest.js /analyze`, `src/market/fundamentals.js` |
+| Fundamentals | SEC XBRL frames (one year, all filers); company facts for a 5-year checklist | `src/market/fundamentals.js`, `src/wealth/wealth.js fundamentals()` |
 | Earnings | Analyst estimates, surprises and an earnings calendar with a Finnhub key; calendar page | `src/market/events.js`, `#/calendar`, `#/analyze/earnings` |
 | Technicals | Indicators and patterns, chart with drawing tools, AI explainer | `public/chart.js`, `public/indicators.js`, `src/market/ta.js`, `#/tradetools` |
 | Scanners | Rule and pattern scanners, saved and run on a schedule, alerts; a growth and value screen | `src/market/scanner.js`, `src/market/fundamentals.js screen()` |
 | Rates | Fed funds, Treasuries and mortgages from FRED; Fed news | `src/trading/instruments.js`, `#/invest/alpaca-tools` |
-| Dividends | Dividend reinvestment (DRIP), Alpaca corporate actions | `src/wealth.js runDrip()`, `#/wealth?tab=drip` |
+| Dividends | Dividend reinvestment (DRIP), Alpaca corporate actions | `src/wealth/wealth.js runDrip()`, `#/wealth?tab=drip` |
 | Passive | Index funds, S&P 500 plan, automated portfolios (robo), rules across accounts, long-term view, scheduled trades | `lowcost`, `sp500`, `robo`, `rules`, `longterm`, `schedule` |
 | Active | Scanner, watchlists, AI signals, journal, performance (time-weighted return) | `scanner`, `watchlists`, `aisignals`, `insights` |
 | Funds | Low-cost funds table (cost, kind, minimum), mutual funds tab | `#/wealth/lowcost`, `#/invest` |
 | Futures | Futures tab (contracts by group, paper) | `#/invest` |
-| Diversification | Sector and region split, warnings | `src/wealth.js diversification()` |
+| Diversification | Sector and region split, warnings | `src/wealth/wealth.js diversification()` |
 | AI long/short portfolios | Styles, risk levels, hedges, weekly book, paper automatic | `src/ai/aifunds.js`, `#/portfolios/aifunds` |
-| Intraday | Bots checked every 15 minutes or hourly; kill switch; risk limits | `src/market/scanner.js runIntradayBots()`, `src/risk.js` |
+| Intraday | Bots checked every 15 minutes or hourly; kill switch; risk limits | `src/market/scanner.js runIntradayBots()`, `src/trading/risk.js` |
 | News and AI | News with tone, StockTwits, AI brief, AI signals, news to trades | `src/market/sentiment.js`, `src/ai/aisignals.js`, `src/ai/aitools.js` |
 
 ## 2. What the data and the broker really allow

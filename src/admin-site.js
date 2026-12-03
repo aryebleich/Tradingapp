@@ -296,8 +296,8 @@ adminSiteRouter.get('/ad/:file', wrap(async (req, res) => {
 // ---------- AI & privacy: what AI crawlers may read, and what the assistant may send ----------
 // Test every AI provider that has a key, and show its exact answer or error.
 // AI P/L analysis on Home: on or off, and how often it refreshes on each plan.
-adminSiteRouter.get('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'), C = await import('./billing/credits.js'); res.json({ ...P.config(), defaults: P.DEFAULTS, cost: C.config().costs.pnlwhy }); }));
-adminSiteRouter.put('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'); const c = await P.saveConfig(req.body || {}); await audit(req.user.id, 'pnlwhy_settings', c, req.ip); res.json(c); }));
+adminSiteRouter.get('/pnlwhy', wrap(async (req, res) => { const P = await import('./wealth/pnlwhy.js'), C = await import('./billing/credits.js'); res.json({ ...P.config(), defaults: P.DEFAULTS, cost: C.config().costs.pnlwhy }); }));
+adminSiteRouter.put('/pnlwhy', wrap(async (req, res) => { const P = await import('./wealth/pnlwhy.js'); const c = await P.saveConfig(req.body || {}); await audit(req.user.id, 'pnlwhy_settings', c, req.ip); res.json(c); }));
 adminSiteRouter.post('/ai/test', wrap(async (req, res) => { const L = await import('./ai/llm.js'); res.json({ ...(await L.testProviders()), lastErrors: L.lastErrors }); }));
 adminSiteRouter.get('/ai', wrap(async (req, res) => {
   const A = await import('./ai/aiaccess.js'), L = await import('./ai/llm.js');

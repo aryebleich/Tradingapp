@@ -11,7 +11,7 @@ Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock
 const { app } = await import('../server.js');
 const { one, all, run } = await import('../src/db.js');
 const { assertVenue } = await import('../src/alpaca/trading.js');
-const R = await import('../src/retirement.js');
+const R = await import('../src/wealth/retirement.js');
 
 let server, base;
 const client = () => {

@@ -90,7 +90,7 @@ test('BUG-003: practice margin room is worked out inside the fill transaction (t
   assert.match(s, /const marginRoom = margin \? await roomIn\(t\.all, a\.cash\)/);
 });
 test('BUG-004: an early P/L refresh is charged only after the analysis succeeds', () => {
-  const s = read('src/pnlwhy.js');
+  const s = read('src/wealth/pnlwhy.js');
   assert.ok(s.indexOf("CR.spend(user, 'pnlwhy'") > s.indexOf('const data = await analyze(user, account);'));
   assert.ok(s.indexOf("throw CR.outOfCredits('pnlwhy')") < s.indexOf('const data = await analyze(user, account);'), 'too few credits is said before any work');
 });

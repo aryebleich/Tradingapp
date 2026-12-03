@@ -8,7 +8,7 @@ import { requireUser, rateLimit } from '../auth.js';
 import { lastPrice, accountSummary } from './brokers.js';
 import { tradingFor } from '../alpaca/connections.js';
 import { nyTime, stockSession } from '../time.js';
-import { killed, getRisk } from '../risk.js';
+import { killed, getRisk } from './risk.js';
 import { notifyUser } from '../notify-user.js';
 import * as D from '../alpaca/data.js';
 

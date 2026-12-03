@@ -3,12 +3,12 @@
 // move), the brokerage accounts, private investments, as one net worth, plus cash
 // flow (money in and out by month and where it went). Linking a bank is read-only too.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
-import { encrypt, tryDecrypt } from './core/crypto.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
+import { encrypt, tryDecrypt } from '../core/crypto.js';
 import { plaid, plaidEnabled } from './roundup.js';
-import { accountSummary, lastPrice } from './trading/brokers.js';
-import { accountsFor } from './ext/routes.js';
+import { accountSummary, lastPrice } from '../trading/brokers.js';
+import { accountsFor } from '../ext/routes.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);

@@ -11,7 +11,7 @@ import { snapshot } from './ta.js';
 import { detect, PATTERNS } from '../../public/patterns.js';
 import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
 import { isPaid } from '../trading/fees.js';
-import { killed } from '../risk.js';
+import { killed } from '../trading/risk.js';
 import { notifyUser } from '../notify-user.js';
 import * as D from '../alpaca/data.js';
 

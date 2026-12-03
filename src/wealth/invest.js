@@ -12,10 +12,10 @@
 // Everything here describes; it does not tell anyone what to buy (Brightolio is software, not an
 // investment adviser).
 import express from 'express';
-import { getBars, lastPrice, accountSummary } from './trading/brokers.js';
-import { requireUser } from './auth.js';
-import { profile, UNIVERSE } from './market/fundamentals.js';
-import { earnings, eventsEnabled } from './market/events.js';
+import { getBars, lastPrice, accountSummary } from '../trading/brokers.js';
+import { requireUser } from '../auth.js';
+import { profile, UNIVERSE } from '../market/fundamentals.js';
+import { earnings, eventsEnabled } from '../market/events.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
@@ -171,7 +171,7 @@ async function marginCenter(userId, account) {
   const s = await accountSummary(userId, account);
   let a = null;
   if (/^alpaca/.test(account)) {
-    try { const { requireTradingFor } = await import('./alpaca/connections.js'); a = await (await requireTradingFor(userId, account)).account(); } catch { a = null; }
+    try { const { requireTradingFor } = await import('../alpaca/connections.js'); a = await (await requireTradingFor(userId, account)).account(); } catch { a = null; }
   }
   const equity = s.equity, long = s.positions.filter(p => p.qty > 0).reduce((t, p) => t + p.value, 0), short = -s.positions.filter(p => p.qty < 0).reduce((t, p) => t + p.value, 0);
   const loan = Math.max(0, -s.cash), m = a ? +a.maintenance_margin : (long + short) * MARGIN_RULES.houseMaintenance;

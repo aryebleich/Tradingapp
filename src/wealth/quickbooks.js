@@ -6,12 +6,12 @@
 // "sandbox" while testing. Add PUBLIC_URL/oauth/quickbooks/callback as the app's redirect URI.
 import crypto from 'node:crypto';
 import express from 'express';
-import { audit, now } from './db.js';
-import { requireUser } from './auth.js';
-import { encrypt, tryDecrypt } from './core/crypto.js';
-import { getSetting, setSetting } from './settings.js';
+import { audit, now } from '../db.js';
+import { requireUser } from '../auth.js';
+import { encrypt, tryDecrypt } from '../core/crypto.js';
+import { getSetting, setSetting } from '../settings.js';
 import { booksFor } from './books.js';
-import { ACCOUNT_IDS } from './trading/brokers.js';
+import { ACCOUNT_IDS } from '../trading/brokers.js';
 
 const env = k => process.env[k] || '';
 export const qboReady = () => !!(env('QBO_CLIENT_ID') && env('QBO_CLIENT_SECRET'));

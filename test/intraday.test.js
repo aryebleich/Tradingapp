@@ -99,7 +99,7 @@ test('routes: free reads, Elite saves, real money needs Elite and the password; 
     const close = await runFor(u.id, cfg, forced, { t: nyAt('2026-11-23', 951) });
     assert.match(close.find(a => a.side === 'sell').reason, /before the close/);
   }
-  await (await import('../src/risk.js')).setKill(u.id, true);
+  await (await import('../src/trading/risk.js')).setKill(u.id, true);
   const k = await runFor(u.id, cfg, forced, { t: nyAt('2026-11-24', 600) });
   assert.ok(!k.some(a => a.side === 'buy'));
 });

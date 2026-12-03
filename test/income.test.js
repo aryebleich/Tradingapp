@@ -1,8 +1,8 @@
-// Dividends & income and passive investing (src/income.js): the 12-month forecast by month, the
+// Dividends & income and passive investing (src/wealth/income.js): the 12-month forecast by month, the
 // yearly dividend per share, the passive check of an account, the fee example and the routes.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { monthlyForecast, yearlyDps, passiveCheck, feeDrag, MIXES, NOTE } from '../src/income.js';
+import { monthlyForecast, yearlyDps, passiveCheck, feeDrag, MIXES, NOTE } from '../src/wealth/income.js';
 
 test('forecast: each payment of the last 12 months is expected again, in its month', () => {
   const pay = [{ symbol: 'KO', rate: 0.5, ex_date: '2026-03-01', payable_date: '2026-04-01' }, { symbol: 'KO', rate: 0.5, ex_date: '2026-09-01', payable_date: '2026-10-01' }, { symbol: 'XX', rate: 9, ex_date: '2026-05-01' }];
@@ -46,7 +46,7 @@ test('active desk: the session and the day-trade status', async () => {
 });
 
 test('reminders: only holdings, only the day before', async () => {
-  const { remindersDue } = await import('../src/income.js');
+  const { remindersDue } = await import('../src/wealth/income.js');
   const due = remindersDue(['KO', 'AAPL'], { exdivs: [{ symbol: 'KO', rate: 0.51, ex_date: '2026-11-24' }, { symbol: 'PEP', ex_date: '2026-11-24' }, { symbol: 'AAPL', ex_date: '2026-12-01' }], earnings: [{ symbol: 'AAPL', date: '2026-11-24', when: 'after the close' }] }, '2026-11-24');
   assert.deepEqual(due.map(d => d.kind + ':' + d.symbol), ['exdiv:KO', 'earnings:AAPL']);
   assert.match(due[0].text, /\$0\.51/);

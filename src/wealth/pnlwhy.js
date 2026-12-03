@@ -7,16 +7,16 @@
 // The owner runs it (Admin → AI & privacy → AI P/L analysis on Home): on or off, how often it
 // refreshes on each plan, and the credits for refreshing sooner.
 import express from 'express';
-import { one, run } from './db.js';
-import { requireUser } from './auth.js';
-import { siteGet, siteSet } from './site.js';
-import { aiPlanKey } from './ai/aiplans.js';
-import { evidence } from './ai/ai-evidence.js';
+import { one, run } from '../db.js';
+import { requireUser } from '../auth.js';
+import { siteGet, siteSet } from '../site.js';
+import { aiPlanKey } from '../ai/aiplans.js';
+import { evidence } from '../ai/ai-evidence.js';
 
 export const DEFAULTS = { on: true, every: { free: 1440, pro: 240, elite: 60, ultimate: 15 } };
 // The credits for an early refresh are set with the other credit prices (Admin → Money & fees → Credits).
 export const config = () => { const s = siteGet('pnlwhy', {}) || {}; return { on: s.on !== false, every: { ...DEFAULTS.every, ...(s.every || {}) } }; };
-const earlyCost = async () => (await import('./billing/credits.js')).config().costs.pnlwhy ?? 2;
+const earlyCost = async () => (await import('../billing/credits.js')).config().costs.pnlwhy ?? 2;
 export async function saveConfig(b = {}) {
   const c = config(), every = { ...c.every };
   for (const k of Object.keys(DEFAULTS.every)) if (b.every?.[k] != null) every[k] = Math.min(10080, Math.max(5, Math.round(+b.every[k]) || DEFAULTS.every[k]));
@@ -32,8 +32,8 @@ const SECTOR_ETF = { Technology: 'XLK', Communication: 'XLC', 'Consumer discreti
 
 // Positions of one account, or of every connected account ('all').
 export async function positionsOf(userId, account) {
-  const { accountSummary } = await import('./trading/brokers.js');
-  const ids = account === 'all' ? (await (await import('./ext/routes.js')).accountsFor(userId).catch(() => [])).filter(a => a.connected !== false).map(a => a.id) : [account || 'paper'];
+  const { accountSummary } = await import('../trading/brokers.js');
+  const ids = account === 'all' ? (await (await import('../ext/routes.js')).accountsFor(userId).catch(() => [])).filter(a => a.connected !== false).map(a => a.id) : [account || 'paper'];
   const rows = [];
   let equity = 0;
   for (const id of ids) {
@@ -116,7 +116,7 @@ const SCHEMA = { type: 'object', additionalProperties: false, required: ['headli
 
 // The full analysis for one user and account.
 export async function analyze(user, account) {
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   const { positions, equity } = await positionsOf(user.id, account);
   const at = Date.now();
   if (!positions.length) return { at, account, empty: true, headline: 'No open positions', summary: 'When you hold stocks, funds or crypto, this box explains what moved your profit or loss today.', factors: [], total: 0 };
@@ -152,7 +152,7 @@ export async function analyze(user, account) {
   const market = Object.fromEntries(['SPY', 'QQQ', 'IWM', 'TLT'].map(s => [s, snaps[s]?.changePct != null ? r2(snaps[s].changePct) : null]));
   const base = { at, account, total: a.total, equity, totalPct: equity ? r2(a.total / (equity - a.total) * 100) : null, market, attribution: { market: a.market, sectors: a.sectors, movers: a.movers }, news, holdings, marketNews };
   const plain = plainFactors(a, news);
-  const { llmEnabled, jsonCall, llmInfo } = await import('./ai/llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../ai/llm.js');
   if (llmEnabled()) {
     try {
       const out = await jsonCall({
@@ -178,7 +178,7 @@ export async function getAnalysis(user, account, { refresh = false } = {}) {
   if (row && !due && !refresh) return { ...JSON.parse(row.data), nextAt: row.at + every, everyMin: every / 60e3, cost: c.cost };
   // An early refresh is charged only once the analysis has worked (BUG-004): the balance is checked first, so a
   // member without the credits hears it before any work, and a failed analysis costs nothing.
-  const early = row && !due && refresh && c.cost > 0, CR = early ? await import('./billing/credits.js') : null;
+  const early = row && !due && refresh && c.cost > 0, CR = early ? await import('../billing/credits.js') : null;
   if (early && (await CR.balance(user)).total < c.cost) throw CR.outOfCredits('pnlwhy');
   const data = await analyze(user, account);
   if (early) { await CR.spend(user, 'pnlwhy', { memo: 'AI P/L analysis refreshed early' }); charged = c.cost; }

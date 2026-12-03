@@ -120,7 +120,7 @@ test('portfolio & risk: pretend holdings, concentration, scenarios', async () =>
   assert.equal((await user('/portfolio-risk?add=SPY:-5')).status, 400);
   assert.equal((await user('/portfolio-risk?add=$$$:100')).status, 400);
   assert.equal((await user('/portfolio-risk?account=nope')).status, 400);
-  const { concentration } = await import('../src/portfoliorisk.js');
+  const { concentration } = await import('../src/wealth/portfoliorisk.js');
   const c = concentration([{ symbol: 'A', value: 80 }, { symbol: 'B', value: 10 }, { symbol: 'C', value: 10 }], 100);
   assert.equal(c.top.symbol, 'A'); assert.ok(c.actsLike < 2); assert.match(c.warnings[0], /A is 80%/);
 });

@@ -56,7 +56,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 
 ## 10. Account types
 - **Existed:** `ACCOUNT_TYPES` (taxable, Traditional, Roth, Rollover, SEP IRA) as a per-account tax label in settings (`accountTax`).
-- **Built:** business account types (LLC, partnership, family office) with entity name and type (`accountEntity` setting), offered only where the connected broker supports them (`BROKER_SUPPORT` in `src/retirement.js`).
+- **Built:** business account types (LLC, partnership, family office) with entity name and type (`accountEntity` setting), offered only where the connected broker supports them (`BROKER_SUPPORT` in `src/wealth/retirement.js`).
 
 ### Broker support for account types (what Brightolio offers, per broker)
 | Broker | Taxable | IRA types | Business (LLC, partnership, family office) | Notes |

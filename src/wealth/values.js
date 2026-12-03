@@ -1,13 +1,13 @@
 // Values investing: screen stocks and portfolios against what the user prefers to avoid, with
 // presets (Jewish values, general ethical, or custom), a maaser calculator, and an option to
-// pause all trading on Shabbos and Yom Tov (src/zmanim.js). Screens use known lists of companies
+// pause all trading on Shabbos and Yom Tov (src/wealth/zmanim.js). Screens use known lists of companies
 // by business; anything not on a list is reported as "no flags found", never as approved.
 import express from 'express';
-import { audit, one } from './db.js';
-import { requireUser, requireAdmin } from './auth.js';
-import { accountSummary, ACCOUNT_IDS } from './trading/brokers.js';
-import { getSetting, setSetting } from './settings.js';
-import { siteGet, siteSet } from './site.js';
+import { audit, one } from '../db.js';
+import { requireUser, requireAdmin } from '../auth.js';
+import { accountSummary, ACCOUNT_IDS } from '../trading/brokers.js';
+import { getSetting, setSetting } from '../settings.js';
+import { siteGet, siteSet } from '../site.js';
 import { CITIES, shabbosAt, upcoming } from './zmanim.js';
 
 // Companies whose main business is in each category (well-known US listings).

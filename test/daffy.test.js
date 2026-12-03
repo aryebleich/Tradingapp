@@ -1,4 +1,4 @@
-// Daffy (src/daffy.js): the key is a secret in Admin → Keys under any DAFFY name (the username is not), it goes only in
+// Daffy (src/wealth/daffy.js): the key is a secret in Admin → Keys under any DAFFY name (the username is not), it goes only in
 // the X-Api-Key header to public.daffy.org and never into an error, reads are shaped for Admin → Giving, and a donation
 // is checked, switched off by default and confirmed before anything is sent. A fake fetch: nothing reaches Daffy.
 import test from 'node:test';
@@ -8,7 +8,7 @@ import { isSecret, describe as describeKey, CATALOG } from '../src/keys-catalog.
 
 const KEY = 'dfy_test_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123';
 process.env.DAFFY_API_KEY = KEY; process.env.DAFFY_USERNAME = 'brightolio-owner';
-const D = await import('../src/daffy.js');
+const D = await import('../src/wealth/daffy.js');
 
 const fake = routes => async (url, init) => {
   assert.ok(url.startsWith('https://public.daffy.org/v1/'), 'only Daffy\'s API');

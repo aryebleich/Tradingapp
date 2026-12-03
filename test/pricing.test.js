@@ -25,6 +25,6 @@ test('Free / Pro / Premium labels and the research & AI rows match the server ch
   const row = name => GROWTH_COMPARE.find(r => r[0] === name).slice(1);
   assert.equal(row('AI intraday trading')[0], 'Paper'); assert.equal(row('AI intraday trading')[1], 'Paper'); assert.match(row('AI intraday trading')[2], /real money/); // paper for everyone, real money Elite (PAPER-02, src/market/intraday.js)
   assert.match(row('AI morning picks')[0], /Paper/); assert.match(row('AI morning picks')[1], /Paper/); // paper for everyone (PAPER-02, src/market/newspicks.js)
-  assert.equal(row('Diversification suggestions with previews')[0], '1'); // free gets one (src/diversify.js)
+  assert.equal(row('Diversification suggestions with previews')[0], '1'); // free gets one (src/wealth/diversify.js)
   assert.ok(!GROWTH_COMPARE.flat().some(x => typeof x === 'string' && /guarantee|risk-free/i.test(x)));
 });

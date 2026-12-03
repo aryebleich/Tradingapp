@@ -7,7 +7,7 @@ import express from 'express';
 import { requireUser } from '../auth.js';
 import { accountSummary, ACCOUNT_IDS } from './brokers.js';
 import { getSetting } from '../settings.js';
-import { killed } from '../risk.js';
+import { killed } from './risk.js';
 import * as D from '../alpaca/data.js';
 import { nyTime, stockSession } from '../time.js';
 import { isTradingDay } from '../market/market-calendar.js';

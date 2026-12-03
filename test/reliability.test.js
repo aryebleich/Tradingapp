@@ -9,8 +9,8 @@ const { run } = await import('../src/db.js');
 const { verifyChain, scoreVenues, improvementBps } = await import('../src/trading/execution.js');
 const { anomaly, updateProfile } = await import('../src/security.js');
 const { forecast, stress } = await import('../src/trading/margin.js');
-const { riskStats, diversification } = await import('../src/longterm.js');
-const { volTier } = await import('../src/risk.js');
+const { riskStats, diversification } = await import('../src/wealth/longterm.js');
+const { volTier } = await import('../src/trading/risk.js');
 
 let srv; before(async () => { srv = await serve(); }); after(() => { R.forceLoad(null); srv.close(); });
 

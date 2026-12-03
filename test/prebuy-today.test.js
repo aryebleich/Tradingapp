@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const { whyToday } = await import('../src/pnlwhy.js');
+const { whyToday } = await import('../src/wealth/pnlwhy.js');
 const snap = (price, pct) => ({ price, changePct: pct, prevDailyBar: { c: price / (1 + pct / 100) } });
 
 test('why one stock moved today: its news when it moved on its own, the market when that was most of it', async () => {

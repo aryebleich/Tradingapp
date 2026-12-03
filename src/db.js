@@ -427,7 +427,7 @@ CREATE TABLE IF NOT EXISTS code_scripts (
   code TEXT NOT NULL,
   updated_at INTEGER NOT NULL
 );
--- Private markets and real estate (src/alts.js): the investment and its dated cash flows.
+-- Private markets and real estate (src/wealth/alts.js): the investment and its dated cash flows.
 CREATE TABLE IF NOT EXISTS alt_assets (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -449,7 +449,7 @@ CREATE TABLE IF NOT EXISTS alt_events (
   at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS alt_events_asset ON alt_events(asset_id);
--- One app for all your money (src/money.js): linked banks and cards (Plaid), their accounts and
+-- One app for all your money (src/wealth/money.js): linked banks and cards (Plaid), their accounts and
 -- transactions, and crypto wallets watched by address.
 CREATE TABLE IF NOT EXISTS money_items (
   id INTEGER PRIMARY KEY,

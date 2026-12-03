@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const { attribute, holdingLines } = await import('../src/pnlwhy.js');
+const { attribute, holdingLines } = await import('../src/wealth/pnlwhy.js');
 const snap = (price, pct) => ({ price, changePct: pct, prevDailyBar: { c: price / (1 + pct / 100) } });
 const a = attribute({
   positions: [{ symbol: 'AAPL', qty: 10, price: 101, value: 1010 }, { symbol: 'XOM', qty: 10, price: 110, value: 1100 }, { symbol: 'NVDA', qty: 5, price: 90, value: 450 }, { symbol: 'KO', qty: 10, price: 66, value: 660 }],
@@ -24,7 +24,7 @@ test('each holding: the market, its sector, or its own news, and "not known" whe
 });
 
 test('the analysis returns the lines and the market headlines, and Home shows them folded', () => {
-  const s = fs.readFileSync('src/pnlwhy.js', 'utf8');
+  const s = fs.readFileSync('src/wealth/pnlwhy.js', 'utf8');
   assert.match(s, /news, holdings, marketNews \};/);
   assert.match(s, /user: JSON\.stringify\(\{ holdings: holdings\.map/, 'the AI gets each holding\'s line too');
   const p = fs.readFileSync('public/pages/pnlwhy.js', 'utf8');

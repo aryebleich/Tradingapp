@@ -154,7 +154,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
   - DAFFY_USERNAME is your public Daffy name, shown as typed.
   - A Daffy key added by hand under any other DAFFY name (DAFFY, DAFFY_API, DAFFY_KEY…) is also a secret and can be tested. Before this, such a name was shown in full.
   - Names are kept as entered. No other key changes.
-- src/daffy.js, public.daffy.org/v1 with the X-Api-Key header:
+- src/wealth/daffy.js, public.daffy.org/v1 with the X-Api-Key header:
   - It reads the profile, fund balance, donations, contributions, gifts and charities (search and EIN).
   - The key goes only to Daffy and is removed from every error.
 - Admin → Giving (Owner: money):
@@ -279,13 +279,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, UX-01 part 2 (Phase 1): the overview before a buy says the category and why it moved today
 
 - The company card shown before every buy (Home's ticket and #/trade) now has a line under the description: the company's category (a pill linking to its list on #/categories) and "Today: moved -8.00%, more than the market and its sector explain. In the news: …", or "mostly with the market (S&P 500 +0.20%)", or that the reason isn't known.
-- src/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/market/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
+- src/wealth/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/market/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
 - test/prebuy-today.test.js. Checked: the card route answers with the category on the test server, and the error sweep on Home and #/trade at 390 px is clean.
 
 ## 2026-11-30: Claude, UX-01 part 1 (Phase 1, development): companies by category
 
 - #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/market/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
-- src/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
+- src/wealth/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
 - On a phone the first version (a table) stacked each company into a tall card; it is now one line per company, and the categories are pills with the chosen one filled. Checked with screenshots at 390 px and the error sweep.
 - test/categories.test.js; registry F-11 done, #/categories and categories.js listed; help text in guides.js.
 
@@ -300,7 +300,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-29: Claude, PNL-02: the Home AI box explains each holding's move
 
-- src/pnlwhy.js `holdingLines()`: one line per holding (biggest P&L first, up to 20): how it moved today and why, from the attribution that was already there (market × its beta, its sector's ETF, and what's left): "mostly with the market (S&P 500 +1.00%)", "mostly with Energy stocks", its own news headline with the source and link when the stock moved on its own, or plainly "no headline about it was found, so the reason isn't known". The parts add up to the holding's P&L.
+- src/wealth/pnlwhy.js `holdingLines()`: one line per holding (biggest P&L first, up to 20): how it moved today and why, from the attribution that was already there (market × its beta, its sector's ETF, and what's left): "mostly with the market (S&P 500 +1.00%)", "mostly with Energy stocks", its own news headline with the source and link when the stock moved on its own, or plainly "no headline about it was found, so the reason isn't known". The parts add up to the holding's P&L.
 - News is now fetched for every holding (up to 20), not only the six biggest movers, plus the day's general market headlines. The AI summary gets each holding's line and the market headlines too.
 - public/pages/pnlwhy.js: "Each holding (n)" and "The market today", folded under the factors, so the card's height and the disclosures below don't change until opened.
 - test/pnl-holdings.test.js. Page gate on Home: only the new line's figures were added (a +$100 holding at +10.00%); the baseline was re-measured with that note.
@@ -395,7 +395,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-29: Claude, BUG-004: an early P/L refresh is charged only after it works
 
-- src/pnlwhy.js: the early refresh of the Home P/L analysis took its credits before the analysis ran, so a failed analysis still cost credits. The balance is now checked first (too few credits says so before any work), and the credits are taken only after the analysis has worked. Of the audit's options ("charge only after success", "refund on failure", "keep as is"), this is the one that never takes a member's credits for nothing.
+- src/wealth/pnlwhy.js: the early refresh of the Home P/L analysis took its credits before the analysis ran, so a failed analysis still cost credits. The balance is now checked first (too few credits says so before any work), and the credits are taken only after the analysis has worked. Of the audit's options ("charge only after success", "refund on failure", "keep as is"), this is the one that never takes a member's credits for nothing.
 - test/bugfixes.test.js: BUG-004 is a real test now; test/batch23.test.js still checks that a working early refresh costs its 2 credits.
 
 ## 2026-11-29: Claude, BUG-005: options orders go through the app's order review
@@ -412,7 +412,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-28: Claude, JRN-01: the trade journal by hour, and a mood and plan per trade
 
-- src/insights.js: journal notes keep a mood (calm, confident, unsure, anxious, excited, FOMO, frustrated or tired) and a plan (entry, stop and target, up to 500 characters) next to the note and tags; an unknown mood is dropped. The stats add P/L by hour opened (New York), keep the weekdays in calendar order, and add a By mood table from the moods noted on closed trades. Migrations add journal_notes.mood and plan.
+- src/wealth/insights.js: journal notes keep a mood (calm, confident, unsure, anxious, excited, FOMO, frustrated or tired) and a plan (entry, stop and target, up to 500 characters) next to the note and tags; an unknown mood is dropped. The stats add P/L by hour opened (New York), keep the weekdays in calendar order, and add a By mood table from the moods noted on closed trades. Migrations add journal_notes.mood and plan.
 - public/pages/analytics.js: the Insights overview shows a By hour table under By weekday, with a note that a few trades say little. The Journal tab has a mood menu and a plan field on each trade, a By mood table, and says the notes are private. Yiddish added.
 - test/journal.test.js. Registry J-04 and J-08 done.
 
@@ -483,7 +483,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, AI-04, sources and confidence on AI answers
 
-- src/ai/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/ai/chat.js), stock summaries (src/market/stock.js), "Why your P/L moved" (src/pnlwhy.js) and the AI tools (src/ai/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
+- src/ai/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/ai/chat.js), stock summaries (src/market/stock.js), "Why your P/L moved" (src/wealth/pnlwhy.js) and the AI tools (src/ai/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
 - test/ai-evidence.test.js: confidence from the data used, rule-based answers never "high", only web links, no promise wording, and the routes return it.
 - Registry A-19 partial; the follow-up AI-04B (picks, signals, options strategist) is in the queue for Codex.
 

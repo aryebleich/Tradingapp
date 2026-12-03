@@ -7,7 +7,7 @@
 //   inventory  average cost, cost of goods sold, reorder alerts
 //   bank       categorising transactions by rules and matching them to the books
 // Estimates for running a small business; not tax, legal or accounting advice.
-import { federalTable } from '../taxrates.js';
+import { federalTable } from '../wealth/taxrates.js';
 
 export const r2 = x => Math.round((+x || 0) * 100) / 100;
 export const TYPES = ['asset', 'liability', 'equity', 'income', 'expense'];

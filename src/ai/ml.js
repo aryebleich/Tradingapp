@@ -10,7 +10,7 @@ import { getBars, accountSummary, placeOrder } from '../trading/brokers.js';
 import { sma, rsi, bollinger, macd, stdev } from '../market/ta.js';
 import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
 import { isPaid } from '../trading/fees.js';
-import { killed } from '../risk.js';
+import { killed } from '../trading/risk.js';
 import { notifyUser } from '../notify-user.js';
 
 export const FEATURES = {
