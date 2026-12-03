@@ -266,7 +266,7 @@ let EXTRAS = {};
 const TOOL_KEYS = ['goals', 'family', 'replay', 'coach', 'explain', 'autopsy', 'promises', 'crowd', 'shailos', 'statement'];
 const loadExtras = async () => { EXTRAS = (await api('/extras').catch(() => null))?.on || EXTRAS; };
 async function accounts(force) {
-  if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) ACCTS = { at: Date.now(), list: await api('/accounts').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) };
+  if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) { ACCTS = { at: Date.now(), list: await api('/accounts').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) }; if (typeof drawModeBtn === 'function') drawModeBtn(); }
   return ACCTS.list;
 }
 const acctLabel = a => (a.id === 'paper' ? 'Paper account' : `${a.name}${a.live ? ' (live)' : a.id === 'alpaca' ? '' : ' (test)'}`);
@@ -1219,9 +1219,13 @@ function modeSwitch() {
 // is there on every page without taking room in the menu.
 function drawModeBtn() {
   const b = $('#modeBtn'); if (!b) return;
-  const live = state.account !== 'paper';
-  b.innerHTML = `<i class="mdot ${live ? 'live' : ''}" aria-hidden="true"></i><span>${live ? 'Live' : 'Paper'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-  b.classList.toggle('live', live);
+  // Three states, said plainly (UX-02 trust): our paper account, a brokerage account with test money
+  // (a sandbox or broker paper account), and real money. Only real money is called "Live".
+  const broker = state.account !== 'paper', real = broker && !!(ACCTS?.list || []).find(a => a.id === state.account)?.live;
+  const text = real ? 'Live' : broker ? 'Test<span class="long"> money</span>' : 'Paper';
+  b.innerHTML = `<i class="mdot ${real ? 'live' : broker ? 'test' : ''}" aria-hidden="true"></i><span>${text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  b.classList.toggle('live', real);
+  b.title = real ? 'Live: orders use real money in your brokerage account' : broker ? 'Your brokerage account, with test money' : 'Paper: practice money';
   b.onclick = e => { e.stopPropagation(); toggleModePop(); };
 }
 function toggleModePop(force) {
@@ -1535,6 +1539,7 @@ async function homeBasic() {
     a, live: !!a.live, paper: state.account === 'paper', acct: state.account,
     pill: a.live ? '<span class="pill warn">LIVE MONEY</span>' : state.account === 'paper' ? '<span class="pill">Paper</span>' : '<span class="pill">Live account, test money</span>',
     n: nums(a), plTitle: 'Profit or loss since the account started',
+    priceInfo: a.priceInfo,
     positions: a.positions.map(p => ({ symbol: p.symbol, qty: p.qty, avg: p.avgPrice, price: p.price, value: p.value, day: p.dayPl ?? null, pl: p.pnl, plPct: p.avgPrice && p.qty ? p.pnl / Math.abs(p.avgPrice * p.qty) * 100 : null })),
     history, tick: async () => { const b = await api('/account?account=' + state.account).catch(() => null); return b && !b.error ? nums(b) : null; },
     alerts: [], side: '',
@@ -1552,6 +1557,7 @@ async function homeAlpaca(view) {
     a: { ...a, live: a.connection.live }, live: a.connection.live, paper: false, acct: 'alpaca',
     pill: a.connection.live ? '<span class="pill warn">LIVE MONEY</span>' : `<span class="pill">${a.connection.type === 'broker' ? 'Sandbox' : 'Paper'}</span>`,
     n: nums(a), plTitle: 'Unrealized profit or loss on what you hold now',
+    priceInfo: { source: 'Alpaca', label: 'Valued by your brokerage', at: Date.now() },
     positions: ps.map(p => ({ symbol: p.symbol, qty: p.qty, avg: p.avgEntry, price: p.price, value: p.marketValue, day: p.todayPl, pl: p.unrealizedPl, plPct: p.unrealizedPlPct })),
     history: async range => { const h = await A('/portfolio/history?period=' + range).catch(() => ({ points: [] })), pts = h.points || []; return { values: pts.map(p => p.equity), dates: pts.map(p => p.t), base: h.baseValue || pts[0]?.equity, time: ['1D', '1W'].includes(range) }; },
     tick: async () => { const b = await A('/account').catch(() => null); return b ? nums(b) : null; },
@@ -1625,6 +1631,7 @@ routes.dashboard = async (view, q) => {
   <div class="dash-main">
     <div class="dash-col">
       <div class="card dash-positions"><div class="dash-ch"><h2>Positions <span class="pill count" aria-label="${src.positions.length} open positions">${src.positions.length}</span></h2><a href="#/positions">All positions →</a></div><div id="posBox">${positionsTable(src.positions, n.equity, sort)}</div>
+        ${src.positions.length && src.priceInfo ? `<p class="mu small-print pos-src">Prices: ${src.priceInfo.source ? `${esc(src.priceInfo.source)} · ` : ''}${esc(src.priceInfo.label)} · as of ${new Date(src.priceInfo.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>` : ''}
         ${src.paper && src.positions.length && !localStorage.getItem('qp_seen_strategies') ? '<p class="empty dash-next"><b>Next step: try a ready-made strategy</b><a href="#/strategies">Open the strategy library</a></p>' : ''}</div>
       <div class="card dash-orders"><div class="dash-ch"><h2>Recent orders</h2><a href="#/orders">All orders →</a></div><div class="tablewrap" id="orders"><div class="skel" role="status" aria-label="Loading"><div></div><div></div><div></div><div class="w60"></div></div></div></div>
     </div>

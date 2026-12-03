@@ -122,6 +122,15 @@ export async function getBars(symbol, start, userId) {
   return v;
 }
 
+// Where the prices of an account's positions come from, so Home can say so next to them (UX-02 trust).
+// Paper positions are priced from the first market-data source in the owner's order; a brokerage
+// account's positions are priced by the brokerage itself.
+const BROKER_NAMES = { alpaca: 'Alpaca', schwab: 'Schwab', tastytrade: 'tastytrade', tradier: 'Tradier', tradestation: 'TradeStation', ibkr: 'Interactive Brokers' };
+export function priceInfo(account = 'paper', marketOpen = true) {
+  if (account !== 'paper') return { source: BROKER_NAMES[String(account).replace(/[-_].*$/, '')] || 'your brokerage', label: 'Valued by your brokerage', at: Date.now() };
+  const k = DS.plan('quote')[0];
+  return k ? { source: DS.PROVIDERS[k]?.name || k, label: DS.freshness(k, marketOpen).label, at: Date.now() } : { source: null, label: 'Last known price (no live source)', at: Date.now() };
+}
 export async function lastPrice(symbol, userId) {
   symbol = String(symbol || '').trim().toUpperCase();
   if (!validSymbol(symbol)) throw unknownSymbol(symbol);

@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | UX-02 | Claude | active | main | 2026-12-03 17:52 UTC | Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm). |
-| DEV-CYD | Codex | ready | ai/task-device | 2026-12-01 02:11 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
+| DEV-CYD | Codex | ready | ai/task-device | 2026-12-03 18:13 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 

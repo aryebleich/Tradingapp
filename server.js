@@ -20,7 +20,7 @@ import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/
 import * as auth from './src/auth.js';
 import crypto from 'node:crypto';
 import { warmupFor, compile, PRESETS } from './src/engine.js';
-import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, ACCOUNT_IDS } from './src/brokers.js';
+import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/brokers.js';
 import * as QC from './src/quantconnect.js';
 import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/fees.js';
 import { llmEnabled, llmInfo } from './src/llm.js';
@@ -1105,7 +1105,7 @@ api.get('/account', U, wrap(async (req, res) => {
     for (const p of s.positions) { const prev = snaps[p.symbol]?.prevDailyBar?.c; p.dayPl = prev && p.price ? +(p.qty * (p.price - prev)).toFixed(2) : null; }
   }
   // light=1 (the header's P&L chip): no history, which is the heavy part.
-  res.json({ ...s, history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
+  res.json({ ...s, priceInfo: priceInfo(a), history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {

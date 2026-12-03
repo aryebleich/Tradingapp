@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (dashboard: paper/live label, price source)
+
+- Header mode button: three plain states. "Paper" (our practice account, paper colour), "Test money" (a brokerage sandbox or broker paper account), "Live" (real money only, in the live colour). It said "Live" for any brokerage account, even test money, next to a badge saying "Test money". It redraws when the account list loads.
+- Home positions: a line under the table says where the prices come from and when ("Prices: Alpaca · Valued by your brokerage · as of 4:00 PM", or the paper account's data source and freshness, or "Last known price (no live source)"). Server: `priceInfo(account)` in src/brokers.js, returned by GET /api/account (no user input beyond the already-checked account id; the client escapes it).
+- Tests: test/price-info.test.js. npm test green, clean check, gate PASS (app/dashboard, app/trade, app/positions; the 768px header overflow found on the way is fixed). npm audit: no production advisories.
+
 ## 2026-12-03 · Claude · UX-02 (one design system; the home page) — taken over from Codex
 
 - src/design-tokens.js: the only token source (colours light/dark, public-page surfaces, type, leading, spacing, radii, shadows, widths, icon sizes, tap size, the gradient and focus ring). scripts/tokens.mjs (`npm run tokens`, `--check`) writes them into theme.css and site.css. The duplicate token blocks in styles.css, layout.css (html.lv2 overrides) and site.css (the "professional palette" override) are gone.
