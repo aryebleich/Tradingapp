@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "TREND-01",
-      "state": "active",
-      "updated": "2026-12-03 16:48",
-      "lastSha": null,
-      "next": "Working on TREND-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-03 16:57",
+      "lastSha": "058cb2c",
+      "next": "TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "TREND-01",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-03 16:48",
-        "task": "Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -456,6 +446,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TREND-01",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 16:57",
+        "task": "Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation."
+      },
       {
         "id": "ASSET-01",
         "state": "done",
@@ -896,6 +895,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 16:57 UTC",
+      "assistant": "Claude",
+      "task": "TREND-01",
+      "state": "done",
+      "last_sha": "058cb2c",
+      "changed": "Per-agent permissions for MCP tokens (read, paper, live) in src/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access",
+      "checks": "npm test 750 pass; clean check; browser at 1280 and 390",
+      "blockers": "None",
+      "next_action": "TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours"
+    },
+    {
       "at": "2026-12-03 16:40 UTC",
       "assistant": "Claude",
       "task": "DEPS",
@@ -993,17 +1003,6 @@
       "checks": "npm test 739 pass; full gate PASS in light and dark; all end-to-end checks passed",
       "blockers": "None",
       "next_action": "Watch the next task-branch run of release-gates.yml: with the gate sealed from SEC it should pass on GitHub; if it still differs, read the printed excerpt. Then UX-02 on Trade at 390 and 1280."
-    },
-    {
-      "at": "2026-11-30 20:42 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "last_sha": "d32b34c",
-      "changed": "Firmware 0.2.1: the home screen shows the owner's Daffy fund (available to give) when the server sends it; /device/v1/home adds giving only for an admin's device, read only. Main merged into ai/task-device; the gate baseline re-measured for the admin pages with the Devices tab.",
-      "checks": "npm test 747 pass on the branch; Unity logic tests pass; gate on the admin pages PASS",
-      "blockers": "Testing on the owner's board needs the board",
-      "next_action": "Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow)"
     }
   ]
 }
