@@ -5,7 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { technicals, rsi, earningsScore, leaders, callPrice, shortPaths, fundRows } from '../src/invest.js';
-import { buildBook, tradesFor, targets } from '../src/aifunds.js';
+import { buildBook, tradesFor, targets } from '../src/ai/aifunds.js';
 
 // A fake SEC: two companies on exchanges, one over the counter.
 const sec = http.createServer((req, res) => {
@@ -112,7 +112,7 @@ test('new leaders: strength that just moved into the top fifth near a high', () 
 });
 
 test('AI team: the best model per role, learning from grades, a plan run by the agents', async () => {
-  const { assign, score, parsePlan, gradeOf, runJob, learn } = await import('../src/aiteam.js');
+  const { assign, score, parsePlan, gradeOf, runJob, learn } = await import('../src/ai/aiteam.js');
   // With Claude and Groq keys, Claude leads coding and Yiddish; a pin wins while its key exists.
   let t = assign(['anthropic', 'groq'], {}, {});
   assert.equal(t.write.provider, 'anthropic'); assert.equal(t.yiddish.provider, 'anthropic');

@@ -661,7 +661,7 @@
         "suggested": "Codex",
         "claimedBy": "Claude",
         "updated": "2026-11-27 15:37",
-        "task": "Follow-up of AI-04 (registry A-19): add the evidence line (src/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08)."
+        "task": "Follow-up of AI-04 (registry A-19): add the evidence line (src/ai/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08)."
       },
       {
         "id": "LOOP-01",
@@ -956,7 +956,7 @@
       "task": "TREND-01",
       "state": "done",
       "last_sha": "058cb2c",
-      "changed": "Per-agent permissions for MCP tokens (read, paper, live) in src/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access",
+      "changed": "Per-agent permissions for MCP tokens (read, paper, live) in src/ai/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access",
       "checks": "npm test 750 pass; clean check; browser at 1280 and 390",
       "blockers": "None",
       "next_action": "TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours"

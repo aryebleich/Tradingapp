@@ -10,7 +10,7 @@ for (const k of ['ANTHROPIC_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROU
 
 const logs = []; const warn = console.warn.bind(console); console.warn = (...a) => { logs.push(a.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')); warn(...a); };
 const F = await import('../src/aichat/failure.js');
-const L = await import('../src/llm.js');
+const L = await import('../src/ai/llm.js');
 const R = await import('../src/ai/router.js');
 const { serve } = await import('./client.js');
 const S = await serve();
@@ -156,7 +156,7 @@ test('a provider that answers 401 gives the key reason through the streaming pat
   process.env.OPENAI_BASE_URL = `http://127.0.0.1:${srv.address().port}/v1`;
   process.env.OPENAI_MODEL = 'gpt-test-model';
   try {
-    const { openaiStream, providers } = await import('../src/llm.js');
+    const { openaiStream, providers } = await import('../src/ai/llm.js');
     const p = providers().find(x => x.id === 'openai');
     await assert.rejects(openaiStream(p, { system: 's', messages: [{ role: 'user', content: 'hi' }], onText: () => {}, maxTokens: 10, signal: AbortSignal.timeout(5000) }), e => {
       assert.equal(e.status, 401);

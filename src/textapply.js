@@ -124,7 +124,7 @@ async function aiRead({ b64, mime }) {
     return JSON.parse(res.content.find(b => b.type === 'text').text);
   }
   // OpenAI-compatible vision (Gemini, OpenRouter, a local model), only when the owner allows it.
-  const { provider, parseJson } = await import('./llm.js');
+  const { provider, parseJson } = await import('./ai/llm.js');
   const p = provider(); if (!p?.base) return null;
   const r = await fetch(`${p.base}/chat/completions`, {
     method: 'POST', signal: AbortSignal.timeout(60000),

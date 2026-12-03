@@ -38,7 +38,7 @@ export async function record(m) {
 
 // The AI's reply in the business's voice, from the owner's notes; never trades or gives advice.
 export async function draft(msg, history = []) {
-  const { llmEnabled, jsonCall } = await import('./llm.js');
+  const { llmEnabled, jsonCall } = await import('./ai/llm.js');
   if (!llmEnabled()) throw bad('Set up an AI provider in Admin → AI & privacy to get drafts', 503);
   const s = settings();
   const r = await jsonCall({

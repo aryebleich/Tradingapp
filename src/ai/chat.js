@@ -5,18 +5,18 @@
 // deploys a draft with a button. Practice (paper) orders are prepared by the assistant and sent
 // only when the user presses the button on the order card; it never places real-money orders.
 import express from 'express';
-import { trySpend } from './billing/credits.js';
+import { trySpend } from '../billing/credits.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
 import { llmEnabled, llmInfo, toolChat } from './llm.js';
-import { requireUser, rateLimit } from './auth.js';
-import { getBars, accountSummary } from './trading/brokers.js';
-import { backtest, warmupFor, compile } from './trading/engine.js';
+import { requireUser, rateLimit } from '../auth.js';
+import { getBars, accountSummary } from '../trading/brokers.js';
+import { backtest, warmupFor, compile } from '../trading/engine.js';
 import { heuristic } from './ai.js';
-import { snapshot } from './market/ta.js';
-import { researchTools } from './market/research.js';
-import { isPaid, AI_LIMITS } from './trading/fees.js';
-import * as D from './alpaca/data.js';
+import { snapshot } from '../market/ta.js';
+import { researchTools } from '../market/research.js';
+import { isPaid, AI_LIMITS } from '../trading/fees.js';
+import * as D from '../alpaca/data.js';
 import { tradingTools, aiTradingRouter } from './aitrading.js';
 import { withEvidence } from './ai-evidence.js';
 
@@ -70,7 +70,7 @@ export async function chat(user, history, { extraTools } = {}) {
   const ctx = { draft: null, order: null, used: [], sources: [], extraTools };
   // Ultimate, with real-money orders turned on: the assistant can prepare them too.
   const { liveSettings } = await import('./aitrading.js'), ls = await liveSettings(user).catch(() => null);
-  if (ls?.allowed && ls.enabled) { const { accountsFor } = await import('./ext/routes.js'); ctx.live = { ...ls, accounts: (await accountsFor(user.id)).filter(a => a.connected && a.live) }; }
+  if (ls?.allowed && ls.enabled) { const { accountsFor } = await import('../ext/routes.js'); ctx.live = { ...ls, accounts: (await accountsFor(user.id)).filter(a => a.connected && a.live) }; }
   const r = await toolChat({ system: SYSTEM, messages: history, defs: tools(user, ctx) });
   ctx.used = r.used; ctx.sources = r.sources;
   return { reply: r.text, ...out(ctx) };
@@ -107,7 +107,7 @@ export function chatRouter({ extraTools } = {}) {
     const history = (Array.isArray(req.body?.messages) ? req.body.messages : []).filter(m => m && m.content).slice(-20);
     if (!history.length || history.at(-1).role === 'assistant') throw Object.assign(new Error('Send a message'), { status: 400 });
     const extra = typeof extraTools === 'function' ? extraTools(req.user) : undefined;
-    // Every answer says what it was built on and how sure it is (src/ai-evidence.js, registry A-19).
+    // Every answer says what it was built on and how sure it is (src/ai/ai-evidence.js, registry A-19).
     const on = chatEnabled();
     res.json(withEvidence(on ? await chat(req.user, history, { extraTools: extra }) : await fallbackChat(req.user, history), { by: on ? 'ai' : 'rules' }));
   });

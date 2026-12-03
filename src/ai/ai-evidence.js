@@ -6,7 +6,7 @@
 //   low:    a general explanation, not based on current data, or from plain rules without an AI model.
 export const NOT_ADVICE = 'Information to help you decide, not investment advice. No AI or strategy can promise a profit.';
 
-// Tool names (src/chat.js, src/aitrading.js, src/mcp.js) → the data they read, in plain words.
+// Tool names (src/ai/chat.js, src/ai/aitrading.js, src/ai/mcp.js) → the data they read, in plain words.
 const DATA = {
   get_quote: 'Live quotes', quote: 'Live quotes', technical_snapshot: 'Daily prices and indicators', backtest_rules: 'Daily prices since 2016',
   my_portfolio: 'Your account holdings', my_positions: 'Your account holdings', my_orders: 'Your orders', buying_power: 'Your buying power',

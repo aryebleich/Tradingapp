@@ -36,7 +36,7 @@ after(() => {
 });
 
 test('when OpenAI is chosen and has a key, it is the provider in use, and the choice is reported', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   process.env.AI_PROVIDER = 'openai';
   assert.equal(L.activeId(), 'openai');
   assert.equal(L.provider()?.id, 'openai');
@@ -46,7 +46,7 @@ test('when OpenAI is chosen and has a key, it is the provider in use, and the ch
 });
 
 test('when the chosen OpenAI fails, the next provider with a key answers', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   process.env.AI_PROVIDER = 'openai';
   openaiFails = true; openaiHits = 0; customHits = 0;
   const out = await L.jsonCall({ system: 'Answer in JSON.', user: 'hi', schema: { type: 'object', properties: { answer: { type: 'string' } } } });
@@ -58,7 +58,7 @@ test('when the chosen OpenAI fails, the next provider with a key answers', async
 });
 
 test('when OpenAI works again, it answers first', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   process.env.AI_PROVIDER = 'openai';
   openaiFails = false; openaiHits = 0; customHits = 0;
   const out = await L.jsonCall({ system: 'Answer in JSON.', user: 'hi', schema: { type: 'object' } });
@@ -82,7 +82,7 @@ test('the router prefers the active provider where it fits the need, and still r
 });
 
 test('automatic keeps the free providers first, and ChatGPT is only one choice among them', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   delete process.env.AI_PROVIDER;
   const base = process.env.AI_BASE_URL; delete process.env.AI_BASE_URL; // a custom server is a separate, earlier choice
   process.env.GROQ_API_KEY = 'gsk_test_groq_key_000000000000';

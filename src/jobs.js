@@ -6,7 +6,7 @@ import { jobAllowed, setVolatility } from './core/reliability.js';
 import { snapshotMargins } from './trading/margin.js';
 import { runGuardian } from './risk.js';
 import { notifyUser } from './notify-user.js';
-import { runAgents } from './ml.js';
+import { runAgents } from './ai/ml.js';
 import { runScanners, runIntradayBots } from './market/scanner.js';
 import { runBaskets } from './trading/baskets.js';
 import { runIncomeBots } from './trading/options.js';
@@ -51,7 +51,7 @@ export const JOBS = [
   // Script alerts after the close (weekdays from 4:15 pm New York).
   ['scriptalerts', 30, async t => (await import('./scripts.js')).runScriptAlerts(t), 'tradingDay'],
   // Business: recurring invoices go out, once a day.
-  ['aifunds', 30, async t => (await import('./aifunds.js')).runAiFunds(t), 'tradingDay'],
+  ['aifunds', 30, async t => (await import('./ai/aifunds.js')).runAiFunds(t), 'tradingDay'],
   ['business', 1440, async t => (await import('./business/routes.js')).runBusiness(t)],
   // Equalize accounts at the market open (9:30 to 10:00 New York), for users who turned it on.
   ['equalize', 5, async t => (await import('./trading/equalize.js')).runEqualize(t), 'session'],
@@ -77,9 +77,9 @@ export const JOBS = [
   // AI bots check every minute whether their own interval has come round; AI signals are worked
   // out after the close (claimed every 30 minutes until done), signal trades are managed every 5
   // minutes in the session, and whale wallets are read every 6 hours.
-  ['aibots', 1, async t => (await import('./aibots.js')).runAiBots(t)],
-  ['aisignals', 30, async t => (await import('./aisignals.js')).runSignals(t)],
-  ['signaltrades', 5, async t => (await import('./aisignals.js')).runSignalTrades(t), 'session'],
+  ['aibots', 1, async t => (await import('./ai/aibots.js')).runAiBots(t)],
+  ['aisignals', 30, async t => (await import('./ai/aisignals.js')).runSignals(t)],
+  ['signaltrades', 5, async t => (await import('./ai/aisignals.js')).runSignalTrades(t), 'session'],
   ['whales', 360, async t => (await import('./market/intel.js')).checkWhales(t)],
   // Scanners and intraday bots check every minute whether their own interval has come round.
   ['scanners', 1, t => runScanners(t)],

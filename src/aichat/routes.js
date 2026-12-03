@@ -4,7 +4,7 @@
 // Replies stream as server-sent events over the POST response: start, thinking, text, done, error.
 import * as R from '../ai/router.js';
 import { answerWithFallback, failureInfo, startPing } from './failure.js';
-import { noteProviderError, noteProviderOk } from '../llm.js';
+import { noteProviderError, noteProviderOk } from '../ai/llm.js';
 import express from 'express';
 import { rateLimit } from '../auth.js';
 import { one, all, run, now, audit, tx } from '../db.js';
@@ -251,16 +251,16 @@ aiChatRouter.post('/conversations/:id/messages', route(async (req, res) => {
   await streamInto(req, res, conv, req.body?.model || conv.model);
 }));
 // "Run in background" (long questions): OpenAI works on it and the answer arrives through its webhook
-// (src/openai-webhook.js), so no connection is held open. The reply shows a waiting note until then.
+// (src/ai/openai-webhook.js), so no connection is held open. The reply shows a waiting note until then.
 async function backgroundInto(req, res, conv) {
   const c = E.config();
   if (!rateLimit(`aichat:${req.user.id}`, c.messagesPerMinute, 60e3)) throw E.bad('You are sending messages too quickly. Please wait a minute.', 429, 'rate_limited');
   const msgs = history(await E.messages(conv.id, { withThinking: false }), c.historyMessages);
   addHandoff(msgs);
   if (!msgs.length || msgs.at(-1).role !== 'user') throw E.bad('Nothing to answer.');
-  const L = await import('../llm.js');
+  const L = await import('../ai/llm.js');
   if (!L.providers().some(p => p.id === 'openai')) throw E.bad('Background answers use ChatGPT (OpenAI). Add its key in Admin → Keys.', 400, 'no_model');
-  const OJ = await import('../openai-jobs.js');
+  const OJ = await import('../ai/openai-jobs.js');
   const t0 = now(), note = 'Working on it in the background. This answer appears here when OpenAI finishes (usually a few minutes). You can leave this page.';
   const aid = Number((await run("INSERT INTO ai_chat_messages (conversation_id, role, content, status, model, input_tokens, output_tokens, created_at, updated_at, route_reason) VALUES (?, 'assistant', ?, 'background', 'openai', 0, 0, ?, ?, ?)", conv.id, note, t0, t0, 'Background answer (ChatGPT)')).lastInsertRowid);
   await run('UPDATE ai_chat_conversations SET model = ?, updated_at = ? WHERE id = ?', 'openai', t0, conv.id);

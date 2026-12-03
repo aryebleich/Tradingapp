@@ -4,14 +4,14 @@
 // automatically on the practice account, and only after the user approves them on a real account.
 // It is not a pooled fund: nobody else's money is in it, and it is the user's own choice of rules.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
-import { getBars, lastPrice, accountSummary, placeOrder, ACCOUNT_IDS } from './trading/brokers.js';
-import { UNIVERSE } from './market/fundamentals.js';
-import { leaders } from './invest.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
+import { getBars, lastPrice, accountSummary, placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
+import { UNIVERSE } from '../market/fundamentals.js';
+import { leaders } from '../invest.js';
 import { llmEnabled, jsonCall } from './llm.js';
-import { nyTime } from './time.js';
-import { stepUpGuard } from './security.js';
+import { nyTime } from '../time.js';
+import { stepUpGuard } from '../security.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r2 = (x, d = 2) => +(+x || 0).toFixed(d);
@@ -80,7 +80,7 @@ export function multiBook(risk, series, opts = {}) {
 // The option hedge for a long book worth longValue: SPY puts (or a put spread), 1 to 2 months out.
 export async function hedgePlan(hedge, risk, longValue, userId) {
   if (hedge === 'etf' || !(longValue > 0)) return null;
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   if (!D.dataEnabled()) return { hedge, note: 'Option prices need market data.' };
   const spot = await lastPrice('SPY', userId).catch(() => null); if (!spot) return { hedge, note: 'No SPY price right now.' };
   const ch = await D.optionChain('SPY', { type: 'put' }).catch(() => null);
@@ -158,7 +158,7 @@ export async function runFund(f, { force = false } = {}) {
   f = parse(f);
   const acct = await accountSummary(f.user_id, f.account);
   // Shorts only where margin is switched on (and approved by the brokerage).
-  const canShort = await (await import('./trading/shortdesk.js')).marginOn(f.user_id, f.account);
+  const canShort = await (await import('../trading/shortdesk.js')).marginOn(f.user_id, f.account);
   const series = await seriesFor(f.style, f.user_id);
   const hedge = HEDGES[f.hedge] ? f.hedge : 'etf';
   const book = capWeights(buildBook(f.style, f.risk, series, { canShort, hedge }), f.max_weight || MAX_WEIGHT);
@@ -232,7 +232,7 @@ export const aiFundsRouter = (() => {
   r.post('/:id/approve', stepUpGuard, async (req, res) => {
     const f = parse(await mine(req)); if (!f.pending) throw bad('Nothing is waiting');
     const done = [], held = { ...f.held };
-    for (const t of f.pending.trades) { if (t.option) { try { const { requireTradingFor } = await import('./alpaca/connections.js'); await (await requireTradingFor(req.user.id, f.account)).placeOrder({ symbol: t.symbol, qty: String(t.qty), side: t.side, type: 'limit', limit_price: (+t.limit).toFixed(2), time_in_force: 'day', position_intent: t.intent }); done.push({ ...t, ok: true }); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } continue; }
+    for (const t of f.pending.trades) { if (t.option) { try { const { requireTradingFor } = await import('../alpaca/connections.js'); await (await requireTradingFor(req.user.id, f.account)).placeOrder({ symbol: t.symbol, qty: String(t.qty), side: t.side, type: 'limit', limit_price: (+t.limit).toFixed(2), time_in_force: 'day', position_intent: t.intent }); done.push({ ...t, ok: true }); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } continue; }
       try { await placeOrder(req.user.id, f.account, { symbol: t.symbol, side: t.side, qty: t.qty, allowShort: t.short }, 'aifund'); done.push({ ...t, ok: true }); held[t.symbol] = +((held[t.symbol] || 0) + (t.side === 'buy' ? t.qty : -t.qty)).toFixed(4); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } }
     await run('UPDATE ai_funds SET book = ?, held = ?, pending = NULL WHERE id = ?', JSON.stringify(f.pending.book), JSON.stringify(held), f.id);
     await audit(req.user.id, 'aifund_approved', { id: f.id, trades: done.length }, req.ip);

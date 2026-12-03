@@ -81,7 +81,7 @@ export function registerHotline(app, { twilioOk, twiml }) {
   const menuText = (e, o) => `Main menu, ${ENVS[e]}. Press 1 for account info. 2 for positions. 3 for the market clock. 4 to place a trade. 5 to cancel open orders. 6 to close all positions.${o.ai ? ' 7 to ask the assistant.' : ''}${o.yiddish ? ` 8 for ${lang() === 'yi' ? 'English' : 'Yiddish'}.` : ''} 9 to switch to ${ENVS[e === 'paper' ? 'live' : 'paper']}. 0 to hang up.`;
   const menu = (e, lead = '') => { const o = { ...settings(), ai: aiOn() }; return gather(`/twilio/voice/menu${q({ e })}`, `${lead ? lead + ' ' : ''}${menuText(e, o)}`) + bye('Goodbye.'); };
   let aiOn = () => false;
-  import('./assistant.js').then(m => { aiOn = m.aiEnabled; }).catch(() => {});
+  import('./ai/assistant.js').then(m => { aiOn = m.aiEnabled; }).catch(() => {});
 
   // Who may use which menus.
   const access = u => (isPaid(u) ? 'full' : settings().freePaper ? 'paper' : null);
@@ -277,7 +277,7 @@ export function registerHotline(app, { twilioOk, twiml }) {
     if (!text) return twiml(res, menu(e));
     let reply = 'Sorry, I did not get that.';
     try {
-      const { interpret, toCommand } = await import('./assistant.js');
+      const { interpret, toCommand } = await import('./ai/assistant.js');
       const r = await interpret(u, text), cmd = toCommand(r);
       if (cmd && /^(BUY|SELL|DCA|CANCEL|PAUSE)\b/.test(normalize(cmd))) reply = 'To trade, press 4 from the main menu. Every trade needs your PIN.';
       else if (cmd && KNOWN.includes(normalize(cmd).split(' ')[0])) reply = await handleCommand(u, cmd + (e === 'live' ? ' LIVE' : ''));

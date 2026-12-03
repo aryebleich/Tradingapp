@@ -114,7 +114,7 @@ export function ruleDraft(prompt) {
 }
 export async function aiBuild(prompt, userId) {
   if (!String(prompt || '').trim()) throw bad('Describe your idea first');
-  const { llmEnabled, jsonCall } = await import('../llm.js');
+  const { llmEnabled, jsonCall } = await import('../ai/llm.js');
   let draft, by = 'rules';
   if (llmEnabled()) {
     try { draft = await jsonCall({ system: SYSTEM, user: String(prompt).slice(0, 2000), maxTokens: 2500 }); by = 'ai'; }

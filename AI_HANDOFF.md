@@ -121,7 +121,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | FIX-01 | done | 1 | Codex | Claude | 2026-11-28 13:43 | The page gate's homepage FAQ answers at 1440 px are sometimes read as "no longer visible" (seen twice, passes on rerun). Done when the gate waits for the FAQ to settle and three runs in a row pass. See docs/FEATURE_REGISTRY.md. |
 | FEAT-02 | done | 10 | Claude | Claude | 2026-11-27 23:48 | Insider Form 4 tracker (S-11 + I-04), from docs/research/insider-congressional.md: market buys list, cluster filter, per-symbol strip, EDGAR links, lag and not-advice copy, Plus alerts optional. Done when pages and tests are on main and registry rows are updated. |
 | SCAN-01 | done | 5 | Claude | Claude | 2026-11-27 18:47 | Phase 2, scanners (registry S-02, S-03). Premarket and after-hours scanners: gappers and volume from 4:00 New York time and after the close, each figure labelled real time or delayed. Done when both scanners are on #/scanner with tests and the rows are updated. See docs/FEATURE_REGISTRY.md. |
-| AI-04B | done | 2 | Codex | Claude | 2026-11-27 15:37 | Follow-up of AI-04 (registry A-19): add the evidence line (src/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08). |
+| AI-04B | done | 2 | Codex | Claude | 2026-11-27 15:37 | Follow-up of AI-04 (registry A-19): add the evidence line (src/ai/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08). |
 | LOOP-01 | done | 0 | Claude | Claude | 2026-11-27 15:28 | The loop without the owner: GitHub settings checked, the owner-approved gate removed, Owner later, the Unfinished tasks overview, batch pull requests. Done in 5271077. |
 | PRICE-01 | done | 0 | Claude | Claude | 2026-11-27 15:28 | Prices only from Admin → Prices (currency, effective date, history) and the Stripe live switch; no price in the code. |
 | REV-03 | done | 4 | Claude | Claude | 2026-11-27 13:46 | Phase A. Honest trial-end notices: in-app 3 days and 1 day before a trial ends, with the price and a one-tap cancel; no countdowns. Done when tests cover the timing, the copy and the opt-out, and real email is sent only with the user's comms opt-in. |
@@ -209,7 +209,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-12-03 16:57 UTC · Claude · TREND-01 · done
 - **Last SHA:** 058cb2c
-- **Changed:** Per-agent permissions for MCP tokens (read, paper, live) in src/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access
+- **Changed:** Per-agent permissions for MCP tokens (read, paper, live) in src/ai/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access
 - **Checks:** npm test 750 pass; clean check; browser at 1280 and 390
 - **Blockers:** None
 - **Next action:** TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours
@@ -405,7 +405,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-29 18:22 UTC · Claude · ASK-01 · done
 - **Last SHA:** c420541
-- **Changed:** Admin → AI team → Ask AI; src/ai-requests.js + src/ai-requests-file.js; ai/requests.md; .github/workflows/ai-requests.yml + scripts/ai-requests.mjs (hourly, CRON_SECRET, statuses back to Admin); AGENTS.md step 1 and the web prompts read ai/requests.md; registry SEC-19
+- **Changed:** Admin → AI team → Ask AI; src/ai/ai-requests.js + src/ai/ai-requests-file.js; ai/requests.md; .github/workflows/ai-requests.yml + scripts/ai-requests.mjs (hourly, CRON_SECRET, statuses back to Admin); AGENTS.md step 1 and the web prompts read ai/requests.md; registry SEC-19
 - **Checks:** npm test 687 pass; clean-check; gate admin-agents PASS; error sweep clean; YAML parse and bash -n on the workflow (no actionlint here). GitHub push protection caught a fake Stripe-style key in a test; replaced with a neutral string before it was pushed
 - **Blockers:** The workflow needs CRON_SECRET in the repository secrets (it is already used by other workflows)
 - **Next action:** README-02: the private README's Active work section and the ranked Admin setup list, built from the board
@@ -559,7 +559,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 00:31 UTC · Claude · APP-02 · done
 - **Last SHA:** 447c3c1
-- **Changed:** Web Push (src/webpush.js), Settings → Notifications, offline app page and watchlists (public/sw.js), install guide for iPhone, Windows and Mac; also AI-04: the evidence line on AI answers (src/ai-evidence.js); test databases now deleted after each run
+- **Changed:** Web Push (src/webpush.js), Settings → Notifications, offline app page and watchlists (public/sw.js), install guide for iPhone, Windows and Mac; also AI-04: the evidence line on AI answers (src/ai/ai-evidence.js); test databases now deleted after each run
 - **Checks:** npm test 646 pass; clean check; registry and status checks; page gate on Settings, the Apps page and Plans & billing; the full e2e run was still going at hand-off
 - **Blockers:** none for code; owner items OWN-04, OWN-06, OWN-07
 - **Next action:** Codex: AI-04B (the evidence line on picks, signals and the options strategist); Claude: DATA-01 or CHART-01 next.
@@ -615,7 +615,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 15:41 UTC · Claude · TEAM-01 · done
 - **Last SHA:** cd63970
-- **Changed:** AGENTS.md, CLAUDE.md, AI_HANDOFF.md, ai/status.json and ai/prompts/, scripts/ai-status.mjs, ai-loop.mjs and ai-grok.mjs, src/ai-loop.js, Grok in src/llm.js, Admin AI team Work status, ai-loop.yml, ai-status.yml, the review gate in release-gates.yml, tests
+- **Changed:** AGENTS.md, CLAUDE.md, AI_HANDOFF.md, ai/status.json and ai/prompts/, scripts/ai-status.mjs, ai-loop.mjs and ai-grok.mjs, src/ai/ai-loop.js, Grok in src/ai/llm.js, Admin AI team Work status, ai-loop.yml, ai-status.yml, the review gate in release-gates.yml, tests
 - **Checks:** npm test 606 (3 known TODO); actionlint clean
 - **Blockers:** none; automatic runs need the owner's keys and caps (OWN-05)
 - **Next action:** Claude: take REV-01 (Plans and billing with credits). Codex: take REV-02. Grok: idle; RES-01 and RES-02 are done.
@@ -623,7 +623,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 ### 2026-11-26 15:37 UTC · Grok · RES-02 · done
 - **Last SHA:** 144eb75 (research) / 3b3cf0a (.env.example)
 - **Changed:** docs/research/ai-picks-review.md — honesty review of AI morning picks (NOT_ADVICE, loss-inclusive record, paper-first, real-money gates). Recommendations: always-visible not-advice, track-record strip, methodology blurb. Also documented XAI_API_KEY / AI providers in .env.example.
-- **Checks:** Research + docs only. Grok provider already present in src/llm.js.
+- **Checks:** Research + docs only. Grok provider already present in src/ai/llm.js.
 - **Blockers:** none. Owner still needs OWN-05 (XAI_API_KEY + raise Grok monthly cap) for live Grok use.
 - **Next action:** Claude: finish TEAM-01, then use RES-01 pricing note for REV-01 and RES-02 findings for any AI-picks UI polish. Codex: take REV-02.
 

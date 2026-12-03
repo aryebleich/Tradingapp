@@ -56,7 +56,7 @@ export const plainResearchRouter = (() => {
     const s = sym(req.params.symbol), form = req.query.form === '10-Q' ? '10-Q' : '10-K';
     const f = await filing(s, form).catch(e => { throw bad(e.message, 404); });
     const base = { symbol: s, company: f.company, form, filed: f.filed, period: f.period, url: f.url, excerpts: { business: f.business.slice(0, 900), riskFactors: f.riskFactors.slice(0, 900), mdna: f.mdna.slice(0, 900) } };
-    const { llmEnabled, jsonCall } = await import('../llm.js');
+    const { llmEnabled, jsonCall } = await import('../ai/llm.js');
     if (!llmEnabled()) return res.json({ ...base, summary: null, note: 'AI summaries are off on this server; here are the opening lines of each section.' });
     await spend(req.user, 'filing', { memo: s });
     const summary = await jsonCall({
@@ -78,7 +78,7 @@ export const plainResearchRouter = (() => {
     if (!validSymbol(s) && !/^[A-Z0-9]{2,10}\/[A-Z]{3,4}$/.test(s)) throw bad('Type a symbol, e.g. AAPL');
     if (!D.dataEnabled()) return res.json({ symbol: s, items: [], unavailable: true, message: 'News needs a market-data connection (an Alpaca account or the server\'s Alpaca data key).' });
     const items = (await D.news({ symbols: s, limit: 15 }).catch(() => [])).map((n, i) => ({ n: i + 1, headline: n.headline, summary: n.summary || '', source: n.source, url: n.url, at: n.created_at }));
-    const { llmEnabled, jsonCall } = await import('../llm.js');
+    const { llmEnabled, jsonCall } = await import('../ai/llm.js');
     let summary = null;
     if (items.length && llmEnabled() && req.query.summary !== '0') {
       summary = await jsonCall({

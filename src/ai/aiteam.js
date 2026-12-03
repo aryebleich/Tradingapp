@@ -17,9 +17,9 @@
 // each grade from the Reviewer and each thumbs up or down from the owner moves that model's score
 // for that role. The best-scoring model with a key gets the role; the owner can pin one instead.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser, requireAdmin } from './auth.js';
-import { siteGet, siteSet } from './site.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser, requireAdmin } from '../auth.js';
+import { siteGet, siteSet } from '../site.js';
 import { providers, textWith } from './llm.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });

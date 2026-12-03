@@ -6,13 +6,13 @@
 //     spikes, sell when RSI goes above 70, stop loss 5%"), the AI (or the built-in parser) turns
 //     them into rules, they are backtested on years of daily prices, then run as a bot.
 // The plan sets how many bots run at once, how often they check and whether they may use real
-// accounts (src/aiplans.js). Every order goes through placeOrder, so risk controls always apply.
+// accounts (src/ai/aiplans.js). Every order goes through placeOrder, so risk controls always apply.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
 import { aiLimits, upgrade, useQuota } from './aiplans.js';
-import { rsiSeries, smaSeries } from './rotation/indicators.js';
-import { session } from './trading/desk.js';
+import { rsiSeries, smaSeries } from '../rotation/indicators.js';
+import { session } from '../trading/desk.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const KINDS = { dca: 'Dollar-cost averaging', grid: 'Grid', scalp: 'Scalping', rule: 'Plain-English rules' };
@@ -214,12 +214,12 @@ export function checkConfig(kind, cfg = {}) {
 
 // ---------- the running bots ----------
 async function priceHistory(symbol, userId, years = 3) {
-  const { getBars } = await import('./trading/brokers.js');
+  const { getBars } = await import('../trading/brokers.js');
   const start = new Date(Date.now() - Math.max(2, years) * 365 * 864e5).toISOString().slice(0, 10);
   const b = await getBars(symbol, start, userId);
   let vol = null;
   try {
-    const D = await import('./alpaca/data.js');
+    const D = await import('../alpaca/data.js');
     if (D.dataEnabled()) { const r = (await D.bars([symbol], { timeframe: '1Day', start: new Date(Date.parse(b.dates[0])).toISOString(), limit: 10000 }))?.[symbol]; if (r?.length === b.closes.length) vol = r.map(x => x.v); }
   } catch {}
   return { closes: b.closes, dates: b.dates, vol };
@@ -281,9 +281,9 @@ export async function stepBot(b, deps, t = now()) {
 
 // Every minute: bots whose own interval has come round (never more often than the plan allows).
 export async function runAiBots(t = now(), deps) {
-  deps ||= await import('./trading/brokers.js');
+  deps ||= await import('../trading/brokers.js');
   const due = await all('SELECT * FROM ai_bots WHERE active = 1 AND (last_run IS NULL OR last_run + every_min * 60000 <= ?)', t + 1000);
-  const { nyTime } = await import('./time.js'), sess = session(t), mins = nyTime(t).minutes;
+  const { nyTime } = await import('../time.js'), sess = session(t), mins = nyTime(t).minutes;
   let ran = 0;
   for (const b of due) {
     // Stock bots wait for the session (their turn is kept, not used up); plain-English rules read
@@ -294,7 +294,7 @@ export async function runAiBots(t = now(), deps) {
     let result;
     try { result = await stepBot(b, deps, t); } catch (e) { result = 'error: ' + e.message.slice(0, 200); }
     await run('UPDATE ai_bots SET last_result = ? WHERE id = ?', `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC · ${result}`, b.id);
-    if (/^(bought|sold)/.test(result)) { const { notifyUser } = await import('./notify-user.js'); await notifyUser(b.user_id, `AI bot "${b.name}" ${result} ${b.symbol}`).catch(() => {}); }
+    if (/^(bought|sold)/.test(result)) { const { notifyUser } = await import('../notify-user.js'); await notifyUser(b.user_id, `AI bot "${b.name}" ${result} ${b.symbol}`).catch(() => {}); }
     ran++;
   }
   return ran;
@@ -358,7 +358,7 @@ export const aiBotsRouter = (() => {
   r.delete('/:id', async (req, res) => { const b = await mine(req, req.params.id); await run('DELETE FROM ai_bots WHERE id = ?', b.id); res.json({ ok: true }); });
   // Marketplace: bots people shared (name, rules and description; never their account or results).
   r.get('/market', async (req, res) => {
-    const { publicName } = await import('./core/crypto.js');
+    const { publicName } = await import('../core/crypto.js');
     const rows = await all('SELECT b.id, b.user_id, b.kind, b.name, b.symbol, b.config, b.description, b.copies FROM ai_bots b WHERE b.shared = 1 ORDER BY b.copies DESC, b.id DESC LIMIT 100');
     // Authors appear by their public nickname only.
     res.json({ items: rows.map(({ user_id, ...i }) => ({ ...i, config: JSON.parse(i.config), author: publicName(user_id), mine: user_id === req.user.id })), canCopy: aiLimits(req.user).marketplaceCopy });

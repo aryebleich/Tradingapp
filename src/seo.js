@@ -171,12 +171,12 @@ export function seoAdminRouter({ onChange } = {}) {
   const r = express.Router();
   r.use(requireUser, requireAdmin);
   r.get('/', async (req, res) => {
-    const AI = await import('./aiaccess.js'), ai = AI.settings();
+    const AI = await import('./ai/aiaccess.js'), ai = AI.settings();
     res.json({ settings: { ...settings(), indexnowKey: await indexnowKey() }, base: base(), pages: PAGES, audit: await auditSite(settings(), ai), ai: { search: ai.search, aiSearch: ai.aiSearch !== false, llmsOn: ai.llmsOn, llms: ai.llms } });
   });
   r.put('/', async (req, res) => {
     const b = req.body || {}, out = await saveSettings(b);
-    if ('aiSearch' in b || 'llmsOn' in b || 'llms' in b || 'search' in b) await (await import('./aiaccess.js')).saveSettings({ ...('aiSearch' in b ? { aiSearch: b.aiSearch } : {}), ...('llmsOn' in b ? { llmsOn: b.llmsOn } : {}), ...('llms' in b ? { llms: b.llms } : {}), ...('search' in b ? { search: b.search } : {}) });
+    if ('aiSearch' in b || 'llmsOn' in b || 'llms' in b || 'search' in b) await (await import('./ai/aiaccess.js')).saveSettings({ ...('aiSearch' in b ? { aiSearch: b.aiSearch } : {}), ...('llmsOn' in b ? { llmsOn: b.llmsOn } : {}), ...('llms' in b ? { llms: b.llms } : {}), ...('search' in b ? { search: b.search } : {}) });
     onChange?.();
     await auditLog(req.user.id, 'seo_settings', { pages: Object.keys(b.pages || {}), verification: { google: !!out.google, bing: !!out.bing } }, req.ip);
     res.json({ ok: true });

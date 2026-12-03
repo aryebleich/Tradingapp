@@ -13,7 +13,7 @@ Claude, 2026-12-03. Where retail trading apps are going, what Brightolio already
 - AI bots and signals, with approve-each-trade;
 - Agents & API (#/developers/agenthub), and paper trading by default.
 
-**Done (TREND-01, 2026-12-03):** Brightolio was already an MCP server (src/mcp.js, POST /mcp) with tokens that can be revoked and orders checked against each member's boundaries and approvals. TREND-01 added permissions per agent:
+**Done (TREND-01, 2026-12-03):** Brightolio was already an MCP server (src/ai/mcp.js, POST /mcp) with tokens that can be revoked and orders checked against each member's boundaries and approvals. TREND-01 added permissions per agent:
 - read, practice orders (paper) and real money (live);
 - new tokens get read and paper; real money is a separate, unticked choice and still goes through the boundaries, the plan and the approval step;
 - an agent sees only the tools it may use, and a call without the permission is refused with the reason.

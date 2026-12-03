@@ -15,7 +15,7 @@
 import express from 'express';
 import { requireUser } from '../auth.js';
 import { getSetting, setSetting } from '../settings.js';
-import { aiLimits, useQuota } from '../aiplans.js';
+import { aiLimits, useQuota } from '../ai/aiplans.js';
 
 const r2 = x => Math.round((+x || 0) * 100) / 100;
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
@@ -228,7 +228,7 @@ const THESIS = { type: 'object', additionalProperties: false, required: ['verdic
   verdict: { type: 'string', enum: ['strong short setup', 'moderate short setup', 'weak short setup', 'avoid shorting'] }, summary: { type: 'string' },
   bearCase: { type: 'array', items: { type: 'string' } }, bullCase: { type: 'array', items: { type: 'string' } }, catalysts: { type: 'array', items: { type: 'string' } }, coverWhen: { type: 'array', items: { type: 'string' } } } };
 export async function aiThesis(user, a) {
-  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../ai/llm.js');
   const D = await import('../alpaca/data.js');
   const news = D.dataEnabled() ? (await D.news({ symbols: [a.symbol], limit: 8 }).catch(() => [])).map(n => ({ headline: n.headline, source: n.source, at: n.created_at })) : [];
   if (!llmEnabled()) {
@@ -250,7 +250,7 @@ const COVER = { type: 'object', additionalProperties: false, required: ['overvie
   positions: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['symbol', 'action', 'why'], properties: { symbol: { type: 'string' }, action: { type: 'string', enum: ['hold', 'tighten stop', 'cover part', 'cover all'] }, why: { type: 'string' }, stop: { type: 'number' } } } } } };
 export async function aiCoverPlan(user, mon) {
   if (!mon.shorts.length) return { overview: 'No open shorts in this account.', positions: [] };
-  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../ai/llm.js');
   if (!llmEnabled()) return { overview: 'Plain rules: cover when the stop is hit or squeeze risk turns high; take part off at the first cover level.', positions: mon.shorts.map(p => ({ symbol: p.symbol, action: p.stop && p.price >= p.stop ? 'cover all' : p.squeezeLevel === 'high' ? 'cover part' : p.pnlPct > 15 ? 'tighten stop' : 'hold', why: p.squeezeLevel === 'high' ? `Squeeze risk is high: ${p.squeezeWhy.join(', ')}.` : p.pnlPct > 15 ? `Up ${p.pnlPct}% on the short: protect the gain.` : 'Within the plan.', stop: p.stop })), engine: null };
   await useQuota(user, 'shortai', aiLimits(user).shortAi, 'day', 'AI short analysis');
   const out = await jsonCall({ system: 'You review a trader\'s open short positions and suggest, for each, hold / tighten stop / cover part / cover all, with one plain reason from the data and a stop level. Only the data given; this is education, not advice.', user: JSON.stringify(mon), schema: COVER, maxTokens: 1500 });

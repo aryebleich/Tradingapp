@@ -1,8 +1,8 @@
-// AI long/short portfolios, the growth additions (src/aifunds.js): the cap on each position, the
+// AI long/short portfolios, the growth additions (src/ai/aifunds.js): the cap on each position, the
 // largest fall from a high, the hypothetical backtest and its honest labels.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { capWeights, maxDrawdown, backtest, buildBook, MAX_WEIGHT, FEES, RISKS } from '../src/aifunds.js';
+import { capWeights, maxDrawdown, backtest, buildBook, MAX_WEIGHT, FEES, RISKS } from '../src/ai/aifunds.js';
 
 test('no position above the cap; the rest of the book is untouched', () => {
   const b = capWeights([{ symbol: 'A', weight: 0.6, why: 'strong' }, { symbol: 'B', weight: 0.1 }, { symbol: 'C', weight: -0.4 }], 0.25);

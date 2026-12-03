@@ -18,9 +18,9 @@ Written as a product lead would before building. The benchmark is what Robinhood
 | Funds | Low-cost funds table (cost, kind, minimum), mutual funds tab | `#/wealth/lowcost`, `#/invest` |
 | Futures | Futures tab (contracts by group, paper) | `#/invest` |
 | Diversification | Sector and region split, warnings | `src/wealth.js diversification()` |
-| AI long/short portfolios | Styles, risk levels, hedges, weekly book, paper automatic | `src/aifunds.js`, `#/portfolios/aifunds` |
+| AI long/short portfolios | Styles, risk levels, hedges, weekly book, paper automatic | `src/ai/aifunds.js`, `#/portfolios/aifunds` |
 | Intraday | Bots checked every 15 minutes or hourly; kill switch; risk limits | `src/market/scanner.js runIntradayBots()`, `src/risk.js` |
-| News and AI | News with tone, StockTwits, AI brief, AI signals, news to trades | `src/market/sentiment.js`, `src/aisignals.js`, `src/aitools.js` |
+| News and AI | News with tone, StockTwits, AI brief, AI signals, news to trades | `src/market/sentiment.js`, `src/ai/aisignals.js`, `src/ai/aitools.js` |
 
 ## 2. What the data and the broker really allow
 

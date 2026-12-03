@@ -73,7 +73,7 @@ export async function writeBrief(user, { force = false, t = now() } = {}) {
   if (have && !force) return parse(have);
   const d = await gather(user, t);
   let text = plainBrief(d), byAi = false;
-  const { llmEnabled, jsonCall } = await import('./llm.js');
+  const { llmEnabled, jsonCall } = await import('./ai/llm.js');
   if (llmEnabled()) {
     try {
       text = await jsonCall({

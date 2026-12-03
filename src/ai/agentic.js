@@ -1,18 +1,18 @@
 // Agentic AI execution: AI agents the user connects (Claude, ChatGPT, Cursor, Codex or their own,
-// through the MCP server in src/mcp.js) can scan the market, read order books and news, and draft
+// through the MCP server in src/ai/mcp.js) can scan the market, read order books and news, and draft
 // or submit orders. Every order goes through the user's own boundaries first:
 //   - per account: off, ask me (each order waits for the user's approval), or automatic;
 //   - the largest order, the most per day (dollars and orders), allowed and blocked symbols,
 //     short selling and extended hours;
 //   - the plan: practice orders on every plan, real-money orders with approval on Pro, automatic
-//     real-money orders and extended hours on Elite and Ultimate (src/aiplans.js);
+//     real-money orders and extended hours on Elite and Ultimate (src/ai/aiplans.js);
 //   - then the account's own risk controls and kill switch (placeOrder → checkOrder), as always.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
-import { nyTime } from './time.js';
-import { session } from './trading/desk.js';
+import { nyTime } from '../time.js';
+import { session } from '../trading/desk.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const DEFAULTS = { accounts: { paper: 'auto' }, maxOrderUsd: 1000, maxDailyUsd: 5000, maxOrdersPerDay: 20, symbols: [], blocked: [], allowShort: false, extendedHours: false };
@@ -144,7 +144,7 @@ export async function decide(user, id, approve, deps) {
 
 // Market scan for agents: change, RSI and trend over a universe (up to 60 symbols).
 export async function scan(userId, { universe = 'mega', sort = 'change1d', limit = 20 } = {}) {
-  const { symbolsOf, loadBars } = await import('./market/scanner.js'), { rsiSeries, smaSeries } = await import('./rotation/indicators.js');
+  const { symbolsOf, loadBars } = await import('../market/scanner.js'), { rsiSeries, smaSeries } = await import('../rotation/indicators.js');
   const syms = symbolsOf(universe), bars = await loadBars(userId, syms, '1Day');
   const rows = [];
   for (const s of syms) {
@@ -162,10 +162,10 @@ export async function orderBook(userId, symbol, deps) {
   symbol = String(symbol || '').toUpperCase();
   const price = await deps.lastPrice(symbol, userId).catch(() => null);
   if (symbol.includes('/')) {
-    const D = await import('./alpaca/data.js');
+    const D = await import('../alpaca/data.js');
     if (D.dataEnabled()) { const b = await D.orderbook(symbol).catch(() => null); if (b) return { ...b, price, depth: true }; }
   }
-  const { quoteAt } = await import('./trading/execution.js');
+  const { quoteAt } = await import('../trading/execution.js');
   const q = await quoteAt(symbol, price).catch(() => null);
   return { symbol, price, bid: q?.bid ?? null, ask: q?.ask ?? null, spread: q?.bid && q?.ask ? +(q.ask - q.bid).toFixed(4) : null, depth: false, note: q?.bid ? 'Best bid and ask (top of the book).' : 'No live quote feed: last price only.' };
 }

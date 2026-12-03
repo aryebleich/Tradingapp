@@ -34,7 +34,7 @@ const free = id => ({ id, name: FREE[id].name, base: env(id.toUpperCase() + '_BA
 // ---------- Grok (xAI) ----------
 // Billed per use through XAI_API_KEY (Admin → Keys), OpenAI-compatible at https://api.x.ai/v1. The model
 // comes from XAI_MODEL (default below). Like every per-use assistant it is off until its monthly cap
-// is raised in Admin → AI team → Work status (src/ai-loop.js), so a key alone never costs money.
+// is raised in Admin → AI team → Work status (src/ai/ai-loop.js), so a key alone never costs money.
 export const XAI = { id: 'xai', name: 'Grok (xAI)', base: 'https://api.x.ai/v1', key: 'XAI_API_KEY', model: 'grok-4-latest' };
 export const xaiProvider = () => (env(XAI.key) && grokAllowed() ? { id: 'xai', name: XAI.name, base: (env('XAI_BASE_URL') || XAI.base).replace(/\/$/, ''), apiKey: env(XAI.key), model: env('XAI_MODEL') || XAI.model, paid: true } : null);
 // ---------- ChatGPT (OpenAI) ----------

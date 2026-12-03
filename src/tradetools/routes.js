@@ -56,7 +56,7 @@ toolsRouter.get('/heatmap', ...tool('heatmap', async (req, res) => {
 // ---------- AI explainers ----------
 const SYSTEM = 'You explain financial data in plain language for a general audience. You never recommend, suggest or rank trades or securities, never say what to buy, sell or hold, never predict prices or returns, and never promise results. Use only the facts given; if something is not in the facts, say you do not know. Reply as JSON: {"explanation": string (at most 120 words), "keyPoints": [up to 4 short strings]}.';
 async function aiExplain(facts, question, { mayUseAccount = true } = {}) {
-  const L = await import('../llm.js');
+  const L = await import('../ai/llm.js');
   if (!L.llmEnabled() || !mayUseAccount) return null;
   const out = await L.jsonCall({ system: SYSTEM, user: `Facts (JSON): ${JSON.stringify(facts)}\nQuestion: ${String(question || 'Explain these figures.').slice(0, 500)}` });
   return out?.explanation ? { text: String(out.explanation).slice(0, 1500), keyPoints: (Array.isArray(out.keyPoints) ? out.keyPoints : []).map(String).slice(0, 4), model: L.llmInfo()?.model } : null;
@@ -64,7 +64,7 @@ async function aiExplain(facts, question, { mayUseAccount = true } = {}) {
 toolsRouter.post('/ai/portfolio', ...tool('portfolio', async (req, res) => {
   const c = M.concentration(req.body?.holdings);
   const facts = { holdings: c.count, largest: c.largest, top3Pct: c.top3, top5Pct: c.top5, hhi: c.hhi, effectiveHoldings: c.effectiveN, sectors: c.sectors.slice(0, 6) };
-  const { mayShareAccount } = await import('../aiaccess.js'), L = await import('../llm.js');
+  const { mayShareAccount } = await import('../ai/aiaccess.js'), L = await import('../ai/llm.js');
   const allowed = mayShareAccount(L.provider?.()); // Admin → AI & privacy: account figures reach an AI only if allowed
   const r = await G.runGuarded({
     tool: 'portfolio', userId: req.user.id, question: req.body?.question || '', facts, count,

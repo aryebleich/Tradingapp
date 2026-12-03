@@ -18,7 +18,7 @@ import { verifySecret, verifyTotp, randomToken } from './core/crypto.js';
 import { getSetting, setSetting } from './settings.js';
 import { setKill } from './risk.js';
 import { notifyUser } from './notify-user.js';
-import { llmEnabled, toolChat } from './llm.js';
+import { llmEnabled, toolChat } from './ai/llm.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const b64 = buf => Buffer.from(buf).toString('base64url');

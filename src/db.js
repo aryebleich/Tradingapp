@@ -498,12 +498,12 @@ CREATE TABLE IF NOT EXISTS rules (
   created_at INTEGER NOT NULL
 );
 -- Saved Brightolio Scripts and their daily alerts (src/scripts.js).
--- Admin → AI team (src/aiteam.js): jobs worked on by the manager and its agents.
+-- Admin → AI team (src/ai/aiteam.js): jobs worked on by the manager and its agents.
 CREATE TABLE IF NOT EXISTS ai_team_jobs (
   id INTEGER PRIMARY KEY, job TEXT NOT NULL, status TEXT NOT NULL, plan TEXT, messages TEXT, result TEXT,
   created_by INTEGER, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
 );
--- AI long/short portfolios (src/aifunds.js): a book of longs and shorts rebuilt every week.
+-- AI long/short portfolios (src/ai/aifunds.js): a book of longs and shorts rebuilt every week.
 CREATE TABLE IF NOT EXISTS ai_funds (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1042,7 +1042,7 @@ const MIGRATIONS = [
   'ALTER TABLE ai_chat_messages ADD COLUMN route_reason TEXT', // why the router picked this model (src/ai/router.js)
   'ALTER TABLE ai_chat_messages ADD COLUMN error TEXT', // why a reply failed, shown when the conversation is reopened (no key, no message text)
   'CREATE TABLE IF NOT EXISTS ai_chat_thinking (message_id INTEGER PRIMARY KEY REFERENCES ai_chat_messages(id) ON DELETE CASCADE, content TEXT NOT NULL, duration_ms INTEGER)',
-  // OpenAI webhooks (src/openai-webhook.js): each event id is handled once; background jobs wait for their event.
+  // OpenAI webhooks (src/ai/openai-webhook.js): each event id is handled once; background jobs wait for their event.
   'CREATE TABLE IF NOT EXISTS openai_events (id TEXT PRIMARY KEY, type TEXT NOT NULL, status TEXT NOT NULL, error TEXT, received_at INTEGER NOT NULL, done_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS openai_jobs (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, openai_id TEXT NOT NULL, status TEXT NOT NULL, owner_id INTEGER, conversation_id TEXT, message_id INTEGER, result TEXT, error TEXT, notify INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS openai_jobs_openai ON openai_jobs (openai_id)',

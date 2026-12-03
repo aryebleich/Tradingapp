@@ -18,7 +18,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 | 11 | REST API for developers | Built |
 
 ## 1. AI strategy builder in plain English
-- **Existed:** `src/aibots.js` turns plain English into single-symbol bot rules (`parseRules`, `parseWithAi`) and backtests them; `src/llm.js` (`jsonCall`) with provider fallback.
+- **Existed:** `src/ai/aibots.js` turns plain English into single-symbol bot rules (`parseRules`, `parseWithAi`) and backtests them; `src/ai/llm.js` (`jsonCall`) with provider fallback.
 - **Missing:** output in the visual editor's format (a weighted portfolio with explicit rules), validation of symbols, weights and rules, an automatic backtest before saving, the AI label.
 - **Plan / built:** `aiBuild` in `src/trading/playbooks.js` asks the AI for a Playbook JSON (`SYSTEM` prompt); without an AI provider a plain reading of the words (`ruleDraft`) is used and says so. The result is checked by `checkPlaybook` (every problem listed), symbols are checked by loading price history (unknown tickers are rejected), and it is backtested before it can be saved (`POST /api/playbooks` with `aiGenerated` backtests again). Labelled "AI-generated. Not investment advice".
 
@@ -67,7 +67,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 | Other connected brokerages | Yes | Label only, when the user's own account at that broker is an IRA | No | The type labels an account the user already holds; Brightolio does not open it. |
 
 ## 11. REST API for developers
-- **Existed:** personal tokens for AI agents (`api_tokens`, `src/mcp.js`).
+- **Existed:** personal tokens for AI agents (`api_tokens`, `src/ai/mcp.js`).
 - **Built:** `/api/v1` with personal API keys created in Settings → Developer API (hashed, scopes `read` (default), `write`, `trade`; per-key rate limit; revocation). Playbooks (list, create, update, backtest, deploy, pause), history, previews, accounts. Orders go through the same `placeOrder` path and guards; real-money actions are refused over the API (the website's step-up is required). OpenAPI spec at `/openapi.json`, docs at `/developers`.
 
 ## Final status (2026-11-17)

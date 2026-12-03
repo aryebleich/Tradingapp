@@ -20,7 +20,7 @@ import { isPaid } from '../trading/fees.js';
 import { stepUpGuard } from '../security.js';
 import { notifyUser } from '../notify-user.js';
 import { pdtAllowed } from '../trading/pdt.js';
-import { evidence } from '../ai-evidence.js';
+import { evidence } from '../ai/ai-evidence.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

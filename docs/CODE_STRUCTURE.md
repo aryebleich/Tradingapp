@@ -43,4 +43,5 @@ Rules:
 | billing | moved |
 | trading (33 modules), core: crypto, reliability | moved |
 | market (31 modules; profiles to trading) | moved |
-| ai, wealth, messaging, admin, core | moving next, one commit each |
+| ai (23 modules; lessons to trading) | moved |
+| wealth, messaging, admin, core | moving next, one commit each |

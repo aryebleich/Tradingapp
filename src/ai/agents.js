@@ -7,8 +7,8 @@
 // write, Contents read and Pull requests read) and, for the agent itself, the repository secret
 // CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY.
 import express from 'express';
-import { requireUser, requireAdmin, rateLimit } from './auth.js';
-import { audit } from './db.js';
+import { requireUser, requireAdmin, rateLimit } from '../auth.js';
+import { audit } from '../db.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const API = () => (process.env.GITHUB_API_URL || 'https://api.github.com').replace(/\/$/, '');

@@ -47,9 +47,9 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-03 · Claude · TREND-01 (permissions per connected AI agent)
 
-- src/mcp.js: each MCP token now has permissions: read, paper (practice orders) and live (real-money orders). New tokens default to read + paper; a token needs at least one. tools/list shows only the tools a token may use; tools/call checks the permission before running (submit_order needs paper or live depending on its account) and refuses with the reason. Tokens made before this change (scopes NULL) keep their full access, so no connected agent breaks.
+- src/ai/mcp.js: each MCP token now has permissions: read, paper (practice orders) and live (real-money orders). New tokens default to read + paper; a token needs at least one. tools/list shows only the tools a token may use; tools/call checks the permission before running (submit_order needs paper or live depending on its account) and refuses with the reason. Tokens made before this change (scopes NULL) keep their full access, so no connected agent breaks.
 - Agents & API page (public/pages/aitrade.js): three checkboxes when creating a token (real money unticked) and a Permissions column.
-- Security: the check runs before any tool, batch requests included; live orders still pass the boundaries, plan and approval in src/agentic.js. Tokens stay hashed (sha256) and revoking cuts the agent off at the next request.
+- Security: the check runs before any tool, batch requests included; live orders still pass the boundaries, plan and approval in src/ai/agentic.js. Tokens stay hashed (sha256) and revoking cuts the agent off at the next request.
 - Tests: test/mcp-scopes.test.js (scope helpers; read-only token cannot order; default token can practise but not trade real money; old tokens keep access; revoking one agent leaves the others). 750 pass. Browser check at 1280 and 390.
 
 ## 2026-12-03 · Claude · Dependabot #83 (@simplewebauthn/server 13.3.3 → 14.1.0)
@@ -60,7 +60,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-03 · Claude · Dependabot #82 (@anthropic-ai/sdk 0.99.0 → 1.14.0)
 
-- Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/llm.js, src/aichat/engine.js, src/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
+- Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/ai/llm.js, src/aichat/engine.js, src/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
 - Checks: 747 tests pass, the clean check passes, npm audit (production) finds 0; a client built from 1.14 has messages.create, messages.stream and beta.messages.create, and its typed errors still work.
 
 ## 2026-12-03: Claude, owner request: maintenance never pauses trading; the "under maintenance" line removed
@@ -268,7 +268,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
   - #/taxpilot → Compare with no symbol asked the server for lots of "" (a 404 with a message); the form now asks for the symbol first.
 - Not bugs (left as they are): the 400s from pressing Add, Save, Post or Import on empty forms (the server's validation, shown on the page), #/institutions and the currency converter (the test server can't reach SEC filings or the FX source), and "حفظ" ("Save" in Arabic: the click-through had pressed the language switch on an earlier page).
 - test/bugfixes.test.js; the re-run on #/chart and #/taxpilot is clean.
-- At 390 px (all 137 routes): no uncaught errors at all. One more real bug: the AI scenario page's own example chip "Inflation comes in hot" didn't match any built-in scenario, so without an AI it answered 422; src/aitools.js matches it now (a test checks every chip on the page), and an empty event says "Describe an event first" instead of the 422 hint.
+- At 390 px (all 137 routes): no uncaught errors at all. One more real bug: the AI scenario page's own example chip "Inflation comes in hot" didn't match any built-in scenario, so without an AI it answered 422; src/ai/aitools.js matches it now (a test checks every chip on the page), and an empty event says "Describe an event first" instead of the 422 hint.
 
 ## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
 
@@ -311,7 +311,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
   - The strategy optimizer (server.js /backtest): every plan; it still spends its 3 credits (the free plan has 100 a month).
   - AI morning picks (src/market/newspicks.js): settings and "approve" on the practice account for everyone; a real account still needs a paid plan, real money Elite with the password.
   - AI intraday trading (src/market/intraday.js): turning it on for paper is free; real money still needs Elite with the password.
-  - Automatic AI-signal trades (src/aiplans.js): the free plan's signalAuto is now 'paper' (the job already kept 'paper' plans off real accounts).
+  - Automatic AI-signal trades (src/ai/aiplans.js): the free plan's signalAuto is now 'paper' (the job already kept 'paper' plans off real accounts).
 - public/pages/growth.js: the settings forms show for everyone; real accounts are disabled with "Unlock with Pro" (picks) and the real-money switch "Unlock with Elite" (intraday).
 - Tests: test/paper-for-all.test.js (a real free member, not the first account, which is the owner: it starts each on paper, and real money is still refused). The old-rule assertions in test/newspicks.test.js, test/intraday.test.js and test/aitrade.test.js now check the new rule. While writing the test I found the first signup on a fresh database is the owner (an admin with every plan), so a test of plan limits must sign up an owner first.
 - DECISIONS.md: PAPER-02.
@@ -327,7 +327,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-29: Claude, ASK-01: the owner's "Ask AI" box in Admin
 
 - Admin → AI team → Ask AI: the owner types an upgrade request in plain English; the list below shows each one's ID, status (new, queued, in progress, done, declined), the board row it became and the assistant's note.
-- src/ai-requests.js (the owner_requests table, Admin GET/POST /api/admin/ai-requests) and src/ai-requests-file.js (no database: scrubbing and reading and writing the file). The repository is public, so emails, phone numbers and key-like strings are blanked before a request is saved, and the box says the text is published.
+- src/ai/ai-requests.js (the owner_requests table, Admin GET/POST /api/admin/ai-requests) and src/ai/ai-requests-file.js (no database: scrubbing and reading and writing the file). The repository is public, so emails, phone numbers and key-like strings are blanked before a request is saved, and the box says the text is published.
 - ai/requests.md: the file every assistant reads at the start of each session (AGENTS.md step 1 and the three web prompts now say so). The assistants queue each new request and set its heading, e.g. `### R-3 · queued · UX-02`.
 - .github/workflows/ai-requests.yml (hourly, on a change to the file, or by hand) with scripts/ai-requests.mjs: GET /internal/ai-requests with the existing CRON_SECRET, merge into ai/requests.md (the assistants' statuses win), commit, and POST the statuses back to /internal/ai-requests/status. No new secret; nothing prints it. Checked with a YAML parse and bash -n (actionlint isn't available here).
 - test/ai-requests.test.js: scrubbing, the merge keeping an assistant's status, Admin only, the internal routes need the secret, and a full round trip against the test server.
@@ -448,8 +448,8 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, AI-04B (taken over from Codex): the evidence line everywhere the AI answers
 
-- AI morning picks (src/market/newspicks.js), AI signals (src/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/trading/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
-- src/ai-evidence.js: picks and signals are forecasts. They are never "high" and say that prices can move the other way, and the medium line lists everything the answer was built on.
+- AI morning picks (src/market/newspicks.js), AI signals (src/ai/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/trading/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
+- src/ai/ai-evidence.js: picks and signals are forecasts. They are never "high" and say that prices can move the other way, and the medium line lists everything the answer was built on.
 - test/ai-evidence.test.js covers the new routes and the forecast cap. Registry A-19 done.
 - Codex's two loop runs on ai/task-ai-04b had written only the brief (the pull request step failed, OWN-08), so the work started from that brief.
 
@@ -483,7 +483,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, AI-04, sources and confidence on AI answers
 
-- src/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/chat.js), stock summaries (src/market/stock.js), "Why your P/L moved" (src/pnlwhy.js) and the AI tools (src/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
+- src/ai/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/ai/chat.js), stock summaries (src/market/stock.js), "Why your P/L moved" (src/pnlwhy.js) and the AI tools (src/ai/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
 - test/ai-evidence.test.js: confidence from the data used, rule-based answers never "high", only web links, no promise wording, and the routes return it.
 - Registry A-19 partial; the follow-up AI-04B (picks, signals, options strategist) is in the queue for Codex.
 
@@ -648,7 +648,7 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 
 ## 2026-11-24: Admin AI chat: the fix (interrupted replies now explain themselves)
 
-- **Reasons, not "interrupted"** (`src/aichat/failure.js`): each failure names the provider and says what to do: "Gemini refused the key (401). Check GEMINI_API_KEY in Admin → Keys.", "ChatGPT (OpenAI) is over its limit right now (429) (rate_limit_exceeded)…", "took too long to answer (timeout after 60 s)", "had a server error (503)", "The connection to Groq closed during the reply…". OpenAI's own short error code is kept (src/llm.js), never the key and never the user's text.
+- **Reasons, not "interrupted"** (`src/aichat/failure.js`): each failure names the provider and says what to do: "Gemini refused the key (401). Check GEMINI_API_KEY in Admin → Keys.", "ChatGPT (OpenAI) is over its limit right now (429) (rate_limit_exceeded)…", "took too long to answer (timeout after 60 s)", "had a server error (503)", "The connection to Groq closed during the reply…". OpenAI's own short error code is kept (src/ai/llm.js), never the key and never the user's text.
 - **Saved with the reply**: a new column `ai_chat_messages.error`; reopening the conversation shows the same reason. The model that failed is shown under the reply.
 - **Auto**: a failing provider is recorded (llm.lastErrors, fed by the chat's streams too) and skipped for a short cool-down (2 min for 429, network and 5xx; 15 min for a refused key). If every provider is cooling down, the best one still answers. When the first model fails before any text, the next one ranked answers, and the reply says "X didn't answer (code); trying the next model" with "Y answered instead".
 - **Long answers**: a comment line (": ping") every 15 s while the reply is written; a reply silent for 60 s is stopped and reported as a timeout. A connection that closes during a reply is saved as an error that says so (a Stop request is still "stopped"). The page reads the reply back from the server when the stream drops.
@@ -679,7 +679,7 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 ## 2026-11-24: Admin AI, smart and complete
 
 ### Part 1: chat crash fixed, ChatGPT added
-- **`src/llm.js`**: OpenAI provider (`OPENAI_API_KEY`, `OPENAI_MODEL` or the newest chat model the key lists), `max_completion_tokens`, no temperature, one retry on a rejected parameter, clear 401 / quota / rate-limit errors, streaming (`openaiStream`), redaction.
+- **`src/ai/llm.js`**: OpenAI provider (`OPENAI_API_KEY`, `OPENAI_MODEL` or the newest chat model the key lists), `max_completion_tokens`, no temperature, one retry on a rejected parameter, clear 401 / quota / rate-limit errors, streaming (`openaiStream`), redaction.
 - **`src/aichat/engine.js`**: streams OpenAI through `openaiStream`; redacts messages on the compatible-stream path as well.
 - **`src/aichat/config.json`**: `openai` added to the chat models.
 - **`public/pages/aichat.js`**: no-model state keeps the form and disables it with a link to Admin → Keys; missing elements never throw; /status failure shows the real error with Retry.
@@ -700,9 +700,9 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 
 ## 2026-11-24: OpenAI: active provider, key checks, and the webhook receiver
 
-- **Keys** (`src/key-format.js`, `src/keystore.js`): prefix checks on save; a one-time move of a misfiled signing secret; warnings on Keys and AI; `OPENAI_WEBHOOK_SECRET` in the catalogue. `src/llm.js` never sends a whsec_ value as the API key.
+- **Keys** (`src/key-format.js`, `src/keystore.js`): prefix checks on save; a one-time move of a misfiled signing secret; warnings on Keys and AI; `OPENAI_WEBHOOK_SECRET` in the catalogue. `src/ai/llm.js` never sends a whsec_ value as the API key.
 - **Active provider**: `AI_PROVIDER` in the key store; `/api/admin/ai/active`; Admin → AI card with the selector and a test; "(active)" in the chat menu; the router prefers it where it fits.
-- **Webhook**: `src/openai-webhook.js` (signature, dedup, response and batch handling), `src/openai-jobs.js` (OpenAI calls and background jobs), `POST /api/webhooks/openai`, tables `openai_events` and `openai_jobs`, `/api/admin/ai/status`.
+- **Webhook**: `src/ai/openai-webhook.js` (signature, dedup, response and batch handling), `src/ai/openai-jobs.js` (OpenAI calls and background jobs), `POST /api/webhooks/openai`, tables `openai_events` and `openai_jobs`, `/api/admin/ai/status`.
 - **Chat**: "Run in background" checkbox; background answers finish through the webhook.
 - **Tests**: `test/openai-keys.test.js` (8), `test/openai-webhook.test.js` (6), `test/openai-active.test.js` (5).
 - **Not verified here**: a real OpenAI test event (needs the live site and the dashboard); the live "hello" in the chat (needs the deployed site).
@@ -1491,7 +1491,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
   - ai/status.json is generated from it by scripts/ai-status.mjs (`npm run ai:status`; it also sorts the queue), with the AI status workflow as a safety net.
   - test/ai-status.test.js keeps keys, tokens, emails, IP addresses and the server's own address out of the board, the JSON, AGENTS.md and the prompts, and checks that the JSON is up to date.
 - **Paste-in prompts**: ai/prompts/chatgpt.md, grok.md and claude-web.md. Each reads the raw board, status and rules; works in the loop when it can push; and without push access ends with a patch and a hand-off block in the board's format.
-- **Grok (xAI) as a provider** in src/llm.js, the router catalog, Keys and the AI team priors. It is off until its cap is raised.
+- **Grok (xAI) as a provider** in src/ai/llm.js, the router catalog, Keys and the AI team priors. It is off until its cap is raised.
 - **Admin → AI team → Work status**:
   - the three assistants (task, state, last push, next action), the queue, the owner-only items, recent hand-offs and automatic runs;
   - monthly caps per assistant ($0 by default for per-use billing), Pause or Resume, and Run now (and Run for one row) through GitHub.
@@ -1511,7 +1511,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
 - **Codex through GitHub (ChatGPT plan, no key):**
   - ai-loop.yml takes Codex rows when the variable CODEX_GITHUB=1. It opens a draft task pull request with ai/tasks/<ID>.md and comments `@codex …` (from CODEX_MENTION_TOKEN when set).
   - On Claude's pull requests it asks `@codex review`; the new codex-verdict job merges after "Didn't find any major issues", or sends the row back.
-  - The picker (scripts/ai-loop.mjs) prefers it over the per-use API, with no cap. src/ai-loop.js and Admin → Work status show it as not billed per use.
+  - The picker (scripts/ai-loop.mjs) prefers it over the per-use API, with no cap. src/ai/ai-loop.js and Admin → Work status show it as not billed per use.
 - **Grok, and any web chat, through the AI hand-off inbox:**
   - the issue form .github/ISSUE_TEMPLATE/ai-handoff.yml;
   - the workflow ai-inbox.yml (only the owner's issues) runs scripts/ai-inbox.mjs, which checks the task, the hand-off format, no patch and nothing private, then commits the note to docs/research/ and the hand-off to the board, and closes the issue.

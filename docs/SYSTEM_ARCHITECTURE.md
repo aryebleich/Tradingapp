@@ -21,8 +21,8 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
         │   (Schwab, tastytrade, Tradier, TradeStation), src/alpaca/* (Trading, Broker and Data APIs)
         ├── Market data: src/market/datasources.js (quotes and history from several providers, in the
         │   owner's order), src/market/streams.js (WebSocket feeds), src/market/fundamentals.js (SEC XBRL)
-        ├── AI: src/llm.js (one place for every model; free providers first), src/ai/router.js,
-        │   src/ai-loop.js caps ($0 by default for per-use billing)
+        ├── AI: src/ai/llm.js (one place for every model; free providers first), src/ai/router.js,
+        │   src/ai/ai-loop.js caps ($0 by default for per-use billing)
         ├── Payments: src/billing/stripe-client.js, src/billing/stripe-events.js (test mode until the owner)
         └── Messaging: src/notify.js, src/notify-user.js, src/sms-voice/* (texts, calls, email)
 ```
@@ -32,14 +32,14 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
 | Product (master plan) | Main modules | Pages |
 | --- | --- | --- |
 | Terminal | src/trading/brokers.js, src/trading/desk.js, src/trading/paperorders.js, src/trading/orderqueue.js, src/trading/execution.js, src/trading/optionsdesk.js, src/trading/options.js | trading.js, orderdesk.js, public/chart.js, optionsdesk.js, optionslab.js |
-| AI | src/llm.js, src/chat.js, src/aitrading.js, src/aitools.js, src/chartcopilot.js, src/market/research.js, src/aiplans.js, src/aiaccess.js | studio.js, aitools.js, aitrade.js |
-| Scanner | src/market/scanner.js, src/trading/engine.js (rule language), src/market/plainresearch.js, src/market/stock.js, src/aisignals.js | signals.js, growth.js |
-| AutoTrade | src/trading/engine.js, src/trading/playbooks.js, src/rotation/*, src/aibots.js, src/trading/signals.js, src/scheduler.js, src/jobs.js, src/risk.js | strategies.js, playbooks.js, build.js |
+| AI | src/ai/llm.js, src/ai/chat.js, src/ai/aitrading.js, src/ai/aitools.js, src/ai/chartcopilot.js, src/market/research.js, src/ai/aiplans.js, src/ai/aiaccess.js | studio.js, aitools.js, aitrade.js |
+| Scanner | src/market/scanner.js, src/trading/engine.js (rule language), src/market/plainresearch.js, src/market/stock.js, src/ai/aisignals.js | signals.js, growth.js |
+| AutoTrade | src/trading/engine.js, src/trading/playbooks.js, src/rotation/*, src/ai/aibots.js, src/trading/signals.js, src/scheduler.js, src/jobs.js, src/risk.js | strategies.js, playbooks.js, build.js |
 | Portfolio | src/trading/consolidate.js, src/insights.js, src/portfoliorisk.js, src/tax.js, src/taxpilot.js, src/money.js, src/income.js, src/retirement.js | riskpages.js, money.js, retirement.js, wealth.js |
 | Intelligence | src/market/intel.js, src/market/institutions.js, src/market/events.js, src/market/sentiment.js, src/market/rates.js, src/market/fundamentals.js | stock.js, invest.js |
 | Social and Marketplace | src/trading/profiles.js, src/trading/fleet.js, src/market/market.js | social.js, profile.js |
-| Academy | src/lessons.js, the guides | guides.js, guides-more.js, glossary.js, start.js |
-| Developer Cloud | src/apiv1.js, src/mcp.js, src/agentic.js, src/code.js, src/trading/quantconnect.js | — |
+| Academy | src/trading/lessons.js, the guides | guides.js, guides-more.js, glossary.js, start.js |
+| Developer Cloud | src/apiv1.js, src/ai/mcp.js, src/ai/agentic.js, src/code.js, src/trading/quantconnect.js | — |
 | Enterprise | src/business/*, src/books.js, src/statement.js (pieces only) | business.js |
 | Security | src/auth.js, src/security.js, src/mfa-policy.js, src/core/crypto.js, src/keystore.js, src/core/reliability.js, src/trust.js | protect.js, owner.js |
 
@@ -61,8 +61,8 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
    - it evaluates the rules on fresh data and places orders as in step 2, or asks for approval;
    - every run is logged with its reason.
 4. **An AI answer:**
-   - the page calls the AI route, which checks the plan's daily allowance and credits (src/billing/credits.js) and what the AI may see (src/aiaccess.js);
-   - src/llm.js calls the first available provider;
+   - the page calls the AI route, which checks the plan's daily allowance and credits (src/billing/credits.js) and what the AI may see (src/ai/aiaccess.js);
+   - src/ai/llm.js calls the first available provider;
    - the answer comes back with its sources. AI never places a real order on its own: it prepares one, and the member confirms.
 
 ## Hosting
@@ -88,8 +88,8 @@ Keys are encrypted at rest (AES-256-GCM, src/core/crypto.js). Brightolio never h
 
 ## AI
 
-- **One place:** src/llm.js is the only place that calls a model.
-- **Order of providers:** free providers come first (Groq, Gemini), then the paid ones the owner set up (OpenAI, Anthropic, xAI), each behind a monthly cap that is $0 by default for per-use billing (src/ai-loop.js, Admin → AI team).
+- **One place:** src/ai/llm.js is the only place that calls a model.
+- **Order of providers:** free providers come first (Groq, Gemini), then the paid ones the owner set up (OpenAI, Anthropic, xAI), each behind a monthly cap that is $0 by default for per-use billing (src/ai/ai-loop.js, Admin → AI team).
 - **Without a model:** every AI feature has a plain fallback that says so.
 - **Rules for every answer:**
   - it explains its reasoning;
@@ -101,7 +101,7 @@ Keys are encrypted at rest (AES-256-GCM, src/core/crypto.js). Brightolio never h
 | Job | Where | When |
 | --- | --- | --- |
 | Scheduled orders, bots, price alerts, equity snapshots | src/scheduler.js | every minute in the leader |
-| Playbooks, AI picks, AI signals, scans | src/jobs.js, src/market/scanner.js, src/market/newspicks.js, src/aisignals.js | their own schedules, claimed once |
+| Playbooks, AI picks, AI signals, scans | src/jobs.js, src/market/scanner.js, src/market/newspicks.js, src/ai/aisignals.js | their own schedules, claimed once |
 | Status checks | src/trust.js | every 5 minutes |
 | Backups | src/backup.js | daily |
 | The AI loop | .github/workflows/ai-loop.yml | hourly |

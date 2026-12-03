@@ -8,8 +8,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { one, all, run, now } from '../db.js';
 import { siteGet, siteSet, isOwner } from '../site.js';
 import { canonicalEmail } from '../auth.js';
-import { providers, openaiStream, activeId, codexChatProvider, codexChatStream } from '../llm.js';
-import { redact } from '../aiaccess.js';
+import { providers, openaiStream, activeId, codexChatProvider, codexChatStream } from '../ai/llm.js';
+import { redact } from '../ai/aiaccess.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let cfgCache = null;
@@ -90,7 +90,7 @@ async function streamAnthropic({ system, messages, signal, onThinking, onText, m
 }
 // OpenAI-compatible services (Gemini, Groq, OpenRouter, a custom server): server-sent chunks, no thinking.
 async function streamCompatible(p, { system, messages, signal, onText, maxTokens }) {
-  // Personal details and keys never leave the server in a message (src/aiaccess.js).
+  // Personal details and keys never leave the server in a message (src/ai/aiaccess.js).
   const r = await fetch(`${p.base}/chat/completions`, { method: 'POST', signal, headers: { 'Content-Type': 'application/json', ...(p.apiKey ? { Authorization: `Bearer ${p.apiKey}` } : {}) },
     body: JSON.stringify({ model: p.model, stream: true, max_tokens: maxTokens, stream_options: { include_usage: true }, messages: [{ role: 'system', content: redact(system) }, ...messages.map(m => ({ ...m, content: redact(m.content) }))] }) });
   if (!r.ok) throw bad(`The AI service answered ${r.status}`, r.status === 429 ? 429 : 502, 'provider');

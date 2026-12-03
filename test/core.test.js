@@ -5,7 +5,7 @@ import { computePerformanceFee } from '../src/trading/fees.js';
 import { realizedGains, taxSummary, form8949Csv } from '../src/tax.js';
 import { totp, verifyTotp, base32Encode, base32Decode, encrypt, decrypt, hashSecret, verifySecret } from '../src/core/crypto.js';
 import { syntheticBars } from '../src/trading/brokers.js';
-import { heuristic } from '../src/ai.js';
+import { heuristic } from '../src/ai/ai.js';
 import { normalize } from '../src/commands.js';
 import { nextRunAfter } from '../src/scheduler.js';
 

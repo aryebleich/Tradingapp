@@ -5,7 +5,7 @@ const { test } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const { serve } = await import('./client.js');
 const { run, one } = await import('../src/db.js');
-const { scopeFor, cleanScopes, parseScopes, DEFAULT_SCOPES } = await import('../src/mcp.js');
+const { scopeFor, cleanScopes, parseScopes, DEFAULT_SCOPES } = await import('../src/ai/mcp.js');
 
 test('scope helpers: the scope each call needs, defaults and parsing', () => {
   assert.equal(scopeFor('get_account'), 'read');

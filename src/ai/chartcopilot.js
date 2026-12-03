@@ -5,24 +5,24 @@
 // the asked period against short-sale and off-exchange volume spikes (FINRA's daily files cover
 // about the last five weeks). Every point is given by date, so the chart places it on its own bars.
 import express from 'express';
-import { requireUser } from './auth.js';
+import { requireUser } from '../auth.js';
 import { aiLimits, useQuota } from './aiplans.js';
-import { analyze, parsePrompt } from '../public/chartai.js';
+import { analyze, parsePrompt } from '../../public/chartai.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const NAMES = { hs: 'head and shoulders', ihs: 'inverse head and shoulders', dtop: 'double top', dbottom: 'double bottom', asc: 'ascending triangle', desc: 'descending triangle', sym: 'symmetrical triangle' };
 
 async function barsFor(symbol, userId) {
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   if (D.dataEnabled()) {
     try { const r = (await D.bars([symbol], { timeframe: '1Day', start: new Date(Date.now() - 3 * 365 * 864e5).toISOString(), limit: 10000 }))?.[symbol]; if (r?.length > 60) return { bars: r.map(x => ({ t: Date.parse(x.t), o: x.o, h: x.h, l: x.l, c: x.c })), ohlc: true }; } catch {}
   }
-  const { getBars } = await import('./trading/brokers.js'), b = await getBars(symbol, new Date(Date.now() - 3 * 365 * 864e5).toISOString().slice(0, 10), userId);
+  const { getBars } = await import('../trading/brokers.js'), b = await getBars(symbol, new Date(Date.now() - 3 * 365 * 864e5).toISOString().slice(0, 10), userId);
   return { bars: b.closes.map((c, i) => ({ t: Date.parse(b.dates[i]), o: c, h: c, l: c, c })), ohlc: false };
 }
 
 export async function optionLevels(symbol) {
-  const D = await import('./alpaca/data.js'); if (!D.dataEnabled()) return null;
+  const D = await import('../alpaca/data.js'); if (!D.dataEnabled()) return null;
   const chain = await D.optionChain(symbol).catch(() => null); if (!chain?.contracts?.length) return null;
   const by = {}; for (const c of chain.contracts) { const k = c.type + ':' + c.strike; by[k] = (by[k] || 0) + (c.openInterest || 0); }
   const top = type => Object.entries(by).filter(([k]) => k.startsWith(type)).map(([k, oi]) => ({ strike: +k.split(':')[1], oi })).filter(x => x.oi > 0).sort((a, b) => b.oi - a.oi).slice(0, 3);
@@ -41,7 +41,7 @@ export async function ask(user, symbol, prompt) {
   if (want.options) out.options = await optionLevels(symbol).catch(() => null);
   if (want.short) {
     try {
-      const { darkPool } = await import('./market/intel.js'), d = await darkPool(symbol);
+      const { darkPool } = await import('../market/intel.js'), d = await darkPool(symbol);
       const sp = d.days.map(x => x.shortPct).filter(x => x != null), avg = sp.reduce((s, x) => s + x, 0) / Math.max(1, sp.length);
       const spikes = d.days.filter(x => (x.shortPct != null && x.shortPct > avg + 8) || x.spike).map(x => ({ day: x.day, shortPct: x.shortPct, offExchange: x.offExchange }));
       const covered = Date.parse(d.days[0].day);

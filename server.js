@@ -3,7 +3,7 @@ import { rankTasks } from './src/setup-tasks.js';
 import { setMainAddressReaches } from './src/main-address.js';
 import './src/fetch-timeout.js'; // a time limit on every outside call (PERFORMANCE.md)
 import * as SEO from './src/seo.js';
-import { agentsRouter } from './src/agents.js';
+import { agentsRouter } from './src/ai/agents.js';
 import { overviewRouter } from './src/market/overview.js';
 import { portfolioRiskRouter } from './src/portfoliorisk.js';
 import { adminUsersRouter } from './src/adminusers.js';
@@ -23,9 +23,9 @@ import { warmupFor, compile, PRESETS } from './src/trading/engine.js';
 import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/trading/brokers.js';
 import * as QC from './src/trading/quantconnect.js';
 import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
-import { llmEnabled, llmInfo } from './src/llm.js';
+import { llmEnabled, llmInfo } from './src/ai/llm.js';
 import { securityRouter, passkeyLoginRouter, stepUpGuard } from './src/security.js';
-import { lessonsRouter } from './src/lessons.js';
+import { lessonsRouter } from './src/trading/lessons.js';
 import { execRouter } from './src/trading/execution.js';
 import { marginRouter } from './src/trading/margin.js';
 import { setSetting, getSetting } from './src/settings.js';
@@ -36,9 +36,9 @@ import { shedMiddleware, recordRoute, countUnhandled, stats as relStats, metrics
 import { queueStats, userQueue } from './src/trading/orderqueue.js';
 import { booksFor, booksCsv } from './src/books.js';
 import { taxSummary, harvestCandidates, form8949Csv, scheduleD, scheduleDCsv, markToMarket } from './src/tax.js';
-import { buildStrategy } from './src/ai.js';
+import { buildStrategy } from './src/ai/ai.js';
 import { handleCommand, userByPhone, normalize, HELP, KNOWN, CHAT_WORDS, FREE_COMMANDS } from './src/commands.js';
-import { aiEnabled, interpret, toCommand } from './src/assistant.js';
+import { aiEnabled, interpret, toCommand } from './src/ai/assistant.js';
 import { startScheduler, assessAllFees, runDueJobs, snapshotAll, nextRunOf, recordRun } from './src/scheduler.js';
 import { nyAt, nyTime } from './src/time.js';
 import { planWhen } from './src/trading/schedule-plan.js';
@@ -47,8 +47,8 @@ import { closedDays, addDays } from './src/market/market-calendar.js';
 import { startKycEvents } from './src/alpaca/kyc.js';
 import { riskRouter } from './src/risk.js';
 import { insightsRouter } from './src/insights.js';
-import { mlRouter, forecastSymbol } from './src/ml.js';
-import { chatRouter } from './src/chat.js';
+import { mlRouter, forecastSymbol } from './src/ai/ml.js';
+import { chatRouter } from './src/ai/chat.js';
 import { scannerRouter } from './src/market/scanner.js';
 import { basketsRouter } from './src/trading/baskets.js';
 import { fleetRouter, channelHook } from './src/trading/fleet.js';
@@ -85,8 +85,8 @@ import { intradayRouter } from './src/market/intraday.js';
 import { incomeRouter } from './src/income.js';
 import { activeRouter } from './src/trading/active.js';
 import { hfofiRouter } from './src/market/hfofilab.js';
-import { aiFundsRouter } from './src/aifunds.js';
-import { aiTeamRouter } from './src/aiteam.js';
+import { aiFundsRouter } from './src/ai/aifunds.js';
+import { aiTeamRouter } from './src/ai/aiteam.js';
 import { aiChatRouter } from './src/aichat/routes.js';
 import { equalizeRouter } from './src/trading/equalize.js';
 import { filterErrors, listIssues, clearIssues } from './src/usererrors.js';
@@ -111,13 +111,13 @@ import * as SE from './src/billing/stripe-events.js';
 import { mountCommsWebhooks, commsRouter, commsAdminRouter as smsVoiceAdminRouter } from './src/sms-voice/routes.js';
 import { logStripe } from './src/billing/stripe-client.js';
 import { toolsRouter, toolsAdminRouter } from './src/tradetools/routes.js';
-import { tokensRouter, mcpHandler } from './src/mcp.js';
-import { agentRouter } from './src/agentic.js';
-import { aiBotsRouter } from './src/aibots.js';
-import { aiSignalsRouter } from './src/aisignals.js';
+import { tokensRouter, mcpHandler } from './src/ai/mcp.js';
+import { agentRouter } from './src/ai/agentic.js';
+import { aiBotsRouter } from './src/ai/aibots.js';
+import { aiSignalsRouter } from './src/ai/aisignals.js';
 import { intelRouter } from './src/market/intel.js';
-import { chartCopilotRouter } from './src/chartcopilot.js';
-import { aiPlanTable } from './src/aiplans.js';
+import { chartCopilotRouter } from './src/ai/chartcopilot.js';
+import { aiPlanTable } from './src/ai/aiplans.js';
 import { notifyUser as notifyAgentUser } from './src/notify-user.js';
 import { wealthRouter } from './src/wealth.js';
 import { news as alpacaNews } from './src/alpaca/data.js';
@@ -134,7 +134,7 @@ import { router as pairsRouter } from './src/trading/pairs.js';
 import { liveRouter as livePairsRouter } from './src/trading/pairslive.js';
 import { statArbRouter } from './src/trading/statarb.js';
 import { registerHotline } from './src/hotline.js';
-import * as AIX from './src/aiaccess.js';
+import * as AIX from './src/ai/aiaccess.js';
 import { eventsRouter } from './src/market/events.js';
 import * as CR from './src/billing/credits.js';
 import { router as sp500Router } from './src/market/sp500.js';
@@ -315,14 +315,14 @@ app.get('/internal/maintenance', async (req, res) => res.json((await import('./s
 //   POST /internal/backup                  one backup now
 const internalAuth = (req, res, next) => { const secret = process.env.CRON_SECRET; if (!secret || !safeEqual(req.headers.authorization || '', `Bearer ${secret}`)) return res.status(401).json({ error: 'unauthorized' }); next(); };
 // The AI loop (.github/workflows/ai-loop.yml) asks before each automatic run whether that assistant may
-// run (its cap; $0 by default for per-use billing) and records the run afterwards (src/ai-loop.js).
-app.get('/internal/ai-loop/budget', internalAuth, async (req, res) => res.json((await import('./src/ai-loop.js')).budget()));
+// run (its cap; $0 by default for per-use billing) and records the run afterwards (src/ai/ai-loop.js).
+app.get('/internal/ai-loop/budget', internalAuth, async (req, res) => res.json((await import('./src/ai/ai-loop.js')).budget()));
 app.post('/internal/ai-loop/run', express.json(), internalAuth, async (req, res) => {
-  try { res.json(await (await import('./src/ai-loop.js')).recordRun(req.body || {})); } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
+  try { res.json(await (await import('./src/ai/ai-loop.js')).recordRun(req.body || {})); } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
 });
-// The owner's "Ask AI" requests for the ai-requests workflow (src/ai-requests.js): the list, and the statuses back.
-app.get('/internal/ai-requests', internalAuth, async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ requests: (await Q.listRequests()).map(r => ({ id: r.id, text: r.text, at: r.at })) }); });
-app.post('/internal/ai-requests/status', express.json({ limit: '200kb' }), internalAuth, async (req, res) => { try { res.json(await (await import('./src/ai-requests.js')).applyStatuses(req.body?.statuses)); } catch (e) { res.status(500).json({ error: 'could not save the statuses' }); } });
+// The owner's "Ask AI" requests for the ai-requests workflow (src/ai/ai-requests.js): the list, and the statuses back.
+app.get('/internal/ai-requests', internalAuth, async (req, res) => { const Q = await import('./src/ai/ai-requests.js'); res.json({ requests: (await Q.listRequests()).map(r => ({ id: r.id, text: r.text, at: r.at })) }); });
+app.post('/internal/ai-requests/status', express.json({ limit: '200kb' }), internalAuth, async (req, res) => { try { res.json(await (await import('./src/ai/ai-requests.js')).applyStatuses(req.body?.statuses)); } catch (e) { res.status(500).json({ error: 'could not save the statuses' }); } });
 app.post('/internal/standby', express.json(), internalAuth, async (req, res) => {
   const on = req.body?.on !== false;
   if (on) process.env.STANDBY = '1'; else delete process.env.STANDBY;
@@ -449,10 +449,10 @@ const stripeDeps = {
   alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); },
   emailUser: (to, subject, text) => N.sendEmail(to, subject, text),
 };
-// OpenAI webhooks (src/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
+// OpenAI webhooks (src/ai/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
 // signing secret (OPENAI_WEBHOOK_SECRET). The answer goes out first; the work follows.
 app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), async (req, res) => {
-  const W = await import('./src/openai-webhook.js'), K = await import('./src/keystore.js');
+  const W = await import('./src/ai/openai-webhook.js'), K = await import('./src/keystore.js');
   const raw = req.body.toString('utf8');
   const v = W.verifyStandardWebhook({ raw, headers: req.headers, secret: K.secret('OPENAI_WEBHOOK_SECRET') });
   if (!v.ok) { siteSet('openaiBadSignature', { at: now(), reason: v.reason }).catch(() => {}); return res.status(400).json({ error: v.reason }); }
@@ -806,7 +806,7 @@ api.use('/pnlwhy', (await import('./src/pnlwhy.js')).pnlWhyRouter);
 api.use('/shortdesk', (await import('./src/trading/shortdesk.js')).shortRouter);
 api.use('/optdesk', (await import('./src/trading/optionsdesk.js')).optionsDeskRouter);
 api.use('/a', (await import('./src/analytics.js')).analyticsRouter);
-api.use('/aitools', (await import('./src/aitools.js')).aiToolsRouter);
+api.use('/aitools', (await import('./src/ai/aitools.js')).aiToolsRouter);
 api.use('/ml', mlRouter);
 api.use('/scanners', scannerRouter);
 api.use('/baskets', basketsRouter);
@@ -1413,10 +1413,10 @@ api.get('/insiders', U, wrap(async (req, res) => {
   res.json(await I.marketList({ code: q.code || 'P', minValue: +q.minValue || 0, role: String(q.role || '').slice(0, 30), cluster: q.cluster === '1', days: Math.min(90, Math.max(1, +q.days || 30)) }));
 }));
 api.get('/insiders/:symbol', U, wrap(async (req, res) => res.json(await (await import('./src/market/insiders.js')).forSymbol(req.params.symbol))));
-// The owner's "Ask AI" box (src/ai-requests.js, ASK-01): Admin saves requests; the ai-requests workflow
+// The owner's "Ask AI" box (src/ai/ai-requests.js, ASK-01): Admin saves requests; the ai-requests workflow
 // publishes them to ai/requests.md with CRON_SECRET and sends back the statuses the assistants set there.
-api.get('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ requests: await Q.listRequests(), statuses: Q.STATUSES }); }));
-api.post('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ request: await Q.addRequest(req.body?.text), requests: await Q.listRequests() }); }));
+api.get('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai/ai-requests.js'); res.json({ requests: await Q.listRequests(), statuses: Q.STATUSES }); }));
+api.post('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai/ai-requests.js'); res.json({ request: await Q.addRequest(req.body?.text), requests: await Q.listRequests() }); }));
 
 // Why the market moved today (src/market/index-movers.js, MOVE-01): the large companies whose market value changed most,
 // and their news. The same for everyone, so it is worked out at most every 10 minutes.
@@ -1633,14 +1633,14 @@ api.post('/admin/ai/diagnose', U, auth.requireAdmin, wrap(async (req, res) => {
 }));
 // Admin → AI: the active provider, the key warnings and the OpenAI webhook status (names and states only).
 api.get('/admin/ai/status', U, auth.requireAdmin, wrap(async (req, res) => {
-  const W = await import('./src/openai-webhook.js'), K = await import('./src/keystore.js'), L = await import('./src/llm.js');
+  const W = await import('./src/ai/openai-webhook.js'), K = await import('./src/keystore.js'), L = await import('./src/ai/llm.js');
   const webhook = await W.webhookStatus(publicUrl(), K.has('OPENAI_WEBHOOK_SECRET'));
   res.json({ active: { setting: L.activeId() || 'auto', inUse: L.llmInfo(), providers: L.providers().map(p => ({ id: p.id, name: p.name, model: p.model || null })) }, warnings: K.report().warnings, webhook });
 }));
 // Admin → AI: the active provider ("auto" clears it). Saved in the key store as AI_PROVIDER: it applies at once, no restart.
 api.post('/admin/ai/active', U, auth.requireAdmin, wrap(async (req, res) => {
   const v = String(req.body?.value || 'auto').trim().toLowerCase();
-  const L = await import('./src/llm.js'), K = await import('./src/keystore.js');
+  const L = await import('./src/ai/llm.js'), K = await import('./src/keystore.js');
   const allowed = ['auto', 'openai', 'anthropic', 'gemini', 'groq', 'openrouter', 'custom'];
   if (!allowed.includes(v)) return res.status(400).json({ error: 'Choose a provider from the list.' });
   if (v !== 'auto' && !L.providers().some(p => p.id === v)) return res.status(400).json({ error: 'That provider has no key yet. Add its key in Admin → Keys first.' });

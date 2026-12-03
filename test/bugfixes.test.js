@@ -31,7 +31,7 @@ test('BUG-006: the daily visitor hash uses a server secret (cannot be rebuilt fr
 
 test('BUG-007: theme to watchlist marks tickers it could not check', async () => {
   for (const k of ['ALPACA_KEY_ID', 'ALPACA_SECRET', 'BROKER_API_KEY', 'BROKER_API_SECRET']) delete process.env[k];
-  const { theme } = await import('../src/aitools.js');
+  const { theme } = await import('../src/ai/aitools.js');
   const r = await theme({ id: 1, role: 'user' }, 'cybersecurity');
   assert.ok(r.companies.length && r.companies.every(c => c.checked === false));
 });
@@ -118,7 +118,7 @@ test('QA-03: chart replay on an empty chart does nothing (it threw), and the lot
 });
 
 test('QA-03: every example chip on the AI scenario page works without an AI ("Inflation comes in hot" answered 422)', async () => {
-  const { PRESETS } = await import('../src/aitools.js');
+  const { PRESETS } = await import('../src/ai/aitools.js');
   const chips = read('public/pages/aitools.js').match(/<div class="chips">\$\{\[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1));
   assert.ok(chips.length >= 5);
   for (const c of chips) assert.ok(PRESETS.some(([re]) => re.test(c)), c);

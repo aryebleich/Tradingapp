@@ -10,7 +10,7 @@
 //   Head to head: two stocks side by side (fundamentals, trend, risk) and which fits which kind of
 //     investor.
 import express from 'express';
-import { requireUser } from './auth.js';
+import { requireUser } from '../auth.js';
 import { aiLimits, useQuota } from './aiplans.js';
 import { evidence } from './ai-evidence.js';
 
@@ -46,7 +46,7 @@ export function applyShocks(positions, shocks, sectorOf) {
 }
 export async function scenario(user, text, account) {
   if (!String(text || '').trim()) throw bad('Describe an event first, for example "The Fed cuts rates by half a point".', 400);
-  const { positionsOf } = await import('./pnlwhy.js'), { sectorOf } = await import('./portfoliorisk.js');
+  const { positionsOf } = await import('../pnlwhy.js'), { sectorOf } = await import('../portfoliorisk.js');
   const { positions, equity } = await positionsOf(user.id, account);
   let s, engine = null;
   const L = await ai();
@@ -77,13 +77,13 @@ export async function newsImpact(user, text) {
     out = await L.jsonCall({ system: 'Read the news the user pastes and say which US-listed stocks and ETFs it most directly affects (up to 8, real tickers only), which way, how strongly and why in one sentence each; the sectors affected; over what time frame; and how confident a reader can be. Only what the text supports; no advice.', user: t, schema: NEWS, maxTokens: 1200 });
     engine = L.llmInfo()?.name || 'AI';
   } else {
-    const { scoreText } = await import('./market/sentiment.js');
+    const { scoreText } = await import('../market/sentiment.js');
     const score = scoreText(t), dir = score > 0.15 ? 'up' : score < -0.15 ? 'down' : 'mixed';
     const syms = [...new Set((t.match(/\b[A-Z]{2,5}\b/g) || []).filter(s => !['THE', 'AND', 'CEO', 'CFO', 'USA', 'SEC', 'FED', 'GDP', 'CPI', 'ETF', 'IPO', 'AI', 'US', 'EU', 'UK'].includes(s)))].slice(0, 8);
     out = { summary: `Plain reading (no AI set up): the tone of the text is ${dir === 'up' ? 'positive' : dir === 'down' ? 'negative' : 'mixed'}.`, tickers: syms.map(s => ({ symbol: s, direction: dir, magnitude: 'small', why: 'Named in the text.' })), sectors: [], horizon: 'days', confidence: 'low' };
   }
   out.tickers = (out.tickers || []).map(x => ({ ...x, symbol: String(x.symbol).toUpperCase() })).filter(x => SYM.test(x.symbol)).slice(0, 8);
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   const snaps = D.dataEnabled() && out.tickers.length ? await D.snapshots(out.tickers.map(x => x.symbol)).catch(() => ({})) : {};
   out.tickers = out.tickers.map(x => ({ ...x, price: snaps[x.symbol]?.price ?? null, changePct: snaps[x.symbol]?.changePct != null ? r2(snaps[x.symbol].changePct) : null, known: !D.dataEnabled() || !!snaps[x.symbol] })).filter(x => x.known);
   return { ...out, engine };
@@ -121,7 +121,7 @@ export async function theme(user, text) {
   }
   out.companies = (out.companies || []).map(x => ({ ...x, symbol: String(x.symbol).toUpperCase() })).filter(x => SYM.test(x.symbol)).slice(0, 12);
   // Only tickers that really trade: each must have a price today.
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   if (D.dataEnabled() && out.companies.length) {
     const snaps = await D.snapshots(out.companies.map(x => x.symbol)).catch(() => null);
     if (snaps) out.companies = out.companies.filter(x => snaps[x.symbol]).map(x => ({ ...x, checked: true, price: snaps[x.symbol].price ?? null, changePct: snaps[x.symbol].changePct != null ? r2(snaps[x.symbol].changePct) : null }));
@@ -135,7 +135,7 @@ export async function theme(user, text) {
 const H2H = { type: 'object', additionalProperties: false, required: ['summary', 'growth', 'value', 'income', 'safety', 'points'], properties: { summary: { type: 'string' },
   growth: { type: 'string' }, value: { type: 'string' }, income: { type: 'string' }, safety: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } } };
 export async function compare(user, a, b) {
-  const { profile } = await import('./market/fundamentals.js'), { technicals } = await import('./invest.js'), { getBars } = await import('./trading/brokers.js');
+  const { profile } = await import('../market/fundamentals.js'), { technicals } = await import('../invest.js'), { getBars } = await import('../trading/brokers.js');
   const start = new Date(Date.now() - 560 * 864e5).toISOString().slice(0, 10);
   const one = async s => {
     const [p, bars] = await Promise.all([profile(s, user.id).catch(e => ({ error: e.message })), getBars(s, start, user.id).catch(() => null)]);
@@ -158,7 +158,7 @@ export async function compare(user, a, b) {
 
 // ---------- routes ----------
 const okAccount = a => (a === 'all' || a === 'paper' || a === 'alpaca' || /^alpaca:\d{1,3}$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
-// Each answer says what it was built on and how sure it is (src/ai-evidence.js, registry A-19).
+// Each answer says what it was built on and how sure it is (src/ai/ai-evidence.js, registry A-19).
 const ev = (data, a) => ({ ...a, evidence: evidence({ by: a?.engine ? 'ai' : 'rules', data }) });
 export const aiToolsRouter = (() => {
   const r = express.Router();

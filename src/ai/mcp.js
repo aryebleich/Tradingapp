@@ -1,13 +1,13 @@
 // Brightolio as an MCP server: users connect AI agents (Claude, ChatGPT, Cursor, Codex, VS Code or
 // their own) to their own account with a personal access token (Automate → Developers → Agents & API). Every
 // plan can connect: read tools, market scans, order books, news and practice orders. Orders on real
-// accounts go through the user's agent boundaries and approvals (src/agentic.js) and need Pro
+// accounts go through the user's agent boundaries and approvals (src/ai/agentic.js) and need Pro
 // (approval) or Elite (automatic). The plan also sets how many agents and requests a minute.
 // Transport: MCP "Streamable HTTP" with plain JSON responses (POST /mcp, JSON-RPC 2.0).
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { randomToken, sha256 } from './core/crypto.js';
-import { requireUser, rateLimit } from './auth.js';
+import { one, all, run, now, audit } from '../db.js';
+import { randomToken, sha256 } from '../core/crypto.js';
+import { requireUser, rateLimit } from '../auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
 import * as AG from './agentic.js';
 
@@ -16,7 +16,7 @@ const TOKEN_PREFIX = 'qpk_';
 
 // Scopes per connected agent (TREND-01): what each token may do. read = account, quotes, news, scans;
 // paper = practice orders on the paper account; live = orders on real-money accounts (still checked
-// against the user's boundaries, plan and approvals in src/agentic.js). New tokens default to read +
+// against the user's boundaries, plan and approvals in src/ai/agentic.js). New tokens default to read +
 // paper; tokens made before scopes existed (scopes NULL) keep the access they always had.
 export const SCOPES = ['read', 'paper', 'live'];
 export const DEFAULT_SCOPES = ['read', 'paper'];

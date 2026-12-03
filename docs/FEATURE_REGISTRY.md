@@ -92,25 +92,25 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| A-01 | AI trading copilot | done | src/chat.js, src/aitrading.js, public/pages/studio.js, #/ai | Confidence on each answer (A-19) | AI | Free | — | 5/2 |
+| A-01 | AI trading copilot | done | src/ai/chat.js, src/ai/aitrading.js, public/pages/studio.js, #/ai | Confidence on each answer (A-19) | AI | Free | — | 5/2 |
 | A-02 | AI stock research | done | src/market/stock.js, src/market/research.js, #/analyze | — | AI | Free | — | 5/2 |
 | A-03 | AI portfolio analysis | done | src/pnlwhy.js (today's P&L by factor, and each holding's move with its news or the market or sector behind it), src/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
-| A-04 | AI-powered market scanner | partial | src/aisignals.js (nightly), #/aisignals | Scans run on demand in plain words, with the matches explained | AI | Elite | — | 4/3 |
+| A-04 | AI-powered market scanner | partial | src/ai/aisignals.js (nightly), #/aisignals | Scans run on demand in plain words, with the matches explained | AI | Elite | — | 4/3 |
 | A-05 | AI news interpretation | done | src/market/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
 | A-06 | AI earnings analysis | done | src/market/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
 | A-07 | AI options strategy analysis | done | src/trading/optionsdesk.js AI strategist, #/options | — | AI | Elite | — | 4/2 |
 | A-08 | AI risk detection | partial | src/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview | Watches for new risks on its own and alerts (concentration, drawdown, earnings ahead) | AI | Elite | — | 4/3 |
-| A-09 | AI technical analysis | done | src/chartcopilot.js, src/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
+| A-09 | AI technical analysis | done | src/ai/chartcopilot.js, src/ai/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
 | A-10 | AI fundamental analysis | done | src/market/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
 | A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/brief.js, #/brief | — | AI | Free | — | 4/2 |
 | A-12 | AI trade journal analysis | partial | src/insights.js, src/extras.js coach, #/insights | An AI review of the journal: patterns, mistakes, a plan (J-06, J-12) | AI | Elite | — | 4/3 |
-| A-13 | AI strategy generator | done | src/ai.js, src/trading/playbooks.js aiBuild, #/playbooks | — | AI | Pro | — | 5/2 |
+| A-13 | AI strategy generator | done | src/ai/ai.js, src/trading/playbooks.js aiBuild, #/playbooks | — | AI | Pro | — | 5/2 |
 | A-14 | AI financial report reader | done | src/market/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |
 | A-15 | Conversational stock screening | partial | src/market/plainresearch.js, src/market/intel.js "ask in plain words" | One box that turns a sentence into a saved scanner and shows the rules it used | AI | Pro | — | 5/3 |
 | A-16 | Voice-controlled financial assistant | done | public/pages/studio.js (browser voice), src/hotline.js, #/hotline | — | AI | Free | — | 3/2 |
 | A-17 | Personalized market intelligence | partial | src/market/newspicks.js, src/brief.js | A feed built from the member's holdings, watchlists and interests | AI | Elite | — | 4/3 |
-| A-18 | AI agents that continuously monitor investments | partial | src/ml.js, src/agentic.js, #/agents, #/agenthub | Agents that watch chosen symbols and alert with their reasons, within the plan's AI caps | AI | Elite | — | 4/3 |
-| A-19 | Reasoning, sources and confidence on every AI answer | done | src/ai-evidence.js on the chat, stock summaries, Why your P/L moved, AI tools, AI morning picks and AI signals (as forecasts, never "high"), and the options desk strategist, explainer and review; shown by evidenceHtml in public/app.js | — | AI | Free | — | 5/3 |
+| A-18 | AI agents that continuously monitor investments | partial | src/ai/ml.js, src/ai/agentic.js, #/agents, #/agenthub | Agents that watch chosen symbols and alert with their reasons, within the plan's AI caps | AI | Elite | — | 4/3 |
+| A-19 | Reasoning, sources and confidence on every AI answer | done | src/ai/ai-evidence.js on the chat, stock summaries, Why your P/L moved, AI tools, AI morning picks and AI signals (as forecasts, never "high"), and the options desk strategist, explainer and review; shown by evidenceHtml in public/app.js | — | AI | Free | — | 5/3 |
 
 ## 3. Advanced market scanners
 
@@ -140,7 +140,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AT-01 | No-code trading bot builder | done | src/aibots.js, src/trading/playbooks.js, #/aibots, #/playbooks | — | AutoTrade | Free | — | 5/3 |
+| AT-01 | No-code trading bot builder | done | src/ai/aibots.js, src/trading/playbooks.js, #/aibots, #/playbooks | — | AutoTrade | Free | — | 5/3 |
 | AT-02 | Algorithmic trading | done | src/trading/engine.js, src/scheduler.js, #/bots | — | AutoTrade | Pro | — | 5/3 |
 | AT-03 | Automated entry and exit rules | done | src/trading/engine.js rule language | — | AutoTrade | Free | — | 5/2 |
 | AT-04 | Strategy backtesting | done | src/trading/engine.js, src/rotation/engine.js, #/backtest | — | AutoTrade | Free | — | 5/2 |
@@ -314,7 +314,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | MK-07 | Trading education courses | missing | — | Paid courses by instructors (AC-11) | Academy | Pro | — | 2/4 |
 | MK-08 | Financial newsletters | missing | — | Paid newsletters wait for the legal switch (they can give trade ideas) | Marketplace | Pro | legal | 2/4 |
 | MK-09 | Third-party integrations | partial | TradingView webhooks (src/trading/signals.js), QuickBooks, Plaid, QuantConnect | An integrations directory with install and remove | Marketplace | Free | — | 3/3 |
-| MK-10 | Custom AI financial agents | partial | src/mcp.js, src/agentic.js, #/agenthub | Listing third-party agents, within the AI caps | Marketplace | Elite | — | 3/4 |
+| MK-10 | Custom AI financial agents | partial | src/ai/mcp.js, src/ai/agentic.js, #/agenthub | Listing third-party agents, within the AI caps | Marketplace | Elite | — | 3/4 |
 | MK-11 | Marketplace reviews | missing | — | Verified-purchase reviews only (never invented ones), with reporting | Marketplace | Free | — | 2/2 |
 | MK-12 | Creator revenue dashboards | missing | — | Sales, refunds and payouts (Stripe Connect, test mode) | Marketplace | Pro | — | 2/3 |
 | MK-13 | Developer publishing tools | partial | publish with a backtest (src/trading/playbooks.js) | Versioned listings, review queue, payouts | Marketplace | Pro | — | 2/3 |
@@ -325,11 +325,11 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | AC-01 | Beginner investing courses | partial | #/learn, public/pages/guides.js | Structured courses with lessons in order and progress | Academy | Free | — | 4/3 |
 | AC-02 | Advanced trading courses | partial | public/pages/guides-more.js | Structured advanced tracks | Academy | Pro | — | 3/3 |
-| AC-03 | Options education | partial | src/lessons.js (unlock lessons) | A full options course | Academy | Free | — | 3/2 |
+| AC-03 | Options education | partial | src/trading/lessons.js (unlock lessons) | A full options course | Academy | Free | — | 3/2 |
 | AC-04 | Technical analysis training | partial | #/learn glossary and guides | A course with chart exercises | Academy | Free | — | 3/2 |
 | AC-05 | Fundamental analysis training | partial | #/learn | A course built on the research pages | Academy | Free | — | 3/2 |
-| AC-06 | Risk management courses | partial | src/lessons.js risk notices | A course tied to the risk limits | Academy | Free | — | 3/2 |
-| AC-07 | Interactive examinations | partial | src/lessons.js (questions before high-risk instruments) | Quizzes per course with a score | Academy | Free | — | 3/2 |
+| AC-06 | Risk management courses | partial | src/trading/lessons.js risk notices | A course tied to the risk limits | Academy | Free | — | 3/2 |
+| AC-07 | Interactive examinations | partial | src/trading/lessons.js (questions before high-risk instruments) | Quizzes per course with a score | Academy | Free | — | 3/2 |
 | AC-08 | AI financial tutor | partial | #/ai (explains) | A tutor mode that teaches and quizzes, within the AI caps | Academy | Pro | — | 4/2 |
 | AC-09 | Practice trading accounts | done | the paper account | — | Academy | Free | — | 5/1 |
 | AC-10 | Educational market simulations | partial | #/ofi lab sample, #/sp500 projection | Guided scenarios on the paper account (a crash, a rally) | Academy | Free | — | 3/3 |
@@ -366,7 +366,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AL-06 | Portfolio risk alerts | partial | src/risk.js limits | Alerts on drawdown, concentration and margin before limits trip | Portfolio | Pro | — | 4/2 |
 | AL-07 | Insider transaction alerts | missing | — | Form 4 on a watched symbol alerts (I-04) | Intelligence | Pro | delayed | 3/2 |
 | AL-08 | Custom conditional alerts | done | src/scripts.js, src/market/scanner.js | — | Scanner | Pro | — | 4/2 |
-| AL-09 | AI-generated event alerts | partial | src/aisignals.js | Alerts with the AI's reason and confidence (A-18) | AI | Elite | — | 3/3 |
+| AL-09 | AI-generated event alerts | partial | src/ai/aisignals.js | Alerts with the AI's reason and confidence (A-18) | AI | Elite | — | 3/3 |
 | AL-10 | Email notifications | done | src/notify-user.js | — | Scanner | Free | — | 4/1 |
 | AL-11 | SMS notifications | done | src/notify-user.js (paid plans with a verified phone) | — | Scanner | Pro | — | 3/1 |
 | AL-12 | Mobile push notifications | done | src/webpush.js (VAPID, RFC 8291), public/sw.js, Settings → Notifications (public/pages/push.js), src/notify-user.js | — | Apps | Free | — | 5/2 |
@@ -403,15 +403,15 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | D-01 | Financial data APIs | partial | src/apiv1.js | Market data through the API needs redistribution rights (only the member's own data or free sources) | Developer Cloud | Elite | licensed | 3/3 |
 | D-02 | Real-time WebSocket feeds | missing | — (the app's own SSE channel is internal) | A public stream for API keys, licensed data only | Developer Cloud | Ultimate | licensed | 2/4 |
 | D-03 | Historical market data APIs | partial | src/apiv1.js backtests | Raw bars through the API need redistribution rights | Developer Cloud | Elite | licensed | 2/3 |
-| D-04 | Financial research APIs | partial | src/apiv1.js, src/mcp.js | Endpoints for filings, 13F, scores (free sources) | Developer Cloud | Elite | delayed | 3/2 |
+| D-04 | Financial research APIs | partial | src/apiv1.js, src/ai/mcp.js | Endpoints for filings, 13F, scores (free sources) | Developer Cloud | Elite | delayed | 3/2 |
 | D-05 | Strategy development SDK | missing | — | A small JavaScript and Python client for /api/v1 | Developer Cloud | Elite | — | 3/3 |
 | D-06 | Developer documentation | done | #/developers | — | Developer Cloud | Free | — | 3/1 |
 | D-07 | API usage dashboards | missing | — | Calls per key and day against the plan's limit (DEV-01) | Developer Cloud | Elite | — | 3/2 |
 | D-08 | Paid API subscriptions | missing | — | Per-plan API limits and metering (DEV-01) | Developer Cloud | Elite | — | 4/3 |
-| D-09 | Custom financial applications | partial | API keys with scopes, src/mcp.js | OAuth apps for third parties | Developer Cloud | Ultimate | — | 2/4 |
+| D-09 | Custom financial applications | partial | API keys with scopes, src/ai/mcp.js | OAuth apps for third parties | Developer Cloud | Ultimate | — | 2/4 |
 | D-10 | Third-party plugin framework | missing | — | Sandboxed plugins for pages and charts | Developer Cloud | Ultimate | — | 2/5 |
 | D-11 | Developer sandbox | partial | the paper account through /api/v1 | Test keys that can only reach paper, documented | Developer Cloud | Free | — | 3/2 |
-| D-12 | AI financial intelligence API | partial | src/mcp.js (Brightolio as an MCP server; per-agent permissions read / paper / live, TREND-01) | Metered AI endpoints within the $0 caps | Developer Cloud | Elite | — | 3/3 |
+| D-12 | AI financial intelligence API | partial | src/ai/mcp.js (Brightolio as an MCP server; per-agent permissions read / paper / live, TREND-01) | Metered AI endpoints within the $0 caps | Developer Cloud | Elite | — | 3/3 |
 
 ## 18. Mobile and desktop ecosystem
 
@@ -450,10 +450,10 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | SEC-13 | Automated security testing | done | release-gates.yml (audit, secrets scan), the test suite | — | Security | Free | — | 4/1 |
 | SEC-14 | User permission management | partial | admin and member roles | Roles per team (E-13) | Security | Free | — | 3/3 |
 | SEC-15 | Regulatory reporting infrastructure | missing | — | Only if Brightolio registers (Phase 6); the owner decides | Security | Institutional | legal | 1/5 |
-| SEC-16 | Market data licensing and access controls | partial | data delay by plan (src/aiplans.js: end of day, 15-minute delay, real time); public/fresh.js labels every delayed or end-of-day price with its source (test/freshness-labels.test.js) | A source-by-source license table (see Data sources, OWN-06) | Security | Free | licensed | 4/2 |
+| SEC-16 | Market data licensing and access controls | partial | data delay by plan (src/ai/aiplans.js: end of day, 15-minute delay, real time); public/fresh.js labels every delayed or end-of-day price with its source (test/freshness-labels.test.js) | A source-by-source license table (see Data sources, OWN-06) | Security | Free | licensed | 4/2 |
 | SEC-17 | Subscription and billing management | done | src/trading/fees.js, src/billing/prices.js (Admin → Prices, #/admin-prices), src/billing/stripe-client.js, #/funding (Stripe test mode) | Live billing waits for the owner; every price is entered by the owner | Security | Free | — | 5/2 |
 | SEC-18 | Customer support administration | done | Admin → Support inbox (#/admin-support) | — | Security | Free | — | 4/1 |
-| SEC-19 | Owner requests to the AI team (Ask AI) | done | src/ai-requests.js, src/ai-requests-file.js, Admin → AI team → Ask AI (#/admin-agents), ai/requests.md, .github/workflows/ai-requests.yml | — | Security | Free | — | 4/2 |
+| SEC-19 | Owner requests to the AI team (Ask AI) | done | src/ai/ai-requests.js, src/ai/ai-requests-file.js, Admin → AI team → Ask AI (#/admin-agents), ai/requests.md, .github/workflows/ai-requests.yml | — | Security | Free | — | 4/2 |
 
 ## Data sources and their terms
 

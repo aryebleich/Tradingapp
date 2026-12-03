@@ -228,7 +228,7 @@ async function gh(method, p, body) {
   if (!process.env.GITHUB_TOKEN) throw Object.assign(new Error('Add GITHUB_TOKEN in Keys first'), { status: 400 });
   const r = await fetch(`${GH()}/repos/${repo()}${p}`, { method, headers: { authorization: `Bearer ${process.env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'x-github-api-version': '2022-11-28', 'user-agent': 'Brightolio', ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(15000) });
   const text = await r.text();
-  if (!r.ok) throw Object.assign(new Error((await import('./agents.js')).githubError(r.status, text)), { status: r.status === 404 ? 404 : 502 });
+  if (!r.ok) throw Object.assign(new Error((await import('./ai/agents.js')).githubError(r.status, text)), { status: r.status === 404 ? 404 : 502 });
   return text ? JSON.parse(text) : {};
 }
 
@@ -298,16 +298,16 @@ adminSiteRouter.get('/ad/:file', wrap(async (req, res) => {
 // AI P/L analysis on Home: on or off, and how often it refreshes on each plan.
 adminSiteRouter.get('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'), C = await import('./billing/credits.js'); res.json({ ...P.config(), defaults: P.DEFAULTS, cost: C.config().costs.pnlwhy }); }));
 adminSiteRouter.put('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'); const c = await P.saveConfig(req.body || {}); await audit(req.user.id, 'pnlwhy_settings', c, req.ip); res.json(c); }));
-adminSiteRouter.post('/ai/test', wrap(async (req, res) => { const L = await import('./llm.js'); res.json({ ...(await L.testProviders()), lastErrors: L.lastErrors }); }));
+adminSiteRouter.post('/ai/test', wrap(async (req, res) => { const L = await import('./ai/llm.js'); res.json({ ...(await L.testProviders()), lastErrors: L.lastErrors }); }));
 adminSiteRouter.get('/ai', wrap(async (req, res) => {
-  const A = await import('./aiaccess.js'), L = await import('./llm.js');
+  const A = await import('./ai/aiaccess.js'), L = await import('./ai/llm.js');
   // Whether the code repository is public (then anyone, AI crawlers included, can read the code and README).
   let repoPublic = null;
   if (process.env.GITHUB_TOKEN) repoPublic = await gh('GET', '').then(r => !r.private).catch(() => null);
   res.json({ settings: A.settings(), crawlers: A.CRAWLERS, privatePaths: A.PRIVATE_PATHS, robots: A.robotsTxt(), llms: A.llmsTxt(), ai: L.llmInfo(), repo: repo(), repoPublic });
 }));
 adminSiteRouter.put('/ai', wrap(async (req, res) => {
-  const A = await import('./aiaccess.js');
+  const A = await import('./ai/aiaccess.js');
   const s = await A.saveSettings(req.body || {});
   await audit(req.user.id, 'ai_access', { allow: s.allow, search: s.search, llmsOn: s.llmsOn, accountData: s.accountData }, req.ip);
   res.json({ settings: s, robots: A.robotsTxt(s) });

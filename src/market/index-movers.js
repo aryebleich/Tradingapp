@@ -2,7 +2,7 @@
 // and the news about them. Index weights are licensed data, so this works from public facts instead: each large
 // company's market value (shares outstanding from SEC filings × price) and today's move give the change in its
 // market value. The companies whose value changed most are what moved a value-weighted index like the S&P 500.
-import { evidence } from '../ai-evidence.js';
+import { evidence } from '../ai/ai-evidence.js';
 
 const r2 = (x, d = 2) => (x == null ? null : Math.round(x * 10 ** d) / 10 ** d);
 const pct = x => `${x >= 0 ? '+' : ''}${(+x).toFixed(2)}%`;

@@ -14,15 +14,15 @@
 //                       "Place real order" and confirms, within the per-order limit they set
 // Without that setting the assistant never places real-money orders.
 import express from 'express';
-import { one, audit } from './db.js';
-import { requireUser, confirmsIdentity } from './auth.js';
-import { getSetting, setSetting } from './settings.js';
-import { getBars, lastPrice, accountSummary, listOrders, placeOrder } from './trading/brokers.js';
-import { tradingFor } from './alpaca/connections.js';
-import { isOptionSymbol, isCryptoSymbol } from './alpaca/trading.js';
-import { quoteAt } from './trading/execution.js';
-import { session } from './trading/desk.js';
-import * as DS from './market/datasources.js';
+import { one, audit } from '../db.js';
+import { requireUser, confirmsIdentity } from '../auth.js';
+import { getSetting, setSetting } from '../settings.js';
+import { getBars, lastPrice, accountSummary, listOrders, placeOrder } from '../trading/brokers.js';
+import { tradingFor } from '../alpaca/connections.js';
+import { isOptionSymbol, isCryptoSymbol } from '../alpaca/trading.js';
+import { quoteAt } from '../trading/execution.js';
+import { session } from '../trading/desk.js';
+import * as DS from '../market/datasources.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
 
@@ -70,12 +70,12 @@ const describe = (o, dest) => `${o.side === 'buy' ? 'Buy' : 'Sell'} ${o.dollars 
 export async function placePaper(user, input, ip) {
   const dest = await paperDestination(user.id), o = cleanPaperOrder(input, dest.kind);
   if (dest.kind === 'alpaca') {
-    const { placeAlpacaOrder } = await import('./routes/alpaca.js');
+    const { placeAlpacaOrder } = await import('../routes/alpaca.js');
     const r = await placeAlpacaOrder(user, dest.t, { symbol: o.symbol, side: o.side, type: o.type, time_in_force: o.time_in_force, ...(o.qty ? { qty: o.qty } : { notional: o.dollars }), ...(o.limit_price ? { limit_price: o.limit_price } : {}), ...(o.stop_price ? { stop_price: o.stop_price } : {}) }, { ip, source: 'ai' });
     return { destination: dest.name, id: r.id, symbol: r.symbol, status: r.status, filledQty: +r.filled_qty || 0, avgPrice: +r.filled_avg_price || null };
   }
   if (o.type !== 'market') {
-    const { place } = await import('./trading/paperorders.js');
+    const { place } = await import('../trading/paperorders.js');
     const r = await place(user.id, { symbol: o.symbol, side: o.side, type: o.type, qty: o.qty, limit_price: o.limit_price, stop_price: o.stop_price, time_in_force: o.time_in_force });
     await audit(user.id, 'paper_order', { id: r.id, type: r.type, status: r.status, source: 'ai' }, ip);
     return { destination: dest.name, id: r.id, symbol: r.symbol, status: r.status === 'filled' ? 'filled' : 'open (waiting for its price)', filledQty: r.status === 'filled' ? r.qty : 0, avgPrice: r.fillPrice || null };
@@ -97,7 +97,7 @@ export const LIVE_DEFAULTS = { enabled: false, maxOrder: 1000, account: null };
 const ultimate = u => (u.role === 'admin' && !u.previewPlan) || (u.plan === 'ultimate' && ['active', 'trialing', null, undefined].includes(u.plan_status));
 export async function liveSettings(user) { return { ...LIVE_DEFAULTS, ...((await getSetting(user.id, 'aiLiveOrders', {})) || {}), allowed: ultimate(user) }; }
 async function liveAccounts(userId) {
-  const { accountsFor } = await import('./ext/routes.js');
+  const { accountsFor } = await import('../ext/routes.js');
   return (await accountsFor(userId)).filter(a => a.connected && a.live);
 }
 // Places a confirmed real-money order: same checks as the Trade page, plus the user's limit.
@@ -115,7 +115,7 @@ export async function placeLive(user, input, ip) {
   if (value > st.maxOrder + 0.01) throw bad(`This order is about $${Math.round(value).toLocaleString('en-US')}, above your limit of $${st.maxOrder.toLocaleString('en-US')} per order from the assistant`);
   let r;
   if (/^alpaca/.test(account)) {
-    const { tradingForAccount } = await import('./alpaca/connections.js'), { placeAlpacaOrder } = await import('./routes/alpaca.js');
+    const { tradingForAccount } = await import('../alpaca/connections.js'), { placeAlpacaOrder } = await import('../routes/alpaca.js');
     const t = await tradingForAccount(user.id, account);
     if (!t?.live) throw bad('That Alpaca account is not a real-money account');
     const x = await placeAlpacaOrder(user, t, { symbol: o.symbol, side: o.side, type: o.type, time_in_force: o.time_in_force, ...(o.qty ? { qty: o.qty } : { notional: o.dollars }), ...(o.limit_price ? { limit_price: o.limit_price } : {}), ...(o.stop_price ? { stop_price: o.stop_price } : {}) }, { ip, source: 'ai-live' });
@@ -216,7 +216,7 @@ export function tradingTools(user, ctx) {
       schema: { account: { type: 'string', description: 'Optional: one account id' } }, required: [],
       run: async ({ account } = {}) => {
         if (!share()) return hidden;
-        const { accountsFor } = await import('./ext/routes.js');
+        const { accountsFor } = await import('../ext/routes.js');
         const live = (await accountsFor(user.id)).filter(a => a.connected && a.live && (!account || a.id === account));
         if (!live.length) return { note: 'No real-money account is connected. The user can open or connect one on the Account page.' };
         const out = [];

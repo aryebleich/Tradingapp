@@ -2,7 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
-const { fit, predict, train } = await import('../src/ml.js');
+const { fit, predict, train } = await import('../src/ai/ml.js');
 const { snapshot, rsi, sma } = await import('../src/market/ta.js');
 
 let srv; before(async () => { delete process.env.ANTHROPIC_API_KEY; srv = await serve(); }); after(() => srv.close());

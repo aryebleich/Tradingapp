@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serve } from './client.js';
 import { chartStates } from '../public/chartstates.js';
-import { redact, robotsTxt, mayShareAccount } from '../src/aiaccess.js';
+import { redact, robotsTxt, mayShareAccount } from '../src/ai/aiaccess.js';
 import { robotsTxt as defaultRobots } from '../src/crawlers.js';
 import { ownerFingerprint } from '../src/site.js';
 

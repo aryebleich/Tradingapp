@@ -3,8 +3,8 @@
 // never the value), the models endpoint answer, and one tiny chat request through the same code path
 // the chat uses. Errors become a short plain reason and a redacted message. Nothing here prints or
 // saves a key, a message or a reply.
-import { providers, textWith, geminiModels, activeId, llmInfo } from '../llm.js';
-import { redact } from '../aiaccess.js';
+import { providers, textWith, geminiModels, activeId, llmInfo } from '../ai/llm.js';
+import { redact } from '../ai/aiaccess.js';
 
 // The known shapes of key values, so the prefix shown is one of these or "other".
 const KNOWN = [['whsec_', 'webhook signing secret'], ['sk-proj-', 'OpenAI project key'], ['sk-ant-', 'Anthropic key'], ['sk-or-', 'OpenRouter key'], ['sk-', 'OpenAI-style key'], ['gsk_', 'Groq key'], ['AIza', 'Google key']];

@@ -23,7 +23,7 @@ before(async () => {
   await new Promise(r => fake.listen(0, '127.0.0.1', r));
   fakeBase = `http://127.0.0.1:${fake.address().port}/v1`;
   process.env.OPENAI_BASE_URL = fakeBase;
-  W = await import('../src/openai-webhook.js');
+  W = await import('../src/ai/openai-webhook.js');
   K = await import('../src/keystore.js');
   DB = await import('../src/db.js');
   await K.initKeystore({ every: 0 }); // creates the secrets table, as the server does at start

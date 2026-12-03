@@ -3,7 +3,7 @@
 // so emails, phone numbers and key-like strings are blanked before saving, and the box says so), and read
 // by every assistant at each session. The assistants keep each request's status in that file; the same
 // workflow sends the statuses back, so Admin shows where each request stands.
-import { all, one, run } from './db.js';
+import { all, one, run } from '../db.js';
 import { STATUSES, scrub } from './ai-requests-file.js';
 export { STATUSES, scrub, parseFile, mergeFile, HEADER } from './ai-requests-file.js';
 const now = () => Date.now();

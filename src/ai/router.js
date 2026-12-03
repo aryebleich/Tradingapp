@@ -3,10 +3,10 @@
 // translation, structured data, an image). Cheap rules decide the need; every model is scored on fit,
 // cost, health and the privacy rule; expensive models are kept for hard tasks; and every decision is
 // recorded with its reason. The static facts are in ./catalog.json; the health comes from the last
-// real calls (src/llm.js lastErrors). Pure functions first, so they can be tested without a database.
+// real calls (src/ai/llm.js lastErrors). Pure functions first, so they can be tested without a database.
 import fs from 'node:fs';
 const catalogFile = JSON.parse(fs.readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
-import { providers, lastErrors, activeId } from '../llm.js';
+import { providers, lastErrors, activeId } from './llm.js';
 import { siteGet, siteSet } from '../site.js';
 
 export const NEEDS = ['quick', 'reasoning', 'coding', 'long', 'finance', 'summary', 'translation', 'extraction', 'image', 'general'];

@@ -3,7 +3,7 @@
 // script of it that the browser reads aloud. Works without an AI key (simpler brief).
 import { dbCached } from '../memo.js';
 import express from 'express';
-import { jsonCall, llmEnabled } from '../llm.js';
+import { jsonCall, llmEnabled } from '../ai/llm.js';
 import { one, run, now } from '../db.js';
 import { requireUser, rateLimit } from '../auth.js';
 import * as D from '../alpaca/data.js';

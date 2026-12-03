@@ -13,7 +13,7 @@
 import express from 'express';
 import { one, all, run, now } from '../db.js';
 import { requireUser } from '../auth.js';
-import { aiLimits, upgrade, useQuota } from '../aiplans.js';
+import { aiLimits, upgrade, useQuota } from '../ai/aiplans.js';
 import { nyTime } from '../time.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -33,7 +33,7 @@ export function extractive(text, max = 14) {
 }
 const SUMMARY = { type: 'object', properties: { highlights: { type: 'array', items: { type: 'string' } }, keyNumbers: { type: 'array', items: { type: 'string' } }, guidance: { type: 'array', items: { type: 'string' } }, risks: { type: 'array', items: { type: 'string' } }, tone: { type: 'string' }, analystQuestions: { type: 'array', items: { type: 'string' } } }, required: ['highlights', 'keyNumbers', 'guidance', 'risks', 'tone'] };
 export async function summarize(text, title = '') {
-  const { llmEnabled, jsonCall } = await import('../llm.js');
+  const { llmEnabled, jsonCall } = await import('../ai/llm.js');
   if (!llmEnabled()) return extractive(text);
   const parts = []; for (let i = 0; i < text.length; i += 24000) parts.push(text.slice(i, i + 24000));
   const sys = 'You summarize earnings calls for investors in plain English: exact figures with units, guidance as stated, risks management named, tone, and the questions analysts pressed on. Never invent numbers.';

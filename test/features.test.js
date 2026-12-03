@@ -36,7 +36,7 @@ const RC = await import('../src/rotation/reality.js');
 const P = await import('../src/trading/pairs.js');
 const SP = await import('../src/market/sp500.js');
 const PAY = await import('../src/billing/payments.js');
-const { toCommand } = await import('../src/assistant.js');
+const { toCommand } = await import('../src/ai/assistant.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));

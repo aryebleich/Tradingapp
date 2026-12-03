@@ -1,10 +1,10 @@
-// The three assistants' automatic loop (src/ai-loop.js): per-use billing starts at a $0 cap, so nothing
+// The three assistants' automatic loop (src/ai/ai-loop.js): per-use billing starts at a $0 cap, so nothing
 // costs money until the owner raises it; Claude through the owner's subscription may run; a pause
 // always wins; and Grok (xAI) only becomes an AI provider once its cap is raised.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 
-const L = await import('../src/ai-loop.js');
+const L = await import('../src/ai/ai-loop.js');
 const S = await import('../src/site.js');
 const keep = { XAI_API_KEY: process.env.XAI_API_KEY, XAI_MODEL: process.env.XAI_MODEL, AI_PROVIDER: process.env.AI_PROVIDER };
 const reset = () => S.siteSet('aiLoop', null);
@@ -45,7 +45,7 @@ test('a pause stops an assistant even when its cap allows it, and the run record
 
 test('Grok is an AI provider only with its key and a raised cap, at the xAI base and the XAI_MODEL model', async () => {
   await reset();
-  const llm = await import('../src/llm.js');
+  const llm = await import('../src/ai/llm.js');
   process.env.XAI_API_KEY = 'test-placeholder'; delete process.env.XAI_MODEL;
   assert.equal(llm.providers().some(p => p.id === 'xai'), false, 'a key alone never costs money');
   await L.setCaps({ grok: { monthlyUsd: 5 } });
@@ -100,7 +100,7 @@ test('a claim older than 3 hours may be taken over, and the takeover is reported
 test('Grok notes go only to docs/research/, and never hold an email, an address or a key', () => {
   const long = 'Pricing of retail platforms, with sources and dates. '.repeat(8);
   assert.equal(G.checkNote({ notePath: 'docs/research/pricing.md', note: long }).notePath, 'docs/research/pricing.md');
-  for (const p of ['src/llm.js', 'docs/research/../../server.js', 'docs/research/Pricing.md', 'AI_HANDOFF.md']) assert.throws(() => G.checkNote({ notePath: p, note: long }), /note path/, p);
+  for (const p of ['src/ai/llm.js', 'docs/research/../../server.js', 'docs/research/Pricing.md', 'AI_HANDOFF.md']) assert.throws(() => G.checkNote({ notePath: p, note: long }), /note path/, p);
   assert.throws(() => G.checkNote({ notePath: 'docs/research/notes.md', note: long + ' write to someone@example.com' }), /email/);
   assert.throws(() => G.checkNote({ notePath: 'docs/research/notes.md', note: 'short' }), /too short/);
 });

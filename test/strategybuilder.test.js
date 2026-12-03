@@ -10,7 +10,7 @@ Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock
 const { app } = await import('../server.js');
 const { one, run } = await import('../src/db.js');
 const B = await import('../src/rotation/blueprints.js');
-const { tradingTools } = await import('../src/aitrading.js');
+const { tradingTools } = await import('../src/ai/aitrading.js');
 
 let server, base;
 after(() => { server.close(); mock.close(); });
@@ -123,7 +123,7 @@ test('AI real-money orders: Ultimate only, turned on with the password, confirme
   assert.equal((await c('/ai/live-settings', { enabled: true, maxOrder: 500 }, 'PUT')).status, 401); // needs the password
   assert.equal((await c('/ai/live-settings', { enabled: true, maxOrder: 500, password: 'Str0ngPassword1' }, 'PUT')).status, 200);
   const u = await one("SELECT * FROM users WHERE email = 'sb-live@example.com'");
-  const { liveSettings } = await import('../src/aitrading.js');
+  const { liveSettings } = await import('../src/ai/aitrading.js');
   const ls = await liveSettings(u), ctx = { live: { ...ls, accounts: [{ id: 'alpaca', name: 'Alpaca', live: true, connected: true }] } };
   const T = tradingTools(u, ctx);
   assert.ok(T.prepare_live_order, 'the tool exists once turned on');

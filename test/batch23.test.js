@@ -154,7 +154,7 @@ test('options desk over the API: chain, contract, positions, AI strategist witho
 });
 
 test('AI hedge funds: multi-strategy book and the option hedge choices', async () => {
-  const { multiBook, STYLES, HEDGES, buildBook } = await import('../src/aifunds.js');
+  const { multiBook, STYLES, HEDGES, buildBook } = await import('../src/ai/aifunds.js');
   assert.ok(STYLES.multi && HEDGES.puts && HEDGES.putspread);
   const up = n => Array.from({ length: 300 }, (_, i) => 100 * (1 + n / 1000) ** i);
   const pull = Array.from({ length: 300 }, (_, i) => (i < 294 ? 50 + i * 0.2 : 50 + 293 * 0.2 - (i - 293) * 1.5)); // uptrend, then a sharp week down
@@ -179,7 +179,7 @@ test('company logos: served from this site, a letter badge when no logo source a
 });
 
 test('AI tools without an AI key: preset scenario on holdings, themes, news tone, head to head', async () => {
-  const { applyShocks, PRESETS } = await import('../src/aitools.js');
+  const { applyShocks, PRESETS } = await import('../src/ai/aitools.js');
   const a = applyShocks([{ symbol: 'AAPL', value: 1000 }, { symbol: 'XOM', value: 500 }, { symbol: 'SHORTY', value: -200 }], { Technology: -10, Energy: 5, Other: -2 }, s => ({ AAPL: 'Technology', XOM: 'Energy' })[s] || 'Other');
   assert.equal(a.total, -100 + 25 + 4); // a short gains when its price falls
   assert.equal(a.rows[0].symbol, 'AAPL');
