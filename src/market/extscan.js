@@ -7,7 +7,7 @@
 // exchange (partial volume), the consolidated SIP feed needs a data subscription (registry flag licensed),
 // and outside these hours the list shows the last session as it ended. Information, not advice.
 import { marketStatus } from './market-calendar.js';
-import { shared } from '../shared-cache.js';
+import { shared } from '../core/shared-cache.js';
 
 export const LIQUID = ['SPY', 'QQQ', 'IWM', 'DIA', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AMD', 'AVGO', 'NFLX', 'JPM', 'BAC', 'XOM', 'COIN', 'PLTR', 'SMCI', 'MU', 'INTC', 'BA', 'DIS', 'UBER'];
 const NY_OFFSET = t => { const s = new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit' }); const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + m; };

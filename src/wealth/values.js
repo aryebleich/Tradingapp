@@ -3,11 +3,11 @@
 // pause all trading on Shabbos and Yom Tov (src/wealth/zmanim.js). Screens use known lists of companies
 // by business; anything not on a list is reported as "no flags found", never as approved.
 import express from 'express';
-import { audit, one } from '../db.js';
-import { requireUser, requireAdmin } from '../auth.js';
+import { audit, one } from '../core/db.js';
+import { requireUser, requireAdmin } from '../core/auth.js';
 import { accountSummary, ACCOUNT_IDS } from '../trading/brokers.js';
-import { getSetting, setSetting } from '../settings.js';
-import { siteGet, siteSet } from '../site.js';
+import { getSetting, setSetting } from '../core/settings.js';
+import { siteGet, siteSet } from '../admin/site.js';
 import { CITIES, shabbosAt, upcoming } from './zmanim.js';
 
 // Companies whose main business is in each category (well-known US listings).

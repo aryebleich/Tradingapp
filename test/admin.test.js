@@ -56,7 +56,7 @@ test('ADMIN_EMAIL: several addresses, any case, also for accounts made before it
 });
 
 test('Gmail admin matches with dots and +tags (Google sign-in); owner can view the app as each plan', async () => {
-  const { isAdminEmail } = await import('../src/auth.js');
+  const { isAdminEmail } = await import('../src/core/auth.js');
   const prev = process.env.ADMIN_EMAIL;
   process.env.ADMIN_EMAIL = 'ownerthree@gmail.com';
   try {

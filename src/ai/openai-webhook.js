@@ -4,11 +4,11 @@
 // 5 minutes are refused, each event id is handled once, and the answer goes out before the work
 // (which fetches the finished response or batch from OpenAI and updates the waiting chat answer).
 import crypto from 'node:crypto';
-import { one, all, run, now } from '../db.js';
-import { siteGet, siteSet } from '../site.js';
+import { one, all, run, now } from '../core/db.js';
+import { siteGet, siteSet } from '../admin/site.js';
 import { openaiJson, openaiText, textOf, jobFor } from './openai-jobs.js';
-import { notifyUser } from '../notify-user.js';
-import { allAdminEmails } from '../auth.js';
+import { notifyUser } from '../messaging/notify-user.js';
+import { allAdminEmails } from '../core/auth.js';
 
 export const TOLERANCE_S = 300;
 

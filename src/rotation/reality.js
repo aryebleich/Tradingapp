@@ -7,7 +7,7 @@
 //   p = chance of results this weak or weaker if the backtest were the truth (one-sided)
 // With Auto-throttle on, the money a strategy trades follows the verdict:
 //   Healthy 100%  ·  Watch 50%  ·  Drifting 0% (sits in cash until it recovers)
-import { all } from '../db.js';
+import { all } from '../core/db.js';
 
 export const MIN_DAYS = 20;
 export const LEVELS = { healthy: 1, watch: 0.5, drifting: 0, learning: 1 };

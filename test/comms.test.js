@@ -41,7 +41,7 @@ Object.assign(process.env, {
 delete process.env.COMMS_PROVIDER; delete process.env.COMMS_RECORDING; delete process.env.COMMS_HELP_REPLY;
 
 const { app } = await import('../server.js');
-const { one, all, run } = await import('../src/db.js');
+const { one, all, run } = await import('../src/core/db.js');
 const core = await import('../src/sms-voice/core.js');
 const sse = await import('../src/sms-voice/sse.js');
 const { isE164, toE164, last4, mask } = await import('../src/sms-voice/phone.js');

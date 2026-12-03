@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · structure (src/ in domain folders)
+
+- 190 server modules moved out of the flat src/ into src/billing, trading, market, ai, wealth, messaging, admin and core (docs/CODE_STRUCTURE.md), with `npm run move` (scripts/move-modules.mjs), which rewrites imports, `new URL`, file reads, root-relative paths handed to child processes, workflows and docs.
+- Fixed on the way: the CPU pool's inline fallback built paths from names (broken after the first move, untested) and now shares src/cpu-modules.js with the workers; repo paths come from src/core/paths.js; Grok's forbidden-file guard and CI's full-run rule matched the old paths only (security: src/core/crypto.js was outside the guard on main from 09ca2e9 until this commit; no AI loop run started in that window, the last was 18:13 UTC).
+- Tests: test/code-structure.test.js (no loose modules, every folder documented, no `..` repo paths, the Grok guard covers src/core). npm test 766/766, clean check, server starts and serves the app.
+
 ## 2026-12-03 · Claude · UX-02 (header; Max in the dollar box)
 
 - Header: the mode button names the account and the mode ("Alpaca · Test money", "Paper", "Live" in the live colour), and on phones it keeps the word (it was a bare dot). The separate badge that repeated "Alpaca · Test money" (and was cut off) is no longer shown; the owner's plan preview says "Owner view" and has a fixed width. Checked with no overlap, clipping or sideways scroll at 320 to 1440 px, English and Yiddish, with and without a brokerage.
@@ -30,7 +36,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-03 · Claude · UX-02 (one design system; the home page) — taken over from Codex
 
-- src/design-tokens.js: the only token source (colours light/dark, public-page surfaces, type, leading, spacing, radii, shadows, widths, icon sizes, tap size, the gradient and focus ring). scripts/tokens.mjs (`npm run tokens`, `--check`) writes them into theme.css and site.css. The duplicate token blocks in styles.css, layout.css (html.lv2 overrides) and site.css (the "professional palette" override) are gone.
+- src/core/design-tokens.js: the only token source (colours light/dark, public-page surfaces, type, leading, spacing, radii, shadows, widths, icon sizes, tap size, the gradient and focus ring). scripts/tokens.mjs (`npm run tokens`, `--check`) writes them into theme.css and site.css. The duplicate token blocks in styles.css, layout.css (html.lv2 overrides) and site.css (the "professional palette" override) are gone.
 - Brand: blue-to-teal everywhere (DECISIONS.md DS-1..5); paper #6d3fd1/#b69cff and live #b42318/#ff7b72 tokens.
 - Home (index.html, yi.html, site.js, site.css): no duplicate top bar (its sentences moved to the closing band); filled primary hero button; the demo says "Sample data" in the paper colour, with brand-coloured chart lines; stat tiles span the full width so "$120,987.50" no longer truncates at 1280; 44px tap targets on phones (header, Pause, FAQ, pricing toggle, buttons, hero links).
 - Tests: test/design-tokens.test.js (generated copies current, no redefinitions, AA contrast in both themes on app and public surfaces). npm test green, clean check green; page gate: axe 0 new, disclosures moved only; baseline re-written.
@@ -54,20 +60,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-03 · Claude · Dependabot #83 (@simplewebauthn/server 13.3.3 → 14.1.0)
 
-- Merged. src/security.js uses the four functions with the same options, and 14.x returns the same shapes (registrationInfo.credential, authenticationInfo.newCounter). New in 14: the registration options also offer ML-DSA-44 (post-quantum) keys where the runtime supports them; stored keys are unchanged.
+- Merged. src/core/security.js uses the four functions with the same options, and 14.x returns the same shapes (registrationInfo.credential, authenticationInfo.newCounter). New in 14: the registration options also offer ML-DSA-44 (post-quantum) keys where the runtime supports them; stored keys are unchanged.
 - Checks: 747 tests pass, clean check, npm audit (production) 0. The phone flows (`node test/e2e/mobile.mjs --flows --quick`) pass with a virtual authenticator: add a passkey (with the ten recovery codes), then sign in with it.
 - Note: the full mobile page sweep stopped here with "Failed to open a new tab" in the sandbox browser, before any passkey step; the release gates run it on CI.
 
 ## 2026-12-03 · Claude · Dependabot #82 (@anthropic-ai/sdk 0.99.0 → 1.14.0)
 
-- Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/ai/llm.js, src/aichat/engine.js, src/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
+- Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/ai/llm.js, src/aichat/engine.js, src/messaging/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
 - Checks: 747 tests pass, the clean check passes, npm audit (production) finds 0; a client built from 1.14 has messages.create, messages.stream and beta.messages.create, and its typed errors still work.
 
 ## 2026-12-03: Claude, owner request: maintenance never pauses trading; the "under maintenance" line removed
 
-- src/trading/brokers.js placeOrder and src/trading/paperorders.js no longer refuse orders in maintenance mode, and src/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
+- src/trading/brokers.js placeOrder and src/trading/paperorders.js no longer refuse orders in maintenance mode, and src/core/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
 - public/app.js no longer shows the "Brightolio is under maintenance: trading is paused…" banner; the other notices stay.
-- src/maintenance.js keeps the switch as a note (Admin → Database, /internal/verify).
+- src/admin/maintenance.js keeps the switch as a note (Admin → Database, /internal/verify).
 - .github/workflows/oracle-migrate.yml verify: the paper trade must go through with maintenance on.
 - test/oracle.test.js now checks that orders and jobs carry on, and that the switch still needs the cron secret. DECISIONS.md has the entry.
 - The production switch was on: the server marked its answers X-Maintenance: 1, which drew the banner. With this change the switch does nothing to trading or the pages, so the server was not touched; maintenance-off in oracle-migrate.yml can clear the note later.
@@ -106,7 +112,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, the production-mode page gate runs again
 
 - On GitHub the test-mode gate now passes (run 46514912497). The next step, the same gate on a production-mode build (STAGING=1), has failed to start since 2026-11-25 (425e360): production refuses an http PUBLIC_URL, and the gate serves on http://localhost. The end-to-end failures before it had hidden this.
-- src/origin.js allows http://localhost or 127.0.0.1 only with GATE_STAGING=1, which only gate.sh sets. A real host over http is still refused, as is a look-alike host (test/no-render.test.js).
+- src/core/origin.js allows http://localhost or 127.0.0.1 only with GATE_STAGING=1, which only gate.sh sets. A real host over http is still refused, as is a look-alike host (test/no-render.test.js).
 - gate.sh seals the production-mode server like the test mode: no SEC, no GITHUB_TOKEN or GH_TOKEN from the machine.
 - test/layout/compare.mjs: in the production-mode run only, three owner pages that report the server itself list their figure and control differences as information; their disclosures are still checked. They are Admin → Setup (its checklist and its "Do it" buttons), Admin → Trust (uptime) and Admin → Users (anonymous names from a per-run key).
 - Both gate modes PASS here.
@@ -319,8 +325,8 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-29: Claude, README-02: the private README shows active work and a ranked setup list
 
-- src/readme-auto.js `boardSections(status)`: two sections built from ai/status.json every time the README is read and at every start (each push deploys): "Active work" (now, the next five by priority, waiting; each task once, one short line each) and "Admin setup, most important first" (the "Owner later" items in OWNER_RANK order: backups, then what unblocks the team, prices, legal, data licences, loop tokens, Render clean-up). They sit right after "What you need to do" and are replaced in place, never added twice.
-- src/admin-site.js passes the board's sections into the merge; public/pages/owner.js marks them data-no-fig (they change with every board update).
+- src/admin/readme-auto.js `boardSections(status)`: two sections built from ai/status.json every time the README is read and at every start (each push deploys): "Active work" (now, the next five by priority, waiting; each task once, one short line each) and "Admin setup, most important first" (the "Owner later" items in OWNER_RANK order: backups, then what unblocks the team, prices, legal, data licences, loop tokens, Render clean-up). They sit right after "What you need to do" and are replaced in place, never added twice.
+- src/admin/admin-site.js passes the board's sections into the merge; public/pages/owner.js marks them data-no-fig (they change with every board update).
 - test/readme-board.test.js: no duplicates, every owner item ranked and in order, merged once and replaced in place with the owner's own text kept.
 - Page gate on Admin → README: the README's own paragraphs below moved down (an owner-only page, no member-facing disclosure); the baseline was re-measured with that note. PASS.
 
@@ -391,7 +397,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - src/trading/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
 - test/margin-race.test.js: two margin buys sent together that each fit alone: one fills, the other is refused for buying power, and one alone still fits. Honest note: on the old code this test also passed (the second order happened to read after the first fill), so it checks the behaviour, not the interleaving; test/bugfixes.test.js checks the room is read inside the transaction.
-- All three bugs the audit held back (BUG-003, 004, 005) are fixed; their Admin questions (src/questions.js) are answered by these commits.
+- All three bugs the audit held back (BUG-003, 004, 005) are fixed; their Admin questions (src/admin/questions.js) are answered by these commits.
 
 ## 2026-11-29: Claude, BUG-004: an early P/L refresh is charged only after it works
 
@@ -419,7 +425,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-28: Claude, ALERT-01: news and volume-spike alerts
 
 - src/market/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.
-- A job every 10 minutes (src/jobs.js eventalerts), the event_alerts table, /api/event-alerts, and a "News and volume alerts" card at the end of #/schedule, with the note that news and volume say nothing about direction. Yiddish added.
+- A job every 10 minutes (src/core/jobs.js eventalerts), the event_alerts table, /api/event-alerts, and a "News and volume alerts" card at the end of #/schedule, with the note that news and volume say nothing about direction. Yiddish added.
 - test/event-alerts.test.js: the spike maths, once per headline and per day, the session window, the opt-out, and members can't change each other's alerts. Registry AL-05, N-13 and AL-02 done.
 
 ## 2026-11-28: Claude, FIX-01 (taken over from Codex): the homepage FAQ no longer flakes in the page gate
@@ -471,7 +477,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, REV-03, honest trial-end notices
 
-- src/billing/trial-notice.js: 3 days and 1 day before a free trial ends, the app shows the plan, the end date and the price that will be charged, with "Manage or cancel" (one tap to the billing portal). It shows a date, never a countdown, and can be closed for the session. Email reminders go at the same two moments only to members who tick "Email me 3 days and 1 day before my trial ends" on Plans & billing (off by default), once per stage, from a twice-daily job (src/jobs.js trialremind).
+- src/billing/trial-notice.js: 3 days and 1 day before a free trial ends, the app shows the plan, the end date and the price that will be charged, with "Manage or cancel" (one tap to the billing portal). It shows a date, never a countdown, and can be closed for the session. Email reminders go at the same two moments only to members who tick "Email me 3 days and 1 day before my trial ends" on Plans & billing (off by default), once per stage, from a twice-daily job (src/core/jobs.js trialremind).
 - /api/auth/me carries trialNotice and trialEmails; PUT /api/billing/trial-emails saves the choice. Yiddish added.
 - test/trial-notice.test.js: the timing, the copy (real price, no countdown wording), the opt-in, once per stage, and the opt-out.
 - Checks: npm test (649 pass), clean check, the page gate on Plans & billing and Home.
@@ -489,7 +495,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, APP-02, the installable app with push and offline watchlists
 
-- Web Push (src/webpush.js): VAPID signing and RFC 8291 encryption on node:crypto, keys made once and kept in the key store (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY). Subscriptions are per device and per kind (push_subs), and alerts reach push next to email and text (src/notify-user.js). Routes are /api/push, /api/push/subscribe, /api/push/unsubscribe and /api/push/test.
+- Web Push (src/messaging/webpush.js): VAPID signing and RFC 8291 encryption on node:crypto, keys made once and kept in the key store (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY). Subscriptions are per device and per kind (push_subs), and alerts reach push next to email and text (src/messaging/notify-user.js). Routes are /api/push, /api/push/subscribe, /api/push/unsubscribe and /api/push/test.
 - public/sw.js: the app page and watchlists open offline (X-QP-Offline), signing out empties that copy, and push and notification clicks are handled. An offline notice is shown in the app.
 - Settings → Notifications on this device, and an install guide for iPhone, Windows, Mac and Android on the Apps page (public/pages/push.js). Yiddish in public/i18n/yi-apps.js.
 - Tests: test/webpush.test.js (decrypted as a browser would, VAPID signature verified, opt-in kinds, a gone subscription removed, no outside links) and test/sw.test.js (offline page and watchlists, nothing else kept, cleared on sign-out, push to a notification). test/setup.js now removes each test database when its process ends; about 27 GB of them had piled up in the temp folder.
@@ -507,7 +513,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - Prices (DECISIONS.md MP-3): Pro $14.99, Elite $39.99, Ultimate $89.99 a month (yearly $149, $399, $899), Starter free, and Institutional from $499 a month on a contract (a "Talk to us" card on Plans & billing, no checkout). Updated in src/trading/fees.js, the homepage (scripts/home.py, public/index.html, public/yi.html), the owner overview and the plan documents. The plan names stay.
 - Checkout refuses a saved Stripe price whose amount no longer matches the plan (checkPlanPrice in src/billing/stripesetup.js). Nothing is charged. Stripe stays in test mode; the owner reruns Admin → Money & fees → Stripe → Finish setup to create the new test prices.
-- Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4), all off: automatic real-money copies of another member's trades, shared Playbooks and ready-made strategies (src/trading/fleet.js, src/trading/playbooks.js, src/rotation/*), the performance fee (src/scheduler.js) and the per-trade broker commission (src/billing/revenue.js). Each now needs its gate as well as the adviser mode it needed before.
+- Legal gates (src/core/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4), all off: automatic real-money copies of another member's trades, shared Playbooks and ready-made strategies (src/trading/fleet.js, src/trading/playbooks.js, src/rotation/*), the performance fee (src/core/scheduler.js) and the per-trade broker commission (src/billing/revenue.js). Each now needs its gate as well as the adviser mode it needed before.
 - Admin → Security → Legal gates: the four switches with the review item and registry rows of each, the password step-up and the audit log (server.js /api/admin/security/legal-gates, public/pages/owner.js); test/legal-gates.test.js.
 - test/price-ladder.test.js keeps the plans, the revenue strategy, the homepage, the "Unlock with" labels and the credits on one ladder. Tests changed for the gates: api, batch6, wealth, stripe-hardening, stripesetup.
 - Page gate: site/home, site/yi, app/funding, app/admin-money, app/admin-readme and app/admin-agents re-measured after review. The only differences were the new prices and disclosures moved down by the added card and section.
@@ -557,9 +563,9 @@ Free users see the required plan beside gated brokerage choices, scanner saves a
 ## 2026-11-25: Leaving Render (what was done)
 
 - **DNS**: issue #55 gives the exact record (A `app` → 138.2.233.183, DNS only) and says to remove the old CNAME to onrender.com. `dns-cutover.yml` checks every 10 minutes and closes the issue when https://app.brightolio.com/healthz answers from the Oracle server (`host: oracle`, no Render header). /healthz now names the host.
-- **Removed from the app**: the Render API key sync (src/site.js) and its Admin routes (push, pull, deploy); the Render plans and the "render" upgrade kind (src/billing/upgrades.js) with their Admin tab; the "Keys sync with Render" setup check; RENDER_API_KEY and RENDER_SERVICE_ID from the key catalogue, the setup tasks, the key store and the settings groups; every RENDER_EXTERNAL_URL / RENDER_EXTERNAL_HOSTNAME / RENDER_GIT_COMMIT fallback; the forwarder import at the top of server.js; Render wording in Admin → Hosting, the edge setup, the readme generators, the Yiddish strings and the docs.
+- **Removed from the app**: the Render API key sync (src/admin/site.js) and its Admin routes (push, pull, deploy); the Render plans and the "render" upgrade kind (src/billing/upgrades.js) with their Admin tab; the "Keys sync with Render" setup check; RENDER_API_KEY and RENDER_SERVICE_ID from the key catalogue, the setup tasks, the key store and the settings groups; every RENDER_EXTERNAL_URL / RENDER_EXTERNAL_HOSTNAME / RENDER_GIT_COMMIT fallback; the forwarder import at the top of server.js; Render wording in Admin → Hosting, the edge setup, the readme generators, the Yiddish strings and the docs.
 - **Build info**: the commit is built into the image (`GIT_COMMIT`, a docker build argument passed by deploy/vm/update.sh), which also deletes the old RENDER_GIT_COMMIT line from the server .env.
-- **PUBLIC_URL** is required in production: without it (or with a non-https or path value) the app stops at start with the reason (src/origin.js missingPublicUrl).
+- **PUBLIC_URL** is required in production: without it (or with a non-https or path value) the app stops at start with the reason (src/core/origin.js missingPublicUrl).
 - **Jobs**: no "render" host. thisHost() is HOST_ID ("local" in development, "unknown" in production without it). In production a server without HOST_ID never runs jobs; with nothing configured in Admin → Hosting only the Oracle server (HOST_ID=oracle) does; otherwise only the configured active server.
 - **A hosted server without a lasting disk** is now `REQUIRE_HOSTED_DB=1`, not the presence of a RENDER variable.
 - **Workflows**: render-redirect.yml deleted; android, pages and post-deploy use https://app.brightolio.com unless APP_URL is a brightolio.com address; the Render comments in deploy, scheduler, security and oracle are gone; the temporary render-diagnose step was removed after its findings were written down.
@@ -579,7 +585,7 @@ From the read-only ops step `render-diagnose` (run 45644272391) and a search of 
 - **GitHub:** the secret RENDER_DEPLOY_HOOK_URL is set (RENDER_DEPLOY_HOOK, RENDER_API_KEY and RENDER_SERVICE_ID are not). The repository variable APP_URL is https://quantpocket.onrender.com.
 - **The VM:** .env holds RENDER_GIT_COMMIT, which deploy/vm/update.sh writes on every deploy as the running commit. No other RENDER_* setting. PUBLIC_URL is https://app.brightolio.com; APP_DOMAIN and PUBLIC_ORIGINS were set by the last step.
 - **What Render still provides:** only the forwarder for the main address (src/render-redirect.js, started by render.yaml). It has no database, no disk and runs no jobs. Settings, jobs, webhooks and files have nothing left on Render to move: the app's settings are on the VM, jobs run on the VM, and webhooks are registered to app.brightolio.com (the brief's list of outside settings is in MIGRATION_ORACLE.md).
-- **In the repository:** render.yaml, src/render-redirect.js, .github/workflows/render-redirect.yml; the Render API key sync in src/site.js (renderEnabled, renderEnv, renderPut, renderDeploy, renderService, renderSetPlan) and its ENV_GROUPS/HOST_ONLY entries; RENDER_PLANS and the "render" upgrade kind in src/billing/upgrades.js and its Admin tab; "render" in src/hosting.js (the host kind, thisHost and isActiveHost); RENDER_EXTERNAL_URL, RENDER_EXTERNAL_HOSTNAME and RENDER_GIT_COMMIT fallbacks in server.js, src/origin.js, src/smssignup.js, src/admin-site.js, src/trading/routingcheck.js and src/server-admin.js; RENDER_API_KEY in src/keys-catalog.js, src/setup-tasks.js and src/keystore.js; the "Keys sync with Render" setup check in server.js; src/readme-auto.js and src/readme-overview.js; public/pages/admin-ops.js and public/pages/owner.js; the onrender.com fallbacks in android.yml, pages.yml and post-deploy.yml; deploy/vm/update.sh; scripts/clean-check.mjs; tests; docs.
+- **In the repository:** render.yaml, src/render-redirect.js, .github/workflows/render-redirect.yml; the Render API key sync in src/admin/site.js (renderEnabled, renderEnv, renderPut, renderDeploy, renderService, renderSetPlan) and its ENV_GROUPS/HOST_ONLY entries; RENDER_PLANS and the "render" upgrade kind in src/billing/upgrades.js and its Admin tab; "render" in src/admin/hosting.js (the host kind, thisHost and isActiveHost); RENDER_EXTERNAL_URL, RENDER_EXTERNAL_HOSTNAME and RENDER_GIT_COMMIT fallbacks in server.js, src/core/origin.js, src/messaging/smssignup.js, src/admin/admin-site.js, src/trading/routingcheck.js and src/admin/server-admin.js; RENDER_API_KEY in src/core/keys-catalog.js, src/admin/setup-tasks.js and src/core/keystore.js; the "Keys sync with Render" setup check in server.js; src/admin/readme-auto.js and src/admin/readme-overview.js; public/pages/admin-ops.js and public/pages/owner.js; the onrender.com fallbacks in android.yml, pages.yml and post-deploy.yml; deploy/vm/update.sh; scripts/clean-check.mjs; tests; docs.
 
 Decisions:
 - The DNS record is changed by hand (issue #55 gives the exact record: A app → 138.2.233.183, DNS only, and remove the old CNAME to onrender.com). The workflow dns-cutover.yml checks every 10 minutes and closes the issue when https://app.brightolio.com/healthz answers from the Oracle server (host "oracle", no Render header).
@@ -592,7 +598,7 @@ Decisions:
 
 - **Why visitors ended on sslip**: Render's forwarder (src/render-redirect.js) passed the main address on to the Oracle server only while its trust check was on. While it was off (at start, after a slow or failed check), every main-address request got a 301 to REDIRECT_FALLBACK, the server's sslip address. Fixed: a visitor now gets a "taking longer than usual" page that tries again, the check runs again within a minute, and the server address is only a server-to-server target.
 - **Caddy**: the site file is generated by one function (`caddy_site`, the same in setup.sh and migrate.sh): APP_DOMAIN is the site; the server's sslip name and its bare IP redirect GET/HEAD to it, except health, readiness, metrics, /internal, webhooks, sign-in returns, the load test (its header) and forwarded requests (the edge secret). The ops step `caddy-site` writes it and checks it with Caddy before loading it.
-- **The app**: the one-address redirect exempts webhook and sign-in paths; a warning on Admin → Hosting when the main address does not reach the server (src/main-address.js).
+- **The app**: the one-address redirect exempts webhook and sign-in paths; a warning on Admin → Hosting when the main address does not reach the server (src/admin/main-address.js).
 - **Settings**: setup.sh writes APP_DOMAIN, PUBLIC_URL and PUBLIC_ORIGINS (the app domain and the GitHub Pages origin). The live server: PUBLIC_URL was already https://app.brightolio.com; PUBLIC_ORIGINS was https://aryebleich.github.io only.
 - **Workflows**: deploy.yml and scheduler.yml call the server directly (commit checks, internal calls) through a variable named DIRECT, not APP_URL; the visitors' address is app.brightolio.com.
 - **Not changed, on purpose**: REDIRECT_FALLBACK stays the server's own address (server to server; pointing it at the app domain would loop through Render). DNS stays as it is (app.brightolio.com → Cloudflare → Render → Oracle), which works; moving it straight to the server needs a Cloudflare token on the server (CLOUDFLARE_API_TOKEN is not in its settings) and is left for an explicit go-ahead.
@@ -622,7 +628,7 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 ### A2: language at Get started
 - **Get started** (`public/pages/start.js`): the first screen starts with "Choose your language", one large button per language the app has. The browser's language pre-selects one (`detect()` in `public/i18n.js`).
 - **In place, no reload** (`public/i18n.js`): the translator stores each text node's English original, so switching restores it or applies another language at once. Yiddish sets the page to right-to-left immediately.
-- **Saved to the account**: `pref:lang` (`src/settings.js`, validated against the list of languages). The saved choice is applied at sign-in (`public/app.js`).
+- **Saved to the account**: `pref:lang` (`src/core/settings.js`, validated against the list of languages). The saved choice is applied at sign-in (`public/app.js`).
 - **Plain-words English** (`en-plain`): offered, switches direction only; its wording is not written yet (see DECISIONS, A-2.5).
 - **Not done**: a chooser on the sign-up page.
 - **Tests**: `test/language.test.js` (3 tests: detection, direction and the plain entry, the saved list matches the languages the app has).
@@ -637,7 +643,7 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 - **Not done**: the AI-written public README and the AI rebuild of the overview after each push.
 
 ### A6: ranked setup list
-- **`src/setup-tasks.js`**: ranks each setting into blocker, revenue, quick win or nice-to-have; statuses done, needs attention, not started; "Do it" links; progress.
+- **`src/admin/setup-tasks.js`**: ranks each setting into blocker, revenue, quick win or nice-to-have; statuses done, needs attention, not started; "Do it" links; progress.
 - **`server.js`**: `/admin/setup` also returns `ranked`.
 - **Admin → Setup** (`public/app.js`): progress bar, ranked list, Oracle wording instead of Render.
 - **Tests**: `test/setuptasks.test.js` (6 tests: ranking, statuses, progress, links, no values).
@@ -700,7 +706,7 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 
 ## 2026-11-24: OpenAI: active provider, key checks, and the webhook receiver
 
-- **Keys** (`src/key-format.js`, `src/keystore.js`): prefix checks on save; a one-time move of a misfiled signing secret; warnings on Keys and AI; `OPENAI_WEBHOOK_SECRET` in the catalogue. `src/ai/llm.js` never sends a whsec_ value as the API key.
+- **Keys** (`src/core/key-format.js`, `src/core/keystore.js`): prefix checks on save; a one-time move of a misfiled signing secret; warnings on Keys and AI; `OPENAI_WEBHOOK_SECRET` in the catalogue. `src/ai/llm.js` never sends a whsec_ value as the API key.
 - **Active provider**: `AI_PROVIDER` in the key store; `/api/admin/ai/active`; Admin → AI card with the selector and a test; "(active)" in the chat menu; the router prefers it where it fits.
 - **Webhook**: `src/ai/openai-webhook.js` (signature, dedup, response and batch handling), `src/ai/openai-jobs.js` (OpenAI calls and background jobs), `POST /api/webhooks/openai`, tables `openai_events` and `openai_jobs`, `/api/admin/ai/status`.
 - **Chat**: "Run in background" checkbox; background answers finish through the webhook.
@@ -712,14 +718,14 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 ## 2026-11-24: Seven phases
 
 ### Phase 1: every key on the Oracle server, managed from Admin
-- **Key store** (`src/keystore.js`, table `secrets`):
+- **Key store** (`src/core/keystore.js`, table `secrets`):
   - Each value is AES-256-GCM under `ENCRYPTION_KEY`, with the last 4 characters, who changed it and when, and the last test.
   - `secret(name)` reads Admin first, then the server .env.
   - A change works at once in every worker (it is put on `process.env`, and each worker checks a version every 3 s). No restart or redeploy.
   - Removing a key falls back to the .env value.
   - The older saved settings were moved in once.
 - **Admin → Keys** (rebuilt):
-  - Every key the app knows (`src/keys-catalog.js`, about 90), grouped: AI, brokers, market data, payments, email and SMS, hosting and backups, GitHub, sign-in, other.
+  - Every key the app knows (`src/core/keys-catalog.js`, about 90), grouped: AI, brokers, market data, payments, email and SMS, hosting and backups, GitHub, sign-in, other.
   - For each one: what it's for, required, recommended or optional, where it comes from (Admin, the server .env, or missing), the last 4 characters, when it changed and by whom, the last test, and a link to get one.
   - Actions: add, replace, remove, test (a real read-only call to the provider), and "Copy to .env".
   - Search, and an "only missing" filter.
@@ -1001,7 +1007,7 @@ VM was already set up (oracle.yml) but used the same Turso database.
 - Database: a SQLite file on the VM's disk (`DB_FILE`, `PERSISTENT_DISK=1`), WAL, busy_timeout,
   synchronous=NORMAL. The start-up check and `/healthz/full` accept it.
 - `/healthz` runs no query (it reports what the app's statements saw last); `/healthz/full` still checks.
-- Backups (`src/backup.js`): hourly `VACUUM INTO`, integrity-checked, 48 hourly + 30 daily, encrypted
+- Backups (`src/admin/backup.js`): hourly `VACUUM INTO`, integrity-checked, 48 hourly + 30 daily, encrypted
   daily upload to Oracle Object Storage when `OCI_BACKUP_PAR_URL` is set. `deploy/vm/restore.sh`.
 - Copy out of Turso without SQL reads: `scripts/turso-pull.mjs` (embedded replica, `sync()` only),
   `turso db export` as fallback b, overages as c.
@@ -1442,7 +1448,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
   - p50 71 ms, p95 1.2 s;
   - the server's CPU stayed idle.
 - **What was slow:** calls to outside providers that had no cache. The desk quote called the provider on every request; movers, most actives and news went to Alpaca on every call. Details are in PERFORMANCE.md (new).
-- **Fix:** src/shared-cache.js:
+- **Fix:** src/core/shared-cache.js:
   - for data that is the same for everyone, one provider call at a time per key;
   - movers, most actives and the latest news are kept 60 s, then the last answer is served for 10 more minutes while one refresh runs;
   - the desk quote is shared per symbol for 1 s;
@@ -1520,7 +1526,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
 
 ## 2026-11-26: Two-factor sign-in policy, off by default (Claude, SEC-01)
 - **Admin → Security** (new tab under Owner: technical): "Require two-factor sign-in", with the scope (admins, live-trading accounts, everyone) and a grace period. The page shows how many admins have two-factor or a passkey, and the history of changes (who, when).
-- **src/mfa-policy.js:**
+- **src/core/mfa-policy.js:**
   - the policy and each member's status (none, grace, set-up required);
   - the API gate (403 `mfaSetupRequired` after the grace; the sign-in, set-up and sign-out routes stay open);
   - the admin lock-out check;

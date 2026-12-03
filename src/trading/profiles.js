@@ -4,8 +4,8 @@
 // the portfolio's mix into their own accounts (a Rules across accounts plan) or follow the trader's
 // signal channel to mirror each trade.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { publicName } from '../core/crypto.js';
 import { accountSummary } from './brokers.js';
 

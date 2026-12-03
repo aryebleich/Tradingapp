@@ -7,7 +7,7 @@
 //     read the database.
 // Public data, labelled delayed: the trade date, the filing date and the days between are always shown,
 // with the 10b5-1 flag (a scheduled plan, not a fresh decision) and a link to the filing. Not advice.
-import { all, run, one, now } from '../db.js';
+import { all, run, one, now } from '../core/db.js';
 import { get, secData, secWww, secCached } from './institutions.js';
 
 export const NOTE = 'Public Form 4 filings from SEC EDGAR. Filings can lag the trade by up to two business days. This is not investment advice; insiders can and do lose money.';

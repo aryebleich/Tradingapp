@@ -17,7 +17,7 @@ await new Promise(r => sec.listen(0, r));
 process.env.SEC_WWW_URL = `http://127.0.0.1:${sec.address().port}`;
 
 const { app } = await import('../server.js');
-const { run } = await import('../src/db.js');
+const { run } = await import('../src/core/db.js');
 let server, base;
 const jar = {};
 const call = async (who, path, body, method) => {
@@ -134,14 +134,14 @@ test('AI team: the best model per role, learning from grades, a plan run by the 
     if (user.includes('Write the final answer')) return 'Done: here is the function.';
     return 'function add(a, b) { return a + b; }';
   };
-  const { run, one } = await import('../src/db.js');
+  const { run, one } = await import('../src/core/db.js');
   const id = Number((await run("INSERT INTO ai_team_jobs (job, status, plan, messages, created_at, updated_at) VALUES ('Add an add() helper', 'working', '[]', '[]', 0, 0)")).lastInsertRowid);
   await runJob(id, fake);
   const j = await one('SELECT * FROM ai_team_jobs WHERE id = ?', id), msgs = JSON.parse(j.messages);
   assert.equal(j.status, 'done'); assert.equal(j.result, 'Done: here is the function.');
   assert.deepEqual(msgs.map(m => m.role), ['manager', 'write', 'review', 'manager']);
   assert.ok(calls[2].sawEarlier, 'the reviewer sees what the writer wrote');
-  const { siteGet } = await import('../src/site.js');
+  const { siteGet } = await import('../src/admin/site.js');
   assert.equal(siteGet('aiTeamStats', {}).groq.write.n, 1);
   await learn('groq', 'ideas', 1);
   delete process.env.GROQ_API_KEY;

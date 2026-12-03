@@ -12,7 +12,7 @@
 // Plans limit how many stocks a basket holds and how often the live view refreshes.
 import express from 'express';
 import { getBars, lastPrice, validSymbol } from './brokers.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { metrics } from './engine.js';
 import { PAID } from './fees.js';
 

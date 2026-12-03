@@ -7,7 +7,7 @@ const mock = await startMock();
 for (const k of ['ANTHROPIC_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'AI_BASE_URL', 'AI_PROVIDER']) delete process.env[k];
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));
@@ -197,7 +197,7 @@ test('AI tools without an AI key: preset scenario on holdings, themes, news tone
 });
 
 test('analytics: page views, visitors once a day, and the owner report', async () => {
-  const A = await import('../src/analytics.js');
+  const A = await import('../src/admin/analytics.js');
   await ownerUp();
   await fetch(base + '/'); await fetch(base + '/', { headers: { referer: 'https://www.google.com/search?q=brightolio' } }); await fetch(base + '/yi');
   await owner('/a/track', { route: 'dashboard' }); await owner('/a/track', { route: 'options' }); await owner('/a/track', { route: 'BAD route!' });

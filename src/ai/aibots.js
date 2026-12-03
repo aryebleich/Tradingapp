@@ -8,8 +8,8 @@
 // The plan sets how many bots run at once, how often they check and whether they may use real
 // accounts (src/ai/aiplans.js). Every order goes through placeOrder, so risk controls always apply.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { aiLimits, upgrade, useQuota } from './aiplans.js';
 import { rsiSeries, smaSeries } from '../rotation/indicators.js';
 import { session } from '../trading/desk.js';
@@ -283,7 +283,7 @@ export async function stepBot(b, deps, t = now()) {
 export async function runAiBots(t = now(), deps) {
   deps ||= await import('../trading/brokers.js');
   const due = await all('SELECT * FROM ai_bots WHERE active = 1 AND (last_run IS NULL OR last_run + every_min * 60000 <= ?)', t + 1000);
-  const { nyTime } = await import('../time.js'), sess = session(t), mins = nyTime(t).minutes;
+  const { nyTime } = await import('../core/time.js'), sess = session(t), mins = nyTime(t).minutes;
   let ran = 0;
   for (const b of due) {
     // Stock bots wait for the session (their turn is kept, not used up); plain-English rules read
@@ -294,7 +294,7 @@ export async function runAiBots(t = now(), deps) {
     let result;
     try { result = await stepBot(b, deps, t); } catch (e) { result = 'error: ' + e.message.slice(0, 200); }
     await run('UPDATE ai_bots SET last_result = ? WHERE id = ?', `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC · ${result}`, b.id);
-    if (/^(bought|sold)/.test(result)) { const { notifyUser } = await import('../notify-user.js'); await notifyUser(b.user_id, `AI bot "${b.name}" ${result} ${b.symbol}`).catch(() => {}); }
+    if (/^(bought|sold)/.test(result)) { const { notifyUser } = await import('../messaging/notify-user.js'); await notifyUser(b.user_id, `AI bot "${b.name}" ${result} ${b.symbol}`).catch(() => {}); }
     ran++;
   }
   return ran;

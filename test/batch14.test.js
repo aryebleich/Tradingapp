@@ -12,8 +12,8 @@ await new Promise(r => media.listen(0, '127.0.0.1', r));
 const mediaUrl = `http://127.0.0.1:${media.address().port}`;
 Object.assign(process.env, { BROKER_API_KEY: 'BKEY', BROKER_API_SECRET: 'BSECRET', BROKER_BASE_URL: mock.url, TWILIO_API_URL: mediaUrl, ALPACA_DATA_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
-const TA = await import('../src/textapply.js');
-const { one } = await import('../src/db.js');
+const TA = await import('../src/messaging/textapply.js');
+const { one } = await import('../src/core/db.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));

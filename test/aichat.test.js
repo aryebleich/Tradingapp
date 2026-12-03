@@ -5,14 +5,14 @@ import assert from 'node:assert/strict';
 process.env.NODE_ENV = 'test'; process.env.AI_CHAT_FAKE_MODEL = '1';
 for (const k of ['ANTHROPIC_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'AI_BASE_URL', 'AI_PROVIDER']) delete process.env[k];
 const OWNER = 'chat-owner@example.com', ADMIN2 = 'chat-admin2@example.com';
-const { ownerFingerprint } = await import('../src/site.js');
+const { ownerFingerprint } = await import('../src/admin/site.js');
 process.env.OWNER_HASHES = [process.env.OWNER_HASHES, ownerFingerprint(OWNER)].filter(Boolean).join(',');
 process.env.ADMIN_EMAIL = [process.env.ADMIN_EMAIL, OWNER, ADMIN2].filter(Boolean).join(',');
 
 const logs = []; const warn = console.warn.bind(console); console.warn = (...a) => { logs.push(a.map(String).join(' ')); warn(...a); };
 const MD = await import('../public/pages/chatmd.js');
 const E = await import('../src/aichat/engine.js');
-const { run, one, all } = await import('../src/db.js');
+const { run, one, all } = await import('../src/core/db.js');
 const { serve } = await import('./client.js');
 const S = await serve();
 after(() => S.close());

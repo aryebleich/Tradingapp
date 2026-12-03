@@ -60,7 +60,7 @@ test('Equalize gives every account the same mix, sized to its own value; sells c
 });
 
 test('the private README is tidied once: old change lists and finished setup steps out, the rest kept', async () => {
-  const { tidy, mergeSections } = await import('../src/readme-auto.js');
+  const { tidy, mergeSections } = await import('../src/admin/readme-auto.js');
   const text = '# QuantPocket\n\nMy notes.\n\n<!-- auto:batch14 -->\n## Changes: November 2026 (2)\n- old\n<!-- /auto:batch14 -->\n\n## Run locally\nnpm start\n\n## Where secret keys go\nIn Render.\n\n## Connecting Stripe (payments and subscriptions)\nsteps\n';
   const t = tidy(text);
   assert.match(t, /# Brightolio/); assert.match(t, /My notes/); assert.match(t, /## Where secret keys go\nIn Render/);

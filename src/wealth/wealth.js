@@ -5,15 +5,15 @@
 // tax-advantaged account limits (client) · core-satellite plans (built as a rule-based portfolio)
 // · sector and region diversification · twice-yearly rebalance reminders.
 import express from 'express';
-import { all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { getBars, accountSummary, placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
 import { isPaid } from '../trading/fees.js';
-import { getSetting, setSetting } from '../settings.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { get, secData, secWww, secCached, companyFacts, companySubmissions } from '../market/institutions.js';
 import { tradingForAccount } from '../alpaca/connections.js';
-import { notifyUser } from '../notify-user.js';
-import { nyTime } from '../time.js';
+import { notifyUser } from '../messaging/notify-user.js';
+import { nyTime } from '../core/time.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const upgrade = feature => Object.assign(new Error(`${feature} is part of the Pro plan`), { status: 402, upgrade: true, feature });

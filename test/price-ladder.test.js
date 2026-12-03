@@ -8,7 +8,7 @@ import { serve } from './client.js';
 
 const P = await import('../src/billing/prices.js');
 const { PLANS, INSTITUTIONAL } = await import('../src/trading/fees.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 const { requiredPlan } = await import('../public/paid-controls.js');
 let srv;
 before(async () => { srv = await serve(); await run('DELETE FROM prices'); await P.loadPrices(true); });

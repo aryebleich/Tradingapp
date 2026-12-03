@@ -6,12 +6,12 @@
 // missed), trade previews, history, manual overrides, the community library with moderation, and
 // guided discovery. Every order goes through placeOrder (via runner.execute).
 import express from 'express';
-import { one, all, run, now } from '../db.js';
+import { one, all, run, now } from '../core/db.js';
 import { isPaid } from './fees.js';
 import { publicName } from '../core/crypto.js';
-import { stepUpGuard } from '../security.js';
+import { stepUpGuard } from '../core/security.js';
 import { placeOrder, lastPrice, accountSummary, ACCOUNT_IDS } from './brokers.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import { Market, tickersOf, backtest } from '../rotation/engine.js';
 import { parse, walkdown, execute, prepare, nyNow, marginMultiple } from '../rotation/runner.js';
 import { STRATEGY_LIMITS, planOf } from '../rotation/routes.js';
@@ -20,7 +20,7 @@ import { checkPlaybook, fromSpec, rebalanceDue, tickers, condLabel, REBALANCES, 
 import { walkForward } from './engine.js';
 import { isTradingDay, prevTradingDay, sessionOf } from '../market/market-calendar.js';
 import { realityFor } from '../rotation/reality.js';
-import { realCopyAllowed } from '../legal-gates.js';
+import { realCopyAllowed } from '../core/legal-gates.js';
 
 export const KIND = 'playbook';
 export const DISCLAIMER = 'Backtests are hypothetical and use past prices; past results do not predict future returns. Trading involves risk of loss.';

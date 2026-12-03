@@ -13,7 +13,7 @@
 // investment adviser).
 import express from 'express';
 import { getBars, lastPrice, accountSummary } from '../trading/brokers.js';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { profile, UNIVERSE } from '../market/fundamentals.js';
 import { earnings, eventsEnabled } from '../market/events.js';
 

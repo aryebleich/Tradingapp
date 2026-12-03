@@ -6,8 +6,8 @@ import { realizedGains, taxSummary, form8949Csv } from '../src/wealth/tax.js';
 import { totp, verifyTotp, base32Encode, base32Decode, encrypt, decrypt, hashSecret, verifySecret } from '../src/core/crypto.js';
 import { syntheticBars } from '../src/trading/brokers.js';
 import { heuristic } from '../src/ai/ai.js';
-import { normalize } from '../src/commands.js';
-import { nextRunAfter } from '../src/scheduler.js';
+import { normalize } from '../src/messaging/commands.js';
+import { nextRunAfter } from '../src/core/scheduler.js';
 
 const DAY = 86400e3;
 

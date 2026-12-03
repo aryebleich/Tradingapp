@@ -5,7 +5,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../src/trading/pairslive-math.js';
-import { nyAt } from '../src/time.js';
+import { nyAt } from '../src/core/time.js';
 
 const close = (a, b, d = 1e-9) => assert.ok(Math.abs(a - b) <= d, `${a} vs ${b}`);
 
@@ -119,7 +119,7 @@ test('the account picker lists only connected accounts; new bots start on Paper;
 });
 
 test('the engine on Paper: opens both legs, closes at the cutoff, and the kill switch blocks it', async () => {
-  const { one, run } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
+  const { one, run } = await import('../src/core/db.js'), E = await import('../src/trading/pairslive.js');
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
   await (await import('../src/trading/shortdesk.js')).setMargin(me.id, 'paper', true);
   const bot = (await u('/pairslive', { a: 'KO', b: 'PEP', dollars: 2000, historyMin: 100, barMin: 5, entryPct: 0.5, exitPct: 0.1, stopPct: 5 })).body;
@@ -134,7 +134,7 @@ test('the engine on Paper: opens both legs, closes at the cutoff, and the kill s
   assert.equal(r.opened, true, JSON.stringify(r));
   row = await one('SELECT * FROM live_pairs WHERE id = ?', bot.id); const st = JSON.parse(row.state);
   assert.ok(st.qa < 0 && st.qb > 0, JSON.stringify(st)); // KO rich: short KO, long PEP
-  const fills = (await import('../src/db.js')).all; const orders = await fills("SELECT symbol, side, qty FROM fills WHERE user_id = ? ORDER BY id", me.id);
+  const fills = (await import('../src/core/db.js')).all; const orders = await fills("SELECT symbol, side, qty FROM fills WHERE user_id = ? ORDER BY id", me.id);
   assert.deepEqual(orders.map(o => o.side + ' ' + o.symbol), ['sell KO', 'buy PEP']);
   // 5 minutes before the close: both legs are closed.
   for (let m = 661; m <= 955; m++) { E.addPoint('KO', nyAt(day, m) - 1000, 60.6); E.addPoint('PEP', nyAt(day, m) - 1000, 150); } // the stream keeps coming during the day
@@ -153,7 +153,7 @@ test('the engine on Paper: opens both legs, closes at the cutoff, and the kill s
 });
 
 test('risk limits block the opening: the max position and the risk-control order cap', async () => {
-  const { one } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
+  const { one } = await import('../src/core/db.js'), E = await import('../src/trading/pairslive.js');
   assert.throws(() => E.cleanParams({ dollars: 9000, maxPositionUsd: 5000 }), /over your maximum position/);
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
   const R = await import('../src/trading/risk.js'); await R.saveRisk(me.id, { maxOrderUsd: 100 });
@@ -169,7 +169,7 @@ test('risk limits block the opening: the max position and the risk-control order
 });
 
 test('real money: Pro, a connected account, a recent backtest, the paper days, the confirm and the password', async () => {
-  const { one, run } = await import('../src/db.js');
+  const { one, run } = await import('../src/core/db.js');
   const bot = (await u('/pairslive', { a: 'XOM', b: 'CVX' })).body;
   assert.equal((await u(`/pairslive/${bot.id}/live`, { account: 'alpaca', understood: true, password: 'Str0ngPassword' })).status, 402); // not Pro
   await run("UPDATE users SET plan = 'pro', plan_status = 'active' WHERE email = 'lp@example.com'");
@@ -180,7 +180,7 @@ test('real money: Pro, a connected account, a recent backtest, the paper days, t
 });
 
 test('closing at the cutoff never waits for history', async () => {
-  const { one, run } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
+  const { one, run } = await import('../src/core/db.js'), E = await import('../src/trading/pairslive.js');
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
   const bot = (await u('/pairslive', { a: 'T', b: 'VZ', dollars: 1000 })).body;
   await run("UPDATE live_pairs SET status = 'running', state = ? WHERE id = ?", JSON.stringify({ pos: 1, qa: 0, qb: 0 }), bot.id); // nothing open: stays idle

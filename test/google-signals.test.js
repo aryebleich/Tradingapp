@@ -88,7 +88,7 @@ test('Google sign-up, sign-in, account linking and safety checks', async () => {
   await c3.get(`/auth/google/callback?state=${s3}&code=good-code`);
   assert.equal((await c3.get(`/auth/google/callback?state=${s3}&code=good-code`)).headers.get('location').includes('dashboard'), false, 'state is single-use');
   // The state is signed, not kept in server memory, so it survives a restart; it lasts an hour.
-  const G = await import('../src/google.js'), st = G.makeState('abc123', Date.now() - 50 * 60e3);
+  const G = await import('../src/core/google.js'), st = G.makeState('abc123', Date.now() - 50 * 60e3);
   assert.equal(G.readState(st).ref, 'abc123');
   assert.equal(G.readState(G.makeState(null, Date.now() - 61 * 60e3)), null);
   assert.equal(G.readState(st.slice(0, -2) + 'xx'), null, 'a changed state is refused');

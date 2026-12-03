@@ -1,46 +1,46 @@
 // Brightolio web server: JSON API + static single-page app.
-import { rankTasks } from './src/setup-tasks.js';
-import { setMainAddressReaches } from './src/main-address.js';
-import './src/fetch-timeout.js'; // a time limit on every outside call (PERFORMANCE.md)
-import * as SEO from './src/seo.js';
+import { rankTasks } from './src/admin/setup-tasks.js';
+import { setMainAddressReaches } from './src/admin/main-address.js';
+import './src/core/fetch-timeout.js'; // a time limit on every outside call (PERFORMANCE.md)
+import * as SEO from './src/admin/seo.js';
 import { agentsRouter } from './src/ai/agents.js';
 import { overviewRouter } from './src/market/overview.js';
 import { portfolioRiskRouter } from './src/wealth/portfoliorisk.js';
-import { adminUsersRouter } from './src/adminusers.js';
+import { adminUsersRouter } from './src/admin/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/wealth/retirement.js';
-import { hostingRouter, isActiveHost, startKeepWarm, startHostingSync, thisHost } from './src/hosting.js';
+import { hostingRouter, isActiveHost, startKeepWarm, startHostingSync, thisHost } from './src/admin/hosting.js';
 import { plainResearchRouter } from './src/market/plainresearch.js';
 import express from 'express';
 import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/db.js';
+import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/core/db.js';
 import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
-import * as auth from './src/auth.js';
+import * as auth from './src/core/auth.js';
 import crypto from 'node:crypto';
 import { warmupFor, compile, PRESETS } from './src/trading/engine.js';
 import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/trading/brokers.js';
 import * as QC from './src/trading/quantconnect.js';
 import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
 import { llmEnabled, llmInfo } from './src/ai/llm.js';
-import { securityRouter, passkeyLoginRouter, stepUpGuard } from './src/security.js';
+import { securityRouter, passkeyLoginRouter, stepUpGuard } from './src/core/security.js';
 import { lessonsRouter } from './src/trading/lessons.js';
 import { execRouter } from './src/trading/execution.js';
 import { marginRouter } from './src/trading/margin.js';
-import { setSetting, getSetting } from './src/settings.js';
-import { prefsRouter } from './src/settings.js';
+import { setSetting, getSetting } from './src/core/settings.js';
+import { prefsRouter } from './src/core/settings.js';
 import { longtermRouter } from './src/wealth/longterm.js';
-import { cpu } from './src/cpu.js';
+import { cpu } from './src/core/cpu.js';
 import { shedMiddleware, recordRoute, countUnhandled, stats as relStats, metricsText, recommendedReplicas, load as relLoad } from './src/core/reliability.js';
 import { queueStats, userQueue } from './src/trading/orderqueue.js';
 import { booksFor, booksCsv } from './src/wealth/books.js';
 import { taxSummary, harvestCandidates, form8949Csv, scheduleD, scheduleDCsv, markToMarket } from './src/wealth/tax.js';
 import { buildStrategy } from './src/ai/ai.js';
-import { handleCommand, userByPhone, normalize, HELP, KNOWN, CHAT_WORDS, FREE_COMMANDS } from './src/commands.js';
+import { handleCommand, userByPhone, normalize, HELP, KNOWN, CHAT_WORDS, FREE_COMMANDS } from './src/messaging/commands.js';
 import { aiEnabled, interpret, toCommand } from './src/ai/assistant.js';
-import { startScheduler, assessAllFees, runDueJobs, snapshotAll, nextRunOf, recordRun } from './src/scheduler.js';
-import { nyAt, nyTime } from './src/time.js';
+import { startScheduler, assessAllFees, runDueJobs, snapshotAll, nextRunOf, recordRun } from './src/core/scheduler.js';
+import { nyAt, nyTime } from './src/core/time.js';
 import { planWhen } from './src/trading/schedule-plan.js';
 import { advancedOf } from './src/trading/brokers.js';
 import { closedDays, addDays } from './src/market/market-calendar.js';
@@ -58,13 +58,13 @@ import { sentimentRouter } from './src/market/sentiment.js';
 import { valuesRouter } from './src/wealth/values.js';
 import { altsRouter } from './src/wealth/alts.js';
 import { moneyRouter } from './src/wealth/money.js';
-import { trustPublicRouter, trustAdminRouter } from './src/trust.js';
+import { trustPublicRouter, trustAdminRouter } from './src/admin/trust.js';
 import { luachRouter } from './src/wealth/luach.js';
 import { deskRouter } from './src/trading/desk.js';
 import { fundamentalsRouter } from './src/market/fundamentals.js';
 import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/wealth/taxrates.js';
-import { commsAdminRouter, registerCalls, inboundSms } from './src/comms.js';
+import { commsAdminRouter, registerCalls, inboundSms } from './src/messaging/comms.js';
 import { statScanRouter } from './src/market/statscan.js';
 import { searchRouter } from './src/market/search.js';
 import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
@@ -89,24 +89,24 @@ import { aiFundsRouter } from './src/ai/aifunds.js';
 import { aiTeamRouter } from './src/ai/aiteam.js';
 import { aiChatRouter } from './src/aichat/routes.js';
 import { equalizeRouter } from './src/trading/equalize.js';
-import { filterErrors, listIssues, clearIssues } from './src/usererrors.js';
+import { filterErrors, listIssues, clearIssues } from './src/core/usererrors.js';
 import { bizRouter, publicInvoiceRouter } from './src/business/routes.js';
-import { scriptsRouter } from './src/scripts.js';
+import { scriptsRouter } from './src/trading/scripts.js';
 import { quickbooksRouter, finish as qboFinish } from './src/wealth/quickbooks.js';
 import { institutionsRouter } from './src/market/institutions.js';
 import { roundupRouter } from './src/wealth/roundup.js';
-import { codeRouter } from './src/code.js';
-import * as N from './src/notify.js';
+import { codeRouter } from './src/trading/code.js';
+import * as N from './src/messaging/notify.js';
 import * as PAY from './src/billing/payments.js';
 import { router as alpacaRouter } from './src/routes/alpaca.js';
 import { oauthCallback, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
 import { brokerEnabled } from './src/alpaca/broker.js';
 import { dataEnabled, snapshots as dataSnapshots } from './src/alpaca/data.js';
-import { router as googleRouter, googleEnabled } from './src/google.js';
-import { ownHosts, publicUrl } from './src/origin.js';
-import { edgeSecret } from './src/edgesetup.js';
-import { router as githubRouter, githubEnabled } from './src/github.js';
-import { adminSiteRouter } from './src/admin-site.js';
+import { router as googleRouter, googleEnabled } from './src/core/google.js';
+import { ownHosts, publicUrl } from './src/core/origin.js';
+import { edgeSecret } from './src/admin/edgesetup.js';
+import { router as githubRouter, githubEnabled } from './src/admin/github.js';
+import { adminSiteRouter } from './src/admin/admin-site.js';
 import * as SE from './src/billing/stripe-events.js';
 import { mountCommsWebhooks, commsRouter, commsAdminRouter as smsVoiceAdminRouter } from './src/sms-voice/routes.js';
 import { logStripe } from './src/billing/stripe-client.js';
@@ -118,22 +118,22 @@ import { aiSignalsRouter } from './src/ai/aisignals.js';
 import { intelRouter } from './src/market/intel.js';
 import { chartCopilotRouter } from './src/ai/chartcopilot.js';
 import { aiPlanTable } from './src/ai/aiplans.js';
-import { notifyUser as notifyAgentUser } from './src/notify-user.js';
+import { notifyUser as notifyAgentUser } from './src/messaging/notify-user.js';
 import { wealthRouter } from './src/wealth/wealth.js';
 import { news as alpacaNews } from './src/alpaca/data.js';
 import { settings as moneySettings, referralReward, nextMilestone, trialDaysFor } from './src/billing/revenue.js';
-import { nodeStatus } from './src/runtime-check.js';
-import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet } from './src/site.js';
+import { nodeStatus } from './src/core/runtime-check.js';
+import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet } from './src/admin/site.js';
 import { version } from './src/billing/upgrades.js';
 import { statementRouter } from './src/wealth/statement.js';
 import { router as signalsRouter, receive as receiveSignal } from './src/trading/signals.js';
 import { router as strategiesRouter } from './src/rotation/routes.js';
 import { playbooksRouter } from './src/trading/playbooks.js';
-import { keysRouter as apiKeysRouter, v1Router } from './src/apiv1.js';
+import { keysRouter as apiKeysRouter, v1Router } from './src/core/apiv1.js';
 import { router as pairsRouter } from './src/trading/pairs.js';
 import { liveRouter as livePairsRouter } from './src/trading/pairslive.js';
 import { statArbRouter } from './src/trading/statarb.js';
-import { registerHotline } from './src/hotline.js';
+import { registerHotline } from './src/messaging/hotline.js';
 import * as AIX from './src/ai/aiaccess.js';
 import { eventsRouter } from './src/market/events.js';
 import * as CR from './src/billing/credits.js';
@@ -141,8 +141,8 @@ import { router as sp500Router } from './src/market/sp500.js';
 import { router as extRouter, oauthCallback as extOauthCallback, accountsFor } from './src/ext/routes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-// The site's address is required in production (src/origin.js): without it, stop here with the reason.
-{ const why = (await import('./src/origin.js')).missingPublicUrl(); if (why) { console.error(why); process.exit(1); } }
+// The site's address is required in production (src/core/origin.js): without it, stop here with the reason.
+{ const why = (await import('./src/core/origin.js')).missingPublicUrl(); if (why) { console.error(why); process.exit(1); } }
 const PUBLIC_URL = (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
 // Node.js must carry the latest security fixes (security/node-floor.json). In production an
 // unpatched runtime refuses to start, so a deploy on it fails its health check and the previous,
@@ -160,7 +160,7 @@ if (process.env.NODE_TLS_REJECT_UNAUTHORIZED === '0') {
 await loadSite().catch(e => console.warn('site settings', e.message));
 await applySavedEnv();
 // The key store (Admin → Keys): encrypted in the database, read first by secret(), live in every worker.
-await (await import('./src/keystore.js')).initKeystore().catch(e => console.warn('key store:', e.message));
+await (await import('./src/core/keystore.js')).initKeystore().catch(e => console.warn('key store:', e.message));
 // Prices the owner entered in Admin → Prices (src/billing/prices.js); nothing is priced until then.
 await (await import('./src/billing/prices.js')).loadPrices(true).catch(e => console.warn('prices:', e.message));
 export const app = express();
@@ -301,10 +301,10 @@ app.get('/healthz/full', async (req, res) => {
 app.post('/internal/maintenance', express.json(), async (req, res) => {
   const secret = process.env.CRON_SECRET;
   if (!secret || !safeEqual(req.headers.authorization || '', `Bearer ${secret}`)) return res.status(401).json({ error: 'unauthorized' });
-  const M = await import('./src/maintenance.js');
+  const M = await import('./src/admin/maintenance.js');
   res.json(await M.setMaintenance(req.body?.on === true, req.body?.reason || 'migration'));
 });
-app.get('/internal/maintenance', async (req, res) => res.json((await import('./src/maintenance.js')).maintenance()));
+app.get('/internal/maintenance', async (req, res) => res.json((await import('./src/admin/maintenance.js')).maintenance()));
 // The migration workflow's other calls (deploy/vm, .github/workflows/oracle-migrate.yml), all behind
 // CRON_SECRET and none returning a secret value:
 //   POST /internal/standby {on}            this server stops (or resumes) running jobs (until the
@@ -330,18 +330,18 @@ app.post('/internal/standby', express.json(), internalAuth, async (req, res) => 
   res.json({ host: thisHost(), standby: on, saved });
 });
 app.post('/internal/hosting', express.json(), internalAuth, async (req, res) => {
-  const H = await import('./src/hosting.js'), c = H.hostingConfig();
+  const H = await import('./src/admin/hosting.js'), c = H.hostingConfig();
   const list = (Array.isArray(req.body?.servers) ? req.body.servers : []).filter(x => /^[a-z0-9-]{2,30}$/.test(x?.id || '') && H.KINDS[x.kind] && /^https:\/\/[a-z0-9.-]+$/i.test(x.url || ''));
   const servers = [...c.servers.filter(x => !list.some(y => y.id === x.id)), ...list.map(x => ({ id: x.id, name: String(x.name || H.KINDS[x.kind].name).slice(0, 40), kind: x.kind, url: x.url, hook: c.servers.find(y => y.id === x.id)?.hook || null, added: Date.now() }))];
   await H.saveHosting({ ...c, servers, active: req.body?.active && servers.some(x => x.id === req.body.active) ? req.body.active : c.active });
   res.json({ servers: servers.map(x => x.id), active: H.hostingConfig().active, thisHostActive: H.isActiveHost() });
 });
 app.post('/internal/hosting/activate', express.json(), internalAuth, async (req, res) => {
-  const H = await import('./src/hosting.js');
+  const H = await import('./src/admin/hosting.js');
   try { res.json(await H.switchTo(String(req.body?.id || ''))); } catch (e) { res.status(e.status || 500).json({ error: e.message }); }
 });
 app.get('/internal/verify', internalAuth, async (req, res) => {
-  const A = await import('./src/server-admin.js'), M = await import('./src/maintenance.js'), H = await import('./src/hosting.js');
+  const A = await import('./src/admin/server-admin.js'), M = await import('./src/admin/maintenance.js'), H = await import('./src/admin/hosting.js');
   const out = { host: thisHost(), active: H.isActiveHost(), standby: H.standby(), maintenance: M.maintenance(), database: {}, problems: [] };
   try {
     const d = await A.databaseStatus(); out.database = { kind: d.kind, bytes: d.bytes, persistentDisk: d.persistentDisk, tables: d.sizes.tables.length, counts: Object.fromEntries(d.sizes.tables.map(t => [t.name, t.rows])), backups: { last: d.backups.last || null, offsite: d.backups.offsite } };
@@ -377,7 +377,7 @@ app.post('/internal/loadtest-session', internalAuth, async (req, res) => {
   let u = await one('SELECT id FROM users WHERE email = ?', email);
   if (!u) { await run("INSERT INTO users (email, pass_hash, role, plan, created_at, password_set) VALUES (?, ?, 'user', 'free', ?, 0)", email, 'disabled:' + Date.now(), now()); u = await one('SELECT id FROM users WHERE email = ?', email); }
   await run('INSERT OR IGNORE INTO paper_accounts (user_id, cash, start_cash) VALUES (?, 100000, 100000)', u.id);
-  const { createSession } = await import('./src/auth.js');
+  const { createSession } = await import('./src/core/auth.js');
   await createSession(res, req, u.id, false);
   res.json({ ok: true, cookie: 'qp_sid=' + res.locals.sessionToken });
 });
@@ -393,7 +393,7 @@ app.get('/internal/load', internalAuth, async (req, res) => {
     nodeOptions: process.env.NODE_OPTIONS || null, shed: R.shedEvents().slice(-20), routes: R.routeTimes(30), cpus: (await import('node:os')).cpus().length, totalMemMb: mb((await import('node:os')).totalmem()) });
 });
 app.post('/internal/backup', internalAuth, async (req, res) => {
-  const B = await import('./src/backup.js');
+  const B = await import('./src/admin/backup.js');
   try { const b = await B.backupNow({ kind: 'manual' }); res.json({ ok: true, file: b.file, bytes: b.bytes, tables: b.tables, rows: b.rows }); } catch (e) { res.status(e.status || 500).json({ ok: false, error: e.message }); }
 });
 app.post('/internal/tick', async (req, res) => {
@@ -452,7 +452,7 @@ const stripeDeps = {
 // OpenAI webhooks (src/ai/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
 // signing secret (OPENAI_WEBHOOK_SECRET). The answer goes out first; the work follows.
 app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), async (req, res) => {
-  const W = await import('./src/ai/openai-webhook.js'), K = await import('./src/keystore.js');
+  const W = await import('./src/ai/openai-webhook.js'), K = await import('./src/core/keystore.js');
   const raw = req.body.toString('utf8');
   const v = W.verifyStandardWebhook({ raw, headers: req.headers, secret: K.secret('OPENAI_WEBHOOK_SECRET') });
   if (!v.ok) { siteSet('openaiBadSignature', { at: now(), reason: v.reason }).catch(() => {}); return res.status(400).json({ error: v.reason }); }
@@ -601,15 +601,15 @@ app.post('/twilio/sms', async (req, res) => {
   let reply;
   // Opening a brokerage account by text: whoever texts APPLY (customers without a brokerage
   // account, and people without a Brightolio account), and anyone with an application in progress.
-  // Everyone else without an account gets the sign-up by text (src/smssignup.js).
-  const TA = await import('./src/textapply.js'), text = String(req.body.Body || '').trim();
+  // Everyone else without an account gets the sign-up by text (src/messaging/smssignup.js).
+  const TA = await import('./src/messaging/textapply.js'), text = String(req.body.Body || '').trim();
   const media = [...Array(Math.min(4, +req.body.NumMedia || 0))].map((_, i) => ({ url: req.body['MediaUrl' + i], type: req.body['MediaContentType' + i] })).filter(m => m.url);
   // TALK reaches a person instead (the business inbox).
   const applying = !/^talk\b/i.test(text) && (await TA.hasOpen(req.body.From)
     || (TA.settings().enabled && brokerEnabled() && /^apply$/i.test(text) && (!user || !(await one('SELECT 1 FROM broker_accounts WHERE user_id = ?', user.id)))));
   if (applying) {
     // The first message of a new conversation also shows in the business inbox (never one with a number that could be an SSN).
-    if (!user && !(await TA.hasOpen(req.body.From)) && !/\d{3}\D?\d{2}\D?\d{4}/.test(text)) await import('./src/comms.js').then(C => C.record({ channel: 'sms', party: normalizePhone(req.body.From), body: (text || '(photo)') + '  [started Apply by text]', status: 'done' })).catch(() => {});
+    if (!user && !(await TA.hasOpen(req.body.From)) && !/\d{3}\D?\d{2}\D?\d{4}/.test(text)) await import('./src/messaging/comms.js').then(C => C.record({ channel: 'sms', party: normalizePhone(req.body.From), body: (text || '(photo)') + '  [started Apply by text]', status: 'done' })).catch(() => {});
     if (!auth.rateLimit('textapply:' + req.body.From, 60, 3600e3)) reply = 'Too many messages, try again later.';
     else reply = await TA.handle(req.body.From, text, media, { ip: req.ip }).catch(e => { console.warn('text apply', e.message); return 'Sorry, something went wrong. Reply CONTINUE to try again.'; });
   }
@@ -618,10 +618,10 @@ app.post('/twilio/sms', async (req, res) => {
   else if (!user) {
     if (!auth.rateLimit('smssignup:' + req.body.From, 20, 3600e3)) reply = 'Too many messages, try again later.';
     else {
-      const SU = await import('./src/smssignup.js');
+      const SU = await import('./src/messaging/smssignup.js');
       reply = /^talk\b/i.test(text) ? null : await SU.handleSignup(req.body.From, text).catch(e => { console.warn('sms signup', e.message); return 'Sorry, something went wrong. Please reply with your email address again.'; });
       if (reply == null) reply = await inboundSms(req.body.From, String(req.body.Body || '')).catch(() => 'Thanks for your message to Brightolio. We will get back to you soon.');
-      else if (!/@/.test(text) && !/^(help|start|stop)$/i.test(text) && text.length > 3) await import('./src/comms.js').then(C => C.record({ channel: 'sms', party: normalizePhone(req.body.From), body: text + '  [sent the sign-up welcome]' })).catch(() => {});
+      else if (!/@/.test(text) && !/^(help|start|stop)$/i.test(text) && text.length > 3) await import('./src/messaging/comms.js').then(C => C.record({ channel: 'sms', party: normalizePhone(req.body.From), body: text + '  [sent the sign-up welcome]' })).catch(() => {});
     }
   }
   // Starter (free): look-ups, watchlist, alerts, plan and their own trades by text; questions in
@@ -652,7 +652,7 @@ async function smsReply(user, body) {
   return /needs your PIN/.test(out) ? `To do that, reply: ${cmd} <your PIN>` : out;
 }
 
-// The phone line's menus (IVR), account opening by phone and its Admin settings: src/hotline.js.
+// The phone line's menus (IVR), account opening by phone and its Admin settings: src/messaging/hotline.js.
 registerHotline(app, { twilioOk, twiml });
 registerCalls(app, { twilioOk, twiml });
 
@@ -688,12 +688,12 @@ app.get('/oauth/alpaca/callback', auth.sessionMiddleware, async (req, res) => {
 
 // Google Drive for the owner (Admin → README → Save to Drive): connect, then come back.
 app.get('/oauth/google-drive/start', auth.requireUser, auth.requireAdmin, async (req, res) => {
-  const D = await import('./src/drive.js');
+  const D = await import('./src/admin/drive.js');
   if (!D.driveReady()) return res.redirect('/app#/admin-readme?drive=' + encodeURIComponent('Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Admin → Keys first'));
   res.redirect(D.authUrl(req.user.id));
 });
 app.get('/oauth/google-drive/callback', auth.requireUser, auth.requireAdmin, async (req, res) => {
-  const D = await import('./src/drive.js');
+  const D = await import('./src/admin/drive.js');
   try {
     if (req.query.error) throw new Error(String(req.query.error) === 'access_denied' ? 'Drive access was not allowed' : String(req.query.error));
     await D.finish(req.user.id, { code: String(req.query.code || ''), state: String(req.query.state || '') });
@@ -753,7 +753,7 @@ async function funnel() {
 
 // ---------- JSON API ----------
 const api = express.Router();
-// Customers read only errors about what they typed; set-up and server faults go to the owner (src/usererrors.js).
+// Customers read only errors about what they typed; set-up and server faults go to the owner (src/core/usererrors.js).
 api.use(filterErrors);
 // The landing page copy on GitHub Pages calls the public demo endpoints cross-origin (no cookies).
 const PUBLIC_ORIGINS = (process.env.PUBLIC_ORIGINS || 'https://aryebleich.github.io').split(',').map(o => o.trim());
@@ -774,13 +774,13 @@ api.use('/public', (req, res, next) => {
   next();
 });
 api.use((req, res, next) => { freshSite().then(() => next(), next); });
-// Maintenance (src/maintenance.js): every API answer says so, so the pages show the banner at once.
-api.use(async (req, res, next) => { const M = await import('./src/maintenance.js'); if (M.inMaintenance()) res.set('X-Maintenance', '1'); next(); });
+// Maintenance (src/admin/maintenance.js): every API answer says so, so the pages show the banner at once.
+api.use(async (req, res, next) => { const M = await import('./src/admin/maintenance.js'); if (M.inMaintenance()) res.set('X-Maintenance', '1'); next(); });
 api.use(auth.csrfGuard);
 // Only API calls look up the session; static files and pages skip the database round trip.
 api.use(auth.sessionMiddleware);
-// Site-wide "Require two-factor sign-in" (Admin → Security, off by default; src/mfa-policy.js).
-api.use((req, res, next) => import('./src/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
+// Site-wide "Require two-factor sign-in" (Admin → Security, off by default; src/core/mfa-policy.js).
+api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all'], stepUpGuard);
 api.use('/auth', auth.router);
@@ -805,7 +805,7 @@ api.use('/insights', insightsRouter({ summarize: accountSummary }));
 api.use('/pnlwhy', (await import('./src/wealth/pnlwhy.js')).pnlWhyRouter);
 api.use('/shortdesk', (await import('./src/trading/shortdesk.js')).shortRouter);
 api.use('/optdesk', (await import('./src/trading/optionsdesk.js')).optionsDeskRouter);
-api.use('/a', (await import('./src/analytics.js')).analyticsRouter);
+api.use('/a', (await import('./src/admin/analytics.js')).analyticsRouter);
 api.use('/aitools', (await import('./src/ai/aitools.js')).aiToolsRouter);
 api.use('/ml', mlRouter);
 api.use('/scanners', scannerRouter);
@@ -825,37 +825,37 @@ api.use('/admin', auth.requireUser, auth.requireAdmin);
 // Admin → Security: "Require two-factor sign-in". Changing it needs the password step-up (Admin unlock)
 // and goes to the audit log; the page shows who changed it and when.
 api.get('/admin/security/mfa-policy', async (req, res) => {
-  const P = await import('./src/mfa-policy.js');
+  const P = await import('./src/core/mfa-policy.js');
   const log = await all("SELECT a.at, a.event, a.detail, u.email FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.event = 'mfa_policy_changed' ORDER BY a.id DESC LIMIT 20").catch(() => []);
-  res.json({ policy: P.mfaPolicy(), scopes: P.SCOPES, admins: await P.adminsWithFactor(), unlocked: (await import('./src/server-admin.js')).isUnlocked(req), log });
+  res.json({ policy: P.mfaPolicy(), scopes: P.SCOPES, admins: await P.adminsWithFactor(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), log });
 });
 api.put('/admin/security/mfa-policy', async (req, res) => {
-  if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change sign-in security.', adminUnlock: true });
-  const P = await import('./src/mfa-policy.js');
+  if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change sign-in security.', adminUnlock: true });
+  const P = await import('./src/core/mfa-policy.js');
   try {
     const p = await P.setMfaPolicy(req.user, req.body || {});
     await audit(req.user.id, 'mfa_policy_changed', { required: p.required, scope: p.scope, graceDays: p.graceDays }, req.ip);
     res.json({ policy: p });
   } catch (e) { res.status(e.status || 400).json({ error: e.message, lockout: !!e.lockout }); }
 });
-// Admin → Security → Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP): off until the owner signs off.
+// Admin → Security → Legal gates (src/core/legal-gates.js, LEGAL_REVIEW.md L-MP): off until the owner signs off.
 // Turning one on or off needs the password step-up and is written to the audit log.
 // Admin → Prices (src/billing/prices.js): every plan and credit price, its currency and effective date, entered
 // by the owner. A change needs the password step-up and goes to the audit log.
 const packIds = async () => (await import('./src/billing/credits.js')).config().packs.map(p => p.id);
 api.get('/admin/prices', async (req, res) => {
   const P = await import('./src/billing/prices.js');
-  res.json({ prices: await P.priceBoard(await packIds()), currencies: P.CURRENCIES, stripeLive: (await import('./src/billing/stripe-client.js')).stripeLiveOn(), unlocked: (await import('./src/server-admin.js')).isUnlocked(req) });
+  res.json({ prices: await P.priceBoard(await packIds()), currencies: P.CURRENCIES, stripeLive: (await import('./src/billing/stripe-client.js')).stripeLiveOn(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req) });
 });
 api.put('/admin/prices/stripe-live', async (req, res) => {
-  if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change Stripe live mode.', adminUnlock: true });
+  if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change Stripe live mode.', adminUnlock: true });
   const on = req.body?.on === true;
-  await (await import('./src/site.js')).siteSet('stripeLive', on);
+  await (await import('./src/admin/site.js')).siteSet('stripeLive', on);
   await audit(req.user.id, 'stripe_live_changed', { on }, req.ip);
   res.json({ stripeLive: on });
 });
 api.post('/admin/prices', async (req, res) => {
-  if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a price.', adminUnlock: true });
+  if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a price.', adminUnlock: true });
   const P = await import('./src/billing/prices.js');
   try {
     if (String(req.body?.item || '').startsWith('credits:') && !(await packIds()).includes(String(req.body.item).slice(8))) throw Object.assign(new Error('Unknown credit pack'), { status: 400 });
@@ -867,15 +867,15 @@ api.post('/admin/prices', async (req, res) => {
 // Admin → Giving (src/wealth/daffy.js): the owner's Daffy fund with the key in Admin → Keys. Reading is open to admins; a
 // donation also needs the "Giving through Daffy" switch, the Admin unlock and confirm: true, and is audited.
 api.get('/admin/daffy', async (req, res) => {
-  const D = await import('./src/wealth/daffy.js'), G = await import('./src/legal-gates.js');
-  res.json({ ...(await D.summary()), givingOn: G.legalGate('daffyGiving'), unlocked: (await import('./src/server-admin.js')).isUnlocked(req), min: D.MIN_DONATION });
+  const D = await import('./src/wealth/daffy.js'), G = await import('./src/core/legal-gates.js');
+  res.json({ ...(await D.summary()), givingOn: G.legalGate('daffyGiving'), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), min: D.MIN_DONATION });
 });
 api.get('/admin/daffy/charities', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).searchCharities(req.query.q)));
 api.get('/admin/daffy/charities/:ein', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).charity(req.params.ein)));
 api.post('/admin/daffy/donations', async (req, res) => {
-  const D = await import('./src/wealth/daffy.js'), G = await import('./src/legal-gates.js');
+  const D = await import('./src/wealth/daffy.js'), G = await import('./src/core/legal-gates.js');
   if (!G.legalGate('daffyGiving')) return res.status(403).json({ error: 'Giving from the site is off. Turn on "Giving through Daffy from the site" in Admin → Security → Legal gates.' });
-  if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to give.', adminUnlock: true });
+  if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to give.', adminUnlock: true });
   if (req.body?.confirm !== true) return res.status(400).json({ error: 'Confirm the donation first.' });
   try {
     const r = await D.donate(req.body);
@@ -884,13 +884,13 @@ api.post('/admin/daffy/donations', async (req, res) => {
   } catch (e) { res.status(e.status || 400).json({ error: e.message }); }
 });
 api.get('/admin/security/legal-gates', async (req, res) => {
-  const G = await import('./src/legal-gates.js');
+  const G = await import('./src/core/legal-gates.js');
   const log = await all("SELECT a.at, a.detail, u.email FROM audit_log a LEFT JOIN users u ON u.id = a.user_id WHERE a.event = 'legal_gate_changed' ORDER BY a.id DESC LIMIT 20").catch(() => []);
-  res.json({ gates: G.legalGates(), adviser: (await import('./src/site.js')).adviserMode(), unlocked: (await import('./src/server-admin.js')).isUnlocked(req), log });
+  res.json({ gates: G.legalGates(), adviser: (await import('./src/admin/site.js')).adviserMode(), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), log });
 });
 api.put('/admin/security/legal-gates/:id', async (req, res) => {
-  if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a legal gate.', adminUnlock: true });
-  const G = await import('./src/legal-gates.js');
+  if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a legal gate.', adminUnlock: true });
+  const G = await import('./src/core/legal-gates.js');
   try {
     const g = await G.setLegalGate(req.user, req.params.id, req.body?.on);
     await audit(req.user.id, 'legal_gate_changed', { gate: g.id, review: g.review, on: g.on }, req.ip);
@@ -921,8 +921,8 @@ api.use('/taxpilot', taxPilotRouter);
 api.use('/rules', rulesRouter);
 api.use('/combined', combinedRouter);
 api.use('/equalize', equalizeRouter);
-// Optional features each user switches on in Settings (src/extras.js).
-api.use('/extras', (req, res, next) => import('./src/extras.js').then(m => m.extrasRouter(req, res, next), next));
+// Optional features each user switches on in Settings (src/core/extras.js).
+api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));
 api.use('/biz', bizRouter);
 api.use('/scripts', scriptsRouter);
 api.use('/profiles', profilesRouter);
@@ -961,20 +961,20 @@ api.use('/portfolio-risk', portfolioRiskRouter);
 api.use('/admin/users', adminUsersRouter);
 api.use('/retirement', retirementRouter);
 api.use('/admin/hosting', hostingRouter);
-api.use('/admin/server', (await import('./src/server-admin.js')).serverAdminRouter);
-api.use('/admin/keys', (await import('./src/keystore.js')).keysRouter);
+api.use('/admin/server', (await import('./src/admin/server-admin.js')).serverAdminRouter);
+api.use('/admin/keys', (await import('./src/core/keystore.js')).keysRouter);
 api.use('/plain-research', plainResearchRouter);
 // Live market-data stream (Admin → Market data → Live stream).
 api.get('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) => { const S = await import('./src/market/streams.js'); res.json(S.hub.status()); });
 api.put('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) => { const S = await import('./src/market/streams.js'); await S.saveSettings(req.body || {}); await audit(req.user.id, 'stream_settings', { provider: req.body?.provider }, req.ip); res.json(S.hub.status()); });
 // Open questions from the audit: the owner records each answer and its status (Admin → SEO).
-api.get('/admin/questions', async (req, res) => { const Q = await import('./src/questions.js'); res.json(Q.questionList()); });
-api.put('/admin/questions/:id', async (req, res) => { const Q = await import('./src/questions.js'); const q = await Q.saveQuestion(req.params.id, req.body || {}); q ? res.json(q) : res.status(404).json({ error: 'Unknown question' }); });
+api.get('/admin/questions', async (req, res) => { const Q = await import('./src/admin/questions.js'); res.json(Q.questionList()); });
+api.put('/admin/questions/:id', async (req, res) => { const Q = await import('./src/admin/questions.js'); const q = await Q.saveQuestion(req.params.id, req.body || {}); q ? res.json(q) : res.status(404).json({ error: 'Unknown question' }); });
 api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => htmlCache.clear() }));
 api.use('/admin/site', adminSiteRouter);
 api.get('/admin/issues', (req, res) => res.json({ issues: listIssues() }));
 api.delete('/admin/issues', async (req, res) => { await clearIssues(); res.json({ ok: true }); });
-api.use('/admin/phone-accounts', (req, res, next) => import('./src/phoneaccounts.js').then(m => m.phoneAccountsRouter(req, res, next), next));
+api.use('/admin/phone-accounts', (req, res, next) => import('./src/messaging/phoneaccounts.js').then(m => m.phoneAccountsRouter(req, res, next), next));
 api.use('/tokens', tokensRouter);
 api.use('/wealth', wealthRouter);
 api.use('/security', securityRouter({ cancelAlpaca }));
@@ -1049,7 +1049,7 @@ api.post('/backtest', U, wrap(async (req, res) => {
   if (/\{/.test(cfg.entry + cfg.exit)) {
     // Every plan may optimize (PAPER-02): it runs on price history, no account; the credits pay for the work.
     await CR.spend(req.user, 'optimize', { memo: String(req.body.symbol || '').slice(0, 10) });
-    // The optimizer and the backtest run in the CPU pool (src/cpu.js): never on the request thread.
+    // The optimizer and the backtest run in the CPU pool (src/core/cpu.js): never on the request thread.
     return res.json({ optimize: await cpu('cpu-tasks', 'optimizeRun', [bars.closes, cfg, warm, bars.dates]), source: bars.source });
   }
   const r = await cpu('cpu-tasks', 'fullBacktest', [bars.closes, cfg, warm, bars.dates]);
@@ -1386,21 +1386,21 @@ api.post('/pin', U, needPlan('Trading by text and phone'), wrap(async (req, res)
 api.post('/command', U, wrap(async (req, res) => res.json({ reply: await smsReply(req.user, String(req.body.text || '')) })));
 api.get('/command/help', U, async (req, res) => res.json({ help: HELP }));
 
-// Push notifications on this device (src/webpush.js; Settings → Notifications). Opt-in, free, per device.
+// Push notifications on this device (src/messaging/webpush.js; Settings → Notifications). Opt-in, free, per device.
 api.get('/push', U, wrap(async (req, res) => {
-  const W = await import('./src/webpush.js');
+  const W = await import('./src/messaging/webpush.js');
   res.json({ publicKey: (await W.vapidKeys()).publicKey, kinds: W.KINDS, devices: await W.devices(req.user.id) });
 }));
 api.post('/push/subscribe', U, wrap(async (req, res) => {
-  const W = await import('./src/webpush.js');
+  const W = await import('./src/messaging/webpush.js');
   res.json({ devices: await W.subscribe(req.user.id, req.body?.subscription, req.body?.kinds, req.get('user-agent')?.replace(/\(.*?\)/g, '').trim()) });
 }));
 api.post('/push/unsubscribe', U, wrap(async (req, res) => {
-  const W = await import('./src/webpush.js');
+  const W = await import('./src/messaging/webpush.js');
   await W.unsubscribe(req.user.id, req.body?.endpoint); res.json({ devices: await W.devices(req.user.id) });
 }));
 api.post('/push/test', U, wrap(async (req, res) => {
-  const W = await import('./src/webpush.js');
+  const W = await import('./src/messaging/webpush.js');
   res.json(await W.pushToUser(req.user.id, { title: 'Brightolio', body: 'Notifications work on this device.', url: '/app#/settings', kind: 'alerts' }));
 }));
 // Event alerts (src/market/event-alerts.js): news and volume spikes on watched symbols; one tap turns one off.
@@ -1623,7 +1623,7 @@ api.get('/admin/setup', U, auth.requireAdmin, async (req, res) => {
     ['AI assistant upgrade (Claude)', 'ANTHROPIC_API_KEY', !!process.env.ANTHROPIC_API_KEY],
     ...Object.values(PAY.PROVIDERS).map(p => [`Deposits: ${p.name} (${p.via})`, ({ stripe_ach: 'STRIPE_SECRET_KEY', stripe_card: 'STRIPE_SECRET_KEY', helcim: 'HELCIM_API_TOKEN', square: 'SQUARE_ACCESS_TOKEN, SQUARE_LOCATION_ID, SQUARE_WEBHOOK_SIGNATURE_KEY', authorizenet: 'ANET_LOGIN_ID, ANET_TRANSACTION_KEY, ANET_SIGNATURE_KEY' })[p.id] || '', p.enabled()]),
   ].map(([name, env, on]) => ({ name, env, on: !!on })) };
-  res.json({ ...body, ranked: rankTasks(body.items) }); // the ranked task list (src/setup-tasks.js)
+  res.json({ ...body, ranked: rankTasks(body.items) }); // the ranked task list (src/admin/setup-tasks.js)
 });
 // Admin → AI → Test the chat: each provider with a key, probed as the chat uses it (no key, no message text).
 api.post('/admin/ai/diagnose', U, auth.requireAdmin, wrap(async (req, res) => {
@@ -1633,14 +1633,14 @@ api.post('/admin/ai/diagnose', U, auth.requireAdmin, wrap(async (req, res) => {
 }));
 // Admin → AI: the active provider, the key warnings and the OpenAI webhook status (names and states only).
 api.get('/admin/ai/status', U, auth.requireAdmin, wrap(async (req, res) => {
-  const W = await import('./src/ai/openai-webhook.js'), K = await import('./src/keystore.js'), L = await import('./src/ai/llm.js');
+  const W = await import('./src/ai/openai-webhook.js'), K = await import('./src/core/keystore.js'), L = await import('./src/ai/llm.js');
   const webhook = await W.webhookStatus(publicUrl(), K.has('OPENAI_WEBHOOK_SECRET'));
   res.json({ active: { setting: L.activeId() || 'auto', inUse: L.llmInfo(), providers: L.providers().map(p => ({ id: p.id, name: p.name, model: p.model || null })) }, warnings: K.report().warnings, webhook });
 }));
 // Admin → AI: the active provider ("auto" clears it). Saved in the key store as AI_PROVIDER: it applies at once, no restart.
 api.post('/admin/ai/active', U, auth.requireAdmin, wrap(async (req, res) => {
   const v = String(req.body?.value || 'auto').trim().toLowerCase();
-  const L = await import('./src/ai/llm.js'), K = await import('./src/keystore.js');
+  const L = await import('./src/ai/llm.js'), K = await import('./src/core/keystore.js');
   const allowed = ['auto', 'openai', 'anthropic', 'gemini', 'groq', 'openrouter', 'custom'];
   if (!allowed.includes(v)) return res.status(400).json({ error: 'Choose a provider from the list.' });
   if (v !== 'auto' && !L.providers().some(p => p.id === v)) return res.status(400).json({ error: 'That provider has no key yet. Add its key in Admin → Keys first.' });
@@ -1809,8 +1809,8 @@ app.get('/app', async (req, res) => {
   const was = /(?:^|;\s*)qp_sid=[^;]/.test(String(req.headers.cookie || ''));
   res.type('html').set({ 'Cache-Control': 'no-cache', 'X-QP-Build': BUILD, Vary: 'Cookie' }).send(was ? appHtml.replace('<html lang="en" class="lv2">', '<html lang="en" class="lv2 was-in">') : appHtml);
 });
-// Admin → Analytics: page views and visitors of the public pages (counted privately, see src/analytics.js).
-{ const A = await import('./src/analytics.js'); app.use(A.webMiddleware); A.start(); }
+// Admin → Analytics: page views and visitors of the public pages (counted privately, see src/admin/analytics.js).
+{ const A = await import('./src/admin/analytics.js'); app.use(A.webMiddleware); A.start(); }
 app.get(['/', '/index.html', '/pricing'], page('index.html'));
 app.get(['/yi', '/yi.html'], page('yi.html'));
 for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
@@ -1843,20 +1843,20 @@ if (isMain) {
       if (r.ok && sch.ok && (persistentDb || !needsHostedDb())) console.log(`Startup check OK: ${persistentDb ? 'hosted' : 'local'} database, ${sch.checkedColumns} migrated columns present, paper and live routing correct.`);
     } catch (e) { console.error('STARTUP CHECK could not run:', e.message); }
   }, 1500).unref();
-  // Background work runs in exactly one process: the leader (src/bus.js, cluster.js). Helpers only
+  // Background work runs in exactly one process: the leader (src/core/bus.js, cluster.js). Helpers only
   // answer requests, so no job, backup or stream ever runs twice.
-  const { isLeader } = await import('./src/bus.js');
+  const { isLeader } = await import('./src/core/bus.js');
   let timer = null, stopKyc = null, stopStockCardWarmup = null;
   if (isLeader()) {
   startHostingSync();
   checkMain().then(ok => console.log('One address (' + (process.env.PUBLIC_URL || '-') + '):', ok ? 'reaches this server, other addresses redirect there' : 'does not reach this server yet, no redirect')); setInterval(checkMain, 5 * 60e3).unref();
   timer = startScheduler(isActiveHost);
   stopStockCardWarmup = startStockCardWarmup(isActiveHost);
-  (await import('./src/backup.js')).startBackups();
+  (await import('./src/admin/backup.js')).startBackups();
   startKeepWarm();
   stopKyc = startKycEvents();
   // Each deploy brings the private README's generated overview up to date (a few seconds after start).
-  setTimeout(() => import('./src/admin-site.js').then(m => m.refreshReadme()).catch(() => {}), 5000).unref();
+  setTimeout(() => import('./src/admin/admin-site.js').then(m => m.refreshReadme()).catch(() => {}), 5000).unref();
   } else { checkMain().catch(() => {}); }
   const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
   process.on('SIGTERM', stop);

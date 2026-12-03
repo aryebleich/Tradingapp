@@ -140,8 +140,8 @@ test('screener criteria filter by range and sector', async () => {
 });
 
 test('the private README starts with a full, generated product overview', async () => {
-  const { overviewMd, literal } = await import('../src/readme-overview.js');
-  const { mergeSections } = await import('../src/readme-auto.js');
+  const { overviewMd, literal } = await import('../src/admin/readme-overview.js');
+  const { mergeSections } = await import('../src/admin/readme-auto.js');
   const md = await overviewMd();
   for (const s of ['Portfolio & risk', 'Plain-language research', 'Tokenized securities', 'Investor protection', 'AI team', 'Ultimate', 'Finnhub', 'ai-agent.yml']) assert.ok(md.includes(s), s);
   assert.doesNotMatch(md, /sk-|ghp_|BEGIN PRIVATE/); // names of keys only

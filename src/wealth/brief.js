@@ -3,14 +3,14 @@
 // changed and why". The AI writes it when one is set up; otherwise a plain summary of the same
 // numbers. Facts only, from the user's own data: it never tells anyone to buy or sell.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary } from '../trading/brokers.js';
 import { accountsFor } from '../ext/routes.js';
-import { getSetting, setSetting } from '../settings.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { addonOn, requireAddon } from '../billing/addons.js';
-import { nyTime } from '../time.js';
-import { sendEmail } from '../notify.js';
+import { nyTime } from '../core/time.js';
+import { sendEmail } from '../messaging/notify.js';
 
 const DAY = 864e5, r2 = x => +(+x || 0).toFixed(2);
 const money = x => (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', { maximumFractionDigits: 0 });

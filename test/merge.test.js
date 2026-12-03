@@ -22,7 +22,7 @@ const node = (code, file) => execFileSync(process.execPath, ['--input-type=modul
 
 // The old database: the normal schema (ids from 1), two people, history, automations, a session.
 function makeOld(file) {
-  node(`const D = await import('./src/db.js'); await D.ready; const { encrypt } = await import('./src/core/crypto.js');
+  node(`const D = await import('./src/core/db.js'); await D.ready; const { encrypt } = await import('./src/core/crypto.js');
     const r = (s, ...a) => D.run(s, ...a);
     await r("INSERT INTO users (id, email, pass_hash, phone, created_at, ref_num, ref_code, reset_hash) VALUES (1, 'ann@example.com', 'old-hash-ann', '+18455550101', 1, 1, 'ANN1', 'reset-token')");
     await r("INSERT INTO users (id, email, pass_hash, created_at, ref_num, ref_code) VALUES (2, 'Ben@Example.com', 'old-hash-ben', 2, 2, 'BEN2')");
@@ -42,7 +42,7 @@ function makeOld(file) {
 // The live database: started fresh (ids from 10,000,001); Ben signed up again, Cara is new.
 function makeLive(file) {
   execFileSync(process.execPath, ['scripts/fresh-db.mjs', file], { cwd: root, env, encoding: 'utf8' });
-  node(`const D = await import('./src/db.js'); await D.ready; const r = (s, ...a) => D.run(s, ...a);
+  node(`const D = await import('./src/core/db.js'); await D.ready; const r = (s, ...a) => D.run(s, ...a);
     const ben = Number((await r("INSERT INTO users (email, pass_hash, created_at, ref_num, ref_code) VALUES ('ben@example.com', 'new-hash-ben', 100, 1, 'NEWB')")).lastInsertRowid);
     const cara = Number((await r("INSERT INTO users (email, pass_hash, created_at, ref_num, ref_code) VALUES ('cara@example.com', 'hash-cara', 101, 2, 'CARA')")).lastInsertRowid);
     await r("INSERT INTO fills (user_id, account, symbol, side, qty, price, source, at) VALUES (?, 'paper', 'AAPL', 'buy', 2, 200, 'web', 120)", ben);

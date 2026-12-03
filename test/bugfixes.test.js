@@ -21,7 +21,7 @@ test('BUG-001: links built from outside data only open http(s) addresses', () =>
 });
 
 test('BUG-006: the daily visitor hash uses a server secret (cannot be rebuilt from an IP)', async () => {
-  const A = await import('../src/analytics.js');
+  const A = await import('../src/admin/analytics.js');
   const d = new Date().toISOString().slice(0, 10), id = '203.0.113.7|Mozilla';
   const plain = crypto.createHash('sha256').update(`${d}|web|${id}`).digest('hex').slice(0, 20);
   assert.equal(typeof A.visitorHash, 'function');

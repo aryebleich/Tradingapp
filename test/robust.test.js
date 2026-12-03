@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
-import { run, one } from '../src/db.js';
+import { run, one } from '../src/core/db.js';
 import { tryDecrypt, encrypt } from '../src/core/crypto.js';
 
 test('tryDecrypt gives null for damaged values instead of throwing', () => {

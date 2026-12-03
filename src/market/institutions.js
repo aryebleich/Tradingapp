@@ -2,10 +2,10 @@
 // holdings of well-known managers, what changed since the previous quarter, and a one-tap mirror
 // that turns the top holdings into a rule-based portfolio. 13F data is reported up to 45 days
 // after each quarter ends, so it shows what a manager held then, not today.
-import { dbCached } from '../memo.js';
+import { dbCached } from '../core/memo.js';
 import express from 'express';
-import { one, run, now } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, run, now } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 
 export const MANAGERS = [
   { cik: '0001067983', name: 'Berkshire Hathaway', person: 'Warren Buffett' },
@@ -28,7 +28,7 @@ export async function get(url, type = 'json') {
   if (!r.ok) throw Object.assign(new Error(`SEC EDGAR answered ${r.status}`), { status: r.status === 404 ? 404 : 502 });
   return type === 'json' ? r.json() : r.text();
 }
-// The cache table with an in-memory front (src/memo.js): repeat reads never reach the database.
+// The cache table with an in-memory front (src/core/memo.js): repeat reads never reach the database.
 const cached = dbCached;
 
 export { DATA as secData, WWW as secWww, cached as secCached };

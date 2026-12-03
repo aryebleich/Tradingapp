@@ -54,7 +54,7 @@ export function checkNote(out) {
 
 // ---------- code ----------
 // Paths a Grok patch may never touch: the workflows, the board, the rules and anything holding secrets.
-export const FORBIDDEN = [/^\.github\//, /^AI_HANDOFF\.md$/, /^ai\/status\.json$/, /^AGENTS\.md$/, /^CLAUDE\.md$/, /(^|\/)\.env/, /^LEGAL_REVIEW\.md$/, /^COMPLIANCE_REVIEW\.md$/, /^src\/(keystore|keys-catalog|crypto)\.js$/];
+export const FORBIDDEN = [/^\.github\//, /^AI_HANDOFF\.md$/, /^ai\/status\.json$/, /^AGENTS\.md$/, /^CLAUDE\.md$/, /(^|\/)\.env/, /^LEGAL_REVIEW\.md$/, /^COMPLIANCE_REVIEW\.md$/, /^src\/(core\/)?(keystore|keys-catalog|crypto)\.js$/];
 export function patchFiles(patch) {
   return [...new Set([...String(patch).matchAll(/^(?:\+\+\+ b\/|--- a\/)(\S+)/gm)].map(m => m[1]).filter(f => f !== '/dev/null'))];
 }

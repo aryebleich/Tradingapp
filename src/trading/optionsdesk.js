@@ -11,7 +11,7 @@
 //   AI: a strategist (outlook and budget in, ranked strategies built from the live chain out), a
 //   plain-English explanation of any contract, and a review of open positions (hold, close, roll).
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { aiLimits, useQuota } from '../ai/aiplans.js';
 import * as D from '../alpaca/data.js';
 import { evidence } from '../ai/ai-evidence.js';

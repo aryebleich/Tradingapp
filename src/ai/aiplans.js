@@ -2,8 +2,8 @@
 // intelligence, the chart co-pilot). One table, read by the server for every check and shown to
 // users on each page and on Plans & billing, so the limits are the same everywhere.
 import { isPaid } from '../trading/fees.js';
-import { one, run } from '../db.js';
-import { nyTime } from '../time.js';
+import { one, run } from '../core/db.js';
+import { nyTime } from '../core/time.js';
 
 export const AI_PLAN = {
   free: {

@@ -45,7 +45,7 @@ export const xaiProvider = () => (env(XAI.key) && grokAllowed() ? { id: 'xai', n
 // parameter the model rejects.
 // OPENAI_BASE_URL (optional, not a secret) only exists so tests can point at a fake server.
 export const OPENAI = { id: 'openai', name: 'ChatGPT (OpenAI)', base: 'https://api.openai.com/v1', key: 'OPENAI_API_KEY' };
-// A signing secret is never sent as the API key (src/key-format.js): it is refused here too.
+// A signing secret is never sent as the API key (src/core/key-format.js): it is refused here too.
 const openaiKey = () => { const k = env(OPENAI.key); return /^whsec_/.test(k) ? '' : k; };
 export const openaiProvider = () => ({ id: 'openai', name: OPENAI.name, base: (env('OPENAI_BASE_URL') || OPENAI.base).replace(/\/$/, ''), apiKey: openaiKey(), model: env('OPENAI_MODEL') || null, paid: true });
 let openaiList = { at: 0, ids: [] };

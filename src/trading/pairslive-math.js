@@ -6,7 +6,7 @@
 //     positions (buy the cheap one, sell the rich one), close when it comes back inside the exit
 //     threshold (converged), or at the stop (diverged further)
 //   - the legs are sized by the volatility ratio, so each carries about the same risk
-import { nyAt } from '../time.js';
+import { nyAt } from '../core/time.js';
 import { marketStatus } from '../market/market-calendar.js';
 
 // ---------- time helpers ----------

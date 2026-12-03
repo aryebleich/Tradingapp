@@ -22,7 +22,7 @@ Object.assign(process.env, { CRON_SECRET: 'tick-secret', EDGE_SECRET: 'edge-secr
 delete process.env.HOST_ID;
 
 const { app } = await import('../server.js');
-const H = await import('../src/hosting.js');
+const H = await import('../src/admin/hosting.js');
 let server, base;
 const client = () => {
   let cookie = '';

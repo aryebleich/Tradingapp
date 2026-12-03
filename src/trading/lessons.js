@@ -1,9 +1,9 @@
 // Short lessons that unlock high-risk instruments with real money, and the risk notices
 // ("speed bumps") a user confirms before trading them. Answers are checked on the server.
 import express from 'express';
-import { requireUser } from '../auth.js';
-import { getSetting, setSetting } from '../settings.js';
-import { audit } from '../db.js';
+import { requireUser } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
+import { audit } from '../core/db.js';
 
 export const LESSONS = {
   basics: { title: 'Investing basics', minutes: 3, body: ['A diversified portfolio spreads risk across many companies; one stock can fall 50% or more.', 'Returns compound over years. Small daily gains and losses matter less than staying invested and keeping costs low.', 'A backtest shows what would have happened, not what will happen.'],

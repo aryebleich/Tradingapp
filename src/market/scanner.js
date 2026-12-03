@@ -3,16 +3,16 @@
 // patterns, then alerts or buys. Intraday bots run the existing rule strategies on hourly or
 // 15-minute bars instead of once a day.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { getBars, accountSummary, placeOrder } from '../trading/brokers.js';
 import { compile, latestSignal } from '../trading/engine.js';
 import { snapshot } from './ta.js';
 import { detect, PATTERNS } from '../../public/patterns.js';
-import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
+import { nyTime, stockSession, isCryptoSymbol } from '../core/time.js';
 import { isPaid } from '../trading/fees.js';
 import { killed } from '../trading/risk.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import * as D from '../alpaca/data.js';
 
 export const UNIVERSES = {

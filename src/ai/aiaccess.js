@@ -8,10 +8,10 @@
 //  Assistant what the app's own AI assistant may send to its AI provider: personal details (emails,
 //            phone numbers, long numbers, keys) are always removed; account figures go only to
 //            providers that do not train on what they receive, unless the owner allows it.
-import { siteGet, siteSet } from '../site.js';
+import { siteGet, siteSet } from '../admin/site.js';
 
-export { CRAWLERS, PRIVATE_PATHS, DEFAULTS } from '../crawlers.js';
-import { CRAWLERS, DEFAULTS, robotsTxt as robotsFor } from '../crawlers.js';
+export { CRAWLERS, PRIVATE_PATHS, DEFAULTS } from '../admin/crawlers.js';
+import { CRAWLERS, DEFAULTS, robotsTxt as robotsFor } from '../admin/crawlers.js';
 export const robotsTxt = (s = settings()) => robotsFor(s);
 export const settings = () => {
   const s = siteGet('aiAccess', {}) || {};

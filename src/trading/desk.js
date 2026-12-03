@@ -6,12 +6,12 @@
 //  - holding: what the chosen account holds of the symbol (for "Sell all" and the sell check);
 //  - costs: commission, SEC and FINRA fees on sales, the bid/ask spread and an estimate of
 //    slippage, from rates the owner keeps current in Admin → Market data → Trading fees.
-import { shared } from '../shared-cache.js';
+import { shared } from '../core/shared-cache.js';
 import express from 'express';
-import { one, all } from '../db.js';
-import { requireUser } from '../auth.js';
-import { siteGet, siteSet } from '../site.js';
-import { nyTime, nyAt } from '../time.js';
+import { one, all } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
+import { siteGet, siteSet } from '../admin/site.js';
+import { nyTime, nyAt } from '../core/time.js';
 import * as DS from '../market/datasources.js';
 import { isTradingDay, earlyClose as earlyCloseMin, holidays, addDays, nextTradingDay, marketStatus } from '../market/market-calendar.js';
 
@@ -92,7 +92,7 @@ export const deskRouter = (() => {
   r.get('/quote/:symbol', requireUser, async (req, res) => {
     const symbol = String(req.params.symbol || '').toUpperCase().slice(0, 15), account = String(req.query.account || 'paper');
     const t0 = Date.now();
-    // Everyone looking at the same symbol shares one trip to the data sources (src/shared-cache.js):
+    // Everyone looking at the same symbol shares one trip to the data sources (src/core/shared-cache.js):
     // the price and the bid/ask are fetched together, kept 1 s, and for 2 s more the last ones are
     // shown at once while one refresh runs. Orders never use this: they price themselves.
     const live = await shared(`desk:quote:${symbol}`, 1000, 2000, async () => {

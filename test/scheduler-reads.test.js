@@ -3,11 +3,11 @@
 // loaded only when they are due (an index search on next_run).
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { nyAt } from '../src/time.js';
+import { nyAt } from '../src/core/time.js';
 
 process.env.DB_READ_STATS = '1';
 let D, S, J;
-before(async () => { D = await import('../src/db.js'); await D.ready; S = await import('../src/scheduler.js'); J = await import('../src/jobs.js'); });
+before(async () => { D = await import('../src/core/db.js'); await D.ready; S = await import('../src/core/scheduler.js'); J = await import('../src/core/jobs.js'); });
 const MARKET_TABLES = /\b(user_strategies|equalize|paper_orders|live_pairs|pair_bots|strategies|signal_trades|baskets|income_bots|newspicks_log|newspicks_trades|ai_funds|rules|scripts|alerts)\b/;
 const touched = () => D.dbStats(500).top.filter(x => MARKET_TABLES.test(x.sql)).map(x => x.sql);
 

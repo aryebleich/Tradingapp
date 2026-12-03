@@ -10,15 +10,15 @@
 // Everything here is information, not investment advice; labels compare a stock with its own
 // history and its sector and never predict a price.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { get, secData, secCached, companyFacts as secCompanyFacts, companySubmissions as secSubmissions } from './institutions.js';
 import { tickerCiks, UNIVERSE } from './fundamentals.js';
 import { getBars, lastPrice } from '../trading/brokers.js';
 import * as D from '../alpaca/data.js';
 import { eventsEnabled, earnings as fhEarnings } from './events.js';
-import { getSetting, setSetting } from '../settings.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { isPaid } from '../trading/fees.js';
-import { dbCached, readDbCache } from '../memo.js';
+import { dbCached, readDbCache } from '../core/memo.js';
 import { jobAllowed } from '../core/reliability.js';
 import { evidence } from '../ai/ai-evidence.js';
 
@@ -539,7 +539,7 @@ export async function scanRows(userId) {
 }
 // Daily: saved filters with alerts on tell the member about symbols that newly match.
 export async function runValueAlerts() {
-  const { all } = await import('../db.js'); const { notifyUser } = await import('../notify-user.js');
+  const { all } = await import('../core/db.js'); const { notifyUser } = await import('../messaging/notify-user.js');
   const users = await all("SELECT user_id FROM user_settings WHERE k = 'valuescan:saved'").catch(() => []);
   let sent = 0;
   for (const { user_id: uid } of users) {

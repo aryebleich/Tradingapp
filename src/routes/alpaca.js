@@ -1,7 +1,7 @@
 // /api/alpaca/* - brokerage accounts, trading, portfolio, market data and watchlists.
 import express from 'express';
-import { one, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import * as B from '../alpaca/broker.js';
 import * as D from '../alpaca/data.js';
 import { buildOrder, buildReplace, sellCheck } from '../alpaca/trading.js';
@@ -10,7 +10,7 @@ import { sseHandler, streamEnabled } from '../alpaca/stream.js';
 import { syncAlpacaFills, accountSummary, riskDeps } from '../trading/brokers.js';
 import { breaker, chaos } from '../core/reliability.js';
 import { quoteAt, auditAppend } from '../trading/execution.js';
-import { getSetting } from '../settings.js';
+import { getSetting } from '../core/settings.js';
 import crypto from 'node:crypto';
 import { checkOrder, logOrder } from '../trading/risk.js';
 import { isPaid } from '../trading/fees.js';

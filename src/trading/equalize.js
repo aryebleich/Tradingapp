@@ -6,14 +6,14 @@
 // days only), the trades either wait for one approval tap or, if the user chose it with their
 // password, are placed by themselves. Sells go first so their cash pays for the buys.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, confirmsIdentity } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, confirmsIdentity } from '../core/auth.js';
 import { placeOrder } from './brokers.js';
 import { loadAccounts, WHY } from './consolidate.js';
 import { tradingFor } from '../alpaca/connections.js';
-import { notifyUser } from '../notify-user.js';
-import { nyTime } from '../time.js';
-import { getSetting, setSetting } from '../settings.js';
+import { notifyUser } from '../messaging/notify-user.js';
+import { nyTime } from '../core/time.js';
+import { getSetting, setSetting } from '../core/settings.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);

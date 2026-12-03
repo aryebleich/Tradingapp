@@ -2,8 +2,8 @@
 // publish, with backtest figures, followers and one-click copy / follow / subscribe.
 import express from 'express';
 import { publicName } from '../core/crypto.js';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { getBars } from '../trading/brokers.js';
 import { backtest, warmupFor } from '../trading/engine.js';
 import { publicBaskets } from '../trading/baskets.js';

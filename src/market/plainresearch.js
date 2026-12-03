@@ -2,7 +2,7 @@
 // profit margin, sector), and short summaries of a company's latest SEC filing and news. Every
 // summary links to the original source with its date, and says it is a summary, not advice.
 import express from 'express';
-import { requireUser, rateLimit } from '../auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { screen, fiscalYear } from './fundamentals.js';
 import { filing } from './research.js';
 import { sectorOf } from '../wealth/portfoliorisk.js';

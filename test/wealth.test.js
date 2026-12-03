@@ -21,7 +21,7 @@ before(async () => {
 });
 after(() => fake.close());
 const { serve } = await import('./client.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 
 test('money levers: deposit fee with a cap, referral milestones, longer trial for friends, partner commission', async () => {
   const s = await serve();
@@ -36,7 +36,7 @@ test('money levers: deposit fee with a cap, referral milestones, longer trial fo
     assert.equal(trialDaysFor({ referred_by: 3 }, 14), 30); assert.equal(trialDaysFor({}, 14), 14);
     // Per-trade broker pay waits for the legal gate (L-MP4): nothing is added while it is off.
     assert.deepEqual(withCommission({ symbol: 'AAPL' }), { symbol: 'AAPL' });
-    const { siteSet } = await import('../src/site.js');
+    const { siteSet } = await import('../src/admin/site.js');
     await siteSet('legalGates', { brokerPerTrade: { on: true, at: Date.now() } });
     assert.deepEqual(withCommission({ symbol: 'AAPL' }), { symbol: 'AAPL', commission: '50', commission_type: 'bps' });
     assert.deepEqual(nextMilestone(1), { at: 2, bonus: 40 });
@@ -110,7 +110,7 @@ test('wealth builder: fundamentals, habits, diversification, automatic investing
     assert.equal(h.trades, 3); assert.equal(h.medianHoldDays, 0);
     const a = await c('/wealth/autoinvest', { account: 'paper', amount: 100, repeat: 'monthly', day: 3, items: [{ symbol: 'VTI', weight: 60 }, { symbol: 'VXUS', weight: 40 }] });
     assert.equal(a.status, 200, JSON.stringify(a.body));
-    const rows = await (await import('../src/db.js')).all('SELECT symbol, notional FROM scheduled_orders WHERE user_id = ? ORDER BY symbol', u.id);
+    const rows = await (await import('../src/core/db.js')).all('SELECT symbol, notional FROM scheduled_orders WHERE user_id = ? ORDER BY symbol', u.id);
     assert.deepEqual(rows.map(r => [r.symbol, r.notional]), [['VTI', 60], ['VXUS', 40]]);
     assert.equal((await c('/wealth/autoinvest', { account: 'alpaca', amount: 100, items: [{ symbol: 'VTI', weight: 1 }] })).status, 402);
     assert.equal((await c('/wealth/settings', { drip: { accounts: ['alpaca'] } }, 'PUT')).status, 402);

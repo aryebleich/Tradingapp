@@ -2,8 +2,8 @@
 // (Sharpe, Sortino, max drawdown), and how diversified the holdings are (largest position,
 // concentration index, effective number of independent bets from return correlations).
 import express from 'express';
-import { all } from '../db.js';
-import { requireUser } from '../auth.js';
+import { all } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary, getBars, ACCOUNT_IDS } from '../trading/brokers.js';
 import { stressTest } from '../market/research.js';
 

@@ -9,14 +9,14 @@
 //  - Lots: for a sale, which shares to sell first to owe the least tax, next to FIFO and HIFO.
 // Estimates only: the broker's 1099-B is the official record.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary, placeOrder, lastPrice, ACCOUNT_IDS } from '../trading/brokers.js';
 import { accountsFor } from '../ext/routes.js';
 import { addonOn, requireAddon } from '../billing/addons.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import { isPaid } from '../trading/fees.js';
-import { nyTime } from '../time.js';
+import { nyTime } from '../core/time.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const DAY = 864e5, r2 = x => +(+x || 0).toFixed(2);

@@ -16,13 +16,13 @@ Checked by `scripts/perf-targets.mjs` at the end of every load test:
 
 | Part | Where | What it does |
 |---|---|---|
-| One process per core | `cluster.js`, `src/bus.js`, `deploy/vm/compose.yml` | The leader (port 3000) holds everything stateful: jobs, streams, webhooks, sign-in, orders and Admin. The helpers (3001+) serve pages, static files and the rest of the API. Caddy spreads requests across them. |
-| CPU pool | `src/cpu.js`, `src/cpu-worker.js`, `src/cpu-tasks.js`, `src/trading/baskets-math.js` | Backtests, the optimizer, Monte Carlo, walk-forward, basket backtests, the landing-page demo and the pairs and dividend math run in worker threads (pure modules only), so a long calculation never delays anybody's page. `CPU_THREADS` sets the size. |
-| Shared caches | `src/memo.js` (`dbCached`) | Database-backed cache with a memory front. Data that lives 5 minutes or more is served stale while one refresh runs. |
-| Shared cache for market-wide data | `src/shared-cache.js` | Movers, most actives and the latest news are kept 60 s; the last answer is served for 10 more minutes while one refresh runs. A desk quote is shared per symbol for 1 s. |
-| Time limit on every outside call | `src/fetch-timeout.js` | `FETCH_TIMEOUT_MS`, default 30 s. |
+| One process per core | `cluster.js`, `src/core/bus.js`, `deploy/vm/compose.yml` | The leader (port 3000) holds everything stateful: jobs, streams, webhooks, sign-in, orders and Admin. The helpers (3001+) serve pages, static files and the rest of the API. Caddy spreads requests across them. |
+| CPU pool | `src/core/cpu.js`, `src/core/cpu-worker.js`, `src/core/cpu-tasks.js`, `src/trading/baskets-math.js` | Backtests, the optimizer, Monte Carlo, walk-forward, basket backtests, the landing-page demo and the pairs and dividend math run in worker threads (pure modules only), so a long calculation never delays anybody's page. `CPU_THREADS` sets the size. |
+| Shared caches | `src/core/memo.js` (`dbCached`) | Database-backed cache with a memory front. Data that lives 5 minutes or more is served stale while one refresh runs. |
+| Shared cache for market-wide data | `src/core/shared-cache.js` | Movers, most actives and the latest news are kept 60 s; the last answer is served for 10 more minutes while one refresh runs. A desk quote is shared per symbol for 1 s. |
+| Time limit on every outside call | `src/core/fetch-timeout.js` | `FETCH_TIMEOUT_MS`, default 30 s. |
 | Load shedding | `src/core/reliability.js` | Optional routes are refused first when the server is overloaded. Response times per route appear in `/internal/load` and Admin → Hosting. |
-| Indexes | `src/db.js` | 131 indexes. READS_AUDIT.md lists the reads they serve. |
+| Indexes | `src/core/db.js` | 131 indexes. READS_AUDIT.md lists the reads they serve. |
 
 ## The load test
 

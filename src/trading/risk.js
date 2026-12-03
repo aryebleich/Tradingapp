@@ -2,10 +2,10 @@
 // a daily loss stop, an emergency kill switch, and a guardian that closes positions at a
 // stop-loss or take-profit level on any connected account.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
-import { requireUser } from '../auth.js';
-import { getSetting } from '../settings.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { nyTime, stockSession, isCryptoSymbol } from '../core/time.js';
+import { requireUser } from '../core/auth.js';
+import { getSetting } from '../core/settings.js';
 
 export const DEFAULTS = {
   maxOrderUsd: 0,        // largest single buy, $ (0 = no limit)

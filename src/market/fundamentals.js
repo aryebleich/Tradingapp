@@ -5,7 +5,7 @@
 //  - market-cap classes (mega, large, mid, small, micro) and blue chips;
 //  - the growth and value screen.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { get, secData, secWww, secCached } from './institutions.js';
 import { getBars, lastPrice } from '../trading/brokers.js';
 

@@ -1,4 +1,4 @@
-// "Copy to the server .env" from Admin → Keys (src/keystore.js requestEnvCopy): the encrypted
+// "Copy to the server .env" from Admin → Keys (src/core/keystore.js requestEnvCopy): the encrypted
 // request on the data volume, decrypted inside the app container (only it has ENCRYPTION_KEY) and
 // printed as KEY=value lines for deploy/vm/migrate.sh set-env, which the host's update script runs.
 // The request file is removed first, so a key is never copied twice; nothing is logged.

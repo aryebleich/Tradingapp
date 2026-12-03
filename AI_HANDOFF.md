@@ -130,7 +130,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MP-01 | done | 0 | Claude | Claude | 2026-11-27 00:06 | The master plan (docs/research/master-plan.md): save it, map its documents to what exists (MASTER_ROADMAP, FEATURE_REGISTRY, SYSTEM_ARCHITECTURE, SECURITY_REQUIREMENTS), the feature registry with its coverage test, one price ladder, the legal and data gates, and the queue by the plan's phases. Done when all are on main and the queue holds about 20 ready rows linked to the registry. |
 | REV-02 | done | 2 | Codex | Codex | 2026-11-27 00:02 | Phase A. "Unlock with Pro" labels on paid-only controls before they are pressed, from one list of paid features (PR #60, Codex). Done when PR #60 is merged and deployed. Merged as PR #66 (4384872). |
 | REV-01 | done | 1 | Claude | Claude | 2026-11-27 00:02 | Phase A. Most of it exists: plans with yearly billing (10× monthly, about 17% off), the comparison table, AI credits (monthly allowance, packs of 500/3,000/12,000, Stripe checkout, Admin → Money). Left: move the plan prices to the Hybrid option (docs/research/pricing.md: Pro about $12–15, Elite about $39–49) in src/trading/fees.js and scripts/home.py (then python3 scripts/pages.py and the pinned prices in the tests), and guard checkout so it refuses while the Stripe price differs from the plan table until the owner re-runs Stripe setup; Stripe stays in test mode. Done when the pages, the plan table and checkout show one price, a test covers the guard, and the page baseline is refreshed for the new figures. Done in MP-01: the price ladder (DECISIONS.md MP-3) and the checkout price guard (04f9fa6). |
-| TRUST-01 | done | 6 | Codex | Claude | 2026-11-27 00:02 | Phase B. A public status page (/status): uptime from /healthz history, the last incidents, and data-provider health, without internal details. Done when it is linked in the footer and tested. Already built: src/trust.js and /status (registry SEC-10). |
+| TRUST-01 | done | 6 | Codex | Claude | 2026-11-27 00:02 | Phase B. A public status page (/status): uptime from /healthz history, the last incidents, and data-provider health, without internal details. Done when it is linked in the footer and tested. Already built: src/admin/trust.js and /status (registry SEC-10). |
 | RES-03 | done | 10 | Grok | Grok | 2026-11-26 22:13 | Insider and congressional tracker research (S-11, I-04, I-03). Done when docs/research/insider-congressional.md lists sources, competitors, product recommendations and FEAT-02/FEAT-03 done-when rows. |
 | QA-02 | done | 0 | Claude | Claude | 2026-11-26 19:37 | The page gate (release-gates.yml: disclosures, figures, controls, accessibility at four widths) fails on main itself against its 2026-11-16 baseline (test/golden/layout-baseline.json), so no branch can merge automatically. A run of 4 pages on main: 22 disclosure, 16 figure and 52 control differences (for example the homepage webhook sentence, and the Orders note on Day orders after the 4 PM close). Review each difference: restore every disclosure that was lost by mistake; then regenerate the baseline (test/layout/run.mjs) for the intended changes only, with the list in DECISIONS.md. Done when the page gate passes on main and on PR #60. |
 | TEAM-03 | done | 1 | Claude | Claude | 2026-11-26 18:53 | The Claude → Grok → Codex chain: an unfinished task moves on at a usage limit (paused with the reset time), Grok can code within its cap, Codex through GitHub, the chain waits for the first reset; task pull requests merge themselves when the required checks pass (owner-approved label for workflows, legal, secrets, live billing, live money); the chain in Admin → Work status. Done when the tests for each step pass. |
@@ -195,7 +195,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-12-03 17:52 UTC · Claude · UX-02 · active
 - **Last SHA:** 71e76fc
-- **Changed:** Step 1 of the owner's UX brief: one design system (src/design-tokens.js → theme.css, site.css; npm run tokens; test/design-tokens.test.js), one blue-teal brand, paper/live colours, DESIGN_SYSTEM.md; the home page on it (no duplicate top bar, filled primary CTA, 'Sample data' demo, full-width stat tiles, 44px phone tap targets) (taken over from Codex)
+- **Changed:** Step 1 of the owner's UX brief: one design system (src/core/design-tokens.js → theme.css, site.css; npm run tokens; test/design-tokens.test.js), one blue-teal brand, paper/live colours, DESIGN_SYSTEM.md; the home page on it (no duplicate top bar, filled primary CTA, 'Sample data' demo, full-width stat tiles, 44px phone tap targets) (taken over from Codex)
 - **Checks:** npm test 758/758, clean check, page gate (axe 0 new; disclosures only moved), baseline re-written
 - **Blockers:** none
 - **Next action:** Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm).
@@ -342,7 +342,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 02:52 UTC · Claude · DEV-CYD · active
 - **Last SHA:** fc240a6
-- **Changed:** Branch ai/task-device: step 2 the touch test (raw and calibrated coordinates, a crosshair) with a 4-point calibration saved on the board; the app's pure logic (money text, a 5-symbol watchlist, the paper buy that needs a confirm screen); device routes src/devices.js (a revocable token per device stored as a hash, register, home, a confirmed paper buy of 1 share through placeOrder and src/trading/risk.js, rate limits, audit); docs/device/first-flash.md; the phone check in bench-test.md; registry AP-13. server.js and src/db.js are shared with main: two small additions, no Brightolio change pending in them
+- **Changed:** Branch ai/task-device: step 2 the touch test (raw and calibrated coordinates, a crosshair) with a 4-point calibration saved on the board; the app's pure logic (money text, a 5-symbol watchlist, the paper buy that needs a confirm screen); device routes src/devices.js (a revocable token per device stored as a hash, register, home, a confirmed paper buy of 1 share through placeOrder and src/trading/risk.js, rate limits, audit); docs/device/first-flash.md; the phone check in bench-test.md; registry AP-13. server.js and src/core/db.js are shared with main: two small additions, no Brightolio change pending in them
 - **Checks:** npm test 709 pass on the branch; clean-check; Device firmware build green for the touch test (run 46342558650) after fixing an Arduino macro clash (DEFAULT) that broke run 46341904153
 - **Blockers:** none for code; the board itself needs the owner's bench test (flashing from Android is not proven for the CH340, see bench-test step 0)
 - **Next action:** The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash
@@ -398,7 +398,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-29 18:36 UTC · Claude · README-02 · done
 - **Last SHA:** b492c1f
-- **Changed:** src/readme-auto.js boardSections (Active work; Admin setup ranked by OWNER_RANK), merged after the checklist at every read and start; owner.js marks them data-no-fig; batch7 test expects the new order
+- **Changed:** src/admin/readme-auto.js boardSections (Active work; Admin setup ranked by OWNER_RANK), merged after the checklist at every read and start; owner.js marks them data-no-fig; batch7 test expects the new order
 - **Checks:** npm test 690 pass 0 fail 0 cancelled; clean-check; gate Admin → README PASS after a noted re-measure
 - **Blockers:** none
 - **Next action:** PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse
@@ -468,7 +468,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-28 23:46 UTC · Claude · JRN-01 · done
 - **Last SHA:** 273342c
-- **Changed:** src/wealth/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done
+- **Changed:** src/wealth/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/core/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done
 - **Checks:** npm test 667 pass, clean-check clean, page gate app/insights PASS (the By hour table first pushed the what-if disclosure 148px down at 390px, so it moved to its own card below it)
 - **Blockers:** none
 - **Next action:** Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)
@@ -559,7 +559,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 00:31 UTC · Claude · APP-02 · done
 - **Last SHA:** 447c3c1
-- **Changed:** Web Push (src/webpush.js), Settings → Notifications, offline app page and watchlists (public/sw.js), install guide for iPhone, Windows and Mac; also AI-04: the evidence line on AI answers (src/ai/ai-evidence.js); test databases now deleted after each run
+- **Changed:** Web Push (src/messaging/webpush.js), Settings → Notifications, offline app page and watchlists (public/sw.js), install guide for iPhone, Windows and Mac; also AI-04: the evidence line on AI answers (src/ai/ai-evidence.js); test databases now deleted after each run
 - **Checks:** npm test 646 pass; clean check; registry and status checks; page gate on Settings, the Apps page and Plans & billing; the full e2e run was still going at hand-off
 - **Blockers:** none for code; owner items OWN-04, OWN-06, OWN-07
 - **Next action:** Codex: AI-04B (the evidence line on picks, signals and the options strategist); Claude: DATA-01 or CHART-01 next.
@@ -594,7 +594,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 18:53 UTC · Claude · SEC-01 · done
 - **Last SHA:** 17aa6f7
-- **Changed:** src/mfa-policy.js, Admin → Security, the member banner and set-up redirect, recovery codes; test/mfa-policy.test.js
+- **Changed:** src/core/mfa-policy.js, Admin → Security, the member banner and set-up redirect, recovery codes; test/mfa-policy.test.js
 - **Checks:** npm test 627 pass (3 known TODO); clean check
 - **Blockers:** none
 - **Next action:** Owner: try Admin → Security (off by default). Claude: TEAM-03 next.
@@ -650,7 +650,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 14:10 UTC · Codex · PERF-01 · done
 - **Last SHA:** 5c80fec
-- **Changed:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/market/stock.js, src/memo.js, test/stock-routes.test.js). Board updated by Claude from the commit, because the push did not update it.
+- **Changed:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/market/stock.js, src/core/memo.js, test/stock-routes.test.js). Board updated by Claude from the commit, because the push did not update it.
 - **Checks:** npm test passes on main after the rebase (run by Claude).
 - **Blockers:** none.
 - **Next action:** Codex: take REV-02.

@@ -8,10 +8,10 @@
 //   half-life     how many days the spread takes to close half its gap (Ornstein-Uhlenbeck)
 // The backtest re-fits the hedge ratio every 21 days on past data only (no look-ahead).
 import express from 'express';
-import { one, all, run, now } from '../db.js';
+import { one, all, run, now } from '../core/db.js';
 import { getBars, placeOrder, lastPrice, validSymbol, ACCOUNT_IDS } from './brokers.js';
 import { metrics } from './engine.js';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { isPaid } from './fees.js';
 
 export const POPULAR = [

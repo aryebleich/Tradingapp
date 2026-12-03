@@ -10,8 +10,8 @@
 // Totals then use the sub accounts (each one's own detail) and leave the master out, never both.
 // Paper (test) and live accounts are never mixed in one total.
 import express from 'express';
-import { all, one, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { all, one, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { tradingFor, extraAlpaca, tradingForAccount } from '../alpaca/connections.js';
 
 const r2 = x => +(+x || 0).toFixed(2);

@@ -13,8 +13,8 @@
 // a beta hedge for a long portfolio; and AI features: a short thesis with the bear and bull case,
 // and a cover plan for open shorts.
 import express from 'express';
-import { requireUser } from '../auth.js';
-import { getSetting, setSetting } from '../settings.js';
+import { requireUser } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { aiLimits, useQuota } from '../ai/aiplans.js';
 
 const r2 = x => Math.round((+x || 0) * 100) / 100;

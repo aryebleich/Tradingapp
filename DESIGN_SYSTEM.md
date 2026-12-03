@@ -1,10 +1,10 @@
 # Brightolio design system
 
-**One source (UX-02, 2026-12-03).** Every colour, type size, spacing step, radius, shadow, width and icon size lives in `src/design-tokens.js`. `npm run tokens` writes them into `public/theme.css` (the app) and `public/site.css` (the public pages), between the `tokens:start` and `tokens:end` markers. `test/design-tokens.test.js` fails when a copy is out of date, when any other stylesheet defines a colour token again, or when a text colour misses WCAG AA (4.5:1) in light or dark mode. Before this, the same tokens lived in four files (styles.css, theme.css, site.css, layout.css) and later files silently overrode earlier ones, so the app was indigo and the public pages blue-teal.
+**One source (UX-02, 2026-12-03).** Every colour, type size, spacing step, radius, shadow, width and icon size lives in `src/core/design-tokens.js`. `npm run tokens` writes them into `public/theme.css` (the app) and `public/site.css` (the public pages), between the `tokens:start` and `tokens:end` markers. `test/design-tokens.test.js` fails when a copy is out of date, when any other stylesheet defines a colour token again, or when a text colour misses WCAG AA (4.5:1) in light or dark mode. Before this, the same tokens lived in four files (styles.css, theme.css, site.css, layout.css) and later files silently overrode earlier ones, so the app was indigo and the public pages blue-teal.
 
 Rules for anyone adding a page:
 - Use these tokens and the existing components (cards, buttons, pills, segmented controls, tables, dialogs, the order ticket in theme.css and site.css; the layout rules in layout.css under `<html class="lv2">`, which is on every page).
-- Don't write one-off styles or hex colours. If a page needs something new, add the token to `src/design-tokens.js` and a rule here first.
+- Don't write one-off styles or hex colours. If a page needs something new, add the token to `src/core/design-tokens.js` and a rule here first.
 
 ## Brand and colours
 

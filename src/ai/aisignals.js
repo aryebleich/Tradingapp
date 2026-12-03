@@ -13,13 +13,13 @@
 //      closes at its target, its stop, or the end of its holding period.
 // Past results describe the past; signals are information, not advice.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, requireAdmin } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, requireAdmin } from '../core/auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
 import { rsiSeries, smaSeries } from '../rotation/indicators.js';
 import { emaSeries } from './aibots.js';
 import { session, orderDay } from '../trading/desk.js';
-import { nyTime } from '../time.js';
+import { nyTime } from '../core/time.js';
 import { evidence } from './ai-evidence.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -103,7 +103,7 @@ export async function runSignals(t = now(), { force = false } = {}) {
   if (await one('SELECT 1 FROM ai_signals WHERE day = ? LIMIT 1', day)) return 0;
   const { signals, scenarios, symbols } = signalsFrom(await closesFor(UNIVERSE), { day });
   for (const x of signals) await run('INSERT OR IGNORE INTO ai_signals (day, symbol, setup, side, entry, stop, target, win_rate, avg_return, samples, score, horizon, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', x.day, x.symbol, x.setup, x.side, x.entry, x.stop, x.target, x.win_rate, x.avg_return, x.samples, x.score, x.horizon, now());
-  const { siteSet } = await import('../site.js'); await siteSet('aiSignalsRun', { day, scenarios, symbols, count: signals.length, at: now() });
+  const { siteSet } = await import('../admin/site.js'); await siteSet('aiSignalsRun', { day, scenarios, symbols, count: signals.length, at: now() });
   return signals.length;
 }
 
@@ -178,7 +178,7 @@ export const aiSignalsRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
   r.get('/', async (req, res) => {
-    const lim = aiLimits(req.user), { siteGet } = await import('../site.js');
+    const lim = aiLimits(req.user), { siteGet } = await import('../admin/site.js');
     res.json({ ...(await signalsFor(req.user)), evidence: evidence({ forecast: true, by: 'rules', data: ['Daily prices and indicators', 'Past results of each setup'] }), limits: lim, auto: await autoSettings(req.user.id), lastRun: siteGet('aiSignalsRun', null), setups: Object.fromEntries(Object.entries(SETUPS).map(([k, s]) => [k, { name: s.name, horizon: s.horizon }])),
       trades: await all('SELECT * FROM signal_trades WHERE user_id = ? ORDER BY id DESC LIMIT 50', req.user.id) });
   });

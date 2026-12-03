@@ -1,12 +1,12 @@
 // Webhook signals: TradingView, TrendSpider, Zapier, scripts or AI agents POST an alert to a
 // private URL and it becomes orders in every account that webhook routes to, inside its risk rules.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
+import { one, all, run, now } from '../core/db.js';
 import { encrypt, tryDecrypt, randomToken, sha256 } from '../core/crypto.js';
 import { placeOrder, accountSummary, lastPrice, validSymbol, ACCOUNT_IDS } from './brokers.js';
 import { extName } from '../ext/brokers.js';
 import { isPaid } from './fees.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 
 export const HOOK_LIMITS = { free: 1, pro: 10, elite: 25, ultimate: 100 };
 const ACCOUNTS = ACCOUNT_IDS;

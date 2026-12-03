@@ -5,15 +5,15 @@
 import express from 'express';
 import { publicName } from '../core/crypto.js';
 import crypto from 'node:crypto';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { accountSummary, placeOrder, lastPrice, ACCOUNT_IDS } from './brokers.js';
 import { parseSignal } from './signals.js';
 import { isPaid } from './fees.js';
 import { killed } from './risk.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import { sha256 } from '../core/crypto.js';
-import { realCopyAllowed } from '../legal-gates.js';
+import { realCopyAllowed } from '../core/legal-gates.js';
 
 const REVIEW_MINUTES = 30;
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });

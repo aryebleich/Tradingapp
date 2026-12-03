@@ -15,7 +15,7 @@
 //   https://docs.stripe.com/api/versioning       https://docs.stripe.com/api/idempotent_requests
 //   https://docs.stripe.com/error-codes          https://docs.stripe.com/declines/codes
 import crypto from 'node:crypto';
-import { siteGet } from '../site.js';
+import { siteGet } from '../admin/site.js';
 
 export const DEFAULT_STRIPE_VERSION = '2024-06-20';
 export const stripeVersion = () => process.env.STRIPE_API_VERSION || DEFAULT_STRIPE_VERSION;

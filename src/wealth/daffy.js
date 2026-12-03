@@ -5,8 +5,8 @@
 // (POST /donations, at least $10), runs only with the Admin switch "Giving through Daffy from the site" on (off by
 // default), the Admin unlock, and an explicit confirm; it is never called by a test or an AI.
 // The key goes only to public.daffy.org; it is never logged, returned or put in an error message.
-import { secret, storedNames } from '../keystore.js';
-import { isSecret } from '../keys-catalog.js';
+import { secret, storedNames } from '../core/keystore.js';
+import { isSecret } from '../core/keys-catalog.js';
 
 export const BASE = 'https://public.daffy.org/v1';
 export const MIN_DONATION = 10;

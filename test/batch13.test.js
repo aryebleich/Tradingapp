@@ -173,7 +173,7 @@ test('tax rates: set from state, filing status and income, and the new year\'s t
     assert.equal((await u('/taxrates', { state: 'XX' }, 'PUT')).status, 400);
     const p = (await u('/taxrates', { state: 'IL', filing: 'single', income: 120000 }, 'PUT')).body;
     assert.equal(p.rates.stateRate, 0.0495); assert.equal(p.applied, true);
-    const { one } = await import('../src/db.js');
+    const { one } = await import('../src/core/db.js');
     const row = await one('SELECT tax_bracket, state_tax FROM users WHERE id = ?', me.id);
     assert.equal(row.tax_bracket, 0.22); assert.equal(row.state_tax, 0.0495);
     assert.ok((await T.yearlyUpdate(Date.parse('2027-01-02T12:00:00Z'))) >= 1);
@@ -225,7 +225,7 @@ test('business inbox: texts from strangers, inbound email, replies; keypad ticke
     const u = s.client(); await u.signup('comms-user@example.com');
     assert.equal((await u('/admin/comms')).status, 403);
     // Keypad tickers (AAPL is 2275).
-    const H = await import('../src/hotline.js');
+    const H = await import('../src/messaging/hotline.js');
     assert.equal(H.keypadOf('AAPL'), '2275');
     assert.ok((await H.keypadTickers('2275')).includes('AAPL'));
     // Search: stocks and funds by name, the user's own rule; never admin pages.
@@ -234,10 +234,10 @@ test('business inbox: texts from strangers, inbound email, replies; keypad ticke
     r = (await u('/search?q=FXAIX')).body; assert.equal(r.symbols[0].kind, 'Mutual fund');
     r = (await u('/search?q=college')).body; assert.equal(r.mine[0].kind, 'Rule');
     // README sections merge in once and are replaced, not duplicated.
-    const R = await import('../src/readme-auto.js');
+    const R = await import('../src/admin/readme-auto.js');
     const once = R.mergeSections('# My README\n\nPrivate notes.'), twice = R.mergeSections(once);
     assert.equal(once, twice); assert.match(once, /Private notes/); assert.match(once, /What does "interchange" mean/);
-    const { markdownPdf } = await import('../src/pdf.js');
+    const { markdownPdf } = await import('../src/core/pdf.js');
     const pdf = Buffer.from(markdownPdf('| Plan | Price |\n|---|---|\n| Pro | $29 |\n\n```\nA ──▶ B\n```', { title: 'x', toc: false }).pdf).toString('latin1');
     assert.match(pdf, /Price: \$29/); assert.match(pdf, /A to B/); assert.doesNotMatch(pdf, /\| *\$29/);
   } finally { console.log = orig; s.close(); }
@@ -245,7 +245,7 @@ test('business inbox: texts from strangers, inbound email, replies; keypad ticke
 
 test('a paper Day order placed after the close stays for the next session', async () => {
   const { orderDay } = await import('../src/trading/desk.js');
-  const { nyAt } = await import('../src/time.js');
+  const { nyAt } = await import('../src/core/time.js');
   assert.equal(orderDay(nyAt('2026-11-02', 600)), '2026-11-02'); // Monday 10 AM
   assert.equal(orderDay(nyAt('2026-11-02', 1000)), '2026-11-03'); // Monday after the close
   assert.equal(orderDay(nyAt('2026-11-06', 1000)), '2026-11-09'); // Friday evening → Monday

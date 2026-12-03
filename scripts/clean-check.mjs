@@ -32,7 +32,7 @@ function follow(starts) {
       todo.push(dep);
     }
     // Files loaded by address (new URL('./catalog.json', import.meta.url), a worker thread's script) and
-    // modules run by name from the CPU pool (cpu('cpu-tasks', 'fn', …) runs src/cpu-tasks.js).
+    // modules run by name from the CPU pool (cpu('cpu-tasks', 'fn', …) runs src/core/cpu-tasks.js).
     for (const m of src.matchAll(/new URL\(\s*['"`](\.{1,2}\/[^'"`]+)['"`]\s*,\s*import\.meta\.url/g)) todo.push(path.posix.normalize(path.posix.join(dir, m[1])));
     for (const m of src.matchAll(/\bcpu\(\s*['"`]([\w-]+)['"`]/g)) todo.push(`src/${m[1]}.js`);
     // Absolute app paths inside public code ('/pages/x.js', "/chart.js") and server code naming public files.

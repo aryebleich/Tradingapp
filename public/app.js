@@ -130,7 +130,7 @@ function trialBanner() {
   x.onclick = () => { b.remove(); try { sessionStorage.setItem('qp_trial_hidden', n.stage); } catch {} };
   b.append(t, ' ', go, ' ', x); document.body.prepend(b);
 }
-// Recovery codes, shown once when two-factor or a first passkey is set up (src/mfa-policy.js).
+// Recovery codes, shown once when two-factor or a first passkey is set up (src/core/mfa-policy.js).
 function showRecoveryCodes(codes) {
   const d = document.createElement('dialog'); d.className = 'modal';
   d.innerHTML = `<div class="top"><h2>Your recovery codes</h2></div><div class="body"><p>Each code signs you in once if you lose your authenticator app. Keep them somewhere safe; they are shown only now.</p><pre data-no-tr>${codes.map(esc).join('\n')}</pre><button type="button">I saved them</button></div>`;

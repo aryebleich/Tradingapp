@@ -3,10 +3,10 @@
 // Good-till-cancelled orders staying up to 90 days. A sell can never be for more shares than the
 // paper account holds, counting shares already promised to other open sell orders.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { placeOrder, lastPrice, validSymbol } from './brokers.js';
-import { nyTime } from '../time.js';
+import { nyTime } from '../core/time.js';
 import { orderDay, closeMin } from './desk.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

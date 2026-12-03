@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
 const E = await import('../src/market/event-alerts.js');
-const { run } = await import('../src/db.js');
+const { run } = await import('../src/core/db.js');
 let srv;
 before(async () => { srv = await serve(); });
 after(() => srv?.close());

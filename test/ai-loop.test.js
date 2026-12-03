@@ -5,7 +5,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 const L = await import('../src/ai/ai-loop.js');
-const S = await import('../src/site.js');
+const S = await import('../src/admin/site.js');
 const keep = { XAI_API_KEY: process.env.XAI_API_KEY, XAI_MODEL: process.env.XAI_MODEL, AI_PROVIDER: process.env.AI_PROVIDER };
 const reset = () => S.siteSet('aiLoop', null);
 after(async () => { for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } await reset(); });
@@ -241,7 +241,7 @@ test('auto-merge on green gates for every change; no owner-approved label', asyn
 
 test('Grok as a coder never touches workflows, the board, the rules or secrets', () => {
   assert.deepEqual(G.checkPatch('--- a/src/market/stock.js\n+++ b/src/market/stock.js\n@@ -1 +1 @@\n-a\n+b\n'), ['src/market/stock.js']);
-  for (const f of ['.github/workflows/ci.yml', 'AI_HANDOFF.md', 'ai/status.json', 'AGENTS.md', '.env', 'src/keystore.js', 'LEGAL_REVIEW.md'])
+  for (const f of ['.github/workflows/ci.yml', 'AI_HANDOFF.md', 'ai/status.json', 'AGENTS.md', '.env', 'src/core/keystore.js', 'LEGAL_REVIEW.md'])
     assert.throws(() => G.checkPatch(`--- a/${f}\n+++ b/${f}\n@@ -1 +1 @@\n-a\n+b\n`), /may not change/, f);
   assert.throws(() => G.checkPatch('nothing here'), /no file/);
 });

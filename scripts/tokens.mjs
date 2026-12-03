@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// Writes the design tokens (src/design-tokens.js) into public/theme.css and public/site.css between
+// Writes the design tokens (src/core/design-tokens.js) into public/theme.css and public/site.css between
 // the tokens:start and tokens:end markers. `node scripts/tokens.mjs --check` exits 1 when a copy is out
 // of date (the test runs the same check).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { tokensCss } from '../src/design-tokens.js';
+import { tokensCss } from '../src/core/design-tokens.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const TARGETS = [['public/theme.css', 'app'], ['public/site.css', 'site']];

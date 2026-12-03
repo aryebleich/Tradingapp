@@ -5,7 +5,7 @@
 //   commsAdminRouter          under /api/admin/sms-voice: assign phone numbers to users
 // Everything answers 404 for a user who has not been given a number.
 import express from 'express';
-import { rateLimit, requireUser } from '../auth.js';
+import { rateLimit, requireUser } from '../core/auth.js';
 import * as core from './core.js';
 import * as sse from './sse.js';
 import { getAdapter } from './adapter.js';
@@ -58,7 +58,7 @@ const gate = async (req, res, next) => {
 commsRouter.get('/status', requireUser, route(async (req, res) => {
   if (!(await core.userOn(req.user))) return res.json({ enabled: false });
   let configured = false; try { configured = getAdapter().configured(); } catch {}
-  const row = await (await import('../db.js')).one('SELECT number, voice_mode FROM comms_numbers WHERE user_id = ?', req.user.id);
+  const row = await (await import('../core/db.js')).one('SELECT number, voice_mode FROM comms_numbers WHERE user_id = ?', req.user.id);
   res.json({ enabled: true, configured, number: row?.number || null, voiceMode: row?.voice_mode || null, recording: core.cfg().recording });
 }));
 

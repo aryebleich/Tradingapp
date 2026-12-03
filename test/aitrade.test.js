@@ -21,7 +21,7 @@ process.env.FINRA_CDN_URL = `http://127.0.0.1:${fake.address().port}`;
 process.env.BTC_API_URL = `http://127.0.0.1:${fake.address().port}`;
 
 const { serve } = await import('./client.js');
-const { run, one, all } = await import('../src/db.js');
+const { run, one, all } = await import('../src/core/db.js');
 const AP = await import('../src/ai/aiplans.js');
 const AG = await import('../src/ai/agentic.js');
 const BOT = await import('../src/ai/aibots.js');

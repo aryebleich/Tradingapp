@@ -213,7 +213,7 @@ async function admins(view) {
   H.$$('[data-rm-phone]', view).forEach(b => H.act(b, async () => { await H.api('/admin/site/admins?phone=' + encodeURIComponent(b.dataset.rmPhone), { method: 'DELETE' }); H.render(); }));
 }
 
-// Admin → Keys: every key the app knows, from the key store on this server (src/keystore.js).
+// Admin → Keys: every key the app knows, from the key store on this server (src/core/keystore.js).
 // Values are typed into a password field and never come back: the page shows the last 4 characters,
 // where each key comes from (Admin, the server .env, or missing), when it changed and by whom.
 // Everything here needs admin plus the password again (15 minutes), and is in the audit log.
@@ -512,7 +512,7 @@ async function phoneAccounts(view) {
   }));
 }
 
-// ---------- Admin → Security: "Require two-factor sign-in" (src/mfa-policy.js) ----------
+// ---------- Admin → Security: "Require two-factor sign-in" (src/core/mfa-policy.js) ----------
 // Off by default. Changing it needs the password step-up (the page opens behind it) and is logged.
 // Admin → Prices: the owner enters every plan and credit price, its currency and the date it takes effect.
 // Nothing is priced until then (src/billing/prices.js); a change needs the password step-up and is audited.

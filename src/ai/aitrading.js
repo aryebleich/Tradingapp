@@ -14,9 +14,9 @@
 //                       "Place real order" and confirms, within the per-order limit they set
 // Without that setting the assistant never places real-money orders.
 import express from 'express';
-import { one, audit } from '../db.js';
-import { requireUser, confirmsIdentity } from '../auth.js';
-import { getSetting, setSetting } from '../settings.js';
+import { one, audit } from '../core/db.js';
+import { requireUser, confirmsIdentity } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { getBars, lastPrice, accountSummary, listOrders, placeOrder } from '../trading/brokers.js';
 import { tradingFor } from '../alpaca/connections.js';
 import { isOptionSymbol, isCryptoSymbol } from '../alpaca/trading.js';

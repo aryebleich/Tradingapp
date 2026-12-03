@@ -1,5 +1,5 @@
 // Optional features (Settings → Optional features): the switches, the "My tools" page, the
-// My day card on Home, the check before an order, and voice commands. Server: src/extras.js.
+// My day card on Home, the check before an order, and voice commands. Server: src/core/extras.js.
 let H;
 const usd = x => (x == null || !isFinite(x) ? '-' : H.money(x));
 const pc = (x, d = 1) => (x == null || !isFinite(x) ? '-' : `${x > 0 ? '+' : ''}${(+x).toFixed(d)}%`);

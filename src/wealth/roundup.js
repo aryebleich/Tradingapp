@@ -3,14 +3,14 @@
 // what you spend at a company in that company's stock (coffee at Starbucks buys SBUX). Purchases
 // come from cards linked through Plaid, or from a statement CSV you upload. Buys are batched weekly.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import { placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
-import { nyTime, stockSession } from '../time.js';
+import { nyTime, stockSession } from '../core/time.js';
 import { isPaid } from '../trading/fees.js';
 import { killed } from '../trading/risk.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 
 export const MERCHANTS = [
   [/starbucks/i, 'SBUX'], [/amazon|amzn|whole foods/i, 'AMZN'], [/apple\.com|apple store|itunes|app store/i, 'AAPL'], [/walmart|wal-mart|sam's club/i, 'WMT'], [/target/i, 'TGT'],

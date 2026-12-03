@@ -9,7 +9,7 @@ import { trySpend } from '../billing/credits.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
 import { llmEnabled, llmInfo, toolChat } from './llm.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { getBars, accountSummary } from '../trading/brokers.js';
 import { backtest, warmupFor, compile } from '../trading/engine.js';
 import { heuristic } from './ai.js';

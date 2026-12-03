@@ -57,7 +57,7 @@ test('the record shows every pick, losses included', () => {
 let s, owner, free, pro;
 before(async () => {
   const { serve } = await import('./client.js'); s = await serve();
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   owner = s.client(); await owner.signup('np-owner@example.com');
   free = s.client(); await free.signup('np-free@example.com');
   pro = s.client(); await pro.signup('np-pro@example.com');
@@ -72,7 +72,7 @@ test('routes: Pro to use, Elite and the password for real money, one placement a
   assert.equal(ok.status, 200); assert.equal(ok.body.settings.account, 'paper');
   const live = await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');
   assert.equal(live.status, 402); assert.match(live.body.error, /Elite/);
-  const { run, one } = await import('../src/db.js'); const { nyTime } = await import('../src/time.js');
+  const { run, one } = await import('../src/core/db.js'); const { nyTime } = await import('../src/core/time.js');
   await run("UPDATE users SET plan = 'elite' WHERE email = 'np-pro@example.com'");
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401); // no password
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'wrong' }, 'PUT')).status, 401);

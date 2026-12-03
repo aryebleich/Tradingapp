@@ -37,7 +37,7 @@ const { payoff, buildTemplate, incomeCandidates, bs } = await import('../src/tra
 const { scoreText } = await import('../src/market/sentiment.js');
 const { plan, tickerFor } = await import('../src/wealth/roundup.js');
 const { roundTrips, twr, execution } = await import('../src/wealth/insights.js');
-const { run } = await import('../src/db.js');
+const { run } = await import('../src/core/db.js');
 
 let srv; before(async () => { srv = await serve(); await srv.client().signup('owner@example.com'); }); after(() => { srv.close(); fake.close(); });
 

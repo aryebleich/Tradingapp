@@ -10,7 +10,7 @@
 //   Head to head: two stocks side by side (fundamentals, trend, risk) and which fits which kind of
 //     investor.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { aiLimits, useQuota } from './aiplans.js';
 import { evidence } from './ai-evidence.js';
 

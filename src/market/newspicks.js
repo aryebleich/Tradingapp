@@ -7,18 +7,18 @@
 // trades; the pattern-day-trader rule applies on real margin accounts). Every day's picks and their
 // result are kept, so the real hit rate, losses included, is shown to everyone.
 import express from 'express';
-import { requireUser, confirmsIdentity } from '../auth.js';
-import { one, all, run, now, audit } from '../db.js';
-import { getSetting, setSetting } from '../settings.js';
+import { requireUser, confirmsIdentity } from '../core/auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { accountSummary, placeOrder, lastPrice } from '../trading/brokers.js';
 import { killed } from '../trading/risk.js';
 import * as D from '../alpaca/data.js';
 import { scoreText } from './sentiment.js';
-import { nyTime } from '../time.js';
+import { nyTime } from '../core/time.js';
 import { isTradingDay } from './market-calendar.js';
 import { isPaid } from '../trading/fees.js';
-import { stepUpGuard } from '../security.js';
-import { notifyUser } from '../notify-user.js';
+import { stepUpGuard } from '../core/security.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import { pdtAllowed } from '../trading/pdt.js';
 import { evidence } from '../ai/ai-evidence.js';
 

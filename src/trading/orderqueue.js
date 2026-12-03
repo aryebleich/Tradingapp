@@ -3,8 +3,8 @@
 // server is shedding load during a surge; workers on every server replica drain it in order with
 // bounded concurrency. Each order has a short time-to-live so a stale signal is never sent late.
 // The table is the message log: rows are claimed atomically, so several replicas can share it.
-import { one, all, run, now } from '../db.js';
-import { notifyUser } from '../notify-user.js';
+import { one, all, run, now } from '../core/db.js';
+import { notifyUser } from '../messaging/notify-user.js';
 
 const TTL = () => (+process.env.ORDER_QUEUE_TTL_SEC || 120) * 1000;
 const WORKERS = () => +process.env.ORDER_WORKERS || 4;

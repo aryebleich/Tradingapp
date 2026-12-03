@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { isTradingDay, holidayName, earlyClose, marketStatus, marketState, nextTradingDay } from '../public/market-calendar.js';
 import * as server from '../src/market/market-calendar.js';
 import { session } from '../src/trading/desk.js';
-import { nyAt } from '../src/time.js';
+import { nyAt } from '../src/core/time.js';
 
 const CLOSED = {
   '2026-01-01': "New Year's Day", '2026-01-19': 'Martin Luther King Jr. Day', '2026-02-16': "Washington's Birthday", '2026-04-03': 'Good Friday',

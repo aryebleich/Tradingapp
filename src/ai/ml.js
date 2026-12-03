@@ -4,14 +4,14 @@
 // forecast today. An agent is a saved model plus trading settings; deployed agents trade daily.
 import express from 'express';
 import { spend } from '../billing/credits.js';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { getBars, accountSummary, placeOrder } from '../trading/brokers.js';
 import { sma, rsi, bollinger, macd, stdev } from '../market/ta.js';
-import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
+import { nyTime, stockSession, isCryptoSymbol } from '../core/time.js';
 import { isPaid } from '../trading/fees.js';
 import { killed } from '../trading/risk.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 
 export const FEATURES = {
   ret1: 'Return, 1 day', ret5: 'Return, 5 days', ret20: 'Return, 20 days', ret60: 'Return, 60 days',

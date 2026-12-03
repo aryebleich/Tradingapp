@@ -9,8 +9,8 @@ const ix = http.createServer((req, res) => { let b = ''; req.on('data', c => (b 
 await new Promise(r => ix.listen(0, '127.0.0.1', r));
 Object.assign(process.env, { PUBLIC_URL: 'https://brightfolio.example', INDEXNOW_URL: `http://127.0.0.1:${ix.address().port}/indexnow` });
 const { app } = await import('../server.js');
-const SEO = await import('../src/seo.js');
-const { one } = await import('../src/db.js');
+const SEO = await import('../src/admin/seo.js');
+const { one } = await import('../src/core/db.js');
 
 let server, base;
 const client = () => {

@@ -31,18 +31,13 @@ Where code lives, so a new file has one obvious home. The server modules were 19
 
 Rules:
 - A new server module goes into the folder of its domain; `src/` itself takes no new files (test/code-structure.test.js).
-- Paths to repo folders (public/, research/, edge/) come from `fromRoot()` in src/core/paths.js, never from `..` segments, so a module keeps working when it moves. The CPU pool names its modules in src/cpu-modules.js.
+- Paths to repo folders (public/, research/, edge/) come from `fromRoot()` in src/core/paths.js, never from `..` segments, so a module keeps working when it moves. The CPU pool names its modules in src/core/cpu-modules.js.
 - Moving files: always with `npm run move`, never by hand, so imports, `new URL(...)`, file reads in tests, workflows and the docs (FEATURE_REGISTRY.md file columns included) stay right.
 - Browser code: one module per page or section in `public/pages/`; shared helpers for the order tickets are in `public/pages/orderdesk.js`.
-- Colours, type, spacing and sizes come only from `src/design-tokens.js` (DESIGN_SYSTEM.md).
+- Colours, type, spacing and sizes come only from `src/core/design-tokens.js` (DESIGN_SYSTEM.md).
 
 ## Progress
 
-| Group | State |
-| --- | --- |
-| billing | moved |
-| trading (33 modules), core: crypto, reliability | moved |
-| market (31 modules; profiles to trading) | moved |
-| ai (23 modules; lessons to trading) | moved |
-| wealth (23 modules; risk guardrails to trading) | moved |
-| messaging, admin, core | moving next, one commit each |
+All 190 loose modules are in their folders (2026-12-03, eight commits: billing, trading, market, ai, wealth, then messaging, admin and core together). `src/` itself holds only folders; test/code-structure.test.js keeps it that way.
+
+Found and fixed on the way: the CPU pool built module paths from names (now src/cpu-modules.js), five modules built repo paths from `..` (now src/core/paths.js), and two guards named protected files by pattern: Grok's patch check (keystore, keys catalog, crypto) and the CI rule that runs everything when the database module changes. Both now match the new paths, and a test checks the Grok guard.

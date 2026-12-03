@@ -7,9 +7,9 @@
 // The owner runs it (Admin → AI & privacy → AI P/L analysis on Home): on or off, how often it
 // refreshes on each plan, and the credits for refreshing sooner.
 import express from 'express';
-import { one, run } from '../db.js';
-import { requireUser } from '../auth.js';
-import { siteGet, siteSet } from '../site.js';
+import { one, run } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
+import { siteGet, siteSet } from '../admin/site.js';
 import { aiPlanKey } from '../ai/aiplans.js';
 import { evidence } from '../ai/ai-evidence.js';
 

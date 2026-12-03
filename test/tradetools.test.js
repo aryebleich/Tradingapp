@@ -12,7 +12,7 @@ const { serve } = await import('./client.js');
 const M = await import('../src/tradetools/math.js');
 const G = await import('../src/tradetools/aiguard.js');
 const R = await import('../src/tradetools/routes.js');
-const { all } = await import('../src/db.js');
+const { all } = await import('../src/core/db.js');
 const S = await serve();
 after(() => { S.close(); mock.close(); });
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);

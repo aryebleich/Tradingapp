@@ -1,8 +1,8 @@
-// The shared cache (src/shared-cache.js): one provider call at a time per key, the last answer while
+// The shared cache (src/core/shared-cache.js): one provider call at a time per key, the last answer while
 // it refreshes, and an error never replaces a good answer.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { shared, sharedStats } from '../src/shared-cache.js';
+import { shared, sharedStats } from '../src/core/shared-cache.js';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 

@@ -1,10 +1,10 @@
-// UX-02: one design system. The tokens live in src/design-tokens.js only; theme.css (app) and site.css
+// UX-02: one design system. The tokens live in src/core/design-tokens.js only; theme.css (app) and site.css
 // (public pages) carry the generated copy; no other stylesheet defines a colour token again; text
 // colours reach WCAG AA in both themes; and the home page uses the tokens instead of one-off values.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { COLORS, SITE, CONTRAST, COLOR_NAMES, contrast, tokensCss } from '../src/design-tokens.js';
+import { COLORS, SITE, CONTRAST, COLOR_NAMES, contrast, tokensCss } from '../src/core/design-tokens.js';
 import { TARGETS, render } from '../scripts/tokens.mjs';
 
 test('theme.css and site.css carry the current generated tokens (run npm run tokens after an edit)', () => {

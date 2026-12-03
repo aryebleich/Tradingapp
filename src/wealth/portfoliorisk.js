@@ -7,7 +7,7 @@
 //   what if       add a pretend holding ("what if I bought $1,000 of TSLA?") without trading
 // Everything is an estimate from past prices; the page says so.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary, getBars, portfolioHistory, lastPrice, validSymbol, ACCOUNT_IDS } from '../trading/brokers.js';
 import { isLeveraged } from '../rotation/blueprints.js';
 

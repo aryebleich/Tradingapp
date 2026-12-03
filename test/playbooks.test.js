@@ -10,11 +10,11 @@ import { startMock } from './mock-alpaca.js';
 const mock = await startMock(); mock.autoFill = true;
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url });
 const { app } = await import('../server.js');
-const { one, all, run } = await import('../src/db.js');
+const { one, all, run } = await import('../src/core/db.js');
 const C = await import('../src/rotation/playbook-core.js');
 const PB = await import('../src/trading/playbooks.js');
-const T = await import('../src/time.js');
-const { stepUpSessions } = await import('../src/security.js');
+const T = await import('../src/core/time.js');
+const { stepUpSessions } = await import('../src/core/security.js');
 
 let server, base;
 const client = () => {

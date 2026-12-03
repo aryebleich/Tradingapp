@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import fs from 'node:fs';
 import { serve } from './client.js';
-import { one, run } from '../src/db.js';
+import { one, run } from '../src/core/db.js';
 
 let fake, calls = [];
 before(async () => {

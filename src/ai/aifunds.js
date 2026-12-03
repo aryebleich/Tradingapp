@@ -4,14 +4,14 @@
 // automatically on the practice account, and only after the user approves them on a real account.
 // It is not a pooled fund: nobody else's money is in it, and it is the user's own choice of rules.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { getBars, lastPrice, accountSummary, placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
 import { UNIVERSE } from '../market/fundamentals.js';
 import { leaders } from '../wealth/invest.js';
 import { llmEnabled, jsonCall } from './llm.js';
-import { nyTime } from '../time.js';
-import { stepUpGuard } from '../security.js';
+import { nyTime } from '../core/time.js';
+import { stepUpGuard } from '../core/security.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r2 = (x, d = 2) => +(+x || 0).toFixed(d);

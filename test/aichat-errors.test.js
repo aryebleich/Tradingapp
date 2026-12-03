@@ -113,7 +113,7 @@ async function sse(client, path, body) {
 }
 before(async () => {
   process.env.ADMIN_EMAIL = [process.env.ADMIN_EMAIL, 'chat-err-owner@example.com'].filter(Boolean).join(',');
-  const { ownerFingerprint } = await import('../src/site.js');
+  const { ownerFingerprint } = await import('../src/admin/site.js');
   process.env.OWNER_HASHES = [process.env.OWNER_HASHES, ownerFingerprint('chat-err-owner@example.com')].filter(Boolean).join(',');
   owner = await mk('chat-err-owner@example.com');
   conv = (await owner('/admin/aichat/conversations', { model: 'fake' })).body;

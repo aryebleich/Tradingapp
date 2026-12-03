@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { after } from 'node:test';
 import { serve } from './client.js';
 
-const Q = await import('../src/questions.js');
+const Q = await import('../src/admin/questions.js');
 const S = await serve();
 after(() => S.close());
 

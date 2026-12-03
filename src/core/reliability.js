@@ -8,7 +8,7 @@
 //   recommendedReplicas() scales ahead of known busy moments (open, close, macro events, VIX spikes).
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import v8 from 'node:v8';
-import { nyTime } from '../time.js';
+import { nyTime } from './time.js';
 
 // Limits (settings, .env.example). The heap limit is V8's real one (heap_size_limit, which follows
 // --max-old-space-size; the Oracle image sets 1536 MB for its 2 GB container), not a fixed number:

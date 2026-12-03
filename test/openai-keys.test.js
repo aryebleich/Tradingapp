@@ -2,7 +2,7 @@
 // name is moved to its own name once. Only prefixes and names are ever checked or logged.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkFormat, misfileTarget, openAIWarnings, kindOf } from '../src/key-format.js';
+import { checkFormat, misfileTarget, openAIWarnings, kindOf } from '../src/core/key-format.js';
 
 const WHSEC = 'whsec_' + Buffer.from('signing-secret-for-tests-0001').toString('base64');
 const SK = 'sk-proj-testonlyNotARealKey1234567890';
@@ -46,8 +46,8 @@ test('warnings: no key and no signing secret are both reported; a real key gives
 
 let K, DB;
 before(async () => {
-  K = await import('../src/keystore.js');
-  DB = await import('../src/db.js');
+  K = await import('../src/core/keystore.js');
+  DB = await import('../src/core/db.js');
   await K.initKeystore({ every: 0 }); // creates the secrets table, as the server does at start
 });
 after(async () => {

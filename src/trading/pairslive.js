@@ -12,13 +12,13 @@
 // paper results, the password, the step-up check and a clear confirm.
 // Experimental and educational: not proven profitable, not investment advice.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, confirmsIdentity } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, confirmsIdentity } from '../core/auth.js';
 import { placeOrder, lastPrice, accountSummary, ACCOUNT_IDS, isAlpaca, isExt, validSymbol, riskDeps } from './brokers.js';
 import { checkOrder, killed } from './risk.js';
 import { isPaid } from './fees.js';
-import { stepUpGuard } from '../security.js';
-import { notifyUser } from '../notify-user.js';
+import { stepUpGuard } from '../core/security.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import { pdtAllowed } from './pdt.js';
 import * as D from '../alpaca/data.js';
 import * as M from './pairslive-math.js';

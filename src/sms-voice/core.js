@@ -8,9 +8,9 @@
 // the history lives on the user's device), recordings, call audio. Logs carry ids and codes, never
 // numbers or text.
 import crypto from 'node:crypto';
-import { run, one, all } from '../db.js';
+import { run, one, all } from '../core/db.js';
 import { encrypt, tryDecrypt, hmac } from '../core/crypto.js';
-import { rateLimit } from '../auth.js';
+import { rateLimit } from '../core/auth.js';
 import { isE164, last4 } from './phone.js';
 import { getAdapter, ProviderError } from './adapter.js';
 import * as sse from './sse.js';

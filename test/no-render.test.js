@@ -32,7 +32,7 @@ test('the Render files are gone: no forwarder, no render.yaml, no Render workflo
   for (const f of ['src/render-redirect.js', 'render.yaml', '.github/workflows/render-redirect.yml']) assert.equal(fs.existsSync(path.join(ROOT, f)), false, f);
   const server = fs.readFileSync(path.join(ROOT, 'server.js'), 'utf8');
   assert.doesNotMatch(server, /render-redirect/, 'server.js never imports the forwarder');
-  const keys = fs.readFileSync(path.join(ROOT, 'src/keys-catalog.js'), 'utf8');
+  const keys = fs.readFileSync(path.join(ROOT, 'src/core/keys-catalog.js'), 'utf8');
   assert.doesNotMatch(keys, /RENDER_API_KEY|RENDER_SERVICE_ID/);
 });
 
@@ -42,7 +42,7 @@ const restore = () => { for (const [k, v] of Object.entries(keepEnv)) { if (v ==
 after(restore);
 
 test('in production a server without HOST_ID never runs jobs; with nothing configured, only the Oracle server does', async () => {
-  const H = await import('../src/hosting.js'), S = await import('../src/site.js');
+  const H = await import('../src/admin/hosting.js'), S = await import('../src/admin/site.js');
   await S.siteSet('hosting', { servers: [], active: null, keepWarm: true });
   try {
     process.env.NODE_ENV = 'production'; delete process.env.STANDBY;
@@ -57,7 +57,7 @@ test('in production a server without HOST_ID never runs jobs; with nothing confi
 });
 
 test('with servers configured, only the configured active server runs jobs', async () => {
-  const H = await import('../src/hosting.js'), S = await import('../src/site.js');
+  const H = await import('../src/admin/hosting.js'), S = await import('../src/admin/site.js');
   await S.siteSet('hosting', { servers: [{ id: 'oracle', kind: 'oracle-vm', url: 'https://oracle.example.net' }, { id: 'spare', kind: 'custom', url: 'https://spare.example.net' }], active: 'spare', keepWarm: true });
   try {
     process.env.NODE_ENV = 'production'; delete process.env.STANDBY;
@@ -68,7 +68,7 @@ test('with servers configured, only the configured active server runs jobs', asy
 });
 
 test('in development the one process runs everything when nothing is configured', async () => {
-  const H = await import('../src/hosting.js'), S = await import('../src/site.js');
+  const H = await import('../src/admin/hosting.js'), S = await import('../src/admin/site.js');
   await S.siteSet('hosting', { servers: [], active: null, keepWarm: true });
   try {
     process.env.NODE_ENV = 'test'; delete process.env.HOST_ID; delete process.env.STANDBY;
@@ -79,7 +79,7 @@ test('in development the one process runs everything when nothing is configured'
 
 // ---------- the one address is required in production ----------
 test('PUBLIC_URL is required in production, and must be the https address of the site', async () => {
-  const { missingPublicUrl } = await import('../src/origin.js');
+  const { missingPublicUrl } = await import('../src/core/origin.js');
   assert.match(missingPublicUrl({ NODE_ENV: 'production' }), /PUBLIC_URL is not set/);
   assert.match(missingPublicUrl({ NODE_ENV: 'production', PUBLIC_URL: 'http://app.brightolio.com' }), /https address/);
   assert.match(missingPublicUrl({ NODE_ENV: 'production', PUBLIC_URL: 'https://app.brightolio.com/some/path' }), /https address/);

@@ -1,7 +1,7 @@
 name: CI
 # Check 1 (basic, target under a minute; gates the deploy in deploy.yml, which triggers on this name).
 # Syntax check of changed .js/.mjs files, the tests related to the change plus core, security and
-# health (the whole suite when package.json, the lockfile, server.js or src/db.js changed), the
+# health (the whole suite when package.json, the lockfile, server.js or src/core/db.js changed), the
 # security and clean checks, and a boot of server.js against the mock broker. The full suite, the
 # end-to-end run and the deep bug hunt follow the deploy (deep-check.yml).
 on:

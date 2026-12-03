@@ -8,7 +8,7 @@ import { serve } from './client.js';
 import { monthlyBooks, booksCsv, taxOn } from '../src/wealth/books.js';
 import { align, pairMatrix, sScores, backtest, limitsFor } from '../src/trading/statarb.js';
 import { syntheticBars } from '../src/trading/brokers.js';
-import { run, one } from '../src/db.js';
+import { run, one } from '../src/core/db.js';
 
 // A fake Square and Authorize.net API.
 let fake, fakeUrl;

@@ -3,7 +3,7 @@
 // with "why" and a preview of the account before and after: it is never an order. Pro gets every
 // suggestion; free members see the score and the first suggestion. Education, not advice.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary, getBars } from '../trading/brokers.js';
 import { classify } from './wealth.js';
 import { isPaid } from '../trading/fees.js';

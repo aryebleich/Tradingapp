@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { isSecret, describe as describeKey, CATALOG } from '../src/keys-catalog.js';
+import { isSecret, describe as describeKey, CATALOG } from '../src/core/keys-catalog.js';
 
 const KEY = 'dfy_test_ABCDEFGHIJKLMNOPQRSTUVWXYZ0123';
 process.env.DAFFY_API_KEY = KEY; process.env.DAFFY_USERNAME = 'brightolio-owner';
@@ -65,7 +65,7 @@ test('the donation route needs the switch (off by default), the Admin unlock and
   const gate = block.indexOf("legalGate('daffyGiving')"), unlock = block.indexOf('isUnlocked(req)'), confirm = block.indexOf('confirm !== true'), send = block.indexOf('D.donate(');
   assert.ok(i > 0 && gate > 0 && unlock > gate && confirm > unlock && send > confirm, 'checked in that order, before sending');
   assert.match(block, /audit\(req\.user\.id, 'daffy_donation'/);
-  const { GATES, legalGate } = await import('../src/legal-gates.js');
+  const { GATES, legalGate } = await import('../src/core/legal-gates.js');
   assert.ok(GATES.daffyGiving); assert.equal(legalGate('daffyGiving'), false, 'off until the owner turns it on');
 });
 

@@ -8,7 +8,7 @@ let sec, s, free, pro;
 before(async () => {
   sec = await startSecMock(); process.env.SEC_DATA_URL = sec.url; process.env.SEC_WWW_URL = sec.url;
   const { serve } = await import('./client.js'); s = await serve();
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   await s.client().signup('stock-owner@example.com'); // the first account is the owner (counts as paid)
   free = s.client(); await free.signup('stock-free@example.com');
   pro = s.client(); await pro.signup('stock-pro@example.com');
@@ -46,7 +46,7 @@ test('the card before a buy: the essentials, cached, and "don\'t show for this s
 });
 
 test('a cold request worker reads a fresh precomputed card and ignores an expired one', async () => {
-  const { run, now } = await import('../src/db.js');
+  const { run, now } = await import('../src/core/db.js');
   const names = ['ALPACA_KEY_ID', 'ALPACA_SECRET'];
   const saved = names.map(name => process.env[name]);
   for (const name of names) process.env[name] = 'fixture-only';

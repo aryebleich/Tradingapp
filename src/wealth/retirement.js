@@ -3,8 +3,8 @@
 // of the user's accounts are IRAs (the tax page then treats them as tax-sheltered).
 // Figures: IRS Notice 2025-67 (2026 limits). Estimates only; not tax advice.
 import express from 'express';
-import { requireUser } from '../auth.js';
-import { getSetting, setSetting } from '../settings.js';
+import { requireUser } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r0 = x => Math.round(+x || 0), r2 = x => Math.round((+x || 0) * 100) / 100;

@@ -5,9 +5,9 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import Anthropic from '@anthropic-ai/sdk';
-import { one, all, run, now } from '../db.js';
-import { siteGet, siteSet, isOwner } from '../site.js';
-import { canonicalEmail } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { siteGet, siteSet, isOwner } from '../admin/site.js';
+import { canonicalEmail } from '../core/auth.js';
 import { providers, openaiStream, activeId, codexChatProvider, codexChatStream } from '../ai/llm.js';
 import { redact } from '../ai/aiaccess.js';
 

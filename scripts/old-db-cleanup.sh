@@ -7,7 +7,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 git rm -q --ignore-unmatch scripts/turso-pull.mjs scripts/turso-merge.mjs scripts/final-copy.mjs test/merge.test.js test/old-db.test.js
-for f in deploy/vm/migrate.sh src/auth.js server.js src/server-admin.js; do
+for f in deploy/vm/migrate.sh src/core/auth.js server.js src/admin/server-admin.js; do
   sed -i -e '/>>> merge-only/,/<<< merge-only/d' -e '/merge-only/d' "$f"
 done
 # Admin → Database: the "merge pending" banner (a line of HTML, so no marker on it).

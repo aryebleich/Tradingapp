@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve } from './client.js';
-import { markdownPdf } from '../src/pdf.js';
+import { markdownPdf } from '../src/core/pdf.js';
 
 test('portfolio number settings are saved per user and checked', async () => {
   const s = await serve();

@@ -3,8 +3,8 @@
 // move), the brokerage accounts, private investments, as one net worth, plus cash
 // flow (money in and out by month and where it went). Linking a bank is read-only too.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import { plaid, plaidEnabled } from './roundup.js';
 import { accountSummary, lastPrice } from '../trading/brokers.js';

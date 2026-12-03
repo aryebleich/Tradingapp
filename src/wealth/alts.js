@@ -4,8 +4,8 @@
 // records and calculates; it does not offer, sell or arrange private securities (the platforms
 // listed are links only).
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary } from '../trading/brokers.js';
 import { accountsFor } from '../ext/routes.js';
 

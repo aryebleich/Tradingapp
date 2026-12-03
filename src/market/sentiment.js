@@ -1,11 +1,11 @@
 // News and sentiment: headline sentiment from a finance word list, social sentiment from StockTwits
 // (bullish / bearish tags), an AI daily brief of the news for your symbols, and a short podcast
 // script of it that the browser reads aloud. Works without an AI key (simpler brief).
-import { dbCached } from '../memo.js';
+import { dbCached } from '../core/memo.js';
 import express from 'express';
 import { jsonCall, llmEnabled } from '../ai/llm.js';
-import { one, run, now } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, run, now } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import * as D from '../alpaca/data.js';
 
 const POS = 'beat beats beating surge surges soar soars soared record upgrade upgraded upgrades outperform outperforms growth grows grew profit profitable strong stronger gain gains rally rallies raise raises raised boost boosts bullish jump jumps jumped top tops exceed exceeds exceeded approve approved approval win wins won expand expands expansion buyback rebound rebounds recover recovery optimistic upbeat breakthrough partnership launch launches accelerate accelerates higher high-margin'.split(' ');
@@ -25,7 +25,7 @@ export function scoreText(text) {
 }
 export const label = s => (s > 0.2 ? 'positive' : s < -0.2 ? 'negative' : 'neutral');
 
-// The cache table with an in-memory front (src/memo.js): repeat reads never reach the database.
+// The cache table with an in-memory front (src/core/memo.js): repeat reads never reach the database.
 const cached = dbCached;
 const STOCKTWITS = () => (process.env.STOCKTWITS_URL || 'https://api.stocktwits.com/api/2').replace(/\/$/, '');
 // Share of recent StockTwits posts tagged bullish, among those tagged at all.

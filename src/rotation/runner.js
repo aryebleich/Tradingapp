@@ -1,15 +1,15 @@
 // A user's copy of a library strategy: walkdown with live data, placing the orders (by hand or
 // automatically each trading day), trailing stops, and the daily model return that Reality Check uses.
-import { one, all, run, now } from '../db.js';
+import { one, all, run, now } from '../core/db.js';
 import { placeOrder, accountSummary, lastPrice, validSymbol } from '../trading/brokers.js';
 import { TEMPLATES, template } from './templates.js';
 import { isDesign, materialize, missingSlots } from './blueprints.js';
 import { Market, decide, tickersOf, sizeOrders, stopsFor, isRebalanceDay, keyOf } from './engine.js';
 import { FNS } from './indicators.js';
 import { realityFor } from './reality.js';
-import { sendSms, sendEmail } from '../notify.js';
-import { notifyUser as notifyAccount } from '../notify-user.js';
-import { realCopyAllowed } from '../legal-gates.js';
+import { sendSms, sendEmail } from '../messaging/notify.js';
+import { notifyUser as notifyAccount } from '../messaging/notify-user.js';
+import { realCopyAllowed } from '../core/legal-gates.js';
 
 export { ACCOUNT_IDS as ACCOUNTS } from '../trading/brokers.js';
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

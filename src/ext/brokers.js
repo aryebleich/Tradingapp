@@ -8,9 +8,9 @@
 //
 // Credentials are stored encrypted per user (credentials table, provider = broker id), including
 // refreshed access tokens. Base URLs can be overridden with *_BASE_URL for testing.
-import { credRow } from '../memo.js';
+import { credRow } from '../core/memo.js';
 import crypto from 'node:crypto';
-import { one, run, now } from '../db.js';
+import { one, run, now } from '../core/db.js';
 import { encrypt, decrypt } from '../core/crypto.js';
 
 const env = k => process.env[k];

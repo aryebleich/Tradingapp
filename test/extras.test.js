@@ -1,7 +1,7 @@
-// Optional features (src/extras.js): the calculations, and the switches over the API.
+// Optional features (src/core/extras.js): the calculations, and the switches over the API.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { myDay, replayTrades, habits, devilPoints, taxOfSale, openLots, parseGoal, goalPlan, promiseCheck, autopsyOf, shailos, shape, crowdCompare, EXTRAS, extrasFor } from '../src/extras.js';
+import { myDay, replayTrades, habits, devilPoints, taxOfSale, openLots, parseGoal, goalPlan, promiseCheck, autopsyOf, shailos, shape, crowdCompare, EXTRAS, extrasFor } from '../src/core/extras.js';
 
 const DAY = 864e5, T = Date.UTC(2026, 10, 12);
 

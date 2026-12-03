@@ -27,7 +27,7 @@ const fakeUrl = `http://127.0.0.1:${fake.address().port}`;
 Object.assign(process.env, { TRADIER_BASE_URL: fakeUrl + '/v1', HELCIM_API_TOKEN: 'htok', HELCIM_API_URL: fakeUrl, DEPOSIT_FEE_PERCENT: '1', DEPOSIT_FEE_FIXED: '0.5' });
 
 const { app } = await import('../server.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 const I = await import('../src/rotation/indicators.js');
 const E = await import('../src/rotation/engine.js');
 const { TEMPLATES } = await import('../src/rotation/templates.js');

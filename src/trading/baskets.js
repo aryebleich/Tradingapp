@@ -5,17 +5,17 @@
 // followed by others, who can keep receiving the creator's updates.
 import express from 'express';
 import { publicName } from '../core/crypto.js';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { getBars, placeOrder, lastPrice } from './brokers.js';
 import { compile } from './engine.js';
 import { select, isRebalanceDay } from './baskets-math.js';
-import { cpu } from '../cpu.js';
+import { cpu } from '../core/cpu.js';
 import { symbolsOf, UNIVERSES } from '../market/scanner.js';
-import { nyTime, stockSession } from '../time.js';
+import { nyTime, stockSession } from '../core/time.js';
 import { isPaid } from './fees.js';
 import { killed } from './risk.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import * as B from '../alpaca/broker.js';
 
 export const RANKS = { momentum12m: '12-month momentum', momentum6m: '6-month momentum', momentum3m: '3-month momentum', lowvol: 'Lowest volatility', rsi_low: 'Most oversold (RSI)', none: 'No ranking (all that pass)' };

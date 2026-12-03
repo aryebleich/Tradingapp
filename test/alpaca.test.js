@@ -16,7 +16,7 @@ const { buildOrder, buildReplace } = await import('../src/alpaca/trading.js');
 const { buildAccountRequest, buildDocuments, kycStep, statusInfo } = await import('../src/alpaca/broker.js');
 const { startKycEvents, sseMessages } = await import('../src/alpaca/kyc.js');
 const { parseOcc } = await import('../src/alpaca/data.js');
-const { one } = await import('../src/db.js');
+const { one } = await import('../src/core/db.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));
@@ -353,7 +353,7 @@ test('SSE stream endpoint answers even without a live feed', async () => {
 test('several Alpaca accounts: add a sub account, trade it, summary across accounts', async () => {
   const call = client();
   await call('/auth/register', { email: 'multi@t.co', password: 'Str0ngPassword' });
-  const { run } = await import('../src/db.js'); await run("UPDATE users SET plan = 'pro' WHERE email = 'multi@t.co'");
+  const { run } = await import('../src/core/db.js'); await run("UPDATE users SET plan = 'pro' WHERE email = 'multi@t.co'");
   assert.equal((await call('/alpaca/keys', { keyId: 'MAINKEY', secret: 'S' })).status, 200);
   const add = (await call('/alpaca/accounts', { keyId: 'SUBKEY1', secret: 'S2', label: 'Sub one', role: 'sub' })).body;
   assert.equal(add.id, 'alpaca:2');

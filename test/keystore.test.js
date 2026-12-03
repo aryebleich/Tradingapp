@@ -1,4 +1,4 @@
-// The key store (src/keystore.js): secret() reads Admin first, then the environment; values are
+// The key store (src/core/keystore.js): secret() reads Admin first, then the environment; values are
 // encrypted at rest; Admin → Keys needs admin plus step-up and never returns a value; removing a key
 // falls back to the server .env; ENCRYPTION_KEY can never be stored; "copy to .env" leaves only an
 // encrypted request; every change is audited.
@@ -8,8 +8,8 @@ const fs = await import('node:fs');
 const path = await import('node:path');
 process.env.KS_TEST_FROM_ENV = 'env-value-1234';
 const { app } = await import('../server.js');
-const K = await import('../src/keystore.js');
-const { one, all, dbFile } = await import('../src/db.js');
+const K = await import('../src/core/keystore.js');
+const { one, all, dbFile } = await import('../src/core/db.js');
 
 let server, base;
 before(async () => { await new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }); });
@@ -45,7 +45,7 @@ test('values are encrypted at rest and a second worker picks a change up from th
   assert.equal(row.last4, 'cdef');
   if (dbFile) assert.equal(fs.readFileSync(dbFile).includes(Buffer.from('sk-test-plaintext-abcdef')), false, 'not in the database file either');
   // Another worker: its memory is refreshed from the table by the version check.
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   await run('DELETE FROM secrets WHERE name = ?', 'KS_TEST_AT_REST');
   await K.refresh();
   assert.equal(K.secret('KS_TEST_AT_REST'), '');
@@ -64,7 +64,7 @@ test('Admin → Keys: admin plus step-up for everything, never a value in any an
   await owner('/auth/register', { email: 'keys-owner@example.com', password: 'Str0ngPassword' });
   await member('/auth/register', { email: 'keys-member@example.com', password: 'Str0ngPassword' });
   const ownerRow = await one("SELECT role FROM users WHERE email = 'keys-owner@example.com'");
-  if (ownerRow.role !== 'admin') { const { run } = await import('../src/db.js'); await run("UPDATE users SET role = 'admin' WHERE email = 'keys-owner@example.com'"); (await import('../src/auth.js')).AUTH_CACHE.clear(); }
+  if (ownerRow.role !== 'admin') { const { run } = await import('../src/core/db.js'); await run("UPDATE users SET role = 'admin' WHERE email = 'keys-owner@example.com'"); (await import('../src/core/auth.js')).AUTH_CACHE.clear(); }
   assert.equal((await member('/admin/keys')).status, 403, 'not for members');
   const locked = await owner('/admin/keys');
   assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true, 'asks for the step-up first');

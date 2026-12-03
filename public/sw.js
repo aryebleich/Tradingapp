@@ -5,7 +5,7 @@
 //   - Offline: the app page and the member's watchlists are kept from the last visit, so they open
 //     without a connection (marked X-QP-Offline so the page can say "Offline: last saved ...").
 //     Signing out empties that copy ('qp-clear-user').
-//   - Push: a notification the member turned on (src/webpush.js) is shown; tapping it opens the page.
+//   - Push: a notification the member turned on (src/messaging/webpush.js) is shown; tapping it opens the page.
 const CACHE = 'qp-static', OFFLINE = 'qp-offline';
 const KEEP_OFFLINE = /^\/api\/alpaca\/watchlists(\/[\w-]+)?$/;
 let build = null;

@@ -5,7 +5,7 @@
 // the asked period against short-sale and off-exchange volume spikes (FINRA's daily files cover
 // about the last five weeks). Every point is given by date, so the chart places it on its own bars.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { aiLimits, useQuota } from './aiplans.js';
 import { analyze, parsePrompt } from '../../public/chartai.js';
 

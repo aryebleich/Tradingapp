@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { ownerFingerprint } from '../src/site.js';
+import { ownerFingerprint } from '../src/admin/site.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'e2e-output'); fs.mkdirSync(OUT, { recursive: true });

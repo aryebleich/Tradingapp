@@ -1,8 +1,8 @@
 // OpenAI calls made by the app outside a chat reply: a background response (a long answer that
 // finishes later, announced by a webhook) and reading back its result. Keys come from the key store
 // (secret), never from a file, and a signing secret (whsec_) is refused here as the API key.
-import { one, all, run, now } from '../db.js';
-import { secret } from '../keystore.js';
+import { one, all, run, now } from '../core/db.js';
+import { secret } from '../core/keystore.js';
 import { OPENAI, openaiProvider, openaiModel } from './llm.js';
 
 const base = () => (process.env.OPENAI_BASE_URL || OPENAI.base).replace(/\/$/, '');

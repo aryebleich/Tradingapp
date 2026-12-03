@@ -82,7 +82,7 @@ export function earningsText(e) {
 
 // ---------- API: a month of events for the calendar ----------
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { accountSummary } from '../trading/brokers.js';
 import { tradingForAccount } from '../alpaca/connections.js';
 

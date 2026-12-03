@@ -11,10 +11,10 @@
 //   - Ask in plain words: "unusual options on NVDA", "dark pool activity in AAPL", "summarize this
 //     call" — the question is routed to the right tool.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { aiLimits, upgrade, useQuota } from '../ai/aiplans.js';
-import { nyTime } from '../time.js';
+import { nyTime } from '../core/time.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const ticker = s => { const x = String(s || '').trim().toUpperCase(); if (!/^[A-Z][A-Z0-9.]{0,9}$/.test(x)) throw bad('Give a valid symbol'); return x; };
@@ -99,7 +99,7 @@ export async function darkPool(symbol, days = 25) {
 
 // ---------- whale wallets ----------
 export async function checkWhales(t = now()) {
-  const { walletAmount } = await import('../wealth/money.js'), { notifyUser } = await import('../notify-user.js');
+  const { walletAmount } = await import('../wealth/money.js'), { notifyUser } = await import('../messaging/notify-user.js');
   let n = 0;
   for (const w of await all('SELECT * FROM whale_wallets')) {
     const bal = await walletAmount(w.chain, w.address).catch(() => null); if (bal == null) continue;

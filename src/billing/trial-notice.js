@@ -4,9 +4,9 @@
 //   - by email at the same two moments, only if the member ticked "Email me before my trial ends"
 //     (off by default), once per moment.
 // The trial end comes from Stripe (users.plan_renews while plan_status is 'trialing').
-import { all, run } from '../db.js';
+import { all, run } from '../core/db.js';
 import { PLANS } from '../trading/fees.js';
-import { getSetting, setSetting } from '../settings.js';
+import { getSetting, setSetting } from '../core/settings.js';
 
 const DAY = 864e5;
 const dateOf = t => new Date(t).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/New_York' });
@@ -27,7 +27,7 @@ export function trialNotice(u, t = Date.now()) {
 
 // The reminder emails (a daily job): only members who opted in, once per trial and stage.
 export async function trialEmails(t = Date.now(), { send } = {}) {
-  const sendEmail = send || (await import('../notify.js')).sendEmail;
+  const sendEmail = send || (await import('../messaging/notify.js')).sendEmail;
   let sent = 0;
   for (const u of await all("SELECT id, email, plan, plan_status, plan_renews, plan_interval FROM users WHERE plan_status = 'trialing' AND plan_renews IS NOT NULL")) {
     const n = trialNotice(u, t);

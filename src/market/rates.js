@@ -4,7 +4,7 @@
 // financials (banks). Also the next scheduled Fed meeting. Everything cached; FRED or prices missing
 // is said on the page. Education only, not a forecast.
 import express from 'express';
-import { requireUser } from '../auth.js';
+import { requireUser } from '../core/auth.js';
 import { getBars } from '../trading/brokers.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));

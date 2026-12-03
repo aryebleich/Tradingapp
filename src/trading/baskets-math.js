@@ -1,5 +1,5 @@
 // The basket math (src/trading/baskets.js) as pure functions, so the backtest runs in the CPU pool
-// (src/cpu.js) and never on the request thread: data in, data out; no database, no network.
+// (src/core/cpu.js) and never on the request thread: data in, data out; no database, no network.
 import { compile } from './engine.js';
 import { roc, rsi, vol } from '../market/ta.js';
 

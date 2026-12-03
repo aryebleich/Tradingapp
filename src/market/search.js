@@ -3,8 +3,8 @@
 // private investments). The app's pages are matched in the browser. Admin pages,
 // the homepage and the owner's private README are never searched.
 import express from 'express';
-import { all } from '../db.js';
-import { requireUser } from '../auth.js';
+import { all } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 
 const like = q => `%${q.replace(/[%_]/g, '')}%`;
 export async function searchAll(user, qRaw) {

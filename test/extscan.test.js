@@ -32,7 +32,7 @@ test('extended movers: the data source is always named, and the scan says when i
   const data = { dataEnabled: () => true, mostActives: async () => ({ most_actives: [{ symbol: 'AAA' }] }), snapshots: async () => ({ AAA: snap(110, at(8, 0), 100, 100) }) };
   const pre = await X.extendedScan('pre', { now: at(8, 30), data });
   assert.equal(pre.live, true); assert.match(pre.data.label, /IEX|consolidated|delayed/); assert.equal(pre.rows[0].symbol, 'AAA');
-  const { sharedClear } = await import('../src/shared-cache.js'); sharedClear();
+  const { sharedClear } = await import('../src/core/shared-cache.js'); sharedClear();
   const off = await X.extendedScan('after', { now: at(12, 0), data });
   assert.equal(off.live, false); assert.match(off.note, /Not after hours right now/);
   sharedClear();

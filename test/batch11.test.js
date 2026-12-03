@@ -9,7 +9,7 @@ import { screen, maaser, shabbosBlock } from '../src/wealth/values.js';
 import { xirr, privateStats } from '../src/wealth/alts.js';
 import { journalFor } from '../src/wealth/quickbooks.js';
 import { richStates, blendedColors } from '../public/chartstates.js';
-import { one, run } from '../src/db.js';
+import { one, run } from '../src/core/db.js';
 
 let fake, calls = [];
 before(async () => {

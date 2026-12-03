@@ -2,12 +2,12 @@
 // and crypto with the day's change, the user's own watchlist, and for every price where it came
 // from and whether it is real-time, delayed or the last close.
 import express from 'express';
-import { requireUser } from '../auth.js';
-import { getSetting, setSetting } from '../settings.js';
+import { requireUser } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
 import { validSymbol } from '../trading/brokers.js';
 import * as DS from './datasources.js';
 import { session } from '../trading/desk.js';
-import { shared } from '../shared-cache.js';
+import { shared } from '../core/shared-cache.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 export const INDEXES = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq-100'], ['DIA', 'Dow 30'], ['IWM', 'Small caps'], ['TLT', 'Long bonds'], ['GLD', 'Gold']];
@@ -16,7 +16,7 @@ export const CRYPTO = [['BTC/USD', 'Bitcoin'], ['ETH/USD', 'Ether']];
 const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 
 // One symbol: live price, previous close, change, source and freshness. Shared by everyone
-// (src/shared-cache.js): one fetch per symbol at a time, kept 30 seconds, and for 2 minutes more the
+// (src/core/shared-cache.js): one fetch per symbol at a time, kept 30 seconds, and for 2 minutes more the
 // last row is shown at once while one refresh runs, so an expiry never makes everyone wait.
 export const row = (symbol, userId) => shared(`overview:${symbol}`, 30e3, 120e3, () => fetchRow(symbol, userId));
 async function fetchRow(symbol, userId) {

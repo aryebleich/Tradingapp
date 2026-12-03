@@ -8,10 +8,10 @@
 //     real-money orders and extended hours on Elite and Ultimate (src/ai/aiplans.js);
 //   - then the account's own risk controls and kill switch (placeOrder → checkOrder), as always.
 import express from 'express';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
-import { nyTime } from '../time.js';
+import { nyTime } from '../core/time.js';
 import { session } from '../trading/desk.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

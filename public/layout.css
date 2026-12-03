@@ -3,12 +3,12 @@
    spacing, widths, type sizes, stacking, focus, loading, empty and error states. No text, number,
    control, validation message or confirmation step is added, removed or reordered by this file. */
 
-/* The tokens (spacing, type, widths, focus, the contrast shades) are in src/design-tokens.js, written into theme.css and site.css. */
+/* The tokens (spacing, type, widths, focus, the contrast shades) are in src/core/design-tokens.js, written into theme.css and site.css. */
 
 /* ---------- contrast (WCAG 1.4.3): light mode only, the smallest darkening that reaches 4.5:1 ----------
    gain, loss, warning and accent text failed AA on the light backgrounds (2.9 to 4.3:1). Same hues,
    darker by 8 to 33%. Dark mode already passed and is unchanged. See DESIGN_DECISIONS.md D-9. The shades are now the
-   light-mode tokens themselves (src/design-tokens.js). */
+   light-mode tokens themselves (src/core/design-tokens.js). */
 /* tinted pills and risk badges sit on a 12-18% tint of their own colour: their text needs one step darker */
 html.lv2:not([data-theme="dark"]) :is(.pill.neg, .neg.pill, .risk.neg) { color: var(--rd-ink); }
 html.lv2:not([data-theme="dark"]) :is(.pill.pos, .pos.pill, .risk.pos) { color: var(--gr-ink); }

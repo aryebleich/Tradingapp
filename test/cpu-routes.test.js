@@ -1,10 +1,10 @@
-// The heavy backtests run in the CPU pool (src/cpu.js), never on the request thread: the basket
+// The heavy backtests run in the CPU pool (src/core/cpu.js), never on the request thread: the basket
 // backtest and the landing-page demo give the same answer in a worker thread as inline.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpu, cpuStats } from '../src/cpu.js';
+import { cpu, cpuStats } from '../src/core/cpu.js';
 import { basketRun } from '../src/trading/baskets-math.js';
-import { demoBacktest } from '../src/cpu-tasks.js';
+import { demoBacktest } from '../src/core/cpu-tasks.js';
 import { warmupFor, PRESETS } from '../src/trading/engine.js';
 
 const days = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2018, 0, 1) + i * 864e5).toISOString().slice(0, 10));

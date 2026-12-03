@@ -8,10 +8,10 @@
 //   optimize  a strategy optimizer run
 // Monthly credits are spent first, bought ones after. The owner sets the amounts in Admin → Money.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { PAID } from '../trading/fees.js';
-import { siteGet, siteSet } from '../site.js';
+import { siteGet, siteSet } from '../admin/site.js';
 import { priceOf } from './prices.js';
 
 export const DEFAULTS = {

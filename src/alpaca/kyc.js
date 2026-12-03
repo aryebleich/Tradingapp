@@ -5,10 +5,10 @@
 // browser tabs. Polling (page loads and the hourly job) records changes through the same path,
 // so the history is complete even while the feed is down.
 import { EventEmitter } from 'node:events';
-import { one, all, run, now } from '../db.js';
+import { one, all, run, now } from '../core/db.js';
 import { URLS } from './http.js';
 import { brokerEnabled, brokerHeaders, statusInfo } from './broker.js';
-import { sendSms, sendEmail } from '../notify.js';
+import { sendSms, sendEmail } from '../messaging/notify.js';
 
 export const kycBus = new EventEmitter();
 kycBus.setMaxListeners(0);
@@ -132,7 +132,7 @@ export function startKycEvents({ idleMs = 5 * 60e3, maxDelay = 60e3 } = {}) {
   (async () => {
     while (!stopped) {
       // A standby server (Admin → Hosting) leaves account events to the active one.
-      if (!(await import('../hosting.js')).isActiveHost()) { await new Promise(r => setTimeout(r, 60e3).unref?.()); continue; }
+      if (!(await import('../admin/hosting.js')).isActiveHost()) { await new Promise(r => setTimeout(r, 60e3).unref?.()); continue; }
       ctrl = new AbortController();
       try { await consume(ctrl.signal, idleMs); delay = 1000; }
       catch (e) { if (!stopped) { feedState.error = e.message; console.warn('kyc events:', e.message); } }

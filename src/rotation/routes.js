@@ -1,8 +1,8 @@
 // /api/library: the strategy library, each user's editable copies, walkdown, orders, backtests
 // and Reality Check.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { isPaid } from '../trading/fees.js';
 import { template, TEMPLATES } from './templates.js';
 import { BLUEPRINTS, blueprint, blueprintsList, isDesign, materialize, withExamples, cleanSlots, withPlaceholders, fromPlaceholders } from './blueprints.js';
@@ -10,8 +10,8 @@ import { publicName } from '../core/crypto.js';
 import { Market, tickersOf, backtest } from './engine.js';
 import { parse, mine, validateSpec, walkdown, execute, templatesList, ACCOUNTS, decidePending, nyNow, marginMultiple } from './runner.js';
 import { realityFor, winRateSplit } from './reality.js';
-import { adviserFor } from '../site.js';
-import { realCopyAllowed, legalGate } from '../legal-gates.js';
+import { adviserFor } from '../admin/site.js';
+import { realCopyAllowed, legalGate } from '../core/legal-gates.js';
 
 // What each plan gets in the strategy builder. Free: build and follow by hand, automate one on
 // paper, copy community strategies. Paid plans add automation on real accounts, longer backtests,

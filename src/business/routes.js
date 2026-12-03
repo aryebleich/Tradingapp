@@ -3,13 +3,13 @@
 // invoices, items, employees, pay runs, bank lines, receipts and the company settings.
 import express from 'express';
 import crypto from 'node:crypto';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, requireAdmin, confirmsIdentity } from '../auth.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, requireAdmin, confirmsIdentity } from '../core/auth.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import * as E from './engine.js';
-import { sendEmail } from '../notify.js';
-import { notifyUser } from '../notify-user.js';
-import { markdownPdf } from '../pdf.js';
+import { sendEmail } from '../messaging/notify.js';
+import { notifyUser } from '../messaging/notify-user.js';
+import { markdownPdf } from '../core/pdf.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const today = () => new Date().toISOString().slice(0, 10);

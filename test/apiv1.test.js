@@ -9,9 +9,9 @@ import { startMock } from './mock-alpaca.js';
 const mock = await startMock(); mock.autoFill = true;
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url });
 const { app } = await import('../server.js');
-const { one, all, run } = await import('../src/db.js');
+const { one, all, run } = await import('../src/core/db.js');
 const { sha256 } = await import('../src/core/crypto.js');
-const { scopeFor } = await import('../src/apiv1.js');
+const { scopeFor } = await import('../src/core/apiv1.js');
 
 let server, base;
 const client = () => {

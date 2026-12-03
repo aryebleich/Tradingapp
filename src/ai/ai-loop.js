@@ -11,7 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { siteGet, siteSet } from '../site.js';
+import { siteGet, siteSet } from '../admin/site.js';
 import { ROOT as REPO_ROOT } from '../core/paths.js';
 
 export const ASSISTANTS = ['claude', 'codex', 'grok'];

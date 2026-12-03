@@ -1,4 +1,4 @@
-// The Cloudflare edge set up from Admin → Hosting with one press (src/edgesetup.js), and servers
+// The Cloudflare edge set up from Admin → Hosting with one press (src/admin/edgesetup.js), and servers
 // trusting the public address only when it comes signed from the edge.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ Object.assign(process.env, { CLOUDFLARE_API_URL: `http://127.0.0.1:${cf.address(
 for (const k of ['CLOUDFLARE_API_TOKEN', 'CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_KV_ID', 'CLOUDFLARE_ZONE_ID', 'SITE_DOMAIN', 'EDGE_SECRET', 'HOST_ID']) delete process.env[k];
 
 const { app } = await import('../server.js');
-const { edgeSecret } = await import('../src/edgesetup.js');
+const { edgeSecret } = await import('../src/admin/edgesetup.js');
 let server, base, cookie = '';
 const api = async (path, body, method) => {
   const r = await fetch(base + '/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp', cookie }, body: body ? JSON.stringify(body) : undefined });

@@ -3,13 +3,13 @@
 // spreads, iron condors), and income bots that open and manage those trades on an Alpaca account
 // with built-in risk controls (target delta, days to expiry, profit take, stop, size limits).
 import express from 'express';
-import { all, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { all, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { lastPrice, accountSummary } from './brokers.js';
 import { tradingFor } from '../alpaca/connections.js';
-import { nyTime, stockSession } from '../time.js';
+import { nyTime, stockSession } from '../core/time.js';
 import { killed, getRisk } from './risk.js';
-import { notifyUser } from '../notify-user.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import * as D from '../alpaca/data.js';
 
 // ---------- pricing ----------

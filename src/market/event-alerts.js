@@ -2,10 +2,10 @@
 //   - news: a new headline about it (from the market-data news feed), once per headline;
 //   - volume: a volume spike, today's volume so far at least `factor` times the 20-day average for the
 //     same share of the session (so 11 AM is compared with an average 11 AM), once per day.
-// Alerts go through the member's usual channels (src/notify-user.js: push on devices that turned it on,
+// Alerts go through the member's usual channels (src/messaging/notify-user.js: push on devices that turned it on,
 // text on paid plans with a verified phone, otherwise email). One tap turns an alert off (active = 0),
 // and nothing is sent for an alert that is off. Information, not advice.
-import { all, run, one, now } from '../db.js';
+import { all, run, one, now } from '../core/db.js';
 
 export const KINDS = { news: 'News about it', volume: 'Volume spike' };
 const MAX_PER_USER = 25;
@@ -41,7 +41,7 @@ export function isSpike(todayVolume, avgDailyVolume, share, factor) {
 export async function runEventAlerts(t = Date.now(), { D, send } = {}) {
   D ||= await import('../alpaca/data.js');
   if (D.dataEnabled && !D.dataEnabled()) return 0;
-  send ||= async (userId, msg) => (await import('../notify-user.js')).notifyUser(userId, msg);
+  send ||= async (userId, msg) => (await import('../messaging/notify-user.js')).notifyUser(userId, msg);
   const rows = await all('SELECT * FROM event_alerts WHERE active = 1');
   if (!rows.length) return 0;
   let sent = 0;

@@ -12,7 +12,7 @@
 import crypto from 'node:crypto';
 import express from 'express';
 import { getBars } from '../trading/brokers.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { PAID } from '../trading/fees.js';
 import { align, BASKETS } from '../trading/statarb.js';
 

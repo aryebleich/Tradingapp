@@ -41,7 +41,7 @@ Object.assign(process.env, { STRIPE_SECRET_KEY: 'sk_test_fake', STRIPE_API_URL: 
 for (const k of Object.keys(process.env)) if (/^STRIPE_(PRICE|WEBHOOK|PORTAL)/.test(k)) delete process.env[k];
 
 const { app } = await import('../server.js');
-const { one } = await import('../src/db.js');
+const { one } = await import('../src/core/db.js');
 let server, base;
 const client = () => {
   let cookie = '';
@@ -63,7 +63,7 @@ after(() => { server.close(); stripe.close(); });
 
 test('before setup: checkout says the owner must finish Stripe, status lists what is missing', async () => {
   const c = await user('/billing/checkout', { plan: 'pro' });
-  assert.equal(c.status, 503); assert.match(c.body.error, /not available right now/); // customers do not read setup details (src/usererrors.js)
+  assert.equal(c.status, 503); assert.match(c.body.error, /not available right now/); // customers do not read setup details (src/core/usererrors.js)
   const s = (await owner('/admin/site/stripe')).body;
   assert.equal(s.keySet, true); assert.equal(s.mode, 'test'); assert.equal(s.ready, false);
   assert.equal(s.webhookUrl, 'https://pay.example/webhooks/stripe');
@@ -127,7 +127,7 @@ test('customers can pay: checkout, then the signed webhook switches the plan on'
 });
 
 test('deposits: a bank transfer waits, a debit card is received, a credit card is refunded', async () => {
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   const u = await one('SELECT id FROM users WHERE email = ?', 'payer@example.com');
   const sign = ev => { const b = JSON.stringify(ev), t = Math.floor(Date.now() / 1000); return fetch(base + '/webhooks/stripe', { method: 'POST', headers: { 'Content-Type': 'application/json', 'stripe-signature': `t=${t},v1=${crypto.createHmac('sha256', process.env.STRIPE_WEBHOOK_SECRET).update(`${t}.${b}`).digest('hex')}` }, body: b }); };
   const dep = async () => (await run("INSERT INTO ledger (user_id, kind, amount, status, memo, at) VALUES (?, 'deposit', 100, 'pending', 'test', ?)", u.id, Date.now())).lastInsertRowid;

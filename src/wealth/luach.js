@@ -2,10 +2,10 @@
 // fasts, Rosh Chodesh and more, opt-in reminders before Shabbos and Yom Tov (candle lighting and
 // when it ends), and a tzedakah ledger that counts toward the maaser calculator.
 import express from 'express';
-import { one, all, run, now } from '../db.js';
-import { requireUser } from '../auth.js';
-import { getSetting, setSetting } from '../settings.js';
-import { notifyUser } from '../notify-user.js';
+import { one, all, run, now } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
+import { notifyUser } from '../messaging/notify-user.js';
 import { CITIES, hebrewDate, yearDays, zmanim, upcoming } from './zmanim.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

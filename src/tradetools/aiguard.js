@@ -10,8 +10,8 @@
 //                     the model; never the holdings, balances or other account figures
 // Every answer carries the AI label and disclaimer and the list of data sources.
 import crypto from 'node:crypto';
-import { run, all, now } from '../db.js';
-import { siteGet, siteSet } from '../site.js';
+import { run, all, now } from '../core/db.js';
+import { siteGet, siteSet } from '../admin/site.js';
 import { redact } from '../ai/aiaccess.js';
 
 export const AI_TOOLS = { portfolio: 'Portfolio concentration explainer', indicator: 'Indicator explainer (educational)' };

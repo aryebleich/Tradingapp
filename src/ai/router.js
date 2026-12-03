@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 const catalogFile = JSON.parse(fs.readFileSync(new URL('./catalog.json', import.meta.url), 'utf8'));
 import { providers, lastErrors, activeId } from './llm.js';
-import { siteGet, siteSet } from '../site.js';
+import { siteGet, siteSet } from '../admin/site.js';
 
 export const NEEDS = ['quick', 'reasoning', 'coding', 'long', 'finance', 'summary', 'translation', 'extraction', 'image', 'general'];
 export const NEED_LABEL = {

@@ -3,13 +3,13 @@
 //   node scripts/final-copy.mjs <pull.db>
 // Encrypted like the backups (gzip + AES-256-GCM, key from BACKUP_KEY or ENCRYPTION_KEY), written to
 // <data>/final/old-db-final-<date>.db.gz.enc, checked by decrypting it again (the same bytes), and
-// sent to Oracle Object Storage when OCI_BACKUP_PAR_URL is set. Kept 90 days (src/backup.js prune).
+// sent to Oracle Object Storage when OCI_BACKUP_PAR_URL is set. Kept 90 days (src/admin/backup.js prune).
 // Prints one JSON line: { ok, file, bytes, sha256, offsite }.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { encryptBackup, decryptBackup, FINAL_DAYS } from '../src/backup.js';
+import { encryptBackup, decryptBackup, FINAL_DAYS } from '../src/admin/backup.js';
 
 export async function finalCopy(src, { now = new Date(), upload = true } = {}) {
   if (!process.env.BACKUP_KEY && !process.env.ENCRYPTION_KEY) throw new Error('No BACKUP_KEY or ENCRYPTION_KEY to encrypt the copy with');

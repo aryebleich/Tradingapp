@@ -9,7 +9,7 @@ const mock = await startMock();
 mock.autoFill = true;
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
-const { one, all, run } = await import('../src/db.js');
+const { one, all, run } = await import('../src/core/db.js');
 const { assertVenue } = await import('../src/alpaca/trading.js');
 const R = await import('../src/wealth/retirement.js');
 
@@ -121,7 +121,7 @@ test('sign up by text: welcome, email with a 5-digit referral code, commands for
   assert.match(w, /Welcome to Brightolio!/); assert.match(w, /reply with your email address/); assert.match(w, /name@example\.com 12345/);
   // A referrer's 5-digit code.
   const ref = client(); const rr = await ref('/auth/register', { email: 'referrer@example.com', password: 'Str0ngPassword1', agree: true });
-  const { refNumFor } = await import('../src/smssignup.js');
+  const { refNumFor } = await import('../src/messaging/smssignup.js');
   const code = await refNumFor(rr.body.user.id);
   assert.match(code, /^\d{5}$/); assert.equal(await refNumFor(rr.body.user.id), code, 'stable');
   assert.match(await text('+18455550601', 'sam@example.com 99999'), /could not find referral code 99999/);

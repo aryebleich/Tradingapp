@@ -6,9 +6,9 @@ import * as R from '../ai/router.js';
 import { answerWithFallback, failureInfo, startPing } from './failure.js';
 import { noteProviderError, noteProviderOk } from '../ai/llm.js';
 import express from 'express';
-import { rateLimit } from '../auth.js';
-import { one, all, run, now, audit, tx } from '../db.js';
-import { isOwner, siteGet, siteSet } from '../site.js';
+import { rateLimit } from '../core/auth.js';
+import { one, all, run, now, audit, tx } from '../core/db.js';
+import { isOwner, siteGet, siteSet } from '../admin/site.js';
 import * as E from './engine.js';
 
 const active = new Map(); // assistant message id -> AbortController
