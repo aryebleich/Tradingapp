@@ -75,6 +75,8 @@ const unlockHighRisk = p => p.evaluate(async () => {
   await post('/api/learn/crypto', { answers: [1, 1] }); await post('/api/learn/options', { answers: [0, 1, 1] });
   await post('/api/learn/ack/crypto', {}); await post('/api/learn/ack/options', {});
 });
+// Home's ticket: "Review order" opens our review dialog (costs, fees, price source); "Place order" sends it.
+const placeTicket = async p => { await p.click('#qPlace'); await p.waitForSelector('dialog.orderreview[open]', { timeout: 15000 }); await p.click('dialog.orderreview[open] button[value=yes]'); };
 const confirmDialog = async (p, tap) => { await p.waitForSelector('dialog[open]'); await p[tap ? 'tap' : 'click']('dialog[open] button[value=yes]'); };
 
 // ---------- desktop ----------
@@ -520,7 +522,7 @@ console.log('Settings → Language');
     await go('#/extras?tab=explain', '#exF'); await p.click('#exF button'); await p.waitForFunction(() => document.querySelector('#exOut .stats') || /no price history/.test(document.querySelector('#exOut')?.textContent || ''), null, { timeout: 15000 });
     await go('#/dashboard', '#myDay');
     // The check before an order: shown, and "Do not send" stops the order.
-    await go('#/trade?symbol=AAPL', '#ticket'); await p.fill('#ticket [name=qty]', '1'); await p.click('#qPlace');
+    await go('#/trade?symbol=AAPL', '#ticket'); await p.fill('#ticket [name=qty]', '1'); await placeTicket(p);
     await p.waitForSelector('dialog.beforeorder[open]', { timeout: 15000 }); await p.click('dialog.beforeorder button[value=no]');
     await p.waitForFunction(() => /not sent/.test(document.querySelector('#ticket .err')?.textContent || ''), null, { timeout: 15000 });
     await go('#/settings', '#set-extras [data-ex]'); for (const k of ['devil', 'taxticket', 'coach', 'myday']) { await p.uncheck(`[data-ex=${k}]`); await p.waitForTimeout(150); }
@@ -549,11 +551,11 @@ console.log('Settings → Language');
   });
   await step('paper: buy, then sell all matches the paper account', async () => {
     await go('#/dashboard', '#ticket'); await p.fill('#ticket [name=symbol]', 'MSFT'); await p.fill('#ticket [name=qty]', '3');
-    await p.click('#qPlace'); await p.waitForFunction(() => /MSFT: filled/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
+    await placeTicket(p); await p.waitForFunction(() => /MSFT: filled/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
     await go('#/dashboard', '#ticket'); await p.fill('#ticket [name=symbol]', 'MSFT'); await p.click('#qSide [data-s=sell]');
     await p.waitForSelector('#sellAll', { timeout: 15000 }); await p.click('#sellAll');
     if (await p.inputValue('#ticket [name=qty]') !== '3') throw new Error('Sell all did not take the 3 shares held');
-    await p.click('#qPlace'); await p.waitForFunction(() => /MSFT: filled/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
+    await placeTicket(p); await p.waitForFunction(() => /MSFT: filled/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
     const h = await p.evaluate(() => fetch('/api/desk/quote/MSFT?account=paper', { headers: { 'X-Requested-With': 'qp' } }).then(r => r.json()));
     if (h.holding.qty !== 0) throw new Error(`still holding ${h.holding.qty} MSFT`);
     const r = await p.evaluate(() => fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' }, body: JSON.stringify({ account: 'paper', symbol: 'MSFT', side: 'sell', qty: 1 }) }).then(x => x.status));
@@ -563,7 +565,7 @@ console.log('Settings → Language');
     await go('#/dashboard', '#ticket'); await p.fill('#ticket [name=symbol]', 'SPY'); await p.selectOption('#ticket [name=type]', 'limit');
     await p.fill('#ticket [name=qty]', '1'); await p.fill('#ticket [name=limit_price]', '1'); await p.waitForSelector('#qGuide .oguide .og-facts');
     await (await p.$('#ticket')).screenshot({ path: path.join(OUT, 'order-type-box.png') });
-    await p.click('#qPlace'); await p.waitForFunction(() => /open/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
+    await placeTicket(p); await p.waitForFunction(() => /open/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
     await go('#/dashboard', '[data-pcancel]'); await p.click('[data-pcancel]'); await p.waitForTimeout(800);
   });
   await setPlan('features@example.com', 'pro');
