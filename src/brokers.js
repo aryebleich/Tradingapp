@@ -13,6 +13,7 @@ import { breaker, chaos, isOutage, shedding } from './reliability.js';
 import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
+import { tradingSession } from './market-calendar.js';
 
 // Every account a user can trade: the paper simulator, Alpaca, and the other brokerages.
 // Account ids: the paper account, the primary Alpaca connection, extra Alpaca accounts
@@ -205,9 +206,9 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   const symbol = String(order.symbol || '').trim().toUpperCase();
   const side = order.side === 'sell' ? 'sell' : 'buy';
   let q = +order.qty, n = +order.notional;
-  // Maintenance (src/maintenance.js): no order of any kind is sent, by hand or automatic.
   if (!validSymbol(symbol)) throw new Error('Invalid symbol');
   if (!(Number.isFinite(q) && q > 0) && !(Number.isFinite(n) && n > 0)) throw new Error('Give a quantity or dollar amount');
+  sessionCheck({ ...order, symbol });
   if (account === 'smart') return smartOrder(userId, { ...order, symbol, side }, source);
   // Values investing: no trading on Shabbos and Yom Tov for users who turned it on (every source).
   const holy = await (await import('./values.js')).shabbosBlock(userId);
@@ -254,6 +255,15 @@ async function smartOrder(userId, order, source) {
     }
   }
   throw last || new Error('No brokerage available');
+}
+// Outside the regular session (pre-market, after hours, overnight) only limit orders trade (TREND-02).
+// An order that asks to trade in that session (extended_hours) must be a limit order; a plain market
+// order still waits for the open, as before. Crypto trades around the clock and is not checked.
+export function sessionCheck(order, t = Date.now()) {
+  if (!order?.extended_hours || String(order.symbol || '').includes('/')) return null;
+  const s = tradingSession(t);
+  if (s.limitOnly && order.type !== 'limit') throw Object.assign(new Error(`${s.session === 'overnight' ? 'Overnight' : s.session === 'pre-market' ? 'Pre-market' : 'After-hours'} trading takes limit orders only: pick Limit and enter your price.`), { status: 400, session: s.session });
+  return s;
 }
 // Automations pass the price they expected (expectedPrice) and when the signal fired (signalAt),
 // so the execution report can measure slippage and delay.
