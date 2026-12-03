@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-03 17:52",
-      "lastSha": "71e76fc",
-      "next": "Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm).",
+      "updated": "2026-12-03 18:49",
+      "lastSha": "116048b",
+      "next": "app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home.",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-03 17:52",
+        "updated": "2026-12-03 18:49",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 18:49 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "116048b",
+      "changed": "Dashboard trust: the header mode button says Paper / Test money / Live (Live only for real money); Home positions show the price source and time (priceInfo from GET /api/account)",
+      "checks": "npm test 760/760, clean check, gate PASS on app/dashboard, app/trade, app/positions, npm audit 0",
+      "blockers": "none",
+      "next_action": "app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home."
+    },
+    {
       "at": "2026-12-03 18:13 UTC",
       "assistant": "Codex",
       "task": "DEV-CYD",
@@ -993,17 +1004,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-11-30 23:53 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "b7a2307",
-      "changed": "Scheduled run: compact positions and orders cards on phones (about half the height), whole shares in orders. Release gates green on GitHub (run 46521303455).",
-      "checks": "npm test 739 pass; gate on positions and orders PASS; all end-to-end checks passed",
-      "blockers": "None. PR #68 is superseded by FIX-02 (owner to close)",
-      "next_action": "UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub"
     }
   ]
 }
