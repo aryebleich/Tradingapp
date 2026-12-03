@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · Dependabot #83 (@simplewebauthn/server 13.3.3 → 14.1.0)
+
+- Merged. src/security.js uses the four functions with the same options, and 14.x returns the same shapes (registrationInfo.credential, authenticationInfo.newCounter). New in 14: the registration options also offer ML-DSA-44 (post-quantum) keys where the runtime supports them; stored keys are unchanged.
+- Checks: 747 tests pass, clean check, npm audit (production) 0. The phone flows (`node test/e2e/mobile.mjs --flows --quick`) pass with a virtual authenticator: add a passkey (with the ten recovery codes), then sign in with it.
+- Note: the full mobile page sweep stopped here with "Failed to open a new tab" in the sandbox browser, before any passkey step; the release gates run it on CI.
+
 ## 2026-12-03 · Claude · Dependabot #82 (@anthropic-ai/sdk 0.99.0 → 1.14.0)
 
 - Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/llm.js, src/aichat/engine.js, src/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
