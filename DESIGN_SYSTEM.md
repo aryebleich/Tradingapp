@@ -1,10 +1,36 @@
-# Brightolio design system: layout v2
+# Brightolio design system
 
-The layout redesign is a thin layer on top of the existing design system, not a new one. Colours, fonts, radii, shadows and every component (cards, buttons, pills, segmented controls, tables, dialogs, the order ticket) are the ones already in `public/theme.css` (app) and `public/site.css` (public pages). Layout v2 adds the spacing and type scales, page widths, breakpoints and the rules below. They live in `public/layout.css` and `public/layout.js`, and apply only under `<html class="lv2">`, which is part of every page.
+**One source (UX-02, 2026-12-03).** Every colour, type size, spacing step, radius, shadow, width and icon size lives in `src/design-tokens.js`. `npm run tokens` writes them into `public/theme.css` (the app) and `public/site.css` (the public pages), between the `tokens:start` and `tokens:end` markers. `test/design-tokens.test.js` fails when a copy is out of date, when any other stylesheet defines a colour token again, or when a text colour misses WCAG AA (4.5:1) in light or dark mode. Before this, the same tokens lived in four files (styles.css, theme.css, site.css, layout.css) and later files silently overrode earlier ones, so the app was indigo and the public pages blue-teal.
 
 Rules for anyone adding a page:
-- Use these tokens and the existing components.
-- Don't write one-off styles. If a page needs something new, add it here first, as a rule.
+- Use these tokens and the existing components (cards, buttons, pills, segmented controls, tables, dialogs, the order ticket in theme.css and site.css; the layout rules in layout.css under `<html class="lv2">`, which is on every page).
+- Don't write one-off styles or hex colours. If a page needs something new, add the token to `src/design-tokens.js` and a rule here first.
+
+## Brand and colours
+
+One calm brand for the app and the public pages: navy surfaces and a blue-to-teal accent.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--ac` | #1d4ed8 | #60a5fa | Links, the active tab, focus ring |
+| `--ac2` | #0e7490 | #22d3ee | The second accent (gradient end, charts) |
+| `--grad` | #1d4ed8 → #0e7490 | same | Primary buttons (white text above 4.5:1 on both ends) |
+| `--gr` / `--rd` / `--warn` | #0d7b3d / #c03c40 / #a25900 | #22c55e / #f05252 / #f5b041 | Gain, loss, warning text |
+| `--paper` | #6d3fd1 | #b69cff | Paper (practice money) labels, demos and sample data |
+| `--live` | #b42318 | #ff7b72 | Live (real money) labels; never used for decoration |
+| `--bg`, `--bg2`, `--card`, `--bd`, `--tx`, `--mu` | | | Surfaces, borders, text and muted text |
+
+`-ink` shades (`--gr-ink`, `--rd-ink`, `--warn-ink`, `--ac-ink`) are for text on a 12–18% tint of its own colour (pills, risk badges). The public pages override only their surfaces (white with slate bands in light mode, deep navy in dark mode).
+
+Paper and live: anything that shows money that isn't real (the home page demo, paper accounts, backtests) is labelled in the paper colour ("Paper", "Sample data"); "Live" and the live colour mean real money only.
+
+## Icons, tap targets, radii, shadows
+
+- Icons: inline line icons on a 24-unit grid, stroke 2, round caps and joins, `currentColor`, `aria-hidden="true"`. Sizes `--ic-sm` 16, `--ic-md` 20, `--ic-lg` 24, feature tiles `--ic-tile` 40.
+- Tap targets: on phones every control is at least `--tap` (44px) tall (WCAG 2.5.5). Desktop keeps compact links.
+- Radii: `--r-xs` 6, `--r-sm` 11 (buttons, inputs), `--r` 16 (cards), `--r-lg` 22, `--r-pill`.
+- Shadows: `--shadow-sm`, `--shadow`, `--shadow-lg`.
+- Widths: `--w-page` 1280, `--w-site` 1180, `--w-read` 760.
 
 ## Tokens
 

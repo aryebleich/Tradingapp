@@ -2,6 +2,14 @@
 
 > **Update 2026-11-16:** the feature flag system was removed and the flagged features are permanently on (CHANGELOG_AI.md). Rows below that mention a flag describe the earlier design.
 
+## One design system (2026-12-03, Claude, UX-02)
+
+- DS-1: one token source, src/design-tokens.js, generated into theme.css and site.css; no other stylesheet may define a colour token (test/design-tokens.test.js).
+- DS-2: one brand: the blue-to-teal "professional palette" the public pages already used, now in the app too (it was indigo/violet). Light accent #1d4ed8 (one step darker than #2563eb, which failed AA on tinted nav and link surfaces in the page gate).
+- DS-3: paper and live get their own colours; the home demo says "Sample data" in the paper colour instead of a pulsing green "LIVE".
+- DS-4 (home): the top bar that repeated the headline is gone; its two sentences moved to the closing band (the homepage golden-sentences test keeps every sentence). The hero's email button is the filled primary. Phone tap targets are 44px.
+- DS-5 (page gate): re-baselined. The colour change is visual only; on phones the FAQ and other rows are taller, so disclosures sit 120–150px lower, all still present.
+
 ## Prices set by hand in Admin (2026-11-27, Claude, PRICE-01)
 
 - PR-1: no plan or credit price is in the code any more. src/prices.js keeps every price the owner enters in Admin → Prices: the item (each paid plan by month and year, Institutional's "from" price, each credit pack), the amount, the currency and the date it takes effect. Each change is a new row, so the history stays. PLANS.monthly, yearly and currency (src/fees.js) and each credit pack's price read the price in force. Without one, the plan or pack shows "Price not set yet" (Institutional: "Price on request") and can't be bought. Checkout refuses an unpriced plan (checkPlanPrice). Stripe setup skips unpriced plans and uses each price's currency. The homepage reads the same data from /api/public/prices. A change needs the password step-up and is audited (price_set). This replaces MP-3's prices in the code; MP-3's ladder stays in docs/research/growth-plan.md as a proposal.

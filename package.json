@@ -20,7 +20,8 @@
     "comms:sim": "node scripts/comms-webhook-sim.mjs",
     "tools:ui": "node test/tradetools-ui.mjs",
     "layout:gate": "bash test/layout/gate.sh",
-    "ai:status": "node scripts/ai-status.mjs"
+    "ai:status": "node scripts/ai-status.mjs",
+    "tokens": "node scripts/tokens.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

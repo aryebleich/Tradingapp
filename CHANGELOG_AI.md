@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (one design system; the home page) — taken over from Codex
+
+- src/design-tokens.js: the only token source (colours light/dark, public-page surfaces, type, leading, spacing, radii, shadows, widths, icon sizes, tap size, the gradient and focus ring). scripts/tokens.mjs (`npm run tokens`, `--check`) writes them into theme.css and site.css. The duplicate token blocks in styles.css, layout.css (html.lv2 overrides) and site.css (the "professional palette" override) are gone.
+- Brand: blue-to-teal everywhere (DECISIONS.md DS-1..5); paper #6d3fd1/#b69cff and live #b42318/#ff7b72 tokens.
+- Home (index.html, yi.html, site.js, site.css): no duplicate top bar (its sentences moved to the closing band); filled primary hero button; the demo says "Sample data" in the paper colour, with brand-coloured chart lines; stat tiles span the full width so "$120,987.50" no longer truncates at 1280; 44px tap targets on phones (header, Pause, FAQ, pricing toggle, buttons, hero links).
+- Tests: test/design-tokens.test.js (generated copies current, no redefinitions, AA contrast in both themes on app and public surfaces). npm test green, clean check green; page gate: axe 0 new, disclosures moved only; baseline re-written.
+- Rollback: revert the commit; the tokens are additive CSS.
+
 ## 2026-12-03 · Claude · TREND-02 (the overnight session)
 
 - public/market-calendar.js: `isOvernight` (8 PM to 4 AM New York time on nights that lead into a trading day: Sunday through Thursday nights, never before a weekend or holiday) and `tradingSession` (regular, pre-market, after-hours, overnight, closed; label, limit-only and the risk note). `marketStatus` is unchanged, so nothing that reads it moves.

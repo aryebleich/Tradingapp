@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-03 17:23",
-      "lastSha": "367fb1c",
-      "next": "UX-03 design system: one token set, applied to Home on mobile and desktop (owner request 2026-12-03)",
+      "task": "UX-02",
+      "state": "active",
+      "updated": "2026-12-03 17:24",
+      "lastSha": null,
+      "next": "Working on UX-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "UX-02",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-02 16:10",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 17:24",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "DEV-CYD",
         "state": "ready",
