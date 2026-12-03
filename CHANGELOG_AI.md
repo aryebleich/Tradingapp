@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · FIX (CI end-to-end: empty charts)
+
+- CI's end-to-end and mobile runs failed after b8514d4: the empty-chart note hid the canvas, and the Insights, Long-term view and Workspace steps wait for that canvas. The canvas now stays (empty) and the note lies over it at the same height.
+
 ## 2026-12-03 · Claude · UX-02 (Orders: key numbers first, each fill's price source)
 
 - Orders (practice account and the brokerages other than Alpaca): four tiles on top (open orders, filled today, bought and sold today in dollars, New York day), a Value column, the status as a coloured pill, and a "Price source" column with the time.

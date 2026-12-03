@@ -304,11 +304,13 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   // Too few points: a sharp HTML note in the chart's place (canvas text blurs when the chart is resized).
   const empty = canvas.previousElementSibling?.classList.contains('chart-empty') ? canvas.previousElementSibling : null;
   if (series.length < 2) {
-    canvas.__hover = null; canvas.hidden = true;
-    if (!empty) canvas.insertAdjacentHTML('beforebegin', `<p class="chart-empty" role="note"><span aria-hidden="true">📈</span>Your equity curve starts filling in after the first trading day.</p>`);
+    // The canvas stays in place (empty); the note lies over it at the same height.
+    canvas.__hover = null; canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    const note = empty || (canvas.insertAdjacentHTML('beforebegin', `<p class="chart-empty" role="note"><span aria-hidden="true">📈</span>Your equity curve starts filling in after the first trading day.</p>`), canvas.previousElementSibling);
+    const h = canvas.clientHeight || 160; note.style.height = h + 'px'; note.style.marginBottom = -h + 'px';
     return;
   }
-  empty?.remove(); canvas.hidden = false;
+  empty?.remove();
   const key = (canvas.id || 'chart') + location.hash.split('?')[0], sig = JSON.stringify([series, base, compare]);
   const seen = chartSeen.has(key);
   chartSeen.set(key, sig);

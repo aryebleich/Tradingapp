@@ -1581,7 +1581,7 @@ header#top .brand { flex-shrink: 0; }
 .dash-kpis .stat .kpi-pct.neg, .dash-kpis .stat .kpi-pct.down { color: var(--rd-ink); }
 .dash-kpis .stat .kpi-pct { align-self: flex-start; width: auto; }
 /* An empty chart: a short note centred where the line will be. */
-.chart-empty { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 160px; margin: 0; border: 1px dashed var(--bd); border-radius: var(--r-sm); background: var(--bg2); color: var(--mu); font-size: var(--t-sm); text-align: center; pointer-events: none; padding: 0 var(--s3); }
+.chart-empty { display: flex; align-items: center; justify-content: center; gap: var(--s2); position: relative; z-index: 1; box-sizing: border-box; margin: 0; border: 1px dashed var(--bd); border-radius: var(--r-sm); background: var(--bg2); color: var(--mu); font-size: var(--t-sm); text-align: center; pointer-events: none; padding: 0 var(--s3); }
 /* Quick amounts under a dollar box (25/50/75% of the max) and the Trade tools card (UX-02). */
 .amtfracs { display: flex; gap: var(--s1); margin-top: var(--s1); flex-wrap: wrap; }
 .amtfracs .chip { min-height: 28px; padding: 2px 12px; border-radius: var(--r-pill); border: 1px solid var(--bd); background: var(--card); color: var(--tx); font-size: var(--t-xs); font-weight: 650; font-variant-numeric: tabular-nums; cursor: pointer; }
