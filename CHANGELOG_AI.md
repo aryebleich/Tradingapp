@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · structure follow-up (the homepage deploy)
+
+- The GitHub Pages deploy failed after the move: pages.yml copies `../src/engine.js` from inside public/, and the mover only rewrote paths without a leading `../`. It now rewrites those too, and reads .env.example (three stale paths there, fixed). pages.yml, .env.example and MIGRATION_ORACLE.md point at the new paths.
+- test/code-structure.test.js: every src/ path named in workflows, deploy files, package.json and .env.example exists. docs/SECURITY_REQUIREMENTS.md: the path guards follow moved files.
+
 ## 2026-12-03 · Claude · UX-02 (Home tiles, chart colours, empty chart)
 
 - Home tiles: the figure on one line and the change's percentage as a small coloured chip under it (it was "$1,300.00 (+1.29%)" wrapping onto two lines). The live 60-second update keeps both current (`data-k` and `data-k-pct`).

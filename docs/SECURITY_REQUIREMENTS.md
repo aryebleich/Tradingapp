@@ -35,3 +35,8 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
   - checked only by their prefix and length.
 - Per-use AI billing has a $0 cap until the owner raises it.
 - The repository is public: nothing private goes into it.
+- Guards that name protected files by path follow those files when they move:
+  - Grok's patch check refuses changes to the key store, the keys catalog and the encryption module (scripts/ai-grok.mjs `FORBIDDEN`, now matching src/core/);
+  - CI runs every suite when the database module changes (scripts/ci-select.mjs).
+  - test/code-structure.test.js checks both guards, and checks that every src/ path named in workflows, deploy files and package scripts exists.
+  - Modules move only with `npm run move` (docs/CODE_STRUCTURE.md). Between 09ca2e9 and b2fe239 (2026-12-03) the Grok guard did not match the moved encryption module; no AI loop run started in that window.

@@ -126,7 +126,7 @@ December 2." is shown to signed-in people while `TURSO_MERGE_PENDING=1`, and dis
 - **By hand**: `sudo bash /opt/brightfolio/src/deploy/vm/restore.sh /opt/brightfolio/data/backups/<file>.db`
 - An off-site copy (`*.db.gz.enc`) is decrypted first, in the app directory with `BACKUP_KEY` or
   `ENCRYPTION_KEY` set as on the server:
-  `node -e "import('./src/backup.js').then(m=>process.stdout.write(m.decryptBackup(require('fs').readFileSync(process.argv[1]))))" daily-….db.gz.enc > restored.db`
+  `node -e "import('./src/admin/backup.js').then(m=>process.stdout.write(m.decryptBackup(require('fs').readFileSync(process.argv[1]))))" daily-….db.gz.enc > restored.db`
 
 ## The keys in the database (Admin → Keys, 2026-11-24)
 

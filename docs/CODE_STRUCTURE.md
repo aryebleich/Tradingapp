@@ -40,4 +40,4 @@ Rules:
 
 All 190 loose modules are in their folders (2026-12-03, eight commits: billing, trading, market, ai, wealth, then messaging, admin and core together). `src/` itself holds only folders; test/code-structure.test.js keeps it that way.
 
-Found and fixed on the way: the CPU pool built module paths from names (now src/cpu-modules.js), five modules built repo paths from `..` (now src/core/paths.js), and two guards named protected files by pattern: Grok's patch check (keystore, keys catalog, crypto) and the CI rule that runs everything when the database module changes. Both now match the new paths, and a test checks the Grok guard.
+Found and fixed on the way: the CPU pool built module paths from names (now src/core/cpu-modules.js), five modules built repo paths from `..` (now src/core/paths.js), and two guards named protected files by pattern: Grok's patch check (keystore, keys catalog, crypto) and the CI rule that runs everything when the database module changes. Both now match the new paths, and a test checks the Grok guard.

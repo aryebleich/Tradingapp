@@ -19,7 +19,7 @@ for (const [o, n] of moves) {
   if (fs.existsSync(path.join(root, n))) throw new Error(`${n} already exists`);
 }
 const files = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' }).split('\n').filter(f => f && !f.startsWith('node_modules/') && fs.existsSync(path.join(root, f)));
-const TEXT = /\.(js|mjs|cjs|md|yml|yaml|json|html|sh|txt|css|py)$/;
+const TEXT = /(\.(js|mjs|cjs|md|yml|yaml|json|html|sh|txt|css|py)|^\.env\.example)$/;
 const where = f => moves.get(f) || f; // a file's path after the move
 const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const rel = (fromDir, to) => { let r = path.relative(fromDir, to).split(path.sep).join('/'); return r.startsWith('.') ? r : './' + r; };
@@ -43,7 +43,8 @@ for (const f of files.filter(x => TEXT.test(x))) {
     });
   }
   // Repo-root paths (docs, workflows, tests reading a file): "src/x.js" not preceded by a path character.
-  for (const [o, n] of moves) s = s.replace(new RegExp(`(^|[^\\w./-])${esc(o)}(?![\\w-])`, 'gm'), `$1${n}`);
+  // Also with a leading ./ or ../ (a workflow step that cd's into public/ and copies ../src/x.js).
+  for (const [o, n] of moves) s = s.replace(new RegExp(`(^|[^\\w./-])((?:\\.\\.?/)*)${esc(o)}(?![\\w-])`, 'gm'), `$1$2${n}`);
   if (s !== before) { changed++; if (!dry) fs.writeFileSync(abs, s); else console.log('would change', f); }
 }
 for (const [o, n] of moves) {

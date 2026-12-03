@@ -27,3 +27,12 @@ test('the guards that name protected files follow them into src/core/', async ()
   const { FORBIDDEN } = await import('../scripts/ai-grok.mjs');
   for (const f of ['src/core/keystore.js', 'src/core/keys-catalog.js', 'src/core/crypto.js']) assert.ok(FORBIDDEN.some(r => r.test(f)), f);
 });
+
+// A moved module must not leave a workflow, package script or deploy file pointing at its old path
+// (the homepage deploy copied ../src/engine.js after the move and failed).
+test('every src/ path named in workflows, package scripts and deploy files exists', () => {
+  const files = execFileSync('git', ['ls-files', '.github', 'deploy', 'package.json', '.env.example'], { encoding: 'utf8' }).split('\n').filter(f => f && fs.existsSync(f) && fs.statSync(f).isFile());
+  const missing = [];
+  for (const f of files) for (const m of fs.readFileSync(f, 'utf8').matchAll(/(?:^|[^\w./-])(?:\.\.?\/)*(src\/[\w/-]+\.m?js)\b/g)) if (!fs.existsSync(m[1])) missing.push(`${f}: ${m[1]}`);
+  assert.deepEqual(missing, []);
+});
