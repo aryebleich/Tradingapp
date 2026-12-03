@@ -1,7 +1,7 @@
 // Revenue: monthly plans; a performance fee on new profits above a high-water mark only in
 // registered-adviser mode (Admin → Business mode).
-import { one, all, run, now } from './db.js';
-import { amountOf, priceOf } from './billing/prices.js';
+import { one, all, run, now } from '../db.js';
+import { amountOf, priceOf } from '../billing/prices.js';
 
 // Prices are not in the code (DECISIONS.md PR-1): the owner enters them in Admin → Prices (src/billing/prices.js),
 // each with its currency and effective date. monthly, yearly and currency below read the price in force;

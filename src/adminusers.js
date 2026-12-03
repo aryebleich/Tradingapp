@@ -5,7 +5,7 @@
 import express from 'express';
 import { requireUser, requireAdmin, confirmsIdentity, isAdminEmail, deleteUserData } from './auth.js';
 import { one, all, run, audit } from './db.js';
-import { accountSummary } from './brokers.js';
+import { accountSummary } from './trading/brokers.js';
 import { realizedGains } from './tax.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });

@@ -11,7 +11,7 @@
 import { credRow } from '../memo.js';
 import crypto from 'node:crypto';
 import { one, run, now } from '../db.js';
-import { encrypt, decrypt } from '../crypto.js';
+import { encrypt, decrypt } from '../core/crypto.js';
 
 const env = k => process.env[k];
 const appUrl = () => (env('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '');

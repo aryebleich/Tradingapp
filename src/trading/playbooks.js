@@ -6,21 +6,21 @@
 // missed), trade previews, history, manual overrides, the community library with moderation, and
 // guided discovery. Every order goes through placeOrder (via runner.execute).
 import express from 'express';
-import { one, all, run, now } from './db.js';
+import { one, all, run, now } from '../db.js';
 import { isPaid } from './fees.js';
-import { publicName } from './crypto.js';
-import { stepUpGuard } from './security.js';
+import { publicName } from '../core/crypto.js';
+import { stepUpGuard } from '../security.js';
 import { placeOrder, lastPrice, accountSummary, ACCOUNT_IDS } from './brokers.js';
-import { notifyUser } from './notify-user.js';
-import { Market, tickersOf, backtest } from './rotation/engine.js';
-import { parse, walkdown, execute, prepare, nyNow, marginMultiple } from './rotation/runner.js';
-import { STRATEGY_LIMITS, planOf } from './rotation/routes.js';
-import { BLUEPRINTS, withExamples, materialize, isLeveraged } from './rotation/blueprints.js';
-import { checkPlaybook, fromSpec, rebalanceDue, tickers, condLabel, REBALANCES, WEIGHTINGS } from './rotation/playbook-core.js';
+import { notifyUser } from '../notify-user.js';
+import { Market, tickersOf, backtest } from '../rotation/engine.js';
+import { parse, walkdown, execute, prepare, nyNow, marginMultiple } from '../rotation/runner.js';
+import { STRATEGY_LIMITS, planOf } from '../rotation/routes.js';
+import { BLUEPRINTS, withExamples, materialize, isLeveraged } from '../rotation/blueprints.js';
+import { checkPlaybook, fromSpec, rebalanceDue, tickers, condLabel, REBALANCES, WEIGHTINGS } from '../rotation/playbook-core.js';
 import { walkForward } from './engine.js';
-import { isTradingDay, prevTradingDay, sessionOf } from './market-calendar.js';
-import { realityFor } from './rotation/reality.js';
-import { realCopyAllowed } from './legal-gates.js';
+import { isTradingDay, prevTradingDay, sessionOf } from '../market-calendar.js';
+import { realityFor } from '../rotation/reality.js';
+import { realCopyAllowed } from '../legal-gates.js';
 
 export const KIND = 'playbook';
 export const DISCLAIMER = 'Backtests are hypothetical and use past prices; past results do not predict future returns. Trading involves risk of loss.';
@@ -114,7 +114,7 @@ export function ruleDraft(prompt) {
 }
 export async function aiBuild(prompt, userId) {
   if (!String(prompt || '').trim()) throw bad('Describe your idea first');
-  const { llmEnabled, jsonCall } = await import('./llm.js');
+  const { llmEnabled, jsonCall } = await import('../llm.js');
   let draft, by = 'rules';
   if (llmEnabled()) {
     try { draft = await jsonCall({ system: SYSTEM, user: String(prompt).slice(0, 2000), maxTokens: 2500 }); by = 'ai'; }

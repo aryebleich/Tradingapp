@@ -3,7 +3,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { one, run, now, audit } from './db.js';
-import { hashSecret, randomToken, safeEqual, hmac } from './crypto.js';
+import { hashSecret, randomToken, safeEqual, hmac } from './core/crypto.js';
 import { createSession, createUser, rateLimit } from './auth.js';
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);

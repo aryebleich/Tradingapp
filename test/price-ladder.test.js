@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { serve } from './client.js';
 
 const P = await import('../src/billing/prices.js');
-const { PLANS, INSTITUTIONAL } = await import('../src/fees.js');
+const { PLANS, INSTITUTIONAL } = await import('../src/trading/fees.js');
 const { run, one } = await import('../src/db.js');
 const { requiredPlan } = await import('../public/paid-controls.js');
 let srv;
@@ -16,8 +16,8 @@ after(async () => { await run('DELETE FROM prices'); await P.loadPrices(true); s
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 
 test('prices: none is written in the code or the static homepage', () => {
-  const fees = read('src/fees.js');
-  assert.doesNotMatch(fees.slice(fees.indexOf('export const PLANS'), fees.indexOf('export const COMPARE')), /(monthly|yearly|from):\s*[1-9]|get from\(\) \{ return \d/, 'src/fees.js has no price');
+  const fees = read('src/trading/fees.js');
+  assert.doesNotMatch(fees.slice(fees.indexOf('export const PLANS'), fees.indexOf('export const COMPARE')), /(monthly|yearly|from):\s*[1-9]|get from\(\) \{ return \d/, 'src/trading/fees.js has no price');
   assert.doesNotMatch(read('src/billing/credits.js'), /price:\s*\d/, 'credit packs have no price in the code');
   for (const f of ['public/index.html', 'public/yi.html']) {
     const plans = /<section[^>]*id="pricing"[\s\S]*?<\/section>/.exec(read(f))?.[0] || read(f);

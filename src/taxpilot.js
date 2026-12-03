@@ -11,11 +11,11 @@
 import express from 'express';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
-import { accountSummary, placeOrder, lastPrice, ACCOUNT_IDS } from './brokers.js';
+import { accountSummary, placeOrder, lastPrice, ACCOUNT_IDS } from './trading/brokers.js';
 import { accountsFor } from './ext/routes.js';
 import { addonOn, requireAddon } from './billing/addons.js';
 import { notifyUser } from './notify-user.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { nyTime } from './time.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

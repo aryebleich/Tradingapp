@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { backtest, projectAnnual, walkForward, optimize, warmupFor, latestSignal, compile } from '../src/engine.js';
-import { computePerformanceFee } from '../src/fees.js';
+import { backtest, projectAnnual, walkForward, optimize, warmupFor, latestSignal, compile } from '../src/trading/engine.js';
+import { computePerformanceFee } from '../src/trading/fees.js';
 import { realizedGains, taxSummary, form8949Csv } from '../src/tax.js';
-import { totp, verifyTotp, base32Encode, base32Decode, encrypt, decrypt, hashSecret, verifySecret } from '../src/crypto.js';
-import { syntheticBars } from '../src/brokers.js';
+import { totp, verifyTotp, base32Encode, base32Decode, encrypt, decrypt, hashSecret, verifySecret } from '../src/core/crypto.js';
+import { syntheticBars } from '../src/trading/brokers.js';
 import { heuristic } from '../src/ai.js';
 import { normalize } from '../src/commands.js';
 import { nextRunAfter } from '../src/scheduler.js';

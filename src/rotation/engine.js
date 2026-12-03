@@ -1,8 +1,8 @@
 // Runs the library strategies: the daily walkdown (with optional typed-in values), target weights, order sizing, stop suggestions, and a day-by-day backtest.
-import { getBars } from '../brokers.js';
+import { getBars } from '../trading/brokers.js';
 import { series, dailyVol, suggestedStop } from './indicators.js';
 import { metricLabel } from './templates.js';
-import { metrics } from '../engine.js';
+import { metrics } from '../trading/engine.js';
 import { evaluate as evalPlaybook, tickers as playbookTickers } from './playbook-core.js';
 
 // ---------- market data ----------

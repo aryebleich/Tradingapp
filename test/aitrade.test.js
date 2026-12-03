@@ -28,7 +28,7 @@ const BOT = await import('../src/aibots.js');
 const SIG = await import('../src/aisignals.js');
 const INT = await import('../src/intel.js');
 const CA = await import('../public/chartai.js');
-const { syntheticBars } = await import('../src/brokers.js');
+const { syntheticBars } = await import('../src/trading/brokers.js');
 
 let s;
 before(async () => { s = await serve(); });
@@ -66,7 +66,7 @@ test('agents: boundaries per account and plan, automatic, ask-me and blocked ord
   assert.equal((await c('/agent/boundaries', { maxOrderUsd: 2000, symbols: 'spy, aapl, $$$', blocked: 'GME' }, 'PUT')).status, 200);
   const b = await AG.boundaries(u.id);
   assert.deepEqual(b.symbols, ['SPY', 'AAPL']); assert.deepEqual(b.blocked, ['GME']);
-  const B = await import('../src/brokers.js'), { accountsFor } = await import('../src/ext/routes.js'), notes = [];
+  const B = await import('../src/trading/brokers.js'), { accountsFor } = await import('../src/ext/routes.js'), notes = [];
   const deps = { accountSummary: B.accountSummary, accountsFor, lastPrice: B.lastPrice, placeOrder: B.placeOrder, notify: async (id, m) => notes.push(m) };
   const user = await one('SELECT * FROM users WHERE id = ?', u.id);
   const ok = await AG.submit(user, 'Claude', { symbol: 'SPY', side: 'buy', qty: 1, reason: 'test' }, deps);

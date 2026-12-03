@@ -12,7 +12,7 @@ const { app } = await import('../server.js');
 const { one, all, run } = await import('../src/db.js');
 const C = await import('../src/market-calendar.js');
 const T = await import('../src/time.js');
-const P = await import('../src/schedule-plan.js');
+const P = await import('../src/trading/schedule-plan.js');
 const S = await import('../src/scheduler.js');
 const { stepUpSessions } = await import('../src/security.js');
 
@@ -161,7 +161,7 @@ test('auction orders reach Alpaca with time in force opg or cls; past the cut-of
   assert.equal(sent().length, n, 'nothing sent after the cut-off');
   assert.match((await row(lateCls)).last_result, /^expired/);
   // The auction is refused anywhere but Alpaca, and for fractional shares.
-  const { auctionOf } = await import('../src/brokers.js');
+  const { auctionOf } = await import('../src/trading/brokers.js');
   assert.throws(() => auctionOf({ time_in_force: 'cls', qty: 1 }, 'paper'), /Alpaca accounts only/);
   assert.throws(() => auctionOf({ time_in_force: 'opg', qty: 1.5 }, 'alpaca'), /whole number of shares/);
 });
@@ -345,7 +345,7 @@ test('step-up: editing or resuming a real-money schedule needs the same confirma
 test('price condition: checked at run time; not met, nothing is sent and the history says why', async () => {
   const c = client(); const u = (await c('/auth/register', { email: 'sched-cond@example.com', password: 'Str0ngPassword1', agree: true })).body.user.id;
   await run("UPDATE users SET plan = 'pro', plan_status = 'active' WHERE id = ?", u);
-  const px = await (await import('../src/brokers.js')).lastPrice('AAPL', u);
+  const px = await (await import('../src/trading/brokers.js')).lastPrice('AAPL', u);
   assert.ok(px > 0);
   // Validation and the review line.
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 1, when: { kind: 'open' }, condition: { op: 'above' } })).status, 400);
@@ -407,7 +407,7 @@ test('scale out: a close in steps sells an equal part of what is held at each st
 
 // ---------------------------------------------------------------- stop, stop-limit, trailing-stop, bracket
 test('advanced order types: validated once in placeOrder, for every source', async () => {
-  const { advancedOf } = await import('../src/brokers.js');
+  const { advancedOf } = await import('../src/trading/brokers.js');
   assert.equal(advancedOf({ type: 'market' }), null); assert.equal(advancedOf({ type: 'limit', limit_price: 5 }), null);
   assert.throws(() => advancedOf({ type: 'stop', notional: 100 }), /number of shares/);
   assert.throws(() => advancedOf({ type: 'stop', qty: 1 }), /stop price/);
@@ -424,7 +424,7 @@ test('scheduled stop and stop-limit orders on the practice account wait in its o
   const c = client(); const u = (await c('/auth/register', { email: 'sched-stop@example.com', password: 'Str0ngPassword1', agree: true })).body.user.id;
   await run("UPDATE users SET plan = 'pro', plan_status = 'active' WHERE id = ?", u);
   assert.equal((await c('/orders', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 5 })).status, 200);
-  const px = await (await import('../src/brokers.js')).lastPrice('AAPL', u);
+  const px = await (await import('../src/trading/brokers.js')).lastPrice('AAPL', u);
   // Form checks at save time.
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'sell', qty: 2, orderType: 'stop', when: { kind: 'open' } })).status, 400, 'stop price needed');
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'sell', qty: 2, orderType: 'trailing_stop', trailPercent: 3, when: { kind: 'open' } })).status, 400, 'no trailing stop on paper');
@@ -464,7 +464,7 @@ test('scheduled trailing-stop and bracket orders reach Alpaca with their fields,
   // Through placeOrder: the guards still apply (a locked account sends nothing).
   const before = sent().length;
   await run("INSERT INTO scheduled_orders (user_id, account, symbol, side, qty, repeat, next_run, created_at, order_type, trail_percent, grace_min) VALUES (?, 'alpaca', 'AAPL', 'sell', 1, 'once', ?, 0, 'trailing_stop', 2, 15)", u, t + MIN);
-  const { placeOrder } = await import('../src/brokers.js');
+  const { placeOrder } = await import('../src/trading/brokers.js');
   await assert.rejects(placeOrder(u, 'paper', { symbol: 'AAPL', side: 'sell', qty: 1, type: 'trailing_stop', trail_percent: 2 }, 'schedule'), /Alpaca accounts/);
   await S.runScheduledOrders(t + MIN);
   assert.equal(sent().length, before + 1);

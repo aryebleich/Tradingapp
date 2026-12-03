@@ -6,11 +6,11 @@
 // last 12 months; companies can raise, cut or stop dividends.
 import express from 'express';
 import { requireUser } from './auth.js';
-import { accountSummary, ACCOUNT_IDS } from './brokers.js';
+import { accountSummary, ACCOUNT_IDS } from './trading/brokers.js';
 import { getSetting } from './settings.js';
 import * as D from './alpaca/data.js';
 import { stockData } from './stock.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const iso = t => new Date(t).toISOString().slice(0, 10);

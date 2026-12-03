@@ -18,7 +18,7 @@ export async function dailyBars(symbol, days = 500, userId = null) {
     const D = await import('./alpaca/data.js');
     if (D.dataEnabled()) { const r = (await D.bars(symbol, { timeframe: '1Day', start, limit: 5000 }))[symbol]; if (r?.length) return r.map(x => ({ t: Date.parse(x.t), o: x.o, h: x.h, l: x.l, c: x.c, v: x.v || 0 })); }
   } catch {}
-  const { getBars } = await import('./brokers.js');
+  const { getBars } = await import('./trading/brokers.js');
   const b = await getBars(symbol, start.slice(0, 10), userId);
   return b.closes.map((c, i) => ({ t: Date.parse(b.dates?.[i] || 0) || i, o: b.closes[i - 1] ?? c, h: c, l: c, c, v: 0 }));
 }

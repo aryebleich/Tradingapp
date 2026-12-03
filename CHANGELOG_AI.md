@@ -25,7 +25,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-12-03 · Claude · UX-02 (dashboard: paper/live label, price source)
 
 - Header mode button: three plain states. "Paper" (our practice account, paper colour), "Test money" (a brokerage sandbox or broker paper account), "Live" (real money only, in the live colour). It said "Live" for any brokerage account, even test money, next to a badge saying "Test money". It redraws when the account list loads.
-- Home positions: a line under the table says where the prices come from and when ("Prices: Alpaca · Valued by your brokerage · as of 4:00 PM", or the paper account's data source and freshness, or "Last known price (no live source)"). Server: `priceInfo(account)` in src/brokers.js, returned by GET /api/account (no user input beyond the already-checked account id; the client escapes it).
+- Home positions: a line under the table says where the prices come from and when ("Prices: Alpaca · Valued by your brokerage · as of 4:00 PM", or the paper account's data source and freshness, or "Last known price (no live source)"). Server: `priceInfo(account)` in src/trading/brokers.js, returned by GET /api/account (no user input beyond the already-checked account id; the client escapes it).
 - Tests: test/price-info.test.js. npm test green, clean check, gate PASS (app/dashboard, app/trade, app/positions; the 768px header overflow found on the way is fixed). npm audit: no production advisories.
 
 ## 2026-12-03 · Claude · UX-02 (one design system; the home page) — taken over from Codex
@@ -39,7 +39,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-12-03 · Claude · TREND-02 (the overnight session)
 
 - public/market-calendar.js: `isOvernight` (8 PM to 4 AM New York time on nights that lead into a trading day: Sunday through Thursday nights, never before a weekend or holiday) and `tradingSession` (regular, pre-market, after-hours, overnight, closed; label, limit-only and the risk note). `marketStatus` is unchanged, so nothing that reads it moves.
-- src/brokers.js `sessionCheck`, run in placeOrder for every source: an order with extended_hours outside the regular session must be a limit order (400 with the reason). Plain market orders still wait for the open; crypto is not checked. A stale maintenance comment in placeOrder is gone.
+- src/trading/brokers.js `sessionCheck`, run in placeOrder for every source: an order with extended_hours outside the regular session must be a limit order (400 with the reason). Plain market orders still wait for the open; crypto is not checked. A stale maintenance comment in placeOrder is gone.
 - Ticket (public/pages/trading.js): a session chip for stocks; outside regular hours the note says limit orders only, wider spreads, and that a market order waits for the open. The extended-hours box names the overnight session (Yiddish added).
 - Paper: the paper order check runs in a new job window 'extended24' (extended hours plus overnight), so paper limit orders fill overnight.
 - Also: the header figure's accessible name now starts with its visible text (axe 4.14 flagged label-content-name-mismatch on #topPnl); a .sr-only class.
@@ -65,7 +65,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-03: Claude, owner request: maintenance never pauses trading; the "under maintenance" line removed
 
-- src/brokers.js placeOrder and src/paperorders.js no longer refuse orders in maintenance mode, and src/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
+- src/trading/brokers.js placeOrder and src/trading/paperorders.js no longer refuse orders in maintenance mode, and src/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
 - public/app.js no longer shows the "Brightolio is under maintenance: trading is paused…" banner; the other notices stay.
 - src/maintenance.js keeps the switch as a note (Admin → Database, /internal/verify).
 - .github/workflows/oracle-migrate.yml verify: the paper trade must go through with maintenance on.
@@ -250,7 +250,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, LETF-01: leveraged ETFs on Market Overview
 
 - #/markets now ends with "Leveraged ETFs": 21 widely traded funds (ProShares, Direxion) grouped by type: broad market (S&P 500, Nasdaq-100, Dow, Russell 2000), technology, semiconductors, financials, health care and energy, bull and bear. Each fund once, with its multiple (3×, −3× inverse), the index it tracks, the day's move and price, and where every price came from with its freshness and time. A risk note sits above the list: high-risk, for experienced investors, a one-day aim that resets daily, the prospectus is the authority, not advice; nothing calls them safe.
-- src/leveraged.js (the list, groups, the note), GET /api/market/overview/leveraged, every overview row now carries the time it was fetched (`at`). On phones each fund is one compact entry (a first version as a table stacked each fund into a tall card).
+- src/trading/leveraged.js (the list, groups, the note), GET /api/market/overview/leveraged, every overview row now carries the time it was fetched (`at`). On phones each fund is one compact entry (a first version as a table stacked each fund into a tall card).
 - Found by the page gate: the two late cards ("why it moved" and this one) went in whichever order they loaded, so one could push the other's note 1,300 px down; each now has a fixed slot at the end.
 - test/leveraged.test.js (no duplicates, a multiple and an index on every fund, the risk note's words, the route). Registry M-13. Gate on #/markets: PASS after re-measuring with a note; error sweep clean.
 
@@ -315,7 +315,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - public/pages/growth.js: the settings forms show for everyone; real accounts are disabled with "Unlock with Pro" (picks) and the real-money switch "Unlock with Elite" (intraday).
 - Tests: test/paper-for-all.test.js (a real free member, not the first account, which is the owner: it starts each on paper, and real money is still refused). The old-rule assertions in test/newspicks.test.js, test/intraday.test.js and test/aitrade.test.js now check the new rule. While writing the test I found the first signup on a fresh database is the owner (an admin with every plan), so a test of plan limits must sign up an owner first.
 - DECISIONS.md: PAPER-02.
-- Follow-up from my own review: the plan comparison (src/fees.js) still said the free plan could only read the picks and the intraday rules, and listed no intraday for Pro; it now says "Paper" for both.
+- Follow-up from my own review: the plan comparison (src/trading/fees.js) still said the free plan could only read the picks and the intraday rules, and listed no intraday for Pro; it now says "Paper" for both.
 
 ## 2026-11-29: Claude, README-02: the private README shows active work and a ranked setup list
 
@@ -384,12 +384,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-29: Claude, REV-02B (taken over from Codex), part 1: every paid label has a server check; Pro baskets fixed
 
 - test/paid-controls-server.test.js: each of the 17 labels in public/paid-controls.js is mapped to the code on the server that enforces it (a 402 with that feature, a trimmed free answer, or a plan check), and a new label fails until it is mapped. The Elite labels sit on Elite checks.
-- Bug found by that test: src/statarb.js gave Pro baskets 15 stocks while the free plan got 30 (the free limits were raised for "algorithms for all" on 2026-11-15, Pro was left behind). Pro now holds 30 like free and Elite; no plan lost anything. The test checks every paid plan gets at least the free limits.
+- Bug found by that test: src/trading/statarb.js gave Pro baskets 15 stocks while the free plan got 30 (the free limits were raised for "algorithms for all" on 2026-11-15, Pro was left behind). Pro now holds 30 like free and Elite; no plan lost anything. The test checks every paid plan gets at least the free limits.
 - Codex's two loop runs on REV-02B did no work; the cause was the loop bug fixed in FIX-02.
 
 ## 2026-11-29: Claude, BUG-003: practice margin room is read inside the fill's transaction
 
-- src/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
+- src/trading/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
 - test/margin-race.test.js: two margin buys sent together that each fit alone: one fills, the other is refused for buying power, and one alone still fits. Honest note: on the old code this test also passed (the second order happened to read after the first fill), so it checks the behaviour, not the interleaving; test/bugfixes.test.js checks the room is read inside the transaction.
 - All three bugs the audit held back (BUG-003, 004, 005) are fixed; their Admin questions (src/questions.js) are answered by these commits.
 
@@ -448,7 +448,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, AI-04B (taken over from Codex): the evidence line everywhere the AI answers
 
-- AI morning picks (src/newspicks.js), AI signals (src/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
+- AI morning picks (src/newspicks.js), AI signals (src/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/trading/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
 - src/ai-evidence.js: picks and signals are forecasts. They are never "high" and say that prices can move the other way, and the medium line lists everything the answer was built on.
 - test/ai-evidence.test.js covers the new routes and the forecast cap. Registry A-19 done.
 - Codex's two loop runs on ai/task-ai-04b had written only the brief (the pull request step failed, OWN-08), so the work started from that brief.
@@ -456,7 +456,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-27: Claude, PRICE-01: prices only from Admin → Prices (step 2)
 
 - New Admin → Prices (#/admin-prices): each plan and credit price with its currency and effective date, the history, upcoming changes, and the "Stripe live" switch (off). src/billing/prices.js, the prices table, /api/admin/prices and /api/public/prices.
-- No price in the code: src/fees.js PLANS, INSTITUTIONAL and the credit packs read the store; scripts/home.py and public/site.js fill homepage prices from it; Plans & billing, the upgrade window, structured data, the README overview, trial notices and Stripe setup use it. An unpriced plan or pack can't be bought.
+- No price in the code: src/trading/fees.js PLANS, INSTITUTIONAL and the credit packs read the store; scripts/home.py and public/site.js fill homepage prices from it; Plans & billing, the upgrade window, structured data, the README overview, trial notices and Stripe setup use it. An unpriced plan or pack can't be bought.
 - src/billing/stripe-client.js refuses a live key until "Stripe live" is on.
 - Tests: test/price-ladder.test.js (no price in the code, effective dates, currencies, step-up and audit, unpriced plans not for sale), test/prices-fixture.js for tests that need prices, and the Stripe live switch in test/stripe-hardening.test.js.
 - Checks: npm test (654 pass), clean check, page gate on the six pages with prices (re-measured after review).
@@ -505,9 +505,9 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-26: Claude, one price ladder and the legal gates (MP-01, steps 3 and 4)
 
-- Prices (DECISIONS.md MP-3): Pro $14.99, Elite $39.99, Ultimate $89.99 a month (yearly $149, $399, $899), Starter free, and Institutional from $499 a month on a contract (a "Talk to us" card on Plans & billing, no checkout). Updated in src/fees.js, the homepage (scripts/home.py, public/index.html, public/yi.html), the owner overview and the plan documents. The plan names stay.
+- Prices (DECISIONS.md MP-3): Pro $14.99, Elite $39.99, Ultimate $89.99 a month (yearly $149, $399, $899), Starter free, and Institutional from $499 a month on a contract (a "Talk to us" card on Plans & billing, no checkout). Updated in src/trading/fees.js, the homepage (scripts/home.py, public/index.html, public/yi.html), the owner overview and the plan documents. The plan names stay.
 - Checkout refuses a saved Stripe price whose amount no longer matches the plan (checkPlanPrice in src/billing/stripesetup.js). Nothing is charged. Stripe stays in test mode; the owner reruns Admin → Money & fees → Stripe → Finish setup to create the new test prices.
-- Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4), all off: automatic real-money copies of another member's trades, shared Playbooks and ready-made strategies (src/fleet.js, src/playbooks.js, src/rotation/*), the performance fee (src/scheduler.js) and the per-trade broker commission (src/billing/revenue.js). Each now needs its gate as well as the adviser mode it needed before.
+- Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4), all off: automatic real-money copies of another member's trades, shared Playbooks and ready-made strategies (src/trading/fleet.js, src/trading/playbooks.js, src/rotation/*), the performance fee (src/scheduler.js) and the per-trade broker commission (src/billing/revenue.js). Each now needs its gate as well as the adviser mode it needed before.
 - Admin → Security → Legal gates: the four switches with the review item and registry rows of each, the password step-up and the audit log (server.js /api/admin/security/legal-gates, public/pages/owner.js); test/legal-gates.test.js.
 - test/price-ladder.test.js keeps the plans, the revenue strategy, the homepage, the "Unlock with" labels and the credits on one ladder. Tests changed for the gates: api, batch6, wealth, stripe-hardening, stripesetup.
 - Page gate: site/home, site/yi, app/funding, app/admin-money, app/admin-readme and app/admin-agents re-measured after review. The only differences were the new prices and disclosures moved down by the added card and section.
@@ -579,7 +579,7 @@ From the read-only ops step `render-diagnose` (run 45644272391) and a search of 
 - **GitHub:** the secret RENDER_DEPLOY_HOOK_URL is set (RENDER_DEPLOY_HOOK, RENDER_API_KEY and RENDER_SERVICE_ID are not). The repository variable APP_URL is https://quantpocket.onrender.com.
 - **The VM:** .env holds RENDER_GIT_COMMIT, which deploy/vm/update.sh writes on every deploy as the running commit. No other RENDER_* setting. PUBLIC_URL is https://app.brightolio.com; APP_DOMAIN and PUBLIC_ORIGINS were set by the last step.
 - **What Render still provides:** only the forwarder for the main address (src/render-redirect.js, started by render.yaml). It has no database, no disk and runs no jobs. Settings, jobs, webhooks and files have nothing left on Render to move: the app's settings are on the VM, jobs run on the VM, and webhooks are registered to app.brightolio.com (the brief's list of outside settings is in MIGRATION_ORACLE.md).
-- **In the repository:** render.yaml, src/render-redirect.js, .github/workflows/render-redirect.yml; the Render API key sync in src/site.js (renderEnabled, renderEnv, renderPut, renderDeploy, renderService, renderSetPlan) and its ENV_GROUPS/HOST_ONLY entries; RENDER_PLANS and the "render" upgrade kind in src/billing/upgrades.js and its Admin tab; "render" in src/hosting.js (the host kind, thisHost and isActiveHost); RENDER_EXTERNAL_URL, RENDER_EXTERNAL_HOSTNAME and RENDER_GIT_COMMIT fallbacks in server.js, src/origin.js, src/smssignup.js, src/admin-site.js, src/routingcheck.js and src/server-admin.js; RENDER_API_KEY in src/keys-catalog.js, src/setup-tasks.js and src/keystore.js; the "Keys sync with Render" setup check in server.js; src/readme-auto.js and src/readme-overview.js; public/pages/admin-ops.js and public/pages/owner.js; the onrender.com fallbacks in android.yml, pages.yml and post-deploy.yml; deploy/vm/update.sh; scripts/clean-check.mjs; tests; docs.
+- **In the repository:** render.yaml, src/render-redirect.js, .github/workflows/render-redirect.yml; the Render API key sync in src/site.js (renderEnabled, renderEnv, renderPut, renderDeploy, renderService, renderSetPlan) and its ENV_GROUPS/HOST_ONLY entries; RENDER_PLANS and the "render" upgrade kind in src/billing/upgrades.js and its Admin tab; "render" in src/hosting.js (the host kind, thisHost and isActiveHost); RENDER_EXTERNAL_URL, RENDER_EXTERNAL_HOSTNAME and RENDER_GIT_COMMIT fallbacks in server.js, src/origin.js, src/smssignup.js, src/admin-site.js, src/trading/routingcheck.js and src/server-admin.js; RENDER_API_KEY in src/keys-catalog.js, src/setup-tasks.js and src/keystore.js; the "Keys sync with Render" setup check in server.js; src/readme-auto.js and src/readme-overview.js; public/pages/admin-ops.js and public/pages/owner.js; the onrender.com fallbacks in android.yml, pages.yml and post-deploy.yml; deploy/vm/update.sh; scripts/clean-check.mjs; tests; docs.
 
 Decisions:
 - The DNS record is changed by hand (issue #55 gives the exact record: A app → 138.2.233.183, DNS only, and remove the old CNAME to onrender.com). The workflow dns-cutover.yml checks every 10 minutes and closes the issue when https://app.brightolio.com/healthz answers from the Oracle server (host "oracle", no Render header).
@@ -652,7 +652,7 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 - **Saved with the reply**: a new column `ai_chat_messages.error`; reopening the conversation shows the same reason. The model that failed is shown under the reply.
 - **Auto**: a failing provider is recorded (llm.lastErrors, fed by the chat's streams too) and skipped for a short cool-down (2 min for 429, network and 5xx; 15 min for a refused key). If every provider is cooling down, the best one still answers. When the first model fails before any text, the next one ranked answers, and the reply says "X didn't answer (code); trying the next model" with "Y answered instead".
 - **Long answers**: a comment line (": ping") every 15 s while the reply is written; a reply silent for 60 s is stopped and reported as a timeout. A connection that closes during a reply is saved as an error that says so (a Stop request is still "stopped"). The page reads the reply back from the server when the stream drops.
-- **Never shed**: /api/admin/aichat and /api/admin/ai/* are critical in src/reliability.js. Caddy already sends /api/admin/* to the leader with flush_interval -1 and no timeout.
+- **Never shed**: /api/admin/aichat and /api/admin/ai/* are critical in src/core/reliability.js. Caddy already sends /api/admin/* to the leader with flush_interval -1 and no timeout.
 - **Test the chat**: Admin → AI button runs the diagnosis for each provider with a key (key shape, models check, one tiny chat request) and shows each result in plain words.
 - **Clean-up check fixed**: scripts/clean-check.mjs now follows new URL(…, import.meta.url) and cpu('module') names, and reads deploy/vm scripts. The check had failed on the last push, so the clean-up job was red.
 - **Tests**: test/aichat-errors.test.js (15 tests: each failure text, ping, fallback, health, Auto skipping a failing provider, a saved reason after a failed reply, no key or message text in logs, the chat is never shed, a 401 through the streaming path). test/aichat.test.js: the "closing the stream" test now checks the new error message, and a Stop request still gives "stopped"; test/router.test.js: a rate-limited provider is skipped for two minutes instead of only ranked lower.
@@ -1229,7 +1229,7 @@ Decisions: DECISIONS.md P2-1 to P2-15.
   - With fewer than two ticked, the button is disabled with "Pick at least two holdings".
   - Options and shorts stay in the "Left as they are" note, with no tick box.
   - A sticky footer holds the totals and buttons, and the layout works at 375px.
-- **Server** (src/equalize.js):
+- **Server** (src/trading/equalize.js):
   - `planPositions` takes `exclude`, and `cleanExclude` validates it: only held symbols, at most 500.
   - The money is split only among the included holdings (DECISIONS.md E-1).
   - Preview and run both accept `exclude`. Run rebuilds the plan and ignores any orders sent from the browser.
@@ -1431,7 +1431,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
 - actionlint is not installed in this environment and the browser suites were not run here; npm test passed (585).
 
 ## 2026-11-25: Performance phase 2, the CPU pool in the backtest routes
-- **Basket backtest** (`POST /api/baskets/backtest`): the math moved to src/baskets-math.js (pure: no database or network) and runs in the CPU pool. src/baskets.js loads the prices and hands them over; `select` and `isRebalanceDay` are shared from the new module, so the live rebalancer uses the same code.
+- **Basket backtest** (`POST /api/baskets/backtest`): the math moved to src/trading/baskets-math.js (pure: no database or network) and runs in the CPU pool. src/trading/baskets.js loads the prices and hands them over; `select` and `isRebalanceDay` are shared from the new module, so the live rebalancer uses the same code.
 - **Landing-page demo backtest** (`POST /api/public/backtest`): runs in the pool (`cpu-tasks.demoBacktest`), same answer as before.
 - Already in the pool: `POST /api/backtest` and the optimizer. Left on the request thread on purpose: the AI-bot backtests (one symbol, a single pass, a few milliseconds), the AI-fund backtest (cached 12 hours) and the playbook and pairs backtests, which read the database while they run.
 - Tests: test/cpu-routes.test.js (pool answer equals inline answer; a database module is refused). test/no-render.test.js no longer uses an sslip address (the one-address test caught it).

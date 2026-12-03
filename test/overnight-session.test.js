@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { tradingSession, isOvernight } from '../public/market-calendar.js';
-import { sessionCheck } from '../src/brokers.js';
+import { sessionCheck } from '../src/trading/brokers.js';
 
 const at = iso => Date.parse(iso);
 const S = iso => tradingSession(at(iso)).session;
@@ -49,7 +49,7 @@ test('outside the regular session an order that asks to trade there must be a li
   assert.equal(sessionCheck({ symbol: 'BTC/USD', type: 'market', extended_hours: true }, night), null, 'crypto trades around the clock');
   assert.equal(sessionCheck({ symbol: 'AAPL', type: 'market', extended_hours: true }, day).session, 'regular');
   // Every order goes through the check (by hand, automations and AI agents alike).
-  const src = fs.readFileSync('src/brokers.js', 'utf8'), i = src.indexOf('export async function placeOrder');
+  const src = fs.readFileSync('src/trading/brokers.js', 'utf8'), i = src.indexOf('export async function placeOrder');
   assert.ok(src.slice(i, i + 1200).includes('sessionCheck({ ...order, symbol });'));
 });
 

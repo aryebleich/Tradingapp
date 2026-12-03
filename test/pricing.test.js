@@ -1,9 +1,9 @@
-// Pricing: the plan comparison in the app (/config compare, src/fees.js COMPARE) is the same table as
+// Pricing: the plan comparison in the app (/config compare, src/trading/fees.js COMPARE) is the same table as
 // the homepage's (scripts/home.py MATRIX), and no plan is called "most popular" without data behind it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { COMPARE, PLANS } from '../src/fees.js';
+import { COMPARE, PLANS } from '../src/trading/fees.js';
 
 test('the app and the homepage compare the plans with the same rows', () => {
   const py = fs.readFileSync('scripts/home.py', 'utf8');
@@ -19,7 +19,7 @@ test('plans are labelled "Recommended", never "Most popular"', () => {
 });
 
 test('Free / Pro / Premium labels and the research & AI rows match the server checks', async () => {
-  const { TIERS, GROWTH_COMPARE } = await import('../src/fees.js');
+  const { TIERS, GROWTH_COMPARE } = await import('../src/trading/fees.js');
   assert.deepEqual(TIERS, { free: 'Free', pro: 'Pro', elite: 'Premium', ultimate: 'Premium' });
   for (const r of GROWTH_COMPARE) assert.equal(r.length, 1 + Object.keys(PLANS).length, r[0]);
   const row = name => GROWTH_COMPARE.find(r => r[0] === name).slice(1);

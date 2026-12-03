@@ -11,10 +11,10 @@
 //   AI: a strategist (outlook and budget in, ranked strategies built from the live chain out), a
 //   plain-English explanation of any contract, and a review of open positions (hold, close, roll).
 import express from 'express';
-import { requireUser } from './auth.js';
-import { aiLimits, useQuota } from './aiplans.js';
-import * as D from './alpaca/data.js';
-import { evidence } from './ai-evidence.js';
+import { requireUser } from '../auth.js';
+import { aiLimits, useQuota } from '../aiplans.js';
+import * as D from '../alpaca/data.js';
+import { evidence } from '../ai-evidence.js';
 
 const r2 = x => Math.round((+x || 0) * 100) / 100;
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
@@ -161,7 +161,7 @@ export async function strategist(user, { underlying, outlook = 'bullish', budget
   }
   if (!cands.length) throw bad('The chain does not have the strikes these strategies need', 404);
   cands.sort((a, b) => (b.fitsBudget - a.fitsBudget) || (b.probProfit - a.probProfit));
-  const { llmEnabled, jsonCall, llmInfo } = await import('./llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
   if (!llmEnabled()) return { underlying, spot: r2(spot), outlook, budget, candidates: cands, pick: cands[0].id, why: `Ranked by whether the most you can lose fits $${budget} and by the chance of profit at expiry.`, engine: null };
   await useQuota(user, 'optionsai', aiLimits(user).optionsAi, 'day', 'AI options analysis');
   const out = await jsonCall({
@@ -173,7 +173,7 @@ export async function strategist(user, { underlying, outlook = 'bullish', budget
   return { underlying, spot: r2(spot), outlook, budget, candidates: cands, ...out, engine: llmInfo()?.name || 'AI' };
 }
 export async function explain(user, c, a, spot) {
-  const { llmEnabled, jsonCall, llmInfo } = await import('./llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
   const plain = `${a.side === 'buy' ? 'Buying' : 'Selling'} this ${c.type} gives ${c.type === 'call' ? 'the right to buy' : 'the right to sell'} 100 shares at ${c.strike} until ${c.expiration} (${Math.round(c.dte)} days). It is ${c.moneyness === 'ITM' ? 'in the money' : c.moneyness === 'ATM' ? 'at the money' : 'out of the money'} (${c.fromSpotPct}% from the price). The premium is ${c.mid} a share; ${c.timeValue} of that is time value, which shrinks about ${c.decayPerDay} dollars a day. Break-even at expiry: ${a.breakeven}. Chance of profit at expiry: about ${a.probProfit}%.`;
   if (!llmEnabled()) return { text: plain, engine: null };
   await useQuota(user, 'optionsai', aiLimits(user).optionsAi, 'day', 'AI options analysis');
@@ -182,7 +182,7 @@ export async function explain(user, c, a, spot) {
 }
 export async function review(user, pos) {
   if (!pos.positions.length) return { overview: 'No open option positions in this account.', positions: [] };
-  const { llmEnabled, jsonCall, llmInfo } = await import('./llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
   const rule = p => (p.dte <= 3 && p.moneyness !== 'ITM' && p.qty > 0 ? ['close', 'Little time left and out of the money: the rest of its value is time value that is about to go.'] : p.roi != null && p.roi >= 50 && p.qty < 0 ? ['close', 'Most of the premium is already earned; the rest is not worth the risk.'] : p.roi != null && p.roi <= -50 ? ['close', 'Down half or more: review whether the reason for the trade still holds.'] : p.dte <= 10 && p.qty < 0 && p.moneyness === 'ITM' ? ['roll', 'Short and in the money near expiry: assignment is likely; roll out in time to keep the position.'] : ['hold', 'Within normal range.']);
   if (!llmEnabled()) return { overview: 'Plain rules (no AI set up): take most of a credit early, cut big losers, do not let long options decay to zero, roll short options that are in the money near expiry.', positions: pos.positions.map(p => { const [action, why] = rule(p); return { symbol: p.symbol, action, why }; }), engine: null };
   await useQuota(user, 'optionsai', aiLimits(user).optionsAi, 'day', 'AI options analysis');
@@ -214,7 +214,7 @@ export const optionsDeskRouter = (() => {
     const account = okAccount(String(req.body?.account || '')), sym = String(req.body?.symbol || '').toUpperCase();
     if (!/^alpaca/.test(account)) throw bad('Exercising is done on an Alpaca account');
     if (!OCC.test(sym)) throw bad('Not an option symbol');
-    const { requireTradingFor } = await import('./alpaca/connections.js');
+    const { requireTradingFor } = await import('../alpaca/connections.js');
     await (await requireTradingFor(req.user.id, account)).exerciseOption(sym);
     res.json({ ok: true, note: 'Exercise sent. The shares (or the sale) show up after the broker processes it, usually by the next morning.' });
   }));

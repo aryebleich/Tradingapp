@@ -4,7 +4,7 @@
 // Each user also gets a 5-digit referral code that works by text (MY CODE shows it).
 import { one, run, now, audit } from './db.js';
 import { createUser } from './auth.js';
-import { randomToken, sha256 } from './crypto.js';
+import { randomToken, sha256 } from './core/crypto.js';
 import { normalizePhone, siteGet } from './site.js';
 import { sendEmail } from './notify.js';
 

@@ -5,7 +5,7 @@ import express from 'express';
 import { one, all, run, now } from './db.js';
 import { requireUser, requireAdmin } from './auth.js';
 import { siteGet, siteSet } from './site.js';
-import { breakerStates } from './reliability.js';
+import { breakerStates } from './core/reliability.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const DAY = 864e5;

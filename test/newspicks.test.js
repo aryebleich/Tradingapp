@@ -3,7 +3,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanSettings, rankPicks, allocate, lossGuard, record, DEFAULTS, NOT_ADVICE } from '../src/newspicks.js';
-import { pdtAllowed } from '../src/pdt.js';
+import { pdtAllowed } from '../src/trading/pdt.js';
 
 test('settings: clamped, per-stock never above the budget, real money only with the opt-in', () => {
   const s = cleanSettings({ budget: 500, perStock: 900, maxPicks: 12, stopPct: 50, account: 'alpaca' });

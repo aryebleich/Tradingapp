@@ -7,7 +7,7 @@
 import express from 'express';
 import { requireUser } from './auth.js';
 import { get, secData, secWww, secCached } from './institutions.js';
-import { getBars, lastPrice } from './brokers.js';
+import { getBars, lastPrice } from './trading/brokers.js';
 
 const DAY = 864e5, r2 = (x, d = 2) => (x == null || !Number.isFinite(x) ? null : +x.toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

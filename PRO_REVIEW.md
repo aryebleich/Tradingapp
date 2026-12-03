@@ -1,6 +1,6 @@
 # Pro review: brokerage-grade polish, trust and revenue (2026-11-20)
 
-How this review was done: the marketing site, sign-up, onboarding and the app were opened in Chromium against the mock broker, signed out and signed in, at 1280px and 375px, in English and Yiddish. Each screen was checked with axe-core (WCAG 2.0/2.1 A and AA) and screenshotted. The code behind each finding was read (public/index.html via scripts/home.py, site.css, app.html, app.js, public/pages/, src/fees.js). The rules are LEGAL_REVIEW.md, COMPLIANCE_REVIEW.md and the existing disclaimers.
+How this review was done: the marketing site, sign-up, onboarding and the app were opened in Chromium against the mock broker, signed out and signed in, at 1280px and 375px, in English and Yiddish. Each screen was checked with axe-core (WCAG 2.0/2.1 A and AA) and screenshotted. The code behind each finding was read (public/index.html via scripts/home.py, site.css, app.html, app.js, public/pages/, src/trading/fees.js). The rules are LEGAL_REVIEW.md, COMPLIANCE_REVIEW.md and the existing disclaimers.
 
 **Status:** most findings are fixed in this round; the "Status after this round" section at the end lists them and what is left.
 
@@ -33,7 +33,7 @@ How this review was done: the marketing site, sign-up, onboarding and the app we
   - The security section is not reachable from the homepage header.
   - Sign-up shows no security or "no card needed" line.
   - The regulatory status line is still open with Legal (LEGAL_REVIEW.md L6). Nothing was added here; it stays a Legal item.
-- **Performance fees.** In registered-adviser mode, plans carry a performance fee (src/fees.js perfFee). Members see their own rate on Plans & billing, but not the rate of each plan before they choose one, because the owner decided the rates are private (test/batch22). The fee is off in the default software-only mode, so nothing is hidden today. Before adviser mode is switched on, the owner must decide whether each plan's rate is shown at the point of choice. That is recorded in NEEDS_REVIEW.md and not changed here.
+- **Performance fees.** In registered-adviser mode, plans carry a performance fee (src/trading/fees.js perfFee). Members see their own rate on Plans & billing, but not the rate of each plan before they choose one, because the owner decided the rates are private (test/batch22). The fee is off in the default software-only mode, so nothing is hidden today. Before adviser mode is switched on, the owner must decide whether each plan's rate is shown at the point of choice. That is recorded in NEEDS_REVIEW.md and not changed here.
 
 ## 4. Speed, accessibility (WCAG AA) and mobile
 

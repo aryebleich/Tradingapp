@@ -1,15 +1,15 @@
 // Scheduled work for the newer automations. Each job claims its time slot first (claimOnce),
 // so the in-process timer and the external cron never run it twice.
-import { accountSummary, placeOrder, lastPrice } from './brokers.js';
-import { drain } from './orderqueue.js';
-import { jobAllowed, setVolatility } from './reliability.js';
-import { snapshotMargins } from './margin.js';
+import { accountSummary, placeOrder, lastPrice } from './trading/brokers.js';
+import { drain } from './trading/orderqueue.js';
+import { jobAllowed, setVolatility } from './core/reliability.js';
+import { snapshotMargins } from './trading/margin.js';
 import { runGuardian } from './risk.js';
 import { notifyUser } from './notify-user.js';
 import { runAgents } from './ml.js';
 import { runScanners, runIntradayBots } from './scanner.js';
-import { runBaskets } from './baskets.js';
-import { runIncomeBots } from './options.js';
+import { runBaskets } from './trading/baskets.js';
+import { runIncomeBots } from './trading/options.js';
 import { runRoundups } from './roundup.js';
 import { runDrip, rebalanceReminders } from './wealth.js';
 import { monthlyBooksEmail } from './books.js';
@@ -36,25 +36,25 @@ export const JOBS = [
   // Opt-in reminders before Shabbos and Yom Tov (the luach).
   ['luach', 30, async t => (await import('./luach.js')).runLuachReminders(t)],
   // Add-ons: K-1 reminders, the weekly brief, tax autopilot.
-  ['k1remind', 1440, async t => (await import('./altlive.js')).k1Reminders(t)],
+  ['k1remind', 1440, async t => (await import('./trading/altlive.js')).k1Reminders(t)],
   ['brief', 60, async t => (await import('./brief.js')).weeklyBriefs(t)],
   ['taxpilot', 60, async t => (await import('./taxpilot.js')).weeklyScan(t)],
   // Market data sources: measure each one hourly so "fastest first" stays current.
   ['databench', 60, async () => (await import('./datasources.js')).benchmark('SPY')],
   // Paper limit / stop orders: fill the ones that reached their price.
-  ['paperorders', 1, async t => (await import('./paperorders.js')).runPaperOrders(t), 'extended24'],
+  ['paperorders', 1, async t => (await import('./trading/paperorders.js')).runPaperOrders(t), 'extended24'],
   // Tax rates on automatic move to the new year's tables in January.
   ['taxyear', 1440, async t => (await import('./taxrates.js')).yearlyUpdate(t)],
   ['status', 5, async t => (await import('./trust.js')).checkAll(t)],
   // Rules across accounts: check due rules on weekdays after 10:30 New York (approval needed).
-  ['rules', 30, async t => (await import('./rules.js')).runRules(t), 'tradingDay'],
+  ['rules', 30, async t => (await import('./trading/rules.js')).runRules(t), 'tradingDay'],
   // Script alerts after the close (weekdays from 4:15 pm New York).
   ['scriptalerts', 30, async t => (await import('./scripts.js')).runScriptAlerts(t), 'tradingDay'],
   // Business: recurring invoices go out, once a day.
   ['aifunds', 30, async t => (await import('./aifunds.js')).runAiFunds(t), 'tradingDay'],
   ['business', 1440, async t => (await import('./business/routes.js')).runBusiness(t)],
   // Equalize accounts at the market open (9:30 to 10:00 New York), for users who turned it on.
-  ['equalize', 5, async t => (await import('./equalize.js')).runEqualize(t), 'session'],
+  ['equalize', 5, async t => (await import('./trading/equalize.js')).runEqualize(t), 'session'],
   // Optional features: family allowances on their schedule, and the monthly statement on the 1st.
   ['family', 15, async t => (await import('./extras.js')).runFamily(t)],
   ['statements', 60, async t => (await import('./extras.js')).runStatements(t)],
@@ -91,7 +91,7 @@ export const JOBS = [
   // (Named ruleIntraday: it used to share the name 'intraday' with the intraday bots below, so the two
   // could take each other's time slots.)
   ['ruleIntraday', 5, async t => (await import('./intraday.js')).tick(t), 'session'],
-  ['livePairs', 1, async t => (await import('./pairslive.js')).tick(t), 'session'],
+  ['livePairs', 1, async t => (await import('./trading/pairslive.js')).tick(t), 'session'],
   ['intraday', 1, t => runIntradayBots(t)],
   // Rule-based portfolios: contributions and scheduled rebalances, from 10:00 New York time.
   ['baskets', 15, t => runBaskets(t), 'tradingDay'],

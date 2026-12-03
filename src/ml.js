@@ -6,10 +6,10 @@ import express from 'express';
 import { spend } from './billing/credits.js';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser, rateLimit } from './auth.js';
-import { getBars, accountSummary, placeOrder } from './brokers.js';
+import { getBars, accountSummary, placeOrder } from './trading/brokers.js';
 import { sma, rsi, bollinger, macd, stdev } from './ta.js';
 import { nyTime, stockSession, isCryptoSymbol } from './time.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { killed } from './risk.js';
 import { notifyUser } from './notify-user.js';
 

@@ -8,7 +8,7 @@
 import express from 'express';
 import { one, all, run, now, audit } from '../db.js';
 import { requireUser, requireAdmin } from '../auth.js';
-import { isPaid } from '../fees.js';
+import { isPaid } from '../trading/fees.js';
 import { siteGet, siteSet } from '../site.js';
 import { listedCompanies } from '../fundamentals.js';
 

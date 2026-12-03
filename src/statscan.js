@@ -11,10 +11,10 @@
 // weight basket (see statarb.js).
 import crypto from 'node:crypto';
 import express from 'express';
-import { getBars } from './brokers.js';
+import { getBars } from './trading/brokers.js';
 import { requireUser, rateLimit } from './auth.js';
-import { PAID } from './fees.js';
-import { align, BASKETS } from './statarb.js';
+import { PAID } from './trading/fees.js';
+import { align, BASKETS } from './trading/statarb.js';
 
 const mean = x => x.reduce((a, b) => a + b, 0) / x.length;
 const sd = x => { const m = mean(x); return Math.sqrt(mean(x.map(v => (v - m) ** 2))); };

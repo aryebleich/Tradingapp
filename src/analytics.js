@@ -63,7 +63,7 @@ export async function report(days = 30) {
   const users = (await one_('SELECT COUNT(*) n FROM users'))?.n || 0;
   const newUsers = (await one_('SELECT COUNT(*) n FROM users WHERE created_at >= ?', sinceMs))?.n || 0;
   const paying = (await one_("SELECT COUNT(*) n FROM users WHERE plan IS NOT NULL AND plan != 'free' AND (plan_status IS NULL OR plan_status IN ('active','trialing'))"))?.n || 0;
-  const { revenueSummary } = await import('./fees.js');
+  const { revenueSummary } = await import('./trading/fees.js');
   const rev = await revenueSummary().catch(() => ({ mrr: 0, byKind: [] }));
   const activeToday = (await one_("SELECT COUNT(*) n FROM traffic_visitors WHERE day = ? AND kind = 'app'", day()))?.n || 0;
   const activeRange = (await one_("SELECT COUNT(DISTINCT hash) n FROM traffic_visitors WHERE day >= ? AND kind = 'app'", since))?.n || 0;

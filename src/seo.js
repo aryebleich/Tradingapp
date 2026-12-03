@@ -13,8 +13,8 @@ import { fileURLToPath } from 'node:url';
 import { siteGet, siteSet } from './site.js';
 import { requireUser, requireAdmin } from './auth.js';
 import { audit as auditLog } from './db.js';
-import { randomToken } from './crypto.js';
-import { PLANS } from './fees.js';
+import { randomToken } from './core/crypto.js';
+import { PLANS } from './trading/fees.js';
 
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });

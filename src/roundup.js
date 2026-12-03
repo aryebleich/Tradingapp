@@ -5,10 +5,10 @@
 import express from 'express';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser, rateLimit } from './auth.js';
-import { encrypt, tryDecrypt } from './crypto.js';
-import { placeOrder, ACCOUNT_IDS } from './brokers.js';
+import { encrypt, tryDecrypt } from './core/crypto.js';
+import { placeOrder, ACCOUNT_IDS } from './trading/brokers.js';
 import { nyTime, stockSession } from './time.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { killed } from './risk.js';
 import { notifyUser } from './notify-user.js';
 

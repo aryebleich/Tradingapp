@@ -6,7 +6,7 @@
 //   portal   a customer billing portal (change card, switch plan, invoices, cancel) when the
 //            account has none yet
 // Returns the settings to save (price ids, webhook secret, portal id) and a plain report.
-import { PLANS, PAID } from '../fees.js';
+import { PLANS, PAID } from '../trading/fees.js';
 import { stripeVersion, keyMode as clientKeyMode, DEFAULT_STRIPE_VERSION, assertKeyAllowed } from './stripe-client.js';
 
 const API = () => (process.env.STRIPE_API_URL || 'https://api.stripe.com').replace(/\/$/, '');

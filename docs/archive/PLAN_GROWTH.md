@@ -11,7 +11,7 @@ Written as a product lead would before building. The benchmark is what Robinhood
 | Earnings | Analyst estimates, surprises and an earnings calendar with a Finnhub key; calendar page | `src/events.js`, `#/calendar`, `#/analyze/earnings` |
 | Technicals | Indicators and patterns, chart with drawing tools, AI explainer | `public/chart.js`, `public/indicators.js`, `src/ta.js`, `#/tradetools` |
 | Scanners | Rule and pattern scanners, saved and run on a schedule, alerts; a growth and value screen | `src/scanner.js`, `src/fundamentals.js screen()` |
-| Rates | Fed funds, Treasuries and mortgages from FRED; Fed news | `src/instruments.js`, `#/invest/alpaca-tools` |
+| Rates | Fed funds, Treasuries and mortgages from FRED; Fed news | `src/trading/instruments.js`, `#/invest/alpaca-tools` |
 | Dividends | Dividend reinvestment (DRIP), Alpaca corporate actions | `src/wealth.js runDrip()`, `#/wealth?tab=drip` |
 | Passive | Index funds, S&P 500 plan, automated portfolios (robo), rules across accounts, long-term view, scheduled trades | `lowcost`, `sp500`, `robo`, `rules`, `longterm`, `schedule` |
 | Active | Scanner, watchlists, AI signals, journal, performance (time-weighted return) | `scanner`, `watchlists`, `aisignals`, `insights` |

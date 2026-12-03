@@ -5,7 +5,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { one, all, run, now, audit } from '../db.js';
 import { requireUser, requireAdmin, confirmsIdentity } from '../auth.js';
-import { encrypt, tryDecrypt } from '../crypto.js';
+import { encrypt, tryDecrypt } from '../core/crypto.js';
 import * as E from './engine.js';
 import { sendEmail } from '../notify.js';
 import { notifyUser } from '../notify-user.js';

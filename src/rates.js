@@ -5,7 +5,7 @@
 // is said on the page. Education only, not a forecast.
 import express from 'express';
 import { requireUser } from './auth.js';
-import { getBars } from './brokers.js';
+import { getBars } from './trading/brokers.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const DAY = 864e5;

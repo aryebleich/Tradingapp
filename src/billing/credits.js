@@ -10,7 +10,7 @@
 import express from 'express';
 import { one, all, run, now } from '../db.js';
 import { requireUser } from '../auth.js';
-import { PAID } from '../fees.js';
+import { PAID } from '../trading/fees.js';
 import { siteGet, siteSet } from '../site.js';
 import { priceOf } from './prices.js';
 

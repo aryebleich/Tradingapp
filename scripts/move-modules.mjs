@@ -32,6 +32,10 @@ for (const f of files.filter(x => TEXT.test(x))) {
     const oldDir = path.dirname(f), newDir = path.dirname(where(f));
     s = s.replace(/(['"`])(\.\.?\/[^'"`\n]*?)\1/g, (m, q, spec) => {
       const target = path.normalize(path.join(oldDir, spec));
+      // A "./src/x.js" that is not next to this file is a path from the repo root (a test that
+      // spawns node in the repo folder, for example): keep it relative to the root.
+      const fromRoot = path.normalize(spec);
+      if (!files.includes(target) && !moves.has(target) && moves.has(fromRoot)) return q + './' + moves.get(fromRoot).split(path.sep).join('/') + q;
       if (!moves.has(target) && !(moves.has(f) && files.includes(target))) return m;
       if (!moves.has(target) && oldDir === newDir) return m;
       const next = rel(newDir, where(target));

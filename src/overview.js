@@ -4,9 +4,9 @@
 import express from 'express';
 import { requireUser } from './auth.js';
 import { getSetting, setSetting } from './settings.js';
-import { validSymbol } from './brokers.js';
+import { validSymbol } from './trading/brokers.js';
 import * as DS from './datasources.js';
-import { session } from './desk.js';
+import { session } from './trading/desk.js';
 import { shared } from './shared-cache.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
@@ -51,9 +51,9 @@ export const overviewRouter = (() => {
     res.json({ session: session(), indexes: named(INDEXES, data), sectors, crypto: named(CRYPTO, data), watch: watch.map(s => data.find(d => d.symbol === s) || { symbol: s }),
       labels: { realtime: 'Real-time: prices as they trade', 'realtime-iex': 'Real-time from the IEX exchange only (a small share of trading)', delayed: 'Up to about 15 minutes late', close: 'The previous day\'s closing price', closed: 'The market is closed: the last price before the close' } });
   });
-  // Leveraged ETFs (src/leveraged.js, LETF-01): grouped, one row per symbol, each price with its source and time.
+  // Leveraged ETFs (src/trading/leveraged.js, LETF-01): grouped, one row per symbol, each price with its source and time.
   r.get('/leveraged', async (req, res) => {
-    const L = await import('./leveraged.js');
+    const L = await import('./trading/leveraged.js');
     res.json({ groups: L.grouped(await rows(L.symbols(), req.user.id)), risk: L.RISK_NOTE });
   });
   r.get('/quotes', async (req, res) => {

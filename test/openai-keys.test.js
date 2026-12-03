@@ -63,7 +63,7 @@ test('the key store refuses a signing secret in the API-key field and an API key
 });
 
 test('a signing secret saved under OPENAI_API_KEY before the check existed is moved once to OPENAI_WEBHOOK_SECRET', async () => {
-  const { encrypt } = await import('../src/crypto.js');
+  const { encrypt } = await import('../src/core/crypto.js');
   const t = Date.now();
   // Written straight into the table, the way an old save would have stored it.
   await DB.run('INSERT INTO secrets (name, blob, last4, updated_at, created_at) VALUES (?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET blob = excluded.blob, last4 = excluded.last4, updated_at = excluded.updated_at',

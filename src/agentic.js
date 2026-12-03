@@ -12,7 +12,7 @@ import { one, all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
 import { nyTime } from './time.js';
-import { session } from './desk.js';
+import { session } from './trading/desk.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const DEFAULTS = { accounts: { paper: 'auto' }, maxOrderUsd: 1000, maxDailyUsd: 5000, maxOrdersPerDay: 20, symbols: [], blocked: [], allowShort: false, extendedHours: false };
@@ -165,7 +165,7 @@ export async function orderBook(userId, symbol, deps) {
     const D = await import('./alpaca/data.js');
     if (D.dataEnabled()) { const b = await D.orderbook(symbol).catch(() => null); if (b) return { ...b, price, depth: true }; }
   }
-  const { quoteAt } = await import('./execution.js');
+  const { quoteAt } = await import('./trading/execution.js');
   const q = await quoteAt(symbol, price).catch(() => null);
   return { symbol, price, bid: q?.bid ?? null, ask: q?.ask ?? null, spread: q?.bid && q?.ask ? +(q.ask - q.bid).toFixed(4) : null, depth: false, note: q?.bid ? 'Best bid and ask (top of the book).' : 'No live quote feed: last price only.' };
 }

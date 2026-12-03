@@ -3,7 +3,7 @@
 // OAuth Apps); the callback URL is PUBLIC_URL/auth/github/callback.
 import express from 'express';
 import { one, run, audit } from './db.js';
-import { hashSecret, randomToken, safeEqual } from './crypto.js';
+import { hashSecret, randomToken, safeEqual } from './core/crypto.js';
 import { createSession, createUser, rateLimit } from './auth.js';
 import { makeState, readState } from './google.js';
 

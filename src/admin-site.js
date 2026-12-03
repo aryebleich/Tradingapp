@@ -255,10 +255,10 @@ adminSiteRouter.put('/phone', wrap(async (req, res) => {
 // Market data: which free sources are on, their order, and how the fastest is chosen.
 adminSiteRouter.get('/data', wrap(async (req, res) => { const D = await import('./datasources.js'); res.json(D.report()); }));
 adminSiteRouter.put('/data', wrap(async (req, res) => { const D = await import('./datasources.js'); await D.saveSettings(req.body || {}); await audit(req.user.id, 'data_sources', D.settings(), req.ip); res.json(D.report()); }));
-adminSiteRouter.get('/fees', wrap(async (req, res) => { const D = await import('./desk.js'); res.json({ fees: D.fees(), defaults: D.FEE_DEFAULTS }); }));
-adminSiteRouter.put('/fees', wrap(async (req, res) => { const D = await import('./desk.js'); res.json({ fees: await D.saveFees(req.body || {}) }); }));
-adminSiteRouter.get('/savings', wrap(async (req, res) => { const I = await import('./instruments.js'); res.json({ offers: I.savingsOffers() }); }));
-adminSiteRouter.put('/savings', wrap(async (req, res) => { const I = await import('./instruments.js'); res.json({ offers: await I.saveOffers(req.body?.offers) }); }));
+adminSiteRouter.get('/fees', wrap(async (req, res) => { const D = await import('./trading/desk.js'); res.json({ fees: D.fees(), defaults: D.FEE_DEFAULTS }); }));
+adminSiteRouter.put('/fees', wrap(async (req, res) => { const D = await import('./trading/desk.js'); res.json({ fees: await D.saveFees(req.body || {}) }); }));
+adminSiteRouter.get('/savings', wrap(async (req, res) => { const I = await import('./trading/instruments.js'); res.json({ offers: I.savingsOffers() }); }));
+adminSiteRouter.put('/savings', wrap(async (req, res) => { const I = await import('./trading/instruments.js'); res.json({ offers: await I.saveOffers(req.body?.offers) }); }));
 adminSiteRouter.post('/data/test', wrap(async (req, res) => { const D = await import('./datasources.js'); const results = await D.benchmark(String(req.body?.symbol || 'SPY').toUpperCase().slice(0, 10)); res.json({ results, ...D.report() }); }));
 
 // Yiddish voice: the clips the owner records, and the pieces callers heard with no clip yet.
@@ -322,7 +322,7 @@ const readme = async () => {
   // Nothing saved yet, or the saved copy cannot be read (for example ENCRYPTION_KEY changed): the README
   // still shows everything that comes with the code (the owner's to-do list first), never a blank page.
   const r = S.siteGet('privateReadme', null) || {};
-  const { tryDecrypt } = await import('./crypto.js');
+  const { tryDecrypt } = await import('./core/crypto.js');
   let text = (r.enc && tryDecrypt(r.enc, 'private README')) || '';
   if (r.enc && !text) r.unreadable = true;
   if (!text) text = '# Brightolio: private README\n';
@@ -340,7 +340,7 @@ const readme = async () => {
 // On start (every deploy): bring the stored README up to date with this version of the code.
 export const refreshReadme = () => readme().then(() => true, () => false);
 const saveReadme = async (text, extra = {}) => {
-  const { encrypt } = await import('./crypto.js');
+  const { encrypt } = await import('./core/crypto.js');
   const cur = S.siteGet('privateReadme', {}) || {};
   await S.siteSet('privateReadme', { ...cur, ...extra, enc: encrypt(String(text)), updatedAt: Date.now() });
 };

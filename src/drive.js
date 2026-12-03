@@ -4,7 +4,7 @@
 // Add PUBLIC_URL/oauth/google-drive/callback to the OAuth client's authorized redirect URIs.
 import crypto from 'node:crypto';
 import { siteGet, siteSet } from './site.js';
-import { encrypt, tryDecrypt } from './crypto.js';
+import { encrypt, tryDecrypt } from './core/crypto.js';
 import { now } from './db.js';
 
 const env = k => process.env[k] || '';

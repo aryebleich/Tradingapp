@@ -14,7 +14,7 @@ import express from 'express';
 import { generateRegistrationOptions, verifyRegistrationResponse, generateAuthenticationOptions, verifyAuthenticationResponse } from '@simplewebauthn/server';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser, rateLimit, createSession, publicUser } from './auth.js';
-import { verifySecret, verifyTotp, randomToken } from './crypto.js';
+import { verifySecret, verifyTotp, randomToken } from './core/crypto.js';
 import { getSetting, setSetting } from './settings.js';
 import { setKill } from './risk.js';
 import { notifyUser } from './notify-user.js';

@@ -4,7 +4,7 @@
 import express from 'express';
 import { all } from './db.js';
 import { requireUser } from './auth.js';
-import { accountSummary, portfolioHistory, getBars, ACCOUNT_IDS } from './brokers.js';
+import { accountSummary, portfolioHistory, getBars, ACCOUNT_IDS } from './trading/brokers.js';
 import { markdownPdf } from './pdf.js';
 
 const usd = x => (x == null || !Number.isFinite(+x) ? '-' : (x < 0 ? '-$' : '$') + Math.abs(+x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));

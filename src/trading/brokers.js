@@ -1,19 +1,19 @@
 // Market data + broker adapters: Alpaca (paper/live) and the built-in paper simulator.
-import { credRow } from './memo.js';
-import * as DS from './datasources.js';
-import { recordCommission } from './billing/revenue.js';
-import { one, all, run, now, tx } from './db.js';
-import { nyTime } from './time.js';
-import { decrypt } from './crypto.js';
+import { credRow } from '../memo.js';
+import * as DS from '../datasources.js';
+import { recordCommission } from '../billing/revenue.js';
+import { one, all, run, now, tx } from '../db.js';
+import { nyTime } from '../time.js';
+import { decrypt } from '../core/crypto.js';
 import { rng } from './engine.js';
-import { tradingForAccount, requireTradingFor, isExtraAlpaca } from './alpaca/connections.js';
-import { EXT_IDS, withExt } from './ext/brokers.js';
-import { checkOrder, logOrder } from './risk.js';
-import { breaker, chaos, isOutage, shedding } from './reliability.js';
+import { tradingForAccount, requireTradingFor, isExtraAlpaca } from '../alpaca/connections.js';
+import { EXT_IDS, withExt } from '../ext/brokers.js';
+import { checkOrder, logOrder } from '../risk.js';
+import { breaker, chaos, isOutage, shedding } from '../core/reliability.js';
 import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
-import { tradingSession } from './market-calendar.js';
+import { tradingSession } from '../market-calendar.js';
 
 // Every account a user can trade: the paper simulator, Alpaca, and the other brokerages.
 // Account ids: the paper account, the primary Alpaca connection, extra Alpaca accounts
@@ -220,10 +220,10 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   sessionCheck({ ...order, symbol });
   if (account === 'smart') return smartOrder(userId, { ...order, symbol, side }, source);
   // Values investing: no trading on Shabbos and Yom Tov for users who turned it on (every source).
-  const holy = await (await import('./values.js')).shabbosBlock(userId);
+  const holy = await (await import('../values.js')).shabbosBlock(userId);
   if (holy) throw Object.assign(new Error(`${holy.name}: trading is paused until ${new Date(holy.until).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' })} New York time (Settings → Values investing).`), { status: 423, shabbos: true });
   // Tax-saving autopilot: no buying back a stock harvested in the last 31 days (a wash sale).
-  const wash = order.allowWashSale ? null : await (await import('./taxpilot.js')).washBlock(userId, account, symbol, side);
+  const wash = order.allowWashSale ? null : await (await import('../taxpilot.js')).washBlock(userId, account, symbol, side);
   if (wash) throw Object.assign(new Error(`${symbol} was sold for a tax loss recently. Buying it back before ${new Date(wash).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} would be a wash sale and cancel the tax saving. Remove the guard under Taxes → Autopilot to buy anyway.`), { status: 409, washSale: true });
   // Guardrails first (account lock, limits, speed bumps, daily loss stop, kill switch), for every source.
   const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n }, source, riskDeps(userId));
@@ -250,7 +250,7 @@ const D_ENABLED = () => !!(process.env.ALPACA_KEY_ID && process.env.ALPACA_SECRE
 
 // Smart routing: try brokerages in score order; buys fail over to the next one on an outage.
 async function smartOrder(userId, order, source) {
-  const { accountsFor } = await import('./ext/routes.js');
+  const { accountsFor } = await import('../ext/routes.js');
   const accounts = await accountsFor(userId), holdings = {};
   if (order.side === 'sell') for (const a of accounts.filter(x => x.connected && x.id !== 'paper')) holdings[a.id] = (await accountSummary(userId, a.id).catch(() => ({ positions: [] }))).positions.find(p => p.symbol === order.symbol)?.qty || 0;
   const plan = await routePlan(userId, order.symbol, order.side, { accounts, holdings });
@@ -370,7 +370,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
       const held = +(await t.position(symbol).then(p => p.qty, () => 0)) || 0, want = q > 0 ? q : (lim ? limQty : n / (await lastPrice(symbol, userId)));
       if (want > Math.max(0, held) + 1e-9 && !(await marginOn(userId, account))) throw needMargin();
     }
-    await (await import('./alpaca/trading.js')).sellCheck(t, body, { allowShort: !!order.allowShort });
+    await (await import('../alpaca/trading.js')).sellCheck(t, body, { allowShort: !!order.allowShort });
     const o = await t.placeOrder(body);
     await intent(o.id, account);
     if (t.type === 'broker') await recordCommission(userId, o, +order.expectedPrice || 0).catch(() => {});

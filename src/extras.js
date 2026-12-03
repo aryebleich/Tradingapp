@@ -40,7 +40,7 @@ const need = k => async (req, res, next) => ((await extrasFor(req.user.id))[k] ?
 
 // ---------- data ----------
 const acctId = a => (a === 'paper' || a === 'alpaca' || /^alpaca:\d{1,3}$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
-const summary = async (userId, account) => (await import('./brokers.js')).accountSummary(userId, account);
+const summary = async (userId, account) => (await import('./trading/brokers.js')).accountSummary(userId, account);
 const fillsOf = (userId, account) => all('SELECT symbol, side, qty, price, at FROM fills WHERE user_id = ? AND account = ? ORDER BY at', userId, account);
 async function daily(symbol, days, userId) {
   const { dailyBars } = await import('./scripts.js');
@@ -292,7 +292,7 @@ export async function runStatements(t = now()) {
 // ---------- Family accounts ----------
 export async function familyFor(userId) {
   const kids = await all('SELECT * FROM family_members WHERE user_id = ? ORDER BY id', userId), out = [];
-  const { lastPrice } = await import('./brokers.js');
+  const { lastPrice } = await import('./trading/brokers.js');
   for (const k of kids) {
     const lots = await all('SELECT symbol, SUM(qty) qty, SUM(qty * price) cost FROM family_ledger WHERE member_id = ? GROUP BY symbol', k.id);
     let value = 0, cost = 0;
@@ -308,7 +308,7 @@ export async function runFamily(t = now()) {
     if (!isCryptoSymbol(k.symbol) && !stockSession(t)) continue; // stocks and funds: during the session
     await run('UPDATE family_members SET next_at = ? WHERE id = ?', t + k.every_days * DAY, k.id); // claimed first: never twice
     try {
-      const { placeOrder } = await import('./brokers.js');
+      const { placeOrder } = await import('./trading/brokers.js');
       const r = await placeOrder(k.user_id, k.account, { symbol: k.symbol, side: 'buy', notional: k.amount }, 'family');
       const price = +r.price || +r.fillPrice || 0, qty = +r.qty || (price ? k.amount / price : 0);
       if (qty > 0 && price > 0) await run('INSERT INTO family_ledger (member_id, user_id, symbol, qty, price, at) VALUES (?,?,?,?,?,?)', k.id, k.user_id, k.symbol, qty, price, t);

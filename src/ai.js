@@ -1,7 +1,7 @@
 // Plain-English strategy builder. Uses the AI model when one is set up (free or Claude), otherwise a
 // keyword parser that understands the common setups.
 import { jsonCall, llmEnabled, provider } from './llm.js';
-import { compile } from './engine.js';
+import { compile } from './trading/engine.js';
 
 const DSL_HELP = `Rules are one condition per line: <operand> <op> <operand>.
 Ops: >, <, >=, <=, crosses_above, crosses_below. Entry lines are ANDed; exit lines are ORed.

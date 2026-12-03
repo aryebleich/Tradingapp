@@ -1,8 +1,8 @@
-// Futures research (src/instruments.js): contract months, equity-index expiries (third Friday) and
+// Futures research (src/trading/instruments.js): contract months, equity-index expiries (third Friday) and
 // roll dates, and the list of brokerages that offer futures (Alpaca does not).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rollCalendar, FUTURES_BROKERS, CYCLES, FUTURES } from '../src/instruments.js';
+import { rollCalendar, FUTURES_BROKERS, CYCLES, FUTURES } from '../src/trading/instruments.js';
 
 test('index contracts: third-Friday expiry, roll 8 days before; past expiries are skipped', () => {
   const r = rollCalendar('ES', new Date('2026-11-22T12:00:00Z'));

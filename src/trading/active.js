@@ -2,15 +2,15 @@
 // the market session, the account's buying power and today's change, the pattern-day-trader status
 // (the broker's own day-trade count on Alpaca), open positions with their P/L, today's biggest movers
 // and the automatic engines running on the account. It reuses what exists: accountSummary, the
-// screener movers, the PDT rule (src/pdt.js), AI intraday and AI morning picks.
+// screener movers, the PDT rule (src/trading/pdt.js), AI intraday and AI morning picks.
 import express from 'express';
-import { requireUser } from './auth.js';
+import { requireUser } from '../auth.js';
 import { accountSummary, ACCOUNT_IDS } from './brokers.js';
-import { getSetting } from './settings.js';
-import { killed } from './risk.js';
-import * as D from './alpaca/data.js';
-import { nyTime, stockSession } from './time.js';
-import { isTradingDay } from './market-calendar.js';
+import { getSetting } from '../settings.js';
+import { killed } from '../risk.js';
+import * as D from '../alpaca/data.js';
+import { nyTime, stockSession } from '../time.js';
+import { isTradingDay } from '../market-calendar.js';
 import { pdtAllowed, PDT_EQUITY, PDT_MAX } from './pdt.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
@@ -46,7 +46,7 @@ async function movers() {
 export async function desk(userId, account) {
   const t = Date.now(), n = nyTime(t), sum = await accountSummary(userId, account);
   let broker = null;
-  if (/^alpaca/.test(account)) { try { const { requireTradingFor } = await import('./alpaca/connections.js'); const a = await (await requireTradingFor(userId, account)).account(); broker = { dayTrades: +a.daytrade_count, margin: +a.multiplier > 1, dayBuyingPower: +a.daytrading_buying_power }; } catch { broker = null; } }
+  if (/^alpaca/.test(account)) { try { const { requireTradingFor } = await import('../alpaca/connections.js'); const a = await (await requireTradingFor(userId, account)).account(); broker = { dayTrades: +a.daytrade_count, margin: +a.multiplier > 1, dayBuyingPower: +a.daytrading_buying_power }; } catch { broker = null; } }
   const positions = (sum.positions || []).map(p => ({ symbol: p.symbol, qty: p.qty, price: r2(p.price), value: r2(p.value), pnl: r2(p.pnl), pnlPct: p.avgPrice ? r2((p.price / p.avgPrice - 1) * 100 * Math.sign(p.qty)) : null })).sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   const intr = (await getSetting(userId, 'intraday', {})) || {}, np = (await getSetting(userId, 'newspicks', {})) || {};
   return {

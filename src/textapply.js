@@ -18,7 +18,7 @@
 // application. Photos are read by the AI only when the owner allows it (Admin → Calls, texts &
 // email → Apply by text), by default with Claude only; otherwise the details are asked by text.
 import { one, run, now, audit } from './db.js';
-import { encrypt, tryDecrypt, randomToken } from './crypto.js';
+import { encrypt, tryDecrypt, randomToken } from './core/crypto.js';
 import { siteGet, siteSet, normalizePhone } from './site.js';
 import * as B from './alpaca/broker.js';
 

@@ -483,7 +483,7 @@ CREATE TABLE IF NOT EXISTS crypto_wallets (
   checked_at INTEGER,
   created_at INTEGER NOT NULL
 );
--- Rules across accounts (src/rules.js): a target mix for several accounts and trades awaiting approval.
+-- Rules across accounts (src/trading/rules.js): a target mix for several accounts and trades awaiting approval.
 CREATE TABLE IF NOT EXISTS rules (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -548,7 +548,7 @@ CREATE TABLE IF NOT EXISTS biz_docs (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS biz_docs_user_kind ON biz_docs(user_id, kind);
--- Groups of the user's Alpaca accounts with their own portfolio view (src/consolidate.js).
+-- Groups of the user's Alpaca accounts with their own portfolio view (src/trading/consolidate.js).
 CREATE TABLE IF NOT EXISTS account_groups (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -557,7 +557,7 @@ CREATE TABLE IF NOT EXISTS account_groups (
   color TEXT,
   created_at INTEGER NOT NULL
 );
--- Equalize accounts (src/equalize.js): the same mix in every chosen account, by hand or each market open.
+-- Equalize accounts (src/trading/equalize.js): the same mix in every chosen account, by hand or each market open.
 CREATE TABLE IF NOT EXISTS equalize (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
   accounts TEXT NOT NULL DEFAULT '[]',
@@ -1071,7 +1071,7 @@ const MIGRATIONS = [
   // Trading tools (src/tradetools): what each AI explainer was asked and answered, redacted, for compliance review.
   'CREATE TABLE IF NOT EXISTS ai_compliance_log (id INTEGER PRIMARY KEY, tool TEXT NOT NULL, user_ref TEXT NOT NULL, prompt TEXT, output TEXT, outcome TEXT NOT NULL, reason TEXT, model TEXT, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS ai_compliance_log_at ON ai_compliance_log (at)',
-  // Live ratio pair bots (src/pairslive.js): each bot and its trade log.
+  // Live ratio pair bots (src/trading/pairslive.js): each bot and its trade log.
   'CREATE TABLE IF NOT EXISTS live_pairs (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, a TEXT NOT NULL, b TEXT NOT NULL, account TEXT NOT NULL, params TEXT NOT NULL, status TEXT NOT NULL, state TEXT, created_at INTEGER NOT NULL, updated_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS live_pair_log (id INTEGER PRIMARY KEY, pair_id INTEGER NOT NULL REFERENCES live_pairs(id) ON DELETE CASCADE, user_id INTEGER NOT NULL, kind TEXT NOT NULL, detail TEXT, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS live_pair_log_pair ON live_pair_log (pair_id, id)',

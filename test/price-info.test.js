@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { priceInfo } from '../src/brokers.js';
+import { priceInfo } from '../src/trading/brokers.js';
 
 test('a brokerage account is valued by the brokerage; paper by the first data source, or says it has none', () => {
   const b = priceInfo('alpaca');

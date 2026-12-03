@@ -18,7 +18,7 @@ import { requireUser, requireAdmin } from './auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
 import { rsiSeries, smaSeries } from './rotation/indicators.js';
 import { emaSeries } from './aibots.js';
-import { session, orderDay } from './desk.js';
+import { session, orderDay } from './trading/desk.js';
 import { nyTime } from './time.js';
 import { evidence } from './ai-evidence.js';
 
@@ -91,7 +91,7 @@ export function signalsFrom(series, { day, max = 100 } = {}) {
 }
 
 async function closesFor(symbols, userId = null) {
-  const { getBars } = await import('./brokers.js'), start = new Date(Date.now() - 11 * 365 * 864e5).toISOString().slice(0, 10), out = {};
+  const { getBars } = await import('./trading/brokers.js'), start = new Date(Date.now() - 11 * 365 * 864e5).toISOString().slice(0, 10), out = {};
   for (const s of symbols) { try { out[s] = (await getBars(s, start, userId)).closes; } catch {} }
   return out;
 }
@@ -126,7 +126,7 @@ const addDays = (iso, n) => { let d = iso; for (let k = 0; k < n;) { d = new Dat
 // During the session: new trades after the first five minutes, then stops, targets and time exits.
 export async function runSignalTrades(t = now(), deps) {
   if (!session(t).open) return 0;
-  deps ||= await import('./brokers.js');
+  deps ||= await import('./trading/brokers.js');
   const mins = nyTime(t).minutes, day = nyTime(t).day;
   let n = 0;
   // Manage open trades.

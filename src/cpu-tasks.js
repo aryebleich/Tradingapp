@@ -1,5 +1,5 @@
 // Whole calculations for the CPU pool (src/cpu.js): one trip to a worker thread instead of several.
-import { backtest, projectAnnual, walkForward, optimize } from './engine.js';
+import { backtest, projectAnnual, walkForward, optimize } from './trading/engine.js';
 
 // POST /api/backtest: the backtest, its curve thinned to about 400 points, the Monte Carlo projection
 // and the walk-forward test (the slowest part of the page).

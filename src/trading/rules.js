@@ -5,11 +5,11 @@
 // aside, whole shares only, buy-only (no selling), skip selling at a gain, smallest trade, and
 // whether to sell holdings outside the plan.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
 import { accountSummary, placeOrder, lastPrice, ACCOUNT_IDS } from './brokers.js';
-import { notifyUser } from './notify-user.js';
-import { nyTime } from './time.js';
+import { notifyUser } from '../notify-user.js';
+import { nyTime } from '../time.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);

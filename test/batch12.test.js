@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { serve } from './client.js';
-import { planRebalance } from '../src/rules.js';
+import { planRebalance } from '../src/trading/rules.js';
 
 let fake;
 before(async () => {
@@ -183,7 +183,7 @@ test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger 
 });
 
 test('add-ons: switches, cap table, K-1s, weekly brief, tax autopilot', async () => {
-  const { capStats } = await import('../src/altlive.js');
+  const { capStats } = await import('../src/trading/altlive.js');
   const { bestLots, openLots, SWAPS } = await import('../src/taxpilot.js');
   // Cap table: 1,000,000 shares before; bought 50,000 more in the A round; ownership after each round.
   const st = capStats({ myShares: 1050000, options: 10000, strike: 0.5, rounds: [{ name: 'Seed', price: 1, sharesAfter: 10e6, myNewShares: 0 }, { name: 'A', price: 3, sharesAfter: 15e6, myNewShares: 50000, preMoney: 30e6, raised: 15e6 }] });

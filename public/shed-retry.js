@@ -1,5 +1,5 @@
 // When the server is overloaded it may refuse an API call with 503 and { shed: true } (never a page,
-// an order or sign-in; src/reliability.js). Such a call is tried again quietly, after the wait the
+// an order or sign-in; src/core/reliability.js). Such a call is tried again quietly, after the wait the
 // server asks for (Retry-After, at most 8 seconds) and a little more each time, up to 3 times. Only
 // then does the caller see an error, marked shed, which the app shows as a small note on the page.
 export const SHED_TEXT = 'This is taking longer than usual. Trying again…';

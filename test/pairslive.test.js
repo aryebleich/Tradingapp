@@ -1,10 +1,10 @@
-// Live ratio pair bots (src/pairslive-math.js, src/pairslive.js): beta and volatility-ratio math,
+// Live ratio pair bots (src/trading/pairslive-math.js, src/trading/pairslive.js): beta and volatility-ratio math,
 // bars, BUY/SELL from a quantity, time zones; entry and exit at the thresholds; a failed or partial
 // second leg; no trading on weekends, holidays or after the close cutoff; the limits and the kill
 // switch; the account picker; paper first and the real-money gate.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import * as M from '../src/pairslive-math.js';
+import * as M from '../src/trading/pairslive-math.js';
 import { nyAt } from '../src/time.js';
 
 const close = (a, b, d = 1e-9) => assert.ok(Math.abs(a - b) <= d, `${a} vs ${b}`);
@@ -67,7 +67,7 @@ test('the intraday backtest charges costs, slippage and the short borrow fee', (
 
 // ---------- the two-leg orders, with fake brokers ----------
 let openPair, closePair, rateOk;
-before(async () => ({ openPair, closePair, rateOk } = await import('../src/pairslive.js')));
+before(async () => ({ openPair, closePair, rateOk } = await import('../src/trading/pairslive.js')));
 const fake = (script = {}) => { const sent = []; return { sent, deps: { summary: async () => ({ buyingPower: script.bp ?? 1e6 }), check: async o => { if (script.check?.[o.symbol]) throw new Error(script.check[o.symbol]); }, place: async o => { sent.push(o); const s = script.place?.[o.symbol + (o.close ? ':close' : '')]; if (s instanceof Error) throw s; return s || { status: 'filled', qty: o.qty }; } } }; };
 
 test('a failed second leg closes the first leg at once', async () => {
@@ -119,15 +119,15 @@ test('the account picker lists only connected accounts; new bots start on Paper;
 });
 
 test('the engine on Paper: opens both legs, closes at the cutoff, and the kill switch blocks it', async () => {
-  const { one, run } = await import('../src/db.js'), E = await import('../src/pairslive.js');
+  const { one, run } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
-  await (await import('../src/shortdesk.js')).setMargin(me.id, 'paper', true);
+  await (await import('../src/trading/shortdesk.js')).setMargin(me.id, 'paper', true);
   const bot = (await u('/pairslive', { a: 'KO', b: 'PEP', dollars: 2000, historyMin: 100, barMin: 5, entryPct: 0.5, exitPct: 0.1, stopPct: 5 })).body;
   assert.equal((await u(`/pairslive/${bot.id}/start`, {})).status, 200);
   // A known history: KO steady, PEP steady, then KO jumps 1% above its fair value.
   const day = '2026-11-24', t = nyAt(day, 11 * 60);
   for (let i = 120; i > 0; i--) { E.addPoint('KO', t - i * 60e3, 60 + Math.sin(i) * 0.02); E.addPoint('PEP', t - i * 60e3, 150 + Math.sin(i) * 0.05); }
-  const P = await import('../src/brokers.js'); const realLast = P.lastPrice;
+  const P = await import('../src/trading/brokers.js'); const realLast = P.lastPrice;
   E.addPoint('KO', t - 1000, 60.6); E.addPoint('PEP', t - 1000, 150);
   let row = await one('SELECT * FROM live_pairs WHERE id = ?', bot.id);
   const r = await E.runPair(row, t);
@@ -153,7 +153,7 @@ test('the engine on Paper: opens both legs, closes at the cutoff, and the kill s
 });
 
 test('risk limits block the opening: the max position and the risk-control order cap', async () => {
-  const { one } = await import('../src/db.js'), E = await import('../src/pairslive.js');
+  const { one } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
   assert.throws(() => E.cleanParams({ dollars: 9000, maxPositionUsd: 5000 }), /over your maximum position/);
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
   const R = await import('../src/risk.js'); await R.saveRisk(me.id, { maxOrderUsd: 100 });
@@ -180,14 +180,14 @@ test('real money: Pro, a connected account, a recent backtest, the paper days, t
 });
 
 test('closing at the cutoff never waits for history', async () => {
-  const { one, run } = await import('../src/db.js'), E = await import('../src/pairslive.js');
+  const { one, run } = await import('../src/db.js'), E = await import('../src/trading/pairslive.js');
   const me = await one("SELECT id FROM users WHERE email = 'lp@example.com'");
   const bot = (await u('/pairslive', { a: 'T', b: 'VZ', dollars: 1000 })).body;
   await run("UPDATE live_pairs SET status = 'running', state = ? WHERE id = ?", JSON.stringify({ pos: 1, qa: 0, qb: 0 }), bot.id); // nothing open: stays idle
   const day = '2026-11-23'; E.addPoint('T', nyAt(day, 955) - 500, 25); E.addPoint('VZ', nyAt(day, 955) - 500, 40);
-  await (await import('../src/shortdesk.js')).setMargin(me.id, 'paper', true);
+  await (await import('../src/trading/shortdesk.js')).setMargin(me.id, 'paper', true);
   // Open by hand on paper, then ask the engine at 15:55 with only one price point each.
-  const P = await import('../src/brokers.js');
+  const P = await import('../src/trading/brokers.js');
   await P.placeOrder(me.id, 'paper', { symbol: 'T', side: 'buy', qty: 10 }, 'test'); await P.placeOrder(me.id, 'paper', { symbol: 'VZ', side: 'sell', qty: 6, allowShort: true }, 'test');
   await run('UPDATE live_pairs SET state = ? WHERE id = ?', JSON.stringify({ pos: 1, qa: 10, qb: -6, ea: 25, eb: 40, openedAt: nyAt(day, 600) }), bot.id);
   const r = await E.runPair(await one('SELECT * FROM live_pairs WHERE id = ?', bot.id), nyAt(day, 955));

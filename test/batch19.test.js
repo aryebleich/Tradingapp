@@ -2,8 +2,8 @@
 // for several accounts, and Equalize accounts.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { dedupe, totals, combineHistories } from '../src/consolidate.js';
-import { planEqualize, planPositions } from '../src/equalize.js';
+import { dedupe, totals, combineHistories } from '../src/trading/consolidate.js';
+import { planEqualize, planPositions } from '../src/trading/equalize.js';
 
 const acct = (id, number, equity, positions, extra = {}) => ({ id, label: id, role: 'sub', live: true, number, equity, cash: equity - positions.reduce((s, p) => s + p.value, 0), lastEquity: equity, positions, ...extra });
 const P = (symbol, qty, price) => ({ symbol, qty, value: qty * price, price, pnl: 0 });

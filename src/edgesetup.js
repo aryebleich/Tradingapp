@@ -8,7 +8,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hmac } from './crypto.js';
+import { hmac } from './core/crypto.js';
 import { siteGet, siteSet, saveEnv } from './site.js';
 
 export const SCRIPT = 'brightfolio-edge';

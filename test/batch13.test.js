@@ -62,7 +62,7 @@ test('market data sources: fastest first, the owner\'s order, race, and Admin â†
 });
 
 test('trading desk: session with holidays and early closes, costs, holdings and sells that match the account', async () => {
-  const D = await import('../src/desk.js');
+  const D = await import('../src/trading/desk.js');
   assert.equal(D.session(Date.parse('2026-11-02T15:00:00Z')).open, true);
   assert.equal(D.session(Date.parse('2026-11-26T15:00:00Z')).holiday, true);
   assert.equal(new Date(D.session(Date.parse('2026-11-27T15:00:00Z')).nextClose).toISOString(), '2026-11-27T18:00:00.000Z');
@@ -82,7 +82,7 @@ test('trading desk: session with holidays and early closes, costs, holdings and 
 });
 
 test('paper orders: limit, stop and stop-limit wait for their price; sells never exceed holdings', async () => {
-  const P = await import('../src/paperorders.js');
+  const P = await import('../src/trading/paperorders.js');
   const o = { side: 'buy', type: 'limit', limit_price: 100 };
   assert.equal(P.evaluate(o, 101), null); assert.equal(P.evaluate(o, 99.5), 'fill');
   assert.equal(P.evaluate({ side: 'sell', type: 'stop', stop_price: 90 }, 89), 'fill');
@@ -135,7 +135,7 @@ test('fundamentals from SEC filings: profile, size classes, blue chips, growth a
 });
 
 test('futures, mutual funds and savings; rates and a local mortgage view', async () => {
-  const I = await import('../src/instruments.js');
+  const I = await import('../src/trading/instruments.js');
   const m = I.contractMath('ES', 5000);
   assert.equal(m.notional, 250000); assert.equal(m.tickValue, 12.5); assert.equal(m.margin, 20000);
   assert.equal(I.mortgageMonthly(500000, 20, 6, 30), 2398.2);
@@ -244,7 +244,7 @@ test('business inbox: texts from strangers, inbound email, replies; keypad ticke
 });
 
 test('a paper Day order placed after the close stays for the next session', async () => {
-  const { orderDay } = await import('../src/desk.js');
+  const { orderDay } = await import('../src/trading/desk.js');
   const { nyAt } = await import('../src/time.js');
   assert.equal(orderDay(nyAt('2026-11-02', 600)), '2026-11-02'); // Monday 10 AM
   assert.equal(orderDay(nyAt('2026-11-02', 1000)), '2026-11-03'); // Monday after the close

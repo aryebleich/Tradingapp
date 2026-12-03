@@ -13,13 +13,13 @@ import express from 'express';
 import { requireUser } from './auth.js';
 import { get, secData, secCached, companyFacts as secCompanyFacts, companySubmissions as secSubmissions } from './institutions.js';
 import { tickerCiks, UNIVERSE } from './fundamentals.js';
-import { getBars, lastPrice } from './brokers.js';
+import { getBars, lastPrice } from './trading/brokers.js';
 import * as D from './alpaca/data.js';
 import { eventsEnabled, earnings as fhEarnings } from './events.js';
 import { getSetting, setSetting } from './settings.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { dbCached, readDbCache } from './memo.js';
-import { jobAllowed } from './reliability.js';
+import { jobAllowed } from './core/reliability.js';
 import { evidence } from './ai-evidence.js';
 
 const DAY = 864e5;

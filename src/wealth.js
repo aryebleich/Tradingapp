@@ -7,8 +7,8 @@
 import express from 'express';
 import { all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
-import { getBars, accountSummary, placeOrder, ACCOUNT_IDS } from './brokers.js';
-import { isPaid } from './fees.js';
+import { getBars, accountSummary, placeOrder, ACCOUNT_IDS } from './trading/brokers.js';
+import { isPaid } from './trading/fees.js';
 import { getSetting, setSetting } from './settings.js';
 import { get, secData, secWww, secCached, companyFacts, companySubmissions } from './institutions.js';
 import { tradingForAccount } from './alpaca/connections.js';

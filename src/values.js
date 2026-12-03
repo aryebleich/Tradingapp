@@ -5,7 +5,7 @@
 import express from 'express';
 import { audit, one } from './db.js';
 import { requireUser, requireAdmin } from './auth.js';
-import { accountSummary, ACCOUNT_IDS } from './brokers.js';
+import { accountSummary, ACCOUNT_IDS } from './trading/brokers.js';
 import { getSetting, setSetting } from './settings.js';
 import { siteGet, siteSet } from './site.js';
 import { CITIES, shabbosAt, upcoming } from './zmanim.js';

@@ -5,7 +5,7 @@
 import { jsonCall, llmEnabled } from './llm.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
-import { accountSummary } from './brokers.js';
+import { accountSummary } from './trading/brokers.js';
 
 export const aiEnabled = llmEnabled;
 

@@ -4,19 +4,19 @@
 // pulled from the bank by ACH on an Alpaca brokerage account), shared with the community and
 // followed by others, who can keep receiving the creator's updates.
 import express from 'express';
-import { publicName } from './crypto.js';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser, rateLimit } from './auth.js';
+import { publicName } from '../core/crypto.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser, rateLimit } from '../auth.js';
 import { getBars, placeOrder, lastPrice } from './brokers.js';
 import { compile } from './engine.js';
 import { select, isRebalanceDay } from './baskets-math.js';
-import { cpu } from './cpu.js';
-import { symbolsOf, UNIVERSES } from './scanner.js';
-import { nyTime, stockSession } from './time.js';
+import { cpu } from '../cpu.js';
+import { symbolsOf, UNIVERSES } from '../scanner.js';
+import { nyTime, stockSession } from '../time.js';
 import { isPaid } from './fees.js';
-import { killed } from './risk.js';
-import { notifyUser } from './notify-user.js';
-import * as B from './alpaca/broker.js';
+import { killed } from '../risk.js';
+import { notifyUser } from '../notify-user.js';
+import * as B from '../alpaca/broker.js';
 
 export const RANKS = { momentum12m: '12-month momentum', momentum6m: '6-month momentum', momentum3m: '3-month momentum', lowvol: 'Lowest volatility', rsi_low: 'Most oversold (RSI)', none: 'No ranking (all that pass)' };
 export const WEIGHTS = { equal: 'Equal weight', invvol: 'Inverse volatility (risk parity)', rank: 'By rank (top gets most)', manual: 'Fixed weights you set' };
@@ -45,7 +45,7 @@ async function loadCloses(userId, symbols, years) {
 }
 
 // Backtest: rebalances on schedule using only data known on that day, holds between rebalances,
-// charges 0.05% of each trade, compares with SPY. The math runs in the CPU pool (src/baskets-math.js).
+// charges 0.05% of each trade, compares with SPY. The math runs in the CPU pool (src/trading/baskets-math.js).
 export async function backtestBasket(userId, spec, years = 6) {
   const syms = symbolsOf(spec.universe);
   const raw = await loadCloses(userId, [...new Set([...syms, 'SPY'])], years + 1);

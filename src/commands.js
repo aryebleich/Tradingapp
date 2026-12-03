@@ -1,9 +1,9 @@
 // Text/voice command interpreter shared by SMS and the phone hotline.
 import { one, all, run, now } from './db.js';
-import { verifySecret } from './crypto.js';
-import { accountSummary, placeOrder, lastPrice } from './brokers.js';
+import { verifySecret } from './core/crypto.js';
+import { accountSummary, placeOrder, lastPrice } from './trading/brokers.js';
 import { nextRunAfter } from './scheduler.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { performance, earnings, chartText, earningsText } from './events.js';
 
 export const HELP = `Brightolio by text (every plan):
@@ -134,7 +134,7 @@ export async function handleCommand(user, text, { pinVerified = false } = {}) {
       return list.length ? 'Your alerts:\n' + list.map(a => `${a.symbol} ${a.op} ${money(a.price)}`).join('\n') : 'No alerts yet. Text ALERT AAPL 250 to add one.';
     }
     case 'PLAN': {
-      const { PLANS } = await import('./fees.js'), { config } = await import('./billing/credits.js');
+      const { PLANS } = await import('./trading/fees.js'), { config } = await import('./billing/credits.js');
       const plan = isPaid(user) ? user.plan : 'free', p = PLANS[plan] || PLANS.free;
       const st = await one('SELECT monthly_left + bought AS left FROM credit_state WHERE user_id = ?', user.id).catch(() => null);
       return `Your plan: ${p.name}.\nBy text: prices, charts, earnings, news, company info, watchlist, alerts and your own trades${plan === 'free' ? '' : ', plus recurring buys, bots and questions in your own words'}.\nEach reply uses 1 credit (${config().monthly[plan] ?? 0} a month on ${p.name}${st?.left != null ? `; ${st.left} left now` : ''}).${plan === 'free' ? '\nUpgrade in the app under Plans & billing.' : ''}`;

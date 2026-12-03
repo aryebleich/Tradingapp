@@ -17,11 +17,11 @@ import express from 'express';
 import { one, audit } from './db.js';
 import { requireUser, confirmsIdentity } from './auth.js';
 import { getSetting, setSetting } from './settings.js';
-import { getBars, lastPrice, accountSummary, listOrders, placeOrder } from './brokers.js';
+import { getBars, lastPrice, accountSummary, listOrders, placeOrder } from './trading/brokers.js';
 import { tradingFor } from './alpaca/connections.js';
 import { isOptionSymbol, isCryptoSymbol } from './alpaca/trading.js';
-import { quoteAt } from './execution.js';
-import { session } from './desk.js';
+import { quoteAt } from './trading/execution.js';
+import { session } from './trading/desk.js';
 import * as DS from './datasources.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
@@ -75,7 +75,7 @@ export async function placePaper(user, input, ip) {
     return { destination: dest.name, id: r.id, symbol: r.symbol, status: r.status, filledQty: +r.filled_qty || 0, avgPrice: +r.filled_avg_price || null };
   }
   if (o.type !== 'market') {
-    const { place } = await import('./paperorders.js');
+    const { place } = await import('./trading/paperorders.js');
     const r = await place(user.id, { symbol: o.symbol, side: o.side, type: o.type, qty: o.qty, limit_price: o.limit_price, stop_price: o.stop_price, time_in_force: o.time_in_force });
     await audit(user.id, 'paper_order', { id: r.id, type: r.type, status: r.status, source: 'ai' }, ip);
     return { destination: dest.name, id: r.id, symbol: r.symbol, status: r.status === 'filled' ? 'filled' : 'open (waiting for its price)', filledQty: r.status === 'filled' ? r.qty : 0, avgPrice: r.fillPrice || null };

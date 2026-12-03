@@ -142,7 +142,7 @@ test('the reply shows the model that failed, and a long wait sends nothing secre
 });
 
 test('the chat stream is never shed under load (the admin chat is a critical path)', async () => {
-  const rel = await import('../src/reliability.js');
+  const rel = await import('../src/core/reliability.js');
   assert.equal(rel.classify('/api/admin/aichat/conversations/x/messages'), 'critical');
   assert.equal(rel.classify('/api/admin/ai/diagnose'), 'critical');
 });

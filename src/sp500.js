@@ -2,10 +2,10 @@
 // investing plan resampled from real history, and automatic monthly buys of an index fund.
 import express from 'express';
 import { all, run, now } from './db.js';
-import { getBars, ACCOUNT_IDS } from './brokers.js';
-import { metrics, rng } from './engine.js';
+import { getBars, ACCOUNT_IDS } from './trading/brokers.js';
+import { metrics, rng } from './trading/engine.js';
 import { requireUser } from './auth.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { nextRunAfter } from './scheduler.js';
 
 // Funds that track the S&P 500, with their yearly costs (expense ratios).

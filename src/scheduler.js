@@ -1,19 +1,19 @@
 // Background jobs: scheduled orders, auto-trading bots, price alerts, equity snapshots, monthly fees.
 import { one, all, run, now } from './db.js';
 import { nyTime, nextNyRun, extendedSession, stockSession, nextOpenAt, nextCloseAt } from './time.js';
-import { DEFAULT_GRACE_MIN, CLS_CUTOFF_BEFORE_CLOSE_MIN, OPG_CUTOFF_BEFORE_OPEN_MIN } from './schedule-plan.js';
+import { DEFAULT_GRACE_MIN, CLS_CUTOFF_BEFORE_CLOSE_MIN, OPG_CUTOFF_BEFORE_OPEN_MIN } from './trading/schedule-plan.js';
 import { runExtraJobs } from './jobs.js';
 import { shabbosBlock } from './values.js';
-import { placeOrder, getBars, lastPrice, snapshotEquity, accountSummary, syncAlpacaFills } from './brokers.js';
-import { latestSignal } from './engine.js';
+import { placeOrder, getBars, lastPrice, snapshotEquity, accountSummary, syncAlpacaFills } from './trading/brokers.js';
+import { latestSignal } from './trading/engine.js';
 import { sendSms, sendEmail } from './notify.js';
 import { notifyUser } from './notify-user.js';
-import { assessFee, isPaid } from './fees.js';
+import { assessFee, isPaid } from './trading/fees.js';
 import { tradingFor } from './alpaca/connections.js';
 import { getAccount, brokerEnabled, FINAL_STATUSES } from './alpaca/broker.js';
 import { applyStatus } from './alpaca/kyc.js';
 import { runAuto, checkStops, recordDaily } from './rotation/runner.js';
-import { runPairBots } from './pairs.js';
+import { runPairBots } from './trading/pairs.js';
 import { isTradingDay, sessionOf } from './market-calendar.js';
 import { performanceFeeAllowed } from './legal-gates.js';
 
@@ -256,7 +256,7 @@ export async function runDueJobs(t = now()) {
   // Library strategies: automatic rebalances (checked every 5 minutes in the session on trading days;
   // each runs once a day after its time), trailing stops, and the after-close record for Reality Check.
   if (trading && n.minutes >= 570 && n.minutes <= 975 && t - lastAuto >= 5 * 60e3) { lastAuto = t; out.strategies = await runAuto(t, claimOnce).catch(e => (console.error('strategies', e), 0)); }
-  out.playbooks = await (await import('./playbooks.js')).runPlaybooks(t, claimOnce).catch(e => (console.error('playbooks', e), 0));
+  out.playbooks = await (await import('./trading/playbooks.js')).runPlaybooks(t, claimOnce).catch(e => (console.error('playbooks', e), 0));
   out.pairs = await runPairBots(t, claimOnce).catch(e => (console.error('pairs', e), 0));
   if (marketOpen(t) && t - lastStops > 5 * 60e3) { lastStops = t; await checkStops(t).catch(e => console.error('strategy stops', e)); }
   if (n.minutes >= 975 && trading && await claimOnce('strategydays:' + n.day)) await recordDaily(t).catch(e => console.error('strategy days', e));

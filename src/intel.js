@@ -57,7 +57,7 @@ async function optionsFlow(user, symbol) {
   if (!D.dataEnabled()) throw bad('Options flow needs the Alpaca market-data connection (Admin → Market data).', 503);
   const ttl = { realtime: 30e3, delayed: 15 * 60e3, eod: 6 * 3600e3 }[lim.optionsFlow], key = symbol + ':' + lim.optionsFlow, hit = flowCache.get(key);
   if (hit && Date.now() - hit.at < ttl) return hit.v;
-  const { lastPrice } = await import('./brokers.js');
+  const { lastPrice } = await import('./trading/brokers.js');
   const [chain, spot] = await Promise.all([D.optionChain(symbol), lastPrice(symbol, user.id).catch(() => null)]);
   const rows = unusual(chain.contracts, spot), calls = rows.filter(r => r.type === 'call').reduce((a, r) => a + r.premium, 0), puts = rows.filter(r => r.type === 'put').reduce((a, r) => a + r.premium, 0);
   const v = { symbol, spot, at: Date.now(), freshness: lim.optionsFlow, rows, callPremium: calls, putPremium: puts, lean: calls > puts * 1.5 ? 'Bullish (more call premium)' : puts > calls * 1.5 ? 'Bearish (more put premium)' : 'Mixed' };

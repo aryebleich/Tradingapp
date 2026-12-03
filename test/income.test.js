@@ -33,7 +33,7 @@ test('routes answer for an empty practice account', async () => {
 });
 
 test('active desk: the session and the day-trade status', async () => {
-  const { sessionState, pdtStatus } = await import('../src/active.js');
+  const { sessionState, pdtStatus } = await import('../src/trading/active.js');
   assert.equal(sessionState({ minutes: 600 }, true).state, 'open'); assert.equal(sessionState({ minutes: 600 }, true).minutesToClose, 360);
   assert.equal(sessionState({ minutes: 500 }, true).state, 'pre'); assert.equal(sessionState({ minutes: 1000 }, true).state, 'after');
   assert.equal(sessionState({ minutes: 600 }, false).state, 'closed');

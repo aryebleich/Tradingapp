@@ -8,10 +8,10 @@
 //   half-life     how many days the spread takes to close half its gap (Ornstein-Uhlenbeck)
 // The backtest re-fits the hedge ratio every 21 days on past data only (no look-ahead).
 import express from 'express';
-import { one, all, run, now } from './db.js';
+import { one, all, run, now } from '../db.js';
 import { getBars, placeOrder, lastPrice, validSymbol, ACCOUNT_IDS } from './brokers.js';
 import { metrics } from './engine.js';
-import { requireUser } from './auth.js';
+import { requireUser } from '../auth.js';
 import { isPaid } from './fees.js';
 
 export const POPULAR = [
@@ -152,7 +152,7 @@ export async function runPairBots(t, claim) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit', weekday: 'short' }).formatToParts(new Date(t)).map(x => [x.type, x.value]));
   const mins = (+p.hour % 24) * 60 + +p.minute;
   if (['Sat', 'Sun'].includes(p.weekday) || mins < 945 || mins > 960) return 0;
-  if (!(await import('./market-calendar.js')).isTradingDay(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t)))) return 0; // holidays
+  if (!(await import('../market-calendar.js')).isTradingDay(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(t)))) return 0; // holidays
   let n = 0;
   for (const bot of await all("SELECT * FROM pair_bots WHERE active = 1")) {
     if (!await claim(`pair:${bot.id}:${today()}`)) continue;

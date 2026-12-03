@@ -3,12 +3,12 @@
 // - At SHED_AT (85%) non-essential work (analytics, charts data, backtests, AI, background scans)
 //   is refused with 503 + Retry-After so order entry, risk controls and sign-in keep working.
 // - Each broker gets a circuit breaker: after repeated failures it opens for a cool-down and
-//   automated orders wait in the order queue (src/orderqueue.js) instead of hammering it.
+//   automated orders wait in the order queue (src/trading/orderqueue.js) instead of hammering it.
 // - /metrics exposes the numbers in Prometheus format for the Kubernetes autoscaler, and
 //   recommendedReplicas() scales ahead of known busy moments (open, close, macro events, VIX spikes).
 import { monitorEventLoopDelay } from 'node:perf_hooks';
 import v8 from 'node:v8';
-import { nyTime } from './time.js';
+import { nyTime } from '../time.js';
 
 // Limits (settings, .env.example). The heap limit is V8's real one (heap_size_limit, which follows
 // --max-old-space-size; the Oracle image sets 1536 MB for its 2 GB container), not a fixed number:

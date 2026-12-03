@@ -1,7 +1,7 @@
 // A user's copy of a library strategy: walkdown with live data, placing the orders (by hand or
 // automatically each trading day), trailing stops, and the daily model return that Reality Check uses.
 import { one, all, run, now } from '../db.js';
-import { placeOrder, accountSummary, lastPrice, validSymbol } from '../brokers.js';
+import { placeOrder, accountSummary, lastPrice, validSymbol } from '../trading/brokers.js';
 import { TEMPLATES, template } from './templates.js';
 import { isDesign, materialize, missingSlots } from './blueprints.js';
 import { Market, decide, tickersOf, sizeOrders, stopsFor, isRebalanceDay, keyOf } from './engine.js';
@@ -11,7 +11,7 @@ import { sendSms, sendEmail } from '../notify.js';
 import { notifyUser as notifyAccount } from '../notify-user.js';
 import { realCopyAllowed } from '../legal-gates.js';
 
-export { ACCOUNT_IDS as ACCOUNTS } from '../brokers.js';
+export { ACCOUNT_IDS as ACCOUNTS } from '../trading/brokers.js';
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const J = s => { try { return JSON.parse(s || 'null'); } catch { return null; } };
 
@@ -193,7 +193,7 @@ export { nyNow };
 export async function runAuto(t = now(), claim) {
   const n = nyNow(t);
   if (n.weekend) return 0;
-  // Playbooks have their own run before the close (src/playbooks.js runPlaybooks).
+  // Playbooks have their own run before the close (src/trading/playbooks.js runPlaybooks).
   const rows = (await all("SELECT * FROM user_strategies WHERE mode IN ('auto', 'approve') AND COALESCE(template_id, '') != 'playbook'")).map(parse);
   let ran = 0;
   for (const s of rows) {

@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { requireUser, requireAdmin, confirmsIdentity, rateLimit } from './auth.js';
 import { audit, all, one, db, dbFile, dbKind, persistentDisk, dbHealth } from './db.js';
-import { verifyTotp, tryDecrypt } from './crypto.js';
+import { verifyTotp, tryDecrypt } from './core/crypto.js';
 import { ENV_GROUPS } from './site.js';
 import { backupStatus, backupNow, backupDir, listBackups } from './backup.js';
 import { maintenance, setMaintenance } from './maintenance.js';

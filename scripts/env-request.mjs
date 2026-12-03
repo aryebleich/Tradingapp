@@ -5,7 +5,7 @@
 //   docker compose exec -T app node scripts/env-request.mjs   (deploy/vm/update.sh)
 import fs from 'node:fs';
 import path from 'node:path';
-import { tryDecrypt } from '../src/crypto.js';
+import { tryDecrypt } from '../src/core/crypto.js';
 
 const dir = process.env.DB_FILE ? path.dirname(process.env.DB_FILE) : '/app/data';
 const f = path.join(dir, '.env-request');

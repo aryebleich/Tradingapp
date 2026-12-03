@@ -33,7 +33,7 @@ await new Promise(r => fake.listen(0, '127.0.0.1', r));
 const F = `http://127.0.0.1:${fake.address().port}`;
 Object.assign(process.env, { STOCKTWITS_URL: F + '/st', SEC_DATA_URL: F + '/sec-data', SEC_WWW_URL: F + '/sec-www', PLAID_CLIENT_ID: 'pc', PLAID_SECRET: 'ps', PLAID_BASE_URL: F + '/plaid' });
 const { serve } = await import('./client.js');
-const { payoff, buildTemplate, incomeCandidates, bs } = await import('../src/options.js');
+const { payoff, buildTemplate, incomeCandidates, bs } = await import('../src/trading/options.js');
 const { scoreText } = await import('../src/sentiment.js');
 const { plan, tickerFor } = await import('../src/roundup.js');
 const { roundTrips, twr, execution } = await import('../src/insights.js');

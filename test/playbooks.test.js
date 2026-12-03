@@ -12,7 +12,7 @@ Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock
 const { app } = await import('../server.js');
 const { one, all, run } = await import('../src/db.js');
 const C = await import('../src/rotation/playbook-core.js');
-const PB = await import('../src/playbooks.js');
+const PB = await import('../src/trading/playbooks.js');
 const T = await import('../src/time.js');
 const { stepUpSessions } = await import('../src/security.js');
 

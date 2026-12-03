@@ -1,5 +1,5 @@
 // Live ratio pair bots (Automate → Pairs & stat arb → Live ratio): the second signal model of the
-// pairs engine, intraday, on live data. The first model ("Statistical (OLS z-score)", src/pairs.js)
+// pairs engine, intraday, on live data. The first model ("Statistical (OLS z-score)", src/trading/pairs.js)
 // trades daily bars once a day; this one recalculates every few minutes during regular hours.
 //
 // Data: on start, a window of 1-minute history; then live quotes (midpoint = (bid + ask) / 2) from
@@ -12,15 +12,15 @@
 // paper results, the password, the step-up check and a clear confirm.
 // Experimental and educational: not proven profitable, not investment advice.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser, confirmsIdentity } from './auth.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser, confirmsIdentity } from '../auth.js';
 import { placeOrder, lastPrice, accountSummary, ACCOUNT_IDS, isAlpaca, isExt, validSymbol, riskDeps } from './brokers.js';
-import { checkOrder, killed } from './risk.js';
+import { checkOrder, killed } from '../risk.js';
 import { isPaid } from './fees.js';
-import { stepUpGuard } from './security.js';
-import { notifyUser } from './notify-user.js';
+import { stepUpGuard } from '../security.js';
+import { notifyUser } from '../notify-user.js';
 import { pdtAllowed } from './pdt.js';
-import * as D from './alpaca/data.js';
+import * as D from '../alpaca/data.js';
 import * as M from './pairslive-math.js';
 
 const bad = (m, s = 400, extra = {}) => Object.assign(new Error(m), { status: s, ...extra });
@@ -56,7 +56,7 @@ async function follow(symbols) {
   if (key === watched) return; watched = key; unwatch?.(); unwatch = null;
   if (!symbols.length) return;
   try {
-    const S = await import('./alpaca/stream.js');
+    const S = await import('../alpaca/stream.js');
     if (S.streamEnabled()) unwatch = S.watch(symbols, u => { if (u.bid > 0 && u.ask > 0) addPoint(u.symbol, Date.parse(u.time) || Date.now(), (u.bid + u.ask) / 2); });
   } catch { unwatch = null; }
 }
@@ -90,13 +90,13 @@ export async function shortability(userId, account, symbols) {
   if (!(await marginOn(userId, account).catch(() => false))) problems.push('Short selling needs margin: switch it on for this account in Trading tools → Margin center (a brokerage account also needs the brokerage\'s approval).');
   if (isAlpaca(account)) {
     try {
-      const { requireTradingFor } = await import('./alpaca/connections.js'), t = await requireTradingFor(userId, account);
+      const { requireTradingFor } = await import('../alpaca/connections.js'), t = await requireTradingFor(userId, account);
       const a = await t.account(); if (a && a.shorting_enabled === false) problems.push('Shorting is not enabled on this Alpaca account.');
       for (const s of symbols) { const x = await t.asset(s).catch(() => null); if (!x) problems.push(`${s}: Alpaca does not list this symbol.`); else { if (!x.tradable) problems.push(`${s} is not tradable on Alpaca.`); if (!x.shortable || x.easy_to_borrow === false) problems.push(`${s} cannot be sold short on Alpaca right now (not shortable or hard to borrow).`); } }
     } catch (e) { problems.push('Could not reach the Alpaca account: ' + e.message); }
   } else if (isExt(account)) {
     // Other brokerages: some do not take short sales through their API here at all.
-    const { EXT } = await import('./ext/brokers.js'), b = EXT[account];
+    const { EXT } = await import('../ext/brokers.js'), b = EXT[account];
     if (!b?.shorts) problems.push(`${b?.name || account} does not support short selling through Brightolio, so it cannot run a pair (one leg is always short).`);
   }
   return problems;
@@ -104,7 +104,7 @@ export async function shortability(userId, account, symbols) {
 // Everything checked before starting: the account, shorting, prices.
 export async function preflight(userId, pair) {
   const p = JSON.parse(pair.params), problems = [];
-  const { accountsFor } = await import('./ext/routes.js'), acct = (await accountsFor(userId)).find(x => x.id === pair.account);
+  const { accountsFor } = await import('../ext/routes.js'), acct = (await accountsFor(userId)).find(x => x.id === pair.account);
   if (!acct?.connected) problems.push(`The account "${pair.account}" is not connected.`);
   else problems.push(...await shortability(userId, pair.account, [pair.a, pair.b]));
   for (const s of [pair.a, pair.b]) if (!((await lastPrice(s, userId).catch(() => null)) > 0)) problems.push(`No price for ${s} right now.`);
@@ -240,8 +240,8 @@ export const liveRouter = (() => {
   const view = async x => ({ ...x, params: JSON.parse(x.params), state: J(x.state, {}), log: await all('SELECT kind, detail, at FROM live_pair_log WHERE pair_id = ? ORDER BY id DESC LIMIT 100', x.id), minPaperDays: MIN_PAPER_DAYS() });
   const sym = v => { const s = String(v || '').trim().toUpperCase(); if (!validSymbol(s)) throw bad(`"${v}" is not a valid ticker`); return s; };
   // The account picker: only the member's connected accounts.
-  r.get('/accounts', wrap(async (req, res) => { const { accountsFor } = await import('./ext/routes.js'); res.json((await accountsFor(req.user.id)).filter(a => a.connected).map(a => ({ id: a.id, name: a.name, live: !!a.live }))); }));
-  r.get('/', wrap(async (req, res) => res.json({ bots: await Promise.all((await all('SELECT * FROM live_pairs WHERE user_id = ? ORDER BY id', req.user.id)).map(view)), defaults: DEFAULTS, note: NOTE, minPaperDays: MIN_PAPER_DAYS(), stream: (await import('./alpaca/stream.js')).streamEnabled() })));
+  r.get('/accounts', wrap(async (req, res) => { const { accountsFor } = await import('../ext/routes.js'); res.json((await accountsFor(req.user.id)).filter(a => a.connected).map(a => ({ id: a.id, name: a.name, live: !!a.live }))); }));
+  r.get('/', wrap(async (req, res) => res.json({ bots: await Promise.all((await all('SELECT * FROM live_pairs WHERE user_id = ? ORDER BY id', req.user.id)).map(view)), defaults: DEFAULTS, note: NOTE, minPaperDays: MIN_PAPER_DAYS(), stream: (await import('../alpaca/stream.js')).streamEnabled() })));
   // New bots always start on Paper.
   r.post('/', wrap(async (req, res) => {
     const a = sym(req.body.a), b = sym(req.body.b); if (a === b) throw bad('Pick two different tickers');
@@ -291,7 +291,7 @@ export const liveRouter = (() => {
     const x = await mine(req), st = J(x.state, {}), account = String(req.body?.account || '');
     if (!isPaid(req.user)) throw bad('Real-money pair bots are part of the Pro plan', 402, { upgrade: true, feature: 'Live pair bots on your brokerage account' });
     if (!ACCOUNT_IDS.includes(account) || account === 'paper') throw bad('Pick a brokerage account');
-    const { accountsFor } = await import('./ext/routes.js'); if (!(await accountsFor(req.user.id)).some(a => a.id === account && a.connected)) throw bad('That account is not connected');
+    const { accountsFor } = await import('../ext/routes.js'); if (!(await accountsFor(req.user.id)).some(a => a.id === account && a.connected)) throw bad('That account is not connected');
     if (!(st.backtest?.at > Date.now() - 30 * 864e5)) throw bad('Run the intraday backtest first (in the last 30 days).', 409);
     const days = (st.paperDays || []).length; if (days < MIN_PAPER_DAYS()) throw bad(`Run it on Paper for at least ${MIN_PAPER_DAYS()} trading days first (${days} so far).`, 409);
     if (x.status === 'running' || st.qa || st.qb) throw bad('Stop the paper bot first (it must hold no positions).', 409);

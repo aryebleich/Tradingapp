@@ -85,7 +85,7 @@ test('BUG-002: account data is kept only for this browser session (sessionStorag
   assert.match(src, /sessionStorage\.setItem\(KEEP_KEY/);
 });
 test('BUG-003: practice margin room is worked out inside the fill transaction (test/margin-race.test.js)', () => {
-  const s = read('src/brokers.js');
+  const s = read('src/trading/brokers.js');
   assert.doesNotMatch(s, /const marginRoom = margin \? await accountSummary/);
   assert.match(s, /const marginRoom = margin \? await roomIn\(t\.all, a\.cash\)/);
 });

@@ -12,7 +12,7 @@ import { one, all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
 import { aiLimits, upgrade, useQuota } from './aiplans.js';
 import { rsiSeries, smaSeries } from './rotation/indicators.js';
-import { session } from './desk.js';
+import { session } from './trading/desk.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const KINDS = { dca: 'Dollar-cost averaging', grid: 'Grid', scalp: 'Scalping', rule: 'Plain-English rules' };
@@ -214,7 +214,7 @@ export function checkConfig(kind, cfg = {}) {
 
 // ---------- the running bots ----------
 async function priceHistory(symbol, userId, years = 3) {
-  const { getBars } = await import('./brokers.js');
+  const { getBars } = await import('./trading/brokers.js');
   const start = new Date(Date.now() - Math.max(2, years) * 365 * 864e5).toISOString().slice(0, 10);
   const b = await getBars(symbol, start, userId);
   let vol = null;
@@ -281,7 +281,7 @@ export async function stepBot(b, deps, t = now()) {
 
 // Every minute: bots whose own interval has come round (never more often than the plan allows).
 export async function runAiBots(t = now(), deps) {
-  deps ||= await import('./brokers.js');
+  deps ||= await import('./trading/brokers.js');
   const due = await all('SELECT * FROM ai_bots WHERE active = 1 AND (last_run IS NULL OR last_run + every_min * 60000 <= ?)', t + 1000);
   const { nyTime } = await import('./time.js'), sess = session(t), mins = nyTime(t).minutes;
   let ran = 0;
@@ -358,7 +358,7 @@ export const aiBotsRouter = (() => {
   r.delete('/:id', async (req, res) => { const b = await mine(req, req.params.id); await run('DELETE FROM ai_bots WHERE id = ?', b.id); res.json({ ok: true }); });
   // Marketplace: bots people shared (name, rules and description; never their account or results).
   r.get('/market', async (req, res) => {
-    const { publicName } = await import('./crypto.js');
+    const { publicName } = await import('./core/crypto.js');
     const rows = await all('SELECT b.id, b.user_id, b.kind, b.name, b.symbol, b.config, b.description, b.copies FROM ai_bots b WHERE b.shared = 1 ORDER BY b.copies DESC, b.id DESC LIMIT 100');
     // Authors appear by their public nickname only.
     res.json({ items: rows.map(({ user_id, ...i }) => ({ ...i, config: JSON.parse(i.config), author: publicName(user_id), mine: user_id === req.user.id })), canCopy: aiLimits(req.user).marketplaceCopy });

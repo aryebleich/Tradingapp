@@ -9,11 +9,11 @@
 //  - Rates and news for the bonds page: Treasury yields, mortgage rates, the Fed funds rate (FRED,
 //    no key needed) and Federal Reserve press releases, with a local view by the user's state.
 import express from 'express';
-import { one, all, run, now } from './db.js';
-import { requireUser } from './auth.js';
-import { siteGet, siteSet } from './site.js';
-import { getSetting } from './settings.js';
-import * as DS from './datasources.js';
+import { one, all, run, now } from '../db.js';
+import { requireUser } from '../auth.js';
+import { siteGet, siteSet } from '../site.js';
+import { getSetting } from '../settings.js';
+import * as DS from '../datasources.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = (x, d = 2) => +(+x || 0).toFixed(d);

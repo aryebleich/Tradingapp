@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { serve } from './client.js';
 const { detect } = await import('../public/patterns.js');
 const { runScanners } = await import('../src/scanner.js');
-const { rebalance } = await import('../src/baskets.js');
+const { rebalance } = await import('../src/trading/baskets.js');
 const { one, all, run } = await import('../src/db.js');
 
 let srv; before(async () => { srv = await serve(); }); after(() => srv.close());

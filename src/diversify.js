@@ -4,9 +4,9 @@
 // suggestion; free members see the score and the first suggestion. Education, not advice.
 import express from 'express';
 import { requireUser } from './auth.js';
-import { accountSummary, getBars } from './brokers.js';
+import { accountSummary, getBars } from './trading/brokers.js';
 import { classify } from './wealth.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 
 const r1 = x => +(+x).toFixed(1);
 const BROAD = new Set(['Broad US market', 'Broad world market']);

@@ -5,7 +5,7 @@
 //     (off by default), once per moment.
 // The trial end comes from Stripe (users.plan_renews while plan_status is 'trialing').
 import { all, run } from '../db.js';
-import { PLANS } from '../fees.js';
+import { PLANS } from '../trading/fees.js';
 import { getSetting, setSetting } from '../settings.js';
 
 const DAY = 864e5;

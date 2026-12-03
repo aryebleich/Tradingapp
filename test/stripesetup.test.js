@@ -89,7 +89,7 @@ test('setup creates prices, webhook and portal once; a second run changes nothin
 });
 
 test('a changed plan price makes a new Stripe price and retires the old one', async () => {
-  const { PLANS } = await import('../src/fees.js');
+  const { PLANS } = await import('../src/trading/fees.js');
   const Pr = await import('../src/billing/prices.js'), old = PLANS.pro.monthly;
   await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: 59, currency: 'USD', effectiveAt: Date.now() - 1000 });
   try {
@@ -151,7 +151,7 @@ test('a wrong key is reported plainly', async () => {
 });
 
 test('checkout refuses a saved Stripe price that no longer matches the price shown (nothing is charged)', async () => {
-  const { PLANS } = await import('../src/fees.js'), S = await import('../src/billing/stripesetup.js');
+  const { PLANS } = await import('../src/trading/fees.js'), S = await import('../src/billing/stripesetup.js');
   await owner('/admin/site/stripe/setup', {}); S._resetPriceCheck();
   const buyer = client(); await buyer('/auth/register', { email: 'buyer2@example.com', password: 'Str0ngPassword1', agree: true });
   const before = db.sessions.length;

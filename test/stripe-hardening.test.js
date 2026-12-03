@@ -33,7 +33,7 @@ const { one, all, run } = await import('../src/db.js');
 const C = await import('../src/billing/stripe-client.js');
 const N = await import('../src/notify.js');
 const SE = await import('../src/billing/stripe-events.js');
-const { revenueSummary } = await import('../src/fees.js');
+const { revenueSummary } = await import('../src/trading/fees.js');
 const { WEBHOOK_EVENTS } = await import('../src/billing/stripesetup.js');
 
 let server, base;

@@ -3,7 +3,7 @@
 // the admin page (kept on this server: the Admin key store and the server .env).
 import { all, run, now, onWrite } from './db.js';
 import crypto from 'node:crypto';
-import { encrypt, decrypt } from './crypto.js';
+import { encrypt, decrypt } from './core/crypto.js';
 
 // The owner's addresses and phone are always admins, whatever ADMIN_EMAIL says. Only slow one-way
 // fingerprints (scrypt) are kept in the code, so the public source never shows who the owner is.

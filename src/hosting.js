@@ -17,7 +17,7 @@ import { mainAddressReaches, mainAddressWarning } from './main-address.js';
 import { requireUser, requireAdmin, confirmsIdentity } from './auth.js';
 import { audit, now, one } from './db.js';
 import { siteGet, siteSet } from './site.js';
-import { encrypt, tryDecrypt } from './crypto.js';
+import { encrypt, tryDecrypt } from './core/crypto.js';
 import { setupEdge, edgeConfig, edgeCheck, edgeSecret, putOrigins } from './edgesetup.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });

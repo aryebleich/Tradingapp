@@ -1,6 +1,6 @@
 // The key store: every API key and setting the owner manages from Admin → Keys, kept on the Oracle
 // server in the app's own SQLite database (table secrets), each value encrypted with AES-256-GCM
-// under ENCRYPTION_KEY (src/crypto.js). ENCRYPTION_KEY itself never goes in here: it stays only in the
+// under ENCRYPTION_KEY (src/core/crypto.js). ENCRYPTION_KEY itself never goes in here: it stays only in the
 // server .env, and the same one is needed to read the keys again after restoring a backup.
 //
 // secret(name) is the one way to read a key: the key store first, then the environment. A key saved
@@ -13,7 +13,7 @@
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
-import { encrypt, tryDecrypt } from './crypto.js';
+import { encrypt, tryDecrypt } from './core/crypto.js';
 import { describe, isSecret, CATALOG, GROUPS } from './keys-catalog.js';
 import { checkFormat, misfileTarget, openAIWarnings } from './key-format.js';
 // Set when a value was moved out of the wrong key name at start (the warning stays until the key is fixed).

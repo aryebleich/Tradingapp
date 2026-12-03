@@ -10,9 +10,9 @@
 // Totals then use the sub accounts (each one's own detail) and leave the master out, never both.
 // Paper (test) and live accounts are never mixed in one total.
 import express from 'express';
-import { all, one, run, now } from './db.js';
-import { requireUser } from './auth.js';
-import { tradingFor, extraAlpaca, tradingForAccount } from './alpaca/connections.js';
+import { all, one, run, now } from '../db.js';
+import { requireUser } from '../auth.js';
+import { tradingFor, extraAlpaca, tradingForAccount } from '../alpaca/connections.js';
 
 const r2 = x => +(+x || 0).toFixed(2);
 const near = (a, b, rel = 0.01, abs = 1) => Math.abs(a - b) <= Math.max(abs, Math.abs(b) * rel);
@@ -165,7 +165,7 @@ export const combinedRouter = (() => {
     if (!role) throw Object.assign(new Error('Pick Separate, Master or Sub'), { status: 400 });
     if (id === 'alpaca') await run("INSERT INTO user_settings (user_id, k, v, updated_at) VALUES (?, 'primaryRole', ?, ?) ON CONFLICT(user_id, k) DO UPDATE SET v = excluded.v, updated_at = excluded.updated_at", req.user.id, JSON.stringify(role), now());
     else if (/^alpaca:\d{1,3}$/.test(id)) {
-      const { setExtraRole } = await import('./alpaca/connections.js');
+      const { setExtraRole } = await import('../alpaca/connections.js');
       if (!(await setExtraRole(req.user.id, id, role))) throw Object.assign(new Error('That account is not connected'), { status: 404 });
     } else throw Object.assign(new Error('Unknown account'), { status: 400 });
     res.json({ ok: true });

@@ -20,7 +20,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 ## 1. AI strategy builder in plain English
 - **Existed:** `src/aibots.js` turns plain English into single-symbol bot rules (`parseRules`, `parseWithAi`) and backtests them; `src/llm.js` (`jsonCall`) with provider fallback.
 - **Missing:** output in the visual editor's format (a weighted portfolio with explicit rules), validation of symbols, weights and rules, an automatic backtest before saving, the AI label.
-- **Plan / built:** `aiBuild` in `src/playbooks.js` asks the AI for a Playbook JSON (`SYSTEM` prompt); without an AI provider a plain reading of the words (`ruleDraft`) is used and says so. The result is checked by `checkPlaybook` (every problem listed), symbols are checked by loading price history (unknown tickers are rejected), and it is backtested before it can be saved (`POST /api/playbooks` with `aiGenerated` backtests again). Labelled "AI-generated. Not investment advice".
+- **Plan / built:** `aiBuild` in `src/trading/playbooks.js` asks the AI for a Playbook JSON (`SYSTEM` prompt); without an AI provider a plain reading of the words (`ruleDraft`) is used and says so. The result is checked by `checkPlaybook` (every problem listed), symbols are checked by loading price history (unknown tickers are rejected), and it is backtested before it can be saved (`POST /api/playbooks` with `aiGenerated` backtests again). Labelled "AI-generated. Not investment advice".
 
 ## 2. Visual strategy editor
 - **Existed:** the strategy editor for library designs (`src/rotation/*`, tree steps and lists), not block-based.
@@ -28,7 +28,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 - **Plan / built:** format and checks in `src/rotation/playbook-core.js`, shared by the editor (`public/pages/playbooks.js`), the AI builder, the backtester (`src/rotation/engine.js`, kind `playbook`) and the executor (`src/rotation/runner.js`). Every saved change is a version (`user_strategies.versions`), restorable.
 
 ## 3. Backtesting and research
-- **Existed:** `src/rotation/engine.js` backtest (costs in basis points, SPY buy-and-hold), `src/engine.js` metrics and walk-forward, Reality Check (`src/rotation/reality.js`).
+- **Existed:** `src/rotation/engine.js` backtest (costs in basis points, SPY buy-and-hold), `src/trading/engine.js` metrics and walk-forward, Reality Check (`src/rotation/reality.js`).
 - **Missing:** slippage, a chosen benchmark, Playbook support.
 - **Built:** `runBacktest` (costs + slippage, benchmark default SPY): return, CAGR, max drawdown, volatility, Sharpe, equity curve vs benchmark, a walk-forward consistency check over four periods; the saved version's backtest is Reality Check's yardstick.
 

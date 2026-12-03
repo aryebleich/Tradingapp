@@ -40,4 +40,5 @@ Rules:
 | Group | State |
 | --- | --- |
 | billing | moved |
-| trading, market, ai, wealth, messaging, admin, core | moving next, one commit each |
+| trading (33 modules), core: crypto, reliability | moved |
+| market, ai, wealth, messaging, admin, core | moving next, one commit each |

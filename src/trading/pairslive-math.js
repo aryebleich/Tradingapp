@@ -1,4 +1,4 @@
-// Live ratio pairs model: the pure math (no I/O), used by the engine (src/pairslive.js), its intraday
+// Live ratio pairs model: the pure math (no I/O), used by the engine (src/trading/pairslive.js), its intraday
 // backtest and the tests. Adapted from a Python "pairs model" design:
 //   - beta: the ratio of the two mean prices over the history window (A's fair value = beta × B)
 //   - volatility ratio: the standard deviation of A's percentage changes over B's
@@ -6,8 +6,8 @@
 //     positions (buy the cheap one, sell the rich one), close when it comes back inside the exit
 //     threshold (converged), or at the stop (diverged further)
 //   - the legs are sized by the volatility ratio, so each carries about the same risk
-import { nyAt } from './time.js';
-import { marketStatus } from './market-calendar.js';
+import { nyAt } from '../time.js';
+import { marketStatus } from '../market-calendar.js';
 
 // ---------- time helpers ----------
 // A UTC moment → New York wall time: { day 'YYYY-MM-DD', minutes after midnight, hhmm 'HH:MM' }.

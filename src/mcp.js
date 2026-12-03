@@ -6,7 +6,7 @@
 // Transport: MCP "Streamable HTTP" with plain JSON responses (POST /mcp, JSON-RPC 2.0).
 import express from 'express';
 import { one, all, run, now, audit } from './db.js';
-import { randomToken, sha256 } from './crypto.js';
+import { randomToken, sha256 } from './core/crypto.js';
 import { requireUser, rateLimit } from './auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
 import * as AG from './agentic.js';

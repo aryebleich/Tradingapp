@@ -1,5 +1,5 @@
 // Text message when the user has a verified phone and a paid plan, otherwise email.
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { one } from './db.js';
 import { sendSms, sendEmail } from './notify.js';
 import { trySpend } from './billing/credits.js';

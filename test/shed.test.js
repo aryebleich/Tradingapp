@@ -1,11 +1,11 @@
 // Load shedding never turns pages away: only API calls can be refused, and only after the load
 // stayed high for a few seconds. The heap limit is V8's real one. A refused call is retried quietly
-// by the front end. (src/reliability.js, public/shed-retry.js)
+// by the front end. (src/core/reliability.js, public/shed-retry.js)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import v8 from 'node:v8';
 import { serve } from './client.js';
-const R = await import('../src/reliability.js');
+const R = await import('../src/core/reliability.js');
 const { withShedRetry, SHED_TEXT } = await import('../public/shed-retry.js');
 
 let srv; before(async () => { srv = await serve(); }); after(() => { R.forceLoad(null); srv.close(); });

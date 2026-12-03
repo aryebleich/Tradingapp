@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve } from './client.js';
 
-const L = await import('../src/leveraged.js');
+const L = await import('../src/trading/leveraged.js');
 let srv, c;
 before(async () => { srv = await serve(); c = srv.client(); await c.signup('letf@example.com'); });
 after(() => srv?.close());
@@ -21,7 +21,7 @@ test('the list: each symbol once, a multiple, an underlying index, a known group
 
 test('the risk note: high risk, daily reset, prospectus; never safe or guaranteed', () => {
   assert.match(L.RISK_NOTE, /high-risk/); assert.match(L.RISK_NOTE, /reset daily/); assert.match(L.RISK_NOTE, /prospectus/); assert.match(L.RISK_NOTE, /experienced investors/);
-  assert.doesNotMatch(L.RISK_NOTE + fs.readFileSync('src/leveraged.js', 'utf8').replace(/never described as safe/, ''), /\b(safe|guaranteed?)\b/i);
+  assert.doesNotMatch(L.RISK_NOTE + fs.readFileSync('src/trading/leveraged.js', 'utf8').replace(/never described as safe/, ''), /\b(safe|guaranteed?)\b/i);
 });
 
 test('the route: groups with each price\'s source and time; the card on #/markets shows the risk note', async () => {

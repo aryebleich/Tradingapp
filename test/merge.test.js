@@ -22,7 +22,7 @@ const node = (code, file) => execFileSync(process.execPath, ['--input-type=modul
 
 // The old database: the normal schema (ids from 1), two people, history, automations, a session.
 function makeOld(file) {
-  node(`const D = await import('./src/db.js'); await D.ready; const { encrypt } = await import('./src/crypto.js');
+  node(`const D = await import('./src/db.js'); await D.ready; const { encrypt } = await import('./src/core/crypto.js');
     const r = (s, ...a) => D.run(s, ...a);
     await r("INSERT INTO users (id, email, pass_hash, phone, created_at, ref_num, ref_code, reset_hash) VALUES (1, 'ann@example.com', 'old-hash-ann', '+18455550101', 1, 1, 'ANN1', 'reset-token')");
     await r("INSERT INTO users (id, email, pass_hash, created_at, ref_num, ref_code) VALUES (2, 'Ben@Example.com', 'old-hash-ben', 2, 2, 'BEN2')");

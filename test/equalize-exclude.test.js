@@ -2,7 +2,7 @@
 // only among the included ones, fewer than two included is refused, and only held symbols are accepted.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { planPositions, cleanExclude, MAX_EXCLUDE } from '../src/equalize.js';
+import { planPositions, cleanExclude, MAX_EXCLUDE } from '../src/trading/equalize.js';
 
 const row = { id: 'alpaca', label: 'Main', equity: 12000, cash: 1000, positions: [
   { symbol: 'AAPL', qty: 20, value: 6000, price: 300 }, { symbol: 'MSFT', qty: 5, value: 2000, price: 400 },

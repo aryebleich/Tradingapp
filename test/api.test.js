@@ -2,7 +2,7 @@
 const { test, before, after } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const { app } = await import('../server.js');
-const { totp } = await import('../src/crypto.js');
+const { totp } = await import('../src/core/crypto.js');
 const { run } = await import('../src/db.js');
 
 let server, base, cookie = '';
@@ -86,7 +86,7 @@ test('lockout after repeated bad passwords', async () => {
 test('password reset, email verification, export and delete', async () => {
   cookie = '';
   const { one } = await import('../src/db.js');
-  const { sha256 } = await import('../src/crypto.js');
+  const { sha256 } = await import('../src/core/crypto.js');
   await call('/auth/register', { email: 'r@s.co', password: 'Str0ngPassword' });
   const u = await one('SELECT * FROM users WHERE email = ?', 'r@s.co');
   // No confirmation is required to use the account; the optional verify endpoint still works.

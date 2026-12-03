@@ -5,9 +5,9 @@
 import express from 'express';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
-import { encrypt, tryDecrypt } from './crypto.js';
+import { encrypt, tryDecrypt } from './core/crypto.js';
 import { plaid, plaidEnabled } from './roundup.js';
-import { accountSummary, lastPrice } from './brokers.js';
+import { accountSummary, lastPrice } from './trading/brokers.js';
 import { accountsFor } from './ext/routes.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

@@ -5,17 +5,17 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
 | Requirement | Registry | In place | Still to do |
 | --- | --- | --- | --- |
 | Two-factor authentication and passkeys | SEC-01 | TOTP and recovery codes (src/auth.js), passkeys (src/security.js, WebAuthn), the site-wide "Require two-factor sign-in" switch with an admin lock-out check (src/mfa-policy.js), sign-in lockout and rate limits | — |
-| Encrypted financial information | SEC-02 | Broker keys and the key store encrypted with AES-256-GCM (src/crypto.js, src/keystore.js); passwords hashed with scrypt; HTTPS only | — |
+| Encrypted financial information | SEC-02 | Broker keys and the key store encrypted with AES-256-GCM (src/core/crypto.js, src/keystore.js); passwords hashed with scrypt; HTTPS only | — |
 | Secure brokerage connections | SEC-03 | OAuth for Schwab, tastytrade, Tradier, TradeStation, Alpaca; keys never shown again after saving | — |
 | Fraud detection | SEC-04 | Stripe's own checks, sign-in lockout, rate limits, step-up before money moves | Alerts on unusual sign-ins and withdrawals, with a review queue |
 | Account activity monitoring | SEC-05 | Sessions and sign-in history, sign out elsewhere (#/security) | — |
-| DDoS protection | SEC-06 | Rate limits, load shedding and circuit breakers (src/reliability.js), the optional Cloudflare edge | Switch the edge on for the main address (owner) |
+| DDoS protection | SEC-06 | Rate limits, load shedding and circuit breakers (src/core/reliability.js), the optional Cloudflare edge | Switch the edge on for the main address (owner) |
 | Automated backups | SEC-07 | Daily copies of the database off the server (src/backup.js) | — |
 | Disaster recovery | SEC-08 | A restore path (oracle-migrate.yml, MIGRATION_ORACLE.md) | A restore drill on a schedule, with the result recorded |
 | High-availability infrastructure | SEC-09 | One process per CPU core, a leader for background work, post-deploy rollback | A second server and failover |
 | Real-time system monitoring | SEC-10 | The public status page (src/trust.js), /healthz, the deep check and live-site workflows | — |
-| Market data validation | SEC-11 | Every quote carries its source and age; stale data is flagged (src/desk.js, src/datasources.js) | Cross-checks between two sources with an alert on a bad print |
-| Duplicate order prevention | SEC-12 | Idempotency keys on broker calls, the durable order queue claims each order once (src/orderqueue.js), one claim per scheduled run | — |
+| Market data validation | SEC-11 | Every quote carries its source and age; stale data is flagged (src/trading/desk.js, src/datasources.js) | Cross-checks between two sources with an alert on a bad print |
+| Duplicate order prevention | SEC-12 | Idempotency keys on broker calls, the durable order queue claims each order once (src/trading/orderqueue.js), one claim per scheduled run | — |
 | Automated security testing | SEC-13 | release-gates.yml: npm audit, the secrets scan, the full test suite on every push; security.yml | — |
 | User permission management | SEC-14 | Admin and member roles; owner-only pages refused by the server; per-agent permissions on MCP tokens (read, practice orders, real money; src/mcp.js), stored hashed and revocable at once | Custom roles per team (E-13) |
 | Regulatory reporting infrastructure | SEC-15 | Not needed while Brightolio is software only | Only with registration (Phase 6, L-MP3) |

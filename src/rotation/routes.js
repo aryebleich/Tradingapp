@@ -3,10 +3,10 @@
 import express from 'express';
 import { one, all, run, now } from '../db.js';
 import { requireUser } from '../auth.js';
-import { isPaid } from '../fees.js';
+import { isPaid } from '../trading/fees.js';
 import { template, TEMPLATES } from './templates.js';
 import { BLUEPRINTS, blueprint, blueprintsList, isDesign, materialize, withExamples, cleanSlots, withPlaceholders, fromPlaceholders } from './blueprints.js';
-import { publicName } from '../crypto.js';
+import { publicName } from '../core/crypto.js';
 import { Market, tickersOf, backtest } from './engine.js';
 import { parse, mine, validateSpec, walkdown, execute, templatesList, ACCOUNTS, decidePending, nyNow, marginMultiple } from './runner.js';
 import { realityFor, winRateSplit } from './reality.js';

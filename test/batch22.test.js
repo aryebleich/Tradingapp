@@ -8,7 +8,7 @@ import { realizedGains, taxSummary } from '../src/tax.js';
 const mock = await startMock();
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
-const { placeOrder, limitOf } = await import('../src/brokers.js');
+const { placeOrder, limitOf } = await import('../src/trading/brokers.js');
 const { one, run } = await import('../src/db.js');
 
 let server, base;
@@ -128,7 +128,7 @@ test('every public page names its original at app.brightolio.com; the server rep
 });
 
 test('market state for the Home clock: evenings, weekends, holidays and early closes are closed', async () => {
-  const { session } = await import('../src/desk.js');
+  const { session } = await import('../src/trading/desk.js');
   const et = (d, h, m = 0) => Date.UTC(2026, 10, d, h + 5, m); // November: New York is UTC-5
   assert.equal(session(et(11, 10)).open, true);                                // Wed 10:00 AM, Veterans Day: stocks trade
   assert.deepEqual([session(et(11, 21, 30)).open, session(et(11, 21, 30)).status], [false, 'closed']); // 9:30 PM

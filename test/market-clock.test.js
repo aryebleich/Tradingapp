@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { isTradingDay, holidayName, earlyClose, marketStatus, marketState, nextTradingDay } from '../public/market-calendar.js';
 import * as server from '../src/market-calendar.js';
-import { session } from '../src/desk.js';
+import { session } from '../src/trading/desk.js';
 import { nyAt } from '../src/time.js';
 
 const CLOSED = {
@@ -21,7 +21,7 @@ const CLOSED = {
 test('one calendar: the server re-exports the browser file', () => {
   assert.equal(server.isTradingDay, isTradingDay);
   assert.ok(!fs.existsSync(new URL('../src/market-calendar.js', import.meta.url)) || /export \* from '\.\.\/public\/market-calendar\.js'/.test(fs.readFileSync(new URL('../src/market-calendar.js', import.meta.url), 'utf8')));
-  assert.doesNotMatch(fs.readFileSync(new URL('../src/desk.js', import.meta.url), 'utf8'), /'2026-11-26'/); // no second holiday list
+  assert.doesNotMatch(fs.readFileSync(new URL('../src/trading/desk.js', import.meta.url), 'utf8'), /'2026-11-26'/); // no second holiday list
 });
 
 test('closed on weekends and every 2026-2027 holiday, with its name', () => {

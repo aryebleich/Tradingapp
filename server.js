@@ -16,24 +16,24 @@ import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/db.js';
-import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/crypto.js';
+import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
 import * as auth from './src/auth.js';
 import crypto from 'node:crypto';
-import { warmupFor, compile, PRESETS } from './src/engine.js';
-import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/brokers.js';
-import * as QC from './src/quantconnect.js';
-import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/fees.js';
+import { warmupFor, compile, PRESETS } from './src/trading/engine.js';
+import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/trading/brokers.js';
+import * as QC from './src/trading/quantconnect.js';
+import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
 import { llmEnabled, llmInfo } from './src/llm.js';
 import { securityRouter, passkeyLoginRouter, stepUpGuard } from './src/security.js';
 import { lessonsRouter } from './src/lessons.js';
-import { execRouter } from './src/execution.js';
-import { marginRouter } from './src/margin.js';
+import { execRouter } from './src/trading/execution.js';
+import { marginRouter } from './src/trading/margin.js';
 import { setSetting, getSetting } from './src/settings.js';
 import { prefsRouter } from './src/settings.js';
 import { longtermRouter } from './src/longterm.js';
 import { cpu } from './src/cpu.js';
-import { shedMiddleware, recordRoute, countUnhandled, stats as relStats, metricsText, recommendedReplicas, load as relLoad } from './src/reliability.js';
-import { queueStats, userQueue } from './src/orderqueue.js';
+import { shedMiddleware, recordRoute, countUnhandled, stats as relStats, metricsText, recommendedReplicas, load as relLoad } from './src/core/reliability.js';
+import { queueStats, userQueue } from './src/trading/orderqueue.js';
 import { booksFor, booksCsv } from './src/books.js';
 import { taxSummary, harvestCandidates, form8949Csv, scheduleD, scheduleDCsv, markToMarket } from './src/tax.js';
 import { buildStrategy } from './src/ai.js';
@@ -41,8 +41,8 @@ import { handleCommand, userByPhone, normalize, HELP, KNOWN, CHAT_WORDS, FREE_CO
 import { aiEnabled, interpret, toCommand } from './src/assistant.js';
 import { startScheduler, assessAllFees, runDueJobs, snapshotAll, nextRunOf, recordRun } from './src/scheduler.js';
 import { nyAt, nyTime } from './src/time.js';
-import { planWhen } from './src/schedule-plan.js';
-import { advancedOf } from './src/brokers.js';
+import { planWhen } from './src/trading/schedule-plan.js';
+import { advancedOf } from './src/trading/brokers.js';
 import { closedDays, addDays } from './src/market-calendar.js';
 import { startKycEvents } from './src/alpaca/kyc.js';
 import { riskRouter } from './src/risk.js';
@@ -50,30 +50,30 @@ import { insightsRouter } from './src/insights.js';
 import { mlRouter, forecastSymbol } from './src/ml.js';
 import { chatRouter } from './src/chat.js';
 import { scannerRouter } from './src/scanner.js';
-import { basketsRouter } from './src/baskets.js';
-import { fleetRouter, channelHook } from './src/fleet.js';
+import { basketsRouter } from './src/trading/baskets.js';
+import { fleetRouter, channelHook } from './src/trading/fleet.js';
 import { marketRouter } from './src/market.js';
-import { optionsRouter } from './src/options.js';
+import { optionsRouter } from './src/trading/options.js';
 import { sentimentRouter } from './src/sentiment.js';
 import { valuesRouter } from './src/values.js';
 import { altsRouter } from './src/alts.js';
 import { moneyRouter } from './src/money.js';
 import { trustPublicRouter, trustAdminRouter } from './src/trust.js';
 import { luachRouter } from './src/luach.js';
-import { deskRouter } from './src/desk.js';
+import { deskRouter } from './src/trading/desk.js';
 import { fundamentalsRouter } from './src/fundamentals.js';
-import { instrumentsRouter } from './src/instruments.js';
+import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/taxrates.js';
 import { commsAdminRouter, registerCalls, inboundSms } from './src/comms.js';
 import { statScanRouter } from './src/statscan.js';
 import { searchRouter } from './src/search.js';
-import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/paperorders.js';
+import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { addonsRouter } from './src/billing/addons.js';
-import { altLiveRouter } from './src/altlive.js';
+import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/brief.js';
 import { taxPilotRouter } from './src/taxpilot.js';
-import { rulesRouter } from './src/rules.js';
-import { combinedRouter } from './src/consolidate.js';
+import { rulesRouter } from './src/trading/rules.js';
+import { combinedRouter } from './src/trading/consolidate.js';
 import { profilesRouter } from './src/profiles.js';
 import { sponsoredRouter } from './src/billing/sponsored.js';
 import { investRouter } from './src/invest.js';
@@ -83,12 +83,12 @@ import { diversifyRouter } from './src/diversify.js';
 import { newspicksRouter } from './src/newspicks.js';
 import { intradayRouter } from './src/intraday.js';
 import { incomeRouter } from './src/income.js';
-import { activeRouter } from './src/active.js';
+import { activeRouter } from './src/trading/active.js';
 import { hfofiRouter } from './src/hfofilab.js';
 import { aiFundsRouter } from './src/aifunds.js';
 import { aiTeamRouter } from './src/aiteam.js';
 import { aiChatRouter } from './src/aichat/routes.js';
-import { equalizeRouter } from './src/equalize.js';
+import { equalizeRouter } from './src/trading/equalize.js';
 import { filterErrors, listIssues, clearIssues } from './src/usererrors.js';
 import { bizRouter, publicInvoiceRouter } from './src/business/routes.js';
 import { scriptsRouter } from './src/scripts.js';
@@ -126,13 +126,13 @@ import { nodeStatus } from './src/runtime-check.js';
 import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet } from './src/site.js';
 import { version } from './src/billing/upgrades.js';
 import { statementRouter } from './src/statement.js';
-import { router as signalsRouter, receive as receiveSignal } from './src/signals.js';
+import { router as signalsRouter, receive as receiveSignal } from './src/trading/signals.js';
 import { router as strategiesRouter } from './src/rotation/routes.js';
-import { playbooksRouter } from './src/playbooks.js';
+import { playbooksRouter } from './src/trading/playbooks.js';
 import { keysRouter as apiKeysRouter, v1Router } from './src/apiv1.js';
-import { router as pairsRouter } from './src/pairs.js';
-import { liveRouter as livePairsRouter } from './src/pairslive.js';
-import { statArbRouter } from './src/statarb.js';
+import { router as pairsRouter } from './src/trading/pairs.js';
+import { liveRouter as livePairsRouter } from './src/trading/pairslive.js';
+import { statArbRouter } from './src/trading/statarb.js';
 import { registerHotline } from './src/hotline.js';
 import * as AIX from './src/aiaccess.js';
 import { eventsRouter } from './src/events.js';
@@ -259,7 +259,7 @@ app.get('/download/android', (req, res) => res.redirect(302, androidApkUrl()));
 // A short address for the server setup script (typed by hand on a new server): curl -L <site>/vm.sh
 app.get('/vm.sh', (req, res) => res.redirect(302, 'https://raw.githubusercontent.com/aryebleich/Tradingapp/main/deploy/vm/setup.sh'));
 // Paper stays paper and live stays live: checked by the deploy workflow after every push.
-app.get('/healthz/routing', async (req, res) => { const { routingReport } = await import('./src/routingcheck.js'); const r = routingReport(); res.status(r.ok ? 200 : 500).json(r); });
+app.get('/healthz/routing', async (req, res) => { const { routingReport } = await import('./src/trading/routingcheck.js'); const r = routingReport(); res.status(r.ok ? 200 : 500).json(r); });
 // Company logos next to tickers (served from this site; see src/logos.js).
 (await import('./src/logos.js')).logoRoute(app);
 const hostId = () => process.env.HOST_ID || (process.env.NODE_ENV === 'production' ? 'unknown' : 'local');
@@ -274,7 +274,7 @@ app.get('/healthz', (req, res) => {
 // /healthz/full is the production check: lasting database, complete schema and paper/live
 // routing, all at once (run by the deploy workflow after every push). Names only, never secrets.
 app.get('/healthz/full', async (req, res) => {
-  const { routingReport } = await import('./src/routingcheck.js');
+  const { routingReport } = await import('./src/trading/routingcheck.js');
   const problems = [];
   let reachable = false, schema = null;
   try { await one('SELECT 1 AS ok'); reachable = true; } catch { problems.push('The database does not answer.'); }
@@ -364,7 +364,7 @@ app.post('/internal/check-trade', internalAuth, async (req, res) => {
     let u = await one('SELECT id FROM users WHERE email = ?', email);
     if (!u) { await run("INSERT INTO users (email, pass_hash, role, plan, created_at, password_set) VALUES (?, ?, 'user', 'free', ?, 0)", email, 'disabled:' + Date.now(), now()); u = await one('SELECT id FROM users WHERE email = ?', email); }
     await run('INSERT OR IGNORE INTO paper_accounts (user_id, cash, start_cash) VALUES (?, 100000, 100000)', u.id);
-    const { placeOrder } = await import('./src/brokers.js'), out = {};
+    const { placeOrder } = await import('./src/trading/brokers.js'), out = {};
     for (const side of ['buy', 'sell']) { const r = await placeOrder(u.id, 'paper', { symbol: 'SPY', side, qty: 1, type: 'market' }, 'check'); out[side] = { status: r.status || 'ok', price: r.fill_price ?? r.price ?? null }; }
     res.json({ ok: true, ...out });
   } catch (e) { res.status(e.status || 500).json({ ok: false, error: e.message }); }
@@ -384,7 +384,7 @@ app.post('/internal/loadtest-session', internalAuth, async (req, res) => {
 // Load diagnosis (CRON_SECRET): the load and its three parts, the V8 heap and its real limit, the
 // event-loop delay, requests in flight, the last refused requests and the process memory.
 app.get('/internal/load', internalAuth, async (req, res) => {
-  const R = await import('./src/reliability.js'), v8 = await import('node:v8'), { monitorEventLoopDelay } = await import('node:perf_hooks');
+  const R = await import('./src/core/reliability.js'), v8 = await import('node:v8'), { monitorEventLoopDelay } = await import('node:perf_hooks');
   const h = monitorEventLoopDelay({ resolution: 10 }); h.enable(); await new Promise(r => setTimeout(r, 2000)); h.disable();
   const hs = v8.getHeapStatistics(), mb = n => Math.round(n / 1048576), m = process.memoryUsage();
   res.json({ at: new Date().toISOString(), stats: (({ breakers, ...x }) => x)(R.stats()), parts: R.loadParts(),
@@ -417,7 +417,7 @@ app.use((req, res, next) => { const x = AIX.xRobots(); if (x) res.setHeader('X-R
 app.get('/sitemap.xml', async (req, res) => res.type('application/xml').send(await SEO.sitemap(PUBLIC_URL)));
 // The browser demo on the landing page reuses the exact engine the server runs.
 app.get('/config.js', (req, res) => res.type('text/javascript').send('window.QP = { api: "" };'));
-app.get('/engine.js', (req, res) => res.type('text/javascript').sendFile(path.join(here, 'src/engine.js')));
+app.get('/engine.js', (req, res) => res.type('text/javascript').sendFile(path.join(here, 'src/trading/engine.js')));
 
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -803,8 +803,8 @@ api.use('/sp500', sp500Router);
 api.use('/brokerages', extRouter);
 api.use('/insights', insightsRouter({ summarize: accountSummary }));
 api.use('/pnlwhy', (await import('./src/pnlwhy.js')).pnlWhyRouter);
-api.use('/shortdesk', (await import('./src/shortdesk.js')).shortRouter);
-api.use('/optdesk', (await import('./src/optionsdesk.js')).optionsDeskRouter);
+api.use('/shortdesk', (await import('./src/trading/shortdesk.js')).shortRouter);
+api.use('/optdesk', (await import('./src/trading/optionsdesk.js')).optionsDeskRouter);
 api.use('/a', (await import('./src/analytics.js')).analyticsRouter);
 api.use('/aitools', (await import('./src/aitools.js')).aiToolsRouter);
 api.use('/ml', mlRouter);
@@ -1091,7 +1091,7 @@ api.get('/asset-profile/:sym', U, wrap(async (req, res) => {
   const sym = String(req.params.sym || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9.\-]{0,11}$/.test(sym)) return res.status(400).json({ error: 'Not a ticker' });
   const A = await import('./src/asset-profiles.js'), p = A.profileFor(sym);
-  const risk = p?.assetType === 'Leveraged ETF' ? (await import('./src/leveraged.js')).RISK_NOTE : null;
+  const risk = p?.assetType === 'Leveraged ETF' ? (await import('./src/trading/leveraged.js')).RISK_NOTE : null;
   if (p) return res.json({ profile: p, risk, reviewed: A.REVIEWED });
   const card = await (await import('./src/stock.js')).cardFor(sym, req.user.id).catch(() => null);
   res.json({ profile: null, fallback: { ticker: sym, name: card?.name && card.name !== sym ? String(card.name).slice(0, 120) : null } });
@@ -1110,7 +1110,7 @@ api.get('/account', U, wrap(async (req, res) => {
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
   const a = acct(req);
-  // Paper limit, stop and stop-limit orders wait for their price (src/paperorders.js).
+  // Paper limit, stop and stop-limit orders wait for their price (src/trading/paperorders.js).
   if (a === 'paper' && PAPER_TYPES.includes(req.body?.type)) { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
   const r = await placeOrder(req.user.id, a, req.body, 'web');
   await audit(req.user.id, 'order', { ...r }, req.ip);
@@ -1159,7 +1159,7 @@ api.post('/paper/reset', U, async (req, res) => {
 api.get('/schedule', U, async (req, res) => res.json((await all('SELECT * FROM scheduled_orders WHERE user_id = ? ORDER BY active DESC, next_run', req.user.id)).map(o => { let runs = []; try { runs = JSON.parse(o.history || '[]'); } catch { runs = []; } const { history, ...rest } = o; return { ...rest, runs }; })));
 // A scheduled trade. "When": a New York date and time (once or repeating: every trading day, chosen
 // weekdays, monthly), at the close or N minutes before it, at the next open, or after a delay. Market or
-// limit order (limit orders may run in extended hours on Alpaca). The plan (src/schedule-plan.js) gives
+// limit order (limit orders may run in extended hours on Alpaca). The plan (src/trading/schedule-plan.js) gives
 // the start time, the grace window (missed by more and the order expires, never sent late), Alpaca's
 // own auction order for the open and the close, and how precise the timing is.
 function schedulePlan(req, { preview = false } = {}) {
@@ -1835,7 +1835,7 @@ if (isMain) {
   // a failed migration or wrong paper/live servers are visible right after every deploy.
   setTimeout(async () => {
     try {
-      const { routingReport } = await import('./src/routingcheck.js');
+      const { routingReport } = await import('./src/trading/routingcheck.js');
       const r = routingReport(), sch = await schemaReport();
       for (const p of r.problems) console.error('STARTUP CHECK (routing):', p);
       if (sch.missingColumns.length) console.error('STARTUP CHECK (database): missing columns', sch.missingColumns.join(', '));

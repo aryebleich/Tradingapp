@@ -118,7 +118,7 @@ test('the edge Worker: backup on a failed read, never repeats a change, passes t
 });
 
 test('Bug fixes: an empty "close before expiry" field takes the default, 0 stays 0', async () => {
-  const { botConfig, BOT_DEFAULTS } = await import('../src/options.js');
+  const { botConfig, BOT_DEFAULTS } = await import('../src/trading/options.js');
   assert.equal(botConfig({}).closeDte, BOT_DEFAULTS.closeDte);
   assert.equal(botConfig({ closeDte: '' }).closeDte, BOT_DEFAULTS.closeDte);
   assert.equal(botConfig({ closeDte: '0' }).closeDte, 0);

@@ -12,7 +12,7 @@
 // Plans limit how many stocks a basket holds and how often the live view refreshes.
 import express from 'express';
 import { getBars, lastPrice, validSymbol } from './brokers.js';
-import { requireUser, rateLimit } from './auth.js';
+import { requireUser, rateLimit } from '../auth.js';
 import { metrics } from './engine.js';
 import { PAID } from './fees.js';
 
@@ -151,7 +151,7 @@ function parse(b, user) {
 }
 
 let pcaFactorRef = null, testPairRef = null;
-import('./statscan.js').then(m => { pcaFactorRef = m.pcaFactor; testPairRef = m.testPair; }).catch(() => {});
+import('../statscan.js').then(m => { pcaFactorRef = m.pcaFactor; testPairRef = m.testPair; }).catch(() => {});
 export const statArbRouter = express.Router();
 statArbRouter.use(requireUser);
 statArbRouter.get('/baskets', (req, res) => res.json({ baskets: BASKETS, limits: limitsFor(req.user), plans: LIMITS, defaults: DEFAULTS }));

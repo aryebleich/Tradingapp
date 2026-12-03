@@ -13,15 +13,15 @@ import express from 'express';
 import { requireUser, confirmsIdentity } from './auth.js';
 import { one, all, run, now, audit } from './db.js';
 import { getSetting, setSetting } from './settings.js';
-import { accountSummary, placeOrder } from './brokers.js';
+import { accountSummary, placeOrder } from './trading/brokers.js';
 import { killed } from './risk.js';
 import * as D from './alpaca/data.js';
 import { nyTime } from './time.js';
 import { isTradingDay } from './market-calendar.js';
-import { isPaid } from './fees.js';
+import { isPaid } from './trading/fees.js';
 import { stepUpGuard } from './security.js';
 import { notifyUser } from './notify-user.js';
-import { pdtAllowed } from './pdt.js';
+import { pdtAllowed } from './trading/pdt.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });

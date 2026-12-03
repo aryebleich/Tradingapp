@@ -12,7 +12,7 @@
 // Everything here describes; it does not tell anyone what to buy (Brightolio is software, not an
 // investment adviser).
 import express from 'express';
-import { getBars, lastPrice, accountSummary } from './brokers.js';
+import { getBars, lastPrice, accountSummary } from './trading/brokers.js';
 import { requireUser } from './auth.js';
 import { profile, UNIVERSE } from './fundamentals.js';
 import { earnings, eventsEnabled } from './events.js';

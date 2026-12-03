@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const O = await import('../src/overview.js'), L = await import('../src/leveraged.js'), F = await import('../src/fundamentals.js');
+const O = await import('../src/overview.js'), L = await import('../src/trading/leveraged.js'), F = await import('../src/fundamentals.js');
 const C = await import('../src/categories.js'), P = await import('../src/portfoliorisk.js');
 
 test('every list on the page has each symbol once, and the lists do not overlap', () => {

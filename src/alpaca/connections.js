@@ -2,7 +2,7 @@
 import { credRow } from '../memo.js';
 import crypto from 'node:crypto';
 import { one, all, run, now } from '../db.js';
-import { encrypt, decrypt } from '../crypto.js';
+import { encrypt, decrypt } from '../core/crypto.js';
 import { URLS } from './http.js';
 import { Trading } from './trading.js';
 

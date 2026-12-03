@@ -5,7 +5,7 @@
 import express from 'express';
 import { one, all, run, now } from './db.js';
 import { requireUser } from './auth.js';
-import { accountSummary } from './brokers.js';
+import { accountSummary } from './trading/brokers.js';
 import { accountsFor } from './ext/routes.js';
 import { getSetting, setSetting } from './settings.js';
 import { addonOn, requireAddon } from './billing/addons.js';

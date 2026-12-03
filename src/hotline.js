@@ -17,10 +17,10 @@
 // Admin → Phone line holds the settings: on/off, greeting, the 9 stocks, the share limit,
 // sign-up by phone and whether free-plan callers may use the paper menu.
 import { run, now, audit } from './db.js';
-import { hashSecret, verifySecret, hmac, randomToken } from './crypto.js';
+import { hashSecret, verifySecret, hmac, randomToken } from './core/crypto.js';
 import { siteGet, siteSet, normalizePhone } from './site.js';
-import { isPaid } from './fees.js';
-import { accountSummary, placeOrder, lastPrice } from './brokers.js';
+import { isPaid } from './trading/fees.js';
+import { accountSummary, placeOrder, lastPrice } from './trading/brokers.js';
 import { tradingForAccount } from './alpaca/connections.js';
 import { userByPhone, handleCommand, KNOWN, normalize } from './commands.js';
 import { createUser, rateLimit } from './auth.js';

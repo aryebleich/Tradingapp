@@ -13,9 +13,9 @@
 // a beta hedge for a long portfolio; and AI features: a short thesis with the bear and bull case,
 // and a cover plan for open shorts.
 import express from 'express';
-import { requireUser } from './auth.js';
-import { getSetting, setSetting } from './settings.js';
-import { aiLimits, useQuota } from './aiplans.js';
+import { requireUser } from '../auth.js';
+import { getSetting, setSetting } from '../settings.js';
+import { aiLimits, useQuota } from '../aiplans.js';
 
 const r2 = x => Math.round((+x || 0) * 100) / 100;
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
@@ -30,7 +30,7 @@ export async function marginState(userId, account) {
   if (!isBroker(account)) return { account, on: !!mine.on, status: mine.on ? 'on' : 'off', approval: 'none', note: mine.on ? 'Practice account: margin and short selling are simulated (Reg T: up to 2x equity, shorts need 150%).' : 'Switch it on to borrow and to sell short on the practice account.' };
   let broker = null;
   if (/^alpaca/.test(account)) {
-    try { const { requireTradingFor } = await import('./alpaca/connections.js'); const t = await requireTradingFor(userId, account); const [a, c] = await Promise.all([t.account(), t.configurations().catch(() => null)]); broker = { multiplier: +a.multiplier || 1, shorting: !!a.shorting_enabled, equity: +a.equity || 0, maxMultiplier: c?.max_margin_multiplier ?? null, noShorting: c?.no_shorting ?? null }; } catch { broker = null; }
+    try { const { requireTradingFor } = await import('../alpaca/connections.js'); const t = await requireTradingFor(userId, account); const [a, c] = await Promise.all([t.account(), t.configurations().catch(() => null)]); broker = { multiplier: +a.multiplier || 1, shorting: !!a.shorting_enabled, equity: +a.equity || 0, maxMultiplier: c?.max_margin_multiplier ?? null, noShorting: c?.no_shorting ?? null }; } catch { broker = null; }
   }
   const approved = broker ? broker.multiplier > 1 : !/^alpaca/.test(account);
   const status = !mine.on ? 'off' : approved ? 'on' : 'waiting';
@@ -46,7 +46,7 @@ export async function setMargin(userId, account, on) {
   if (/^alpaca/.test(account)) {
     // Ask the broker: margin multiplier and shorting follow the switch.
     try {
-      const { requireTradingFor } = await import('./alpaca/connections.js');
+      const { requireTradingFor } = await import('../alpaca/connections.js');
       const t = await requireTradingFor(userId, account);
       await t.updateConfigurations(on ? { max_margin_multiplier: '4', no_shorting: false } : { max_margin_multiplier: '1', no_shorting: true });
       s[account].sent = true;
@@ -141,14 +141,14 @@ export function shortPlan({ t, equity, riskPct = 1, feePct = 0.5, days = 20, ent
 // Borrow status from the brokerage's asset list.
 async function borrowOf(userId, symbol) {
   try {
-    const { tradingFor } = await import('./alpaca/connections.js');
+    const { tradingFor } = await import('../alpaca/connections.js');
     const t = await tradingFor(userId).catch(() => null); if (!t) return { known: false };
     const a = await t.asset(symbol);
     return { known: true, shortable: !!a.shortable, easyToBorrow: a.easy_to_borrow == null ? null : !!a.easy_to_borrow, name: a.name || null };
   } catch { return { known: false }; }
 }
 async function barsFor(symbols, days = 400) {
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   if (!D.dataEnabled()) throw bad('Market data is not available right now', 503);
   return D.bars(symbols, { timeframe: '1Day', start: new Date(Date.now() - days * 864e5).toISOString().slice(0, 10), limit: 10000 });
 }
@@ -196,7 +196,7 @@ export async function monitor(userId, account) {
 // Hedge a long portfolio against a market fall, weighted by each holding's beta.
 export async function hedge(userId, account) {
   const { accountSummary } = await import('./brokers.js');
-  const D = await import('./alpaca/data.js');
+  const D = await import('../alpaca/data.js');
   const s = await accountSummary(userId, account);
   const longs = (s.positions || []).filter(p => p.qty > 0 && !p.symbol.includes('/'));
   if (!longs.length) return { account, longs: 0, note: 'There are no stock or fund holdings to hedge in this account.' };
@@ -228,8 +228,8 @@ const THESIS = { type: 'object', additionalProperties: false, required: ['verdic
   verdict: { type: 'string', enum: ['strong short setup', 'moderate short setup', 'weak short setup', 'avoid shorting'] }, summary: { type: 'string' },
   bearCase: { type: 'array', items: { type: 'string' } }, bullCase: { type: 'array', items: { type: 'string' } }, catalysts: { type: 'array', items: { type: 'string' } }, coverWhen: { type: 'array', items: { type: 'string' } } } };
 export async function aiThesis(user, a) {
-  const { llmEnabled, jsonCall, llmInfo } = await import('./llm.js');
-  const D = await import('./alpaca/data.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
+  const D = await import('../alpaca/data.js');
   const news = D.dataEnabled() ? (await D.news({ symbols: [a.symbol], limit: 8 }).catch(() => [])).map(n => ({ headline: n.headline, source: n.source, at: n.created_at })) : [];
   if (!llmEnabled()) {
     const t = a.t, bear = [], bull = [];
@@ -250,7 +250,7 @@ const COVER = { type: 'object', additionalProperties: false, required: ['overvie
   positions: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['symbol', 'action', 'why'], properties: { symbol: { type: 'string' }, action: { type: 'string', enum: ['hold', 'tighten stop', 'cover part', 'cover all'] }, why: { type: 'string' }, stop: { type: 'number' } } } } } };
 export async function aiCoverPlan(user, mon) {
   if (!mon.shorts.length) return { overview: 'No open shorts in this account.', positions: [] };
-  const { llmEnabled, jsonCall, llmInfo } = await import('./llm.js');
+  const { llmEnabled, jsonCall, llmInfo } = await import('../llm.js');
   if (!llmEnabled()) return { overview: 'Plain rules: cover when the stop is hit or squeeze risk turns high; take part off at the first cover level.', positions: mon.shorts.map(p => ({ symbol: p.symbol, action: p.stop && p.price >= p.stop ? 'cover all' : p.squeezeLevel === 'high' ? 'cover part' : p.pnlPct > 15 ? 'tighten stop' : 'hold', why: p.squeezeLevel === 'high' ? `Squeeze risk is high: ${p.squeezeWhy.join(', ')}.` : p.pnlPct > 15 ? `Up ${p.pnlPct}% on the short: protect the gain.` : 'Within the plan.', stop: p.stop })), engine: null };
   await useQuota(user, 'shortai', aiLimits(user).shortAi, 'day', 'AI short analysis');
   const out = await jsonCall({ system: 'You review a trader\'s open short positions and suggest, for each, hold / tighten stop / cover part / cover all, with one plain reason from the data and a stop level. Only the data given; this is education, not advice.', user: JSON.stringify(mon), schema: COVER, maxTokens: 1500 });

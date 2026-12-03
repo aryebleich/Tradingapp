@@ -71,7 +71,7 @@ const falling = Array.from({ length: 260 }, (_, i) => { const c = 200 - i * 0.3 
 const rising = falling.map(b => ({ ...b })).reverse();
 
 test('short desk: technicals, weakness, squeeze risk and the short plan', async () => {
-  const { technicals, weakness, squeezeRisk, shortPlan, SHORT_RULES } = await import('../src/shortdesk.js');
+  const { technicals, weakness, squeezeRisk, shortPlan, SHORT_RULES } = await import('../src/trading/shortdesk.js');
   const t = technicals(falling), up = technicals(rising);
   assert.ok(t.price < t.sma50 && t.sma50 < t.sma200);
   assert.ok(weakness(t) >= 60, 'a steady downtrend scores as weak'); assert.ok(weakness(up) < 20);
@@ -113,7 +113,7 @@ test('margin switch: off by default, shorts refused until it is on, buying power
 });
 
 test('options desk: Greeks, moneyness, contract economics, time decay and returns', async () => {
-  const { greeks, enrich, analyzeContract, moneyness, probAbove } = await import('../src/optionsdesk.js');
+  const { greeks, enrich, analyzeContract, moneyness, probAbove } = await import('../src/trading/optionsdesk.js');
   const g = greeks(100, 100, 30 / 365, 0.3, 'call'), p = greeks(100, 100, 30 / 365, 0.3, 'put');
   assert.ok(g.delta > 0.5 && g.delta < 0.56); assert.ok(p.delta < 0 && p.delta > -0.5);
   assert.ok(g.theta < 0 && g.gamma > 0 && g.vega > 0);

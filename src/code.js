@@ -3,9 +3,9 @@
 import express from 'express';
 import { one, all, run, now } from './db.js';
 import { requireUser, rateLimit } from './auth.js';
-import { getBars } from './brokers.js';
-import { isPaid } from './fees.js';
-import { limitsFor } from './statarb.js';
+import { getBars } from './trading/brokers.js';
+import { isPaid } from './trading/fees.js';
+import { limitsFor } from './trading/statarb.js';
 
 export const codeRouter = (() => {
   const r = express.Router();

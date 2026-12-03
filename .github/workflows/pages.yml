@@ -6,7 +6,7 @@ name: Deploy homepage to GitHub Pages
 on:
   push:
     branches: [main]
-    paths: ['public/**', 'src/engine.js', '.github/workflows/pages.yml']
+    paths: ['public/**', 'src/trading/engine.js', '.github/workflows/pages.yml']
   workflow_dispatch:
 permissions:
   contents: read

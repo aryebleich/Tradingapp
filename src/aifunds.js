@@ -6,7 +6,7 @@
 import express from 'express';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
-import { getBars, lastPrice, accountSummary, placeOrder, ACCOUNT_IDS } from './brokers.js';
+import { getBars, lastPrice, accountSummary, placeOrder, ACCOUNT_IDS } from './trading/brokers.js';
 import { UNIVERSE } from './fundamentals.js';
 import { leaders } from './invest.js';
 import { llmEnabled, jsonCall } from './llm.js';
@@ -158,7 +158,7 @@ export async function runFund(f, { force = false } = {}) {
   f = parse(f);
   const acct = await accountSummary(f.user_id, f.account);
   // Shorts only where margin is switched on (and approved by the brokerage).
-  const canShort = await (await import('./shortdesk.js')).marginOn(f.user_id, f.account);
+  const canShort = await (await import('./trading/shortdesk.js')).marginOn(f.user_id, f.account);
   const series = await seriesFor(f.style, f.user_id);
   const hedge = HEDGES[f.hedge] ? f.hedge : 'etf';
   const book = capWeights(buildBook(f.style, f.risk, series, { canShort, hedge }), f.max_weight || MAX_WEIGHT);

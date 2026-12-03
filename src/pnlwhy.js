@@ -32,7 +32,7 @@ const SECTOR_ETF = { Technology: 'XLK', Communication: 'XLC', 'Consumer discreti
 
 // Positions of one account, or of every connected account ('all').
 export async function positionsOf(userId, account) {
-  const { accountSummary } = await import('./brokers.js');
+  const { accountSummary } = await import('./trading/brokers.js');
   const ids = account === 'all' ? (await (await import('./ext/routes.js')).accountsFor(userId).catch(() => [])).filter(a => a.connected !== false).map(a => a.id) : [account || 'paper'];
   const rows = [];
   let equity = 0;

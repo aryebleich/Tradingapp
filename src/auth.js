@@ -3,9 +3,9 @@ import { tableCache } from './memo.js';
 import express from 'express';
 import crypto from 'node:crypto';
 import { one, all, run, now, audit, tx } from './db.js';
-import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTotp } from './crypto.js';
+import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTotp } from './core/crypto.js';
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from './notify.js';
-import { PLANS } from './fees.js';
+import { PLANS } from './trading/fees.js';
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from './site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
 const noteEmailError = msg => siteSet('emailError', { msg: String(msg).slice(0, 300), at: now() }).catch(() => {});

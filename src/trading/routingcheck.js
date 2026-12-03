@@ -5,8 +5,8 @@
 //   alpaca live    keys/OAuth saved as live  → api.alpaca.markets
 //   broker         accounts Brightolio opened → live only on broker-api.alpaca.markets
 // On every order the account's own number is checked too (Alpaca paper numbers start with "PA").
-import { URLS } from './alpaca/http.js';
-import { assertVenue } from './alpaca/trading.js';
+import { URLS } from '../alpaca/http.js';
+import { assertVenue } from '../alpaca/trading.js';
 
 export function routingReport() {
   const host = u => { try { return new URL(u).hostname; } catch { return null; } };

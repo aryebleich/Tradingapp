@@ -3,12 +3,12 @@
 // 'trade' to deploy, pause, rebalance and close, granted explicitly), a per-key rate limit, and
 // revocation. Requests: Authorization: Bearer bk_… . Every order goes through the same Playbook
 // handlers and placeOrder as the website; real-money actions are refused over the API because they
-// need the website's step-up confirmation (src/playbooks.js realMoneyGuard).
+// need the website's step-up confirmation (src/trading/playbooks.js realMoneyGuard).
 import express from 'express';
 import { one, all, run, now, audit } from './db.js';
-import { randomToken, sha256 } from './crypto.js';
+import { randomToken, sha256 } from './core/crypto.js';
 import { requireUser, rateLimit } from './auth.js';
-import { playbooksRouter } from './playbooks.js';
+import { playbooksRouter } from './trading/playbooks.js';
 
 export const PREFIX = 'bk_';
 export const SCOPES = { read: 'Read Playbooks, history, previews and accounts', write: 'Create, edit and backtest Playbooks', trade: 'Deploy, pause, resume, rebalance and close Playbooks (practice account only over the API)' };

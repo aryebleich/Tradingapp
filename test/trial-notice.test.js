@@ -6,7 +6,7 @@ import { serve } from './client.js';
 
 const T = await import('../src/billing/trial-notice.js');
 const { run } = await import('../src/db.js');
-const { PLANS } = await import('../src/fees.js');
+const { PLANS } = await import('../src/trading/fees.js');
 const DAY = 864e5, NOW = Date.UTC(2026, 10, 27, 15);
 let srv;
 before(async () => { srv = await serve(); await (await import('./prices-fixture.js')).seedPrices(); });
