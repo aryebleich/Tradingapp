@@ -613,7 +613,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const my = ++dseq, qty = +f.qty?.value || (+f.notional?.value && lastPx() ? f.notional.value / lastPx() : 0);
       const d = await H.api(`/desk/quote/${encodeURIComponent(symbol)}?account=alpaca&side=${st.side}&type=${st.type}&qty=${qty}&price=${+f.limit_price?.value || +f.stop_price?.value || ''}`).catch(() => null);
       if (!d || my !== dseq || !H.$('#tkDesk', box)) return;
-      st.hold = d.holding;
+      st.hold = d.holding; st.desk = { ...d, at: Date.now() };
       H.$('#tkDesk', box).innerHTML = OD.deskStrip(d);
       H.$('#tkHold', box).innerHTML = OD.holdingLine(d.holding, symbol, st.side);
       H.$('#tkGuide', box).innerHTML = OD.guide(st.type, st.side, d.price, f.limit_price?.value, f.stop_price?.value);
@@ -642,7 +642,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const live = H.$('.pill.warn', document.getElementById('top')) ? '<p class="warn"><b>This is a LIVE order with real money.</b></p>' : '';
       const desc = `${o.side.toUpperCase()} ${o.notional ? usd(+o.notional) + ' of' : o.qty} ${H.esc(symbol)} · ${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''}${o.trail_percent ? ' trail ' + o.trail_percent + '%' : o.trail_price ? ' trail $' + o.trail_price : ''} · ${o.time_in_force.toUpperCase()}`;
       const extra = o.order_class !== 'simple' ? `<p>${o.order_class.toUpperCase()}${o.take_profit_price ? ' · take-profit ' + o.take_profit_price : ''}${o.stop_loss_price ? ' · stop-loss ' + o.stop_loss_price : ''}</p>` : '';
-      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.$('#est', box).textContent}</p>`, 'Place order', st.side === 'sell'))) return;
+      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}`, 'Place order', st.side === 'sell'))) return;
       const r = await A('/orders', { body: o });
       onPlaced();
       return `Order ${r.status}. ID ${String(r.id).slice(0, 8)}…`;

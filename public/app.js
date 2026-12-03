@@ -1384,7 +1384,7 @@ routes.mfa = view => {
 // sign-ins), a tick box and, for upgrades, the word UPGRADE. Resolves with the fields or null.
 // onOpen({ dialog, ok }) lets a caller keep its part of the dialog up to date (Equalize positions);
 // the password, the tick box and the buttons stay the same for every caller.
-function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order' }) {
+function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '' }) {
   const acct = (ACCTS?.list || []).find(a => a.id === account);
   const live = !!acct?.live;
   return new Promise(resolve => {
@@ -1394,6 +1394,7 @@ function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the 
       ${live ? '<p class="warn"><b>Real-money account.</b> This order uses real money at your brokerage.</p>' : ''}
       <div class="tablewrap"><table>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td data-no-tr>${esc(v)}</td></tr>`).join('')}
         <tr><th scope="row">Account</th><td data-no-tr>${esc(acct?.name || account || '')}</td></tr></table></div>
+      ${html}
       ${note ? `<p class="mu small-print">${esc(note)}</p>` : ''}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button value="yes">${esc(okText)}</button></div></form>`;
     document.body.append(d);
@@ -1759,7 +1760,7 @@ function wireQuickTicket(t, view, a) {
     const d = await api(`/desk/quote/${encodeURIComponent(sym)}?account=${state.account}&side=${st.side}&type=${st.type}&qty=${+f.qty || (f.notional && st.last ? f.notional / st.last : 0)}&price=${+f.limit_price || +f.stop_price || ''}`).catch(e => ({ error: e.message }));
     if (my !== seq || !$('#qGuide', t)) return;
     if (d.error) { $('#deskStrip', t).innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
-    st.last = d.price; st.hold = d.holding;
+    st.last = d.price; st.hold = d.holding; st.desk = { ...d, at: Date.now(), sym };
     $('#deskStrip', t).innerHTML = OD.deskStrip(d, { session: !t.closest('#view')?.querySelector('#homeClock') });
     $('#qHold', t).innerHTML = OD.holdingLine(d.holding, sym, st.side);
     $('#qGuide', t).innerHTML = OD.guide(st.type, st.side, d.price, f.limit_price, f.stop_price);
@@ -1793,7 +1794,8 @@ function wireQuickTicket(t, view, a) {
     }
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
     const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${st.type !== 'market' ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
-    if (!confirm(`${a.live ? 'LIVE ORDER WITH REAL MONEY\n' : ''}${what}\n\nPlace this order?`)) return '';
+    // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
+    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side), okText: 'Place order' }))) return '';
     if (f.allow_short) { f.allowShort = true; f.allow_short = true; }
     let r;
     if (st.type !== 'market' && state.account === 'alpaca') r = await api('/alpaca/orders', { body: { ...f, time_in_force: f.time_in_force || 'day' } });

@@ -55,6 +55,14 @@ export function costBox(c, side) {
     ${c.halfSpread ? row('Crossing the spread', usd(c.halfSpread)) : ''}${c.slippage ? row('Expected slippage', usd(c.slippage), 'Fast markets and large orders can fill a little worse than the quote') : ''}
     ${row('<b>Estimated total cost</b>', `<b>${usd(c.total)}</b>`)}</div>`;
 }
+// The review step (UX-02 trust): the costs and fees, and the price with its source and time, shown
+// before "Place order", not only in the ticket above it.
+export function reviewCosts(d, side) {
+  if (!d?.costs) return '<p class="mu small-print rv-src">Costs could not be estimated yet. Commission and fees are shown in the ticket once there is a price.</p>';
+  const at = new Date(d.at || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+  return `<h3 class="rv-h">Costs and fees</h3>${costBox(d.costs, side)}
+    <p class="mu small-print rv-src">Price ${usd(d.price)} · ${esc(d.source || 'source unknown')} · as of ${at}. An estimate: the fill price can differ.</p>`;
+}
 export function holdingLine(h, symbol, side) {
   if (!h) return '';
   if (h.qty > 0) return `<p class="holdline">You own <b>${+(+h.qty).toFixed(6)}</b> ${esc(symbol)}${h.avgPrice ? ` at ${usd(h.avgPrice)} average` : ''}${h.available < h.qty ? ` · ${+(+h.available).toFixed(6)} free to sell` : ''}${side === 'sell' ? ' <button type="button" class="small ghost" id="sellAll">Sell all</button>' : ''}</p>`;
