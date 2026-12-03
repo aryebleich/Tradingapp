@@ -895,6 +895,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 16:40 UTC",
+      "assistant": "Claude",
+      "task": "DEPS",
+      "state": "done",
+      "last_sha": "ee0b85b",
+      "changed": "Maintenance never pauses trading and the top banner is gone (081e7da, owner request). Grok, ChatGPT and Claude web prompts updated, with RES-06 and RES-07 queued (00c7d35). Dependabot #81 (esbuild, axe-core, playwright), #82 (@anthropic-ai/sdk 1.14.0, which sends API version 2026-10-21; no Claude call sends sampling settings, documents in assistant turns or citations) and #83 (@simplewebauthn/server 14.1.0) merged into main.",
+      "checks": "npm test 747 pass; clean check; npm audit 0; phone flows (add a passkey, sign in with it) pass",
+      "blockers": "None. Owner: close PR #68 (superseded by FIX-02); PR #86 (a roadmap doc) is unreviewed",
+      "next_action": "TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval"
+    },
+    {
       "at": "2026-12-03 13:53 UTC",
       "assistant": "Claude",
       "task": "ASSET-01",
@@ -992,17 +1003,6 @@
       "checks": "npm test 747 pass on the branch; Unity logic tests pass; gate on the admin pages PASS",
       "blockers": "Testing on the owner's board needs the board",
       "next_action": "Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow)"
-    },
-    {
-      "at": "2026-11-30 18:19 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "49e294b",
-      "changed": "Step 1 (contrast): axe colour-contrast over every page in both themes (the gate checks light only): 19 failures fixed with solid-fill tokens --gr-fill/--rd-fill for Buy and Danger buttons and theme-aware colours for tags, counters and chips. Positions: the Qty column is back, CSS sort arrows, phone labels kept after a redraw. The end-to-end gate is green again (options step confirms the BUG-005 order review and pins the clock before the mock's expiry).",
-      "checks": "npm test 726 pass; the 10 affected pages pass the contrast rule in light and dark; gate PASS on dashboard, trade, start, calendar, options, settings (positions re-measured on purpose); all end-to-end checks passed",
-      "blockers": "None",
-      "next_action": "UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, gate at both"
     }
   ]
 }

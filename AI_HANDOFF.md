@@ -172,6 +172,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
 
+### 2026-12-03 16:40 UTC · Claude · DEPS · done
+- **Last SHA:** ee0b85b
+- **Changed:** Maintenance never pauses trading and the top banner is gone (081e7da, owner request). Grok, ChatGPT and Claude web prompts updated, with RES-06 and RES-07 queued (00c7d35). Dependabot #81 (esbuild, axe-core, playwright), #82 (@anthropic-ai/sdk 1.14.0, which sends API version 2026-10-21; no Claude call sends sampling settings, documents in assistant turns or citations) and #83 (@simplewebauthn/server 14.1.0) merged into main.
+- **Checks:** npm test 747 pass; clean check; npm audit 0; phone flows (add a passkey, sign in with it) pass
+- **Blockers:** None. Owner: close PR #68 (superseded by FIX-02); PR #86 (a roadmap doc) is unreviewed
+- **Next action:** TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval
+
 ### 2026-12-03 13:53 UTC · Claude · ASSET-01 · done
 - **Last SHA:** a9e81d0
 - **Changed:** Asset and company profiles behind every ticker (owner priority): src/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.
