@@ -782,7 +782,7 @@ async function render(opts) {
   if (!va.hidden) {
     CFG ||= await api('/config').catch(() => ({ plans: {} }));
     const cur = ME.previewPlan ? 'plan:' + ME.previewPlan : ME.previewAdviser === true ? 'mode:adviser' : ME.previewAdviser === false ? 'mode:software' : '';
-    va.innerHTML = `<option value="">Owner view (everything)</option><optgroup label="Plans">` + Object.entries(CFG.plans || {}).map(([k, p]) => `<option value="plan:${k}" ${cur === 'plan:' + k ? 'selected' : ''}>View as ${esc(p.name)}</option>`).join('')
+    va.innerHTML = `<option value="">Owner view</option><optgroup label="Plans">` + Object.entries(CFG.plans || {}).map(([k, p]) => `<option value="plan:${k}" ${cur === 'plan:' + k ? 'selected' : ''}>View as ${esc(p.name)}</option>`).join('')
       + `</optgroup><optgroup label="Business mode"><option value="mode:software" ${cur === 'mode:software' ? 'selected' : ''}>View as software only</option><option value="mode:adviser" ${cur === 'mode:adviser' ? 'selected' : ''}>View as registered adviser</option></optgroup>`;
     va.classList.toggle('on', !!cur);
     // Previews need the password and a confirmation; going back to the owner view does not.
@@ -1221,8 +1221,11 @@ function drawModeBtn() {
   const b = $('#modeBtn'); if (!b) return;
   // Three states, said plainly (UX-02 trust): our paper account, a brokerage account with test money
   // (a sandbox or broker paper account), and real money. Only real money is called "Live".
-  const broker = state.account !== 'paper', real = broker && !!(ACCTS?.list || []).find(a => a.id === state.account)?.live;
-  const text = real ? 'Live' : broker ? 'Test<span class="long"> money</span>' : 'Paper';
+  const acct = (ACCTS?.list || []).find(a => a.id === state.account);
+  const broker = state.account !== 'paper', real = broker && !!acct?.live;
+  // The broker's name rides along on wide screens ("Alpaca · Test money"); phones keep the one word.
+  const who = broker && acct?.name ? `<span class="long">${esc(String(acct.name).replace(/\s*\(.*\)$/, ''))} · </span>` : '';
+  const text = who + (real ? 'Live' : broker ? 'Test<span class="long"> money</span>' : 'Paper');
   b.innerHTML = `<i class="mdot ${real ? 'live' : broker ? 'test' : ''}" aria-hidden="true"></i><span>${text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
   b.classList.toggle('live', real);
   b.title = real ? 'Live: orders use real money in your brokerage account' : broker ? 'Your brokerage account, with test money' : 'Paper: practice money';
@@ -1738,7 +1741,7 @@ const ticketHtml = (a, symbol = 'SPY') => `<form class="card ticket" id="ticket"
         <label>Order type<select name="type">${['market', 'limit', 'stop', 'stop_limit'].map(t => `<option value="${t}">${{ market: 'Market', limit: 'Limit', stop: 'Stop', stop_limit: 'Stop limit' }[t]}</option>`).join('')}</select></label></div>
       <div class="seg" id="qSide"><button type="button" class="buy on" data-s="buy">Buy</button><button type="button" class="sell" data-s="sell">Sell</button></div><input type="hidden" name="side" value="buy">
       <div id="qHold"></div>
-      <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars<input name="notional" type="number" step="any" min="0"></label></div>
+      <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars${OD.amountField('step="any" min="0"')}</label></div><p class="mu small-print amtnote" id="qMaxNote" aria-live="polite"></p>
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
       <label class="check qshort" hidden><input type="checkbox" name="allow_short"> ${state.account === 'paper' ? 'Sell short (practice money: no minimum balance)' : 'Sell short (I do not own it; margin account with $2,000+ needed)'}</label>
       <div id="qGuide"></div><div id="qCost"></div><div id="qBear"></div>
@@ -1778,7 +1781,9 @@ function wireQuickTicket(t, view, a) {
   };
   $$('#qSide button', t).forEach(b => (b.onclick = () => { st.side = b.dataset.s; t.side.value = st.side; $$('#qSide button', t).forEach(x => x.classList.toggle('on', x === b)); layout(); schedule(); }));
   t.type.onchange = () => { st.type = t.type.value; layout(); schedule(); };
-  t.oninput = e => { if (e.target.name !== 'type') schedule(); };
+  t.oninput = e => { if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; };
+  OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
+    onFill: v => { t.qty.value = ''; t.notional.value = v; schedule(); } });
   layout(); refresh();
   // When: now, or scheduled (at a time, before the close, at the next open, after a delay).
   const W = wireWhen(t, { api, order: () => { const f = form(t); return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }; } });

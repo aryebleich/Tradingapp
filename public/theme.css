@@ -1263,10 +1263,10 @@ dialog.geardlg label.chk, dialog.geardlg label.chk2, dialog.geardlg label.check 
 .anaxis { display: flex; justify-content: space-between; font-size: 11.5px; margin-top: 4px; }
 .anrank > div { display: grid; grid-template-columns: minmax(120px, 30%) 1fr auto; gap: 10px; align-items: center; padding: 5px 0; font-size: 14px; }
 .anrank i { height: 10px; border-radius: 5px; background: var(--ac); opacity: .8; }
-/* Phones: the trading-mode button keeps only its colored dot and arrow so the header fits */
+/* Phones: the trading-mode button keeps its one word (Paper, Test, Live) and the dot: the mode is never hidden */
 @media (max-width: 640px) {
-  header#top .modebtn { padding: 0 8px; gap: 4px; }
-  header#top .modebtn span { display: none; }
+  header#top .modebtn { padding: 0 10px; gap: 6px; }
+  header#top .modebtn .long { display: none; }
   header#top { min-width: 0; }
   header#top > * { flex-shrink: 1; min-width: 0; }
   header#top .brand { flex-shrink: 0; }
@@ -1552,3 +1552,24 @@ fieldset.tokscopes legend { margin-bottom: 4px; font-weight: 600; white-space: n
 @media (max-width: 1100px) { header#top .modebtn .long { display: none; } }
 .orderreview .rv-h, dialog .rv-h { font-size: var(--t-md); margin: var(--s4) 0 var(--s2); }
 dialog .rv-src { margin: var(--s2) 0 0; }
+
+/* UX-02 header: one clear account label. The mode button names the broker and the mode ("Alpaca · Test
+   money", "Live" in the live colour), so the separate badge that said the same thing is not shown; the
+   owner's plan preview is short; nothing in the header is cut off mid-word. */
+html.lv2 header#top #connBadge { display: none !important; }
+header#top .viewas { max-width: 170px; text-overflow: ellipsis; }
+@media (min-width: 1000px) { header#top .viewas { flex-shrink: 0; } }
+@media (max-width: 820px) { header#top .viewas { max-width: 120px; } }
+header#top .modebtn { white-space: nowrap; flex-shrink: 0; }
+header#top .brand { flex-shrink: 0; }
+@media (max-width: 359px) { header#top .modebtn > span { display: none; } }
+
+/* The dollar amount box: "$" in front, Max inside on the right (both order tickets). */
+.amtfield { position: relative; display: block; margin-top: var(--s1); }
+.amtfield input { width: 100%; padding-inline-start: 24px; padding-inline-end: 52px; font-variant-numeric: tabular-nums; margin-top: 0; -moz-appearance: textfield; appearance: textfield; }
+.amtfield input::-webkit-outer-spin-button, .amtfield input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.amtfield .amtcur { position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%); color: var(--mu); font-weight: 600; pointer-events: none; }
+.amtfield .amtmax { position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%); height: 26px; min-height: 26px; min-width: 0; padding: 0 9px; margin: 0; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: color-mix(in srgb, var(--ac) 12%, transparent); color: var(--ac-ink); border: 1px solid color-mix(in srgb, var(--ac) 30%, transparent); box-shadow: none; }
+.amtfield .amtmax:hover:not(:disabled) { background: color-mix(in srgb, var(--ac) 20%, transparent); }
+.amtnote:empty { display: none; }
+.amtnote { margin: var(--s1) 0 0; }

@@ -57,6 +57,38 @@ export function costBox(c, side) {
 }
 // The review step (UX-02 trust): the costs and fees, and the price with its source and time, shown
 // before "Place order", not only in the ticket above it.
+// The dollar amount box with a "$" in front and a Max button inside it (both tickets).
+export function amountField(attrs = 'step="0.01" min="0"', id = '') {
+  return `<span class="amtfield"><span class="amtcur" aria-hidden="true">$</span><input name="notional" type="number" inputmode="decimal" ${attrs}${id ? ` id="${id}"` : ''} placeholder="0.00"><button type="button" class="amtmax" data-max aria-label="Max: fill in the most this account can use">Max</button></span>`;
+}
+// What Max fills in. Buying: the account's cash only (never margin), less 0.5% kept back for the price
+// moving and fees between now and the fill. Selling: everything the account can sell, at the last price.
+export const MAX_BUFFER = 0.005;
+export function maxDollars({ side = 'buy', cash, hold, price } = {}) {
+  if (side === 'sell') {
+    const q = +(hold?.available ?? hold?.qty);
+    if (!(q > 0) || !(price > 0)) return { value: 0, note: 'Nothing to sell in this account.' };
+    const v = Math.floor(q * price * 100) / 100;
+    return { value: v, note: `Max: all ${+q.toFixed(6)} shares you can sell, about ${usd(v)} at the last price.` };
+  }
+  const c = +cash;
+  if (!(c > 0)) return { value: 0, note: 'No cash available in this account.' };
+  const v = Math.floor(c * (1 - MAX_BUFFER) * 100) / 100;
+  return { value: v, note: `Max: ${usd(v)} of your ${usd(c)} cash. 0.5% is kept back for price moves and fees; margin is never used.` };
+}
+// Wires a Max button: reads the account's cash when tapped (always current), fills the box, explains it.
+export function wireMax(root, { api, account, side, hold, price, onFill, note }) {
+  const b = root.querySelector('[data-max]'); if (!b) return;
+  b.onclick = async () => {
+    b.disabled = true;
+    try {
+      const a = side() === 'buy' ? await api(`/account?account=${encodeURIComponent(account())}&light=1`).catch(() => null) : null;
+      const m = maxDollars({ side: side(), cash: a?.cash, hold: hold(), price: price() });
+      if (m.value > 0) onFill(m.value);
+      if (note) note.textContent = m.note;
+    } finally { b.disabled = false; }
+  };
+}
 // "Prices: <source> · <freshness> · as of <time>" under a positions table (priceInfo from GET /api/account).
 export function priceLine(pi) {
   if (!pi) return '';

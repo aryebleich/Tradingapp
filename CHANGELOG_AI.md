@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (header; Max in the dollar box)
+
+- Header: the mode button names the account and the mode ("Alpaca · Test money", "Paper", "Live" in the live colour), and on phones it keeps the word (it was a bare dot). The separate badge that repeated "Alpaca · Test money" (and was cut off) is no longer shown; the owner's plan preview says "Owner view" and has a fixed width. Checked with no overlap, clipping or sideways scroll at 320 to 1440 px, English and Yiddish, with and without a brokerage.
+- Order tickets (Home and Trade, Dollars): the amount box has a "$" and a Max button inside it. Buying, Max fills the account's cash (read when tapped) less 0.5% for price moves and fees, never margin; selling, everything the account can sell at the last price. A line under the box says what Max used. `amountField`, `maxDollars`, `wireMax` in public/pages/orderdesk.js.
+- Tests: test/price-info.test.js (Max rules, both tickets). Gate PASS on dashboard, trade, positions.
+
 ## 2026-12-03 · Claude · UX-02 (24 px minimum controls on phones)
 
 - public/layout.css: on phones, checkboxes and radios are at least 24 px (they were 20 px), and standalone links (Home's section links, Markets' sector links, Settings' "Download my data", Scanner's "New leaders", "Don't show for this stock") are at least 24 px tall (WCAG 2.5.8). Gate count of controls under 24 px on phones: Learn 26 → 0, Scanner 18 → 0, Markets 11 → 0, Chart 10 → 0, Settings 14 → 0, Accounts 3 → 0, Home 3 → 0, Trade 3 → 0.

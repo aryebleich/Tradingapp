@@ -16,7 +16,7 @@ test('a brokerage account is valued by the brokerage; paper by the first data so
 test('Home shows the source and time under the positions, and the header calls only real money "Live"', () => {
   const app = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app, /OD\.priceLine\(src\.priceInfo\)/); assert.match(fs.readFileSync('public/pages/trading.js', 'utf8'), /OD\.priceLine\(ac\?\.priceInfo\)/);
-  assert.match(app, /real \? 'Live' : broker \? 'Test<span class="long"> money<\/span>' : 'Paper'/);
+  assert.match(app, /real \? 'Live' : broker \? 'Test<span class="long"> money<\/span>' : 'Paper'\)/);
   assert.match(fs.readFileSync('server.js', 'utf8'), /priceInfo: priceInfo\(a\)/);
 });
 
@@ -37,4 +37,19 @@ test('the price line names the source, its freshness and the time, escaped', asy
   assert.match(h, /Prices: Alpaca · Valued by your brokerage · as of /);
   assert.equal(OD.priceLine(null), '');
   assert.ok(!OD.priceLine({ source: '<b>', label: 'x' }).includes('<b>'));
+});
+
+test('Max: cash only less 0.5% when buying, everything you can sell when selling, never margin', async () => {
+  const OD = await import('../public/pages/orderdesk.js');
+  assert.equal(OD.maxDollars({ side: 'buy', cash: 10000 }).value, 9950);
+  assert.equal(OD.maxDollars({ side: 'buy', cash: 1234.567 }).value, 1228.39);
+  assert.match(OD.maxDollars({ side: 'buy', cash: 100 }).note, /margin is never used/);
+  assert.equal(OD.maxDollars({ side: 'buy', cash: 0 }).value, 0);
+  assert.equal(OD.maxDollars({ side: 'buy' }).value, 0);
+  assert.equal(OD.maxDollars({ side: 'sell', hold: { qty: 3, available: 2 }, price: 100.005 }).value, 200.01);
+  assert.equal(OD.maxDollars({ side: 'sell', hold: { qty: 0 }, price: 10 }).value, 0);
+  const h = OD.amountField();
+  assert.match(h, /name="notional"/); assert.match(h, /data-max/); assert.match(h, /aria-label="Max: /);
+  const app = fs.readFileSync('public/app.js', 'utf8'), tr = fs.readFileSync('public/pages/trading.js', 'utf8');
+  assert.match(app, /OD\.amountField\(/); assert.match(app, /OD\.wireMax\(t,/); assert.match(tr, /OD\.amountField\(/); assert.match(tr, /OD\.wireMax\(box,/);
 });
