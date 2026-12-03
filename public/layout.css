@@ -367,3 +367,10 @@ html.was-in header#top[hidden] { display: flex; visibility: hidden; }
 html.lv2 .dash-chart.nodata canvas { height: 72px; }
 /* The tile figures scale with the width (one line on desktop) and wrap on phones instead of being cut off. */
 html.lv2 .dash-kpis .stat b { font-size: clamp(17px, 1.45vw, 24px); white-space: normal; text-overflow: clip; overflow: visible; }
+
+/* UX-02: no control under 24 px on phones (WCAG 2.5.8). Native checkboxes and radios were 20 px, and a few
+   standalone links (section links, "All positions", "Download my data") were 19 px tall. */
+@media (max-width: 640px) {
+  html.lv2 input[type="checkbox"], html.lv2 input[type="radio"] { min-width: 24px; min-height: 24px; }
+  html.lv2 .dash-ch a, html.lv2 .sectbox a, html.lv2 .set-one a, html.lv2 .enter a, html.lv2 .pc-head .pc-hide { display: inline-flex; align-items: center; min-height: 24px; }
+}

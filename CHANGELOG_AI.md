@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (24 px minimum controls on phones)
+
+- public/layout.css: on phones, checkboxes and radios are at least 24 px (they were 20 px), and standalone links (Home's section links, Markets' sector links, Settings' "Download my data", Scanner's "New leaders", "Don't show for this stock") are at least 24 px tall (WCAG 2.5.8). Gate count of controls under 24 px on phones: Learn 26 → 0, Scanner 18 → 0, Markets 11 → 0, Chart 10 → 0, Settings 14 → 0, Accounts 3 → 0, Home 3 → 0, Trade 3 → 0.
+- Gate: only disclosure moves of 111-181 px on four phone pages (all present); baseline re-written (DECISIONS.md DS-6).
+
 ## 2026-12-03 · Claude · UX-02 (fees before you confirm)
 
 - The order review on Home's ticket and on the Trade page now shows the costs and fees (order value, commission, SEC + FINRA fees on sales, spread, slippage, estimated total) and the price with its source and time, next to "Place order" (`reviewCosts` in public/pages/orderdesk.js). Home's ticket used the browser's plain confirm; it now uses the review dialog with the mode (Paper / Test money / Live) and the real-money warning.

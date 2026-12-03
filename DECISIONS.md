@@ -8,6 +8,7 @@
 - DS-2: one brand: the blue-to-teal "professional palette" the public pages already used, now in the app too (it was indigo/violet). Light accent #1d4ed8 (one step darker than #2563eb, which failed AA on tinted nav and link surfaces in the page gate).
 - DS-3: paper and live get their own colours; the home demo says "Sample data" in the paper colour instead of a pulsing green "LIVE".
 - DS-4 (home): the top bar that repeated the headline is gone; its two sentences moved to the closing band (the homepage golden-sentences test keeps every sentence). The hero's email button is the filled primary. Phone tap targets are 44px.
+- DS-6: every control on phones is at least 24 px (WCAG 2.5.8 minimum; 44 px stays the goal for primary actions). Re-baselined: the taller controls move some phone disclosures 111-181 px down, all present.
 - DS-5 (page gate): re-baselined. The colour change is visual only; on phones the FAQ and other rows are taller, so disclosures sit 120–150px lower, all still present.
 
 ## Prices set by hand in Admin (2026-11-27, Claude, PRICE-01)
