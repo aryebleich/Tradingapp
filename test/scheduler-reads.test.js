@@ -16,6 +16,11 @@ test('the job windows come from the calendar', () => {
   assert.equal(J.jobWindowOpen('session', nyAt('2026-11-26', 600)), false); // Thanksgiving
   assert.equal(J.jobWindowOpen('session', nyAt('2026-11-24', 600)), true);
   assert.equal(J.jobWindowOpen('extended', nyAt('2026-11-24', 300)), true); assert.equal(J.jobWindowOpen('extended', nyAt('2026-11-24', 1230)), false);
+  // The overnight session (TREND-02): Tuesday 9 PM and Wednesday 2 AM yes; Friday 9 PM and Saturday no.
+  assert.equal(J.jobWindowOpen('extended24', nyAt('2026-11-24', 1260)), true); assert.equal(J.jobWindowOpen('extended24', nyAt('2026-11-25', 120)), true);
+  assert.equal(J.jobWindowOpen('extended24', nyAt('2026-11-20', 1260)), false); assert.equal(J.jobWindowOpen('extended24', nyAt('2026-11-21', 600)), false);
+  assert.equal(J.jobWindowOpen('extended24', nyAt('2026-11-24', 600)), true); assert.equal(J.jobWindowOpen('extended', nyAt('2026-11-24', 1260)), false);
+  assert.ok(J.JOBS.some(j => j[0] === 'paperorders' && j[3] === 'extended24'), 'paper limit orders fill overnight');
   assert.equal(J.jobWindowOpen('tradingDay', nyAt('2026-12-25', 600)), false); assert.equal(J.jobWindowOpen(undefined, nyAt('2026-12-25', 600)), true);
   assert.equal(new Set(J.JOBS.map(j => j[0])).size, J.JOBS.length, 'job names are unique (a shared name shares its time slots)');
 });

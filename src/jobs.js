@@ -16,15 +16,17 @@ import { monthlyBooksEmail } from './books.js';
 
 const slot = (t, min) => Math.floor(t / (min * 60e3));
 // When a job may run, from the shared market calendar (no database): 'session' = the regular session
-// of a trading day, 'extended' = 4:00-20:00 on a trading day, 'tradingDay' = any time on a trading day.
+// of a trading day, 'extended' = 4:00-20:00 on a trading day, 'extended24' = that plus the overnight
+// session (8 PM-4 AM before a trading day, TREND-02), 'tradingDay' = any time on a trading day.
 // Jobs without one run every day (crypto, housekeeping, reminders).
-import { marketStatus, isTradingDay, PRE_MIN, AFTER_END_MIN } from './market-calendar.js';
+import { marketStatus, isTradingDay, isOvernight, PRE_MIN, AFTER_END_MIN } from './market-calendar.js';
 export function jobWindowOpen(when, t) {
   if (!when) return true;
   const m = marketStatus(t);
   if (when === 'session') return m.open;
+  if (when === 'extended24' && isOvernight(t)) return true;
   if (!isTradingDay(m.day)) return false;
-  if (when === 'extended') return m.minutes >= PRE_MIN && m.minutes < AFTER_END_MIN;
+  if (when === 'extended' || when === 'extended24') return m.minutes >= PRE_MIN && m.minutes < AFTER_END_MIN;
   return true; // 'tradingDay'
 }
 export const JOBS = [
@@ -40,7 +42,7 @@ export const JOBS = [
   // Market data sources: measure each one hourly so "fastest first" stays current.
   ['databench', 60, async () => (await import('./datasources.js')).benchmark('SPY')],
   // Paper limit / stop orders: fill the ones that reached their price.
-  ['paperorders', 1, async t => (await import('./paperorders.js')).runPaperOrders(t), 'extended'],
+  ['paperorders', 1, async t => (await import('./paperorders.js')).runPaperOrders(t), 'extended24'],
   // Tax rates on automatic move to the new year's tables in January.
   ['taxyear', 1440, async t => (await import('./taxrates.js')).yearlyUpdate(t)],
   ['status', 5, async t => (await import('./trust.js')).checkAll(t)],

@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · TREND-02 (the overnight session)
+
+- public/market-calendar.js: `isOvernight` (8 PM to 4 AM New York time on nights that lead into a trading day: Sunday through Thursday nights, never before a weekend or holiday) and `tradingSession` (regular, pre-market, after-hours, overnight, closed; label, limit-only and the risk note). `marketStatus` is unchanged, so nothing that reads it moves.
+- src/brokers.js `sessionCheck`, run in placeOrder for every source: an order with extended_hours outside the regular session must be a limit order (400 with the reason). Plain market orders still wait for the open; crypto is not checked. A stale maintenance comment in placeOrder is gone.
+- Ticket (public/pages/trading.js): a session chip for stocks; outside regular hours the note says limit orders only, wider spreads, and that a market order waits for the open. The extended-hours box names the overnight session (Yiddish added).
+- Paper: the paper order check runs in a new job window 'extended24' (extended hours plus overnight), so paper limit orders fill overnight.
+- Also: the header figure's accessible name now starts with its visible text (axe 4.14 flagged label-content-name-mismatch on #topPnl); a .sr-only class.
+- Tests: test/overnight-session.test.js (every session, weekend and holiday nights, the limit-only rule, crypto, the ticket), test/scheduler-reads.test.js (the new window). Gate PASS on app/trade.
+
 ## 2026-12-03 · Claude · TREND-01 (permissions per connected AI agent)
 
 - src/mcp.js: each MCP token now has permissions: read, paper (practice orders) and live (real-money orders). New tokens default to read + paper; a token needs at least one. tools/list shows only the tools a token may use; tools/call checks the permission before running (submit_order needs paper or live depending on its account) and refuses with the reason. Tokens made before this change (scopes NULL) keep their full access, so no connected agent breaks.

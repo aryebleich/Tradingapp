@@ -29,10 +29,12 @@ Claude, 2026-12-03. Where retail trading apps are going, what Brightolio already
 
 **Brightolio has:** the market clock and session labels, and extended-hours orders on Alpaca.
 
-**Gap:**
-- a clear "overnight session" label and a session-aware ticket (wider spreads, limit orders only, the risk note);
-- paper support, so members can practise outside regular hours.
-- Queued as **TREND-02**.
+**Done (TREND-02, 2026-12-03):**
+- the shared calendar knows the overnight session (8 PM to 4 AM ET on nights before a trading day) and names every session (public/market-calendar.js `tradingSession`);
+- the ticket shows the session, and outside regular hours the limit-only rule, the risk note and what a market order does;
+- the server refuses a market order that asks to trade outside the regular session (a plain market order still waits for the open; crypto is not checked);
+- paper limit orders fill overnight too, so members can practise 24/5.
+- Still open: weekend trading (pending regulators) and a per-symbol list of what trades overnight at each broker.
 
 ## 3. Tokenized stocks and real-world assets
 
