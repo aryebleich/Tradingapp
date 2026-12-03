@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-03 21:45",
-      "lastSha": "5302a8d",
-      "next": "Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths",
+      "updated": "2026-12-03 23:46",
+      "lastSha": "d43dd5c",
+      "next": "Positions page on phones: key numbers first (value, day, total P/L) and each price's source and time, at 390 and 1280",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-03 21:45",
+        "updated": "2026-12-03 23:46",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 23:46 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "d43dd5c",
+      "changed": "Orders: key numbers first, Value column, status pills, each fill's real price source (new fills.price_source); fix: an empty chart keeps its canvas (CI end-to-end failed on Insights/Workspace since b8514d4)",
+      "checks": "npm test 769/769, clean check, npm audit 0, page gate orders, browser check 390/1280; full e2e and mobile re-running locally",
+      "blockers": "none",
+      "next_action": "Positions page on phones: key numbers first (value, day, total P/L) and each price's source and time, at 390 and 1280"
+    },
+    {
       "at": "2026-12-03 21:45 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "npm test 750 pass; clean check; browser at 1280 and 390",
       "blockers": "None",
       "next_action": "TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours"
-    },
-    {
-      "at": "2026-12-03 16:40 UTC",
-      "assistant": "Claude",
-      "task": "DEPS",
-      "state": "done",
-      "last_sha": "ee0b85b",
-      "changed": "Maintenance never pauses trading and the top banner is gone (081e7da, owner request). Grok, ChatGPT and Claude web prompts updated, with RES-06 and RES-07 queued (00c7d35). Dependabot #81 (esbuild, axe-core, playwright), #82 (@anthropic-ai/sdk 1.14.0, which sends API version 2026-10-21; no Claude call sends sampling settings, documents in assistant turns or citations) and #83 (@simplewebauthn/server 14.1.0) merged into main.",
-      "checks": "npm test 747 pass; clean check; npm audit 0; phone flows (add a passkey, sign in with it) pass",
-      "blockers": "None. Owner: close PR #68 (superseded by FIX-02); PR #86 (a roadmap doc) is unreviewed",
-      "next_action": "TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval"
     }
   ]
 }
