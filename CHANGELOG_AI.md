@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (Orders: key numbers first, each fill's price source)
+
+- Orders (practice account and the brokerages other than Alpaca): four tiles on top (open orders, filled today, bought and sold today in dollars, New York day), a Value column, the status as a coloured pill, and a "Price source" column with the time.
+- Found while building it: the fills table's `source` is where an order was placed from (web, paper-limit, a bot), not where its price came from. New column `fills.price_source`: `lastPrice` remembers each symbol's provider (or "Sample price (no live source)"), practice fills store it, Alpaca fills say "Alpaca (the fill price)", and older fills say "Not recorded". Where the order was placed from stays in the cell's tooltip.
+- Security review: no new route; the cancel route stays scoped to the signed-in user's own open orders; every new value is escaped; the insert is parameterized; npm audit 0 vulnerabilities.
+- Checks: test in test/price-info.test.js (a practice fill reports its price source), npm test, clean check, page gate on Orders, browser check at 390 and 1280.
+
 ## 2026-12-03 · Claude · UX-02 (Trade: Max uses buying power, quick amounts, Trade tools)
 
 - Max (owner's request) now fills the account's buying power, less 0.5% kept back for price moves and fees, instead of the cash. On the paper account they are the same. When a brokerage's buying power is more than the cash, the note says so in amber: above the cash you borrow on margin, which costs interest and can lose more than you put in. Selling still fills the whole position.

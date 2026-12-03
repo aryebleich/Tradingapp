@@ -131,18 +131,23 @@ export function priceInfo(account = 'paper', marketOpen = true) {
   const k = DS.plan('quote')[0];
   return k ? { source: DS.PROVIDERS[k]?.name || k, label: DS.freshness(k, marketOpen).label, at: Date.now() } : { source: null, label: 'Last known price (no live source)', at: Date.now() };
 }
+// Where each symbol's last price came from (a provider's name, or a sample price), so a fill can say so.
+const priceSources = new Map();
+export const priceSourceOf = symbol => priceSources.get(String(symbol || '').trim().toUpperCase()) || null;
 export async function lastPrice(symbol, userId) {
   symbol = String(symbol || '').trim().toUpperCase();
   if (!validSymbol(symbol)) throw unknownSymbol(symbol);
   const hit = quoteCache.get(symbol, 15e3);
   if (hit) return hit;
-  let p = null;
-  try { p = (await DS.quote(symbol, userId))?.price || null; } catch (e) { if (e.status === 404) throw unknownSymbol(symbol); }
+  let p = null, src = null;
+  try { const q = await DS.quote(symbol, userId); p = q?.price || null; if (p) src = q.source ? DS.PROVIDERS[q.source]?.name || String(q.source) : 'Market data'; } catch (e) { if (e.status === 404) throw unknownSymbol(symbol); }
   if (!p) {
     if (!syntheticAllowed()) throw unavailable();
-    const b = syntheticBars(symbol); p = b.closes[b.closes.length - 1];
+    const b = syntheticBars(symbol); p = b.closes[b.closes.length - 1]; src = 'Sample price (no live source)';
   }
   quoteCache.set(symbol, p);
+  if (priceSources.size > 5000) priceSources.clear();
+  priceSources.set(symbol, String(src).slice(0, 80));
   return p;
 }
 
@@ -171,7 +176,7 @@ export async function accountSummary(userId, account) {
 
 // Records a fill and updates the average-cost position inside one transaction. `check` runs first
 // in the same transaction, so two simultaneous paper orders cannot both spend the same cash.
-export async function recordFill(userId, account, symbol, side, qty, price, source, { brokerId = null, check, at = now(), expected = null, signalAt = null } = {}) {
+export async function recordFill(userId, account, symbol, side, qty, price, source, { brokerId = null, check, at = now(), expected = null, signalAt = null, priceSource = null } = {}) {
   await tx(async ({ one, all, run }) => {
     if (check) await check(one, { one, all });
     if (brokerId && await one('SELECT id FROM fills WHERE broker_order_id = ?', brokerId)) return;
@@ -188,7 +193,7 @@ export async function recordFill(userId, account, symbol, side, qty, price, sour
     const navg = !nq ? 0 : Math.sign(nq) !== Math.sign(cur) && cur ? price : adds ? (Math.abs(cur) * avg + qty * price) / Math.abs(nq) : avg;
     await run('INSERT INTO positions (user_id, account, symbol, qty, avg_price) VALUES (?,?,?,?,?) ON CONFLICT(user_id, account, symbol) DO UPDATE SET qty = excluded.qty, avg_price = excluded.avg_price',
       userId, account, symbol, nq, nq ? navg : 0);
-    await run('INSERT INTO fills (user_id, account, symbol, side, qty, price, source, broker_order_id, at, expected_price, signal_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', userId, account, symbol, side, qty, price, source, brokerId, at, expected, signalAt);
+    await run('INSERT INTO fills (user_id, account, symbol, side, qty, price, source, broker_order_id, at, expected_price, signal_at, price_source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', userId, account, symbol, side, qty, price, source, brokerId, at, expected, signalAt, priceSource ?? (brokerId ? 'Filled by the brokerage' : priceSourceOf(symbol)));
     if (account === 'paper') await run('UPDATE paper_accounts SET cash = cash + ? WHERE user_id = ?', +((side === 'buy' ? -1 : 1) * qty * price).toFixed(6), userId);
   });
 }
@@ -402,7 +407,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     const vals = (await all("SELECT symbol, qty, avg_price FROM positions WHERE user_id = ? AND account = 'paper' AND qty != 0", userId)).map(r => r.qty * (marks.get(r.symbol) ?? r.avg_price));
     return Math.max(0, 2 * (cash + vals.reduce((t, v) => t + v, 0)) - vals.reduce((t, v) => t + Math.abs(v), 0));
   };
-  await recordFill(userId, 'paper', symbol, side, qty, price, source, { expected, signalAt, check: async (one, t) => {
+  await recordFill(userId, 'paper', symbol, side, qty, price, source, { expected, signalAt, priceSource: priceSourceOf(symbol), check: async (one, t) => {
     if (side === 'buy') {
       const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
       const marginRoom = margin ? await roomIn(t.all, a.cash) : 0;
@@ -437,7 +442,7 @@ export async function syncAlpacaFills(userId, account = 'alpaca') {
     if (o.status !== 'filled' && !(+o.filled_qty > 0)) continue;
     if (await one('SELECT id FROM fills WHERE broker_order_id = ?', o.id)) continue;
     if (!o.symbol || o.order_class === 'mleg') continue; // spreads: legs are recorded by Alpaca per contract
-    await recordFill(userId, account, o.symbol, o.side, +o.filled_qty, +o.filled_avg_price, 'alpaca', { brokerId: o.id, at: Date.parse(o.filled_at) || now() });
+    await recordFill(userId, account, o.symbol, o.side, +o.filled_qty, +o.filled_avg_price, 'alpaca', { brokerId: o.id, at: Date.parse(o.filled_at) || now(), priceSource: 'Alpaca (the fill price)' });
     await auditFill(userId, o).catch(() => {});
     added++;
   }
@@ -452,7 +457,7 @@ export async function listOrders(userId, account) {
     return (await t.orders({ status: 'all', limit: 50, nested: false })).map(o => ({ id: o.id, symbol: o.symbol, side: o.side, qty: +o.qty || null, notional: +o.notional || null, status: o.status, price: +o.filled_avg_price || null, at: o.submitted_at }));
   }
   const open = (await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling') ORDER BY id DESC", userId)).map(o => ({ id: 'po' + o.id, orderId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: o.limit_price || o.stop_price, status: 'open', type: o.type, source: `${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''} · ${o.tif.toUpperCase()}`, at: o.created_at }));
-  return [...open, ...(await all("SELECT id, symbol, side, qty, price, source, at FROM fills WHERE user_id = ? AND account = 'paper' ORDER BY id DESC LIMIT 50", userId)).map(f => ({ ...f, status: 'filled' }))];
+  return [...open, ...(await all("SELECT id, symbol, side, qty, price, source, price_source AS priceSource, at FROM fills WHERE user_id = ? AND account = 'paper' ORDER BY id DESC LIMIT 50", userId)).map(f => ({ ...f, status: 'filled' }))];
 }
 
 export async function portfolioHistory(userId, account) {

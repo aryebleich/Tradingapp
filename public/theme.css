@@ -1593,3 +1593,7 @@ header#top .brand { flex-shrink: 0; }
 .tooltile b { font-size: var(--t-sm); }
 .tooltile .mu { font-size: var(--t-xs); line-height: 1.35; }
 @media (prefers-reduced-motion: reduce) { .tooltile { transition: none; } .tooltile:hover { transform: none; } }
+/* Orders: the key numbers above the list (UX-02). */
+.ordkpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
+.ordkpis .stat b { font-size: var(--t-lg, 20px); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .ordkpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -63,8 +63,21 @@ export async function orders(view, q, H) {
   const rows = tab === 'open' ? open : tab === 'closed' ? list.filter(o => !open.includes(o)) : list;
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Orders</h1><div class="row" style="gap:10px;align-items:center"><span class="mu">${H.esc(await acctName(H))}</span>
     <div class="chips">${[['open', `Open (${open.length})`], ['closed', 'Filled & closed'], ['all', 'All']].map(([k, t]) => `<a href="#/orders?status=${k}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div></div></div>
-  <div class="card tablewrap"><table class="ordtable"><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="num">Amount</th><th class="num">Price</th><th>Status</th><th>Source</th><th></th></tr>
-  ${rows.map(o => `<tr><td>${o.at ? H.date(o.at) : '-'}</td><td><a href="#/trade?symbol=${encodeURIComponent(o.symbol)}" data-no-tr>${H.esc(o.symbol)}</a></td><td class="${o.side === 'sell' ? 'neg' : 'pos'}">${o.side === 'sell' ? 'Sell' : 'Buy'}</td><td class="num">${o.qty ? (Number.isInteger(+o.qty) ? (+o.qty).toLocaleString('en-US') : H.num(o.qty, 4)) : o.notional ? H.money(o.notional) : '-'}</td><td class="num">${o.price ? H.money(o.price) : '-'}</td><td>${H.esc(String(o.status || '').replace(/_/g, ' '))}</td><td class="mu">${H.esc(o.source || '')}</td><td>${o.orderId ? `<button class="small ghost" data-pcancel="${o.orderId}">Cancel</button>` : ''}</td></tr>`).join('') || `<tr><td colspan="8" class="mu">${tab === 'open' ? 'No open orders.' : 'No orders yet.'} <a href="#/trade">Place a trade</a></td></tr>`}
-  </table></div><p class="mu small-print">The latest 50 orders of this account.</p>`;
+  ${(() => {
+    // Key numbers first: what is waiting, and today's fills by side (New York day).
+    const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+    const day = o => o.at && new Date(o.at).toLocaleDateString('en-CA', { timeZone: 'America/New_York' }) === today && /fill/i.test(o.status || '') && !o.orderId;
+    const val = o => (+o.qty && +o.price ? +o.qty * +o.price : +o.notional || 0);
+    const t = list.filter(day), sum = side => t.filter(o => o.side === side).reduce((a, o) => a + val(o), 0);
+    return `<div class="stats ordkpis"><div class="stat"><span>Open orders</span><b>${open.length}</b></div><div class="stat"><span>Filled today</span><b>${t.length}</b></div><div class="stat"><span>Bought today</span><b>${H.money(sum('buy'))}</b></div><div class="stat"><span>Sold today</span><b>${H.money(sum('sell'))}</b></div></div>`;
+  })()}
+  <div class="card tablewrap"><table class="ordtable"><tr><th>Time</th><th>Symbol</th><th>Side</th><th class="num">Amount</th><th class="num">Price</th><th class="num">Value</th><th>Status</th><th>Price source</th><th></th></tr>
+  ${rows.map(o => {
+    const st = String(o.status || '').replace(/_/g, ' '), pc = /fill/i.test(st) ? 'pos' : /cancel|expire/i.test(st) ? '' : /reject/i.test(st) ? 'neg' : 'warn';
+    const v = +o.qty && +o.price ? +o.qty * +o.price : null;
+    const src = o.priceSource || (o.source && !o.orderId) ? `${H.esc(o.priceSource || 'Not recorded (an older fill)')}${o.at ? ` · ${new Date(o.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}` : o.orderId ? 'Fills at the market price when it reaches yours' : '';
+    return `<tr><td>${o.at ? H.date(o.at) : '-'}</td><td><a href="#/trade?symbol=${encodeURIComponent(o.symbol)}" data-no-tr>${H.esc(o.symbol)}</a></td><td class="${o.side === 'sell' ? 'neg' : 'pos'}">${o.side === 'sell' ? 'Sell' : 'Buy'}</td><td class="num">${o.qty ? (Number.isInteger(+o.qty) ? (+o.qty).toLocaleString('en-US') : H.num(o.qty, 4)) : o.notional ? H.money(o.notional) : '-'}</td><td class="num">${o.price ? H.money(o.price) : '-'}</td><td class="num">${v == null ? '-' : H.money(v)}</td><td><span class="pill ${pc}">${H.esc(st || '-')}</span></td><td class="mu small-print"${o.source ? ` title="Placed from: ${H.esc(o.source)}"` : ''}>${src}</td><td>${o.orderId ? `<button class="small ghost" data-pcancel="${H.esc(String(o.orderId))}">Cancel</button>` : ''}</td></tr>`;
+  }).join('') || `<tr><td colspan="9" class="mu">${tab === 'open' ? 'No open orders.' : 'No orders yet.'} <a href="#/trade">Place a trade</a></td></tr>`}
+  </table></div><p class="mu small-print">The latest 50 orders of this account. A fill's price source is where its price came from (the practice account fills at that quote).</p>`;
   H.$$('[data-pcancel]', view).forEach(b => H.act(b, async () => { await H.api('/paper/orders/' + b.dataset.pcancel, { method: 'DELETE' }); H.render(); return ''; }));
 }

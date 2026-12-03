@@ -66,3 +66,17 @@ test('Trade page: quick amounts and the Trade tools card', async () => {
   for (const h of ['#/active', '#/chart?symbol=', '#/options?symbol=', '#/short', '#/tradetools', '#/schedule', '#/signals']) assert.ok(t.includes(`href="${h}`), h);
   assert.doesNotMatch(t, /<x>/); // the symbol is escaped
 });
+
+test('a practice fill keeps where its price came from (Orders "Price source")', async () => {
+  const { serve } = await import('./client.js');
+  const s = await serve();
+  try {
+    const u = s.client(); await u.signup('fillsource@example.com');
+    const o = await u('/orders', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 1 });
+    assert.equal(o.status, 200, JSON.stringify(o.body));
+    const list = (await u('/orders?account=paper')).body;
+    const f = list.find(x => x.symbol === 'AAPL' && x.status === 'filled');
+    assert.ok(f, JSON.stringify(list));
+    assert.ok(typeof f.priceSource === 'string' && f.priceSource.length > 2, JSON.stringify(f));
+  } finally { await s.close(); }
+});
