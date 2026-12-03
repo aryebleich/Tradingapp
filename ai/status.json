@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "TREND-02",
-      "state": "active",
-      "updated": "2026-12-03 16:58",
-      "lastSha": null,
-      "next": "Working on TREND-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-03 17:23",
+      "lastSha": "367fb1c",
+      "next": "UX-03 design system: one token set, applied to Home on mobile and desktop (owner request 2026-12-03)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "TREND-02",
-        "state": "active",
-        "priority": 4,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-03 16:58",
-        "task": "Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -447,6 +437,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TREND-02",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 17:23",
+        "task": "Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session."
+      },
       {
         "id": "TREND-01",
         "state": "done",
@@ -896,6 +895,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 17:23 UTC",
+      "assistant": "Claude",
+      "task": "TREND-02",
+      "state": "done",
+      "last_sha": "367fb1c",
+      "changed": "Overnight session in the shared calendar (tradingSession), limit-only rule in placeOrder, session chip and note on the ticket, paper limit orders fill overnight; label-in-name fixes on the header figure and the chart Fib tool",
+      "checks": "npm test pass; clean check; page gate PASS in test and staging modes (90 pages)",
+      "blockers": "None",
+      "next_action": "UX-03 design system: one token set, applied to Home on mobile and desktop (owner request 2026-12-03)"
+    },
+    {
       "at": "2026-12-03 16:57 UTC",
       "assistant": "Claude",
       "task": "TREND-01",
@@ -993,17 +1003,6 @@
       "checks": "npm test 739 pass; gate on trade, dashboard, positions PASS",
       "blockers": "None",
       "next_action": "Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390"
-    },
-    {
-      "at": "2026-11-30 20:42 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "2dfae25",
-      "changed": "Steps 2 to 4 and the owner's header request: dark-mode contrast checked by the gate on every push; tap targets; Home key numbers first; the header shows the total value (holdings and cash) of the account in view, all accounts or a group, chosen in its menu; Plans & billing in the main menu; Workspace a tab of Chart, Weekly brief a tab of Performance. GIVE-01 (Daffy) also on main. The page gate is sealed from SEC (it failed on GitHub with live data).",
-      "checks": "npm test 739 pass; full gate PASS in light and dark; all end-to-end checks passed",
-      "blockers": "None",
-      "next_action": "Watch the next task-branch run of release-gates.yml: with the gate sealed from SEC it should pass on GitHub; if it still differs, read the printed excerpt. Then UX-02 on Trade at 390 and 1280."
     }
   ]
 }
