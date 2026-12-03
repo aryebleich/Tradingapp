@@ -13,7 +13,7 @@ import { one, all, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
 import { accountSummary, placeOrder, lastPrice, ACCOUNT_IDS } from './brokers.js';
 import { accountsFor } from './ext/routes.js';
-import { addonOn, requireAddon } from './addons.js';
+import { addonOn, requireAddon } from './billing/addons.js';
 import { notifyUser } from './notify-user.js';
 import { isPaid } from './fees.js';
 import { nyTime } from './time.js';

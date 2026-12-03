@@ -115,7 +115,7 @@ function noticeBanners() {
   mfaBanner();
   trialBanner();
 }
-// The free trial ends in 3 days or less (src/trial-notice.js): the date and the price, and one tap to
+// The free trial ends in 3 days or less (src/billing/trial-notice.js): the date and the price, and one tap to
 // the billing portal to keep or cancel it. No countdown.
 function trialBanner() {
   const n = ME?.trialNotice, old = document.getElementById('trial-banner');
@@ -2270,7 +2270,7 @@ routes.funding = routes.billing = async (view, q) => {
     ${ME.planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${ME.trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
     <div class="billing-toggle"><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
     <div class="plans">${Object.entries(CFG.plans).map(([k, p]) => {
-      // Prices come only from Admin → Prices (src/prices.js), in their own currency. Free is Starter; a paid
+      // Prices come only from Admin → Prices (src/billing/prices.js), in their own currency. Free is Starter; a paid
       // plan without a price shows that and can't be chosen.
       const cur = ME.plan === k, free = k === 'free', priced = free || (p.monthly > 0 && p.yearly > 0);
       const m = n => money0(n, p.currency);

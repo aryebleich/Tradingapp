@@ -538,7 +538,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 13:46 UTC · Claude · REV-03 · done
 - **Last SHA:** 0d0c595
-- **Changed:** src/trial-notice.js (in-app notice 3 days and 1 day before, opt-in emails once per stage), /me fields, Plans & billing opt-in, the trial banner; also the AI loop PR fix (5129ce3)
+- **Changed:** src/billing/trial-notice.js (in-app notice 3 days and 1 day before, opt-in emails once per stage), /me fields, Plans & billing opt-in, the trial banner; also the AI loop PR fix (5129ce3)
 - **Checks:** npm test 649 pass; clean check; page gate on Plans & billing and Home
 - **Blockers:** OWN-08 (Actions may not open pull requests) blocks the AI loop's task runs
 - **Next action:** Claude: SCAN-01 (premarket and after-hours scanners). Codex: AI-04B once OWN-08 is done.

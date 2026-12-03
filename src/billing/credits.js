@@ -8,16 +8,16 @@
 //   optimize  a strategy optimizer run
 // Monthly credits are spent first, bought ones after. The owner sets the amounts in Admin → Money.
 import express from 'express';
-import { one, all, run, now } from './db.js';
-import { requireUser } from './auth.js';
-import { PAID } from './fees.js';
-import { siteGet, siteSet } from './site.js';
+import { one, all, run, now } from '../db.js';
+import { requireUser } from '../auth.js';
+import { PAID } from '../fees.js';
+import { siteGet, siteSet } from '../site.js';
 import { priceOf } from './prices.js';
 
 export const DEFAULTS = {
   monthly: { free: 100, pro: 1000, elite: 3000, ultimate: 10000 },
   costs: { ai: 1, sms: 1, call: 3, filing: 5, agent: 10, optimize: 3, pnlwhy: 2 },
-  // Pack sizes only: each pack's price is entered by the owner in Admin → Prices (src/prices.js, item credits:<id>).
+  // Pack sizes only: each pack's price is entered by the owner in Admin → Prices (src/billing/prices.js, item credits:<id>).
   packs: [{ id: 'c500', credits: 500 }, { id: 'c3000', credits: 3000 }, { id: 'c12000', credits: 12000 }],
 };
 export const LABELS = { ai: 'AI message beyond the daily allowance', sms: 'Text message sent to you', call: 'Call to the phone line', filing: 'AI summary of a 10-K or 10-Q', agent: 'Training an AI agent', optimize: 'Strategy optimizer run', pnlwhy: 'AI P/L analysis refreshed before its time' };

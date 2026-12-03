@@ -105,7 +105,7 @@ test('credits: monthly allowance, spending, packs bought once per payment', asyn
     const u = s.client(); const me = await u.signup('credits8@example.com');
     let c = (await u('/credits')).body;
     assert.equal(c.balance.allowance, 100); assert.equal(c.balance.total, 100); assert.equal(c.costs.sms, 1);
-    const CR = await import('../src/credits.js');
+    const CR = await import('../src/billing/credits.js');
     const user = await one('SELECT * FROM users WHERE id = ?', me.id);
     await CR.spend(user, 'agent', { n: 9 });
     assert.equal((await CR.balance(user)).total, 10);

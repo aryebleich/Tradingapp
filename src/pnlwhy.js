@@ -16,7 +16,7 @@ import { evidence } from './ai-evidence.js';
 export const DEFAULTS = { on: true, every: { free: 1440, pro: 240, elite: 60, ultimate: 15 } };
 // The credits for an early refresh are set with the other credit prices (Admin → Money & fees → Credits).
 export const config = () => { const s = siteGet('pnlwhy', {}) || {}; return { on: s.on !== false, every: { ...DEFAULTS.every, ...(s.every || {}) } }; };
-const earlyCost = async () => (await import('./credits.js')).config().costs.pnlwhy ?? 2;
+const earlyCost = async () => (await import('./billing/credits.js')).config().costs.pnlwhy ?? 2;
 export async function saveConfig(b = {}) {
   const c = config(), every = { ...c.every };
   for (const k of Object.keys(DEFAULTS.every)) if (b.every?.[k] != null) every[k] = Math.min(10080, Math.max(5, Math.round(+b.every[k]) || DEFAULTS.every[k]));
@@ -178,7 +178,7 @@ export async function getAnalysis(user, account, { refresh = false } = {}) {
   if (row && !due && !refresh) return { ...JSON.parse(row.data), nextAt: row.at + every, everyMin: every / 60e3, cost: c.cost };
   // An early refresh is charged only once the analysis has worked (BUG-004): the balance is checked first, so a
   // member without the credits hears it before any work, and a failed analysis costs nothing.
-  const early = row && !due && refresh && c.cost > 0, CR = early ? await import('./credits.js') : null;
+  const early = row && !due && refresh && c.cost > 0, CR = early ? await import('./billing/credits.js') : null;
   if (early && (await CR.balance(user)).total < c.cost) throw CR.outOfCredits('pnlwhy');
   const data = await analyze(user, account);
   if (early) { await CR.spend(user, 'pnlwhy', { memo: 'AI P/L analysis refreshed early' }); charged = c.cost; }

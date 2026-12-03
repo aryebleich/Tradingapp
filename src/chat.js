@@ -5,7 +5,7 @@
 // deploys a draft with a button. Practice (paper) orders are prepared by the assistant and sent
 // only when the user presses the button on the order card; it never places real-money orders.
 import express from 'express';
-import { trySpend } from './credits.js';
+import { trySpend } from './billing/credits.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
 import { llmEnabled, llmInfo, toolChat } from './llm.js';

@@ -6,11 +6,11 @@
 // security must say they were paid, by whom and how much. Every pop-up therefore carries the
 // "Sponsored" label and that disclosure, which a campaign cannot be saved without.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser, requireAdmin } from './auth.js';
-import { isPaid } from './fees.js';
-import { siteGet, siteSet } from './site.js';
-import { listedCompanies } from './fundamentals.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser, requireAdmin } from '../auth.js';
+import { isPaid } from '../fees.js';
+import { siteGet, siteSet } from '../site.js';
+import { listedCompanies } from '../fundamentals.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const DEFAULTS = { on: true, perDay: 3, gapMinutes: 6 };

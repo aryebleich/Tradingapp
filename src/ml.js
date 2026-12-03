@@ -3,7 +3,7 @@
 // the first 70% of history, scored on the last 30% it never saw), then refitted on everything to
 // forecast today. An agent is a saved model plus trading settings; deployed agents trade daily.
 import express from 'express';
-import { spend } from './credits.js';
+import { spend } from './billing/credits.js';
 import { one, all, run, now, audit } from './db.js';
 import { requireUser, rateLimit } from './auth.js';
 import { getBars, accountSummary, placeOrder } from './brokers.js';

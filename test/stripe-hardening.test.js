@@ -30,11 +30,11 @@ delete process.env.STRIPE_API_VERSION; delete process.env.STRIPE_TEST_ONLY;
 
 const { app } = await import('../server.js');
 const { one, all, run } = await import('../src/db.js');
-const C = await import('../src/stripe-client.js');
+const C = await import('../src/billing/stripe-client.js');
 const N = await import('../src/notify.js');
-const SE = await import('../src/stripe-events.js');
+const SE = await import('../src/billing/stripe-events.js');
 const { revenueSummary } = await import('../src/fees.js');
-const { WEBHOOK_EVENTS } = await import('../src/stripesetup.js');
+const { WEBHOOK_EVENTS } = await import('../src/billing/stripesetup.js');
 
 let server, base;
 const client = () => {
@@ -301,7 +301,7 @@ test('errors: every response has a request id; a Stripe failure reaches the cust
   // A real checkout request that Stripe rejects.
   const u = client(); await u('/auth/register', { email: 'h-err@example.com', password: 'Str0ngPassword1', agree: true });
   process.env.STRIPE_PRICE_PRO = 'price_missing';
-  // Stripe refuses the price twice: the price check before checkout (src/stripesetup.js checkPlanPrice) and the checkout itself.
+  // Stripe refuses the price twice: the price check before checkout (src/billing/stripesetup.js checkPlanPrice) and the checkout itself.
   for (let i = 0; i < 2; i++) failQueue.push({ status: 400, body: { error: { type: 'invalid_request_error', message: "No such price: 'price_missing'" } } });
   const lines = []; const warn = console.warn; console.warn = l => lines.push(String(l));
   let res; try { res = await u('/billing/checkout', { plan: 'pro' }); } finally { console.warn = warn; }

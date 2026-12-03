@@ -6,7 +6,7 @@ import { requireUser, rateLimit } from './auth.js';
 import { screen, fiscalYear } from './fundamentals.js';
 import { filing } from './research.js';
 import { sectorOf } from './portfoliorisk.js';
-import { spend } from './credits.js';
+import { spend } from './billing/credits.js';
 import { validSymbol } from './brokers.js';
 import * as D from './alpaca/data.js';
 

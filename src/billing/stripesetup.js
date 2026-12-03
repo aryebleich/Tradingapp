@@ -6,12 +6,12 @@
 //   portal   a customer billing portal (change card, switch plan, invoices, cancel) when the
 //            account has none yet
 // Returns the settings to save (price ids, webhook secret, portal id) and a plain report.
-import { PLANS, PAID } from './fees.js';
+import { PLANS, PAID } from '../fees.js';
 import { stripeVersion, keyMode as clientKeyMode, DEFAULT_STRIPE_VERSION, assertKeyAllowed } from './stripe-client.js';
 
 const API = () => (process.env.STRIPE_API_URL || 'https://api.stripe.com').replace(/\/$/, '');
 export const WEBHOOK_EVENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'checkout.session.async_payment_failed', 'invoice.paid', 'customer.subscription.created', 'customer.subscription.updated', 'customer.subscription.deleted', 'payment_intent.succeeded', 'payment_intent.payment_failed', 'charge.refunded', 'charge.dispute.created', 'invoice.payment_failed', 'checkout.session.expired'];
-// The pinned API version is set in src/stripe-client.js (STRIPE_API_VERSION overrides the default).
+// The pinned API version is set in src/billing/stripe-client.js (STRIPE_API_VERSION overrides the default).
 export const STRIPE_VERSION = stripeVersion();
 export { DEFAULT_STRIPE_VERSION };
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });

@@ -21,7 +21,8 @@
     "tools:ui": "node test/tradetools-ui.mjs",
     "layout:gate": "bash test/layout/gate.sh",
     "ai:status": "node scripts/ai-status.mjs",
-    "tokens": "node scripts/tokens.mjs"
+    "tokens": "node scripts/tokens.mjs",
+    "move": "node scripts/move-modules.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

@@ -121,8 +121,8 @@ export const JOBS = [
   ['eventalerts', 10, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('./event-alerts.js')).runEventAlerts(t))],
   // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/insiders.js), every 30 minutes.
   ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('./insiders.js')).ingest())],
-  // Trial-end reminders by email, 3 days and 1 day before (opt-in; src/trial-notice.js), twice a day.
-  ['trialremind', 720, t => import('./trial-notice.js').then(T => T.trialEmails(t))],
+  // Trial-end reminders by email, 3 days and 1 day before (opt-in; src/billing/trial-notice.js), twice a day.
+  ['trialremind', 720, t => import('./billing/trial-notice.js').then(T => T.trialEmails(t))],
 ];
 export async function runExtraJobs(t, claimOnce) {
   const out = {};

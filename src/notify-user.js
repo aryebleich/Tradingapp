@@ -2,7 +2,7 @@
 import { isPaid } from './fees.js';
 import { one } from './db.js';
 import { sendSms, sendEmail } from './notify.js';
-import { trySpend } from './credits.js';
+import { trySpend } from './billing/credits.js';
 export async function notifyUser(userId, msg) {
   // Devices that turned on push notifications get it there too (free, no credits; src/webpush.js).
   await import('./webpush.js').then(W => W.pushToUser(userId, { body: msg, url: '/app', kind: 'alerts' })).catch(() => {});

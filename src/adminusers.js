@@ -91,7 +91,7 @@ export const adminUsersRouter = (() => {
     let stripe = null;
     if (u.stripe_customer && process.env.STRIPE_SECRET_KEY) {
       try {
-        const { stripeApi } = await import('./stripesetup.js');
+        const { stripeApi } = await import('./billing/stripesetup.js');
         const subs = (await stripeApi('GET', '/subscriptions', { customer: u.stripe_customer, status: 'all', limit: 20 })).data || [];
         let n = 0; for (const s of subs.filter(x => !['canceled', 'incomplete_expired'].includes(x.status))) { await stripeApi('DELETE', `/subscriptions/${s.id}`); n++; }
         stripe = { cancelled: n };

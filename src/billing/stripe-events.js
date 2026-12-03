@@ -11,7 +11,7 @@
 //
 // Reference: https://docs.stripe.com/webhooks (duplicate events, ordering, retries, signatures) and
 // https://docs.stripe.com/api/events/types (event objects).
-import { run, one, all, now } from './db.js';
+import { run, one, all, now } from '../db.js';
 import { declineMessage, keyMode, stripeGet, logStripe } from './stripe-client.js';
 
 const STALE_MS = 2 * 60e3; // a claim that was never finished (the process died) can be taken over after this

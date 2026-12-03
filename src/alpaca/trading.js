@@ -5,7 +5,7 @@
 //            live under /v1/trading/accounts/{id} and use the broker's Basic auth.
 import { URLS, request } from './http.js';
 import { brokerAuth } from './broker.js';
-import { withCommission } from '../revenue.js';
+import { withCommission } from '../billing/revenue.js';
 
 const enc = encodeURIComponent;
 const LIVE_HOST = 'api.alpaca.markets';

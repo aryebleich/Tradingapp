@@ -90,7 +90,7 @@ test('setup creates prices, webhook and portal once; a second run changes nothin
 
 test('a changed plan price makes a new Stripe price and retires the old one', async () => {
   const { PLANS } = await import('../src/fees.js');
-  const Pr = await import('../src/prices.js'), old = PLANS.pro.monthly;
+  const Pr = await import('../src/billing/prices.js'), old = PLANS.pro.monthly;
   await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: 59, currency: 'USD', effectiveAt: Date.now() - 1000 });
   try {
     await owner('/admin/site/stripe/setup', {});
@@ -139,7 +139,7 @@ test('deposits: a bank transfer waits, a debit card is received, a credit card i
   const debit = await dep(); await sign(done(debit, true, 'pi_debit')); assert.equal(await status(debit), 'received');
   const credit = await dep(); await sign(done(credit, true, 'pi_credit')); assert.equal(await status(credit), 'refunded'); assert.ok(db.refunds.includes('pi_credit'));
   // Starting a card deposit works against the current API (no payment_method_types).
-  const { stripeDeposit } = await import('../src/payments.js');
+  const { stripeDeposit } = await import('../src/billing/payments.js');
   const s = await stripeDeposit({ method: 'stripe_ach', amount: 50, fee: 0, email: 'payer@example.com', userId: u.id, ledgerId: bank, baseUrl: 'https://pay.example' });
   assert.ok(s.url);
 });
@@ -151,13 +151,13 @@ test('a wrong key is reported plainly', async () => {
 });
 
 test('checkout refuses a saved Stripe price that no longer matches the price shown (nothing is charged)', async () => {
-  const { PLANS } = await import('../src/fees.js'), S = await import('../src/stripesetup.js');
+  const { PLANS } = await import('../src/fees.js'), S = await import('../src/billing/stripesetup.js');
   await owner('/admin/site/stripe/setup', {}); S._resetPriceCheck();
   const buyer = client(); await buyer('/auth/register', { email: 'buyer2@example.com', password: 'Str0ngPassword1', agree: true });
   const before = db.sessions.length;
   const ok = await buyer('/billing/checkout', { plan: 'elite', interval: 'month' });
   assert.equal(ok.status, 200, JSON.stringify(ok.body)); assert.equal(db.sessions.length, before + 1);
-  const Pr = await import('../src/prices.js'), old = PLANS.elite.monthly;
+  const Pr = await import('../src/billing/prices.js'), old = PLANS.elite.monthly;
   await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:elite:month', amount: 44.99, currency: 'USD', effectiveAt: Date.now() - 1000 }); S._resetPriceCheck();
   try {
     const r = await buyer('/billing/checkout', { plan: 'elite', interval: 'month' });

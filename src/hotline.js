@@ -26,7 +26,7 @@ import { userByPhone, handleCommand, KNOWN, normalize } from './commands.js';
 import { createUser, rateLimit } from './auth.js';
 import { nyTime, stockSession } from './time.js';
 import * as N from './notify.js';
-import { trySpend } from './credits.js';
+import { trySpend } from './billing/credits.js';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { getSetting, setSetting } from './settings.js';
 import { sayYiddish, freshClips, clipById } from './voice-yi.js';

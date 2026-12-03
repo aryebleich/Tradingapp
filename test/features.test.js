@@ -35,7 +35,7 @@ const { validateSpec } = await import('../src/rotation/runner.js');
 const RC = await import('../src/rotation/reality.js');
 const P = await import('../src/pairs.js');
 const SP = await import('../src/sp500.js');
-const PAY = await import('../src/payments.js');
+const PAY = await import('../src/billing/payments.js');
 const { toCommand } = await import('../src/assistant.js');
 
 let server, base;

@@ -1,8 +1,8 @@
 // Add-ons each user can switch off in Settings: cap tables, K-1 forms, the
 // weekly AI brief and the tax-saving autopilot. All start switched on. Also the phone line language.
 import express from 'express';
-import { requireUser } from './auth.js';
-import { getSetting, setSetting } from './settings.js';
+import { requireUser } from '../auth.js';
+import { getSetting, setSetting } from '../settings.js';
 
 export const ADDONS = {
   capTable: 'Cap-table tracker for private companies',

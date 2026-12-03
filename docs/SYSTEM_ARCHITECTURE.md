@@ -23,7 +23,7 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
         │   owner's order), src/streams.js (WebSocket feeds), src/fundamentals.js (SEC XBRL)
         ├── AI: src/llm.js (one place for every model; free providers first), src/ai/router.js,
         │   src/ai-loop.js caps ($0 by default for per-use billing)
-        ├── Payments: src/stripe-client.js, src/stripe-events.js (test mode until the owner)
+        ├── Payments: src/billing/stripe-client.js, src/billing/stripe-events.js (test mode until the owner)
         └── Messaging: src/notify.js, src/notify-user.js, src/sms-voice/* (texts, calls, email)
 ```
 
@@ -61,7 +61,7 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
    - it evaluates the rules on fresh data and places orders as in step 2, or asks for approval;
    - every run is logged with its reason.
 4. **An AI answer:**
-   - the page calls the AI route, which checks the plan's daily allowance and credits (src/credits.js) and what the AI may see (src/aiaccess.js);
+   - the page calls the AI route, which checks the plan's daily allowance and credits (src/billing/credits.js) and what the AI may see (src/aiaccess.js);
    - src/llm.js calls the first available provider;
    - the answer comes back with its sources. AI never places a real order on its own: it prepares one, and the member confirms.
 

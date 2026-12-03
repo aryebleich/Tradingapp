@@ -14,7 +14,7 @@ import { getSetting } from '../settings.js';
 import crypto from 'node:crypto';
 import { checkOrder, logOrder } from '../risk.js';
 import { isPaid } from '../fees.js';
-import { recordCommission } from '../revenue.js';
+import { recordCommission } from '../billing/revenue.js';
 import { applyStatus, adoptAccount, history, kycBus, feedStatus } from '../alpaca/kyc.js';
 
 export const router = express.Router();

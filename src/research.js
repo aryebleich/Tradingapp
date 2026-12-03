@@ -2,7 +2,7 @@
 // (the assistant reads the key sections and summarizes them) and a stress test of the user's
 // portfolio under market shocks and past crashes, scaled by each holding's beta to the S&P 500.
 import { get, secData, secWww, secCached } from './institutions.js';
-import { spend } from './credits.js';
+import { spend } from './billing/credits.js';
 import { getBars, accountSummary } from './brokers.js';
 
 const yearsAgo = n => new Date(Date.now() - n * 365 * 864e5).toISOString().slice(0, 10);

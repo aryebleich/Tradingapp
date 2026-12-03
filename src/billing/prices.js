@@ -4,7 +4,7 @@
 // Each change is a new row (the history stays); the price in force is the newest row whose date has come.
 // A small in-memory copy keeps the plan objects synchronous; it is reloaded on every change and every
 // 30 seconds, so all server processes agree within that time.
-import { all, run, now } from './db.js';
+import { all, run, now } from '../db.js';
 
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'ILS', 'CHF', 'JPY'];
 export const PLAN_KEYS = ['pro', 'elite', 'ultimate'];

@@ -4,7 +4,7 @@ import express from 'express';
 import { one, all, run, audit } from './db.js';
 import { requireUser, requireAdmin, confirmsIdentity, adminEmails, allAdminEmails, canonicalEmail } from './auth.js';
 import * as S from './site.js';
-import { upgradesRouter, bump } from './upgrades.js';
+import { upgradesRouter, bump } from './billing/upgrades.js';
 
 export const adminSiteRouter = express.Router();
 adminSiteRouter.use(requireUser, requireAdmin);
@@ -98,7 +98,7 @@ const stepUp = (req, res, next) => import('./server-admin.js').then(({ isUnlocke
 // Stripe: what is set, and one button that creates the plan prices, the webhook and the portal.
 const siteUrl = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
 adminSiteRouter.get('/stripe', wrap(async (req, res) => {
-  const { stripeStatus } = await import('./stripesetup.js');
+  const { stripeStatus } = await import('./billing/stripesetup.js');
   res.json({ ...(await stripeStatus({ siteUrl: siteUrl(), lastEvent: S.siteGet('stripeLastEvent', null), savedWebhookId: S.siteGet('stripeWebhookId', null) })), badSignature: S.siteGet('stripeBadSignature', null) });
 }));
 // Stripe Treasury (financial accounts for the businesses on a Connect platform): where the setup
@@ -123,7 +123,7 @@ adminSiteRouter.get('/stripe/treasury', wrap(async (req, res) => {
   });
 }));
 adminSiteRouter.post('/stripe/setup', stepUp, wrap(async (req, res) => {
-  const { setupStripe } = await import('./stripesetup.js');
+  const { setupStripe } = await import('./billing/stripesetup.js');
   const r = await setupStripe({ siteUrl: siteUrl(), savedWebhookId: S.siteGet('stripeWebhookId', null) });
   await S.siteSet('stripeWebhookId', r.webhookId);
   const saved = Object.keys(r.changes).length ? await apply(req, r.changes, true) : null;
@@ -151,7 +151,7 @@ adminSiteRouter.post('/env/export', wrap(async (req, res) => {
 }));
 // ---------- money levers: deposit fee, referrals, partner commission ----------
 adminSiteRouter.get('/money', wrap(async (req, res) => {
-  const { settings } = await import('./revenue.js');
+  const { settings } = await import('./billing/revenue.js');
   const sum = async (kind, statuses) => (await one(`SELECT COALESCE(SUM(amount), 0) n FROM ledger WHERE kind = ? AND COALESCE(livemode, 1) = 1 AND status IN (${statuses.map(() => '?').join(',')})`, kind, ...statuses)).n;
   res.json({
     settings: settings(),
@@ -165,7 +165,7 @@ adminSiteRouter.get('/money', wrap(async (req, res) => {
   });
 }));
 adminSiteRouter.put('/money', wrap(async (req, res) => {
-  const { saveSettings } = await import('./revenue.js');
+  const { saveSettings } = await import('./billing/revenue.js');
   const s = await saveSettings(req.body || {});
   await audit(req.user.id, 'money_settings', s, req.ip);
   res.json({ settings: s });
@@ -296,7 +296,7 @@ adminSiteRouter.get('/ad/:file', wrap(async (req, res) => {
 // ---------- AI & privacy: what AI crawlers may read, and what the assistant may send ----------
 // Test every AI provider that has a key, and show its exact answer or error.
 // AI P/L analysis on Home: on or off, and how often it refreshes on each plan.
-adminSiteRouter.get('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'), C = await import('./credits.js'); res.json({ ...P.config(), defaults: P.DEFAULTS, cost: C.config().costs.pnlwhy }); }));
+adminSiteRouter.get('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'), C = await import('./billing/credits.js'); res.json({ ...P.config(), defaults: P.DEFAULTS, cost: C.config().costs.pnlwhy }); }));
 adminSiteRouter.put('/pnlwhy', wrap(async (req, res) => { const P = await import('./pnlwhy.js'); const c = await P.saveConfig(req.body || {}); await audit(req.user.id, 'pnlwhy_settings', c, req.ip); res.json(c); }));
 adminSiteRouter.post('/ai/test', wrap(async (req, res) => { const L = await import('./llm.js'); res.json({ ...(await L.testProviders()), lastErrors: L.lastErrors }); }));
 adminSiteRouter.get('/ai', wrap(async (req, res) => {
@@ -379,20 +379,20 @@ adminSiteRouter.post('/readme/import', wrap(async (req, res) => {
 
 // ---------- credits: monthly allowances, prices, packs, and gifts to a user ----------
 adminSiteRouter.get('/credits', wrap(async (req, res) => {
-  const C = await import('./credits.js');
+  const C = await import('./billing/credits.js');
   const since = Date.now() - 30 * 86400e3;
   const used = await all("SELECT kind, -SUM(delta) n FROM credit_ledger WHERE delta < 0 AND at > ? GROUP BY kind", since);
   const sold = await one("SELECT COALESCE(SUM(delta), 0) n FROM credit_ledger WHERE kind = 'purchase' AND at > ?", since);
   res.json({ config: C.config(), labels: C.LABELS, used, sold30: sold.n });
 }));
 adminSiteRouter.put('/credits', wrap(async (req, res) => {
-  const C = await import('./credits.js');
+  const C = await import('./billing/credits.js');
   const c = await C.saveConfig(req.body || {});
   await audit(req.user.id, 'credits_config', c, req.ip);
   res.json({ config: c });
 }));
 adminSiteRouter.post('/credits/grant', wrap(async (req, res) => {
-  const C = await import('./credits.js');
+  const C = await import('./billing/credits.js');
   const u = await one('SELECT id, email FROM users WHERE lower(email) = lower(?)', String(req.body?.email || '').trim());
   const n = Math.round(+req.body?.credits);
   if (!u) throw bad('No user with that email');

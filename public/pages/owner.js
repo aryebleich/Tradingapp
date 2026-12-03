@@ -515,7 +515,7 @@ async function phoneAccounts(view) {
 // ---------- Admin → Security: "Require two-factor sign-in" (src/mfa-policy.js) ----------
 // Off by default. Changing it needs the password step-up (the page opens behind it) and is logged.
 // Admin → Prices: the owner enters every plan and credit price, its currency and the date it takes effect.
-// Nothing is priced until then (src/prices.js); a change needs the password step-up and is audited.
+// Nothing is priced until then (src/billing/prices.js); a change needs the password step-up and is audited.
 const PRICE_LABELS = { 'plan:pro:month': 'Pro, monthly', 'plan:pro:year': 'Pro, yearly', 'plan:elite:month': 'Elite, monthly', 'plan:elite:year': 'Elite, yearly', 'plan:ultimate:month': 'Ultimate, monthly', 'plan:ultimate:year': 'Ultimate, yearly', 'plan:institutional:month': 'Institutional, from (a month)' };
 async function prices(view) {
   const d = await H.adminUnlocked('/admin/prices');

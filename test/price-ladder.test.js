@@ -1,4 +1,4 @@
-// Prices come only from Admin → Prices (src/prices.js, DECISIONS.md PR-1): no plan or credit price is
+// Prices come only from Admin → Prices (src/billing/prices.js, DECISIONS.md PR-1): no plan or credit price is
 // written in the code or the homepage; a price takes effect on its date, in its currency; a plan without a
 // price can't be bought; only an admin who passed the password step-up can set one, with an audit record.
 import { test, before, after } from 'node:test';
@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve } from './client.js';
 
-const P = await import('../src/prices.js');
+const P = await import('../src/billing/prices.js');
 const { PLANS, INSTITUTIONAL } = await import('../src/fees.js');
 const { run, one } = await import('../src/db.js');
 const { requiredPlan } = await import('../public/paid-controls.js');
@@ -18,7 +18,7 @@ const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 test('prices: none is written in the code or the static homepage', () => {
   const fees = read('src/fees.js');
   assert.doesNotMatch(fees.slice(fees.indexOf('export const PLANS'), fees.indexOf('export const COMPARE')), /(monthly|yearly|from):\s*[1-9]|get from\(\) \{ return \d/, 'src/fees.js has no price');
-  assert.doesNotMatch(read('src/credits.js'), /price:\s*\d/, 'credit packs have no price in the code');
+  assert.doesNotMatch(read('src/billing/credits.js'), /price:\s*\d/, 'credit packs have no price in the code');
   for (const f of ['public/index.html', 'public/yi.html']) {
     const plans = /<section[^>]*id="pricing"[\s\S]*?<\/section>/.exec(read(f))?.[0] || read(f);
     assert.doesNotMatch(plans, /class="price"[^>]*>\$[1-9]/, `${f}: plan cards carry no price`);
@@ -61,7 +61,7 @@ test('prices: Admin → Prices needs admin and the step-up, is audited, and an u
 test('prices: "Unlock with" labels and monthly credits use the plans that exist', async () => {
   const names = new Set(Object.values(PLANS).map(p => p.name));
   for (const [feature, plan] of Object.entries(requiredPlan)) assert.ok(names.has(plan), `${feature}: "${plan}" is a plan`);
-  const { config } = await import('../src/credits.js');
+  const { config } = await import('../src/billing/credits.js');
   assert.deepEqual(Object.keys(config().monthly).sort(), Object.keys(PLANS).sort());
   assert.ok(config().packs.every(p => p.price === null), 'a pack has no price until the owner enters one');
 });

@@ -3,9 +3,9 @@
 // Each upgrade needs the owner's password (or email, for Google/GitHub sign-ins) and a typed
 // confirmation, is written to the audit log, and moves the site version up: v0.1, v0.2, ...
 import express from 'express';
-import { audit, now } from './db.js';
-import { confirmsIdentity } from './auth.js';
-import * as S from './site.js';
+import { audit, now } from '../db.js';
+import { confirmsIdentity } from '../auth.js';
+import * as S from '../site.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const wrap = fn => (req, res, next) => fn(req, res).catch(next);

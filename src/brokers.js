@@ -1,7 +1,7 @@
 // Market data + broker adapters: Alpaca (paper/live) and the built-in paper simulator.
 import { credRow } from './memo.js';
 import * as DS from './datasources.js';
-import { recordCommission } from './revenue.js';
+import { recordCommission } from './billing/revenue.js';
 import { one, all, run, now, tx } from './db.js';
 import { nyTime } from './time.js';
 import { decrypt } from './crypto.js';

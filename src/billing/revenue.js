@@ -1,9 +1,9 @@
 // The owner's money levers, set in Admin → Business mode: the deposit service fee, the referral
 // program (reward, a longer trial for invited friends, milestone bonuses) and the commission on
 // orders in brokerage accounts opened through Brightolio (Alpaca Broker API partner commission).
-import { one, run, now } from './db.js';
-import { siteGet, siteSet } from './site.js';
-import { brokerCommissionAllowed } from './legal-gates.js';
+import { one, run, now } from '../db.js';
+import { siteGet, siteSet } from '../site.js';
+import { brokerCommissionAllowed } from '../legal-gates.js';
 
 const num = (v, d = 0) => (Number.isFinite(+v) && v !== '' && v != null ? +v : d);
 const DEFAULTS = () => ({

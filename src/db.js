@@ -511,7 +511,7 @@ CREATE TABLE IF NOT EXISTS ai_funds (
   book TEXT, held TEXT, nav REAL NOT NULL DEFAULT 100, memo TEXT, pending TEXT, last_run INTEGER,
   active INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL
 );
--- Sponsored news (src/sponsored.js): paid announcements of listed companies for free-plan users.
+-- Sponsored news (src/billing/sponsored.js): paid announcements of listed companies for free-plan users.
 CREATE TABLE IF NOT EXISTS sponsored_ads (
   id INTEGER PRIMARY KEY,
   symbol TEXT NOT NULL, company TEXT, exchange TEXT,

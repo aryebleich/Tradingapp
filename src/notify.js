@@ -1,7 +1,7 @@
 // Twilio (SMS + voice hotline) and Stripe (plans + debit card deposits) over plain HTTPS.
 import crypto from 'node:crypto';
-import { stripePost, stripeGet, idemKey, idemWindow } from './stripe-client.js';
-export { idemKey } from './stripe-client.js';
+import { stripePost, stripeGet, idemKey, idemWindow } from './billing/stripe-client.js';
+export { idemKey } from './billing/stripe-client.js';
 
 const env = k => process.env[k];
 export const twilioEnabled = () => !!(env('TWILIO_ACCOUNT_SID') && env('TWILIO_AUTH_TOKEN') && env('TWILIO_FROM'));
@@ -42,7 +42,7 @@ export function validTwilioSignature(url, params, signature) {
 
 export const xml = s => String(s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c]));
 
-// Every create request goes through src/stripe-client.js (pinned API version, idempotency key,
+// Every create request goes through src/billing/stripe-client.js (pinned API version, idempotency key,
 // timeout, request id in the log, customer-safe error text).
 const stripe = (path, params, idempotencyKey) => stripePost(path, params, { idempotencyKey });
 

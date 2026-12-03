@@ -1,13 +1,13 @@
 // Revenue: monthly plans; a performance fee on new profits above a high-water mark only in
 // registered-adviser mode (Admin → Business mode).
 import { one, all, run, now } from './db.js';
-import { amountOf, priceOf } from './prices.js';
+import { amountOf, priceOf } from './billing/prices.js';
 
-// Prices are not in the code (DECISIONS.md PR-1): the owner enters them in Admin → Prices (src/prices.js),
+// Prices are not in the code (DECISIONS.md PR-1): the owner enters them in Admin → Prices (src/billing/prices.js),
 // each with its currency and effective date. monthly, yearly and currency below read the price in force;
 // they are null for a plan without a price, which then shows "Price not set yet" and can't be bought.
 // Stripe stays in test mode until the owner switches it live in Admin; checkout refuses a Stripe price
-// that no longer matches the price in force (checkPlanPrice in src/stripesetup.js).
+// that no longer matches the price in force (checkPlanPrice in src/billing/stripesetup.js).
 export const PLANS = {
   free: { name: 'Starter', monthly: 0, yearly: 0, perfFee: 0.20, tagline: 'Learn and practice', features: ['$100,000 paper account', 'Live trading on your own brokerage (your own orders)', '1 chart per layout, every indicator', 'Strategy library by hand + 1 automatic strategy on paper', 'Unlimited backtests', '1 alert webhook (paper)', '2 scanners, checked hourly', 'AI assistant: 30 messages a day', '100 credits every month'] },
   pro: { name: 'Pro', perfFee: 0.10, popular: true, tagline: 'Automate your real accounts', features: ['Everything in Starter', 'Automated trading on Alpaca, Schwab, tastytrade, Tradier & TradeStation', '2-chart layouts', '5 automatic strategies with Reality Check auto-throttle', '10 alert webhooks', 'Scanners every 5 minutes, portfolios & signal mirroring', 'AI assistant: 300 messages a day', 'Optimizer, walk-forward testing & code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '1,000 credits every month'] },

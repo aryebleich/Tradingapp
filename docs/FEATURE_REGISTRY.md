@@ -451,7 +451,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | SEC-14 | User permission management | partial | admin and member roles | Roles per team (E-13) | Security | Free | — | 3/3 |
 | SEC-15 | Regulatory reporting infrastructure | missing | — | Only if Brightolio registers (Phase 6); the owner decides | Security | Institutional | legal | 1/5 |
 | SEC-16 | Market data licensing and access controls | partial | data delay by plan (src/aiplans.js: end of day, 15-minute delay, real time); public/fresh.js labels every delayed or end-of-day price with its source (test/freshness-labels.test.js) | A source-by-source license table (see Data sources, OWN-06) | Security | Free | licensed | 4/2 |
-| SEC-17 | Subscription and billing management | done | src/fees.js, src/prices.js (Admin → Prices, #/admin-prices), src/stripe-client.js, #/funding (Stripe test mode) | Live billing waits for the owner; every price is entered by the owner | Security | Free | — | 5/2 |
+| SEC-17 | Subscription and billing management | done | src/fees.js, src/billing/prices.js (Admin → Prices, #/admin-prices), src/billing/stripe-client.js, #/funding (Stripe test mode) | Live billing waits for the owner; every price is entered by the owner | Security | Free | — | 5/2 |
 | SEC-18 | Customer support administration | done | Admin → Support inbox (#/admin-support) | — | Security | Free | — | 4/1 |
 | SEC-19 | Owner requests to the AI team (Ask AI) | done | src/ai-requests.js, src/ai-requests-file.js, Admin → AI team → Ask AI (#/admin-agents), ai/requests.md, .github/workflows/ai-requests.yml | — | Security | Free | — | 4/2 |
 

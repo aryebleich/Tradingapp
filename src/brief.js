@@ -8,7 +8,7 @@ import { requireUser } from './auth.js';
 import { accountSummary } from './brokers.js';
 import { accountsFor } from './ext/routes.js';
 import { getSetting, setSetting } from './settings.js';
-import { addonOn, requireAddon } from './addons.js';
+import { addonOn, requireAddon } from './billing/addons.js';
 import { nyTime } from './time.js';
 import { sendEmail } from './notify.js';
 

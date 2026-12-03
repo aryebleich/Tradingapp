@@ -68,14 +68,14 @@ import { commsAdminRouter, registerCalls, inboundSms } from './src/comms.js';
 import { statScanRouter } from './src/statscan.js';
 import { searchRouter } from './src/search.js';
 import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/paperorders.js';
-import { addonsRouter } from './src/addons.js';
+import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/altlive.js';
 import { briefRouter } from './src/brief.js';
 import { taxPilotRouter } from './src/taxpilot.js';
 import { rulesRouter } from './src/rules.js';
 import { combinedRouter } from './src/consolidate.js';
 import { profilesRouter } from './src/profiles.js';
-import { sponsoredRouter } from './src/sponsored.js';
+import { sponsoredRouter } from './src/billing/sponsored.js';
 import { investRouter } from './src/invest.js';
 import { startStockCardWarmup, stockRouter } from './src/stock.js';
 import { ratesRouter } from './src/rates.js';
@@ -97,7 +97,7 @@ import { institutionsRouter } from './src/institutions.js';
 import { roundupRouter } from './src/roundup.js';
 import { codeRouter } from './src/code.js';
 import * as N from './src/notify.js';
-import * as PAY from './src/payments.js';
+import * as PAY from './src/billing/payments.js';
 import { router as alpacaRouter } from './src/routes/alpaca.js';
 import { oauthCallback, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
 import { brokerEnabled } from './src/alpaca/broker.js';
@@ -107,9 +107,9 @@ import { ownHosts, publicUrl } from './src/origin.js';
 import { edgeSecret } from './src/edgesetup.js';
 import { router as githubRouter, githubEnabled } from './src/github.js';
 import { adminSiteRouter } from './src/admin-site.js';
-import * as SE from './src/stripe-events.js';
+import * as SE from './src/billing/stripe-events.js';
 import { mountCommsWebhooks, commsRouter, commsAdminRouter as smsVoiceAdminRouter } from './src/sms-voice/routes.js';
-import { logStripe } from './src/stripe-client.js';
+import { logStripe } from './src/billing/stripe-client.js';
 import { toolsRouter, toolsAdminRouter } from './src/tradetools/routes.js';
 import { tokensRouter, mcpHandler } from './src/mcp.js';
 import { agentRouter } from './src/agentic.js';
@@ -121,10 +121,10 @@ import { aiPlanTable } from './src/aiplans.js';
 import { notifyUser as notifyAgentUser } from './src/notify-user.js';
 import { wealthRouter } from './src/wealth.js';
 import { news as alpacaNews } from './src/alpaca/data.js';
-import { settings as moneySettings, referralReward, nextMilestone, trialDaysFor } from './src/revenue.js';
+import { settings as moneySettings, referralReward, nextMilestone, trialDaysFor } from './src/billing/revenue.js';
 import { nodeStatus } from './src/runtime-check.js';
 import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet } from './src/site.js';
-import { version } from './src/upgrades.js';
+import { version } from './src/billing/upgrades.js';
 import { statementRouter } from './src/statement.js';
 import { router as signalsRouter, receive as receiveSignal } from './src/signals.js';
 import { router as strategiesRouter } from './src/rotation/routes.js';
@@ -136,7 +136,7 @@ import { statArbRouter } from './src/statarb.js';
 import { registerHotline } from './src/hotline.js';
 import * as AIX from './src/aiaccess.js';
 import { eventsRouter } from './src/events.js';
-import * as CR from './src/credits.js';
+import * as CR from './src/billing/credits.js';
 import { router as sp500Router } from './src/sp500.js';
 import { router as extRouter, oauthCallback as extOauthCallback, accountsFor } from './src/ext/routes.js';
 
@@ -161,8 +161,8 @@ await loadSite().catch(e => console.warn('site settings', e.message));
 await applySavedEnv();
 // The key store (Admin → Keys): encrypted in the database, read first by secret(), live in every worker.
 await (await import('./src/keystore.js')).initKeystore().catch(e => console.warn('key store:', e.message));
-// Prices the owner entered in Admin → Prices (src/prices.js); nothing is priced until then.
-await (await import('./src/prices.js')).loadPrices(true).catch(e => console.warn('prices:', e.message));
+// Prices the owner entered in Admin → Prices (src/billing/prices.js); nothing is priced until then.
+await (await import('./src/billing/prices.js')).loadPrices(true).catch(e => console.warn('prices:', e.message));
 export const app = express();
 app.set('trust proxy', 1);
 // Behind the Cloudflare edge (edge/worker.js) every request comes from Cloudflare: the edge passes
@@ -497,7 +497,7 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
     } else if (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.created') {
       // The plan comes from the price the customer pays now (a switch in the customer portal changes
       // the price, not the metadata saved at checkout); the metadata is the fallback.
-      const { planFromPrice } = await import('./src/stripesetup.js');
+      const { planFromPrice } = await import('./src/billing/stripesetup.js');
       const byPrice = planFromPrice(o.items?.data?.[0]?.price?.id, Object.keys(PLANS).filter(k => k !== 'free'));
       const plan = byPrice?.plan || (Object.hasOwn(PLANS, o.metadata?.plan) ? o.metadata.plan : null);
       const ended = ['canceled', 'unpaid', 'incomplete_expired'].includes(o.status);
@@ -758,8 +758,8 @@ api.use(filterErrors);
 // The landing page copy on GitHub Pages calls the public demo endpoints cross-origin (no cookies).
 const PUBLIC_ORIGINS = (process.env.PUBLIC_ORIGINS || 'https://aryebleich.github.io').split(',').map(o => o.trim());
 api.get('/public/prices', async (req, res) => {
-  const P = await import('./src/prices.js'); await P.loadPrices();
-  const C = (await import('./src/credits.js')).config();
+  const P = await import('./src/billing/prices.js'); await P.loadPrices();
+  const C = (await import('./src/billing/credits.js')).config();
   res.set('Cache-Control', 'public, max-age=60');
   res.json({ plans: Object.fromEntries(['pro', 'elite', 'ultimate'].map(k => [k, { month: P.priceOf(`plan:${k}:month`), year: P.priceOf(`plan:${k}:year`) }])), institutional: P.priceOf('plan:institutional:month'), packs: C.packs.map(p => ({ id: p.id, credits: p.credits, price: P.priceOf(`credits:${p.id}`) })) });
 });
@@ -840,12 +840,12 @@ api.put('/admin/security/mfa-policy', async (req, res) => {
 });
 // Admin → Security → Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP): off until the owner signs off.
 // Turning one on or off needs the password step-up and is written to the audit log.
-// Admin → Prices (src/prices.js): every plan and credit price, its currency and effective date, entered
+// Admin → Prices (src/billing/prices.js): every plan and credit price, its currency and effective date, entered
 // by the owner. A change needs the password step-up and goes to the audit log.
-const packIds = async () => (await import('./src/credits.js')).config().packs.map(p => p.id);
+const packIds = async () => (await import('./src/billing/credits.js')).config().packs.map(p => p.id);
 api.get('/admin/prices', async (req, res) => {
-  const P = await import('./src/prices.js');
-  res.json({ prices: await P.priceBoard(await packIds()), currencies: P.CURRENCIES, stripeLive: (await import('./src/stripe-client.js')).stripeLiveOn(), unlocked: (await import('./src/server-admin.js')).isUnlocked(req) });
+  const P = await import('./src/billing/prices.js');
+  res.json({ prices: await P.priceBoard(await packIds()), currencies: P.CURRENCIES, stripeLive: (await import('./src/billing/stripe-client.js')).stripeLiveOn(), unlocked: (await import('./src/server-admin.js')).isUnlocked(req) });
 });
 api.put('/admin/prices/stripe-live', async (req, res) => {
   if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change Stripe live mode.', adminUnlock: true });
@@ -856,7 +856,7 @@ api.put('/admin/prices/stripe-live', async (req, res) => {
 });
 api.post('/admin/prices', async (req, res) => {
   if (!(await import('./src/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change a price.', adminUnlock: true });
-  const P = await import('./src/prices.js');
+  const P = await import('./src/billing/prices.js');
   try {
     if (String(req.body?.item || '').startsWith('credits:') && !(await packIds()).includes(String(req.body.item).slice(8))) throw Object.assign(new Error('Unknown credit pack'), { status: 400 });
     const r = await P.setPrice(req.user, req.body || {});
@@ -1468,7 +1468,7 @@ api.post('/billing/checkout', U, wrap(async (req, res) => {
   }
   if (!N.stripeEnabled()) throw new Error('Payments are not configured (STRIPE_SECRET_KEY)');
   const interval = req.body.interval === 'year' ? 'year' : 'month';
-  await (await import('./src/stripesetup.js')).checkPlanPrice(req.body.plan, interval);
+  await (await import('./src/billing/stripesetup.js')).checkPlanPrice(req.body.plan, interval);
   const s = await N.checkoutSubscription({
     plan: req.body.plan, interval, trialDays: req.user.trial_used ? 0 : trialDaysFor(req.user, TRIAL_DAYS),
     email: req.user.email, customer: req.user.stripe_customer || undefined, userId: req.user.id, baseUrl: PUBLIC_URL,
@@ -1477,9 +1477,9 @@ api.post('/billing/checkout', U, wrap(async (req, res) => {
   res.json({ url: s.url });
 }));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
-// Trial-end reminders by email (src/trial-notice.js): off unless the member turns them on.
+// Trial-end reminders by email (src/billing/trial-notice.js): off unless the member turns them on.
 api.put('/billing/trial-emails', U, wrap(async (req, res) => {
-  await (await import('./src/trial-notice.js')).setTrialEmails(req.user.id, req.body?.on === true);
+  await (await import('./src/billing/trial-notice.js')).setTrialEmails(req.user.id, req.body?.on === true);
   res.json({ on: req.body?.on === true });
 }));
 api.post('/billing/portal', U, wrap(async (req, res) => {

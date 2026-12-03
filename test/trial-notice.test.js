@@ -1,10 +1,10 @@
-// Honest trial-end notices (src/trial-notice.js, queue row REV-03): shown 3 days and 1 day before the end
+// Honest trial-end notices (src/billing/trial-notice.js, queue row REV-03): shown 3 days and 1 day before the end
 // with the date and the price, never as a countdown; email only for members who opted in, once per stage.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
-const T = await import('../src/trial-notice.js');
+const T = await import('../src/billing/trial-notice.js');
 const { run } = await import('../src/db.js');
 const { PLANS } = await import('../src/fees.js');
 const DAY = 864e5, NOW = Date.UTC(2026, 10, 27, 15);
