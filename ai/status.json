@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-03 21:32",
-      "lastSha": "c92b31f",
-      "next": "Markets and Orders pages: key numbers first, source and time on prices, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths",
+      "updated": "2026-12-03 21:39",
+      "lastSha": "b3eb946",
+      "next": "Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-03 21:32",
+        "updated": "2026-12-03 21:39",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 21:39 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "b3eb946",
+      "changed": "Header mode label with no overlap 320-1440; Max in every dollar box; review shows costs and price source/time; Home tiles with a % chip; gain/loss chart colours by default; empty-chart note; Markets 'No price yet' plus a source/time line; loading pill fixed; src/ in domain folders (docs/CODE_STRUCTURE.md); pages.yml deploy paths fixed; gate baseline keeps unmeasured pages",
+      "checks": "npm test 767/767, clean check, full e2e passed (after the moves), page gate markets/orders/dashboard/trade/positions 390-1440, homepage deploy green",
+      "blockers": "none",
+      "next_action": "Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths"
+    },
+    {
       "at": "2026-12-03 21:32 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "npm test 742 pass; gate PASS in both modes; browser at 1280 and 390 (AAPL with position, TQQQ with risk banner, Esc returns focus); npm audit 0",
       "blockers": "None. The owner confirms the six needsReview profiles (docs/ASSET_PROFILES_FEATURE.md)",
       "next_action": "TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval"
-    },
-    {
-      "at": "2026-12-02 16:10 UTC",
-      "assistant": "Codex",
-      "task": "UX-02",
-      "state": "ready",
-      "last_sha": "396da36",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take UX-02 from ai/task-ux-02"
     }
   ]
 }
