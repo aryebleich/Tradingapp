@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| TREND-01 | Claude | active | main | 2026-12-03 16:48 | — |
 | UX-02 | Codex | ready | ai/task-ux-02 | 2026-12-02 16:10 UTC | Claude or Grok: take UX-02 from ai/task-ux-02 |
 | DEV-CYD | Codex | ready | ai/task-device | 2026-12-01 02:11 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
 | OPS-02 | Claude | blocked | main | — | — |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-03 13:53 | a9e81d0 | TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval | — |
+| Claude | TREND-01 | active | 2026-12-03 16:48 | — | Working on TREND-01 in Claude Code. | — |
 | Codex | UX-02 | ready | 2026-12-02 16:10 | 396da36 | Claude or Grok: take UX-02 from ai/task-ux-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,9 +54,9 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| TREND-01 | active | 3 | Claude | Claude | 2026-12-03 16:48 | Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation. |
 | UX-02 | ready | 2 | Claude | — | 2026-12-02 16:10 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | DEV-CYD | ready | 2 | Claude | — | 2026-12-01 02:11 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| TREND-01 | ready | 3 | Claude | — | — | Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
