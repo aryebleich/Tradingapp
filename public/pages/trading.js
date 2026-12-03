@@ -815,16 +815,17 @@ async function markets(view, q) {
   // The same wording as the Home clock and the order desk (the shared calendar's label).
   const [stT, stC] = [s.label ? s.label.split(' · ')[0] : (STATUS[s.status] || [s.status])[0], (STATUS[s.status] || ['', ''])[1]];
   const badge = r => (r.price == null ? '' : freshBadge(r.freshness, r.source || ''));
-  const chg = r => (r.changePct == null ? '<span class="mu">-</span>' : `<span class="${H.cls(r.changePct)}">${r.change >= 0 ? '+' : ''}${fmt(r.change)} (${H.pct(r.changePct, 2)})</span>`);
+  const chg = r => (r.price == null ? '<span class="mu small-print">No price yet</span>' : r.changePct == null ? '<span class="mu">-</span>' : `<span class="${H.cls(r.changePct)}">${r.change >= 0 ? '+' : ''}${fmt(r.change)} (${H.pct(r.changePct, 2)})</span>`);
   // The symbol once: a name only when there is one that differs from the symbol (FIX-04: watchlist tiles read "AAPL AAPL").
   const tileName = r => (r.name && r.name.toUpperCase() !== String(r.symbol).toUpperCase() ? `${H.esc(r.name)} <b class="mu" data-no-tr>${H.esc(r.symbol)}</b>` : `<b data-no-tr>${H.esc(r.symbol)}</b>`);
-  const tile = r => `<a class="stat mtile" href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-s="${H.esc(r.symbol)}"><span>${tileName(r)}</span><b data-px>${r.price == null ? '-' : fmt(r.price)}</b><span data-chg>${chg(r)}</span>${badge(r)}</a>`;
+  const tile = r => `<a class="stat mtile" href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-s="${H.esc(r.symbol)}"><span>${tileName(r)}</span><b data-px${r.price == null ? ' class="mu"' : ''}>${r.price == null ? '—' : fmt(r.price)}</b><span data-chg>${chg(r)}</span>${badge(r)}</a>`;
   const maxAbs = Math.max(1, ...d.sectors.map(x => Math.abs(x.changePct || 0)));
   view.innerHTML = `<h1>Market overview</h1>
   <div class="card mstatus"><div class="row" style="gap:14px;align-items:center;flex-wrap:wrap"><span class="pill ${stC}" style="font-size:14px">${stT}</span>
     <span>${s.open ? `Closes in <b>${until(s.nextClose)}</b>${s.earlyClose ? ' (early close today, 1 PM New York)' : ''}` : `Opens in <b>${until(s.nextOpen)}</b> (${new Date(s.nextOpen).toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })})`}</span>
     <span class="mu">US stocks trade 9:30 AM to 4 PM New York time, Monday to Friday. Crypto trades all the time.</span></div></div>
   <h2 class="sec2">Indexes</h2><div class="stats mtiles" id="ov">${d.indexes.map(tile).join('')}${d.crypto.map(tile).join('')}</div>
+  ${(() => { const r = [...d.indexes, ...d.crypto].find(x => x.price != null); return r ? OD.priceLine({ source: r.source, label: r.freshness?.label || 'Last known price', at: r.at }) : '<p class="mu small-print pos-src">Prices: no data source answered just now. The tiles fill in when one does; nothing here is a live quote.</p>'; })()}
   <div class="grid" style="margin-top:12px">
     <div class="card"><h2>Sectors today</h2><div class="sectors">${d.sectors.map(x => `<a class="secrow" href="#/trade?symbol=${encodeURIComponent(x.symbol)}"><span>${H.esc(x.name)} <span class="mu" data-no-tr>${H.esc(x.symbol)}</span></span><span class="secbar"><i class="${(x.changePct || 0) >= 0 ? 'up' : 'dn'}" style="width:${Math.round(Math.abs(x.changePct || 0) / maxAbs * 100)}%"></i></span><span class="num">${x.changePct == null ? '-' : H.pct(x.changePct, 2)}</span></a>`).join('')}</div>
       <p class="mu small-print">Sector funds (SPDR) as a stand-in for each part of the market.</p></div>
@@ -907,8 +908,8 @@ async function markets(view, q) {
   live([...new Set([...d.indexes, ...d.crypto, ...d.watch].map(r => r.symbol))], u => {
     if (u.price == null) return;
     for (const el of H.$$(`[data-s="${CSS.escape(u.symbol)}"]`, view)) {
-      const px = H.$('[data-px]', el), old = +px.dataset.v; px.textContent = fmt(u.price); px.dataset.v = u.price; if (old) flash(px, u.price >= old);
-      const pc = prev[u.symbol]; if (pc) { const c = u.price - pc; H.$('[data-chg]', el).innerHTML = `<span class="${H.cls(c)}">${c >= 0 ? '+' : ''}${fmt(c)} (${H.pct(c / pc * 100, 2)})</span>`; }
+      const px = H.$('[data-px]', el), old = +px.dataset.v; px.textContent = fmt(u.price); px.dataset.v = u.price; px.classList.remove('mu'); if (old) flash(px, u.price >= old);
+      const pc = prev[u.symbol]; if (pc) { const c = u.price - pc; H.$('[data-chg]', el).innerHTML = `<span class="${H.cls(c)}">${c >= 0 ? '+' : ''}${fmt(c)} (${H.pct(c / pc * 100, 2)})</span>`; } else if (H.$('[data-chg] .small-print', el)) H.$('[data-chg]', el).innerHTML = '<span class="mu">-</span>';
       const f = H.$('[data-fresh]', el); if (f) { f.className = 'fresh live'; f.textContent = 'Live'; f.title = `Live stream${u.source ? ' · ' + u.source : ''}`; }
     }
   });

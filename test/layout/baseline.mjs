@@ -13,11 +13,15 @@ const cur = JSON.parse(fs.readFileSync(path.join(dir, 'current.json'), 'utf8'));
 const failed = cur.pages.filter(pg => cur.widths.some(w => !cur.results[pg.id]?.[w]?.new || cur.results[pg.id][w].new.failed)).map(pg => pg.id);
 if (failed.length) { console.error('Pages that failed to load (not written): ' + failed.join(', ')); process.exit(1); }
 let sha = 'unknown'; try { sha = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim(); } catch {}
-const golden = {
-  note: `Every page at ${cur.widths.join('/')}px measured on commit ${sha} with test/layout/run.mjs (browser date fixed to the gate's FIXED_DAY). ${why}. test/layout/compare.mjs checks the current site against it. Regenerate only after reviewing the differences (test/layout/baseline.mjs).`,
-  at: cur.at, widths: cur.widths, pages: cur.pages,
-  results: Object.fromEntries(cur.pages.map(pg => [pg.id, Object.fromEntries(cur.widths.map(w => [w, { old: cur.results[pg.id][w].new }]))])),
-};
 const out = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../golden/layout-baseline.json');
+// A run of only some pages (ONLY=...) replaces just those pages; every other page keeps its baseline.
+let prev = null; try { prev = JSON.parse(fs.readFileSync(out, 'utf8')); } catch {}
+const keep = prev && String(prev.widths) === String(cur.widths) ? prev.pages.filter(pg => !cur.pages.some(c => c.id === pg.id)) : [];
+const pages = [...keep, ...cur.pages];
+const golden = {
+  note: `Every page at ${cur.widths.join('/')}px measured with test/layout/run.mjs (browser date fixed to the gate's FIXED_DAY); last update on commit ${sha}${keep.length ? ` for ${cur.pages.length} pages` : ''}: ${why}. test/layout/compare.mjs checks the current site against it. Regenerate only after reviewing the differences (test/layout/baseline.mjs).`,
+  at: cur.at, widths: cur.widths, pages,
+  results: { ...Object.fromEntries(keep.map(pg => [pg.id, prev.results[pg.id]])), ...Object.fromEntries(cur.pages.map(pg => [pg.id, Object.fromEntries(cur.widths.map(w => [w, { old: cur.results[pg.id][w].new }]))])) },
+};
 fs.writeFileSync(out, JSON.stringify(golden));
-console.log(`wrote ${path.relative(process.cwd(), out)}: ${cur.pages.length} pages × ${cur.widths.length} widths`);
+console.log(`wrote ${path.relative(process.cwd(), out)}: ${cur.pages.length} pages measured, ${keep.length} kept × ${cur.widths.length} widths`);

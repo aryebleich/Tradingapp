@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (Markets prices, the loading pill, the page-gate baseline)
+
+- Markets: an index tile without a price reads "No price yet" instead of two dashes, and a line under the tiles names the price source and time ("Prices: … · as of …"), or says that no source answered and nothing shown is a live quote. A price that streams in later clears the state.
+- The background "Loading your data" pill was drawn as grey skeleton bars (layout.js treated its text as a loading placeholder), which looked broken. It now shows its words.
+- test/layout/baseline.mjs: a gate run of only some pages (ONLY=...) used to overwrite the whole baseline with just those pages. It now replaces only the pages it measured and keeps the rest (90 pages kept in the baseline).
+- Checks: page gate on markets, orders and dashboard at 390/768/1280/1440, npm test, clean check.
+
 ## 2026-12-03 · Claude · structure follow-up (the homepage deploy)
 
 - The GitHub Pages deploy failed after the move: pages.yml copies `../src/engine.js` from inside public/, and the mover only rewrote paths without a leading `../`. It now rewrites those too, and reads .env.example (three stale paths there, fixed). pages.yml, .env.example and MIGRATION_ORACLE.md point at the new paths.
