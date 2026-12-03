@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · TREND-01 (permissions per connected AI agent)
+
+- src/mcp.js: each MCP token now has permissions: read, paper (practice orders) and live (real-money orders). New tokens default to read + paper; a token needs at least one. tools/list shows only the tools a token may use; tools/call checks the permission before running (submit_order needs paper or live depending on its account) and refuses with the reason. Tokens made before this change (scopes NULL) keep their full access, so no connected agent breaks.
+- Agents & API page (public/pages/aitrade.js): three checkboxes when creating a token (real money unticked) and a Permissions column.
+- Security: the check runs before any tool, batch requests included; live orders still pass the boundaries, plan and approval in src/agentic.js. Tokens stay hashed (sha256) and revoking cuts the agent off at the next request.
+- Tests: test/mcp-scopes.test.js (scope helpers; read-only token cannot order; default token can practise but not trade real money; old tokens keep access; revoking one agent leaves the others). 750 pass. Browser check at 1280 and 390.
+
 ## 2026-12-03 · Claude · Dependabot #83 (@simplewebauthn/server 13.3.3 → 14.1.0)
 
 - Merged. src/security.js uses the four functions with the same options, and 14.x returns the same shapes (registrationInfo.credential, authenticationInfo.newCounter). New in 14: the registration options also offer ML-DSA-44 (post-quantum) keys where the runtime supports them; stored keys are unchanged.
