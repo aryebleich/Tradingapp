@@ -1,0 +1,61 @@
+# Trading-app technology trends (kept current)
+
+Claude, 2026-12-03. Where retail trading apps are going, what Brightolio already has, and the gaps worth building. Updated by each scheduled run (owner request: keep up with the industry). Sources are trade press and company posts, which are often early or promotional, so each claim is a direction to check, not a fact to copy.
+
+## 1. AI agents that trade, with the member's approval
+
+**The trend:**
+- Brokers run in-app agents that answer questions, build strategies and place trades, often with an approve-each-trade mode. Robinhood reports more than 150,000 agentic trading accounts.
+- Brokers also let outside agents connect to an account: the Robinhood Trading MCP, and Alpaca's official MCP servers.
+
+**Brightolio has:**
+- the AI assistant;
+- AI bots and signals, with approve-each-trade;
+- Agents & API (#/developers/agenthub), and paper trading by default.
+
+**Gap:** an MCP server for members' own AI agents (Claude, ChatGPT and others).
+- It would read the account and place paper orders, scoped per agent and revocable, with an approval step.
+- Real money stays behind the existing live switch and step-up.
+- Queued as **TREND-01**.
+
+**Caution:** analysts note that most retail bots fail within months (overfitting, costs, changing markets). Every agent feature keeps the evidence line, the not-advice note and a paper default.
+
+## 2. Longer trading hours (24/5, and weekends pending)
+
+**The trend:**
+- Brokers are moving toward about 24 hours a day, five days a week, through overnight venues.
+- Robinhood has announced weekend trading in selected US stocks, pending regulatory review.
+- Tokenized stocks trade 24/7 on some crypto venues.
+
+**Brightolio has:** the market clock and session labels, and extended-hours orders on Alpaca.
+
+**Gap:**
+- a clear "overnight session" label and a session-aware ticket (wider spreads, limit orders only, the risk note);
+- paper support, so members can practise outside regular hours.
+- Queued as **TREND-02**.
+
+## 3. Tokenized stocks and real-world assets
+
+**The trend:** tokenized equities on blockchains: Robinhood Chain (mainnet July 2026), Kraken xStocks, and about $3 billion distributed according to RWA.xyz in September 2026.
+
+**Brightolio has:** an education page (#/invest/tokenized).
+
+**Gap:**
+- These are securities offered mostly outside the US, with legal limits on who may buy them.
+- Research only, plus a switched-off feature if ever built (needs legal review). No row yet.
+
+## 4. Already queued elsewhere
+
+- **Passkeys:** TRUST-02.
+- **Asset and company profiles:** ASSET-01, done.
+- **Small-screen terminals:** DEV-CYD.
+
+## Sources
+
+- [CNBC: startups and brokers build AI agents to trade 24/7 (2026-07-28)](https://www.cnbc.com/2026/07/28/ai-agents-build-to-trade-24/7-the-future-of-wall-street.html)
+- [Cryptonomist: Robinhood AI trading agents (2026-09-30)](https://en.cryptonomist.ch/2026/09/30/robinhood-ai-trading-agents/)
+- [Invezz: Bluwhale AI agents for tokenized stock trading (2026-09-22)](https://invezz.com/news/2026/09/22/bluwhale-delivers-always-on-ai-agents-for-tokenized-stock-trading/)
+- [Digital by Default: tokenized equities, 24/5 markets and AI](https://digitalbydefault.ai/blog/quiet-rewrite-of-retail-finance-tokenization-24-5-ai-agents-2026)
+- [Analyse Trading: Robinhood, 24/7 markets](https://analyse-trading.com/en/blog/robinhoods-ai-trading-revolution-247-markets-and-the-future-of-retail-investing)
+- [Codehypes: AI trading agents in 2026, how they work and the risks](https://codehypes.com/blog/ai-trading-agents-2026)
+- [FRNT: AI trading agents and crypto infrastructure](https://frnt.substack.com/p/ai-trading-agents-and-crypto-infrastructure)

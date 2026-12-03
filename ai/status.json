@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ASSET-01",
-      "state": "active",
-      "updated": "2026-12-02 17:40",
-      "lastSha": null,
-      "next": "Working on ASSET-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-03 13:53",
+      "lastSha": "a9e81d0",
+      "next": "TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "ASSET-01",
-        "state": "active",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-02 17:40",
-        "task": "Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -64,6 +54,15 @@
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
       },
       {
+        "id": "TREND-01",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation."
+      },
+      {
         "id": "CHART-01",
         "state": "ready",
         "priority": 3,
@@ -80,6 +79,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
+      },
+      {
+        "id": "TREND-02",
+        "state": "ready",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session."
       },
       {
         "id": "HOTKEY-01",
@@ -429,6 +437,15 @@
       }
     ],
     "done": [
+      {
+        "id": "ASSET-01",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 13:53",
+        "task": "Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in."
+      },
       {
         "id": "SECT-01",
         "state": "done",
@@ -860,6 +877,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 13:53 UTC",
+      "assistant": "Claude",
+      "task": "ASSET-01",
+      "state": "done",
+      "last_sha": "a9e81d0",
+      "changed": "Asset and company profiles behind every ticker (owner priority): src/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.",
+      "checks": "npm test 742 pass; gate PASS in both modes; browser at 1280 and 390 (AAPL with position, TQQQ with risk banner, Esc returns focus); npm audit 0",
+      "blockers": "None. The owner confirms the six needsReview profiles (docs/ASSET_PROFILES_FEATURE.md)",
+      "next_action": "TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval"
+    },
+    {
       "at": "2026-12-02 16:10 UTC",
       "assistant": "Codex",
       "task": "UX-02",
@@ -957,17 +985,6 @@
       "checks": "npm test 726 pass; the 10 affected pages pass the contrast rule in light and dark; gate PASS on dashboard, trade, start, calendar, options, settings (positions re-measured on purpose); all end-to-end checks passed",
       "blockers": "None",
       "next_action": "UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, gate at both"
-    },
-    {
-      "at": "2026-11-30 18:19 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "last_sha": "c87ab37",
-      "changed": "Firmware 0.2.0 on ai/task-device: Wi-Fi and USB-serial setup (wifi, token, server https only, show, forget, test), HTTPS verified against pinned roots (include/roots.h: ISRG X1/X2, USERTrust RSA/ECC, from tools/make_roots.sh, no insecure mode), home (paper value, cash, 5 prices), Buy 1 share with a confirm screen; Admin → Devices (a device key shown once, list, revoke). Main merged in twice (changelog and registry-summary conflicts only; public/app.js gains one Admin tab and one lazy route).",
-      "checks": "npm test 733 pass, clean check; Unity logic tests run here with g++ and in the Device firmware workflow; both boards build on GitHub (run 46469569159 success); Admin → Devices browser check at 1280 and 390",
-      "blockers": "None for the code. Testing on the owner's board needs the board (owner).",
-      "next_action": "Flash 0.2.0 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool: Web Serial with esptool-js, the firmware images and SHA-256 sums from the Device firmware workflow artifact, and the serial setup typed from the page"
     }
   ]
 }
