@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03 · Claude · UX-02 (Home tiles, chart colours, empty chart)
+
+- Home tiles: the figure on one line and the change's percentage as a small coloured chip under it (it was "$1,300.00 (+1.29%)" wrapping onto two lines). The live 60-second update keeps both current (`data-k` and `data-k-pct`).
+- Equity chart: the new default colour mode "Gain or loss" uses the theme's green when the period is up and red when it is down, with a soft fill that fades toward the starting value. "Colorful", "One color" and "A color I pick" stay in Settings → Chart colors; the server accepts `gainloss` and falls back to it.
+- An empty chart now shows a sharp HTML note in a dashed box instead of canvas text that blurred when the page resized.
+- Checks: npm test 766/766, clean check, page gate on the dashboard (390/768/1280/1440), no page errors at 390 and 1280.
+
 ## 2026-12-03 · Claude · structure (src/ in domain folders)
 
 - 190 server modules moved out of the flat src/ into src/billing, trading, market, ai, wealth, messaging, admin and core (docs/CODE_STRUCTURE.md), with `npm run move` (scripts/move-modules.mjs), which rewrites imports, `new URL`, file reads, root-relative paths handed to child processes, workflows and docs.

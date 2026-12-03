@@ -20,7 +20,7 @@ import { startBell } from './pages/bell.js';
 import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
 import { attachGlossary } from './pages/glossary.js';
-import { startI18n, setLang as setLangHere, canvasNote, LANGS, current as currentLang } from './i18n.js';
+import { startI18n, setLang as setLangHere, LANGS, current as currentLang } from './i18n.js';
 // A language choice: switches the page at once, and is saved to the account when signed in.
 const setLang = async l => { await setLangHere(l); if (ME) fetch('/api/prefs/lang', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' }, body: JSON.stringify({ value: l }) }).catch(() => {}); };
 const $ = (s, el = document) => el.querySelector(s);
@@ -234,7 +234,7 @@ function act(btn, fn, out) {
 let ME = null, CFG = null;
 try { if (new URLSearchParams(location.search).get('next') === 'handoff') sessionStorage.setItem('qp_next', 'handoff'); } catch {}
 // The user's display preferences (Settings → Portfolio numbers), loaded once after sign-in.
-const PREFS = { portfolio: { mode: 'live', hideToday: false }, chart: { mode: 'colorful', color: '#2563eb' }, loaded: false };
+const PREFS = { portfolio: { mode: 'live', hideToday: false }, chart: { mode: 'gainloss', color: '#2563eb' }, loaded: false };
 async function loadPrefs() {
   if (PREFS.loaded || !ME) return PREFS;
   const [v, c] = await Promise.all([api('/prefs/portfolio').catch(() => null), api('/prefs/chart').catch(() => null)]);
@@ -301,6 +301,14 @@ function chartLegend(canvas, series, states, base) {
 const chartSeen = new Map();
 function drawChart(canvas, series, { base, compare, legend = true, dates = null, time = false, axis = true, unit = '$' } = {}) {
   cancelAnimationFrame(canvas.__anim || 0);
+  // Too few points: a sharp HTML note in the chart's place (canvas text blurs when the chart is resized).
+  const empty = canvas.previousElementSibling?.classList.contains('chart-empty') ? canvas.previousElementSibling : null;
+  if (series.length < 2) {
+    canvas.__hover = null; canvas.hidden = true;
+    if (!empty) canvas.insertAdjacentHTML('beforebegin', `<p class="chart-empty" role="note"><span aria-hidden="true">📈</span>Your equity curve starts filling in after the first trading day.</p>`);
+    return;
+  }
+  empty?.remove(); canvas.hidden = false;
   const key = (canvas.id || 'chart') + location.hash.split('?')[0], sig = JSON.stringify([series, base, compare]);
   const seen = chartSeen.has(key);
   chartSeen.set(key, sig);
@@ -308,10 +316,9 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   canvas.width = w * dpr; canvas.height = h * dpr;
   const g = canvas.getContext('2d'); g.scale(dpr, dpr);
   const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim();
-  if (series.length < 2) { canvas.__hover = null; g.fillStyle = C('--mu'); canvasNote(g, 'Your equity curve starts filling in after the first trading day.'); return; }
   base ??= series[0];
   const states = chartStates(series, base);
-  if (legend && (PREFS.chart?.mode || 'colorful') === 'colorful') chartLegend(canvas, series, states, base); else canvas.nextElementSibling?.classList.contains('chartlegend') && canvas.nextElementSibling.remove();
+  if (legend && PREFS.chart?.mode === 'colorful') chartLegend(canvas, series, states, base); else canvas.nextElementSibling?.classList.contains('chartlegend') && canvas.nextElementSibling.remove();
   const all = [...series, ...(compare || []), base];
   let lo = Math.min(...all), hi = Math.max(...all); if (hi === lo) { hi += 1; lo -= 1; }
   // Price scale on both sides, in round numbers that follow the prices shown (like trading charts);
@@ -325,7 +332,9 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   const X = i => padL + (i / Math.max(series.length - 1, 1)) * (w - padL - padR), Y = v => pad + (1 - (v - lo) / (hi - lo)) * (h - 2 * pad);
   const yb = Y(base);
   // Colors (Settings → Chart colors): one color, a color the user picked, or colorful with blending.
-  const cm = PREFS.chart || {}, one = cm.mode === 'one' ? '#2563eb' : cm.mode === 'custom' && /^#[0-9a-f]{6}$/i.test(cm.color || '') ? cm.color : null;
+  // Gain/loss (the default): the theme's green when the latest value is at or above the start, red below.
+  const cm = PREFS.chart || {}, hex = v => (/^#[0-9a-f]{6}$/i.test(v) ? v : null);
+  const one = cm.mode === 'one' ? hex(C('--ac')) || '#1d4ed8' : cm.mode === 'custom' && hex(cm.color || '') ? cm.color : cm.mode !== 'colorful' ? hex(C(series.at(-1) >= base ? '--gr' : '--rd')) || (series.at(-1) >= base ? '#0d7b3d' : '#c03c40') : null;
   const rich = one ? null : richStates(series, base);
   const pts = one ? series.map(() => one.match(/\w\w/g).map(x => parseInt(x, 16))) : blendedColors(series, base);
   const colorAt = i => `rgb(${pts[i].join(',')})`;
@@ -350,7 +359,11 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
     g.save(); g.beginPath(); g.rect(0, 0, padL + t * (w - padL), h); g.clip();
     // The area between the line and the starting value, then the line, each in the blended colors.
     g.beginPath(); g.moveTo(X(0), yb); series.forEach((v, i) => g.lineTo(X(i), Y(v))); g.lineTo(X(series.length - 1), yb); g.closePath();
-    g.fillStyle = grad(0.18); g.fill();
+    if (one) { // One color: a soft fill that fades toward the starting value.
+      const far = series.at(-1) >= base ? Math.max(...series) : Math.min(...series), vg = g.createLinearGradient(0, Y(far), 0, yb), c = pts[0].join(',');
+      vg.addColorStop(0, `rgba(${c},0.22)`); vg.addColorStop(1, `rgba(${c},0.02)`); g.fillStyle = vg;
+    } else g.fillStyle = grad(0.18);
+    g.fill();
     g.beginPath(); series.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))));
     g.lineWidth = 2.5; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = grad(1); g.stroke();
     g.restore();
@@ -1616,9 +1629,11 @@ routes.dashboard = async (view, q) => {
   const done = steps.filter(x => x[0]).length, todo = !fresh && steps.length - done > 1 && !hidden;
   const action = approvals || src.alerts.length ? `<div class="banner dash-action" role="status"><b class="da-h">Action needed</b>${approvals}${src.alerts.join('')}</div>` : '';
   const sort = (() => { try { return JSON.parse(localStorage.getItem('qp_home_sort')) || { k: 'value', dir: 'desc' }; } catch { return { k: 'value', dir: 'desc' }; } })();
-  const tile = (k, label, val, c = '', title = '') => `<div class="stat"${title ? ` title="${esc(title)}"` : ''}><span>${label}</span><b data-k="${k}" class="${c}">${val}</b></div>`;
-  const dayTxt = x => (x.day == null ? '-' : `${money(x.day)} (${pct(x.day / x.prev * 100, 2)})`), plTxt = x => `${money(x.pl)} (${pct(x.plPct, 2)})`;
-  const kpis = [tile('eq', 'Total value', money(n.equity)), P.hideToday ? '' : tile('day', 'Today', dayTxt(n), cls(n.day)), tile('pnl', 'Total P/L', plTxt(n), cls(n.pl), src.plTitle),
+  // A tile: the figure large, and for changes the percentage as a small chip under it (one line each).
+  const tile = (k, label, val, c = '', title = '', sub = null) => `<div class="stat"${title ? ` title="${esc(title)}"` : ''}><span>${label}</span><b data-k="${k}" class="${c}">${val}</b>${sub == null ? '' : `<small data-k="${k}-pct" class="kpi-pct ${c}">${sub}</small>`}</div>`;
+  const dayTxt = x => (x.day == null ? '-' : money(x.day)), dayPct = x => (x.day == null || !x.prev ? '' : pct(x.day / x.prev * 100, 2));
+  const plTxt = x => money(x.pl), plPct = x => (x.plPct == null ? '' : pct(x.plPct, 2));
+  const kpis = [tile('eq', 'Total value', money(n.equity)), P.hideToday ? '' : tile('day', 'Today', dayTxt(n), cls(n.day), '', dayPct(n)), tile('pnl', 'Total P/L', plTxt(n), cls(n.pl), src.plTitle, plPct(n)),
     tile('bp', 'Buying power', money(n.bp)), tile('cash', 'Cash', money(n.cash)), since].filter(Boolean);
   const mydaySlot = EXTRAS.myday ? '<div class="dash-slot" data-slot="myday"><div class="card skelcard" aria-hidden="true"><div class="skel"><div class="h1"></div><div></div><div></div><div class="w60"></div></div></div></div>' : '';
   view.innerHTML = `<div class="row dash-title"><h1>Portfolio ${src.pill}</h1>${switcher}</div>
@@ -1687,8 +1702,8 @@ routes.dashboard = async (view, q) => {
     const t = setInterval(async () => {
       if (document.hidden || holding || !$('[data-k=eq]', view)) return;
       const b = await src.tick(); if (!b) return;
-      set('eq', money(b.equity)); set('pnl', plTxt(b), cls(b.pl)); set('cash', money(b.cash)); set('bp', money(b.bp));
-      if (b.day != null) set('day', dayTxt(b), cls(b.day));
+      set('eq', money(b.equity)); set('pnl', plTxt(b), cls(b.pl)); set('pnl-pct', plPct(b), 'kpi-pct ' + cls(b.pl)); set('cash', money(b.cash)); set('bp', money(b.bp));
+      if (b.day != null) { set('day', dayTxt(b), cls(b.day)); set('day-pct', dayPct(b), 'kpi-pct ' + cls(b.day)); }
       const h2 = await src.history(cur).catch(() => null);
       if (h2 && JSON.stringify(h2.values) !== JSON.stringify(hist.values) && canvas.isConnected) { hist = h2; draw(); }
       if ($('#eqUpdated', view)) $('#eqUpdated', view).textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -2392,9 +2407,9 @@ routes.settings = async view => {
       <p class="mu small-print">Checking every small move often leads to worse decisions. Many long-term investors hide today's number.</p></div>
     <div class="card" id="chartPrefs"><h2>Chart colors</h2>
       <p class="mu" style="margin-top:0">How your account charts are colored.</p>
-      <div style="display:grid;gap:6px">${[['colorful', 'Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next'], ['one', 'One color'], ['custom', 'A color I pick']].map(([k, t]) => `<label class="chk"><input type="radio" name="chartMode" value="${k}" ${(PREFS.chart.mode || 'colorful') === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      <div style="display:grid;gap:6px">${[['gainloss', 'Gain or loss: green while you are up on the period, red while you are down'], ['colorful', 'Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next'], ['one', 'One color'], ['custom', 'A color I pick']].map(([k, t]) => `<label class="chk"><input type="radio" name="chartMode" value="${k}" ${(PREFS.chart.mode || 'gainloss') === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
       <div id="chartColorL" ${PREFS.chart.mode === 'custom' ? '' : 'hidden'} style="margin-top:10px"><div class="colorpicks">${['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#0f172a'].map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="${c}" class="${(PREFS.chart.color || '').toLowerCase() === c ? 'on' : ''}"></button>`).join('')}<label class="anycolor" title="Any color">Any color<input type="color" id="chartColor" value="${esc(PREFS.chart.color || '#2563eb')}"></label></div></div>
-      <div class="swatches" ${PREFS.chart.mode === 'colorful' || !PREFS.chart.mode ? '' : 'hidden'} id="chartSw">${Object.values(RICH_STATES).map(v => `<span><i style="background:${v.color}"></i>${esc(v.label)}</span>`).join('')}</div></div>
+      <div class="swatches" ${PREFS.chart.mode === 'colorful' ? '' : 'hidden'} id="chartSw">${Object.values(RICH_STATES).map(v => `<span><i style="background:${v.color}"></i>${esc(v.label)}</span>`).join('')}</div></div>
     <div class="card" id="themeCard"><h2>Theme</h2><p class="mu" style="margin-top:0">How Brightolio looks on this device. Automatic follows your phone or computer.</p><div class="chips" role="radiogroup" aria-label="Theme">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${theme === k}" class="${theme === k ? 'on' : ''}" data-theme-pick="${k}">${t}</button>`).join('')}</div></div>
     <div class="card"><h2>Calm mode</h2><label class="chk"><input type="checkbox" id="calmT" ${document.body.classList.contains('calm') ? 'checked' : ''}> No flashing prices, colors or celebrations (recommended)</label>
       <p class="mu small-print">Trading decisions go better without constant movement on the screen. Your long-term results are on the <a href="#/longterm">Long-term view</a>.</p></div>

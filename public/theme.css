@@ -1573,3 +1573,12 @@ header#top .brand { flex-shrink: 0; }
 .amtfield .amtmax:hover:not(:disabled) { background: color-mix(in srgb, var(--ac) 20%, transparent); }
 .amtnote:empty { display: none; }
 .amtnote { margin: var(--s1) 0 0; }
+
+/* Home tiles: the change's percentage as a small chip under the figure (UX-02). */
+.dash-kpis .stat .kpi-pct { display: inline-block; margin-top: var(--s1); padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 650; font-variant-numeric: tabular-nums; background: color-mix(in srgb, currentColor 10%, transparent); }
+.dash-kpis .stat .kpi-pct:empty { display: none; }
+.dash-kpis .stat .kpi-pct.pos, .dash-kpis .stat .kpi-pct.up { color: var(--gr-ink); }
+.dash-kpis .stat .kpi-pct.neg, .dash-kpis .stat .kpi-pct.down { color: var(--rd-ink); }
+.dash-kpis .stat .kpi-pct { align-self: flex-start; width: auto; }
+/* An empty chart: a short note centred where the line will be. */
+.chart-empty { display: flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 160px; margin: 0; border: 1px dashed var(--bd); border-radius: var(--r-sm); background: var(--bg2); color: var(--mu); font-size: var(--t-sm); text-align: center; pointer-events: none; padding: 0 var(--s3); }

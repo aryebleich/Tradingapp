@@ -133,6 +133,6 @@ test('chart colors: more states, blended colors, saved per user', async () => {
   try {
     const u = s.client(); await u.signup('chartprefs@example.com');
     assert.deepEqual((await u('/prefs/chart', { value: { mode: 'custom', color: '#FF8800' } }, 'PUT')).body.value, { mode: 'custom', color: '#ff8800' });
-    assert.deepEqual((await u('/prefs/chart', { value: { mode: 'rainbow', color: 'red' } }, 'PUT')).body.value, { mode: 'colorful', color: '#2563eb' });
+    assert.deepEqual((await u('/prefs/chart', { value: { mode: 'rainbow', color: 'red' } }, 'PUT')).body.value, { mode: 'gainloss', color: '#2563eb' });
   } finally { s.close(); }
 });
