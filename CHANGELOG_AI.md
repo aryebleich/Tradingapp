@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-03: Claude, owner request: maintenance never pauses trading; the "under maintenance" line removed
+
+- src/brokers.js placeOrder and src/paperorders.js no longer refuse orders in maintenance mode, and src/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
+- public/app.js no longer shows the "Brightolio is under maintenance: trading is paused…" banner; the other notices stay.
+- src/maintenance.js keeps the switch as a note (Admin → Database, /internal/verify).
+- .github/workflows/oracle-migrate.yml verify: the paper trade must go through with maintenance on.
+- test/oracle.test.js now checks that orders and jobs carry on, and that the switch still needs the cron secret. DECISIONS.md has the entry.
+- The production switch was on (the pages showed the banner because the server marked its answers X-Maintenance: 1). It is turned off with oracle-migrate.yml maintenance-off; the reason is in the hand-off.
+
 ## 2026-12-02: Claude, ASSET-01: asset and company profiles behind every ticker (owner priority)
 
 - The data file is src/asset-profiles.js. It was first written to src/data/, but the repository ignores every data/ folder (the database folder), so it would have been left out of the commit and the route would have failed in production.

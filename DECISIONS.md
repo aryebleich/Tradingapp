@@ -618,3 +618,13 @@ Combined only where two entries did the same job: Workspace into Chart (both cha
 - Get started with How to earn: Get started hides itself after setup.
 
 Old addresses redirect to the tabs, so no link breaks.
+
+## 2026-12-03 · Maintenance never pauses trading (owner)
+
+The owner: "Never pause trading because of development or construction; remove the line on top that says Brightolio is under maintenance."
+- Maintenance mode no longer refuses orders (live or paper), and no longer pauses the scheduler, bots, Playbooks, equalize or the pair engines.
+- The pages show no maintenance banner.
+- The switch stays as a note in Admin → Database and /internal/verify.
+- oracle-migrate.yml's verify step now expects the paper trade to go through with maintenance on.
+
+Risk accepted: an order placed while the database is being copied could miss the copy. Database moves are rare, and are run outside market hours.

@@ -90,13 +90,13 @@ function fetchJson(path) {
   if (SWR.size > 300) SWR.delete(SWR.keys().next().value);
   return Promise.resolve(e.p);
 }
-// Maintenance (the server says so on every answer): one banner at the top while trading is paused.
+// Maintenance: the banner is never shown any more (owner, 2026-12-03), because maintenance never pauses trading.
 function maintenanceBanner(on) {
   let b = document.getElementById('maintBanner');
   if (!on) { b?.remove(); return; }
   if (b) return;
   b = document.createElement('div'); b.id = 'maintBanner'; b.className = 'maint-banner'; b.setAttribute('role', 'status');
-  b.textContent = 'Brightolio is under maintenance: trading is paused for safety. Your data is safe; please try again shortly.';
+  b.textContent = 'Server work is in progress; trading continues as normal.';
   document.body.prepend(b);
 }
 // Notices for the signed-in user (the move to the new server, paused automations): one banner each,
@@ -157,7 +157,7 @@ async function apiCall(path, opts = {}, retried) {
     });
     return { r, status: r.status, retryAfter: r.headers.get('retry-after'), data: await r.json().catch(() => ({})) };
   });
-  maintenanceBanner(r.headers.get('x-maintenance') === '1');
+  maintenanceBanner(false); // never shown (owner, 2026-12-03): maintenance does not pause trading
   // Session expired (or signed out in another tab): go back to sign-in instead of showing errors.
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
   if (r.status === 402 && d.upgrade) showUpgrade(d.feature);

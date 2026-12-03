@@ -97,21 +97,23 @@ test('/healthz answers without a database query', async () => {
   delete process.env.DB_READ_STATS;
 });
 
-test('maintenance mode refuses new orders (market and paper limit) and pauses the jobs', async () => {
+// Owner, 2026-12-03: never pause trading because of development or server work. The switch is still there (and still
+// needs the cron secret), but orders and the jobs carry on while it is on.
+test('maintenance mode never pauses trading: orders and the jobs carry on while the switch is on', async () => {
   const u = client(); await u('/api/auth/register', { email: 'maint-user@example.com', password: 'Str0ngPassword' });
   const on = await fetch(base + '/internal/maintenance', { method: 'POST', headers: { authorization: 'Bearer cron-test-secret', 'content-type': 'application/json' }, body: JSON.stringify({ on: true, reason: 'test move' }) });
   assert.equal((await on.json()).on, true);
   assert.equal((await fetch(base + '/internal/maintenance', { method: 'POST', headers: { authorization: 'Bearer wrong' } })).status, 401);
   const o = await u('/api/orders', { account: 'paper', symbol: 'SPY', side: 'buy', qty: 1, type: 'market' });
-  assert.equal(o.status, 503, o.text); assert.match(o.body.error, /maintenance/i); assert.equal(o.headers.get('x-maintenance'), '1');
+  assert.notEqual(o.status, 503, o.text); assert.doesNotMatch(String(o.body?.error || ''), /maintenance/i);
   const l = await u('/api/orders', { account: 'paper', symbol: 'SPY', side: 'buy', qty: 1, type: 'limit', limit_price: 1 });
-  assert.equal(l.status, 503, l.text);
+  assert.notEqual(l.status, 503, l.text);
   const S = await import('../src/scheduler.js');
-  assert.deepEqual(await S.runDueJobs(Date.now()), { paused: 'maintenance' });
+  assert.notDeepEqual(await S.runDueJobs(Date.now()), { paused: 'maintenance' }, 'the jobs keep running');
   const M = await import('../src/maintenance.js'); await M.setMaintenance(false);
-  assert.notDeepEqual(await S.runDueJobs(Date.now()), { paused: 'maintenance' });
-  const after = await u('/api/orders', { account: 'paper', symbol: 'SPY', side: 'buy', qty: 1, type: 'market' });
-  assert.notEqual(after.status, 503);
+  const app = (await import('node:fs')).readFileSync('public/app.js', 'utf8');
+  assert.match(app, /maintenanceBanner\(false\); \/\/ never shown/, 'no "under maintenance" banner on the pages');
+  assert.doesNotMatch(app + (await import('node:fs')).readFileSync('src/maintenance.js', 'utf8'), /trading is paused/);
 });
 
 test('STANDBY=1 means no jobs, whatever the hosting settings say', async () => {
