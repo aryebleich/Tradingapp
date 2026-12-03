@@ -39,11 +39,15 @@ test('the price line names the source, its freshness and the time, escaped', asy
   assert.ok(!OD.priceLine({ source: '<b>', label: 'x' }).includes('<b>'));
 });
 
-test('Max: cash only less 0.5% when buying, everything you can sell when selling, never margin', async () => {
+test('Max: buying power less 0.5% when buying (margin said out loud), everything you can sell when selling', async () => {
   const OD = await import('../public/pages/orderdesk.js');
   assert.equal(OD.maxDollars({ side: 'buy', cash: 10000 }).value, 9950);
   assert.equal(OD.maxDollars({ side: 'buy', cash: 1234.567 }).value, 1228.39);
-  assert.match(OD.maxDollars({ side: 'buy', cash: 100 }).note, /margin is never used/);
+  assert.match(OD.maxDollars({ side: 'buy', cash: 100 }).note, /buying power/);
+  assert.equal(OD.maxDollars({ side: 'buy', cash: 100 }).margin, false);
+  const m = OD.maxDollars({ side: 'buy', cash: 1000, buyingPower: 4000 });
+  assert.equal(m.value, 3980); assert.equal(m.margin, true); assert.match(m.note, /margin.*interest/);
+  assert.equal(OD.maxDollars({ side: 'buy', cash: 5000, buyingPower: 0 }).value, 0);
   assert.equal(OD.maxDollars({ side: 'buy', cash: 0 }).value, 0);
   assert.equal(OD.maxDollars({ side: 'buy' }).value, 0);
   assert.equal(OD.maxDollars({ side: 'sell', hold: { qty: 3, available: 2 }, price: 100.005 }).value, 200.01);
@@ -52,4 +56,13 @@ test('Max: cash only less 0.5% when buying, everything you can sell when selling
   assert.match(h, /name="notional"/); assert.match(h, /data-max/); assert.match(h, /aria-label="Max: /);
   const app = fs.readFileSync('public/app.js', 'utf8'), tr = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(app, /OD\.amountField\(/); assert.match(app, /OD\.wireMax\(t,/); assert.match(tr, /OD\.amountField\(/); assert.match(tr, /OD\.wireMax\(box,/);
+});
+
+test('Trade page: quick amounts and the Trade tools card', async () => {
+  const OD = await import('../public/pages/orderdesk.js');
+  const c = OD.fracChips();
+  for (const f of ['0.25', '0.5', '0.75']) assert.match(c, new RegExp(`data-frac="${f}"`));
+  const t = OD.toolsCard('BRK.B<x>');
+  for (const h of ['#/active', '#/chart?symbol=', '#/options?symbol=', '#/short', '#/tradetools', '#/schedule', '#/signals']) assert.ok(t.includes(`href="${h}`), h);
+  assert.doesNotMatch(t, /<x>/); // the symbol is escaped
 });

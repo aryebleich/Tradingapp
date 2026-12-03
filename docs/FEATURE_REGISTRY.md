@@ -77,7 +77,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | T-06 | Level II market data | partial | public/chart.js order-book ladder (depth for crypto, top of book for stocks) | Level II for stocks needs an exchange depth license | Terminal | Elite | licensed | 3/4 |
 | T-07 | Market depth visualization | partial | public/chart.js ladder | A depth chart; stock depth needs the Level II license | Terminal | Elite | licensed | 3/3 |
 | T-08 | Time and sales | missing | — | The tape from the trade stream (src/market/streams.js), with size filters | Terminal | Pro | member | 3/2 |
-| T-09 | Advanced order types | done | src/trading/paperorders.js, src/alpaca/trading.js, public/pages/orderdesk.js, #/trade | — | Terminal | Free | — | 5/3 |
+| T-09 | Advanced order types | done | src/trading/paperorders.js, src/alpaca/trading.js, public/pages/orderdesk.js, #/trade (Max and 25/50/75% of buying power in the dollar box, costs and price source in the review, the Trade tools card) | — | Terminal | Free | — | 5/3 |
 | T-10 | One-click trading | partial | public/chart.js click-to-trade | An opt-in one-click mode for paper first, step-up before live (never the default) | Terminal | Pro | — | 3/2 |
 | T-11 | Options chains | done | src/trading/optionsdesk.js, public/pages/optionsdesk.js, #/options | — | Terminal | Free | member | 5/3 |
 | T-12 | Options strategy builder | done | src/trading/options.js, public/pages/optionslab.js, #/optionslab | — | Terminal | Pro | — | 4/3 |

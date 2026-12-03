@@ -59,35 +59,52 @@ export function costBox(c, side) {
 // before "Place order", not only in the ticket above it.
 // The dollar amount box with a "$" in front and a Max button inside it (both tickets).
 export function amountField(attrs = 'step="0.01" min="0"', id = '') {
-  return `<span class="amtfield"><span class="amtcur" aria-hidden="true">$</span><input name="notional" type="number" inputmode="decimal" ${attrs}${id ? ` id="${id}"` : ''} placeholder="0.00"><button type="button" class="amtmax" data-max aria-label="Max: fill in the most this account can use">Max</button></span>`;
+  return `<span class="amtfield"><span class="amtcur" aria-hidden="true">$</span><input name="notional" type="number" inputmode="decimal" ${attrs}${id ? ` id="${id}"` : ''} placeholder="0.00"><button type="button" class="amtmax" data-max aria-label="Max: fill in your buying power (all you can sell when selling)">Max</button></span>`;
 }
 // What Max fills in. Buying: the account's cash only (never margin), less 0.5% kept back for the price
 // moving and fees between now and the fill. Selling: everything the account can sell, at the last price.
 export const MAX_BUFFER = 0.005;
-export function maxDollars({ side = 'buy', cash, hold, price } = {}) {
+export function maxDollars({ side = 'buy', cash, buyingPower, hold, price } = {}) {
   if (side === 'sell') {
     const q = +(hold?.available ?? hold?.qty);
     if (!(q > 0) || !(price > 0)) return { value: 0, note: 'Nothing to sell in this account.' };
     const v = Math.floor(q * price * 100) / 100;
     return { value: v, note: `Max: all ${+q.toFixed(6)} shares you can sell, about ${usd(v)} at the last price.` };
   }
-  const c = +cash;
-  if (!(c > 0)) return { value: 0, note: 'No cash available in this account.' };
-  const v = Math.floor(c * (1 - MAX_BUFFER) * 100) / 100;
-  return { value: v, note: `Max: ${usd(v)} of your ${usd(c)} cash. 0.5% is kept back for price moves and fees; margin is never used.` };
+  // Buying: the account's buying power (the brokerage's figure; on the paper account it equals the cash).
+  const bp = +(buyingPower ?? cash), c = +cash;
+  if (!(bp > 0)) return { value: 0, note: 'No buying power available in this account.' };
+  const v = Math.floor(bp * (1 - MAX_BUFFER) * 100) / 100;
+  const margin = c >= 0 && bp > c + 0.005 ? ` This is more than your ${usd(c)} cash: above that you borrow from the brokerage on margin, which costs interest and can lose more than you put in.` : '';
+  return { value: v, margin: !!margin, note: `Max: ${usd(v)} of your ${usd(bp)} buying power. 0.5% is kept back for price moves and fees.${margin}` };
 }
-// Wires a Max button: reads the account's cash when tapped (always current), fills the box, explains it.
+// Wires a Max button: reads the account's buying power when tapped (always current), fills the box, explains it.
 export function wireMax(root, { api, account, side, hold, price, onFill, note }) {
-  const b = root.querySelector('[data-max]'); if (!b) return;
-  b.onclick = async () => {
-    b.disabled = true;
+  const btns = [...root.querySelectorAll('[data-max], [data-frac]')]; if (!btns.length) return;
+  for (const b of btns) b.onclick = async () => {
+    const frac = b.dataset.frac ? +b.dataset.frac : 1;
+    btns.forEach(x => (x.disabled = true));
     try {
       const a = side() === 'buy' ? await api(`/account?account=${encodeURIComponent(account())}&light=1`).catch(() => null) : null;
-      const m = maxDollars({ side: side(), cash: a?.cash, hold: hold(), price: price() });
-      if (m.value > 0) onFill(m.value);
-      if (note) note.textContent = m.note;
-    } finally { b.disabled = false; }
+      const m = maxDollars({ side: side(), cash: a?.cash, buyingPower: a?.buyingPower, hold: hold(), price: price() });
+      const v = frac < 1 ? Math.floor(m.value * frac * 100) / 100 : m.value;
+      if (v > 0) onFill(v);
+      if (note) { note.textContent = frac < 1 && v > 0 ? `${Math.round(frac * 100)}% of the max: ${usd(v)}. ${m.note}` : m.note; note.classList.toggle('warn', !!m.margin); }
+    } finally { btns.forEach(x => (x.disabled = false)); }
   };
+}
+// Quick amounts under a dollar box: a quarter, half or three quarters of the max (wired by wireMax).
+export function fracChips() {
+  return `<div class="amtfracs" role="group" aria-label="Part of your buying power">${[0.25, 0.5, 0.75].map(f => `<button type="button" class="chip" data-frac="${f}">${f * 100}%</button>`).join('')}</div>`;
+}
+// The trade tools, one tap from the Trade page (the same pages as the menu's Trade tools group).
+export function toolsCard(symbol) {
+  const s = encodeURIComponent(symbol || 'SPY');
+  const T = [['#/active', 'Active trading desk', 'Hotkeys, ladder and one-click orders'], [`#/chart?symbol=${s}`, `Chart ${esc(symbol || 'SPY')}`, 'Candles, indicators and drawing'],
+    [`#/options?symbol=${s}`, 'Options', 'Chains, Greeks and spreads'], ['#/short', 'Short selling', 'Borrow, fees and the risks'],
+    ['#/tradetools', 'Planning tools', 'Position size, risk/reward, break-even'], ['#/schedule', 'Scheduled trades', 'At a time, at the open, before the close'],
+    ['#/signals', 'Alerts to trades', 'A price or signal places the order']];
+  return `<div class="card tradetools-card"><h2>Trade tools</h2><div class="tooltiles">${T.map(([h, n, d]) => `<a class="tooltile" href="${h}"><b>${n}</b><span class="mu">${d}</span></a>`).join('')}</div></div>`;
 }
 // "Prices: <source> · <freshness> · as of <time>" under a positions table (priceInfo from GET /api/account).
 export function priceLine(pi) {

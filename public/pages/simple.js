@@ -1,6 +1,7 @@
 // Trade, Positions and Orders for the practice account and the brokerages other than Alpaca
 // (Schwab, tastytrade, Tradier, TradeStation). The account is the one chosen in the side panel;
 // Alpaca accounts get the full screens in trading.js.
+import * as OD from './orderdesk.js';
 const acctName = async H => { const a = (await H.accounts()).find(x => x.id === H.state.account); return a ? H.acctLabel(a) : 'Paper account'; };
 const badge = a => (a.live ? '<span class="pill warn">LIVE MONEY</span>' : '<span class="pill">Practice money</span>');
 const failed = (view, title, e, H) => { view.innerHTML = `<h1>${title}</h1><div class="card"><p class="err">${H.esc(e.message)}</p><a href="#/brokers"><button type="button" class="ghost">Choose your brokerage</button></a></div>`; };
@@ -17,6 +18,7 @@ export async function trade(view, q, H) {
       <div class="card"><h2>This account</h2><div class="stats acctstats"><div class="stat"><span>Cash</span><b>${H.money(a.cash)}</b></div><div class="stat"><span>Buying power</span><b>${H.money(a.buyingPower ?? a.cash)}</b></div><div class="stat"><span>Value</span><b>${H.money(a.equity)}</b></div></div>
         ${held ? `<p class="mu" style="margin-bottom:0">You hold <b>${Number.isInteger(+held.qty) ? (+held.qty).toLocaleString('en-US') : H.num(held.qty, 4)}</b> <span data-no-tr>${H.esc(symbol)}</span>, worth ${H.money(held.value)}.</p>` : ''}</div>
       <div class="card"><h2>Positions</h2>${a.positions.length ? `<div class="tablewrap"><table class="slim"><tr><th>Symbol</th><th class="num">Qty</th><th class="num">Value</th><th class="num">P/L</th></tr>${a.positions.slice(0, 12).map(p => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr>${H.esc(p.symbol)}</a></td><td class="num">${Number.isInteger(+p.qty) ? (+p.qty).toLocaleString('en-US') : H.num(p.qty, 4)}</td><td class="num">${H.money(p.value)}</td><td class="num ${H.cls(p.pnl)}">${H.money(p.pnl)}</td></tr>`).join('')}</table></div><p style="margin-bottom:0"><a href="#/positions">All positions →</a></p>` : '<p class="mu" style="margin-bottom:0">Nothing held yet. Your first purchase shows up here.</p>'}</div>
+      ${OD.toolsCard(symbol)}
       ${/^(paper)$/.test(account) ? '<p class="mu small-print">Charts, options and every order type on one screen come with an Alpaca account: switch the Trading mode to Live after you <a href="#/brokers">connect one</a>.</p>' : ''}
     </div>
   </div>`;
