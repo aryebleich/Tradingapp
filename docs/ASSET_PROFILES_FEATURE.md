@@ -140,3 +140,21 @@ Open a **slide-over drawer** (preferred on desktop) or a clean **modal** (mobile
 ---
 
 **End of Feature Specification**
+
+---
+
+## Implementation notes (Claude, 2026-12-02, ASSET-01)
+
+- **Data:** `src/asset-profiles.js` (not `src/data/`: the repository ignores every `data/` folder, the database folder) holds all 46 seed tickers in the schema above. Profiles have no prices or forecasts, so they do not go stale with the market. To add a ticker, add one entry; the drawer needs no change.
+- **Route:** `GET /api/asset-profile/:sym` (signed in) returns the profile and, for leveraged funds, the site's standard leveraged-ETF risk note. Without a profile, it returns the stock card's name for the fallback card.
+- **Trigger:** the logo next to every ticker in the app is now an "About AAPL" button: on Positions, Home, Watchlists, Market Overview (including the leveraged list), Orders and every other table. A ticker without a logo gets its first letter. Search results have an "About" button next to each stock or fund. Ticker links still go to Trade.
+- **Drawer:** `public/pages/assetprofile.js`, a slide-over on desktop and a bottom sheet on phones. Esc and the backdrop close it, and focus returns to the button. It shows the risk banner, the overview, the core revenue drivers or main holdings, and your position (value, share of the account, shares), with a concentration warning above 15%.
+- **Tests:** `test/asset-profiles.test.js`.
+
+### For the owner to confirm
+
+These seed tickers could not be confirmed when written and show "still being checked" in the drawer (`needsReview: true`):
+- **ANT**, **SPCX**, **AIPO**: the issuer or company was not confirmed, so the profile says to check the name on the trade ticket.
+- **LLYVA** (Liberty Live, Series A), **IDGT** (iShares U.S. Digital Infrastructure and Real Estate ETF), **DTCR** (Global X Data Center & Digital Infrastructure ETF): written, but not checked against the issuer's own page.
+
+Correct an entry and remove its `needsReview` flag in the data file.

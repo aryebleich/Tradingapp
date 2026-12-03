@@ -850,7 +850,7 @@ async function markets(view, q) {
     let mode = 'move'; try { mode = localStorage.getItem('qp_letf') === 'type' ? 'type' : 'move'; } catch {}
     const byMove = (a, b) => (b.changePct ?? -1e9) - (a.changePct ?? -1e9);
     const item = f => `<li>
-        <a class="lf-fund" href="#/trade?symbol=${encodeURIComponent(f.symbol)}"><b data-no-tr>${H.esc(f.symbol)}</b><span class="mu">${H.esc(f.name)}</span></a>
+        <button type="button" class="tlogo-btn" data-profile="${H.esc(f.symbol)}" aria-label="About ${H.esc(f.symbol)}"><img class="tlogo" alt="" width="18" height="18" loading="lazy" src="/logo/${encodeURIComponent(f.symbol)}"></button><a class="lf-fund" href="#/trade?symbol=${encodeURIComponent(f.symbol)}"><b data-no-tr>${H.esc(f.symbol)}</b><span class="mu">${H.esc(f.name)}</span></a>
         <span class="lf-lev pill ${f.leverage < 0 ? 'neg' : ''}">${lev(f.leverage)}</span>
         <span class="lf-chg ${H.cls(f.changePct)}">${f.changePct == null ? '-' : (f.changePct >= 0 ? '+' : '') + f.changePct.toFixed(2) + '%'}</span>
         <span class="lf-meta mu small-print">${mode === 'move' ? `${H.esc(f.group)} · ` : ''}Tracks ${H.esc(f.underlying)}${f.price == null ? '' : ` · ${fmt(f.price)} · ${freshBadge(f.freshness, f.source || '')} <span data-no-fig>${tm(f.at)}</span>`}</span></li>`;

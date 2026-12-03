@@ -4,6 +4,25 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-02: Claude, ASSET-01: asset and company profiles behind every ticker (owner priority)
+
+- The data file is src/asset-profiles.js. It was first written to src/data/, but the repository ignores every data/ folder (the database folder), so it would have been left out of the commit and the route would have failed in production.
+- Two tests started failing on main on 2026-12-03 because of the real date, nothing in this change. Both are fixed, and the product code is unchanged:
+  - test/aitrade.test.js: the fake FINRA host made every 7th of the month a heavy day, and four such days in the window raised the average above the spike line. It now has exactly one heavy day, six weekdays before today.
+  - test/playbooks.test.js: the simulated run stamps last_run with the latest price bar's day, which the mock serves up to the real today, so on 2026-12-03 the missed 2026-12-03 rebalance looked already run. The test now pins last_run to the simulated day.
+
+- docs/ASSET_PROFILES_FEATURE.md, built.
+  - **Data:** src/asset-profiles.js has the 46 seed tickers: equities, sector, thematic and leveraged ETFs, and bond ETFs. TQQQ and SOXL carry "3x Daily Leveraged - Decay Risk".
+  - **Route:** GET /api/asset-profile/:sym, signed in, with a strict ticker pattern. It adds the site's leveraged risk note, and falls back to the stock card's name.
+  - **Drawer:** public/pages/assetprofile.js, a slide-over on desktop and a bottom sheet on phones. Esc and the backdrop close it, focus is kept inside and returns to the button, and it works in the dark theme. It shows the member's position with a concentration warning above 15%, and "Profile coming soon" for other tickers.
+- **The trigger:** the logo next to every ticker in the app is now an "About" button (24 px tap area that does not make lines taller; a lettered badge when a logo does not load). The leveraged list and the search results have their own About buttons. Ticker links still go to Trade.
+- **Six profiles are marked needsReview** (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR) and say so in the drawer; the spec lists them for the owner.
+- **The page gate now fixes the futures calendar's day too** (GATE_FIXED_DAY, ignored by a real production server), because the contract months rolled with the real date and failed the Invest page. test/gate-fixed-day.test.js.
+- **Checks:**
+  - Browser at 1280 and 390: AAPL on Positions opens with the position, and TQQQ on Market Overview opens with its risk banner; Esc returns focus.
+  - Search results were checked by code only: there are no symbol results offline.
+  - test/asset-profiles.test.js (7 tests); gate PASS in both modes.
+
 ## 2026-12-02: Claude, security: ws advisory fixed
 
 - npm audit (production dependencies): one high advisory, ws 8.22.0 (GHSA-37g9-w4hg-h9qr, memory exhaustion through unlimited automatic pong replies), pulled in by @libsql/client. npm audit fix moves it to ws 8.23.1, a lockfile change only. npm audit: 0 vulnerabilities. The secrets scan: no secrets in 693 tracked files.

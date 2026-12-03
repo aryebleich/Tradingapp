@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 294 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 295 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 294 features.
 | 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
-| 9. Fundamental research terminal | 6 | 7 | 2 |
+| 9. Fundamental research terminal | 7 | 7 | 2 |
 | 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 294 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **130** | **114** | **50** |
+| **All** | **131** | **114** | **50** |
 
 ### The 20 biggest gaps
 
@@ -247,6 +247,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | F-01 | Company financial statements | done | src/stock.js, src/fundamentals.js (SEC XBRL), #/analyze | — | Intelligence | Free | delayed | 5/3 |
+| ASSET-01 | Asset and company profiles (any ticker) | done | src/asset-profiles.js (46 seed profiles), GET /api/asset-profile/:sym, public/pages/assetprofile.js (the drawer), app.js attachLogos (the About button on every ticker), search.js, docs/ASSET_PROFILES_FEATURE.md | Six seed profiles marked needsReview (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR); search results tested by code only here (no symbol data offline) | Intelligence | Free | — | 5/2 |
 | F-02 | Balance sheets | partial | src/fundamentals.js (key figures) | The full statement, 10 years, quarterly and annual | Intelligence | Pro | delayed | 4/2 |
 | F-03 | Income statements | partial | src/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
 | F-04 | Cash flow statements | partial | src/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
@@ -628,6 +629,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | altlive.js | P-04 |
 | alts.js | P-04 |
 | analytics-admin.js | SEC-17 |
+| assetprofile.js | ASSET-01 |
 | analytics.js | P-03 |
 | bell.js | AL-01 |
 | brokers.js | T-14 |

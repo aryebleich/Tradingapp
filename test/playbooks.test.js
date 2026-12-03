@@ -141,7 +141,10 @@ test('daily run: before the close, once per day, through placeOrder; missed or l
   const n0 = (await all("SELECT id FROM strategy_runs WHERE strategy_id = ? AND kind = 'auto'", p2.body.id)).length;
   await PB.runPlaybooks(at('2026-11-27', 12, 41), claim);
   assert.equal((await all("SELECT id FROM strategy_runs WHERE strategy_id = ? AND kind = 'auto'", p2.body.id)).length, n0 + 1);
-  // A day the server slept through: expired the next morning.
+  // A day the server slept through: expired the next morning. (The simulated run above stamps last_run with the latest
+  // price bar's day, which the mock serves up to the real today; pinned to the simulated day so the real date never
+  // makes 2026-12-03 look already run.)
+  await run('UPDATE user_strategies SET last_run = ? WHERE id = ?', '2026-11-27', p2.body.id);
   await PB.runPlaybooks(at('2026-12-04', 9, 0), claim);
   assert.ok((await all("SELECT summary FROM strategy_runs WHERE strategy_id = ? AND kind = 'expired'", p2.body.id)).some(r => /Missed the 2026-12-03 rebalance/.test(r.summary)));
 });

@@ -1086,13 +1086,24 @@ function attachLogos(root) {
     const t = el.textContent.trim();
     if (!TICK.test(t) || NOT_TICKERS.has(t)) continue;
     if (el.tagName === 'A') { const m = /symbol=([^&]+)/.exec(el.getAttribute('href') || ''); if (!m || decodeURIComponent(m[1]).toUpperCase() !== t) continue; }
+    // ASSET-01: the logo is the "About" button that opens the asset profile drawer (pages/assetprofile.js). It sits just
+    // before a ticker link (a button inside a link is not valid HTML) or at the start of a ticker cell; a logo that does
+    // not load becomes the ticker's first letter, so the button is always there.
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tlogo-btn'; btn.dataset.profile = t; btn.setAttribute('aria-label', `About ${t}`); btn.title = `About ${t}`;
     const img = document.createElement('img');
     img.className = 'tlogo'; img.alt = ''; img.loading = 'lazy'; img.width = 18; img.height = 18; img.decoding = 'async';
     img.src = '/logo/' + encodeURIComponent(t.replace('/', '-'));
-    img.onerror = () => img.remove();
-    el.prepend(img);
+    img.onerror = () => { const i = document.createElement('span'); i.className = 'tlogo tlogo-i'; i.textContent = t[0]; i.setAttribute('aria-hidden', 'true'); img.replaceWith(i); };
+    btn.append(img);
+    if (el.tagName === 'A') el.before(btn); else el.prepend(btn);
   }
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-profile]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  import('./pages/assetprofile.js').then(m => m.openAssetProfile(shared, b.dataset.profile, b));
+});
 new MutationObserver(() => { labelTables($('#view')); attachLogos($('#view')); if (helpOn()) attachGlossary($('#view')); }).observe($('#view'), { childList: true, subtree: true });
 // Shows which Alpaca account trading goes to (sandbox, paper or live).
 let badgeAt = 0;

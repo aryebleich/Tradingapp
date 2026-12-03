@@ -43,6 +43,12 @@ export const CYCLES = { ES: QUARTERLY, MES: QUARTERLY, NQ: QUARTERLY, MNQ: QUART
   CL: MONTHLY, MCL: MONTHLY, NG: MONTHLY, BTC: MONTHLY, MBT: MONTHLY, GC: [2, 4, 6, 8, 10, 12], MGC: [2, 4, 6, 8, 10, 12], SI: [3, 5, 7, 9, 12], HG: [3, 5, 7, 9, 12], ZC: [3, 5, 7, 9, 12], ZS: [1, 3, 5, 7, 8, 9, 11], ZW: [3, 5, 7, 9, 12] };
 const thirdFriday = (y, m) => { const d = new Date(Date.UTC(y, m - 1, 1)); const first = (5 - d.getUTCDay() + 7) % 7 + 1; return new Date(Date.UTC(y, m - 1, first + 14)); };
 const day = d => d.toISOString().slice(0, 10);
+// The page gate fixes the calendar's day (GATE_FIXED_DAY, the same day as its browser) so the contract list does not
+// change with the real date; a production server ignores it, except the gate's own production-mode run.
+export const calendarDay = (env = process.env) => {
+  const ok = env.GATE_FIXED_DAY && (env.NODE_ENV !== 'production' || env.GATE_STAGING === '1'), d = ok ? new Date(env.GATE_FIXED_DAY) : null;
+  return d && !isNaN(d) ? d : new Date();
+};
 export function rollCalendar(root, from = new Date(), count = 3) {
   const cyc = CYCLES[root]; if (!cyc) return [];
   const index = FUTURES[root]?.[5] === 'Index', out = [];
@@ -176,7 +182,7 @@ export const instrumentsRouter = (() => {
   r.use(requireUser);
   r.get('/futures', async (req, res) => {
     const quotes = await Promise.all(Object.keys(FUTURES).map(async k => { const q = await futuresQuote(k).catch(() => null); return { root: k, name: FUTURES[k][0], exchange: FUTURES[k][4], group: FUTURES[k][5], price: q?.price ?? null, ...(q ? contractMath(k, q.price) : { pointValue: FUTURES[k][2], tick: FUTURES[k][3] }) }; }));
-    res.json({ contracts: quotes.map(c => ({ ...c, months: rollCalendar(c.root) })), positions: await futuresPositions(req.user.id), marginRate: MARGIN_RATE, brokers: FUTURES_BROKERS.map(([name, about]) => ({ name, about })), alpaca: false, rollNote: 'Equity-index contracts expire on the third Friday of the month; most traders roll about 8 days before. For the others, check the exchange calendar for the last trading and first notice days.' });
+    res.json({ contracts: quotes.map(c => ({ ...c, months: rollCalendar(c.root, calendarDay()) })), positions: await futuresPositions(req.user.id), marginRate: MARGIN_RATE, brokers: FUTURES_BROKERS.map(([name, about]) => ({ name, about })), alpaca: false, rollNote: 'Equity-index contracts expire on the third Friday of the month; most traders roll about 8 days before. For the others, check the exchange calendar for the last trading and first notice days.' });
   });
   r.post('/futures/trade', async (req, res) => res.json(await tradeFutures(req.user.id, String(req.body?.root || '').toUpperCase(), req.body?.contracts)));
   r.get('/funds', async (req, res) => {

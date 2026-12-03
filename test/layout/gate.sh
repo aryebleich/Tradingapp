@@ -13,7 +13,7 @@ if [ -n "${STAGING:-}" ]; then
   for i in $(seq 1 50); do [ -s "$OUT/mock.url" ] && break; sleep 0.2; done
   M=$(cat "$OUT/mock.url")
   # Sealed like test mode (run.mjs): no outside data, no keys from this machine; GATE_STAGING allows http://localhost only.
-  GATE_STAGING=1 SEC_DATA_URL=http://127.0.0.1:9 SEC_WWW_URL=http://127.0.0.1:9 GITHUB_TOKEN= GH_TOKEN= \
+  GATE_STAGING=1 GATE_FIXED_DAY=${LAYOUT_FIXED_DAY:-2026-11-16T16:00:00Z} SEC_DATA_URL=http://127.0.0.1:9 SEC_WWW_URL=http://127.0.0.1:9 GITHUB_TOKEN= GH_TOKEN= \
   ADMIN_EMAIL=layout-owner@example.com NODE_ENV=production ALLOW_UNPATCHED_NODE=1 PORT=$PORT PUBLIC_URL=http://localhost:$PORT \
     ENCRYPTION_KEY=staging-only-$(head -c 24 /dev/urandom | od -An -tx1 | tr -d ' \n') DB_FILE=/tmp/qp-gate-$$.db FREE_DATA=off \
     BROKER_API_KEY=BKEY BROKER_API_SECRET=BSECRET BROKER_BASE_URL=$M ALPACA_TRADING_URL=$M ALPACA_DATA_URL=$M ALPACA_DATA_SANDBOX_URL=$M \
