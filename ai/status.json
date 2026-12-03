@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-03 18:49",
-      "lastSha": "116048b",
-      "next": "app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home.",
+      "updated": "2026-12-03 19:54",
+      "lastSha": "be6e6f7",
+      "next": "Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens).",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-03 18:49",
+        "updated": "2026-12-03 19:54",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-03 19:54 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "be6e6f7",
+      "changed": "Order review shows costs, fees and price source/time before Place order on both tickets (28856d7); price line on Positions (311cc08); no control under 24px on phones (a820f0e); e2e flows press Place order in the new dialog (be6e6f7)",
+      "checks": "npm test 762/762, clean check, mobile e2e flows PASS, gate re-baselined (disclosure moves only); full e2e re-running after the dialog fix",
+      "blockers": "none",
+      "next_action": "Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens)."
+    },
+    {
       "at": "2026-12-03 18:49 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take UX-02 from ai/task-ux-02"
-    },
-    {
-      "at": "2026-12-01 02:11 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "236534c",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
     }
   ]
 }

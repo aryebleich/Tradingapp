@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| UX-02 | Claude | active | main | 2026-12-03 18:49 UTC | app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home. |
+| UX-02 | Claude | active | main | 2026-12-03 19:54 UTC | Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens). |
 | DEV-CYD | Codex | ready | ai/task-device | 2026-12-03 18:13 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-02 | active | 2026-12-03 18:49 | 116048b | app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home. | — |
+| Claude | UX-02 | active | 2026-12-03 19:54 | be6e6f7 | Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens). | — |
 | Codex | DEV-CYD | ready | 2026-12-03 18:13 | f0f568e | Claude or Grok: take DEV-CYD from ai/task-device | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| UX-02 | active | 2 | Claude | Claude | 2026-12-03 18:49 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
+| UX-02 | active | 2 | Claude | Claude | 2026-12-03 19:54 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | DEV-CYD | ready | 2 | Claude | — | 2026-12-03 18:13 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
@@ -171,6 +171,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-03 19:54 UTC · Claude · UX-02 · active
+- **Last SHA:** be6e6f7
+- **Changed:** Order review shows costs, fees and price source/time before Place order on both tickets (28856d7); price line on Positions (311cc08); no control under 24px on phones (a820f0e); e2e flows press Place order in the new dialog (be6e6f7)
+- **Checks:** npm test 762/762, clean check, mobile e2e flows PASS, gate re-baselined (disclosure moves only); full e2e re-running after the dialog fix
+- **Blockers:** none
+- **Next action:** Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens).
 
 ### 2026-12-03 18:49 UTC · Claude · UX-02 · active
 - **Last SHA:** 116048b
