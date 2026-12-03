@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "UX-02",
-      "state": "ready",
-      "updated": "2026-12-02 16:10",
-      "lastSha": "396da36",
-      "next": "Claude or Grok: take UX-02 from ai/task-ux-02",
+      "task": "DEV-CYD",
+      "state": "active",
+      "updated": "2026-12-03 18:13",
+      "lastSha": "bded6f3",
+      "next": "Working on DEV-CYD in GitHub Actions (run 47171252882).",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-12-03 17:52",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
+      },
+      {
+        "id": "DEV-CYD",
+        "state": "active",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Codex",
+        "updated": "2026-12-03 18:13",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
       }
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "DEV-CYD",
-        "state": "ready",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-01 02:11",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
       {
         "id": "CHART-01",
         "state": "ready",
