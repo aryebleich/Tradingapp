@@ -14,17 +14,34 @@ import * as AG from './agentic.js';
 const PROTOCOL = '2025-06-18';
 const TOKEN_PREFIX = 'qpk_';
 
+// Scopes per connected agent (TREND-01): what each token may do. read = account, quotes, news, scans;
+// paper = practice orders on the paper account; live = orders on real-money accounts (still checked
+// against the user's boundaries, plan and approvals in src/agentic.js). New tokens default to read +
+// paper; tokens made before scopes existed (scopes NULL) keep the access they always had.
+export const SCOPES = ['read', 'paper', 'live'];
+export const DEFAULT_SCOPES = ['read', 'paper'];
+export const parseScopes = v => {
+  if (v == null) return [...SCOPES];
+  try { const a = JSON.parse(v); return Array.isArray(a) ? SCOPES.filter(s => a.includes(s)) : [...SCOPES]; } catch { return []; }
+};
+export const cleanScopes = v => { const a = Array.isArray(v) ? SCOPES.filter(s => v.includes(s)) : DEFAULT_SCOPES; return a.length ? a : null; };
+// The scope one call needs: submit_order depends on its account; every other tool has a fixed scope.
+export const scopeFor = (name, args = {}) => name === 'submit_order' ? ((args.account || 'paper') === 'paper' ? 'paper' : 'live') : name === 'place_paper_order' ? 'paper' : 'read';
+const listable = (name, scopes) => name === 'submit_order' ? scopes.includes('paper') || scopes.includes('live') : scopes.includes(scopeFor(name));
+
 // ---------- personal access tokens ----------
 export const tokensRouter = express.Router();
 tokensRouter.use(requireUser);
-tokensRouter.get('/', async (req, res) => res.json(await all("SELECT id, name, hint, created_at, last_used_at FROM api_tokens WHERE user_id = ? AND kind = 'agent' ORDER BY id DESC", req.user.id)));
+tokensRouter.get('/', async (req, res) => res.json((await all("SELECT id, name, hint, scopes, created_at, last_used_at FROM api_tokens WHERE user_id = ? AND kind = 'agent' ORDER BY id DESC", req.user.id)).map(t => ({ ...t, scopes: parseScopes(t.scopes) }))));
 tokensRouter.post('/', async (req, res) => {
   const lim = aiLimits(req.user);
   if ((await one("SELECT COUNT(*) n FROM api_tokens WHERE user_id = ? AND kind = 'agent'", req.user.id)).n >= lim.agentTokens) { const e = upgrade(`More than ${lim.agentTokens} connected agent${lim.agentTokens === 1 ? '' : 's'}`, p => p.agentTokens > lim.agentTokens); return res.status(402).json({ error: e.message, upgrade: true, feature: e.feature }); }
+  const scopes = cleanScopes(req.body?.scopes);
+  if (!scopes) return res.status(400).json({ error: 'Pick at least one permission: read, paper or live' });
   const token = TOKEN_PREFIX + randomToken(24), name = String(req.body?.name || 'AI assistant').slice(0, 40);
-  await run('INSERT INTO api_tokens (user_id, token_hash, name, hint, created_at) VALUES (?,?,?,?,?)', req.user.id, sha256(token), name, token.slice(-4), now());
-  await audit(req.user.id, 'api_token_created', { name }, req.ip);
-  res.json({ token, name }); // shown once
+  await run('INSERT INTO api_tokens (user_id, token_hash, name, hint, created_at, scopes) VALUES (?,?,?,?,?,?)', req.user.id, sha256(token), name, token.slice(-4), now(), JSON.stringify(scopes));
+  await audit(req.user.id, 'api_token_created', { name, scopes }, req.ip);
+  res.json({ token, name, scopes }); // shown once
 });
 tokensRouter.delete('/:id', async (req, res) => {
   await run("DELETE FROM api_tokens WHERE id = ? AND user_id = ? AND kind = 'agent'", +req.params.id, req.user.id);
@@ -85,20 +102,23 @@ export function mcpHandler(deps) {
   const tools = TOOLS(deps);
   return async (req, res) => {
     const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
-    const row = token.startsWith(TOKEN_PREFIX) ? await one("SELECT t.id tid, t.name tname, u.* FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.kind = 'agent'", sha256(token)) : null;
+    const row = token.startsWith(TOKEN_PREFIX) ? await one("SELECT t.id tid, t.name tname, t.scopes tscopes, u.* FROM api_tokens t JOIN users u ON u.id = t.user_id WHERE t.token_hash = ? AND t.kind = 'agent'", sha256(token)) : null;
     if (!row) return res.status(401).set('WWW-Authenticate', 'Bearer').json({ jsonrpc: '2.0', id: null, error: { code: -32001, message: 'Add your Brightolio token as: Authorization: Bearer qpk_…' } });
     if (!rateLimit('mcp:' + row.id, aiLimits(row).apiPerMin, 60e3)) return res.status(429).json({ jsonrpc: '2.0', id: null, error: { code: -32003, message: 'Too many requests' } });
     await run('UPDATE api_tokens SET last_used_at = ? WHERE id = ?', now(), row.tid);
+    const scopes = parseScopes(row.tscopes);
     const handle = async m => {
       const ok = result => ({ jsonrpc: '2.0', id: m.id, result }), err = (code, message) => ({ jsonrpc: '2.0', id: m.id ?? null, error: { code, message } });
       if (m.id === undefined) return null; // notifications (e.g. notifications/initialized) need no answer
       switch (m.method) {
         case 'initialize': return ok({ protocolVersion: PROTOCOL, capabilities: { tools: {} }, serverInfo: { name: 'brightolio', version: '1.0.0' }, instructions: 'Brightolio trading account tools. Read get_boundaries before submit_order: every order is checked against the user\'s limits and plan, and may wait for the user\'s approval. Use the paper account to practice.' });
         case 'ping': return ok({});
-        case 'tools/list': return ok({ tools: Object.entries(tools).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema })) });
+        case 'tools/list': return ok({ tools: Object.entries(tools).filter(([name]) => listable(name, scopes)).map(([name, t]) => ({ name, description: t.description, inputSchema: t.inputSchema })) });
         case 'tools/call': {
           const t = tools[m.params?.name];
           if (!t) return err(-32602, 'Unknown tool');
+          const need = scopeFor(m.params.name, m.params.arguments || {});
+          if (!scopes.includes(need)) return ok({ content: [{ type: 'text', text: `This agent's token does not have the "${need}" permission. The user can create a new token with it under Automate → Agents & API.` }], isError: true });
           try {
             const out = await t.run(row, m.params.arguments || {}, row.tname || 'AI agent');
             return ok({ content: [{ type: 'text', text: JSON.stringify(out) }], structuredContent: Array.isArray(out) ? { items: out } : out });

@@ -1546,3 +1546,5 @@ button.toppnl:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px;
 .letflist li { grid-template-columns: auto minmax(0, 1fr) auto auto; } .letflist .tlogo-btn { grid-row: 1; }
 /* The 24 px tap area does not make the text line taller than the 18 px logo did. */
 .tlogo-btn { margin-block: -3px; }
+fieldset.tokscopes { border: 0; padding: 0; margin: 8px 0; min-width: 0; }
+fieldset.tokscopes legend { margin-bottom: 4px; font-weight: 600; white-space: normal; }
