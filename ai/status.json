@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-03 16:57",
-      "lastSha": "058cb2c",
-      "next": "TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours",
+      "task": "TREND-02",
+      "state": "active",
+      "updated": "2026-12-03 16:58",
+      "lastSha": null,
+      "next": "Working on TREND-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "TREND-02",
+        "state": "active",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 16:58",
+        "task": "Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -79,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Confirm the six asset profiles marked needsReview in src/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
-      },
-      {
-        "id": "TREND-02",
-        "state": "ready",
-        "priority": 4,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session."
       },
       {
         "id": "HOTKEY-01",
