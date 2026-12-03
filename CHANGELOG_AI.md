@@ -11,7 +11,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - src/maintenance.js keeps the switch as a note (Admin → Database, /internal/verify).
 - .github/workflows/oracle-migrate.yml verify: the paper trade must go through with maintenance on.
 - test/oracle.test.js now checks that orders and jobs carry on, and that the switch still needs the cron secret. DECISIONS.md has the entry.
-- The production switch was on (the pages showed the banner because the server marked its answers X-Maintenance: 1). It is turned off with oracle-migrate.yml maintenance-off; the reason is in the hand-off.
+- The production switch was on: the server marked its answers X-Maintenance: 1, which drew the banner. With this change the switch does nothing to trading or the pages, so the server was not touched; maintenance-off in oracle-migrate.yml can clear the note later.
 
 ## 2026-12-02: Claude, ASSET-01: asset and company profiles behind every ticker (owner priority)
 

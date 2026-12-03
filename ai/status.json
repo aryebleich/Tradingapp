@@ -81,6 +81,15 @@
         "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
       },
       {
+        "id": "RES-06",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Confirm the six asset profiles marked needsReview in src/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
+      },
+      {
         "id": "TREND-02",
         "state": "ready",
         "priority": 4,
@@ -97,6 +106,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "RES-07",
+        "state": "ready",
+        "priority": 5,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
       },
       {
         "id": "RES-04",
