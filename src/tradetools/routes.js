@@ -88,7 +88,7 @@ toolsRouter.post('/ai/indicator', ...tool('indicator', async (req, res) => {
   const sym = String(req.body?.symbol || '').toUpperCase(), ind = String(req.body?.indicator || 'rsi').toLowerCase();
   if (!/^[A-Z][A-Z0-9.]{0,9}(\/USD)?$/.test(sym)) throw Object.assign(new Error('Enter a ticker symbol, like AAPL'), { status: 400, field: 'symbol' });
   if (!INDICATORS[ind]) throw Object.assign(new Error('Choose RSI, MACD, moving averages or Bollinger bands'), { status: 400, field: 'indicator' });
-  const { dailyBars } = await import('../scripts.js'), T = await import('../ta.js');
+  const { dailyBars } = await import('../scripts.js'), T = await import('../market/ta.js');
   const bars = (await dailyBars(sym, 400, req.user.id).catch(() => [])) || [];
   if (bars.length < 30) throw Object.assign(new Error('Not enough price history for this symbol.'), { status: 404, code: 'no_history' });
   const c = bars.map(b => b.c), r2 = x => (x == null ? null : Math.round(x * 100) / 100), lastOf = a => a[a.length - 1];
@@ -97,7 +97,7 @@ toolsRouter.post('/ai/indicator', ...tool('indicator', async (req, res) => {
   const data = await dataLabel();
   const r = await G.runGuarded({
     tool: 'indicator', userId: req.user.id, question: req.body?.question || '', facts, count,
-    sources: [`Daily closing prices for ${sym} up to ${facts.asOf}, from ${data.source}.`, 'Indicator formulas: src/ta.js (RSI and MACD as defined by Wilder and Appel).'],
+    sources: [`Daily closing prices for ${sym} up to ${facts.asOf}, from ${data.source}.`, 'Indicator formulas: src/market/ta.js (RSI and MACD as defined by Wilder and Appel).'],
     ai: () => aiExplain(facts, req.body?.question), fallback: () => INDICATORS[ind](facts),
   });
   res.json({ ...r, data, educational: true });

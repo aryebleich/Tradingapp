@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 const { freshBadge, freshText, freshLevel, FRESH_WORDS } = await import('../public/fresh.js');
-const DS = await import('../src/datasources.js');
+const DS = await import('../src/market/datasources.js');
 
 test('the helper: "Delayed" or "End of day" with the source, and an unknown freshness counts as delayed', () => {
   assert.equal(freshText('delayed', 'Yahoo'), 'Delayed up to 15 min · Yahoo');

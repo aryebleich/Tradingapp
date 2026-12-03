@@ -9,7 +9,7 @@ import { requireUser } from './auth.js';
 import { accountSummary, ACCOUNT_IDS } from './trading/brokers.js';
 import { getSetting } from './settings.js';
 import * as D from './alpaca/data.js';
-import { stockData } from './stock.js';
+import { stockData } from './market/stock.js';
 import { isPaid } from './trading/fees.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
@@ -133,11 +133,11 @@ export function remindersDue(symbols, { exdivs = [], earnings = [] }, tomorrow) 
   return out;
 }
 export async function runReminders(t = Date.now()) {
-  const { nyTime } = await import('./time.js'), { isTradingDay } = await import('./market-calendar.js'), { all: dbAll } = await import('./db.js');
+  const { nyTime } = await import('./time.js'), { isTradingDay } = await import('./market/market-calendar.js'), { all: dbAll } = await import('./db.js');
   const n = nyTime(t); if (n.minutes < 990 || n.minutes > 1080 || !isTradingDay(n.day)) return 0;
   let next = new Date(n.day + 'T12:00:00Z'); do next = new Date(+next + 864e5); while (!isTradingDay(iso(next)));
   const tomorrow = iso(next), users = await dbAll("SELECT user_id, v FROM user_settings WHERE k = 'reminders'"); let sent = 0;
-  const { notifyUser } = await import('./notify-user.js'), { setSetting } = await import('./settings.js'), ev = await import('./events.js');
+  const { notifyUser } = await import('./notify-user.js'), { setSetting } = await import('./settings.js'), ev = await import('./market/events.js');
   for (const { user_id: uid } of users) {
     const s = (await getSetting(uid, 'reminders', {})) || {}; if (!s.on || s.last === n.day) continue;
     const syms = new Set(); for (const a of ['paper', 'alpaca']) (await accountSummary(uid, a).catch(() => ({ positions: [] }))).positions.forEach(p => p.qty > 0 && syms.add(p.symbol));

@@ -57,7 +57,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | DEV-CYD | ready | 2 | Claude | — | 2026-12-03 18:13 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
-| RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
+| RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
 | HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
 | RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -99,7 +99,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | TREND-02 | done | 4 | Codex | Claude | 2026-12-03 17:23 | Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session. |
 | TREND-01 | done | 3 | Claude | Claude | 2026-12-03 16:57 | Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation. |
-| ASSET-01 | done | 1 | Claude | Claude | 2026-12-03 13:53 | Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in. |
+| ASSET-01 | done | 1 | Claude | Claude | 2026-12-03 13:53 | Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/market/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in. |
 | SECT-01 | done | 1 | Claude | Claude | 2026-11-30 14:09 | Owner item: a sector-by-sector view on Market Overview with more tickers per sector (the sector fund and its largest companies with the day's move), no duplicate symbols anywhere on the page. Done when it is on #/markets with a no-duplicates test. |
 | LETF-01 | done | 1 | Claude | Claude | 2026-11-30 14:06 | Owner item (2026-11-30): a leveraged ETF section in Market Overview, grouped by type (broad market, tech, semiconductors, financials, health care, energy): the day's move, the leverage multiple, the underlying index, the source and time of every price, one row per symbol, and a clear risk note (high risk, for experienced investors, daily reset; never "safe"). Done when it is on #/markets with tests and the gate passes at 390 px. |
 | VAL-02 | done | 2 | Claude | Claude | 2026-11-30 13:46 | Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px. |
@@ -223,7 +223,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-12-03 13:53 UTC · Claude · ASSET-01 · done
 - **Last SHA:** a9e81d0
-- **Changed:** Asset and company profiles behind every ticker (owner priority): src/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.
+- **Changed:** Asset and company profiles behind every ticker (owner priority): src/market/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.
 - **Checks:** npm test 742 pass; gate PASS in both modes; browser at 1280 and 390 (AAPL with position, TQQQ with risk banner, Esc returns focus); npm audit 0
 - **Blockers:** None. The owner confirms the six needsReview profiles (docs/ASSET_PROFILES_FEATURE.md)
 - **Next action:** TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval
@@ -321,7 +321,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 13:46 UTC · Claude · VAL-02 · done
 - **Last SHA:** b9f736b
-- **Changed:** src/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17
+- **Changed:** src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17
 - **Checks:** npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)
 - **Blockers:** Dividend yield not covered yet; exact S&P weights need a license (OWN-06)
 - **Next action:** Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)
@@ -370,7 +370,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 00:00 UTC · Claude · MOVE-01 · done
 - **Last SHA:** 774a0cf
-- **Changed:** src/index-movers.js + GET /api/market/why: the large companies whose market value changed most today with their news; the card on #/markets; the trade pages get safeUrl and evidenceHtml; registry N-16. Also ASK-01 follow-up (empty sync changes nothing; the workflow now works end to end)
+- **Changed:** src/market/index-movers.js + GET /api/market/why: the large companies whose market value changed most today with their news; the card on #/markets; the trade pages get safeUrl and evidenceHtml; registry N-16. Also ASK-01 follow-up (empty sync changes nothing; the workflow now works end to end)
 - **Checks:** npm test 698 pass; clean-check; gate #/markets PASS after a noted re-measure; error sweep clean
 - **Blockers:** Exact index points need licensed weights (OWN-06); the card says it shows market-value changes
 - **Next action:** UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout
@@ -482,7 +482,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-28 18:42 UTC · Claude · ALERT-01 · done
 - **Last SHA:** 3744008
-- **Changed:** src/event-alerts.js (news once per headline, volume spike once a day in session, opt-out), a 10-minute job, /api/event-alerts, the card on #/schedule, Yiddish; registry AL-05, N-13, AL-02 done
+- **Changed:** src/market/event-alerts.js (news once per headline, volume spike once a day in session, opt-out), a 10-minute job, /api/event-alerts, the card on #/schedule, Yiddish; registry AL-05, N-13, AL-02 done
 - **Checks:** npm test 665 pass; clean check; page gate on #/schedule
 - **Blockers:** none for code; OWN-08 still keeps Codex's loop runs empty
 - **Next action:** Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05.
@@ -510,7 +510,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 23:48 UTC · Claude · FEAT-02 · done
 - **Last SHA:** 53a385b
-- **Changed:** src/insiders.js (Form 4 parsing, per-stock view, 30-minute EDGAR job into insider_tx, cluster filter), /api/insiders, #/insiders page, guide text, a link from the stock page, Yiddish; registry S-11 and I-04 done
+- **Changed:** src/market/insiders.js (Form 4 parsing, per-stock view, 30-minute EDGAR job into insider_tx, cluster filter), /api/insiders, #/insiders page, guide text, a link from the stock page, Yiddish; registry S-11 and I-04 done
 - **Checks:** npm test 662 pass; clean check; README check; page gate on Research and the stock analyzer
 - **Blockers:** none for code; OWN-08 still limits the AI loop
 - **Next action:** Claude: FEAT-03 (congressional trades, I-03) or ALERT-01; Codex: FIX-01. Follow-up: insider alerts on watched symbols (AL-07).
@@ -524,7 +524,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 18:47 UTC · Claude · SCAN-01 · done
 - **Last SHA:** 8cb96bf
-- **Changed:** src/extscan.js, GET /api/scanners/extended, the premarket and after-hours card at the end of #/scanner, Yiddish, registry S-02 and S-03 done
+- **Changed:** src/market/extscan.js, GET /api/scanners/extended, the premarket and after-hours card at the end of #/scanner, Yiddish, registry S-02 and S-03 done
 - **Checks:** npm test 659 pass; clean check; page gate on #/scanner passes and its screenshot shows the card
 - **Blockers:** none for code; OWN-08 (Actions may not open pull requests) still limits the AI loop
 - **Next action:** Claude: FEAT-02 (insider Form 4 tracker, from docs/research/insider-congressional.md). Codex: FIX-01.
@@ -650,7 +650,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 14:10 UTC · Codex · PERF-01 · done
 - **Last SHA:** 5c80fec
-- **Changed:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/stock.js, src/memo.js, test/stock-routes.test.js). Board updated by Claude from the commit, because the push did not update it.
+- **Changed:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/market/stock.js, src/memo.js, test/stock-routes.test.js). Board updated by Claude from the commit, because the push did not update it.
 - **Checks:** npm test passes on main after the rebase (run by Claude).
 - **Blockers:** none.
 - **Next action:** Codex: take REV-02.

@@ -1,6 +1,6 @@
 // Market data + broker adapters: Alpaca (paper/live) and the built-in paper simulator.
 import { credRow } from '../memo.js';
-import * as DS from '../datasources.js';
+import * as DS from '../market/datasources.js';
 import { recordCommission } from '../billing/revenue.js';
 import { one, all, run, now, tx } from '../db.js';
 import { nyTime } from '../time.js';
@@ -13,7 +13,7 @@ import { breaker, chaos, isOutage, shedding } from '../core/reliability.js';
 import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
-import { tradingSession } from '../market-calendar.js';
+import { tradingSession } from '../market/market-calendar.js';
 
 // Every account a user can trade: the paper simulator, Alpaca, and the other brokerages.
 // Account ids: the paper account, the primary Alpaca connection, extra Alpaca accounts
@@ -89,7 +89,7 @@ async function alpacaBars(c, symbol, start) {
 }
 
 // Daily closes and the latest price come from the sources the owner set in Admin → Market data
-// (src/datasources.js): the user's or platform's Alpaca key, Yahoo, Stooq, and keyed free APIs,
+// (src/market/datasources.js): the user's or platform's Alpaca key, Yahoo, Stooq, and keyed free APIs,
 // fastest first by default.
 DS.registerAlpaca({
   enabled: () => true,

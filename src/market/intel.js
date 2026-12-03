@@ -11,10 +11,10 @@
 //   - Ask in plain words: "unusual options on NVDA", "dark pool activity in AAPL", "summarize this
 //     call" — the question is routed to the right tool.
 import express from 'express';
-import { one, all, run, now } from './db.js';
-import { requireUser } from './auth.js';
-import { aiLimits, upgrade, useQuota } from './aiplans.js';
-import { nyTime } from './time.js';
+import { one, all, run, now } from '../db.js';
+import { requireUser } from '../auth.js';
+import { aiLimits, upgrade, useQuota } from '../aiplans.js';
+import { nyTime } from '../time.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const ticker = s => { const x = String(s || '').trim().toUpperCase(); if (!/^[A-Z][A-Z0-9.]{0,9}$/.test(x)) throw bad('Give a valid symbol'); return x; };
@@ -33,7 +33,7 @@ export function extractive(text, max = 14) {
 }
 const SUMMARY = { type: 'object', properties: { highlights: { type: 'array', items: { type: 'string' } }, keyNumbers: { type: 'array', items: { type: 'string' } }, guidance: { type: 'array', items: { type: 'string' } }, risks: { type: 'array', items: { type: 'string' } }, tone: { type: 'string' }, analystQuestions: { type: 'array', items: { type: 'string' } } }, required: ['highlights', 'keyNumbers', 'guidance', 'risks', 'tone'] };
 export async function summarize(text, title = '') {
-  const { llmEnabled, jsonCall } = await import('./llm.js');
+  const { llmEnabled, jsonCall } = await import('../llm.js');
   if (!llmEnabled()) return extractive(text);
   const parts = []; for (let i = 0; i < text.length; i += 24000) parts.push(text.slice(i, i + 24000));
   const sys = 'You summarize earnings calls for investors in plain English: exact figures with units, guidance as stated, risks management named, tone, and the questions analysts pressed on. Never invent numbers.';
@@ -53,11 +53,11 @@ export function unusual(contracts, spot) {
     .sort((a, b) => b.premium - a.premium).slice(0, 25);
 }
 async function optionsFlow(user, symbol) {
-  const lim = aiLimits(user), D = await import('./alpaca/data.js');
+  const lim = aiLimits(user), D = await import('../alpaca/data.js');
   if (!D.dataEnabled()) throw bad('Options flow needs the Alpaca market-data connection (Admin → Market data).', 503);
   const ttl = { realtime: 30e3, delayed: 15 * 60e3, eod: 6 * 3600e3 }[lim.optionsFlow], key = symbol + ':' + lim.optionsFlow, hit = flowCache.get(key);
   if (hit && Date.now() - hit.at < ttl) return hit.v;
-  const { lastPrice } = await import('./trading/brokers.js');
+  const { lastPrice } = await import('../trading/brokers.js');
   const [chain, spot] = await Promise.all([D.optionChain(symbol), lastPrice(symbol, user.id).catch(() => null)]);
   const rows = unusual(chain.contracts, spot), calls = rows.filter(r => r.type === 'call').reduce((a, r) => a + r.premium, 0), puts = rows.filter(r => r.type === 'put').reduce((a, r) => a + r.premium, 0);
   const v = { symbol, spot, at: Date.now(), freshness: lim.optionsFlow, rows, callPremium: calls, putPremium: puts, lean: calls > puts * 1.5 ? 'Bullish (more call premium)' : puts > calls * 1.5 ? 'Bearish (more put premium)' : 'Mixed' };
@@ -99,7 +99,7 @@ export async function darkPool(symbol, days = 25) {
 
 // ---------- whale wallets ----------
 export async function checkWhales(t = now()) {
-  const { walletAmount } = await import('./money.js'), { notifyUser } = await import('./notify-user.js');
+  const { walletAmount } = await import('../money.js'), { notifyUser } = await import('../notify-user.js');
   let n = 0;
   for (const w of await all('SELECT * FROM whale_wallets')) {
     const bal = await walletAmount(w.chain, w.address).catch(() => null); if (bal == null) continue;
@@ -147,7 +147,7 @@ export const intelRouter = (() => {
     if (chain === 'btc' ? !/^(bc1|[13])[a-zA-HJ-NP-Z0-9]{20,90}$/.test(address) : !/^0x[a-fA-F0-9]{40}$/.test(address)) throw bad(`That is not a ${chain === 'btc' ? 'Bitcoin' : 'Ethereum'} address`);
     const threshold = Math.max(0.01, +b.threshold || (chain === 'btc' ? 100 : 1000));
     await run('INSERT OR IGNORE INTO whale_wallets (user_id, chain, address, label, threshold) VALUES (?,?,?,?,?)', req.user.id, chain, address, String(b.label || '').slice(0, 40) || null, threshold);
-    const { walletAmount } = await import('./money.js'); const bal = await walletAmount(chain, address).catch(() => null);
+    const { walletAmount } = await import('../money.js'); const bal = await walletAmount(chain, address).catch(() => null);
     if (bal != null) await run('UPDATE whale_wallets SET balance = ?, checked_at = ? WHERE user_id = ? AND chain = ? AND address = ?', bal, now(), req.user.id, chain, address);
     res.json({ ok: true, balance: bal });
   });

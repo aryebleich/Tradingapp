@@ -10,7 +10,7 @@ import { getSetting } from '../settings.js';
 import { killed } from '../risk.js';
 import * as D from '../alpaca/data.js';
 import { nyTime, stockSession } from '../time.js';
-import { isTradingDay } from '../market-calendar.js';
+import { isTradingDay } from '../market/market-calendar.js';
 import { pdtAllowed, PDT_EQUITY, PDT_MAX } from './pdt.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));

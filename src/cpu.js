@@ -4,6 +4,7 @@
 //   await cpu('engine', 'optimize', [closes, cfg, warm, dates])
 // Only the modules listed in src/cpu-worker.js can run there (pure functions: data in, data out).
 // CPU_THREADS sets the pool size (default: the cores minus one, 1 to 4); CPU_THREADS=0 runs inline.
+import { CPU_MODULES } from './cpu-modules.js';
 import os from 'node:os';
 import { Worker } from 'node:worker_threads';
 
@@ -40,7 +41,7 @@ function next() {
   }
 }
 export async function cpu(mod, fn, args = []) {
-  if (!SIZE) { stats.inline++; const m = await import(`./${mod}.js`); return m[fn](...args); }
+  if (!SIZE) { stats.inline++; if (!CPU_MODULES.has(mod)) throw new Error(`${mod} cannot run in the CPU pool`); const m = await import(CPU_MODULES.get(mod)); return m[fn](...args); }
   return new Promise((resolve, reject) => { queue.push({ id: ++seq, mod, fn, args, resolve, reject }); stats.queuedMax = Math.max(stats.queuedMax, queue.length); next(); });
 }
 export const cpuStats = () => ({ threads: pool.length, size: SIZE, busy: pool.filter(s => s.busy).length, queued: queue.length, ...stats });

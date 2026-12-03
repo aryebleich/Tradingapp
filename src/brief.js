@@ -34,7 +34,7 @@ export async function gather(user, t = now()) {
     for (const p of s.positions || []) if (a.id !== 'paper' || !o.brokerage) holdings.push({ symbol: p.symbol, value: r2(p.value), pnl: r2(p.pnl) });
   }
   const top = holdings.sort((a, b) => b.value - a.value).slice(0, 6);
-  const { performance } = await import('./events.js');
+  const { performance } = await import('./market/events.js');
   for (const h of top) { const p = await performance(h.symbol, user.id).catch(() => null); h.week = p?.week ?? null; }
   const tx = await all('SELECT amount, category FROM money_tx WHERE user_id = ? AND day >= ?', user.id, weekAgo);
   const skip = c => /TRANSFER|LOAN_PAYMENTS|CREDIT_CARD/i.test(c || '');
@@ -42,7 +42,7 @@ export async function gather(user, t = now()) {
   const pendingRules = (await one('SELECT COUNT(*) n FROM rules WHERE user_id = ? AND pending IS NOT NULL', user.id)).n;
   const pilot = await one('SELECT pending FROM tax_pilot WHERE user_id = ?', user.id);
   let earnings = [];
-  if (top.length) { const { earningsCalendar } = await import('./events.js'); earnings = await earningsCalendar(new Date(t).toISOString().slice(0, 10), new Date(t + 7 * DAY).toISOString().slice(0, 10), top.map(h => h.symbol)).catch(() => []); }
+  if (top.length) { const { earningsCalendar } = await import('./market/events.js'); earnings = await earningsCalendar(new Date(t).toISOString().slice(0, 10), new Date(t + 7 * DAY).toISOString().slice(0, 10), top.map(h => h.symbol)).catch(() => []); }
   return {
     week: weekOf(t), netWorth: o.netWorth, assets: o.assets, debts: o.debts, netWorthLastBrief: prevNet, netWorthChange: prevNet == null ? null : r2(o.netWorth - prevNet),
     parts: o.parts, accounts, holdings: top, moneyIn: r2(tx.filter(x => x.amount < 0 && !skip(x.category)).reduce((s, x) => s - x.amount, 0)), moneyOut: r2(tx.filter(x => x.amount > 0 && !skip(x.category)).reduce((s, x) => s + x.amount, 0)),

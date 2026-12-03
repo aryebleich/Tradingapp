@@ -1,9 +1,9 @@
-// AI intraday trading (src/intraday.js): settings ranges, the decision rule, every limit (hours,
+// AI intraday trading (src/market/intraday.js): settings ranges, the decision rule, every limit (hours,
 // interval, daily orders, open positions, daily loss, pattern-day-trader, kill switch), holding over the
 // ex-dividend date, the honest stats and the routes' guards.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanSettings, decide, limitsAllow, holdOverExDiv, stats, watchList, runFor, DEFAULTS, HIGH_DIVIDEND, NOT_ADVICE } from '../src/intraday.js';
+import { cleanSettings, decide, limitsAllow, holdOverExDiv, stats, watchList, runFor, DEFAULTS, HIGH_DIVIDEND, NOT_ADVICE } from '../src/market/intraday.js';
 import { nyAt } from '../src/time.js';
 
 test('settings: paper by default, 5 minutes at the fastest, at most 10 stocks', () => {

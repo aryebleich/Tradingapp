@@ -14,7 +14,7 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
 | Disaster recovery | SEC-08 | A restore path (oracle-migrate.yml, MIGRATION_ORACLE.md) | A restore drill on a schedule, with the result recorded |
 | High-availability infrastructure | SEC-09 | One process per CPU core, a leader for background work, post-deploy rollback | A second server and failover |
 | Real-time system monitoring | SEC-10 | The public status page (src/trust.js), /healthz, the deep check and live-site workflows | — |
-| Market data validation | SEC-11 | Every quote carries its source and age; stale data is flagged (src/trading/desk.js, src/datasources.js) | Cross-checks between two sources with an alert on a bad print |
+| Market data validation | SEC-11 | Every quote carries its source and age; stale data is flagged (src/trading/desk.js, src/market/datasources.js) | Cross-checks between two sources with an alert on a bad print |
 | Duplicate order prevention | SEC-12 | Idempotency keys on broker calls, the durable order queue claims each order once (src/trading/orderqueue.js), one claim per scheduled run | — |
 | Automated security testing | SEC-13 | release-gates.yml: npm audit, the secrets scan, the full test suite on every push; security.yml | — |
 | User permission management | SEC-14 | Admin and member roles; owner-only pages refused by the server; per-agent permissions on MCP tokens (read, practice orders, real money; src/mcp.js), stored hashed and revocable at once | Custom roles per team (E-13) |

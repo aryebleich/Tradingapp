@@ -71,7 +71,7 @@ test('AI coding agents: overview, starting a task, failed-run log, re-run; admin
 });
 
 test('a WebSocket provider streams trades into the hub', async () => {
-  const { hub } = await import('../src/streams.js');
+  const { hub } = await import('../src/market/streams.js');
   const got = [];
   hub.configure({ sink: u => got.push(u), want: () => new Set(['AAPL']), alpacaReady: () => false });
   hub.restart();
@@ -87,7 +87,7 @@ test('a WebSocket provider streams trades into the hub', async () => {
 });
 
 test('price labels say real-time, delayed or closed', async () => {
-  const DS = await import('../src/datasources.js');
+  const DS = await import('../src/market/datasources.js');
   assert.equal(DS.freshness('yahoo').level, 'delayed');
   assert.equal(DS.freshness('finnhub').level, 'realtime');
   assert.equal(DS.freshness('yahoo', false).level, 'closed');
@@ -126,7 +126,7 @@ test('portfolio & risk: pretend holdings, concentration, scenarios', async () =>
 });
 
 test('screener criteria filter by range and sector', async () => {
-  const { applyCriteria } = await import('../src/plainresearch.js');
+  const { applyCriteria } = await import('../src/market/plainresearch.js');
   const rows = [{ symbol: 'A', marketCap: 300e9, pe: 12, sector: 'Technology' }, { symbol: 'B', marketCap: 5e9, pe: 40, sector: 'Energy' }, { symbol: 'C', marketCap: 50e9, pe: null, sector: 'Technology' }];
   assert.deepEqual(applyCriteria(rows, { marketCap: [100, null] }).map(r => r.symbol), ['A']);
   assert.deepEqual(applyCriteria(rows, { pe: [null, 20] }).map(r => r.symbol), ['A']); // no P/E means it can't pass a P/E filter

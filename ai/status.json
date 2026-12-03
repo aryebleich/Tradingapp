@@ -79,7 +79,7 @@
         "suggested": "Grok",
         "claimedBy": null,
         "updated": null,
-        "task": "Confirm the six asset profiles marked needsReview in src/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
+        "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
       },
       {
         "id": "HOTKEY-01",
@@ -463,7 +463,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-12-03 13:53",
-        "task": "Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in."
+        "task": "Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/market/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in."
       },
       {
         "id": "SECT-01",
@@ -978,7 +978,7 @@
       "task": "ASSET-01",
       "state": "done",
       "last_sha": "a9e81d0",
-      "changed": "Asset and company profiles behind every ticker (owner priority): src/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.",
+      "changed": "Asset and company profiles behind every ticker (owner priority): src/market/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.",
       "checks": "npm test 742 pass; gate PASS in both modes; browser at 1280 and 390 (AAPL with position, TQQQ with risk banner, Esc returns focus); npm audit 0",
       "blockers": "None. The owner confirms the six needsReview profiles (docs/ASSET_PROFILES_FEATURE.md)",
       "next_action": "TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval"

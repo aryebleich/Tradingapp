@@ -3,17 +3,17 @@
 // patterns, then alerts or buys. Intraday bots run the existing rule strategies on hourly or
 // 15-minute bars instead of once a day.
 import express from 'express';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser, rateLimit } from './auth.js';
-import { getBars, accountSummary, placeOrder } from './trading/brokers.js';
-import { compile, latestSignal } from './trading/engine.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser, rateLimit } from '../auth.js';
+import { getBars, accountSummary, placeOrder } from '../trading/brokers.js';
+import { compile, latestSignal } from '../trading/engine.js';
 import { snapshot } from './ta.js';
-import { detect, PATTERNS } from '../public/patterns.js';
-import { nyTime, stockSession, isCryptoSymbol } from './time.js';
-import { isPaid } from './trading/fees.js';
-import { killed } from './risk.js';
-import { notifyUser } from './notify-user.js';
-import * as D from './alpaca/data.js';
+import { detect, PATTERNS } from '../../public/patterns.js';
+import { nyTime, stockSession, isCryptoSymbol } from '../time.js';
+import { isPaid } from '../trading/fees.js';
+import { killed } from '../risk.js';
+import { notifyUser } from '../notify-user.js';
+import * as D from '../alpaca/data.js';
 
 export const UNIVERSES = {
   dow30: { name: 'Dow 30', symbols: 'AAPL AMGN AMZN AXP BA CAT CRM CSCO CVX DIS GS HD HON IBM JNJ JPM KO MCD MMM MRK MSFT NKE NVDA PG SHW TRV UNH V VZ WMT'.split(' ') },
@@ -141,9 +141,9 @@ export const scannerRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
   r.get('/meta', (req, res) => res.json({ universes: Object.fromEntries(Object.entries(UNIVERSES).map(([k, v]) => [k, { name: v.name, count: v.symbols.length }])), patterns: PATTERNS, timeframes: Object.keys(TF), intraday: D.dataEnabled() }));
-  // Premarket and after-hours movers (src/extscan.js). Free shows the top 5; paid plans the full list.
+  // Premarket and after-hours movers (src/market/extscan.js). Free shows the top 5; paid plans the full list.
   r.get('/extended', async (req, res) => {
-    const { extendedScan } = await import('./extscan.js'), { isPaid } = await import('./trading/fees.js');
+    const { extendedScan } = await import('./extscan.js'), { isPaid } = await import('../trading/fees.js');
     try {
       const d = await extendedScan(req.query.session === 'after' ? 'after' : 'pre');
       const paid = isPaid(req.user);

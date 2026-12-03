@@ -18,7 +18,7 @@ import { STRATEGY_LIMITS, planOf } from '../rotation/routes.js';
 import { BLUEPRINTS, withExamples, materialize, isLeveraged } from '../rotation/blueprints.js';
 import { checkPlaybook, fromSpec, rebalanceDue, tickers, condLabel, REBALANCES, WEIGHTINGS } from '../rotation/playbook-core.js';
 import { walkForward } from './engine.js';
-import { isTradingDay, prevTradingDay, sessionOf } from '../market-calendar.js';
+import { isTradingDay, prevTradingDay, sessionOf } from '../market/market-calendar.js';
 import { realityFor } from '../rotation/reality.js';
 import { realCopyAllowed } from '../legal-gates.js';
 

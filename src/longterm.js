@@ -5,7 +5,7 @@ import express from 'express';
 import { all } from './db.js';
 import { requireUser } from './auth.js';
 import { accountSummary, getBars, ACCOUNT_IDS } from './trading/brokers.js';
-import { stressTest } from './research.js';
+import { stressTest } from './market/research.js';
 
 const yearsAgo = n => new Date(Date.now() - n * 365 * 864e5).toISOString().slice(0, 10);
 export function riskStats(values) {

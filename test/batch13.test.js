@@ -34,7 +34,7 @@ before(async () => {
 after(() => fake.close());
 
 test('market data sources: fastest first, the owner\'s order, race, and Admin → Market data', async () => {
-  const DS = await import('../src/datasources.js');
+  const DS = await import('../src/market/datasources.js');
   DS._reset();
   let q = await DS.quote('SPY');
   assert.ok(q.price > 0);
@@ -117,7 +117,7 @@ test('paper orders: limit, stop and stop-limit wait for their price; sells never
 });
 
 test('fundamentals from SEC filings: profile, size classes, blue chips, growth and value screen', async () => {
-  const F = await import('../src/fundamentals.js');
+  const F = await import('../src/market/fundamentals.js');
   assert.equal(F.capClass(3e12).id, 'mega'); assert.equal(F.capClass(5e9).id, 'mid'); assert.equal(F.capClass(1e9).id, 'small'); assert.equal(F.capClass(1e8).id, 'micro');
   assert.ok(F.isBlueChip('JNJ', { id: 'large' })); assert.ok(!F.isBlueChip('JNJ', { id: 'small' }));
   const f = await F.frames(), big = F.fundamentalsFromFrames(f, 1);
@@ -181,7 +181,7 @@ test('tax rates: set from state, filing status and income, and the new year\'s t
 });
 
 test('stat arb: four gap methods, PCA factor, and a live scan of a custom list', async () => {
-  const S = await import('../src/statscan.js');
+  const S = await import('../src/market/statscan.js');
   const n = 400, a = [], b = [];
   let x = 100; for (let i = 0; i < n; i++) { x *= 1 + Math.sin(i * 1.7) * 0.01; const noise = Math.sin(i * 0.9) * 0.6; a.push(x * 1.5 + noise); b.push(x); }
   for (const m of Object.keys(S.METHODS)) { const r = S.testPair(a, b, m); assert.ok(Number.isFinite(r.z), m); assert.ok(r.correlation > 0.5, m); }

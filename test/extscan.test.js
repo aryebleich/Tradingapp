@@ -1,10 +1,10 @@
-// Premarket and after-hours movers (src/extscan.js, SCAN-01): only trades from that session today count,
+// Premarket and after-hours movers (src/market/extscan.js, SCAN-01): only trades from that session today count,
 // premarket against yesterday's close and after hours against today's close, prices under $1 are left out,
 // and every answer names its data source (real time IEX, consolidated, or delayed).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-const X = await import('../src/extscan.js');
+const X = await import('../src/market/extscan.js');
 // Wednesday 2026-11-25 (a trading day), New York is UTC-5 in November.
 const at = (h, m) => Date.UTC(2026, 10, 25, h + 5, m);
 const snap = (p, t, prev, close, v = 1000) => ({ latestTrade: { p, t: new Date(t).toISOString() }, prevDailyBar: { c: prev }, dailyBar: { c: close, v } });

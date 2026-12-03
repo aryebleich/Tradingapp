@@ -7,7 +7,7 @@
 //     threshold (converged), or at the stop (diverged further)
 //   - the legs are sized by the volatility ratio, so each carries about the same risk
 import { nyAt } from '../time.js';
-import { marketStatus } from '../market-calendar.js';
+import { marketStatus } from '../market/market-calendar.js';
 
 // ---------- time helpers ----------
 // A UTC moment → New York wall time: { day 'YYYY-MM-DD', minutes after midnight, hhmm 'HH:MM' }.

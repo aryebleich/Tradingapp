@@ -10,7 +10,7 @@ import { one, all, run, now, audit } from '../db.js';
 import { requireUser, requireAdmin } from '../auth.js';
 import { isPaid } from '../trading/fees.js';
 import { siteGet, siteSet } from '../site.js';
-import { listedCompanies } from '../fundamentals.js';
+import { listedCompanies } from '../market/fundamentals.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const DEFAULTS = { on: true, perDay: 3, gapMinutes: 6 };

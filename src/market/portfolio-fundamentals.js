@@ -1,5 +1,5 @@
 // Portfolio fundamentals (VAL-02): what the member's holdings look like as businesses, next to the market.
-// From SEC filings and today's prices (src/fundamentals.js screen): the value-weighted P/E (through earnings
+// From SEC filings and today's prices (src/market/fundamentals.js screen): the value-weighted P/E (through earnings
 // yield, so a few very high P/Es don't dominate; companies with losses are counted apart), earnings and revenue
 // growth, net margin and the sector mix, beside the same figures for the 125 largest US companies weighted by
 // market value (a stand-in for the S&P 500, whose exact weights are licensed). Information, not advice.

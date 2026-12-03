@@ -1,4 +1,4 @@
-// Insider trades from SEC Form 4 (src/insiders.js, FEAT-02), against a local stand-in for EDGAR: the XML
+// Insider trades from SEC Form 4 (src/market/insiders.js, FEAT-02), against a local stand-in for EDGAR: the XML
 // is read right (buys, sales, roles, the 10b5-1 flag), each filing is kept once, the cluster filter needs
 // 2 insiders within 14 days, and every row has its lag and link.
 import { test, before, after } from 'node:test';
@@ -45,7 +45,7 @@ before(async () => {
   const { serve } = await import('./client.js'); srv = await serve();
 });
 after(() => { srv?.close(); edgar?.close(); });
-const I = await import('../src/insiders.js');
+const I = await import('../src/market/insiders.js');
 
 test('Form 4: buys and sales, the role, the 10b5-1 flag and the value', () => {
   const p = I.parseForm4(form4({ plan: true, code: 'S', shares: 200, price: 10.5 }));

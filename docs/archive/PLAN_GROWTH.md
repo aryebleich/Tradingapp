@@ -6,11 +6,11 @@ Written as a product lead would before building. The benchmark is what Robinhood
 
 | Area | Already there | Where |
 |---|---|---|
-| Stock page | Stock & fund analyzer: price trend, P/E, P/B, P/S, net margin, growth (one year, SEC data), technicals (50/200-day, RSI), earnings vs expectations (Finnhub key) | `public/pages/invest.js` (analyze), `src/invest.js /analyze`, `src/fundamentals.js` |
-| Fundamentals | SEC XBRL frames (one year, all filers); company facts for a 5-year checklist | `src/fundamentals.js`, `src/wealth.js fundamentals()` |
-| Earnings | Analyst estimates, surprises and an earnings calendar with a Finnhub key; calendar page | `src/events.js`, `#/calendar`, `#/analyze/earnings` |
-| Technicals | Indicators and patterns, chart with drawing tools, AI explainer | `public/chart.js`, `public/indicators.js`, `src/ta.js`, `#/tradetools` |
-| Scanners | Rule and pattern scanners, saved and run on a schedule, alerts; a growth and value screen | `src/scanner.js`, `src/fundamentals.js screen()` |
+| Stock page | Stock & fund analyzer: price trend, P/E, P/B, P/S, net margin, growth (one year, SEC data), technicals (50/200-day, RSI), earnings vs expectations (Finnhub key) | `public/pages/invest.js` (analyze), `src/invest.js /analyze`, `src/market/fundamentals.js` |
+| Fundamentals | SEC XBRL frames (one year, all filers); company facts for a 5-year checklist | `src/market/fundamentals.js`, `src/wealth.js fundamentals()` |
+| Earnings | Analyst estimates, surprises and an earnings calendar with a Finnhub key; calendar page | `src/market/events.js`, `#/calendar`, `#/analyze/earnings` |
+| Technicals | Indicators and patterns, chart with drawing tools, AI explainer | `public/chart.js`, `public/indicators.js`, `src/market/ta.js`, `#/tradetools` |
+| Scanners | Rule and pattern scanners, saved and run on a schedule, alerts; a growth and value screen | `src/market/scanner.js`, `src/market/fundamentals.js screen()` |
 | Rates | Fed funds, Treasuries and mortgages from FRED; Fed news | `src/trading/instruments.js`, `#/invest/alpaca-tools` |
 | Dividends | Dividend reinvestment (DRIP), Alpaca corporate actions | `src/wealth.js runDrip()`, `#/wealth?tab=drip` |
 | Passive | Index funds, S&P 500 plan, automated portfolios (robo), rules across accounts, long-term view, scheduled trades | `lowcost`, `sp500`, `robo`, `rules`, `longterm`, `schedule` |
@@ -19,8 +19,8 @@ Written as a product lead would before building. The benchmark is what Robinhood
 | Futures | Futures tab (contracts by group, paper) | `#/invest` |
 | Diversification | Sector and region split, warnings | `src/wealth.js diversification()` |
 | AI long/short portfolios | Styles, risk levels, hedges, weekly book, paper automatic | `src/aifunds.js`, `#/portfolios/aifunds` |
-| Intraday | Bots checked every 15 minutes or hourly; kill switch; risk limits | `src/scanner.js runIntradayBots()`, `src/risk.js` |
-| News and AI | News with tone, StockTwits, AI brief, AI signals, news to trades | `src/sentiment.js`, `src/aisignals.js`, `src/aitools.js` |
+| Intraday | Bots checked every 15 minutes or hourly; kill switch; risk limits | `src/market/scanner.js runIntradayBots()`, `src/risk.js` |
+| News and AI | News with tone, StockTwits, AI brief, AI signals, news to trades | `src/market/sentiment.js`, `src/aisignals.js`, `src/aitools.js` |
 
 ## 2. What the data and the broker really allow
 
@@ -67,7 +67,7 @@ Plans today are Starter (free), Pro, Elite and Ultimate. Here **Free = Starter, 
 
 ## 4. Ranked build order (effect on revenue and trust against effort)
 
-1. **One stock page with valuation, fundamentals, earnings, dividends, technicals and supply and demand** (1, 3, 4, 5, 6, 8). One server module (`src/stock.js`) on data already used; the biggest gain in trust and the base for the rest.
+1. **One stock page with valuation, fundamentals, earnings, dividends, technicals and supply and demand** (1, 3, 4, 5, 6, 8). One server module (`src/market/stock.js`) on data already used; the biggest gain in trust and the base for the rest.
 2. **The company card before every buy** (17). Small, trust-heavy, uses step 1.
 3. **Growth-at-a-price scanner** (2). Pure filters on step 1's data; a clear Pro trigger (save and alert).
 4. **Rates vs stocks** (7). FRED is already wired; strong content.

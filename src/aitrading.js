@@ -22,7 +22,7 @@ import { tradingFor } from './alpaca/connections.js';
 import { isOptionSymbol, isCryptoSymbol } from './alpaca/trading.js';
 import { quoteAt } from './trading/execution.js';
 import { session } from './trading/desk.js';
-import * as DS from './datasources.js';
+import * as DS from './market/datasources.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
 

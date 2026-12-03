@@ -4,12 +4,12 @@ import { setMainAddressReaches } from './src/main-address.js';
 import './src/fetch-timeout.js'; // a time limit on every outside call (PERFORMANCE.md)
 import * as SEO from './src/seo.js';
 import { agentsRouter } from './src/agents.js';
-import { overviewRouter } from './src/overview.js';
+import { overviewRouter } from './src/market/overview.js';
 import { portfolioRiskRouter } from './src/portfoliorisk.js';
 import { adminUsersRouter } from './src/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/retirement.js';
 import { hostingRouter, isActiveHost, startKeepWarm, startHostingSync, thisHost } from './src/hosting.js';
-import { plainResearchRouter } from './src/plainresearch.js';
+import { plainResearchRouter } from './src/market/plainresearch.js';
 import express from 'express';
 import compression from 'compression';
 import path from 'node:path';
@@ -43,30 +43,30 @@ import { startScheduler, assessAllFees, runDueJobs, snapshotAll, nextRunOf, reco
 import { nyAt, nyTime } from './src/time.js';
 import { planWhen } from './src/trading/schedule-plan.js';
 import { advancedOf } from './src/trading/brokers.js';
-import { closedDays, addDays } from './src/market-calendar.js';
+import { closedDays, addDays } from './src/market/market-calendar.js';
 import { startKycEvents } from './src/alpaca/kyc.js';
 import { riskRouter } from './src/risk.js';
 import { insightsRouter } from './src/insights.js';
 import { mlRouter, forecastSymbol } from './src/ml.js';
 import { chatRouter } from './src/chat.js';
-import { scannerRouter } from './src/scanner.js';
+import { scannerRouter } from './src/market/scanner.js';
 import { basketsRouter } from './src/trading/baskets.js';
 import { fleetRouter, channelHook } from './src/trading/fleet.js';
-import { marketRouter } from './src/market.js';
+import { marketRouter } from './src/market/market.js';
 import { optionsRouter } from './src/trading/options.js';
-import { sentimentRouter } from './src/sentiment.js';
+import { sentimentRouter } from './src/market/sentiment.js';
 import { valuesRouter } from './src/values.js';
 import { altsRouter } from './src/alts.js';
 import { moneyRouter } from './src/money.js';
 import { trustPublicRouter, trustAdminRouter } from './src/trust.js';
 import { luachRouter } from './src/luach.js';
 import { deskRouter } from './src/trading/desk.js';
-import { fundamentalsRouter } from './src/fundamentals.js';
+import { fundamentalsRouter } from './src/market/fundamentals.js';
 import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/taxrates.js';
 import { commsAdminRouter, registerCalls, inboundSms } from './src/comms.js';
-import { statScanRouter } from './src/statscan.js';
-import { searchRouter } from './src/search.js';
+import { statScanRouter } from './src/market/statscan.js';
+import { searchRouter } from './src/market/search.js';
 import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
@@ -74,17 +74,17 @@ import { briefRouter } from './src/brief.js';
 import { taxPilotRouter } from './src/taxpilot.js';
 import { rulesRouter } from './src/trading/rules.js';
 import { combinedRouter } from './src/trading/consolidate.js';
-import { profilesRouter } from './src/profiles.js';
+import { profilesRouter } from './src/trading/profiles.js';
 import { sponsoredRouter } from './src/billing/sponsored.js';
 import { investRouter } from './src/invest.js';
-import { startStockCardWarmup, stockRouter } from './src/stock.js';
-import { ratesRouter } from './src/rates.js';
+import { startStockCardWarmup, stockRouter } from './src/market/stock.js';
+import { ratesRouter } from './src/market/rates.js';
 import { diversifyRouter } from './src/diversify.js';
-import { newspicksRouter } from './src/newspicks.js';
-import { intradayRouter } from './src/intraday.js';
+import { newspicksRouter } from './src/market/newspicks.js';
+import { intradayRouter } from './src/market/intraday.js';
 import { incomeRouter } from './src/income.js';
 import { activeRouter } from './src/trading/active.js';
-import { hfofiRouter } from './src/hfofilab.js';
+import { hfofiRouter } from './src/market/hfofilab.js';
 import { aiFundsRouter } from './src/aifunds.js';
 import { aiTeamRouter } from './src/aiteam.js';
 import { aiChatRouter } from './src/aichat/routes.js';
@@ -93,7 +93,7 @@ import { filterErrors, listIssues, clearIssues } from './src/usererrors.js';
 import { bizRouter, publicInvoiceRouter } from './src/business/routes.js';
 import { scriptsRouter } from './src/scripts.js';
 import { quickbooksRouter, finish as qboFinish } from './src/quickbooks.js';
-import { institutionsRouter } from './src/institutions.js';
+import { institutionsRouter } from './src/market/institutions.js';
 import { roundupRouter } from './src/roundup.js';
 import { codeRouter } from './src/code.js';
 import * as N from './src/notify.js';
@@ -115,7 +115,7 @@ import { tokensRouter, mcpHandler } from './src/mcp.js';
 import { agentRouter } from './src/agentic.js';
 import { aiBotsRouter } from './src/aibots.js';
 import { aiSignalsRouter } from './src/aisignals.js';
-import { intelRouter } from './src/intel.js';
+import { intelRouter } from './src/market/intel.js';
 import { chartCopilotRouter } from './src/chartcopilot.js';
 import { aiPlanTable } from './src/aiplans.js';
 import { notifyUser as notifyAgentUser } from './src/notify-user.js';
@@ -135,9 +135,9 @@ import { liveRouter as livePairsRouter } from './src/trading/pairslive.js';
 import { statArbRouter } from './src/trading/statarb.js';
 import { registerHotline } from './src/hotline.js';
 import * as AIX from './src/aiaccess.js';
-import { eventsRouter } from './src/events.js';
+import { eventsRouter } from './src/market/events.js';
 import * as CR from './src/billing/credits.js';
-import { router as sp500Router } from './src/sp500.js';
+import { router as sp500Router } from './src/market/sp500.js';
 import { router as extRouter, oauthCallback as extOauthCallback, accountsFor } from './src/ext/routes.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -260,8 +260,8 @@ app.get('/download/android', (req, res) => res.redirect(302, androidApkUrl()));
 app.get('/vm.sh', (req, res) => res.redirect(302, 'https://raw.githubusercontent.com/aryebleich/Tradingapp/main/deploy/vm/setup.sh'));
 // Paper stays paper and live stays live: checked by the deploy workflow after every push.
 app.get('/healthz/routing', async (req, res) => { const { routingReport } = await import('./src/trading/routingcheck.js'); const r = routingReport(); res.status(r.ok ? 200 : 500).json(r); });
-// Company logos next to tickers (served from this site; see src/logos.js).
-(await import('./src/logos.js')).logoRoute(app);
+// Company logos next to tickers (served from this site; see src/market/logos.js).
+(await import('./src/market/logos.js')).logoRoute(app);
 const hostId = () => process.env.HOST_ID || (process.env.NODE_ENV === 'production' ? 'unknown' : 'local');
 app.get('/healthz', (req, res) => {
   const d = dbHealth();
@@ -965,8 +965,8 @@ api.use('/admin/server', (await import('./src/server-admin.js')).serverAdminRout
 api.use('/admin/keys', (await import('./src/keystore.js')).keysRouter);
 api.use('/plain-research', plainResearchRouter);
 // Live market-data stream (Admin → Market data → Live stream).
-api.get('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) => { const S = await import('./src/streams.js'); res.json(S.hub.status()); });
-api.put('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) => { const S = await import('./src/streams.js'); await S.saveSettings(req.body || {}); await audit(req.user.id, 'stream_settings', { provider: req.body?.provider }, req.ip); res.json(S.hub.status()); });
+api.get('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) => { const S = await import('./src/market/streams.js'); res.json(S.hub.status()); });
+api.put('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) => { const S = await import('./src/market/streams.js'); await S.saveSettings(req.body || {}); await audit(req.user.id, 'stream_settings', { provider: req.body?.provider }, req.ip); res.json(S.hub.status()); });
 // Open questions from the audit: the owner records each answer and its status (Admin → SEO).
 api.get('/admin/questions', async (req, res) => { const Q = await import('./src/questions.js'); res.json(Q.questionList()); });
 api.put('/admin/questions/:id', async (req, res) => { const Q = await import('./src/questions.js'); const q = await Q.saveQuestion(req.params.id, req.body || {}); q ? res.json(q) : res.status(404).json({ error: 'Unknown question' }); });
@@ -1085,15 +1085,15 @@ api.post('/strategies/:id/deploy', U, wrap(async (req, res) => {
   res.json({ ok: true });
 }));
 
-// Asset and company profiles (ASSET-01, src/asset-profiles.js): the drawer behind every ticker. Editorial data, no
+// Asset and company profiles (ASSET-01, src/market/asset-profiles.js): the drawer behind every ticker. Editorial data, no
 // prices; leveraged funds carry the site's one risk note. Without a profile, the stock card's name if there is one.
 api.get('/asset-profile/:sym', U, wrap(async (req, res) => {
   const sym = String(req.params.sym || '').trim().toUpperCase();
   if (!/^[A-Z][A-Z0-9.\-]{0,11}$/.test(sym)) return res.status(400).json({ error: 'Not a ticker' });
-  const A = await import('./src/asset-profiles.js'), p = A.profileFor(sym);
+  const A = await import('./src/market/asset-profiles.js'), p = A.profileFor(sym);
   const risk = p?.assetType === 'Leveraged ETF' ? (await import('./src/trading/leveraged.js')).RISK_NOTE : null;
   if (p) return res.json({ profile: p, risk, reviewed: A.REVIEWED });
-  const card = await (await import('./src/stock.js')).cardFor(sym, req.user.id).catch(() => null);
+  const card = await (await import('./src/market/stock.js')).cardFor(sym, req.user.id).catch(() => null);
   res.json({ profile: null, fallback: { ticker: sym, name: card?.name && card.name !== sym ? String(card.name).slice(0, 120) : null } });
 }));
 api.get('/account', U, wrap(async (req, res) => {
@@ -1403,27 +1403,27 @@ api.post('/push/test', U, wrap(async (req, res) => {
   const W = await import('./src/webpush.js');
   res.json(await W.pushToUser(req.user.id, { title: 'Brightolio', body: 'Notifications work on this device.', url: '/app#/settings', kind: 'alerts' }));
 }));
-// Event alerts (src/event-alerts.js): news and volume spikes on watched symbols; one tap turns one off.
-api.get('/event-alerts', U, wrap(async (req, res) => { const E = await import('./src/event-alerts.js'); res.json({ alerts: await E.listAlerts(req.user.id), kinds: E.KINDS }); }));
-api.post('/event-alerts', U, wrap(async (req, res) => res.json({ alerts: await (await import('./src/event-alerts.js')).addAlert(req.user.id, req.body || {}) })));
-api.put('/event-alerts/:id', U, wrap(async (req, res) => { const E = await import('./src/event-alerts.js'); await E.setActive(req.user.id, req.params.id, req.body?.active === true); res.json({ alerts: await E.listAlerts(req.user.id) }); }));
-// Insider trades from SEC Form 4 (src/insiders.js): the market list and one stock's filings. Public, delayed data.
+// Event alerts (src/market/event-alerts.js): news and volume spikes on watched symbols; one tap turns one off.
+api.get('/event-alerts', U, wrap(async (req, res) => { const E = await import('./src/market/event-alerts.js'); res.json({ alerts: await E.listAlerts(req.user.id), kinds: E.KINDS }); }));
+api.post('/event-alerts', U, wrap(async (req, res) => res.json({ alerts: await (await import('./src/market/event-alerts.js')).addAlert(req.user.id, req.body || {}) })));
+api.put('/event-alerts/:id', U, wrap(async (req, res) => { const E = await import('./src/market/event-alerts.js'); await E.setActive(req.user.id, req.params.id, req.body?.active === true); res.json({ alerts: await E.listAlerts(req.user.id) }); }));
+// Insider trades from SEC Form 4 (src/market/insiders.js): the market list and one stock's filings. Public, delayed data.
 api.get('/insiders', U, wrap(async (req, res) => {
-  const I = await import('./src/insiders.js'), q = req.query;
+  const I = await import('./src/market/insiders.js'), q = req.query;
   res.json(await I.marketList({ code: q.code || 'P', minValue: +q.minValue || 0, role: String(q.role || '').slice(0, 30), cluster: q.cluster === '1', days: Math.min(90, Math.max(1, +q.days || 30)) }));
 }));
-api.get('/insiders/:symbol', U, wrap(async (req, res) => res.json(await (await import('./src/insiders.js')).forSymbol(req.params.symbol))));
+api.get('/insiders/:symbol', U, wrap(async (req, res) => res.json(await (await import('./src/market/insiders.js')).forSymbol(req.params.symbol))));
 // The owner's "Ask AI" box (src/ai-requests.js, ASK-01): Admin saves requests; the ai-requests workflow
 // publishes them to ai/requests.md with CRON_SECRET and sends back the statuses the assistants set there.
 api.get('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ requests: await Q.listRequests(), statuses: Q.STATUSES }); }));
 api.post('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai-requests.js'); res.json({ request: await Q.addRequest(req.body?.text), requests: await Q.listRequests() }); }));
 
-// Why the market moved today (src/index-movers.js, MOVE-01): the large companies whose market value changed most,
+// Why the market moved today (src/market/index-movers.js, MOVE-01): the large companies whose market value changed most,
 // and their news. The same for everyone, so it is worked out at most every 10 minutes.
 let whyCache = null;
 api.get('/market/why', U, wrap(async (req, res) => {
   if (whyCache && Date.now() - whyCache.at < 10 * 60e3) return res.json(whyCache);
-  const D = await import('./src/alpaca/data.js'), F = await import('./src/fundamentals.js'), M = await import('./src/index-movers.js');
+  const D = await import('./src/alpaca/data.js'), F = await import('./src/market/fundamentals.js'), M = await import('./src/market/index-movers.js');
   if (!D.dataEnabled()) return res.json({ off: true, note: 'Needs market data, which is not set up on this server.' });
   const deps = {
     snapshots: syms => D.snapshots(syms),
@@ -1434,12 +1434,12 @@ api.get('/market/why', U, wrap(async (req, res) => {
   res.json(whyCache);
 }));
 
-// Companies by category (src/categories.js, UX-01): the large companies by sector, with today's moves. The same
+// Companies by category (src/market/categories.js, UX-01): the large companies by sector, with today's moves. The same
 // for everyone, so it is worked out at most every 5 minutes.
 let catCache = null;
 api.get('/market/categories', U, wrap(async (req, res) => {
   if (catCache && Date.now() - catCache.at < 5 * 60e3) return res.json(catCache);
-  const [C, F, P, O, D] = await Promise.all([import('./src/categories.js'), import('./src/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/overview.js'), import('./src/alpaca/data.js')]);
+  const [C, F, P, O, D] = await Promise.all([import('./src/market/categories.js'), import('./src/market/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/market/overview.js'), import('./src/alpaca/data.js')]);
   const etfs = O.SECTORS, syms = [...F.UNIVERSE, ...etfs.map(([e]) => e)];
   const [snaps, tick] = await Promise.all([D.dataEnabled() ? D.snapshots(syms).catch(() => ({})) : {}, F.tickerCiks().catch(() => ({}))]);
   const names = Object.fromEntries(F.UNIVERSE.map(s => [s, (tick[s.replace('.', '-')] || tick[s])?.name]).filter(([, n]) => n));
@@ -1447,11 +1447,11 @@ api.get('/market/categories', U, wrap(async (req, res) => {
   res.json(catCache);
 }));
 
-// Portfolio fundamentals (src/portfolio-fundamentals.js, VAL-02): the holdings' P/E, growth, margin and sector mix
+// Portfolio fundamentals (src/market/portfolio-fundamentals.js, VAL-02): the holdings' P/E, growth, margin and sector mix
 // beside the 125 largest US companies, from SEC filings and today's prices. Information, not advice.
 api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
   const account = ['paper', 'all'].includes(req.query.account) || /^alpaca(:\d{1,3})?$/.test(req.query.account || '') ? req.query.account : 'paper';
-  const [{ positionsOf }, F, P, PF] = await Promise.all([import('./src/pnlwhy.js'), import('./src/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/portfolio-fundamentals.js')]);
+  const [{ positionsOf }, F, P, PF] = await Promise.all([import('./src/pnlwhy.js'), import('./src/market/fundamentals.js'), import('./src/portfoliorisk.js'), import('./src/market/portfolio-fundamentals.js')]);
   const [{ positions }, s] = await Promise.all([positionsOf(req.user.id, account), F.screen(req.user.id).catch(() => null)]);
   if (!s?.all?.length) return res.json({ off: true, note: 'Company figures from SEC filings are not available right now.' });
   res.json({ account, year: s.year, ...PF.portfolioFundamentals(positions.filter(p => !p.symbol.includes('/')), s.all, P.sectorOf),

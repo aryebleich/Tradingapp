@@ -4,10 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const C = await import('../src/categories.js');
+const C = await import('../src/market/categories.js');
 const { sectorOf } = await import('../src/portfoliorisk.js');
-const { UNIVERSE } = await import('../src/fundamentals.js');
-const { SECTORS } = await import('../src/overview.js');
+const { UNIVERSE } = await import('../src/market/fundamentals.js');
+const { SECTORS } = await import('../src/market/overview.js');
 
 test('every large company sits in a named sector, each with a description and its fund', () => {
   assert.deepEqual(UNIVERSE.filter(s => sectorOf(s) === 'Other'), [], 'no company left as "Other"');

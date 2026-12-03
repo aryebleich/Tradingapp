@@ -74,7 +74,7 @@ test('the front-end helper retries a shed 503 quietly, then succeeds; it gives u
 });
 
 test('SEC company facts are trimmed before they are cached (the 941 MB heap and 526 MB cache table)', async () => {
-  const { trimFacts, FACT_CONCEPTS } = await import('../src/institutions.js');
+  const { trimFacts, FACT_CONCEPTS } = await import('../src/market/institutions.js');
   const row = (y, extra = {}) => ({ start: `${y}-01-01`, end: `${y}-12-31`, val: y, form: '10-K', fy: y, fp: 'FY', filed: `${y + 1}-02-01`, accn: 'x'.repeat(20), frame: `CY${y}`, ...extra });
   const big = { cik: 1, entityName: 'Big Co', facts: { 'us-gaap': {}, dei: { EntityCommonStockSharesOutstanding: { units: { shares: [row(2024)] } } } } };
   for (let i = 0; i < 3000; i++) big.facts['us-gaap']['Unused' + i] = { label: 'x'.repeat(200), units: { USD: Array.from({ length: 30 }, (_, j) => row(1995 + j)) } };
@@ -89,14 +89,14 @@ test('SEC company facts are trimmed before they are cached (the 941 MB heap and 
 });
 
 test('SEC submissions are trimmed too: company details and only the earnings-report filings', async () => {
-  const { trimSubmissions } = await import('../src/institutions.js');
+  const { trimSubmissions } = await import('../src/market/institutions.js');
   const n = 20000, recent = { form: [], items: [], filingDate: [], accessionNumber: [], primaryDocument: [] };
   for (let i = 0; i < n; i++) { recent.form.push(i % 50 ? '4' : '8-K'); recent.items.push(i % 100 ? '' : '2.02,9.01'); recent.filingDate.push('2025-01-01'); recent.accessionNumber.push('x'.repeat(20)); recent.primaryDocument.push('doc.htm'); }
   const doc = { cik: '1', name: 'Big Co', sic: '3571', sicDescription: 'Computers', exchanges: ['Nasdaq'], fiscalYearEnd: '0930', addresses: { business: { stateOrCountry: 'CA', isForeignLocation: 0, street1: 'x' } }, filings: { recent } };
   const t = trimSubmissions(doc);
   assert.equal(t.sic, '3571'); assert.equal(t.sicDescription, 'Computers'); assert.deepEqual(t.exchanges, ['Nasdaq']); assert.equal(t.addresses.business.stateOrCountry, 'CA');
   assert.equal(t.filings.recent.form.length, n / 100); assert.ok(t.filings.recent.items.every(x => x.includes('2.02')));
-  const { reportDatesFrom } = await import('../src/stock.js');
+  const { reportDatesFrom } = await import('../src/market/stock.js');
   assert.deepEqual(reportDatesFrom(t), ['2025-01-01']);
   assert.ok(JSON.stringify(t).length < JSON.stringify(doc).length / 100);
 });

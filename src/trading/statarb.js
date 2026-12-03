@@ -151,7 +151,7 @@ function parse(b, user) {
 }
 
 let pcaFactorRef = null, testPairRef = null;
-import('../statscan.js').then(m => { pcaFactorRef = m.pcaFactor; testPairRef = m.testPair; }).catch(() => {});
+import('../market/statscan.js').then(m => { pcaFactorRef = m.pcaFactor; testPairRef = m.testPair; }).catch(() => {});
 export const statArbRouter = express.Router();
 statArbRouter.use(requireUser);
 statArbRouter.get('/baskets', (req, res) => res.json({ baskets: BASKETS, limits: limitsFor(req.user), plans: LIMITS, defaults: DEFAULTS }));

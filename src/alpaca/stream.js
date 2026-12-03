@@ -13,8 +13,8 @@ function creds() {
   if (brokerEnabled()) return { key: process.env.BROKER_API_KEY, secret: process.env.BROKER_API_SECRET, base: URLS.stream().replace('stream.data.', 'stream.data.sandbox.') };
   return null;
 }
-// Live prices come from Alpaca's stream, or from another provider's WebSocket (src/streams.js).
-import { hub, alertSymbols, checkTick } from '../streams.js';
+// Live prices come from Alpaca's stream, or from another provider's WebSocket (src/market/streams.js).
+import { hub, alertSymbols, checkTick } from '../market/streams.js';
 const alpacaReady = () => !!creds() && typeof WebSocket === 'function';
 export const streamEnabled = () => alpacaReady() || !!hub.provider();
 const usingAlpaca = () => alpacaReady() && !hub.provider();

@@ -41,7 +41,7 @@ export async function ask(user, symbol, prompt) {
   if (want.options) out.options = await optionLevels(symbol).catch(() => null);
   if (want.short) {
     try {
-      const { darkPool } = await import('./intel.js'), d = await darkPool(symbol);
+      const { darkPool } = await import('./market/intel.js'), d = await darkPool(symbol);
       const sp = d.days.map(x => x.shortPct).filter(x => x != null), avg = sp.reduce((s, x) => s + x, 0) / Math.max(1, sp.length);
       const spikes = d.days.filter(x => (x.shortPct != null && x.shortPct > avg + 8) || x.spike).map(x => ({ day: x.day, shortPct: x.shortPct, offExchange: x.offExchange }));
       const covered = Date.parse(d.days[0].day);

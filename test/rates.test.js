@@ -1,8 +1,8 @@
-// Rates vs stocks (src/rates.js): the next Fed meeting, month-end values, the yield curve and the
+// Rates vs stocks (src/market/rates.js): the next Fed meeting, month-end values, the yield curve and the
 // correlation of rate changes with sector returns.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextFomc, monthly, curve, correlation, FOMC_2026, SECTORS } from '../src/rates.js';
+import { nextFomc, monthly, curve, correlation, FOMC_2026, SECTORS } from '../src/market/rates.js';
 
 test('the next Fed decision comes from the published calendar, and says so after it runs out', () => {
   assert.deepEqual(nextFomc(Date.parse('2026-11-22')), { date: '2026-12-09', days: 17, source: 'Federal Reserve FOMC calendar' });

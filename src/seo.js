@@ -15,8 +15,9 @@ import { requireUser, requireAdmin } from './auth.js';
 import { audit as auditLog } from './db.js';
 import { randomToken } from './core/crypto.js';
 import { PLANS } from './trading/fees.js';
+import { fromRoot } from './core/paths.js';
 
-const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+const PUB = fromRoot('public');
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 export const PAGES = [
   { key: 'index', path: '/', file: 'index.html', lang: 'en', name: 'Homepage', priority: 1.0, alt: 'yi' },

@@ -11,7 +11,7 @@ import { getBars, placeOrder, lastPrice } from './brokers.js';
 import { compile } from './engine.js';
 import { select, isRebalanceDay } from './baskets-math.js';
 import { cpu } from '../cpu.js';
-import { symbolsOf, UNIVERSES } from '../scanner.js';
+import { symbolsOf, UNIVERSES } from '../market/scanner.js';
 import { nyTime, stockSession } from '../time.js';
 import { isPaid } from './fees.js';
 import { killed } from '../risk.js';

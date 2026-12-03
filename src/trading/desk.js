@@ -12,8 +12,8 @@ import { one, all } from '../db.js';
 import { requireUser } from '../auth.js';
 import { siteGet, siteSet } from '../site.js';
 import { nyTime, nyAt } from '../time.js';
-import * as DS from '../datasources.js';
-import { isTradingDay, earlyClose as earlyCloseMin, holidays, addDays, nextTradingDay, marketStatus } from '../market-calendar.js';
+import * as DS from '../market/datasources.js';
+import { isTradingDay, earlyClose as earlyCloseMin, holidays, addDays, nextTradingDay, marketStatus } from '../market/market-calendar.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 // The market calendar is the shared one (public/market-calendar.js): weekends, NYSE holidays and

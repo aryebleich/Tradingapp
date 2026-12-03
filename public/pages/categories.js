@@ -1,4 +1,4 @@
-// Companies by category (Research → Research & news → Companies by category, #/categories; src/categories.js,
+// Companies by category (Research → Research & news → Companies by category, #/categories; src/market/categories.js,
 // UX-01). The large US companies by sector, each sector with a plain line on what it holds and its fund's move
 // today, and every company with its price and move, linking to its stock page. Information, not advice.
 let H;

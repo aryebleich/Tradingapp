@@ -1,7 +1,7 @@
 // Market events: earnings dates and results, IPOs, and a stock's performance over a week, a month and
 // a year. Earnings and IPOs come from Finnhub (FINNHUB_API_KEY, free tier); performance from the app's
 // own daily prices. Results are cached for an hour so texts and the calendar stay fast and cheap.
-import { getBars, lastPrice } from './trading/brokers.js';
+import { getBars, lastPrice } from '../trading/brokers.js';
 
 const cache = new Map(); // key -> { at, v }
 const HOUR = 3600e3;
@@ -82,9 +82,9 @@ export function earningsText(e) {
 
 // ---------- API: a month of events for the calendar ----------
 import express from 'express';
-import { requireUser } from './auth.js';
-import { accountSummary } from './trading/brokers.js';
-import { tradingForAccount } from './alpaca/connections.js';
+import { requireUser } from '../auth.js';
+import { accountSummary } from '../trading/brokers.js';
+import { tradingForAccount } from '../alpaca/connections.js';
 
 // Earnings shown for the user's holdings and the best-known large companies.
 const WELL_KNOWN = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'JPM', 'V', 'WMT', 'COST', 'NFLX', 'AMD'];

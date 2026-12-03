@@ -2,7 +2,7 @@ import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
 // The stock page sections (Research → Stock & fund analyzer, #/analyze?symbol=X&view=…), the
 // comparison (#/analyze/compare) and the growth-at-a-price scanner (#/scanner/valuescan).
-// Data: /api/stock (src/stock.js). Every figure says where it comes from; estimates and indicative
+// Data: /api/stock (src/market/stock.js). Every figure says where it comes from; estimates and indicative
 // numbers are labelled; nothing here is advice.
 let H;
 export function registerStock(routes, helpers) { H = helpers; Object.assign(routes, { compare: comparePage, valuescan: valuescanPage, rates: ratesPage }); }

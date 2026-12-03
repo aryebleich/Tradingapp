@@ -74,13 +74,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-02: Claude, ASSET-01: asset and company profiles behind every ticker (owner priority)
 
-- The data file is src/asset-profiles.js. It was first written to src/data/, but the repository ignores every data/ folder (the database folder), so it would have been left out of the commit and the route would have failed in production.
+- The data file is src/market/asset-profiles.js. It was first written to src/data/, but the repository ignores every data/ folder (the database folder), so it would have been left out of the commit and the route would have failed in production.
 - Two tests started failing on main on 2026-12-03 because of the real date, nothing in this change. Both are fixed, and the product code is unchanged:
   - test/aitrade.test.js: the fake FINRA host made every 7th of the month a heavy day, and four such days in the window raised the average above the spike line. It now has exactly one heavy day, six weekdays before today.
   - test/playbooks.test.js: the simulated run stamps last_run with the latest price bar's day, which the mock serves up to the real today, so on 2026-12-03 the missed 2026-12-03 rebalance looked already run. The test now pins last_run to the simulated day.
 
 - docs/ASSET_PROFILES_FEATURE.md, built.
-  - **Data:** src/asset-profiles.js has the 46 seed tickers: equities, sector, thematic and leveraged ETFs, and bond ETFs. TQQQ and SOXL carry "3x Daily Leveraged - Decay Risk".
+  - **Data:** src/market/asset-profiles.js has the 46 seed tickers: equities, sector, thematic and leveraged ETFs, and bond ETFs. TQQQ and SOXL carry "3x Daily Leveraged - Decay Risk".
   - **Route:** GET /api/asset-profile/:sym, signed in, with a strict ticker pattern. It adds the site's leveraged risk note, and falls back to the stock card's name.
   - **Drawer:** public/pages/assetprofile.js, a slide-over on desktop and a bottom sheet on phones. Esc and the backdrop close it, focus is kept inside and returns to the button, and it works in the dark theme. It shows the member's position with a concentration warning above 15%, and "Profile coming soon" for other tickers.
 - **The trigger:** the logo next to every ticker in the app is now an "About" button (24 px tap area that does not make lines taller; a lettered badge when a logo does not load). The leveraged list and the search results have their own About buttons. Ticker links still go to Trade.
@@ -256,7 +256,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-30: Claude, VAL-02 (Stream A): your holdings as businesses; B-04: the loop uses a row's own branch
 
-- #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
+- #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/market/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
 - Checked: the gate and the error sweep on #/riskview pass, but the test server can't reach SEC filings, so the card itself wasn't seen rendered there (the logic is tested; the live site has the filings).
 - B-04: the AI loop named a task's branch only from its ID, so a Codex run made ai/task-dev-cyd for DEV-CYD (whose work is on ai/task-device). A row may now name its branch in its text (scripts/ai-status.mjs branchFor, used by the loop and the board's overview). The stray branch holds only a brief and is left in place.
 
@@ -279,19 +279,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, UX-01 part 2 (Phase 1): the overview before a buy says the category and why it moved today
 
 - The company card shown before every buy (Home's ticket and #/trade) now has a line under the description: the company's category (a pill linking to its list on #/categories) and "Today: moved -8.00%, more than the market and its sector explain. In the news: …", or "mostly with the market (S&P 500 +0.20%)", or that the reason isn't known.
-- src/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
+- src/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/market/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
 - test/prebuy-today.test.js. Checked: the card route answers with the category on the test server, and the error sweep on Home and #/trade at 390 px is clean.
 
 ## 2026-11-30: Claude, UX-01 part 1 (Phase 1, development): companies by category
 
-- #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
+- #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/market/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
 - src/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
 - On a phone the first version (a table) stacked each company into a tall card; it is now one line per company, and the categories are pills with the chosen one filled. Checked with screenshots at 390 px and the error sweep.
 - test/categories.test.js; registry F-11 done, #/categories and categories.js listed; help text in guides.js.
 
 ## 2026-11-30: Claude, MOVE-01: why the market moved, from the companies that moved it
 
-- src/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.
+- src/market/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.
 - GET /api/market/why (signed in; the same for everyone, so worked out at most every 10 minutes). The card "Why the market moved today" at the end of #/markets, with the evidence line and a not-advice note.
 - public/app.js: the trade pages now get safeUrl and evidenceHtml (they had neither; the card's news links needed them).
 - Found by the page gate: with no company data the card read "Among the 0 largest US companies, market value changed by +$0.0B"; it now says the company data isn't available.
@@ -309,8 +309,8 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - The owner's item 7: on the practice account, the free plan now runs what was paid-only. Paid plans change limits and real money only.
   - The strategy optimizer (server.js /backtest): every plan; it still spends its 3 credits (the free plan has 100 a month).
-  - AI morning picks (src/newspicks.js): settings and "approve" on the practice account for everyone; a real account still needs a paid plan, real money Elite with the password.
-  - AI intraday trading (src/intraday.js): turning it on for paper is free; real money still needs Elite with the password.
+  - AI morning picks (src/market/newspicks.js): settings and "approve" on the practice account for everyone; a real account still needs a paid plan, real money Elite with the password.
+  - AI intraday trading (src/market/intraday.js): turning it on for paper is free; real money still needs Elite with the password.
   - Automatic AI-signal trades (src/aiplans.js): the free plan's signalAuto is now 'paper' (the job already kept 'paper' plans off real accounts).
 - public/pages/growth.js: the settings forms show for everyone; real accounts are disabled with "Unlock with Pro" (picks) and the real-money switch "Unlock with Elite" (intraday).
 - Tests: test/paper-for-all.test.js (a real free member, not the first account, which is the owner: it starts each on paper, and real money is still refused). The old-rule assertions in test/newspicks.test.js, test/intraday.test.js and test/aitrade.test.js now check the new rule. While writing the test I found the first signup on a fresh database is the owner (an admin with every plan), so a test of plan limits must sign up an owner first.
@@ -418,7 +418,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-28: Claude, ALERT-01: news and volume-spike alerts
 
-- src/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.
+- src/market/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.
 - A job every 10 minutes (src/jobs.js eventalerts), the event_alerts table, /api/event-alerts, and a "News and volume alerts" card at the end of #/schedule, with the note that news and volume say nothing about direction. Yiddish added.
 - test/event-alerts.test.js: the spike maths, once per headline and per day, the session window, the opt-out, and members can't change each other's alerts. Registry AL-05, N-13 and AL-02 done.
 
@@ -431,7 +431,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, FEAT-02: insider trades from SEC Form 4
 
-- src/insiders.js reads Form 4 XML (buys, sales and other codes, the insider's role, the 10b5-1 flag, shares, price and value). Two views:
+- src/market/insiders.js reads Form 4 XML (buys, sales and other codes, the insider's role, the 10b5-1 flag, shares, price and value). Two views:
   - one stock's latest filings from EDGAR, cached for an hour;
   - the market, filled every 30 minutes by a job from EDGAR's latest-filings feed into insider_tx (one row per transaction, each filing kept once; an amendment replaces the original's rows).
 - The market list shows open-market buys by default, or sales. Filters: minimum value, role, filed in the last 7, 30 or 90 days, and clusters (2 or more insiders buying the same stock within 14 days).
@@ -441,14 +441,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, SCAN-01: premarket and after-hours movers
 
-- src/extscan.js: the biggest movers from 4:00 New York time to the open (against yesterday's close) and from the close to 8:00 PM (against today's close), over the most active stocks plus a fixed set of liquid names, from market-data snapshots, shared for a minute. Only trades from that session today count, and prices under $1 are left out. Every answer names its data source: real time from IEX (one exchange, partial volume), consolidated, or 15-minute delayed.
-- GET /api/scanners/extended?session=pre|after (src/scanner.js): free members see the top 5 with "Unlock with Pro" for the rest (public/paid-controls.js), paid plans the full list. A card with Premarket and After hours tabs sits at the top of #/scanner, with a note that such moves can reverse and that it is information, not advice. Yiddish added.
+- src/market/extscan.js: the biggest movers from 4:00 New York time to the open (against yesterday's close) and from the close to 8:00 PM (against today's close), over the most active stocks plus a fixed set of liquid names, from market-data snapshots, shared for a minute. Only trades from that session today count, and prices under $1 are left out. Every answer names its data source: real time from IEX (one exchange, partial volume), consolidated, or 15-minute delayed.
+- GET /api/scanners/extended?session=pre|after (src/market/scanner.js): free members see the top 5 with "Unlock with Pro" for the rest (public/paid-controls.js), paid plans the full list. A card with Premarket and After hours tabs sits at the top of #/scanner, with a note that such moves can reverse and that it is information, not advice. Yiddish added.
 - test/extscan.test.js: session windows, the base prices, the $1 floor, the source labels, and the note outside the session.
 - Registry S-02 and S-03 done.
 
 ## 2026-11-27: Claude, AI-04B (taken over from Codex): the evidence line everywhere the AI answers
 
-- AI morning picks (src/newspicks.js), AI signals (src/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/trading/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
+- AI morning picks (src/market/newspicks.js), AI signals (src/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/trading/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
 - src/ai-evidence.js: picks and signals are forecasts. They are never "high" and say that prices can move the other way, and the medium line lists everything the answer was built on.
 - test/ai-evidence.test.js covers the new routes and the forecast cap. Registry A-19 done.
 - Codex's two loop runs on ai/task-ai-04b had written only the brief (the pull request step failed, OWN-08), so the work started from that brief.
@@ -483,7 +483,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, AI-04, sources and confidence on AI answers
 
-- src/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/chat.js), stock summaries (src/stock.js), "Why your P/L moved" (src/pnlwhy.js) and the AI tools (src/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
+- src/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/chat.js), stock summaries (src/market/stock.js), "Why your P/L moved" (src/pnlwhy.js) and the AI tools (src/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
 - test/ai-evidence.test.js: confidence from the data used, rule-based answers never "high", only web links, no promise wording, and the routes return it.
 - Registry A-19 partial; the follow-up AI-04B (picks, signals, options strategist) is in the queue for Codex.
 

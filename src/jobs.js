@@ -7,7 +7,7 @@ import { snapshotMargins } from './trading/margin.js';
 import { runGuardian } from './risk.js';
 import { notifyUser } from './notify-user.js';
 import { runAgents } from './ml.js';
-import { runScanners, runIntradayBots } from './scanner.js';
+import { runScanners, runIntradayBots } from './market/scanner.js';
 import { runBaskets } from './trading/baskets.js';
 import { runIncomeBots } from './trading/options.js';
 import { runRoundups } from './roundup.js';
@@ -19,7 +19,7 @@ const slot = (t, min) => Math.floor(t / (min * 60e3));
 // of a trading day, 'extended' = 4:00-20:00 on a trading day, 'extended24' = that plus the overnight
 // session (8 PM-4 AM before a trading day, TREND-02), 'tradingDay' = any time on a trading day.
 // Jobs without one run every day (crypto, housekeeping, reminders).
-import { marketStatus, isTradingDay, isOvernight, PRE_MIN, AFTER_END_MIN } from './market-calendar.js';
+import { marketStatus, isTradingDay, isOvernight, PRE_MIN, AFTER_END_MIN } from './market/market-calendar.js';
 export function jobWindowOpen(when, t) {
   if (!when) return true;
   const m = marketStatus(t);
@@ -40,7 +40,7 @@ export const JOBS = [
   ['brief', 60, async t => (await import('./brief.js')).weeklyBriefs(t)],
   ['taxpilot', 60, async t => (await import('./taxpilot.js')).weeklyScan(t)],
   // Market data sources: measure each one hourly so "fastest first" stays current.
-  ['databench', 60, async () => (await import('./datasources.js')).benchmark('SPY')],
+  ['databench', 60, async () => (await import('./market/datasources.js')).benchmark('SPY')],
   // Paper limit / stop orders: fill the ones that reached their price.
   ['paperorders', 1, async t => (await import('./trading/paperorders.js')).runPaperOrders(t), 'extended24'],
   // Tax rates on automatic move to the new year's tables in January.
@@ -80,17 +80,17 @@ export const JOBS = [
   ['aibots', 1, async t => (await import('./aibots.js')).runAiBots(t)],
   ['aisignals', 30, async t => (await import('./aisignals.js')).runSignals(t)],
   ['signaltrades', 5, async t => (await import('./aisignals.js')).runSignalTrades(t), 'session'],
-  ['whales', 360, async t => (await import('./intel.js')).checkWhales(t)],
+  ['whales', 360, async t => (await import('./market/intel.js')).checkWhales(t)],
   // Scanners and intraday bots check every minute whether their own interval has come round.
   ['scanners', 1, t => runScanners(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
-  ['valueAlerts', 1440, async () => (await import('./stock.js')).runValueAlerts()],
+  ['valueAlerts', 1440, async () => (await import('./market/stock.js')).runValueAlerts()],
   ['reminders', 15, async t => (await import('./income.js')).runReminders(t)],
   // AI morning news picks: picks at 9:00, members at 9:35, stops and the close (New York time).
-  ['newspicks', 5, async t => (await import('./newspicks.js')).tick(t), 'tradingDay'],
+  ['newspicks', 5, async t => (await import('./market/newspicks.js')).tick(t), 'tradingDay'],
   // (Named ruleIntraday: it used to share the name 'intraday' with the intraday bots below, so the two
   // could take each other's time slots.)
-  ['ruleIntraday', 5, async t => (await import('./intraday.js')).tick(t), 'session'],
+  ['ruleIntraday', 5, async t => (await import('./market/intraday.js')).tick(t), 'session'],
   ['livePairs', 1, async t => (await import('./trading/pairslive.js')).tick(t), 'session'],
   ['intraday', 1, t => runIntradayBots(t)],
   // Rule-based portfolios: contributions and scheduled rebalances, from 10:00 New York time.
@@ -117,10 +117,10 @@ export const JOBS = [
   ['rebalremind', 1440, t => rebalanceReminders(t)],
   // Last month's books by email (opt-in), on the 1st.
   ['books', 1440, t => monthlyBooksEmail(t)],
-  // News and volume-spike alerts on watched symbols (src/event-alerts.js), every 10 minutes.
-  ['eventalerts', 10, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('./event-alerts.js')).runEventAlerts(t))],
-  // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/insiders.js), every 30 minutes.
-  ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('./insiders.js')).ingest())],
+  // News and volume-spike alerts on watched symbols (src/market/event-alerts.js), every 10 minutes.
+  ['eventalerts', 10, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('./market/event-alerts.js')).runEventAlerts(t))],
+  // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/market/insiders.js), every 30 minutes.
+  ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('./market/insiders.js')).ingest())],
   // Trial-end reminders by email, 3 days and 1 day before (opt-in; src/billing/trial-notice.js), twice a day.
   ['trialremind', 720, t => import('./billing/trial-notice.js').then(T => T.trialEmails(t))],
 ];

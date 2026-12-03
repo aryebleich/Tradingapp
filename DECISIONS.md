@@ -262,7 +262,7 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
 
 ### Phase 1: Home clock
 
-- C-1: **One market calendar for the server and the browser.** The calendar moved from src/market-calendar.js to public/market-calendar.js, unchanged (it has no imports, so the browser loads it as a module). src/market-calendar.js now only re-exports it, so the old server imports keep working.
+- C-1: **One market calendar for the server and the browser.** The calendar moved from src/market/market-calendar.js to public/market-calendar.js, unchanged (it has no imports, so the browser loads it as a module). src/market/market-calendar.js now only re-exports it, so the old server imports keep working.
   - src/trading/desk.js had its own hard-coded holiday and early-close lists for 2026–2027. They are gone; `HOLIDAYS` and `EARLY_CLOSE` are now built from the shared rules for older callers.
   - The date picker (clock.js) and the schedule's first-day rule (when.js) use the same file, so they no longer fetch /api/trading-calendar. The route stays for anything else that calls it.
 - C-2: **One label, from one function.** `marketStatus()` in the shared calendar returns the status and the label ("Market closed: weekend · opens Monday 9:30 AM", "Market open · closes 4:00 PM", and so on). It is used by /desk/session, the Home clock, the order desk strip and the Market overview badge.
@@ -301,7 +301,7 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
 ### Phase 3: Order flow (OFI) lab
 
 - O-1: **Place in the menu:** Automate → Pairs & stat arb (the "Quant lab" pages: Pairs trading, Statistical arbitrage) gets a third tab, "Order flow (OFI) lab" (`#/pairs/ofi`).
-- O-2: **One copy of the math.** The math lives in public/hfofi.js, re-exported by src/hfofi.js (the same pattern as the market calendar), so the browser and the server run the same code. The R project's functions are in research/hf-ofi/R/ofi.R; test/hfofi.test.js checks the JavaScript against numbers exported from R (R/export_expected.R) to 6 decimal places:
+- O-2: **One copy of the math.** The math lives in public/hfofi.js, re-exported by src/market/hfofi.js (the same pattern as the market calendar), so the browser and the server run the same code. The R project's functions are in research/hf-ofi/R/ofi.R; test/hfofi.test.js checks the JavaScript against numbers exported from R (R/export_expected.R) to 6 decimal places:
   - the first 60 values and the sums of every factor;
   - all 32 regressions;
   - the thresholds;
@@ -364,7 +364,7 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
 ## Growth features: plan, data and menu (2026-11-22)
 
 - G-1: **Plan names.** The brief asks for Free, Pro and Premium; the product has Starter, Pro, Elite and Ultimate (prices and Stripe products exist). Free = Starter and Pro = Pro; Premium means Elite and Ultimate, shown as one "Premium" tier label next to the plan names on the pricing page. No plan was renamed, so subscriptions and Stripe prices are unchanged.
-- G-2: **One stock page.** It extends the Stock & fund analyzer (`#/analyze?symbol=`) with sections: Overview, Valuation, Fundamentals, Earnings, Dividends, Technicals, Supply & demand. A section is chosen with `&view=`, so old links keep working. No second stock page was made. Data: `src/stock.js` (SEC company facts and submissions, bars, quotes, Finnhub when keyed).
+- G-2: **One stock page.** It extends the Stock & fund analyzer (`#/analyze?symbol=`) with sections: Overview, Valuation, Fundamentals, Earnings, Dividends, Technicals, Supply & demand. A section is chosen with `&view=`, so old links keep working. No second stock page was made. Data: `src/market/stock.js` (SEC company facts and submissions, bars, quotes, Finnhub when keyed).
 - G-3: **Menu placement** (STRUCTURE_AUDIT.md, "Growth features"):
   - Research → Stock & fund analyzer: the stock page, plus a "Compare" tab (`#/analyze/compare`).
   - Research → Scanners: a "Growth at a price" tab (`#/scanner/valuescan`).
@@ -396,7 +396,7 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
   - Guards, all on the server: the kill switch, once a day, the daily budget (never above cash), the per-stock limit, a stop under each entry, the daily loss limit and the pattern-day-trader rule.
   - The practice account is the default. A real account needs the Elite plan, the password and the step-up check.
   - The public record keeps every pick and its open-to-close result, losses included, and shows the hit rate, the losing picks and the worst day.
-- G-8: **AI intraday is a separate, ready-made engine, not a second copy of Bots.** The existing intraday bots (src/scanner.js) run rules the member writes, every 15 minutes or hourly. AI intraday is one fixed, published rule set (20-bar average, last bar and RSI 50–70 to enter; stop, target, RSI above 75 or back under the average to exit). It shares placeOrder, the kill switch and the risk limits with Bots and sits in the same Bots hub.
+- G-8: **AI intraday is a separate, ready-made engine, not a second copy of Bots.** The existing intraday bots (src/market/scanner.js) run rules the member writes, every 15 minutes or hourly. AI intraday is one fixed, published rule set (20-bar average, last bar and RSI 50–70 to enter; stop, target, RSI above 75 or back under the average to exit). It shares placeOrder, the kill switch and the risk limits with Bots and sits in the same Bots hub.
   - It runs every 5 minutes at the fastest (each member picks 5–60), with one decision per stock per run, so it is never called high-frequency trading.
   - Limits: new positions only from 9:45 to 15:45, everything closed at 15:50. Plus a minimum time between orders, a daily order cap, a cap per position and on open positions, a stop, a target, the daily loss limit and the pattern-day-trader rule (checked before a buy, so a protective sell is never blocked).
   - The kill switch stops buys, never a protective sell.
@@ -536,7 +536,7 @@ Choices and assumptions made without asking, with the reason. Trading-tools work
 
 ## Scheduled trades (2026-11-16)
 
-- S-1: US market calendar computed from the NYSE rules (holidays, observed days, 13:00 early closes, a list for unscheduled closures) in src/market-calendar.js, so no yearly table needs updating; used by the session checks, repeats, "before the close", "next open" and the date picker.
+- S-1: US market calendar computed from the NYSE rules (holidays, observed days, 13:00 early closes, a list for unscheduled closures) in src/market/market-calendar.js, so no yearly table needs updating; used by the session checks, repeats, "before the close", "next open" and the date picker.
 - S-2: Every scheduled order has a grace window (default 15 min, shorter for "N minutes before the close"); missed by more, it expires with a note and a notification and is never sent late; a repeating order moves to its next run.
 - S-3: The window counts from the order's time, or from the next open when the market is closed then, so an order timed before the open runs at the open (as before) and is not treated as late.
 - S-4: "At the close" and "at the next open" use Alpaca's closing and opening auction orders (time in force cls / opg, whole shares, sent 30 and 50 minutes ahead, before the 15:50 and 9:28 cut-offs taken from Alpaca's order documentation as known; the docs could not be fetched from this environment). Paper and other brokers have no auction order: the review screen says so and a timed market order is sent instead.

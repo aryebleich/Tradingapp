@@ -174,7 +174,7 @@ test('company logos: served from this site, a letter badge when no logo source a
   const btc = await (await fetch(base + '/logo/BTC-USD')).text();
   assert.match(btc, /₿/);
   assert.equal((await fetch(base + '/logo/not%20a%20ticker!')).status, 404);
-  const { badge } = await import('../src/logos.js');
+  const { badge } = await import('../src/market/logos.js');
   assert.equal(badge('MSFT'), badge('MSFT')); // the same color every time
 });
 

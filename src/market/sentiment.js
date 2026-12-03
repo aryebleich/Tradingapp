@@ -1,12 +1,12 @@
 // News and sentiment: headline sentiment from a finance word list, social sentiment from StockTwits
 // (bullish / bearish tags), an AI daily brief of the news for your symbols, and a short podcast
 // script of it that the browser reads aloud. Works without an AI key (simpler brief).
-import { dbCached } from './memo.js';
+import { dbCached } from '../memo.js';
 import express from 'express';
-import { jsonCall, llmEnabled } from './llm.js';
-import { one, run, now } from './db.js';
-import { requireUser, rateLimit } from './auth.js';
-import * as D from './alpaca/data.js';
+import { jsonCall, llmEnabled } from '../llm.js';
+import { one, run, now } from '../db.js';
+import { requireUser, rateLimit } from '../auth.js';
+import * as D from '../alpaca/data.js';
 
 const POS = 'beat beats beating surge surges soar soars soared record upgrade upgraded upgrades outperform outperforms growth grows grew profit profitable strong stronger gain gains rally rallies raise raises raised boost boosts bullish jump jumps jumped top tops exceed exceeds exceeded approve approved approval win wins won expand expands expansion buyback rebound rebounds recover recovery optimistic upbeat breakthrough partnership launch launches accelerate accelerates higher high-margin'.split(' ');
 const NEG = 'miss misses missed plunge plunges plunged fall falls fell drop drops dropped downgrade downgraded downgrades lawsuit sue sued probe recall recalls loss losses weak weaker cut cuts layoffs layoff bearish slump slumps warn warns warning bankruptcy fraud decline declines declined delay delays halt halts investigation fine fined penalty default defaults lower slowdown slows crash crashes tumble tumbles sink sinks concern concerns risk risks downturn shortfall writedown impairment resign resigns'.split(' ');

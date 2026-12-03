@@ -7,7 +7,7 @@
 // and it expires, never sent late), whether it uses the broker's own auction order (tif 'opg' / 'cls'),
 // and how precise the timing is, in words for the review screen.
 import { nyTime, nyAt, nextOpenAt, sessionTimes, stockSession } from '../time.js';
-import { nextTradingDay, sessionOf, holidayName } from '../market-calendar.js';
+import { nextTradingDay, sessionOf, holidayName } from '../market/market-calendar.js';
 
 export const DEFAULT_GRACE_MIN = 15;
 // Alpaca's auction cut-offs (Alpaca docs, "Orders at Alpaca", time in force): market- and limit-on-open

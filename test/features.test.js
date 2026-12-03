@@ -34,7 +34,7 @@ const { TEMPLATES } = await import('../src/rotation/templates.js');
 const { validateSpec } = await import('../src/rotation/runner.js');
 const RC = await import('../src/rotation/reality.js');
 const P = await import('../src/trading/pairs.js');
-const SP = await import('../src/sp500.js');
+const SP = await import('../src/market/sp500.js');
 const PAY = await import('../src/billing/payments.js');
 const { toCommand } = await import('../src/assistant.js');
 

@@ -6,8 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { ROOT as REPO_ROOT } from './core/paths.js';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const root = REPO_ROOT;
 const read = f => { try { return fs.readFileSync(path.join(root, f), 'utf8'); } catch { return ''; } };
 // An array or object literal assigned to `name` in a client file (our own source, so evaluating it is safe).
 export function literal(src, name) {
@@ -28,7 +29,7 @@ export async function overviewMd() {
   const app = read('public/app.js');
   const core = literal(app, 'CORE') || [], nav = literal(app, 'NAV') || [], hubs = literal(app, 'HUBS') || {}, adminGroups = literal(app, 'ADMIN_GROUPS') || [], adminTabs = adminGroups.flatMap(g => g[1]), biz = (literal(app, 'BIZ_NAV') || [])[1] || [];
   const [{ PLANS, AI_LIMITS, TRIAL_DAYS }, { STRATEGY_LIMITS }, DS, { WS_PROVIDERS }, { EXT }, { JOBS }, { ENV_GROUPS }] = await Promise.all([
-    import('./trading/fees.js'), import('./rotation/routes.js'), import('./datasources.js'), import('./streams.js'), import('./ext/brokers.js'), import('./jobs.js'), import('./site.js')]);
+    import('./trading/fees.js'), import('./rotation/routes.js'), import('./market/datasources.js'), import('./market/streams.js'), import('./ext/brokers.js'), import('./jobs.js'), import('./site.js')]);
   const pkg = JSON.parse(read('package.json') || '{}');
   const workflows = fs.existsSync(path.join(root, '.github/workflows')) ? fs.readdirSync(path.join(root, '.github/workflows')).filter(f => /\.ya?ml$/.test(f)).sort() : [];
   const wfName = f => (/^name:\s*(.+)$/m.exec(read('.github/workflows/' + f))?.[1] || f).replace(/^['"]|['"]$/g, '');

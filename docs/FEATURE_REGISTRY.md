@@ -69,14 +69,14 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| T-01 | Real-time market data | partial | src/streams.js, src/alpaca/stream.js, src/datasources.js, public/fresh.js (one freshness label: Real-time, Delayed up to 15 min, End of day, with the source, on trade, chart, scanner and stock pages) | Consolidated (SIP) quotes for paying users need an exchange license; today real time is the IEX feed or the member's own broker feed | Terminal | Free | licensed | 5/4 |
+| T-01 | Real-time market data | partial | src/market/streams.js, src/alpaca/stream.js, src/market/datasources.js, public/fresh.js (one freshness label: Real-time, Delayed up to 15 min, End of day, with the source, on trade, chart, scanner and stock pages) | Consolidated (SIP) quotes for paying users need an exchange license; today real time is the IEX feed or the member's own broker feed | Terminal | Free | licensed | 5/4 |
 | T-02 | Advanced interactive charts | done | public/chart.js, #/chart | Tick and second charts, saved chart templates | Terminal | Free | — | 5/3 |
 | T-03 | Hundreds of technical indicators | partial | public/chart.js (14 built in), public/script.js (custom indicators) | A library of 100+ ready indicators with search | Terminal | Pro | — | 4/3 |
 | T-04 | Custom drawing tools | partial | public/chart.js (trend line, horizontal line, box, Fibonacci; per device) | Channels, text, measure, pitchfork; drawings saved to the account, not the device | Terminal | Free | — | 3/2 |
 | T-05 | Multiple synchronized charts | partial | public/chart.js (1/2/4-chart layouts) | Linked symbol, timeframe and crosshair across the panes | Terminal | Pro | — | 4/2 |
 | T-06 | Level II market data | partial | public/chart.js order-book ladder (depth for crypto, top of book for stocks) | Level II for stocks needs an exchange depth license | Terminal | Elite | licensed | 3/4 |
 | T-07 | Market depth visualization | partial | public/chart.js ladder | A depth chart; stock depth needs the Level II license | Terminal | Elite | licensed | 3/3 |
-| T-08 | Time and sales | missing | — | The tape from the trade stream (src/streams.js), with size filters | Terminal | Pro | member | 3/2 |
+| T-08 | Time and sales | missing | — | The tape from the trade stream (src/market/streams.js), with size filters | Terminal | Pro | member | 3/2 |
 | T-09 | Advanced order types | done | src/trading/paperorders.js, src/alpaca/trading.js, public/pages/orderdesk.js, #/trade | — | Terminal | Free | — | 5/3 |
 | T-10 | One-click trading | partial | public/chart.js click-to-trade | An opt-in one-click mode for paper first, step-up before live (never the default) | Terminal | Pro | — | 3/2 |
 | T-11 | Options chains | done | src/trading/optionsdesk.js, public/pages/optionsdesk.js, #/options | — | Terminal | Free | member | 5/3 |
@@ -93,22 +93,22 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | A-01 | AI trading copilot | done | src/chat.js, src/aitrading.js, public/pages/studio.js, #/ai | Confidence on each answer (A-19) | AI | Free | — | 5/2 |
-| A-02 | AI stock research | done | src/stock.js, src/research.js, #/analyze | — | AI | Free | — | 5/2 |
+| A-02 | AI stock research | done | src/market/stock.js, src/market/research.js, #/analyze | — | AI | Free | — | 5/2 |
 | A-03 | AI portfolio analysis | done | src/pnlwhy.js (today's P&L by factor, and each holding's move with its news or the market or sector behind it), src/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
 | A-04 | AI-powered market scanner | partial | src/aisignals.js (nightly), #/aisignals | Scans run on demand in plain words, with the matches explained | AI | Elite | — | 4/3 |
-| A-05 | AI news interpretation | done | src/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
-| A-06 | AI earnings analysis | done | src/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
+| A-05 | AI news interpretation | done | src/market/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
+| A-06 | AI earnings analysis | done | src/market/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
 | A-07 | AI options strategy analysis | done | src/trading/optionsdesk.js AI strategist, #/options | — | AI | Elite | — | 4/2 |
 | A-08 | AI risk detection | partial | src/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview | Watches for new risks on its own and alerts (concentration, drawdown, earnings ahead) | AI | Elite | — | 4/3 |
 | A-09 | AI technical analysis | done | src/chartcopilot.js, src/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
-| A-10 | AI fundamental analysis | done | src/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
-| A-11 | AI-generated daily market briefings | done | src/sentiment.js, src/newspicks.js, src/brief.js, #/brief | — | AI | Free | — | 4/2 |
+| A-10 | AI fundamental analysis | done | src/market/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
+| A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/brief.js, #/brief | — | AI | Free | — | 4/2 |
 | A-12 | AI trade journal analysis | partial | src/insights.js, src/extras.js coach, #/insights | An AI review of the journal: patterns, mistakes, a plan (J-06, J-12) | AI | Elite | — | 4/3 |
 | A-13 | AI strategy generator | done | src/ai.js, src/trading/playbooks.js aiBuild, #/playbooks | — | AI | Pro | — | 5/2 |
-| A-14 | AI financial report reader | done | src/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |
-| A-15 | Conversational stock screening | partial | src/plainresearch.js, src/intel.js "ask in plain words" | One box that turns a sentence into a saved scanner and shows the rules it used | AI | Pro | — | 5/3 |
+| A-14 | AI financial report reader | done | src/market/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |
+| A-15 | Conversational stock screening | partial | src/market/plainresearch.js, src/market/intel.js "ask in plain words" | One box that turns a sentence into a saved scanner and shows the rules it used | AI | Pro | — | 5/3 |
 | A-16 | Voice-controlled financial assistant | done | public/pages/studio.js (browser voice), src/hotline.js, #/hotline | — | AI | Free | — | 3/2 |
-| A-17 | Personalized market intelligence | partial | src/newspicks.js, src/brief.js | A feed built from the member's holdings, watchlists and interests | AI | Elite | — | 4/3 |
+| A-17 | Personalized market intelligence | partial | src/market/newspicks.js, src/brief.js | A feed built from the member's holdings, watchlists and interests | AI | Elite | — | 4/3 |
 | A-18 | AI agents that continuously monitor investments | partial | src/ml.js, src/agentic.js, #/agents, #/agenthub | Agents that watch chosen symbols and alert with their reasons, within the plan's AI caps | AI | Elite | — | 4/3 |
 | A-19 | Reasoning, sources and confidence on every AI answer | done | src/ai-evidence.js on the chat, stock summaries, Why your P/L moved, AI tools, AI morning picks and AI signals (as forecasts, never "high"), and the options desk strategist, explainer and review; shown by evidenceHtml in public/app.js | — | AI | Free | — | 5/3 |
 
@@ -116,24 +116,24 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| S-01 | Real-time stock scanner | partial | src/scanner.js (every 5 minutes on paid plans), #/scanner | Streaming scans on live ticks (needs T-01's real-time data) | Scanner | Elite | licensed | 4/4 |
-| S-02 | Premarket scanner | done | src/extscan.js, /api/scanners/extended, the premarket card on #/scanner (public/pages/build.js) | Volume for the session itself needs minute bars; consolidated (SIP) prices need the data subscription | Scanner | Pro | member | 4/2 |
-| S-03 | After-hours scanner | done | src/extscan.js, /api/scanners/extended, the after-hours card on #/scanner (public/pages/build.js) | Volume for the session itself needs minute bars; consolidated (SIP) prices need the data subscription | Scanner | Pro | member | 4/2 |
-| S-04 | Unusual volume scanner | partial | src/scanner.js volume rules, src/overview.js most actives | A preset with relative volume against the 20-day average | Scanner | Pro | — | 4/2 |
-| S-05 | Breakout scanner | partial | src/scanner.js rules and candlestick patterns | Presets: 52-week high, range breakout, with the chart | Scanner | Pro | — | 4/2 |
+| S-01 | Real-time stock scanner | partial | src/market/scanner.js (every 5 minutes on paid plans), #/scanner | Streaming scans on live ticks (needs T-01's real-time data) | Scanner | Elite | licensed | 4/4 |
+| S-02 | Premarket scanner | done | src/market/extscan.js, /api/scanners/extended, the premarket card on #/scanner (public/pages/build.js) | Volume for the session itself needs minute bars; consolidated (SIP) prices need the data subscription | Scanner | Pro | member | 4/2 |
+| S-03 | After-hours scanner | done | src/market/extscan.js, /api/scanners/extended, the after-hours card on #/scanner (public/pages/build.js) | Volume for the session itself needs minute bars; consolidated (SIP) prices need the data subscription | Scanner | Pro | member | 4/2 |
+| S-04 | Unusual volume scanner | partial | src/market/scanner.js volume rules, src/market/overview.js most actives | A preset with relative volume against the 20-day average | Scanner | Pro | — | 4/2 |
+| S-05 | Breakout scanner | partial | src/market/scanner.js rules and candlestick patterns | Presets: 52-week high, range breakout, with the chart | Scanner | Pro | — | 4/2 |
 | S-06 | Momentum scanner | partial | #/leaders (New leaders) | Rate-of-change and relative-strength presets | Scanner | Pro | — | 3/2 |
 | S-07 | Penny stock scanner | missing | — | A preset (price under $5) with liquidity and risk warnings | Scanner | Pro | — | 3/1 |
-| S-08 | Options flow scanner | partial | src/intel.js unusual flow from the chain (delay by plan) | Market-wide flow from a paid vendor needs a license; today it is per symbol from the chain | Scanner | Elite | licensed | 4/4 |
-| S-09 | Unusual options activity | partial | src/intel.js | A market-wide list (S-08's license) | Scanner | Elite | licensed | 4/3 |
-| S-10 | Short squeeze indicators | partial | src/trading/shortdesk.js, src/intel.js (FINRA short volume) | Short interest (FINRA, twice a month) and days to cover in one score, labelled delayed | Scanner | Pro | delayed | 3/2 |
-| S-11 | Insider buying tracker | done | src/insiders.js (EDGAR Form 4, a job every 30 minutes), /api/insiders, #/insiders (Research → Insider trades), a link from the stock page | Alerts on a watched symbol (AL-07); saved cluster presets | Scanner | Pro | delayed | 5/2 |
-| S-12 | Institutional ownership tracker | partial | src/institutions.js (13F by manager), #/institutions | Per-stock ownership: which funds hold it and what changed | Intelligence | Pro | delayed | 4/3 |
+| S-08 | Options flow scanner | partial | src/market/intel.js unusual flow from the chain (delay by plan) | Market-wide flow from a paid vendor needs a license; today it is per symbol from the chain | Scanner | Elite | licensed | 4/4 |
+| S-09 | Unusual options activity | partial | src/market/intel.js | A market-wide list (S-08's license) | Scanner | Elite | licensed | 4/3 |
+| S-10 | Short squeeze indicators | partial | src/trading/shortdesk.js, src/market/intel.js (FINRA short volume) | Short interest (FINRA, twice a month) and days to cover in one score, labelled delayed | Scanner | Pro | delayed | 3/2 |
+| S-11 | Insider buying tracker | done | src/market/insiders.js (EDGAR Form 4, a job every 30 minutes), /api/insiders, #/insiders (Research → Insider trades), a link from the stock page | Alerts on a watched symbol (AL-07); saved cluster presets | Scanner | Pro | delayed | 5/2 |
+| S-12 | Institutional ownership tracker | partial | src/market/institutions.js (13F by manager), #/institutions | Per-stock ownership: which funds hold it and what changed | Intelligence | Pro | delayed | 4/3 |
 | S-13 | Dividend scanner | partial | src/income.js (holdings), #/dividends | A market-wide scanner: yield, safety, growth (queue row FEAT-01) | Scanner | Pro | — | 4/2 |
-| S-14 | Undervalued stock scanner | done | src/stock.js growth-at-a-price, src/plainresearch.js, #/valuescan | — | Scanner | Free | — | 4/2 |
-| S-15 | Earnings scanner | partial | src/events.js, #/earnings | Upcoming and surprise scans with the reaction | Scanner | Pro | — | 3/2 |
+| S-14 | Undervalued stock scanner | done | src/market/stock.js growth-at-a-price, src/market/plainresearch.js, #/valuescan | — | Scanner | Free | — | 4/2 |
+| S-15 | Earnings scanner | partial | src/market/events.js, #/earnings | Upcoming and surprise scans with the reaction | Scanner | Pro | — | 3/2 |
 | S-16 | Sector rotation scanner | missing | — (the sector heatmap in #/tradetools) | Relative strength of sectors over time, with the leaders in each | Scanner | Pro | — | 3/2 |
-| S-17 | Cryptocurrency scanner | done | src/scanner.js (crypto at any hour), #/scanner | — | Scanner | Free | — | 3/2 |
-| S-18 | Custom scanner builder | done | src/scanner.js, src/trading/engine.js rule language, #/scanner | — | Scanner | Free | — | 5/3 |
+| S-17 | Cryptocurrency scanner | done | src/market/scanner.js (crypto at any hour), #/scanner | — | Scanner | Free | — | 3/2 |
+| S-18 | Custom scanner builder | done | src/market/scanner.js, src/trading/engine.js rule language, #/scanner | — | Scanner | Free | — | 5/3 |
 | S-19 | Financial market heatmaps | partial | src/tradetools/math.js sector heatmap, #/tradetools | A market treemap (S&P 500 by sector and size) on the market overview | Scanner | Free | — | 4/2 |
 
 ## 4. Automated trading ecosystem
@@ -157,28 +157,28 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AT-15 | Automated trading schedules | done | src/trading/schedule-plan.js, #/schedule | — | AutoTrade | Free | — | 3/2 |
 | AT-16 | Emergency shutdown controls | done | src/risk.js kill switch, #/risk | — | AutoTrade | Free | — | 5/1 |
 | AT-17 | Strategy performance monitoring | done | src/insights.js by strategy, src/trading/playbooks.js history | — | AutoTrade | Pro | — | 4/2 |
-| AT-18 | Trading bot marketplace | partial | src/market.js, #/aimarket, #/sharedstrategies (free sharing) | Paid listings and revenue share wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
+| AT-18 | Trading bot marketplace | partial | src/market/market.js, #/aimarket, #/sharedstrategies (free sharing) | Paid listings and revenue share wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
 
 ## 5. Institutional financial intelligence
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| I-01 | Hedge fund holdings tracker | done | src/institutions.js, #/institutions | — | Intelligence | Pro | delayed | 4/2 |
-| I-02 | 13F filing analysis | done | src/institutions.js (changes since last quarter) | — | Intelligence | Pro | delayed | 4/2 |
+| I-01 | Hedge fund holdings tracker | done | src/market/institutions.js, #/institutions | — | Intelligence | Pro | delayed | 4/2 |
+| I-02 | 13F filing analysis | done | src/market/institutions.js (changes since last quarter) | — | Intelligence | Pro | delayed | 4/2 |
 | I-03 | Congressional stock trading tracker | missing | — | Periodic transaction reports from the House Clerk and Senate disclosure sites (public), with the filing lag shown | Intelligence | Pro | delayed | 4/2 |
-| I-04 | Insider transactions | done | src/insiders.js (EDGAR Form 4, a job every 30 minutes), /api/insiders, #/insiders (Research → Insider trades), a link from the stock page | Alerts on a watched symbol (AL-07); saved cluster presets | Intelligence | Free | delayed | 5/2 |
-| I-05 | SEC filings monitor | partial | src/research.js (summaries on request) | A feed of new 8-K, 10-Q, 10-K, S-1 for watched symbols with alerts | Intelligence | Pro | delayed | 4/2 |
-| I-06 | Institutional ownership changes | partial | src/institutions.js | Per stock, quarter over quarter (with S-12) | Intelligence | Pro | delayed | 3/2 |
-| I-07 | Dark pool data analytics | done | src/intel.js (FINRA daily Reg SHO files, free) | Weekly ATS volume per venue (FINRA, free, 2–4 weeks late) | Intelligence | Elite | delayed | 3/2 |
-| I-08 | Institutional options activity | partial | src/intel.js large premium from the chain | Block and sweep detection needs a paid flow feed | Intelligence | Elite | licensed | 3/4 |
-| I-09 | Analyst ratings and price targets | partial | src/stock.js (Finnhub, where the key allows) | Ratings history; the data needs a commercial-use license | Intelligence | Elite | licensed | 3/3 |
-| I-10 | Short interest analytics | partial | src/intel.js short volume | Short interest twice a month from FINRA, days to cover | Intelligence | Pro | delayed | 3/2 |
+| I-04 | Insider transactions | done | src/market/insiders.js (EDGAR Form 4, a job every 30 minutes), /api/insiders, #/insiders (Research → Insider trades), a link from the stock page | Alerts on a watched symbol (AL-07); saved cluster presets | Intelligence | Free | delayed | 5/2 |
+| I-05 | SEC filings monitor | partial | src/market/research.js (summaries on request) | A feed of new 8-K, 10-Q, 10-K, S-1 for watched symbols with alerts | Intelligence | Pro | delayed | 4/2 |
+| I-06 | Institutional ownership changes | partial | src/market/institutions.js | Per stock, quarter over quarter (with S-12) | Intelligence | Pro | delayed | 3/2 |
+| I-07 | Dark pool data analytics | done | src/market/intel.js (FINRA daily Reg SHO files, free) | Weekly ATS volume per venue (FINRA, free, 2–4 weeks late) | Intelligence | Elite | delayed | 3/2 |
+| I-08 | Institutional options activity | partial | src/market/intel.js large premium from the chain | Block and sweep detection needs a paid flow feed | Intelligence | Elite | licensed | 3/4 |
+| I-09 | Analyst ratings and price targets | partial | src/market/stock.js (Finnhub, where the key allows) | Ratings history; the data needs a commercial-use license | Intelligence | Elite | licensed | 3/3 |
+| I-10 | Short interest analytics | partial | src/market/intel.js short volume | Short interest twice a month from FINRA, days to cover | Intelligence | Pro | delayed | 3/2 |
 | I-11 | Corporate buyback tracker | missing | — | Buyback authorizations from 8-K and 10-Q text (EDGAR) | Intelligence | Elite | delayed | 2/3 |
-| I-12 | IPO tracker | done | src/events.js (Finnhub), #/calendar | — | Intelligence | Free | — | 3/2 |
+| I-12 | IPO tracker | done | src/market/events.js (Finnhub), #/calendar | — | Intelligence | Free | — | 3/2 |
 | I-13 | Merger and acquisition tracker | missing | — | Deals from 8-K item 1.01/2.01 and S-4 filings | Intelligence | Elite | delayed | 2/3 |
 | I-14 | Institutional capital flow analysis | missing | — | Built on 13F changes across all managers | Intelligence | Ultimate | delayed | 2/4 |
 | I-15 | ETF fund flow tracking | missing | — | Shares outstanding changes × price from issuer files (free) | Intelligence | Elite | — | 3/3 |
-| I-16 | Economic intelligence dashboard | partial | src/rates.js, #/rates | GDP, CPI, jobs, PMI from FRED and BLS (free) on one page | Intelligence | Free | — | 4/2 |
+| I-16 | Economic intelligence dashboard | partial | src/market/rates.js, #/rates | GDP, CPI, jobs, PMI from FRED and BLS (free) on one page | Intelligence | Free | — | 4/2 |
 
 ## 6. Complete portfolio management
 
@@ -198,30 +198,30 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | P-12 | Retirement planning | done | src/retirement.js, #/retirement | — | Portfolio | Free | — | 3/2 |
 | P-13 | Benchmark comparisons | done | src/longterm.js, src/insights.js | — | Portfolio | Free | — | 3/1 |
 | P-14 | Portfolio stress testing | done | src/portfoliorisk.js | — | Portfolio | Pro | — | 4/2 |
-| P-15 | Investment scenario simulations | done | src/insights.js what-if, src/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
+| P-15 | Investment scenario simulations | done | src/insights.js what-if, src/market/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/books.js, src/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
-| P-17 | Portfolio fundamentals vs the market | done | src/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
+| P-17 | Portfolio fundamentals vs the market | done | src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
 
 ## 7. Financial news and intelligence center
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| N-01 | Breaking financial news | done | src/sentiment.js (broker news feed), #/news | — | Intelligence | Free | member | 4/2 |
+| N-01 | Breaking financial news | done | src/market/sentiment.js (broker news feed), #/news | — | Intelligence | Free | member | 4/2 |
 | N-02 | Company-specific news feeds | done | #/news, #/analyze | — | Intelligence | Free | member | 4/2 |
-| N-03 | Economic calendars | partial | src/events.js, #/calendar | Economic releases (CPI, jobs, GDP) with consensus and actual | Intelligence | Free | — | 4/2 |
-| N-04 | Earnings calendars | done | src/events.js, #/calendar, #/earnings | — | Intelligence | Free | — | 4/2 |
+| N-03 | Economic calendars | partial | src/market/events.js, #/calendar | Economic releases (CPI, jobs, GDP) with consensus and actual | Intelligence | Free | — | 4/2 |
+| N-04 | Earnings calendars | done | src/market/events.js, #/calendar, #/earnings | — | Intelligence | Free | — | 4/2 |
 | N-05 | Dividend calendars | partial | src/income.js (ex-dates of holdings) | A market-wide ex-dividend calendar | Intelligence | Free | — | 3/2 |
-| N-06 | Federal Reserve announcements | partial | src/rates.js | FOMC dates, statements and the rate decision on the calendar | Intelligence | Free | — | 3/2 |
-| N-07 | Live earnings call transcripts | partial | src/intel.js (paste a transcript to summarize) | Live transcripts need a licensed provider | Intelligence | Elite | licensed | 3/4 |
-| N-08 | AI-generated news summaries | done | src/sentiment.js | — | AI | Pro | — | 4/2 |
-| N-09 | News sentiment analysis | done | src/sentiment.js | — | Intelligence | Pro | — | 3/2 |
-| N-10 | Social media sentiment tracking | done | src/sentiment.js (StockTwits) | — | Intelligence | Pro | — | 3/2 |
+| N-06 | Federal Reserve announcements | partial | src/market/rates.js | FOMC dates, statements and the rate decision on the calendar | Intelligence | Free | — | 3/2 |
+| N-07 | Live earnings call transcripts | partial | src/market/intel.js (paste a transcript to summarize) | Live transcripts need a licensed provider | Intelligence | Elite | licensed | 3/4 |
+| N-08 | AI-generated news summaries | done | src/market/sentiment.js | — | AI | Pro | — | 4/2 |
+| N-09 | News sentiment analysis | done | src/market/sentiment.js | — | Intelligence | Pro | — | 3/2 |
+| N-10 | Social media sentiment tracking | done | src/market/sentiment.js (StockTwits) | — | Intelligence | Pro | — | 3/2 |
 | N-11 | Global economic events | missing | — | Central banks and major releases worldwide on the calendar | Intelligence | Pro | — | 2/3 |
 | N-12 | Personalized financial newsletters | partial | src/brief.js weekly brief | A daily email or in-app letter built from the member's holdings (opt-in) | Intelligence | Pro | — | 3/2 |
-| N-13 | Real-time news alerts | done | src/event-alerts.js news alerts on watched symbols, through push, text or email | Real-time push the moment a headline lands (the job checks every 10 minutes) | Intelligence | Pro | member | 4/2 |
+| N-13 | Real-time news alerts | done | src/market/event-alerts.js news alerts on watched symbols, through push, text or email | Real-time push the moment a headline lands (the job checks every 10 minutes) | Intelligence | Pro | member | 4/2 |
 | N-14 | Historical news archives | missing | — | Search past headlines per symbol (from the broker news API's history) | Intelligence | Elite | member | 2/3 |
 | N-15 | Geopolitical risk monitoring | missing | — | A risk index from news topics, explained, never a prediction | Intelligence | Elite | — | 2/4 |
-| N-16 | Why the market moved (the companies behind an index move) | done | src/index-movers.js, GET /api/market/why, #/markets | Exact index points need licensed index weights (OWN-06) | Intelligence | Free | — | 4/2 |
+| N-16 | Why the market moved (the companies behind an index move) | done | src/market/index-movers.js, GET /api/market/why, #/markets | Exact index points need licensed index weights (OWN-06) | Intelligence | Free | — | 4/2 |
 
 ## 8. Advanced options trading
 
@@ -246,22 +246,22 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| F-01 | Company financial statements | done | src/stock.js, src/fundamentals.js (SEC XBRL), #/analyze | — | Intelligence | Free | delayed | 5/3 |
-| ASSET-01 | Asset and company profiles (any ticker) | done | src/asset-profiles.js (46 seed profiles), GET /api/asset-profile/:sym, public/pages/assetprofile.js (the drawer), app.js attachLogos (the About button on every ticker), search.js, docs/ASSET_PROFILES_FEATURE.md | Six seed profiles marked needsReview (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR); search results tested by code only here (no symbol data offline) | Intelligence | Free | — | 5/2 |
-| F-02 | Balance sheets | partial | src/fundamentals.js (key figures) | The full statement, 10 years, quarterly and annual | Intelligence | Pro | delayed | 4/2 |
-| F-03 | Income statements | partial | src/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
-| F-04 | Cash flow statements | partial | src/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
-| F-05 | Historical financial ratios | done | src/stock.js (5 years) | — | Intelligence | Pro | — | 4/2 |
-| F-06 | Revenue forecasts | partial | src/stock.js (EPS estimates where Finnhub allows) | Consensus revenue needs a licensed estimates feed | Intelligence | Elite | licensed | 3/3 |
-| F-07 | Valuation calculators | partial | src/stock.js valuation against its own history | Multiples and a fair-value range the member can change (with F-08) | Intelligence | Pro | — | 4/2 |
+| F-01 | Company financial statements | done | src/market/stock.js, src/market/fundamentals.js (SEC XBRL), #/analyze | — | Intelligence | Free | delayed | 5/3 |
+| ASSET-01 | Asset and company profiles (any ticker) | done | src/market/asset-profiles.js (46 seed profiles), GET /api/asset-profile/:sym, public/pages/assetprofile.js (the drawer), app.js attachLogos (the About button on every ticker), search.js, docs/ASSET_PROFILES_FEATURE.md | Six seed profiles marked needsReview (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR); search results tested by code only here (no symbol data offline) | Intelligence | Free | — | 5/2 |
+| F-02 | Balance sheets | partial | src/market/fundamentals.js (key figures) | The full statement, 10 years, quarterly and annual | Intelligence | Pro | delayed | 4/2 |
+| F-03 | Income statements | partial | src/market/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
+| F-04 | Cash flow statements | partial | src/market/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
+| F-05 | Historical financial ratios | done | src/market/stock.js (5 years) | — | Intelligence | Pro | — | 4/2 |
+| F-06 | Revenue forecasts | partial | src/market/stock.js (EPS estimates where Finnhub allows) | Consensus revenue needs a licensed estimates feed | Intelligence | Elite | licensed | 3/3 |
+| F-07 | Valuation calculators | partial | src/market/stock.js valuation against its own history | Multiples and a fair-value range the member can change (with F-08) | Intelligence | Pro | — | 4/2 |
 | F-08 | Discounted cash flow models | missing | — | A DCF with the member's inputs, defaults from filings, labelled an illustration | Intelligence | Pro | — | 4/2 |
 | F-09 | Competitor comparisons | done | #/compare | — | Intelligence | Free | — | 4/2 |
 | F-10 | Company financial health scores | partial | src/income.js dividend safety | Piotroski F-score and Altman Z from filings, explained | Intelligence | Pro | — | 4/2 |
-| F-11 | Industry analysis | done | src/categories.js (companies by sector with each sector fund and today's moves), #/categories, src/fundamentals.js industry, src/stock.js sector | Industry pages with peers' figures side by side (beyond the sector lists) | Intelligence | Pro | — | 3/3 |
-| F-12 | Earnings history | done | src/stock.js (8-K dates, EPS) | — | Intelligence | Free | — | 3/1 |
+| F-11 | Industry analysis | done | src/market/categories.js (companies by sector with each sector fund and today's moves), #/categories, src/market/fundamentals.js industry, src/market/stock.js sector | Industry pages with peers' figures side by side (beyond the sector lists) | Intelligence | Pro | — | 3/3 |
+| F-12 | Earnings history | done | src/market/stock.js (8-K dates, EPS) | — | Intelligence | Free | — | 3/1 |
 | F-13 | Corporate management profiles | missing | — | Officers and directors from proxy and Form 3/4 filings | Intelligence | Elite | delayed | 2/3 |
-| F-14 | Global company database | partial | src/search.js (US listings and funds) | Companies outside the US need a licensed feed | Intelligence | Ultimate | licensed | 3/5 |
-| F-15 | Custom fundamental screening | done | src/plainresearch.js, #/valuescan | — | Scanner | Free | — | 4/2 |
+| F-14 | Global company database | partial | src/market/search.js (US listings and funds) | Companies outside the US need a licensed feed | Intelligence | Ultimate | licensed | 3/5 |
+| F-15 | Custom fundamental screening | done | src/market/plainresearch.js, #/valuescan | — | Scanner | Free | — | 4/2 |
 
 ## 10. Global multi-asset platform
 
@@ -275,27 +275,27 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | M-06 | ETFs | done | #/trade, #/lowcost | — | Terminal | Free | — | 5/1 |
 | M-07 | Bonds | partial | #/alpaca-tools (bonds, rates) | Bond search and yields beyond Treasuries | Terminal | Pro | member | 3/3 |
 | M-08 | Commodities | partial | through ETFs and futures (#/invest) | A commodities page with the main contracts | Terminal | Pro | — | 2/3 |
-| M-09 | REITs | partial | src/fundamentals.js, src/invest.js | REIT metrics (FFO, payout) | Terminal | Pro | — | 2/2 |
-| M-10 | Mutual funds | partial | src/search.js, #/lowcost | Fund pages with costs and holdings (N-PORT, free) | Terminal | Free | delayed | 3/2 |
-| M-11 | Global indexes | partial | src/overview.js (US indexes) | Major world indexes on the overview | Terminal | Free | — | 3/2 |
+| M-09 | REITs | partial | src/market/fundamentals.js, src/invest.js | REIT metrics (FFO, payout) | Terminal | Pro | — | 2/2 |
+| M-10 | Mutual funds | partial | src/market/search.js, #/lowcost | Fund pages with costs and holdings (N-PORT, free) | Terminal | Free | delayed | 3/2 |
+| M-11 | Global indexes | partial | src/market/overview.js (US indexes) | Major world indexes on the overview | Terminal | Free | — | 3/2 |
 | M-12 | Fixed income | partial | #/alpaca-tools, #/rates | Treasury ladder and yield curve tools | Terminal | Pro | — | 2/3 |
 | M-13 | Leveraged ETFs on the market overview | done | src/trading/leveraged.js (21 funds by type: broad market, technology, semiconductors, financials, health care, energy; multiple, underlying index), /api/market/overview/leveraged, #/markets with a risk note and each price's source and time | More funds and their expense ratios; never a recommendation | Terminal | Free | — | 3/1 |
-| M-14 | Sectors in detail on the market overview | done | #/markets (Sectors in detail): each sector's fund and its six largest companies with the day's move, no symbol repeated on the page (src/categories.js, /api/market/categories) | A size-weighted treemap (S-19) | Terminal | Free | — | 3/1 |
+| M-14 | Sectors in detail on the market overview | done | #/markets (Sectors in detail): each sector's fund and its six largest companies with the day's move, no symbol repeated on the page (src/market/categories.js, /api/market/categories) | A size-weighted treemap (S-19) | Terminal | Free | — | 3/1 |
 
 ## 11. Brightolio Social
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SO-01 | Investor profiles | done | src/profiles.js, public/pages/profile.js | — | Social | Free | — | 3/2 |
+| SO-01 | Investor profiles | done | src/trading/profiles.js, public/pages/profile.js | — | Social | Free | — | 3/2 |
 | SO-02 | Trader communities | partial | src/trading/fleet.js signal channels, #/signalchannels | Community spaces with moderation and reporting | Social | Free | — | 3/4 |
 | SO-03 | Public and private groups | missing | — | Groups with owners, invites and moderation | Social | Pro | — | 2/4 |
 | SO-04 | Direct messaging | missing | — | Member-to-member messages with blocking and reporting | Social | Pro | — | 2/4 |
 | SO-05 | Live trading discussion rooms | missing | — | Rooms on the live channel (SSE), moderated | Social | Elite | — | 2/4 |
-| SO-06 | Verified trader performance | done | src/profiles.js (real results, one day late), #/traders | — | Social | Free | — | 4/3 |
+| SO-06 | Verified trader performance | done | src/trading/profiles.js (real results, one day late), #/traders | — | Social | Free | — | 4/3 |
 | SO-07 | Shareable trading charts | partial | public/chart.js snapshots | A public link to a chart image with the disclosures | Social | Free | — | 3/2 |
 | SO-08 | Published investment research | missing | — | Member posts with the "not advice" line and moderation | Social | Pro | legal | 2/3 |
 | SO-09 | Community indicators | partial | public/script.js sharing in the marketplace | A gallery of shared indicators | Social | Free | — | 3/2 |
-| SO-10 | Strategy sharing | done | src/market.js, #/sharedstrategies, #/sharedportfolios | — | Social | Free | — | 4/2 |
+| SO-10 | Strategy sharing | done | src/market/market.js, #/sharedstrategies, #/sharedportfolios | — | Social | Free | — | 4/2 |
 | SO-11 | Copy trading through compliant arrangements | partial | src/trading/fleet.js, src/trading/playbooks.js (paper or approve each trade; real-money automatic copy only in adviser mode) | Real-money copy waits for the legal switch (L-MP1) | Social | Elite | legal | 4/4 |
 | SO-12 | Paper trading competitions | missing | — | Monthly paper contests with risk-adjusted ranking, no prizes in money until reviewed | Social | Free | — | 3/2 |
 | SO-13 | Paid creator memberships | missing | — | Paid memberships that give trade ideas wait for the legal switch (L-MP2) | Social | Elite | legal | 3/4 |
@@ -306,7 +306,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | MK-01 | Premium indicators | missing | — | Paid indicator listings (no trade ideas, so no legal switch), revenue share | Marketplace | Pro | — | 3/4 |
-| MK-02 | Trading strategies | partial | src/market.js (free sharing), #/marketplace | Paid strategy listings wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
+| MK-02 | Trading strategies | partial | src/market/market.js (free sharing), #/marketplace | Paid strategy listings wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
 | MK-03 | Automated trading bots | partial | #/aimarket | Paid bot listings wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
 | MK-04 | Professional research reports | missing | — | Paid reports by vetted authors wait for the legal switch | Marketplace | Elite | legal | 2/4 |
 | MK-05 | Custom dashboards | missing | — | Shareable dashboard layouts | Marketplace | Pro | — | 2/3 |
@@ -358,14 +358,14 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AL-01 | Price alerts | done | src/scheduler.js, src/streams.js (on the tick), #/schedule | — | Scanner | Free | — | 5/1 |
-| AL-02 | Volume alerts | done | src/event-alerts.js volume-spike alerts against the 20-day average for the same time of day | — | Scanner | Pro | — | 3/2 |
-| AL-03 | Technical indicator alerts | done | src/scanner.js rules, src/scripts.js alerts | — | Scanner | Pro | — | 4/2 |
+| AL-01 | Price alerts | done | src/scheduler.js, src/market/streams.js (on the tick), #/schedule | — | Scanner | Free | — | 5/1 |
+| AL-02 | Volume alerts | done | src/market/event-alerts.js volume-spike alerts against the 20-day average for the same time of day | — | Scanner | Pro | — | 3/2 |
+| AL-03 | Technical indicator alerts | done | src/market/scanner.js rules, src/scripts.js alerts | — | Scanner | Pro | — | 4/2 |
 | AL-04 | Options activity alerts | missing | — | Alerts on unusual flow for watched symbols (S-08 data) | Scanner | Elite | licensed | 3/3 |
-| AL-05 | News alerts | done | src/event-alerts.js (a job every 10 minutes), /api/event-alerts, the News and volume alerts card on #/schedule | Alerts on AI-detected events (AL-09) | Scanner | Pro | member | 4/2 |
+| AL-05 | News alerts | done | src/market/event-alerts.js (a job every 10 minutes), /api/event-alerts, the News and volume alerts card on #/schedule | Alerts on AI-detected events (AL-09) | Scanner | Pro | member | 4/2 |
 | AL-06 | Portfolio risk alerts | partial | src/risk.js limits | Alerts on drawdown, concentration and margin before limits trip | Portfolio | Pro | — | 4/2 |
 | AL-07 | Insider transaction alerts | missing | — | Form 4 on a watched symbol alerts (I-04) | Intelligence | Pro | delayed | 3/2 |
-| AL-08 | Custom conditional alerts | done | src/scripts.js, src/scanner.js | — | Scanner | Pro | — | 4/2 |
+| AL-08 | Custom conditional alerts | done | src/scripts.js, src/market/scanner.js | — | Scanner | Pro | — | 4/2 |
 | AL-09 | AI-generated event alerts | partial | src/aisignals.js | Alerts with the AI's reason and confidence (A-18) | AI | Elite | — | 3/3 |
 | AL-10 | Email notifications | done | src/notify-user.js | — | Scanner | Free | — | 4/1 |
 | AL-11 | SMS notifications | done | src/notify-user.js (paid plans with a verified phone) | — | Scanner | Pro | — | 3/1 |
@@ -445,7 +445,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | SEC-08 | Disaster recovery | partial | restore workflow (MIGRATION_ORACLE.md) | A tested restore drill on a schedule | Security | Free | — | 4/2 |
 | SEC-09 | High-availability infrastructure | partial | one Oracle VM, cluster per CPU (src/bus.js) | A second server and failover | Security | Free | — | 3/4 |
 | SEC-10 | Real-time system monitoring | done | src/trust.js status, /healthz, the deep check | — | Security | Free | — | 4/1 |
-| SEC-11 | Market data validation | partial | stale checks and source labels (src/trading/desk.js, src/datasources.js) | Cross-checks between sources with an alert on a bad print | Security | Free | — | 4/2 |
+| SEC-11 | Market data validation | partial | stale checks and source labels (src/trading/desk.js, src/market/datasources.js) | Cross-checks between sources with an alert on a bad print | Security | Free | — | 4/2 |
 | SEC-12 | Duplicate order prevention | done | idempotency keys, the order queue claim (src/trading/orderqueue.js) | — | Security | Free | — | 5/1 |
 | SEC-13 | Automated security testing | done | release-gates.yml (audit, secrets scan), the test suite | — | Security | Free | — | 4/1 |
 | SEC-14 | User permission management | partial | admin and member roles | Roles per team (E-13) | Security | Free | — | 3/3 |

@@ -370,7 +370,7 @@ const KEYS = { A: 2, B: 2, C: 2, D: 3, E: 3, F: 3, G: 4, H: 4, I: 4, J: 5, K: 5,
 export const keypadOf = t => String(t).toUpperCase().replace(/[^A-Z]/g, '').split('').map(c => KEYS[c]).join('');
 // Tickers that match the keys, best known first (the line's own stocks, big companies and ETFs).
 export async function keypadTickers(digits, own = []) {
-  const F = await import('./fundamentals.js');
+  const F = await import('./market/fundamentals.js');
   const known = [...own, ...F.UNIVERSE, ...Object.keys(F.ETFS), 'SPY', 'QQQ', 'DIA', 'IWM'];
   const all = Object.keys(await F.tickerCiks().catch(() => ({}))).filter(t => /^[A-Z]{1,5}$/.test(t));
   const hits = [...new Set([...known, ...all])].filter(t => /^[A-Z.]{1,6}$/.test(t) && !t.includes('.') && keypadOf(t) === digits);

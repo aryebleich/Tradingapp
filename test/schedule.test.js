@@ -10,7 +10,7 @@ mock.autoFill = true;
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
 const { one, all, run } = await import('../src/db.js');
-const C = await import('../src/market-calendar.js');
+const C = await import('../src/market/market-calendar.js');
 const T = await import('../src/time.js');
 const P = await import('../src/trading/schedule-plan.js');
 const S = await import('../src/scheduler.js');

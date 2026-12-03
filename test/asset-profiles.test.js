@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { PROFILES, SEED_TICKERS, ASSET_TYPES, profileFor, positionContext, CONCENTRATION } from '../src/asset-profiles.js';
+import { PROFILES, SEED_TICKERS, ASSET_TYPES, profileFor, positionContext, CONCENTRATION } from '../src/market/asset-profiles.js';
 
 const SPEC = {
   equities: 'ANT CRWV AAON NVDA INTC TSLA LLYVA GOOGL SPCX AAPL GM V META AMZN AVGO VRT NUE CVX EXP BRK.B AMD CB DAL KR DVA NVR KHC KO LEN',

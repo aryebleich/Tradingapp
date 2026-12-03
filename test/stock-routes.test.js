@@ -87,7 +87,7 @@ test('compare and the growth-at-a-price scanner; saving filters with alerts is P
   assert.equal(locked.status, 402); assert.equal(locked.body.upgrade, true);
   const ok = await pro('/stock/filters', { name: 'Fast growers', filters: { revenueGrowthMin: 30 }, alert: true });
   assert.equal(ok.status, 200); assert.equal(ok.body.saved[0].alert, true);
-  const { runValueAlerts } = await import('../src/stock.js');
+  const { runValueAlerts } = await import('../src/market/stock.js');
   assert.equal(await runValueAlerts(), 1); // NVDA is a new match
   assert.equal(await runValueAlerts(), 0); // and is not announced twice
   assert.deepEqual((await pro('/stock/filters/Fast%20growers', null, 'DELETE')).body.saved, []);

@@ -4,7 +4,7 @@ import { verifySecret } from './core/crypto.js';
 import { accountSummary, placeOrder, lastPrice } from './trading/brokers.js';
 import { nextRunAfter } from './scheduler.js';
 import { isPaid } from './trading/fees.js';
-import { performance, earnings, chartText, earningsText } from './events.js';
+import { performance, earnings, chartText, earningsText } from './market/events.js';
 
 export const HELP = `Brightolio by text (every plan):
 AAPL - price   AAPL CHART - 1 week, month, year
@@ -156,7 +156,7 @@ async function lookup(user, sym, what) {
     if (what === 'CHART') return chartText(await performance(sym, user.id));
     if (what === 'EARNINGS') return earningsText(await earnings(sym));
     if (what === 'INFO') {
-      const { profile } = await import('./fundamentals.js');
+      const { profile } = await import('./market/fundamentals.js');
       const p = await profile(sym, user.id);
       if (p.kind === 'etf') return `${p.name} (${sym}): ${p.etf.about} Tracks ${p.etf.index}. Yearly cost ${p.etf.expenseRatio}%${p.price ? `. Price ${money(p.price)}` : ''}.`;
       const r = p.ratios || {}, c = p.company || {};

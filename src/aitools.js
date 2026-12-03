@@ -77,7 +77,7 @@ export async function newsImpact(user, text) {
     out = await L.jsonCall({ system: 'Read the news the user pastes and say which US-listed stocks and ETFs it most directly affects (up to 8, real tickers only), which way, how strongly and why in one sentence each; the sectors affected; over what time frame; and how confident a reader can be. Only what the text supports; no advice.', user: t, schema: NEWS, maxTokens: 1200 });
     engine = L.llmInfo()?.name || 'AI';
   } else {
-    const { scoreText } = await import('./sentiment.js');
+    const { scoreText } = await import('./market/sentiment.js');
     const score = scoreText(t), dir = score > 0.15 ? 'up' : score < -0.15 ? 'down' : 'mixed';
     const syms = [...new Set((t.match(/\b[A-Z]{2,5}\b/g) || []).filter(s => !['THE', 'AND', 'CEO', 'CFO', 'USA', 'SEC', 'FED', 'GDP', 'CPI', 'ETF', 'IPO', 'AI', 'US', 'EU', 'UK'].includes(s)))].slice(0, 8);
     out = { summary: `Plain reading (no AI set up): the tone of the text is ${dir === 'up' ? 'positive' : dir === 'down' ? 'negative' : 'mixed'}.`, tickers: syms.map(s => ({ symbol: s, direction: dir, magnitude: 'small', why: 'Named in the text.' })), sectors: [], horizon: 'days', confidence: 'low' };
@@ -135,7 +135,7 @@ export async function theme(user, text) {
 const H2H = { type: 'object', additionalProperties: false, required: ['summary', 'growth', 'value', 'income', 'safety', 'points'], properties: { summary: { type: 'string' },
   growth: { type: 'string' }, value: { type: 'string' }, income: { type: 'string' }, safety: { type: 'string' }, points: { type: 'array', items: { type: 'string' } } } };
 export async function compare(user, a, b) {
-  const { profile } = await import('./fundamentals.js'), { technicals } = await import('./invest.js'), { getBars } = await import('./trading/brokers.js');
+  const { profile } = await import('./market/fundamentals.js'), { technicals } = await import('./invest.js'), { getBars } = await import('./trading/brokers.js');
   const start = new Date(Date.now() - 560 * 864e5).toISOString().slice(0, 10);
   const one = async s => {
     const [p, bars] = await Promise.all([profile(s, user.id).catch(e => ({ error: e.message })), getBars(s, start, user.id).catch(() => null)]);

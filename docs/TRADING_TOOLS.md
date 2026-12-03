@@ -73,7 +73,7 @@ holding) and 1 ÷ index, "about this many equally sized holdings". AI (when set 
 Admin → AI & privacy) explains these numbers; otherwise a fixed text does. It does not say what to buy or sell.
 
 **Indicator explainer.** RSI(14), MACD(12, 26, 9), 50 / 200-day averages and Bollinger bands (20, 2) are computed from
-daily closes with the formulas in `src/ta.js`, then explained. Every explanation says the indicator describes past
+daily closes with the formulas in `src/market/ta.js`, then explained. Every explanation says the indicator describes past
 prices and does not predict.
 
 ## 4. The AI guard (`src/tradetools/aiguard.js`)

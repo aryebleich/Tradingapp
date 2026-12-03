@@ -14,7 +14,7 @@ import { getAccount, brokerEnabled, FINAL_STATUSES } from './alpaca/broker.js';
 import { applyStatus } from './alpaca/kyc.js';
 import { runAuto, checkStops, recordDaily } from './rotation/runner.js';
 import { runPairBots } from './trading/pairs.js';
-import { isTradingDay, sessionOf } from './market-calendar.js';
+import { isTradingDay, sessionOf } from './market/market-calendar.js';
 import { performanceFeeAllowed } from './legal-gates.js';
 
 const DAY = 86400e3;

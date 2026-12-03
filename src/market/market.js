@@ -1,13 +1,13 @@
 // Strategy marketplace: strategies, rule-based portfolios and signal channels that members
 // publish, with backtest figures, followers and one-click copy / follow / subscribe.
 import express from 'express';
-import { publicName } from './core/crypto.js';
-import { one, all, run, now, audit } from './db.js';
-import { requireUser } from './auth.js';
-import { getBars } from './trading/brokers.js';
-import { backtest, warmupFor } from './trading/engine.js';
-import { publicBaskets } from './trading/baskets.js';
-import { publicChannels } from './trading/fleet.js';
+import { publicName } from '../core/crypto.js';
+import { one, all, run, now, audit } from '../db.js';
+import { requireUser } from '../auth.js';
+import { getBars } from '../trading/brokers.js';
+import { backtest, warmupFor } from '../trading/engine.js';
+import { publicBaskets } from '../trading/baskets.js';
+import { publicChannels } from '../trading/fleet.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 

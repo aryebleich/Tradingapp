@@ -47,7 +47,7 @@ test('BUG-009: config.js does not block rendering', () => {
 });
 
 test('BUG-011: logo lookups are rate-limited per address', async () => {
-  const { logoRoute } = await import('../src/logos.js');
+  const { logoRoute } = await import('../src/market/logos.js');
   const express = (await import('express')).default, app = express();
   logoRoute(app);
   const srv = await new Promise(r => { const s = app.listen(0, () => r(s)); });

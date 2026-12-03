@@ -2,10 +2,10 @@
 // holdings of well-known managers, what changed since the previous quarter, and a one-tap mirror
 // that turns the top holdings into a rule-based portfolio. 13F data is reported up to 45 days
 // after each quarter ends, so it shows what a manager held then, not today.
-import { dbCached } from './memo.js';
+import { dbCached } from '../memo.js';
 import express from 'express';
-import { one, run, now } from './db.js';
-import { requireUser, rateLimit } from './auth.js';
+import { one, run, now } from '../db.js';
+import { requireUser, rateLimit } from '../auth.js';
 
 export const MANAGERS = [
   { cik: '0001067983', name: 'Berkshire Hathaway', person: 'Warren Buffett' },

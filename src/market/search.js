@@ -3,14 +3,14 @@
 // private investments). The app's pages are matched in the browser. Admin pages,
 // the homepage and the owner's private README are never searched.
 import express from 'express';
-import { all } from './db.js';
-import { requireUser } from './auth.js';
+import { all } from '../db.js';
+import { requireUser } from '../auth.js';
 
 const like = q => `%${q.replace(/[%_]/g, '')}%`;
 export async function searchAll(user, qRaw) {
   const q = String(qRaw || '').trim().slice(0, 60), Q = q.toUpperCase();
   if (q.length < 1) return { symbols: [], mine: [] };
-  const F = await import('./fundamentals.js'), I = await import('./trading/instruments.js');
+  const F = await import('./fundamentals.js'), I = await import('../trading/instruments.js');
   const symbols = [];
   const add = (symbol, name, kind, url) => { if (!symbols.some(s => s.symbol === symbol)) symbols.push({ symbol, name, kind, url }); };
   if (/^[A-Z0-9.=\-]{1,10}$/i.test(q)) {

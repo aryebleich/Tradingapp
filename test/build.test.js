@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 const { detect } = await import('../public/patterns.js');
-const { runScanners } = await import('../src/scanner.js');
+const { runScanners } = await import('../src/market/scanner.js');
 const { rebalance } = await import('../src/trading/baskets.js');
 const { one, all, run } = await import('../src/db.js');
 

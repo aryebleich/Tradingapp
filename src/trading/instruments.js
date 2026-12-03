@@ -13,7 +13,7 @@ import { one, all, run, now } from '../db.js';
 import { requireUser } from '../auth.js';
 import { siteGet, siteSet } from '../site.js';
 import { getSetting } from '../settings.js';
-import * as DS from '../datasources.js';
+import * as DS from '../market/datasources.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = (x, d = 2) => +(+x || 0).toFixed(d);

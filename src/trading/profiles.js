@@ -4,10 +4,10 @@
 // the portfolio's mix into their own accounts (a Rules across accounts plan) or follow the trader's
 // signal channel to mirror each trade.
 import express from 'express';
-import { one, all, run, now } from './db.js';
-import { requireUser } from './auth.js';
-import { publicName } from './core/crypto.js';
-import { accountSummary } from './trading/brokers.js';
+import { one, all, run, now } from '../db.js';
+import { requireUser } from '../auth.js';
+import { publicName } from '../core/crypto.js';
+import { accountSummary } from './brokers.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r2 = x => +(+x || 0).toFixed(2);

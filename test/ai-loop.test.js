@@ -240,7 +240,7 @@ test('auto-merge on green gates for every change; no owner-approved label', asyn
 });
 
 test('Grok as a coder never touches workflows, the board, the rules or secrets', () => {
-  assert.deepEqual(G.checkPatch('--- a/src/stock.js\n+++ b/src/stock.js\n@@ -1 +1 @@\n-a\n+b\n'), ['src/stock.js']);
+  assert.deepEqual(G.checkPatch('--- a/src/market/stock.js\n+++ b/src/market/stock.js\n@@ -1 +1 @@\n-a\n+b\n'), ['src/market/stock.js']);
   for (const f of ['.github/workflows/ci.yml', 'AI_HANDOFF.md', 'ai/status.json', 'AGENTS.md', '.env', 'src/keystore.js', 'LEGAL_REVIEW.md'])
     assert.throws(() => G.checkPatch(`--- a/${f}\n+++ b/${f}\n@@ -1 +1 @@\n-a\n+b\n`), /may not change/, f);
   assert.throws(() => G.checkPatch('nothing here'), /no file/);

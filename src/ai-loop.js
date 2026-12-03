@@ -12,9 +12,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { siteGet, siteSet } from './site.js';
+import { ROOT as REPO_ROOT } from './core/paths.js';
 
 export const ASSISTANTS = ['claude', 'codex', 'grok'];
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = REPO_ROOT;
 const DEFAULT_CAPS = { claude: { monthlyUsd: 0, perRunUsd: 2 }, codex: { monthlyUsd: 0, perRunUsd: 1 }, grok: { monthlyUsd: 0, perRunUsd: 0.25 } };
 const money = (v, max = 10000) => Math.max(0, Math.min(max, Math.round((+v || 0) * 100) / 100));
 const month = (t = Date.now()) => new Date(t).toISOString().slice(0, 7);

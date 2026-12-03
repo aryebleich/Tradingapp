@@ -7,7 +7,7 @@
 // exchange (partial volume), the consolidated SIP feed needs a data subscription (registry flag licensed),
 // and outside these hours the list shows the last session as it ended. Information, not advice.
 import { marketStatus } from './market-calendar.js';
-import { shared } from './shared-cache.js';
+import { shared } from '../shared-cache.js';
 
 export const LIQUID = ['SPY', 'QQQ', 'IWM', 'DIA', 'AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AMD', 'AVGO', 'NFLX', 'JPM', 'BAC', 'XOM', 'COIN', 'PLTR', 'SMCI', 'MU', 'INTC', 'BA', 'DIS', 'UBER'];
 const NY_OFFSET = t => { const s = new Date(t).toLocaleString('en-US', { timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit' }); const [h, m] = s.split(':').map(Number); return (h % 24) * 60 + m; };
@@ -41,7 +41,7 @@ export function extendedMovers(snaps, session, now = Date.now(), { limit = 25 } 
 export async function extendedScan(session, { now = Date.now(), data } = {}) {
   const ses = session === 'after' ? 'after' : 'pre';
   return shared(`extscan:${ses}`, 60e3, 300e3, async () => {
-    const D = data || await import('./alpaca/data.js');
+    const D = data || await import('../alpaca/data.js');
     if (D.dataEnabled && !D.dataEnabled()) return { session: ses, available: false, reason: 'Market data is not set up on this server.', rows: [] };
     const actives = await D.mostActives('volume', 50).catch(() => null);
     const symbols = [...new Set([...(actives?.most_actives || []).map(x => x.symbol), ...LIQUID])].slice(0, 80);

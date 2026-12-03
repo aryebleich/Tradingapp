@@ -2108,7 +2108,7 @@ routes.schedule = async view => {
   act($('button', $('#al', view)), async () => { await api('/alerts', { body: form($('#al', view)) }); render(); });
   $$('[data-c]', view).forEach(b => (b.onclick = async () => { await api('/schedule/' + b.dataset.c, { method: 'DELETE' }); render(); }));
   $$('[data-a]', view).forEach(b => (b.onclick = async e => { e.preventDefault(); await api('/alerts/' + b.dataset.a, { method: 'DELETE' }); render(); }));
-  // News and volume alerts (src/event-alerts.js, ALERT-01), at the end of the page so nothing above moves.
+  // News and volume alerts (src/market/event-alerts.js, ALERT-01), at the end of the page so nothing above moves.
   const ev = document.createElement('div'); ev.className = 'card'; ev.id = 'evAlerts'; view.append(ev);
   const drawEv = async () => {
     const d = await api('/event-alerts').catch(() => null); if (!d) { ev.remove(); return; }

@@ -33,7 +33,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 - **Built:** `runBacktest` (costs + slippage, benchmark default SPY): return, CAGR, max drawdown, volatility, Sharpe, equity curve vs benchmark, a walk-forward consistency check over four periods; the saved version's backtest is Reality Check's yardstick.
 
 ## 4. Automated execution and rebalancing
-- **Existed:** `runAuto` (strategies at a run time, claim per day), `execute` through `placeOrder`, the approval mode, the market calendar (`src/market-calendar.js`).
+- **Existed:** `runAuto` (strategies at a run time, claim per day), `execute` through `placeOrder`, the approval mode, the market calendar (`src/market/market-calendar.js`).
 - **Missing:** a run tied to each day's real close (early closes), expiry of missed runs with a notification, step-up for real-money deployment.
 - **Built:** `runPlaybooks` (scheduler): 20 minutes before the close (13:00 on early-close days), skipped on holidays, claimed once per day, never within 5 minutes of the close; a missed day is recorded as expired and the user is notified. Orders go through `runner.execute` → `placeOrder`. Real-money deploy, resume and close need step-up; paper first. Copies of ready-made or shared Playbooks follow real accounts by approval unless the business runs in adviser mode (same rule as the ready-made strategies).
 

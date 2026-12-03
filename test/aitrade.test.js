@@ -26,7 +26,7 @@ const AP = await import('../src/aiplans.js');
 const AG = await import('../src/agentic.js');
 const BOT = await import('../src/aibots.js');
 const SIG = await import('../src/aisignals.js');
-const INT = await import('../src/intel.js');
+const INT = await import('../src/market/intel.js');
 const CA = await import('../public/chartai.js');
 const { syntheticBars } = await import('../src/trading/brokers.js');
 

@@ -7,7 +7,7 @@
 //   polygon     trades and quotes (real time on paid plans; POLYGON_WS_DELAYED=1 for 15-min delayed)
 //   twelvedata  prices for stocks, ETFs and crypto (free plan: 8 symbols)
 // The owner picks one in Admin → Market data → Live stream (or "automatic": the first with a key).
-import { siteGet, siteSet } from './site.js';
+import { siteGet, siteSet } from '../site.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const toFinnhub = s => (s.includes('/') ? `BINANCE:${s.replace('/USD', 'USDT').replace('/', '')}` : s);
@@ -111,7 +111,7 @@ export const hub = new Hub();
 let alertCache = { at: 0, list: [] };
 export async function alertSymbols() {
   if (Date.now() - alertCache.at > 60e3) {
-    const { all } = await import('./db.js');
+    const { all } = await import('../db.js');
     alertCache = { at: Date.now(), list: await all('SELECT * FROM alerts WHERE active = 1').catch(() => []) };
   }
   return alertCache.list;
@@ -120,12 +120,12 @@ export function resetAlertCache() { alertCache.at = 0; }
 // Called on every tick with a price: fires (once) the alerts it crosses.
 export async function checkTick(symbol, price, notify) {
   // A standby server (Admin → Hosting) never sends alerts, so nobody gets a text twice.
-  if (!(await import('./hosting.js')).isActiveHost()) return;
+  if (!(await import('../hosting.js')).isActiveHost()) return;
   if (!(price > 0)) return 0;
   let n = 0;
   for (const a of (await alertSymbols()).filter(x => x.symbol === symbol && x.active)) {
     if (!((a.op === 'above' && price >= a.price) || (a.op === 'below' && price <= a.price))) continue;
-    const { run } = await import('./db.js');
+    const { run } = await import('../db.js');
     if (!(await run('UPDATE alerts SET active = 0 WHERE id = ? AND active = 1', a.id)).changes) continue;
     a.active = 0; n++;
     await notify(a.user_id, `Alert: ${symbol} is ${(+price).toFixed(2)} (${a.op} ${a.price}), live price`).catch(() => {});

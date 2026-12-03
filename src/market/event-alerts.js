@@ -5,7 +5,7 @@
 // Alerts go through the member's usual channels (src/notify-user.js: push on devices that turned it on,
 // text on paid plans with a verified phone, otherwise email). One tap turns an alert off (active = 0),
 // and nothing is sent for an alert that is off. Information, not advice.
-import { all, run, one, now } from './db.js';
+import { all, run, one, now } from '../db.js';
 
 export const KINDS = { news: 'News about it', volume: 'Volume spike' };
 const MAX_PER_USER = 25;
@@ -39,9 +39,9 @@ export function isSpike(todayVolume, avgDailyVolume, share, factor) {
 
 // The job (every 10 minutes). D: the market-data module; send(userId, text): the notifier. Returns the count sent.
 export async function runEventAlerts(t = Date.now(), { D, send } = {}) {
-  D ||= await import('./alpaca/data.js');
+  D ||= await import('../alpaca/data.js');
   if (D.dataEnabled && !D.dataEnabled()) return 0;
-  send ||= async (userId, msg) => (await import('./notify-user.js')).notifyUser(userId, msg);
+  send ||= async (userId, msg) => (await import('../notify-user.js')).notifyUser(userId, msg);
   const rows = await all('SELECT * FROM event_alerts WHERE active = 1');
   if (!rows.length) return 0;
   let sent = 0;

@@ -1,8 +1,8 @@
-// AI morning news picks (src/newspicks.js): settings and their safe ranges, ranking, the risk caps of
+// AI morning news picks (src/market/newspicks.js): settings and their safe ranges, ranking, the risk caps of
 // the allocation, the daily loss limit, the honest record (losses included) and the routes' guards.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanSettings, rankPicks, allocate, lossGuard, record, DEFAULTS, NOT_ADVICE } from '../src/newspicks.js';
+import { cleanSettings, rankPicks, allocate, lossGuard, record, DEFAULTS, NOT_ADVICE } from '../src/market/newspicks.js';
 import { pdtAllowed } from '../src/trading/pdt.js';
 
 test('settings: clamped, per-stock never above the budget, real money only with the opt-in', () => {

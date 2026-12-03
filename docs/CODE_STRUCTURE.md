@@ -31,6 +31,7 @@ Where code lives, so a new file has one obvious home. The server modules were 19
 
 Rules:
 - A new server module goes into the folder of its domain; `src/` itself takes no new files (test/code-structure.test.js).
+- Paths to repo folders (public/, research/, edge/) come from `fromRoot()` in src/core/paths.js, never from `..` segments, so a module keeps working when it moves. The CPU pool names its modules in src/cpu-modules.js.
 - Moving files: always with `npm run move`, never by hand, so imports, `new URL(...)`, file reads in tests, workflows and the docs (FEATURE_REGISTRY.md file columns included) stay right.
 - Browser code: one module per page or section in `public/pages/`; shared helpers for the order tickets are in `public/pages/orderdesk.js`.
 - Colours, type, spacing and sizes come only from `src/design-tokens.js` (DESIGN_SYSTEM.md).
@@ -41,4 +42,5 @@ Rules:
 | --- | --- |
 | billing | moved |
 | trading (33 modules), core: crypto, reliability | moved |
-| market, ai, wealth, messaging, admin, core | moving next, one commit each |
+| market (31 modules; profiles to trading) | moved |
+| ai, wealth, messaging, admin, core | moving next, one commit each |

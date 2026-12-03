@@ -144,7 +144,7 @@ export async function decide(user, id, approve, deps) {
 
 // Market scan for agents: change, RSI and trend over a universe (up to 60 symbols).
 export async function scan(userId, { universe = 'mega', sort = 'change1d', limit = 20 } = {}) {
-  const { symbolsOf, loadBars } = await import('./scanner.js'), { rsiSeries, smaSeries } = await import('./rotation/indicators.js');
+  const { symbolsOf, loadBars } = await import('./market/scanner.js'), { rsiSeries, smaSeries } = await import('./rotation/indicators.js');
   const syms = symbolsOf(universe), bars = await loadBars(userId, syms, '1Day');
   const rows = [];
   for (const s of syms) {

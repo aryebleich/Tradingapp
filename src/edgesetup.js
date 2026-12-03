@@ -10,10 +10,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hmac } from './core/crypto.js';
 import { siteGet, siteSet, saveEnv } from './site.js';
+import { fromRoot } from './core/paths.js';
 
 export const SCRIPT = 'brightfolio-edge';
 const KV_TITLE = 'brightolio-config';
-const WORKER_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'edge', 'worker.js');
+const WORKER_FILE = fromRoot('edge', 'worker.js');
 const CF = () => (process.env.CLOUDFLARE_API_URL || 'https://api.cloudflare.com').replace(/\/$/, '') + '/client/v4';
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 

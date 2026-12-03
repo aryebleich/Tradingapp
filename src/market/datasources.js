@@ -6,7 +6,7 @@
 //              twice the calls)
 // Every provider is measured (latency and success) on each real call and by an hourly benchmark.
 // Providers that need a free key are skipped until the key is in Admin → Keys.
-import { siteGet, siteSet } from './site.js';
+import { siteGet, siteSet } from '../site.js';
 
 const T = (ms = 6000) => AbortSignal.timeout(ms);
 const UA = { 'User-Agent': 'Mozilla/5.0 Brightolio' };

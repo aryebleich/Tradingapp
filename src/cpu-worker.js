@@ -2,9 +2,7 @@
 // with plain data and sends the answer back. Nothing here touches the database or the network.
 import { parentPort } from 'node:worker_threads';
 
-// Pure modules only (no database, auth or network), by the name callers use. The paths are written out
-// (not built from the name) so scripts/move-modules.mjs keeps them right when a module moves.
-const ALLOWED = new Map([['engine', './trading/engine.js'], ['pairslive-math', './trading/pairslive-math.js'], ['cpu-tasks', './cpu-tasks.js'], ['baskets-math', './trading/baskets-math.js']]);
+import { CPU_MODULES as ALLOWED } from './cpu-modules.js';
 const mods = new Map();
 parentPort.on('message', async ({ id, mod, fn, args }) => {
   try {

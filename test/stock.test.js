@@ -1,10 +1,10 @@
-// The stock page's math (src/stock.js): statements from SEC company facts, valuation and its label,
+// The stock page's math (src/market/stock.js): statements from SEC company facts, valuation and its label,
 // dividends and their safety score, technicals, supply and demand, earnings reactions, the
 // growth-at-a-price filters and the company card shown before a buy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { annualSeries, quarterlySeries, statements, keyRatios, valuation, dividendView, incomeForecast, technicalRead, supplyDemand, levels,
-  earningsReactions, nextEarnings, strengthsRisks, applyFilters, cleanFilters, PRESETS, buildCard, range52, reportDatesFrom, NOT_ADVICE } from '../src/stock.js';
+  earningsReactions, nextEarnings, strengthsRisks, applyFilters, cleanFilters, PRESETS, buildCard, range52, reportDatesFrom, NOT_ADVICE } from '../src/market/stock.js';
 
 // SEC company facts in their real shape: one row per figure, with the form, the period and the filing date.
 const fy = (y, val, extra = {}) => ({ start: `${y}-01-01`, end: `${y}-12-31`, val, form: '10-K', fy: y, fp: 'FY', filed: `${y + 1}-02-15`, ...extra });

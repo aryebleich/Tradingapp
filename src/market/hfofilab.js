@@ -7,13 +7,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
-import { requireUser } from './auth.js';
-import * as D from './alpaca/data.js';
-import { nyAt } from './time.js';
+import { requireUser } from '../auth.js';
+import * as D from '../alpaca/data.js';
+import { nyAt } from '../time.js';
 import { isTradingDay } from './market-calendar.js';
 import { NOTE } from './hfofi.js';
+import { fromRoot } from '../core/paths.js';
 
-const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'research', 'hf-ofi');
+const ROOT = fromRoot('research', 'hf-ofi');
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 
 // ---------- a small zip writer (deflate, no extra library) ----------

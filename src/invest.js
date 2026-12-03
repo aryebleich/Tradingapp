@@ -14,8 +14,8 @@
 import express from 'express';
 import { getBars, lastPrice, accountSummary } from './trading/brokers.js';
 import { requireUser } from './auth.js';
-import { profile, UNIVERSE } from './fundamentals.js';
-import { earnings, eventsEnabled } from './events.js';
+import { profile, UNIVERSE } from './market/fundamentals.js';
+import { earnings, eventsEnabled } from './market/events.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
