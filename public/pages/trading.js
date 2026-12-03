@@ -5,6 +5,7 @@ import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
+import { tradingSession } from '../market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule, closeLater } from './when.js';
 import { profileCard } from './profile.js';
 let H; // helpers from app.js
@@ -550,6 +551,15 @@ async function trade(view, q) {
   every(5000, loadOrders);
 }
 
+// The session an order would trade in (TREND-02): a chip with the label, and outside the regular
+// session the limit-only rule and the risk note. Stocks only; crypto trades around the clock.
+export function sessionHtml(type, t = Date.now()) {
+  const s = tradingSession(t);
+  if (s.session === 'regular') return `<p class="tksession"><span class="pill ok">${s.label}</span></p>`;
+  const wait = type === 'limit' ? 'Tick "Trade outside regular hours" below to let it trade in this session.' : 'A market order waits for the next regular open; to trade now, pick Limit.';
+  return `<div class="tksession"><span class="pill ${s.session === 'overnight' ? 'warn' : ''}">${s.label}</span><p class="mu small-print">${s.note}${s.limitOnly ? ' ' + wait : ''}</p></div>`;
+}
+
 function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
   const st = { side: q.get('side') === 'sell' ? 'sell' : 'buy', type: 'market', mode: 'qty', cls: 'simple' };
   const typesFor = { stock: [['market', 'Market'], ['limit', 'Limit'], ['stop', 'Stop'], ['stop_limit', 'Stop limit'], ['trailing_stop', 'Trailing stop']], crypto: [['market', 'Market'], ['limit', 'Limit'], ['stop_limit', 'Stop limit']], option: [['market', 'Market'], ['limit', 'Limit']] }[kind];
@@ -561,7 +571,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     box.innerHTML = `<h2>${st.side === 'buy' ? 'Buy' : 'Sell'} ${H.esc(symbol)}</h2>
       <div class="seg" id="sideSeg"><button type="button" class="buy ${st.side === 'buy' ? 'on' : ''}" data-s="buy">Buy</button><button type="button" class="sell ${st.side === 'sell' ? 'on' : ''}" data-s="sell">Sell</button></div>
       <form id="tk">
-        <div id="tkDesk"></div>
+        <div id="tkDesk"></div>${kind === 'stock' ? sessionHtml(t) : ''}
         <label>Order type<select name="type">${typesFor.map(([v, n]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div id="tkGuide">${kind === 'option' ? '' : OD.guide(t, st.side, lastPx())}</div><div id="tkHold"></div>
         ${dollars ? `<div class="chips" style="margin-top:8px"><button type="button" data-m="qty" class="${st.mode === 'qty' ? 'on' : ''}">${kind === 'crypto' ? 'Quantity' : 'Shares'}</button><button type="button" data-m="notional" class="${st.mode === 'notional' ? 'on' : ''}">Dollars</button></div>` : ''}
@@ -574,7 +584,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
           <label>Order class<select name="order_class">${[['simple', 'Simple'], ['bracket', 'Bracket (entry + take-profit + stop-loss)'], ['oco', 'OCO (one cancels other)'], ['oto', 'OTO (one triggers other)']].map(([v, n]) => `<option value="${v}" ${v === st.cls ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           ${st.cls !== 'simple' ? `<div class="row"><label>Take-profit limit<input name="take_profit_price" type="number" step="any" min="0"></label><label>Stop-loss stop<input name="stop_loss_price" type="number" step="any" min="0"></label></div>
             <label>Stop-loss limit (optional)<input name="stop_loss_limit_price" type="number" step="any" min="0"></label>` : ''}
-          ${t === 'limit' ? '<label class="check" style="margin-top:8px"><input type="checkbox" name="extended_hours"> Allow pre-market & after-hours (Day orders)</label>' : ''}
+          ${t === 'limit' ? '<label class="check" style="margin-top:8px"><input type="checkbox" name="extended_hours"> Trade outside regular hours: pre-market, after hours and overnight (Day orders)</label>' : ''}
         </details>` : ''}
         ${kind === 'option' ? `<label>Position intent<select name="position_intent"><option value="">Automatic</option><option value="${st.side}_to_open">${st.side === 'buy' ? 'Buy' : 'Sell'} to open</option><option value="${st.side}_to_close">${st.side === 'buy' ? 'Buy' : 'Sell'} to close</option></select></label>` : ''}
         ${kind === 'stock' && st.side === 'sell' ? `<label class="check"><input type="checkbox" name="allow_short" ${q.get('short') === '1' ? 'checked' : ''}> ${H.state?.account === 'paper' ? 'Sell short (needs margin switched on)' : 'Sell short (needs margin switched on and approved by the brokerage)'} · <a href="#/short">Short-selling desk</a></label>` : ''}

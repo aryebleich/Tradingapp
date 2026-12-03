@@ -1150,8 +1150,9 @@ async function refreshTopPnl(force) {
     }
     if (!f) { el.hidden = true; return; }
     const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
-    el.innerHTML = `<span class="tp-lbl">${esc(f.label)}</span><b class="tp-val">${money(f.value)}</b>${f.today == null ? '' : `<span class="tp-day ${cls(f.today)}">${m(f.today)}${f.todayPct == null ? '' : `<small> ${sgn(f.todayPct)}${Math.abs(f.todayPct).toFixed(2)}%</small>`}</span>`}<span class="tp-caret" aria-hidden="true">▾</span>`;
-    el.setAttribute('aria-label', `${f.label}: total value ${money(f.value)}${f.today == null ? '' : `, today ${m(f.today)}`}. Choose what this shows`);
+    el.innerHTML = `<span class="tp-lbl">${esc(f.label)}</span><b class="tp-val">${money(f.value)}</b>${f.today == null ? '' : `<span class="tp-day ${cls(f.today)}">${m(f.today)}${f.todayPct == null ? '' : `<small> ${sgn(f.todayPct)}${Math.abs(f.todayPct).toFixed(2)}%</small>`}</span>`}<span class="tp-caret" aria-hidden="true">▾</span><span class="sr-only">: total value${f.today == null ? '' : ' and today\'s change'}. Choose what this shows</span>`;
+    // The accessible name starts with the visible text (WCAG 2.5.3, label in name); no aria-label.
+    el.removeAttribute('aria-label');
     el.hidden = false;
   } catch { if (scope !== 'view') { try { localStorage.setItem('qp_hdr_scope', 'view'); } catch {} return refreshTopPnl(true); } el.hidden = true; }
 }

@@ -52,3 +52,14 @@ test('outside the regular session an order that asks to trade there must be a li
   const src = fs.readFileSync('src/brokers.js', 'utf8'), i = src.indexOf('export async function placeOrder');
   assert.ok(src.slice(i, i + 1200).includes('sessionCheck({ ...order, symbol });'));
 });
+
+test('the ticket shows the session for stocks, and the header figure has no mismatched aria-label', () => {
+  const page = fs.readFileSync('public/pages/trading.js', 'utf8');
+  assert.match(page, /import \{ tradingSession \} from '\.\.\/market-calendar\.js';/);
+  assert.match(page, /<div id="tkDesk"><\/div>\$\{kind === 'stock' \? sessionHtml\(t\) : ''\}/);
+  assert.match(page, /A market order waits for the next regular open; to trade now, pick Limit\./);
+  assert.match(page, /Trade outside regular hours: pre-market, after hours and overnight \(Day orders\)/);
+  const app = fs.readFileSync('public/app.js', 'utf8');
+  assert.match(app, /<span class="sr-only">: total value/);
+  assert.match(app, /el\.removeAttribute\('aria-label'\);/);
+});

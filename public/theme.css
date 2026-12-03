@@ -1548,3 +1548,6 @@ button.toppnl:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px;
 .tlogo-btn { margin-block: -3px; }
 fieldset.tokscopes { border: 0; padding: 0; margin: 8px 0; min-width: 0; }
 fieldset.tokscopes legend { margin-bottom: 4px; font-weight: 600; white-space: normal; }
+.tksession { margin: 8px 0 4px; }
+.tksession .small-print { margin: 4px 0 0; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
