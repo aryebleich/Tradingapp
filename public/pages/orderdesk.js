@@ -57,6 +57,11 @@ export function costBox(c, side) {
 }
 // The review step (UX-02 trust): the costs and fees, and the price with its source and time, shown
 // before "Place order", not only in the ticket above it.
+// "Prices: <source> · <freshness> · as of <time>" under a positions table (priceInfo from GET /api/account).
+export function priceLine(pi) {
+  if (!pi) return '';
+  return `<p class="mu small-print pos-src">Prices: ${pi.source ? `${esc(pi.source)} · ` : ''}${esc(pi.label)} · as of ${new Date(pi.at || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>`;
+}
 export function reviewCosts(d, side) {
   if (!d?.costs) return '<p class="mu small-print rv-src">Costs could not be estimated yet. Commission and fees are shown in the ticket once there is a price.</p>';
   const at = new Date(d.at || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });

@@ -8,7 +8,8 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - The order review on Home's ticket and on the Trade page now shows the costs and fees (order value, commission, SEC + FINRA fees on sales, spread, slippage, estimated total) and the price with its source and time, next to "Place order" (`reviewCosts` in public/pages/orderdesk.js). Home's ticket used the browser's plain confirm; it now uses the review dialog with the mode (Paper / Test money / Live) and the real-money warning.
 - The quote kept for the review must match the symbol being ordered, or the dialog says costs could not be estimated.
-- Tests: test/price-info.test.js (costs, escaping, both tickets). npm test green, clean check, mobile e2e flows PASS.
+- The Positions page shows the same "Prices: source · freshness · as of" line as Home (`priceLine` in orderdesk.js, shared).
+- Tests: test/price-info.test.js (costs, escaping, both tickets, the price line). npm test green, clean check, mobile e2e flows PASS.
 
 ## 2026-12-03 · Claude · UX-02 (dashboard: paper/live label, price source)
 

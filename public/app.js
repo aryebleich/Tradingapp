@@ -1632,7 +1632,7 @@ routes.dashboard = async (view, q) => {
   <div class="dash-main">
     <div class="dash-col">
       <div class="card dash-positions"><div class="dash-ch"><h2>Positions <span class="pill count" aria-label="${src.positions.length} open positions">${src.positions.length}</span></h2><a href="#/positions">All positions →</a></div><div id="posBox">${positionsTable(src.positions, n.equity, sort)}</div>
-        ${src.positions.length && src.priceInfo ? `<p class="mu small-print pos-src">Prices: ${src.priceInfo.source ? `${esc(src.priceInfo.source)} · ` : ''}${esc(src.priceInfo.label)} · as of ${new Date(src.priceInfo.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</p>` : ''}
+        ${src.positions.length ? OD.priceLine(src.priceInfo) : ''}
         ${src.paper && src.positions.length && !localStorage.getItem('qp_seen_strategies') ? '<p class="empty dash-next"><b>Next step: try a ready-made strategy</b><a href="#/strategies">Open the strategy library</a></p>' : ''}</div>
       <div class="card dash-orders"><div class="dash-ch"><h2>Recent orders</h2><a href="#/orders">All orders →</a></div><div class="tablewrap" id="orders"><div class="skel" role="status" aria-label="Loading"><div></div><div></div><div></div><div class="w60"></div></div></div></div>
     </div>

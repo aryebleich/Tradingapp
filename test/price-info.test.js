@@ -15,7 +15,7 @@ test('a brokerage account is valued by the brokerage; paper by the first data so
 
 test('Home shows the source and time under the positions, and the header calls only real money "Live"', () => {
   const app = fs.readFileSync('public/app.js', 'utf8');
-  assert.match(app, /class="mu small-print pos-src">Prices: /);
+  assert.match(app, /OD\.priceLine\(src\.priceInfo\)/); assert.match(fs.readFileSync('public/pages/trading.js', 'utf8'), /OD\.priceLine\(ac\?\.priceInfo\)/);
   assert.match(app, /real \? 'Live' : broker \? 'Test<span class="long"> money<\/span>' : 'Paper'/);
   assert.match(fs.readFileSync('server.js', 'utf8'), /priceInfo: priceInfo\(a\)/);
 });
@@ -29,4 +29,12 @@ test('the order review shows the costs, fees and the price with its source and t
   const app = fs.readFileSync('public/app.js', 'utf8'), tr = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.doesNotMatch(app, /Place this order\?/, 'the dashboard ticket uses the review dialog, not the browser confirm');
   assert.match(app, /html: OD\.reviewCosts\(/); assert.match(tr, /OD\.reviewCosts\(st\.desk, st\.side\)/);
+});
+
+test('the price line names the source, its freshness and the time, escaped', async () => {
+  const OD = await import('../public/pages/orderdesk.js');
+  const h = OD.priceLine({ source: 'Alpaca', label: 'Valued by your brokerage', at: Date.now() });
+  assert.match(h, /Prices: Alpaca · Valued by your brokerage · as of /);
+  assert.equal(OD.priceLine(null), '');
+  assert.ok(!OD.priceLine({ source: '<b>', label: 'x' }).includes('<b>'));
 });

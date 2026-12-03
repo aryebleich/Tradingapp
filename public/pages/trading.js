@@ -739,7 +739,7 @@ async function positions(view) {
     ${longs >= 2 ? '<button class="small" id="eqPos" title="Put the same dollar amount in every holding of this account">Equalize positions</button>' : ''}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}</div></div>
   <div id="eqPosBox"></div>
   ${PB.totalBox(H, t, { bp: ac?.buyingPower ?? null })}
-  <div class="card" id="posList"></div>
+  <div class="card" id="posList"></div>${ps.length ? OD.priceLine(ac?.priceInfo) : ''}
   <div class="card" id="posHist"><h2 style="margin:0">Value over time</h2><p class="mu" style="margin-bottom:0">Loading…</p></div>`;
   // Crypto positions are reported as BTCUSD; the price stream uses BTC/USD.
   const streamSym = p => (p.assetClass === 'crypto' && !p.symbol.includes('/') ? p.symbol.replace(/(USDT|USDC|USD|BTC)$/, '/$1') : p.symbol);
