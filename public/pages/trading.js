@@ -576,7 +576,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         <label>Order type<select name="type">${typesFor.map(([v, n]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div id="tkGuide">${kind === 'option' ? '' : OD.guide(t, st.side, lastPx())}</div><div id="tkHold"></div>
         ${dollars ? `<div class="chips" style="margin-top:8px"><button type="button" data-m="qty" class="${st.mode === 'qty' ? 'on' : ''}">${kind === 'crypto' ? 'Quantity' : 'Shares'}</button><button type="button" data-m="notional" class="${st.mode === 'notional' ? 'on' : ''}">Dollars</button></div>` : ''}
-        ${st.mode === 'notional' ? `<label>Amount (USD)${OD.amountField('min="1" step="0.01" required')}</label>${OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>` : `<label>${kind === 'option' ? 'Contracts' : kind === 'crypto' ? 'Quantity' : 'Shares'}<input name="qty" type="number" min="0" step="${kind === 'option' ? '1' : 'any'}" value="${+q.get('qty') > 0 ? +q.get('qty') : ''}" required></label>`}
+        ${st.mode === 'notional' ? `<label>Amount (USD)${OD.amountField('min="1" step="0.01" required')}</label>${OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>` : `<label>${kind === 'option' ? 'Contracts' : kind === 'crypto' ? 'Quantity' : 'Shares'}${kind === 'option' ? `<input name="qty" type="number" min="0" step="1" value="${+q.get('qty') > 0 ? +q.get('qty') : ''}" required>` : OD.qtyField('min="0" step="any" required', +q.get('qty') > 0 ? +q.get('qty') : '')}</label>${kind === 'option' ? '' : OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>`}
         ${needLimit ? '<label>Limit price<input name="limit_price" type="number" step="any" min="0" required></label>' : ''}
         ${needStop ? '<label>Stop price<input name="stop_price" type="number" step="any" min="0" required></label>' : ''}
         ${t === 'trailing_stop' ? '<div class="row"><label>Trail %<input name="trail_percent" type="number" step="any" min="0"></label><label>or Trail $<input name="trail_price" type="number" step="any" min="0"></label></div>' : ''}
@@ -595,6 +595,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         ${kind === 'stock' ? whenHtml({ locked: !H.paid() ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
         ${st.side === 'buy' && kind === 'stock' ? '<div id="tkCard" class="qcard"></div>' : ''}
         <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button><div class="err" id="tkErr"></div>
+        ${OD.toolsStrip(symbol)}
       </form>`;
     const f = H.$('#tk', box);
     // Buying a stock: the company card above the review button (loads on its own, never holds up the order).
@@ -622,9 +623,12 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       H.$('#tkBear', box).innerHTML = st.side === 'sell' && kind === 'stock' && !(d.holding?.qty > 0) ? OD.bearishAlternatives(symbol) : '';
       const all = H.$('#sellAll', box); if (all) all.onclick = () => { st.mode = 'qty'; if (f.qty) { f.qty.value = d.holding.available ?? d.holding.qty; est(); desk(); } };
     };
-    f.oninput = e => { est(); clearTimeout(dt); dt = setTimeout(desk, 350); if (e?.target?.name === 'notional' && H.$('#tkMaxNote', box)) H.$('#tkMaxNote', box).textContent = ''; }; est(); desk();
+    f.oninput = e => { est(); clearTimeout(dt); dt = setTimeout(desk, 350); if (/^(notional|qty)$/.test(e?.target?.name || '') && H.$('#tkMaxNote', box)) H.$('#tkMaxNote', box).textContent = ''; }; est(); desk();
     OD.wireMax(box, { api: H.api, account: () => H.state?.account || 'alpaca', side: () => st.side, hold: () => st.hold, price: lastPx, note: H.$('#tkMaxNote', box),
-      onFill: v => { f.notional.value = v.toFixed(2); est(); clearTimeout(dt); dt = setTimeout(desk, 350); } });
+      onFill: v => {
+        if (f.notional) f.notional.value = v.toFixed(2);
+        else if (f.qty) { const n = OD.maxShares(v, +st.desk?.price || lastPx(), { side: st.side, hold: st.hold, fractional: kind === 'crypto' || (kind === 'stock' && st.type === 'market' && st.cls === 'simple') }); if (n > 0) f.qty.value = n; }
+        est(); clearTimeout(dt); dt = setTimeout(desk, 350); } });
     // When: now, or scheduled through the Scheduled trades engine (market and limit orders).
     const account = H.state?.account || 'alpaca';
     const sched = kind === 'stock' ? wireWhen(box, { api: H.api, order: () => ({ account, symbol, side: st.side, qty: +f.qty?.value || undefined, notional: +f.notional?.value || undefined, orderType: st.type, limitPrice: +f.limit_price?.value || undefined }) }) : null;

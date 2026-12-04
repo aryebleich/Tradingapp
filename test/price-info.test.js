@@ -92,13 +92,17 @@ test('the practice account labels what really priced its holdings, never a sampl
   assert.equal(B.priceInfo('paper', true, []).at > 0, true);
 });
 
-test('Home ticket: the trade tools strip; the side panel puts the trading pages in one section', async () => {
+test('Home and both Trade tickets carry the trade tools strip and Max (shares too); the side panel stays flat', async () => {
   const OD = await import('../public/pages/orderdesk.js');
   const s = OD.toolsStrip('AAPL');
   for (const h of ['#/active', '#/chart?symbol=AAPL', '#/options?symbol=AAPL', '#/tradetools', '#/schedule']) assert.ok(s.includes(`href="${h}"`), h);
   assert.match(s, /data-base="#\/chart\?symbol="/);
-  const app = fs.readFileSync('public/app.js', 'utf8');
+  assert.match(OD.qtyField(), /name="qty"[^>]*>.*data-max/);
+  assert.equal(OD.maxShares(995, 100), 9); assert.equal(OD.maxShares(995, 100, { fractional: true }), 9.95);
+  assert.equal(OD.maxShares(500, 0), 0); assert.equal(OD.maxShares(0, 1, { side: 'sell', hold: { qty: 3, available: 2 } }), 2);
+  const app = fs.readFileSync('public/app.js', 'utf8'), tr = fs.readFileSync('public/pages/trading.js', 'utf8'), sp = fs.readFileSync('public/pages/simple.js', 'utf8');
   assert.ok(app.includes("ticketHtml(a, 'SPY', { tools: true })"));
-  assert.ok(app.includes("TRADE_KEYS = ['trade', 'positions', 'orders', 'watchlists', 'markets']"));
-  assert.ok(app.includes('<div class="navhead">Trade</div>'));
+  assert.ok(sp.includes('H.ticketHtml(a, symbol, { tools: true })'));
+  assert.match(tr, /OD\.toolsStrip\(symbol\)/); assert.match(tr, /OD\.qtyField\(/); assert.match(tr, /OD\.maxShares\(/);
+  assert.ok(!app.includes('class="navhead"'), 'the side panel is the plain list again (owner request)');
 });

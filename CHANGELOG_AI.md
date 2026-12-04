@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · UX-02 (Trade page: Max and the trade tools; side panel back to normal)
+
+- The owner asked for the side panel as it was, and for the new trade features on the Trade page itself (#/trade). The side panel is the plain list again: the sections from 689a91d are gone.
+- The full Trade ticket (Alpaca accounts) has **Max** in the Shares box as well as the Dollars box, plus the 25/50/75% chips. Buying: Max turns the buying power (less 0.5%) into shares at the desk's current price: whole shares, or fractions on simple market orders. Selling: everything you hold. The margin note shows when the amount goes above your cash. Options tickets have no Max (a contract is 100 shares).
+- Both Trade pages (Alpaca and practice or other brokerages) end the ticket with the Trade tools row (Active desk, Chart, Options, Short, Planning, Scheduled, Alerts), as on Home.
+- Checks: npm test, the clean check, and the page gate (the only changes are the new chips, re-baselined). The browser check against the mock Alpaca account: Max filled 605.58 shares ≈ $199,000 of $200,000 buying power, with the margin note, and no page errors.
+
 ## 2026-12-04 · Claude · UX-02 (side panel in sections; Home ticket trade tools)
 
 - The side panel is now in sections. Home comes first, then a **Trade** section: Trade, Positions, Orders, Watchlists and Market overview, with the Trade tools group folded under them. After that come Explore (the other groups), Owner (Admin, shown only to admins) and Membership (How to earn, Plans & billing). No page was removed; only the order and the headings changed.

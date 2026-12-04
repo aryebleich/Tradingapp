@@ -13,7 +13,7 @@ export async function trade(view, q, H) {
   const held = a.positions.find(p => p.symbol === symbol);
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Trade ${badge(a)}</h1><span class="mu">${H.esc(await acctName(H))}</span></div>
   <div class="grid">
-    ${H.ticketHtml(a, symbol)}
+    ${H.ticketHtml(a, symbol, { tools: true })}
     <div>
       <div class="card"><h2>This account</h2><div class="stats acctstats"><div class="stat"><span>Cash</span><b>${H.money(a.cash)}</b></div><div class="stat"><span>Buying power</span><b>${H.money(a.buyingPower ?? a.cash)}</b></div><div class="stat"><span>Value</span><b>${H.money(a.equity)}</b></div></div>
         ${held ? `<p class="mu" style="margin-bottom:0">You hold <b>${Number.isInteger(+held.qty) ? (+held.qty).toLocaleString('en-US') : H.num(held.qty, 4)}</b> <span data-no-tr>${H.esc(symbol)}</span>, worth ${H.money(held.value)}.</p>` : ''}</div>

@@ -61,6 +61,18 @@ export function costBox(c, side) {
 export function amountField(attrs = 'step="0.01" min="0"', id = '') {
   return `<span class="amtfield"><span class="amtcur" aria-hidden="true">$</span><input name="notional" type="number" inputmode="decimal" ${attrs}${id ? ` id="${id}"` : ''} placeholder="0.00"><button type="button" class="amtmax" data-max aria-label="Max: fill in your buying power (all you can sell when selling)">Max</button></span>`;
 }
+// The shares box with the same Max button: Max fills in the whole shares the max buys (all you hold when selling).
+export function qtyField(attrs = 'min="0" step="any"', value = '') {
+  return `<span class="amtfield amtqty"><input name="qty" type="number" inputmode="decimal" ${attrs} value="${esc(String(value))}" placeholder="0"><button type="button" class="amtmax" data-max aria-label="Max: the most shares your buying power buys (all you hold when selling)">Max</button></span>`;
+}
+// Dollars from Max turned into shares: whole shares when buying (fractions only when the order allows them),
+// every share held when selling.
+export function maxShares(dollars, price, { side = 'buy', hold, fractional = false } = {}) {
+  if (side === 'sell') { const q = +(hold?.available ?? hold?.qty); return q > 0 ? q : 0; }
+  if (!(dollars > 0) || !(price > 0)) return 0;
+  const q = dollars / price;
+  return fractional ? Math.floor(q * 1e4) / 1e4 : Math.floor(q);
+}
 // What Max fills in. Buying: the account's cash only (never margin), less 0.5% kept back for the price
 // moving and fees between now and the fill. Selling: everything the account can sell, at the last price.
 export const MAX_BUFFER = 0.005;

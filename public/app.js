@@ -834,18 +834,8 @@ async function render(opts) {
     render.navKey = navKey;
     const link = ([k, t]) => k == null ? `<div class="navsub">${esc(t)}</div>` : `<a href="#/${k}" class="${k === entry ? 'on' : ''}">${icon(k)}${t}</a>`;
     const core = [...CORE.filter(([k]) => k !== 'start' || ((!START || route === 'start') && helpOn())), ...(TOOL_KEYS.some(k => EXTRAS[k]) ? [['extras', 'My tools']] : [])];
-    // The menu in sections (UX-02): Home; Trade (the trading pages, then the trade tools folded under
-    // them); the other areas; the owner's Admin lower down; plans and earning at the bottom.
-    const grp = ([g, items]) => { const list = items.filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
-      return `<button type="button" class="grp sec" data-g="${esc(g)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="gname">${g}</span><span class="gcount" aria-hidden="true">${list.filter(([k]) => k != null).length}</span></button><div class="grpbody" ${open ? '' : 'hidden'}>${list.map(link).join('')}</div>`; };
-    const TRADE_KEYS = ['trade', 'positions', 'orders', 'watchlists', 'markets'], ACCT_KEYS = ['earn', 'funding'];
-    const top = core.filter(([k]) => !TRADE_KEYS.includes(k) && !ACCT_KEYS.includes(k)), tradeLinks = core.filter(([k]) => TRADE_KEYS.includes(k)), acctLinks = core.filter(([k]) => ACCT_KEYS.includes(k));
-    const tools = groups.find(([g]) => g === 'Trade tools'), admin = groups.filter(([g]) => /^Admin/.test(g)), rest = groups.filter(g => g !== tools && !admin.includes(g));
-    $('#nav').innerHTML = `<div class="navcore">${top.map(link).join('')}</div>`
-      + `<div class="navsec" aria-label="Trade"><div class="navhead">Trade</div>${tradeLinks.map(link).join('')}${tools ? grp(tools) : ''}</div>`
-      + `<div class="navsec navmore"><div class="navhead">Explore</div>${rest.map(grp).join('')}</div>`
-      + (admin.length ? `<div class="navsec navadmin"><div class="navhead">Owner</div>${admin.map(grp).join('')}</div>` : '')
-      + `<div class="navsec navacct"><div class="navhead">Membership</div>${acctLinks.map(link).join('')}</div>`
+    $('#nav').innerHTML = `<div class="navcore">${core.map(link).join('')}</div>` + groups.map(([g, items]) => { const list = items.filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
+      return `<button type="button" class="grp sec" data-g="${esc(g)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="gname">${g}</span><span class="gcount" aria-hidden="true">${list.filter(([k]) => k != null).length}</span></button><div class="grpbody" ${open ? '' : 'hidden'}>${list.map(link).join('')}</div>`; }).join('')
       + (isPaid(ME) ? '' : `<a href="#/funding" class="upsell">${icon('star')}${ME.trialUsed ? 'Upgrade to Pro' : 'Try Pro free for 14 days'}</a>`)
       + `<div class="grp">${esc(ME.email)}</div><a href="#" id="navLogout">${icon('account')}Sign out</a>`
       // No legal links or disclaimer here: the page <footer> in app.html is the only copy (D-FOOT-1).
