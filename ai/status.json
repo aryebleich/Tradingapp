@@ -7,8 +7,8 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-04 01:25",
-      "lastSha": "f2e832c",
+      "updated": "2026-12-04 02:07",
+      "lastSha": "e7ea7ef",
       "next": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live",
       "reset": null
     },
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-04 01:25",
+        "updated": "2026-12-04 02:07",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-04 02:07 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "e7ea7ef",
+      "changed": "Live-UI effects (public/fx.js): beam on the AI input, tickets, Place order and the landing CTA; price flash on real changes; ticker tape with live dot; count-up KPIs; skeletons; watchlist sparklines; top-right toasts; go-to in Ctrl+K; Calm mode now opt-in",
+      "checks": "npm test 774 pass; clean check; e2e 444 checks pass; page gate (tape figures re-baselined, 2px phone overflow fixed); mock-Alpaca browser check",
+      "blockers": "none",
+      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
+    },
+    {
       "at": "2026-12-04 01:25 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "npm test 760/760, clean check, gate PASS on app/dashboard, app/trade, app/positions, npm audit 0",
       "blockers": "none",
       "next_action": "app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home."
-    },
-    {
-      "at": "2026-12-03 18:13 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "f0f568e",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
     }
   ]
 }
