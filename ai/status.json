@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-04 13:47",
-      "lastSha": "4fc99e9",
-      "next": "LADDER-01: a price ladder (top of book for stocks, depth for crypto) with click-to-trade on paper first",
+      "task": "UX-02",
+      "state": "active",
+      "updated": "2026-12-04 18:38",
+      "lastSha": null,
+      "next": "Working on UX-02 in GitHub Actions.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "UX-02",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-04 09:43",
+        "claimedBy": "Claude",
+        "updated": "2026-12-04 18:38",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "DEV-CYD",
         "state": "ready",
