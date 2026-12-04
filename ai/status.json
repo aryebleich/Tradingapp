@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "updated": "2026-12-03 18:13",
-      "lastSha": "f0f568e",
-      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
+      "task": "UX-02",
+      "state": "active",
+      "updated": "2026-12-04 09:42",
+      "lastSha": "e8bf345",
+      "next": "Working on UX-02 in GitHub Actions (run 47309015331).",
       "reset": null
     },
     {
@@ -38,8 +38,8 @@
         "state": "active",
         "priority": 2,
         "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-04 02:07",
+        "claimedBy": "Codex",
+        "updated": "2026-12-04 09:42",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
