@@ -4,11 +4,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const src = fs.readFileSync(new URL('../src/db.js', import.meta.url), 'utf8');
+const src = fs.readFileSync(new URL('../src/core/db.js', import.meta.url), 'utf8');
 const WANT = [...src.matchAll(/CREATE INDEX IF NOT EXISTS (ix_\w+) ON (\w+)/g)].map(m => [m[1], m[2]]);
 
 test('every new index exists after the migrations', async () => {
-  const { db, ready } = await import('../src/db.js'); await ready;
+  const { db, ready } = await import('../src/core/db.js'); await ready;
   assert.ok(WANT.length >= 90, String(WANT.length));
   const have = new Set((await db.execute("SELECT name FROM sqlite_master WHERE type = 'index'")).rows.map(r => r.name));
   const missing = WANT.filter(([n]) => !have.has(n)).map(([n]) => n);
@@ -16,7 +16,7 @@ test('every new index exists after the migrations', async () => {
 });
 
 test('the hot queries use an index (no full table scan)', async () => {
-  const { db, ready } = await import('../src/db.js'); await ready;
+  const { db, ready } = await import('../src/core/db.js'); await ready;
   const plan = async sql => (await db.execute({ sql: 'EXPLAIN QUERY PLAN ' + sql, args: Array((sql.match(/\?/g) || []).length).fill(1) })).rows.map(r => String(r.detail ?? r[3])).join(' | ');
   for (const sql of [
     'SELECT * FROM sessions WHERE token_hash = ?',

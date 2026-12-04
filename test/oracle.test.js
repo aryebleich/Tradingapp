@@ -14,7 +14,7 @@ const root = new URL('..', import.meta.url).pathname;
 const hasSqlite = spawnSync('sqlite3', ['-version']).status === 0;
 
 test('PERSISTENT_DISK=1: a database file on a lasting disk passes the start-up check on a hosted server', () => {
-  const probe = env => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', "const D = await import('./src/db.js'); console.log(JSON.stringify({ lasting: D.persistentDb, needs: D.needsHostedDb(), kind: D.dbKind() })); process.exit(0)"],
+  const probe = env => JSON.parse(execFileSync(process.execPath, ['--input-type=module', '-e', "const D = await import('./src/core/db.js'); console.log(JSON.stringify({ lasting: D.persistentDb, needs: D.needsHostedDb(), kind: D.dbKind() })); process.exit(0)"],
     { cwd: root, env: { ...process.env, DATABASE_URL: '', DB_FILE: path.join(tmp, 'probe.db'), REQUIRE_HOSTED_DB: '1', ...env }, encoding: 'utf8' }).trim().split('\n').pop());
   assert.deepEqual(probe({ PERSISTENT_DISK: '1' }), { lasting: true, needs: false, kind: 'file' });
   const without = probe({ PERSISTENT_DISK: '' });
@@ -28,7 +28,7 @@ test('an online backup (VACUUM INTO) has the same rows, and restore.sh puts it b
   await c.execute('CREATE TABLE fills (id INTEGER PRIMARY KEY, user_id INT, qty REAL)');
   for (let i = 0; i < 50; i++) await c.execute({ sql: 'INSERT INTO users (email) VALUES (?)', args: [`u${i}@example.com`] });
   for (let i = 0; i < 120; i++) await c.execute({ sql: 'INSERT INTO fills (user_id, qty) VALUES (?, ?)', args: [i % 50, i] });
-  const B = await import('../src/backup.js');
+  const B = await import('../src/admin/backup.js');
   const b = await B.backupNow({ client: c, file: live, t: new Date('2026-11-23T05:00:00Z') });
   assert.equal(b.ok, true); assert.deepEqual(b.counts, { fills: 120, users: 50 });
   await c.execute("INSERT INTO users (email) VALUES ('after@example.com')"); // written after the backup
@@ -50,7 +50,7 @@ test('an online backup (VACUUM INTO) has the same rows, and restore.sh puts it b
 });
 
 test('backups: retention keeps 48 hourly and 30 daily; the off-site copy decrypts only with the key', async () => {
-  const B = await import('../src/backup.js'), dir = path.join(tmp, 'ret');
+  const B = await import('../src/admin/backup.js'), dir = path.join(tmp, 'ret');
   fs.mkdirSync(dir);
   for (let i = 0; i < 60; i++) { const f = path.join(dir, `hourly-202611${String(1 + (i % 28)).padStart(2, '0')}T${String(i % 24).padStart(2, '0')}x${i}.db`); fs.writeFileSync(f, ''); fs.utimesSync(f, i, i); }
   for (let i = 0; i < 35; i++) { const f = path.join(dir, `daily-2026${String(1 + Math.floor(i / 28)).padStart(2, '0')}${String(1 + (i % 28)).padStart(2, '0')}T00.db`); fs.writeFileSync(f, ''); fs.utimesSync(f, i, i); }
@@ -68,7 +68,7 @@ test('fresh-db starts every id counter at 10,000,000 (the merge is in test/merge
   const live = path.join(dir, 'live.db');
   const fresh = JSON.parse(execFileSync(process.execPath, ['scripts/fresh-db.mjs', live], { cwd: root, env, encoding: 'utf8' }).trim().split('\n').pop());
   assert.equal(fresh.ok, true); assert.ok(fresh.converted > 50, String(fresh.converted));
-  const add = "const D = await import('./src/db.js'); await D.ready; const r = await D.run(\"INSERT INTO users (email, pass_hash, created_at) VALUES ('new@example.com', 'x', 1)\"); console.log(Number(r.lastInsertRowid)); process.exit(0)";
+  const add = "const D = await import('./src/core/db.js'); await D.ready; const r = await D.run(\"INSERT INTO users (email, pass_hash, created_at) VALUES ('new@example.com', 'x', 1)\"); console.log(Number(r.lastInsertRowid)); process.exit(0)";
   assert.equal(+execFileSync(process.execPath, ['--input-type=module', '-e', add], { cwd: root, env: { ...env, DB_FILE: live }, encoding: 'utf8' }).trim().split('\n').pop(), 10_000_001);
 });
 
@@ -89,7 +89,7 @@ function client() {
 }
 
 test('/healthz answers without a database query', async () => {
-  const D = await import('../src/db.js'); process.env.DB_READ_STATS = '1';
+  const D = await import('../src/core/db.js'); process.env.DB_READ_STATS = '1';
   await fetch(base + '/healthz'); D.resetDbStats(); // the first request of a process may refresh the site settings (shared middleware)
   const r = await fetch(base + '/healthz'); const b = await r.json();
   assert.equal(r.status, 200); assert.equal(b.ok, true); assert.ok('database' in b);
@@ -97,25 +97,27 @@ test('/healthz answers without a database query', async () => {
   delete process.env.DB_READ_STATS;
 });
 
-test('maintenance mode refuses new orders (market and paper limit) and pauses the jobs', async () => {
+// Owner, 2026-12-03: never pause trading because of development or server work. The switch is still there (and still
+// needs the cron secret), but orders and the jobs carry on while it is on.
+test('maintenance mode never pauses trading: orders and the jobs carry on while the switch is on', async () => {
   const u = client(); await u('/api/auth/register', { email: 'maint-user@example.com', password: 'Str0ngPassword' });
   const on = await fetch(base + '/internal/maintenance', { method: 'POST', headers: { authorization: 'Bearer cron-test-secret', 'content-type': 'application/json' }, body: JSON.stringify({ on: true, reason: 'test move' }) });
   assert.equal((await on.json()).on, true);
   assert.equal((await fetch(base + '/internal/maintenance', { method: 'POST', headers: { authorization: 'Bearer wrong' } })).status, 401);
   const o = await u('/api/orders', { account: 'paper', symbol: 'SPY', side: 'buy', qty: 1, type: 'market' });
-  assert.equal(o.status, 503, o.text); assert.match(o.body.error, /maintenance/i); assert.equal(o.headers.get('x-maintenance'), '1');
+  assert.notEqual(o.status, 503, o.text); assert.doesNotMatch(String(o.body?.error || ''), /maintenance/i);
   const l = await u('/api/orders', { account: 'paper', symbol: 'SPY', side: 'buy', qty: 1, type: 'limit', limit_price: 1 });
-  assert.equal(l.status, 503, l.text);
-  const S = await import('../src/scheduler.js');
-  assert.deepEqual(await S.runDueJobs(Date.now()), { paused: 'maintenance' });
-  const M = await import('../src/maintenance.js'); await M.setMaintenance(false);
-  assert.notDeepEqual(await S.runDueJobs(Date.now()), { paused: 'maintenance' });
-  const after = await u('/api/orders', { account: 'paper', symbol: 'SPY', side: 'buy', qty: 1, type: 'market' });
-  assert.notEqual(after.status, 503);
+  assert.notEqual(l.status, 503, l.text);
+  const S = await import('../src/core/scheduler.js');
+  assert.notDeepEqual(await S.runDueJobs(Date.now()), { paused: 'maintenance' }, 'the jobs keep running');
+  const M = await import('../src/admin/maintenance.js'); await M.setMaintenance(false);
+  const app = (await import('node:fs')).readFileSync('public/app.js', 'utf8');
+  assert.match(app, /maintenanceBanner\(false\); \/\/ never shown/, 'no "under maintenance" banner on the pages');
+  assert.doesNotMatch(app + (await import('node:fs')).readFileSync('src/admin/maintenance.js', 'utf8'), /trading is paused/);
 });
 
 test('STANDBY=1 means no jobs, whatever the hosting settings say', async () => {
-  const H = await import('../src/hosting.js');
+  const H = await import('../src/admin/hosting.js');
   const r = await fetch(base + '/internal/standby', { method: 'POST', headers: { authorization: 'Bearer cron-test-secret', 'content-type': 'application/json' }, body: JSON.stringify({ on: true }) });
   assert.equal((await r.json()).standby, true); assert.equal(H.isActiveHost(), false);
   await fetch(base + '/internal/standby', { method: 'POST', headers: { authorization: 'Bearer cron-test-secret', 'content-type': 'application/json' }, body: JSON.stringify({ on: false }) });
@@ -145,14 +147,14 @@ test('Admin → Database and Keys: admin only, a fresh password first, never a k
   assert.equal((await boss('/api/admin/server/restore', { name: 'nope.db', typed: 'RESTORE' })).status, 404);
   const m = await boss('/api/admin/server/maintenance', { on: true, reason: 'admin test' }); assert.equal(m.body.on, true);
   await boss('/api/admin/server/maintenance', { on: false });
-  const { all } = await import('../src/db.js');
+  const { all } = await import('../src/core/db.js');
   const acts = (await all("SELECT event AS action FROM audit_log WHERE event IN ('admin_server_unlock', 'maintenance_on', 'maintenance_off')")).map(r => r.action);
   for (const a of ['admin_server_unlock', 'maintenance_on', 'maintenance_off']) assert.ok(acts.includes(a), a);
   delete process.env.STRIPE_SECRET_KEY;
 });
 
 test('keyReport: names only, and a missing required key is a warning', async () => {
-  const { keyReport } = await import('../src/server-admin.js');
+  const { keyReport } = await import('../src/admin/server-admin.js');
   const r = keyReport({ DB_FILE: '/app/data/quantpocket.db', PERSISTENT_DISK: '1', HOST_ID: 'oracle', PUBLIC_URL: 'https://x.example', CRON_SECRET: 'abc' });
   assert.deepEqual(r.missingRequired, ['ENCRYPTION_KEY']);
   assert.ok(r.warnings.some(w => w.key === 'OCI_BACKUP_PAR_URL' && w.level === 'warn'));

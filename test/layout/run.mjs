@@ -33,6 +33,7 @@ if (!B) {
     SEC_DATA_URL: 'http://127.0.0.1:9', SEC_WWW_URL: 'http://127.0.0.1:9',
     // No keys from the machine that runs the gate (a GITHUB_TOKEN in a developer's shell showed the AI team form locally only).
     GITHUB_TOKEN: '', GH_TOKEN: '',
+    GATE_FIXED_DAY: process.env.LAYOUT_FIXED_DAY || '2026-11-16T16:00:00Z', // the futures calendar uses the browser's fixed day (FIXED_DAY) too
     BROKER_API_KEY: 'BKEY', BROKER_API_SECRET: 'BSECRET', BROKER_BASE_URL: mock.url, ALPACA_TRADING_URL: mock.url, ALPACA_DATA_URL: mock.url,
     ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET', ALPACA_STREAM_URL: 'ws://127.0.0.1:1' } });
   server.stderr.on('data', () => {});

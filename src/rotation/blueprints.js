@@ -8,7 +8,7 @@
 // leveraged ETFs. When every slot has a ticker the design is turned into concrete rules that the
 // engine runs exactly like any other strategy.
 import { TEMPLATES } from './templates.js';
-import { validSymbol } from '../brokers.js';
+import { validSymbol } from '../trading/brokers.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 

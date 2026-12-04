@@ -3,8 +3,8 @@
 // the AI explainers can be switched off at once with the kill switches below (Admin, or AI_TOOLS_KILL).
 // /api/admin/tools/* : the AI kill switches and the compliance log (admins only, via the /admin guard).
 import express from 'express';
-import { requireUser, rateLimit } from '../auth.js';
-import { count } from '../analytics.js';
+import { requireUser, rateLimit } from '../core/auth.js';
+import { count } from '../admin/analytics.js';
 import * as M from './math.js';
 import * as G from './aiguard.js';
 
@@ -36,7 +36,7 @@ toolsRouter.post('/rr', ...tool('rr', async (req, res) => {
   if (b.symbol) {
     const sym = String(b.symbol).toUpperCase();
     if (!/^[A-Z][A-Z0-9.]{0,9}(\/USD)?$/.test(sym)) throw Object.assign(new Error('Unknown symbol'), { status: 400, field: 'symbol' });
-    const { dailyBars } = await import('../scripts.js');
+    const { dailyBars } = await import('../trading/scripts.js');
     const bars = (await dailyBars(sym, 60, req.user.id).catch(() => [])) || [];
     const a = M.atr(bars, 14);
     if (a) atr = { symbol: sym, atr: Math.round(a * 1e4) / 1e4, asOf: bars.at(-1)?.t || null, stop: M.atrStop({ entry: b.entry, atrValue: a, multiple: b.atrMultiple ?? 2, side: r.side }), data: await dataLabel() };
@@ -56,7 +56,7 @@ toolsRouter.get('/heatmap', ...tool('heatmap', async (req, res) => {
 // ---------- AI explainers ----------
 const SYSTEM = 'You explain financial data in plain language for a general audience. You never recommend, suggest or rank trades or securities, never say what to buy, sell or hold, never predict prices or returns, and never promise results. Use only the facts given; if something is not in the facts, say you do not know. Reply as JSON: {"explanation": string (at most 120 words), "keyPoints": [up to 4 short strings]}.';
 async function aiExplain(facts, question, { mayUseAccount = true } = {}) {
-  const L = await import('../llm.js');
+  const L = await import('../ai/llm.js');
   if (!L.llmEnabled() || !mayUseAccount) return null;
   const out = await L.jsonCall({ system: SYSTEM, user: `Facts (JSON): ${JSON.stringify(facts)}\nQuestion: ${String(question || 'Explain these figures.').slice(0, 500)}` });
   return out?.explanation ? { text: String(out.explanation).slice(0, 1500), keyPoints: (Array.isArray(out.keyPoints) ? out.keyPoints : []).map(String).slice(0, 4), model: L.llmInfo()?.model } : null;
@@ -64,7 +64,7 @@ async function aiExplain(facts, question, { mayUseAccount = true } = {}) {
 toolsRouter.post('/ai/portfolio', ...tool('portfolio', async (req, res) => {
   const c = M.concentration(req.body?.holdings);
   const facts = { holdings: c.count, largest: c.largest, top3Pct: c.top3, top5Pct: c.top5, hhi: c.hhi, effectiveHoldings: c.effectiveN, sectors: c.sectors.slice(0, 6) };
-  const { mayShareAccount } = await import('../aiaccess.js'), L = await import('../llm.js');
+  const { mayShareAccount } = await import('../ai/aiaccess.js'), L = await import('../ai/llm.js');
   const allowed = mayShareAccount(L.provider?.()); // Admin → AI & privacy: account figures reach an AI only if allowed
   const r = await G.runGuarded({
     tool: 'portfolio', userId: req.user.id, question: req.body?.question || '', facts, count,
@@ -88,7 +88,7 @@ toolsRouter.post('/ai/indicator', ...tool('indicator', async (req, res) => {
   const sym = String(req.body?.symbol || '').toUpperCase(), ind = String(req.body?.indicator || 'rsi').toLowerCase();
   if (!/^[A-Z][A-Z0-9.]{0,9}(\/USD)?$/.test(sym)) throw Object.assign(new Error('Enter a ticker symbol, like AAPL'), { status: 400, field: 'symbol' });
   if (!INDICATORS[ind]) throw Object.assign(new Error('Choose RSI, MACD, moving averages or Bollinger bands'), { status: 400, field: 'indicator' });
-  const { dailyBars } = await import('../scripts.js'), T = await import('../ta.js');
+  const { dailyBars } = await import('../trading/scripts.js'), T = await import('../market/ta.js');
   const bars = (await dailyBars(sym, 400, req.user.id).catch(() => [])) || [];
   if (bars.length < 30) throw Object.assign(new Error('Not enough price history for this symbol.'), { status: 404, code: 'no_history' });
   const c = bars.map(b => b.c), r2 = x => (x == null ? null : Math.round(x * 100) / 100), lastOf = a => a[a.length - 1];
@@ -97,7 +97,7 @@ toolsRouter.post('/ai/indicator', ...tool('indicator', async (req, res) => {
   const data = await dataLabel();
   const r = await G.runGuarded({
     tool: 'indicator', userId: req.user.id, question: req.body?.question || '', facts, count,
-    sources: [`Daily closing prices for ${sym} up to ${facts.asOf}, from ${data.source}.`, 'Indicator formulas: src/ta.js (RSI and MACD as defined by Wilder and Appel).'],
+    sources: [`Daily closing prices for ${sym} up to ${facts.asOf}, from ${data.source}.`, 'Indicator formulas: src/market/ta.js (RSI and MACD as defined by Wilder and Appel).'],
     ai: () => aiExplain(facts, req.body?.question), fallback: () => INDICATORS[ind](facts),
   });
   res.json({ ...r, data, educational: true });

@@ -1,5 +1,5 @@
 // Clock time picker and market date picker (plain JS, no library). Used everywhere a schedule time is
-// chosen (src/schedule-plan.js decides what the time means).
+// chosen (src/trading/schedule-plan.js decides what the time means).
 //   timePicker(el, { value: 'HH:MM', onChange })  analog dial (hour, then minute; tap or drag) and a
 //                                                   digital input, with a toggle; 12- or 24-hour by setting
 //   datePicker(el, { value: 'YYYY-MM-DD', min, onChange })  month grid; weekends and market holidays

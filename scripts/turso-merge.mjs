@@ -206,7 +206,7 @@ export async function merge(live, pull, { now = Date.now(), offset = OFFSET } = 
     // A stored broker key from the old data must open with this server's ENCRYPTION_KEY.
     const creds = theirs.includes('credentials') ? await q(`SELECT blob FROM main.credentials WHERE user_id < ${offset} LIMIT 5`) : [];
     if (creds.length) {
-      const { tryDecrypt } = await import('../src/crypto.js');
+      const { tryDecrypt } = await import('../src/core/crypto.js');
       const opened = creds.filter(r => tryDecrypt(String(r.blob), 'credential') != null).length;
       report.credentials = { checked: creds.length, decrypted: opened };
       if (!opened) fail('no stored credential from the old data decrypts with this ENCRYPTION_KEY');

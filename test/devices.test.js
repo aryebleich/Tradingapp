@@ -17,7 +17,7 @@ const dev = (token, path, body) => fetch(srv.base + '/device/v1' + path, { metho
 test('register a device: the token once, only its hash stored, and it can be revoked', async () => {
   const r = await member('/devices', { name: 'Desk <terminal>', watchlist: 'aapl, msft, AAPL, spy, nvda, amzn, tsla' });
   assert.equal(r.status, 200); assert.match(r.body.token, /^bdv_[A-Za-z0-9_-]{30,}$/);
-  const { one } = await import('../src/db.js');
+  const { one } = await import('../src/core/db.js');
   const row = await one('SELECT * FROM devices WHERE id = ?', r.body.id);
   assert.notEqual(row.token_hash, r.body.token); assert.equal(row.token_hash.length, 64, 'a SHA-256, not the token');
   const list = (await member('/devices')).body.devices;
@@ -27,7 +27,7 @@ test('register a device: the token once, only its hash stored, and it can be rev
   assert.equal(reg.status, 200); assert.equal(reg.body.mode, 'paper');
   assert.equal((await member('/devices/' + r.body.id, null, 'DELETE')).status, 200);
   assert.equal((await dev(r.body.token, '/register', { fw: 'x' })).status, 401, 'a revoked token stops working');
-  const audit = await (await import('../src/db.js')).all("SELECT event FROM audit_log WHERE event LIKE 'device_%'").catch(() => []);
+  const audit = await (await import('../src/core/db.js')).all("SELECT event FROM audit_log WHERE event LIKE 'device_%'").catch(() => []);
   if (audit.length) assert.ok(audit.some(a => a.event === 'device_created') && audit.some(a => a.event === 'device_revoked'));
 });
 

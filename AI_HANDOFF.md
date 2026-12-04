@@ -19,8 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | Claude | active | ai/task-device | 2026-11-30 20:42 UTC | Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow) |
-| UX-02 | Claude | active | ai/task-ux-02 | 2026-11-30 20:47 UTC | Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390 |
+| DEV-CYD | Codex | active | ai/task-device | 2026-12-04 19:07 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -43,8 +42,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-02 | active | 2026-11-30 20:47 | 54beef8 | Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390 | — |
-| Codex | DEV-CYD | ready | 2026-11-30 11:39 | fe37f69 | Claude or Grok: take DEV-CYD from ai/task-dev-cyd | — |
+| Claude | DEV-CYD | active | 2026-12-04 23:38 | — | Working on DEV-CYD in Claude Code. | — |
+| Codex | DEV-CYD | ready | 2026-12-04 19:07 | 1409649 | Claude or Grok: take DEV-CYD from ai/task-device | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,11 +52,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | active | 2 | Claude | Claude | 2026-11-30 20:42 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| UX-02 | active | 2 | Claude | Claude | 2026-11-30 20:47 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
+| DEV-CYD | active | 2 | Claude | Claude | 2026-12-04 23:38 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
-| HOTKEY-01 | ready | 4 | Codex | — | — | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
+| RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
+| LADDER-01 | ready | 4 | Claude | — | — | Phase 1, terminal (registry T-16, the rest of it). A price ladder on the Trade page: price levels around the last price with the bid and ask (top of book for stocks, full depth for crypto from /api/alpaca/data/orderbook), click a level to fill the ticket with a limit order at that price (never sent without the review), paper first. Done when unit tests cover the levels and the click-to-ticket, the page gate passes at 390 and 1280, and T-16 is done in the registry. See docs/research/tech-trends.md §4. |
+| RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
 | CI-01 | ready | 5 | Codex | — | — | Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main. |
 | AITOOLS-01 | ready | 6 | Claude | — | — | Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live. |
@@ -95,13 +95,18 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| UX-02 | done | 2 | Claude | Claude | 2026-12-04 18:52 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
+| HOTKEY-01 | done | 4 | Codex | Claude | 2026-12-04 13:47 | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
+| TREND-02 | done | 4 | Codex | Claude | 2026-12-03 17:23 | Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session. |
+| TREND-01 | done | 3 | Claude | Claude | 2026-12-03 16:57 | Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation. |
+| ASSET-01 | done | 1 | Claude | Claude | 2026-12-03 13:53 | Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/market/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in. |
 | SECT-01 | done | 1 | Claude | Claude | 2026-11-30 14:09 | Owner item: a sector-by-sector view on Market Overview with more tickers per sector (the sector fund and its largest companies with the day's move), no duplicate symbols anywhere on the page. Done when it is on #/markets with a no-duplicates test. |
 | LETF-01 | done | 1 | Claude | Claude | 2026-11-30 14:06 | Owner item (2026-11-30): a leveraged ETF section in Market Overview, grouped by type (broad market, tech, semiconductors, financials, health care, energy): the day's move, the leverage multiple, the underlying index, the source and time of every price, one row per symbol, and a clear risk note (high risk, for experienced investors, daily reset; never "safe"). Done when it is on #/markets with tests and the gate passes at 390 px. |
 | VAL-02 | done | 2 | Claude | Claude | 2026-11-30 13:46 | Equity research: the portfolio fundamentals view. For the member's holdings, the weighted P/E, earnings growth, dividend yield and sector mix, side by side with the S&P 500, from SEC filings and today's prices, each figure explained, not advice. Done when it is on the portfolio page with tests and the page gate passes at 390 px. |
 | QA-03 | done | 2 | Codex | Claude | 2026-11-30 03:44 | Owner item 10. Check every page at 390, 768 and 1280 px (the page gate plus a click-through), and fix layout and broken features. Done when the gate passes on all pages and the click-through finds nothing broken. (SWEEP-01 did the page-load part on 2026-11-29: gate on all 90 pages and an error sweep of all 135 routes at 1280 and 390 px, clean; the click-through of buttons and forms is what is left.) |
 | UX-01 | done | 5 | Claude | Claude | 2026-11-30 01:59 | Owner item 3 (redesign). A professional layout for desktop and small phones: simple navigation, a "how to earn" path, company categories (healthcare, finance and so on), and a company overview before any buy. Done when the page gate passes at 390 px and the overview shows before every buy. |
 | MOVE-01 | done | 4 | Claude | Claude | 2026-11-30 00:00 | Owner item 3 (news). AI news and sentiment panel: why a stock or an index moved, from the companies that drove an index move (contribution by weight) and the news about them, not just the index percentage. Done when the panel names the top contributors and their news, with tests. |
-| PNL-02 | done | 4 | Claude | Claude | 2026-11-29 23:44 | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
+| PNL-02 | done | 4 | Claude | Claude | 2026-11-29 23:44 | Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/wealth/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests. |
 | PAPER-02 | done | 3 | Codex | Claude | 2026-11-29 18:55 | Owner item 7. Everyone can run every advanced algorithm and AI strategy in paper mode (free plan included); paid plans only change limits and live money. Done when a test signs up a free member and starts each one on paper. |
 | README-02 | done | 3 | Claude | Claude | 2026-11-29 18:36 | Owner item 4. The private README (Admin → README): a short "Active work" section built from the board (no duplicates), and the Admin setup list ranked most important first, both regenerated on every deploy. Done when both sections come from the code with a test for duplicates. |
 | ASK-01 | done | 2 | Claude | Claude | 2026-11-29 18:22 | Owner item 1. Admin "Ask AI" box: the owner types upgrade requests in plain English; each is saved, exported to ai/requests.md (no private data) for every assistant to read at each push, and each request shows its status (new, queued as <ID>, in progress, done). Done when the box, the file and its test are in. |
@@ -116,7 +121,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | FIX-01 | done | 1 | Codex | Claude | 2026-11-28 13:43 | The page gate's homepage FAQ answers at 1440 px are sometimes read as "no longer visible" (seen twice, passes on rerun). Done when the gate waits for the FAQ to settle and three runs in a row pass. See docs/FEATURE_REGISTRY.md. |
 | FEAT-02 | done | 10 | Claude | Claude | 2026-11-27 23:48 | Insider Form 4 tracker (S-11 + I-04), from docs/research/insider-congressional.md: market buys list, cluster filter, per-symbol strip, EDGAR links, lag and not-advice copy, Plus alerts optional. Done when pages and tests are on main and registry rows are updated. |
 | SCAN-01 | done | 5 | Claude | Claude | 2026-11-27 18:47 | Phase 2, scanners (registry S-02, S-03). Premarket and after-hours scanners: gappers and volume from 4:00 New York time and after the close, each figure labelled real time or delayed. Done when both scanners are on #/scanner with tests and the rows are updated. See docs/FEATURE_REGISTRY.md. |
-| AI-04B | done | 2 | Codex | Claude | 2026-11-27 15:37 | Follow-up of AI-04 (registry A-19): add the evidence line (src/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08). |
+| AI-04B | done | 2 | Codex | Claude | 2026-11-27 15:37 | Follow-up of AI-04 (registry A-19): add the evidence line (src/ai/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08). |
 | LOOP-01 | done | 0 | Claude | Claude | 2026-11-27 15:28 | The loop without the owner: GitHub settings checked, the owner-approved gate removed, Owner later, the Unfinished tasks overview, batch pull requests. Done in 5271077. |
 | PRICE-01 | done | 0 | Claude | Claude | 2026-11-27 15:28 | Prices only from Admin → Prices (currency, effective date, history) and the Stripe live switch; no price in the code. |
 | REV-03 | done | 4 | Claude | Claude | 2026-11-27 13:46 | Phase A. Honest trial-end notices: in-app 3 days and 1 day before a trial ends, with the price and a one-tap cancel; no countdowns. Done when tests cover the timing, the copy and the opt-out, and real email is sent only with the user's comms opt-in. |
@@ -124,8 +129,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | APP-02 | done | 1 | Claude | Claude | 2026-11-27 00:31 | Phase 1 (master plan section 18). The installable web app for iPhone, Windows and Mac (registry AP-02, AP-03, AP-04, AL-12, AP-06): an install guide per device, Web Push for alerts (opt-in per alert, keys in Admin → Keys), and watchlists that open offline. A native app or desktop wrapper stays a later row (DECISIONS.md MP-6). Done when push and the offline watchlist are tested and the registry rows are updated. See docs/FEATURE_REGISTRY.md. |
 | MP-01 | done | 0 | Claude | Claude | 2026-11-27 00:06 | The master plan (docs/research/master-plan.md): save it, map its documents to what exists (MASTER_ROADMAP, FEATURE_REGISTRY, SYSTEM_ARCHITECTURE, SECURITY_REQUIREMENTS), the feature registry with its coverage test, one price ladder, the legal and data gates, and the queue by the plan's phases. Done when all are on main and the queue holds about 20 ready rows linked to the registry. |
 | REV-02 | done | 2 | Codex | Codex | 2026-11-27 00:02 | Phase A. "Unlock with Pro" labels on paid-only controls before they are pressed, from one list of paid features (PR #60, Codex). Done when PR #60 is merged and deployed. Merged as PR #66 (4384872). |
-| REV-01 | done | 1 | Claude | Claude | 2026-11-27 00:02 | Phase A. Most of it exists: plans with yearly billing (10× monthly, about 17% off), the comparison table, AI credits (monthly allowance, packs of 500/3,000/12,000, Stripe checkout, Admin → Money). Left: move the plan prices to the Hybrid option (docs/research/pricing.md: Pro about $12–15, Elite about $39–49) in src/fees.js and scripts/home.py (then python3 scripts/pages.py and the pinned prices in the tests), and guard checkout so it refuses while the Stripe price differs from the plan table until the owner re-runs Stripe setup; Stripe stays in test mode. Done when the pages, the plan table and checkout show one price, a test covers the guard, and the page baseline is refreshed for the new figures. Done in MP-01: the price ladder (DECISIONS.md MP-3) and the checkout price guard (04f9fa6). |
-| TRUST-01 | done | 6 | Codex | Claude | 2026-11-27 00:02 | Phase B. A public status page (/status): uptime from /healthz history, the last incidents, and data-provider health, without internal details. Done when it is linked in the footer and tested. Already built: src/trust.js and /status (registry SEC-10). |
+| REV-01 | done | 1 | Claude | Claude | 2026-11-27 00:02 | Phase A. Most of it exists: plans with yearly billing (10× monthly, about 17% off), the comparison table, AI credits (monthly allowance, packs of 500/3,000/12,000, Stripe checkout, Admin → Money). Left: move the plan prices to the Hybrid option (docs/research/pricing.md: Pro about $12–15, Elite about $39–49) in src/trading/fees.js and scripts/home.py (then python3 scripts/pages.py and the pinned prices in the tests), and guard checkout so it refuses while the Stripe price differs from the plan table until the owner re-runs Stripe setup; Stripe stays in test mode. Done when the pages, the plan table and checkout show one price, a test covers the guard, and the page baseline is refreshed for the new figures. Done in MP-01: the price ladder (DECISIONS.md MP-3) and the checkout price guard (04f9fa6). |
+| TRUST-01 | done | 6 | Codex | Claude | 2026-11-27 00:02 | Phase B. A public status page (/status): uptime from /healthz history, the last incidents, and data-provider health, without internal details. Done when it is linked in the footer and tested. Already built: src/admin/trust.js and /status (registry SEC-10). |
 | RES-03 | done | 10 | Grok | Grok | 2026-11-26 22:13 | Insider and congressional tracker research (S-11, I-04, I-03). Done when docs/research/insider-congressional.md lists sources, competitors, product recommendations and FEAT-02/FEAT-03 done-when rows. |
 | QA-02 | done | 0 | Claude | Claude | 2026-11-26 19:37 | The page gate (release-gates.yml: disclosures, figures, controls, accessibility at four widths) fails on main itself against its 2026-11-16 baseline (test/golden/layout-baseline.json), so no branch can merge automatically. A run of 4 pages on main: 22 disclosure, 16 figure and 52 control differences (for example the homepage webhook sentence, and the Orders note on Day orders after the 4 PM close). Review each difference: restore every disclosure that was lost by mistake; then regenerate the baseline (test/layout/run.mjs) for the intended changes only, with the list in DECISIONS.md. Done when the page gate passes on main and on PR #60. |
 | TEAM-03 | done | 1 | Claude | Claude | 2026-11-26 18:53 | The Claude → Grok → Codex chain: an unfinished task moves on at a usage limit (paused with the reset time), Grok can code within its cap, Codex through GitHub, the chain waits for the first reset; task pull requests merge themselves when the required checks pass (owner-approved label for workflows, legal, secrets, live billing, live money); the chain in Admin → Work status. Done when the tests for each step pass. |
@@ -160,12 +165,187 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 daily | 2026-11-30 20:55 | ok: UX-02 steps 1-5, GIVE-01 (Daffy), header total value, menu merges, DEV-CYD 0.2.1 (54beef8) | The first unfinished row, else the highest-value ready row (UX-02 next) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-04 18:37 | ok: UX-02 accessibility pass (73fa0b9, c730aa0): full page gate at 4 widths, no axe violations or small targets left; npm audit 0 | Continue the first Unfinished row, else LADDER-01 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-04 19:07 UTC · Codex · DEV-CYD · ready
+- **Last SHA:** 1409649
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take DEV-CYD from ai/task-device
+
+### 2026-12-04 18:52 UTC · Claude · UX-02 · done
+- **Last SHA:** c730aa0
+- **Changed:** Accessibility pass: labels on the unlabelled inputs, select and textarea (Admin AI team, Business, Risk pages, Analytics); 24px+ tap targets on the ticker tape and the Direct deposit summary; page-gate baseline refreshed (admin-readme text reworded by the auto README)
+- **Checks:** npm test 787 pass; clean check; full page gate 90 pages x 4 widths: only the admin-readme reworded text, then PASS; npm audit 0
+- **Blockers:** none
+- **Next action:** Take LADDER-01: a price ladder with click-to-ticket on the Trade page, paper first
+
+### 2026-12-04 13:47 UTC · Claude · HOTKEY-01 · done
+- **Last SHA:** 4fc99e9
+- **Changed:** Trading hotkeys (public/pages/hotkeys.js): Buy, Sell, Cancel all, Close all; settings on #/active; off by default, paper first, real money only through the review and the server step-up; hint on both tickets; the Trade tools card no longer claims a ladder
+- **Checks:** npm test 787 pass; clean check; npm audit 0; hotkeys.test.js 8; browser check (keys, refusals, Alt+B buy 2 MSFT, no fire while typing, confirmations); page gate re-baselined
+- **Blockers:** none
+- **Next action:** LADDER-01: a price ladder (top of book for stocks, depth for crypto) with click-to-trade on paper first
+
+### 2026-12-04 09:43 UTC · Codex · UX-02 · ready
+- **Last SHA:** b284432
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take UX-02 from ai/task-ux-02
+
+### 2026-12-04 02:07 UTC · Claude · UX-02 · active
+- **Last SHA:** e7ea7ef
+- **Changed:** Live-UI effects (public/fx.js): beam on the AI input, tickets, Place order and the landing CTA; price flash on real changes; ticker tape with live dot; count-up KPIs; skeletons; watchlist sparklines; top-right toasts; go-to in Ctrl+K; Calm mode now opt-in
+- **Checks:** npm test 774 pass; clean check; e2e 444 checks pass; page gate (tape figures re-baselined, 2px phone overflow fixed); mock-Alpaca browser check
+- **Blockers:** none
+- **Next action:** Configurable trading hotkeys (T-16) on the paper account first, with step-up before live
+
+### 2026-12-04 01:25 UTC · Claude · UX-02 · active
+- **Last SHA:** f2e832c
+- **Changed:** Side panel back to the plain list (owner request); Trade page: Max in the shares box, 25/50/75%, trade tools row
+- **Checks:** npm test 773 pass; clean check; page gate trade/dashboard/orders (new chips re-baselined); mock-Alpaca browser check
+- **Blockers:** none
+- **Next action:** Configurable trading hotkeys (T-16) on the paper account first, with step-up before live
+
+### 2026-12-04 01:19 UTC · Claude · UX-02 · active
+- **Last SHA:** 689a91d
+- **Changed:** Side panel in sections (Trade first with tools folded under it; Explore; Owner; Membership); Home ticket trade tools strip that follows the symbol
+- **Checks:** npm test 769 pass; clean check; page gate dashboard/trade/orders 390+1280 PASS
+- **Blockers:** none
+- **Next action:** Configurable trading hotkeys (T-16) on the paper account first, with step-up before live
+
+### 2026-12-04 01:07 UTC · Claude · UX-02 · active
+- **Last SHA:** d96e6ed
+- **Changed:** Ctrl+K command bar (buy 10 AAPL, sell $500 TSLA, sell all, chart/options/news, theme; arrow keys); Prices line names what really priced the holdings (sample prices never labelled live); practice Positions shows it; header account chip 44px on phones (CI mobile fix)
+- **Checks:** npm test 772/772, clean check, page gate positions/dashboard, browser checks of the command bar, header tap targets 44px at 360/390
+- **Blockers:** none
+- **Next action:** Watch CI mobile on d96e6ed; then configurable trading hotkeys (registry T-16), paper first, step-up before live
+
+### 2026-12-03 23:46 UTC · Claude · UX-02 · active
+- **Last SHA:** d43dd5c
+- **Changed:** Orders: key numbers first, Value column, status pills, each fill's real price source (new fills.price_source); fix: an empty chart keeps its canvas (CI end-to-end failed on Insights/Workspace since b8514d4)
+- **Checks:** npm test 769/769, clean check, npm audit 0, page gate orders, browser check 390/1280; full e2e and mobile re-running locally
+- **Blockers:** none
+- **Next action:** Positions page on phones: key numbers first (value, day, total P/L) and each price's source and time, at 390 and 1280
+
+### 2026-12-03 21:45 UTC · Claude · UX-02 · active
+- **Last SHA:** 5302a8d
+- **Changed:** Max fills buying power (margin note when it exceeds cash); 25/50/75% quick amounts; Trade tools card on both Trade pages
+- **Checks:** npm test 768/768, clean check, page gate trade/dashboard, browser check 390/1280
+- **Blockers:** none
+- **Next action:** Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths
+
+### 2026-12-03 21:39 UTC · Claude · UX-02 · active
+- **Last SHA:** b3eb946
+- **Changed:** Header mode label with no overlap 320-1440; Max in every dollar box; review shows costs and price source/time; Home tiles with a % chip; gain/loss chart colours by default; empty-chart note; Markets 'No price yet' plus a source/time line; loading pill fixed; src/ in domain folders (docs/CODE_STRUCTURE.md); pages.yml deploy paths fixed; gate baseline keeps unmeasured pages
+- **Checks:** npm test 767/767, clean check, full e2e passed (after the moves), page gate markets/orders/dashboard/trade/positions 390-1440, homepage deploy green
+- **Blockers:** none
+- **Next action:** Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths
+
+### 2026-12-03 21:32 UTC · Claude · UX-02 · active
+- **Last SHA:** c92b31f
+- **Changed:** Header mode label (Paper / Test money / Live, broker name) with no overlap at 320-1440; Max button in every dollar box (Home ticket, Trade page) fills cash minus a 0.5% buffer, or the position's value when selling; review dialog shows costs and the price source and time; Home tiles with a % chip; gain/loss chart colours by default; src/ split into domain folders (docs/CODE_STRUCTURE.md) with npm run move; pages.yml deploy paths fixed
+- **Checks:** npm test 767/767, clean check, full e2e passed, page gate dashboard/trade/positions 390-1440
+- **Blockers:** none
+- **Next action:** Markets and Orders pages: key numbers first, source and time on prices, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths
+
+### 2026-12-03 19:54 UTC · Claude · UX-02 · active
+- **Last SHA:** be6e6f7
+- **Changed:** Order review shows costs, fees and price source/time before Place order on both tickets (28856d7); price line on Positions (311cc08); no control under 24px on phones (a820f0e); e2e flows press Place order in the new dialog (be6e6f7)
+- **Checks:** npm test 762/762, clean check, mobile e2e flows PASS, gate re-baselined (disclosure moves only); full e2e re-running after the dialog fix
+- **Blockers:** none
+- **Next action:** Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens).
+
+### 2026-12-03 18:49 UTC · Claude · UX-02 · active
+- **Last SHA:** 116048b
+- **Changed:** Dashboard trust: the header mode button says Paper / Test money / Live (Live only for real money); Home positions show the price source and time (priceInfo from GET /api/account)
+- **Checks:** npm test 760/760, clean check, gate PASS on app/dashboard, app/trade, app/positions, npm audit 0
+- **Blockers:** none
+- **Next action:** app/trade: show the estimated fees and costs inside the review-order confirmation before Place, with the price source and time; then app/positions the same price line as Home.
+
+### 2026-12-03 18:13 UTC · Codex · DEV-CYD · ready
+- **Last SHA:** f0f568e
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take DEV-CYD from ai/task-device
+
+### 2026-12-03 17:52 UTC · Claude · UX-02 · active
+- **Last SHA:** 71e76fc
+- **Changed:** Step 1 of the owner's UX brief: one design system (src/core/design-tokens.js → theme.css, site.css; npm run tokens; test/design-tokens.test.js), one blue-teal brand, paper/live colours, DESIGN_SYSTEM.md; the home page on it (no duplicate top bar, filled primary CTA, 'Sample data' demo, full-width stat tiles, 44px phone tap targets) (taken over from Codex)
+- **Checks:** npm test 758/758, clean check, page gate (axe 0 new; disclosures only moved), baseline re-written
+- **Blockers:** none
+- **Next action:** Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm).
+
+### 2026-12-03 17:23 UTC · Claude · TREND-02 · done
+- **Last SHA:** 367fb1c
+- **Changed:** Overnight session in the shared calendar (tradingSession), limit-only rule in placeOrder, session chip and note on the ticket, paper limit orders fill overnight; label-in-name fixes on the header figure and the chart Fib tool
+- **Checks:** npm test pass; clean check; page gate PASS in test and staging modes (90 pages)
+- **Blockers:** None
+- **Next action:** UX-03 design system: one token set, applied to Home on mobile and desktop (owner request 2026-12-03)
+
+### 2026-12-03 16:57 UTC · Claude · TREND-01 · done
+- **Last SHA:** 058cb2c
+- **Changed:** Per-agent permissions for MCP tokens (read, paper, live) in src/ai/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access
+- **Checks:** npm test 750 pass; clean check; browser at 1280 and 390
+- **Blockers:** None
+- **Next action:** TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours
+
+### 2026-12-03 16:40 UTC · Claude · DEPS · done
+- **Last SHA:** ee0b85b
+- **Changed:** Maintenance never pauses trading and the top banner is gone (081e7da, owner request). Grok, ChatGPT and Claude web prompts updated, with RES-06 and RES-07 queued (00c7d35). Dependabot #81 (esbuild, axe-core, playwright), #82 (@anthropic-ai/sdk 1.14.0, which sends API version 2026-10-21; no Claude call sends sampling settings, documents in assistant turns or citations) and #83 (@simplewebauthn/server 14.1.0) merged into main.
+- **Checks:** npm test 747 pass; clean check; npm audit 0; phone flows (add a passkey, sign in with it) pass
+- **Blockers:** None. Owner: close PR #68 (superseded by FIX-02); PR #86 (a roadmap doc) is unreviewed
+- **Next action:** TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval
+
+### 2026-12-03 13:53 UTC · Claude · ASSET-01 · done
+- **Last SHA:** a9e81d0
+- **Changed:** Asset and company profiles behind every ticker (owner priority): src/market/asset-profiles.js (46 seed profiles, six marked needsReview for the owner), GET /api/asset-profile/:sym, the drawer (pages/assetprofile.js) with the position and a 15% concentration warning, the About button on every ticker, the leveraged list and search. Also: ws security fix (bda0a4a), the gate fixes the futures calendar day, two date-dependent tests fixed. Trends note docs/research/tech-trends.md with TREND-01 and TREND-02 queued.
+- **Checks:** npm test 742 pass; gate PASS in both modes; browser at 1280 and 390 (AAPL with position, TQQQ with risk banner, Esc returns focus); npm audit 0
+- **Blockers:** None. The owner confirms the six needsReview profiles (docs/ASSET_PROFILES_FEATURE.md)
+- **Next action:** TREND-01: a Brightolio MCP server for members' own AI agents, paper orders with approval
+
+### 2026-12-02 16:10 UTC · Codex · UX-02 · ready
+- **Last SHA:** 396da36
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take UX-02 from ai/task-ux-02
+
+### 2026-12-01 19:22 UTC · Codex · UX-02 · ready
+- **Last SHA:** f339b5f
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take UX-02 from ai/task-ux-02
+
+### 2026-12-01 02:11 UTC · Codex · DEV-CYD · ready
+- **Last SHA:** 236534c
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take DEV-CYD from ai/task-device
+
+### 2026-11-30 23:53 UTC · Claude · UX-02 · active
+- **Last SHA:** b7a2307
+- **Changed:** Scheduled run: compact positions and orders cards on phones (about half the height), whole shares in orders. Release gates green on GitHub (run 46521303455).
+- **Checks:** npm test 739 pass; gate on positions and orders PASS; all end-to-end checks passed
+- **Blockers:** None. PR #68 is superseded by FIX-02 (owner to close)
+- **Next action:** UX-02 on Markets and Watchlists at 390 and 1280; then open the next work as an ai/task-<id> pull request now that the gates pass on GitHub
+
+### 2026-11-30 22:13 UTC · Claude · UX-02 · active
+- **Last SHA:** ed222ed
+- **Changed:** Release gates green on GitHub for the first time in the last 100 runs (run 46521303455, ai/task-device 4d6609b): end-to-end, the page gate and the production-mode page gate all PASS. Fixed on the way: the options e2e step (BUG-005 review, mock expiry), the gate sealed from SEC and from developer keys, session IPs as live data, and the production-mode gate's http://localhost start (GATE_STAGING=1 only).
+- **Checks:** release-gates.yml success on GitHub; npm test 0 fail; both gate modes PASS here
+- **Blockers:** None. Watch: Admin → Upgrades at 768 px once rendered nearly empty in a production-mode run here (passed twice on rerun), so possibly a slow-load flake
+- **Next action:** UX-02 on Positions and Orders at 390; task branches can merge by themselves again, so new work can go through ai/task-<id> pull requests
 
 ### 2026-11-30 20:47 UTC · Claude · UX-02 · active
 - **Last SHA:** 54beef8
@@ -211,7 +391,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 14:06 UTC · Claude · LETF-01 · done
 - **Last SHA:** 51d6827
-- **Changed:** src/leveraged.js, /api/market/overview/leveraged, the section on #/markets (21 funds by type, multiple, index, each price's source and time, a risk note); registry M-13
+- **Changed:** src/trading/leveraged.js, /api/market/overview/leveraged, the section on #/markets (21 funds by type, multiple, index, each price's source and time, a risk note); registry M-13
 - **Checks:** npm test pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; phone screenshot checked
 - **Blockers:** none
 - **Next action:** SECT-01 is pushed with it; then UX-02 page by page
@@ -225,7 +405,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 13:46 UTC · Claude · VAL-02 · done
 - **Last SHA:** b9f736b
-- **Changed:** src/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17
+- **Changed:** src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17
 - **Checks:** npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)
 - **Blockers:** Dividend yield not covered yet; exact S&P weights need a license (OWN-06)
 - **Next action:** Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)
@@ -246,7 +426,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 02:52 UTC · Claude · DEV-CYD · active
 - **Last SHA:** fc240a6
-- **Changed:** Branch ai/task-device: step 2 the touch test (raw and calibrated coordinates, a crosshair) with a 4-point calibration saved on the board; the app's pure logic (money text, a 5-symbol watchlist, the paper buy that needs a confirm screen); device routes src/devices.js (a revocable token per device stored as a hash, register, home, a confirmed paper buy of 1 share through placeOrder and src/risk.js, rate limits, audit); docs/device/first-flash.md; the phone check in bench-test.md; registry AP-13. server.js and src/db.js are shared with main: two small additions, no Brightolio change pending in them
+- **Changed:** Branch ai/task-device: step 2 the touch test (raw and calibrated coordinates, a crosshair) with a 4-point calibration saved on the board; the app's pure logic (money text, a 5-symbol watchlist, the paper buy that needs a confirm screen); device routes src/devices.js (a revocable token per device stored as a hash, register, home, a confirmed paper buy of 1 share through placeOrder and src/trading/risk.js, rate limits, audit); docs/device/first-flash.md; the phone check in bench-test.md; registry AP-13. server.js and src/core/db.js are shared with main: two small additions, no Brightolio change pending in them
 - **Checks:** npm test 709 pass on the branch; clean-check; Device firmware build green for the touch test (run 46342558650) after fixing an Arduino macro clash (DEFAULT) that broke run 46341904153
 - **Blockers:** none for code; the board itself needs the owner's bench test (flashing from Android is not proven for the CH340, see bench-test step 0)
 - **Next action:** The minimum app screens on the device (home with the paper value, the watchlist, Buy 1 share and confirm) talking to /device/v1 over Wi-Fi; then Admin → Devices → Flash
@@ -274,14 +454,14 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-30 00:00 UTC · Claude · MOVE-01 · done
 - **Last SHA:** 774a0cf
-- **Changed:** src/index-movers.js + GET /api/market/why: the large companies whose market value changed most today with their news; the card on #/markets; the trade pages get safeUrl and evidenceHtml; registry N-16. Also ASK-01 follow-up (empty sync changes nothing; the workflow now works end to end)
+- **Changed:** src/market/index-movers.js + GET /api/market/why: the large companies whose market value changed most today with their news; the card on #/markets; the trade pages get safeUrl and evidenceHtml; registry N-16. Also ASK-01 follow-up (empty sync changes nothing; the workflow now works end to end)
 - **Checks:** npm test 698 pass; clean-check; gate #/markets PASS after a noted re-measure; error sweep clean
 - **Blockers:** Exact index points need licensed weights (OWN-06); the card says it shows market-value changes
 - **Next action:** UX-01: the company overview before every buy (with why the stock moved today) and company categories, then the small-phone layout
 
 ### 2026-11-29 23:44 UTC · Claude · PNL-02 · done
 - **Last SHA:** 4a31442
-- **Changed:** src/pnlwhy.js holdingLines (each holding: market, sector, or its own news; 'not known' when none), news for every holding plus market headlines, given to the AI too; Home shows them folded; registry A-03
+- **Changed:** src/wealth/pnlwhy.js holdingLines (each holding: market, sector, or its own news; 'not known' when none), news for every holding plus market headlines, given to the AI too; Home shows them folded; registry A-03
 - **Checks:** npm test 694 pass; clean-check; gate Home PASS after a noted re-measure (new figures only)
 - **Blockers:** none
 - **Next action:** MOVE-01: why a stock or index moved, from the companies that drove the index move (weight × return) and their news
@@ -298,18 +478,18 @@ Newest first. Use these fields every time; the next assistant continues from **N
 - **Changed:** Free plan on paper: strategy optimizer (credits), AI morning picks, AI intraday, automatic AI-signal trades; growth.js forms for everyone with real accounts labelled; the plan comparison updated; DECISIONS.md PAPER-02
 - **Checks:** npm test 692 pass 0 fail 0 cancelled; clean-check; gate signals, bots, funding, pricing, home PASS; test/paper-for-all.test.js with a real free member
 - **Blockers:** none
-- **Next action:** PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/pnlwhy.js)
+- **Next action:** PNL-02: the Home AI analysis box cites each holding's news or the market factor behind today's P&L (builds on src/wealth/pnlwhy.js)
 
 ### 2026-11-29 18:36 UTC · Claude · README-02 · done
 - **Last SHA:** b492c1f
-- **Changed:** src/readme-auto.js boardSections (Active work; Admin setup ranked by OWNER_RANK), merged after the checklist at every read and start; owner.js marks them data-no-fig; batch7 test expects the new order
+- **Changed:** src/admin/readme-auto.js boardSections (Active work; Admin setup ranked by OWNER_RANK), merged after the checklist at every read and start; owner.js marks them data-no-fig; batch7 test expects the new order
 - **Checks:** npm test 690 pass 0 fail 0 cancelled; clean-check; gate Admin → README PASS after a noted re-measure
 - **Blockers:** none
 - **Next action:** PAPER-02: a test that signs up a free member and starts every advanced algorithm and AI strategy on paper; fix any that refuse
 
 ### 2026-11-29 18:22 UTC · Claude · ASK-01 · done
 - **Last SHA:** c420541
-- **Changed:** Admin → AI team → Ask AI; src/ai-requests.js + src/ai-requests-file.js; ai/requests.md; .github/workflows/ai-requests.yml + scripts/ai-requests.mjs (hourly, CRON_SECRET, statuses back to Admin); AGENTS.md step 1 and the web prompts read ai/requests.md; registry SEC-19
+- **Changed:** Admin → AI team → Ask AI; src/ai/ai-requests.js + src/ai/ai-requests-file.js; ai/requests.md; .github/workflows/ai-requests.yml + scripts/ai-requests.mjs (hourly, CRON_SECRET, statuses back to Admin); AGENTS.md step 1 and the web prompts read ai/requests.md; registry SEC-19
 - **Checks:** npm test 687 pass; clean-check; gate admin-agents PASS; error sweep clean; YAML parse and bash -n on the workflow (no actionlint here). GitHub push protection caught a fake Stripe-style key in a test; replaced with a neutral string before it was pushed
 - **Blockers:** The workflow needs CRON_SECRET in the repository secrets (it is already used by other workflows)
 - **Next action:** README-02: the private README's Active work section and the ranked Admin setup list, built from the board
@@ -372,7 +552,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-28 23:46 UTC · Claude · JRN-01 · done
 - **Last SHA:** 273342c
-- **Changed:** src/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done
+- **Changed:** src/wealth/insights.js (mood and plan per journal note, P/L by hour opened, weekdays in calendar order, by mood), src/core/db.js migrations, public/pages/analytics.js (By hour card after the what-if chart, mood menu and plan field, By mood table, private note), Yiddish, test/journal.test.js, registry J-04 and J-08 done
 - **Checks:** npm test 667 pass, clean-check clean, page gate app/insights PASS (the By hour table first pushed the what-if disclosure 148px down at 390px, so it moved to its own card below it)
 - **Blockers:** none
 - **Next action:** Take the next ready row by priority (FEAT-03 congressional trades, or DATA-01)
@@ -386,7 +566,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-28 18:42 UTC · Claude · ALERT-01 · done
 - **Last SHA:** 3744008
-- **Changed:** src/event-alerts.js (news once per headline, volume spike once a day in session, opt-out), a 10-minute job, /api/event-alerts, the card on #/schedule, Yiddish; registry AL-05, N-13, AL-02 done
+- **Changed:** src/market/event-alerts.js (news once per headline, volume spike once a day in session, opt-out), a 10-minute job, /api/event-alerts, the card on #/schedule, Yiddish; registry AL-05, N-13, AL-02 done
 - **Checks:** npm test 665 pass; clean check; page gate on #/schedule
 - **Blockers:** none for code; OWN-08 still keeps Codex's loop runs empty
 - **Next action:** Claude: FEAT-03 (congressional trades, I-03) or JRN-01. Grok: RES-04 or RES-05.
@@ -414,7 +594,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 23:48 UTC · Claude · FEAT-02 · done
 - **Last SHA:** 53a385b
-- **Changed:** src/insiders.js (Form 4 parsing, per-stock view, 30-minute EDGAR job into insider_tx, cluster filter), /api/insiders, #/insiders page, guide text, a link from the stock page, Yiddish; registry S-11 and I-04 done
+- **Changed:** src/market/insiders.js (Form 4 parsing, per-stock view, 30-minute EDGAR job into insider_tx, cluster filter), /api/insiders, #/insiders page, guide text, a link from the stock page, Yiddish; registry S-11 and I-04 done
 - **Checks:** npm test 662 pass; clean check; README check; page gate on Research and the stock analyzer
 - **Blockers:** none for code; OWN-08 still limits the AI loop
 - **Next action:** Claude: FEAT-03 (congressional trades, I-03) or ALERT-01; Codex: FIX-01. Follow-up: insider alerts on watched symbols (AL-07).
@@ -428,7 +608,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 18:47 UTC · Claude · SCAN-01 · done
 - **Last SHA:** 8cb96bf
-- **Changed:** src/extscan.js, GET /api/scanners/extended, the premarket and after-hours card at the end of #/scanner, Yiddish, registry S-02 and S-03 done
+- **Changed:** src/market/extscan.js, GET /api/scanners/extended, the premarket and after-hours card at the end of #/scanner, Yiddish, registry S-02 and S-03 done
 - **Checks:** npm test 659 pass; clean check; page gate on #/scanner passes and its screenshot shows the card
 - **Blockers:** none for code; OWN-08 (Actions may not open pull requests) still limits the AI loop
 - **Next action:** Claude: FEAT-02 (insider Form 4 tracker, from docs/research/insider-congressional.md). Codex: FIX-01.
@@ -442,7 +622,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 13:46 UTC · Claude · REV-03 · done
 - **Last SHA:** 0d0c595
-- **Changed:** src/trial-notice.js (in-app notice 3 days and 1 day before, opt-in emails once per stage), /me fields, Plans & billing opt-in, the trial banner; also the AI loop PR fix (5129ce3)
+- **Changed:** src/billing/trial-notice.js (in-app notice 3 days and 1 day before, opt-in emails once per stage), /me fields, Plans & billing opt-in, the trial banner; also the AI loop PR fix (5129ce3)
 - **Checks:** npm test 649 pass; clean check; page gate on Plans & billing and Home
 - **Blockers:** OWN-08 (Actions may not open pull requests) blocks the AI loop's task runs
 - **Next action:** Claude: SCAN-01 (premarket and after-hours scanners). Codex: AI-04B once OWN-08 is done.
@@ -463,7 +643,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-27 00:31 UTC · Claude · APP-02 · done
 - **Last SHA:** 447c3c1
-- **Changed:** Web Push (src/webpush.js), Settings → Notifications, offline app page and watchlists (public/sw.js), install guide for iPhone, Windows and Mac; also AI-04: the evidence line on AI answers (src/ai-evidence.js); test databases now deleted after each run
+- **Changed:** Web Push (src/messaging/webpush.js), Settings → Notifications, offline app page and watchlists (public/sw.js), install guide for iPhone, Windows and Mac; also AI-04: the evidence line on AI answers (src/ai/ai-evidence.js); test databases now deleted after each run
 - **Checks:** npm test 646 pass; clean check; registry and status checks; page gate on Settings, the Apps page and Plans & billing; the full e2e run was still going at hand-off
 - **Blockers:** none for code; owner items OWN-04, OWN-06, OWN-07
 - **Next action:** Codex: AI-04B (the evidence line on picks, signals and the options strategist); Claude: DATA-01 or CHART-01 next.
@@ -498,7 +678,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 18:53 UTC · Claude · SEC-01 · done
 - **Last SHA:** 17aa6f7
-- **Changed:** src/mfa-policy.js, Admin → Security, the member banner and set-up redirect, recovery codes; test/mfa-policy.test.js
+- **Changed:** src/core/mfa-policy.js, Admin → Security, the member banner and set-up redirect, recovery codes; test/mfa-policy.test.js
 - **Checks:** npm test 627 pass (3 known TODO); clean check
 - **Blockers:** none
 - **Next action:** Owner: try Admin → Security (off by default). Claude: TEAM-03 next.
@@ -519,7 +699,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 15:41 UTC · Claude · TEAM-01 · done
 - **Last SHA:** cd63970
-- **Changed:** AGENTS.md, CLAUDE.md, AI_HANDOFF.md, ai/status.json and ai/prompts/, scripts/ai-status.mjs, ai-loop.mjs and ai-grok.mjs, src/ai-loop.js, Grok in src/llm.js, Admin AI team Work status, ai-loop.yml, ai-status.yml, the review gate in release-gates.yml, tests
+- **Changed:** AGENTS.md, CLAUDE.md, AI_HANDOFF.md, ai/status.json and ai/prompts/, scripts/ai-status.mjs, ai-loop.mjs and ai-grok.mjs, src/ai/ai-loop.js, Grok in src/ai/llm.js, Admin AI team Work status, ai-loop.yml, ai-status.yml, the review gate in release-gates.yml, tests
 - **Checks:** npm test 606 (3 known TODO); actionlint clean
 - **Blockers:** none; automatic runs need the owner's keys and caps (OWN-05)
 - **Next action:** Claude: take REV-01 (Plans and billing with credits). Codex: take REV-02. Grok: idle; RES-01 and RES-02 are done.
@@ -527,7 +707,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 ### 2026-11-26 15:37 UTC · Grok · RES-02 · done
 - **Last SHA:** 144eb75 (research) / 3b3cf0a (.env.example)
 - **Changed:** docs/research/ai-picks-review.md — honesty review of AI morning picks (NOT_ADVICE, loss-inclusive record, paper-first, real-money gates). Recommendations: always-visible not-advice, track-record strip, methodology blurb. Also documented XAI_API_KEY / AI providers in .env.example.
-- **Checks:** Research + docs only. Grok provider already present in src/llm.js.
+- **Checks:** Research + docs only. Grok provider already present in src/ai/llm.js.
 - **Blockers:** none. Owner still needs OWN-05 (XAI_API_KEY + raise Grok monthly cap) for live Grok use.
 - **Next action:** Claude: finish TEAM-01, then use RES-01 pricing note for REV-01 and RES-02 findings for any AI-picks UI polish. Codex: take REV-02.
 
@@ -554,7 +734,7 @@ Newest first. Use these fields every time; the next assistant continues from **N
 
 ### 2026-11-26 14:10 UTC · Codex · PERF-01 · done
 - **Last SHA:** 5c80fec
-- **Changed:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/stock.js, src/memo.js, test/stock-routes.test.js). Board updated by Claude from the commit, because the push did not update it.
+- **Changed:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/market/stock.js, src/core/memo.js, test/stock-routes.test.js). Board updated by Claude from the commit, because the push did not update it.
 - **Checks:** npm test passes on main after the rebase (run by Claude).
 - **Blockers:** none.
 - **Next action:** Codex: take REV-02.

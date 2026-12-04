@@ -241,7 +241,7 @@ async function statarb(view, q) {
   H.$('button', f).click();
 }
 
-// ---------- Live ratio: the intraday model on live data (src/pairslive.js) ----------
+// ---------- Live ratio: the intraday model on live data (src/trading/pairslive.js) ----------
 const pct2 = v => (v == null || !Number.isFinite(+v) ? '-' : `${v > 0 ? '+' : ''}${(+v).toFixed(2)}%`);
 const usd = v => (v == null || !Number.isFinite(+v) ? '-' : H.money(+v));
 function svgLines(series, { h = 150, hlines = [], label = '' } = {}) {

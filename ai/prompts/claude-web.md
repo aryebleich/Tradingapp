@@ -49,3 +49,8 @@ The assistant that commits it runs `npm test`, adds the hand-off to AI_HANDOFF.m
 - Owner-only items (DNS, dashboards, secrets, billing, legal) go in the hand-off, not into action.
 
 Start now: read the three links, say which task you are taking and why in one line, then do it.
+
+**Also (owner, 2026-12-03):**
+- Read https://raw.githubusercontent.com/aryebleich/Tradingapp/main/BRIGHTOLIO_DEVELOPMENT_CONTEXT.md and docs/research/tech-trends.md before choosing what to build.
+- Review every change for security (authorization, input checks, XSS and injection, secrets, rate limits) and fix what you find first.
+- Trading is never paused for development or server work.

@@ -4,12 +4,12 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { serve } from './client.js';
-import { roshHashana, yomTovDays, shabbosAt, upcoming } from '../src/zmanim.js';
-import { screen, maaser, shabbosBlock } from '../src/values.js';
-import { xirr, privateStats } from '../src/alts.js';
-import { journalFor } from '../src/quickbooks.js';
+import { roshHashana, yomTovDays, shabbosAt, upcoming } from '../src/wealth/zmanim.js';
+import { screen, maaser, shabbosBlock } from '../src/wealth/values.js';
+import { xirr, privateStats } from '../src/wealth/alts.js';
+import { journalFor } from '../src/wealth/quickbooks.js';
 import { richStates, blendedColors } from '../public/chartstates.js';
-import { one, run } from '../src/db.js';
+import { one, run } from '../src/core/db.js';
 
 let fake, calls = [];
 before(async () => {
@@ -103,7 +103,7 @@ test('QuickBooks: connect, map accounts, and send a month as one balanced journa
     assert.equal((await u('/quickbooks')).body.connected, false);
     const url = new URL((await u('/quickbooks/connect')).body.url);
     assert.equal(url.searchParams.get('scope'), 'com.intuit.quickbooks.accounting');
-    const Q = await import('../src/quickbooks.js');
+    const Q = await import('../src/wealth/quickbooks.js');
     await assert.rejects(Q.finish(me.id, { code: 'c', state: 'wrong', realmId: '123' }), /expired/);
     await Q.finish(me.id, { code: 'c', state: url.searchParams.get('state'), realmId: '123' });
     assert.equal((await u('/quickbooks')).body.connected, true);
@@ -133,6 +133,6 @@ test('chart colors: more states, blended colors, saved per user', async () => {
   try {
     const u = s.client(); await u.signup('chartprefs@example.com');
     assert.deepEqual((await u('/prefs/chart', { value: { mode: 'custom', color: '#FF8800' } }, 'PUT')).body.value, { mode: 'custom', color: '#ff8800' });
-    assert.deepEqual((await u('/prefs/chart', { value: { mode: 'rainbow', color: 'red' } }, 'PUT')).body.value, { mode: 'colorful', color: '#2563eb' });
+    assert.deepEqual((await u('/prefs/chart', { value: { mode: 'rainbow', color: 'red' } }, 'PUT')).body.value, { mode: 'gainloss', color: '#2563eb' });
   } finally { s.close(); }
 });

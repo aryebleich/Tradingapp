@@ -1037,6 +1037,7 @@ export const strings = {
   "Brightolio is on its way to Google Play; once it is listed there this page shows the Play Store button, and installing works like any other app.": "ברייטאליא איז אויפן וועג צו Google Play; ווען עס וועט דארט שטיין וועט דער בלאט ווייזן דאס Play Store קנעפל, און דאס אינסטאלירן וועט ארבעטן ווי ביי יעדער אנדערער עפ.",
   "On iPhone: open Brightolio in Safari, tap Share, then Add to Home Screen.": "אויף אן אייפאון: עפנט ברייטאליא אין Safari, דרוקט Share, און דערנאך Add to Home Screen.",
   "Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next": "פארביג: די קאליר גייט נאך וואס אייער געלט טוט (א נייער רעקארד, נאענט צו זיין רעקארד, ציט זיך צוריק, שפרינגט צוריק ארויף, רוקט זיך אראפ, א טיפער פארלוסט) און גייט אריבער פון איינע צו דער צווייטער",
+  "Gain or loss: green while you are up on the period, red while you are down": "געווינס אדער פארלוסט: גרין ווען איר זענט העכער אין דער צייט, רויט ווען איר זענט נידעריגער",
   "Any color": "סיי וועלכע קאליר",
   "Where you live and roughly what you earn set your tax rates automatically, and they update every January.": "וואו איר וואוינט און בערך וויפיל איר פארדינט שטעלן אייערע טעקס ראטעס אויטאמאטיש, און זיי דערפרישן זיך יעדן יאנואר.",
   "Pick…": "קלויבט אויס…",

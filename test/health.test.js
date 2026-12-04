@@ -4,7 +4,7 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
-const { schemaReport, migrationProblems, persistentDb, db } = await import('../src/db.js');
+const { schemaReport, migrationProblems, persistentDb, db } = await import('../src/core/db.js');
 const s = await serve();
 after(() => s.close());
 

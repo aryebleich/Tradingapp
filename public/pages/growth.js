@@ -1,4 +1,5 @@
 import { unlockLabel } from '../paid-controls.js';
+import * as HK from './hotkeys.js';
 // Growth pages (docs/archive/PLAN_GROWTH.md): Diversification (#/riskview/diversify), AI morning picks
 // (#/signals/newspicks), AI intraday (#/bots/intraday), Passive investing (#/wealth/passive),
 // Dividends & income (#/wealth/dividends) and the Active trading desk (#/active).
@@ -170,6 +171,8 @@ PAGES.active = async (view, q) => {
     + (d.killed ? '<div class="banner">The kill switch is on: automatic orders are stopped. <a href="#/risk">Risk controls →</a></div>' : '')
     + `<div class="grid">${card('Positions', d.positions.length ? `<div class="tablewrap"><table class="slim"><thead><tr><th>Symbol</th><th class="num">Qty</th><th class="num">Price</th><th class="num">P/L</th><th></th></tr></thead><tbody>${d.positions.slice(0, 15).map(p => `<tr><td data-no-tr><a href="#/analyze?symbol=${encodeURIComponent(p.symbol)}">${H.esc(p.symbol)}</a></td><td class="num">${n(p.qty, 4)}</td><td class="num">${H.money(p.price)}</td><td class="num ${sig(p.pnl)}">${H.money(p.pnl)}${p.pnlPct != null ? ` (${n(p.pnlPct, 1)}%)` : ''}</td><td><a class="small-print" href="#/trade?symbol=${encodeURIComponent(p.symbol)}&side=sell">Sell</a></td></tr>`).join('')}</tbody></table></div>${d.positions.length > 15 ? '<p><a href="#/positions">All positions →</a></p>' : ''}` : '<div class="empty"><b>No open positions.</b></div>')}
       ${card('Today\'s movers', d.movers ? `<div class="grid">${mv('Up most', d.movers.gainers)}${mv('Down most', d.movers.losers)}</div><p class="mu small-print">US stocks, from the market screener. Big movers are often volatile; information, not a recommendation.</p>` : '<div class="empty"><b>Movers need market data, which is not set up on this server.</b><a href="#/scanner">Use the scanners →</a></div>')}</div>`
+    + HK.settingsCard()
     + card('Automatic engines', `<ul class="plain">${d.engines.map(e => `<li><a href="#/${e.href}">${H.esc(e.name)}</a> ${e.on ? `<span class="pill pos">On · ${H.esc(e.account)}</span>` : '<span class="pill">Off</span>'}</li>`).join('')}</ul>`)
     + `<p class="mu small-print">${H.esc(d.note)}</p>` + H.related([['scanner', 'Scanners'], ['chart', 'Chart'], ['bots/intraday', 'AI intraday'], ['signals/newspicks', 'AI morning picks'], ['risk', 'Risk controls'], ['riskview/margin', 'Margin center']]);
+  HK.wireSettings(out);
 };

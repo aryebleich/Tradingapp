@@ -17,7 +17,7 @@ The shared queue and checkpoint for **Claude Code** and **Codex**. The rules are
 
 ## Earlier checkpoints (short)
 
-- **2026-11-25, Codex, PERF-01:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/stock.js, src/memo.js, test/stock-routes.test.js). 589 tests passed locally. Not pushed yet.
+- **2026-11-25, Codex, PERF-01:** stock cards precomputed for four starter symbols and shared across workers (server.js, src/market/stock.js, src/core/memo.js, test/stock-routes.test.js). 589 tests passed locally. Not pushed yet.
 - **2026-11-25, Codex, CHAT-04:** Codex activity and partial answers in the Admin chat, now on main (`e318623`). 33 chat tests passed. Not yet checked live against the provider.
 - **2026-11-25 16:33 UTC, Claude Code, performance phase 2:** done on main (`d6a291b`). 200 users: every API route meets its target, 0 errors, 0 shed. Desk quote p95 131 ms, overview p95 224 ms. Only the 48 KB font misses (334 ms against 300 ms). Lighthouse mobile 95–98. Details in PERFORMANCE.md.
 

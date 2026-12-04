@@ -31,7 +31,7 @@ before(async () => {
 after(() => { gem.close(); groq.close(); for (const k of ['GEMINI_API_KEY', 'GEMINI_BASE_URL', 'GEMINI_NATIVE_URL', 'GROQ_API_KEY', 'GROQ_BASE_URL', 'AI_PROVIDER']) delete process.env[k]; });
 
 test('Gemini: trimmed key, room to think, and a retired model replaced by the best one the key can use', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   assert.equal(L.llmInfo().provider, 'gemini');
   const r = await L.jsonCall({ system: 's', user: 'u', schema: { type: 'object' }, maxTokens: 500 });
   assert.deepEqual(r, { ok: true });
@@ -44,7 +44,7 @@ test('Gemini: trimmed key, room to think, and a retired model replaced by the be
 });
 
 test('a refused key falls through to the next provider, and the test shows the exact error', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   gemMode = 'badkey';
   Object.assign(process.env, { AI_PROVIDER: 'gemini', GROQ_API_KEY: 'gsk_x', GROQ_BASE_URL: `http://127.0.0.1:${groq.address().port}` });
   const r = await L.jsonCall({ system: 's', user: 'u', schema: { type: 'object' } });

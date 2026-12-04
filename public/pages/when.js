@@ -1,5 +1,5 @@
 // "When" choice for buy, sell and close: now, at a date and time, before the close, at the next open,
-// or after a delay. Saved through POST /api/schedule, which works out the timing (src/schedule-plan.js),
+// or after a delay. Saved through POST /api/schedule, which works out the timing (src/trading/schedule-plan.js),
 // runs every order through placeOrder later, and applies the same checks as a live order.
 //   whenHtml({ repeat })          the fieldset (repeat options only on the Scheduled trades page)
 //   wireWhen(root, ctx)           -> { kind(), when(), repeat(), weekdays(), isNow() }; shows the run time in

@@ -27,16 +27,16 @@ const fakeUrl = `http://127.0.0.1:${fake.address().port}`;
 Object.assign(process.env, { TRADIER_BASE_URL: fakeUrl + '/v1', HELCIM_API_TOKEN: 'htok', HELCIM_API_URL: fakeUrl, DEPOSIT_FEE_PERCENT: '1', DEPOSIT_FEE_FIXED: '0.5' });
 
 const { app } = await import('../server.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 const I = await import('../src/rotation/indicators.js');
 const E = await import('../src/rotation/engine.js');
 const { TEMPLATES } = await import('../src/rotation/templates.js');
 const { validateSpec } = await import('../src/rotation/runner.js');
 const RC = await import('../src/rotation/reality.js');
-const P = await import('../src/pairs.js');
-const SP = await import('../src/sp500.js');
-const PAY = await import('../src/payments.js');
-const { toCommand } = await import('../src/assistant.js');
+const P = await import('../src/trading/pairs.js');
+const SP = await import('../src/market/sp500.js');
+const PAY = await import('../src/billing/payments.js');
+const { toCommand } = await import('../src/ai/assistant.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));

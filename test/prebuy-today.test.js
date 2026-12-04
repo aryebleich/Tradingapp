@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const { whyToday } = await import('../src/pnlwhy.js');
+const { whyToday } = await import('../src/wealth/pnlwhy.js');
 const snap = (price, pct) => ({ price, changePct: pct, prevDailyBar: { c: price / (1 + pct / 100) } });
 
 test('why one stock moved today: its news when it moved on its own, the market when that was most of it', async () => {
@@ -16,7 +16,7 @@ test('why one stock moved today: its news when it moved on its own, the market w
 });
 
 test('the card route adds the category and today; the card shows them', () => {
-  const s = fs.readFileSync('src/stock.js', 'utf8');
+  const s = fs.readFileSync('src/market/stock.js', 'utf8');
   assert.match(s, /res\.json\(\{ \.\.\.card, category: category === 'Other' \? null : category, today \}\);/);
   const a = fs.readFileSync('public/app.js', 'utf8');
   assert.match(a, /class="pc-today"/); assert.match(a, /href="#\/categories\?c=\$\{encodeURIComponent\(c\.category\)\}"/);

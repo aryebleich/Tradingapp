@@ -1,10 +1,10 @@
 // Every AI answer says what it was built on and how sure it is, and that it promises nothing
-// (src/ai-evidence.js, registry A-19, queue row AI-04; master plan section 2).
+// (src/ai/ai-evidence.js, registry A-19, queue row AI-04; master plan section 2).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
-const { evidence, NOT_ADVICE } = await import('../src/ai-evidence.js');
+const { evidence, NOT_ADVICE } = await import('../src/ai/ai-evidence.js');
 let srv;
 before(async () => { srv = await serve(); });
 after(() => srv?.close());

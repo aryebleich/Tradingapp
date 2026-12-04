@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const PF = await import('../src/portfolio-fundamentals.js');
+const PF = await import('../src/market/portfolio-fundamentals.js');
 
 test('weighted P/E goes through earnings yield, and losses are counted apart', () => {
   const w = PF.weighted([{ weight: 50, pe: 10, epsGrowth: 10 }, { weight: 50, pe: 40, epsGrowth: 30 }, { weight: 0.0001, pe: -5 }]);

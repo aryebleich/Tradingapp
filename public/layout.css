@@ -3,29 +3,17 @@
    spacing, widths, type sizes, stacking, focus, loading, empty and error states. No text, number,
    control, validation message or confirmation step is added, removed or reordered by this file. */
 
-html.lv2 {
-  /* contrast shades for tinted pills and public-site captions (D-9) */
-  --gr-ink: #0b6d36; --rd-ink: #a83438; --warn-ink: #8e4e00; --ac-ink: #4b4bd6; --cap-on-dark: #9aa4bd;
-  /* spacing scale (4 px base) */
-  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
-  /* type scale */
-  --t-xs: 12px; --t-sm: 13.5px; --t-md: 15px; --t-lg: 18px; --t-xl: 22px; --t-2xl: 28px;
-  /* content widths */
-  --w-page: 1280px; --w-read: 760px;
-  /* focus ring: a solid outline, also visible in forced-colours mode */
-  --focus: 2px solid var(--ac);
-}
+/* The tokens (spacing, type, widths, focus, the contrast shades) are in src/core/design-tokens.js, written into theme.css and site.css. */
 
 /* ---------- contrast (WCAG 1.4.3): light mode only, the smallest darkening that reaches 4.5:1 ----------
    gain, loss, warning and accent text failed AA on the light backgrounds (2.9 to 4.3:1). Same hues,
-   darker by 8 to 33%. Dark mode already passed and is unchanged. See DESIGN_DECISIONS.md D-9. */
-html.lv2:not([data-theme="dark"]) { --gr: #0d7b3d; --rd: #c03c40; --warn: #a25900; --ac: #5656e9; }
+   darker by 8 to 33%. Dark mode already passed and is unchanged. See DESIGN_DECISIONS.md D-9. The shades are now the
+   light-mode tokens themselves (src/core/design-tokens.js). */
 /* tinted pills and risk badges sit on a 12-18% tint of their own colour: their text needs one step darker */
 html.lv2:not([data-theme="dark"]) :is(.pill.neg, .neg.pill, .risk.neg) { color: var(--rd-ink); }
 html.lv2:not([data-theme="dark"]) :is(.pill.pos, .pos.pill, .risk.pos) { color: var(--gr-ink); }
 html.lv2:not([data-theme="dark"]) :is(.pill.warn, .warn.pill, .risk.warn) { color: var(--warn-ink); }
 @media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) :is(.pill.neg, .neg.pill, .risk.neg) { color: #ff7a7a; } html.lv2:not([data-theme="light"]) :is(.pill.pos, .pos.pill, .risk.pos) { color: var(--gr); } html.lv2:not([data-theme="light"]) :is(.pill.warn, .warn.pill) { color: var(--warn); } html.lv2:not([data-theme="light"]) .risk.warn { color: var(--warn, #f5b041); } }
-@media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) { --gr: #22c55e; --rd: #f05252; --warn: #f5b041; --ac: #7c7cff; } }
 
 /* ---------- focus and targets (WCAG 2.4.7, 2.4.11, 2.5.8) ---------- */
 html.lv2 :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: var(--focus); outline-offset: 2px; }
@@ -379,3 +367,10 @@ html.was-in header#top[hidden] { display: flex; visibility: hidden; }
 html.lv2 .dash-chart.nodata canvas { height: 72px; }
 /* The tile figures scale with the width (one line on desktop) and wrap on phones instead of being cut off. */
 html.lv2 .dash-kpis .stat b { font-size: clamp(17px, 1.45vw, 24px); white-space: normal; text-overflow: clip; overflow: visible; }
+
+/* UX-02: no control under 24 px on phones (WCAG 2.5.8). Native checkboxes and radios were 20 px, and a few
+   standalone links (section links, "All positions", "Download my data") were 19 px tall. */
+@media (max-width: 640px) {
+  html.lv2 input[type="checkbox"], html.lv2 input[type="radio"] { min-width: 24px; min-height: 24px; }
+  html.lv2 .dash-ch a, html.lv2 .sectbox a, html.lv2 .set-one a, html.lv2 .enter a, html.lv2 .pc-head .pc-hide { display: inline-flex; align-items: center; min-height: 24px; }
+}

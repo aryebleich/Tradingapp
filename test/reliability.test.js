@@ -2,15 +2,15 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
-const R = await import('../src/reliability.js');
-const { drain } = await import('../src/orderqueue.js');
-const { placeOrder } = await import('../src/brokers.js');
-const { run } = await import('../src/db.js');
-const { verifyChain, scoreVenues, improvementBps } = await import('../src/execution.js');
-const { anomaly, updateProfile } = await import('../src/security.js');
-const { forecast, stress } = await import('../src/margin.js');
-const { riskStats, diversification } = await import('../src/longterm.js');
-const { volTier } = await import('../src/risk.js');
+const R = await import('../src/core/reliability.js');
+const { drain } = await import('../src/trading/orderqueue.js');
+const { placeOrder } = await import('../src/trading/brokers.js');
+const { run } = await import('../src/core/db.js');
+const { verifyChain, scoreVenues, improvementBps } = await import('../src/trading/execution.js');
+const { anomaly, updateProfile } = await import('../src/core/security.js');
+const { forecast, stress } = await import('../src/trading/margin.js');
+const { riskStats, diversification } = await import('../src/wealth/longterm.js');
+const { volTier } = await import('../src/trading/risk.js');
 
 let srv; before(async () => { srv = await serve(); }); after(() => { R.forceLoad(null); srv.close(); });
 

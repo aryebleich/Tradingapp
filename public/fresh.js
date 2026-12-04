@@ -1,6 +1,6 @@
 // How fresh a price is, said the same way on every page (DATA-01; registry SEC-16 and T-01). Every price
 // that isn't real time carries "Delayed" or "End of day" and its source, so nobody trades on a stale number
-// thinking it is live. The levels match src/datasources.js FRESH (realtime, realtime-iex, delayed, close),
+// thinking it is live. The levels match src/market/datasources.js FRESH (realtime, realtime-iex, delayed, close),
 // plus closed (the market is shut), synthetic (made-up practice data) and unknown.
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 

@@ -1,9 +1,9 @@
-// AI morning news picks (src/newspicks.js): settings and their safe ranges, ranking, the risk caps of
+// AI morning news picks (src/market/newspicks.js): settings and their safe ranges, ranking, the risk caps of
 // the allocation, the daily loss limit, the honest record (losses included) and the routes' guards.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanSettings, rankPicks, allocate, lossGuard, record, DEFAULTS, NOT_ADVICE } from '../src/newspicks.js';
-import { pdtAllowed } from '../src/pdt.js';
+import { cleanSettings, rankPicks, allocate, lossGuard, record, DEFAULTS, NOT_ADVICE } from '../src/market/newspicks.js';
+import { pdtAllowed } from '../src/trading/pdt.js';
 
 test('settings: clamped, per-stock never above the budget, real money only with the opt-in', () => {
   const s = cleanSettings({ budget: 500, perStock: 900, maxPicks: 12, stopPct: 50, account: 'alpaca' });
@@ -57,7 +57,7 @@ test('the record shows every pick, losses included', () => {
 let s, owner, free, pro;
 before(async () => {
   const { serve } = await import('./client.js'); s = await serve();
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   owner = s.client(); await owner.signup('np-owner@example.com');
   free = s.client(); await free.signup('np-free@example.com');
   pro = s.client(); await pro.signup('np-pro@example.com');
@@ -72,7 +72,7 @@ test('routes: Pro to use, Elite and the password for real money, one placement a
   assert.equal(ok.status, 200); assert.equal(ok.body.settings.account, 'paper');
   const live = await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');
   assert.equal(live.status, 402); assert.match(live.body.error, /Elite/);
-  const { run, one } = await import('../src/db.js'); const { nyTime } = await import('../src/time.js');
+  const { run, one } = await import('../src/core/db.js'); const { nyTime } = await import('../src/core/time.js');
   await run("UPDATE users SET plan = 'elite' WHERE email = 'np-pro@example.com'");
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401); // no password
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'wrong' }, 'PUT')).status, 401);
@@ -90,7 +90,7 @@ test('routes: Pro to use, Elite and the password for real money, one placement a
   // the kill switch stops it
   const u = await one("SELECT id FROM users WHERE email = 'np-pro@example.com'");
   await run('DELETE FROM newspicks_trades WHERE user_id = ?', u.id);
-  await (await import('../src/risk.js')).setKill(u.id, true);
+  await (await import('../src/trading/risk.js')).setKill(u.id, true);
   const k = await pro('/newspicks/approve', {});
   assert.equal(k.status, 409); assert.match(k.body.error, /kill switch/);
 });

@@ -10,11 +10,11 @@ import { startMock } from './mock-alpaca.js';
 const mock = await startMock(); mock.autoFill = true;
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url });
 const { app } = await import('../server.js');
-const { one, all, run } = await import('../src/db.js');
+const { one, all, run } = await import('../src/core/db.js');
 const C = await import('../src/rotation/playbook-core.js');
-const PB = await import('../src/playbooks.js');
-const T = await import('../src/time.js');
-const { stepUpSessions } = await import('../src/security.js');
+const PB = await import('../src/trading/playbooks.js');
+const T = await import('../src/core/time.js');
+const { stepUpSessions } = await import('../src/core/security.js');
 
 let server, base;
 const client = () => {
@@ -141,7 +141,10 @@ test('daily run: before the close, once per day, through placeOrder; missed or l
   const n0 = (await all("SELECT id FROM strategy_runs WHERE strategy_id = ? AND kind = 'auto'", p2.body.id)).length;
   await PB.runPlaybooks(at('2026-11-27', 12, 41), claim);
   assert.equal((await all("SELECT id FROM strategy_runs WHERE strategy_id = ? AND kind = 'auto'", p2.body.id)).length, n0 + 1);
-  // A day the server slept through: expired the next morning.
+  // A day the server slept through: expired the next morning. (The simulated run above stamps last_run with the latest
+  // price bar's day, which the mock serves up to the real today; pinned to the simulated day so the real date never
+  // makes 2026-12-03 look already run.)
+  await run('UPDATE user_strategies SET last_run = ? WHERE id = ?', '2026-11-27', p2.body.id);
   await PB.runPlaybooks(at('2026-12-04', 9, 0), claim);
   assert.ok((await all("SELECT summary FROM strategy_runs WHERE strategy_id = ? AND kind = 'expired'", p2.body.id)).some(r => /Missed the 2026-12-03 rebalance/.test(r.summary)));
 });

@@ -1,4 +1,4 @@
-// Web Push (src/webpush.js, queue row APP-02): the message is encrypted so only the browser can read it
+// Web Push (src/messaging/webpush.js, queue row APP-02): the message is encrypted so only the browser can read it
 // (RFC 8291, decrypted here as a browser would), every request carries a valid VAPID signature (RFC 8292),
 // a member opts in per device and per kind, and a subscription the push service says is gone is removed.
 import { test, before, after } from 'node:test';
@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { serve } from './client.js';
 
-const W = await import('../src/webpush.js');
-const { one } = await import('../src/db.js');
+const W = await import('../src/messaging/webpush.js');
+const { one } = await import('../src/core/db.js');
 let srv;
 before(async () => { srv = await serve(); });
 after(() => srv?.close());

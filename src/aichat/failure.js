@@ -3,7 +3,7 @@
 // code from the provider and a redacted, shortened message are used: never the key, never the text of
 // the user's message, never the reply. Also the small helpers the reply stream uses: the keep-alive
 // comment, and answering with the next model when the first one fails before any text.
-import { redact } from '../aiaccess.js';
+import { redact } from '../ai/aiaccess.js';
 import { reasonOf } from './diagnose.js';
 
 export const KEY_NAME = { openai: 'OPENAI_API_KEY', codex: 'OPENAI_API_KEY', anthropic: 'ANTHROPIC_API_KEY', gemini: 'GEMINI_API_KEY', groq: 'GROQ_API_KEY', openrouter: 'OPENROUTER_API_KEY', custom: 'AI_API_KEY' };

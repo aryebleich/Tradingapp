@@ -1,11 +1,11 @@
-// Order flow (OFI) lab (src/hfofi.js): each factor against hand-computed values, VOI and OFI when the
+// Order flow (OFI) lab (src/market/hfofi.js): each factor against hand-computed values, VOI and OFI when the
 // bid or ask rises, falls or stays; the rolling sum and percentiles; no look-ahead (thresholds from
 // in-sample data only); the backtest's positions, returns and costs; the upload checks; and the
 // whole pipeline against R's own output on the sample data, to 6 decimal places.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as O from '../src/hfofi.js';
+import * as O from '../src/market/hfofi.js';
 
 const close = (a, b, d = 1e-6, msg = '') => { if (a == null || b == null) return assert.equal(a, b, msg); assert.ok(Math.abs(a - b) <= d * Math.max(1, Math.abs(b)), `${msg}: ${a} vs ${b}`); };
 const q = (bid, ask, bidVol, askVol) => ({ bid, ask, bidVol, askVol });
@@ -89,7 +89,7 @@ test('the JavaScript matches R on the sample data (6 decimal places)', () => {
 });
 
 test('server: the sample, the R project zip (no data), the PDF, Alpaca quotes as ticks', async () => {
-  const L = await import('../src/hfofilab.js');
+  const L = await import('../src/market/hfofilab.js');
   const names = L.projectFiles().map(f => f.name);
   assert.ok(names.includes('hf-ofi/hf.Rmd') && names.includes('hf-ofi/run.sh') && names.includes('hf-ofi/data/README.md'));
   assert.ok(!names.some(n => /\.(Rds|csv|pdf)$/.test(n)), names.join(' '));

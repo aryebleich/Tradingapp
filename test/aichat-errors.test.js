@@ -10,7 +10,7 @@ for (const k of ['ANTHROPIC_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROU
 
 const logs = []; const warn = console.warn.bind(console); console.warn = (...a) => { logs.push(a.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')); warn(...a); };
 const F = await import('../src/aichat/failure.js');
-const L = await import('../src/llm.js');
+const L = await import('../src/ai/llm.js');
 const R = await import('../src/ai/router.js');
 const { serve } = await import('./client.js');
 const S = await serve();
@@ -113,7 +113,7 @@ async function sse(client, path, body) {
 }
 before(async () => {
   process.env.ADMIN_EMAIL = [process.env.ADMIN_EMAIL, 'chat-err-owner@example.com'].filter(Boolean).join(',');
-  const { ownerFingerprint } = await import('../src/site.js');
+  const { ownerFingerprint } = await import('../src/admin/site.js');
   process.env.OWNER_HASHES = [process.env.OWNER_HASHES, ownerFingerprint('chat-err-owner@example.com')].filter(Boolean).join(',');
   owner = await mk('chat-err-owner@example.com');
   conv = (await owner('/admin/aichat/conversations', { model: 'fake' })).body;
@@ -142,7 +142,7 @@ test('the reply shows the model that failed, and a long wait sends nothing secre
 });
 
 test('the chat stream is never shed under load (the admin chat is a critical path)', async () => {
-  const rel = await import('../src/reliability.js');
+  const rel = await import('../src/core/reliability.js');
   assert.equal(rel.classify('/api/admin/aichat/conversations/x/messages'), 'critical');
   assert.equal(rel.classify('/api/admin/ai/diagnose'), 'critical');
 });
@@ -156,7 +156,7 @@ test('a provider that answers 401 gives the key reason through the streaming pat
   process.env.OPENAI_BASE_URL = `http://127.0.0.1:${srv.address().port}/v1`;
   process.env.OPENAI_MODEL = 'gpt-test-model';
   try {
-    const { openaiStream, providers } = await import('../src/llm.js');
+    const { openaiStream, providers } = await import('../src/ai/llm.js');
     const p = providers().find(x => x.id === 'openai');
     await assert.rejects(openaiStream(p, { system: 's', messages: [{ role: 'user', content: 'hi' }], onText: () => {}, maxTokens: 10, signal: AbortSignal.timeout(5000) }), e => {
       assert.equal(e.status, 401);

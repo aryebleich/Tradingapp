@@ -16,7 +16,7 @@ const call = async (path, body, method) => {
 before(async () => {
   await new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); });
   await call('/auth/register', { email: 'many@t.co', password: 'Str0ngPassword' });
-  const { run } = await import('../src/db.js'); await run("UPDATE users SET plan = 'pro' WHERE email = 'many@t.co'");
+  const { run } = await import('../src/core/db.js'); await run("UPDATE users SET plan = 'pro' WHERE email = 'many@t.co'");
 });
 after(() => { server.close(); mock.close(); });
 

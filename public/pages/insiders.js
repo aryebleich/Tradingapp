@@ -1,4 +1,4 @@
-// Insider trades (Research → Research & news → Insider trades, #/insiders; src/insiders.js, FEAT-02).
+// Insider trades (Research → Research & news → Insider trades, #/insiders; src/market/insiders.js, FEAT-02).
 // The market list of recent Form 4 transactions (open-market buys by default) with filters and the
 // cluster view, and one stock's latest filings (#/insiders?symbol=AAPL). Every row shows the trade date,
 // the filing date and the days between, the 10b5-1 flag and a link to the filing. Not advice.

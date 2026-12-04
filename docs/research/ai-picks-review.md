@@ -2,7 +2,7 @@
 
 **Author:** Grok  
 **Date:** 2026-11-26  
-**Scope:** AI morning picks (`src/newspicks.js` + related UI), AI long/short portfolios, and the public-facing claims around them.  
+**Scope:** AI morning picks (`src/market/newspicks.js` + related UI), AI long/short portfolios, and the public-facing claims around them.  
 **Standard:** Clear, honest, no promised returns, losses visible, paper-first, real money gated.
 
 ## Summary judgment
@@ -12,7 +12,7 @@ The core disclosure language is honest, the track record includes losses, paper 
 
 ## What is already solid
 
-1. **Central not-advice line** (`src/newspicks.js`):
+1. **Central not-advice line** (`src/market/newspicks.js`):
    > “AI picks are an experiment, not investment advice. They can and do lose money; the record on this page includes every loss.”
 
    This is returned as `note: NOT_ADVICE` on the main GET and is used in user notifications. It is unusually direct (most products bury or soften “can lose money”).
@@ -69,7 +69,7 @@ LEGAL_REVIEW L16 still has these features marked for confirmation before promoti
 - Leave any homepage/marketing use to legal (OWN-04).
 
 ## Sources examined
-- `src/newspicks.js` (full file, 2026-11-26)  
+- `src/market/newspicks.js` (full file, 2026-11-26)  
 - `LEGAL_REVIEW.md` L16 and related items  
 - `AGENTS.md` / product rules (no promised returns, paper default, no dark patterns)
 

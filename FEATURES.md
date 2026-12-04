@@ -18,9 +18,9 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 | 11 | REST API for developers | Built |
 
 ## 1. AI strategy builder in plain English
-- **Existed:** `src/aibots.js` turns plain English into single-symbol bot rules (`parseRules`, `parseWithAi`) and backtests them; `src/llm.js` (`jsonCall`) with provider fallback.
+- **Existed:** `src/ai/aibots.js` turns plain English into single-symbol bot rules (`parseRules`, `parseWithAi`) and backtests them; `src/ai/llm.js` (`jsonCall`) with provider fallback.
 - **Missing:** output in the visual editor's format (a weighted portfolio with explicit rules), validation of symbols, weights and rules, an automatic backtest before saving, the AI label.
-- **Plan / built:** `aiBuild` in `src/playbooks.js` asks the AI for a Playbook JSON (`SYSTEM` prompt); without an AI provider a plain reading of the words (`ruleDraft`) is used and says so. The result is checked by `checkPlaybook` (every problem listed), symbols are checked by loading price history (unknown tickers are rejected), and it is backtested before it can be saved (`POST /api/playbooks` with `aiGenerated` backtests again). Labelled "AI-generated. Not investment advice".
+- **Plan / built:** `aiBuild` in `src/trading/playbooks.js` asks the AI for a Playbook JSON (`SYSTEM` prompt); without an AI provider a plain reading of the words (`ruleDraft`) is used and says so. The result is checked by `checkPlaybook` (every problem listed), symbols are checked by loading price history (unknown tickers are rejected), and it is backtested before it can be saved (`POST /api/playbooks` with `aiGenerated` backtests again). Labelled "AI-generated. Not investment advice".
 
 ## 2. Visual strategy editor
 - **Existed:** the strategy editor for library designs (`src/rotation/*`, tree steps and lists), not block-based.
@@ -28,12 +28,12 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 - **Plan / built:** format and checks in `src/rotation/playbook-core.js`, shared by the editor (`public/pages/playbooks.js`), the AI builder, the backtester (`src/rotation/engine.js`, kind `playbook`) and the executor (`src/rotation/runner.js`). Every saved change is a version (`user_strategies.versions`), restorable.
 
 ## 3. Backtesting and research
-- **Existed:** `src/rotation/engine.js` backtest (costs in basis points, SPY buy-and-hold), `src/engine.js` metrics and walk-forward, Reality Check (`src/rotation/reality.js`).
+- **Existed:** `src/rotation/engine.js` backtest (costs in basis points, SPY buy-and-hold), `src/trading/engine.js` metrics and walk-forward, Reality Check (`src/rotation/reality.js`).
 - **Missing:** slippage, a chosen benchmark, Playbook support.
 - **Built:** `runBacktest` (costs + slippage, benchmark default SPY): return, CAGR, max drawdown, volatility, Sharpe, equity curve vs benchmark, a walk-forward consistency check over four periods; the saved version's backtest is Reality Check's yardstick.
 
 ## 4. Automated execution and rebalancing
-- **Existed:** `runAuto` (strategies at a run time, claim per day), `execute` through `placeOrder`, the approval mode, the market calendar (`src/market-calendar.js`).
+- **Existed:** `runAuto` (strategies at a run time, claim per day), `execute` through `placeOrder`, the approval mode, the market calendar (`src/market/market-calendar.js`).
 - **Missing:** a run tied to each day's real close (early closes), expiry of missed runs with a notification, step-up for real-money deployment.
 - **Built:** `runPlaybooks` (scheduler): 20 minutes before the close (13:00 on early-close days), skipped on holidays, claimed once per day, never within 5 minutes of the close; a missed day is recorded as expired and the user is notified. Orders go through `runner.execute` → `placeOrder`. Real-money deploy, resume and close need step-up; paper first. Copies of ready-made or shared Playbooks follow real accounts by approval unless the business runs in adviser mode (same rule as the ready-made strategies).
 
@@ -56,7 +56,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 
 ## 10. Account types
 - **Existed:** `ACCOUNT_TYPES` (taxable, Traditional, Roth, Rollover, SEP IRA) as a per-account tax label in settings (`accountTax`).
-- **Built:** business account types (LLC, partnership, family office) with entity name and type (`accountEntity` setting), offered only where the connected broker supports them (`BROKER_SUPPORT` in `src/retirement.js`).
+- **Built:** business account types (LLC, partnership, family office) with entity name and type (`accountEntity` setting), offered only where the connected broker supports them (`BROKER_SUPPORT` in `src/wealth/retirement.js`).
 
 ### Broker support for account types (what Brightolio offers, per broker)
 | Broker | Taxable | IRA types | Business (LLC, partnership, family office) | Notes |
@@ -67,7 +67,7 @@ plan, and the status. "Playbooks" is Brightolio's name for block-based strategie
 | Other connected brokerages | Yes | Label only, when the user's own account at that broker is an IRA | No | The type labels an account the user already holds; Brightolio does not open it. |
 
 ## 11. REST API for developers
-- **Existed:** personal tokens for AI agents (`api_tokens`, `src/mcp.js`).
+- **Existed:** personal tokens for AI agents (`api_tokens`, `src/ai/mcp.js`).
 - **Built:** `/api/v1` with personal API keys created in Settings → Developer API (hashed, scopes `read` (default), `write`, `trade`; per-key rate limit; revocation). Playbooks (list, create, update, backtest, deploy, pause), history, previews, accounts. Orders go through the same `placeOrder` path and guards; real-money actions are refused over the API (the website's step-up is required). OpenAPI spec at `/openapi.json`, docs at `/developers`.
 
 ## Final status (2026-11-17)

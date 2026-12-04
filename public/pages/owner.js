@@ -213,7 +213,7 @@ async function admins(view) {
   H.$$('[data-rm-phone]', view).forEach(b => H.act(b, async () => { await H.api('/admin/site/admins?phone=' + encodeURIComponent(b.dataset.rmPhone), { method: 'DELETE' }); H.render(); }));
 }
 
-// Admin → Keys: every key the app knows, from the key store on this server (src/keystore.js).
+// Admin → Keys: every key the app knows, from the key store on this server (src/core/keystore.js).
 // Values are typed into a password field and never come back: the page shows the last 4 characters,
 // where each key comes from (Admin, the server .env, or missing), when it changed and by whom.
 // Everything here needs admin plus the password again (15 minutes), and is in the audit log.
@@ -357,11 +357,11 @@ async function aiPrivacy(view) {
       <li>Blocking stops new reading. What a crawler took before stays with that company until it refreshes its data; Google lets site owners ask for removal in Search Console.</li></ul></div>
   <form class="card" id="aif"><h2>AI crawlers</h2>
     <div class="tablewrap"><table><tr><th>Company</th><th>Crawlers</th><th>Allowed to read the public pages</th></tr>
-    ${Object.entries(d.crawlers).map(([k, c]) => `<tr><td><b>${H.esc(c.name)}</b>${c.note ? `<div class="mu" style="font-size:12px">${H.esc(c.note)}</div>` : ''}</td><td class="mu" style="font-size:12.5px" data-no-tr>${H.esc(c.agents.join(', '))}</td><td><label class="switch"><input type="checkbox" name="allow_${k}" ${s.allow[k] ? 'checked' : ''}><i></i></label></td></tr>`).join('')}</table></div>
+    ${Object.entries(d.crawlers).map(([k, c]) => `<tr><td><b>${H.esc(c.name)}</b>${c.note ? `<div class="mu" style="font-size:12px">${H.esc(c.note)}</div>` : ''}</td><td class="mu" style="font-size:12.5px" data-no-tr>${H.esc(c.agents.join(', '))}</td><td><label class="switch"><input type="checkbox" name="allow_${k}" aria-label="Allow ${H.esc(c.name)}" ${s.allow[k] ? 'checked' : ''}><i></i></label></td></tr>`).join('')}</table></div>
     <label class="check"><input type="checkbox" name="search" ${s.search ? 'checked' : ''}> Search engines (Google Search, Bing) may list the public pages</label>
     <h3>What AI tools may say (llms.txt)</h3>
     <label class="check"><input type="checkbox" name="llmsOn" ${s.llmsOn ? 'checked' : ''}> Publish this short description at <code data-no-tr>/llms.txt</code> for AI tools</label>
-    <textarea name="llms" rows="3" maxlength="2000">${H.esc(s.llms)}</textarea>
+    <textarea name="llms" rows="3" aria-label="What AI tools may say (llms.txt)" maxlength="2000">${H.esc(s.llms)}</textarea>
     <p class="mu small-print">Only this text, nothing else. Emails, phone numbers and keys are removed from it automatically.</p>
     <h3>The app's AI assistant</h3>
     <p class="mu">Provider now: <b data-no-tr>${H.esc(d.ai ? d.ai.name : 'none set up')}</b>${d.ai?.free ? ' <span class="pill warn">free tier</span> Free tiers (for example Google Gemini\'s) may use what they receive to improve their products.' : ''}</p>
@@ -512,10 +512,10 @@ async function phoneAccounts(view) {
   }));
 }
 
-// ---------- Admin → Security: "Require two-factor sign-in" (src/mfa-policy.js) ----------
+// ---------- Admin → Security: "Require two-factor sign-in" (src/core/mfa-policy.js) ----------
 // Off by default. Changing it needs the password step-up (the page opens behind it) and is logged.
 // Admin → Prices: the owner enters every plan and credit price, its currency and the date it takes effect.
-// Nothing is priced until then (src/prices.js); a change needs the password step-up and is audited.
+// Nothing is priced until then (src/billing/prices.js); a change needs the password step-up and is audited.
 const PRICE_LABELS = { 'plan:pro:month': 'Pro, monthly', 'plan:pro:year': 'Pro, yearly', 'plan:elite:month': 'Elite, monthly', 'plan:elite:year': 'Elite, yearly', 'plan:ultimate:month': 'Ultimate, monthly', 'plan:ultimate:year': 'Ultimate, yearly', 'plan:institutional:month': 'Institutional, from (a month)' };
 async function prices(view) {
   const d = await H.adminUnlocked('/admin/prices');

@@ -19,8 +19,11 @@ import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
 import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
+import * as CMD from './pages/commands.js';
+import * as FX from './fx.js';
+import * as HK from './pages/hotkeys.js';
 import { attachGlossary } from './pages/glossary.js';
-import { startI18n, setLang as setLangHere, canvasNote, LANGS, current as currentLang } from './i18n.js';
+import { startI18n, setLang as setLangHere, LANGS, current as currentLang } from './i18n.js';
 // A language choice: switches the page at once, and is saved to the account when signed in.
 const setLang = async l => { await setLangHere(l); if (ME) fetch('/api/prefs/lang', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' }, body: JSON.stringify({ value: l }) }).catch(() => {}); };
 const $ = (s, el = document) => el.querySelector(s);
@@ -52,7 +55,14 @@ const LIGHT = /^\/(prefs|learn\/ack|sponsored)\//;
 const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d] of k.e) SWR.set(p, { at: k.at, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
 const keepSave = () => { clearTimeout(keepTimer); keepTimer = setTimeout(() => { if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && !v.kept && v.json.length < 60000).slice(-60).map(([k, v]) => [k, v.data]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
 const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); } catch {} };
+// Orders sent from any ticket: a toast when they fill, wait or are rejected (public/fx.js).
+const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
+  if (retried || !opts.body || (opts.method && opts.method !== 'POST') || !ORDER_PATH.test(path)) return apiOnce(path, opts, retried);
+  try { const r = await apiOnce(path, opts, retried); FX.orderToast(r, opts.body); return r; }
+  catch (e) { FX.orderToast(null, opts.body, e); throw e; }
+}
+async function apiOnce(path, opts = {}, retried) {
   const get = !opts.method && !opts.body;
   if (PREFETCH && !get) throw new Error('Read-only while loading in the background');
   if (PREFETCH && get && SWR.get(path)?.ok && Date.now() - SWR.get(path).at < 60e3) return structuredClone(SWR.get(path).data);
@@ -90,13 +100,13 @@ function fetchJson(path) {
   if (SWR.size > 300) SWR.delete(SWR.keys().next().value);
   return Promise.resolve(e.p);
 }
-// Maintenance (the server says so on every answer): one banner at the top while trading is paused.
+// Maintenance: the banner is never shown any more (owner, 2026-12-03), because maintenance never pauses trading.
 function maintenanceBanner(on) {
   let b = document.getElementById('maintBanner');
   if (!on) { b?.remove(); return; }
   if (b) return;
   b = document.createElement('div'); b.id = 'maintBanner'; b.className = 'maint-banner'; b.setAttribute('role', 'status');
-  b.textContent = 'Brightolio is under maintenance: trading is paused for safety. Your data is safe; please try again shortly.';
+  b.textContent = 'Server work is in progress; trading continues as normal.';
   document.body.prepend(b);
 }
 // Notices for the signed-in user (the move to the new server, paused automations): one banner each,
@@ -115,7 +125,7 @@ function noticeBanners() {
   mfaBanner();
   trialBanner();
 }
-// The free trial ends in 3 days or less (src/trial-notice.js): the date and the price, and one tap to
+// The free trial ends in 3 days or less (src/billing/trial-notice.js): the date and the price, and one tap to
 // the billing portal to keep or cancel it. No countdown.
 function trialBanner() {
   const n = ME?.trialNotice, old = document.getElementById('trial-banner');
@@ -130,7 +140,7 @@ function trialBanner() {
   x.onclick = () => { b.remove(); try { sessionStorage.setItem('qp_trial_hidden', n.stage); } catch {} };
   b.append(t, ' ', go, ' ', x); document.body.prepend(b);
 }
-// Recovery codes, shown once when two-factor or a first passkey is set up (src/mfa-policy.js).
+// Recovery codes, shown once when two-factor or a first passkey is set up (src/core/mfa-policy.js).
 function showRecoveryCodes(codes) {
   const d = document.createElement('dialog'); d.className = 'modal';
   d.innerHTML = `<div class="top"><h2>Your recovery codes</h2></div><div class="body"><p>Each code signs you in once if you lose your authenticator app. Keep them somewhere safe; they are shown only now.</p><pre data-no-tr>${codes.map(esc).join('\n')}</pre><button type="button">I saved them</button></div>`;
@@ -157,7 +167,7 @@ async function apiCall(path, opts = {}, retried) {
     });
     return { r, status: r.status, retryAfter: r.headers.get('retry-after'), data: await r.json().catch(() => ({})) };
   });
-  maintenanceBanner(r.headers.get('x-maintenance') === '1');
+  maintenanceBanner(false); // never shown (owner, 2026-12-03): maintenance does not pause trading
   // Session expired (or signed out in another tab): go back to sign-in instead of showing errors.
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
   if (r.status === 402 && d.upgrade) showUpgrade(d.feature);
@@ -234,7 +244,7 @@ function act(btn, fn, out) {
 let ME = null, CFG = null;
 try { if (new URLSearchParams(location.search).get('next') === 'handoff') sessionStorage.setItem('qp_next', 'handoff'); } catch {}
 // The user's display preferences (Settings → Portfolio numbers), loaded once after sign-in.
-const PREFS = { portfolio: { mode: 'live', hideToday: false }, chart: { mode: 'colorful', color: '#2563eb' }, loaded: false };
+const PREFS = { portfolio: { mode: 'live', hideToday: false }, chart: { mode: 'gainloss', color: '#2563eb' }, loaded: false };
 async function loadPrefs() {
   if (PREFS.loaded || !ME) return PREFS;
   const [v, c] = await Promise.all([api('/prefs/portfolio').catch(() => null), api('/prefs/chart').catch(() => null)]);
@@ -266,7 +276,7 @@ let EXTRAS = {};
 const TOOL_KEYS = ['goals', 'family', 'replay', 'coach', 'explain', 'autopsy', 'promises', 'crowd', 'shailos', 'statement'];
 const loadExtras = async () => { EXTRAS = (await api('/extras').catch(() => null))?.on || EXTRAS; };
 async function accounts(force) {
-  if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) ACCTS = { at: Date.now(), list: await api('/accounts').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) };
+  if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) { ACCTS = { at: Date.now(), list: await api('/accounts').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) }; if (typeof drawModeBtn === 'function') drawModeBtn(); }
   return ACCTS.list;
 }
 const acctLabel = a => (a.id === 'paper' ? 'Paper account' : `${a.name}${a.live ? ' (live)' : a.id === 'alpaca' ? '' : ' (test)'}`);
@@ -301,6 +311,16 @@ function chartLegend(canvas, series, states, base) {
 const chartSeen = new Map();
 function drawChart(canvas, series, { base, compare, legend = true, dates = null, time = false, axis = true, unit = '$' } = {}) {
   cancelAnimationFrame(canvas.__anim || 0);
+  // Too few points: a sharp HTML note in the chart's place (canvas text blurs when the chart is resized).
+  const empty = canvas.previousElementSibling?.classList.contains('chart-empty') ? canvas.previousElementSibling : null;
+  if (series.length < 2) {
+    // The canvas stays in place (empty); the note lies over it at the same height.
+    canvas.__hover = null; canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    const note = empty || (canvas.insertAdjacentHTML('beforebegin', `<p class="chart-empty" role="note"><span aria-hidden="true">📈</span>Your equity curve starts filling in after the first trading day.</p>`), canvas.previousElementSibling);
+    const h = canvas.clientHeight || 160; note.style.height = h + 'px'; note.style.marginBottom = -h + 'px';
+    return;
+  }
+  empty?.remove();
   const key = (canvas.id || 'chart') + location.hash.split('?')[0], sig = JSON.stringify([series, base, compare]);
   const seen = chartSeen.has(key);
   chartSeen.set(key, sig);
@@ -308,10 +328,9 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   canvas.width = w * dpr; canvas.height = h * dpr;
   const g = canvas.getContext('2d'); g.scale(dpr, dpr);
   const css = getComputedStyle(document.documentElement), C = k => css.getPropertyValue(k).trim();
-  if (series.length < 2) { canvas.__hover = null; g.fillStyle = C('--mu'); canvasNote(g, 'Your equity curve starts filling in after the first trading day.'); return; }
   base ??= series[0];
   const states = chartStates(series, base);
-  if (legend && (PREFS.chart?.mode || 'colorful') === 'colorful') chartLegend(canvas, series, states, base); else canvas.nextElementSibling?.classList.contains('chartlegend') && canvas.nextElementSibling.remove();
+  if (legend && PREFS.chart?.mode === 'colorful') chartLegend(canvas, series, states, base); else canvas.nextElementSibling?.classList.contains('chartlegend') && canvas.nextElementSibling.remove();
   const all = [...series, ...(compare || []), base];
   let lo = Math.min(...all), hi = Math.max(...all); if (hi === lo) { hi += 1; lo -= 1; }
   // Price scale on both sides, in round numbers that follow the prices shown (like trading charts);
@@ -325,7 +344,9 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
   const X = i => padL + (i / Math.max(series.length - 1, 1)) * (w - padL - padR), Y = v => pad + (1 - (v - lo) / (hi - lo)) * (h - 2 * pad);
   const yb = Y(base);
   // Colors (Settings → Chart colors): one color, a color the user picked, or colorful with blending.
-  const cm = PREFS.chart || {}, one = cm.mode === 'one' ? '#2563eb' : cm.mode === 'custom' && /^#[0-9a-f]{6}$/i.test(cm.color || '') ? cm.color : null;
+  // Gain/loss (the default): the theme's green when the latest value is at or above the start, red below.
+  const cm = PREFS.chart || {}, hex = v => (/^#[0-9a-f]{6}$/i.test(v) ? v : null);
+  const one = cm.mode === 'one' ? hex(C('--ac')) || '#1d4ed8' : cm.mode === 'custom' && hex(cm.color || '') ? cm.color : cm.mode !== 'colorful' ? hex(C(series.at(-1) >= base ? '--gr' : '--rd')) || (series.at(-1) >= base ? '#0d7b3d' : '#c03c40') : null;
   const rich = one ? null : richStates(series, base);
   const pts = one ? series.map(() => one.match(/\w\w/g).map(x => parseInt(x, 16))) : blendedColors(series, base);
   const colorAt = i => `rgb(${pts[i].join(',')})`;
@@ -350,7 +371,11 @@ function drawChart(canvas, series, { base, compare, legend = true, dates = null,
     g.save(); g.beginPath(); g.rect(0, 0, padL + t * (w - padL), h); g.clip();
     // The area between the line and the starting value, then the line, each in the blended colors.
     g.beginPath(); g.moveTo(X(0), yb); series.forEach((v, i) => g.lineTo(X(i), Y(v))); g.lineTo(X(series.length - 1), yb); g.closePath();
-    g.fillStyle = grad(0.18); g.fill();
+    if (one) { // One color: a soft fill that fades toward the starting value.
+      const far = series.at(-1) >= base ? Math.max(...series) : Math.min(...series), vg = g.createLinearGradient(0, Y(far), 0, yb), c = pts[0].join(',');
+      vg.addColorStop(0, `rgba(${c},0.22)`); vg.addColorStop(1, `rgba(${c},0.02)`); g.fillStyle = vg;
+    } else g.fillStyle = grad(0.18);
+    g.fill();
     g.beginPath(); series.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))));
     g.lineWidth = 2.5; g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = grad(1); g.stroke();
     g.restore();
@@ -782,7 +807,7 @@ async function render(opts) {
   if (!va.hidden) {
     CFG ||= await api('/config').catch(() => ({ plans: {} }));
     const cur = ME.previewPlan ? 'plan:' + ME.previewPlan : ME.previewAdviser === true ? 'mode:adviser' : ME.previewAdviser === false ? 'mode:software' : '';
-    va.innerHTML = `<option value="">Owner view (everything)</option><optgroup label="Plans">` + Object.entries(CFG.plans || {}).map(([k, p]) => `<option value="plan:${k}" ${cur === 'plan:' + k ? 'selected' : ''}>View as ${esc(p.name)}</option>`).join('')
+    va.innerHTML = `<option value="">Owner view</option><optgroup label="Plans">` + Object.entries(CFG.plans || {}).map(([k, p]) => `<option value="plan:${k}" ${cur === 'plan:' + k ? 'selected' : ''}>View as ${esc(p.name)}</option>`).join('')
       + `</optgroup><optgroup label="Business mode"><option value="mode:software" ${cur === 'mode:software' ? 'selected' : ''}>View as software only</option><option value="mode:adviser" ${cur === 'mode:adviser' ? 'selected' : ''}>View as registered adviser</option></optgroup>`;
     va.classList.toggle('on', !!cur);
     // Previews need the password and a confirmation; going back to the owner view does not.
@@ -836,7 +861,7 @@ async function render(opts) {
     // only once the page has loaded all its data: on a slow phone that could take many seconds.
     if (!PREFETCH && ME) INFO_ROUTE = { view, route: ownerOnly(page) || !routes[page] ? 'dashboard' : page };
     // Owner pages open only for admins (the server refuses their data to anyone else too).
-    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { addHubTabs(view, page); addRelated(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
       if (!view.isConnected) return; // the user moved to another page meanwhile
@@ -1086,13 +1111,24 @@ function attachLogos(root) {
     const t = el.textContent.trim();
     if (!TICK.test(t) || NOT_TICKERS.has(t)) continue;
     if (el.tagName === 'A') { const m = /symbol=([^&]+)/.exec(el.getAttribute('href') || ''); if (!m || decodeURIComponent(m[1]).toUpperCase() !== t) continue; }
+    // ASSET-01: the logo is the "About" button that opens the asset profile drawer (pages/assetprofile.js). It sits just
+    // before a ticker link (a button inside a link is not valid HTML) or at the start of a ticker cell; a logo that does
+    // not load becomes the ticker's first letter, so the button is always there.
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'tlogo-btn'; btn.dataset.profile = t; btn.setAttribute('aria-label', `About ${t}`); btn.title = `About ${t}`;
     const img = document.createElement('img');
     img.className = 'tlogo'; img.alt = ''; img.loading = 'lazy'; img.width = 18; img.height = 18; img.decoding = 'async';
     img.src = '/logo/' + encodeURIComponent(t.replace('/', '-'));
-    img.onerror = () => img.remove();
-    el.prepend(img);
+    img.onerror = () => { const i = document.createElement('span'); i.className = 'tlogo tlogo-i'; i.textContent = t[0]; i.setAttribute('aria-hidden', 'true'); img.replaceWith(i); };
+    btn.append(img);
+    if (el.tagName === 'A') el.before(btn); else el.prepend(btn);
   }
 }
+document.addEventListener('click', e => {
+  const b = e.target.closest?.('[data-profile]'); if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  import('./pages/assetprofile.js').then(m => m.openAssetProfile(shared, b.dataset.profile, b));
+});
 new MutationObserver(() => { labelTables($('#view')); attachLogos($('#view')); if (helpOn()) attachGlossary($('#view')); }).observe($('#view'), { childList: true, subtree: true });
 // Shows which Alpaca account trading goes to (sandbox, paper or live).
 let badgeAt = 0;
@@ -1139,8 +1175,9 @@ async function refreshTopPnl(force) {
     }
     if (!f) { el.hidden = true; return; }
     const sgn = x => (x > 0 ? '+' : x < 0 ? '−' : ''), m = x => sgn(x) + money(Math.abs(x)).replace(/^-/, '');
-    el.innerHTML = `<span class="tp-lbl">${esc(f.label)}</span><b class="tp-val">${money(f.value)}</b>${f.today == null ? '' : `<span class="tp-day ${cls(f.today)}">${m(f.today)}${f.todayPct == null ? '' : `<small> ${sgn(f.todayPct)}${Math.abs(f.todayPct).toFixed(2)}%</small>`}</span>`}<span class="tp-caret" aria-hidden="true">▾</span>`;
-    el.setAttribute('aria-label', `${f.label}: total value ${money(f.value)}${f.today == null ? '' : `, today ${m(f.today)}`}. Choose what this shows`);
+    el.innerHTML = `<span class="tp-lbl">${esc(f.label)}</span><b class="tp-val">${money(f.value)}</b>${f.today == null ? '' : `<span class="tp-day ${cls(f.today)}">${m(f.today)}${f.todayPct == null ? '' : `<small> ${sgn(f.todayPct)}${Math.abs(f.todayPct).toFixed(2)}%</small>`}</span>`}<span class="tp-caret" aria-hidden="true">▾</span><span class="sr-only">: total value${f.today == null ? '' : ' and today\'s change'}. Choose what this shows</span>`;
+    // The accessible name starts with the visible text (WCAG 2.5.3, label in name); no aria-label.
+    el.removeAttribute('aria-label');
     el.hidden = false;
   } catch { if (scope !== 'view') { try { localStorage.setItem('qp_hdr_scope', 'view'); } catch {} return refreshTopPnl(true); } el.hidden = true; }
 }
@@ -1192,7 +1229,8 @@ $('#closeAllBtn').onclick = async () => {
 };
 // Calm mode (default on): no flashing prices or celebratory effects.
 const setCalm = on => { document.body.classList.toggle('calm', on); try { localStorage.setItem('qp_calm', on ? '1' : '0'); } catch {} };
-setCalm((() => { try { return localStorage.getItem('qp_calm') !== '0'; } catch { return true; } })());
+// Off unless the user turned it on (owner, 2026-12-04: live prices flash by default).
+setCalm((() => { try { return localStorage.getItem('qp_calm') === '1'; } catch { return false; } })());
 $('#logout').onclick = async () => { keepClear(); await api('/auth/logout', { body: {} }); ME = null; location.href = '/'; };
 
 // Paper or live, chosen once in the side panel for every page. "Live" is the brokerage account
@@ -1207,9 +1245,16 @@ function modeSwitch() {
 // is there on every page without taking room in the menu.
 function drawModeBtn() {
   const b = $('#modeBtn'); if (!b) return;
-  const live = state.account !== 'paper';
-  b.innerHTML = `<i class="mdot ${live ? 'live' : ''}" aria-hidden="true"></i><span>${live ? 'Live' : 'Paper'}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-  b.classList.toggle('live', live);
+  // Three states, said plainly (UX-02 trust): our paper account, a brokerage account with test money
+  // (a sandbox or broker paper account), and real money. Only real money is called "Live".
+  const acct = (ACCTS?.list || []).find(a => a.id === state.account);
+  const broker = state.account !== 'paper', real = broker && !!acct?.live;
+  // The broker's name rides along on wide screens ("Alpaca · Test money"); phones keep the one word.
+  const who = broker && acct?.name ? `<span class="long">${esc(String(acct.name).replace(/\s*\(.*\)$/, ''))} · </span>` : '';
+  const text = who + (real ? 'Live' : broker ? 'Test<span class="long"> money</span>' : 'Paper');
+  b.innerHTML = `<i class="mdot ${real ? 'live' : broker ? 'test' : ''}" aria-hidden="true"></i><span>${text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  b.classList.toggle('live', real);
+  b.title = real ? 'Live: orders use real money in your brokerage account' : broker ? 'Your brokerage account, with test money' : 'Paper: practice money';
   b.onclick = e => { e.stopPropagation(); toggleModePop(); };
 }
 function toggleModePop(force) {
@@ -1368,7 +1413,7 @@ routes.mfa = view => {
 // sign-ins), a tick box and, for upgrades, the word UPGRADE. Resolves with the fields or null.
 // onOpen({ dialog, ok }) lets a caller keep its part of the dialog up to date (Equalize positions);
 // the password, the tick box and the buttons stay the same for every caller.
-function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order' }) {
+function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '' }) {
   const acct = (ACCTS?.list || []).find(a => a.id === account);
   const live = !!acct?.live;
   return new Promise(resolve => {
@@ -1378,8 +1423,9 @@ function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the 
       ${live ? '<p class="warn"><b>Real-money account.</b> This order uses real money at your brokerage.</p>' : ''}
       <div class="tablewrap"><table>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td data-no-tr>${esc(v)}</td></tr>`).join('')}
         <tr><th scope="row">Account</th><td data-no-tr>${esc(acct?.name || account || '')}</td></tr></table></div>
+      ${html}
       ${note ? `<p class="mu small-print">${esc(note)}</p>` : ''}
-      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button value="yes">${esc(okText)}</button></div></form>`;
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button value="yes"${/place|send/i.test(okText) ? ' class="fx-beam fx-big fx-on"' : ''}>${esc(okText)}</button></div></form>`;
     document.body.append(d);
     d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };
     d.showModal();
@@ -1523,6 +1569,7 @@ async function homeBasic() {
     a, live: !!a.live, paper: state.account === 'paper', acct: state.account,
     pill: a.live ? '<span class="pill warn">LIVE MONEY</span>' : state.account === 'paper' ? '<span class="pill">Paper</span>' : '<span class="pill">Live account, test money</span>',
     n: nums(a), plTitle: 'Profit or loss since the account started',
+    priceInfo: a.priceInfo,
     positions: a.positions.map(p => ({ symbol: p.symbol, qty: p.qty, avg: p.avgPrice, price: p.price, value: p.value, day: p.dayPl ?? null, pl: p.pnl, plPct: p.avgPrice && p.qty ? p.pnl / Math.abs(p.avgPrice * p.qty) * 100 : null })),
     history, tick: async () => { const b = await api('/account?account=' + state.account).catch(() => null); return b && !b.error ? nums(b) : null; },
     alerts: [], side: '',
@@ -1540,6 +1587,7 @@ async function homeAlpaca(view) {
     a: { ...a, live: a.connection.live }, live: a.connection.live, paper: false, acct: 'alpaca',
     pill: a.connection.live ? '<span class="pill warn">LIVE MONEY</span>' : `<span class="pill">${a.connection.type === 'broker' ? 'Sandbox' : 'Paper'}</span>`,
     n: nums(a), plTitle: 'Unrealized profit or loss on what you hold now',
+    priceInfo: { source: 'Alpaca', label: 'Valued by your brokerage', at: Date.now() },
     positions: ps.map(p => ({ symbol: p.symbol, qty: p.qty, avg: p.avgEntry, price: p.price, value: p.marketValue, day: p.todayPl, pl: p.unrealizedPl, plPct: p.unrealizedPlPct })),
     history: async range => { const h = await A('/portfolio/history?period=' + range).catch(() => ({ points: [] })), pts = h.points || []; return { values: pts.map(p => p.equity), dates: pts.map(p => p.t), base: h.baseValue || pts[0]?.equity, time: ['1D', '1W'].includes(range) }; },
     tick: async () => { const b = await A('/account').catch(() => null); return b ? nums(b) : null; },
@@ -1594,9 +1642,11 @@ routes.dashboard = async (view, q) => {
   const done = steps.filter(x => x[0]).length, todo = !fresh && steps.length - done > 1 && !hidden;
   const action = approvals || src.alerts.length ? `<div class="banner dash-action" role="status"><b class="da-h">Action needed</b>${approvals}${src.alerts.join('')}</div>` : '';
   const sort = (() => { try { return JSON.parse(localStorage.getItem('qp_home_sort')) || { k: 'value', dir: 'desc' }; } catch { return { k: 'value', dir: 'desc' }; } })();
-  const tile = (k, label, val, c = '', title = '') => `<div class="stat"${title ? ` title="${esc(title)}"` : ''}><span>${label}</span><b data-k="${k}" class="${c}">${val}</b></div>`;
-  const dayTxt = x => (x.day == null ? '-' : `${money(x.day)} (${pct(x.day / x.prev * 100, 2)})`), plTxt = x => `${money(x.pl)} (${pct(x.plPct, 2)})`;
-  const kpis = [tile('eq', 'Total value', money(n.equity)), P.hideToday ? '' : tile('day', 'Today', dayTxt(n), cls(n.day)), tile('pnl', 'Total P/L', plTxt(n), cls(n.pl), src.plTitle),
+  // A tile: the figure large, and for changes the percentage as a small chip under it (one line each).
+  const tile = (k, label, val, c = '', title = '', sub = null) => `<div class="stat"${title ? ` title="${esc(title)}"` : ''}><span>${label}</span><b data-k="${k}" class="${c}">${val}</b>${sub == null ? '' : `<small data-k="${k}-pct" class="kpi-pct ${c}">${sub}</small>`}</div>`;
+  const dayTxt = x => (x.day == null ? '-' : money(x.day)), dayPct = x => (x.day == null || !x.prev ? '' : pct(x.day / x.prev * 100, 2));
+  const plTxt = x => money(x.pl), plPct = x => (x.plPct == null ? '' : pct(x.plPct, 2));
+  const kpis = [tile('eq', 'Total value', money(n.equity)), P.hideToday ? '' : tile('day', 'Today', dayTxt(n), cls(n.day), '', dayPct(n)), tile('pnl', 'Total P/L', plTxt(n), cls(n.pl), src.plTitle, plPct(n)),
     tile('bp', 'Buying power', money(n.bp)), tile('cash', 'Cash', money(n.cash)), since].filter(Boolean);
   const mydaySlot = EXTRAS.myday ? '<div class="dash-slot" data-slot="myday"><div class="card skelcard" aria-hidden="true"><div class="skel"><div class="h1"></div><div></div><div></div><div class="w60"></div></div></div></div>' : '';
   view.innerHTML = `<div class="row dash-title"><h1>Portfolio ${src.pill}</h1>${switcher}</div>
@@ -1613,11 +1663,12 @@ routes.dashboard = async (view, q) => {
   <div class="dash-main">
     <div class="dash-col">
       <div class="card dash-positions"><div class="dash-ch"><h2>Positions <span class="pill count" aria-label="${src.positions.length} open positions">${src.positions.length}</span></h2><a href="#/positions">All positions →</a></div><div id="posBox">${positionsTable(src.positions, n.equity, sort)}</div>
+        ${src.positions.length ? OD.priceLine(src.priceInfo) : ''}
         ${src.paper && src.positions.length && !localStorage.getItem('qp_seen_strategies') ? '<p class="empty dash-next"><b>Next step: try a ready-made strategy</b><a href="#/strategies">Open the strategy library</a></p>' : ''}</div>
       <div class="card dash-orders"><div class="dash-ch"><h2>Recent orders</h2><a href="#/orders">All orders →</a></div><div class="tablewrap" id="orders"><div class="skel" role="status" aria-label="Loading"><div></div><div></div><div></div><div class="w60"></div></div></div></div>
     </div>
     <div class="dash-col">
-      ${ticketHtml(a)}
+      ${ticketHtml(a, 'SPY', { tools: true })}
       ${mydaySlot}
       <div class="dash-slot" data-slot="pnlwhy"><div class="card skelcard" aria-hidden="true"><div class="skel"><div class="h1"></div><div></div><div></div><div></div><div class="w60"></div></div></div></div>
       ${src.side}
@@ -1660,12 +1711,12 @@ routes.dashboard = async (view, q) => {
     let holding = false;
     canvas.addEventListener('pointerenter', () => (holding = true)); canvas.addEventListener('pointerleave', () => (holding = false));
     canvas.addEventListener('touchstart', () => (holding = true), { passive: true }); canvas.addEventListener('touchend', () => setTimeout(() => (holding = false), 4000), { passive: true });
-    const set = (k, txt, c) => { const el = $(`.dash-kpis [data-k=${k}]`, view); if (el && el.textContent !== txt) el.textContent = txt; if (el && c !== undefined) el.className = c; };
+    const set = (k, txt, c) => { const el = $(`.dash-kpis [data-k=${k}]`, view); if (el && el.textContent !== txt) { if (/^(eq|pnl|day)$/.test(k)) FX.countTo(el, txt); else el.textContent = txt; } if (el && c !== undefined) el.className = c; };
     const t = setInterval(async () => {
       if (document.hidden || holding || !$('[data-k=eq]', view)) return;
       const b = await src.tick(); if (!b) return;
-      set('eq', money(b.equity)); set('pnl', plTxt(b), cls(b.pl)); set('cash', money(b.cash)); set('bp', money(b.bp));
-      if (b.day != null) set('day', dayTxt(b), cls(b.day));
+      set('eq', money(b.equity)); set('pnl', plTxt(b), cls(b.pl)); set('pnl-pct', plPct(b), 'kpi-pct ' + cls(b.pl)); set('cash', money(b.cash)); set('bp', money(b.bp));
+      if (b.day != null) { set('day', dayTxt(b), cls(b.day)); set('day-pct', dayPct(b), 'kpi-pct ' + cls(b.day)); }
       const h2 = await src.history(cur).catch(() => null);
       if (h2 && JSON.stringify(h2.values) !== JSON.stringify(hist.values) && canvas.isConnected) { hist = h2; draw(); }
       if ($('#eqUpdated', view)) $('#eqUpdated', view).textContent = 'Updated ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -1712,13 +1763,13 @@ function preBuyCard(box, symbol, { compact = false } = {}) {
 }
 
 // The order ticket used on Home and on the simple Trade page (paper and the other brokerages).
-const ticketHtml = (a, symbol = 'SPY') => `<form class="card ticket" id="ticket"><h2>Trade</h2>
+const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="card ticket" id="ticket"><h2>Trade</h2>
       <div id="deskStrip"></div>
       <div class="row"><label>Symbol<input name="symbol" value="${esc(symbol)}" required autocomplete="off" dir="ltr"></label>
         <label>Order type<select name="type">${['market', 'limit', 'stop', 'stop_limit'].map(t => `<option value="${t}">${{ market: 'Market', limit: 'Limit', stop: 'Stop', stop_limit: 'Stop limit' }[t]}</option>`).join('')}</select></label></div>
       <div class="seg" id="qSide"><button type="button" class="buy on" data-s="buy">Buy</button><button type="button" class="sell" data-s="sell">Sell</button></div><input type="hidden" name="side" value="buy">
       <div id="qHold"></div>
-      <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars<input name="notional" type="number" step="any" min="0"></label></div>
+      <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars${OD.amountField('step="any" min="0"')}</label></div>${OD.fracChips()}<p class="mu small-print amtnote" id="qMaxNote" aria-live="polite"></p>
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
       <label class="check qshort" hidden><input type="checkbox" name="allow_short"> ${state.account === 'paper' ? 'Sell short (practice money: no minimum balance)' : 'Sell short (I do not own it; margin account with $2,000+ needed)'}</label>
       <div id="qGuide"></div><div id="qCost"></div><div id="qBear"></div>
@@ -1726,21 +1777,25 @@ const ticketHtml = (a, symbol = 'SPY') => `<form class="card ticket" id="ticket"
       <div id="qCard" class="qcard"></div>
       <button id="qPlace">Review order</button> <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>
       ${a.live ? '<p class="warn">This sends a real order with real money.</p>' : ''}
+      ${HK.hintHtml()}
+      ${tools ? OD.toolsStrip(symbol) : ''}
     </form>`;
 // The quick ticket: order types, the desk strip, a guide to the chosen type, costs, what the
 // account holds (with "Sell all") and, for sells of something not held, the alternatives.
 function wireQuickTicket(t, view, a) {
   const st = { side: 'buy', type: 'market', last: null };
+  FX.wireTicket(t, FX.orderReady); // the ticket glows while in use and when the order is ready
   let tmr = null, seq = 0;
   const refresh = async () => {
     const f = form(t), sym = f.symbol.trim().toUpperCase(); if (!sym) return;
+    for (const l of $$('.tkstrip a[data-sym]', t)) l.href = l.dataset.base + encodeURIComponent(sym); // the tools follow the symbol
     const my = ++seq;
     // Buying: the company card above the button. It loads on its own and never holds up the order.
     const qc = $('#qCard', t); if (qc) { if (st.side === 'buy') preBuyCard(qc, sym); else { qc.innerHTML = ''; delete qc.dataset.sym; } }
     const d = await api(`/desk/quote/${encodeURIComponent(sym)}?account=${state.account}&side=${st.side}&type=${st.type}&qty=${+f.qty || (f.notional && st.last ? f.notional / st.last : 0)}&price=${+f.limit_price || +f.stop_price || ''}`).catch(e => ({ error: e.message }));
     if (my !== seq || !$('#qGuide', t)) return;
     if (d.error) { $('#deskStrip', t).innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
-    st.last = d.price; st.hold = d.holding;
+    st.last = d.price; st.hold = d.holding; st.desk = { ...d, at: Date.now(), sym };
     $('#deskStrip', t).innerHTML = OD.deskStrip(d, { session: !t.closest('#view')?.querySelector('#homeClock') });
     $('#qHold', t).innerHTML = OD.holdingLine(d.holding, sym, st.side);
     $('#qGuide', t).innerHTML = OD.guide(st.type, st.side, d.price, f.limit_price, f.stop_price);
@@ -1758,7 +1813,9 @@ function wireQuickTicket(t, view, a) {
   };
   $$('#qSide button', t).forEach(b => (b.onclick = () => { st.side = b.dataset.s; t.side.value = st.side; $$('#qSide button', t).forEach(x => x.classList.toggle('on', x === b)); layout(); schedule(); }));
   t.type.onchange = () => { st.type = t.type.value; layout(); schedule(); };
-  t.oninput = e => { if (e.target.name !== 'type') schedule(); };
+  t.oninput = e => { if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; };
+  OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
+    onFill: v => { t.qty.value = ''; t.notional.value = v.toFixed(2); schedule(); } });
   layout(); refresh();
   // When: now, or scheduled (at a time, before the close, at the next open, after a delay).
   const W = wireWhen(t, { api, order: () => { const f = form(t); return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }; } });
@@ -1774,7 +1831,8 @@ function wireQuickTicket(t, view, a) {
     }
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
     const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${st.type !== 'market' ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
-    if (!confirm(`${a.live ? 'LIVE ORDER WITH REAL MONEY\n' : ''}${what}\n\nPlace this order?`)) return '';
+    // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
+    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side), okText: 'Place order' }))) return '';
     if (f.allow_short) { f.allowShort = true; f.allow_short = true; }
     let r;
     if (st.type !== 'market' && state.account === 'alpaca') r = await api('/alpaca/orders', { body: { ...f, time_in_force: f.time_in_force || 'day' } });
@@ -2082,7 +2140,7 @@ routes.schedule = async view => {
   act($('button', $('#al', view)), async () => { await api('/alerts', { body: form($('#al', view)) }); render(); });
   $$('[data-c]', view).forEach(b => (b.onclick = async () => { await api('/schedule/' + b.dataset.c, { method: 'DELETE' }); render(); }));
   $$('[data-a]', view).forEach(b => (b.onclick = async e => { e.preventDefault(); await api('/alerts/' + b.dataset.a, { method: 'DELETE' }); render(); }));
-  // News and volume alerts (src/event-alerts.js, ALERT-01), at the end of the page so nothing above moves.
+  // News and volume alerts (src/market/event-alerts.js, ALERT-01), at the end of the page so nothing above moves.
   const ev = document.createElement('div'); ev.className = 'card'; ev.id = 'evAlerts'; view.append(ev);
   const drawEv = async () => {
     const d = await api('/event-alerts').catch(() => null); if (!d) { ev.remove(); return; }
@@ -2244,7 +2302,7 @@ routes.funding = routes.billing = async (view, q) => {
     ${ME.planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${ME.trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
     <div class="billing-toggle"><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
     <div class="plans">${Object.entries(CFG.plans).map(([k, p]) => {
-      // Prices come only from Admin → Prices (src/prices.js), in their own currency. Free is Starter; a paid
+      // Prices come only from Admin → Prices (src/billing/prices.js), in their own currency. Free is Starter; a paid
       // plan without a price shows that and can't be chosen.
       const cur = ME.plan === k, free = k === 'free', priced = free || (p.monthly > 0 && p.yearly > 0);
       const m = n => money0(n, p.currency);
@@ -2366,9 +2424,9 @@ routes.settings = async view => {
       <p class="mu small-print">Checking every small move often leads to worse decisions. Many long-term investors hide today's number.</p></div>
     <div class="card" id="chartPrefs"><h2>Chart colors</h2>
       <p class="mu" style="margin-top:0">How your account charts are colored.</p>
-      <div style="display:grid;gap:6px">${[['colorful', 'Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next'], ['one', 'One color'], ['custom', 'A color I pick']].map(([k, t]) => `<label class="chk"><input type="radio" name="chartMode" value="${k}" ${(PREFS.chart.mode || 'colorful') === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
+      <div style="display:grid;gap:6px">${[['gainloss', 'Gain or loss: green while you are up on the period, red while you are down'], ['colorful', 'Colorful: the color follows what your money is doing (new high, near its high, pulling back, rebounding, sliding, deep loss) and blends from one to the next'], ['one', 'One color'], ['custom', 'A color I pick']].map(([k, t]) => `<label class="chk"><input type="radio" name="chartMode" value="${k}" ${(PREFS.chart.mode || 'gainloss') === k ? 'checked' : ''}> ${t}</label>`).join('')}</div>
       <div id="chartColorL" ${PREFS.chart.mode === 'custom' ? '' : 'hidden'} style="margin-top:10px"><div class="colorpicks">${['#2563eb', '#0891b2', '#059669', '#7c3aed', '#db2777', '#ea580c', '#ca8a04', '#0f172a'].map(c => `<button type="button" data-color="${c}" style="background:${c}" aria-label="${c}" class="${(PREFS.chart.color || '').toLowerCase() === c ? 'on' : ''}"></button>`).join('')}<label class="anycolor" title="Any color">Any color<input type="color" id="chartColor" value="${esc(PREFS.chart.color || '#2563eb')}"></label></div></div>
-      <div class="swatches" ${PREFS.chart.mode === 'colorful' || !PREFS.chart.mode ? '' : 'hidden'} id="chartSw">${Object.values(RICH_STATES).map(v => `<span><i style="background:${v.color}"></i>${esc(v.label)}</span>`).join('')}</div></div>
+      <div class="swatches" ${PREFS.chart.mode === 'colorful' ? '' : 'hidden'} id="chartSw">${Object.values(RICH_STATES).map(v => `<span><i style="background:${v.color}"></i>${esc(v.label)}</span>`).join('')}</div></div>
     <div class="card" id="themeCard"><h2>Theme</h2><p class="mu" style="margin-top:0">How Brightolio looks on this device. Automatic follows your phone or computer.</p><div class="chips" role="radiogroup" aria-label="Theme">${[['auto', 'Automatic'], ['light', 'Light'], ['dark', 'Dark']].map(([k, t]) => `<button type="button" role="radio" aria-checked="${theme === k}" class="${theme === k ? 'on' : ''}" data-theme-pick="${k}">${t}</button>`).join('')}</div></div>
     <div class="card"><h2>Calm mode</h2><label class="chk"><input type="checkbox" id="calmT" ${document.body.classList.contains('calm') ? 'checked' : ''}> No flashing prices, colors or celebrations (recommended)</label>
       <p class="mu small-print">Trading decisions go better without constant movement on the screen. Your long-term results are on the <a href="#/longterm">Long-term view</a>.</p></div>
@@ -2596,9 +2654,9 @@ for (const k of ['trade', 'positions', 'orders']) {
 // The tabs on top of every Marketplace page.
 const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page's tabs (HUBS.marketplace)
 // The line under every AI answer: how sure it is, what it was built on, and that it promises nothing
-// (src/ai-evidence.js, registry A-19).
+// (src/ai/ai-evidence.js, registry A-19).
 const evidenceHtml = ev => (ev ? `<p class="mu small-print evidence">${esc(ev.confidenceText)}${ev.basis?.length ? ` Based on: ${esc(ev.basis.join(', '))}.` : ''} ${esc(ev.notAdvice)}</p>` : '');
-const shared = { reviewOrder, pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
+const shared = { reviewOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
 lazyRoutes(() => import('./pages/studio.js'), 'registerStudio', shared, ["ai", "agents", "code"]);
 lazyRoutes(() => import('./pages/aichat.js'), 'registerAiChat', shared, ["admin-aichat"]);
 lazyRoutes(() => import('./pages/tradetools.js'), 'registerTradeTools', shared, ["tradetools"]);
@@ -2620,7 +2678,7 @@ lazyRoutes(() => import('./pages/instruments.js'), 'registerInstruments', shared
 registerStart(routes, shared);
 lazyRoutes(() => import('./pages/analytics-admin.js'), 'registerAnalyticsAdmin', shared, ["admin-analytics"]);
 lazyRoutes(() => import('./pages/devices-admin.js'), 'registerDevicesAdmin', shared, ['admin-devices']); // DEV-CYD: device keys
-lazyRoutes(() => import('./pages/giving-admin.js'), 'registerGivingAdmin', shared, ['admin-giving']); // Daffy (src/daffy.js)
+lazyRoutes(() => import('./pages/giving-admin.js'), 'registerGivingAdmin', shared, ['admin-giving']); // Daffy (src/wealth/daffy.js)
 lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["admin-data", "admin-comms", "admin-strategies", "admin-seo", "admin-agents", "admin-hosting", "admin-database"]);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
 initSearch(shared, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
@@ -2713,6 +2771,8 @@ function addGear(view, route) {
   await (await import('./pages/extras.js')).settingsCard(shared, $('#set-extras .set-extras', view)).catch(e => console.warn('extras', e));
 }; }
 startBell(shared);
+FX.watchAlerts(api, { enabled: () => !!ME && !PREFETCH });
+if (!PREFETCH) HK.startHotkeys(shared); // trading hotkeys, off until turned on (#/active)
 // SMS and voice drawer (only for users who were given a number): the server is asked once per sign-in and
 // nothing is downloaded unless it says yes. Signing out removes the drawer and this browser's copy of the texts.
 const commsBoot = () => {

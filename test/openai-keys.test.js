@@ -2,7 +2,7 @@
 // name is moved to its own name once. Only prefixes and names are ever checked or logged.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { checkFormat, misfileTarget, openAIWarnings, kindOf } from '../src/key-format.js';
+import { checkFormat, misfileTarget, openAIWarnings, kindOf } from '../src/core/key-format.js';
 
 const WHSEC = 'whsec_' + Buffer.from('signing-secret-for-tests-0001').toString('base64');
 const SK = 'sk-proj-testonlyNotARealKey1234567890';
@@ -46,8 +46,8 @@ test('warnings: no key and no signing secret are both reported; a real key gives
 
 let K, DB;
 before(async () => {
-  K = await import('../src/keystore.js');
-  DB = await import('../src/db.js');
+  K = await import('../src/core/keystore.js');
+  DB = await import('../src/core/db.js');
   await K.initKeystore({ every: 0 }); // creates the secrets table, as the server does at start
 });
 after(async () => {
@@ -63,7 +63,7 @@ test('the key store refuses a signing secret in the API-key field and an API key
 });
 
 test('a signing secret saved under OPENAI_API_KEY before the check existed is moved once to OPENAI_WEBHOOK_SECRET', async () => {
-  const { encrypt } = await import('../src/crypto.js');
+  const { encrypt } = await import('../src/core/crypto.js');
   const t = Date.now();
   // Written straight into the table, the way an old save would have stored it.
   await DB.run('INSERT INTO secrets (name, blob, last4, updated_at, created_at) VALUES (?,?,?,?,?) ON CONFLICT(name) DO UPDATE SET blob = excluded.blob, last4 = excluded.last4, updated_at = excluded.updated_at',

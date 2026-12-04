@@ -16,7 +16,7 @@ const tabsHtml = (list, on) => `<div class="seg pagetabs">${list.map(([k, t]) =>
 const wireTabs = (view, route) => H.$$('[data-tab]', view).forEach(b => (b.onclick = () => (location.hash = `#/${route}?tab=${b.dataset.tab}`)));
 const ago = t => { const m = Math.round((Date.now() - t) / 60e3); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : H.date(t); };
 
-// ---------- premarket and after-hours movers (src/extscan.js, SCAN-01) ----------
+// ---------- premarket and after-hours movers (src/market/extscan.js, SCAN-01) ----------
 async function extendedCard(view, session) {
   // Wait for the scanner page itself to be drawn (it replaces the view's content once its data is in).
   for (let i = 0; i < 100 && !H.$('.pagehead', view); i++) await new Promise(r => setTimeout(r, 100));

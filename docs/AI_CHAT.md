@@ -33,7 +33,7 @@ Endpoints (all under `/api/admin/aichat`): `GET /status`, `GET/POST /conversatio
 `DELETE /conversations/:id/thinking`, `POST /conversations/:id/messages` (stream), `POST /conversations/:id/regenerate`
 (stream; also Retry), `POST /conversations/:id/branch`, `POST /messages/:id/stop`, `GET/PUT /access` (owner only).
 
-## Database migration (runs automatically at start, `src/db.js` MIGRATIONS)
+## Database migration (runs automatically at start, `src/core/db.js` MIGRATIONS)
 
 ```sql
 CREATE TABLE IF NOT EXISTS ai_chat_conversations (id TEXT PRIMARY KEY, owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, title TEXT NOT NULL, model TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);

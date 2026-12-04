@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const M = await import('../src/index-movers.js');
+const M = await import('../src/market/index-movers.js');
 
 test('drivers: ranked by change in market value, not by percent', () => {
   const d = M.drivers([

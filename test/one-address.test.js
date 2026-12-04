@@ -86,7 +86,7 @@ test('the server redirects GET and HEAD on its other names; health, internal, we
 test('no file outside the history names the server\'s own address as the site address', () => {
   // Places where the server\'s own address is used on purpose: the direct checks,
   // the setup and the diagnosis scripts, and the notes about them.
-  const allowed = new Set(['src/edgesetup.js', 'server.js', 'deploy/vm/setup.sh', 'deploy/vm/migrate.sh',
+  const allowed = new Set(['src/admin/edgesetup.js', 'server.js', 'deploy/vm/setup.sh', 'deploy/vm/migrate.sh',
     'deploy/vm/oracle-create.sh', 'edge/README.md', 'test/one-address.test.js', 'test/oracle.test.js', 'test/edge.test.js', 'public/pages/admin-ops.js',
     '.github/workflows/oracle.yml', '.github/workflows/oracle-migrate.yml', '.github/workflows/load-test.yml', '.github/workflows/live-mobile.yml',
     '.github/workflows/edge-check.yml', '.github/workflows/signin-check.yml', '.github/workflows/deploy.yml', '.github/workflows/scheduler.yml',

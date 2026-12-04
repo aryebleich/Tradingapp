@@ -5,8 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const O = await import('../src/overview.js'), L = await import('../src/leveraged.js'), F = await import('../src/fundamentals.js');
-const C = await import('../src/categories.js'), P = await import('../src/portfoliorisk.js');
+const O = await import('../src/market/overview.js'), L = await import('../src/trading/leveraged.js'), F = await import('../src/market/fundamentals.js');
+const C = await import('../src/market/categories.js'), P = await import('../src/wealth/portfoliorisk.js');
 
 test('every list on the page has each symbol once, and the lists do not overlap', () => {
   const lists = { indexes: O.INDEXES.map(x => x[0]), sectorFunds: O.SECTORS.map(x => x[0]), crypto: O.CRYPTO.map(x => x[0]), companies: F.UNIVERSE, leveraged: L.symbols() };

@@ -22,7 +22,7 @@ Object.assign(process.env, { CRON_SECRET: 'tick-secret', EDGE_SECRET: 'edge-secr
 delete process.env.HOST_ID;
 
 const { app } = await import('../server.js');
-const H = await import('../src/hosting.js');
+const H = await import('../src/admin/hosting.js');
 let server, base;
 const client = () => {
   let cookie = '';
@@ -118,7 +118,7 @@ test('the edge Worker: backup on a failed read, never repeats a change, passes t
 });
 
 test('Bug fixes: an empty "close before expiry" field takes the default, 0 stays 0', async () => {
-  const { botConfig, BOT_DEFAULTS } = await import('../src/options.js');
+  const { botConfig, BOT_DEFAULTS } = await import('../src/trading/options.js');
   assert.equal(botConfig({}).closeDte, BOT_DEFAULTS.closeDte);
   assert.equal(botConfig({ closeDte: '' }).closeDte, BOT_DEFAULTS.closeDte);
   assert.equal(botConfig({ closeDte: '0' }).closeDte, 0);

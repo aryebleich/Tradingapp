@@ -6,9 +6,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { serve } from './client.js';
 import { chartStates } from '../public/chartstates.js';
-import { redact, robotsTxt, mayShareAccount } from '../src/aiaccess.js';
-import { robotsTxt as defaultRobots } from '../src/crawlers.js';
-import { ownerFingerprint } from '../src/site.js';
+import { redact, robotsTxt, mayShareAccount } from '../src/ai/aiaccess.js';
+import { robotsTxt as defaultRobots } from '../src/admin/crawlers.js';
+import { ownerFingerprint } from '../src/admin/site.js';
 
 test('chart colors: new high, gain below its high, loss recovering, loss falling', () => {
   assert.deepEqual(chartStates([100, 105, 103, 108, 98, 99, 97, 97, 110], 100),
@@ -70,7 +70,7 @@ test('ready-made strategies trade real accounts by themselves only in registered
     // Adviser mode alone is not enough: it also waits for the legal gate (L-MP1). With both, it is allowed.
     assert.equal((await owner('/admin/site/mode', { adviser: true, registered: true }, 'PUT')).status, 200);
     assert.equal((await owner('/library/' + st.id, { mode: 'auto', account: 'alpaca' }, 'PUT')).status, 403);
-    const { siteSet } = await import('../src/site.js');
+    const { siteSet } = await import('../src/admin/site.js');
     await siteSet('legalGates', { copyTrading: { on: true, at: Date.now() } });
     assert.equal((await owner('/library/' + st.id, { mode: 'auto', account: 'alpaca' }, 'PUT')).status, 200);
     await siteSet('legalGates', {});
@@ -93,7 +93,7 @@ test('ready-made strategies trade real accounts by themselves only in registered
 test('the owner\'s real addresses and phone appear nowhere in the source', () => {
   // The built-in fingerprints (first three lines of OWNER_FINGERPRINTS) must not match any email or
   // phone written in the repository.
-  const src = fs.readFileSync('src/site.js', 'utf8');
+  const src = fs.readFileSync('src/admin/site.js', 'utf8');
   const fps = [...src.matchAll(/'([0-9a-f]{64})'/g)].map(m => m[1]);
   assert.equal(fps.length, 3);
   const seen = new Set();

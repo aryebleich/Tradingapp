@@ -2,8 +2,8 @@
 const { test, before, after } = await import('node:test');
 const assert = (await import('node:assert/strict')).default;
 const { app } = await import('../server.js');
-const { totp } = await import('../src/crypto.js');
-const { run } = await import('../src/db.js');
+const { totp } = await import('../src/core/crypto.js');
+const { run } = await import('../src/core/db.js');
 
 let server, base, cookie = '';
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));
@@ -66,7 +66,7 @@ test('register, trade, schedule, tax, 2FA login', async () => {
   run("UPDATE paper_accounts SET cash = cash + 5000 WHERE user_id = 1");
   // Software-only mode (the default) charges no performance fee; registered-adviser mode does.
   assert.deepEqual((await call('/admin/assess-fees', {})).body, []);
-  const { siteSet } = await import('../src/site.js');
+  const { siteSet } = await import('../src/admin/site.js');
   await siteSet('adviserMode', true);
   try {
     // Registered-adviser mode alone is not enough: the fee also waits for the legal gate (L-MP3).
@@ -85,8 +85,8 @@ test('lockout after repeated bad passwords', async () => {
 
 test('password reset, email verification, export and delete', async () => {
   cookie = '';
-  const { one } = await import('../src/db.js');
-  const { sha256 } = await import('../src/crypto.js');
+  const { one } = await import('../src/core/db.js');
+  const { sha256 } = await import('../src/core/crypto.js');
   await call('/auth/register', { email: 'r@s.co', password: 'Str0ngPassword' });
   const u = await one('SELECT * FROM users WHERE email = ?', 'r@s.co');
   // No confirmation is required to use the account; the optional verify endpoint still works.
@@ -131,8 +131,8 @@ test('public demo, contact, health and cron tick', async () => {
 
 test('fixes: no double execution, deposits, phone code limits, rule validation', async () => {
   cookie = '';
-  const { one } = await import('../src/db.js');
-  const { runScheduledOrders, runBots } = await import('../src/scheduler.js');
+  const { one } = await import('../src/core/db.js');
+  const { runScheduledOrders, runBots } = await import('../src/core/scheduler.js');
   await call('/auth/register', { email: 'fix@t.co', password: 'Str0ngPassword' });
   const u = await one('SELECT id FROM users WHERE email = ?', 'fix@t.co');
 
@@ -175,7 +175,7 @@ test('fixes: no double execution, deposits, phone code limits, rule validation',
 
 test('monetization: trial, paid invoice, referral credit once, cancellation, upgrade prompt', async () => {
   const crypto = (await import('node:crypto')).default;
-  const { one } = await import('../src/db.js');
+  const { one } = await import('../src/core/db.js');
   process.env.STRIPE_WEBHOOK_SECRET = 'whsec_test';
   const hook = async ev => {
     const raw = JSON.stringify(ev), t = Math.floor(Date.now() / 1000);

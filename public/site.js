@@ -238,11 +238,11 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
     const lo = Math.min(...pts) * 0.998, hi = Math.max(...pts) * 1.002, X = i => i / (N - 1) * w, Y = y => h - 6 - (y - lo) / (hi - lo) * (h - 14);
     for (let k = 1; k < 4; k++) { g.strokeStyle = 'rgba(255,255,255,.06)'; g.beginPath(); g.moveTo(0, h * k / 4); g.lineTo(w, h * k / 4); g.stroke(); }
-    const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, 'rgba(34,197,94,.35)'); grad.addColorStop(1, 'rgba(99,102,241,0)');
+    const grad = g.createLinearGradient(0, 0, 0, h); grad.addColorStop(0, 'rgba(96,165,250,.32)'); grad.addColorStop(1, 'rgba(34,211,238,0)');
     g.beginPath(); pts.forEach((y, i) => (i ? g.lineTo(X(i), Y(y)) : g.moveTo(X(i), Y(y)))); g.lineTo(w, h); g.lineTo(0, h); g.closePath(); g.fillStyle = grad; g.fill();
-    const line = g.createLinearGradient(0, 0, w, 0); line.addColorStop(0, '#6366f1'); line.addColorStop(1, '#22c55e');
+    const line = g.createLinearGradient(0, 0, w, 0); line.addColorStop(0, '#60a5fa'); line.addColorStop(1, '#22d3ee');
     g.beginPath(); pts.forEach((y, i) => (i ? g.lineTo(X(i), Y(y)) : g.moveTo(X(i), Y(y)))); g.strokeStyle = line; g.lineWidth = 2.2; g.stroke();
-    const ly = Y(pts[N - 1]); g.fillStyle = '#22c55e'; g.beginPath(); g.arc(w - 3, ly, 4 + (calm ? 0 : Math.sin(t / 6) * 1.2), 0, 7); g.fill();
+    const ly = Y(pts[N - 1]); g.fillStyle = '#22d3ee'; g.beginPath(); g.arc(w - 3, ly, 4 + (calm ? 0 : Math.sin(t / 6) * 1.2), 0, 7); g.fill();
     const last = pts[N - 1];
     set('eq', '$' + fmt(last)); set('day', `+$${fmt(last - open)}`); set('tot', `+${fmt((last / start - 1) * 100)}%`);
     for (const p of px) { const row = box.querySelector(`[data-s="${p.s}"]`), c = (p.p / p.o - 1) * 100; row.querySelector('[data-p]').textContent = fmt(p.p, p.p > 1000 ? 0 : 2); const ce = row.querySelector('[data-c]'); ce.textContent = `${c >= 0 ? '+' : ''}${fmt(c)}%`; ce.className = c >= 0 ? 'up' : 'down'; }

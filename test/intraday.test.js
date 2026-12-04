@@ -1,10 +1,10 @@
-// AI intraday trading (src/intraday.js): settings ranges, the decision rule, every limit (hours,
+// AI intraday trading (src/market/intraday.js): settings ranges, the decision rule, every limit (hours,
 // interval, daily orders, open positions, daily loss, pattern-day-trader, kill switch), holding over the
 // ex-dividend date, the honest stats and the routes' guards.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanSettings, decide, limitsAllow, holdOverExDiv, stats, watchList, runFor, DEFAULTS, HIGH_DIVIDEND, NOT_ADVICE } from '../src/intraday.js';
-import { nyAt } from '../src/time.js';
+import { cleanSettings, decide, limitsAllow, holdOverExDiv, stats, watchList, runFor, DEFAULTS, HIGH_DIVIDEND, NOT_ADVICE } from '../src/market/intraday.js';
+import { nyAt } from '../src/core/time.js';
 
 test('settings: paper by default, 5 minutes at the fastest, at most 10 stocks', () => {
   const s = cleanSettings({ everyMin: 1, maxTrades: 500, symbols: 'aapl, msft bad! ' + 'A B C D E F G H I J K'.toLowerCase(), list: 'custom', account: 'alpaca' });
@@ -66,7 +66,7 @@ test('stats count every closed trade, losses included', () => {
 let s, owner, free, pro;
 before(async () => {
   const { serve } = await import('./client.js'); s = await serve();
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   owner = s.client(); await owner.signup('id-owner@example.com');
   free = s.client(); await free.signup('id-free@example.com');
   pro = s.client(); await pro.signup('id-pro@example.com');
@@ -79,7 +79,7 @@ test('routes: free reads, Elite saves, real money needs Elite and the password; 
   assert.equal((await free('/intraday/settings', { enabled: true }, 'PUT')).status, 200, 'everyone on the practice account (PAPER-02)');
   assert.equal((await free('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'real money needs Elite');
   assert.equal((await pro('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402); // Elite for real money
-  const { run, one } = await import('../src/db.js');
+  const { run, one } = await import('../src/core/db.js');
   await run("UPDATE users SET plan = 'elite' WHERE email = 'id-pro@example.com'");
   const ok = await pro('/intraday/settings', { enabled: true, maxTrades: 3 }, 'PUT'); assert.equal(ok.status, 200); assert.equal(ok.body.settings.enabled, true); assert.equal(ok.body.settings.account, 'paper');
   assert.equal((await pro('/intraday/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401);
@@ -99,7 +99,7 @@ test('routes: free reads, Elite saves, real money needs Elite and the password; 
     const close = await runFor(u.id, cfg, forced, { t: nyAt('2026-11-23', 951) });
     assert.match(close.find(a => a.side === 'sell').reason, /before the close/);
   }
-  await (await import('../src/risk.js')).setKill(u.id, true);
+  await (await import('../src/trading/risk.js')).setKill(u.id, true);
   const k = await runFor(u.id, cfg, forced, { t: nyAt('2026-11-24', 600) });
   assert.ok(!k.some(a => a.side === 'buy'));
 });

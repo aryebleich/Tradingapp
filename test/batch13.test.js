@@ -34,7 +34,7 @@ before(async () => {
 after(() => fake.close());
 
 test('market data sources: fastest first, the owner\'s order, race, and Admin → Market data', async () => {
-  const DS = await import('../src/datasources.js');
+  const DS = await import('../src/market/datasources.js');
   DS._reset();
   let q = await DS.quote('SPY');
   assert.ok(q.price > 0);
@@ -62,7 +62,7 @@ test('market data sources: fastest first, the owner\'s order, race, and Admin �
 });
 
 test('trading desk: session with holidays and early closes, costs, holdings and sells that match the account', async () => {
-  const D = await import('../src/desk.js');
+  const D = await import('../src/trading/desk.js');
   assert.equal(D.session(Date.parse('2026-11-02T15:00:00Z')).open, true);
   assert.equal(D.session(Date.parse('2026-11-26T15:00:00Z')).holiday, true);
   assert.equal(new Date(D.session(Date.parse('2026-11-27T15:00:00Z')).nextClose).toISOString(), '2026-11-27T18:00:00.000Z');
@@ -82,7 +82,7 @@ test('trading desk: session with holidays and early closes, costs, holdings and 
 });
 
 test('paper orders: limit, stop and stop-limit wait for their price; sells never exceed holdings', async () => {
-  const P = await import('../src/paperorders.js');
+  const P = await import('../src/trading/paperorders.js');
   const o = { side: 'buy', type: 'limit', limit_price: 100 };
   assert.equal(P.evaluate(o, 101), null); assert.equal(P.evaluate(o, 99.5), 'fill');
   assert.equal(P.evaluate({ side: 'sell', type: 'stop', stop_price: 90 }, 89), 'fill');
@@ -117,7 +117,7 @@ test('paper orders: limit, stop and stop-limit wait for their price; sells never
 });
 
 test('fundamentals from SEC filings: profile, size classes, blue chips, growth and value screen', async () => {
-  const F = await import('../src/fundamentals.js');
+  const F = await import('../src/market/fundamentals.js');
   assert.equal(F.capClass(3e12).id, 'mega'); assert.equal(F.capClass(5e9).id, 'mid'); assert.equal(F.capClass(1e9).id, 'small'); assert.equal(F.capClass(1e8).id, 'micro');
   assert.ok(F.isBlueChip('JNJ', { id: 'large' })); assert.ok(!F.isBlueChip('JNJ', { id: 'small' }));
   const f = await F.frames(), big = F.fundamentalsFromFrames(f, 1);
@@ -135,7 +135,7 @@ test('fundamentals from SEC filings: profile, size classes, blue chips, growth a
 });
 
 test('futures, mutual funds and savings; rates and a local mortgage view', async () => {
-  const I = await import('../src/instruments.js');
+  const I = await import('../src/trading/instruments.js');
   const m = I.contractMath('ES', 5000);
   assert.equal(m.notional, 250000); assert.equal(m.tickValue, 12.5); assert.equal(m.margin, 20000);
   assert.equal(I.mortgageMonthly(500000, 20, 6, 30), 2398.2);
@@ -159,7 +159,7 @@ test('futures, mutual funds and savings; rates and a local mortgage view', async
 });
 
 test('tax rates: set from state, filing status and income, and the new year\'s tables each January', async () => {
-  const T = await import('../src/taxrates.js');
+  const T = await import('../src/wealth/taxrates.js');
   const r = T.ratesFor({ state: 'NY', filing: 'single', income: 75000 }, 2026);
   assert.equal(r.taxable, 58900); assert.equal(r.federal, 0.22); assert.equal(r.longTerm, 0.15); assert.equal(r.stateRate, 0.055); assert.equal(r.niit, 0);
   assert.equal(T.ratesFor({ state: 'TX', filing: 'mfj', income: 120000 }, 2026).federal, 0.12);
@@ -173,7 +173,7 @@ test('tax rates: set from state, filing status and income, and the new year\'s t
     assert.equal((await u('/taxrates', { state: 'XX' }, 'PUT')).status, 400);
     const p = (await u('/taxrates', { state: 'IL', filing: 'single', income: 120000 }, 'PUT')).body;
     assert.equal(p.rates.stateRate, 0.0495); assert.equal(p.applied, true);
-    const { one } = await import('../src/db.js');
+    const { one } = await import('../src/core/db.js');
     const row = await one('SELECT tax_bracket, state_tax FROM users WHERE id = ?', me.id);
     assert.equal(row.tax_bracket, 0.22); assert.equal(row.state_tax, 0.0495);
     assert.ok((await T.yearlyUpdate(Date.parse('2027-01-02T12:00:00Z'))) >= 1);
@@ -181,7 +181,7 @@ test('tax rates: set from state, filing status and income, and the new year\'s t
 });
 
 test('stat arb: four gap methods, PCA factor, and a live scan of a custom list', async () => {
-  const S = await import('../src/statscan.js');
+  const S = await import('../src/market/statscan.js');
   const n = 400, a = [], b = [];
   let x = 100; for (let i = 0; i < n; i++) { x *= 1 + Math.sin(i * 1.7) * 0.01; const noise = Math.sin(i * 0.9) * 0.6; a.push(x * 1.5 + noise); b.push(x); }
   for (const m of Object.keys(S.METHODS)) { const r = S.testPair(a, b, m); assert.ok(Number.isFinite(r.z), m); assert.ok(r.correlation > 0.5, m); }
@@ -225,7 +225,7 @@ test('business inbox: texts from strangers, inbound email, replies; keypad ticke
     const u = s.client(); await u.signup('comms-user@example.com');
     assert.equal((await u('/admin/comms')).status, 403);
     // Keypad tickers (AAPL is 2275).
-    const H = await import('../src/hotline.js');
+    const H = await import('../src/messaging/hotline.js');
     assert.equal(H.keypadOf('AAPL'), '2275');
     assert.ok((await H.keypadTickers('2275')).includes('AAPL'));
     // Search: stocks and funds by name, the user's own rule; never admin pages.
@@ -234,18 +234,18 @@ test('business inbox: texts from strangers, inbound email, replies; keypad ticke
     r = (await u('/search?q=FXAIX')).body; assert.equal(r.symbols[0].kind, 'Mutual fund');
     r = (await u('/search?q=college')).body; assert.equal(r.mine[0].kind, 'Rule');
     // README sections merge in once and are replaced, not duplicated.
-    const R = await import('../src/readme-auto.js');
+    const R = await import('../src/admin/readme-auto.js');
     const once = R.mergeSections('# My README\n\nPrivate notes.'), twice = R.mergeSections(once);
     assert.equal(once, twice); assert.match(once, /Private notes/); assert.match(once, /What does "interchange" mean/);
-    const { markdownPdf } = await import('../src/pdf.js');
+    const { markdownPdf } = await import('../src/core/pdf.js');
     const pdf = Buffer.from(markdownPdf('| Plan | Price |\n|---|---|\n| Pro | $29 |\n\n```\nA ──▶ B\n```', { title: 'x', toc: false }).pdf).toString('latin1');
     assert.match(pdf, /Price: \$29/); assert.match(pdf, /A to B/); assert.doesNotMatch(pdf, /\| *\$29/);
   } finally { console.log = orig; s.close(); }
 });
 
 test('a paper Day order placed after the close stays for the next session', async () => {
-  const { orderDay } = await import('../src/desk.js');
-  const { nyAt } = await import('../src/time.js');
+  const { orderDay } = await import('../src/trading/desk.js');
+  const { nyAt } = await import('../src/core/time.js');
   assert.equal(orderDay(nyAt('2026-11-02', 600)), '2026-11-02'); // Monday 10 AM
   assert.equal(orderDay(nyAt('2026-11-02', 1000)), '2026-11-03'); // Monday after the close
   assert.equal(orderDay(nyAt('2026-11-06', 1000)), '2026-11-09'); // Friday evening → Monday

@@ -13,56 +13,56 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
  Optional Cloudflare edge (edge/worker.js): caching, a backup copy for reads, rate limits
         ▼
  Caddy (TLS) → server.js on the Oracle VM
-   cluster.js: one Node.js process per CPU core (src/bus.js roles: web workers + one leader)
-   src/cpu.js: a worker-thread pool for backtests, optimizers and other heavy math
+   cluster.js: one Node.js process per CPU core (src/core/bus.js roles: web workers + one leader)
+   src/core/cpu.js: a worker-thread pool for backtests, optimizers and other heavy math
         │
-        ├── src/db.js: libSQL (a SQLite file on the VM's disk); src/backup.js copies it off the server
-        ├── Brokers: src/brokers.js (Alpaca and the built-in paper simulator), src/ext/brokers.js
+        ├── src/core/db.js: libSQL (a SQLite file on the VM's disk); src/admin/backup.js copies it off the server
+        ├── Brokers: src/trading/brokers.js (Alpaca and the built-in paper simulator), src/ext/brokers.js
         │   (Schwab, tastytrade, Tradier, TradeStation), src/alpaca/* (Trading, Broker and Data APIs)
-        ├── Market data: src/datasources.js (quotes and history from several providers, in the
-        │   owner's order), src/streams.js (WebSocket feeds), src/fundamentals.js (SEC XBRL)
-        ├── AI: src/llm.js (one place for every model; free providers first), src/ai/router.js,
-        │   src/ai-loop.js caps ($0 by default for per-use billing)
-        ├── Payments: src/stripe-client.js, src/stripe-events.js (test mode until the owner)
-        └── Messaging: src/notify.js, src/notify-user.js, src/sms-voice/* (texts, calls, email)
+        ├── Market data: src/market/datasources.js (quotes and history from several providers, in the
+        │   owner's order), src/market/streams.js (WebSocket feeds), src/market/fundamentals.js (SEC XBRL)
+        ├── AI: src/ai/llm.js (one place for every model; free providers first), src/ai/router.js,
+        │   src/ai/ai-loop.js caps ($0 by default for per-use billing)
+        ├── Payments: src/billing/stripe-client.js, src/billing/stripe-events.js (test mode until the owner)
+        └── Messaging: src/messaging/notify.js, src/messaging/notify-user.js, src/sms-voice/* (texts, calls, email)
 ```
 
 ## The modules, by product
 
 | Product (master plan) | Main modules | Pages |
 | --- | --- | --- |
-| Terminal | src/brokers.js, src/desk.js, src/paperorders.js, src/orderqueue.js, src/execution.js, src/optionsdesk.js, src/options.js | trading.js, orderdesk.js, public/chart.js, optionsdesk.js, optionslab.js |
-| AI | src/llm.js, src/chat.js, src/aitrading.js, src/aitools.js, src/chartcopilot.js, src/research.js, src/aiplans.js, src/aiaccess.js | studio.js, aitools.js, aitrade.js |
-| Scanner | src/scanner.js, src/engine.js (rule language), src/plainresearch.js, src/stock.js, src/aisignals.js | signals.js, growth.js |
-| AutoTrade | src/engine.js, src/playbooks.js, src/rotation/*, src/aibots.js, src/signals.js, src/scheduler.js, src/jobs.js, src/risk.js | strategies.js, playbooks.js, build.js |
-| Portfolio | src/consolidate.js, src/insights.js, src/portfoliorisk.js, src/tax.js, src/taxpilot.js, src/money.js, src/income.js, src/retirement.js | riskpages.js, money.js, retirement.js, wealth.js |
-| Intelligence | src/intel.js, src/institutions.js, src/events.js, src/sentiment.js, src/rates.js, src/fundamentals.js | stock.js, invest.js |
-| Social and Marketplace | src/profiles.js, src/fleet.js, src/market.js | social.js, profile.js |
-| Academy | src/lessons.js, the guides | guides.js, guides-more.js, glossary.js, start.js |
-| Developer Cloud | src/apiv1.js, src/mcp.js, src/agentic.js, src/code.js, src/quantconnect.js | — |
-| Enterprise | src/business/*, src/books.js, src/statement.js (pieces only) | business.js |
-| Security | src/auth.js, src/security.js, src/mfa-policy.js, src/crypto.js, src/keystore.js, src/reliability.js, src/trust.js | protect.js, owner.js |
+| Terminal | src/trading/brokers.js, src/trading/desk.js, src/trading/paperorders.js, src/trading/orderqueue.js, src/trading/execution.js, src/trading/optionsdesk.js, src/trading/options.js | trading.js, orderdesk.js, public/chart.js, optionsdesk.js, optionslab.js |
+| AI | src/ai/llm.js, src/ai/chat.js, src/ai/aitrading.js, src/ai/aitools.js, src/ai/chartcopilot.js, src/market/research.js, src/ai/aiplans.js, src/ai/aiaccess.js | studio.js, aitools.js, aitrade.js |
+| Scanner | src/market/scanner.js, src/trading/engine.js (rule language), src/market/plainresearch.js, src/market/stock.js, src/ai/aisignals.js | signals.js, growth.js |
+| AutoTrade | src/trading/engine.js, src/trading/playbooks.js, src/rotation/*, src/ai/aibots.js, src/trading/signals.js, src/core/scheduler.js, src/core/jobs.js, src/trading/risk.js | strategies.js, playbooks.js, build.js |
+| Portfolio | src/trading/consolidate.js, src/wealth/insights.js, src/wealth/portfoliorisk.js, src/wealth/tax.js, src/wealth/taxpilot.js, src/wealth/money.js, src/wealth/income.js, src/wealth/retirement.js | riskpages.js, money.js, retirement.js, wealth.js |
+| Intelligence | src/market/intel.js, src/market/institutions.js, src/market/events.js, src/market/sentiment.js, src/market/rates.js, src/market/fundamentals.js | stock.js, invest.js |
+| Social and Marketplace | src/trading/profiles.js, src/trading/fleet.js, src/market/market.js | social.js, profile.js |
+| Academy | src/trading/lessons.js, the guides | guides.js, guides-more.js, glossary.js, start.js |
+| Developer Cloud | src/core/apiv1.js, src/ai/mcp.js, src/ai/agentic.js, src/trading/code.js, src/trading/quantconnect.js | — |
+| Enterprise | src/business/*, src/wealth/books.js, src/wealth/statement.js (pieces only) | business.js |
+| Security | src/core/auth.js, src/core/security.js, src/core/mfa-policy.js, src/core/crypto.js, src/core/keystore.js, src/core/reliability.js, src/admin/trust.js | protect.js, owner.js |
 
 ## Data flow
 
 1. **A quote:**
    - the browser asks /api/desk or a page route;
-   - the server takes the first working source in the owner's order (src/datasources.js), caches it briefly, and labels it with its source and age;
-   - live prices come over src/streams.js and the live channel (SSE).
+   - the server takes the first working source in the owner's order (src/market/datasources.js), caches it briefly, and labels it with its source and age;
+   - live prices come over src/market/streams.js and the live channel (SSE).
 2. **An order:**
-   - the order ticket checks the session, the holding and the costs (src/desk.js);
-   - the server checks the risk limits, the kill switch, the pattern-day-trader rule and maintenance mode (src/risk.js, src/pdt.js);
+   - the order ticket checks the session, the holding and the costs (src/trading/desk.js);
+   - the server checks the risk limits, the kill switch, the pattern-day-trader rule and maintenance mode (src/trading/risk.js, src/trading/pdt.js);
    - real-money orders need step-up confirmation (stepUpGuard in server.js);
-   - automated orders go through the durable queue (src/orderqueue.js) with an idempotency key, then to the member's own broker.
-   - Paper is the default; paper and live never mix (src/routingcheck.js checks it after every deploy).
+   - automated orders go through the durable queue (src/trading/orderqueue.js) with an idempotency key, then to the member's own broker.
+   - Paper is the default; paper and live never mix (src/trading/routingcheck.js checks it after every deploy).
 3. **An automation:**
    - a strategy, bot or Playbook is saved with its rules;
-   - the scheduler (src/scheduler.js, src/jobs.js) claims each time slot once across processes;
+   - the scheduler (src/core/scheduler.js, src/core/jobs.js) claims each time slot once across processes;
    - it evaluates the rules on fresh data and places orders as in step 2, or asks for approval;
    - every run is logged with its reason.
 4. **An AI answer:**
-   - the page calls the AI route, which checks the plan's daily allowance and credits (src/credits.js) and what the AI may see (src/aiaccess.js);
-   - src/llm.js calls the first available provider;
+   - the page calls the AI route, which checks the plan's daily allowance and credits (src/billing/credits.js) and what the AI may see (src/ai/aiaccess.js);
+   - src/ai/llm.js calls the first available provider;
    - the answer comes back with its sources. AI never places a real order on its own: it prepares one, and the member confirms.
 
 ## Hosting
@@ -76,7 +76,7 @@ How the parts of Brightolio fit together. The feature-level map is docs/FEATURE_
   - one leader process per server runs the scheduler and the streams;
   - web workers serve requests;
   - heavy math runs in the CPU pool (PERFORMANCE.md).
-- **Backups:** src/backup.js copies the database off the server; oracle-migrate.yml can restore.
+- **Backups:** src/admin/backup.js copies the database off the server; oracle-migrate.yml can restore.
 
 ## Brokers
 
@@ -84,12 +84,12 @@ Members connect their own accounts:
 - **Alpaca:** API keys, OAuth, or accounts opened through the Broker API.
 - **Schwab, tastytrade, Tradier and TradeStation:** OAuth (src/ext/brokers.js).
 
-Keys are encrypted at rest (AES-256-GCM, src/crypto.js). Brightolio never holds client money: orders go to the member's own broker. The paper simulator (src/brokers.js) is the default account.
+Keys are encrypted at rest (AES-256-GCM, src/core/crypto.js). Brightolio never holds client money: orders go to the member's own broker. The paper simulator (src/trading/brokers.js) is the default account.
 
 ## AI
 
-- **One place:** src/llm.js is the only place that calls a model.
-- **Order of providers:** free providers come first (Groq, Gemini), then the paid ones the owner set up (OpenAI, Anthropic, xAI), each behind a monthly cap that is $0 by default for per-use billing (src/ai-loop.js, Admin → AI team).
+- **One place:** src/ai/llm.js is the only place that calls a model.
+- **Order of providers:** free providers come first (Groq, Gemini), then the paid ones the owner set up (OpenAI, Anthropic, xAI), each behind a monthly cap that is $0 by default for per-use billing (src/ai/ai-loop.js, Admin → AI team).
 - **Without a model:** every AI feature has a plain fallback that says so.
 - **Rules for every answer:**
   - it explains its reasoning;
@@ -100,10 +100,10 @@ Keys are encrypted at rest (AES-256-GCM, src/crypto.js). Brightolio never holds 
 
 | Job | Where | When |
 | --- | --- | --- |
-| Scheduled orders, bots, price alerts, equity snapshots | src/scheduler.js | every minute in the leader |
-| Playbooks, AI picks, AI signals, scans | src/jobs.js, src/scanner.js, src/newspicks.js, src/aisignals.js | their own schedules, claimed once |
-| Status checks | src/trust.js | every 5 minutes |
-| Backups | src/backup.js | daily |
+| Scheduled orders, bots, price alerts, equity snapshots | src/core/scheduler.js | every minute in the leader |
+| Playbooks, AI picks, AI signals, scans | src/core/jobs.js, src/market/scanner.js, src/market/newspicks.js, src/ai/aisignals.js | their own schedules, claimed once |
+| Status checks | src/admin/trust.js | every 5 minutes |
+| Backups | src/admin/backup.js | daily |
 | The AI loop | .github/workflows/ai-loop.yml | hourly |
 
 ## Where things are decided

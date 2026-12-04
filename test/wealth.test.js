@@ -21,7 +21,7 @@ before(async () => {
 });
 after(() => fake.close());
 const { serve } = await import('./client.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 
 test('money levers: deposit fee with a cap, referral milestones, longer trial for friends, partner commission', async () => {
   const s = await serve();
@@ -31,12 +31,12 @@ test('money levers: deposit fee with a cap, referral milestones, longer trial fo
     const put = await owner('/admin/site/money', { depositFeePercent: 1, depositFeeFixed: 0.5, depositFeeCap: 5, referralCredit: 15, friendTrialBonusDays: 16, milestones: [{ at: 2, bonus: 40 }], commissionType: 'bps', commissionValue: 999 }, 'PUT');
     assert.equal(put.status, 200);
     assert.equal(put.body.settings.commissionValue, 50); // capped
-    const { serviceFee, trialDaysFor, withCommission, referralReward, nextMilestone } = await import('../src/revenue.js');
+    const { serviceFee, trialDaysFor, withCommission, referralReward, nextMilestone } = await import('../src/billing/revenue.js');
     assert.equal(serviceFee(100), 1.5); assert.equal(serviceFee(10000), 5);
     assert.equal(trialDaysFor({ referred_by: 3 }, 14), 30); assert.equal(trialDaysFor({}, 14), 14);
     // Per-trade broker pay waits for the legal gate (L-MP4): nothing is added while it is off.
     assert.deepEqual(withCommission({ symbol: 'AAPL' }), { symbol: 'AAPL' });
-    const { siteSet } = await import('../src/site.js');
+    const { siteSet } = await import('../src/admin/site.js');
     await siteSet('legalGates', { brokerPerTrade: { on: true, at: Date.now() } });
     assert.deepEqual(withCommission({ symbol: 'AAPL' }), { symbol: 'AAPL', commission: '50', commission_type: 'bps' });
     assert.deepEqual(nextMilestone(1), { at: 2, bonus: 40 });
@@ -110,14 +110,14 @@ test('wealth builder: fundamentals, habits, diversification, automatic investing
     assert.equal(h.trades, 3); assert.equal(h.medianHoldDays, 0);
     const a = await c('/wealth/autoinvest', { account: 'paper', amount: 100, repeat: 'monthly', day: 3, items: [{ symbol: 'VTI', weight: 60 }, { symbol: 'VXUS', weight: 40 }] });
     assert.equal(a.status, 200, JSON.stringify(a.body));
-    const rows = await (await import('../src/db.js')).all('SELECT symbol, notional FROM scheduled_orders WHERE user_id = ? ORDER BY symbol', u.id);
+    const rows = await (await import('../src/core/db.js')).all('SELECT symbol, notional FROM scheduled_orders WHERE user_id = ? ORDER BY symbol', u.id);
     assert.deepEqual(rows.map(r => [r.symbol, r.notional]), [['VTI', 60], ['VXUS', 40]]);
     assert.equal((await c('/wealth/autoinvest', { account: 'alpaca', amount: 100, items: [{ symbol: 'VTI', weight: 1 }] })).status, 402);
     assert.equal((await c('/wealth/settings', { drip: { accounts: ['alpaca'] } }, 'PUT')).status, 402);
     assert.equal((await c('/wealth/settings', { rebalanceReminder: true }, 'PUT')).status, 200);
     assert.equal((await c('/wealth/settings')).body.rebalanceReminder, true);
     assert.deepEqual((await c('/wealth/holdings-news?account=paper')).body, []);
-    const { rebalanceReminders } = await import('../src/wealth.js');
+    const { rebalanceReminders } = await import('../src/wealth/wealth.js');
     assert.equal(await rebalanceReminders(Date.UTC(2026, 6, 15, 16)), 1);
     assert.equal(await rebalanceReminders(Date.UTC(2026, 6, 16, 16)), 0);
     assert.ok(await one('SELECT id FROM users WHERE id = ?', u.id));

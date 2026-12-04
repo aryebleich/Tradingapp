@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { literal } from '../src/readme-overview.js';
+import { literal } from '../src/admin/readme-overview.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const FILE = path.join(root, 'docs/FEATURE_REGISTRY.md');

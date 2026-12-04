@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "UX-02",
+      "task": "DEV-CYD",
       "state": "active",
-      "updated": "2026-11-30 20:47",
-      "lastSha": "54beef8",
-      "next": "Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390",
+      "updated": "2026-12-04 23:38",
+      "lastSha": null,
+      "next": "Working on DEV-CYD in Claude Code.",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "DEV-CYD",
       "state": "ready",
-      "updated": "2026-11-30 11:39",
-      "lastSha": "fe37f69",
-      "next": "Claude or Grok: take DEV-CYD from ai/task-dev-cyd",
+      "updated": "2026-12-04 19:07",
+      "lastSha": "1409649",
+      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
       "reset": null
     },
     {
@@ -39,17 +39,8 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-11-30 20:42",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
-      {
-        "id": "UX-02",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-11-30 20:47",
-        "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
+        "updated": "2026-12-04 23:38",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
       }
     ],
     "paused": [],
@@ -73,13 +64,31 @@
         "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
       },
       {
-        "id": "HOTKEY-01",
+        "id": "RES-06",
         "state": "ready",
-        "priority": 4,
-        "suggested": "Codex",
+        "priority": 3,
+        "suggested": "Grok",
         "claimedBy": null,
         "updated": null,
-        "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
+        "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
+      },
+      {
+        "id": "LADDER-01",
+        "state": "ready",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase 1, terminal (registry T-16, the rest of it). A price ladder on the Trade page: price levels around the last price with the bid and ask (top of book for stocks, full depth for crypto from /api/alpaca/data/orderbook), click a level to fill the ticket with a limit order at that price (never sent without the review), paper first. Done when unit tests cover the levels and the click-to-ticket, the page gate passes at 390 and 1280, and T-16 is done in the registry. See docs/research/tech-trends.md §4."
+      },
+      {
+        "id": "RES-07",
+        "state": "ready",
+        "priority": 5,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
       },
       {
         "id": "RES-04",
@@ -421,6 +430,51 @@
     ],
     "done": [
       {
+        "id": "UX-02",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-04 18:52",
+        "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
+      },
+      {
+        "id": "HOTKEY-01",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-04 13:47",
+        "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "TREND-02",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 17:23",
+        "task": "Trend (docs/research/tech-trends.md 2). Overnight session: a clear session label and a session-aware ticket (limit orders only, wider spreads and a risk note outside regular hours), with paper support. Done when the ticket shows the session, refuses market orders overnight, and tests cover each session."
+      },
+      {
+        "id": "TREND-01",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 16:57",
+        "task": "Trend (docs/research/tech-trends.md 1). A Brightolio MCP server for members' own AI agents: read the account and place paper orders, scoped per agent and revocable, with an approve step; real money stays behind the live switch and step-up. Done when an agent can list positions and place a paper order with approval through MCP, with tests for scopes and revocation."
+      },
+      {
+        "id": "ASSET-01",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-03 13:53",
+        "task": "Owner priority (docs/ASSET_PROFILES_FEATURE.md, 2026-12-01). Click any ticker for a company or fund profile drawer: asset type, sector, overview, key products or holdings, a risk banner on leveraged funds, the member's position with a concentration warning over 15%, and a fallback for unknown tickers; the 46 seed tickers in src/market/asset-profiles.js. Done when the drawer opens from portfolio, watchlist and search tickers, tests cover the data and the warning, and the registry row is in."
+      },
+      {
         "id": "SECT-01",
         "state": "done",
         "priority": 1,
@@ -481,7 +535,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-11-29 23:44",
-        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
+        "task": "Owner item 6. The Home AI analysis box reads the portfolio and open positions and explains which factors moved today's P&L, from news and research on the holdings and the market (builds on src/wealth/pnlwhy.js). Done when each holding's move cites its news or the market factor, with tests."
       },
       {
         "id": "PAPER-02",
@@ -616,7 +670,7 @@
         "suggested": "Codex",
         "claimedBy": "Claude",
         "updated": "2026-11-27 15:37",
-        "task": "Follow-up of AI-04 (registry A-19): add the evidence line (src/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08)."
+        "task": "Follow-up of AI-04 (registry A-19): add the evidence line (src/ai/ai-evidence.js evidence(), shown with H.evidenceHtml) to the AI morning picks, AI signals and the options desk's AI strategist and contract explainer. Done when test/ai-evidence.test.js also checks those routes and A-19 is done. See docs/FEATURE_REGISTRY.md. The loop runs so far failed only because GitHub refused to open the pull request (OWN-08)."
       },
       {
         "id": "LOOP-01",
@@ -688,7 +742,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-11-27 00:02",
-        "task": "Phase A. Most of it exists: plans with yearly billing (10× monthly, about 17% off), the comparison table, AI credits (monthly allowance, packs of 500/3,000/12,000, Stripe checkout, Admin → Money). Left: move the plan prices to the Hybrid option (docs/research/pricing.md: Pro about $12–15, Elite about $39–49) in src/fees.js and scripts/home.py (then python3 scripts/pages.py and the pinned prices in the tests), and guard checkout so it refuses while the Stripe price differs from the plan table until the owner re-runs Stripe setup; Stripe stays in test mode. Done when the pages, the plan table and checkout show one price, a test covers the guard, and the page baseline is refreshed for the new figures. Done in MP-01: the price ladder (DECISIONS.md MP-3) and the checkout price guard (04f9fa6)."
+        "task": "Phase A. Most of it exists: plans with yearly billing (10× monthly, about 17% off), the comparison table, AI credits (monthly allowance, packs of 500/3,000/12,000, Stripe checkout, Admin → Money). Left: move the plan prices to the Hybrid option (docs/research/pricing.md: Pro about $12–15, Elite about $39–49) in src/trading/fees.js and scripts/home.py (then python3 scripts/pages.py and the pinned prices in the tests), and guard checkout so it refuses while the Stripe price differs from the plan table until the owner re-runs Stripe setup; Stripe stays in test mode. Done when the pages, the plan table and checkout show one price, a test covers the guard, and the page baseline is refreshed for the new figures. Done in MP-01: the price ladder (DECISIONS.md MP-3) and the checkout price guard (04f9fa6)."
       },
       {
         "id": "TRUST-01",
@@ -697,7 +751,7 @@
         "suggested": "Codex",
         "claimedBy": "Claude",
         "updated": "2026-11-27 00:02",
-        "task": "Phase B. A public status page (/status): uptime from /healthz history, the last incidents, and data-provider health, without internal details. Done when it is linked in the footer and tested. Already built: src/trust.js and /status (registry SEC-10)."
+        "task": "Phase B. A public status page (/status): uptime from /healthz history, the last incidents, and data-provider health, without internal details. Done when it is linked in the footer and tested. Already built: src/admin/trust.js and /status (registry SEC-10)."
       },
       {
         "id": "RES-03",
@@ -851,114 +905,114 @@
   ],
   "handoffs": [
     {
-      "at": "2026-11-30 20:47 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "54beef8",
-      "changed": "Scheduled run: Trade's account box fits at 1280 and 1024 (figures scale, no break inside a number), whole shares without decimals. PR #68 is superseded by FIX-02 on main (left for the owner to close).",
-      "checks": "npm test 739 pass; gate on trade, dashboard, positions PASS",
-      "blockers": "None",
-      "next_action": "Read the release-gates result for ai/task-device d32b34c (the first GitHub run with the gate sealed from SEC); then UX-02 on Positions and Orders at 390"
-    },
-    {
-      "at": "2026-11-30 20:42 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "2dfae25",
-      "changed": "Steps 2 to 4 and the owner's header request: dark-mode contrast checked by the gate on every push; tap targets; Home key numbers first; the header shows the total value (holdings and cash) of the account in view, all accounts or a group, chosen in its menu; Plans & billing in the main menu; Workspace a tab of Chart, Weekly brief a tab of Performance. GIVE-01 (Daffy) also on main. The page gate is sealed from SEC (it failed on GitHub with live data).",
-      "checks": "npm test 739 pass; full gate PASS in light and dark; all end-to-end checks passed",
-      "blockers": "None",
-      "next_action": "Watch the next task-branch run of release-gates.yml: with the gate sealed from SEC it should pass on GitHub; if it still differs, read the printed excerpt. Then UX-02 on Trade at 390 and 1280."
-    },
-    {
-      "at": "2026-11-30 20:42 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "last_sha": "d32b34c",
-      "changed": "Firmware 0.2.1: the home screen shows the owner's Daffy fund (available to give) when the server sends it; /device/v1/home adds giving only for an admin's device, read only. Main merged into ai/task-device; the gate baseline re-measured for the admin pages with the Devices tab.",
-      "checks": "npm test 747 pass on the branch; Unity logic tests pass; gate on the admin pages PASS",
-      "blockers": "Testing on the owner's board needs the board",
-      "next_action": "Flash 0.2.1 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool (Web Serial, esptool-js, the images and SHA-256 sums from the Device firmware workflow)"
-    },
-    {
-      "at": "2026-11-30 18:19 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "49e294b",
-      "changed": "Step 1 (contrast): axe colour-contrast over every page in both themes (the gate checks light only): 19 failures fixed with solid-fill tokens --gr-fill/--rd-fill for Buy and Danger buttons and theme-aware colours for tags, counters and chips. Positions: the Qty column is back, CSS sort arrows, phone labels kept after a redraw. The end-to-end gate is green again (options step confirms the BUG-005 order review and pins the clock before the mock's expiry).",
-      "checks": "npm test 726 pass; the 10 affected pages pass the contrast rule in light and dark; gate PASS on dashboard, trade, start, calendar, options, settings (positions re-measured on purpose); all end-to-end checks passed",
-      "blockers": "None",
-      "next_action": "UX-02 step 2: add the dark theme to the page gate's accessibility run (test/layout/run.mjs, so dark-mode contrast is checked on every push), then refresh Home first: key numbers above the fold at 1280, stacked at 390, gate at both"
-    },
-    {
-      "at": "2026-11-30 18:19 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "last_sha": "c87ab37",
-      "changed": "Firmware 0.2.0 on ai/task-device: Wi-Fi and USB-serial setup (wifi, token, server https only, show, forget, test), HTTPS verified against pinned roots (include/roots.h: ISRG X1/X2, USERTrust RSA/ECC, from tools/make_roots.sh, no insecure mode), home (paper value, cash, 5 prices), Buy 1 share with a confirm screen; Admin → Devices (a device key shown once, list, revoke). Main merged in twice (changelog and registry-summary conflicts only; public/app.js gains one Admin tab and one lazy route).",
-      "checks": "npm test 733 pass, clean check; Unity logic tests run here with g++ and in the Device firmware workflow; both boards build on GitHub (run 46469569159 success); Admin → Devices browser check at 1280 and 390",
-      "blockers": "None for the code. Testing on the owner's board needs the board (owner).",
-      "next_action": "Flash 0.2.0 on the owner's board (docs/device/first-flash.md), then build the Admin → Devices flashing tool: Web Serial with esptool-js, the firmware images and SHA-256 sums from the Device firmware workflow artifact, and the serial setup typed from the page"
-    },
-    {
-      "at": "2026-11-30 14:09 UTC",
-      "assistant": "Claude",
-      "task": "SECT-01",
-      "state": "done",
-      "last_sha": "b471855",
-      "changed": "Sectors in detail on #/markets (each sector's fund and six largest companies), placed last; no symbol twice on the page (test); registry M-14",
-      "checks": "npm test 715 pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; desktop screenshot checked",
-      "blockers": "none",
-      "next_action": "UX-02: start the design refresh with Market Overview and Home (contrast and spacing tokens in light and dark, one purpose per page, the key numbers above the fold on desktop, stacked on phones)"
-    },
-    {
-      "at": "2026-11-30 14:06 UTC",
-      "assistant": "Claude",
-      "task": "LETF-01",
-      "state": "done",
-      "last_sha": "51d6827",
-      "changed": "src/leveraged.js, /api/market/overview/leveraged, the section on #/markets (21 funds by type, multiple, index, each price's source and time, a risk note); registry M-13",
-      "checks": "npm test pass; clean-check; gate #/markets PASS after a noted re-measure; sweep clean; phone screenshot checked",
-      "blockers": "none",
-      "next_action": "SECT-01 is pushed with it; then UX-02 page by page"
-    },
-    {
-      "at": "2026-11-30 13:49 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "active",
-      "last_sha": "fc240a6",
-      "changed": "No new device code this run: B-04 fixed so the loop and the board use ai/task-device for this row (a Codex run had made ai/task-dev-cyd from main with only a brief; left in place, not used)",
-      "checks": "Branch ai/task-device unchanged since fc240a6: 709 pass there, the touch-test firmware builds on GitHub (run 46342558650)",
-      "blockers": "none; the owner's bench test is still to come",
-      "next_action": "Add the root-certificate bundle to the firmware build (verified HTTPS to app.brightolio.com, no insecure mode), then the device screens: home (paper value), the watchlist, Buy 1 share with its confirm, over /device/v1"
-    },
-    {
-      "at": "2026-11-30 13:46 UTC",
-      "assistant": "Claude",
-      "task": "VAL-02",
-      "state": "done",
-      "last_sha": "b9f736b",
-      "changed": "src/portfolio-fundamentals.js, /api/portfolio/fundamentals, the card at the end of #/riskview; registry P-17",
-      "checks": "npm test pass; clean-check; gate and sweep on #/riskview pass; the card wasn't seen rendered (no SEC access on the test server)",
-      "blockers": "Dividend yield not covered yet; exact S&P weights need a license (OWN-06)",
-      "next_action": "Look at the card on the live site once deployed; then the dividend yield column, or the next equity row (FUND-01 DCF, CHART-01)"
-    },
-    {
-      "at": "2026-11-30 11:39 UTC",
+      "at": "2026-12-04 19:07 UTC",
       "assistant": "Codex",
       "task": "DEV-CYD",
       "state": "ready",
-      "last_sha": "fe37f69",
+      "last_sha": "1409649",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
+    },
+    {
+      "at": "2026-12-04 18:52 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "done",
+      "last_sha": "c730aa0",
+      "changed": "Accessibility pass: labels on the unlabelled inputs, select and textarea (Admin AI team, Business, Risk pages, Analytics); 24px+ tap targets on the ticker tape and the Direct deposit summary; page-gate baseline refreshed (admin-readme text reworded by the auto README)",
+      "checks": "npm test 787 pass; clean check; full page gate 90 pages x 4 widths: only the admin-readme reworded text, then PASS; npm audit 0",
+      "blockers": "none",
+      "next_action": "Take LADDER-01: a price ladder with click-to-ticket on the Trade page, paper first"
+    },
+    {
+      "at": "2026-12-04 13:47 UTC",
+      "assistant": "Claude",
+      "task": "HOTKEY-01",
+      "state": "done",
+      "last_sha": "4fc99e9",
+      "changed": "Trading hotkeys (public/pages/hotkeys.js): Buy, Sell, Cancel all, Close all; settings on #/active; off by default, paper first, real money only through the review and the server step-up; hint on both tickets; the Trade tools card no longer claims a ladder",
+      "checks": "npm test 787 pass; clean check; npm audit 0; hotkeys.test.js 8; browser check (keys, refusals, Alt+B buy 2 MSFT, no fire while typing, confirmations); page gate re-baselined",
+      "blockers": "none",
+      "next_action": "LADDER-01: a price ladder (top of book for stocks, depth for crypto) with click-to-trade on paper first"
+    },
+    {
+      "at": "2026-12-04 09:43 UTC",
+      "assistant": "Codex",
+      "task": "UX-02",
+      "state": "ready",
+      "last_sha": "b284432",
       "changed": "see the commits (taken over from Claude)",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-dev-cyd"
+      "next_action": "Claude or Grok: take UX-02 from ai/task-ux-02"
+    },
+    {
+      "at": "2026-12-04 02:07 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "e7ea7ef",
+      "changed": "Live-UI effects (public/fx.js): beam on the AI input, tickets, Place order and the landing CTA; price flash on real changes; ticker tape with live dot; count-up KPIs; skeletons; watchlist sparklines; top-right toasts; go-to in Ctrl+K; Calm mode now opt-in",
+      "checks": "npm test 774 pass; clean check; e2e 444 checks pass; page gate (tape figures re-baselined, 2px phone overflow fixed); mock-Alpaca browser check",
+      "blockers": "none",
+      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
+    },
+    {
+      "at": "2026-12-04 01:25 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "f2e832c",
+      "changed": "Side panel back to the plain list (owner request); Trade page: Max in the shares box, 25/50/75%, trade tools row",
+      "checks": "npm test 773 pass; clean check; page gate trade/dashboard/orders (new chips re-baselined); mock-Alpaca browser check",
+      "blockers": "none",
+      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
+    },
+    {
+      "at": "2026-12-04 01:19 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "689a91d",
+      "changed": "Side panel in sections (Trade first with tools folded under it; Explore; Owner; Membership); Home ticket trade tools strip that follows the symbol",
+      "checks": "npm test 769 pass; clean check; page gate dashboard/trade/orders 390+1280 PASS",
+      "blockers": "none",
+      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
+    },
+    {
+      "at": "2026-12-04 01:07 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "d96e6ed",
+      "changed": "Ctrl+K command bar (buy 10 AAPL, sell $500 TSLA, sell all, chart/options/news, theme; arrow keys); Prices line names what really priced the holdings (sample prices never labelled live); practice Positions shows it; header account chip 44px on phones (CI mobile fix)",
+      "checks": "npm test 772/772, clean check, page gate positions/dashboard, browser checks of the command bar, header tap targets 44px at 360/390",
+      "blockers": "none",
+      "next_action": "Watch CI mobile on d96e6ed; then configurable trading hotkeys (registry T-16), paper first, step-up before live"
+    },
+    {
+      "at": "2026-12-03 23:46 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "d43dd5c",
+      "changed": "Orders: key numbers first, Value column, status pills, each fill's real price source (new fills.price_source); fix: an empty chart keeps its canvas (CI end-to-end failed on Insights/Workspace since b8514d4)",
+      "checks": "npm test 769/769, clean check, npm audit 0, page gate orders, browser check 390/1280; full e2e and mobile re-running locally",
+      "blockers": "none",
+      "next_action": "Positions page on phones: key numbers first (value, day, total P/L) and each price's source and time, at 390 and 1280"
+    },
+    {
+      "at": "2026-12-03 21:45 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "5302a8d",
+      "changed": "Max fills buying power (margin note when it exceeds cash); 25/50/75% quick amounts; Trade tools card on both Trade pages",
+      "checks": "npm test 768/768, clean check, page gate trade/dashboard, browser check 390/1280",
+      "blockers": "none",
+      "next_action": "Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths"
     }
   ]
 }

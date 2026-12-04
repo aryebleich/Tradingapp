@@ -1,13 +1,13 @@
-// "Require two-factor sign-in" (Admin → Security, src/mfa-policy.js): off by default and nothing changes
+// "Require two-factor sign-in" (Admin → Security, src/core/mfa-policy.js): off by default and nothing changes
 // while it is off; when on, the scope and the grace period decide who must set it up; passkeys count;
 // the switch needs admin plus step-up and is audited; admins can't be locked out; recovery codes.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
-const P = await import('../src/mfa-policy.js');
-const { run, one, now } = await import('../src/db.js');
-const S = await import('../src/site.js');
+const P = await import('../src/core/mfa-policy.js');
+const { run, one, now } = await import('../src/core/db.js');
+const S = await import('../src/admin/site.js');
 let srv;
 before(async () => { srv = await serve(); await S.siteSet('mfaPolicy', null); });
 after(async () => { await S.siteSet('mfaPolicy', null); srv?.close(); });

@@ -1,8 +1,8 @@
 // The private README describes only what exists: every page it names ("menu → X", "Admin → X",
 // "Settings → X") must be a page in the current menu or an admin tab, and sections about removed
-// things (src/readme-auto.js OBSOLETE) must not come back in the code's own sections.
-import { SECTIONS, OBSOLETE } from '../src/readme-auto.js';
-import { overviewMd, literal } from '../src/readme-overview.js';
+// things (src/admin/readme-auto.js OBSOLETE) must not come back in the code's own sections.
+import { SECTIONS, OBSOLETE } from '../src/admin/readme-auto.js';
+import { overviewMd, literal } from '../src/admin/readme-overview.js';
 import fs from 'node:fs';
 
 const app = fs.readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');

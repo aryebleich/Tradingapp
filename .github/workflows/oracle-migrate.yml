@@ -176,13 +176,10 @@ jobs:
           [ "$(jq -r .ok verify.json)" = true ] || { echo "::error::verify: $(jq -c .problems verify.json)"; ok=false; }
           [ "$(jq -r .active verify.json)" = true ] || echo "::warning::this server is not the active one (step activate)"
           t=$(~/vm check-trade || true)
-          if [ "$(jq -r .maintenance.on verify.json)" = true ]; then
-            echo "Maintenance is on: the paper trade must be refused. $(echo "$t" | jq -c . 2>/dev/null || echo "$t")"
-            echo "$t" | grep -qi 'maintenance' || { echo "::error::maintenance is on but the trade was not refused"; ok=false; }
-          else
-            echo "paper trade: $(echo "$t" | jq -c . 2>/dev/null || echo "$t")"
-            [ "$(echo "$t" | jq -r .ok 2>/dev/null)" = true ] || { echo "::error::the paper trade failed"; ok=false; }
-          fi
+          # Maintenance never pauses trading (owner, 2026-12-03): the paper trade must go through either way.
+          [ "$(jq -r .maintenance.on verify.json)" = true ] && echo "::warning::maintenance is on (a note only; trading continues)"
+          echo "paper trade: $(echo "$t" | jq -c . 2>/dev/null || echo "$t")"
+          [ "$(echo "$t" | jq -r .ok 2>/dev/null)" = true ] || { echo "::error::the paper trade failed"; ok=false; }
           $ok || { echo "::error::Verify failed."; exit 1; }
           echo "Verify OK."
 

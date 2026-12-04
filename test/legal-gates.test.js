@@ -1,4 +1,4 @@
-// Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4): every gate is off by default, the
+// Legal gates (src/core/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4): every gate is off by default, the
 // risky parts need both their gate and (where it applies) registered-adviser mode, and only an admin
 // who passed the password step-up can turn one on, with an audit record.
 import { test, before, after } from 'node:test';
@@ -6,9 +6,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { serve } from './client.js';
 
-const G = await import('../src/legal-gates.js');
-const S = await import('../src/site.js');
-const { run, one } = await import('../src/db.js');
+const G = await import('../src/core/legal-gates.js');
+const S = await import('../src/admin/site.js');
+const { run, one } = await import('../src/core/db.js');
 let srv;
 before(async () => { srv = await serve(); await S.siteSet('legalGates', {}); await S.siteSet('adviserMode', false); });
 after(async () => { await S.siteSet('legalGates', {}); await S.siteSet('adviserMode', false); srv?.close(); });

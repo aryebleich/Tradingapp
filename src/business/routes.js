@@ -3,13 +3,13 @@
 // invoices, items, employees, pay runs, bank lines, receipts and the company settings.
 import express from 'express';
 import crypto from 'node:crypto';
-import { one, all, run, now, audit } from '../db.js';
-import { requireUser, requireAdmin, confirmsIdentity } from '../auth.js';
-import { encrypt, tryDecrypt } from '../crypto.js';
+import { one, all, run, now, audit } from '../core/db.js';
+import { requireUser, requireAdmin, confirmsIdentity } from '../core/auth.js';
+import { encrypt, tryDecrypt } from '../core/crypto.js';
 import * as E from './engine.js';
-import { sendEmail } from '../notify.js';
-import { notifyUser } from '../notify-user.js';
-import { markdownPdf } from '../pdf.js';
+import { sendEmail } from '../messaging/notify.js';
+import { notifyUser } from '../messaging/notify-user.js';
+import { markdownPdf } from '../core/pdf.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const today = () => new Date().toISOString().slice(0, 10);
@@ -135,7 +135,7 @@ export async function runBusiness(t = now()) {
 
 // Receipts: the AI (when one is set up and can read images) reads vendor, date, total and tax.
 async function readReceipt(image) {
-  const { visionJson, llmEnabled } = await import('../llm.js');
+  const { visionJson, llmEnabled } = await import('../ai/llm.js');
   if (!llmEnabled() || !visionJson) return null;
   return visionJson({ image, prompt: 'Read this receipt. Return vendor, date (YYYY-MM-DD), total, tax and a short category (e.g. Meals, Travel, Office supplies, Software).', schema: { type: 'object', properties: { vendor: { type: 'string' }, date: { type: 'string' }, total: { type: 'number' }, tax: { type: 'number' }, category: { type: 'string' } }, required: ['vendor', 'date', 'total'] } }).catch(() => null);
 }
@@ -375,7 +375,7 @@ export const bizRouter = (() => {
 // AI categories for bank lines the rules could not place (one request for the whole batch).
 async function aiCategories(txs, accts) {
   if (!txs.length) return {};
-  const { llmEnabled, jsonCall } = await import('../llm.js');
+  const { llmEnabled, jsonCall } = await import('../ai/llm.js');
   if (!llmEnabled()) return {};
   const codes = accts.filter(a => a.type === 'expense' || a.type === 'income').map(a => `${a.code} ${a.name}`).join('; ');
   const out = await jsonCall({ system: 'You classify bank transactions of a small business into its chart of accounts. Reply with JSON only.', user: `Accounts: ${codes}\n\nTransactions:\n${txs.slice(0, 60).map((t, i) => `${i}. ${t.description} (${t.amount})`).join('\n')}\n\nReturn {"items":[{"i":index,"code":"account code"}]}.`, schema: { type: 'object', properties: { items: { type: 'array', items: { type: 'object', properties: { i: { type: 'number' }, code: { type: 'string' } }, required: ['i', 'code'] } } }, required: ['items'] }, maxTokens: 1500 }).catch(() => null);

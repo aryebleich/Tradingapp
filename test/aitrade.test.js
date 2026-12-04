@@ -7,9 +7,12 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 
 // A fake FINRA file host and Bitcoin explorer.
+// One heavy off-exchange day, six weekdays before today, so the window always holds exactly one spike (every 7th of the
+// month made one, two or four of them depending on the date, and four raised the average above the spike line).
+const SPIKE_DAY = (() => { const d = new Date(); d.setUTCHours(12, 0, 0, 0); for (let n = 0; n < 6;) { d.setUTCDate(d.getUTCDate() - 1); if (![0, 6].includes(d.getUTCDay())) n++; } return d.toISOString().slice(0, 10).replace(/-/g, ''); })();
 const fake = http.createServer((req, res) => {
   const m = /\/(FNRA|CNMS)shvol(\d{8})\.txt$/.exec(req.url);
-  if (m) { const day = new Date(Date.UTC(+m[2].slice(0, 4), +m[2].slice(4, 6) - 1, +m[2].slice(6))); const big = day.getUTCDate() % 7 === 0; res.end(`Date|Symbol|ShortVolume|ShortExemptVolume|TotalVolume|Market\n${m[2]}|AAPL|${m[1] === 'CNMS' ? (big ? 900 : 400) : 300}|0|${big ? 5000 : 1000}|${m[1] === 'CNMS' ? 'B,Q,N' : 'D'}\n`); return; }
+  if (m) { const day = new Date(Date.UTC(+m[2].slice(0, 4), +m[2].slice(4, 6) - 1, +m[2].slice(6))); const big = m[2] === SPIKE_DAY; res.end(`Date|Symbol|ShortVolume|ShortExemptVolume|TotalVolume|Market\n${m[2]}|AAPL|${m[1] === 'CNMS' ? (big ? 900 : 400) : 300}|0|${big ? 5000 : 1000}|${m[1] === 'CNMS' ? 'B,Q,N' : 'D'}\n`); return; }
   if (req.url.startsWith('/address/')) { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify({ chain_stats: { funded_txo_sum: (globalThis.__btc ?? 500) * 1e8, spent_txo_sum: 0 }, mempool_stats: {} })); return; }
   res.statusCode = 404; res.end('');
 });
@@ -18,14 +21,14 @@ process.env.FINRA_CDN_URL = `http://127.0.0.1:${fake.address().port}`;
 process.env.BTC_API_URL = `http://127.0.0.1:${fake.address().port}`;
 
 const { serve } = await import('./client.js');
-const { run, one, all } = await import('../src/db.js');
-const AP = await import('../src/aiplans.js');
-const AG = await import('../src/agentic.js');
-const BOT = await import('../src/aibots.js');
-const SIG = await import('../src/aisignals.js');
-const INT = await import('../src/intel.js');
+const { run, one, all } = await import('../src/core/db.js');
+const AP = await import('../src/ai/aiplans.js');
+const AG = await import('../src/ai/agentic.js');
+const BOT = await import('../src/ai/aibots.js');
+const SIG = await import('../src/ai/aisignals.js');
+const INT = await import('../src/market/intel.js');
 const CA = await import('../public/chartai.js');
-const { syntheticBars } = await import('../src/brokers.js');
+const { syntheticBars } = await import('../src/trading/brokers.js');
 
 let s;
 before(async () => { s = await serve(); });
@@ -63,7 +66,7 @@ test('agents: boundaries per account and plan, automatic, ask-me and blocked ord
   assert.equal((await c('/agent/boundaries', { maxOrderUsd: 2000, symbols: 'spy, aapl, $$$', blocked: 'GME' }, 'PUT')).status, 200);
   const b = await AG.boundaries(u.id);
   assert.deepEqual(b.symbols, ['SPY', 'AAPL']); assert.deepEqual(b.blocked, ['GME']);
-  const B = await import('../src/brokers.js'), { accountsFor } = await import('../src/ext/routes.js'), notes = [];
+  const B = await import('../src/trading/brokers.js'), { accountsFor } = await import('../src/ext/routes.js'), notes = [];
   const deps = { accountSummary: B.accountSummary, accountsFor, lastPrice: B.lastPrice, placeOrder: B.placeOrder, notify: async (id, m) => notes.push(m) };
   const user = await one('SELECT * FROM users WHERE id = ?', u.id);
   const ok = await AG.submit(user, 'Claude', { symbol: 'SPY', side: 'buy', qty: 1, reason: 'test' }, deps);

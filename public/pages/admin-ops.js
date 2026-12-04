@@ -255,7 +255,7 @@ async function askCard(el) {
 }
 // ---------- Admin → AI team → Work status: Claude, Codex and Grok on the shared board ----------
 // Read from ai/status.json (generated from AI_HANDOFF.md, deployed with the code), plus the caps and
-// the automatic runs (src/ai-loop.js). Per-use billing has a $0 cap until the owner raises it here.
+// the automatic runs (src/ai/ai-loop.js). Per-use billing has a $0 cap until the owner raises it here.
 const NAMES = { claude: 'Claude', codex: 'Codex (ChatGPT)', grok: 'Grok' };
 const statePill = s => `<span class="pill ${s === 'done' ? 'pos' : s === 'blocked' ? 'neg' : s === 'active' ? 'warn' : ''}">${H.esc(s || '-')}</span>`;
 async function workCard(el) {

@@ -31,7 +31,7 @@ Secrets go only in the server .env or Admin → Keys, never in the repository or
 
 ## 2. Database migration
 
-Nothing to run by hand. The tables are created by `src/db.js` when the server starts (`CREATE TABLE IF NOT EXISTS`,
+Nothing to run by hand. The tables are created by `src/core/db.js` when the server starts (`CREATE TABLE IF NOT EXISTS`,
 five tables, see the architecture page). To check: `sqlite3 data/quantpocket.db ".tables" | tr ' ' '\n' | grep -E "sms_|call_|comms_"`
 (use `DB_FILE` or your libSQL URL if set). Rollback of the schema is not needed: the tables are unused until a number is assigned,
 and dropping them is `DROP TABLE comms_numbers, sms_messages, call_records, sms_consent, comms_webhook_events;`.

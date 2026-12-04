@@ -21,7 +21,7 @@ test('BUG-001: links built from outside data only open http(s) addresses', () =>
 });
 
 test('BUG-006: the daily visitor hash uses a server secret (cannot be rebuilt from an IP)', async () => {
-  const A = await import('../src/analytics.js');
+  const A = await import('../src/admin/analytics.js');
   const d = new Date().toISOString().slice(0, 10), id = '203.0.113.7|Mozilla';
   const plain = crypto.createHash('sha256').update(`${d}|web|${id}`).digest('hex').slice(0, 20);
   assert.equal(typeof A.visitorHash, 'function');
@@ -31,7 +31,7 @@ test('BUG-006: the daily visitor hash uses a server secret (cannot be rebuilt fr
 
 test('BUG-007: theme to watchlist marks tickers it could not check', async () => {
   for (const k of ['ALPACA_KEY_ID', 'ALPACA_SECRET', 'BROKER_API_KEY', 'BROKER_API_SECRET']) delete process.env[k];
-  const { theme } = await import('../src/aitools.js');
+  const { theme } = await import('../src/ai/aitools.js');
   const r = await theme({ id: 1, role: 'user' }, 'cybersecurity');
   assert.ok(r.companies.length && r.companies.every(c => c.checked === false));
 });
@@ -47,7 +47,7 @@ test('BUG-009: config.js does not block rendering', () => {
 });
 
 test('BUG-011: logo lookups are rate-limited per address', async () => {
-  const { logoRoute } = await import('../src/logos.js');
+  const { logoRoute } = await import('../src/market/logos.js');
   const express = (await import('express')).default, app = express();
   logoRoute(app);
   const srv = await new Promise(r => { const s = app.listen(0, () => r(s)); });
@@ -85,12 +85,12 @@ test('BUG-002: account data is kept only for this browser session (sessionStorag
   assert.match(src, /sessionStorage\.setItem\(KEEP_KEY/);
 });
 test('BUG-003: practice margin room is worked out inside the fill transaction (test/margin-race.test.js)', () => {
-  const s = read('src/brokers.js');
+  const s = read('src/trading/brokers.js');
   assert.doesNotMatch(s, /const marginRoom = margin \? await accountSummary/);
   assert.match(s, /const marginRoom = margin \? await roomIn\(t\.all, a\.cash\)/);
 });
 test('BUG-004: an early P/L refresh is charged only after the analysis succeeds', () => {
-  const s = read('src/pnlwhy.js');
+  const s = read('src/wealth/pnlwhy.js');
   assert.ok(s.indexOf("CR.spend(user, 'pnlwhy'") > s.indexOf('const data = await analyze(user, account);'));
   assert.ok(s.indexOf("throw CR.outOfCredits('pnlwhy')") < s.indexOf('const data = await analyze(user, account);'), 'too few credits is said before any work');
 });
@@ -118,7 +118,7 @@ test('QA-03: chart replay on an empty chart does nothing (it threw), and the lot
 });
 
 test('QA-03: every example chip on the AI scenario page works without an AI ("Inflation comes in hot" answered 422)', async () => {
-  const { PRESETS } = await import('../src/aitools.js');
+  const { PRESETS } = await import('../src/ai/aitools.js');
   const chips = read('public/pages/aitools.js').match(/<div class="chips">\$\{\[([^\]]+)\]/)[1].match(/'([^']+)'/g).map(x => x.slice(1, -1));
   assert.ok(chips.length >= 5);
   for (const c of chips) assert.ok(PRESETS.some(([re]) => re.test(c)), c);

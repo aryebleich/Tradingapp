@@ -2,7 +2,7 @@
 // public trader profiles and Top traders, and the robo-advisor's risk level.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { performance } from '../src/profiles.js';
+import { performance } from '../src/trading/profiles.js';
 import { riskLevel, MODELS } from '../public/pages/social.js';
 
 const { app } = await import('../server.js');

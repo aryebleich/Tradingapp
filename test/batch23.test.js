@@ -7,7 +7,7 @@ const mock = await startMock();
 for (const k of ['ANTHROPIC_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'AI_BASE_URL', 'AI_PROVIDER']) delete process.env[k];
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
-const { run, one } = await import('../src/db.js');
+const { run, one } = await import('../src/core/db.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));
@@ -25,7 +25,7 @@ let ownerReady;
 const ownerUp = () => (ownerReady ||= owner('/auth/register', { email: 'site-owner@example.com', password: 'Str0ngPassword!9' }));
 
 test('P/L attribution: market, sector and the stock itself add up to the day', async () => {
-  const { attribute, plainFactors } = await import('../src/pnlwhy.js');
+  const { attribute, plainFactors } = await import('../src/wealth/pnlwhy.js');
   const snaps = { SPY: { changePct: -1 }, XLK: { changePct: -3 }, AAPL: { price: 194, changePct: -3, prevDailyBar: { c: 200 } }, XOM: { price: 101, changePct: 1, prevDailyBar: { c: 100 } } };
   const a = attribute({ positions: [{ symbol: 'AAPL', qty: 10, price: 194, value: 1940 }, { symbol: 'XOM', qty: -5, price: 101, value: -505 }], snaps, betas: { AAPL: 1.2 }, sectorOf: s => (s === 'AAPL' ? 'Technology' : 'Energy') });
   assert.equal(a.total, -65); // AAPL -60, the XOM short -5
@@ -71,7 +71,7 @@ const falling = Array.from({ length: 260 }, (_, i) => { const c = 200 - i * 0.3 
 const rising = falling.map(b => ({ ...b })).reverse();
 
 test('short desk: technicals, weakness, squeeze risk and the short plan', async () => {
-  const { technicals, weakness, squeezeRisk, shortPlan, SHORT_RULES } = await import('../src/shortdesk.js');
+  const { technicals, weakness, squeezeRisk, shortPlan, SHORT_RULES } = await import('../src/trading/shortdesk.js');
   const t = technicals(falling), up = technicals(rising);
   assert.ok(t.price < t.sma50 && t.sma50 < t.sma200);
   assert.ok(weakness(t) >= 60, 'a steady downtrend scores as weak'); assert.ok(weakness(up) < 20);
@@ -113,7 +113,7 @@ test('margin switch: off by default, shorts refused until it is on, buying power
 });
 
 test('options desk: Greeks, moneyness, contract economics, time decay and returns', async () => {
-  const { greeks, enrich, analyzeContract, moneyness, probAbove } = await import('../src/optionsdesk.js');
+  const { greeks, enrich, analyzeContract, moneyness, probAbove } = await import('../src/trading/optionsdesk.js');
   const g = greeks(100, 100, 30 / 365, 0.3, 'call'), p = greeks(100, 100, 30 / 365, 0.3, 'put');
   assert.ok(g.delta > 0.5 && g.delta < 0.56); assert.ok(p.delta < 0 && p.delta > -0.5);
   assert.ok(g.theta < 0 && g.gamma > 0 && g.vega > 0);
@@ -154,7 +154,7 @@ test('options desk over the API: chain, contract, positions, AI strategist witho
 });
 
 test('AI hedge funds: multi-strategy book and the option hedge choices', async () => {
-  const { multiBook, STYLES, HEDGES, buildBook } = await import('../src/aifunds.js');
+  const { multiBook, STYLES, HEDGES, buildBook } = await import('../src/ai/aifunds.js');
   assert.ok(STYLES.multi && HEDGES.puts && HEDGES.putspread);
   const up = n => Array.from({ length: 300 }, (_, i) => 100 * (1 + n / 1000) ** i);
   const pull = Array.from({ length: 300 }, (_, i) => (i < 294 ? 50 + i * 0.2 : 50 + 293 * 0.2 - (i - 293) * 1.5)); // uptrend, then a sharp week down
@@ -174,12 +174,12 @@ test('company logos: served from this site, a letter badge when no logo source a
   const btc = await (await fetch(base + '/logo/BTC-USD')).text();
   assert.match(btc, /₿/);
   assert.equal((await fetch(base + '/logo/not%20a%20ticker!')).status, 404);
-  const { badge } = await import('../src/logos.js');
+  const { badge } = await import('../src/market/logos.js');
   assert.equal(badge('MSFT'), badge('MSFT')); // the same color every time
 });
 
 test('AI tools without an AI key: preset scenario on holdings, themes, news tone, head to head', async () => {
-  const { applyShocks, PRESETS } = await import('../src/aitools.js');
+  const { applyShocks, PRESETS } = await import('../src/ai/aitools.js');
   const a = applyShocks([{ symbol: 'AAPL', value: 1000 }, { symbol: 'XOM', value: 500 }, { symbol: 'SHORTY', value: -200 }], { Technology: -10, Energy: 5, Other: -2 }, s => ({ AAPL: 'Technology', XOM: 'Energy' })[s] || 'Other');
   assert.equal(a.total, -100 + 25 + 4); // a short gains when its price falls
   assert.equal(a.rows[0].symbol, 'AAPL');
@@ -197,7 +197,7 @@ test('AI tools without an AI key: preset scenario on holdings, themes, news tone
 });
 
 test('analytics: page views, visitors once a day, and the owner report', async () => {
-  const A = await import('../src/analytics.js');
+  const A = await import('../src/admin/analytics.js');
   await ownerUp();
   await fetch(base + '/'); await fetch(base + '/', { headers: { referer: 'https://www.google.com/search?q=brightolio' } }); await fetch(base + '/yi');
   await owner('/a/track', { route: 'dashboard' }); await owner('/a/track', { route: 'options' }); await owner('/a/track', { route: 'BAD route!' });

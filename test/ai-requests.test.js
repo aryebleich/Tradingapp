@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { serve } from './client.js';
 
-const F = await import('../src/ai-requests-file.js');
+const F = await import('../src/ai/ai-requests-file.js');
 const { sync } = await import('../scripts/ai-requests.mjs');
 let srv, owner;
 const keep = process.env.CRON_SECRET;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ownBase, ownHosts } from '../src/origin.js';
+import { ownBase, ownHosts } from '../src/core/origin.js';
 
 const req = host => ({ get: k => (k === 'host' ? host : undefined), protocol: 'http' });
 

@@ -3,9 +3,9 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 const { detect } = await import('../public/patterns.js');
-const { runScanners } = await import('../src/scanner.js');
-const { rebalance } = await import('../src/baskets.js');
-const { one, all, run } = await import('../src/db.js');
+const { runScanners } = await import('../src/market/scanner.js');
+const { rebalance } = await import('../src/trading/baskets.js');
+const { one, all, run } = await import('../src/core/db.js');
 
 let srv; before(async () => { srv = await serve(); }); after(() => srv.close());
 const FRI = Date.parse('2026-10-23T15:00:00Z'); // a Friday, 11:00 New York

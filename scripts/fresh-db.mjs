@@ -14,7 +14,7 @@ export async function freshDb(dest, offset = 10_000_000) {
   if (fs.existsSync(dest)) throw new Error(`${dest} already exists`);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   process.env.DB_FILE = dest; process.env.DATABASE_URL = ''; delete process.env.DATABASE_AUTH_TOKEN;
-  const { db, ready } = await import('../src/db.js');
+  const { db, ready } = await import('../src/core/db.js');
   await ready;
   const q = async (sql, args = []) => (await db.execute({ sql, args })).rows;
   await q('PRAGMA foreign_keys = OFF');

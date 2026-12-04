@@ -1,10 +1,10 @@
-// The trade journal (src/insights.js, JRN-01; registry J-04 and J-08): a private mood and plan per trade,
+// The trade journal (src/wealth/insights.js, JRN-01; registry J-04 and J-08): a private mood and plan per trade,
 // P/L by hour opened and weekday in calendar order, and a by-mood breakdown from the noted moods.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
-const { tripStats, MOODS } = await import('../src/insights.js');
+const { tripStats, MOODS } = await import('../src/wealth/insights.js');
 let srv;
 before(async () => { srv = await serve(); });
 after(() => srv?.close());

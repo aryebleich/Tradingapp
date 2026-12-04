@@ -1,5 +1,5 @@
 // Order-flow imbalance (OFI) lab: the math of research/hf-ofi/R/ofi.R in plain JavaScript, used by
-// the app page (in the browser) and the server (src/hfofi.js re-exports this file). It must match R
+// the app page (in the browser) and the server (src/market/hfofi.js re-exports this file). It must match R
 // to 6 decimal places on the sample data (test/hfofi.test.js checks it against R's own output).
 // Simulation only: nothing here places orders.
 //

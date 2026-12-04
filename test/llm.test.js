@@ -23,8 +23,8 @@ before(async () => {
 after(() => { fake.close(); for (const k of ['AI_PROVIDER', 'GROQ_API_KEY', 'AI_BASE_URL']) delete process.env[k]; });
 
 test('free provider: structured JSON and a tool-calling conversation', async () => {
-  const { llmInfo, toolChat, parseJson } = await import('../src/llm.js');
-  const { buildStrategy } = await import('../src/ai.js');
+  const { llmInfo, toolChat, parseJson } = await import('../src/ai/llm.js');
+  const { buildStrategy } = await import('../src/ai/ai.js');
   assert.deepEqual(llmInfo(), { provider: 'groq', name: 'Groq (free tier)', free: true, model: 'openai/gpt-oss-120b' });
   const s = await buildStrategy('buy QQQ dips');
   assert.equal(s.symbol, 'QQQ'); assert.equal(s.engine, 'groq'); assert.equal(seen[0].auth, 'Bearer gsk_test');

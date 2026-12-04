@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { serve } from './client.js';
-import { planRebalance } from '../src/rules.js';
+import { planRebalance } from '../src/trading/rules.js';
 
 let fake;
 before(async () => {
@@ -103,7 +103,7 @@ test('rules across accounts: create, check, prepare, approve on the paper accoun
 });
 
 test('trust: status checks, incidents, and only the audit stage the admin enters', async () => {
-  const { checkAll } = await import('../src/trust.js');
+  const { checkAll } = await import('../src/admin/trust.js');
   const s = await serve();
   try {
     await checkAll(Date.now() - 864e5); await checkAll();
@@ -134,7 +134,7 @@ test('trust: status checks, incidents, and only the audit stage the admin enters
 });
 
 test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger in maaser', async () => {
-  const { hebrewDate, gematria, yearDays, zmanim } = await import('../src/zmanim.js');
+  const { hebrewDate, gematria, yearDays, zmanim } = await import('../src/wealth/zmanim.js');
   assert.equal(hebrewDate('2026-10-30').text, '19 Cheshvan 5787');
   assert.equal(hebrewDate('2026-10-30').yi, 'י״ט חשון תשפ״ז');
   assert.equal(hebrewDate('2027-03-23').text, '14 Adar II 5787');
@@ -174,8 +174,8 @@ test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger 
     await o('/luach/tzedakah/' + t.items[0].id, null, 'DELETE');
     assert.equal((await u('/luach/tzedakah?year=' + yr)).body.items.length, 2, 'cannot remove another user\'s gift');
     // Reminders: due a few hours before candle lighting, once.
-    const { runLuachReminders } = await import('../src/luach.js');
-    const { upcoming } = await import('../src/zmanim.js');
+    const { runLuachReminders } = await import('../src/wealth/luach.js');
+    const { upcoming } = await import('../src/wealth/zmanim.js');
     const next = upcoming('jerusalem', Date.now(), 1)[0];
     assert.equal(await runLuachReminders(next.starts - 3 * 3600e3), 1);
     assert.equal(await runLuachReminders(next.starts - 2 * 3600e3), 0);
@@ -183,8 +183,8 @@ test('the luach: Hebrew dates, zmanim, the year\'s days and the tzedakah ledger 
 });
 
 test('add-ons: switches, cap table, K-1s, weekly brief, tax autopilot', async () => {
-  const { capStats } = await import('../src/altlive.js');
-  const { bestLots, openLots, SWAPS } = await import('../src/taxpilot.js');
+  const { capStats } = await import('../src/trading/altlive.js');
+  const { bestLots, openLots, SWAPS } = await import('../src/wealth/taxpilot.js');
   // Cap table: 1,000,000 shares before; bought 50,000 more in the A round; ownership after each round.
   const st = capStats({ myShares: 1050000, options: 10000, strike: 0.5, rounds: [{ name: 'Seed', price: 1, sharesAfter: 10e6, myNewShares: 0 }, { name: 'A', price: 3, sharesAfter: 15e6, myNewShares: 50000, preMoney: 30e6, raised: 15e6 }] });
   assert.equal(st.rounds[0].ownership, 10); assert.equal(st.rounds[1].ownership, 7); assert.equal(st.rounds[1].postMoney, 45e6);
@@ -223,9 +223,9 @@ test('add-ons: switches, cap table, K-1s, weekly brief, tax autopilot', async ()
     assert.equal((await u('/brief')).body.latest.week, br.week);
     // Tax autopilot page data, and the wash-sale guard on buying back.
     const tp = (await u('/taxpilot')).body; assert.ok(Array.isArray(tp.candidates)); assert.equal(tp.options.minLoss, 200);
-    const { run } = await import('../src/db.js');
+    const { run } = await import('../src/core/db.js');
     await run('INSERT INTO tax_pilot (user_id, options) VALUES (?, ?)', me.id, JSON.stringify({ blocked: { VOO: Date.now() + 5 * day } })).catch(() => run('UPDATE tax_pilot SET options = ? WHERE user_id = ?', JSON.stringify({ blocked: { VOO: Date.now() + 5 * day } }), me.id));
-    const { washBlock } = await import('../src/taxpilot.js');
+    const { washBlock } = await import('../src/wealth/taxpilot.js');
     assert.ok(await washBlock(me.id, 'alpaca', 'VOO', 'buy')); assert.equal(await washBlock(me.id, 'paper', 'VOO', 'buy'), null); assert.equal(await washBlock(me.id, 'alpaca', 'VOO', 'sell'), null);
     assert.ok((await u('/taxpilot')).body.blocked.VOO);
     assert.equal((await u('/taxpilot/blocked/VOO', null, 'DELETE')).status, 200);
@@ -239,7 +239,7 @@ test('add-ons: switches, cap table, K-1s, weekly brief, tax autopilot', async ()
 });
 
 test('Yiddish on the phone line: numbers in Yiddish order, clips played, missing pieces in English', async () => {
-  const V = await import('../src/voice-yi.js');
+  const V = await import('../src/messaging/voice-yi.js');
   assert.deepEqual(V.numberKeys(25), ['n:5', 'w:and', 'n:20']);
   assert.deepEqual(V.numberKeys(21), ['n:1c', 'w:and', 'n:20']);
   assert.deepEqual(V.numberKeys(1250), ['n:1000', 'n:2', 'n:100', 'n:50']);
@@ -262,7 +262,7 @@ test('Yiddish on the phone line: numbers in Yiddish order, clips played, missing
     assert.ok(h.some(x => x.k === 'prices are delayed'), 'missing piece listed'); assert.ok(!h.some(x => x.k === 'for positions'), 'scripted pieces are listed under Sentences');
     assert.equal((await owner('/admin/site/phone', { yiddish: true, freePaper: true }, 'PUT')).body.settings.yiddish, true);
     // A caller: the menu offers 8 for Yiddish; pressing it plays the recordings and keeps the choice.
-    const { createUser } = await import('../src/auth.js'), { run } = await import('../src/db.js');
+    const { createUser } = await import('../src/core/auth.js'), { run } = await import('../src/core/db.js');
     const me = { id: await createUser({ email: 'yi-caller@example.com' }) };
     await run("UPDATE users SET phone = '+18455550999', phone_verified = 1 WHERE id = ?", me.id);
     const post = async (path, digits) => { const r = await fetch(s.base + path, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ From: '+18455550999', CallSid: 'CAyi1', ...(digits ? { Digits: digits } : {}) }) }); const t = await r.text(); return { t, next: (/<Gather[^>]*action="([^"]+)"/.exec(t)?.[1] || '').replace(/&amp;/g, '&') }; };
@@ -270,7 +270,7 @@ test('Yiddish on the phone line: numbers in Yiddish order, clips played, missing
     assert.match(c.t, /8 for Yiddish/); assert.doesNotMatch(c.t, /<Play>/);
     c = await post(c.next, '8');
     assert.match(c.t, /<Play>/); assert.match(c.next, /l=yi/); assert.match(c.t, /for English/);
-    const { getSetting } = await import('../src/settings.js');
+    const { getSetting } = await import('../src/core/settings.js');
     assert.equal(await getSetting(me.id, 'phoneLang'), 'yi');
     c = await post('/twilio/voice'); assert.match(c.t, /<Play>/, 'the next call starts in Yiddish');
   } finally { s.close(); }

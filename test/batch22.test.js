@@ -3,13 +3,13 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startMock } from './mock-alpaca.js';
-import { realizedGains, taxSummary } from '../src/tax.js';
+import { realizedGains, taxSummary } from '../src/wealth/tax.js';
 
 const mock = await startMock();
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url, ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET' });
 const { app } = await import('../server.js');
-const { placeOrder, limitOf } = await import('../src/brokers.js');
-const { one, run } = await import('../src/db.js');
+const { placeOrder, limitOf } = await import('../src/trading/brokers.js');
+const { one, run } = await import('../src/core/db.js');
 
 let server, base;
 before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));
@@ -120,7 +120,7 @@ test('every public page names its original at app.brightolio.com; the server rep
     assert.equal((h.match(/<link rel="canonical"/g) || []).length, 1, f);
     assert.ok(h.includes(`<link rel="canonical" href="https://app.brightolio.com${path}">`), f);
   }
-  const { transform } = await import('../src/seo.js');
+  const { transform } = await import('../src/admin/seo.js');
   const served = transform(fs.readFileSync('public/index.html', 'utf8'), 'index', undefined, 'https://example.test');
   assert.equal((served.match(/<link rel="canonical"/g) || []).length, 1);
   assert.equal((served.match(/property="og:url"/g) || []).length, 1);
@@ -128,7 +128,7 @@ test('every public page names its original at app.brightolio.com; the server rep
 });
 
 test('market state for the Home clock: evenings, weekends, holidays and early closes are closed', async () => {
-  const { session } = await import('../src/desk.js');
+  const { session } = await import('../src/trading/desk.js');
   const et = (d, h, m = 0) => Date.UTC(2026, 10, d, h + 5, m); // November: New York is UTC-5
   assert.equal(session(et(11, 10)).open, true);                                // Wed 10:00 AM, Veterans Day: stocks trade
   assert.deepEqual([session(et(11, 21, 30)).open, session(et(11, 21, 30)).status], [false, 'closed']); // 9:30 PM
@@ -143,7 +143,7 @@ test('market state for the Home clock: evenings, weekends, holidays and early cl
 });
 
 test('customers read only errors about their input; setup errors go to the owner', async () => {
-  const { isSetupError, GENERIC, filterErrors, listIssues, clearIssues } = await import('../src/usererrors.js');
+  const { isSetupError, GENERIC, filterErrors, listIssues, clearIssues } = await import('../src/core/usererrors.js');
   for (const m of ['Enter the limit price', 'Invalid symbol', 'Not enough buying power', 'Wrong password', 'Pick at least two accounts to equalize']) assert.equal(isSetupError(m), false, m);
   for (const m of ['Set STRIPE_SECRET_KEY first', 'QuickBooks is not set up on this server yet', 'Add GITHUB_TOKEN in Admin → Keys', 'SQLITE_ERROR: no such table: x', 'Cannot read properties of undefined (reading id)', 'OAuth is not configured']) assert.equal(isSetupError(m), true, m);
   await clearIssues();
@@ -159,7 +159,7 @@ test('customers read only errors about their input; setup errors go to the owner
 });
 
 test('the private README says nothing twice', async () => {
-  const { organize } = await import('../src/readme-auto.js');
+  const { organize } = await import('../src/admin/readme-auto.js');
   const a = '<!-- auto:x -->\n## From the code\n- The app is one bundled file and pages open from memory.\n<!-- /auto:x -->';
   const text = `# Guide\n\n## Setup\n- Add the Stripe key in the admin page, then press the button.\n- Add the Stripe key in the admin page, then press the button.\n\n${a}\n\n## Notes\n- The app is one bundled file and pages open from memory.\n- A line that is only here, long enough to count.\n\n## Setup\n- Add the Stripe key in the admin page, then press the button.\n- Another setup step that appears only in the second copy.\n\n## Empty\n- The app is one bundled file and pages open from memory.\n`;
   const out = organize(text);
@@ -171,9 +171,9 @@ test('the private README says nothing twice', async () => {
 });
 
 test('admin: accounts opened by phone and by text', async () => {
-  const { phoneAccounts, signupSettings } = await import('../src/phoneaccounts.js');
-  const { run, audit } = await import('../src/db.js');
-  const { createUser } = await import('../src/auth.js');
+  const { phoneAccounts, signupSettings } = await import('../src/messaging/phoneaccounts.js');
+  const { run, audit } = await import('../src/core/db.js');
+  const { createUser } = await import('../src/core/auth.js');
   const a = await createUser({ email: `bytext${Date.now()}@t.co` }), b = await createUser({ email: `p15550001111.x${Date.now()}@phone.invalid` });
   await run('UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?', '+15550002222', a); await audit(a, 'sms_signup', {}, '+15550002222');
   await run('UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?', '+15550001111', b); await audit(b, 'hotline_signup', {}, '+15550001111');

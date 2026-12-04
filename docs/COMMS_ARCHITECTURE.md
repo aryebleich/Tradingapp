@@ -53,7 +53,7 @@ To add a provider (Twilio, Vonage, a SIP trunk, Asterisk): write an object with 
 `src/sms-voice/index.js` (`registerAdapter('name', factory)`), set `COMMS_PROVIDER=name`. `core.js` and
 `routes.js` do not change; `test/comms.test.js` proves it by registering a fake adapter.
 
-## Data (migration in `src/db.js`, run automatically at start; all `CREATE TABLE IF NOT EXISTS`)
+## Data (migration in `src/core/db.js`, run automatically at start; all `CREATE TABLE IF NOT EXISTS`)
 
 | Table | Holds | Indexes |
 |---|---|---|

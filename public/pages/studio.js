@@ -43,7 +43,7 @@ async function assistant(view) {
   view.innerHTML = `<div class="pagehead"><h1>AI assistant</h1><p class="mu" style="margin:4px 0 0">Ask in plain words: prices right now, how a price moved, practice trades (you press the button to send them), whether your orders filled, your buying power, and your real account's balances. It can also explain ideas or design a strategy with you. ${st.ai ? '' : '<b>Basic mode:</b> set a free AI key on the server (GROQ_API_KEY or GEMINI_API_KEY) for the full assistant.'}</p></div>
   <div class="chatwrap"><div class="card chat"><div id="log" class="chatlog"></div>
     <div class="chips" id="sugg">${SUGGEST.map(s => `<button type="button">${H.esc(s)}</button>`).join('')}</div>
-    <form id="ask" class="chatin"><textarea name="q" rows="2" placeholder="Ask anything, or describe a strategy..." aria-label="Message"></textarea>
+    <form id="ask" class="chatin fx-beam fx-focus"><textarea name="q" rows="2" placeholder="Ask anything, or describe a strategy..." aria-label="Message"></textarea>
       <div class="chatbtns">${Rec ? '<button type="button" class="ghost" id="mic" title="Speak">🎤</button>' : ''}<button type="button" class="ghost ${speak ? 'on' : ''}" id="spk" title="Read answers aloud">🔊</button><button id="send">Send</button></div></form>
     <div class="err" id="chatErr"></div><p class="mu small-print">Information and education, not investment advice. It never places real-money orders. Practice orders are sent only when you press the button.</p></div>
     <div id="orderBox"></div><div id="draftBox"></div><div id="liveSet"></div></div>`;
@@ -136,6 +136,7 @@ async function assistant(view) {
     if (!text.trim()) return;
     msgs.push({ role: 'user', content: text.trim() }); save(); draw(); ta.value = '';
     log.insertAdjacentHTML('beforeend', '<div class="msg assistant typing"><span></span><span></span><span></span></div>'); log.scrollTop = log.scrollHeight;
+    const askBox = H.$('#ask', view); askBox?.classList.add('fx-busy'); // the input's border turns faster while the AI answers
     try {
       const r = await H.api('/ai/chat', { body: { messages: msgs.map(({ role, content }) => ({ role, content })) } });
       msgs.push({ role: 'assistant', content: r.reply || '(no answer)', sources: r.sources, evidence: r.evidence });
@@ -143,6 +144,7 @@ async function assistant(view) {
       if (r.order) showOrder(r.order);
       say(r.reply || '');
     } catch (e) { msgs.pop(); H.$('#chatErr', view).textContent = e.message; }
+    finally { askBox?.classList.remove('fx-busy'); }
     save(); draw();
   };
   H.$('#ask', view).onsubmit = e => { e.preventDefault(); send(ta.value); };

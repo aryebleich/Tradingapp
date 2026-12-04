@@ -1,20 +1,20 @@
 // /api/alpaca/* - brokerage accounts, trading, portfolio, market data and watchlists.
 import express from 'express';
-import { one, run, now, audit } from '../db.js';
-import { requireUser, rateLimit } from '../auth.js';
+import { one, run, now, audit } from '../core/db.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import * as B from '../alpaca/broker.js';
 import * as D from '../alpaca/data.js';
 import { buildOrder, buildReplace, sellCheck } from '../alpaca/trading.js';
 import { connections, tradingFor, requireTrading, saveCred, oauthEnabled, oauthStartUrl, extraAlpaca, requireTradingFor } from '../alpaca/connections.js';
 import { sseHandler, streamEnabled } from '../alpaca/stream.js';
-import { syncAlpacaFills, accountSummary, riskDeps } from '../brokers.js';
-import { breaker, chaos } from '../reliability.js';
-import { quoteAt, auditAppend } from '../execution.js';
-import { getSetting } from '../settings.js';
+import { syncAlpacaFills, accountSummary, riskDeps } from '../trading/brokers.js';
+import { breaker, chaos } from '../core/reliability.js';
+import { quoteAt, auditAppend } from '../trading/execution.js';
+import { getSetting } from '../core/settings.js';
 import crypto from 'node:crypto';
-import { checkOrder, logOrder } from '../risk.js';
-import { isPaid } from '../fees.js';
-import { recordCommission } from '../revenue.js';
+import { checkOrder, logOrder } from '../trading/risk.js';
+import { isPaid } from '../trading/fees.js';
+import { recordCommission } from '../billing/revenue.js';
 import { applyStatus, adoptAccount, history, kycBus, feedStatus } from '../alpaca/kyc.js';
 
 export const router = express.Router();
@@ -347,7 +347,7 @@ router.post('/accounts', async (req, res) => {
   const { Trading } = await import('../alpaca/trading.js');
   const a = await new Trading(c).account(); // verifies the keys
   // The same Alpaca account must not be connected twice (it would be counted twice).
-  const { loadAccounts } = await import('../consolidate.js');
+  const { loadAccounts } = await import('../trading/consolidate.js');
   const same = (await loadAccounts(req.user.id)).find(x => x.number && x.number === a.account_number && !!x.live === c.live);
   if (same) throw bad(`This is the same Alpaca account as "${same.label}" (account …${String(a.account_number).slice(-4)}); it is already connected`);
   const used = new Set(list.map(x => +x.id.split(':')[1])); let n = 2; while (used.has(n)) n++;
@@ -365,7 +365,7 @@ router.delete('/accounts/:id', async (req, res) => {
 });
 // Every account side by side, with totals for the live ones (and separately for paper/test ones).
 router.get('/accounts/summary', async (req, res) => {
-  const { loadAccounts, totals, WHY } = await import('../consolidate.js');
+  const { loadAccounts, totals, WHY } = await import('../trading/consolidate.js');
   const list = await loadAccounts(req.user.id);
   const paper = await accountSummary(req.user.id, 'paper').catch(e => ({ error: e.message, positions: [] }));
   const row = x => ({ id: x.id, label: x.label, role: x.role, live: x.live, number: x.number ? '…' + String(x.number).slice(-4) : null, counted: x.counted, why: x.why ? WHY[x.why] : null, error: x.error,

@@ -82,7 +82,7 @@ export const strings = {
   'Market is': 'דער מארקעט איז', 'Next open': 'קומענדיגע עפענונג', 'Next close': 'קומענדיגע פארמאכונג', 'Early close': 'פריע פארמאכונג',
   'Advanced: bracket, OCO, OTO, extended hours': 'פארגעשריטן: bracket, OCO, OTO, עקסטערע שעהן', 'Limit price': 'לימיט פרייז', 'Stop price': 'סטאפ פרייז',
   'Take-profit limit': 'געווינס-נעמען לימיט', 'Stop-loss stop': 'סטאפ-לאס', 'Stop-loss limit (optional)': 'סטאפ-לאס לימיט (אפציאנאל)', 'Trail %': 'טרעיל %',
-  'Allow pre-market & after-hours (Day orders)': 'ערלויבט פאר און נאך מארקעט שעהן (טאג ארדערס)', 'Estimated cost': 'אומגעפערע קאסט',
+  'Allow pre-market & after-hours (Day orders)': 'ערלויבט פאר און נאך מארקעט שעהן (טאג ארדערס)', 'Trade outside regular hours: pre-market, after hours and overnight (Day orders)': 'האנדלט אויסער די רעגולערע שעהן: פאר-מארקעט, נאך די שעהן און איבער נאכט (טאג ארדערס)', 'Estimated cost': 'אומגעפערע קאסט',
   'Cancel all open': 'אנולירט אלע אפענע', 'Close all positions': 'פארמאכט אלע פאזיציעס', 'Modify': 'טוישן', 'Submitted': 'געשיקט', 'Filter': 'פילטער',
   'Every open order on this account will be cancelled.': 'יעדער אפענער ארדער אויף די קאנטע וועט ווערן אנולירט.',
   'Market orders will be sent to close every position, and open orders will be cancelled.': 'מארקעט ארדערס וועלן פארמאכן יעדע פאזיציע, און אפענע ארדערס וועלן ווערן אנולירט.',

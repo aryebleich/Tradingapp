@@ -14,7 +14,7 @@ try { changed = base && !/^0+$/.test(base) ? sh('diff', '--name-only', `${base}.
 catch { changed = null; }
 if (!changed) { console.log('full'); process.exit(0); } // first push or unknown base: everything
 
-const FULL = /^(package(-lock)?\.json|server\.js|src\/db\.js)$/;
+const FULL = /^(package(-lock)?\.json|server\.js|src\/(core\/)?db\.js)$/;
 if (changed.some(f => FULL.test(f))) { console.log('full'); process.exit(0); }
 
 const tests = new Set(['test/core.test.js', 'test/security.test.js', 'test/health.test.js']);

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
-const A = await import('../src/readme-auto.js');
+const A = await import('../src/admin/readme-auto.js');
 const status = JSON.parse(fs.readFileSync('ai/status.json', 'utf8'));
 
 test('active work: now, the next five, waiting; each task once', () => {
@@ -20,7 +20,7 @@ test('admin setup: every owner item ranked, most important first, each once', ()
   const [, setup] = A.boardSections({ ...status, owner: [...status.owner, status.owner[0]] });
   const ids = [...setup.md.matchAll(/^\d+\. \*\*(OWN-\d+)\*\*/gm)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length);
-  for (const o of status.owner) assert.ok(A.OWNER_RANK.includes(o.id), `${o.id}: add it to OWNER_RANK in src/readme-auto.js`);
+  for (const o of status.owner) assert.ok(A.OWNER_RANK.includes(o.id), `${o.id}: add it to OWNER_RANK in src/admin/readme-auto.js`);
   assert.deepEqual(ids, A.OWNER_RANK.filter(id => ids.includes(id)), 'in the ranked order');
 });
 

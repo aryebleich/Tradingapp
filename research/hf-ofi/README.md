@@ -2,7 +2,7 @@
 
 An **academic exercise**: building order-flow factors from intraday market-book data for a futures contract (rb2305, the morning session), testing whether they predict the next mid-price moves, and backtesting a simple OFI-10 strategy. Simulated results; not investment advice. Real high-frequency trading needs exchange co-location and direct market data, which this project and the Brightolio app do not provide.
 
-The same math runs interactively in the app (Automate → Pairs & stat arb → Order flow (OFI) lab), in `src/hfofi.js`, and is tested against this project's output to 6 decimal places (`test/hfofi.test.js`).
+The same math runs interactively in the app (Automate → Pairs & stat arb → Order flow (OFI) lab), in `src/market/hfofi.js`, and is tested against this project's output to 6 decimal places (`test/hfofi.test.js`).
 
 ## Run it (offline, not on the server)
 

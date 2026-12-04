@@ -109,6 +109,30 @@ export function marketStatus(t = Date.now()) {
     : weekend ? `Market closed: weekend · ${opens}` : holiday ? `Market closed: ${holiday} · ${opens}` : `Market closed · ${opens}`;
   return { day, minutes, status, open: status === 'open', weekend, holiday: !!holiday, holidayName: holiday, earlyClose: !!s?.early, closeMin: s?.close ?? null, nextOpenDay: openDay, nextOpenEarly: openEarly, label };
 }
+// The overnight session (TREND-02): 8:00 PM to 4:00 AM New York time on nights that lead into a
+// trading day (Sunday night through Thursday night), as brokers with 24/5 trading run it.
+export const OVERNIGHT_START_MIN = 1200, OVERNIGHT_END_MIN = PRE_MIN;
+export function isOvernight(t = Date.now()) {
+  const { day, minutes } = nyParts(t);
+  if (minutes < OVERNIGHT_END_MIN) return isTradingDay(day);
+  if (minutes >= OVERNIGHT_START_MIN) return isTradingDay(addDays(day, 1));
+  return false;
+}
+// The session an order would trade in now: regular, pre-market, after-hours, overnight or closed.
+// Outside the regular session only limit orders trade, liquidity is thinner and spreads are wider.
+export const SESSION_NOTES = {
+  regular: '',
+  'pre-market': 'Pre-market (4:00 to 9:30 AM ET): limit orders only; fewer buyers and sellers, wider spreads and faster moves.',
+  'after-hours': 'After hours (until 8:00 PM ET): limit orders only; fewer buyers and sellers, wider spreads and faster moves.',
+  overnight: 'Overnight session (8:00 PM to 4:00 AM ET): limit orders only; very few buyers and sellers, wide spreads and prices that can jump. Not every stock trades overnight.',
+  closed: 'No session is open. Orders wait for the next session.',
+};
+export function tradingSession(t = Date.now()) {
+  const m = marketStatus(t);
+  const session = m.open ? 'regular' : m.status === 'pre-market' || m.status === 'after-hours' ? m.status : isOvernight(t) ? 'overnight' : 'closed';
+  const label = session === 'overnight' ? `Overnight session · ${m.label.replace(/^Market closed · /, '')}` : m.label;
+  return { session, label, limitOnly: session !== 'regular' && session !== 'closed', note: SESSION_NOTES[session] };
+}
 // The Home clock's state: the server's answer (s) while it holds, otherwise the shared calendar.
 // Without a server answer, weekends and holidays are always "closed".
 export function marketState(t, s) {

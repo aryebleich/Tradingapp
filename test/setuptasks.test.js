@@ -2,7 +2,7 @@
 // are right, every task has a page to go to, and no value is ever part of the list.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { rankTasks, nextTasks, TIERS } from '../src/setup-tasks.js';
+import { rankTasks, nextTasks, TIERS } from '../src/admin/setup-tasks.js';
 
 const item = (env, on) => ({ name: 'x ' + env, env, on });
 

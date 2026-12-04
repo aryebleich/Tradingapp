@@ -71,7 +71,7 @@ test('AI coding agents: overview, starting a task, failed-run log, re-run; admin
 });
 
 test('a WebSocket provider streams trades into the hub', async () => {
-  const { hub } = await import('../src/streams.js');
+  const { hub } = await import('../src/market/streams.js');
   const got = [];
   hub.configure({ sink: u => got.push(u), want: () => new Set(['AAPL']), alpacaReady: () => false });
   hub.restart();
@@ -87,7 +87,7 @@ test('a WebSocket provider streams trades into the hub', async () => {
 });
 
 test('price labels say real-time, delayed or closed', async () => {
-  const DS = await import('../src/datasources.js');
+  const DS = await import('../src/market/datasources.js');
   assert.equal(DS.freshness('yahoo').level, 'delayed');
   assert.equal(DS.freshness('finnhub').level, 'realtime');
   assert.equal(DS.freshness('yahoo', false).level, 'closed');
@@ -120,13 +120,13 @@ test('portfolio & risk: pretend holdings, concentration, scenarios', async () =>
   assert.equal((await user('/portfolio-risk?add=SPY:-5')).status, 400);
   assert.equal((await user('/portfolio-risk?add=$$$:100')).status, 400);
   assert.equal((await user('/portfolio-risk?account=nope')).status, 400);
-  const { concentration } = await import('../src/portfoliorisk.js');
+  const { concentration } = await import('../src/wealth/portfoliorisk.js');
   const c = concentration([{ symbol: 'A', value: 80 }, { symbol: 'B', value: 10 }, { symbol: 'C', value: 10 }], 100);
   assert.equal(c.top.symbol, 'A'); assert.ok(c.actsLike < 2); assert.match(c.warnings[0], /A is 80%/);
 });
 
 test('screener criteria filter by range and sector', async () => {
-  const { applyCriteria } = await import('../src/plainresearch.js');
+  const { applyCriteria } = await import('../src/market/plainresearch.js');
   const rows = [{ symbol: 'A', marketCap: 300e9, pe: 12, sector: 'Technology' }, { symbol: 'B', marketCap: 5e9, pe: 40, sector: 'Energy' }, { symbol: 'C', marketCap: 50e9, pe: null, sector: 'Technology' }];
   assert.deepEqual(applyCriteria(rows, { marketCap: [100, null] }).map(r => r.symbol), ['A']);
   assert.deepEqual(applyCriteria(rows, { pe: [null, 20] }).map(r => r.symbol), ['A']); // no P/E means it can't pass a P/E filter
@@ -140,8 +140,8 @@ test('screener criteria filter by range and sector', async () => {
 });
 
 test('the private README starts with a full, generated product overview', async () => {
-  const { overviewMd, literal } = await import('../src/readme-overview.js');
-  const { mergeSections } = await import('../src/readme-auto.js');
+  const { overviewMd, literal } = await import('../src/admin/readme-overview.js');
+  const { mergeSections } = await import('../src/admin/readme-auto.js');
   const md = await overviewMd();
   for (const s of ['Portfolio & risk', 'Plain-language research', 'Tokenized securities', 'Investor protection', 'AI team', 'Ultimate', 'Finnhub', 'ai-agent.yml']) assert.ok(md.includes(s), s);
   assert.doesNotMatch(md, /sk-|ghp_|BEGIN PRIVATE/); // names of keys only

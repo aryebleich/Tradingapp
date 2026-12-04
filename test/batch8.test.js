@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { serve } from './client.js';
-import { nyAt, nextNyRun } from '../src/time.js';
-import { markdownPdf } from '../src/pdf.js';
-import { one, run } from '../src/db.js';
+import { nyAt, nextNyRun } from '../src/core/time.js';
+import { markdownPdf } from '../src/core/pdf.js';
+import { one, run } from '../src/core/db.js';
 
 let fake, calls = [];
 before(async () => {
@@ -105,7 +105,7 @@ test('credits: monthly allowance, spending, packs bought once per payment', asyn
     const u = s.client(); const me = await u.signup('credits8@example.com');
     let c = (await u('/credits')).body;
     assert.equal(c.balance.allowance, 100); assert.equal(c.balance.total, 100); assert.equal(c.costs.sms, 1);
-    const CR = await import('../src/credits.js');
+    const CR = await import('../src/billing/credits.js');
     const user = await one('SELECT * FROM users WHERE id = ?', me.id);
     await CR.spend(user, 'agent', { n: 9 });
     assert.equal((await CR.balance(user)).total, 10);
@@ -181,7 +181,7 @@ test('the owner connects Google Drive and saves the private README there as a PD
     const owner = s.client(); await owner.signup('site-owner2@example.com');
     assert.equal((await owner('/admin/site/readme', { text: '# Private guide\n\nSecret setup steps.\n' }, 'PUT')).status, 200);
     assert.equal((await owner('/admin/site/readme/drive', {})).status, 400, 'not connected yet');
-    const D = await import('../src/drive.js');
+    const D = await import('../src/admin/drive.js');
     const me = (await owner('/auth/me')).body.user;
     const state = new URL(D.authUrl(me.id)).searchParams.get('state');
     assert.match(D.authUrl(me.id), /scope=https%3A%2F%2Fwww\.googleapis\.com%2Fauth%2Fdrive\.file/);

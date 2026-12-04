@@ -184,7 +184,7 @@ async function system(view) {
   <div class="card"><h2>Order queue</h2><div class="stats">${stat('Pending', d.queue.pending)}${stat('Sent', d.queue.sent)}${stat('Expired', d.queue.expired)}${stat('Failed', d.queue.failed)}${stat('Oldest pending', d.queue.oldestPendingSec == null ? '-' : d.queue.oldestPendingSec + ' s')}</div></div>
   <p class="mu small-print">Uptime ${Math.round(d.uptimeSec / 60)} minutes${d.replicaId ? ' · replica ' + H.esc(d.replicaId) : ''}. Prometheus metrics at /metrics. Run a chaos drill from GitHub Actions ("Chaos drill").</p>`;
   // Problems customers ran into that only the owner can fix (a missing key, a service that is not
-  // set up, a server fault). Customers saw one plain sentence instead (src/usererrors.js).
+  // set up, a server fault). Customers saw one plain sentence instead (src/core/usererrors.js).
   const iss = (await H.api('/admin/issues').catch(() => ({ issues: [] }))).issues;
   const box = document.createElement('div'); box.className = 'card'; box.setAttribute('data-keep-setup', '');
   box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Setup problems customers ran into</h2>${iss.length ? '<button type="button" class="ghost small" id="issClear">Clear the list</button>' : ''}</div>

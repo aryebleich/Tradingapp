@@ -21,7 +21,7 @@ before(async () => {
 });
 after(() => fake.close());
 const { serve } = await import('./client.js');
-const { run } = await import('../src/db.js');
+const { run } = await import('../src/core/db.js');
 
 test('forgot password: email link, Gmail with dots, refused email in Admin, text-message code', async () => {
   const s = await serve(), F = `http://127.0.0.1:${fake.address().port}`;
@@ -66,7 +66,7 @@ test('forgot password: email link, Gmail with dots, refused email in Admin, text
     assert.equal((await c('/auth/login', { email: 'jane.doe@gmail.com', password: 'Another-Pass9' })).status, 200);
     // Free plan: no trading by text, no text alerts, no QuantConnect.
     texts = [];
-    const { notifyUser } = await import('../src/notify-user.js');
+    const { notifyUser } = await import('../src/messaging/notify-user.js');
     await notifyUser(me.id, 'Test alert');
     assert.equal(texts.length, 0);
     assert.equal((await c('/pin', { pin: '1234' })).status, 402);

@@ -2,8 +2,8 @@
 // the signed-in user can trade (served at /api/accounts for the account pickers in the app).
 import express from 'express';
 import { extraAlpaca } from '../alpaca/connections.js';
-import { audit } from '../db.js';
-import { requireUser } from '../auth.js';
+import { audit } from '../core/db.js';
+import { requireUser } from '../core/auth.js';
 import { EXT, catalog, getExtCred, saveExtCred, removeExtCred, withExt, takeState } from './brokers.js';
 import { tradingFor } from '../alpaca/connections.js';
 

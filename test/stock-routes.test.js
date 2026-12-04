@@ -8,7 +8,7 @@ let sec, s, free, pro;
 before(async () => {
   sec = await startSecMock(); process.env.SEC_DATA_URL = sec.url; process.env.SEC_WWW_URL = sec.url;
   const { serve } = await import('./client.js'); s = await serve();
-  const { run } = await import('../src/db.js');
+  const { run } = await import('../src/core/db.js');
   await s.client().signup('stock-owner@example.com'); // the first account is the owner (counts as paid)
   free = s.client(); await free.signup('stock-free@example.com');
   pro = s.client(); await pro.signup('stock-pro@example.com');
@@ -46,7 +46,7 @@ test('the card before a buy: the essentials, cached, and "don\'t show for this s
 });
 
 test('a cold request worker reads a fresh precomputed card and ignores an expired one', async () => {
-  const { run, now } = await import('../src/db.js');
+  const { run, now } = await import('../src/core/db.js');
   const names = ['ALPACA_KEY_ID', 'ALPACA_SECRET'];
   const saved = names.map(name => process.env[name]);
   for (const name of names) process.env[name] = 'fixture-only';
@@ -87,7 +87,7 @@ test('compare and the growth-at-a-price scanner; saving filters with alerts is P
   assert.equal(locked.status, 402); assert.equal(locked.body.upgrade, true);
   const ok = await pro('/stock/filters', { name: 'Fast growers', filters: { revenueGrowthMin: 30 }, alert: true });
   assert.equal(ok.status, 200); assert.equal(ok.body.saved[0].alert, true);
-  const { runValueAlerts } = await import('../src/stock.js');
+  const { runValueAlerts } = await import('../src/market/stock.js');
   assert.equal(await runValueAlerts(), 1); // NVDA is a new match
   assert.equal(await runValueAlerts(), 0); // and is not announced twice
   assert.deepEqual((await pro('/stock/filters/Fast%20growers', null, 'DELETE')).body.saved, []);

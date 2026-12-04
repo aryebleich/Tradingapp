@@ -1,11 +1,11 @@
-// News and volume-spike alerts (src/event-alerts.js, ALERT-01): a new headline is sent once, a spike once a
+// News and volume-spike alerts (src/market/event-alerts.js, ALERT-01): a new headline is sent once, a spike once a
 // day and only during the session, an alert that is off sends nothing, and members manage their own only.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { serve } from './client.js';
 
-const E = await import('../src/event-alerts.js');
-const { run } = await import('../src/db.js');
+const E = await import('../src/market/event-alerts.js');
+const { run } = await import('../src/core/db.js');
 let srv;
 before(async () => { srv = await serve(); });
 after(() => srv?.close());

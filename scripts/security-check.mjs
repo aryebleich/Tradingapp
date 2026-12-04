@@ -3,7 +3,7 @@
 // (security/node-floor.json), prints it; with --update it raises the floor and package.json engines.
 //   node scripts/security-check.mjs [--update]
 import fs from 'node:fs';
-import { enginesRange } from '../src/runtime-check.js';
+import { enginesRange } from '../src/core/runtime-check.js';
 
 const FLOOR = new URL('../security/node-floor.json', import.meta.url), PKG = new URL('../package.json', import.meta.url);
 const parts = v => v.replace(/^v/, '').split('.').map(Number);

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
-import { nodeStatus, enginesRange, floors } from '../src/runtime-check.js';
+import { nodeStatus, enginesRange, floors } from '../src/core/runtime-check.js';
 import { serve } from './client.js';
 
 test('Node.js floor: patched releases pass, older ones and odd lines do not', () => {

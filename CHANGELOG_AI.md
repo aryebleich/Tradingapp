@@ -4,6 +4,225 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · UX-02 (accessibility: labels and tap targets)
+
+- Taken over from Codex (its loop run left UX-02 untouched, blocked by OWN-08).
+- Labels on inputs that had none: the connector "Allow" checkboxes (Admin → AI team), the CSV and receipt-photo file inputs (Business), the filing-type select (Risk pages) and the statement CSV input (Analytics). These were the axe violations in the layout baseline at 390 px.
+- Tap targets of at least 24 px: the ticker-tape items (`.fx-ti-item`, 28 px) and the "Direct deposit" summary (`summary.tap24`).
+- Checks: npm test (787 pass), clean check; a full page-gate sweep at 390 and 1280.
+
+## 2026-12-04 · Claude · HOTKEY-01 (trading hotkeys, registry T-16)
+
+- Taken over from Codex: the row was suggested for Codex, but Codex can't run until OWN-08 is done.
+- New public/pages/hotkeys.js, with settings on the Active trading desk (#/active):
+  - **Buy** and **Sell**: a market order for the set number of shares of the stock on screen, from the address or the ticket;
+  - **Cancel all open orders**: asks first;
+  - **Close all positions**: uses the header's typed CLOSE confirmation.
+- Defaults are Shift+B, Shift+S, Shift+X and Shift+F, and any key can be changed: Shift or Alt with a letter or number, or F1–F4 and F6–F10. Ctrl/Cmd, plain letters and keys already in use are refused.
+- Safety:
+  - **off by default**, and stored per device;
+  - never fires while typing or while a dialog is open;
+  - on practice money, Buy and Sell send at once;
+  - on real money, hotkeys need their own switch, then always open the review ("Place order"), and the server's step-up check still applies.
+- While hotkeys are on, both tickets show the keys ("Hotkeys on: Shift+B buy 2 · …").
+- Fixed a wrong claim: the Trade tools card described the Active desk as "Hotkeys, ladder and one-click orders". There is no ladder, so it now reads "Your trading day, positions and hotkeys".
+- Checks:
+  - npm test (787), the clean check, test/hotkeys.test.js (8);
+  - a browser check: Ctrl+B refused, a duplicate key refused, Alt+B saved, the hint on Trade, Alt+B bought 2 MSFT with a fill toast, Shift+S in the quantity box sent nothing, Shift+X and Shift+F opened their confirmations, no sideways scroll at 390;
+  - the page gate: the new card and the corrected text, re-baselined.
+- Security review: client-only; no new route; real-money orders still pass the server's step-up guard. Values in the hint and the toasts are escaped.
+
+## 2026-12-04 · Claude · UX-02 (live-UI effects: beam, flash, ticker tape, count-up, skeletons, sparklines, live dot, toasts, command bar)
+
+- New public/fx.js. Its styles are at the end of public/theme.css, and the landing page's beam is in site.css. It matches the existing vanilla-JS modules and the theme tokens.
+- **Beam**, a turning conic-gradient border masked to the edge, with a blurred copy for the glow. It uses one accent colour, never green or red, and appears on:
+  - the AI assistant input: faster and brighter while the AI answers (#/ai and Admin → AI team);
+  - both order tickets: while focused, and while a valid order is ready;
+  - the "Place order" button in both review dialogs: the big, always-on beam;
+  - the landing page's main call to action only.
+- **Price flash**: green when a price rises, red when it falls, fading in 0.6 s, only on a real change. Before, an unchanged price flashed green. Calm mode is now off unless chosen (DECISIONS.md).
+- **Ticker tape** at the top of both Trade pages: index funds, large companies and BTC, plus your holdings on the practice page. It loops seamlessly, pauses on hover or focus, and has a **live dot** that pulses while the stream is connected and turns amber, without pulsing, when it is not.
+- **Count-up**: Home's portfolio value, P&L and today's change count to the new value in under 0.5 s.
+- **Skeletons**: shimmering placeholders in the watchlist cells and over the Trade chart while they load.
+- **Sparklines**: 30 days of daily closes in each watchlist row.
+- **Toasts**, top right, closing after 4 s (kept open while hovered): order filled, sent or rejected from any ticket, and triggered price alerts. When an alert fires, its watchlist row is outlined and the outline fades.
+- **Command bar**: Ctrl+K and Cmd+K already handled "buy 10 AAPL" and tickers. It now also understands "go to portfolio", "open orders" and "show me news". Escape closes it.
+- Checks:
+  - npm test, the clean check and test/fx.test.js;
+  - a browser check against the mock brokerage: tape with 12 symbols, live dot on, the ticket glowing when ready, the Place order beam, the fill toast gone after 4.5 s, 3 sparklines, no page errors;
+  - the page gate: the tape's new prices were re-baselined. It also caught a 2 px sideways scroll on phones, fixed by drawing the beam on the element's own edge.
+
+## 2026-12-04 · Claude · UX-02 (Trade page: Max and the trade tools; side panel back to normal)
+
+- The owner asked for the side panel as it was, and for the new trade features on the Trade page itself (#/trade). The side panel is the plain list again: the sections from 689a91d are gone.
+- The full Trade ticket (Alpaca accounts) has **Max** in the Shares box as well as the Dollars box, plus the 25/50/75% chips. Buying: Max turns the buying power (less 0.5%) into shares at the desk's current price: whole shares, or fractions on simple market orders. Selling: everything you hold. The margin note shows when the amount goes above your cash. Options tickets have no Max (a contract is 100 shares).
+- Both Trade pages (Alpaca and practice or other brokerages) end the ticket with the Trade tools row (Active desk, Chart, Options, Short, Planning, Scheduled, Alerts), as on Home.
+- Checks: npm test, the clean check, and the page gate (the only changes are the new chips, re-baselined). The browser check against the mock Alpaca account: Max filled 605.58 shares ≈ $199,000 of $200,000 buying power, with the margin note, and no page errors.
+
+## 2026-12-04 · Claude · UX-02 (side panel in sections; Home ticket trade tools)
+
+- The side panel is now in sections. Home comes first, then a **Trade** section: Trade, Positions, Orders, Watchlists and Market overview, with the Trade tools group folded under them. After that come Explore (the other groups), Owner (Admin, shown only to admins) and Membership (How to earn, Plans & billing). No page was removed; only the order and the headings changed.
+- The Home ticket already had Max (buying power less 0.5%, with the margin note) and the 25/50/75% chips. It now also ends with a compact Trade tools strip: Active desk, Chart, Options, Short, Planning, Scheduled and Alerts. The Chart and Options links follow the symbol typed in the ticket.
+- Checks: npm test, the clean check, and the page gate on dashboard, trade and orders at 390 and 1280 (PASS). The browser check of Home showed no page errors.
+
+## 2026-12-04 · Claude · FIX (mobile gate: the header's account chip)
+
+- CI's full mobile check failed on d43dd5c: on a 360 px phone the header's account chip (#topPnl) was under the 44 px tap-target minimum for the app's chrome. It is 44 px tall on screens up to 900 px now; every header control measures at least 44 × 44 at 360 and 390 with no overlaps from 320 to 900.
+
+## 2026-12-04 · Claude · FIX (price labels say what really priced the holdings)
+
+- Found on the Positions page: the practice account's "Prices:" line named the planned provider ("Alpaca (IEX feed) · Real-time") even when no live source had answered and the holdings were valued at sample prices. `priceInfo` now takes the holdings' symbols and uses the sources that really priced them (remembered by `lastPrice`): sample prices read "Sample prices (no live source answered; not market quotes)", another provider is named as such, and only a match keeps the provider's freshness label. Home and Positions both use it.
+- The practice Positions page (simple.js) now shows the "Prices:" line under its totals.
+- Checks: test in test/price-info.test.js, npm test, clean check, page gate on positions and dashboard.
+
+## 2026-12-04 · Claude · UX-02 (the Ctrl+K command bar)
+
+- The search box (Ctrl+K, "/" or the 🔎 button) also understands commands (public/pages/commands.js): "buy 10 AAPL", "sell $500 TSLA", "buy NVDA", "sell all NVDA" open the Trade ticket with the side and the shares or dollars filled in; "chart", "options", "news" or "quote" plus a symbol open that page; "dark mode", "light", "auto" set the theme. Arrow keys choose a row, Enter opens it, and key hints sit under the results.
+- Safety: a command never sends an order. It only opens the ticket; the review dialog and confirm step are unchanged. Symbols are validated by a strict pattern and URL-encoded, every label is escaped, and amounts must be positive and below a billion.
+- Checks: test/commands.test.js, a browser check (buy 10 AAPL → 10 shares on Buy; sell $500 MSFT → $500.00 on Sell; dark mode), npm test, clean check. docs/research/tech-trends.md §4 and registry T-16 updated.
+
+## 2026-12-03 · Claude · FIX (CI end-to-end: empty charts)
+
+- CI's end-to-end and mobile runs failed after b8514d4: the empty-chart note hid the canvas, and the Insights, Long-term view and Workspace steps wait for that canvas. The canvas now stays (empty) and the note lies over it at the same height.
+
+## 2026-12-03 · Claude · UX-02 (Orders: key numbers first, each fill's price source)
+
+- Orders (practice account and the brokerages other than Alpaca): four tiles on top (open orders, filled today, bought and sold today in dollars, New York day), a Value column, the status as a coloured pill, and a "Price source" column with the time.
+- Found while building it: the fills table's `source` is where an order was placed from (web, paper-limit, a bot), not where its price came from. New column `fills.price_source`: `lastPrice` remembers each symbol's provider (or "Sample price (no live source)"), practice fills store it, Alpaca fills say "Alpaca (the fill price)", and older fills say "Not recorded". Where the order was placed from stays in the cell's tooltip.
+- Security review: no new route; the cancel route stays scoped to the signed-in user's own open orders; every new value is escaped; the insert is parameterized; npm audit 0 vulnerabilities.
+- Checks: test in test/price-info.test.js (a practice fill reports its price source), npm test, clean check, page gate on Orders, browser check at 390 and 1280.
+
+## 2026-12-03 · Claude · UX-02 (Trade: Max uses buying power, quick amounts, Trade tools)
+
+- Max (owner's request) now fills the account's buying power, less 0.5% kept back for price moves and fees, instead of the cash. On the paper account they are the same. When a brokerage's buying power is more than the cash, the note says so in amber: above the cash you borrow on margin, which costs interest and can lose more than you put in. Selling still fills the whole position.
+- 25%, 50% and 75% buttons under every dollar box (Home ticket, both Trade pages) fill that part of the max. Amounts are written to the cent.
+- A Trade tools card on the Trade page (paper and brokerage): Active trading desk, Chart and Options for the symbol, Short selling, Planning tools, Scheduled trades, Alerts to trades.
+- Checks: price-info tests (buying power, margin note, chips, tools card escaped), npm test, clean check, page gate on trade and dashboard (re-baselined for the new buttons), browser check at 390 and 1280 with no page errors.
+
+## 2026-12-03 · Claude · UX-02 (Markets prices, the loading pill, the page-gate baseline)
+
+- Markets: an index tile without a price reads "No price yet" instead of two dashes, and a line under the tiles names the price source and time ("Prices: … · as of …"), or says that no source answered and nothing shown is a live quote. A price that streams in later clears the state.
+- The background "Loading your data" pill was drawn as grey skeleton bars (layout.js treated its text as a loading placeholder), which looked broken. It now shows its words.
+- test/layout/baseline.mjs: a gate run of only some pages (ONLY=...) used to overwrite the whole baseline with just those pages. It now replaces only the pages it measured and keeps the rest (90 pages kept in the baseline).
+- Checks: page gate on markets, orders and dashboard at 390/768/1280/1440, npm test, clean check.
+
+## 2026-12-03 · Claude · structure follow-up (the homepage deploy)
+
+- The GitHub Pages deploy failed after the move: pages.yml copies `../src/engine.js` from inside public/, and the mover only rewrote paths without a leading `../`. It now rewrites those too, and reads .env.example (three stale paths there, fixed). pages.yml, .env.example and MIGRATION_ORACLE.md point at the new paths.
+- test/code-structure.test.js: every src/ path named in workflows, deploy files, package.json and .env.example exists. docs/SECURITY_REQUIREMENTS.md: the path guards follow moved files.
+
+## 2026-12-03 · Claude · UX-02 (Home tiles, chart colours, empty chart)
+
+- Home tiles: the figure on one line and the change's percentage as a small coloured chip under it (it was "$1,300.00 (+1.29%)" wrapping onto two lines). The live 60-second update keeps both current (`data-k` and `data-k-pct`).
+- Equity chart: the new default colour mode "Gain or loss" uses the theme's green when the period is up and red when it is down, with a soft fill that fades toward the starting value. "Colorful", "One color" and "A color I pick" stay in Settings → Chart colors; the server accepts `gainloss` and falls back to it.
+- An empty chart now shows a sharp HTML note in a dashed box instead of canvas text that blurred when the page resized.
+- Checks: npm test 766/766, clean check, page gate on the dashboard (390/768/1280/1440), no page errors at 390 and 1280.
+
+## 2026-12-03 · Claude · structure (src/ in domain folders)
+
+- 190 server modules moved out of the flat src/ into src/billing, trading, market, ai, wealth, messaging, admin and core (docs/CODE_STRUCTURE.md), with `npm run move` (scripts/move-modules.mjs), which rewrites imports, `new URL`, file reads, root-relative paths handed to child processes, workflows and docs.
+- Fixed on the way: the CPU pool's inline fallback built paths from names (broken after the first move, untested) and now shares src/cpu-modules.js with the workers; repo paths come from src/core/paths.js; Grok's forbidden-file guard and CI's full-run rule matched the old paths only (security: src/core/crypto.js was outside the guard on main from 09ca2e9 until this commit; no AI loop run started in that window, the last was 18:13 UTC).
+- Tests: test/code-structure.test.js (no loose modules, every folder documented, no `..` repo paths, the Grok guard covers src/core). npm test 766/766, clean check, server starts and serves the app.
+
+## 2026-12-03 · Claude · UX-02 (header; Max in the dollar box)
+
+- Header: the mode button names the account and the mode ("Alpaca · Test money", "Paper", "Live" in the live colour), and on phones it keeps the word (it was a bare dot). The separate badge that repeated "Alpaca · Test money" (and was cut off) is no longer shown; the owner's plan preview says "Owner view" and has a fixed width. Checked with no overlap, clipping or sideways scroll at 320 to 1440 px, English and Yiddish, with and without a brokerage.
+- Order tickets (Home and Trade, Dollars): the amount box has a "$" and a Max button inside it. Buying, Max fills the account's cash (read when tapped) less 0.5% for price moves and fees, never margin; selling, everything the account can sell at the last price. A line under the box says what Max used. `amountField`, `maxDollars`, `wireMax` in public/pages/orderdesk.js.
+- Tests: test/price-info.test.js (Max rules, both tickets). Gate PASS on dashboard, trade, positions.
+
+## 2026-12-03 · Claude · UX-02 (24 px minimum controls on phones)
+
+- public/layout.css: on phones, checkboxes and radios are at least 24 px (they were 20 px), and standalone links (Home's section links, Markets' sector links, Settings' "Download my data", Scanner's "New leaders", "Don't show for this stock") are at least 24 px tall (WCAG 2.5.8). Gate count of controls under 24 px on phones: Learn 26 → 0, Scanner 18 → 0, Markets 11 → 0, Chart 10 → 0, Settings 14 → 0, Accounts 3 → 0, Home 3 → 0, Trade 3 → 0.
+- Gate: only disclosure moves of 111-181 px on four phone pages (all present); baseline re-written (DECISIONS.md DS-6).
+
+## 2026-12-03 · Claude · UX-02 (fees before you confirm)
+
+- The order review on Home's ticket and on the Trade page now shows the costs and fees (order value, commission, SEC + FINRA fees on sales, spread, slippage, estimated total) and the price with its source and time, next to "Place order" (`reviewCosts` in public/pages/orderdesk.js). Home's ticket used the browser's plain confirm; it now uses the review dialog with the mode (Paper / Test money / Live) and the real-money warning.
+- The quote kept for the review must match the symbol being ordered, or the dialog says costs could not be estimated.
+- The Positions page shows the same "Prices: source · freshness · as of" line as Home (`priceLine` in orderdesk.js, shared).
+- Tests: test/price-info.test.js (costs, escaping, both tickets, the price line). npm test green, clean check, mobile e2e flows PASS.
+
+## 2026-12-03 · Claude · UX-02 (dashboard: paper/live label, price source)
+
+- Header mode button: three plain states. "Paper" (our practice account, paper colour), "Test money" (a brokerage sandbox or broker paper account), "Live" (real money only, in the live colour). It said "Live" for any brokerage account, even test money, next to a badge saying "Test money". It redraws when the account list loads.
+- Home positions: a line under the table says where the prices come from and when ("Prices: Alpaca · Valued by your brokerage · as of 4:00 PM", or the paper account's data source and freshness, or "Last known price (no live source)"). Server: `priceInfo(account)` in src/trading/brokers.js, returned by GET /api/account (no user input beyond the already-checked account id; the client escapes it).
+- Tests: test/price-info.test.js. npm test green, clean check, gate PASS (app/dashboard, app/trade, app/positions; the 768px header overflow found on the way is fixed). npm audit: no production advisories.
+
+## 2026-12-03 · Claude · UX-02 (one design system; the home page) — taken over from Codex
+
+- src/core/design-tokens.js: the only token source (colours light/dark, public-page surfaces, type, leading, spacing, radii, shadows, widths, icon sizes, tap size, the gradient and focus ring). scripts/tokens.mjs (`npm run tokens`, `--check`) writes them into theme.css and site.css. The duplicate token blocks in styles.css, layout.css (html.lv2 overrides) and site.css (the "professional palette" override) are gone.
+- Brand: blue-to-teal everywhere (DECISIONS.md DS-1..5); paper #6d3fd1/#b69cff and live #b42318/#ff7b72 tokens.
+- Home (index.html, yi.html, site.js, site.css): no duplicate top bar (its sentences moved to the closing band); filled primary hero button; the demo says "Sample data" in the paper colour, with brand-coloured chart lines; stat tiles span the full width so "$120,987.50" no longer truncates at 1280; 44px tap targets on phones (header, Pause, FAQ, pricing toggle, buttons, hero links).
+- Tests: test/design-tokens.test.js (generated copies current, no redefinitions, AA contrast in both themes on app and public surfaces). npm test green, clean check green; page gate: axe 0 new, disclosures moved only; baseline re-written.
+- Rollback: revert the commit; the tokens are additive CSS.
+
+## 2026-12-03 · Claude · TREND-02 (the overnight session)
+
+- public/market-calendar.js: `isOvernight` (8 PM to 4 AM New York time on nights that lead into a trading day: Sunday through Thursday nights, never before a weekend or holiday) and `tradingSession` (regular, pre-market, after-hours, overnight, closed; label, limit-only and the risk note). `marketStatus` is unchanged, so nothing that reads it moves.
+- src/trading/brokers.js `sessionCheck`, run in placeOrder for every source: an order with extended_hours outside the regular session must be a limit order (400 with the reason). Plain market orders still wait for the open; crypto is not checked. A stale maintenance comment in placeOrder is gone.
+- Ticket (public/pages/trading.js): a session chip for stocks; outside regular hours the note says limit orders only, wider spreads, and that a market order waits for the open. The extended-hours box names the overnight session (Yiddish added).
+- Paper: the paper order check runs in a new job window 'extended24' (extended hours plus overnight), so paper limit orders fill overnight.
+- Also: the header figure's accessible name now starts with its visible text (axe 4.14 flagged label-content-name-mismatch on #topPnl); a .sr-only class.
+- Tests: test/overnight-session.test.js (every session, weekend and holiday nights, the limit-only rule, crypto, the ticket), test/scheduler-reads.test.js (the new window). Gate PASS on app/trade.
+
+## 2026-12-03 · Claude · TREND-01 (permissions per connected AI agent)
+
+- src/ai/mcp.js: each MCP token now has permissions: read, paper (practice orders) and live (real-money orders). New tokens default to read + paper; a token needs at least one. tools/list shows only the tools a token may use; tools/call checks the permission before running (submit_order needs paper or live depending on its account) and refuses with the reason. Tokens made before this change (scopes NULL) keep their full access, so no connected agent breaks.
+- Agents & API page (public/pages/aitrade.js): three checkboxes when creating a token (real money unticked) and a Permissions column.
+- Security: the check runs before any tool, batch requests included; live orders still pass the boundaries, plan and approval in src/ai/agentic.js. Tokens stay hashed (sha256) and revoking cuts the agent off at the next request.
+- Tests: test/mcp-scopes.test.js (scope helpers; read-only token cannot order; default token can practise but not trade real money; old tokens keep access; revoking one agent leaves the others). 750 pass. Browser check at 1280 and 390.
+
+## 2026-12-03 · Claude · Dependabot #83 (@simplewebauthn/server 13.3.3 → 14.1.0)
+
+- Merged. src/core/security.js uses the four functions with the same options, and 14.x returns the same shapes (registrationInfo.credential, authenticationInfo.newCounter). New in 14: the registration options also offer ML-DSA-44 (post-quantum) keys where the runtime supports them; stored keys are unchanged.
+- Checks: 747 tests pass, clean check, npm audit (production) 0. The phone flows (`node test/e2e/mobile.mjs --flows --quick`) pass with a virtual authenticator: add a passkey (with the ten recovery codes), then sign in with it.
+- Note: the full mobile page sweep stopped here with "Failed to open a new tab" in the sandbox browser, before any passkey step; the release gates run it on CI.
+
+## 2026-12-03 · Claude · Dependabot #82 (@anthropic-ai/sdk 0.99.0 → 1.14.0)
+
+- Merged after a check of what 1.x changes: it sends API version 2026-10-21, which refuses temperature, top_p and top_k on Claude requests, a document in an assistant turn and cited text in a user turn. None of the three Claude calls (src/ai/llm.js, src/aichat/engine.js, src/messaging/textapply.js) sends any of those; the temperature values in those files go only to the OpenAI-compatible providers through fetch. The SDK's own changes (Text Completions removed, betas off the Models methods, the key sent as Authorization: Bearer, one credential per client) touch nothing here: no custom base URL or proxy, no Completions, no Models calls.
+- Checks: 747 tests pass, the clean check passes, npm audit (production) finds 0; a client built from 1.14 has messages.create, messages.stream and beta.messages.create, and its typed errors still work.
+
+## 2026-12-03: Claude, owner request: maintenance never pauses trading; the "under maintenance" line removed
+
+- src/trading/brokers.js placeOrder and src/trading/paperorders.js no longer refuse orders in maintenance mode, and src/core/scheduler.js no longer pauses the bots, Playbooks, equalize and pair engines.
+- public/app.js no longer shows the "Brightolio is under maintenance: trading is paused…" banner; the other notices stay.
+- src/admin/maintenance.js keeps the switch as a note (Admin → Database, /internal/verify).
+- .github/workflows/oracle-migrate.yml verify: the paper trade must go through with maintenance on.
+- test/oracle.test.js now checks that orders and jobs carry on, and that the switch still needs the cron secret. DECISIONS.md has the entry.
+- The production switch was on: the server marked its answers X-Maintenance: 1, which drew the banner. With this change the switch does nothing to trading or the pages, so the server was not touched; maintenance-off in oracle-migrate.yml can clear the note later.
+
+## 2026-12-02: Claude, ASSET-01: asset and company profiles behind every ticker (owner priority)
+
+- The data file is src/market/asset-profiles.js. It was first written to src/data/, but the repository ignores every data/ folder (the database folder), so it would have been left out of the commit and the route would have failed in production.
+- Two tests started failing on main on 2026-12-03 because of the real date, nothing in this change. Both are fixed, and the product code is unchanged:
+  - test/aitrade.test.js: the fake FINRA host made every 7th of the month a heavy day, and four such days in the window raised the average above the spike line. It now has exactly one heavy day, six weekdays before today.
+  - test/playbooks.test.js: the simulated run stamps last_run with the latest price bar's day, which the mock serves up to the real today, so on 2026-12-03 the missed 2026-12-03 rebalance looked already run. The test now pins last_run to the simulated day.
+
+- docs/ASSET_PROFILES_FEATURE.md, built.
+  - **Data:** src/market/asset-profiles.js has the 46 seed tickers: equities, sector, thematic and leveraged ETFs, and bond ETFs. TQQQ and SOXL carry "3x Daily Leveraged - Decay Risk".
+  - **Route:** GET /api/asset-profile/:sym, signed in, with a strict ticker pattern. It adds the site's leveraged risk note, and falls back to the stock card's name.
+  - **Drawer:** public/pages/assetprofile.js, a slide-over on desktop and a bottom sheet on phones. Esc and the backdrop close it, focus is kept inside and returns to the button, and it works in the dark theme. It shows the member's position with a concentration warning above 15%, and "Profile coming soon" for other tickers.
+- **The trigger:** the logo next to every ticker in the app is now an "About" button (24 px tap area that does not make lines taller; a lettered badge when a logo does not load). The leveraged list and the search results have their own About buttons. Ticker links still go to Trade.
+- **Six profiles are marked needsReview** (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR) and say so in the drawer; the spec lists them for the owner.
+- **The page gate now fixes the futures calendar's day too** (GATE_FIXED_DAY, ignored by a real production server), because the contract months rolled with the real date and failed the Invest page. test/gate-fixed-day.test.js.
+- **Checks:**
+  - Browser at 1280 and 390: AAPL on Positions opens with the position, and TQQQ on Market Overview opens with its risk banner; Esc returns focus.
+  - Search results were checked by code only: there are no symbol results offline.
+  - test/asset-profiles.test.js (7 tests); gate PASS in both modes.
+
+## 2026-12-02: Claude, security: ws advisory fixed
+
+- npm audit (production dependencies): one high advisory, ws 8.22.0 (GHSA-37g9-w4hg-h9qr, memory exhaustion through unlimited automatic pong replies), pulled in by @libsql/client. npm audit fix moves it to ws 8.23.1, a lockfile change only. npm audit: 0 vulnerabilities. The secrets scan: no secrets in 693 tracked files.
+
+## 2026-11-30: Claude, UX-02 step 6: compact positions and orders on phones (scheduled run)
+
+- On phones every table row became a card with one label and value per line: 8 lines a holding (about 300 px, two on a screen) and 7 lines an order. Both are compact cards now:
+  - Positions (both pages): symbol and value on top, quantity and today, price and total P/L, then weight next to Close and Close later. About half the height.
+  - Orders: symbol and side, amount and price, time and status, source next to Cancel.
+- Orders show whole shares without decimals (2, not 2.0000).
+- The phone labels stay on the cells (the end-to-end phone test reads the Qty cell by its label). Gate on positions and orders PASS; all end-to-end checks passed.
+
 ## 2026-11-30: Claude, DEV-CYD: the Daffy line on the device (GIVE-01, ai/task-device)
 
 - /device/v1/home adds `giving` (the Daffy fund's available balance and value) only for a device that belongs to an admin, because the key in Admin → Keys is the owner's own fund. Anyone else gets null. It is read only, through src/daffy.js and its one-minute cache.
@@ -20,7 +239,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, the production-mode page gate runs again
 
 - On GitHub the test-mode gate now passes (run 46514912497). The next step, the same gate on a production-mode build (STAGING=1), has failed to start since 2026-11-25 (425e360): production refuses an http PUBLIC_URL, and the gate serves on http://localhost. The end-to-end failures before it had hidden this.
-- src/origin.js allows http://localhost or 127.0.0.1 only with GATE_STAGING=1, which only gate.sh sets. A real host over http is still refused, as is a look-alike host (test/no-render.test.js).
+- src/core/origin.js allows http://localhost or 127.0.0.1 only with GATE_STAGING=1, which only gate.sh sets. A real host over http is still refused, as is a look-alike host (test/no-render.test.js).
 - gate.sh seals the production-mode server like the test mode: no SEC, no GITHUB_TOKEN or GH_TOKEN from the machine.
 - test/layout/compare.mjs: in the production-mode run only, three owner pages that report the server itself list their figure and control differences as information; their disclosures are still checked. They are Admin → Setup (its checklist and its "Do it" buttons), Admin → Trust (uptime) and Admin → Users (anonymous names from a per-run key).
 - Both gate modes PASS here.
@@ -68,7 +287,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
   - DAFFY_USERNAME is your public Daffy name, shown as typed.
   - A Daffy key added by hand under any other DAFFY name (DAFFY, DAFFY_API, DAFFY_KEY…) is also a secret and can be tested. Before this, such a name was shown in full.
   - Names are kept as entered. No other key changes.
-- src/daffy.js, public.daffy.org/v1 with the X-Api-Key header:
+- src/wealth/daffy.js, public.daffy.org/v1 with the X-Api-Key header:
   - It reads the profile, fund balance, donations, contributions, gifts and charities (search and EIN).
   - The key goes only to Daffy and is removed from every error.
 - Admin → Giving (Owner: money):
@@ -164,13 +383,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, LETF-01: leveraged ETFs on Market Overview
 
 - #/markets now ends with "Leveraged ETFs": 21 widely traded funds (ProShares, Direxion) grouped by type: broad market (S&P 500, Nasdaq-100, Dow, Russell 2000), technology, semiconductors, financials, health care and energy, bull and bear. Each fund once, with its multiple (3×, −3× inverse), the index it tracks, the day's move and price, and where every price came from with its freshness and time. A risk note sits above the list: high-risk, for experienced investors, a one-day aim that resets daily, the prospectus is the authority, not advice; nothing calls them safe.
-- src/leveraged.js (the list, groups, the note), GET /api/market/overview/leveraged, every overview row now carries the time it was fetched (`at`). On phones each fund is one compact entry (a first version as a table stacked each fund into a tall card).
+- src/trading/leveraged.js (the list, groups, the note), GET /api/market/overview/leveraged, every overview row now carries the time it was fetched (`at`). On phones each fund is one compact entry (a first version as a table stacked each fund into a tall card).
 - Found by the page gate: the two late cards ("why it moved" and this one) went in whichever order they loaded, so one could push the other's note 1,300 px down; each now has a fixed slot at the end.
 - test/leveraged.test.js (no duplicates, a multiple and an index on every fund, the risk note's words, the route). Registry M-13. Gate on #/markets: PASS after re-measuring with a note; error sweep clean.
 
 ## 2026-11-30: Claude, VAL-02 (Stream A): your holdings as businesses; B-04: the loop uses a row's own branch
 
-- #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
+- #/riskview (Portfolio & risk) ends with "Your holdings as businesses": the holdings' P/E (value-weighted through earnings yield, so one very high P/E doesn't dominate; companies with losses counted apart), last year's earnings and revenue growth, net margin and the sector mix, beside the 125 largest US companies weighted by market value (a stand-in for the S&P 500; its exact weights are licensed), with plain lines ("Your holdings cost more per dollar of profit than the market…") and how much of the portfolio is covered. From the SEC annual filings and today's prices. Dividend yield isn't covered yet. src/market/portfolio-fundamentals.js, GET /api/portfolio/fundamentals, test/portfolio-fundamentals.test.js, registry P-17.
 - Checked: the gate and the error sweep on #/riskview pass, but the test server can't reach SEC filings, so the card itself wasn't seen rendered there (the logic is tested; the live site has the filings).
 - B-04: the AI loop named a task's branch only from its ID, so a Codex run made ai/task-dev-cyd for DEV-CYD (whose work is on ai/task-device). A row may now name its branch in its text (scripts/ai-status.mjs branchFor, used by the loop and the board's overview). The stray branch holds only a brief and is left in place.
 
@@ -182,7 +401,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
   - #/taxpilot → Compare with no symbol asked the server for lots of "" (a 404 with a message); the form now asks for the symbol first.
 - Not bugs (left as they are): the 400s from pressing Add, Save, Post or Import on empty forms (the server's validation, shown on the page), #/institutions and the currency converter (the test server can't reach SEC filings or the FX source), and "حفظ" ("Save" in Arabic: the click-through had pressed the language switch on an earlier page).
 - test/bugfixes.test.js; the re-run on #/chart and #/taxpilot is clean.
-- At 390 px (all 137 routes): no uncaught errors at all. One more real bug: the AI scenario page's own example chip "Inflation comes in hot" didn't match any built-in scenario, so without an AI it answered 422; src/aitools.js matches it now (a test checks every chip on the page), and an empty event says "Describe an event first" instead of the 422 hint.
+- At 390 px (all 137 routes): no uncaught errors at all. One more real bug: the AI scenario page's own example chip "Inflation comes in hot" didn't match any built-in scenario, so without an AI it answered 422; src/ai/aitools.js matches it now (a test checks every chip on the page), and an empty event says "Describe an event first" instead of the 422 hint.
 
 ## 2026-11-30: Claude, UX-01 part 3 (Phase 1): How to earn
 
@@ -193,19 +412,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-30: Claude, UX-01 part 2 (Phase 1): the overview before a buy says the category and why it moved today
 
 - The company card shown before every buy (Home's ticket and #/trade) now has a line under the description: the company's category (a pill linking to its list on #/categories) and "Today: moved -8.00%, more than the market and its sector explain. In the news: …", or "mostly with the market (S&P 500 +0.20%)", or that the reason isn't known.
-- src/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
+- src/wealth/pnlwhy.js `whyToday(symbol)`: one share through the same attribution as the Home P&L box. src/market/stock.js: the card route adds `category` and `today` (today worked out at most every 5 minutes per symbol, so the cached card stays cached).
 - test/prebuy-today.test.js. Checked: the card route answers with the category on the test server, and the error sweep on Home and #/trade at 390 px is clean.
 
 ## 2026-11-30: Claude, UX-01 part 1 (Phase 1, development): companies by category
 
-- #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
-- src/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
+- #/categories (Research → Research & news → Companies by category): the 125 largest US companies by sector (technology, health care, finance and the rest), each sector with a plain line on what it holds and its sector fund's move today, and every company with its price and move, linking to its overview (#/analyze) and Trade. src/market/categories.js `groupCompanies()`, GET /api/market/categories (the same for everyone, at most every 5 minutes).
+- src/wealth/portfoliorisk.js: 71 of the 125 large companies had no sector ("Other"); each now has its usual sector. This also improves the sector parts of the Home P&L analysis and the risk page for those holdings.
 - On a phone the first version (a table) stacked each company into a tall card; it is now one line per company, and the categories are pills with the chosen one filled. Checked with screenshots at 390 px and the error sweep.
 - test/categories.test.js; registry F-11 done, #/categories and categories.js listed; help text in guides.js.
 
 ## 2026-11-30: Claude, MOVE-01: why the market moved, from the companies that moved it
 
-- src/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.
+- src/market/index-movers.js: not just "the S&P 500 is up 0.8%": the large companies whose market value changed most today (shares outstanding from SEC filings × today's price and move, so a big percent on a small company doesn't outrank a small move on a giant), the share of the day's moves each one made, and its news ("In the news: …", or plainly "the reason isn't known" when there is no headline). The index weights themselves are licensed (OWN-06), so it says it shows market-value changes, not exact index points.
 - GET /api/market/why (signed in; the same for everyone, so worked out at most every 10 minutes). The card "Why the market moved today" at the end of #/markets, with the evidence line and a not-advice note.
 - public/app.js: the trade pages now get safeUrl and evidenceHtml (they had neither; the card's news links needed them).
 - Found by the page gate: with no company data the card read "Among the 0 largest US companies, market value changed by +$0.0B"; it now says the company data isn't available.
@@ -214,7 +433,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-29: Claude, PNL-02: the Home AI box explains each holding's move
 
-- src/pnlwhy.js `holdingLines()`: one line per holding (biggest P&L first, up to 20): how it moved today and why, from the attribution that was already there (market × its beta, its sector's ETF, and what's left): "mostly with the market (S&P 500 +1.00%)", "mostly with Energy stocks", its own news headline with the source and link when the stock moved on its own, or plainly "no headline about it was found, so the reason isn't known". The parts add up to the holding's P&L.
+- src/wealth/pnlwhy.js `holdingLines()`: one line per holding (biggest P&L first, up to 20): how it moved today and why, from the attribution that was already there (market × its beta, its sector's ETF, and what's left): "mostly with the market (S&P 500 +1.00%)", "mostly with Energy stocks", its own news headline with the source and link when the stock moved on its own, or plainly "no headline about it was found, so the reason isn't known". The parts add up to the holding's P&L.
 - News is now fetched for every holding (up to 20), not only the six biggest movers, plus the day's general market headlines. The AI summary gets each holding's line and the market headlines too.
 - public/pages/pnlwhy.js: "Each holding (n)" and "The market today", folded under the factors, so the card's height and the disclosures below don't change until opened.
 - test/pnl-holdings.test.js. Page gate on Home: only the new line's figures were added (a +$100 holding at +10.00%); the baseline was re-measured with that note.
@@ -223,25 +442,25 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - The owner's item 7: on the practice account, the free plan now runs what was paid-only. Paid plans change limits and real money only.
   - The strategy optimizer (server.js /backtest): every plan; it still spends its 3 credits (the free plan has 100 a month).
-  - AI morning picks (src/newspicks.js): settings and "approve" on the practice account for everyone; a real account still needs a paid plan, real money Elite with the password.
-  - AI intraday trading (src/intraday.js): turning it on for paper is free; real money still needs Elite with the password.
-  - Automatic AI-signal trades (src/aiplans.js): the free plan's signalAuto is now 'paper' (the job already kept 'paper' plans off real accounts).
+  - AI morning picks (src/market/newspicks.js): settings and "approve" on the practice account for everyone; a real account still needs a paid plan, real money Elite with the password.
+  - AI intraday trading (src/market/intraday.js): turning it on for paper is free; real money still needs Elite with the password.
+  - Automatic AI-signal trades (src/ai/aiplans.js): the free plan's signalAuto is now 'paper' (the job already kept 'paper' plans off real accounts).
 - public/pages/growth.js: the settings forms show for everyone; real accounts are disabled with "Unlock with Pro" (picks) and the real-money switch "Unlock with Elite" (intraday).
 - Tests: test/paper-for-all.test.js (a real free member, not the first account, which is the owner: it starts each on paper, and real money is still refused). The old-rule assertions in test/newspicks.test.js, test/intraday.test.js and test/aitrade.test.js now check the new rule. While writing the test I found the first signup on a fresh database is the owner (an admin with every plan), so a test of plan limits must sign up an owner first.
 - DECISIONS.md: PAPER-02.
-- Follow-up from my own review: the plan comparison (src/fees.js) still said the free plan could only read the picks and the intraday rules, and listed no intraday for Pro; it now says "Paper" for both.
+- Follow-up from my own review: the plan comparison (src/trading/fees.js) still said the free plan could only read the picks and the intraday rules, and listed no intraday for Pro; it now says "Paper" for both.
 
 ## 2026-11-29: Claude, README-02: the private README shows active work and a ranked setup list
 
-- src/readme-auto.js `boardSections(status)`: two sections built from ai/status.json every time the README is read and at every start (each push deploys): "Active work" (now, the next five by priority, waiting; each task once, one short line each) and "Admin setup, most important first" (the "Owner later" items in OWNER_RANK order: backups, then what unblocks the team, prices, legal, data licences, loop tokens, Render clean-up). They sit right after "What you need to do" and are replaced in place, never added twice.
-- src/admin-site.js passes the board's sections into the merge; public/pages/owner.js marks them data-no-fig (they change with every board update).
+- src/admin/readme-auto.js `boardSections(status)`: two sections built from ai/status.json every time the README is read and at every start (each push deploys): "Active work" (now, the next five by priority, waiting; each task once, one short line each) and "Admin setup, most important first" (the "Owner later" items in OWNER_RANK order: backups, then what unblocks the team, prices, legal, data licences, loop tokens, Render clean-up). They sit right after "What you need to do" and are replaced in place, never added twice.
+- src/admin/admin-site.js passes the board's sections into the merge; public/pages/owner.js marks them data-no-fig (they change with every board update).
 - test/readme-board.test.js: no duplicates, every owner item ranked and in order, merged once and replaced in place with the owner's own text kept.
 - Page gate on Admin → README: the README's own paragraphs below moved down (an owner-only page, no member-facing disclosure); the baseline was re-measured with that note. PASS.
 
 ## 2026-11-29: Claude, ASK-01: the owner's "Ask AI" box in Admin
 
 - Admin → AI team → Ask AI: the owner types an upgrade request in plain English; the list below shows each one's ID, status (new, queued, in progress, done, declined), the board row it became and the assistant's note.
-- src/ai-requests.js (the owner_requests table, Admin GET/POST /api/admin/ai-requests) and src/ai-requests-file.js (no database: scrubbing and reading and writing the file). The repository is public, so emails, phone numbers and key-like strings are blanked before a request is saved, and the box says the text is published.
+- src/ai/ai-requests.js (the owner_requests table, Admin GET/POST /api/admin/ai-requests) and src/ai/ai-requests-file.js (no database: scrubbing and reading and writing the file). The repository is public, so emails, phone numbers and key-like strings are blanked before a request is saved, and the box says the text is published.
 - ai/requests.md: the file every assistant reads at the start of each session (AGENTS.md step 1 and the three web prompts now say so). The assistants queue each new request and set its heading, e.g. `### R-3 · queued · UX-02`.
 - .github/workflows/ai-requests.yml (hourly, on a change to the file, or by hand) with scripts/ai-requests.mjs: GET /internal/ai-requests with the existing CRON_SECRET, merge into ai/requests.md (the assistants' statuses win), commit, and POST the statuses back to /internal/ai-requests/status. No new secret; nothing prints it. Checked with a YAML parse and bash -n (actionlint isn't available here).
 - test/ai-requests.test.js: scrubbing, the merge keeping an assistant's status, Admin only, the internal routes need the secret, and a full round trip against the test server.
@@ -298,18 +517,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 ## 2026-11-29: Claude, REV-02B (taken over from Codex), part 1: every paid label has a server check; Pro baskets fixed
 
 - test/paid-controls-server.test.js: each of the 17 labels in public/paid-controls.js is mapped to the code on the server that enforces it (a 402 with that feature, a trimmed free answer, or a plan check), and a new label fails until it is mapped. The Elite labels sit on Elite checks.
-- Bug found by that test: src/statarb.js gave Pro baskets 15 stocks while the free plan got 30 (the free limits were raised for "algorithms for all" on 2026-11-15, Pro was left behind). Pro now holds 30 like free and Elite; no plan lost anything. The test checks every paid plan gets at least the free limits.
+- Bug found by that test: src/trading/statarb.js gave Pro baskets 15 stocks while the free plan got 30 (the free limits were raised for "algorithms for all" on 2026-11-15, Pro was left behind). Pro now holds 30 like free and Elite; no plan lost anything. The test checks every paid plan gets at least the free limits.
 - Codex's two loop runs on REV-02B did no work; the cause was the loop bug fixed in FIX-02.
 
 ## 2026-11-29: Claude, BUG-003: practice margin room is read inside the fill's transaction
 
-- src/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
+- src/trading/brokers.js: with margin on, the practice account's buying power (twice the equity, less everything held) was worked out before the fill's transaction, so two orders at once could both use the same room. The prices are still fetched first (a network call), but the cash and holdings are read again inside the transaction (recordFill's `check` now also gets the transaction's `all`); a holding opened in the meantime counts at its cost. Paper money only; no change for cash-only accounts.
 - test/margin-race.test.js: two margin buys sent together that each fit alone: one fills, the other is refused for buying power, and one alone still fits. Honest note: on the old code this test also passed (the second order happened to read after the first fill), so it checks the behaviour, not the interleaving; test/bugfixes.test.js checks the room is read inside the transaction.
-- All three bugs the audit held back (BUG-003, 004, 005) are fixed; their Admin questions (src/questions.js) are answered by these commits.
+- All three bugs the audit held back (BUG-003, 004, 005) are fixed; their Admin questions (src/admin/questions.js) are answered by these commits.
 
 ## 2026-11-29: Claude, BUG-004: an early P/L refresh is charged only after it works
 
-- src/pnlwhy.js: the early refresh of the Home P/L analysis took its credits before the analysis ran, so a failed analysis still cost credits. The balance is now checked first (too few credits says so before any work), and the credits are taken only after the analysis has worked. Of the audit's options ("charge only after success", "refund on failure", "keep as is"), this is the one that never takes a member's credits for nothing.
+- src/wealth/pnlwhy.js: the early refresh of the Home P/L analysis took its credits before the analysis ran, so a failed analysis still cost credits. The balance is now checked first (too few credits says so before any work), and the credits are taken only after the analysis has worked. Of the audit's options ("charge only after success", "refund on failure", "keep as is"), this is the one that never takes a member's credits for nothing.
 - test/bugfixes.test.js: BUG-004 is a real test now; test/batch23.test.js still checks that a working early refresh costs its 2 credits.
 
 ## 2026-11-29: Claude, BUG-005: options orders go through the app's order review
@@ -326,14 +545,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-28: Claude, JRN-01: the trade journal by hour, and a mood and plan per trade
 
-- src/insights.js: journal notes keep a mood (calm, confident, unsure, anxious, excited, FOMO, frustrated or tired) and a plan (entry, stop and target, up to 500 characters) next to the note and tags; an unknown mood is dropped. The stats add P/L by hour opened (New York), keep the weekdays in calendar order, and add a By mood table from the moods noted on closed trades. Migrations add journal_notes.mood and plan.
+- src/wealth/insights.js: journal notes keep a mood (calm, confident, unsure, anxious, excited, FOMO, frustrated or tired) and a plan (entry, stop and target, up to 500 characters) next to the note and tags; an unknown mood is dropped. The stats add P/L by hour opened (New York), keep the weekdays in calendar order, and add a By mood table from the moods noted on closed trades. Migrations add journal_notes.mood and plan.
 - public/pages/analytics.js: the Insights overview shows a By hour table under By weekday, with a note that a few trades say little. The Journal tab has a mood menu and a plan field on each trade, a By mood table, and says the notes are private. Yiddish added.
 - test/journal.test.js. Registry J-04 and J-08 done.
 
 ## 2026-11-28: Claude, ALERT-01: news and volume-spike alerts
 
-- src/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.
-- A job every 10 minutes (src/jobs.js eventalerts), the event_alerts table, /api/event-alerts, and a "News and volume alerts" card at the end of #/schedule, with the note that news and volume say nothing about direction. Yiddish added.
+- src/market/event-alerts.js: a member watches a symbol for news (a new headline, sent once per headline) or a volume spike (today's volume so far at least 1.5 to 10 times the 20-day average for the same share of the session, sent once a day, only during the session; the first 20 minutes are skipped as too noisy). Alerts go through the usual channels (push, text on paid plans, otherwise email). One tap turns an alert off, and an alert that is off sends nothing. Up to 25 at a time.
+- A job every 10 minutes (src/core/jobs.js eventalerts), the event_alerts table, /api/event-alerts, and a "News and volume alerts" card at the end of #/schedule, with the note that news and volume say nothing about direction. Yiddish added.
 - test/event-alerts.test.js: the spike maths, once per headline and per day, the session window, the opt-out, and members can't change each other's alerts. Registry AL-05, N-13 and AL-02 done.
 
 ## 2026-11-28: Claude, FIX-01 (taken over from Codex): the homepage FAQ no longer flakes in the page gate
@@ -345,7 +564,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, FEAT-02: insider trades from SEC Form 4
 
-- src/insiders.js reads Form 4 XML (buys, sales and other codes, the insider's role, the 10b5-1 flag, shares, price and value). Two views:
+- src/market/insiders.js reads Form 4 XML (buys, sales and other codes, the insider's role, the 10b5-1 flag, shares, price and value). Two views:
   - one stock's latest filings from EDGAR, cached for an hour;
   - the market, filled every 30 minutes by a job from EDGAR's latest-filings feed into insider_tx (one row per transaction, each filing kept once; an amendment replaces the original's rows).
 - The market list shows open-market buys by default, or sales. Filters: minimum value, role, filed in the last 7, 30 or 90 days, and clusters (2 or more insiders buying the same stock within 14 days).
@@ -355,23 +574,23 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, SCAN-01: premarket and after-hours movers
 
-- src/extscan.js: the biggest movers from 4:00 New York time to the open (against yesterday's close) and from the close to 8:00 PM (against today's close), over the most active stocks plus a fixed set of liquid names, from market-data snapshots, shared for a minute. Only trades from that session today count, and prices under $1 are left out. Every answer names its data source: real time from IEX (one exchange, partial volume), consolidated, or 15-minute delayed.
-- GET /api/scanners/extended?session=pre|after (src/scanner.js): free members see the top 5 with "Unlock with Pro" for the rest (public/paid-controls.js), paid plans the full list. A card with Premarket and After hours tabs sits at the top of #/scanner, with a note that such moves can reverse and that it is information, not advice. Yiddish added.
+- src/market/extscan.js: the biggest movers from 4:00 New York time to the open (against yesterday's close) and from the close to 8:00 PM (against today's close), over the most active stocks plus a fixed set of liquid names, from market-data snapshots, shared for a minute. Only trades from that session today count, and prices under $1 are left out. Every answer names its data source: real time from IEX (one exchange, partial volume), consolidated, or 15-minute delayed.
+- GET /api/scanners/extended?session=pre|after (src/market/scanner.js): free members see the top 5 with "Unlock with Pro" for the rest (public/paid-controls.js), paid plans the full list. A card with Premarket and After hours tabs sits at the top of #/scanner, with a note that such moves can reverse and that it is information, not advice. Yiddish added.
 - test/extscan.test.js: session windows, the base prices, the $1 floor, the source labels, and the note outside the session.
 - Registry S-02 and S-03 done.
 
 ## 2026-11-27: Claude, AI-04B (taken over from Codex): the evidence line everywhere the AI answers
 
-- AI morning picks (src/newspicks.js), AI signals (src/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
-- src/ai-evidence.js: picks and signals are forecasts. They are never "high" and say that prices can move the other way, and the medium line lists everything the answer was built on.
+- AI morning picks (src/market/newspicks.js), AI signals (src/ai/aisignals.js) and the options desk's AI strategist, contract explainer and position review (src/trading/optionsdesk.js) carry the evidence block, and their pages show it (growth.js, aitrade.js, optionsdesk.js).
+- src/ai/ai-evidence.js: picks and signals are forecasts. They are never "high" and say that prices can move the other way, and the medium line lists everything the answer was built on.
 - test/ai-evidence.test.js covers the new routes and the forecast cap. Registry A-19 done.
 - Codex's two loop runs on ai/task-ai-04b had written only the brief (the pull request step failed, OWN-08), so the work started from that brief.
 
 ## 2026-11-27: Claude, PRICE-01: prices only from Admin → Prices (step 2)
 
-- New Admin → Prices (#/admin-prices): each plan and credit price with its currency and effective date, the history, upcoming changes, and the "Stripe live" switch (off). src/prices.js, the prices table, /api/admin/prices and /api/public/prices.
-- No price in the code: src/fees.js PLANS, INSTITUTIONAL and the credit packs read the store; scripts/home.py and public/site.js fill homepage prices from it; Plans & billing, the upgrade window, structured data, the README overview, trial notices and Stripe setup use it. An unpriced plan or pack can't be bought.
-- src/stripe-client.js refuses a live key until "Stripe live" is on.
+- New Admin → Prices (#/admin-prices): each plan and credit price with its currency and effective date, the history, upcoming changes, and the "Stripe live" switch (off). src/billing/prices.js, the prices table, /api/admin/prices and /api/public/prices.
+- No price in the code: src/trading/fees.js PLANS, INSTITUTIONAL and the credit packs read the store; scripts/home.py and public/site.js fill homepage prices from it; Plans & billing, the upgrade window, structured data, the README overview, trial notices and Stripe setup use it. An unpriced plan or pack can't be bought.
+- src/billing/stripe-client.js refuses a live key until "Stripe live" is on.
 - Tests: test/price-ladder.test.js (no price in the code, effective dates, currencies, step-up and audit, unpriced plans not for sale), test/prices-fixture.js for tests that need prices, and the Stripe live switch in test/stripe-hardening.test.js.
 - Checks: npm test (654 pass), clean check, page gate on the six pages with prices (re-measured after review).
 
@@ -385,7 +604,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, REV-03, honest trial-end notices
 
-- src/trial-notice.js: 3 days and 1 day before a free trial ends, the app shows the plan, the end date and the price that will be charged, with "Manage or cancel" (one tap to the billing portal). It shows a date, never a countdown, and can be closed for the session. Email reminders go at the same two moments only to members who tick "Email me 3 days and 1 day before my trial ends" on Plans & billing (off by default), once per stage, from a twice-daily job (src/jobs.js trialremind).
+- src/billing/trial-notice.js: 3 days and 1 day before a free trial ends, the app shows the plan, the end date and the price that will be charged, with "Manage or cancel" (one tap to the billing portal). It shows a date, never a countdown, and can be closed for the session. Email reminders go at the same two moments only to members who tick "Email me 3 days and 1 day before my trial ends" on Plans & billing (off by default), once per stage, from a twice-daily job (src/core/jobs.js trialremind).
 - /api/auth/me carries trialNotice and trialEmails; PUT /api/billing/trial-emails saves the choice. Yiddish added.
 - test/trial-notice.test.js: the timing, the copy (real price, no countdown wording), the opt-in, once per stage, and the opt-out.
 - Checks: npm test (649 pass), clean check, the page gate on Plans & billing and Home.
@@ -397,13 +616,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-27: Claude, AI-04, sources and confidence on AI answers
 
-- src/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/chat.js), stock summaries (src/stock.js), "Why your P/L moved" (src/pnlwhy.js) and the AI tools (src/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
+- src/ai/ai-evidence.js: evidence() and withEvidence(). The AI chat (src/ai/chat.js), stock summaries (src/market/stock.js), "Why your P/L moved" (src/wealth/pnlwhy.js) and the AI tools (src/ai/aitools.js) return it, and the pages show one line under each answer (evidenceHtml in public/app.js, used by studio.js, stock.js, pnlwhy.js and aitools.js). DECISIONS.md MP-7.
 - test/ai-evidence.test.js: confidence from the data used, rule-based answers never "high", only web links, no promise wording, and the routes return it.
 - Registry A-19 partial; the follow-up AI-04B (picks, signals, options strategist) is in the queue for Codex.
 
 ## 2026-11-27: Claude, APP-02, the installable app with push and offline watchlists
 
-- Web Push (src/webpush.js): VAPID signing and RFC 8291 encryption on node:crypto, keys made once and kept in the key store (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY). Subscriptions are per device and per kind (push_subs), and alerts reach push next to email and text (src/notify-user.js). Routes are /api/push, /api/push/subscribe, /api/push/unsubscribe and /api/push/test.
+- Web Push (src/messaging/webpush.js): VAPID signing and RFC 8291 encryption on node:crypto, keys made once and kept in the key store (VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY). Subscriptions are per device and per kind (push_subs), and alerts reach push next to email and text (src/messaging/notify-user.js). Routes are /api/push, /api/push/subscribe, /api/push/unsubscribe and /api/push/test.
 - public/sw.js: the app page and watchlists open offline (X-QP-Offline), signing out empties that copy, and push and notification clicks are handled. An offline notice is shown in the app.
 - Settings → Notifications on this device, and an install guide for iPhone, Windows, Mac and Android on the Apps page (public/pages/push.js). Yiddish in public/i18n/yi-apps.js.
 - Tests: test/webpush.test.js (decrypted as a browser would, VAPID signature verified, opt-in kinds, a gone subscription removed, no outside links) and test/sw.test.js (offline page and watchlists, nothing else kept, cleared on sign-out, push to a notification). test/setup.js now removes each test database when its process ends; about 27 GB of them had piled up in the temp folder.
@@ -419,9 +638,9 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-11-26: Claude, one price ladder and the legal gates (MP-01, steps 3 and 4)
 
-- Prices (DECISIONS.md MP-3): Pro $14.99, Elite $39.99, Ultimate $89.99 a month (yearly $149, $399, $899), Starter free, and Institutional from $499 a month on a contract (a "Talk to us" card on Plans & billing, no checkout). Updated in src/fees.js, the homepage (scripts/home.py, public/index.html, public/yi.html), the owner overview and the plan documents. The plan names stay.
-- Checkout refuses a saved Stripe price whose amount no longer matches the plan (checkPlanPrice in src/stripesetup.js). Nothing is charged. Stripe stays in test mode; the owner reruns Admin → Money & fees → Stripe → Finish setup to create the new test prices.
-- Legal gates (src/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4), all off: automatic real-money copies of another member's trades, shared Playbooks and ready-made strategies (src/fleet.js, src/playbooks.js, src/rotation/*), the performance fee (src/scheduler.js) and the per-trade broker commission (src/revenue.js). Each now needs its gate as well as the adviser mode it needed before.
+- Prices (DECISIONS.md MP-3): Pro $14.99, Elite $39.99, Ultimate $89.99 a month (yearly $149, $399, $899), Starter free, and Institutional from $499 a month on a contract (a "Talk to us" card on Plans & billing, no checkout). Updated in src/trading/fees.js, the homepage (scripts/home.py, public/index.html, public/yi.html), the owner overview and the plan documents. The plan names stay.
+- Checkout refuses a saved Stripe price whose amount no longer matches the plan (checkPlanPrice in src/billing/stripesetup.js). Nothing is charged. Stripe stays in test mode; the owner reruns Admin → Money & fees → Stripe → Finish setup to create the new test prices.
+- Legal gates (src/core/legal-gates.js, LEGAL_REVIEW.md L-MP1 to L-MP4), all off: automatic real-money copies of another member's trades, shared Playbooks and ready-made strategies (src/trading/fleet.js, src/trading/playbooks.js, src/rotation/*), the performance fee (src/core/scheduler.js) and the per-trade broker commission (src/billing/revenue.js). Each now needs its gate as well as the adviser mode it needed before.
 - Admin → Security → Legal gates: the four switches with the review item and registry rows of each, the password step-up and the audit log (server.js /api/admin/security/legal-gates, public/pages/owner.js); test/legal-gates.test.js.
 - test/price-ladder.test.js keeps the plans, the revenue strategy, the homepage, the "Unlock with" labels and the credits on one ladder. Tests changed for the gates: api, batch6, wealth, stripe-hardening, stripesetup.
 - Page gate: site/home, site/yi, app/funding, app/admin-money, app/admin-readme and app/admin-agents re-measured after review. The only differences were the new prices and disclosures moved down by the added card and section.
@@ -471,9 +690,9 @@ Free users see the required plan beside gated brokerage choices, scanner saves a
 ## 2026-11-25: Leaving Render (what was done)
 
 - **DNS**: issue #55 gives the exact record (A `app` → 138.2.233.183, DNS only) and says to remove the old CNAME to onrender.com. `dns-cutover.yml` checks every 10 minutes and closes the issue when https://app.brightolio.com/healthz answers from the Oracle server (`host: oracle`, no Render header). /healthz now names the host.
-- **Removed from the app**: the Render API key sync (src/site.js) and its Admin routes (push, pull, deploy); the Render plans and the "render" upgrade kind (src/upgrades.js) with their Admin tab; the "Keys sync with Render" setup check; RENDER_API_KEY and RENDER_SERVICE_ID from the key catalogue, the setup tasks, the key store and the settings groups; every RENDER_EXTERNAL_URL / RENDER_EXTERNAL_HOSTNAME / RENDER_GIT_COMMIT fallback; the forwarder import at the top of server.js; Render wording in Admin → Hosting, the edge setup, the readme generators, the Yiddish strings and the docs.
+- **Removed from the app**: the Render API key sync (src/admin/site.js) and its Admin routes (push, pull, deploy); the Render plans and the "render" upgrade kind (src/billing/upgrades.js) with their Admin tab; the "Keys sync with Render" setup check; RENDER_API_KEY and RENDER_SERVICE_ID from the key catalogue, the setup tasks, the key store and the settings groups; every RENDER_EXTERNAL_URL / RENDER_EXTERNAL_HOSTNAME / RENDER_GIT_COMMIT fallback; the forwarder import at the top of server.js; Render wording in Admin → Hosting, the edge setup, the readme generators, the Yiddish strings and the docs.
 - **Build info**: the commit is built into the image (`GIT_COMMIT`, a docker build argument passed by deploy/vm/update.sh), which also deletes the old RENDER_GIT_COMMIT line from the server .env.
-- **PUBLIC_URL** is required in production: without it (or with a non-https or path value) the app stops at start with the reason (src/origin.js missingPublicUrl).
+- **PUBLIC_URL** is required in production: without it (or with a non-https or path value) the app stops at start with the reason (src/core/origin.js missingPublicUrl).
 - **Jobs**: no "render" host. thisHost() is HOST_ID ("local" in development, "unknown" in production without it). In production a server without HOST_ID never runs jobs; with nothing configured in Admin → Hosting only the Oracle server (HOST_ID=oracle) does; otherwise only the configured active server.
 - **A hosted server without a lasting disk** is now `REQUIRE_HOSTED_DB=1`, not the presence of a RENDER variable.
 - **Workflows**: render-redirect.yml deleted; android, pages and post-deploy use https://app.brightolio.com unless APP_URL is a brightolio.com address; the Render comments in deploy, scheduler, security and oracle are gone; the temporary render-diagnose step was removed after its findings were written down.
@@ -493,7 +712,7 @@ From the read-only ops step `render-diagnose` (run 45644272391) and a search of 
 - **GitHub:** the secret RENDER_DEPLOY_HOOK_URL is set (RENDER_DEPLOY_HOOK, RENDER_API_KEY and RENDER_SERVICE_ID are not). The repository variable APP_URL is https://quantpocket.onrender.com.
 - **The VM:** .env holds RENDER_GIT_COMMIT, which deploy/vm/update.sh writes on every deploy as the running commit. No other RENDER_* setting. PUBLIC_URL is https://app.brightolio.com; APP_DOMAIN and PUBLIC_ORIGINS were set by the last step.
 - **What Render still provides:** only the forwarder for the main address (src/render-redirect.js, started by render.yaml). It has no database, no disk and runs no jobs. Settings, jobs, webhooks and files have nothing left on Render to move: the app's settings are on the VM, jobs run on the VM, and webhooks are registered to app.brightolio.com (the brief's list of outside settings is in MIGRATION_ORACLE.md).
-- **In the repository:** render.yaml, src/render-redirect.js, .github/workflows/render-redirect.yml; the Render API key sync in src/site.js (renderEnabled, renderEnv, renderPut, renderDeploy, renderService, renderSetPlan) and its ENV_GROUPS/HOST_ONLY entries; RENDER_PLANS and the "render" upgrade kind in src/upgrades.js and its Admin tab; "render" in src/hosting.js (the host kind, thisHost and isActiveHost); RENDER_EXTERNAL_URL, RENDER_EXTERNAL_HOSTNAME and RENDER_GIT_COMMIT fallbacks in server.js, src/origin.js, src/smssignup.js, src/admin-site.js, src/routingcheck.js and src/server-admin.js; RENDER_API_KEY in src/keys-catalog.js, src/setup-tasks.js and src/keystore.js; the "Keys sync with Render" setup check in server.js; src/readme-auto.js and src/readme-overview.js; public/pages/admin-ops.js and public/pages/owner.js; the onrender.com fallbacks in android.yml, pages.yml and post-deploy.yml; deploy/vm/update.sh; scripts/clean-check.mjs; tests; docs.
+- **In the repository:** render.yaml, src/render-redirect.js, .github/workflows/render-redirect.yml; the Render API key sync in src/admin/site.js (renderEnabled, renderEnv, renderPut, renderDeploy, renderService, renderSetPlan) and its ENV_GROUPS/HOST_ONLY entries; RENDER_PLANS and the "render" upgrade kind in src/billing/upgrades.js and its Admin tab; "render" in src/admin/hosting.js (the host kind, thisHost and isActiveHost); RENDER_EXTERNAL_URL, RENDER_EXTERNAL_HOSTNAME and RENDER_GIT_COMMIT fallbacks in server.js, src/core/origin.js, src/messaging/smssignup.js, src/admin/admin-site.js, src/trading/routingcheck.js and src/admin/server-admin.js; RENDER_API_KEY in src/core/keys-catalog.js, src/admin/setup-tasks.js and src/core/keystore.js; the "Keys sync with Render" setup check in server.js; src/admin/readme-auto.js and src/admin/readme-overview.js; public/pages/admin-ops.js and public/pages/owner.js; the onrender.com fallbacks in android.yml, pages.yml and post-deploy.yml; deploy/vm/update.sh; scripts/clean-check.mjs; tests; docs.
 
 Decisions:
 - The DNS record is changed by hand (issue #55 gives the exact record: A app → 138.2.233.183, DNS only, and remove the old CNAME to onrender.com). The workflow dns-cutover.yml checks every 10 minutes and closes the issue when https://app.brightolio.com/healthz answers from the Oracle server (host "oracle", no Render header).
@@ -506,7 +725,7 @@ Decisions:
 
 - **Why visitors ended on sslip**: Render's forwarder (src/render-redirect.js) passed the main address on to the Oracle server only while its trust check was on. While it was off (at start, after a slow or failed check), every main-address request got a 301 to REDIRECT_FALLBACK, the server's sslip address. Fixed: a visitor now gets a "taking longer than usual" page that tries again, the check runs again within a minute, and the server address is only a server-to-server target.
 - **Caddy**: the site file is generated by one function (`caddy_site`, the same in setup.sh and migrate.sh): APP_DOMAIN is the site; the server's sslip name and its bare IP redirect GET/HEAD to it, except health, readiness, metrics, /internal, webhooks, sign-in returns, the load test (its header) and forwarded requests (the edge secret). The ops step `caddy-site` writes it and checks it with Caddy before loading it.
-- **The app**: the one-address redirect exempts webhook and sign-in paths; a warning on Admin → Hosting when the main address does not reach the server (src/main-address.js).
+- **The app**: the one-address redirect exempts webhook and sign-in paths; a warning on Admin → Hosting when the main address does not reach the server (src/admin/main-address.js).
 - **Settings**: setup.sh writes APP_DOMAIN, PUBLIC_URL and PUBLIC_ORIGINS (the app domain and the GitHub Pages origin). The live server: PUBLIC_URL was already https://app.brightolio.com; PUBLIC_ORIGINS was https://aryebleich.github.io only.
 - **Workflows**: deploy.yml and scheduler.yml call the server directly (commit checks, internal calls) through a variable named DIRECT, not APP_URL; the visitors' address is app.brightolio.com.
 - **Not changed, on purpose**: REDIRECT_FALLBACK stays the server's own address (server to server; pointing it at the app domain would loop through Render). DNS stays as it is (app.brightolio.com → Cloudflare → Render → Oracle), which works; moving it straight to the server needs a Cloudflare token on the server (CLOUDFLARE_API_TOKEN is not in its settings) and is left for an explicit go-ahead.
@@ -536,7 +755,7 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 ### A2: language at Get started
 - **Get started** (`public/pages/start.js`): the first screen starts with "Choose your language", one large button per language the app has. The browser's language pre-selects one (`detect()` in `public/i18n.js`).
 - **In place, no reload** (`public/i18n.js`): the translator stores each text node's English original, so switching restores it or applies another language at once. Yiddish sets the page to right-to-left immediately.
-- **Saved to the account**: `pref:lang` (`src/settings.js`, validated against the list of languages). The saved choice is applied at sign-in (`public/app.js`).
+- **Saved to the account**: `pref:lang` (`src/core/settings.js`, validated against the list of languages). The saved choice is applied at sign-in (`public/app.js`).
 - **Plain-words English** (`en-plain`): offered, switches direction only; its wording is not written yet (see DECISIONS, A-2.5).
 - **Not done**: a chooser on the sign-up page.
 - **Tests**: `test/language.test.js` (3 tests: detection, direction and the plain entry, the saved list matches the languages the app has).
@@ -551,7 +770,7 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 - **Not done**: the AI-written public README and the AI rebuild of the overview after each push.
 
 ### A6: ranked setup list
-- **`src/setup-tasks.js`**: ranks each setting into blocker, revenue, quick win or nice-to-have; statuses done, needs attention, not started; "Do it" links; progress.
+- **`src/admin/setup-tasks.js`**: ranks each setting into blocker, revenue, quick win or nice-to-have; statuses done, needs attention, not started; "Do it" links; progress.
 - **`server.js`**: `/admin/setup` also returns `ranked`.
 - **Admin → Setup** (`public/app.js`): progress bar, ranked list, Oracle wording instead of Render.
 - **Tests**: `test/setuptasks.test.js` (6 tests: ranking, statuses, progress, links, no values).
@@ -562,11 +781,11 @@ Decision: the visitor path has to stop going to sslip. The forwarder's 301 for a
 
 ## 2026-11-24: Admin AI chat: the fix (interrupted replies now explain themselves)
 
-- **Reasons, not "interrupted"** (`src/aichat/failure.js`): each failure names the provider and says what to do: "Gemini refused the key (401). Check GEMINI_API_KEY in Admin → Keys.", "ChatGPT (OpenAI) is over its limit right now (429) (rate_limit_exceeded)…", "took too long to answer (timeout after 60 s)", "had a server error (503)", "The connection to Groq closed during the reply…". OpenAI's own short error code is kept (src/llm.js), never the key and never the user's text.
+- **Reasons, not "interrupted"** (`src/aichat/failure.js`): each failure names the provider and says what to do: "Gemini refused the key (401). Check GEMINI_API_KEY in Admin → Keys.", "ChatGPT (OpenAI) is over its limit right now (429) (rate_limit_exceeded)…", "took too long to answer (timeout after 60 s)", "had a server error (503)", "The connection to Groq closed during the reply…". OpenAI's own short error code is kept (src/ai/llm.js), never the key and never the user's text.
 - **Saved with the reply**: a new column `ai_chat_messages.error`; reopening the conversation shows the same reason. The model that failed is shown under the reply.
 - **Auto**: a failing provider is recorded (llm.lastErrors, fed by the chat's streams too) and skipped for a short cool-down (2 min for 429, network and 5xx; 15 min for a refused key). If every provider is cooling down, the best one still answers. When the first model fails before any text, the next one ranked answers, and the reply says "X didn't answer (code); trying the next model" with "Y answered instead".
 - **Long answers**: a comment line (": ping") every 15 s while the reply is written; a reply silent for 60 s is stopped and reported as a timeout. A connection that closes during a reply is saved as an error that says so (a Stop request is still "stopped"). The page reads the reply back from the server when the stream drops.
-- **Never shed**: /api/admin/aichat and /api/admin/ai/* are critical in src/reliability.js. Caddy already sends /api/admin/* to the leader with flush_interval -1 and no timeout.
+- **Never shed**: /api/admin/aichat and /api/admin/ai/* are critical in src/core/reliability.js. Caddy already sends /api/admin/* to the leader with flush_interval -1 and no timeout.
 - **Test the chat**: Admin → AI button runs the diagnosis for each provider with a key (key shape, models check, one tiny chat request) and shows each result in plain words.
 - **Clean-up check fixed**: scripts/clean-check.mjs now follows new URL(…, import.meta.url) and cpu('module') names, and reads deploy/vm scripts. The check had failed on the last push, so the clean-up job was red.
 - **Tests**: test/aichat-errors.test.js (15 tests: each failure text, ping, fallback, health, Auto skipping a failing provider, a saved reason after a failed reply, no key or message text in logs, the chat is never shed, a 401 through the streaming path). test/aichat.test.js: the "closing the stream" test now checks the new error message, and a Stop request still gives "stopped"; test/router.test.js: a rate-limited provider is skipped for two minutes instead of only ranked lower.
@@ -593,7 +812,7 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 ## 2026-11-24: Admin AI, smart and complete
 
 ### Part 1: chat crash fixed, ChatGPT added
-- **`src/llm.js`**: OpenAI provider (`OPENAI_API_KEY`, `OPENAI_MODEL` or the newest chat model the key lists), `max_completion_tokens`, no temperature, one retry on a rejected parameter, clear 401 / quota / rate-limit errors, streaming (`openaiStream`), redaction.
+- **`src/ai/llm.js`**: OpenAI provider (`OPENAI_API_KEY`, `OPENAI_MODEL` or the newest chat model the key lists), `max_completion_tokens`, no temperature, one retry on a rejected parameter, clear 401 / quota / rate-limit errors, streaming (`openaiStream`), redaction.
 - **`src/aichat/engine.js`**: streams OpenAI through `openaiStream`; redacts messages on the compatible-stream path as well.
 - **`src/aichat/config.json`**: `openai` added to the chat models.
 - **`public/pages/aichat.js`**: no-model state keeps the form and disables it with a link to Admin → Keys; missing elements never throw; /status failure shows the real error with Retry.
@@ -614,9 +833,9 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 
 ## 2026-11-24: OpenAI: active provider, key checks, and the webhook receiver
 
-- **Keys** (`src/key-format.js`, `src/keystore.js`): prefix checks on save; a one-time move of a misfiled signing secret; warnings on Keys and AI; `OPENAI_WEBHOOK_SECRET` in the catalogue. `src/llm.js` never sends a whsec_ value as the API key.
+- **Keys** (`src/core/key-format.js`, `src/core/keystore.js`): prefix checks on save; a one-time move of a misfiled signing secret; warnings on Keys and AI; `OPENAI_WEBHOOK_SECRET` in the catalogue. `src/ai/llm.js` never sends a whsec_ value as the API key.
 - **Active provider**: `AI_PROVIDER` in the key store; `/api/admin/ai/active`; Admin → AI card with the selector and a test; "(active)" in the chat menu; the router prefers it where it fits.
-- **Webhook**: `src/openai-webhook.js` (signature, dedup, response and batch handling), `src/openai-jobs.js` (OpenAI calls and background jobs), `POST /api/webhooks/openai`, tables `openai_events` and `openai_jobs`, `/api/admin/ai/status`.
+- **Webhook**: `src/ai/openai-webhook.js` (signature, dedup, response and batch handling), `src/ai/openai-jobs.js` (OpenAI calls and background jobs), `POST /api/webhooks/openai`, tables `openai_events` and `openai_jobs`, `/api/admin/ai/status`.
 - **Chat**: "Run in background" checkbox; background answers finish through the webhook.
 - **Tests**: `test/openai-keys.test.js` (8), `test/openai-webhook.test.js` (6), `test/openai-active.test.js` (5).
 - **Not verified here**: a real OpenAI test event (needs the live site and the dashboard); the live "hello" in the chat (needs the deployed site).
@@ -626,14 +845,14 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 ## 2026-11-24: Seven phases
 
 ### Phase 1: every key on the Oracle server, managed from Admin
-- **Key store** (`src/keystore.js`, table `secrets`):
+- **Key store** (`src/core/keystore.js`, table `secrets`):
   - Each value is AES-256-GCM under `ENCRYPTION_KEY`, with the last 4 characters, who changed it and when, and the last test.
   - `secret(name)` reads Admin first, then the server .env.
   - A change works at once in every worker (it is put on `process.env`, and each worker checks a version every 3 s). No restart or redeploy.
   - Removing a key falls back to the .env value.
   - The older saved settings were moved in once.
 - **Admin → Keys** (rebuilt):
-  - Every key the app knows (`src/keys-catalog.js`, about 90), grouped: AI, brokers, market data, payments, email and SMS, hosting and backups, GitHub, sign-in, other.
+  - Every key the app knows (`src/core/keys-catalog.js`, about 90), grouped: AI, brokers, market data, payments, email and SMS, hosting and backups, GitHub, sign-in, other.
   - For each one: what it's for, required, recommended or optional, where it comes from (Admin, the server .env, or missing), the last 4 characters, when it changed and by whom, the last test, and a link to get one.
   - Actions: add, replace, remove, test (a real read-only call to the provider), and "Copy to .env".
   - Search, and an "only missing" filter.
@@ -915,7 +1134,7 @@ VM was already set up (oracle.yml) but used the same Turso database.
 - Database: a SQLite file on the VM's disk (`DB_FILE`, `PERSISTENT_DISK=1`), WAL, busy_timeout,
   synchronous=NORMAL. The start-up check and `/healthz/full` accept it.
 - `/healthz` runs no query (it reports what the app's statements saw last); `/healthz/full` still checks.
-- Backups (`src/backup.js`): hourly `VACUUM INTO`, integrity-checked, 48 hourly + 30 daily, encrypted
+- Backups (`src/admin/backup.js`): hourly `VACUUM INTO`, integrity-checked, 48 hourly + 30 daily, encrypted
   daily upload to Oracle Object Storage when `OCI_BACKUP_PAR_URL` is set. `deploy/vm/restore.sh`.
 - Copy out of Turso without SQL reads: `scripts/turso-pull.mjs` (embedded replica, `sync()` only),
   `turso db export` as fallback b, overages as c.
@@ -1143,7 +1362,7 @@ Decisions: DECISIONS.md P2-1 to P2-15.
   - With fewer than two ticked, the button is disabled with "Pick at least two holdings".
   - Options and shorts stay in the "Left as they are" note, with no tick box.
   - A sticky footer holds the totals and buttons, and the layout works at 375px.
-- **Server** (src/equalize.js):
+- **Server** (src/trading/equalize.js):
   - `planPositions` takes `exclude`, and `cleanExclude` validates it: only held symbols, at most 500.
   - The money is split only among the included holdings (DECISIONS.md E-1).
   - Preview and run both accept `exclude`. Run rebuilds the plan and ignores any orders sent from the browser.
@@ -1345,7 +1564,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
 - actionlint is not installed in this environment and the browser suites were not run here; npm test passed (585).
 
 ## 2026-11-25: Performance phase 2, the CPU pool in the backtest routes
-- **Basket backtest** (`POST /api/baskets/backtest`): the math moved to src/baskets-math.js (pure: no database or network) and runs in the CPU pool. src/baskets.js loads the prices and hands them over; `select` and `isRebalanceDay` are shared from the new module, so the live rebalancer uses the same code.
+- **Basket backtest** (`POST /api/baskets/backtest`): the math moved to src/trading/baskets-math.js (pure: no database or network) and runs in the CPU pool. src/trading/baskets.js loads the prices and hands them over; `select` and `isRebalanceDay` are shared from the new module, so the live rebalancer uses the same code.
 - **Landing-page demo backtest** (`POST /api/public/backtest`): runs in the pool (`cpu-tasks.demoBacktest`), same answer as before.
 - Already in the pool: `POST /api/backtest` and the optimizer. Left on the request thread on purpose: the AI-bot backtests (one symbol, a single pass, a few milliseconds), the AI-fund backtest (cached 12 hours) and the playbook and pairs backtests, which read the database while they run.
 - Tests: test/cpu-routes.test.js (pool answer equals inline answer; a database module is refused). test/no-render.test.js no longer uses an sslip address (the one-address test caught it).
@@ -1356,7 +1575,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
   - p50 71 ms, p95 1.2 s;
   - the server's CPU stayed idle.
 - **What was slow:** calls to outside providers that had no cache. The desk quote called the provider on every request; movers, most actives and news went to Alpaca on every call. Details are in PERFORMANCE.md (new).
-- **Fix:** src/shared-cache.js:
+- **Fix:** src/core/shared-cache.js:
   - for data that is the same for everyone, one provider call at a time per key;
   - movers, most actives and the latest news are kept 60 s, then the last answer is served for 10 more minutes while one refresh runs;
   - the desk quote is shared per symbol for 1 s;
@@ -1405,7 +1624,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
   - ai/status.json is generated from it by scripts/ai-status.mjs (`npm run ai:status`; it also sorts the queue), with the AI status workflow as a safety net.
   - test/ai-status.test.js keeps keys, tokens, emails, IP addresses and the server's own address out of the board, the JSON, AGENTS.md and the prompts, and checks that the JSON is up to date.
 - **Paste-in prompts**: ai/prompts/chatgpt.md, grok.md and claude-web.md. Each reads the raw board, status and rules; works in the loop when it can push; and without push access ends with a patch and a hand-off block in the board's format.
-- **Grok (xAI) as a provider** in src/llm.js, the router catalog, Keys and the AI team priors. It is off until its cap is raised.
+- **Grok (xAI) as a provider** in src/ai/llm.js, the router catalog, Keys and the AI team priors. It is off until its cap is raised.
 - **Admin → AI team → Work status**:
   - the three assistants (task, state, last push, next action), the queue, the owner-only items, recent hand-offs and automatic runs;
   - monthly caps per assistant ($0 by default for per-use billing), Pause or Resume, and Run now (and Run for one row) through GitHub.
@@ -1425,7 +1644,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
 - **Codex through GitHub (ChatGPT plan, no key):**
   - ai-loop.yml takes Codex rows when the variable CODEX_GITHUB=1. It opens a draft task pull request with ai/tasks/<ID>.md and comments `@codex …` (from CODEX_MENTION_TOKEN when set).
   - On Claude's pull requests it asks `@codex review`; the new codex-verdict job merges after "Didn't find any major issues", or sends the row back.
-  - The picker (scripts/ai-loop.mjs) prefers it over the per-use API, with no cap. src/ai-loop.js and Admin → Work status show it as not billed per use.
+  - The picker (scripts/ai-loop.mjs) prefers it over the per-use API, with no cap. src/ai/ai-loop.js and Admin → Work status show it as not billed per use.
 - **Grok, and any web chat, through the AI hand-off inbox:**
   - the issue form .github/ISSUE_TEMPLATE/ai-handoff.yml;
   - the workflow ai-inbox.yml (only the owner's issues) runs scripts/ai-inbox.mjs, which checks the task, the hand-off format, no patch and nothing private, then commits the note to docs/research/ and the hand-off to the board, and closes the issue.
@@ -1434,7 +1653,7 @@ Automatic (above). By hand: redeploy the previous tag: `curl -X POST "<deploy ho
 
 ## 2026-11-26: Two-factor sign-in policy, off by default (Claude, SEC-01)
 - **Admin → Security** (new tab under Owner: technical): "Require two-factor sign-in", with the scope (admins, live-trading accounts, everyone) and a grace period. The page shows how many admins have two-factor or a passkey, and the history of changes (who, when).
-- **src/mfa-policy.js:**
+- **src/core/mfa-policy.js:**
   - the policy and each member's status (none, grace, set-up required);
   - the API gate (403 `mfaSetupRequired` after the grace; the sign-in, set-up and sign-out routes stay open);
   - the admin lock-out check;

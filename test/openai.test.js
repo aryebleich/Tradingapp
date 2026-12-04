@@ -40,7 +40,7 @@ before(async () => {
 after(() => { srv?.close(); delete process.env.OPENAI_API_KEY; delete process.env.OPENAI_BASE_URL; });
 
 test('OpenAI is a provider when its key is set, and is listed for the chat', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   assert.equal(L.provider()?.id, 'openai');
   assert.ok(L.providers().some(p => p.id === 'openai' && p.name === 'ChatGPT (OpenAI)'));
   const cfg = JSON.parse((await import('node:fs')).readFileSync(new URL('../src/aichat/config.json', import.meta.url), 'utf8'));
@@ -48,13 +48,13 @@ test('OpenAI is a provider when its key is set, and is listed for the chat', asy
 });
 
 test('the newest chat model is picked from the list, and dated, image and embedding models are skipped', async () => {
-  const { pickOpenAIModel } = await import('../src/llm.js');
+  const { pickOpenAIModel } = await import('../src/ai/llm.js');
   assert.equal(pickOpenAIModel(['text-embedding-3-large', 'gpt-4o', 'gpt-5.1', 'gpt-5.1-2025-11-13', 'gpt-image-1', 'whisper-1', 'o3']), 'gpt-5.1');
   assert.equal(pickOpenAIModel(['dall-e-3', 'tts-1']), null);
 });
 
 test('a bad key gives a clear 401 message that names the setting, not the key', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   script.push({ status: 401, json: { error: { message: 'Incorrect API key provided: sk-test-openai-key-1234567890' } } });
   seen = [];
   await assert.rejects(() => L.textWith('openai', { system: 's', user: 'u' }), e => {
@@ -67,7 +67,7 @@ test('a bad key gives a clear 401 message that names the setting, not the key', 
 });
 
 test('insufficient quota and rate limits give different, clear messages', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   script.push({ status: 429, json: { error: { code: 'insufficient_quota', message: 'You exceeded your current quota' } } });
   await assert.rejects(() => L.textWith('openai', { system: 's', user: 'u' }), e => { assert.equal(e.status, 429); assert.match(e.message, /out of credit/); assert.equal(e.quota, true); return true; });
   script.push({ status: 429, json: { error: { code: 'rate_limit_exceeded', message: 'Rate limit reached' } } });
@@ -75,7 +75,7 @@ test('insufficient quota and rate limits give different, clear messages', async 
 });
 
 test('a 400 that names a rejected parameter is retried once without it', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   script.push({ status: 400, json: { error: { message: "Unsupported parameter: 'max_completion_tokens' is not supported with this model." } } });
   seen = [];
   const text = await L.textWith('openai', { system: 's', user: 'u', maxTokens: 50 });
@@ -88,7 +88,7 @@ test('a 400 that names a rejected parameter is retried once without it', async (
 });
 
 test('a 400 that is not about a parameter is not retried', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   script.push({ status: 400, json: { error: { message: 'This model does not exist' } } });
   seen = [];
   await assert.rejects(() => L.textWith('openai', { system: 's', user: 'u' }), e => e.status === 400);
@@ -96,7 +96,7 @@ test('a 400 that is not about a parameter is not retried', async () => {
 });
 
 test('streaming returns the text as it arrives, with usage, through the chat engine', async () => {
-  const { openaiStream, providers } = await import('../src/llm.js');
+  const { openaiStream, providers } = await import('../src/ai/llm.js');
   script.push({ stream: ['Hello', ', ', 'world'] });
   const got = [];
   const p = providers().find(x => x.id === 'openai');
@@ -107,7 +107,7 @@ test('streaming returns the text as it arrives, with usage, through the chat eng
 });
 
 test('secrets in a message are redacted before anything is sent', async () => {
-  const L = await import('../src/llm.js');
+  const L = await import('../src/ai/llm.js');
   script.push({ status: 200, json: { choices: [{ message: { content: '{"ok":true}' } }] } });
   seen = [];
   await L.textWith('openai', { system: 'sys', user: 'my key is sk-abcdefghijklmnopqrstuvwx and mail me at person@example.com' });

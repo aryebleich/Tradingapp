@@ -26,7 +26,7 @@ test('Yiddish is right-to-left; English and plain English are left-to-right; pla
 });
 
 test('the account only accepts languages the app has', async () => {
-  const src = await (await import('node:fs/promises')).readFile(new URL('../src/settings.js', import.meta.url), 'utf8');
+  const src = await (await import('node:fs/promises')).readFile(new URL('../src/core/settings.js', import.meta.url), 'utf8');
   const m = src.match(/const LANG_CODES = (\[[^\]]*\])/);
   assert.ok(m, 'LANG_CODES is defined');
   const codes = JSON.parse(m[1].replace(/'/g, '"'));

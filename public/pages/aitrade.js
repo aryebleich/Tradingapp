@@ -12,6 +12,7 @@ export function registerAiTrade(routes, helpers) { H = helpers; Object.assign(ro
 
 const head = (t, p) => `<div class="pagehead"><div><h1>${t}</h1><p class="mu" style="margin:4px 0 0">${p}</p></div></div>`;
 const NOTE = '<p class="mu small-print">Automated and AI-driven trading can lose money quickly. Past results and backtests do not promise future returns. Brightolio is software, not an investment adviser.</p>';
+const SCOPE_LABEL = { read: 'read', paper: 'practice orders', live: 'real money' };
 const when = t => (t ? new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
 const pc = v => (v == null ? '-' : `<b class="${H.cls(v)}">${v > 0 ? '+' : ''}${(+v).toFixed(2)}%</b>`);
 const planLine = (lim, items) => `<p class="mu small-print">Your plan (${H.esc(lim.label)}): ${items.join(' · ')}. <a href="#/funding">Compare plans</a></p>`;
@@ -37,8 +38,13 @@ async function agenthub(view) {
       <p class="mu small-print">Today: ${d.usage.ordersToday} agent orders, ${H.money(d.usage.spentToday)}. Market ${d.session.open ? 'open' : 'closed'}.</p></form>
     <div class="card"><h2>Connect an agent</h2>
       <p>Create a token, then add Brightolio as an MCP server in your agent. Each token is one connected agent.</p>
-      <div class="row"><input id="tokName" placeholder="Name, e.g. Claude Desktop, ChatGPT, Cursor" style="max-width:300px"><button id="newTok">Create a token</button></div><div class="err"></div><div id="tokOut"></div>
-      <div class="tablewrap"><table><tr><th>Agent</th><th>Ends with</th><th>Last used</th><th></th></tr>${d.tokens.map(t => `<tr><td>${H.esc(t.name)}</td><td data-no-tr>…${H.esc(t.hint || '')}</td><td>${when(t.last_used_at)}</td><td><button class="small ghost" data-revoke="${t.id}">Disconnect</button></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No agents connected yet.</td></tr>'}</table></div>
+      <div class="row"><input id="tokName" placeholder="Name, e.g. Claude Desktop, ChatGPT, Cursor" style="max-width:300px"><button id="newTok">Create a token</button></div>
+      <fieldset id="tokScopes" class="tokscopes"><legend>This agent may</legend>
+        <label class="check"><input type="checkbox" value="read" checked> Read the account, quotes, news and scans</label>
+        <label class="check"><input type="checkbox" value="paper" checked> Place practice orders on the paper account</label>
+        <label class="check"><input type="checkbox" value="live"> Submit real-money orders (still checked against your boundaries and plan, and held for your approval unless you chose automatic)</label></fieldset>
+      <div class="err"></div><div id="tokOut"></div>
+      <div class="tablewrap"><table><tr><th>Agent</th><th>Permissions</th><th>Ends with</th><th>Last used</th><th></th></tr>${d.tokens.map(t => `<tr><td>${H.esc(t.name)}</td><td>${(t.scopes || []).map(s => `<span class="pill${s === 'live' ? ' warn' : ''}">${H.esc(SCOPE_LABEL[s] || s)}</span>`).join(' ') || '<span class="mu">none</span>'}</td><td data-no-tr>…${H.esc(t.hint || '')}</td><td>${when(t.last_used_at)}</td><td><button class="small ghost" data-revoke="${t.id}">Disconnect</button></td></tr>`).join('') || '<tr><td colspan="5" class="mu">No agents connected yet.</td></tr>'}</table></div>
       <details><summary>How to add it to your agent</summary>
         <p><b>Claude Desktop, Cursor, VS Code</b> (settings file):</p><pre class="code" data-no-tr>${H.esc(JSON.stringify({ mcpServers: { brightolio: { type: 'http', url: origin + '/mcp', headers: { Authorization: 'Bearer YOUR_TOKEN' } } } }, null, 2))}</pre>
         <p><b>ChatGPT, Codex and other agents</b>: add a custom MCP connector with the address <code data-no-tr>${H.esc(origin)}/mcp</code> and the header <code data-no-tr>Authorization: Bearer YOUR_TOKEN</code>.</p>
@@ -56,7 +62,8 @@ async function agenthub(view) {
     setTimeout(H.render, 600); return 'Saved';
   });
   H.act(H.$('#newTok', view), async () => {
-    const r = await H.api('/tokens', { body: { name: H.$('#tokName', view).value } });
+    const scopes = H.$$('#tokScopes input:checked', view).map(i => i.value);
+    const r = await H.api('/tokens', { body: { name: H.$('#tokName', view).value, scopes } });
     H.$('#tokOut', view).innerHTML = `<p class="banner">Copy it now; it is shown only once: <code data-no-tr>${H.esc(r.token)}</code></p>`; return '';
   });
   H.$$('[data-revoke]', view).forEach(b => H.act(b, async () => { await H.api('/tokens/' + b.dataset.revoke, { method: 'DELETE' }); H.render(); }));

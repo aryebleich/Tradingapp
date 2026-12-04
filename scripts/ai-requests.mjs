@@ -3,7 +3,7 @@
 // Run by .github/workflows/ai-requests.yml:  APP_URL=… CRON_SECRET=… node scripts/ai-requests.mjs sync
 // The secret is only sent in the Authorization header; nothing here prints it.
 import fs from 'node:fs';
-import { mergeFile, parseFile, HEADER } from '../src/ai-requests-file.js';
+import { mergeFile, parseFile, HEADER } from '../src/ai/ai-requests-file.js';
 
 const FILE = 'ai/requests.md';
 export async function sync({ base, secret, fetchFn = fetch, file = FILE } = {}) {

@@ -9,9 +9,9 @@ import { startMock } from './mock-alpaca.js';
 const mock = await startMock(); mock.autoFill = true;
 Object.assign(process.env, { ALPACA_TRADING_URL: mock.url, ALPACA_LIVE_URL: mock.liveUrl, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url });
 const { app } = await import('../server.js');
-const { one, all, run } = await import('../src/db.js');
-const { sha256 } = await import('../src/crypto.js');
-const { scopeFor } = await import('../src/apiv1.js');
+const { one, all, run } = await import('../src/core/db.js');
+const { sha256 } = await import('../src/core/crypto.js');
+const { scopeFor } = await import('../src/core/apiv1.js');
 
 let server, base;
 const client = () => {
@@ -94,7 +94,7 @@ test('OpenAPI spec and docs page are published', async () => {
 });
 
 test('account types: business types with entity name, only where the broker supports them', async () => {
-  const R = await import('../src/retirement.js');
+  const R = await import('../src/wealth/retirement.js');
   assert.ok(R.supportFor('paper').types.includes('business_llc'));
   assert.ok(!R.supportFor('alpaca').types.includes('business_llc'));
   assert.ok(R.supportFor('alpaca').types.includes('roth_ira'), 'IRA labels are kept');

@@ -306,7 +306,7 @@ def index(lang='en'):
     <a class="eyebrow" href="#reality"><span>{T('New')}</span> {T('Reality Check tells you when a strategy stops working')} &rarr;</a>
     <h1>{T('Trade every day. <span>Invest for a lifetime.</span>')}</h1>
     <p class="lead">{T('One platform for both. Trade stocks, options, futures and crypto with a professional order desk, and build long-term wealth with index plans, funds, bonds, savings and private markets, all on your own brokerage account.')}</p>
-    <div class="cta">{gbtn()}{ghbtn()}<a class="btn outline lg" data-app="#/register" href="app">{T('Start free with email')}</a></div>
+    <div class="cta">{gbtn()}{ghbtn()}<a class="btn outline lg fx-beam fx-on" data-app="#/register" href="app">{T('Start free with email')}</a></div>
     <ul class="ticks"><li>{T('Set up in 3 minutes')}</li><li>{T('$100,000 paper account')}</li><li>{T('No card needed')}</li></ul>
     <p class="demolink"><a href="#start">{T('New to investing? Start here')} &darr;</a> · <a href="#demo">{T('Try the live demo, no sign-up')} &darr;</a></p>
     <p class="applink"><a class="btn outline" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightfolio.apk" rel="noopener">{ic('phone', 18)} {T('Download the Android app')}</a></p>
