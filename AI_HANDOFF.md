@@ -158,6 +158,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-06 | Market data licenses before paying customers see licensed data (registry flag `licensed`, LEGAL_REVIEW.md L-MP): real-time consolidated quotes, Level II, OPRA options, options-flow and dark-pool vendor data, live transcripts and estimates. Until then only free and allowed sources are shown, labelled delayed. |
 | OWN-07 | Prices: enter each plan and credit price, its currency and the date it takes effect in Admin → Prices (no AI sets prices), then switch Stripe to live in Admin when ready. Until then the plans page shows no price for a plan without one, and Stripe stays in test mode. |
 | OWN-08 | GitHub → Settings → Actions → General → Workflow permissions: choose "Read and write permissions" and tick "Allow GitHub Actions to create and approve pull requests". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request). |
+| OWN-09 | Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form. |
 
 ## Scheduled runs
 

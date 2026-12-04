@@ -901,6 +901,10 @@
     {
       "id": "OWN-08",
       "task": "GitHub → Settings → Actions → General → Workflow permissions: choose \"Read and write permissions\" and tick \"Allow GitHub Actions to create and approve pull requests\". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request)."
+    },
+    {
+      "id": "OWN-09",
+      "task": "Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form."
     }
   ],
   "handoffs": [
