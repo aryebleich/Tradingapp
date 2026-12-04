@@ -7,8 +7,8 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-04 01:19",
-      "lastSha": "689a91d",
+      "updated": "2026-12-04 01:25",
+      "lastSha": "f2e832c",
       "next": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live",
       "reset": null
     },
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-04 01:19",
+        "updated": "2026-12-04 01:25",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-04 01:25 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "f2e832c",
+      "changed": "Side panel back to the plain list (owner request); Trade page: Max in the shares box, 25/50/75%, trade tools row",
+      "checks": "npm test 773 pass; clean check; page gate trade/dashboard/orders (new chips re-baselined); mock-Alpaca browser check",
+      "blockers": "none",
+      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
+    },
+    {
       "at": "2026-12-04 01:19 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-03 17:52 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "71e76fc",
-      "changed": "Step 1 of the owner's UX brief: one design system (src/core/design-tokens.js → theme.css, site.css; npm run tokens; test/design-tokens.test.js), one blue-teal brand, paper/live colours, DESIGN_SYSTEM.md; the home page on it (no duplicate top bar, filled primary CTA, 'Sample data' demo, full-width stat tiles, 44px phone tap targets) (taken over from Codex)",
-      "checks": "npm test 758/758, clean check, page gate (axe 0 new; disclosures only moved), baseline re-written",
-      "blockers": "none",
-      "next_action": "Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm)."
     }
   ]
 }
