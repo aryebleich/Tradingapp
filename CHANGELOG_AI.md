@@ -4,6 +4,27 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · HOTKEY-01 (trading hotkeys, registry T-16)
+
+- Taken over from Codex: the row was suggested for Codex, but Codex can't run until OWN-08 is done.
+- New public/pages/hotkeys.js, with settings on the Active trading desk (#/active):
+  - **Buy** and **Sell**: a market order for the set number of shares of the stock on screen, from the address or the ticket;
+  - **Cancel all open orders**: asks first;
+  - **Close all positions**: uses the header's typed CLOSE confirmation.
+- Defaults are Shift+B, Shift+S, Shift+X and Shift+F, and any key can be changed: Shift or Alt with a letter or number, or F1–F4 and F6–F10. Ctrl/Cmd, plain letters and keys already in use are refused.
+- Safety:
+  - **off by default**, and stored per device;
+  - never fires while typing or while a dialog is open;
+  - on practice money, Buy and Sell send at once;
+  - on real money, hotkeys need their own switch, then always open the review ("Place order"), and the server's step-up check still applies.
+- While hotkeys are on, both tickets show the keys ("Hotkeys on: Shift+B buy 2 · …").
+- Fixed a wrong claim: the Trade tools card described the Active desk as "Hotkeys, ladder and one-click orders". There is no ladder, so it now reads "Your trading day, positions and hotkeys".
+- Checks:
+  - npm test (787), the clean check, test/hotkeys.test.js (8);
+  - a browser check: Ctrl+B refused, a duplicate key refused, Alt+B saved, the hint on Trade, Alt+B bought 2 MSFT with a fill toast, Shift+S in the quantity box sent nothing, Shift+X and Shift+F opened their confirmations, no sideways scroll at 390;
+  - the page gate: the new card and the corrected text, re-baselined.
+- Security review: client-only; no new route; real-money orders still pass the server's step-up guard. Values in the hint and the toasts are escaped.
+
 ## 2026-12-04 · Claude · UX-02 (live-UI effects: beam, flash, ticker tape, count-up, skeletons, sparklines, live dot, toasts, command bar)
 
 - New public/fx.js. Its styles are at the end of public/theme.css, and the landing page's beam is in site.css. It matches the existing vanilla-JS modules and the theme tokens.

@@ -119,7 +119,7 @@ export function toolsStrip(symbol) {
 // The trade tools, one tap from the Trade page (the same pages as the menu's Trade tools group).
 export function toolsCard(symbol) {
   const s = encodeURIComponent(symbol || 'SPY');
-  const T = [['#/active', 'Active trading desk', 'Hotkeys, ladder and one-click orders'], [`#/chart?symbol=${s}`, `Chart ${esc(symbol || 'SPY')}`, 'Candles, indicators and drawing'],
+  const T = [['#/active', 'Active trading desk', 'Your trading day, positions and hotkeys'], [`#/chart?symbol=${s}`, `Chart ${esc(symbol || 'SPY')}`, 'Candles, indicators and drawing'],
     [`#/options?symbol=${s}`, 'Options', 'Chains, Greeks and spreads'], ['#/short', 'Short selling', 'Borrow, fees and the risks'],
     ['#/tradetools', 'Planning tools', 'Position size, risk/reward, break-even'], ['#/schedule', 'Scheduled trades', 'At a time, at the open, before the close'],
     ['#/signals', 'Alerts to trades', 'A price or signal places the order']];

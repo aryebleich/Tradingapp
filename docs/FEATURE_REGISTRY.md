@@ -16,7 +16,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 8 | 9 | 2 |
+| 1. Professional trading terminal | 9 | 8 | 2 |
 | 2. Brightolio AI | 13 | 6 | 0 |
 | 3. Advanced market scanners | 6 | 11 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **132** | **115** | **49** |
+| **All** | **133** | **114** | **49** |
 
 ### The 20 biggest gaps
 
@@ -47,22 +47,22 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 2 | I-03 | Congressional stock trading tracker | missing | 4/2 |
 | 3 | F-08 | Discounted cash flow models | missing | 4/2 |
 | 4 | T-05 | Multiple synchronized charts | partial | 4/2 |
-| 5 | T-16 | Trading hotkeys | partial | 4/2 |
-| 6 | S-04 | Unusual volume scanner | partial | 4/2 |
-| 7 | S-05 | Breakout scanner | partial | 4/2 |
-| 8 | S-13 | Dividend scanner | partial | 4/2 |
-| 9 | S-19 | Financial market heatmaps | partial | 4/2 |
-| 10 | I-05 | SEC filings monitor | partial | 4/2 |
-| 11 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 12 | N-03 | Economic calendars | partial | 4/2 |
-| 13 | F-02 | Balance sheets | partial | 4/2 |
-| 14 | F-03 | Income statements | partial | 4/2 |
-| 15 | F-04 | Cash flow statements | partial | 4/2 |
-| 16 | F-07 | Valuation calculators | partial | 4/2 |
-| 17 | F-10 | Company financial health scores | partial | 4/2 |
-| 18 | AC-08 | AI financial tutor | partial | 4/2 |
-| 19 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 20 | AP-02 | iPhone application | partial | 4/2 |
+| 5 | S-04 | Unusual volume scanner | partial | 4/2 |
+| 6 | S-05 | Breakout scanner | partial | 4/2 |
+| 7 | S-13 | Dividend scanner | partial | 4/2 |
+| 8 | S-19 | Financial market heatmaps | partial | 4/2 |
+| 9 | I-05 | SEC filings monitor | partial | 4/2 |
+| 10 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 11 | N-03 | Economic calendars | partial | 4/2 |
+| 12 | F-02 | Balance sheets | partial | 4/2 |
+| 13 | F-03 | Income statements | partial | 4/2 |
+| 14 | F-04 | Cash flow statements | partial | 4/2 |
+| 15 | F-07 | Valuation calculators | partial | 4/2 |
+| 16 | F-10 | Company financial health scores | partial | 4/2 |
+| 17 | AC-08 | AI financial tutor | partial | 4/2 |
+| 18 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 19 | AP-02 | iPhone application | partial | 4/2 |
+| 20 | AP-03 | Windows application | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -84,7 +84,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | T-13 | Extended-hours trading | partial | src/alpaca/trading.js (extended_hours), src/trading/active.js | Extended hours on every broker that offers it, and in the paper simulator | Terminal | Free | — | 3/2 |
 | T-14 | Multi-broker order execution | done | src/ext/brokers.js, src/trading/brokers.js, #/brokers | — | Terminal | Free | — | 5/4 |
 | T-15 | Customizable trading workspaces | done | public/app.js workspace, #/workspace | Saved to the account (today partly per device) | Terminal | Pro | — | 3/2 |
-| T-16 | Trading hotkeys | partial | public/pages/commands.js, public/pages/search.js: the Ctrl+K command bar ("buy 10 AAPL", "sell $500 TSLA", "sell all NVDA" open the ticket filled in; chart, options, news, theme; arrow keys) | Configurable keys for buy, sell, cancel all, flatten; paper first, step-up for live | Terminal | Elite | — | 4/2 |
+| T-16 | Trading hotkeys | done | public/pages/hotkeys.js (Buy, Sell, Cancel all, Close all; set up on #/active, off by default, practice money first, real money only with its own switch and always through the review and the server step-up), public/pages/commands.js and public/pages/search.js (the Ctrl+K command bar) | A price ladder (DOM) with click-to-trade | Terminal | Elite | — | 4/2 |
 | T-17 | Market replay | missing | — | Replay a past session bar by bar on the chart with paper orders | Terminal | Elite | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
@@ -640,6 +640,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | clock.js | N-03 |
 | combined.js | P-01 |
 | commands.js | T-16 |
+| hotkeys.js | T-16 |
 | comms.js | SEC-18 |
 | extras.js | J-06 |
 | giving-admin.js | GIVE-01 |

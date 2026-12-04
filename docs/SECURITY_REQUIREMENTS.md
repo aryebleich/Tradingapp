@@ -29,6 +29,8 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
   - paper is the default;
   - real-money orders need step-up confirmation;
   - risk limits and the kill switch apply to every order, manual or automatic.
+  - trading hotkeys (public/pages/hotkeys.js, HOTKEY-01) are off by default and never fire while the user types or while a dialog is open. On real money they need their own switch, and then every order goes through the review dialog and the server's step-up guard on /orders. Cancel all asks first; Close all uses the header's typed CLOSE confirmation, plus the password for real money. Keys exclude Ctrl/Cmd and plain letters.
+  - toasts and other client effects (public/fx.js) escape every value they show and only link to the app's own pages.
 - Owner switches: the legal gates (LEGAL_REVIEW.md L-MP1 to L-MP4) stay off until the owner signs off. Turning one on asks for the owner's password and is recorded in the audit log.
 - Secrets:
   - never printed, logged or committed;

@@ -6,6 +6,7 @@ import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import * as FX from '../fx.js';
+import { hintHtml as hotkeyHint } from './hotkeys.js';
 import { tradingSession } from '../market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule, closeLater } from './when.js';
 import { profileCard } from './profile.js';
@@ -603,6 +604,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         ${kind === 'stock' ? whenHtml({ locked: !H.paid() ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
         ${st.side === 'buy' && kind === 'stock' ? '<div id="tkCard" class="qcard"></div>' : ''}
         <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button><div class="err" id="tkErr"></div>
+        ${hotkeyHint()}
         ${OD.toolsStrip(symbol)}
       </form>`;
     const f = H.$('#tk', box);

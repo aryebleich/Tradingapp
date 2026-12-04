@@ -1717,3 +1717,7 @@ html[dir="rtl"] .fx-toasts { right: auto; left: 16px; }
   .fx-tview { overflow-x: auto; }
   .fx-toast { transition: none; }
 }
+/* Trading hotkeys (public/pages/hotkeys.js): the hint on the tickets. */
+.hk-hint { margin: 8px 0 0; }
+.hk-hint kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--bd); border-bottom-width: 2px; border-radius: var(--r-xs, 4px); background: var(--bg2); font: 600 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hk .hk-key { cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

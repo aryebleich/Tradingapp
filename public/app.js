@@ -21,6 +21,7 @@ import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
 import * as CMD from './pages/commands.js';
 import * as FX from './fx.js';
+import * as HK from './pages/hotkeys.js';
 import { attachGlossary } from './pages/glossary.js';
 import { startI18n, setLang as setLangHere, LANGS, current as currentLang } from './i18n.js';
 // A language choice: switches the page at once, and is saved to the account when signed in.
@@ -1776,6 +1777,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="
       <div id="qCard" class="qcard"></div>
       <button id="qPlace">Review order</button> <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>
       ${a.live ? '<p class="warn">This sends a real order with real money.</p>' : ''}
+      ${HK.hintHtml()}
       ${tools ? OD.toolsStrip(symbol) : ''}
     </form>`;
 // The quick ticket: order types, the desk strip, a guide to the chosen type, costs, what the
@@ -2769,6 +2771,7 @@ function addGear(view, route) {
 }; }
 startBell(shared);
 FX.watchAlerts(api, { enabled: () => !!ME && !PREFETCH });
+if (!PREFETCH) HK.startHotkeys(shared); // trading hotkeys, off until turned on (#/active)
 // SMS and voice drawer (only for users who were given a number): the server is asked once per sign-in and
 // nothing is downloaded unless it says yes. Signing out removes the drawer and this browser's copy of the texts.
 const commsBoot = () => {
