@@ -4,6 +4,26 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · UX-02 (live-UI effects: beam, flash, ticker tape, count-up, skeletons, sparklines, live dot, toasts, command bar)
+
+- New public/fx.js. Its styles are at the end of public/theme.css, and the landing page's beam is in site.css. It matches the existing vanilla-JS modules and the theme tokens.
+- **Beam**, a turning conic-gradient border masked to the edge, with a blurred copy for the glow. It uses one accent colour, never green or red, and appears on:
+  - the AI assistant input: faster and brighter while the AI answers (#/ai and Admin → AI team);
+  - both order tickets: while focused, and while a valid order is ready;
+  - the "Place order" button in both review dialogs: the big, always-on beam;
+  - the landing page's main call to action only.
+- **Price flash**: green when a price rises, red when it falls, fading in 0.6 s, only on a real change. Before, an unchanged price flashed green. Calm mode is now off unless chosen (DECISIONS.md).
+- **Ticker tape** at the top of both Trade pages: index funds, large companies and BTC, plus your holdings on the practice page. It loops seamlessly, pauses on hover or focus, and has a **live dot** that pulses while the stream is connected and turns amber, without pulsing, when it is not.
+- **Count-up**: Home's portfolio value, P&L and today's change count to the new value in under 0.5 s.
+- **Skeletons**: shimmering placeholders in the watchlist cells and over the Trade chart while they load.
+- **Sparklines**: 30 days of daily closes in each watchlist row.
+- **Toasts**, top right, closing after 4 s (kept open while hovered): order filled, sent or rejected from any ticket, and triggered price alerts. When an alert fires, its watchlist row is outlined and the outline fades.
+- **Command bar**: Ctrl+K and Cmd+K already handled "buy 10 AAPL" and tickers. It now also understands "go to portfolio", "open orders" and "show me news". Escape closes it.
+- Checks:
+  - npm test, the clean check and test/fx.test.js;
+  - a browser check against the mock brokerage: tape with 12 symbols, live dot on, the ticket glowing when ready, the Place order beam, the fill toast gone after 4.5 s, 3 sparklines, no page errors;
+  - the page gate: the tape's new prices were re-baselined. It also caught a 2 px sideways scroll on phones, fixed by drawing the beam on the element's own edge.
+
 ## 2026-12-04 · Claude · UX-02 (Trade page: Max and the trade tools; side panel back to normal)
 
 - The owner asked for the side panel as it was, and for the new trade features on the Trade page itself (#/trade). The side panel is the plain list again: the sections from 689a91d are gone.

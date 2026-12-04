@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 295 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 7 | 9 | 2 |
+| 1. Professional trading terminal | 8 | 9 | 2 |
 | 2. Brightolio AI | 13 | 6 | 0 |
 | 3. Advanced market scanners | 6 | 11 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 295 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **131** | **115** | **49** |
+| **All** | **132** | **115** | **49** |
 
 ### The 20 biggest gaps
 
@@ -87,6 +87,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | T-16 | Trading hotkeys | partial | public/pages/commands.js, public/pages/search.js: the Ctrl+K command bar ("buy 10 AAPL", "sell $500 TSLA", "sell all NVDA" open the ticket filled in; chart, options, news, theme; arrow keys) | Configurable keys for buy, sell, cancel all, flatten; paper first, step-up for live | Terminal | Elite | — | 4/2 |
 | T-17 | Market replay | missing | — | Replay a past session bar by bar on the chart with paper orders | Terminal | Elite | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
+| T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
 
 ## 2. Brightolio AI
 

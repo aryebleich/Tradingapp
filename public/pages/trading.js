@@ -5,6 +5,7 @@ import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
+import * as FX from '../fx.js';
 import { tradingSession } from '../market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule, closeLater } from './when.js';
 import { profileCard } from './profile.js';
@@ -26,15 +27,18 @@ const isCrypto = s => s.includes('/');
 const isOption = s => /^[A-Z]{1,6}\d{6}[CP]\d{8}$/.test(s);
 const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '#');
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : new Date(t).toLocaleDateString(); };
+const SK = '<span class="fx-sk"></span>'; // a shimmering placeholder while a number loads
 const OPEN_STATUSES = ['new', 'accepted', 'pending_new', 'partially_filled', 'held', 'accepted_for_bidding', 'pending_replace', 'calculated'];
 
 // Live quotes over Server-Sent Events; closed automatically when the page changes.
-function live(symbols, onUpdate) {
+// onState(true|false): connected or not (the live dot on the ticker tape).
+function live(symbols, onUpdate, onState = () => {}) {
   const list = [...new Set(symbols)].filter(Boolean).slice(0, 30);
-  if (!list.length || typeof EventSource !== 'function') return;
+  if (!list.length || typeof EventSource !== 'function') return onState(false);
   const es = new EventSource('/api/alpaca/stream?symbols=' + encodeURIComponent(list.join(',')));
-  es.onmessage = e => { try { JSON.parse(e.data).forEach(onUpdate); } catch {} };
-  es.addEventListener('hello', e => { try { if (!JSON.parse(e.data).live) es.close(); } catch {} });
+  es.onmessage = e => { onState(true); try { JSON.parse(e.data).forEach(onUpdate); } catch {} };
+  es.onerror = () => onState(false);
+  es.addEventListener('hello', e => { try { const on = !!JSON.parse(e.data).live; onState(on); if (!on) es.close(); } catch {} });
   H.onLeave(() => es.close());
 }
 // Re-run a drawing function when the window width changes, for as long as the page is open.
@@ -44,7 +48,8 @@ function onResize(fn) {
   addEventListener('resize', h); H.onLeave(() => { removeEventListener('resize', h); clearTimeout(t); });
 }
 function every(ms, fn) { const t = setInterval(() => { if (!document.hidden) fn(); }, ms); H.onLeave(() => clearInterval(t)); }
-function flash(el, up) { if (!el || document.body.classList.contains('calm')) return; el.classList.remove('flash-up', 'flash-dn'); void el.offsetWidth; el.classList.add(up ? 'flash-up' : 'flash-dn'); }
+// Green when the price rose, red when it fell, nothing when it did not change (public/fx.js).
+const flash = (el, next, prev) => FX.flash(el, next, prev);
 
 // Shown instead of an Alpaca trading page when no Alpaca account is connected.
 async function needConnection(view, title) {
@@ -62,7 +67,7 @@ async function needConnection(view, title) {
 function confirmBox(title, html, okText = 'Confirm', danger = false) {
   return new Promise(resolve => {
     const d = document.createElement('dialog');
-    d.innerHTML = `<h2>${H.esc(title)}</h2><div>${html}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button class="${danger ? 'danger' : ''}" value="yes">${H.esc(okText)}</button></div>`;
+    d.innerHTML = `<h2>${H.esc(title)}</h2><div>${html}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button class="${danger ? 'danger' : ''}${/^place/i.test(okText) ? ' fx-beam fx-big fx-on' : ''}" value="yes">${H.esc(okText)}</button></div>`;
     document.body.append(d);
     d.querySelectorAll('button').forEach(b => (b.onclick = () => d.close(b.value)));
     d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };
@@ -400,6 +405,7 @@ async function trade(view, q) {
   const range = q.get('range') || '6M';
   const kind = isOption(symbol) ? 'option' : isCrypto(symbol) ? 'crypto' : 'stock';
   view.innerHTML = `<h1>Trade</h1>
+    ${FX.tapeHtml()}
     <form id="search" class="tsearch" role="search" autocomplete="off"><div class="tsbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>
       <input name="q" placeholder="Search stocks, ETFs and crypto: AAPL, Apple, BTC…" aria-label="Symbol or company" role="combobox" aria-expanded="false" aria-controls="symList" aria-autocomplete="list" spellcheck="false" dir="ltr" autocomplete="off">
       <button type="button" class="ghost tsclear" id="tsClear" aria-label="Clear" hidden>×</button><kbd class="tskey" aria-hidden="true">/</kbd>
@@ -407,7 +413,7 @@ async function trade(view, q) {
   <div class="cols tradegrid">
       <div class="card" id="chartCard"><div class="quote"><h2 style="margin:0">${H.esc(symbol)}</h2><span class="px" id="px">-</span><span id="chg"></span><span class="mu" id="ba"></span><span class="mu" id="assetName"></span></div>
         ${kind === 'option' ? '' : `<div class="chips" id="ranges" style="margin:10px 0">${Object.keys(RANGES).map(r => `<button data-r="${r}" class="${r === range ? 'on' : ''}">${r}</button>`).join('')}</div>
-        <div class="chartbox"><canvas id="candles" style="height:340px"></canvas><div class="tip" id="tip" hidden></div></div>`}
+        <div class="chartbox fx-loading"><canvas id="candles" style="height:340px"></canvas><div class="tip" id="tip" hidden></div></div>`}
       </div>
       <div class="card ticket" id="ticket"></div>
       ${kind === 'stock' ? '<div class="card" id="profileCard"></div>' : ''}
@@ -488,7 +494,7 @@ async function trade(view, q) {
   let last = null;
   const showPx = (p, prev) => {
     const el = H.$('#px', view); if (!el || p == null) return;
-    if (last != null && p !== last) flash(el, p > last);
+    if (last != null) flash(el, p, last);
     last = p; el.textContent = usd(p);
     if (prev) { const c = p - prev; H.$('#chg', view).innerHTML = `<b class="${H.cls(c)}">${c >= 0 ? '+' : ''}${fmt(c)} (${H.pct(c / prev * 100, 2)})</b>`; }
   };
@@ -519,9 +525,9 @@ async function trade(view, q) {
       let bars = b[symbol] || [];
       if (range === '1D' && bars.length) { const lastDay = bars[bars.length - 1].t.slice(0, 10); bars = bars.filter(x => x.t.slice(0, 10) === lastDay); }
       const draw = () => H.$('#candles', view) && drawCandles(H.$('#candles', view), bars, H.$('#tip', view));
-      draw(); onResize(draw);
+      H.$('.chartbox', view)?.classList.remove('fx-loading'); draw(); onResize(draw);
       if (last == null && !livePx && bars.length) showPx(bars[bars.length - 1].c, prevClose);
-    }).catch(e => { const c = H.$('#candles', view); if (c) c.replaceWith(Object.assign(document.createElement('p'), { className: 'err', textContent: e.message })); });
+    }).catch(e => { H.$('.chartbox', view)?.classList.remove('fx-loading'); const c = H.$('#candles', view); if (c) c.replaceWith(Object.assign(document.createElement('p'), { className: 'err', textContent: e.message })); });
     H.$$('#ranges button', view).forEach(b => (b.onclick = () => (location.hash = `#/trade?symbol=${encodeURIComponent(symbol)}&range=${b.dataset.r}`)));
     A('/data/news?limit=8&symbols=' + encodeURIComponent(symbol.replace('/', ''))).then(n => (H.$('#news', view).innerHTML = newsHtml(n))).catch(() => (H.$('#news', view).innerHTML = '<p class="mu">News unavailable.</p>'));
     A('/assets/search?q=' + encodeURIComponent(symbol) + (kind === 'crypto' ? '&class=crypto' : '')).then(r => { const a = r.find(x => x.symbol === symbol); if (a) H.$('#assetName', view).textContent = `${a.name} · ${a.exchange}${a.tradable ? '' : ' · not tradable'}`; }).catch(() => {});
@@ -539,6 +545,8 @@ async function trade(view, q) {
     wireOrderActions(el, loadOrders);
   };
   renderTicket(H.$('#ticket', view), symbol, kind, acct, () => last, q, () => setTimeout(loadOrders, 800));
+  FX.wireTicket(H.$('#ticket', view), FX.orderReady); // glows while in use and when the order is ready
+  FX.wireTape(H.$('.fx-tape', view), { api: H.api, symbols: [...FX.TAPE, symbol].filter(x => !isOption(x)), live: (syms, on, st) => live(syms, on, st) });
   // Phones: a "Trade" button stays on screen until the order form itself is visible.
   const bar = H.$('#tradeBar', view), tk = H.$('#ticket', view);
   if ('IntersectionObserver' in window) {
@@ -753,7 +761,7 @@ async function positions(view) {
   const back = Object.fromEntries(ps.filter(p => p.assetClass !== 'us_option').map(p => [streamSym(p), p.symbol]));
   live(Object.keys(back), u => {
     const cell = H.$(`tr[data-sym="${CSS.escape(back[u.symbol] || u.symbol)}"] [data-px]`, view);
-    if (cell && u.price != null) { const old = +cell.textContent.replace(/,/g, ''); cell.textContent = fmt(u.price); flash(cell, u.price >= old); }
+    if (cell && u.price != null) { const old = +cell.textContent.replace(/,/g, ''); cell.textContent = fmt(u.price); flash(cell, u.price, old); }
   });
   const wire = () => {
     H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
@@ -913,7 +921,7 @@ async function markets(view, q) {
   live([...new Set([...d.indexes, ...d.crypto, ...d.watch].map(r => r.symbol))], u => {
     if (u.price == null) return;
     for (const el of H.$$(`[data-s="${CSS.escape(u.symbol)}"]`, view)) {
-      const px = H.$('[data-px]', el), old = +px.dataset.v; px.textContent = fmt(u.price); px.dataset.v = u.price; px.classList.remove('mu'); if (old) flash(px, u.price >= old);
+      const px = H.$('[data-px]', el), old = +px.dataset.v; px.textContent = fmt(u.price); px.dataset.v = u.price; px.classList.remove('mu'); flash(px, u.price, old);
       const pc = prev[u.symbol]; if (pc) { const c = u.price - pc; H.$('[data-chg]', el).innerHTML = `<span class="${H.cls(c)}">${c >= 0 ? '+' : ''}${fmt(c)} (${H.pct(c / pc * 100, 2)})</span>`; } else if (H.$('[data-chg] .small-print', el)) H.$('[data-chg]', el).innerHTML = '<span class="mu">-</span>';
       const f = H.$('[data-fresh]', el); if (f) { f.className = 'fresh live'; f.textContent = 'Live'; f.title = `Live stream${u.source ? ' · ' + u.source : ''}`; }
     }
@@ -1011,9 +1019,9 @@ async function watchlists(view, q) {
   const box = H.$('#wl', view);
   box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>${H.esc(w.name)}</h2><div class="row"><button class="small ghost" id="ren">Rename</button><button class="small danger" id="del">Delete</button></div></div>
     <form id="add" class="row"><input name="symbol" placeholder="Add symbol (AAPL, BTC/USD)" required style="max-width:240px"><button class="small">Add</button></form><div class="err" id="wlErr"></div>
-    <div class="tablewrap"><table><tr><th>Symbol</th><th class="num">Last</th><th class="num">Change</th><th class="num">Bid / Ask</th><th class="num">Volume</th><th></th></tr>
-    ${syms.map(s => `<tr data-s="${H.esc(s)}"><td><a href="#/trade?symbol=${encodeURIComponent(s)}">${H.esc(s)}</a></td><td class="num" data-px>-</td><td class="num" data-chg>-</td><td class="num" data-ba>-</td><td class="num" data-v>-</td>
-      <td><a href="#/trade?symbol=${encodeURIComponent(s)}"><button class="small">Trade</button></a> <button class="small ghost" data-rm="${H.esc(s)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="6" class="mu">Empty. Add a symbol above.</td></tr>'}</table></div></div>`;
+    <div class="tablewrap"><table><tr><th>Symbol</th><th class="num">Last</th><th class="num">Change</th><th>30 days</th><th class="num">Bid / Ask</th><th class="num">Volume</th><th></th></tr>
+    ${syms.map(s => `<tr data-s="${H.esc(s)}"><td><a href="#/trade?symbol=${encodeURIComponent(s)}">${H.esc(s)}</a></td><td class="num" data-px>${SK}</td><td class="num" data-chg>${SK}</td><td class="fx-sparkcell" data-spark><span class="fx-sk wide"></span></td><td class="num" data-ba>${SK}</td><td class="num" data-v>${SK}</td>
+      <td><a href="#/trade?symbol=${encodeURIComponent(s)}"><button class="small">Trade</button></a> <button class="small ghost" data-rm="${H.esc(s)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="7" class="mu">Empty. Add a symbol above.</td></tr>'}</table></div></div>`;
   const row = sym => H.$(`tr[data-s="${CSS.escape(sym)}"]`, box);
   const prev = {};
   if (syms.length) A('/data/snapshots?symbols=' + encodeURIComponent(syms.join(','))).then(sn => {
@@ -1023,10 +1031,15 @@ async function watchlists(view, q) {
       if (v.latestQuote) H.$('[data-ba]', r).textContent = `${fmt(v.latestQuote.bp)} / ${fmt(v.latestQuote.ap)}`;
       H.$('[data-v]', r).textContent = fmt(v.dailyBar?.v, 0);
     }
-  }).catch(e => (H.$('#wlErr', box).textContent = e.message));
+    for (const c of box.querySelectorAll('td:not([data-spark]) > .fx-sk')) c.replaceWith('-'); // no data for that symbol
+  }).catch(e => { H.$('#wlErr', box).textContent = e.message; for (const c of box.querySelectorAll('td .fx-sk')) c.replaceWith('-'); });
+  // The 30-day trend in each row (daily closes).
+  if (syms.length) A(`/data/bars?symbols=${encodeURIComponent(syms.join(','))}&timeframe=1Day&start=${new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10)}`).then(b => {
+    for (const s of syms) { const c = H.$('[data-spark]', row(s) || document.createElement('tr')); if (c) c.innerHTML = FX.sparkline((b[s] || []).slice(-30).map(x => x.c), { label: `${s}, last 30 days` }) || '<span class="mu">-</span>'; }
+  }).catch(() => { for (const c of box.querySelectorAll('[data-spark]')) c.innerHTML = '<span class="mu">-</span>'; });
   live(syms, u => {
     const r = row(u.symbol); if (!r) return;
-    if (u.price != null) { const el = H.$('[data-px]', r), old = +el.textContent.replace(/,/g, ''); el.textContent = fmt(u.price); if (old) flash(el, u.price >= old); if (prev[u.symbol]) { const c = H.$('[data-chg]', r), pc = (u.price / prev[u.symbol] - 1) * 100; c.textContent = H.pct(pc, 2); c.className = 'num ' + H.cls(pc); } }
+    if (u.price != null) { const el = H.$('[data-px]', r), old = +el.textContent.replace(/,/g, ''); el.textContent = fmt(u.price); flash(el, u.price, old); if (prev[u.symbol]) { const c = H.$('[data-chg]', r), pc = (u.price / prev[u.symbol] - 1) * 100; c.textContent = H.pct(pc, 2); c.className = 'num ' + H.cls(pc); } }
     if (u.bid != null) H.$('[data-ba]', r).textContent = `${fmt(u.bid)} / ${fmt(u.ask)}`;
   });
   H.$('#add', box).onsubmit = async e => { e.preventDefault(); try { await A(`/watchlists/${encodeURIComponent(id)}/assets`, { body: H.form(e.target) }); H.render(); } catch (err) { H.$('#wlErr', box).textContent = err.message; } };

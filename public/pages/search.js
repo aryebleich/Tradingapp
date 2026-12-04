@@ -30,7 +30,8 @@ function open() {
   const mark = () => items().forEach((a, i) => { a.classList.toggle('on', i === sel); a.setAttribute('aria-selected', String(i === sel)); if (i === sel) a.scrollIntoView?.({ block: 'nearest' }); });
   const go = url => { d.close(); d.remove(); location.hash = url; };
   const render = (q, server) => {
-    const ql = q.toLowerCase(), words = ql.split(/\s+/).filter(Boolean);
+    // "go to portfolio", "open orders", "show me news": the page words count, the verb does not.
+    const ql = q.toLowerCase(), words = ql.replace(/^(go\s*to|goto|open|show(\s+me)?|take me to)\s+(the\s+|my\s+)?/, '').split(/\s+/).filter(Boolean);
     const pg = !q ? [] : pages.filter(p => words.every(w => p.words.includes(w))).slice(0, 8);
     const terms = q.length < 2 ? [] : Object.entries(TERMS).filter(([k]) => k.toLowerCase().includes(ql)).slice(0, 4);
     const sec = (title, rows) => (rows.length ? `<h4>${title}</h4>${rows.join('')}` : '');
@@ -41,7 +42,7 @@ function open() {
       + sec('Stocks, funds & futures', (server?.symbols || []).map(s => row(s.url, `<img class="tlogo" alt="" width="18" height="18" loading="lazy" src="/logo/${encodeURIComponent(String(s.symbol).replace('/', '-'))}"><span data-no-tr>${H.esc(s.symbol)}</span>`, `${H.esc(s.name)} · ${H.esc(s.kind)}`).replace('</a>', `</a><button type="button" class="small ghost sabout" data-profile="${H.esc(s.symbol)}" aria-label="About ${H.esc(s.symbol)}">About</button>`)))
       + sec('Yours', (server?.mine || []).map(m => row(m.url, H.esc(m.title), H.esc(m.kind))))
       + sec('Glossary', terms.map(([k, v]) => `<div class="sitem term"><b>${H.esc(k)}</b><span class="mu">${H.esc(String(v).slice(0, 160))}</span></div>`))
-      || (q ? `<p class="mu">${server ? 'Nothing found.' : 'Searching…'}</p>` : '<p class="mu">Try a command: <b>buy 10 AAPL</b>, <b>sell $500 TSLA</b>, <b>chart NVDA</b>, <b>dark mode</b>. Or search pages, stocks, funds and your strategies.</p>');
+      || (q ? `<p class="mu">${server ? 'Nothing found.' : 'Searching…'}</p>` : '<p class="mu">Try a command: <b>buy 10 AAPL</b>, <b>sell $500 TSLA</b>, <b>chart NVDA</b>, <b>go to portfolio</b>, <b>dark mode</b>. Or search pages, stocks, funds and your strategies.</p>');
     first = res.querySelector('a.sitem'); sel = 0; mark();
     res.querySelectorAll('a.sitem').forEach(a => (a.onclick = e => { e.preventDefault(); if (a.dataset.themeSet) { H.setTheme?.(a.dataset.themeSet); d.close(); return; } go(a.getAttribute('href')); }));
     res.querySelectorAll('.sabout').forEach(b => b.addEventListener('click', () => { d.close(); d.remove(); }, { capture: true })); // ASSET-01: the profile drawer opens after the search closes

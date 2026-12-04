@@ -1616,3 +1616,104 @@ dialog.search .skeys kbd { display: inline-block; min-width: 18px; padding: 0 5p
 .tkstrip a { flex: none; min-height: 28px; padding: 0 10px; }
 /* The shares box with Max (the Trade ticket): no "$" in front. */
 .amtfield.amtqty input { padding-inline-start: 10px; }
+
+/* Live-UI effects (public/fx.js). One effect colour: the accent blue/cyan, never green or red
+   (those mean gains and losses). Everything stops moving with "reduce motion". */
+:root { --fx-c: var(--ac, #2563eb); --fx-c2: var(--ac2, #22d3ee); }
+
+/* ---------- beam: a turning gradient border with a soft glow ---------- */
+@property --fx-a { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+.fx-beam { position: relative; isolation: isolate; --fx-w: 2px; --fx-speed: 6s; --fx-glow: 10px; --fx-o: 0; }
+.fx-beam::before, .fx-beam::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; /* on the element's own edge: never widens the page */ pointer-events: none;
+  background: conic-gradient(from var(--fx-a), transparent 0deg, transparent 200deg, color-mix(in srgb, var(--fx-c) 40%, transparent) 250deg, var(--fx-c) 300deg, var(--fx-c2) 330deg, transparent 360deg);
+  animation: fx-spin var(--fx-speed) linear infinite; opacity: var(--fx-o); transition: opacity .35s ease;
+}
+/* The edge only: the inside of the gradient is masked away. */
+.fx-beam::before { padding: var(--fx-w); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); z-index: 1; }
+/* The glow: a blurred copy behind the element (its own background hides the middle). */
+.fx-beam::after { filter: blur(var(--fx-glow)); z-index: -1; opacity: calc(var(--fx-o) * .55); }
+.fx-beam.fx-on, .fx-beam.fx-focus:focus-within { --fx-o: 1; }
+.fx-beam.fx-busy { --fx-o: 1; --fx-speed: 1.6s; --fx-glow: 16px; }
+.fx-beam.fx-busy::after { opacity: .85; }
+/* Place order: the big one. */
+.fx-beam.fx-big { --fx-w: 3px; --fx-speed: 3s; --fx-glow: 18px; --fx-o: 1; }
+.fx-beam.fx-big::after { opacity: .9; }
+.fx-beam.fx-big:hover { --fx-speed: 1.8s; }
+@keyframes fx-spin { to { --fx-a: 360deg; } }
+/* Elements that clip their edges would hide the beam. */
+.card.fx-beam, form.fx-beam, .chatin.fx-beam { overflow: visible; }
+.chatin.fx-beam { border-radius: var(--r, 12px); background: var(--card); padding: 6px; }
+/* The glow sits behind the element: a see-through element gets a solid background. */
+button.fx-beam.ghost { background: var(--card); }
+.ticket.fx-beam { border-color: transparent; }
+
+/* ---------- price flash (600 ms) ---------- */
+@keyframes fx-up { from { color: var(--gr-ink, var(--gr)); background: color-mix(in srgb, var(--gr) 18%, transparent); } to { background: transparent; } }
+@keyframes fx-dn { from { color: var(--rd-ink, var(--rd)); background: color-mix(in srgb, var(--rd) 18%, transparent); } to { background: transparent; } }
+.flash-up { animation: fx-up .6s ease-out; border-radius: 4px; }
+.flash-dn { animation: fx-dn .6s ease-out; border-radius: 4px; }
+
+/* ---------- a watchlist row whose alert fired ---------- */
+@keyframes fx-alert { 0% { outline-color: var(--fx-c); box-shadow: 0 0 0 0 color-mix(in srgb, var(--fx-c) 0%, transparent), inset 0 0 0 999px color-mix(in srgb, var(--fx-c) 12%, transparent); } 30% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--fx-c) 45%, transparent), inset 0 0 0 999px color-mix(in srgb, var(--fx-c) 10%, transparent); } 100% { outline-color: transparent; box-shadow: none; } }
+.fx-alert { outline: 2px solid transparent; outline-offset: -2px; animation: fx-alert 2.5s ease-out; }
+
+/* ---------- skeleton shimmer ---------- */
+.fx-sk { display: inline-block; vertical-align: middle; width: 56px; max-width: 100%; height: .9em; border-radius: 6px; background: linear-gradient(90deg, var(--bg2) 0%, color-mix(in srgb, var(--bd) 75%, var(--bg2)) 50%, var(--bg2) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite linear; }
+.fx-sk.wide { width: 84px; height: 22px; }
+.chartbox.fx-loading::after { content: ''; position: absolute; inset: 0; border-radius: 10px; background: linear-gradient(90deg, var(--bg2) 0%, color-mix(in srgb, var(--bd) 60%, var(--bg2)) 50%, var(--bg2) 100%); background-size: 200% 100%; animation: shimmer 1.2s infinite linear; }
+
+/* ---------- sparklines ---------- */
+.fx-spark { display: block; overflow: visible; }
+.fx-spark polyline { fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fx-spark.up polyline { stroke: var(--gr, #16a34a); }
+.fx-spark.dn polyline { stroke: var(--rd, #dc2626); }
+td.fx-sparkcell { width: 92px; padding-block: 4px; }
+
+/* ---------- live dot ---------- */
+.fx-live { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 650; color: var(--mu); white-space: nowrap; }
+.fx-live i { width: 8px; height: 8px; border-radius: 50%; background: var(--mu); flex: none; }
+.fx-live[data-state="on"] i { background: var(--gr, #16a34a); animation: fx-pulse 2s ease-in-out infinite; }
+.fx-live[data-state="on"] { color: var(--tx); }
+.fx-live[data-state="off"] i { background: var(--warn, #d97706); animation: none; }
+.fx-live[data-state="off"] { color: var(--warn-ink, var(--warn)); }
+@keyframes fx-pulse { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--gr, #16a34a) 45%, transparent); } 60% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--gr, #16a34a) 0%, transparent); } }
+
+/* ---------- ticker tape ---------- */
+.fx-tape { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 6px 12px; border: 1px solid var(--bd); border-radius: var(--r, 12px); background: var(--card); overflow: hidden; }
+.fx-tape[hidden] { display: none; }
+.fx-tview { flex: 1; min-width: 0; overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent); }
+.fx-track { display: flex; width: max-content; animation: fx-tape var(--fx-dur, 40s) linear infinite; }
+.fx-tape:hover .fx-track, .fx-tape:focus-within .fx-track { animation-play-state: paused; }
+.fx-run { display: flex; flex: none; }
+.fx-ti-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 16px 2px 0; margin-right: 16px; border-right: 1px solid var(--bd); color: var(--tx); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.fx-ti-item:hover b { color: var(--ac); }
+.fx-ti-item .fx-tp { font-variant-numeric: tabular-nums; padding: 0 2px; }
+.fx-ti-item .fx-tc { font-size: 12px; font-variant-numeric: tabular-nums; }
+@keyframes fx-tape { to { transform: translateX(-50%); } }
+html[dir="rtl"] .fx-track { animation-direction: reverse; }
+
+/* ---------- toasts: top right ---------- */
+.fx-toasts { position: fixed; z-index: 60; top: calc(72px + env(safe-area-inset-top)); right: 16px; display: grid; gap: 8px; width: min(340px, calc(100vw - 32px)); pointer-events: none; }
+html[dir="rtl"] .fx-toasts { right: auto; left: 16px; }
+.fx-toast { pointer-events: auto; display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; background: var(--card); color: var(--tx); border: 1px solid var(--bd); border-inline-start: 4px solid var(--fx-c); border-radius: var(--r, 12px); box-shadow: var(--shadow-lg, 0 12px 32px rgba(0,0,0,.18)); transform: translateX(16px); opacity: 0; transition: transform .25s ease, opacity .25s ease; font-size: 13px; }
+.fx-toast.in { transform: none; opacity: 1; }
+.fx-toast.fill { border-inline-start-color: var(--gr, #16a34a); }
+.fx-toast.reject { border-inline-start-color: var(--rd, #dc2626); }
+.fx-toast.alert { border-inline-start-color: var(--fx-c); }
+.fx-ti { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 800; background: color-mix(in srgb, var(--fx-c) 14%, transparent); color: var(--fx-c); }
+.fx-toast.fill .fx-ti { background: color-mix(in srgb, var(--gr) 16%, transparent); color: var(--gr-ink, var(--gr)); }
+.fx-toast.reject .fx-ti { background: color-mix(in srgb, var(--rd) 16%, transparent); color: var(--rd-ink, var(--rd)); }
+.fx-tb { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.fx-tb span { color: var(--mu); overflow-wrap: anywhere; }
+.fx-tb a { font-size: 12px; font-weight: 650; }
+.fx-tx { margin: -4px -4px 0 0; padding: 0 6px; min-height: 0; background: transparent; border: 0; box-shadow: none; color: var(--mu); font-size: 18px; line-height: 1; cursor: pointer; }
+
+/* ---------- reduce motion: no turning, pulsing or scrolling (the border and colours stay) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .fx-beam::before, .fx-beam::after, .fx-live i, .fx-sk, .chartbox.fx-loading::after { animation: none !important; }
+  .fx-track { animation: none; flex-wrap: wrap; }
+  .fx-run[aria-hidden] { display: none; }
+  .fx-tview { overflow-x: auto; }
+  .fx-toast { transition: none; }
+}

@@ -637,3 +637,13 @@ The owner: "Never pause trading because of development or construction; remove t
 - oracle-migrate.yml's verify step now expects the paper trade to go through with maintenance on.
 
 Risk accepted: an order placed while the database is being copied could miss the copy. Database moves are rare, and are run outside market hours.
+
+## 2026-12-04 · Live-UI effects and Calm mode (owner request, Claude)
+
+- The owner asked for the live price flash, a turning gradient border ("beam"), a ticker tape, count-up numbers, toasts and sparklines (public/fx.js).
+- **Calm mode is now off unless the user turns it on.** Before, it was on by default, which hid every price flash. It stays in Settings and still stops the flashes.
+- "Reduce motion" on the device stops every turning, pulsing and scrolling effect.
+- The beam uses one colour, the accent blue/cyan, and never green or red: those colours mean gains and losses.
+- On the landing page, only the main call to action has the beam.
+- Toasts report what the brokerage answered (filled, sent, rejected) and the user's own price alerts. They never invent urgency, and they close by themselves after about 4 seconds.
+

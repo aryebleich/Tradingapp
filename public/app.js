@@ -20,6 +20,7 @@ import { startBell } from './pages/bell.js';
 import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
 import * as CMD from './pages/commands.js';
+import * as FX from './fx.js';
 import { attachGlossary } from './pages/glossary.js';
 import { startI18n, setLang as setLangHere, LANGS, current as currentLang } from './i18n.js';
 // A language choice: switches the page at once, and is saved to the account when signed in.
@@ -53,7 +54,14 @@ const LIGHT = /^\/(prefs|learn\/ack|sponsored)\//;
 const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d] of k.e) SWR.set(p, { at: k.at, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
 const keepSave = () => { clearTimeout(keepTimer); keepTimer = setTimeout(() => { if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && !v.kept && v.json.length < 60000).slice(-60).map(([k, v]) => [k, v.data]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
 const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); } catch {} };
+// Orders sent from any ticket: a toast when they fill, wait or are rejected (public/fx.js).
+const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
+  if (retried || !opts.body || (opts.method && opts.method !== 'POST') || !ORDER_PATH.test(path)) return apiOnce(path, opts, retried);
+  try { const r = await apiOnce(path, opts, retried); FX.orderToast(r, opts.body); return r; }
+  catch (e) { FX.orderToast(null, opts.body, e); throw e; }
+}
+async function apiOnce(path, opts = {}, retried) {
   const get = !opts.method && !opts.body;
   if (PREFETCH && !get) throw new Error('Read-only while loading in the background');
   if (PREFETCH && get && SWR.get(path)?.ok && Date.now() - SWR.get(path).at < 60e3) return structuredClone(SWR.get(path).data);
@@ -1220,7 +1228,8 @@ $('#closeAllBtn').onclick = async () => {
 };
 // Calm mode (default on): no flashing prices or celebratory effects.
 const setCalm = on => { document.body.classList.toggle('calm', on); try { localStorage.setItem('qp_calm', on ? '1' : '0'); } catch {} };
-setCalm((() => { try { return localStorage.getItem('qp_calm') !== '0'; } catch { return true; } })());
+// Off unless the user turned it on (owner, 2026-12-04: live prices flash by default).
+setCalm((() => { try { return localStorage.getItem('qp_calm') === '1'; } catch { return false; } })());
 $('#logout').onclick = async () => { keepClear(); await api('/auth/logout', { body: {} }); ME = null; location.href = '/'; };
 
 // Paper or live, chosen once in the side panel for every page. "Live" is the brokerage account
@@ -1415,7 +1424,7 @@ function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the 
         <tr><th scope="row">Account</th><td data-no-tr>${esc(acct?.name || account || '')}</td></tr></table></div>
       ${html}
       ${note ? `<p class="mu small-print">${esc(note)}</p>` : ''}
-      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button value="yes">${esc(okText)}</button></div></form>`;
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button value="yes"${/place|send/i.test(okText) ? ' class="fx-beam fx-big fx-on"' : ''}>${esc(okText)}</button></div></form>`;
     document.body.append(d);
     d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };
     d.showModal();
@@ -1701,7 +1710,7 @@ routes.dashboard = async (view, q) => {
     let holding = false;
     canvas.addEventListener('pointerenter', () => (holding = true)); canvas.addEventListener('pointerleave', () => (holding = false));
     canvas.addEventListener('touchstart', () => (holding = true), { passive: true }); canvas.addEventListener('touchend', () => setTimeout(() => (holding = false), 4000), { passive: true });
-    const set = (k, txt, c) => { const el = $(`.dash-kpis [data-k=${k}]`, view); if (el && el.textContent !== txt) el.textContent = txt; if (el && c !== undefined) el.className = c; };
+    const set = (k, txt, c) => { const el = $(`.dash-kpis [data-k=${k}]`, view); if (el && el.textContent !== txt) { if (/^(eq|pnl|day)$/.test(k)) FX.countTo(el, txt); else el.textContent = txt; } if (el && c !== undefined) el.className = c; };
     const t = setInterval(async () => {
       if (document.hidden || holding || !$('[data-k=eq]', view)) return;
       const b = await src.tick(); if (!b) return;
@@ -1773,6 +1782,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="
 // account holds (with "Sell all") and, for sells of something not held, the alternatives.
 function wireQuickTicket(t, view, a) {
   const st = { side: 'buy', type: 'market', last: null };
+  FX.wireTicket(t, FX.orderReady); // the ticket glows while in use and when the order is ready
   let tmr = null, seq = 0;
   const refresh = async () => {
     const f = form(t), sym = f.symbol.trim().toUpperCase(); if (!sym) return;
@@ -2758,6 +2768,7 @@ function addGear(view, route) {
   await (await import('./pages/extras.js')).settingsCard(shared, $('#set-extras .set-extras', view)).catch(e => console.warn('extras', e));
 }; }
 startBell(shared);
+FX.watchAlerts(api, { enabled: () => !!ME && !PREFETCH });
 // SMS and voice drawer (only for users who were given a number): the server is asked once per sign-in and
 // nothing is downloaded unless it says yes. Signing out removes the drawer and this browser's copy of the texts.
 const commsBoot = () => {

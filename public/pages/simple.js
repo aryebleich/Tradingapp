@@ -2,6 +2,7 @@
 // (Schwab, tastytrade, Tradier, TradeStation). The account is the one chosen in the side panel;
 // Alpaca accounts get the full screens in trading.js.
 import * as OD from './orderdesk.js';
+import * as FX from '../fx.js';
 const acctName = async H => { const a = (await H.accounts()).find(x => x.id === H.state.account); return a ? H.acctLabel(a) : 'Paper account'; };
 const badge = a => (a.live ? '<span class="pill warn">LIVE MONEY</span>' : '<span class="pill">Practice money</span>');
 const failed = (view, title, e, H) => { view.innerHTML = `<h1>${title}</h1><div class="card"><p class="err">${H.esc(e.message)}</p><a href="#/brokers"><button type="button" class="ghost">Choose your brokerage</button></a></div>`; };
@@ -12,6 +13,7 @@ export async function trade(view, q, H) {
   const symbol = (q.get('symbol') || 'SPY').toUpperCase().replace(/[^A-Z0-9./-]/g, '').slice(0, 15) || 'SPY';
   const held = a.positions.find(p => p.symbol === symbol);
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Trade ${badge(a)}</h1><span class="mu">${H.esc(await acctName(H))}</span></div>
+  ${FX.tapeHtml()}
   <div class="grid">
     ${H.ticketHtml(a, symbol, { tools: true })}
     <div>
@@ -23,6 +25,7 @@ export async function trade(view, q, H) {
     </div>
   </div>`;
   H.wireQuickTicket(H.$('#ticket', view), view, a);
+  FX.wireTape(H.$('.fx-tape', view), { api: H.api, symbols: [...a.positions.map(p => p.symbol).slice(0, 4), ...FX.TAPE], live: (syms, on, st) => FX.stream(syms, on, st, H.onLeave) });
 }
 
 export async function positions(view, q, H) {

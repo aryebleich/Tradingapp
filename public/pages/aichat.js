@@ -43,7 +43,7 @@ export async function page(view) {
       <div class="ac-scroll" id="acScroll"><ol class="ac-list" aria-label="Messages"></ol><p class="ac-empty mu">Start a conversation below.</p></div>
       <button type="button" class="ac-jump" hidden>Jump to the latest message</button>
       <div class="ac-sr" role="status" aria-live="polite" aria-atomic="true"></div>
-      <form class="ac-form" novalidate>
+      <form class="ac-form fx-beam fx-focus" novalidate>
         <label for="acInput" class="ac-sr">Message</label>
         <textarea id="acInput" rows="2" maxlength="20000" placeholder="Message the AI team…" aria-describedby="acHelp"></textarea>
         <p id="acHelp" class="ac-sr">Enter sends the message. Shift and Enter adds a new line.</p>
@@ -277,7 +277,7 @@ export async function page(view) {
     }
   }
   const showError = text => { let p = view.querySelector('.ac-form .err'); if (!p) { p = Object.assign(document.createElement('p'), { className: 'err' }); p.setAttribute('role', 'alert'); $('.ac-form').prepend(p); } p.textContent = text; };
-  const setBusy = on => { $('.ac-send').hidden = on; $('.ac-stop').hidden = !on; input.setAttribute('aria-busy', String(on)); if (on) $('.ac-stop').focus?.(); };
+  const setBusy = on => { $('.ac-form')?.classList.toggle('fx-busy', on); $('.ac-send').hidden = on; $('.ac-stop').hidden = !on; input.setAttribute('aria-busy', String(on)); if (on) $('.ac-stop').focus?.(); };
   $('.ac-stop').onclick = () => { const b = S.busy; if (!b) return; b.ac.abort(); if (Number.isInteger(b.m.id)) call(`/messages/${b.m.id}/stop`, { method: 'POST', body: {} }).catch(() => {}); };
   let submitting = false;
   $('.ac-form').addEventListener('submit', async e => {
