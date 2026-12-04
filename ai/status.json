@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-03 23:46",
-      "lastSha": "d43dd5c",
-      "next": "Positions page on phones: key numbers first (value, day, total P/L) and each price's source and time, at 390 and 1280",
+      "updated": "2026-12-04 01:07",
+      "lastSha": "d96e6ed",
+      "next": "Watch CI mobile on d96e6ed; then configurable trading hotkeys (registry T-16), paper first, step-up before live",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-03 23:46",
+        "updated": "2026-12-04 01:07",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-04 01:07 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "d96e6ed",
+      "changed": "Ctrl+K command bar (buy 10 AAPL, sell $500 TSLA, sell all, chart/options/news, theme; arrow keys); Prices line names what really priced the holdings (sample prices never labelled live); practice Positions shows it; header account chip 44px on phones (CI mobile fix)",
+      "checks": "npm test 772/772, clean check, page gate positions/dashboard, browser checks of the command bar, header tap targets 44px at 360/390",
+      "blockers": "none",
+      "next_action": "Watch CI mobile on d96e6ed; then configurable trading hotkeys (registry T-16), paper first, step-up before live"
+    },
+    {
       "at": "2026-12-03 23:46 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "npm test pass; clean check; page gate PASS in test and staging modes (90 pages)",
       "blockers": "None",
       "next_action": "UX-03 design system: one token set, applied to Home on mobile and desktop (owner request 2026-12-03)"
-    },
-    {
-      "at": "2026-12-03 16:57 UTC",
-      "assistant": "Claude",
-      "task": "TREND-01",
-      "state": "done",
-      "last_sha": "058cb2c",
-      "changed": "Per-agent permissions for MCP tokens (read, paper, live) in src/ai/mcp.js; checkboxes and a Permissions column on Agents & API; old tokens keep full access",
-      "checks": "npm test 750 pass; clean check; browser at 1280 and 390",
-      "blockers": "None",
-      "next_action": "TREND-02: an overnight-session label and a session-aware ticket (limit orders only, wider-spread note), with paper practice outside regular hours"
     }
   ]
 }
