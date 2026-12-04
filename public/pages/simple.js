@@ -34,6 +34,7 @@ export async function positions(view, q, H) {
   const t = PB.summarize(rows, { cash: a.cash == null ? null : +a.cash, equity: a.equity == null ? null : +a.equity });
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions ${badge(a)}</h1><span class="mu">${H.esc(await acctName(H))}</span></div>
   ${PB.totalBox(H, t, { bp: a.buyingPower ?? null })}
+  ${a.positions.length ? OD.priceLine(a.priceInfo) : ''}
   <div class="card" id="posList"></div><div class="err" id="posErr"></div>
   <div class="card" id="posHist"></div>`;
   const wire = () => {

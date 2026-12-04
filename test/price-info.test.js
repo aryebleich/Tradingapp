@@ -17,7 +17,7 @@ test('Home shows the source and time under the positions, and the header calls o
   const app = fs.readFileSync('public/app.js', 'utf8');
   assert.match(app, /OD\.priceLine\(src\.priceInfo\)/); assert.match(fs.readFileSync('public/pages/trading.js', 'utf8'), /OD\.priceLine\(ac\?\.priceInfo\)/);
   assert.match(app, /real \? 'Live' : broker \? 'Test<span class="long"> money<\/span>' : 'Paper'\)/);
-  assert.match(fs.readFileSync('server.js', 'utf8'), /priceInfo: priceInfo\(a\)/);
+  assert.match(fs.readFileSync('server.js', 'utf8'), /priceInfo: priceInfo\(a, true, /);
 });
 
 test('the order review shows the costs, fees and the price with its source and time before "Place order"', async () => {
@@ -79,4 +79,15 @@ test('a practice fill keeps where its price came from (Orders "Price source")', 
     assert.ok(f, JSON.stringify(list));
     assert.ok(typeof f.priceSource === 'string' && f.priceSource.length > 2, JSON.stringify(f));
   } finally { await s.close(); }
+});
+
+test('the practice account labels what really priced its holdings, never a sample as live', async () => {
+  const B = await import('../src/trading/brokers.js');
+  const p = await B.lastPrice('ZZTEST').catch(() => null);
+  if (p == null) return; // no sample prices allowed in this environment
+  if (/^Sample/.test(B.priceSourceOf('ZZTEST'))) {
+    const i = B.priceInfo('paper', true, ['ZZTEST']);
+    assert.match(i.label, /Sample prices/); assert.doesNotMatch(i.label, /Real-time|Delayed/);
+  } else assert.ok(B.priceInfo('paper', true, ['ZZTEST']).source);
+  assert.equal(B.priceInfo('paper', true, []).at > 0, true);
 });

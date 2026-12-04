@@ -126,10 +126,16 @@ export async function getBars(symbol, start, userId) {
 // Paper positions are priced from the first market-data source in the owner's order; a brokerage
 // account's positions are priced by the brokerage itself.
 const BROKER_NAMES = { alpaca: 'Alpaca', schwab: 'Schwab', tastytrade: 'tastytrade', tradier: 'Tradier', tradestation: 'TradeStation', ibkr: 'Interactive Brokers' };
-export function priceInfo(account = 'paper', marketOpen = true) {
+// Where the prices on an account page came from. For the practice account, the sources that really
+// priced its holdings (lastPrice remembers them) win over the planned provider, so a sample price is
+// never labelled as a live quote.
+export function priceInfo(account = 'paper', marketOpen = true, symbols = []) {
   if (account !== 'paper') return { source: BROKER_NAMES[String(account).replace(/[-_].*$/, '')] || 'your brokerage', label: 'Valued by your brokerage', at: Date.now() };
-  const k = DS.plan('quote')[0];
-  return k ? { source: DS.PROVIDERS[k]?.name || k, label: DS.freshness(k, marketOpen).label, at: Date.now() } : { source: null, label: 'Last known price (no live source)', at: Date.now() };
+  const k = DS.plan('quote')[0], planned = k ? DS.PROVIDERS[k]?.name || k : null;
+  const used = [...new Set(symbols.map(priceSourceOf).filter(Boolean))];
+  if (used.some(u => /^Sample price/.test(u))) return { source: used.length > 1 ? 'Mixed' : null, label: 'Sample prices (no live source answered; not market quotes)', at: Date.now() };
+  if (used.length && !(used.length === 1 && used[0] === planned)) return { source: used.join(', '), label: 'Last price', at: Date.now() };
+  return k ? { source: planned, label: DS.freshness(k, marketOpen).label, at: Date.now() } : { source: null, label: 'Last known price (no live source)', at: Date.now() };
 }
 // Where each symbol's last price came from (a provider's name, or a sample price), so a fill can say so.
 const priceSources = new Map();

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · FIX (price labels say what really priced the holdings)
+
+- Found on the Positions page: the practice account's "Prices:" line named the planned provider ("Alpaca (IEX feed) · Real-time") even when no live source had answered and the holdings were valued at sample prices. `priceInfo` now takes the holdings' symbols and uses the sources that really priced them (remembered by `lastPrice`): sample prices read "Sample prices (no live source answered; not market quotes)", another provider is named as such, and only a match keeps the provider's freshness label. Home and Positions both use it.
+- The practice Positions page (simple.js) now shows the "Prices:" line under its totals.
+- Checks: test in test/price-info.test.js, npm test, clean check, page gate on positions and dashboard.
+
 ## 2026-12-04 · Claude · UX-02 (the Ctrl+K command bar)
 
 - The search box (Ctrl+K, "/" or the 🔎 button) also understands commands (public/pages/commands.js): "buy 10 AAPL", "sell $500 TSLA", "buy NVDA", "sell all NVDA" open the Trade ticket with the side and the shares or dollars filled in; "chart", "options", "news" or "quote" plus a symbol open that page; "dark mode", "light", "auto" set the theme. Arrow keys choose a row, Enter opens it, and key hints sit under the results.
