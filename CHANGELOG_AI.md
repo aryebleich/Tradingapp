@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · UX-02 (the Ctrl+K command bar)
+
+- The search box (Ctrl+K, "/" or the 🔎 button) also understands commands (public/pages/commands.js): "buy 10 AAPL", "sell $500 TSLA", "buy NVDA", "sell all NVDA" open the Trade ticket with the side and the shares or dollars filled in; "chart", "options", "news" or "quote" plus a symbol open that page; "dark mode", "light", "auto" set the theme. Arrow keys choose a row, Enter opens it, and key hints sit under the results.
+- Safety: a command never sends an order. It only opens the ticket; the review dialog and confirm step are unchanged. Symbols are validated by a strict pattern and URL-encoded, every label is escaped, and amounts must be positive and below a billion.
+- Checks: test/commands.test.js, a browser check (buy 10 AAPL → 10 shares on Buy; sell $500 MSFT → $500.00 on Sell; dark mode), npm test, clean check. docs/research/tech-trends.md §4 and registry T-16 updated.
+
 ## 2026-12-03 · Claude · FIX (CI end-to-end: empty charts)
 
 - CI's end-to-end and mobile runs failed after b8514d4: the empty-chart note hid the canvas, and the Insights, Long-term view and Workspace steps wait for that canvas. The canvas now stays (empty) and the note lies over it at the same height.

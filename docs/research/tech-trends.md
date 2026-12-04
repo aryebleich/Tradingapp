@@ -46,7 +46,15 @@ Claude, 2026-12-03. Where retail trading apps are going, what Brightolio already
 - These are securities offered mostly outside the US, with legal limits on who may buy them.
 - Research only, plus a switched-off feature if ever built (needs legal review). No row yet.
 
-## 4. Already queued elsewhere
+## 4. Type-to-act command bars (2027 interfaces)
+
+**The trend:** pro terminals and the newer retail apps put one box in front of everything: type a ticker, a page or a plain instruction ("buy 10 AAPL") and act without menus. Keyboard-first tools spread from developer software into finance apps.
+
+**Done (UX-02, 2026-12-04):** the Ctrl+K / "/" search is now a command bar (public/pages/commands.js): "buy 10 AAPL", "sell $500 TSLA", "sell all NVDA" open the ticket filled in (never sent: the review and confirm steps stay), plus "chart MSFT", "options SPY", "news AAPL", "dark mode", arrow keys and key hints.
+
+**Next:** configurable trading hotkeys (registry T-16), paper first and a step-up before live.
+
+## 5. Already queued elsewhere
 
 - **Passkeys:** TRUST-02.
 - **Asset and company profiles:** ASSET-01, done.

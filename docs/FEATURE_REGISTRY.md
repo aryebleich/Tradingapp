@@ -16,7 +16,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 295 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 7 | 8 | 3 |
+| 1. Professional trading terminal | 7 | 9 | 2 |
 | 2. Brightolio AI | 13 | 6 | 0 |
 | 3. Advanced market scanners | 6 | 11 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 295 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **131** | **114** | **50** |
+| **All** | **131** | **115** | **49** |
 
 ### The 20 biggest gaps
 
@@ -44,10 +44,10 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | # | ID | Feature | Status | V/E |
 | --- | --- | --- | --- | --- |
 | 1 | S-07 | Penny stock scanner | missing | 3/1 |
-| 2 | T-16 | Trading hotkeys | missing | 4/2 |
-| 3 | I-03 | Congressional stock trading tracker | missing | 4/2 |
-| 4 | F-08 | Discounted cash flow models | missing | 4/2 |
-| 5 | T-05 | Multiple synchronized charts | partial | 4/2 |
+| 2 | I-03 | Congressional stock trading tracker | missing | 4/2 |
+| 3 | F-08 | Discounted cash flow models | missing | 4/2 |
+| 4 | T-05 | Multiple synchronized charts | partial | 4/2 |
+| 5 | T-16 | Trading hotkeys | partial | 4/2 |
 | 6 | S-04 | Unusual volume scanner | partial | 4/2 |
 | 7 | S-05 | Breakout scanner | partial | 4/2 |
 | 8 | S-13 | Dividend scanner | partial | 4/2 |
@@ -84,7 +84,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | T-13 | Extended-hours trading | partial | src/alpaca/trading.js (extended_hours), src/trading/active.js | Extended hours on every broker that offers it, and in the paper simulator | Terminal | Free | — | 3/2 |
 | T-14 | Multi-broker order execution | done | src/ext/brokers.js, src/trading/brokers.js, #/brokers | — | Terminal | Free | — | 5/4 |
 | T-15 | Customizable trading workspaces | done | public/app.js workspace, #/workspace | Saved to the account (today partly per device) | Terminal | Pro | — | 3/2 |
-| T-16 | Trading hotkeys | missing | — (only "/" and Ctrl+K for search) | Configurable keys for buy, sell, cancel all, flatten; paper first, step-up for live | Terminal | Elite | — | 4/2 |
+| T-16 | Trading hotkeys | partial | public/pages/commands.js, public/pages/search.js: the Ctrl+K command bar ("buy 10 AAPL", "sell $500 TSLA", "sell all NVDA" open the ticket filled in; chart, options, news, theme; arrow keys) | Configurable keys for buy, sell, cancel all, flatten; paper first, step-up for live | Terminal | Elite | — | 4/2 |
 | T-17 | Market replay | missing | — | Replay a past session bar by bar on the chart with paper orders | Terminal | Elite | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 
@@ -638,6 +638,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | chatmd.js | A-01 |
 | clock.js | N-03 |
 | combined.js | P-01 |
+| commands.js | T-16 |
 | comms.js | SEC-18 |
 | extras.js | J-06 |
 | giving-admin.js | GIVE-01 |
