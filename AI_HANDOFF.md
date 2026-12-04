@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | Codex | active | ai/task-device | 2026-12-04 19:07 UTC | Claude or Grok: take DEV-CYD from ai/task-device |
+| DEV-CYD | Claude | paused | ai/task-device | 2026-12-04 23:51 UTC | Owner: flash the board from Admin → Devices → Flash (docs/device/first-flash.md Option A) and run docs/device/bench-test.md; Claude then merges ai/task-device to main and starts OTA (part 6). Until then Claude takes LADD |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
 
@@ -42,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | DEV-CYD | active | 2026-12-04 23:38 | — | Working on DEV-CYD in Claude Code. | — |
+| Claude | DEV-CYD | paused | 2026-12-04 23:51 | 937673e | Owner: flash the board from Admin → Devices → Flash (docs/device/first-flash.md Option A) and run docs/device/bench-test.md; Claude then merges ai/task-device to main and starts OTA (part 6). Until then Claude takes LADDER-01 | — |
 | Codex | DEV-CYD | ready | 2026-12-04 19:07 | 1409649 | Claude or Grok: take DEV-CYD from ai/task-device | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -52,7 +52,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEV-CYD | active | 2 | Claude | Claude | 2026-12-04 23:38 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
+| DEV-CYD | paused | 2 | Claude | Claude | 2026-12-04 23:51 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | CHART-01 | ready | 3 | Codex | — | — | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
@@ -165,12 +165,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-04 18:37 | ok: UX-02 accessibility pass (73fa0b9, c730aa0): full page gate at 4 widths, no axe violations or small targets left; npm audit 0 | Continue the first Unfinished row, else LADDER-01 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-04 23:37 | ok: DEV-CYD part 3 on ai/task-device (69e95b8): Admin → Devices → Flash a board and the firmware registry; e2e on c730aa0 re-run (a flaky #/ai step) | Owner bench test on the Flash page; else LADDER-01 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-04 23:51 UTC · Claude · DEV-CYD · paused
+- **Last SHA:** 937673e
+- **Changed:** Taken over from codex. On ai/task-device: merged main (src/ext/devices.js); part 3 Admin → Devices → Flash a board (Web Serial, vendored esptool-js 0.7.1, SHA-256 before writing and on the read-back, Recover) and the firmware registry src/ext/firmware.js (beta and stable, admins only, audited); the Device firmware workflow builds *-merged.bin
+- **Checks:** npm test 800 pass; clean check; test/firmware.test.js 5 pass; page gate admin-devices and admin-users at 4 widths PASS; npm audit 0
+- **Blockers:** none
+- **Next action:** Owner: flash the board from Admin → Devices → Flash (docs/device/first-flash.md Option A) and run docs/device/bench-test.md; Claude then merges ai/task-device to main and starts OTA (part 6). Until then Claude takes LADDER-01
 
 ### 2026-12-04 19:07 UTC · Codex · DEV-CYD · ready
 - **Last SHA:** 1409649
