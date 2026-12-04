@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEV-CYD",
-      "state": "active",
-      "updated": "2026-12-04 19:06",
-      "lastSha": "db2419d",
-      "next": "Working on DEV-CYD in GitHub Actions (run 47404785649).",
+      "state": "ready",
+      "updated": "2026-12-04 19:07",
+      "lastSha": "1409649",
+      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "DEV-CYD",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-04 19:06",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "DEV-CYD",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-04 19:07",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -905,6 +904,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-04 19:07 UTC",
+      "assistant": "Codex",
+      "task": "DEV-CYD",
+      "state": "ready",
+      "last_sha": "1409649",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
+    },
+    {
       "at": "2026-12-04 18:52 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -1000,17 +1010,6 @@
       "last_sha": "5302a8d",
       "changed": "Max fills buying power (margin note when it exceeds cash); 25/50/75% quick amounts; Trade tools card on both Trade pages",
       "checks": "npm test 768/768, clean check, page gate trade/dashboard, browser check 390/1280",
-      "blockers": "none",
-      "next_action": "Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths"
-    },
-    {
-      "at": "2026-12-03 21:39 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "b3eb946",
-      "changed": "Header mode label with no overlap 320-1440; Max in every dollar box; review shows costs and price source/time; Home tiles with a % chip; gain/loss chart colours by default; empty-chart note; Markets 'No price yet' plus a source/time line; loading pill fixed; src/ in domain folders (docs/CODE_STRUCTURE.md); pages.yml deploy paths fixed; gate baseline keeps unmeasured pages",
-      "checks": "npm test 767/767, clean check, full e2e passed (after the moves), page gate markets/orders/dashboard/trade/positions 390-1440, homepage deploy green",
       "blockers": "none",
       "next_action": "Orders page: open orders first with a cancel button and each fill's price source and time, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths"
     }
