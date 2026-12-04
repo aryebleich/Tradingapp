@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "HOTKEY-01",
-      "state": "active",
-      "updated": "2026-12-04 13:39",
-      "lastSha": null,
-      "next": "Working on HOTKEY-01 in GitHub Actions.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-04 13:47",
+      "lastSha": "4fc99e9",
+      "next": "LADDER-01: a price ladder (top of book for stocks, depth for crypto) with click-to-trade on paper first",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "HOTKEY-01",
-        "state": "active",
-        "priority": 4,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-04 13:39",
-        "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -89,6 +79,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
+      },
+      {
+        "id": "LADDER-01",
+        "state": "ready",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase 1, terminal (registry T-16, the rest of it). A price ladder on the Trade page: price levels around the last price with the bid and ask (top of book for stocks, full depth for crypto from /api/alpaca/data/orderbook), click a level to fill the ticket with a limit order at that price (never sent without the review), paper first. Done when unit tests cover the levels and the click-to-ticket, the page gate passes at 390 and 1280, and T-16 is done in the registry. See docs/research/tech-trends.md §4."
       },
       {
         "id": "RES-07",
@@ -438,6 +437,15 @@
       }
     ],
     "done": [
+      {
+        "id": "HOTKEY-01",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-04 13:47",
+        "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "TREND-02",
         "state": "done",
@@ -896,6 +904,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-04 13:47 UTC",
+      "assistant": "Claude",
+      "task": "HOTKEY-01",
+      "state": "done",
+      "last_sha": "4fc99e9",
+      "changed": "Trading hotkeys (public/pages/hotkeys.js): Buy, Sell, Cancel all, Close all; settings on #/active; off by default, paper first, real money only through the review and the server step-up; hint on both tickets; the Trade tools card no longer claims a ladder",
+      "checks": "npm test 787 pass; clean check; npm audit 0; hotkeys.test.js 8; browser check (keys, refusals, Alt+B buy 2 MSFT, no fire while typing, confirmations); page gate re-baselined",
+      "blockers": "none",
+      "next_action": "LADDER-01: a price ladder (top of book for stocks, depth for crypto) with click-to-trade on paper first"
+    },
+    {
       "at": "2026-12-04 09:43 UTC",
       "assistant": "Codex",
       "task": "UX-02",
@@ -993,17 +1012,6 @@
       "checks": "npm test 767/767, clean check, full e2e passed, page gate dashboard/trade/positions 390-1440",
       "blockers": "none",
       "next_action": "Markets and Orders pages: key numbers first, source and time on prices, at 390 and 1280. Codex: src/ modules moved, so merge main into ai/task-device and use npm run move paths"
-    },
-    {
-      "at": "2026-12-03 19:54 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "be6e6f7",
-      "changed": "Order review shows costs, fees and price source/time before Place order on both tickets (28856d7); price line on Positions (311cc08); no control under 24px on phones (a820f0e); e2e flows press Place order in the new dialog (be6e6f7)",
-      "checks": "npm test 762/762, clean check, mobile e2e flows PASS, gate re-baselined (disclosure moves only); full e2e re-running after the dialog fix",
-      "blockers": "none",
-      "next_action": "Confirm the full e2e (npm run e2e) is green on be6e6f7; then app/markets and app/orders: key numbers first, no inline one-off colours (replace style= colours with tokens)."
     }
   ]
 }

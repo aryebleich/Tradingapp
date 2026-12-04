@@ -52,7 +52,11 @@ Claude, 2026-12-03. Where retail trading apps are going, what Brightolio already
 
 **Done (UX-02, 2026-12-04):** the Ctrl+K / "/" search is now a command bar (public/pages/commands.js): "buy 10 AAPL", "sell $500 TSLA", "sell all NVDA" open the ticket filled in (never sent: the review and confirm steps stay), plus "chart MSFT", "options SPY", "news AAPL", "dark mode", arrow keys and key hints.
 
-**Next:** configurable trading hotkeys (registry T-16), paper first and a step-up before live.
+**Done (HOTKEY-01, 2026-12-04):** configurable trading hotkeys (public/pages/hotkeys.js): Buy, Sell, Cancel all and Close all from the keyboard, off by default, paper first, real money only through the review and the step-up. "Go to portfolio" style navigation in the command bar.
+
+**Live feedback, done (UX-02, 2026-12-04):** the live-UI conventions of current trading apps (public/fx.js): a price flash on every real tick, a ticker tape with a connection dot, count-up balances, skeleton loaders, sparklines and fill toasts.
+
+**Next:** a price ladder (DOM) with click-to-trade, on paper first (the remaining part of T-16). Pro desks pair hotkeys with a ladder of bid and ask sizes, but it needs depth data: Alpaca gives depth for crypto only, so stocks would show the top of the book.
 
 ## 5. Already queued elsewhere
 
