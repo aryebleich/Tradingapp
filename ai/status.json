@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-02",
       "state": "active",
-      "updated": "2026-12-04 01:07",
-      "lastSha": "d96e6ed",
-      "next": "Watch CI mobile on d96e6ed; then configurable trading hotkeys (registry T-16), paper first, step-up before live",
+      "updated": "2026-12-04 01:19",
+      "lastSha": "689a91d",
+      "next": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-04 01:07",
+        "updated": "2026-12-04 01:19",
         "task": "Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px."
       }
     ],
@@ -896,6 +896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-04 01:19 UTC",
+      "assistant": "Claude",
+      "task": "UX-02",
+      "state": "active",
+      "last_sha": "689a91d",
+      "changed": "Side panel in sections (Trade first with tools folded under it; Explore; Owner; Membership); Home ticket trade tools strip that follows the symbol",
+      "checks": "npm test 769 pass; clean check; page gate dashboard/trade/orders 390+1280 PASS",
+      "blockers": "none",
+      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
+    },
+    {
       "at": "2026-12-04 01:07 UTC",
       "assistant": "Claude",
       "task": "UX-02",
@@ -993,17 +1004,6 @@
       "checks": "npm test 758/758, clean check, page gate (axe 0 new; disclosures only moved), baseline re-written",
       "blockers": "none",
       "next_action": "Page structure, next page: the app dashboard (app/dashboard) at 390 and 1280: key numbers first, data source and time on each price, paper/live label in the paper/live tokens; then app/trade (fees before confirm)."
-    },
-    {
-      "at": "2026-12-03 17:23 UTC",
-      "assistant": "Claude",
-      "task": "TREND-02",
-      "state": "done",
-      "last_sha": "367fb1c",
-      "changed": "Overnight session in the shared calendar (tradingSession), limit-only rule in placeOrder, session chip and note on the ticket, paper limit orders fill overnight; label-in-name fixes on the header figure and the chart Fib tool",
-      "checks": "npm test pass; clean check; page gate PASS in test and staging modes (90 pages)",
-      "blockers": "None",
-      "next_action": "UX-03 design system: one token set, applied to Home on mobile and desktop (owner request 2026-12-03)"
     }
   ]
 }
