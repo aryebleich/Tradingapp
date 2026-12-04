@@ -91,3 +91,14 @@ test('the practice account labels what really priced its holdings, never a sampl
   } else assert.ok(B.priceInfo('paper', true, ['ZZTEST']).source);
   assert.equal(B.priceInfo('paper', true, []).at > 0, true);
 });
+
+test('Home ticket: the trade tools strip; the side panel puts the trading pages in one section', async () => {
+  const OD = await import('../public/pages/orderdesk.js');
+  const s = OD.toolsStrip('AAPL');
+  for (const h of ['#/active', '#/chart?symbol=AAPL', '#/options?symbol=AAPL', '#/tradetools', '#/schedule']) assert.ok(s.includes(`href="${h}"`), h);
+  assert.match(s, /data-base="#\/chart\?symbol="/);
+  const app = fs.readFileSync('public/app.js', 'utf8');
+  assert.ok(app.includes("ticketHtml(a, 'SPY', { tools: true })"));
+  assert.ok(app.includes("TRADE_KEYS = ['trade', 'positions', 'orders', 'watchlists', 'markets']"));
+  assert.ok(app.includes('<div class="navhead">Trade</div>'));
+});

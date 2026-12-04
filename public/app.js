@@ -834,8 +834,18 @@ async function render(opts) {
     render.navKey = navKey;
     const link = ([k, t]) => k == null ? `<div class="navsub">${esc(t)}</div>` : `<a href="#/${k}" class="${k === entry ? 'on' : ''}">${icon(k)}${t}</a>`;
     const core = [...CORE.filter(([k]) => k !== 'start' || ((!START || route === 'start') && helpOn())), ...(TOOL_KEYS.some(k => EXTRAS[k]) ? [['extras', 'My tools']] : [])];
-    $('#nav').innerHTML = `<div class="navcore">${core.map(link).join('')}</div>` + groups.map(([g, items]) => { const list = items.filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
-      return `<button type="button" class="grp sec" data-g="${esc(g)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="gname">${g}</span><span class="gcount" aria-hidden="true">${list.filter(([k]) => k != null).length}</span></button><div class="grpbody" ${open ? '' : 'hidden'}>${list.map(link).join('')}</div>`; }).join('')
+    // The menu in sections (UX-02): Home; Trade (the trading pages, then the trade tools folded under
+    // them); the other areas; the owner's Admin lower down; plans and earning at the bottom.
+    const grp = ([g, items]) => { const list = items.filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
+      return `<button type="button" class="grp sec" data-g="${esc(g)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="gname">${g}</span><span class="gcount" aria-hidden="true">${list.filter(([k]) => k != null).length}</span></button><div class="grpbody" ${open ? '' : 'hidden'}>${list.map(link).join('')}</div>`; };
+    const TRADE_KEYS = ['trade', 'positions', 'orders', 'watchlists', 'markets'], ACCT_KEYS = ['earn', 'funding'];
+    const top = core.filter(([k]) => !TRADE_KEYS.includes(k) && !ACCT_KEYS.includes(k)), tradeLinks = core.filter(([k]) => TRADE_KEYS.includes(k)), acctLinks = core.filter(([k]) => ACCT_KEYS.includes(k));
+    const tools = groups.find(([g]) => g === 'Trade tools'), admin = groups.filter(([g]) => /^Admin/.test(g)), rest = groups.filter(g => g !== tools && !admin.includes(g));
+    $('#nav').innerHTML = `<div class="navcore">${top.map(link).join('')}</div>`
+      + `<div class="navsec" aria-label="Trade"><div class="navhead">Trade</div>${tradeLinks.map(link).join('')}${tools ? grp(tools) : ''}</div>`
+      + `<div class="navsec navmore"><div class="navhead">Explore</div>${rest.map(grp).join('')}</div>`
+      + (admin.length ? `<div class="navsec navadmin"><div class="navhead">Owner</div>${admin.map(grp).join('')}</div>` : '')
+      + `<div class="navsec navacct"><div class="navhead">Membership</div>${acctLinks.map(link).join('')}</div>`
       + (isPaid(ME) ? '' : `<a href="#/funding" class="upsell">${icon('star')}${ME.trialUsed ? 'Upgrade to Pro' : 'Try Pro free for 14 days'}</a>`)
       + `<div class="grp">${esc(ME.email)}</div><a href="#" id="navLogout">${icon('account')}Sign out</a>`
       // No legal links or disclaimer here: the page <footer> in app.html is the only copy (D-FOOT-1).
@@ -1658,7 +1668,7 @@ routes.dashboard = async (view, q) => {
       <div class="card dash-orders"><div class="dash-ch"><h2>Recent orders</h2><a href="#/orders">All orders →</a></div><div class="tablewrap" id="orders"><div class="skel" role="status" aria-label="Loading"><div></div><div></div><div></div><div class="w60"></div></div></div></div>
     </div>
     <div class="dash-col">
-      ${ticketHtml(a)}
+      ${ticketHtml(a, 'SPY', { tools: true })}
       ${mydaySlot}
       <div class="dash-slot" data-slot="pnlwhy"><div class="card skelcard" aria-hidden="true"><div class="skel"><div class="h1"></div><div></div><div></div><div></div><div class="w60"></div></div></div></div>
       ${src.side}
@@ -1753,7 +1763,7 @@ function preBuyCard(box, symbol, { compact = false } = {}) {
 }
 
 // The order ticket used on Home and on the simple Trade page (paper and the other brokerages).
-const ticketHtml = (a, symbol = 'SPY') => `<form class="card ticket" id="ticket"><h2>Trade</h2>
+const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="card ticket" id="ticket"><h2>Trade</h2>
       <div id="deskStrip"></div>
       <div class="row"><label>Symbol<input name="symbol" value="${esc(symbol)}" required autocomplete="off" dir="ltr"></label>
         <label>Order type<select name="type">${['market', 'limit', 'stop', 'stop_limit'].map(t => `<option value="${t}">${{ market: 'Market', limit: 'Limit', stop: 'Stop', stop_limit: 'Stop limit' }[t]}</option>`).join('')}</select></label></div>
@@ -1767,6 +1777,7 @@ const ticketHtml = (a, symbol = 'SPY') => `<form class="card ticket" id="ticket"
       <div id="qCard" class="qcard"></div>
       <button id="qPlace">Review order</button> <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>
       ${a.live ? '<p class="warn">This sends a real order with real money.</p>' : ''}
+      ${tools ? OD.toolsStrip(symbol) : ''}
     </form>`;
 // The quick ticket: order types, the desk strip, a guide to the chosen type, costs, what the
 // account holds (with "Sell all") and, for sells of something not held, the alternatives.
@@ -1775,6 +1786,7 @@ function wireQuickTicket(t, view, a) {
   let tmr = null, seq = 0;
   const refresh = async () => {
     const f = form(t), sym = f.symbol.trim().toUpperCase(); if (!sym) return;
+    for (const l of $$('.tkstrip a[data-sym]', t)) l.href = l.dataset.base + encodeURIComponent(sym); // the tools follow the symbol
     const my = ++seq;
     // Buying: the company card above the button. It loads on its own and never holds up the order.
     const qc = $('#qCard', t); if (qc) { if (st.side === 'buy') preBuyCard(qc, sym); else { qc.innerHTML = ''; delete qc.dataset.sym; } }

@@ -97,6 +97,13 @@ export function wireMax(root, { api, account, side, hold, price, onFill, note })
 export function fracChips() {
   return `<div class="amtfracs" role="group" aria-label="Part of your buying power">${[0.25, 0.5, 0.75].map(f => `<button type="button" class="chip" data-frac="${f}">${f * 100}%</button>`).join('')}</div>`;
 }
+// The same tools as a compact row of links (the Home ticket).
+export function toolsStrip(symbol) {
+  const s = encodeURIComponent(symbol || 'SPY');
+  const T = [['#/active', 'Active desk'], [`#/chart?symbol=${s}`, 'Chart'], [`#/options?symbol=${s}`, 'Options'], ['#/short', 'Short'], ['#/tradetools', 'Planning'], ['#/schedule', 'Scheduled'], ['#/signals', 'Alerts']];
+  // A link that names the symbol carries its address without it (data-base), so the ticket can update it.
+  return `<nav class="tkstrip" aria-label="Trade tools"><span class="mu">Trade tools</span>${T.map(([h, n]) => `<a href="${h}"${h.includes('symbol=') ? ` data-sym data-base="${h.replace(/symbol=.*$/, 'symbol=')}"` : ''}>${n}</a>`).join('')}</nav>`;
+}
 // The trade tools, one tap from the Trade page (the same pages as the menu's Trade tools group).
 export function toolsCard(symbol) {
   const s = encodeURIComponent(symbol || 'SPY');

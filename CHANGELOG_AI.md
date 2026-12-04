@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · UX-02 (side panel in sections; Home ticket trade tools)
+
+- The side panel is now in sections. Home comes first, then a **Trade** section: Trade, Positions, Orders, Watchlists and Market overview, with the Trade tools group folded under them. After that come Explore (the other groups), Owner (Admin, shown only to admins) and Membership (How to earn, Plans & billing). No page was removed; only the order and the headings changed.
+- The Home ticket already had Max (buying power less 0.5%, with the margin note) and the 25/50/75% chips. It now also ends with a compact Trade tools strip: Active desk, Chart, Options, Short, Planning, Scheduled and Alerts. The Chart and Options links follow the symbol typed in the ticket.
+- Checks: npm test, the clean check, and the page gate on dashboard, trade and orders at 390 and 1280 (PASS). The browser check of Home showed no page errors.
+
 ## 2026-12-04 · Claude · FIX (mobile gate: the header's account chip)
 
 - CI's full mobile check failed on d43dd5c: on a 360 px phone the header's account chip (#topPnl) was under the 44 px tap-target minimum for the app's chrome. It is 44 px tall on screens up to 900 px now; every header control measures at least 44 × 44 at 360 and 390 with no overlaps from 320 to 900.
