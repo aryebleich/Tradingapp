@@ -34,6 +34,12 @@ jobs:
             cp "$d/firmware.bin" "out/$e-firmware.bin"; cp "$d/bootloader.bin" "out/$e-bootloader.bin"; cp "$d/partitions.bin" "out/$e-partitions.bin"
           done
           cp "$(find ~/.platformio -name boot_app0.bin | head -1)" out/boot_app0.bin
+          # One merged image per board, written at address 0 by Admin -> Devices -> Flash (its registry checks the SHA-256).
+          pip install esptool==4.8.1
+          for e in cyd cyd2usb; do
+            esptool.py --chip esp32 merge_bin -o "out/$e-merged.bin" --flash_mode dio --flash_freq 40m --flash_size 4MB \
+              0x1000 "out/$e-bootloader.bin" 0x8000 "out/$e-partitions.bin" 0xe000 out/boot_app0.bin 0x10000 "out/$e-firmware.bin"
+          done
           (cd out && sha256sum *.bin > SHA256SUMS && cat SHA256SUMS)
       - uses: actions/upload-artifact@v7
         with: { name: brightolio-cyd-firmware, path: device/esp32-cyd/out/, retention-days: 90 }

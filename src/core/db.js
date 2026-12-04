@@ -795,6 +795,23 @@ CREATE TABLE IF NOT EXISTS devices (
   last_seen INTEGER,
   revoked_at INTEGER
 );
+-- Firmware for the Brightolio device (DEV-CYD part 3, src/ext/firmware.js): one merged image per build, flashed at
+-- address 0 from Admin -> Devices -> Flash. The SHA-256 is computed here on upload and checked in the browser
+-- before writing and again on the bytes read back from the board.
+CREATE TABLE IF NOT EXISTS device_firmware (
+  id INTEGER PRIMARY KEY,
+  variant TEXT NOT NULL,
+  channel TEXT NOT NULL,
+  version TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  sha256 TEXT NOT NULL,
+  notes TEXT,
+  image BLOB NOT NULL,
+  created_by INTEGER,
+  created_at INTEGER NOT NULL,
+  retired_at INTEGER,
+  UNIQUE (variant, version)
+);
 CREATE TABLE IF NOT EXISTS owner_requests (
   id INTEGER PRIMARY KEY,
   text TEXT NOT NULL,

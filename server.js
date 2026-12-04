@@ -1688,6 +1688,8 @@ api.post('/admin/ledger/:id', U, auth.requireAdmin, wrap(async (req, res) => {
 
 // The member's devices (src/ext/devices.js, DEV-CYD): register one (its token shown once), list them, revoke one.
 api.use('/devices', (await import('./src/ext/devices.js')).memberRouter());
+// The device firmware registry (src/ext/firmware.js, DEV-CYD part 3): admins upload merged images, Admin → Devices → Flash writes them.
+api.use('/device-firmware', (await import('./src/ext/firmware.js')).firmwareRouter());
 api.use((req, res) => res.status(404).json({ error: 'Not found' }));
 api.use((err, req, res, _next) => {
   if (err.type === 'entity.parse.failed') return res.status(400).json({ error: 'Invalid JSON' });

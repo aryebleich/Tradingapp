@@ -10,16 +10,20 @@ Everything here is paper mode: the board never places a real-money order.
 - One of: an Android phone with Chrome and a USB-OTG adapter, or a computer with Chrome or Edge.
 - On the 2-USB board (it has a USB-C port too), use the micro-USB port, or a USB-A to USB-C cable.
 
-## Option A: from Admin, no software to install (coming next on the device stream)
+## Option A: from Admin, no software to install
 
-Admin → Devices → Flash will do this from the browser (Web Serial with esptool-js):
-1. Plug the board in and press **Connect**. Pick the "USB Serial" (CH340) port.
-2. The page shows the chip, the flash size (4 MB) and the MAC address.
-3. Pick the firmware: **bring-up (stable)** for the first flash. Pick the display build the page suggests.
-4. Press **Flash**. It checks every image's SHA-256 before writing, shows progress, reads the flash back and checks it again, then restarts the board.
-5. The board shows the colour test. Go to docs/device/bench-test.md.
-
-Until that page is live, use option B.
+Admin → Devices → **Flash a board** (Chrome or Edge on a computer; Web Serial with the vendored esptool-js 0.7.1):
+1. Once per build: open **Builds**, add the `cyd-merged.bin` (original board) or `cyd2usb-merged.bin` (2-USB board)
+   from the "Device firmware" workflow's artifact, with its version, and paste its line from `SHA256SUMS`. The server
+   refuses a file whose SHA-256 differs. New builds are **Beta**; **Make stable** when the bench test passes.
+2. Plug the board in, pick the board and the build, and press **Connect the board**. Pick the "USB Serial" (CH340)
+   port. The page shows the chip and the MAC address and refuses anything that is not an ESP32. If it does not
+   connect, hold BOOT, press Connect again, then let go.
+3. Press **Write and verify** and confirm. The page checks the download's SHA-256 before writing anything, writes the
+   image unchanged at address 0, reads the board back and checks the SHA-256 again, then restarts the board.
+4. **Recover** (when a board is stuck or half-written): erases the whole board, Wi-Fi setup and key included, then
+   writes the newest stable build the same way.
+5. Every write, its result, the chip and the MAC go to the audit log (Admin → Security). Then docs/device/bench-test.md.
 
 ## Option B: from a computer (today)
 

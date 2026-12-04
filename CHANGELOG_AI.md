@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · DEV-CYD part 3 (Admin → Devices → Flash; branch ai/task-device)
+
+- Taken over from Codex (its three loop runs left only empty progress notes; blocked by OWN-08).
+- Merged main into ai/task-device; the devices module moved to src/ext/devices.js to follow the new src/ layout.
+- Firmware registry (src/ext/firmware.js, table device_firmware, /api/device-firmware): admins upload a merged image per board (original ILI9341 or 2-USB ST7789) with a version and a beta or stable channel. The server checks the image layout and its 4 MB limit, computes the SHA-256 and refuses a mismatch with the pasted SHA256SUMS line. A version is never replaced, only retired. Downloads re-hash the stored bytes first.
+- Flash a board (public/pages/devices-admin.js): Web Serial with esptool-js 0.7.1, vendored byte-for-byte in public/vendor/ (Apache-2.0, licence beside it), so the CSP stays 'self'. The page refuses a chip that is not an ESP32, checks the SHA-256 before writing, writes the image unchanged at address 0, reads it back and checks the SHA-256 again, then restarts the board. Recover erases everything and writes the newest stable build. There is a confirm before every write, and every result is audited with the chip and MAC.
+- The "Device firmware" workflow also builds `cyd-merged.bin` and `cyd2usb-merged.bin` (esptool merge_bin) with their hashes.
+- Checks: npm test, clean check, test/firmware.test.js (5 tests: image checks, admins only, CSRF, upload/download/promote/retire, a damaged image refused, the page's checks, the pinned library hash).
+- Next: the owner's bench test with the Flash page (docs/device/first-flash.md Option A), then OTA updates.
+
 ## 2026-12-04 · Claude · UX-02 (accessibility: labels and tap targets)
 
 - Taken over from Codex (its loop run left UX-02 untouched, blocked by OWN-08).
