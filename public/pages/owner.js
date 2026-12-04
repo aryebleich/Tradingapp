@@ -361,7 +361,7 @@ async function aiPrivacy(view) {
     <label class="check"><input type="checkbox" name="search" ${s.search ? 'checked' : ''}> Search engines (Google Search, Bing) may list the public pages</label>
     <h3>What AI tools may say (llms.txt)</h3>
     <label class="check"><input type="checkbox" name="llmsOn" ${s.llmsOn ? 'checked' : ''}> Publish this short description at <code data-no-tr>/llms.txt</code> for AI tools</label>
-    <textarea name="llms" rows="3" maxlength="2000">${H.esc(s.llms)}</textarea>
+    <textarea name="llms" rows="3" aria-label="What AI tools may say (llms.txt)" maxlength="2000">${H.esc(s.llms)}</textarea>
     <p class="mu small-print">Only this text, nothing else. Emails, phone numbers and keys are removed from it automatically.</p>
     <h3>The app's AI assistant</h3>
     <p class="mu">Provider now: <b data-no-tr>${H.esc(d.ai ? d.ai.name : 'none set up')}</b>${d.ai?.free ? ' <span class="pill warn">free tier</span> Free tiers (for example Google Gemini\'s) may use what they receive to improve their products.' : ''}</p>
