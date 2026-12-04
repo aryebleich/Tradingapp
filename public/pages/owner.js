@@ -357,7 +357,7 @@ async function aiPrivacy(view) {
       <li>Blocking stops new reading. What a crawler took before stays with that company until it refreshes its data; Google lets site owners ask for removal in Search Console.</li></ul></div>
   <form class="card" id="aif"><h2>AI crawlers</h2>
     <div class="tablewrap"><table><tr><th>Company</th><th>Crawlers</th><th>Allowed to read the public pages</th></tr>
-    ${Object.entries(d.crawlers).map(([k, c]) => `<tr><td><b>${H.esc(c.name)}</b>${c.note ? `<div class="mu" style="font-size:12px">${H.esc(c.note)}</div>` : ''}</td><td class="mu" style="font-size:12.5px" data-no-tr>${H.esc(c.agents.join(', '))}</td><td><label class="switch"><input type="checkbox" name="allow_${k}" ${s.allow[k] ? 'checked' : ''}><i></i></label></td></tr>`).join('')}</table></div>
+    ${Object.entries(d.crawlers).map(([k, c]) => `<tr><td><b>${H.esc(c.name)}</b>${c.note ? `<div class="mu" style="font-size:12px">${H.esc(c.note)}</div>` : ''}</td><td class="mu" style="font-size:12.5px" data-no-tr>${H.esc(c.agents.join(', '))}</td><td><label class="switch"><input type="checkbox" name="allow_${k}" aria-label="Allow ${H.esc(c.name)}" ${s.allow[k] ? 'checked' : ''}><i></i></label></td></tr>`).join('')}</table></div>
     <label class="check"><input type="checkbox" name="search" ${s.search ? 'checked' : ''}> Search engines (Google Search, Bing) may list the public pages</label>
     <h3>What AI tools may say (llms.txt)</h3>
     <label class="check"><input type="checkbox" name="llmsOn" ${s.llmsOn ? 'checked' : ''}> Publish this short description at <code data-no-tr>/llms.txt</code> for AI tools</label>

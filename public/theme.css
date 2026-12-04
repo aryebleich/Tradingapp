@@ -1686,7 +1686,7 @@ td.fx-sparkcell { width: 92px; padding-block: 4px; }
 .fx-track { display: flex; width: max-content; animation: fx-tape var(--fx-dur, 40s) linear infinite; }
 .fx-tape:hover .fx-track, .fx-tape:focus-within .fx-track { animation-play-state: paused; }
 .fx-run { display: flex; flex: none; }
-.fx-ti-item { display: inline-flex; align-items: baseline; gap: 6px; padding: 2px 16px 2px 0; margin-right: 16px; border-right: 1px solid var(--bd); color: var(--tx); text-decoration: none; font-size: 13px; white-space: nowrap; }
+.fx-ti-item { display: inline-flex; align-items: center; min-height: 28px; gap: 6px; padding: 2px 16px 2px 0; margin-right: 16px; border-right: 1px solid var(--bd); color: var(--tx); text-decoration: none; font-size: 13px; white-space: nowrap; }
 .fx-ti-item:hover b { color: var(--ac); }
 .fx-ti-item .fx-tp { font-variant-numeric: tabular-nums; padding: 0 2px; }
 .fx-ti-item .fx-tc { font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -1721,3 +1721,5 @@ html[dir="rtl"] .fx-toasts { right: auto; left: 16px; }
 .hk-hint { margin: 8px 0 0; }
 .hk-hint kbd { display: inline-block; padding: 0 5px; border: 1px solid var(--bd); border-bottom-width: 2px; border-radius: var(--r-xs, 4px); background: var(--bg2); font: 600 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; }
 .hk .hk-key { cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+/* A summary that stands alone on a line: at least a 24 px tap target (WCAG 2.2 target size). */
+summary.tap24 { min-height: 24px; padding-block: 3px; cursor: pointer; }

@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · UX-02 (accessibility: labels and tap targets)
+
+- Taken over from Codex (its loop run left UX-02 untouched, blocked by OWN-08).
+- Labels on inputs that had none: the connector "Allow" checkboxes (Admin → AI team), the CSV and receipt-photo file inputs (Business), the filing-type select (Risk pages) and the statement CSV input (Analytics). These were the axe violations in the layout baseline at 390 px.
+- Tap targets of at least 24 px: the ticker-tape items (`.fx-ti-item`, 28 px) and the "Direct deposit" summary (`summary.tap24`).
+- Checks: npm test (787 pass), clean check; a full page-gate sweep at 390 and 1280.
+
 ## 2026-12-04 · Claude · HOTKEY-01 (trading hotkeys, registry T-16)
 
 - Taken over from Codex: the row was suggested for Codex, but Codex can't run until OWN-08 is done.

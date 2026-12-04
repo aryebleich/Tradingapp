@@ -75,7 +75,7 @@ async function riskview(view, q) {
 async function research(view, q) {
   const sym0 = (q.get('symbol') || '').toUpperCase();
   view.innerHTML = `<div class="pagehead"><h1>Plain-language research</h1><p class="mu">Find stocks by numbers you can check, and read short summaries of a company's latest report and news. Every summary links to the original source with its date. Summaries can miss things; read the source before deciding.</p></div>
-  <div class="card"><h2>Look up a company</h2><form id="lf" class="row" style="gap:8px"><input name="s" value="${H.esc(sym0)}" placeholder="AAPL" dir="ltr" autocomplete="off" style="max-width:160px" data-no-tr><select name="form"><option value="10-K">Yearly report (10-K)</option><option value="10-Q">Quarterly report (10-Q)</option></select><button>Summarize</button></form>
+  <div class="card"><h2>Look up a company</h2><form id="lf" class="row" style="gap:8px"><input name="s" value="${H.esc(sym0)}" placeholder="AAPL" dir="ltr" autocomplete="off" style="max-width:160px" data-no-tr><select name="form" aria-label="Filing type"><option value="10-K">Yearly report (10-K)</option><option value="10-Q">Quarterly report (10-Q)</option></select><button>Summarize</button></form>
     <div class="grid" style="margin-top:12px"><div id="fOut"></div><div id="nOut"></div></div></div>
   <div class="card"><h2>Find stocks by the numbers</h2><div id="sOut"><p class="mu">Loading company numbers from SEC filings…</p></div></div>`;
   const lookup = async (s, form) => {
