@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "UX-02",
+      "task": "HOTKEY-01",
       "state": "active",
-      "updated": "2026-12-04 02:07",
-      "lastSha": "e7ea7ef",
-      "next": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live",
+      "updated": "2026-12-04 13:39",
+      "lastSha": null,
+      "next": "Working on HOTKEY-01 in GitHub Actions.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "HOTKEY-01",
+        "state": "active",
+        "priority": 4,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-04 13:39",
+        "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -79,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
-      },
-      {
-        "id": "HOTKEY-01",
-        "state": "ready",
-        "priority": 4,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "RES-07",
