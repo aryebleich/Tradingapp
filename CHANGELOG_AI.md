@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-04 · Claude · FIX (mobile gate: the header's account chip)
+
+- CI's full mobile check failed on d43dd5c: on a 360 px phone the header's account chip (#topPnl) was under the 44 px tap-target minimum for the app's chrome. It is 44 px tall on screens up to 900 px now; every header control measures at least 44 × 44 at 360 and 390 with no overlaps from 320 to 900.
+
 ## 2026-12-04 · Claude · FIX (price labels say what really priced the holdings)
 
 - Found on the Positions page: the practice account's "Prices:" line named the planned provider ("Alpaca (IEX feed) · Real-time") even when no live source had answered and the holdings were valued at sample prices. `priceInfo` now takes the holdings' symbols and uses the sources that really priced them (remembered by `lastPrice`): sample prices read "Sample prices (no live source answered; not market quotes)", another provider is named as such, and only a match keeps the provider's freshness label. Home and Positions both use it.

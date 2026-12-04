@@ -1602,3 +1602,5 @@ dialog.search .sitem.on { background: var(--acs); outline: 1px solid color-mix(i
 dialog.search .scmd b { display: inline-flex; align-items: center; gap: var(--s2); }
 dialog.search .scmd-ic { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: var(--r-xs); background: var(--acs); color: var(--ac); font-size: var(--t-xs); }
 dialog.search .skeys kbd { display: inline-block; min-width: 18px; padding: 0 5px; margin: 0 1px; border: 1px solid var(--bd); border-bottom-width: 2px; border-radius: var(--r-xs); background: var(--bg2); font: 600 11px/16px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+/* Phones: the account chip in the header is a 44 px tap target like the other header buttons (mobile gate). */
+@media (max-width: 900px) { header#top button.toppnl { min-height: 44px; } }
