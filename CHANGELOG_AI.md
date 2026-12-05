@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-05 · Claude · DEV-CYD part 3 (branch ai/task-device) and a FIX on main
+
+- DEV-CYD (taken over from Codex, kept on ai/task-device until the owner's bench test, OWN-09): Admin → Devices → Flash a board (Web Serial, vendored esptool-js 0.7.1, SHA-256 before writing and on the read-back, Recover) and the firmware registry src/ext/firmware.js (beta and stable, admins only, audited); the Device firmware workflow builds cyd-merged.bin and cyd2usb-merged.bin. Commits 69e95b8, f1abf53 on the branch.
+- FIX on main: 035e7fa added OWN-09 without ranking it in src/admin/readme-auto.js OWNER_RANK, and the board test failed in CI. Fixed in a05b5f3; the Admin README page's gate baseline was re-measured (94a2f20). Lesson: npm test before a hand-off push too.
+- The e2e #/ai step failed once on c730aa0 and passed on the re-run (flaky).
+
 ## 2026-12-04 · Claude · UX-02 (accessibility: labels and tap targets)
 
 - Taken over from Codex (its loop run left UX-02 untouched, blocked by OWN-08).
