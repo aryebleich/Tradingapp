@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEV-CYD",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-05 10:45",
-      "lastSha": "3ee1789",
-      "next": "Working on DEV-CYD in GitHub Actions (run 47510940554).",
+      "lastSha": "d18e4da",
+      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "DEV-CYD",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-05 10:45",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "DEV-CYD",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-05 10:45",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -909,6 +908,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-05 10:45 UTC",
+      "assistant": "Codex",
+      "task": "DEV-CYD",
+      "state": "ready",
+      "last_sha": "d18e4da",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
+    },
+    {
       "at": "2026-12-05 01:50 UTC",
       "assistant": "Codex",
       "task": "DEV-CYD",
@@ -1006,17 +1016,6 @@
       "checks": "npm test 769 pass; clean check; page gate dashboard/trade/orders 390+1280 PASS",
       "blockers": "none",
       "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
-    },
-    {
-      "at": "2026-12-04 01:07 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "d96e6ed",
-      "changed": "Ctrl+K command bar (buy 10 AAPL, sell $500 TSLA, sell all, chart/options/news, theme; arrow keys); Prices line names what really priced the holdings (sample prices never labelled live); practice Positions shows it; header account chip 44px on phones (CI mobile fix)",
-      "checks": "npm test 772/772, clean check, page gate positions/dashboard, browser checks of the command bar, header tap targets 44px at 360/390",
-      "blockers": "none",
-      "next_action": "Watch CI mobile on d96e6ed; then configurable trading hotkeys (registry T-16), paper first, step-up before live"
     }
   ]
 }
