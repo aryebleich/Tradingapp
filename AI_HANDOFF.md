@@ -166,7 +166,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-04 23:37 | ok: DEV-CYD part 3 on ai/task-device (69e95b8): Admin → Devices → Flash a board and the firmware registry; e2e on c730aa0 re-run (a flaky #/ai step) | Owner bench test on the Flash page; else LADDER-01 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-04 23:37 | ok: DEV-CYD part 3 on ai/task-device (69e95b8, gates re-measured f1abf53; merged images built); FIX a05b5f3: OWN-09 ranked in the README owner list (the board test failed on 035e7fa); admin-readme re-measured 94a2f20 | Owner bench test on the Flash page (OWN-09); else LADDER-01 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
