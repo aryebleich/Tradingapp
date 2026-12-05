@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEV-CYD",
-      "state": "ready",
-      "updated": "2026-12-05 01:50",
-      "lastSha": "b1a9951",
-      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
+      "state": "active",
+      "updated": "2026-12-05 10:45",
+      "lastSha": "3ee1789",
+      "next": "Working on DEV-CYD in GitHub Actions (run 47510940554).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "DEV-CYD",
-        "state": "ready",
+        "state": "active",
         "priority": 2,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-05 01:50",
+        "claimedBy": "Codex",
+        "updated": "2026-12-05 10:45",
         "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "CHART-01",
         "state": "ready",
