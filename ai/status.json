@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEV-CYD",
-      "state": "active",
-      "updated": "2026-12-06 01:01",
-      "lastSha": "8469c17",
-      "next": "Working on DEV-CYD in GitHub Actions (run 47590911615).",
+      "state": "ready",
+      "updated": "2026-12-06 01:02",
+      "lastSha": "523dbef",
+      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "DEV-CYD",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-06 01:01",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "DEV-CYD",
+        "state": "ready",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-06 01:02",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -909,6 +908,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-06 01:02 UTC",
+      "assistant": "Codex",
+      "task": "DEV-CYD",
+      "state": "ready",
+      "last_sha": "523dbef",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
+    },
+    {
       "at": "2026-12-05 19:16 UTC",
       "assistant": "Codex",
       "task": "DEV-CYD",
@@ -1004,17 +1014,6 @@
       "last_sha": "e7ea7ef",
       "changed": "Live-UI effects (public/fx.js): beam on the AI input, tickets, Place order and the landing CTA; price flash on real changes; ticker tape with live dot; count-up KPIs; skeletons; watchlist sparklines; top-right toasts; go-to in Ctrl+K; Calm mode now opt-in",
       "checks": "npm test 774 pass; clean check; e2e 444 checks pass; page gate (tape figures re-baselined, 2px phone overflow fixed); mock-Alpaca browser check",
-      "blockers": "none",
-      "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
-    },
-    {
-      "at": "2026-12-04 01:25 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "active",
-      "last_sha": "f2e832c",
-      "changed": "Side panel back to the plain list (owner request); Trade page: Max in the shares box, 25/50/75%, trade tools row",
-      "checks": "npm test 773 pass; clean check; page gate trade/dashboard/orders (new chips re-baselined); mock-Alpaca browser check",
       "blockers": "none",
       "next_action": "Configurable trading hotkeys (T-16) on the paper account first, with step-up before live"
     }
