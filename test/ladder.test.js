@@ -91,4 +91,6 @@ test('wired on both Trade pages (practice money and Alpaca), not for options; th
   assert.match(fs.readFileSync('public/pages/ladder.js', 'utf8'), /crypto \? api\('\/alpaca\/data\/snapshots/);
   const css = fs.readFileSync('public/theme.css', 'utf8');
   assert.match(css, /\.ladder td \{[^}]*height: 28px/, 'rows tall enough to tap');
+  // The Alpaca ticket is sticky in the right column: the ladder stays in the left one, never under it.
+  assert.match(fs.readFileSync('public/styles.css', 'utf8'), /\.tradegrid > #ladderCard \{ grid-column: 1; \}/);
 });
