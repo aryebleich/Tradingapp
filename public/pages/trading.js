@@ -6,6 +6,7 @@ import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import * as FX from '../fx.js';
+import * as LD from './ladder.js';
 import { hintHtml as hotkeyHint } from './hotkeys.js';
 import { tradingSession } from '../market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule, closeLater } from './when.js';
@@ -421,6 +422,7 @@ async function trade(view, q) {
       <div class="card" id="ordersCard"><div class="row" style="justify-content:space-between"><h2>Open orders for ${H.esc(symbol)}</h2><a href="#/orders">All orders →</a></div><div id="symOrders" class="tablewrap"></div></div>
       ${OD.toolsCard(symbol)}
       ${kind === 'option' ? '' : '<div class="card news" id="newsCard"><h2>News</h2><div id="news"><p class="mu">Loading…</p></div></div>'}
+      ${kind === 'option' ? '' : LD.ladderCard(symbol)}
   </div>
   <div class="actionbar" id="tradeBar" hidden><button type="button" id="toTicket">Trade ${H.esc(symbol)} ↓</button></div>`;
 
@@ -547,6 +549,7 @@ async function trade(view, q) {
   };
   renderTicket(H.$('#ticket', view), symbol, kind, acct, () => last, q, () => setTimeout(loadOrders, 800));
   FX.wireTicket(H.$('#ticket', view), FX.orderReady); // glows while in use and when the order is ready
+  if (kind !== 'option') LD.wireLadder(H.$('#ladderCard', view), { api: H.api, symbol, account: H.state?.account || 'alpaca', crypto: kind === 'crypto', ticket: () => H.$('#ticket', view), onLeave: H.onLeave });
   FX.wireTape(H.$('.fx-tape', view), { api: H.api, symbols: [...FX.TAPE, symbol].filter(x => !isOption(x)), live: (syms, on, st) => live(syms, on, st) });
   // Phones: a "Trade" button stays on screen until the order form itself is visible.
   const bar = H.$('#tradeBar', view), tk = H.$('#ticket', view);

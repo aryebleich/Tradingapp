@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-06 · Claude · LADDER-01 (price ladder, registry T-16) and an AI-loop fix
+
+- AI loop: the hourly run kept asking Codex (no Claude token, OWN-05) on DEV-CYD, where GitHub refuses its pull request (OWN-08), and set the row back to ready each time. chainPick now skips Codex on the ChatGPT plan when its last hand-off on the task was that refusal (scripts/ai-loop.mjs noPrFor, tested); DEV-CYD is blocked on OWN-09.
+- Price ladder (public/pages/ladder.js) on both Trade pages (practice money and other brokerages in simple.js, Alpaca in trading.js; not options): rows around the price with round row sizes (whole cents at $1 or more), the best bid and ask with sizes for stocks (the desk quote now returns bidSize and askSize) and the feed named, the full crypto order book grouped per row. A click on B or S fills the ticket with a limit order at that price through the ticket's own controls; nothing is sent until Review. Held still while pointed at or tapped; no stacked phone layout.
+- Checks: npm test (794 pass), clean check, test/ladder.test.js (6), a browser run on Alpaca at 1280 and paper at 390 and 1280 (the click fills Sell, Limit and the price; no console errors), the page gate on app/trade (disclosures pass; the new figures re-baselined).
+
 ## 2026-12-05 · Claude · DEV-CYD part 3 (branch ai/task-device) and a FIX on main
 
 - DEV-CYD (taken over from Codex, kept on ai/task-device until the owner's bench test, OWN-09): Admin → Devices → Flash a board (Web Serial, vendored esptool-js 0.7.1, SHA-256 before writing and on the read-back, Recover) and the firmware registry src/ext/firmware.js (beta and stable, admins only, audited); the Device firmware workflow builds cyd-merged.bin and cyd2usb-merged.bin. Commits 69e95b8, f1abf53 on the branch.

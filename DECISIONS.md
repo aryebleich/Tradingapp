@@ -647,3 +647,9 @@ Risk accepted: an order placed while the database is being copied could miss the
 - On the landing page, only the main call to action has the beam.
 - Toasts report what the brokerage answered (filled, sent, rejected) and the user's own price alerts. They never invent urgency, and they close by themselves after about 4 seconds.
 
+## LADDER-01 · price ladder (2026-12-06, Claude)
+- The ladder only fills the ticket (side, Limit, price); the ticket's Review and confirm still send the order. It never posts anything itself.
+- Stocks show the best bid and ask only, with the feed named (IEX is not the consolidated NBBO); US stock depth needs a licensed feed (OWN-06). Crypto shows the full book, grouped per row: bids at or below their price, asks at or above, never better than the book.
+- It holds still while pointed at, focused or just tapped, and redraws only when its rows change, so a row never moves under a click.
+- Placed at the end of the Trade pages so no disclosure moves down (the page gate's 100 px rule); pinning it beside the ticket is a later option.
+

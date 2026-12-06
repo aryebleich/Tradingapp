@@ -84,7 +84,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | T-13 | Extended-hours trading | partial | src/alpaca/trading.js (extended_hours), src/trading/active.js | Extended hours on every broker that offers it, and in the paper simulator | Terminal | Free | — | 3/2 |
 | T-14 | Multi-broker order execution | done | src/ext/brokers.js, src/trading/brokers.js, #/brokers | — | Terminal | Free | — | 5/4 |
 | T-15 | Customizable trading workspaces | done | public/app.js workspace, #/workspace | Saved to the account (today partly per device) | Terminal | Pro | — | 3/2 |
-| T-16 | Trading hotkeys | done | public/pages/hotkeys.js (Buy, Sell, Cancel all, Close all; set up on #/active, off by default, practice money first, real money only with its own switch and always through the review and the server step-up), public/pages/commands.js and public/pages/search.js (the Ctrl+K command bar) | A price ladder (DOM) with click-to-trade | Terminal | Elite | — | 4/2 |
+| T-16 | Trading hotkeys and the price ladder | done | public/pages/ladder.js (LADDER-01: price ladder on both Trade pages, best bid and ask for stocks with the feed named, the full crypto book grouped per row, a click fills the ticket with a limit order and never sends it, held still while pointed at or tapped), public/pages/hotkeys.js (Buy, Sell, Cancel all, Close all; set up on #/active, off by default, practice money first, real money only with its own switch and always through the review and the server step-up), public/pages/commands.js and public/pages/search.js (the Ctrl+K command bar) | US stock depth (Level II) needs a licensed feed (OWN-06); pinning the ladder beside the ticket | Terminal | Elite | — | 4/2 |
 | T-17 | Market replay | missing | — | Replay a past session bar by bar on the chart with paper orders | Terminal | Elite | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
@@ -641,6 +641,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | combined.js | P-01 |
 | commands.js | T-16 |
 | hotkeys.js | T-16 |
+| ladder.js | T-16 |
 | comms.js | SEC-18 |
 | extras.js | J-06 |
 | giving-admin.js | GIVE-01 |

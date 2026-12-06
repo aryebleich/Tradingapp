@@ -1723,3 +1723,25 @@ html[dir="rtl"] .fx-toasts { right: auto; left: 16px; }
 .hk .hk-key { cursor: pointer; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 /* A summary that stands alone on a line: at least a 24 px tap target (WCAG 2.2 target size). */
 summary.tap24 { min-height: 24px; padding-block: 3px; cursor: pointer; }
+
+/* ---------- price ladder (LADDER-01, public/pages/ladder.js) ---------- */
+.ladder { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+.ladder th { font-size: 12px; font-weight: 500; color: var(--mu); padding: 2px 6px; }
+.ladder td { padding: 1px 6px; border-top: 1px solid var(--bd); position: relative; height: 28px; }
+.ladder td:first-child, .ladder td:last-child { width: 36px; padding: 1px 2px; }
+.ladder .ld-px { text-align: center; font-weight: 600; white-space: nowrap; }
+.ladder .ld-bid, .ladder .ld-ask { width: 30%; }
+.ladder .ld-bid span, .ladder .ld-ask span { position: relative; }
+.ladder .ld-bar { position: absolute; top: 4px; bottom: 4px; opacity: .22; border-radius: 3px; pointer-events: none; }
+.ladder .ld-bar.b { right: 6px; background: var(--gr); }
+.ladder .ld-bar.a { left: 6px; background: var(--rd); }
+.ladder tr.ld-bb .ld-bid, .ladder tr.ld-bb .ld-px { color: var(--gr); }
+.ladder tr.ld-ba .ld-ask, .ladder tr.ld-ba .ld-px { color: var(--rd); }
+.ladder tr.ld-last td { background: var(--bg2); }
+.ladder .ld-tag { font-size: 11px; font-weight: 500; color: var(--mu); }
+.ladder .ld-btn { min-width: 32px; min-height: 26px; padding: 0 6px; font-size: 12px; font-weight: 600; border-radius: 6px; background: transparent; border: 1px solid var(--bd); color: var(--tx); }
+.ladder .ld-btn.buy:hover, .ladder .ld-btn.buy:focus-visible { background: var(--gr); border-color: var(--gr); color: #fff; }
+.ladder .ld-btn.sell:hover, .ladder .ld-btn.sell:focus-visible { background: var(--rd); border-color: var(--rd); color: #fff; }
+.ladder-card.ld-held .ld-state::after { content: ' · held still while you point at it'; }
+.ld-steps button { min-height: 26px; }
+@media (prefers-reduced-motion: reduce) { .ladder .ld-bar { transition: none; } }
