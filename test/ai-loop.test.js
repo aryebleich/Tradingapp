@@ -206,6 +206,18 @@ test('Grok failing after 3 tries hands the task to Codex', () => {
   assert.equal(p.assistant, 'codex'); assert.equal(p.takeoverFrom, 'Grok'); assert.match(p.skipped.find(x => x.assistant === 'grok').why, /failed after 3 tries/);
 });
 
+test('Codex is not asked again on a task where GitHub refused its pull request (OWN-08): no empty claim every hour', () => {
+  const refused = { at: '2026-11-26 13:00 UTC', assistant: 'Codex', task: 'REV-01', state: 'ready', blockers: 'Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)' };
+  const st = chainBoard({ rows: [row('REV-01', 'ready', 'Claude', 'Codex', '2026-11-26 13:00')], handoffs: [refused] });
+  const p = P.chainPick({ keys: ['codex_github'], budget: ALLOW, status: st, now: NOW });
+  assert.equal(p.assistant, undefined); assert.match(p.skipped.find(x => x.assistant === 'codex').why, /OWN-08/);
+  // Someone else moved the task on since: Codex may be asked again.
+  const moved = chainBoard({ rows: [row('REV-01', 'ready', 'Claude', 'Claude', '2026-11-26 14:00')], handoffs: [{ ...refused, at: '2026-11-26 14:00 UTC', assistant: 'Claude', blockers: '—' }, refused] });
+  assert.equal(P.chainPick({ keys: ['codex_github'], budget: ALLOW, status: moved, now: NOW }).assistant, 'codex');
+  // Codex with its own API key does not need a pull request.
+  assert.equal(P.chainPick({ keys: ['openai'], budget: ALLOW, status: st, now: NOW }).assistant, 'codex');
+});
+
 test('all three at their limits: the task waits for the first reset', () => {
   const first = NOW + 2 * 3600e3;
   const st = chainBoard({ rows: [row('REV-01', 'paused', 'Claude', 'Codex', '2026-11-26 13:00')], resets: { Claude: NOW + 5 * 3600e3, Grok: first, Codex: NOW + 4 * 3600e3 } });

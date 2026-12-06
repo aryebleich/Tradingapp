@@ -113,6 +113,14 @@ export function failedOn(assistant, task, status) {
 }
 // The next task the chain works on: an explicit one, else a paused row, else an active row nobody
 // touched for 3 hours, else the first ready row by priority.
+// Codex on the ChatGPT plan is asked on a pull request. When its last hand-off on the task says GitHub refused to
+// open one (OWN-08) and nobody moved the task since, asking again changes nothing: skip it, so the hourly loop
+// stops claiming and releasing the same row with no work done.
+export function noPrFor(assistant, billing, task, status) {
+  if (assistant !== 'codex' || billing !== 'plan') return false;
+  const h = (status.handoffs || []).filter(x => x.task === task);
+  return h.length > 0 && h[0].assistant === NAME.codex && /refused to open one|OWN-08/i.test(h[0].blockers || '');
+}
 export function nextTask(status, { task = null, now = Date.now() } = {}) {
   const q = status.queue;
   if (task) return [...q.active, ...q.paused, ...q.ready].find(r => r.id === task) || null;
@@ -130,6 +138,7 @@ export function chainPick({ task = null, keys = [], budget = null, status, now =
     const r = resetOf(a, status, now);
     if (r) { skipped.push({ assistant: a, why: `at its usage limit until ${new Date(r).toISOString().slice(0, 16).replace('T', ' ')} UTC` }); resets.push(r); continue; }
     if (failedOn(a, row.id, status)) { skipped.push({ assistant: a, why: 'failed after 3 tries on this task' }); continue; }
+    if (noPrFor(a, acc.billing, row.id, status)) { skipped.push({ assistant: a, why: 'no pull request can be opened for it (OWN-08)' }); continue; }
     const before = row.claimedBy && row.claimedBy !== NAME[a] ? row.claimedBy : null;
     return { assistant: a, name: NAME[a], billing: acc.billing, task: row.id, title: row.task, branch: branchFor(row.id, row.task), takeoverFrom: before, skipped };
   }

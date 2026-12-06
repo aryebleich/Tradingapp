@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "DEV-CYD",
-      "state": "paused",
-      "updated": "2026-12-04 23:51",
-      "lastSha": "937673e",
-      "next": "Owner: flash the board from Admin → Devices → Flash (docs/device/first-flash.md Option A) and run docs/device/bench-test.md; Claude then merges ai/task-device to main and starts OTA (part 6). Until then Claude takes LADDER-01",
+      "state": "blocked",
+      "updated": "2026-12-06 18:45",
+      "lastSha": "f1abf53",
+      "next": "Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6)",
       "reset": null
     },
     {
@@ -35,15 +35,6 @@
     "active": [],
     "paused": [],
     "ready": [
-      {
-        "id": "DEV-CYD",
-        "state": "ready",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-06 17:54",
-        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
-      },
       {
         "id": "CHART-01",
         "state": "ready",
@@ -244,6 +235,15 @@
       }
     ],
     "blocked": [
+      {
+        "id": "DEV-CYD",
+        "state": "blocked",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-06 18:45",
+        "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+      },
       {
         "id": "OPS-02",
         "state": "blocked",
@@ -864,6 +864,10 @@
   },
   "blockers": [
     {
+      "id": "DEV-CYD",
+      "task": "Device stream (branch ai/task-device; the owner's ESP32-2432S028R \"Cheap Yellow Display\", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper \"Buy 1 share\" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build."
+    },
+    {
       "id": "OPS-02",
       "task": "The Turso recovery window, scheduled from 2026-12-01 00:30 UTC. Done when its report and checks are read and written up."
     }
@@ -907,6 +911,17 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-06 18:45 UTC",
+      "assistant": "Claude",
+      "task": "DEV-CYD",
+      "state": "blocked",
+      "last_sha": "f1abf53",
+      "changed": "Nothing new: part 3 (Flash a board, firmware registry) is on ai/task-device; set to blocked so the hourly loop stops claiming it",
+      "checks": "—",
+      "blockers": "OWN-09: the owner's bench test with the Flash page",
+      "next_action": "Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6)"
+    },
     {
       "at": "2026-12-06 17:54 UTC",
       "assistant": "Codex",
@@ -1005,17 +1020,6 @@
       "checks": "npm test 787 pass; clean check; full page gate 90 pages x 4 widths: only the admin-readme reworded text, then PASS; npm audit 0",
       "blockers": "none",
       "next_action": "Take LADDER-01: a price ladder with click-to-ticket on the Trade page, paper first"
-    },
-    {
-      "at": "2026-12-04 13:47 UTC",
-      "assistant": "Claude",
-      "task": "HOTKEY-01",
-      "state": "done",
-      "last_sha": "4fc99e9",
-      "changed": "Trading hotkeys (public/pages/hotkeys.js): Buy, Sell, Cancel all, Close all; settings on #/active; off by default, paper first, real money only through the review and the server step-up; hint on both tickets; the Trade tools card no longer claims a ladder",
-      "checks": "npm test 787 pass; clean check; npm audit 0; hotkeys.test.js 8; browser check (keys, refusals, Alt+B buy 2 MSFT, no fire while typing, confirmations); page gate re-baselined",
-      "blockers": "none",
-      "next_action": "LADDER-01: a price ladder (top of book for stocks, depth for crypto) with click-to-trade on paper first"
     }
   ]
 }
