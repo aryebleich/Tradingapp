@@ -112,7 +112,9 @@ export function wireLadder(card, opts) {
     if (!force && (held || document.hidden)) return;
     const my = ++seq;
     const [q, book] = await Promise.all([
-      api(`/desk/quote/${encodeURIComponent(symbol)}?account=${encodeURIComponent(account)}`).catch(() => null),
+      // Stocks: the desk quote (price, best bid and ask, the feed). Crypto: the order book and the snapshot price.
+      crypto ? api('/alpaca/data/snapshots?symbols=' + encodeURIComponent(symbol)).then(sn => ({ price: sn?.[symbol]?.price ?? sn?.[symbol]?.latestTrade?.p ?? null })).catch(() => null)
+        : api(`/desk/quote/${encodeURIComponent(symbol)}?account=${encodeURIComponent(account)}`).catch(() => null),
       crypto ? api('/alpaca/data/orderbook?symbol=' + encodeURIComponent(symbol)).catch(() => null) : null,
     ]);
     if (my !== seq || !card.isConnected) return;

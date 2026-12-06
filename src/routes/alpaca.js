@@ -315,7 +315,10 @@ router.get('/data/orderbook', async (req, res) => {
   dataLimit(req);
   const sym = symParam(req.query.symbol);
   if (!sym.includes('/')) return res.json({ symbol: sym, depth: false, quote: (await D.latest(sym))[sym]?.quote || null });
-  res.json({ depth: true, ...(await D.orderbook(sym)) });
+  // No book for this pair right now (unknown pair, or the data source is down): an empty book, not an error,
+  // so the price ladder (public/pages/ladder.js) simply shows rows around the last price.
+  const book = await D.orderbook(sym).catch(() => null);
+  res.json(book ? { depth: true, ...book } : { symbol: sym, depth: false, bids: [], asks: [] });
 });
 router.get('/data/fixed-income', async (req, res) => { dataLimit(req); res.json(await D.fixedIncome(req.query.isins)); });
 router.get('/data/crypto-venues', async (req, res) => { dataLimit(req); res.json(await D.cryptoQuotes(req.query.symbols)); });

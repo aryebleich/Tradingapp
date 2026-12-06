@@ -85,6 +85,10 @@ test('wired on both Trade pages (practice money and Alpaca), not for options; th
   assert.match(simple, /LD\.ladderCard\(symbol\)/); assert.match(simple, /LD\.wireLadder\(/);
   assert.match(tr, /kind === 'option' \? '' : LD\.ladderCard\(symbol\)/); assert.match(tr, /if \(kind !== 'option'\) LD\.wireLadder\(/);
   assert.match(fs.readFileSync('src/trading/desk.js', 'utf8'), /bid, ask, bidSize, askSize, feed/);
+  // A pair with no book (or the source down) answers an empty book, not an error, so the page logs nothing.
+  assert.match(fs.readFileSync('src/routes/alpaca.js', 'utf8'), /D\.orderbook\(sym\)\.catch\(\(\) => null\)[\s\S]{0,120}depth: false, bids: \[\], asks: \[\]/);
+  // Crypto prices come from the snapshot and the book, never the stock desk quote (which knows no pairs).
+  assert.match(fs.readFileSync('public/pages/ladder.js', 'utf8'), /crypto \? api\('\/alpaca\/data\/snapshots/);
   const css = fs.readFileSync('public/theme.css', 'utf8');
   assert.match(css, /\.ladder td \{[^}]*height: 28px/, 'rows tall enough to tap');
 });
