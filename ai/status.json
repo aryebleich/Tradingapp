@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "LADDER-01",
-      "state": "active",
-      "updated": "2026-12-06 18:48",
-      "lastSha": null,
-      "next": "Working on LADDER-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-06 19:01",
+      "lastSha": "58b9eb9",
+      "next": "Take CHART-01 (linked symbol, timeframe and crosshair across chart layouts; drawings saved to the account), or the next ready row by priority",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "LADDER-01",
-        "state": "active",
-        "priority": 4,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-06 18:48",
-        "task": "Phase 1, terminal (registry T-16, the rest of it). A price ladder on the Trade page: price levels around the last price with the bid and ask (top of book for stocks, full depth for crypto from /api/alpaca/data/orderbook), click a level to fill the ticket with a limit order at that price (never sent without the review), paper first. Done when unit tests cover the levels and the click-to-ticket, the page gate passes at 390 and 1280, and T-16 is done in the registry. See docs/research/tech-trends.md §4."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -429,6 +419,15 @@
       }
     ],
     "done": [
+      {
+        "id": "LADDER-01",
+        "state": "done",
+        "priority": 4,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-06 19:01",
+        "task": "Phase 1, terminal (registry T-16, the rest of it). A price ladder on the Trade page: price levels around the last price with the bid and ask (top of book for stocks, full depth for crypto from /api/alpaca/data/orderbook), click a level to fill the ticket with a limit order at that price (never sent without the review), paper first. Done when unit tests cover the levels and the click-to-ticket, the page gate passes at 390 and 1280, and T-16 is done in the registry. See docs/research/tech-trends.md §4."
+      },
       {
         "id": "UX-02",
         "state": "done",
@@ -913,6 +912,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-06 19:01 UTC",
+      "assistant": "Claude",
+      "task": "LADDER-01",
+      "state": "done",
+      "last_sha": "58b9eb9",
+      "changed": "Price ladder on both Trade pages (public/pages/ladder.js): top of book for stocks with the feed named, the crypto book grouped per row, a click fills the ticket with a limit order (never sends), held still under the pointer; the desk quote returns bid and ask sizes; T-16 done. Also: the AI loop no longer asks Codex again where GitHub refused its PR (62dd105); DEV-CYD blocked on OWN-09",
+      "checks": "npm test 794 pass; clean check; test/ladder.test.js 6; browser run Alpaca 1280 and paper 390/1280 (click fills Sell, Limit, price; no console errors); page gate app/trade: disclosures pass, new figures re-baselined; npm audit 0",
+      "blockers": "none",
+      "next_action": "Take CHART-01 (linked symbol, timeframe and crosshair across chart layouts; drawings saved to the account), or the next ready row by priority"
+    },
+    {
       "at": "2026-12-06 18:45 UTC",
       "assistant": "Claude",
       "task": "DEV-CYD",
@@ -1010,17 +1020,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-04 18:52 UTC",
-      "assistant": "Claude",
-      "task": "UX-02",
-      "state": "done",
-      "last_sha": "c730aa0",
-      "changed": "Accessibility pass: labels on the unlabelled inputs, select and textarea (Admin AI team, Business, Risk pages, Analytics); 24px+ tap targets on the ticker tape and the Direct deposit summary; page-gate baseline refreshed (admin-readme text reworded by the auto README)",
-      "checks": "npm test 787 pass; clean check; full page gate 90 pages x 4 widths: only the admin-readme reworded text, then PASS; npm audit 0",
-      "blockers": "none",
-      "next_action": "Take LADDER-01: a price ladder with click-to-ticket on the Trade page, paper first"
     }
   ]
 }

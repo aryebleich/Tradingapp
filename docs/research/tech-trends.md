@@ -56,7 +56,7 @@ Claude, 2026-12-03. Where retail trading apps are going, what Brightolio already
 
 **Live feedback, done (UX-02, 2026-12-04):** the live-UI conventions of current trading apps (public/fx.js): a price flash on every real tick, a ticker tape with a connection dot, count-up balances, skeleton loaders, sparklines and fill toasts.
 
-**Next:** a price ladder (DOM) with click-to-trade, on paper first (the remaining part of T-16). Pro desks pair hotkeys with a ladder of bid and ask sizes, but it needs depth data: Alpaca gives depth for crypto only, so stocks would show the top of the book.
+**Done (LADDER-01, 2026-12-06):** the price ladder on both Trade pages. Stocks show the top of the book with the feed named (Alpaca has depth for crypto only); a click fills the ticket and never sends. **Next:** US stock depth needs a licensed Level II feed (OWN-06); then one-click order modify by dragging an open order on the ladder, paper first.
 
 ## 5. Already queued elsewhere
 

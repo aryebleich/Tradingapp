@@ -30,6 +30,7 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
   - real-money orders need step-up confirmation;
   - risk limits and the kill switch apply to every order, manual or automatic.
   - trading hotkeys (public/pages/hotkeys.js, HOTKEY-01) are off by default and never fire while the user types or while a dialog is open. On real money they need their own switch, and then every order goes through the review dialog and the server's step-up guard on /orders. Cancel all asks first; Close all uses the header's typed CLOSE confirmation, plus the password for real money. Keys exclude Ctrl/Cmd and plain letters.
+  - the price ladder (public/pages/ladder.js, LADDER-01) never sends an order: a click only fills the ticket's side, type and limit price through its own controls, and the order still goes through Review, the confirm and, on real money, the server's step-up. Prices are numbers from the quote, rendered as numbers; the ladder holds still under the pointer so a click never lands on a moved row.
   - toasts and other client effects (public/fx.js) escape every value they show and only link to the app's own pages.
 - Owner switches: the legal gates (LEGAL_REVIEW.md L-MP1 to L-MP4) stay off until the owner signs off. Turning one on asks for the owner's password and is recorded in the audit log.
 - Secrets:
