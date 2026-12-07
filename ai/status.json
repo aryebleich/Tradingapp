@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-06 19:01",
-      "lastSha": "58b9eb9",
-      "next": "Take CHART-01 (linked symbol, timeframe and crosshair across chart layouts; drawings saved to the account), or the next ready row by priority",
+      "task": "CHART-01",
+      "state": "active",
+      "updated": "2026-12-07 13:38",
+      "lastSha": null,
+      "next": "Working on CHART-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "CHART-01",
-        "state": "ready",
+        "state": "active",
         "priority": 3,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": "2026-12-07 00:17",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 13:38",
         "task": "Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "AIP-01",
         "state": "ready",
