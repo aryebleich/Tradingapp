@@ -179,6 +179,7 @@ dialog { border-radius: 18px; box-shadow: var(--shadow-lg); }
 
 /* strategy library */
 .sec2 { font-size: 20px; margin: 26px 0 12px; }
+.sec3 { font-size: 13px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--mu); margin: 16px 0 8px; } /* a group heading inside a card (UX-03) */
 .libgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 16px; }
 .lib { display: flex; flex-direction: column; margin: 0; }
 .lib .libhead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
@@ -1761,3 +1762,13 @@ summary.tap24 { min-height: 24px; padding-block: 3px; cursor: pointer; }
 .tm-na { background: repeating-linear-gradient(45deg, var(--bg2) 0 6px, var(--card) 6px 12px); color: var(--mu); }
 .tm-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--mu); }
 .tm-legend span { display: inline-flex; align-items: center; gap: 4px; } .tm-legend i { width: 14px; height: 10px; border-radius: 2px; border: 1px solid var(--bd); }
+/* UX-03: world markets, rates and commodities as compact rows (two columns from 900px). */
+.wlist { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; column-gap: 24px; }
+@media (min-width: 900px) { .wlist { grid-template-columns: 1fr 1fr; } }
+.wl-row { display: grid; width: 100%; grid-template-columns: minmax(0, 1fr) 5.5em 8.5em; grid-template-areas: "n px c" "f f f"; align-items: baseline; gap: 2px 12px; padding: 8px 2px; border-bottom: 1px solid var(--bd); color: var(--tx); text-decoration: none; min-height: 44px; box-sizing: border-box; }
+.wl-row:hover .wl-n { color: var(--ac); }
+.wl-n { grid-area: n; min-width: 0; } .wl-px { grid-area: px; text-align: right; } .wl-c { grid-area: c; font-size: 13px; text-align: right; } .wl-f { grid-area: f; font-size: 12px; }
+.wl-f:empty { display: none; }
+@media (max-width: 600px) { .wl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n n" "px c" "f f"; } .wl-px { text-align: left; } }
+/* The phone tap-size rule (html.lv2 .enter a { display: inline-flex }) must not undo these two layouts. */
+html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; }

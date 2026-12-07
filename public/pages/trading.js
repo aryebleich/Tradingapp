@@ -859,7 +859,7 @@ async function markets(view, q) {
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
   <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
   // Two late cards, each in its own slot at the end, in a fixed order: "why it moved", then the leveraged ETFs.
-  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'), mapSlot = document.createElement('div'); view.append(whySlot, letfSlot, mapSlot, sectSlot);
+  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'), mapSlot = document.createElement('div'), worldSlot = document.createElement('div'); view.append(whySlot, letfSlot, mapSlot, worldSlot, sectSlot);
   // Sectors in detail (SECT-01): each sector's fund and its six largest companies with the day's move. A symbol
   // already on this page (the watchlist tiles above) isn't repeated here.
   H.api('/market/categories').then(C => {
@@ -910,6 +910,16 @@ async function markets(view, q) {
     };
     draw();
     letfSlot.replaceWith(el);
+  }).catch(() => {});
+  // World markets, rates and the dollar, commodities (UX-03): funds that follow each, in tiles like the indexes above.
+  H.api('/market/overview/world').then(Wd => {
+    if (!Wd?.groups?.length || !view.isConnected || H.$('#worldCard', view)) return;
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'worldCard';
+    // Compact rows (a list, not tiles): name and fund, price, today's move, the price's label; two columns on wide screens.
+    const wrow = r => `<li><a class="wl-row" href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-s="${H.esc(r.symbol)}"><span class="wl-n">${H.esc(r.name)} <b class="mu" data-no-tr>${H.esc(r.symbol)}</b></span><b class="wl-px num${r.price == null ? ' mu' : ''}" data-px>${r.price == null ? '—' : fmt(r.price)}</b><span class="wl-c num" data-chg>${chg(r)}</span><span class="wl-f">${badge(r)}</span></a></li>`;
+    el.innerHTML = `<h2>World markets, rates and commodities</h2>${Wd.groups.map(g => `<h3 class="sec3">${H.esc(g.name)}</h3><ul class="wlist" aria-label="${H.esc(g.name)}">${g.funds.map(wrow).join('')}</ul>`).join('')}
+      <p class="mu small-print">${H.esc(Wd.note)}</p>`;
+    worldSlot.replaceWith(el);
   }).catch(() => {});
   // Why the market moved today (MOVE-01): the large companies whose market value changed most, and their news. Added at
   // the end, so nothing above it moves while it loads.

@@ -56,7 +56,7 @@ test('on the Market Overview, from the categories answer, after the disclosures;
   const page = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(page, /import \* as TM from '\.\.\/treemap\.js';/);
   assert.match(page, /id = 'tmapCard'/); assert.match(page, /Not the S&amp;P 500 itself: its exact weights are licensed/);
-  assert.match(page, /view\.append\(whySlot, letfSlot, mapSlot, sectSlot\)/, 'after the leveraged ETFs, so their risk note never moves');
+  assert.match(page, /view\.append\(whySlot, letfSlot, mapSlot, worldSlot, sectSlot\)/, 'after the leveraged ETFs, so their risk note never moves');
   assert.match(fs.readFileSync('server.js', 'utf8'), /groupCompanies\(\{ universe: F\.UNIVERSE, sectorOf: P\.sectorOf, snaps, names, etfs, shares \}\)/);
   const css = fs.readFileSync('public/theme.css', 'utf8');
   for (const k of ['u3', 'u2', 'u1', 'z', 'd1', 'd2', 'd3', 'na']) assert.match(css, new RegExp(`\\.tm-${k} \\{`), k);
@@ -77,4 +77,17 @@ test('a sector box too small for its heading still shows its companies', () => {
   const html = TM.treemapHtml(cats, 360, 450);
   assert.match(html, /class="tm-sec nohead"[^>]*aria-label="Tiny:/);
   assert.match(html, /symbol=KO/);
+});
+
+test('world markets, rates and commodities: funds named as stand-ins, the futures funds flagged, a late card', async () => {
+  const O = await import('../src/market/overview.js');
+  const names = O.WORLD.map(([n]) => n);
+  assert.deepEqual(names, ['World markets', 'Rates and the dollar', 'Commodities']);
+  for (const [, l] of O.WORLD) for (const [s, n] of l) { assert.match(s, /^[A-Z]{2,5}$/); assert.ok(n.length > 2); }
+  for (const s of ['USO', 'UNG', 'CPER', 'DBA']) assert.match(O.WORLD[2][1].find(x => x[0] === s)[1], /futures fund/, s);
+  assert.match(O.WORLD_NOTE, /standing in for the index or the commodity price, which are licensed/);
+  assert.match(O.WORLD_NOTE, /can drift from the price of the commodity/);
+  assert.match(fs.readFileSync('src/market/overview.js', 'utf8'), /r\.get\('\/world'/);
+  const page = fs.readFileSync('public/pages/trading.js', 'utf8');
+  assert.match(page, /H\.api\('\/market\/overview\/world'\)/); assert.match(page, /id = 'worldCard'/);
 });

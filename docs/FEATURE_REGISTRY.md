@@ -275,10 +275,10 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | M-05 | Forex | partial | #/currencies | Quotes and conversion; trading through a broker that offers it | Terminal | Elite | member | 2/4 |
 | M-06 | ETFs | done | #/trade, #/lowcost | — | Terminal | Free | — | 5/1 |
 | M-07 | Bonds | partial | #/alpaca-tools (bonds, rates) | Bond search and yields beyond Treasuries | Terminal | Pro | member | 3/3 |
-| M-08 | Commodities | partial | through ETFs and futures (#/invest) | A commodities page with the main contracts | Terminal | Pro | — | 2/3 |
+| M-08 | Commodities | partial | through ETFs and futures (#/invest); gold, silver, oil, gas, copper and farm-goods funds on #/markets (UX-03, futures funds flagged) | A commodities page with the main contracts | Terminal | Pro | — | 2/3 |
 | M-09 | REITs | partial | src/market/fundamentals.js, src/wealth/invest.js | REIT metrics (FFO, payout) | Terminal | Pro | — | 2/2 |
 | M-10 | Mutual funds | partial | src/market/search.js, #/lowcost | Fund pages with costs and holdings (N-PORT, free) | Terminal | Free | delayed | 3/2 |
-| M-11 | Global indexes | partial | src/market/overview.js (US indexes) | Major world indexes on the overview | Terminal | Free | — | 3/2 |
+| M-11 | Global indexes | partial | src/market/overview.js (US indexes; world markets through country and region funds, GET /api/market/overview/world, #/markets; UX-03) | The index levels themselves (licensed, OWN-06) | Terminal | Free | — | 3/2 |
 | M-12 | Fixed income | partial | #/alpaca-tools, #/rates | Treasury ladder and yield curve tools | Terminal | Pro | — | 2/3 |
 | M-13 | Leveraged ETFs on the market overview | done | src/trading/leveraged.js (21 funds by type: broad market, technology, semiconductors, financials, health care, energy; multiple, underlying index), /api/market/overview/leveraged, #/markets with a risk note and each price's source and time | More funds and their expense ratios; never a recommendation | Terminal | Free | — | 3/1 |
 | M-14 | Sectors in detail on the market overview | done | #/markets (Sectors in detail): each sector's fund and its six largest companies with the day's move, no symbol repeated on the page (src/market/categories.js, /api/market/categories) | A size-weighted treemap (S-19) | Terminal | Free | — | 3/1 |

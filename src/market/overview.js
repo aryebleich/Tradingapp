@@ -13,6 +13,14 @@ const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 export const INDEXES = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq-100'], ['DIA', 'Dow 30'], ['IWM', 'Small caps'], ['TLT', 'Long bonds'], ['GLD', 'Gold']];
 export const SECTORS = [['XLK', 'Technology'], ['XLC', 'Communication'], ['XLY', 'Consumer discretionary'], ['XLP', 'Consumer staples'], ['XLV', 'Health care'], ['XLF', 'Financials'], ['XLI', 'Industrials'], ['XLE', 'Energy'], ['XLB', 'Materials'], ['XLU', 'Utilities'], ['XLRE', 'Real estate']];
 export const CRYPTO = [['BTC/USD', 'Bitcoin'], ['ETH/USD', 'Ether']];
+// UX-03 (registry M-11, M-08, M-12): world markets, rates and the dollar, and commodities, through funds that follow
+// each one. Index levels and futures prices are licensed (OWN-06), so the funds stand in and are named as funds.
+export const WORLD = [
+  ['World markets', [['EFA', 'Developed markets outside the US'], ['EEM', 'Emerging markets'], ['EWJ', 'Japan'], ['EWG', 'Germany'], ['EWU', 'United Kingdom'], ['FXI', 'China (large companies)'], ['INDA', 'India'], ['EWC', 'Canada']]],
+  ['Rates and the dollar', [['SHY', 'Treasuries, 1 to 3 years'], ['IEF', 'Treasuries, 7 to 10 years'], ['UUP', 'US dollar against major currencies']]],
+  ['Commodities', [['SLV', 'Silver'], ['USO', 'Crude oil (futures fund)'], ['UNG', 'Natural gas (futures fund)'], ['CPER', 'Copper (futures fund)'], ['DBA', 'Farm goods (futures fund)']]],
+];
+export const WORLD_NOTE = 'Each line is a fund that follows that market, standing in for the index or the commodity price, which are licensed. Futures funds (oil, gas, copper, farm goods) can drift from the price of the commodity itself over time. Long bonds (TLT) and gold (GLD) are in the tiles at the top. Information, not advice.';
 const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 
 // One symbol: live price, previous close, change, source and freshness. Shared by everyone
@@ -50,6 +58,11 @@ export const overviewRouter = (() => {
     const sectors = named(SECTORS, data).sort((a, b) => (b.changePct ?? -1e9) - (a.changePct ?? -1e9));
     res.json({ session: session(), indexes: named(INDEXES, data), sectors, crypto: named(CRYPTO, data), watch: watch.map(s => data.find(d => d.symbol === s) || { symbol: s }),
       labels: { realtime: 'Real-time: prices as they trade', 'realtime-iex': 'Real-time from the IEX exchange only (a small share of trading)', delayed: 'Up to about 15 minutes late', close: 'The previous day\'s closing price', closed: 'The market is closed: the last price before the close' } });
+  });
+  // World markets, rates and commodities (UX-03): the same rows as the tiles, by group.
+  r.get('/world', async (req, res) => {
+    const data = await rows([...new Set(WORLD.flatMap(([, l]) => l.map(x => x[0])))], req.user.id);
+    res.json({ groups: WORLD.map(([name, list]) => ({ name, funds: named(list, data) })), note: WORLD_NOTE });
   });
   // Leveraged ETFs (src/trading/leveraged.js, LETF-01): grouped, one row per symbol, each price with its source and time.
   r.get('/leveraged', async (req, res) => {

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · UX-03 part 2: world markets, rates and commodities
+
+- A late card on the Market Overview (GET /api/market/overview/world, src/market/overview.js WORLD): world markets (8 country and region funds), rates and the dollar (short and medium Treasuries, the dollar fund) and commodities (silver, oil, gas, copper, farm goods; futures funds flagged as able to drift from the commodity price). Each line is named as a fund standing in for the licensed index or price; long bonds and gold stay in the tiles at the top, so no symbol is on the page twice (the list test covers the new lists).
+- Compact rows instead of tiles: two columns from 900px, the name on its own line on phones. The phone tap-size rule (html.lv2 .enter a { display: inline-flex }) had undone both the rows and the map boxes; a more specific rule keeps them.
+- Checks: test/treemap.test.js (9), npm test, clean check, a browser run in light and dark at 1280 and 390 (no console errors), the page gate on app/markets.
+
 ## 2026-12-07 · Claude · UX-03 part 1: the market map, and FIX-10
 
 - Market map on the Market Overview (public/treemap.js, registry S-19): the largest US companies grouped by sector, each box sized by market value (shares outstanding from SEC filings × today's price, added to /api/market/categories) and coloured by today's move in seven steps, with a legend and a no-price pattern. Squarified layout, a link per company with its full text in the label; a sector too small for a heading shows only its companies. Labelled as not the S&P 500 (its weights are licensed, OWN-06). Added as a late card at the end, so nothing above it moves.
