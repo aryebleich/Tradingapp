@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-07 16:47",
-      "lastSha": "56ae077",
-      "next": "Claim AIP-01 (next ready row by priority)",
+      "task": "AIP-01",
+      "state": "active",
+      "updated": "2026-12-07 16:49",
+      "lastSha": null,
+      "next": "Working on AIP-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "AIP-01",
-        "state": "ready",
+        "state": "active",
         "priority": 3,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 16:49",
         "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "RES-06",
         "state": "ready",
