@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "RES-06",
-      "state": "active",
-      "updated": "2026-12-07 22:54",
-      "lastSha": "8dc478e",
-      "next": "Working on RES-06 in GitHub Actions (run 47938974609).",
+      "state": "ready",
+      "updated": "2026-12-07 22:55",
+      "lastSha": "a874e48",
+      "next": "Claude or Grok: take RES-06 from ai/task-res-06",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "RES-06",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Grok",
-        "claimedBy": "Codex",
-        "updated": "2026-12-07 22:54",
-        "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "RES-06",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": "2026-12-07 22:55",
+        "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
+      },
       {
         "id": "RES-07",
         "state": "ready",
@@ -971,6 +970,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 22:55 UTC",
+      "assistant": "Codex",
+      "task": "RES-06",
+      "state": "ready",
+      "last_sha": "a874e48",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take RES-06 from ai/task-res-06"
+    },
+    {
       "at": "2026-12-07 18:46 UTC",
       "assistant": "Claude",
       "task": "AITOOLS-05",
@@ -1068,17 +1078,6 @@
       "checks": "npm test 805 pass; clean-check pass; page gate PASS app/markets and app/dashboard; local e2e all passed",
       "blockers": "none",
       "next_action": "Claim AIP-01 (next ready row by priority)"
-    },
-    {
-      "at": "2026-12-07 16:39 UTC",
-      "assistant": "Claude",
-      "task": "UX-03",
-      "state": "active",
-      "last_sha": "c731fa2",
-      "changed": "public/treemap.js (market map), /api/market/categories market values, /api/market/overview/world + world card, FIX-10 (prefetch skips password pages), e2e step with the SEC stand-in",
-      "checks": "npm test, clean check, page gate app/markets PASS (baseline updated for the new fund names), local e2e all pass",
-      "blockers": "none",
-      "next_action": "UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard"
     }
   ]
 }

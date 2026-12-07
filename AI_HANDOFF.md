@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-07 18:46 | 5a0659b | AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only | — |
-| Codex | RES-06 | active | 2026-12-07 22:54 | 8dc478e | Working on RES-06 in GitHub Actions (run 47938974609). | — |
+| Codex | RES-06 | ready | 2026-12-07 22:55 | a874e48 | Claude or Grok: take RES-06 from ai/task-res-06 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -52,7 +52,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| RES-06 | active | 3 | Grok | Codex | 2026-12-07 22:54 | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
+| RES-06 | ready | 3 | Grok | — | 2026-12-07 22:55 | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
 | RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
 | AITOOLS-06 | ready | 6 | Claude | — | — | Rank 6 on docs/research/ai-tools.md: watch agents (registry A-18). A standing instruction in plain words ('tell me if NVDA closes under its 50-day average') turned into an existing rule alert, shown back before it is saved. Off by default; alerts only, never orders. Done when #/agents saves one from words and a test covers the parsing. |
@@ -181,6 +181,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-07 22:55 UTC · Codex · RES-06 · ready
+- **Last SHA:** a874e48
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take RES-06 from ai/task-res-06
 
 ### 2026-12-07 18:46 UTC · Claude · AITOOLS-05 · done
 - **Last SHA:** 5a0659b
