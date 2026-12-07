@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
-| OPS-02 | Claude | blocked | main | — | — |
+| OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
 
 ## Current phase and bug list
@@ -73,7 +73,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | FEAT-03 | ready | 11 | Codex | — | 2026-11-26 22:13 | Congressional PTR tracker (I-03), from docs/research/insider-congressional.md: House + Senate table with amount ranges, 45-day lag label, official filing links, not-advice copy. Done when the page and tests are on main and the registry row is updated. |
 | ONB-01 | ready | 12 | Claude | — | — | Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
-| OPS-02 | blocked | 30 | Claude | — | — | The Turso recovery window, scheduled from 2026-12-01 00:30 UTC. Done when its report and checks are read and written up. |
+| OPS-02 | blocked | 30 | Claude | Claude | 2026-12-07 14:40 | The Turso recovery window (oracle-merge-scheduled.yml, every 6 hours since 2026-12-01). Checked 2026-12-07: every run stops at merge-turso because the old Turso database still refuses reads ("SQL read operations are forbidden ... upgrade your plan"); the live database on Oracle is fine (/healthz ok) and nothing is changed by a failed run. Waits for Turso to allow reads again (its monthly reset, or a plan change the owner decides on: OWN-03 note). The image build's missing src/runtime-check.js is fixed (FIX-09). Done when a run merges, verifies and cleans up. |
 | DEV-BIO | later | 20 | Claude | — | — | Fingerprint and face approval of trades on a device: needs a board with that hardware (the CYD has neither) and a legal review of biometric data. Research only until both. Done when the research note names the hardware and the legal review is written. |
 | DEV-CARD | later | 20 | Claude | — | — | Tap or swipe a debit card to fund the brokerage cash: needs a certified card reader, a payment processor and a legal review (money transmission, PCI DSS). Nothing built until then. Done when the research note and the legal review are written. |
 | OPT-01 | later | 30 | Codex | — | — | Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history, and open interest by strike with max pain per expiration. Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md. |
@@ -148,17 +148,20 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 Things only the owner can do, whenever it suits. **None of them blocks a task:** the work goes on around them, and each one only turns on something that stays off until then.
 
+**Skipped for now (the owner's order, 2026-12-07):** OWN-01 to OWN-09 and OWN-10 below. The assistants don't block on them, don't ask about them and don't try to do them: a feature that needs one is built behind an Admin switch that is off by default, with its last step written here; a workflow that can't open a pull request pushes its task branch and the loop goes on. ai/task-device stays on its branch, unmerged.
+
 | ID | What only the owner can do |
 | --- | --- |
 | OWN-01 | In the Render dashboard, remove the custom domain app.brightolio.com, then suspend the service. |
 | OWN-02 | GitHub: delete the secret RENDER_DEPLOY_HOOK_URL, and set the variable APP_URL to https://app.brightolio.com. |
-| OWN-03 | Off-site backups: create an Oracle Object Storage pre-authenticated write URL and save it as OCI_BACKUP_PAR_URL in Admin → Keys. Backups are only on the server until then. |
+| OWN-03 | Off-site backups: create an Oracle Object Storage pre-authenticated write URL and save it as OCI_BACKUP_PAR_URL in Admin → Keys. Backups are only on the server until then. Also, the data from before November 22 (OPS-02): the old Turso database refuses reads on its current plan, so the scheduled merge keeps waiting; it goes on by itself once Turso allows reads again (no assistant changes the Turso plan, which costs money). |
 | OWN-04 | Legal sign-off on the open LEGAL_REVIEW.md items, including the regulatory status line in the footer (L6). |
 | OWN-05 | To run the loop without paid keys: (1) Claude: run `claude setup-token` and add the repository secret CLAUDE_CODE_OAUTH_TOKEN; (2) Codex: connect Codex (chatgpt.com/codex) to this repo, turn on code review, set the repository variable CODEX_GITHUB=1, and optionally add CODEX_MENTION_TOKEN (your token, Pull requests: write) so @codex comments come from you; (3) Grok: connect GitHub in Grok's settings and paste ai/prompts/grok.md. Per-use keys (XAI_API_KEY, OPENAI_API_KEY) stay optional, behind the $0 caps. |
 | OWN-06 | Market data licenses before paying customers see licensed data (registry flag `licensed`, LEGAL_REVIEW.md L-MP): real-time consolidated quotes, Level II, OPRA options, options-flow and dark-pool vendor data, live transcripts and estimates. Until then only free and allowed sources are shown, labelled delayed. |
 | OWN-07 | Prices: enter each plan and credit price, its currency and the date it takes effect in Admin → Prices (no AI sets prices), then switch Stripe to live in Admin when ready. Until then the plans page shows no price for a plan without one, and Stripe stays in test mode. |
 | OWN-08 | GitHub → Settings → Actions → General → Workflow permissions: choose "Read and write permissions" and tick "Allow GitHub Actions to create and approve pull requests". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request). |
 | OWN-09 | Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form. |
+| OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
 
 ## Scheduled runs
 

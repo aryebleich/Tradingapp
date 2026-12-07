@@ -8,8 +8,8 @@ RUN apt-get update && apt-get upgrade -y --no-install-recommends && apt-get inst
 WORKDIR /app
 COPY package*.json .npmrc ./
 COPY security ./security
-COPY src/runtime-check.js ./src/runtime-check.js
-RUN node -e "import('./src/runtime-check.js').then(m => { const s = m.nodeStatus(); if (!s.ok) { console.error('Node.js ' + s.version + ' is older than the patched ' + s.min); process.exit(1); } })"
+COPY src/core/runtime-check.js ./src/core/runtime-check.js
+RUN node -e "import('./src/core/runtime-check.js').then(m => { const s = m.nodeStatus(); if (!s.ok) { console.error('Node.js ' + s.version + ' is older than the patched ' + s.min); process.exit(1); } })"
 RUN npm ci --omit=dev
 COPY . .
 ENV NODE_ENV=production

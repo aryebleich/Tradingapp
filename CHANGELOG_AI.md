@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · Owner later, FIX-09 (Docker image) and OPS-02 checked
+
+- Owner later: the owner's skipped items (OWN-01 to OWN-09, and OWN-10 for pull requests #86 and #68, left open and unchanged) are listed with how the work goes around them.
+- FIX-09: the Dockerfile still copied src/runtime-check.js, which moved to src/core/; the image build stopped there (seen in the scheduled merge's log). Fixed, and test/security.test.js now checks that every file the Dockerfile copies or imports exists.
+- OPS-02: every scheduled merge run since 2026-12-01 stops at merge-turso because the old Turso database refuses reads on its plan. The live database is fine and a failed run changes nothing; it waits for Turso to allow reads (noted under OWN-03; no assistant changes the paid plan).
+- Unfinished work from Codex and Grok: none. Their branches with code (ai/codex-rev-02-1, ai/task-RES-03) are already on main; the rest hold only briefs.
+
 ## 2026-12-07 · Claude · CHART-01 (linked charts and drawings on the account, registry T-05 and T-04)
 
 - Taken over from Codex, whose loop run only wrote the brief on ai/task-chart-01.

@@ -231,9 +231,9 @@
         "state": "blocked",
         "priority": 30,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "The Turso recovery window, scheduled from 2026-12-01 00:30 UTC. Done when its report and checks are read and written up."
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 14:40",
+        "task": "The Turso recovery window (oracle-merge-scheduled.yml, every 6 hours since 2026-12-01). Checked 2026-12-07: every run stops at merge-turso because the old Turso database still refuses reads (\"SQL read operations are forbidden ... upgrade your plan\"); the live database on Oracle is fine (/healthz ok) and nothing is changed by a failed run. Waits for Turso to allow reads again (its monthly reset, or a plan change the owner decides on: OWN-03 note). The image build's missing src/runtime-check.js is fixed (FIX-09). Done when a run merges, verifies and cleans up."
       }
     ],
     "later": [
@@ -869,7 +869,7 @@
     },
     {
       "id": "OPS-02",
-      "task": "The Turso recovery window, scheduled from 2026-12-01 00:30 UTC. Done when its report and checks are read and written up."
+      "task": "The Turso recovery window (oracle-merge-scheduled.yml, every 6 hours since 2026-12-01). Checked 2026-12-07: every run stops at merge-turso because the old Turso database still refuses reads (\"SQL read operations are forbidden ... upgrade your plan\"); the live database on Oracle is fine (/healthz ok) and nothing is changed by a failed run. Waits for Turso to allow reads again (its monthly reset, or a plan change the owner decides on: OWN-03 note). The image build's missing src/runtime-check.js is fixed (FIX-09). Done when a run merges, verifies and cleans up."
     }
   ],
   "owner": [
@@ -883,7 +883,7 @@
     },
     {
       "id": "OWN-03",
-      "task": "Off-site backups: create an Oracle Object Storage pre-authenticated write URL and save it as OCI_BACKUP_PAR_URL in Admin → Keys. Backups are only on the server until then."
+      "task": "Off-site backups: create an Oracle Object Storage pre-authenticated write URL and save it as OCI_BACKUP_PAR_URL in Admin → Keys. Backups are only on the server until then. Also, the data from before November 22 (OPS-02): the old Turso database refuses reads on its current plan, so the scheduled merge keeps waiting; it goes on by itself once Turso allows reads again (no assistant changes the Turso plan, which costs money)."
     },
     {
       "id": "OWN-04",
@@ -908,6 +908,10 @@
     {
       "id": "OWN-09",
       "task": "Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form."
+    },
+    {
+      "id": "OWN-10",
+      "task": "Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged."
     }
   ],
   "handoffs": [

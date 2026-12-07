@@ -22,6 +22,9 @@ test('engines, Docker and CI all follow the floor', () => {
   assert.equal(fs.readFileSync('.node-version', 'utf8').trim(), '22');
   const docker = fs.readFileSync('Dockerfile', 'utf8');
   assert.match(docker, /ca-certificates/); assert.match(docker, /nodeStatus\(\)/);
+  // Every file the image copies before `COPY . .` must exist (src/runtime-check.js moved to src/core/ and broke the build).
+  for (const [, from] of docker.matchAll(/^COPY (\S+)(?: \S+)* \S+$/gm)) for (const f of from === 'package*.json' ? ['package.json'] : [from]) if (f !== '.') assert.ok(fs.existsSync(f), `Dockerfile copies ${f}, which does not exist`);
+  for (const [, f] of docker.matchAll(/import\('\.\/([^']+)'\)/g)) assert.ok(fs.existsSync(f), `Dockerfile imports ${f}, which does not exist`);
   for (const f of fs.readdirSync('.github/workflows')) {
     const y = fs.readFileSync('.github/workflows/' + f, 'utf8');
     if (y.includes('setup-node')) { assert.match(y, /node-version-file: \.node-version/, f); assert.match(y, /check-latest: true/, f); }

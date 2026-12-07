@@ -214,7 +214,7 @@ export function organize(text) {
 // From the board (ai/status.json, README-02): what is being worked on now, and the owner's setup list ranked
 // most important first. Rebuilt every time the README is read and at every start (each push deploys).
 // The ranking: data safety, then what unblocks the team, then revenue, then legal and licences, then clean-up.
-export const OWNER_RANK = ['OWN-03', 'OWN-08', 'OWN-07', 'OWN-04', 'OWN-06', 'OWN-09', 'OWN-05', 'OWN-02', 'OWN-01'];
+export const OWNER_RANK = ['OWN-03', 'OWN-08', 'OWN-07', 'OWN-04', 'OWN-06', 'OWN-09', 'OWN-05', 'OWN-02', 'OWN-01', 'OWN-10'];
 const firstSentence = t => { const s = String(t || '').replace(/^Owner item \d+[^.]*\.\s*/, '').replace(/^Phase [^.]*\.\s*/, '').replace(/\s+/g, ' ').trim(); const m = s.match(/^.{20,}?[.!?](\s|$)/), f = (m ? m[0] : s).trim(); return f.length > 160 ? f.slice(0, 157).replace(/\s+\S*$/, '') + '…' : f; };
 export function boardSections(status) {
   if (!status?.queue) return [];
