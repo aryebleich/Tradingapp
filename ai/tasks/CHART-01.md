@@ -5,3 +5,5 @@ Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair 
 Rules: AGENTS.md. One branch for this task: ai/task-chart-01. Every assistant continues from here and adds to Progress.
 
 ## Progress
+
+### 2026-12-07 00:16 UTC · codex starts (run 47721269383)
