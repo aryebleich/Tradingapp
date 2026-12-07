@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "CHART-01",
-      "state": "active",
-      "updated": "2026-12-07 00:16",
-      "lastSha": "88839ef",
-      "next": "Working on CHART-01 in GitHub Actions (run 47721269383).",
+      "state": "ready",
+      "updated": "2026-12-07 00:17",
+      "lastSha": "fde64cf",
+      "next": "Claude or Grok: take CHART-01 from ai/task-chart-01",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "CHART-01",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-12-07 00:16",
-        "task": "Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "CHART-01",
+        "state": "ready",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-07 00:17",
+        "task": "Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "AIP-01",
         "state": "ready",
@@ -913,6 +912,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 00:17 UTC",
+      "assistant": "Codex",
+      "task": "CHART-01",
+      "state": "ready",
+      "last_sha": "fde64cf",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take CHART-01 from ai/task-chart-01"
+    },
+    {
       "at": "2026-12-06 19:01 UTC",
       "assistant": "Claude",
       "task": "LADDER-01",
@@ -1010,17 +1020,6 @@
       "checks": "npm test 800 pass; clean check; test/firmware.test.js 5 pass; page gate admin-devices and admin-users at 4 widths PASS; npm audit 0",
       "blockers": "none",
       "next_action": "Owner: flash the board from Admin → Devices → Flash (docs/device/first-flash.md Option A) and run docs/device/bench-test.md; Claude then merges ai/task-device to main and starts OTA (part 6). Until then Claude takes LADDER-01"
-    },
-    {
-      "at": "2026-12-04 19:07 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "1409649",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
     }
   ]
 }
