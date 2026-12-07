@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AIP-01",
+      "task": "SCAN-02",
       "state": "active",
-      "updated": "2026-12-07 16:49",
+      "updated": "2026-12-07 16:57",
       "lastSha": null,
-      "next": "Working on AIP-01 in Claude Code.",
+      "next": "Working on SCAN-02 in Claude Code.",
       "reset": null
     },
     {
@@ -34,13 +34,13 @@
   "queue": {
     "active": [
       {
-        "id": "AIP-01",
+        "id": "SCAN-02",
         "state": "active",
-        "priority": 3,
+        "priority": 6,
         "suggested": "Codex",
         "claimedBy": "Claude",
-        "updated": "2026-12-07 16:49",
-        "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
+        "updated": "2026-12-07 16:57",
+        "task": "Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md."
       }
     ],
     "paused": [],
@@ -89,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live."
-      },
-      {
-        "id": "SCAN-02",
-        "state": "ready",
-        "priority": 6,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "HOME-02",
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AIP-01",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 16:57",
+        "task": "Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them."
+      },
       {
         "id": "UX-03",
         "state": "done",
@@ -926,6 +926,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 16:57 UTC",
+      "assistant": "Claude",
+      "task": "AIP-01",
+      "state": "done",
+      "last_sha": "c4cb15a",
+      "changed": "public/aihonest.js: not-advice line, record strip that counts losses, method note, first on #/newspicks and #/aifunds; newspicks METHOD; aifunds NOT_ADVICE, METHOD, fundRecord per portfolio",
+      "checks": "npm test 816 pass; clean-check pass; browser 390/1280 both pages, no console errors",
+      "blockers": "none",
+      "next_action": "SCAN-02: one-tap scanner presets (unusual volume, breakout, momentum, penny stocks with liquidity and risk notes)"
+    },
+    {
       "at": "2026-12-07 16:47 UTC",
       "assistant": "Claude",
       "task": "UX-03",
@@ -1019,17 +1030,6 @@
       "task": "DEV-CYD",
       "state": "ready",
       "last_sha": "523dbef",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-05 19:16 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "1b7b0dd",
       "changed": "see the commits",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
