@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-07 17:38",
-      "lastSha": "f56d362",
-      "next": "AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md",
+      "task": "AITOOLS-04",
+      "state": "active",
+      "updated": "2026-12-07 17:41",
+      "lastSha": null,
+      "next": "Working on AITOOLS-04 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "AITOOLS-04",
+        "state": "active",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:41",
+        "task": "Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -61,15 +71,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "AITOOLS-04",
-        "state": "ready",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them."
       },
       {
         "id": "HOME-02",
