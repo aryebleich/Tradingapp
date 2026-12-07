@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · CHART-01 (linked charts and drawings on the account, registry T-05 and T-04)
+
+- Taken over from Codex, whose loop run only wrote the brief on ai/task-chart-01.
+- Linked panes (public/chartsync.js, public/chart.js): symbol, timeframe and crosshair links on the 2- and 4-chart layouts; with the timeframe unlinked each pane shows its own (1D, 1W) beside the symbol. The symbol link also reaches pop-out windows on the same browser (BroadcastChannel).
+- Drawings saved to the account (src/market/chartdrawings.js, table chart_drawings, GET/PUT /api/chart/drawings and /list): per symbol and timeframe, checked shapes only, a cap per user, rate-limited saves; drawings kept only on the device are sent up once.
+- FIX LADDER-01 (88839ef): the ladder card stays in the left column, never under the sticky Alpaca ticket (the e2e crypto order click).
+- Checks: test/chartsync.test.js (9), npm test, clean check, a browser run (2 panes at 1280 and 390: crosshair, symbol and timeframe links, a drawing back from the account after the device copy was cleared, no console errors), the e2e step "linked charts", the page gate on app/chart.
+
 ## 2026-12-06 · Claude · LADDER-01 (price ladder, registry T-16) and an AI-loop fix
 
 - AI loop: the hourly run kept asking Codex (no Claude token, OWN-05) on DEV-CYD, where GitHub refuses its pull request (OWN-08), and set the row back to ready each time. chainPick now skips Codex on the ChatGPT plan when its last hand-off on the task was that refusal (scripts/ai-loop.mjs noPrFor, tested); DEV-CYD is blocked on OWN-09.

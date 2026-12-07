@@ -16,7 +16,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 9 | 8 | 2 |
+| 1. Professional trading terminal | 10 | 7 | 2 |
 | 2. Brightolio AI | 13 | 6 | 0 |
 | 3. Advanced market scanners | 6 | 11 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **133** | **114** | **49** |
+| **All** | **134** | **113** | **49** |
 
 ### The 20 biggest gaps
 
@@ -46,23 +46,23 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 1 | S-07 | Penny stock scanner | missing | 3/1 |
 | 2 | I-03 | Congressional stock trading tracker | missing | 4/2 |
 | 3 | F-08 | Discounted cash flow models | missing | 4/2 |
-| 4 | T-05 | Multiple synchronized charts | partial | 4/2 |
-| 5 | S-04 | Unusual volume scanner | partial | 4/2 |
-| 6 | S-05 | Breakout scanner | partial | 4/2 |
-| 7 | S-13 | Dividend scanner | partial | 4/2 |
-| 8 | S-19 | Financial market heatmaps | partial | 4/2 |
-| 9 | I-05 | SEC filings monitor | partial | 4/2 |
-| 10 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 11 | N-03 | Economic calendars | partial | 4/2 |
-| 12 | F-02 | Balance sheets | partial | 4/2 |
-| 13 | F-03 | Income statements | partial | 4/2 |
-| 14 | F-04 | Cash flow statements | partial | 4/2 |
-| 15 | F-07 | Valuation calculators | partial | 4/2 |
-| 16 | F-10 | Company financial health scores | partial | 4/2 |
-| 17 | AC-08 | AI financial tutor | partial | 4/2 |
-| 18 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 19 | AP-02 | iPhone application | partial | 4/2 |
-| 20 | AP-03 | Windows application | partial | 4/2 |
+| 4 | S-04 | Unusual volume scanner | partial | 4/2 |
+| 5 | S-05 | Breakout scanner | partial | 4/2 |
+| 6 | S-13 | Dividend scanner | partial | 4/2 |
+| 7 | S-19 | Financial market heatmaps | partial | 4/2 |
+| 8 | I-05 | SEC filings monitor | partial | 4/2 |
+| 9 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 10 | N-03 | Economic calendars | partial | 4/2 |
+| 11 | F-02 | Balance sheets | partial | 4/2 |
+| 12 | F-03 | Income statements | partial | 4/2 |
+| 13 | F-04 | Cash flow statements | partial | 4/2 |
+| 14 | F-07 | Valuation calculators | partial | 4/2 |
+| 15 | F-10 | Company financial health scores | partial | 4/2 |
+| 16 | AC-08 | AI financial tutor | partial | 4/2 |
+| 17 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 18 | AP-02 | iPhone application | partial | 4/2 |
+| 19 | AP-03 | Windows application | partial | 4/2 |
+| 20 | AP-04 | Mac application | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -72,8 +72,8 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | T-01 | Real-time market data | partial | src/market/streams.js, src/alpaca/stream.js, src/market/datasources.js, public/fresh.js (one freshness label: Real-time, Delayed up to 15 min, End of day, with the source, on trade, chart, scanner and stock pages) | Consolidated (SIP) quotes for paying users need an exchange license; today real time is the IEX feed or the member's own broker feed | Terminal | Free | licensed | 5/4 |
 | T-02 | Advanced interactive charts | done | public/chart.js, #/chart | Tick and second charts, saved chart templates | Terminal | Free | — | 5/3 |
 | T-03 | Hundreds of technical indicators | partial | public/chart.js (14 built in), public/script.js (custom indicators) | A library of 100+ ready indicators with search | Terminal | Pro | — | 4/3 |
-| T-04 | Custom drawing tools | partial | public/chart.js (trend line, horizontal line, box, Fibonacci; per device) | Channels, text, measure, pitchfork; drawings saved to the account, not the device | Terminal | Free | — | 3/2 |
-| T-05 | Multiple synchronized charts | partial | public/chart.js (1/2/4-chart layouts) | Linked symbol, timeframe and crosshair across the panes | Terminal | Pro | — | 4/2 |
+| T-04 | Custom drawing tools | partial | public/chart.js (trend line, horizontal line, box, Fibonacci), saved to the account per symbol and timeframe (src/market/chartdrawings.js, public/chartsync.js; CHART-01) | Channels, text, measure, pitchfork | Terminal | Free | — | 3/2 |
+| T-05 | Multiple synchronized charts | done | public/chart.js and public/chartsync.js (1/2/4-chart layouts; linked symbol, timeframe or one per pane, and crosshair; the symbol link reaches pop-out windows; CHART-01) | — | Terminal | Pro | — | 4/2 |
 | T-06 | Level II market data | partial | public/chart.js order-book ladder (depth for crypto, top of book for stocks) | Level II for stocks needs an exchange depth license | Terminal | Elite | licensed | 3/4 |
 | T-07 | Market depth visualization | partial | public/chart.js ladder | A depth chart; stock depth needs the Level II license | Terminal | Elite | licensed | 3/3 |
 | T-08 | Time and sales | missing | — | The tape from the trade stream (src/market/streams.js), with size filters | Terminal | Pro | member | 3/2 |
@@ -642,6 +642,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | commands.js | T-16 |
 | hotkeys.js | T-16 |
 | ladder.js | T-16 |
+| chartsync.js | T-04, T-05 |
 | comms.js | SEC-18 |
 | extras.js | J-06 |
 | giving-admin.js | GIVE-01 |

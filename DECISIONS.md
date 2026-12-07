@@ -647,6 +647,13 @@ Risk accepted: an order placed while the database is being copied could miss the
 - On the landing page, only the main call to action has the beam.
 - Toasts report what the brokerage answered (filled, sent, rejected) and the user's own price alerts. They never invent urgency, and they close by themselves after about 4 seconds.
 
+## CHART-01 · linked charts and drawings on the account (2026-12-07, Claude)
+
+- Three links, each a toggle on the 2- and 4-chart layouts: **symbol** (off by default, so the usual setup of four symbols stays), **timeframe** (on by default, as before; off gives each pane its own and the timeframe buttons set the active pane) and **crosshair** (on). Turning a link on makes every pane agree with the active one.
+- The linked crosshair marks the bar that *holds* the time under the pointer, so a daily pane follows an hourly one. Panes that don't cover that time show nothing.
+- Drawings are stored per user, symbol and timeframe in their own table (not user_settings), so one chart's save never rewrites the others. The device keeps a copy so a pane opens drawn at once; the account wins when both have drawings, and drawings found only on the device are sent up once (no drawing is lost by the move).
+- Co-pilot and automatic drawings stay unsaved: they are worked out again from the chart.
+
 ## LADDER-01 · price ladder (2026-12-06, Claude)
 - The ladder only fills the ticket (side, Limit, price); the ticket's Review and confirm still send the order. It never posts anything itself.
 - Stocks show the best bid and ask only, with the feed named (IEX is not the consolidated NBBO); US stock depth needs a licensed feed (OWN-06). Crypto shows the full book, grouped per row: bids at or below their price, asks at or above, never better than the book.

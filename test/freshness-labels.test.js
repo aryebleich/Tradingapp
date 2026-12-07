@@ -35,7 +35,7 @@ test('the trade, chart, scanner and stock pages label prices through the one hel
     assert.doesNotMatch(s, /class="fresh \$\{/, `${f}: no hand-built freshness badge left`);
   }
   // The chart never claims real time for intraday bars it can't vouch for.
-  assert.match(fs.readFileSync('public/chart.js', 'utf8'), /freshBadge\(\['1Day', '1Week'\]\.includes\(this\.cfg\.tf\) \|\| !d\.ohlc \? 'close' : 'delayed'/);
+  assert.match(fs.readFileSync('public/chart.js', 'utf8'), /freshBadge\(\['1Day', '1Week'\]\.includes\(this\.tf\) \|\| !d\.ohlc \? 'close' : 'delayed'/);
 });
 
 test('a market tile without a price shows no freshness label', () => {

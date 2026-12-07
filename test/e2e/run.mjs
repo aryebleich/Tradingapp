@@ -733,6 +733,25 @@ console.log('Settings → Language');
     await row.locator('[data-ent=name]').fill('Example Holdings LLC');
     await p.click('#acc button:has-text("Save")'); await p.waitForFunction(() => /Saved/.test(document.querySelector('#acc .err')?.textContent || ''), null, { timeout: 15000 });
   });
+  await step('linked charts (Pro, 2 panes): crosshair, symbol and timeframe links; a drawing saved to the account', async () => {
+    await go('#/chart?symbol=AAPL&layout=2', '#links'); await p.waitForFunction(() => document.querySelectorAll('.cpanel').length === 2 && /Scroll|Daily|Simulated/.test(document.querySelectorAll('.cnote')[1]?.textContent || ''), null, { timeout: 20000 });
+    const c = await p.locator('.cpanel canvas').nth(0).boundingBox();
+    await p.mouse.move(c.x + 200, c.y + 100);
+    await p.waitForFunction(() => /O [\d.]+ +H/.test(document.querySelectorAll('.cpanel .ohlc')[1]?.textContent || ''), null, { timeout: 5000 }); // the other pane shows the bar under the pointer
+    if ((await p.getAttribute('[data-link=symbol]', 'aria-pressed')) !== 'true') await p.click('[data-link=symbol]');
+    await p.fill('.cpanel >> nth=1 >> .csym', 'MSFT'); await p.press('.cpanel >> nth=1 >> .csym', 'Enter');
+    await p.waitForFunction(() => [...document.querySelectorAll('.csym')].every(i => i.value === 'MSFT'));
+    if ((await p.getAttribute('[data-link=tf]', 'aria-pressed')) === 'true') await p.click('[data-link=tf]');
+    await p.click('.cpanel >> nth=1 >> canvas', { position: { x: 60, y: 60 } }); await p.click('[data-tf="1Week"]');
+    await p.waitForFunction(() => [...document.querySelectorAll('.ptf')].map(e => e.textContent).join() === '1D,1W');
+    await p.click('[data-link=tf]'); await p.click('[data-link=symbol]'); // links back as they were (timeframe linked, symbol not)
+    await p.click('[data-tool=hline]'); const c0 = await p.locator('.cpanel canvas').nth(0).boundingBox(); await p.mouse.click(c0.x + 150, c0.y + 120);
+    const tf = await p.evaluate(() => JSON.parse(localStorage.getItem('qp_chart')).tf);
+    await p.waitForFunction(async t => (await fetch(`/api/chart/drawings?symbol=MSFT&tf=${t}`, { headers: { 'X-Requested-With': 'qp' } }).then(r => r.json())).drawings?.length >= 1, tf, { timeout: 10000, polling: 500 });
+    await p.click('[data-tool=erase]'); await p.mouse.click(c0.x + 150, c0.y + 120);
+    await p.waitForFunction(async t => (await fetch(`/api/chart/drawings?symbol=MSFT&tf=${t}`, { headers: { 'X-Requested-With': 'qp' } }).then(r => r.json())).drawings?.length === 0, tf, { timeout: 10000, polling: 500 });
+    await p.click('[data-tool=none]');
+  });
   await setPlan('features@example.com', 'free'); await p.reload(); // back to free: later steps check what free accounts see
   await step('futures, funds & savings; growth and value scan; stat-arb live scan; search', async () => {
     await go('#/invest', '[data-trade]'); await go('#/invest?tab=funds', '[data-buy]'); await go('#/invest?tab=savings', '#sg');

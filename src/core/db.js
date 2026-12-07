@@ -1087,6 +1087,8 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS newspicks_trades_user ON newspicks_trades (user_id, day)',
   'CREATE TABLE IF NOT EXISTS intraday_log (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL, price REAL, reason TEXT, pl REAL, at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS intraday_log_user ON intraday_log (user_id, at)',
+  // CHART-01: chart drawings saved to the account, per symbol and timeframe (src/market/chartdrawings.js).
+  'CREATE TABLE IF NOT EXISTS chart_drawings (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, tf TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, symbol, tf))',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).
