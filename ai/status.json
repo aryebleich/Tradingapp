@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AITOOLS-05",
-      "state": "active",
-      "updated": "2026-12-07 18:40",
-      "lastSha": null,
-      "next": "Working on AITOOLS-05 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 18:46",
+      "lastSha": "5a0659b",
+      "next": "AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AITOOLS-05",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 18:40",
-        "task": "Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -393,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AITOOLS-05",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 18:46",
+        "task": "Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it."
+      },
       {
         "id": "AITOOLS-04",
         "state": "done",
@@ -971,6 +970,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 18:46 UTC",
+      "assistant": "Claude",
+      "task": "AITOOLS-05",
+      "state": "done",
+      "last_sha": "5a0659b",
+      "changed": "src/wealth/mybrief.js + GET /api/mybrief + #/brief Your holdings today (A-17 done); security: rate limits on /portfolio-risk/checks and /insights/coach (4962672)",
+      "checks": "npm test pass; clean-check pass; npm audit 0; browser 390/1280 after a paper buy, no console errors, no horizontal scroll; gate app/brief PASS",
+      "blockers": "none (owner items OWN-01 to OWN-10 skipped by the owner's order)",
+      "next_action": "AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only"
+    },
+    {
       "at": "2026-12-07 17:45 UTC",
       "assistant": "Claude",
       "task": "AITOOLS-04",
@@ -1068,17 +1078,6 @@
       "checks": "npm test, clean check, page gate app/markets PASS (baseline updated for the new fund names), local e2e all pass",
       "blockers": "none",
       "next_action": "UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard"
-    },
-    {
-      "at": "2026-12-07 13:58 UTC",
-      "assistant": "Claude",
-      "task": "CHART-01",
-      "state": "done",
-      "last_sha": "23a9acd",
-      "changed": "public/chartsync.js, public/chart.js (linked symbol, timeframe or one per pane, crosshair; symbol link to pop-outs), src/market/chartdrawings.js + chart_drawings table (drawings on the account), test/chartsync.test.js, e2e step; taken over from Codex (its run only wrote the brief)",
-      "checks": "npm test pass, clean check, npm audit 0, page gate app/chart 390+1280 PASS, local e2e all pass incl. linked charts",
-      "blockers": "none",
-      "next_action": "AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios"
     }
   ]
 }

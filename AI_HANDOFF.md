@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| AITOOLS-05 | Claude | active | main | 2026-12-07 18:40 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | AITOOLS-05 | active | 2026-12-07 18:40 | — | Working on AITOOLS-05 in Claude Code. | — |
+| Claude | — | idle | 2026-12-07 18:46 | 5a0659b | AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only | — |
 | Codex | CHART-01 | ready | 2026-12-07 00:17 | fde64cf | Claude or Grok: take CHART-01 from ai/task-chart-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| AITOOLS-05 | active | 6 | Claude | Claude | 2026-12-07 18:40 | Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it. |
 | RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
 | RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -92,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| AITOOLS-05 | done | 6 | Claude | Claude | 2026-12-07 18:46 | Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it. |
 | AITOOLS-04 | done | 6 | Claude | Claude | 2026-12-07 17:45 | Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them. |
 | AITOOLS-03 | done | 6 | Claude | Claude | 2026-12-07 17:38 | Rank 3 on docs/research/ai-tools.md: risk alerts in words (registry A-08). A daily rule check of the member's own account: one position over a set share of the account, earnings before an option's expiry, several holdings that move together, margin-call distance. Rules decide; AI may only write the sentence. Off by default per member, paper first. Done when #/riskview shows the checks for the paper account and a test covers each rule. |
 | AITOOLS-02 | done | 6 | Claude | Claude | 2026-12-07 17:30 | Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics. |
@@ -176,12 +175,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-07 13:37 | ok: CHART-01 done (23a9acd: linked chart panes, drawings on the account; e2e, gate and tests pass); FIX LADDER-01 88839ef (ladder never under the sticky ticket) | Take AIP-01 (AI picks honesty UI), then HOTKEY-01 or SCAN-02 by priority |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-07 18:37 | ok: AIP-01, SCAN-02, CI-01 (verified), AITOOLS-01 to 05 done; security fix 4962672 (rate limits); npm audit 0 | AITOOLS-06 (watch agents in plain words), then TRUST-02 (passkeys) |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-07 18:46 UTC · Claude · AITOOLS-05 · done
+- **Last SHA:** 5a0659b
+- **Changed:** src/wealth/mybrief.js + GET /api/mybrief + #/brief Your holdings today (A-17 done); security: rate limits on /portfolio-risk/checks and /insights/coach (4962672)
+- **Checks:** npm test pass; clean-check pass; npm audit 0; browser 390/1280 after a paper buy, no console errors, no horizontal scroll; gate app/brief PASS
+- **Blockers:** none (owner items OWN-01 to OWN-10 skipped by the owner's order)
+- **Next action:** AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only
 
 ### 2026-12-07 17:45 UTC · Claude · AITOOLS-04 · done
 - **Last SHA:** 46afb41
