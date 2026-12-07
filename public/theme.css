@@ -1787,3 +1787,8 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
 .aihonest .aih-how p { margin: 6px 0 0; }
 /* SCAN-02: the one-tap scan buttons wrap on phones. */
 #presets .seg.wrap { display: flex; flex-wrap: wrap; }
+/* AITOOLS-02: the journal coach findings. */
+.coach li { padding: 6px 0; border-bottom: 1px solid var(--bd); }
+.coach li:last-child { border-bottom: 0; }
+.coach .coach-warn > span:first-child { color: var(--warn); }
+.coach .coach-good > span:first-child { color: var(--pos, #1a7f37); }

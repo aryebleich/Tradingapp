@@ -17,7 +17,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
-| 2. Brightolio AI | 14 | 5 | 0 |
+| 2. Brightolio AI | 15 | 4 | 0 |
 | 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **140** | **108** | **48** |
+| **All** | **141** | **107** | **48** |
 
 ### The 20 biggest gaps
 
@@ -104,7 +104,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-09 | AI technical analysis | done | src/ai/chartcopilot.js, src/ai/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
 | A-10 | AI fundamental analysis | done | src/market/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
 | A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/wealth/brief.js, public/aihonest.js (AIP-01: not-advice line, record with losses, method on #/newspicks and #/aifunds), #/brief | — | AI | Free | — | 4/2 |
-| A-12 | AI trade journal analysis | partial | src/wealth/insights.js, src/core/extras.js coach, #/insights | An AI review of the journal: patterns, mistakes, a plan (J-06, J-12) | AI | Elite | — | 4/3 |
+| A-12 | AI trade journal analysis | done | src/wealth/coach.js (journal coach: this week vs last, size after a loss, trading soon after a loss, outside regular hours, by setup and by mood, plus the behaviour-coach habits), GET /api/insights/coach, #/insights?tab=coach, src/wealth/insights.js, src/core/extras.js coach | — | AI | Elite | — | 4/3 |
 | A-13 | AI strategy generator | done | src/ai/ai.js, src/trading/playbooks.js aiBuild, #/playbooks | — | AI | Pro | — | 5/2 |
 | A-14 | AI financial report reader | done | src/market/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |
 | A-15 | Conversational stock screening | done | src/market/askscreen.js (rules first, AI only for what the rules miss, its answer checked against the screen's filters), POST /api/plain-research/ask, src/market/plainresearch.js, #/research "Ask in plain words" | — | AI | Free | — | 4/3 |

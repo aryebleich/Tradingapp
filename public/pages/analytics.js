@@ -38,8 +38,9 @@ function bars(canvas, rows) {
 async function insights(view, q) {
   const accts = await H.accounts(), account = q.get('account') || H.state.account || 'paper', tab = q.get('tab') || 'overview';
   const head = `<div class="pagehead row" style="justify-content:space-between;align-items:flex-end"><div><h1>Insights</h1><p class="mu">How your trading is really going: time-weighted return, profit by symbol and by strategy, your journal, and how live fills compare with the prices your signals expected.</p></div>${acctPicker(accts, account)}</div>
-    ${tabsHtml([['overview', 'Overview'], ['journal', 'Journal'], ['execution', 'Live vs expected']], tab)}`;
+    ${tabsHtml([['overview', 'Overview'], ['journal', 'Journal'], ['coach', 'Coach'], ['execution', 'Live vs expected']], tab)}`;
   if (tab === 'journal') return journal(view, head, account);
+  if (tab === 'coach') return coachTab(view, head, account);
   const d = await H.api('/insights?account=' + encodeURIComponent(account)), s = d.stats;
   if (tab === 'execution') {
     const e = d.execution;
@@ -70,6 +71,18 @@ async function insights(view, q) {
   bars(H.$('#wiCh', view), d.whatIf.map(r => ({ k: (r.move > 0 ? '+' : '') + r.move + '%', v: r.pnl })));
   wire();
   function wire() { wireTabs(view, 'insights', '&account=' + encodeURIComponent(account)); H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=${tab}&account=${e.target.value}`); }
+}
+// The journal coach (AITOOLS-02): this week against last, then each pattern with the number of trades behind it.
+async function coachTab(view, head, account) {
+  const d = await H.api('/insights/coach?account=' + encodeURIComponent(account)), w = d.thisWeek, l = d.lastWeek;
+  const wk = (k, x) => stat(k, `${H.money(x.pnl)}<small class="mu" style="display:block;font-weight:400;font-size:12px">${x.trades} closed · ${x.wins} gained · ${x.losses} lost</small>`, H.cls(x.pnl));
+  const icon = { warn: '⚠', good: '✓', info: 'ℹ' };
+  view.innerHTML = `${head}<div class="stats">${wk('This week', w)}${wk('Last week', l)}${stat('All closed trades', d.trades)}</div>
+    <div class="card"><h2>What your trades show</h2>${d.findings.length ? `<ul class="plain coach">${d.findings.map(f => `<li class="coach-${f.tone}"><span aria-hidden="true">${icon[f.tone]}</span> ${H.esc(f.text)}${f.n ? ` <span class="mu small-print">(${f.n} trades)</span>` : ''}</li>`).join('')}</ul>`
+      : `<div class="empty"><b>No patterns yet.</b><span>Each pattern needs at least ${d.min} closed trades of its kind. Tag trades and note your mood in the Journal tab to see results by setup and by mood.</span></div>`}
+    ${d.setups.length ? `<h3>By setup</h3><div class="tablewrap"><table class="slim"><tr><th>Setup</th><th class="num">Trades</th><th class="num">Gained</th><th class="num">P/L</th></tr>${d.setups.map(s => `<tr><td>${H.esc(s.setup)}</td><td class="num">${s.trades}</td><td class="num">${s.winRate}%</td><td class="num ${H.cls(s.pnl)}">${H.money(s.pnl)}</td></tr>`).join('')}</table></div>` : ''}
+    <p class="mu small-print">${H.esc(d.note)}</p></div>`;
+  wireTabs(view, 'insights', '&account=' + encodeURIComponent(account)); H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=coach&account=${e.target.value}`);
 }
 async function journal(view, head, account) {
   const d = await H.api('/insights/journal?account=' + encodeURIComponent(account));

@@ -112,6 +112,17 @@ export function insightsRouter({ summarize }) {
     const open = fills.filter(f => f.side === 'buy').slice(-20).reverse().map(f => ({ ...f, note: notes.get(f.id)?.note || '', tags: notes.get(f.id)?.tags || '' }));
     res.json({ trips, recentBuys: open, stats: tripStats(all3), moods: MOODS });
   });
+  // The journal coach (AITOOLS-02, src/wealth/coach.js): this week against last, and the patterns in the
+  // member's own closed trades, with the journal's tags and moods.
+  r.get('/coach', async (req, res) => {
+    const account = acctOf(req), uid = req.user.id;
+    const fills = await all('SELECT * FROM fills WHERE user_id = ? AND account = ? ORDER BY at, id', uid, account);
+    const notes = new Map((await all('SELECT fill_id, tags, mood FROM journal_notes WHERE user_id = ?', uid)).map(n => [n.fill_id, n]));
+    const trips = roundTrips(fills).map(t => ({ ...t, tags: notes.get(t.exitFill)?.tags || '', mood: notes.get(t.exitFill)?.mood || '' }));
+    const C = await import('./coach.js'), { habits } = await import('../core/extras.js');
+    const h = (() => { try { return habits(fills).habits; } catch { return []; } })();
+    res.json({ account, trades: trips.length, ...C.weekSummary(trips), ...C.coachFindings(trips, h), min: C.MIN, note: C.COACH_NOTE });
+  });
   r.put('/journal/:fillId', async (req, res) => {
     const f = await one('SELECT id FROM fills WHERE id = ? AND user_id = ?', +req.params.fillId, req.user.id);
     if (!f) throw Object.assign(new Error('No such trade'), { status: 404 });

@@ -4,6 +4,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AITOOLS-02: the journal coach
+
+- #/insights has a new Coach tab, fed by GET /api/insights/coach and src/wealth/coach.js, a pure module. It shows this week against last week, in New York weeks.
+- It finds these patterns in the member's own closed trades, each with the number of trades it rests on:
+  - the next trades sized up after a loss (1.3× the usual size or more);
+  - trades opened within an hour of a loss, with how they did against the rest;
+  - stock trades opened outside 9:30 to 4 PM New York time (crypto is never counted);
+  - the best and worst setup, taken from the first journal tag, otherwise from the strategy;
+  - the worst mood.
+- The habits the behaviour coach already finds are passed through as they are. Fewer than 3 trades of a kind say nothing.
+- There are no AI calls: the fixed wording is complete. The note says it looks back at habits, before costs and taxes, and is not advice.
+- Checks: test/coach.test.js (5), npm test, clean check, a browser run at 390 and 1280 after 4 paper round trips (this week shows 4 closed, no console errors), the page gate on app/insights.
+
 ## 2026-12-07 · Claude · AITOOLS-01: the AI tools shortlist, and the first tool live
 
 - docs/research/ai-tools.md: what is already live, and a ranked shortlist that finishes the six partial AI rows, most member value first. The order: ask the screener in plain words (A-15), journal coach (A-12), risk alerts in words (A-08), why it matched (A-04), my brief (A-17), watch agents (A-18). It also lists what is left out on purpose: no AI buy calls or price targets, no unapproved real-money trades, and no win-rate marketing.
