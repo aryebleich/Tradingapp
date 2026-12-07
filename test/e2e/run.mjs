@@ -9,6 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, devices } from 'playwright';
 import { startMock } from '../mock-alpaca.js';
+import { startSecMock } from '../mock-sec.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const OUT = path.join(root, 'e2e-output');
@@ -23,7 +24,7 @@ async function setPlan(email, plan) {
 }
 let failures = 0;
 
-const mock = await startMock();
+const mock = await startMock(), sec = await startSecMock(); // SEC EDGAR stand-in: the same companies on every run (market values for the market map)
 const server = spawn(process.execPath, ['server.js'], {
   cwd: root, stdio: ['ignore', 'pipe', 'pipe'],
   env: {
@@ -32,6 +33,7 @@ const server = spawn(process.execPath, ['server.js'], {
     BROKER_API_KEY: 'BKEY', BROKER_API_SECRET: 'BSECRET', BROKER_BASE_URL: mock.url,
     ALPACA_TRADING_URL: mock.url, ALPACA_DATA_URL: mock.url, ALPACA_DATA_SANDBOX_URL: mock.url,
     ALPACA_KEY_ID: 'DKEY', ALPACA_SECRET: 'DSECRET', ALPACA_STREAM_URL: 'ws://127.0.0.1:1',
+    SEC_DATA_URL: sec.url, SEC_WWW_URL: sec.url,
     // Shows the Google buttons so their layout is checked (the sign-in itself is covered by unit tests).
     GOOGLE_CLIENT_ID: 'e2e', GOOGLE_CLIENT_SECRET: 'e2e',
     // setPlan() below changes plans straight in the database: no 60-second session cache to hide it.
@@ -206,6 +208,13 @@ console.log('Desktop (1360x900)');
     const q = await p.textContent('tr[data-sym=AAPL] td[data-label=Qty]'); if (q.trim() !== '6') throw new Error('qty ' + q);
   });
   await step('markets & news', async () => { await p.goto(B + '/app#/markets'); await p.waitForSelector('text=NVDA'); await p.waitForSelector('text=Apple beats estimates'); });
+  await step('market map and world markets (UX-03): a box per company with its label, the funds named as stand-ins', async () => {
+    await p.waitForSelector('#tmapCard .tm-t', { timeout: 20000 });
+    const lab = await p.getAttribute('#tmapCard .tm-t', 'aria-label'); if (!/today, market value \$/.test(lab || '')) throw new Error('map box without its label: ' + lab);
+    await p.waitForSelector('#worldCard .wl-row[href="#/trade?symbol=EFA"]', { timeout: 20000 });
+    await p.waitForSelector('#worldCard >> text=standing in for the index or the commodity price');
+    await p.click('#tmapCard .tm-t'); await p.waitForFunction(() => /#\/trade\?symbol=/.test(location.hash));
+  });
   await step('options spread', async () => {
     await p.goto(B + '/app#/optionschain?underlying=AAPL'); await p.waitForSelector('.chain');
     await p.click('td.pick[data-sym=AAPL261120C00150000][data-side=buy]'); await p.click('td.pick[data-sym=AAPL261120P00150000][data-side=buy]');
@@ -850,7 +859,7 @@ for (const [device, width, lang] of [['iPhone 13', 390, 'en'], ['iPhone SE', 320
 }
 
 await browser.close();
-server.kill(); mock.close();
+server.kill(); mock.close(); sec.close();
 fs.writeFileSync(path.join(OUT, 'server.log'), serverLog.join(''));
 console.log(failures ? `\n${failures} failure(s). Screenshots: e2e-output/` : '\nAll end-to-end checks passed. Screenshots: e2e-output/');
 process.exit(failures ? 1 : 0);
