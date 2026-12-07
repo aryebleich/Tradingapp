@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "UX-03",
       "state": "active",
-      "updated": "2026-12-07 15:57",
-      "lastSha": null,
-      "next": "Working on UX-03 in Claude Code.",
+      "updated": "2026-12-07 16:39",
+      "lastSha": "c731fa2",
+      "next": "UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": 2,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-07 15:57",
+        "updated": "2026-12-07 16:39",
         "task": "Owner item (2026-12-07): the Market Overview sections, the design system and the page layouts at 390 and 1280. (1) A market treemap: the largest US companies by sector, sized by market value and coloured by today's move (registry S-19). (2) World markets, rates, the dollar and commodities through funds named as stand-ins (M-11, M-08). (3) Console errors and layout problems found on the pages touched. Done when the overview shows both, the page gate passes and the e2e checks them."
       }
     ],
@@ -926,6 +926,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 16:39 UTC",
+      "assistant": "Claude",
+      "task": "UX-03",
+      "state": "active",
+      "last_sha": "c731fa2",
+      "changed": "public/treemap.js (market map), /api/market/categories market values, /api/market/overview/world + world card, FIX-10 (prefetch skips password pages), e2e step with the SEC stand-in",
+      "checks": "npm test, clean check, page gate app/markets PASS (baseline updated for the new fund names), local e2e all pass",
+      "blockers": "none",
+      "next_action": "UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard"
+    },
+    {
       "at": "2026-12-07 13:58 UTC",
       "assistant": "Claude",
       "task": "CHART-01",
@@ -1020,17 +1031,6 @@
       "state": "ready",
       "last_sha": "d18e4da",
       "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-05 01:50 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "b1a9951",
-      "changed": "see the commits (taken over from Claude)",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"

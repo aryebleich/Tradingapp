@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| UX-03 | Claude | active | main | 2026-12-07 15:57 | — |
+| UX-03 | Claude | active | main | 2026-12-07 16:39 UTC | UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | UX-03 | active | 2026-12-07 15:57 | — | Working on UX-03 in Claude Code. | — |
+| Claude | UX-03 | active | 2026-12-07 16:39 | c731fa2 | UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard | — |
 | Codex | CHART-01 | ready | 2026-12-07 00:17 | fde64cf | Claude or Grok: take CHART-01 from ai/task-chart-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| UX-03 | active | 2 | Claude | Claude | 2026-12-07 15:57 | Owner item (2026-12-07): the Market Overview sections, the design system and the page layouts at 390 and 1280. (1) A market treemap: the largest US companies by sector, sized by market value and coloured by today's move (registry S-19). (2) World markets, rates, the dollar and commodities through funds named as stand-ins (M-11, M-08). (3) Console errors and layout problems found on the pages touched. Done when the overview shows both, the page gate passes and the e2e checks them. |
+| UX-03 | active | 2 | Claude | Claude | 2026-12-07 16:39 | Owner item (2026-12-07): the Market Overview sections, the design system and the page layouts at 390 and 1280. (1) A market treemap: the largest US companies by sector, sized by market value and coloured by today's move (registry S-19). (2) World markets, rates, the dollar and commodities through funds named as stand-ins (M-11, M-08). (3) Console errors and layout problems found on the pages touched. Done when the overview shows both, the page gate passes and the e2e checks them. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
 | RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
@@ -177,6 +177,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-07 16:39 UTC · Claude · UX-03 · active
+- **Last SHA:** c731fa2
+- **Changed:** public/treemap.js (market map), /api/market/categories market values, /api/market/overview/world + world card, FIX-10 (prefetch skips password pages), e2e step with the SEC stand-in
+- **Checks:** npm test, clean check, page gate app/markets PASS (baseline updated for the new fund names), local e2e all pass
+- **Blockers:** none
+- **Next action:** UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard
 
 ### 2026-12-07 13:58 UTC · Claude · CHART-01 · done
 - **Last SHA:** 23a9acd
