@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AITOOLS-06",
-      "state": "active",
-      "updated": "2026-12-07 23:38",
-      "lastSha": null,
-      "next": "Working on AITOOLS-06 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 23:44",
+      "lastSha": "b954d2b",
+      "next": "Claim TRUST-02 (passkeys): add WebAuthn sign-in behind an Admin switch that is off by default",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AITOOLS-06",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 23:38",
-        "task": "Rank 6 on docs/research/ai-tools.md: watch agents (registry A-18). A standing instruction in plain words ('tell me if NVDA closes under its 50-day average') turned into an existing rule alert, shown back before it is saved. Off by default; alerts only, never orders. Done when #/agents saves one from words and a test covers the parsing."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -384,6 +374,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AITOOLS-06",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 23:44",
+        "task": "Rank 6 on docs/research/ai-tools.md: watch agents (registry A-18). A standing instruction in plain words ('tell me if NVDA closes under its 50-day average') turned into an existing rule alert, shown back before it is saved. Off by default; alerts only, never orders. Done when #/agents saves one from words and a test covers the parsing."
+      },
       {
         "id": "AITOOLS-05",
         "state": "done",
@@ -971,6 +970,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 23:44 UTC",
+      "assistant": "Claude",
+      "task": "AITOOLS-06",
+      "state": "done",
+      "last_sha": "b954d2b",
+      "changed": "public/watchwords.js (new), public/pages/studio.js (Watch in plain words card on #/bots/agents), server.js (POST /api/alerts input checks), test/watchwords.test.js, registry A-18, ai-tools.md rank 6 Live, CHANGELOG_AI, SECURITY_REQUIREMENTS",
+      "checks": "npm test 846 pass, clean-check ok, browser check 390/1280 (parse, save scanner + alert, no overflow, no console errors), bad alert returns 400",
+      "blockers": "none",
+      "next_action": "Claim TRUST-02 (passkeys): add WebAuthn sign-in behind an Admin switch that is off by default"
+    },
+    {
       "at": "2026-12-07 22:55 UTC",
       "assistant": "Codex",
       "task": "RES-06",
@@ -1068,17 +1078,6 @@
       "checks": "npm test 816 pass; clean-check pass; browser 390/1280 both pages, no console errors",
       "blockers": "none",
       "next_action": "SCAN-02: one-tap scanner presets (unusual volume, breakout, momentum, penny stocks with liquidity and risk notes)"
-    },
-    {
-      "at": "2026-12-07 16:47 UTC",
-      "assistant": "Claude",
-      "task": "UX-03",
-      "state": "done",
-      "last_sha": "56ae077",
-      "changed": "Market map (treemap.js, SEC shares × price), world markets/rates/commodities card (funds as stand-ins, futures funds flagged), FIX-10 prefetch skip for admin pages, compact phone index tiles, e2e step with SEC mock",
-      "checks": "npm test 805 pass; clean-check pass; page gate PASS app/markets and app/dashboard; local e2e all passed",
-      "blockers": "none",
-      "next_action": "Claim AIP-01 (next ready row by priority)"
     }
   ]
 }
