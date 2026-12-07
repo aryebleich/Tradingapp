@@ -56,7 +56,7 @@ test('on the Market Overview, from the categories answer, after the disclosures;
   const page = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(page, /import \* as TM from '\.\.\/treemap\.js';/);
   assert.match(page, /id = 'tmapCard'/); assert.match(page, /Not the S&amp;P 500 itself: its exact weights are licensed/);
-  assert.match(page, /view\.append\(whySlot, letfSlot, mapSlot, worldSlot, sectSlot\)/, 'after the leveraged ETFs, so their risk note never moves');
+  assert.match(page, /view\.append\(whySlot, letfSlot, sectSlot, mapSlot, worldSlot\)/, 'last, after every card with a note, so no note moves while they load');
   assert.match(fs.readFileSync('server.js', 'utf8'), /groupCompanies\(\{ universe: F\.UNIVERSE, sectorOf: P\.sectorOf, snaps, names, etfs, shares \}\)/);
   const css = fs.readFileSync('public/theme.css', 'utf8');
   for (const k of ['u3', 'u2', 'u1', 'z', 'd1', 'd2', 'd3', 'na']) assert.match(css, new RegExp(`\\.tm-${k} \\{`), k);

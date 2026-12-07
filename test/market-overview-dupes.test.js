@@ -21,5 +21,5 @@ test('every list on the page has each symbol once, and the lists do not overlap'
 test('the sector card skips the watchlist symbols and comes last, after the leveraged ETFs (so it never moves their risk note)', () => {
   const t = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(t, /c\.companies\.filter\(x => !shown\.has\(x\.symbol\)\)\.slice\(0, 6\)/);
-  assert.match(t, /view\.append\(whySlot, letfSlot, mapSlot, worldSlot, sectSlot\)/);
+  assert.match(t, /view\.append\(whySlot, letfSlot, sectSlot, mapSlot, worldSlot\)/);
 });

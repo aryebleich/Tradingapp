@@ -859,7 +859,7 @@ async function markets(view, q) {
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
   <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
   // Two late cards, each in its own slot at the end, in a fixed order: "why it moved", then the leveraged ETFs.
-  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'), mapSlot = document.createElement('div'), worldSlot = document.createElement('div'); view.append(whySlot, letfSlot, mapSlot, worldSlot, sectSlot);
+  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'), mapSlot = document.createElement('div'), worldSlot = document.createElement('div'); view.append(whySlot, letfSlot, sectSlot, mapSlot, worldSlot);
   // Sectors in detail (SECT-01): each sector's fund and its six largest companies with the day's move. A symbol
   // already on this page (the watchlist tiles above) isn't repeated here.
   H.api('/market/categories').then(C => {
