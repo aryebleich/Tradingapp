@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AIP-01: honesty block on the AI picks pages
+
+- From Grok's review (docs/research/ai-picks-review.md, RES-02). public/aihonest.js builds one block that AI morning picks (#/signals/newspicks) and AI long/short portfolios (#/aifunds) now show first, above the picks: the full not-advice line, a record strip that always counts the losses (days or weeks, losing picks or weeks, average, worst; never a win rate alone; before any record it says every loss will be counted), and a short "How this list is made" note.
+- Server: newspicks METHOD (the fixed 30-stock list, headline tone, capped pre-market move, held open to close); aifunds NOT_ADVICE, METHOD ("the rules, not the AI, choose the trades") and fundRecord (losing weeks and the worst week from the weekly values), each portfolio card also shows its own record line.
+- Nothing removed: the existing record table, notes and fees-and-risks card stay. No marketing or homepage use (OWN-04).
+- Checks: test/aihonest.test.js (4), npm test, clean check, a browser run at 390 and 1280 on both pages (block above the fold, no console errors).
+
 ## 2026-12-07 · Claude · UX-03 part 2: world markets, rates and commodities
 
 - A late card on the Market Overview (GET /api/market/overview/world, src/market/overview.js WORLD): world markets (8 country and region funds), rates and the dollar (short and medium Treasuries, the dollar fund) and commodities (silver, oil, gas, copper, farm goods; futures funds flagged as able to drift from the commodity price). Each line is named as a fund standing in for the licensed index or price; long bonds and gold stay in the tiles at the top, so no symbol is on the page twice (the list test covers the new lists).

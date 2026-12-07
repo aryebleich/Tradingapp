@@ -1779,3 +1779,9 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
   html.lv2 #view .mtile [data-px] { font-size: 18px; line-height: 1.2; }
   html.lv2 #view .mtile [data-chg] { font-size: 12px; }
 }
+/* AIP-01: the honesty block at the top of the AI picks pages (not-advice line, record with losses, method). */
+.aihonest { border-inline-start: 3px solid var(--warn, #b7791f); }
+.aihonest .aih-note { margin: 0 0 6px; }
+.aihonest .aih-rec { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.aihonest .aih-how summary { cursor: pointer; font-weight: 600; }
+.aihonest .aih-how p { margin: 6px 0 0; }

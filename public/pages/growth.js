@@ -1,5 +1,6 @@
 import { unlockLabel } from '../paid-controls.js';
 import * as HK from './hotkeys.js';
+import * as AIH from '../aihonest.js';
 // Growth pages (docs/archive/PLAN_GROWTH.md): Diversification (#/riskview/diversify), AI morning picks
 // (#/signals/newspicks), AI intraday (#/bots/intraday), Passive investing (#/wealth/passive),
 // Dividends & income (#/wealth/dividends) and the Active trading desk (#/active).
@@ -50,7 +51,8 @@ PAGES.newspicks = async view => {
   const s = d.settings, R = d.record, accts = (await H.accounts()).filter(a => a.id === 'paper' || a.connected);
   const pickRow = p => `<li class="pick"><div class="pick-h"><b>#${p.rank}</b> <a href="#/analyze?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${H.esc(p.symbol)}</b></a> <span class="mu">score ${n(p.score, 2)}</span>${p.ret != null ? ` <span class="pill ${p.ret > 0 ? 'pos' : 'neg'}">${p.ret > 0 ? '+' : ''}${n(p.ret, 2)}% open to close</span>` : ''}</div>
     <ul class="plain small-print">${p.reasons.map(r => `<li>${H.esc(r)}</li>`).join('')}</ul>${p.sources.length ? `<p class="small-print">Sources: ${p.sources.map(x => `<a href="${H.esc(H.safeUrl(x.url))}" target="_blank" rel="noopener">${H.esc(x.title)}</a>${x.source ? ` <span class="mu">(${H.esc(x.source)})</span>` : ''}`).join(' · ')}</p>` : ''}</li>`;
-  out.innerHTML = card(`Today's picks <span class="mu">${H.esc(d.day)}</span>`, d.picks.length ? `<ol class="plain picks">${d.picks.map(pickRow).join('')}</ol>${H.evidenceHtml ? H.evidenceHtml(d.evidence) : ''}
+  out.innerHTML = AIH.honestyHtml({ note: d.note, method: d.method, record: { count: R.days, unit: 'day', hitRate: R.hitRate, losses: R.losses, lossUnit: 'pick', avg: R.avg, worst: R.worst } })
+    + card(`Today's picks <span class="mu">${H.esc(d.day)}</span>`, d.picks.length ? `<ol class="plain picks">${d.picks.map(pickRow).join('')}</ol>${H.evidenceHtml ? H.evidenceHtml(d.evidence) : ''}
       ${s.enabled && s.mode === 'approve' && !d.placedToday && (d.paid || s.account === 'paper') ? `<p><button id="npApprove">Approve and place today's picks on ${H.esc(s.account === 'paper' ? 'the practice account' : s.account)}</button></p><div class="err" id="npErr"></div>` : d.placedToday ? '<p class="ok">Today\'s picks were placed. They close before 3:50 PM New York time, or earlier at your stop.</p>' : ''}`
       : `<div class="empty"><b>No picks yet today.</b><span>${d.dataEnabled ? 'They are made at 9:00 New York time on trading days.' : 'Needs market data (news and pre-market prices), which is not set up on this server.'}</span></div>`)
     + card('The AI\'s real record', R.days ? `<div class="stats">${stat('Hit rate', `${R.hitRate}%`, `${R.picks} picks over ${R.days} days`)}${stat('Losing picks', String(R.losses))}${stat('Average pick', `${R.avg > 0 ? '+' : ''}${n(R.avg, 2)}%`)}${stat('Worst day', `${n(R.worst, 2)}%`)}${stat('Best day', `${R.best > 0 ? '+' : ''}${n(R.best, 2)}%`)}</div>

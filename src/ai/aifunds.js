@@ -125,6 +125,15 @@ export const capWeights = (book, max = MAX_WEIGHT) => book.map(b => (Math.abs(b.
 // Largest fall from a high, in % (negative), from a list of values.
 export function maxDrawdown(values) { let hi = -Infinity, dd = 0; for (const v of values) { hi = Math.max(hi, v); dd = Math.min(dd, v / hi - 1); } return values.length ? r2(dd * 100, 1) : null; }
 // The fees, in plain words: nothing on top of the plan; the brokerage's own costs still apply.
+// AIP-01: the not-advice line and how the books are built, shown at the top of the page.
+export const NOT_ADVICE = 'AI long/short portfolios are an experiment, not investment advice. They can and do lose money; the record on this page includes every losing week.';
+export const METHOD = 'Each week the rules rank a fixed list of large US stocks (and, for the trend styles, funds for bonds, gold, commodities and real estate) by their recent price trend. The book goes long the strongest and short the weakest, in the long and short sizes your risk level sets, with no position above the cap you choose, then adds the protection you picked. The AI writes the memo explaining the turn; the rules, not the AI, choose the trades. Rebuilt every 5 trading days.';
+// The real record of a portfolio: every weekly turn, the losing ones counted, before costs on practice money.
+export function fundRecord(history) {
+  const v = [100, ...(history || []).map(x => x.nav)], w = v.slice(1).map((x, i) => (x / v[i] - 1) * 100);
+  if (!w.length) return { count: 0, unit: 'week' };
+  return { count: w.length, unit: 'week', losses: w.filter(x => x < 0).length, avg: r2(w.reduce((a, x) => a + x, 0) / w.length, 2), worst: r2(Math.min(...w), 2) };
+}
 export const FEES = 'No management or performance fee: it is part of your Brightolio plan. Your brokerage may charge for shorts (borrow fees), margin interest and options; the practice account has none of these, so real results can be lower.';
 export const RISKS = ['Shorts can lose more than the money put in when a stock rises sharply.', 'Rules that worked in the past can stop working; momentum can reverse quickly.', 'Hedges cost money in rising markets and do not cover every fall.', 'Rebuilt weekly: large moves can happen between turns.'];
 // A hypothetical backtest: the same rules rebuilt every 5 trading days over the price history there
@@ -206,8 +215,8 @@ export const aiFundsRouter = (() => {
   const mine = async req => { const f = await one('SELECT * FROM ai_funds WHERE id = ? AND user_id = ?', +req.params.id, req.user.id); if (!f) throw bad('Not found', 404); return f; };
   r.get('/', async (req, res) => {
     const funds = (await all('SELECT * FROM ai_funds WHERE user_id = ? ORDER BY id', req.user.id)).map(parse);
-    for (const f of funds) { const h = (await all('SELECT at, nav FROM ai_fund_nav WHERE fund_id = ? ORDER BY at', f.id)); f.history = h; f.maxDrawdown = maxDrawdown([100, ...h.map(x => x.nav)]); f.maxWeight = f.max_weight || MAX_WEIGHT; }
-    res.json({ styles: STYLES, hedges: HEDGES, exposure: EXPOSURE, funds, fees: FEES, risks: RISKS, maxWeight: MAX_WEIGHT });
+    for (const f of funds) { const h = (await all('SELECT at, nav FROM ai_fund_nav WHERE fund_id = ? ORDER BY at', f.id)); f.history = h; f.maxDrawdown = maxDrawdown([100, ...h.map(x => x.nav)]); f.maxWeight = f.max_weight || MAX_WEIGHT; f.record = fundRecord(h); }
+    res.json({ styles: STYLES, hedges: HEDGES, exposure: EXPOSURE, funds, fees: FEES, risks: RISKS, maxWeight: MAX_WEIGHT, note: NOT_ADVICE, method: METHOD });
   });
   // The hypothetical backtest for a style and risk level (cached 12 hours per pair).
   const btCache = new Map();

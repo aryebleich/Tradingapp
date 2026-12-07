@@ -103,7 +103,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-08 | AI risk detection | partial | src/wealth/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview | Watches for new risks on its own and alerts (concentration, drawdown, earnings ahead) | AI | Elite | — | 4/3 |
 | A-09 | AI technical analysis | done | src/ai/chartcopilot.js, src/ai/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
 | A-10 | AI fundamental analysis | done | src/market/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
-| A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/wealth/brief.js, #/brief | — | AI | Free | — | 4/2 |
+| A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/wealth/brief.js, public/aihonest.js (AIP-01: not-advice line, record with losses, method on #/newspicks and #/aifunds), #/brief | — | AI | Free | — | 4/2 |
 | A-12 | AI trade journal analysis | partial | src/wealth/insights.js, src/core/extras.js coach, #/insights | An AI review of the journal: patterns, mistakes, a plan (J-06, J-12) | AI | Elite | — | 4/3 |
 | A-13 | AI strategy generator | done | src/ai/ai.js, src/trading/playbooks.js aiBuild, #/playbooks | — | AI | Pro | — | 5/2 |
 | A-14 | AI financial report reader | done | src/market/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |

@@ -6,6 +6,7 @@
 //   short      Short the market: every way to bet on a fall, for this account
 //   margin     Margin center: the account's numbers and rules, bid/ask and how market makers fill orders
 //   aifunds    AI long/short portfolios (hedge-fund style, in your own account)
+import * as AIH from '../aihonest.js';
 let H;
 export function registerInvest(routes, helpers) { H = helpers; Object.assign(routes, { analyze, lowcost, earnings: earningsPage, leaders: leadersPage, short: shortPage, margin: marginPage, aifunds }); }
 
@@ -219,10 +220,11 @@ async function aifunds(view) {
   const spark = h => { const v = [100, ...h.map(x => x.nav)]; if (v.length < 3) return ''; const lo = Math.min(...v), hi = Math.max(...v), W = 300, Ht = 60, pts = v.map((x, i) => `${(i / (v.length - 1) * W).toFixed(1)},${(Ht - (x - lo) / ((hi - lo) || 1) * (Ht - 4) - 2).toFixed(1)}`).join(' ');
     return `<svg class="spark" viewBox="0 0 ${W} ${Ht}" width="100%" height="${Ht}" role="img" aria-label="Value since the start: ${n(v.at(-1), 2)}"><polyline fill="none" stroke="var(--ac)" stroke-width="2" points="${pts}"/></svg>`; };
   view.innerHTML = head('AI long/short portfolios', 'Rules-based long/short books in your own account (not a pooled fund): long the strongest, short the weakest, a multi-strategy book, and protection with an inverse fund or S&P 500 puts. Rebuilt every week with an AI memo. Automatic on practice money; on a real account you approve each set of trades.')
+  + AIH.honestyHtml({ note: d.note, method: d.method, how: 'How the portfolios are built', record: d.funds.length === 1 ? d.funds[0].record : (() => { const R = d.funds.map(f => f.record).filter(r => r.count); return R.length ? { count: R.reduce((a, r) => a + r.count, 0), unit: 'week', losses: R.reduce((a, r) => a + r.losses, 0), worst: Math.min(...R.map(r => r.worst)) } : { count: 0, unit: 'week' }; })() })
   + `<div class="card"><h2>Fees and risks</h2><p>${H.esc(d.fees)}</p><ul class="plain small-print">${d.risks.map(x => `<li>${H.esc(x)}</li>`).join('')}</ul></div>`
   + d.funds.map(f => `<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${H.esc(f.name)} <span class="mu">${H.esc(d.styles[f.style].name)} · risk ${f.risk}/5 · ${H.esc(f.account)}</span></h2><span>${f.active ? '<span class="pill pos">On</span>' : '<span class="pill">Paused</span>'}</span></div>
       <div class="stats">${stat('Value (start = 100)', n(f.nav, 2), pc(f.nav - 100))}${stat('Longs', f.book.filter(b => b.weight > 0).length)}${stat('Shorts / hedge', f.book.filter(b => b.weight < 0 || b.symbol === 'SH').length)}${stat('Largest fall', f.maxDrawdown == null || !f.history.length ? '-' : `${f.maxDrawdown}%`, 'from a high, real record')}${stat('Last turn', f.last_run ? new Date(f.last_run).toLocaleDateString() : 'not yet')}</div>
-      ${spark(f.history || [])}${f.history?.length ? `<p class="mu small-print">${f.account === 'paper' ? 'Practice-money record' : 'Record'} over ${f.history.length} weekly turn${f.history.length === 1 ? '' : 's'}, gains and losses as they happened.</p>` : ''}
+      ${spark(f.history || [])}${f.record?.count ? `<p class="small-print" data-no-tr>${H.esc(AIH.recordLine(f.record))}</p>` : ''}${f.history?.length ? `<p class="mu small-print">${f.account === 'paper' ? 'Practice-money record' : 'Record'} over ${f.history.length} weekly turn${f.history.length === 1 ? '' : 's'}, gains and losses as they happened.</p>` : ''}
       ${f.memo ? `<p>${H.esc(f.memo)}</p>` : ''}
       <div class="row" style="align-items:center;gap:10px"><label class="inline">Protection <select data-hedge="${f.id}">${Object.entries(d.hedges).map(([k, h]) => `<option value="${k}" ${f.hedge === k ? 'selected' : ''}>${H.esc(h.name)}</option>`).join('')}</select></label><span class="mu small-print">${H.esc(d.hedges[f.hedge]?.about || '')}</span>
         <label class="inline">Most in one position <select data-maxw="${f.id}">${[0.1, 0.15, 0.2, 0.25, 0.35, 0.5].map(w => `<option value="${w}" ${Math.abs(f.maxWeight - w) < 1e-6 ? 'selected' : ''}>${Math.round(w * 100)}%</option>`).join('')}</select></label></div>

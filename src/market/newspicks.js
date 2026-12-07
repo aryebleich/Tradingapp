@@ -25,6 +25,8 @@ import { evidence } from '../ai/ai-evidence.js';
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const NOT_ADVICE = 'AI picks are an experiment, not investment advice. They can and do lose money; the record on this page includes every loss.';
+// AIP-01: how the list is made, in plain words (shown on the page under the not-advice line).
+export const METHOD = 'Before the open on trading days, a fixed list of 30 large US stocks is scored: the tone of the last 18 hours of news headlines about each, combined with its pre-market move (capped so one jump cannot dominate). Only stocks with at least one headline and a positive score are kept, the best few by score. It is a simple rule, the same every day, not a secret model and not high-frequency trading. Each pick is held from the open to before the close, or until its stop.';
 export const UNIVERSE = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'JPM', 'V', 'LLY', 'UNH', 'XOM', 'MA', 'COST', 'HD', 'PG', 'NFLX', 'AMD', 'CRM', 'ORCL', 'ADBE', 'KO', 'PEP', 'WMT', 'BAC', 'DIS', 'INTC', 'CSCO', 'QCOM'];
 export const DEFAULTS = { enabled: false, mode: 'approve', account: 'paper', budget: 1000, perStock: 300, maxPicks: 3, stopPct: 3, dailyLoss: 200, live: false };
 const ELITE = u => u?.role === 'admin' || (['elite', 'ultimate'].includes(u?.plan) && isPaid(u));
@@ -158,7 +160,7 @@ export const newspicksRouter = (() => {
     const day = nyTime().day, s = cleanSettings((await getSetting(req.user.id, 'newspicks', {})) || {});
     const picks = await todays(day), hist = await all('SELECT * FROM newspicks_log ORDER BY day DESC, rank LIMIT 300');
     const mine = await all('SELECT * FROM newspicks_trades WHERE user_id = ? ORDER BY id DESC LIMIT 60', req.user.id);
-    res.json({ day, picks, evidence: evidence({ forecast: true, data: ['News headlines', 'Prices before the open', 'The record of past picks, losses included'] }), settings: s, record: record(hist), history: hist.slice(0, 40), mine, dataEnabled: D.dataEnabled(), elite: ELITE(req.user), paid: isPaid(req.user), placedToday: mine.some(m => m.day === day), note: NOT_ADVICE });
+    res.json({ day, picks, evidence: evidence({ forecast: true, data: ['News headlines', 'Prices before the open', 'The record of past picks, losses included'] }), settings: s, record: record(hist), history: hist.slice(0, 40), mine, dataEnabled: D.dataEnabled(), elite: ELITE(req.user), paid: isPaid(req.user), placedToday: mine.some(m => m.day === day), note: NOT_ADVICE, method: METHOD });
   }));
   // Saving settings. Turning on a real account needs the Elite plan, the password and the step-up check.
   r.put('/settings', (req, res, next) => (req.body?.live || (req.body?.account && req.body.account !== 'paper') ? stepUpGuard(req, res, next) : next()), wrap(async (req, res) => {
