@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AITOOLS-02",
-      "state": "active",
-      "updated": "2026-12-07 17:25",
-      "lastSha": null,
-      "next": "Working on AITOOLS-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 17:30",
+      "lastSha": "0373a1b",
+      "next": "AITOOLS-03: risk alerts in words (A-08), rank 3 on docs/research/ai-tools.md",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AITOOLS-02",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 17:25",
-        "task": "Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -71,6 +61,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "AITOOLS-03",
+        "state": "ready",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Rank 3 on docs/research/ai-tools.md: risk alerts in words (registry A-08). A daily rule check of the member's own account: one position over a set share of the account, earnings before an option's expiry, several holdings that move together, margin-call distance. Rules decide; AI may only write the sentence. Off by default per member, paper first. Done when #/riskview shows the checks for the paper account and a test covers each rule."
       },
       {
         "id": "HOME-02",
@@ -384,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AITOOLS-02",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:30",
+        "task": "Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics."
+      },
       {
         "id": "AITOOLS-01",
         "state": "done",
@@ -935,6 +943,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 17:30 UTC",
+      "assistant": "Claude",
+      "task": "AITOOLS-02",
+      "state": "done",
+      "last_sha": "0373a1b",
+      "changed": "src/wealth/coach.js + GET /api/insights/coach + #/insights Coach tab (A-12 done)",
+      "checks": "npm test pass; clean-check pass; browser 390/1280 after 4 paper round trips, no console errors; gate app/insights PASS",
+      "blockers": "none",
+      "next_action": "AITOOLS-03: risk alerts in words (A-08), rank 3 on docs/research/ai-tools.md"
+    },
+    {
       "at": "2026-12-07 17:22 UTC",
       "assistant": "Claude",
       "task": "AITOOLS-01",
@@ -1032,17 +1051,6 @@
       "checks": "npm test 794 pass; clean check; test/ladder.test.js 6; browser run Alpaca 1280 and paper 390/1280 (click fills Sell, Limit, price; no console errors); page gate app/trade: disclosures pass, new figures re-baselined; npm audit 0",
       "blockers": "none",
       "next_action": "Take CHART-01 (linked symbol, timeframe and crosshair across chart layouts; drawings saved to the account), or the next ready row by priority"
-    },
-    {
-      "at": "2026-12-06 18:45 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "blocked",
-      "last_sha": "f1abf53",
-      "changed": "Nothing new: part 3 (Flash a board, firmware registry) is on ai/task-device; set to blocked so the hourly loop stops claiming it",
-      "checks": "—",
-      "blockers": "OWN-09: the owner's bench test with the Flash page",
-      "next_action": "Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6)"
     }
   ]
 }
