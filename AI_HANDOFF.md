@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| CHART-01 | Codex | active | ai/task-chart-01 | 2026-12-07 00:17 UTC | Claude or Grok: take CHART-01 from ai/task-chart-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | — | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | CHART-01 | active | 2026-12-07 13:38 | — | Working on CHART-01 in Claude Code. | — |
+| Claude | — | idle | 2026-12-07 13:58 | 23a9acd | AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios | — |
 | Codex | CHART-01 | ready | 2026-12-07 00:17 | fde64cf | Claude or Grok: take CHART-01 from ai/task-chart-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| CHART-01 | active | 3 | Codex | Claude | 2026-12-07 13:38 | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | AIP-01 | ready | 3 | Codex | — | — | Phase A. The AI picks honesty UI (docs/research/ai-picks-review.md): on the AI morning picks and AI portfolios, an always-visible not-advice line, a track-record strip that includes losses, and a short methodology note. Done when each page shows all three and a test checks them. |
 | RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
 | RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
@@ -95,6 +93,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| CHART-01 | done | 3 | Codex | Claude | 2026-12-07 13:58 | Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md. |
 | LADDER-01 | done | 4 | Claude | Claude | 2026-12-06 19:01 | Phase 1, terminal (registry T-16, the rest of it). A price ladder on the Trade page: price levels around the last price with the bid and ask (top of book for stocks, full depth for crypto from /api/alpaca/data/orderbook), click a level to fill the ticket with a limit order at that price (never sent without the review), paper first. Done when unit tests cover the levels and the click-to-ticket, the page gate passes at 390 and 1280, and T-16 is done in the registry. See docs/research/tech-trends.md §4. |
 | UX-02 | done | 2 | Claude | Claude | 2026-12-04 18:52 | Owner item: a modern, professional refresh: colours with clear contrast in light and dark, consistent spacing, one clear purpose and order per page, less clutter; on phones stacked content, large tap targets, no sideways scroll, short navigation; on desktop side-by-side panels with the key numbers above the fold. Done when each page, refreshed one by one, passes the gate at 390 and 1280 px. |
 | HOTKEY-01 | done | 4 | Codex | Claude | 2026-12-04 13:47 | Phase 1, terminal (registry T-16). Configurable trading hotkeys (buy, sell, cancel all, flatten), off by default, paper first, and the usual step-up before any real-money order. Done when unit and e2e tests cover paper and the live step-up. See docs/FEATURE_REGISTRY.md. |
@@ -167,12 +166,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-04 23:37 | ok: DEV-CYD part 3 on ai/task-device (69e95b8, gates re-measured f1abf53; merged images built); FIX a05b5f3: OWN-09 ranked in the README owner list (the board test failed on 035e7fa); admin-readme re-measured 94a2f20 | Owner bench test on the Flash page (OWN-09); else LADDER-01 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-07 13:37 | ok: CHART-01 done (23a9acd: linked chart panes, drawings on the account; e2e, gate and tests pass); FIX LADDER-01 88839ef (ladder never under the sticky ticket) | Take AIP-01 (AI picks honesty UI), then HOTKEY-01 or SCAN-02 by priority |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-07 13:58 UTC · Claude · CHART-01 · done
+- **Last SHA:** 23a9acd
+- **Changed:** public/chartsync.js, public/chart.js (linked symbol, timeframe or one per pane, crosshair; symbol link to pop-outs), src/market/chartdrawings.js + chart_drawings table (drawings on the account), test/chartsync.test.js, e2e step; taken over from Codex (its run only wrote the brief)
+- **Checks:** npm test pass, clean check, npm audit 0, page gate app/chart 390+1280 PASS, local e2e all pass incl. linked charts
+- **Blockers:** none
+- **Next action:** AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios
 
 ### 2026-12-07 00:17 UTC · Codex · CHART-01 · ready
 - **Last SHA:** fde64cf

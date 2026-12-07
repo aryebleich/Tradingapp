@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "CHART-01",
-      "state": "active",
-      "updated": "2026-12-07 13:38",
-      "lastSha": null,
-      "next": "Working on CHART-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 13:58",
+      "lastSha": "23a9acd",
+      "next": "AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "CHART-01",
-        "state": "active",
-        "priority": 3,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 13:38",
-        "task": "Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -420,6 +410,15 @@
       }
     ],
     "done": [
+      {
+        "id": "CHART-01",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 13:58",
+        "task": "Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "LADDER-01",
         "state": "done",
@@ -913,6 +912,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 13:58 UTC",
+      "assistant": "Claude",
+      "task": "CHART-01",
+      "state": "done",
+      "last_sha": "23a9acd",
+      "changed": "public/chartsync.js, public/chart.js (linked symbol, timeframe or one per pane, crosshair; symbol link to pop-outs), src/market/chartdrawings.js + chart_drawings table (drawings on the account), test/chartsync.test.js, e2e step; taken over from Codex (its run only wrote the brief)",
+      "checks": "npm test pass, clean check, npm audit 0, page gate app/chart 390+1280 PASS, local e2e all pass incl. linked charts",
+      "blockers": "none",
+      "next_action": "AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios"
+    },
+    {
       "at": "2026-12-07 00:17 UTC",
       "assistant": "Codex",
       "task": "CHART-01",
@@ -1010,17 +1020,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-04 23:51 UTC",
-      "assistant": "Claude",
-      "task": "DEV-CYD",
-      "state": "paused",
-      "last_sha": "937673e",
-      "changed": "Taken over from codex. On ai/task-device: merged main (src/ext/devices.js); part 3 Admin → Devices → Flash a board (Web Serial, vendored esptool-js 0.7.1, SHA-256 before writing and on the read-back, Recover) and the firmware registry src/ext/firmware.js (beta and stable, admins only, audited); the Device firmware workflow builds *-merged.bin",
-      "checks": "npm test 800 pass; clean check; test/firmware.test.js 5 pass; page gate admin-devices and admin-users at 4 widths PASS; npm audit 0",
-      "blockers": "none",
-      "next_action": "Owner: flash the board from Admin → Devices → Flash (docs/device/first-flash.md Option A) and run docs/device/bench-test.md; Claude then merges ai/task-device to main and starts OTA (part 6). Until then Claude takes LADDER-01"
     }
   ]
 }
