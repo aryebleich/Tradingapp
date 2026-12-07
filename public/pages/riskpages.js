@@ -102,7 +102,9 @@ async function research(view, q) {
   try { d = await H.api('/plain-research/screen'); } catch (e) { sOut.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; return; }
   if (d.unavailable || !d.rows.length) { sOut.innerHTML = `<p class="mu">${H.esc(d.message || 'No company numbers right now.')}</p>`; return; }
   const PRESETS = { cheap: { pe: [0, 15] }, growing: { revenueGrowth: [15, null] }, profitable: { netMargin: [20, null] }, giants: { marketCap: [200, null] } };
-  sOut.innerHTML = `<p class="mu">${d.rows.length} large US companies, from their ${H.esc(String(d.year))} SEC filings and today's prices. Leave a box empty to ignore it.</p>
+  sOut.innerHTML = `<form id="askF" class="row askscreen" role="search" aria-label="Ask the screen in plain words"><label style="flex:1 1 260px">Ask in plain words<input name="text" maxlength="300" placeholder="e.g. profitable tech companies under 20 times earnings"></label><button>Find</button></form>
+    <div id="askOut" aria-live="polite"></div>
+    <p class="mu">${d.rows.length} large US companies, from their ${H.esc(String(d.year))} SEC filings and today's prices. Leave a box empty to ignore it.</p>
     <div class="chips" id="pre"><button type="button" data-p="cheap">Cheap vs. profits</button><button type="button" data-p="growing">Fast-growing sales</button><button type="button" data-p="profitable">Very profitable</button><button type="button" data-p="giants">The giants</button><button type="button" data-p="">Clear</button></div>
     <form id="cf" class="crit">${d.criteria.map(c => `<div class="critrow"><span title="${H.esc(c.about)}">${H.esc(c.name)} <span class="mu">(${H.esc(c.unit)})</span></span><input name="${c.id}_lo" type="number" step="any" placeholder="min"><input name="${c.id}_hi" type="number" step="any" placeholder="max"><span class="mu small-print">${H.esc(c.about)}</span></div>`).join('')}
       <label>Sector<select name="sector"><option value="">Any</option>${d.sectors.map(s => `<option>${H.esc(s)}</option>`).join('')}</select></label></form>
@@ -119,6 +121,23 @@ async function research(view, q) {
     H.$('#cT', view).innerHTML = `<tr><th>Company</th><th>Sector</th><th class="num">Size</th><th class="num">P/E</th><th class="num">Margin</th><th class="num">Sales growth</th><th></th></tr>${list.slice(0, 60).map(r => `<tr><td><b data-no-tr>${H.esc(r.symbol)}</b> <span class="mu">${H.esc(r.name || '')}</span></td><td>${H.esc(r.sector)}</td><td class="num">${r.marketCap ? '$' + Math.round(r.marketCap / 1e9) + 'B' : '-'}</td><td class="num">${n1(r.pe)}</td><td class="num">${r.netMargin == null ? '-' : n1(r.netMargin) + '%'}</td><td class="num ${H.cls(r.revenueGrowth)}">${r.revenueGrowth == null ? '-' : n1(r.revenueGrowth) + '%'}</td><td><a href="#/research?symbol=${encodeURIComponent(r.symbol)}">Summary</a></td></tr>`).join('')}`;
   };
   cf.oninput = draw; draw();
+  // Ask in plain words (AITOOLS-01): the answer fills the form above, so every filter is visible and editable.
+  const askF = H.$('#askF', view), askOut = H.$('#askOut', view);
+  askF.onsubmit = async e => {
+    e.preventDefault(); const text = askF.text.value.trim(); if (!text) return;
+    askOut.innerHTML = '<p class="mu small-print">Reading your words…</p>';
+    try {
+      const a = await H.api('/plain-research/ask', { body: { text, sectors: d.sectors } });
+      if (a.empty) { askOut.innerHTML = `<p class="mu">${H.esc(a.message)}</p>`; return; }
+      cf.reset();
+      for (const [k, [lo, hi]] of Object.entries(a.filters)) { if (cf[k + '_lo'] && lo != null) cf[k + '_lo'].value = lo; if (cf[k + '_hi'] && hi != null) cf[k + '_hi'].value = hi; }
+      if (a.sector) cf.sector.value = a.sector;
+      draw();
+      askOut.innerHTML = `<p class="small-print"><b>Understood as:</b> ${a.understood.map(u => `<span class="pill">${H.esc(u)}</span>`).join(' ')}${a.engine !== 'rules' ? ` <span class="mu">(read by ${H.esc(a.engine)})</span>` : ''}</p>`
+        + (a.unsupported?.length ? `<p class="mu small-print">Not something this screen can filter: ${a.unsupported.map(H.esc).join(', ')}.</p>` : '')
+        + (a.engine !== 'rules' && H.evidenceHtml ? H.evidenceHtml(a.evidence) : '') + `<p class="mu small-print">${H.esc(a.note)}</p>`;
+    } catch (x) { askOut.innerHTML = `<p class="err">${H.esc(x.message)}</p>`; }
+  };
   H.$$('#pre button', view).forEach(b => (b.onclick = () => {
     cf.reset(); const p = PRESETS[b.dataset.p] || {};
     for (const [k, [lo, hi]] of Object.entries(p)) { if (lo != null) cf[k + '_lo'].value = lo; if (hi != null) cf[k + '_hi'].value = hi; }

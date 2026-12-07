@@ -50,6 +50,29 @@ export const plainResearchRouter = (() => {
       source: { name: 'SEC EDGAR company filings (XBRL frames)', url: 'https://www.sec.gov/edgar/search/' } });
   });
 
+  // Ask the screen in plain words (AITOOLS-01, A-15, src/market/askscreen.js): the rules first (free and
+  // instant); only a sentence the rules do not understand goes to the AI, within the AI tools' daily quota.
+  r.post('/ask', async (req, res) => {
+    if (!rateLimit('askscreen:' + req.user.id, 60, 3600e3)) throw bad('Too many questions this hour', 429);
+    const text = String(req.body?.text || '').trim().slice(0, 300);
+    if (!text) throw bad('Type what you are looking for, for example "profitable tech companies under 20 times earnings".');
+    const A = await import('./askscreen.js'), sectors = Array.isArray(req.body?.sectors) ? req.body.sectors.map(String).slice(0, 20) : [];
+    let out = A.parseScreen(text, sectors), engine = 'rules';
+    if (out.empty) {
+      const L = await import('../ai/llm.js');
+      if (L.llmEnabled()) {
+        const { aiLimits, useQuota } = await import('../ai/aiplans.js');
+        await useQuota(req.user, 'aitools', aiLimits(req.user).toolsAi, 'day', 'AI tools');
+        out = A.cleanAnswer(await L.jsonCall({ system: `${A.SYSTEM} Sectors offered: ${sectors.join(', ') || 'any'}.`, user: text, schema: A.SCHEMA, maxTokens: 600 }), sectors);
+        engine = L.llmInfo()?.name || 'AI';
+      }
+    }
+    const { evidence } = await import('../ai/ai-evidence.js');
+    res.json({ ...out, engine, evidence: evidence({ data: ['Your words', 'The screen\'s own filters'] }),
+      message: out.empty ? 'No filter matched those words. Try sizes, P/E, margins, growth or a sector, for example "banks with a P/E below 12".' : null,
+      note: 'The words become the filters below, which you can check and change. A stock passing a screen is not a recommendation.' });
+  });
+
   // The latest 10-K or 10-Q in plain words, with a link to the filing and its date.
   r.get('/filing/:symbol', async (req, res) => {
     if (!rateLimit('filing:' + req.user.id, 30, 3600e3)) throw bad('Too many summaries this hour', 429);

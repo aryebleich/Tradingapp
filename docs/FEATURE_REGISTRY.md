@@ -17,7 +17,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
-| 2. Brightolio AI | 13 | 6 | 0 |
+| 2. Brightolio AI | 14 | 5 | 0 |
 | 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **139** | **109** | **48** |
+| **All** | **140** | **108** | **48** |
 
 ### The 20 biggest gaps
 
@@ -62,7 +62,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 17 | SEC-06 | DDoS protection | partial | 4/2 |
 | 18 | SEC-08 | Disaster recovery | partial | 4/2 |
 | 19 | SEC-11 | Market data validation | partial | 4/2 |
-| 20 | A-15 | Conversational stock screening | partial | 5/3 |
+| 20 | T-08 | Time and sales | missing | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -107,7 +107,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-12 | AI trade journal analysis | partial | src/wealth/insights.js, src/core/extras.js coach, #/insights | An AI review of the journal: patterns, mistakes, a plan (J-06, J-12) | AI | Elite | — | 4/3 |
 | A-13 | AI strategy generator | done | src/ai/ai.js, src/trading/playbooks.js aiBuild, #/playbooks | — | AI | Pro | — | 5/2 |
 | A-14 | AI financial report reader | done | src/market/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |
-| A-15 | Conversational stock screening | partial | src/market/plainresearch.js, src/market/intel.js "ask in plain words" | One box that turns a sentence into a saved scanner and shows the rules it used | AI | Pro | — | 5/3 |
+| A-15 | Conversational stock screening | done | src/market/askscreen.js (rules first, AI only for what the rules miss, its answer checked against the screen's filters), POST /api/plain-research/ask, src/market/plainresearch.js, #/research "Ask in plain words" | — | AI | Free | — | 4/3 |
 | A-16 | Voice-controlled financial assistant | done | public/pages/studio.js (browser voice), src/messaging/hotline.js, #/hotline | — | AI | Free | — | 3/2 |
 | A-17 | Personalized market intelligence | partial | src/market/newspicks.js, src/wealth/brief.js | A feed built from the member's holdings, watchlists and interests | AI | Elite | — | 4/3 |
 | A-18 | AI agents that continuously monitor investments | partial | src/ai/ml.js, src/ai/agentic.js, #/agents, #/agenthub | Agents that watch chosen symbols and alert with their reasons, within the plan's AI caps | AI | Elite | — | 4/3 |

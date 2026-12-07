@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AITOOLS-01: the AI tools shortlist, and the first tool live
+
+- docs/research/ai-tools.md: what is already live, and a ranked shortlist that finishes the six partial AI rows, most member value first. The order: ask the screener in plain words (A-15), journal coach (A-12), risk alerts in words (A-08), why it matched (A-04), my brief (A-17), watch agents (A-18). It also lists what is left out on purpose: no AI buy calls or price targets, no unapproved real-money trades, and no win-rate marketing.
+- First tool, live: src/market/askscreen.js + POST /api/plain-research/ask + #/research. "Profitable tech companies under 20 times earnings" becomes the SEC screen's own filters (P/E 20 or less, margin above 0%, Technology). The filters go into the visible form and are said back as "Understood as" pills, so the member checks and changes them before reading results.
+- How the words are read: the rule parser comes first (sizes in $B or trillions, P/E, P/B, P/S, margins, sales and earnings growth, "between A and B", words such as cheap, profitable, giants and small caps, and eleven sector word lists). Only a sentence the rules do not understand goes to the AI, within the AI tools' daily quota. Its answer is kept only where it names a real filter with numbers and an offered sector, and the parts it cannot filter are listed as such.
+- Checks: test/askscreen.test.js (4), npm test, clean check, a browser run at 390 and 1280 (the form filled, no console errors), the page gate on app/research.
+
 ## 2026-12-07 · Claude · SCAN-02: one-tap scanner presets
 
 - src/market/scanpresets.js (pure, on daily bars): unusual volume (today at least twice the 20-day average), 52-week high (within 2% of the year's highest close), range breakout (a close above a 20-day range under 12% wide), momentum (up 10% over 3 months, above the 50-day, which is above the 200-day) and penny stocks (under $5 among today's 100 most active stocks, the money traded a day, thin under $1M flagged).
