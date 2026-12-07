@@ -91,3 +91,8 @@ test('world markets, rates and commodities: funds named as stand-ins, the future
   const page = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(page, /H\.api\('\/market\/overview\/world'\)/); assert.match(page, /id = 'worldCard'/);
 });
+
+test('UX-03: compact, left-aligned index tiles on phones, beating the tap-size rule', () => {
+  const css = fs.readFileSync('public/theme.css', 'utf8');
+  assert.match(css, /@media \(max-width: 600px\) \{\n  html\.lv2 #view \.mtiles \{ gap: 8px; \}\n  html\.lv2 #view \.mtile \{ align-items: flex-start; text-align: start;/);
+});

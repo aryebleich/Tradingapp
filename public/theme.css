@@ -1772,3 +1772,10 @@ summary.tap24 { min-height: 24px; padding-block: 3px; cursor: pointer; }
 @media (max-width: 600px) { .wl-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "n n" "px c" "f f"; } .wl-px { text-align: left; } }
 /* The phone tap-size rule (html.lv2 .enter a { display: inline-flex }) must not undo these two layouts. */
 html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; }
+/* UX-03: compact, left-aligned market tiles on phones (the index tiles were 123px tall each, centred). */
+@media (max-width: 600px) {
+  html.lv2 #view .mtiles { gap: 8px; }
+  html.lv2 #view .mtile { align-items: flex-start; text-align: start; padding: 8px 10px; gap: 1px; min-height: 0; }
+  html.lv2 #view .mtile [data-px] { font-size: 18px; line-height: 1.2; }
+  html.lv2 #view .mtile [data-chg] { font-size: 12px; }
+}
