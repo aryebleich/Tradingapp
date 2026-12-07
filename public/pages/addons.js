@@ -28,9 +28,27 @@ async function settingsCard(view) {
 }
 
 // ---------- the weekly brief ----------
+// Your holdings today (AITOOLS-05, src/wealth/mybrief.js): free for every member, in a slot at the end of #/brief.
+const pctS = v => (v == null ? '-' : `${v > 0 ? '+' : ''}${v}%`);
+function myBriefCard(view) {
+  const slot = document.createElement('div'); view.append(slot);
+  H.api('/mybrief').then(m => {
+    if (!view.isConnected || H.$('#mybrief', view)) return;
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'mybrief';
+    el.innerHTML = `<h2>Your holdings today</h2>${m.empty ? '<p class="mu">Nothing held on the practice account and no watchlist yet. Add symbols to <a href="#/markets">My watchlist</a> on the Market Overview.</p>' : `
+      ${m.lines.length ? `<ul class="plain">${m.lines.map(l => `<li>${H.esc(l)}</li>`).join('')}</ul>` : ''}
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Your holdings and watchlist today"><table class="slim"><tr><th>Symbol</th><th>Sector</th><th class="num">Price</th><th class="num">Today</th><th class="num">Of holdings</th></tr>
+        ${m.rows.map(r => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(r.symbol)}" data-no-tr><b>${H.esc(r.symbol)}</b></a>${r.held ? '' : ' <span class="pill">Watching</span>'}</td><td>${H.esc(r.sector || '-')}</td><td class="num">${r.price == null ? '-' : H.money(r.price)}</td><td class="num ${H.cls(r.changePct)}">${pctS(r.changePct)}</td><td class="num">${r.weightPct == null ? '-' : r.weightPct + '%'}</td></tr>`).join('')}</table></div>
+      ${m.sectors.length ? `<h3>Your sectors today</h3><p class="small-print">${m.sectors.map(x => `${H.esc(x.name)} (${H.esc(x.fund)}) <b class="${H.cls(x.changePct)}">${pctS(x.changePct)}</b>`).join(' · ')}</p>` : ''}
+      <h3>Earnings in the next 7 days</h3>${m.earnings.length ? `<ul class="plain small-print">${m.earnings.map(e => `<li><b data-no-tr>${H.esc(e.symbol)}</b> ${H.esc(e.date)}${e.when ? ` (${H.esc(e.when)})` : ''}</li>`).join('')}</ul>` : `<p class="mu small-print">${m.earningsAvailable === false ? 'The earnings calendar is not available right now.' : 'None of your names reports in the next 7 days.'}</p>`}
+      <h3>Headlines from the last day</h3>${m.headlines.length ? `<ul class="plain small-print">${m.headlines.map(n => `<li><b data-no-tr>${H.esc(n.symbol)}</b> <a href="${H.esc(H.safeUrl(n.url))}" target="_blank" rel="noopener">${H.esc(n.title)}</a>${n.source ? ` <span class="mu">(${H.esc(n.source)})</span>` : ''}</li>`).join('')}</ul>` : `<p class="mu small-print">${m.dataEnabled ? 'No headlines about your names in the last day.' : 'Prices and headlines need the market-data source, which is not set up on this server.'}</p>`}`}
+      <p class="mu small-print">${H.esc(m.note || '')}</p>`;
+    slot.replaceWith(el);
+  }).catch(() => {});
+}
 async function brief(view, q) {
   let d;
-  try { d = await H.api('/brief'); } catch (e) { const o = off(e, 'Weekly money brief'); if (o) { view.innerHTML = o; return; } throw e; }
+  try { d = await H.api('/brief'); } catch (e) { const o = off(e, 'Weekly money brief'); if (o) { view.innerHTML = o; myBriefCard(view); return; } throw e; }
   const b = q.get('week') ? await H.api('/brief/week/' + encodeURIComponent(q.get('week'))) : d.latest;
   view.innerHTML = `<div class="pagehead"><div><h1>Weekly money brief</h1><p class="mu" style="margin:4px 0 0">Once a week, everything you have linked, read and written up in plain English: what changed and why. Facts from your own accounts, never advice.</p></div></div>
   ${b ? `<article class="card briefcard"><span class="mu">Week of ${new Date(b.week + 'T12:00:00Z').toLocaleDateString(undefined, { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' })}${b.byAi ? ' · written by AI from your numbers' : ''}</span>
@@ -44,6 +62,7 @@ async function brief(view, q) {
     ${d.past.length ? `<h3>Earlier weeks</h3><ul class="plain">${d.past.map(p => `<li><a href="#/brief?week=${p.week}">${p.week}</a> · ${H.esc(p.headline)}</li>`).join('')}</ul>` : ''}</div>`;
   H.act(H.$('#write', view), async () => { await H.api('/brief/write', { body: { force: d.latest?.week === d.thisWeek } }); location.hash = '#/brief'; H.render(); return ''; });
   H.$('#mail', view).onchange = e => H.api('/brief/email', { method: 'PUT', body: { on: e.target.checked } });
+  myBriefCard(view);
 }
 
 // ---------- tax-saving autopilot ----------

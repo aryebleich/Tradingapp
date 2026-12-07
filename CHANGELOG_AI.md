@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AITOOLS-05: Your holdings today
+
+- src/wealth/mybrief.js + GET /api/mybrief (requireUser, 60 an hour). On #/brief, a "Your holdings today" card for every member, with or without the paid weekly brief. It covers the practice account's holdings and the Market Overview watchlist:
+  - today's price and move, the weight among holdings, and the sector;
+  - the sector fund (SPDR) for each held sector;
+  - earnings in the next 7 days, saying so when the calendar is unavailable;
+  - up to 12 deduplicated headlines from the last day, with their sources.
+- The card has three summary lines built from rules, and no AI. It loads into a slot at the end of the page.
+- Checks: test/mybrief.test.js (4), npm test, clean check, a browser run at 390 and 1280 after a paper buy (no horizontal scroll, no console errors), the page gate on app/brief.
+
 ## 2026-12-07 · Claude · Security review of today's tools
 
 - Today's new routes reviewed: authorization, input checks, escaping and rate limits. Fixed: GET /api/portfolio-risk/checks (a year of prices for each holding) and GET /api/insights/coach had no rate limit; both now allow 60 an hour per member. docs/SECURITY_REQUIREMENTS.md lists the routes and their limits. npm audit: 0 vulnerabilities.

@@ -17,7 +17,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
-| 2. Brightolio AI | 17 | 2 | 0 |
+| 2. Brightolio AI | 18 | 1 | 0 |
 | 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **143** | **105** | **48** |
+| **All** | **144** | **104** | **48** |
 
 ### The 20 biggest gaps
 
@@ -109,7 +109,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-14 | AI financial report reader | done | src/market/research.js (10-K, 10-Q from EDGAR), #/research | — | AI | Pro | — | 4/2 |
 | A-15 | Conversational stock screening | done | src/market/askscreen.js (rules first, AI only for what the rules miss, its answer checked against the screen's filters), POST /api/plain-research/ask, src/market/plainresearch.js, #/research "Ask in plain words" | — | AI | Free | — | 4/3 |
 | A-16 | Voice-controlled financial assistant | done | public/pages/studio.js (browser voice), src/messaging/hotline.js, #/hotline | — | AI | Free | — | 3/2 |
-| A-17 | Personalized market intelligence | partial | src/market/newspicks.js, src/wealth/brief.js | A feed built from the member's holdings, watchlists and interests | AI | Elite | — | 4/3 |
+| A-17 | Personalized market intelligence | done | src/wealth/mybrief.js (Your holdings today: the practice holdings and watchlist, today's moves, sector funds, earnings in 7 days, the last day's headlines), GET /api/mybrief, #/brief, src/market/newspicks.js, src/wealth/brief.js | — | AI | Elite | — | 4/3 |
 | A-18 | AI agents that continuously monitor investments | partial | src/ai/ml.js, src/ai/agentic.js, #/agents, #/agenthub | Agents that watch chosen symbols and alert with their reasons, within the plan's AI caps | AI | Elite | — | 4/3 |
 | A-19 | Reasoning, sources and confidence on every AI answer | done | src/ai/ai-evidence.js on the chat, stock summaries, Why your P/L moved, AI tools, AI morning picks and AI signals (as forecasts, never "high"), and the options desk strategist, explainer and review; shown by evidenceHtml in public/app.js | — | AI | Free | — | 5/3 |
 

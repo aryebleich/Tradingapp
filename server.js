@@ -47,6 +47,7 @@ import { closedDays, addDays } from './src/market/market-calendar.js';
 import { startKycEvents } from './src/alpaca/kyc.js';
 import { riskRouter } from './src/trading/risk.js';
 import { insightsRouter } from './src/wealth/insights.js';
+import { myBriefRouter } from './src/wealth/mybrief.js';
 import { mlRouter, forecastSymbol } from './src/ai/ml.js';
 import { chatRouter } from './src/ai/chat.js';
 import { scannerRouter } from './src/market/scanner.js';
@@ -918,6 +919,8 @@ api.use('/paper/orders', paperOrdersRouter);
 api.use('/addons', addonsRouter);
 api.use('/altlive', altLiveRouter);
 api.use('/brief', briefRouter);
+// Your holdings today (AITOOLS-05, src/wealth/mybrief.js): free, the member's own practice holdings and watchlist.
+api.use('/mybrief', myBriefRouter);
 api.use('/taxpilot', taxPilotRouter);
 api.use('/rules', rulesRouter);
 api.use('/combined', combinedRouter);
