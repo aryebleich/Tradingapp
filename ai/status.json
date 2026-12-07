@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "SCAN-02",
+      "task": "AITOOLS-01",
       "state": "active",
-      "updated": "2026-12-07 16:57",
+      "updated": "2026-12-07 17:14",
       "lastSha": null,
-      "next": "Working on SCAN-02 in Claude Code.",
+      "next": "Working on AITOOLS-01 in Claude Code.",
       "reset": null
     },
     {
@@ -34,13 +34,13 @@
   "queue": {
     "active": [
       {
-        "id": "SCAN-02",
+        "id": "AITOOLS-01",
         "state": "active",
         "priority": 6,
-        "suggested": "Codex",
+        "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-07 16:57",
-        "task": "Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md."
+        "updated": "2026-12-07 17:14",
+        "task": "Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live."
       }
     ],
     "paused": [],
@@ -71,24 +71,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "CI-01",
-        "state": "ready",
-        "priority": 5,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main."
-      },
-      {
-        "id": "AITOOLS-01",
-        "state": "ready",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live."
       },
       {
         "id": "HOME-02",
@@ -402,6 +384,24 @@
       }
     ],
     "done": [
+      {
+        "id": "CI-01",
+        "state": "done",
+        "priority": 5,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:14",
+        "task": "Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main."
+      },
+      {
+        "id": "SCAN-02",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:13",
+        "task": "Phase 2, scanners (registry S-04, S-05, S-06, S-07). One-tap presets: unusual volume (relative to the 20-day average), breakout (52-week high, range), momentum and penny stocks (with liquidity and risk notes). Done when each preset runs on #/scanner with a test. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "AIP-01",
         "state": "done",
@@ -926,6 +926,28 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 17:14 UTC",
+      "assistant": "Claude",
+      "task": "CI-01",
+      "state": "done",
+      "last_sha": "672cafc",
+      "changed": "No code change: verified only",
+      "checks": "Deep check green on main 8 runs in a row since 2026-12-06 20:11 UTC (the last failures were 2026-12-05 and 2026-12-06 19:24)",
+      "blockers": "none",
+      "next_action": "AITOOLS-01: write the ranked AI tools shortlist (docs/research/ai-tools.md), then build the first tool"
+    },
+    {
+      "at": "2026-12-07 17:13 UTC",
+      "assistant": "Claude",
+      "task": "SCAN-02",
+      "state": "done",
+      "last_sha": "672cafc",
+      "changed": "src/market/scanpresets.js (unusual volume, 52-week high, range breakout, momentum, penny stocks with liquidity and risk notes); POST /api/scanners/preset (free 5 matches, paid all; bars keep volume); #/scanner One-tap scans card",
+      "checks": "npm test pass; clean-check pass; browser 390/1280 all five presets, no console errors; gate app/scanner PASS after re-baseline",
+      "blockers": "none",
+      "next_action": "Next ready row by priority (FUND-01)"
+    },
+    {
       "at": "2026-12-07 16:57 UTC",
       "assistant": "Claude",
       "task": "AIP-01",
@@ -1008,28 +1030,6 @@
       "task": "DEV-CYD",
       "state": "ready",
       "last_sha": "8c8853c",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-06 08:54 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "b95c6d5",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-06 01:02 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "523dbef",
       "changed": "see the commits",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
