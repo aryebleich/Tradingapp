@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AITOOLS-01",
-      "state": "active",
-      "updated": "2026-12-07 17:14",
-      "lastSha": null,
-      "next": "Working on AITOOLS-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 17:22",
+      "lastSha": "b1a33b5",
+      "next": "AITOOLS-02: journal coach (A-12), rank 2 on docs/research/ai-tools.md",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AITOOLS-01",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 17:14",
-        "task": "Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -71,6 +61,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "AITOOLS-02",
+        "state": "ready",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics."
       },
       {
         "id": "HOME-02",
@@ -384,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AITOOLS-01",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:22",
+        "task": "Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live."
+      },
       {
         "id": "CI-01",
         "state": "done",
@@ -926,6 +934,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 17:22 UTC",
+      "assistant": "Claude",
+      "task": "AITOOLS-01",
+      "state": "done",
+      "last_sha": "b1a33b5",
+      "changed": "docs/research/ai-tools.md ranked shortlist; src/market/askscreen.js + POST /api/plain-research/ask + #/research Ask in plain words (A-15 done)",
+      "checks": "npm test pass; clean-check pass; browser 390/1280 form filled, no console errors; gate app/research PASS",
+      "blockers": "none",
+      "next_action": "AITOOLS-02: journal coach (A-12), rank 2 on docs/research/ai-tools.md"
+    },
+    {
       "at": "2026-12-07 17:14 UTC",
       "assistant": "Claude",
       "task": "CI-01",
@@ -1023,17 +1042,6 @@
       "checks": "—",
       "blockers": "OWN-09: the owner's bench test with the Flash page",
       "next_action": "Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6)"
-    },
-    {
-      "at": "2026-12-06 17:54 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "8c8853c",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
     }
   ]
 }
