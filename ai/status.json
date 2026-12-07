@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "UX-03",
-      "state": "active",
-      "updated": "2026-12-07 16:39",
-      "lastSha": "c731fa2",
-      "next": "UX-03 part 3: design-system pass on the Market Overview's older cards (the index tiles' mixed text alignment on phones, the movers and most-active tables), then the page gate on app/markets and app/dashboard",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 16:47",
+      "lastSha": "56ae077",
+      "next": "Claim AIP-01 (next ready row by priority)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "UX-03",
-        "state": "active",
-        "priority": 2,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 16:39",
-        "task": "Owner item (2026-12-07): the Market Overview sections, the design system and the page layouts at 390 and 1280. (1) A market treemap: the largest US companies by sector, sized by market value and coloured by today's move (registry S-19). (2) World markets, rates, the dollar and commodities through funds named as stand-ins (M-11, M-08). (3) Console errors and layout problems found on the pages touched. Done when the overview shows both, the page gate passes and the e2e checks them."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -420,6 +410,15 @@
       }
     ],
     "done": [
+      {
+        "id": "UX-03",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 16:47",
+        "task": "Owner item (2026-12-07): the Market Overview sections, the design system and the page layouts at 390 and 1280. (1) A market treemap: the largest US companies by sector, sized by market value and coloured by today's move (registry S-19). (2) World markets, rates, the dollar and commodities through funds named as stand-ins (M-11, M-08). (3) Console errors and layout problems found on the pages touched. Done when the overview shows both, the page gate passes and the e2e checks them."
+      },
       {
         "id": "CHART-01",
         "state": "done",
@@ -926,6 +925,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 16:47 UTC",
+      "assistant": "Claude",
+      "task": "UX-03",
+      "state": "done",
+      "last_sha": "56ae077",
+      "changed": "Market map (treemap.js, SEC shares × price), world markets/rates/commodities card (funds as stand-ins, futures funds flagged), FIX-10 prefetch skip for admin pages, compact phone index tiles, e2e step with SEC mock",
+      "checks": "npm test 805 pass; clean-check pass; page gate PASS app/markets and app/dashboard; local e2e all passed",
+      "blockers": "none",
+      "next_action": "Claim AIP-01 (next ready row by priority)"
+    },
+    {
       "at": "2026-12-07 16:39 UTC",
       "assistant": "Claude",
       "task": "UX-03",
@@ -1019,17 +1029,6 @@
       "task": "DEV-CYD",
       "state": "ready",
       "last_sha": "1b7b0dd",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEV-CYD from ai/task-device"
-    },
-    {
-      "at": "2026-12-05 10:45 UTC",
-      "assistant": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "last_sha": "d18e4da",
       "changed": "see the commits",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
