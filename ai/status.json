@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-07 18:46",
-      "lastSha": "5a0659b",
-      "next": "AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only",
+      "task": "AITOOLS-06",
+      "state": "active",
+      "updated": "2026-12-07 23:38",
+      "lastSha": null,
+      "next": "Working on AITOOLS-06 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "AITOOLS-06",
+        "state": "active",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 23:38",
+        "task": "Rank 6 on docs/research/ai-tools.md: watch agents (registry A-18). A standing instruction in plain words ('tell me if NVDA closes under its 50-day average') turned into an existing rule alert, shown back before it is saved. Off by default; alerts only, never orders. Done when #/agents saves one from words and a test covers the parsing."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -61,15 +71,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "AITOOLS-06",
-        "state": "ready",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Rank 6 on docs/research/ai-tools.md: watch agents (registry A-18). A standing instruction in plain words ('tell me if NVDA closes under its 50-day average') turned into an existing rule alert, shown back before it is saved. Off by default; alerts only, never orders. Done when #/agents saves one from words and a test covers the parsing."
       },
       {
         "id": "HOME-02",
