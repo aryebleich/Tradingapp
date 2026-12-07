@@ -84,13 +84,47 @@ export async function analyze(userId, account = 'paper', extra = []) {
   const perf = eq.length > 1 ? { from: hist[0].day, to: hist.at(-1).day, returnPct: r2((eq.at(-1) / eq[0] - 1) * 100), maxDrawdownPct: r2(dd(eq) * 100),
     spyPct: (() => { const i = spy.dates.findIndex(d => d >= hist[0].day); return i >= 0 ? r2((spy.closes.at(-1) / spy.closes[i] - 1) * 100) : null; })() } : null;
   const scen = [['Market falls 10%', -10], ['Market falls 20%', -20], ['2022 bear market (S&P 500 -25%)', -25], ['2020 COVID crash (S&P 500 -34%)', -34], ['2008 financial crisis (S&P 500 -55%)', -55]];
-  return {
+  const out = {
     account, equity: r2(equity), cash: r2(cash), invested: r2(invested), pretend: extra.length ? extra : null,
     holdings: rows.sort((a, b) => b.value - a.value), byKind: kinds, bySector: sectors, concentration: conc,
     risk: { beta: r2(beta), volatilityYearPct: st ? r2(st.sd * Math.sqrt(252) * 100) : null, badDayPct: r2(q05 * 100), badDay: r2(q05 * equity), worstDayPct: r2(worst * 100), worstDay: r2(worst * equity), days: daily.length },
     performance: perf,
     scenarios: scen.map(([name, m]) => { const loss = rows.reduce((a, r) => a + r.value * Math.max(-1, r.beta * m / 100), 0); return { name, marketMovePct: m, loss: r2(loss), pct: equity ? r2(loss / equity * 100) : 0, after: r2(equity + loss) }; }),
   };
+  // The daily returns, for the risk checks (AITOOLS-03); not sent with the answer.
+  Object.defineProperty(out, 'series', { value: series, enumerable: false });
+  return out;
+}
+
+// AITOOLS-03 (src/wealth/riskchecks.js): the rule checks for one account, with the member's own settings.
+export async function riskChecks(userId, account = 'paper') {
+  const RC = await import('./riskchecks.js'), { getSetting } = await import('../core/settings.js'), { nyTime } = await import('../core/time.js'), { parseOcc } = await import('../alpaca/data.js');
+  const settings = RC.cleanSettings(await getSetting(userId, 'riskchecks', RC.DEFAULTS) || RC.DEFAULTS);
+  const a = await analyze(userId, account), today = nyTime().day;
+  const options = a.holdings.map(h => h.symbol).filter(s => parseOcc(s));
+  let earnings = [], earningsNote = null;
+  if (options.length) {
+    const last = options.map(s => parseOcc(s).expiration).sort().at(-1);
+    try { const E = await import('../market/events.js'); earnings = await E.earningsCalendar(today, last, [...new Set(options.map(s => parseOcc(s).root))]); }
+    catch { earningsNote = 'The earnings calendar is not available right now, so option expiries were not checked against it.'; }
+  }
+  const checks = RC.runChecks({ rows: a.holdings, equity: a.equity, cash: a.cash, series: a.series, optionSymbols: options, earnings, today, settings });
+  if (earningsNote) { const e = checks.find(c => c.key === 'earnings'); e.status = 'unknown'; e.text = earningsNote; }
+  return { account, settings, checks, note: RC.NOTE, at: new Date().toISOString() };
+}
+
+// After the close, for members who turned the daily alert on: one message when a check needs a look (paper account).
+export async function dailyRiskAlerts() {
+  const { all } = await import('../core/db.js'), { notifyUser } = await import('../messaging/notify-user.js');
+  const users = await all("SELECT user_id FROM user_settings WHERE k = 'riskchecks' AND v LIKE '%\"alert\":true%'");
+  let sent = 0;
+  for (const { user_id: uid } of users) {
+    try {
+      const r = await riskChecks(uid, 'paper'), look = r.checks.filter(c => c.status === 'look');
+      if (look.length) { await notifyUser(uid, `Risk checks on your practice account: ${look.map(c => c.text).join(' ')} ${r.note}`); sent++; }
+    } catch (e) { console.warn('risk alert', uid, e.message); }
+  }
+  return sent;
 }
 
 export const portfolioRiskRouter = (() => {
@@ -109,6 +143,16 @@ export const portfolioRiskRouter = (() => {
       extra.push({ symbol: s, value: v });
     }
     res.json(await analyze(req.user.id, account, extra));
+  });
+  // Daily risk checks (AITOOLS-03) and the member's limit and alert switch (the alert is off by default).
+  r.get('/checks', async (req, res) => {
+    const account = String(req.query.account || 'paper');
+    if (!ACCOUNT_IDS.includes(account) && !/^alpaca/.test(account)) throw bad('Pick an account');
+    res.json(await riskChecks(req.user.id, account));
+  });
+  r.put('/checks/settings', async (req, res) => {
+    const RC = await import('./riskchecks.js'), { getSetting, setSetting } = await import('../core/settings.js');
+    res.json({ settings: await setSetting(req.user.id, 'riskchecks', RC.cleanSettings(req.body || {}, RC.cleanSettings(await getSetting(req.user.id, 'riskchecks', RC.DEFAULTS) || RC.DEFAULTS))) });
   });
   return r;
 })();

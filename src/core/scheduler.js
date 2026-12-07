@@ -264,6 +264,8 @@ export async function runDueJobs(t = now()) {
   // Monthly fees on the 1st (days 2-3 cover an app that was asleep), never mid-month after a deploy.
   if (+n.day.slice(8) <= 3 && n.minutes >= 600 && await claimOnce('fees:' + n.day.slice(0, 7))) out.fees = (await assessAllFees()).length;
   if (await claimOnce('hourly:' + new Date(t).toISOString().slice(0, 13))) await hourly();
+  // Risk checks in words (AITOOLS-03): after the close, only for members who turned the alert on.
+  if (n.minutes >= 990 && trading && await claimOnce('riskalerts:' + n.day)) out.riskAlerts = await import('../wealth/portfoliorisk.js').then(m => m.dailyRiskAlerts()).catch(e => (console.error('risk alerts', e), 0));
   out.extra = await runExtraJobs(t, claimOnce);
   return out;
 }

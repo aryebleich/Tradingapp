@@ -1792,3 +1792,6 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
 .coach li:last-child { border-bottom: 0; }
 .coach .coach-warn > span:first-child { color: var(--warn); }
 .coach .coach-good > span:first-child { color: var(--pos, #1a7f37); }
+/* AITOOLS-03: the daily risk checks list. */
+.rchecks li { padding: 8px 0; border-bottom: 1px solid var(--bd); }
+.rchecks li:last-child { border-bottom: 0; }

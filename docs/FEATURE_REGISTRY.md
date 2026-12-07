@@ -17,7 +17,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
-| 2. Brightolio AI | 15 | 4 | 0 |
+| 2. Brightolio AI | 16 | 3 | 0 |
 | 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **141** | **107** | **48** |
+| **All** | **142** | **106** | **48** |
 
 ### The 20 biggest gaps
 
@@ -100,7 +100,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-05 | AI news interpretation | done | src/market/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
 | A-06 | AI earnings analysis | done | src/market/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
 | A-07 | AI options strategy analysis | done | src/trading/optionsdesk.js AI strategist, #/options | — | AI | Elite | — | 4/2 |
-| A-08 | AI risk detection | partial | src/wealth/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview | Watches for new risks on its own and alerts (concentration, drawdown, earnings ahead) | AI | Elite | — | 4/3 |
+| A-08 | AI risk detection | done | src/wealth/riskchecks.js (daily rule checks: own position limit, holdings that move together, earnings before an option expires, margin-call distance), GET /api/portfolio-risk/checks, the after-close alert (off by default), src/wealth/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview | — | AI | Elite | — | 4/3 |
 | A-09 | AI technical analysis | done | src/ai/chartcopilot.js, src/ai/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
 | A-10 | AI fundamental analysis | done | src/market/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
 | A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/wealth/brief.js, public/aihonest.js (AIP-01: not-advice line, record with losses, method on #/newspicks and #/aifunds), #/brief | — | AI | Free | — | 4/2 |

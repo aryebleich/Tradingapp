@@ -57,7 +57,22 @@ async function riskview(view, q) {
     H.$('#mvOut', out).innerHTML = `Your holdings would ${loss < 0 ? 'lose' : 'gain'} about <b class="${H.cls(loss)}">${fmtM(Math.abs(loss))}</b> (${pc(d.equity ? loss / d.equity * 100 : 0)} of the total), leaving about ${fmtM(d.equity + loss)}.`;
   };
   slide.oninput = show; show();
-  // Portfolio fundamentals (VAL-02), added at the end so nothing above it moves while it loads.
+  // Two late cards, each in its own slot at the end (fundamentals, then the risk checks), so no note moves while they load.
+  const pfSlot = document.createElement('div'), rcSlot = document.createElement('div'); view.append(pfSlot, rcSlot);
+  // Daily risk checks (AITOOLS-03, src/wealth/riskchecks.js): rules on this account, the member's limit, the alert switch.
+  H.api('/portfolio-risk/checks?account=' + encodeURIComponent(account)).then(c => {
+    if (!c?.checks || !view.isConnected || H.$('#rchecks', view)) return;
+    const el = document.createElement('div'); el.className = 'card'; el.id = 'rchecks';
+    const badge = s => (s === 'look' ? '<span class="pill neg">Look</span>' : s === 'ok' ? '<span class="pill pos">OK</span>' : '<span class="pill">Not checked</span>');
+    el.innerHTML = `<h2>Daily risk checks</h2><ul class="plain rchecks">${c.checks.map(x => `<li><div class="row" style="gap:8px;align-items:center">${badge(x.status)} <b>${H.esc(x.title)}</b></div><p class="small-print" style="margin:4px 0 0">${H.esc(x.text)}</p></li>`).join('')}</ul>
+      <form id="rcf" class="row" style="gap:10px;align-items:end;flex-wrap:wrap"><label>Most in one holding (% of the account)<input name="limitPct" type="number" min="5" max="100" value="${c.settings.limitPct}"></label>
+        <label class="chk"><input type="checkbox" name="alert" ${c.settings.alert ? 'checked' : ''}> Message me after the close when a check needs a look (practice account)</label><button class="small">Save</button><span class="ok"></span></form>
+      <p class="mu small-print">${H.esc(c.note)} The message is off until you turn it on.</p>`;
+    rcSlot.replaceWith(el);
+    const f = H.$('#rcf', el);
+    H.act(H.$('button', f), async () => { await H.api('/portfolio-risk/checks/settings', { method: 'PUT', body: { limitPct: +f.limitPct.value, alert: f.alert.checked } }); setTimeout(H.render, 300); return 'Saved'; }, H.$('.ok', f));
+  }).catch(() => {});
+  // Portfolio fundamentals (VAL-02).
   H.api('/portfolio/fundamentals?account=' + encodeURIComponent(account)).then(f => {
     if (!f || f.off || !view.isConnected || H.$('#pfund', view) || !(f.holdings || []).length) return;
     const n = (x, s = '') => (x == null ? '-' : x + s), row = (k, a, b, s = '') => `<tr><th scope="row">${k}</th><td class="num">${n(a, s)}</td><td class="num">${n(b, s)}</td></tr>`;
@@ -67,7 +82,7 @@ async function riskview(view, q) {
         ${row('P/E (price per dollar of profit)', f.mine.pe, f.market.pe)}${row('Earnings growth, last year', f.mine.epsGrowth, f.market.epsGrowth, '%')}${row('Revenue growth, last year', f.mine.revenueGrowth, f.market.revenueGrowth, '%')}${row('Net margin', f.mine.netMargin, f.market.netMargin, '%')}${row('In companies with losses', f.mine.lossShare, f.market.lossShare, '%')}</table></div>
       <h3>Sector mix</h3><div class="tablewrap"><table><tr><th>Sector</th><th class="num">Yours</th><th class="num">The market</th></tr>${f.mix.slice(0, 11).map(x => `<tr><td>${H.esc(x.sector)}</td><td class="num">${x.mine}%</td><td class="num">${x.market}%</td></tr>`).join('')}</table></div>
       <p class="mu small-print">${f.coverage < 100 ? `Covers ${f.coverage}% of what you hold${f.notCovered.length ? ` (not covered: ${f.notCovered.slice(0, 8).map(H.esc).join(', ')})` : ''}. ` : ''}${H.esc(f.note)}</p>`;
-    view.append(el);
+    pfSlot.replaceWith(el);
   }).catch(() => {});
 }
 

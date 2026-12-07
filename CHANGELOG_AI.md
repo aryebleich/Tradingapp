@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AITOOLS-03: daily risk checks in words
+
+- src/wealth/riskchecks.js (pure): four rule checks, each reporting OK or Look with its numbers:
+  - one holding over the member's own limit (20% unless they set 5 to 100);
+  - larger holdings (5% or more) whose daily returns over 90 days have a correlation of 0.8 or more;
+  - an option whose underlying reports earnings before it expires (the earnings calendar; "not checked" when it is unavailable);
+  - for an account that borrows, how far prices could fall before equity reaches the 25% FINRA minimum (it says brokers often ask for more).
+- GET /api/portfolio-risk/checks and PUT /checks/settings. analyze() hands its return series to the checks without sending them in the answer.
+- After the close on trading days, the scheduler sends one message to members who turned the alert on, for their practice account. The alert is off by default.
+- #/riskview: a "Daily risk checks" card in a fixed slot at the end, with the limit and the alert switch. The fundamentals card now has its own slot too, so neither late card moves the other's note.
+- Checks: test/riskchecks.test.js (6), npm test, clean check, a browser run at 390 and 1280. A 100-share AAPL paper buy shows "Look: 32.9%, over 20%"; saving 60% makes it OK; no console errors. The page gate on app/riskview passes.
+
 ## 2026-12-07 · Claude · AITOOLS-02: the journal coach
 
 - #/insights has a new Coach tab, fed by GET /api/insights/coach and src/wealth/coach.js, a pure module. It shows this week against last week, in New York weeks.
