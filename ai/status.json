@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AITOOLS-04",
-      "state": "active",
-      "updated": "2026-12-07 17:41",
-      "lastSha": null,
-      "next": "Working on AITOOLS-04 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 17:45",
+      "lastSha": "46afb41",
+      "next": "AITOOLS-05: my brief (A-17), rank 5 on docs/research/ai-tools.md",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AITOOLS-04",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 17:41",
-        "task": "Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -71,6 +61,24 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "AITOOLS-05",
+        "state": "ready",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it."
+      },
+      {
+        "id": "AITOOLS-06",
+        "state": "ready",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Rank 6 on docs/research/ai-tools.md: watch agents (registry A-18). A standing instruction in plain words ('tell me if NVDA closes under its 50-day average') turned into an existing rule alert, shown back before it is saved. Off by default; alerts only, never orders. Done when #/agents saves one from words and a test covers the parsing."
       },
       {
         "id": "HOME-02",
@@ -384,6 +392,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AITOOLS-04",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:45",
+        "task": "Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them."
+      },
       {
         "id": "AITOOLS-03",
         "state": "done",
@@ -953,6 +970,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 17:45 UTC",
+      "assistant": "Claude",
+      "task": "AITOOLS-04",
+      "state": "done",
+      "last_sha": "46afb41",
+      "changed": "src/market/scanpresets.js explain() + GET /api/scanners/why/:symbol + #/scanner Why? row on each one-tap match (A-04 done)",
+      "checks": "npm test pass; clean-check pass; route called from a signed-in browser (200 with plain unavailable on mock history, 400 for a bad symbol)",
+      "blockers": "none",
+      "next_action": "AITOOLS-05: my brief (A-17), rank 5 on docs/research/ai-tools.md"
+    },
+    {
       "at": "2026-12-07 17:38 UTC",
       "assistant": "Claude",
       "task": "AITOOLS-03",
@@ -1050,17 +1078,6 @@
       "checks": "npm test pass, clean check, npm audit 0, page gate app/chart 390+1280 PASS, local e2e all pass incl. linked charts",
       "blockers": "none",
       "next_action": "AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios"
-    },
-    {
-      "at": "2026-12-07 00:17 UTC",
-      "assistant": "Codex",
-      "task": "CHART-01",
-      "state": "ready",
-      "last_sha": "fde64cf",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take CHART-01 from ai/task-chart-01"
     }
   ]
 }
