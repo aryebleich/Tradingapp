@@ -2,6 +2,7 @@
 // save and deploy), forecasts and trainable AI agents, and the Python code lab.
 
 import { statArbPython } from './pairs.js';
+import * as WW from '../watchwords.js';
 let H;
 export function registerStudio(routes, helpers) {
   H = helpers;
@@ -160,6 +161,29 @@ async function assistant(view) {
 }
 
 // ---------- forecasts and AI agents ----------
+// Watch agents in plain words (AITOOLS-06, public/watchwords.js): the words become a price alert or a one-symbol
+// scanner that only alerts. What was understood is shown first; Save sends it to the existing endpoints, which
+// check it again. Alerts only, never orders. At the end of the page so nothing above it moves.
+function watchCard(view) {
+  const el = document.createElement('div'); el.className = 'card'; el.id = 'watchw';
+  el.innerHTML = `<h2>Watch in plain words</h2><p class="mu small-print">Tell it what to watch for; it messages you when it happens. It only alerts, it never trades.</p>
+    <form id="wwf" class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><label style="flex:1 1 280px">What should it watch?<input name="text" maxlength="200" placeholder="e.g. tell me if NVDA closes under its 50-day average"></label><button>Read it</button></form>
+    <div id="wwOut" aria-live="polite"></div>`;
+  view.append(el);
+  const f = H.$('#wwf', el), out = H.$('#wwOut', el);
+  f.onsubmit = e => {
+    e.preventDefault();
+    const w = WW.parseWatch(f.text.value);
+    if (w.error) { out.innerHTML = `<p class="mu">${H.esc(w.error)}</p>`; return; }
+    out.innerHTML = `<p><b>Understood as:</b> tell me when ${H.esc(w.label)}.</p><p class="mu small-print">${w.kind === 'price' ? 'A price alert: checked every few minutes in market hours; it fires once.' : `A saved scanner on ${H.esc(w.symbol)} with the rule <code data-no-tr>${H.esc(w.rules)}</code>, checked every hour on daily bars; it alerts at most once a day. The free plan has 2 scanners.`}</p>
+      <p><button type="button" id="wwSave">Save this watch</button> <span class="ok"></span></p><div class="err"></div>`;
+    H.act(H.$('#wwSave', out), async () => {
+      if (w.kind === 'price') await H.api('/alerts', { body: { symbol: w.symbol, op: w.op, price: w.price } });
+      else await H.api('/scanners', { body: { name: `Watch: ${w.label}`.slice(0, 60), universe: w.symbol, rules: w.rules, everyMin: 60, action: 'alert' } });
+      return w.kind === 'price' ? 'Saved. See it under Alerts.' : 'Saved. See it under Scanner → My scanners.';
+    }, H.$('.err', out));
+  };
+}
 async function agents(view, q) {
   const [meta, list, accts] = await Promise.all([H.api('/ml/features'), H.api('/ml/agents'), H.accounts()]);
   const sym = (q.get('symbol') || 'SPY').toUpperCase();
@@ -189,6 +213,7 @@ async function agents(view, q) {
   });
   H.$$('[data-dep]', view).forEach(b => (b.onclick = async () => { try { await H.api(`/ml/agents/${b.dataset.dep}/deploy`, { body: { on: b.dataset.on === '1' } }); H.render(); } catch (e) { H.$('#agErr', view).textContent = e.message; } }));
   H.$$('[data-del]', view).forEach(b => (b.onclick = async () => { await H.api('/ml/agents/' + b.dataset.del, { method: 'DELETE' }); H.render(); }));
+  watchCard(view);
 }
 
 // ---------- code lab ----------

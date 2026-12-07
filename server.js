@@ -1318,8 +1318,8 @@ api.delete('/schedule/:id', U, wrap(async (req, res) => {
 
 api.get('/alerts', U, async (req, res) => res.json(await all('SELECT * FROM alerts WHERE user_id = ? ORDER BY id DESC', req.user.id)));
 api.post('/alerts', U, wrap(async (req, res) => {
-  const { symbol, op, price } = req.body;
-  if (!['above', 'below'].includes(op) || !(+price > 0)) throw new Error('Bad alert');
+  const { symbol, op, price } = req.body || {};
+  if (!['above', 'below'].includes(op) || !(+price > 0 && +price < 1e7) || !/^[A-Z][A-Z0-9.]{0,9}(\/[A-Z]{3,4})?$/.test(String(symbol || '').toUpperCase())) throw Object.assign(new Error('Bad alert: a symbol, above or below, and a price'), { status: 400 });
   await run('INSERT INTO alerts (user_id, symbol, op, price, created_at) VALUES (?,?,?,?,?)', req.user.id, String(symbol).toUpperCase(), op, +price, now());
   res.json({ ok: true });
 }));

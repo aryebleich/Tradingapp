@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AITOOLS-06: Watch in plain words
+
+- public/watchwords.js: reads a sentence such as "tell me if NVDA closes under its 50-day average" into a price alert or a scanner rule: a price above or below, crossing or closing under or over an N-day average, RSI over or under a level, a new 52-week high or low, or a day's move of N%. It says what it understood before anything is saved, and names the phrasings it can read when it can't.
+- public/pages/studio.js: a "Watch in plain words" card on #/bots/agents. Save posts to the existing /api/alerts or /api/scanners (action alert, hourly, so the plan's scanner limits apply). It only alerts and never trades. No AI call is used.
+- Security: POST /api/alerts now checks its input (symbol pattern, above or below, price over 0 and under 10 million) and answers 400 otherwise.
+- Tests: test/watchwords.test.js (4: symbols, every rule kind compiles in the engine, prices and errors, the wiring and the alert check). Browser check at 390 and 1280: parse, save a scanner and an alert, no overflow, no console errors besides the deliberate bad request.
+- Rollback: revert the commit.
+
 ## 2026-12-07 · Claude · AITOOLS-05: Your holdings today
 
 - src/wealth/mybrief.js + GET /api/mybrief (requireUser, 60 an hour). On #/brief, a "Your holdings today" card for every member, with or without the paid weekly brief. It covers the practice account's holdings and the Market Overview watchlist:
