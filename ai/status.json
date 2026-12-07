@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "DEV-CYD",
-      "state": "ready",
-      "updated": "2026-12-06 17:54",
-      "lastSha": "8c8853c",
-      "next": "Claude or Grok: take DEV-CYD from ai/task-device",
+      "task": "CHART-01",
+      "state": "active",
+      "updated": "2026-12-07 00:16",
+      "lastSha": "88839ef",
+      "next": "Working on CHART-01 in GitHub Actions (run 47721269383).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "CHART-01",
-        "state": "ready",
+        "state": "active",
         "priority": 3,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-07 00:16",
         "task": "Phase 1, charting (registry T-05, T-04). Linked symbol, timeframe and crosshair across the 2- and 4-chart layouts, and drawings saved to the account instead of the device. Done when the e2e chart flow covers both and the rows are updated. See docs/FEATURE_REGISTRY.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "AIP-01",
         "state": "ready",
