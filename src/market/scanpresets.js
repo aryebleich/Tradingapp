@@ -52,3 +52,29 @@ export function runPreset(id, barsBySymbol) {
   const rows = Object.entries(barsBySymbol || {}).map(([symbol, b]) => ({ symbol, ...check(id, b) }));
   return rows.sort((a, b) => (b.match - a.match) || ((b[key] ?? -1e15) - (a[key] ?? -1e15)));
 }
+
+// AITOOLS-04 (registry A-04): why a symbol matched, as the figures every preset uses, from the same bars.
+// bars: [{ c, h, l, v, t }] oldest first. Each figure is null when the bars cannot give it.
+export function explain(bars) {
+  if (!bars?.length || bars.length < 21) return null;
+  const c = bars.map(b => b.c), n = c.length - 1, last = bars[n], px = c[n];
+  const v = bars.map(b => b.v), hasVol = v.every(x => Number.isFinite(x)), avgVol = hasVol ? avg(v.slice(n - 20, n)) : null;
+  const yr = c.slice(Math.max(0, n - 251), n), hi = yr.length ? Math.max(...yr) : null;
+  const win = bars.slice(n - 20, n), top = Math.max(...win.map(b => b.h ?? b.c)), low = Math.min(...win.map(b => b.l ?? b.c));
+  const s50 = sma(c, 50), s200 = sma(c, 200);
+  return {
+    bar: { t: last.t || null, open: r2(last.o), high: r2(last.h), low: r2(last.l), close: r2(px), volume: hasVol ? last.v : null },
+    changePct: c[n - 1] ? r2((px / c[n - 1] - 1) * 100) : null,
+    relVol: avgVol ? r2(last.v / avgVol, 1) : null, avgVolume: avgVol ? Math.round(avgVol) : null,
+    high52: hi != null && c.length >= 120 ? r2(hi) : null, offHighPct: hi != null && c.length >= 120 ? r2((px / hi - 1) * 100) : null,
+    range20: { top: r2(top), low: r2(low), widthPct: r2((top / low - 1) * 100, 1) },
+    roc3m: c.length > 63 ? r2((px / c[n - 63] - 1) * 100, 1) : null, sma50: r2(s50), sma200: r2(s200),
+    lines: [
+      avgVol ? `Volume ${r2(last.v / avgVol, 1)}× its 20-day average.` : null,
+      hi != null && c.length >= 120 ? (px >= hi ? 'A new 52-week closing high.' : `${Math.abs(r2((px / hi - 1) * 100))}% under its 52-week closing high of ${r2(hi)}.`) : null,
+      `The 20-day range was ${r2(low)} to ${r2(top)} (${r2((top / low - 1) * 100, 1)}% wide); it closed ${px > top ? 'above' : px < low ? 'below' : 'inside'} it.`,
+      c.length > 63 ? `${r2((px / c[n - 63] - 1) * 100, 1) >= 0 ? 'Up' : 'Down'} ${Math.abs(r2((px / c[n - 63] - 1) * 100, 1))}% over 3 months.` : null,
+      s50 != null && s200 != null ? `Price ${px > s50 ? 'above' : 'below'} its 50-day average (${r2(s50)}), which is ${s50 > s200 ? 'above' : 'below'} its 200-day (${r2(s200)}).` : null,
+    ].filter(Boolean),
+  };
+}

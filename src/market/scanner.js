@@ -169,6 +169,21 @@ export const scannerRouter = (() => {
     const matches = SP.runPreset(id, series).filter(x => x.match), paid = isPaid(req.user);
     res.json({ ...out, scanned: symbols.length, matches: paid ? matches : matches.slice(0, 5), more: paid ? 0 : Math.max(0, matches.length - 5), paid });
   });
+  // Why it matched (AITOOLS-04, A-04): the preset figures from the same daily bars, and that day's headlines.
+  r.get('/why/:symbol', async (req, res) => {
+    if (!rateLimit('scanwhy:' + req.user.id, 120, 3600e3)) throw bad('Too many lookups this hour', 429);
+    const s = String(req.params.symbol || '').toUpperCase();
+    if (!/^[A-Z][A-Z0-9.]{0,9}$/.test(s)) throw bad('Not a stock symbol');
+    const SP = await import('./scanpresets.js'), b = (await loadBars(req.user.id, [s], '1Day'))[s];
+    const why = SP.explain(b ? b.ohlc || b.closes.map(c => ({ c, v: NaN })) : null);
+    if (!why) return res.json({ symbol: s, unavailable: true, message: 'Not enough price history for this symbol.' });
+    let headlines = [];
+    if (D.dataEnabled()) {
+      const day = why.bar.t ? new Date(why.bar.t) : new Date(), start = new Date(day.getTime() - 24 * 3600e3).toISOString();
+      headlines = (await D.news({ symbols: [s], limit: 5, start }).catch(() => [])).map(n => ({ title: n.headline, source: n.source, url: n.url, at: n.created_at }));
+    }
+    res.json({ symbol: s, ...why, headlines, dataSource: b.source, note: 'Figures from daily bars; headlines from the news feed for that day. Why it matched, not whether to buy.' });
+  });
   r.post('/run', async (req, res) => {
     if (!rateLimit('scan:' + req.user.id, 30, 3600e3)) throw bad('Too many scans this hour', 429);
     res.json(await scanOnce(req.user.id, req.body || {}));

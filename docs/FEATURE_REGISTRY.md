@@ -17,7 +17,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
-| 2. Brightolio AI | 16 | 3 | 0 |
+| 2. Brightolio AI | 17 | 2 | 0 |
 | 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **142** | **106** | **48** |
+| **All** | **143** | **105** | **48** |
 
 ### The 20 biggest gaps
 
@@ -96,7 +96,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-01 | AI trading copilot | done | src/ai/chat.js, src/ai/aitrading.js, public/pages/studio.js, #/ai | Confidence on each answer (A-19) | AI | Free | — | 5/2 |
 | A-02 | AI stock research | done | src/market/stock.js, src/market/research.js, #/analyze | — | AI | Free | — | 5/2 |
 | A-03 | AI portfolio analysis | done | src/wealth/pnlwhy.js (today's P&L by factor, and each holding's move with its news or the market or sector behind it), src/wealth/diversify.js, #/dashboard, #/diversify | — | AI | Pro | — | 4/2 |
-| A-04 | AI-powered market scanner | partial | src/ai/aisignals.js (nightly), #/aisignals | Scans run on demand in plain words, with the matches explained | AI | Elite | — | 4/3 |
+| A-04 | AI-powered market scanner | done | src/ai/aisignals.js (nightly), #/aisignals, src/market/scanpresets.js explain() + GET /api/scanners/why/:symbol (why each one-tap scan match matched: the bar, volume against normal, the 52-week high, the 20-day range, the 3-month move, the averages, that day's headlines), #/scanner | — | AI | Elite | — | 4/3 |
 | A-05 | AI news interpretation | done | src/market/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
 | A-06 | AI earnings analysis | done | src/market/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
 | A-07 | AI options strategy analysis | done | src/trading/optionsdesk.js AI strategist, #/options | — | AI | Elite | — | 4/2 |

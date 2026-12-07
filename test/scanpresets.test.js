@@ -65,3 +65,18 @@ test('the route and the page: one tap per preset, the note shown, free sees 5', 
   for (const k of Object.keys(SP.PRESETS)) assert.match(pg, new RegExp(`\\['${k}', '`), k);
   assert.match(pg, /H\.api\('\/scanners\/preset'/); assert.match(pg, /Candidates, not recommendations\./);
 });
+
+test('AITOOLS-04: why it matched, the figures from the same bars, and the route and button', () => {
+  const up = Array.from({ length: 260 }, (_, i) => 50 + i * 0.2);
+  const b = up.map((c, i) => ({ o: c, h: c * 1.01, l: c * 0.99, c, v: i === 259 ? 3e6 : 1e6, t: `2026-12-0${(i % 5) + 1}T21:00:00Z` }));
+  const w = SP.explain(b);
+  assert.equal(w.relVol, 3); assert.equal(w.offHighPct, 0.2, "101.8 against the prior high of 101.6"); assert.equal(w.bar.close, 101.8); assert.equal(w.bar.volume, 3e6);
+  assert.ok(w.sma50 > w.sma200);
+  assert.match(w.lines.join(' '), /Volume 3× its 20-day average\./);
+  assert.match(w.lines.join(' '), /Price above its 50-day average \([\d.]+\), which is above its 200-day/);
+  assert.equal(SP.explain(b.slice(0, 10)), null);
+  assert.equal(SP.explain(up.slice(0, 30).map(c => ({ c, v: NaN }))).relVol, null, 'no volume: no volume figure, nothing invented');
+  assert.match(fs.readFileSync('src/market/scanner.js', 'utf8'), /r\.get\('\/why\/:symbol'/);
+  const pg = fs.readFileSync('public/pages/build.js', 'utf8');
+  assert.match(pg, /data-why="\$\{H\.esc\(r\.symbol\)\}" aria-expanded="false">Why\?<\/button>/); assert.match(pg, /H\.api\('\/scanners\/why\/' \+ encodeURIComponent/);
+});

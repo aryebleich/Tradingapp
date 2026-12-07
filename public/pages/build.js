@@ -51,9 +51,22 @@ async function runPresetScan(view, k) {
     const head = `<p class="small-print"><b>${H.esc(d.name)}:</b> ${H.esc(d.about)}</p>`, note = `<p class="mu small-print">${H.esc(d.note)} Candidates, not recommendations.</p>`;
     if (d.unavailable) { o.innerHTML = head + `<p class="mu">${H.esc(d.message)}</p>` + note; return; }
     o.innerHTML = head + (d.matches.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="${H.esc(d.name)} matches"><table class="slim"><tr><th>Symbol</th><th class="num">Price</th><th class="num">Today</th><th class="num">${PRESET_COL[k]}</th><th>Why</th></tr>
-      ${d.matches.map(r => `<tr><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}" data-no-tr><b>${H.esc(r.symbol)}</b></a></td><td class="num">${H.money(r.price)}</td><td class="num ${r.changePct > 0 ? 'pos' : r.changePct < 0 ? 'neg' : ''}">${r.changePct == null ? '-' : (r.changePct > 0 ? '+' : '') + r.changePct + '%'}</td><td class="num">${presetCell(k, r)}</td><td class="mu small-print">${H.esc(r.why || '')}</td></tr>`).join('')}</table></div>`
+      ${d.matches.map(r => `<tr><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}" data-no-tr><b>${H.esc(r.symbol)}</b></a></td><td class="num">${H.money(r.price)}</td><td class="num ${r.changePct > 0 ? 'pos' : r.changePct < 0 ? 'neg' : ''}">${r.changePct == null ? '-' : (r.changePct > 0 ? '+' : '') + r.changePct + '%'}</td><td class="num">${presetCell(k, r)}</td><td class="mu small-print">${H.esc(r.why || '')} <button type="button" class="small ghost" data-why="${H.esc(r.symbol)}" aria-expanded="false">Why?</button></td></tr>`).join('')}</table></div>`
       : `<div class="empty"><b>No matches right now.</b><span>${d.scanned} stocks checked.</span></div>`)
       + (d.more ? `<p class="small-print">${d.more} more match${d.more === 1 ? '' : 'es'} on the full list. <a href="#/funding">${H.esc(unlockLabel('Full scanner results'))}</a></p>` : '') + (d.matches.length ? `<p class="mu small-print">${d.scanned} stocks checked on daily bars.</p>` : '') + note;
+    // Why it matched (AITOOLS-04): opens a row under the match with the figures and that day's headlines.
+    H.$$('[data-why]', o).forEach(b => (b.onclick = async () => {
+      const tr = b.closest('tr'), next = tr.nextElementSibling;
+      if (next?.classList.contains('whyrow')) { next.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+      b.setAttribute('aria-expanded', 'true');
+      const row = document.createElement('tr'); row.className = 'whyrow'; row.innerHTML = `<td colspan="5"><span class="mu small-print">Loading…</span></td>`; tr.after(row);
+      try {
+        const w = await H.api('/scanners/why/' + encodeURIComponent(b.dataset.why));
+        row.firstElementChild.innerHTML = w.unavailable ? `<p class="mu small-print">${H.esc(w.message)}</p>` : `<ul class="plain small-print">${w.lines.map(l => `<li>${H.esc(l)}</li>`).join('')}</ul>
+          ${w.headlines.length ? `<p class="small-print"><b>That day's news:</b> ${w.headlines.map(n => `<a href="${H.esc(H.safeUrl(n.url))}" target="_blank" rel="noopener">${H.esc(n.title)}</a>${n.source ? ` <span class="mu">(${H.esc(n.source)})</span>` : ''}`).join(' · ')}</p>` : '<p class="mu small-print">No headlines found for that day.</p>'}
+          <p class="mu small-print">${H.esc(w.note)} <a href="#/chart?symbol=${encodeURIComponent(w.symbol)}">Open the chart</a></p>`;
+      } catch (e) { row.firstElementChild.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
+    }));
   } catch (e) { o.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
 }
 async function scanner(view) {

@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · AITOOLS-04: why it matched
+
+- Every one-tap scan match on #/scanner has a "Why?" button that opens a row under it. The figures come from explain() in src/market/scanpresets.js, on the same daily bars as the scan:
+  - the last bar and today's move;
+  - volume against its 20-day average;
+  - the distance from the 52-week closing high;
+  - the 20-day range, and whether the close was above, inside or below it;
+  - the 3-month move, and the 50-day against the 200-day average.
+- The row also lists the day's headlines with their sources and links to the chart. The route is GET /api/scanners/why/:symbol, rate-limited, with the symbol checked.
+- Each figure is left out when the bars cannot give it; for example, there is no volume figure without volume data. There are no AI calls.
+- Checks: test/scanpresets.test.js (7), npm test, clean check, and the route called from a signed-in browser (a 200 with a plain "not enough history" on the mock's short history, a 400 for a bad symbol).
+
 ## 2026-12-07 · Claude · AITOOLS-03: daily risk checks in words
 
 - src/wealth/riskchecks.js (pure): four rule checks, each reporting OK or Look with its numbers:
