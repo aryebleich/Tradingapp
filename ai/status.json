@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-07 13:58",
-      "lastSha": "23a9acd",
-      "next": "AIP-01: the AI picks honesty UI (not-advice line, track record with losses, methodology) on AI morning picks and AI portfolios",
+      "task": "UX-03",
+      "state": "active",
+      "updated": "2026-12-07 15:57",
+      "lastSha": null,
+      "next": "Working on UX-03 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "UX-03",
+        "state": "active",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 15:57",
+        "task": "Owner item (2026-12-07): the Market Overview sections, the design system and the page layouts at 390 and 1280. (1) A market treemap: the largest US companies by sector, sized by market value and coloured by today's move (registry S-19). (2) World markets, rates, the dollar and commodities through funds named as stand-ins (M-11, M-08). (3) Console errors and layout problems found on the pages touched. Done when the overview shows both, the page gate passes and the e2e checks them."
+      }
+    ],
     "paused": [],
     "ready": [
       {
