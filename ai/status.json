@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AITOOLS-03",
-      "state": "active",
-      "updated": "2026-12-07 17:33",
-      "lastSha": null,
-      "next": "Working on AITOOLS-03 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-07 17:38",
+      "lastSha": "f56d362",
+      "next": "AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "AITOOLS-03",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-07 17:33",
-        "task": "Rank 3 on docs/research/ai-tools.md: risk alerts in words (registry A-08). A daily rule check of the member's own account: one position over a set share of the account, earnings before an option's expiry, several holdings that move together, margin-call distance. Rules decide; AI may only write the sentence. Off by default per member, paper first. Done when #/riskview shows the checks for the paper account and a test covers each rule."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -71,6 +61,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "AITOOLS-04",
+        "state": "ready",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them."
       },
       {
         "id": "HOME-02",
@@ -384,6 +383,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AITOOLS-03",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:38",
+        "task": "Rank 3 on docs/research/ai-tools.md: risk alerts in words (registry A-08). A daily rule check of the member's own account: one position over a set share of the account, earnings before an option's expiry, several holdings that move together, margin-call distance. Rules decide; AI may only write the sentence. Off by default per member, paper first. Done when #/riskview shows the checks for the paper account and a test covers each rule."
+      },
       {
         "id": "AITOOLS-02",
         "state": "done",
@@ -944,6 +952,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-07 17:38 UTC",
+      "assistant": "Claude",
+      "task": "AITOOLS-03",
+      "state": "done",
+      "last_sha": "f56d362",
+      "changed": "src/wealth/riskchecks.js + GET/PUT /api/portfolio-risk/checks + after-close alert (off by default) + #/riskview Daily risk checks card (A-08 done)",
+      "checks": "npm test pass; clean-check pass; browser 390/1280 with a paper position (Look then OK after limit change), no console errors; gate app/riskview PASS",
+      "blockers": "none",
+      "next_action": "AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md"
+    },
+    {
       "at": "2026-12-07 17:30 UTC",
       "assistant": "Claude",
       "task": "AITOOLS-02",
@@ -1041,17 +1060,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take CHART-01 from ai/task-chart-01"
-    },
-    {
-      "at": "2026-12-06 19:01 UTC",
-      "assistant": "Claude",
-      "task": "LADDER-01",
-      "state": "done",
-      "last_sha": "58b9eb9",
-      "changed": "Price ladder on both Trade pages (public/pages/ladder.js): top of book for stocks with the feed named, the crypto book grouped per row, a click fills the ticket with a limit order (never sends), held still under the pointer; the desk quote returns bid and ask sizes; T-16 done. Also: the AI loop no longer asks Codex again where GitHub refused its PR (62dd105); DEV-CYD blocked on OWN-09",
-      "checks": "npm test 794 pass; clean check; test/ladder.test.js 6; browser run Alpaca 1280 and paper 390/1280 (click fills Sell, Limit, price; no console errors); page gate app/trade: disclosures pass, new figures re-baselined; npm audit 0",
-      "blockers": "none",
-      "next_action": "Take CHART-01 (linked symbol, timeframe and crosshair across chart layouts; drawings saved to the account), or the next ready row by priority"
     }
   ]
 }

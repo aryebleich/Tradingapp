@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| AITOOLS-03 | Claude | active | main | 2026-12-07 17:33 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | AITOOLS-03 | active | 2026-12-07 17:33 | — | Working on AITOOLS-03 in Claude Code. | — |
+| Claude | — | idle | 2026-12-07 17:38 | f56d362 | AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md | — |
 | Codex | CHART-01 | ready | 2026-12-07 00:17 | fde64cf | Claude or Grok: take CHART-01 from ai/task-chart-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,10 +52,10 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| AITOOLS-03 | active | 6 | Claude | Claude | 2026-12-07 17:33 | Rank 3 on docs/research/ai-tools.md: risk alerts in words (registry A-08). A daily rule check of the member's own account: one position over a set share of the account, earnings before an option's expiry, several holdings that move together, margin-call distance. Rules decide; AI may only write the sentence. Off by default per member, paper first. Done when #/riskview shows the checks for the paper account and a test covers each rule. |
 | RES-06 | ready | 3 | Grok | — | — | Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file. |
 | RES-07 | ready | 5 | Grok | — | — | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
+| AITOOLS-04 | ready | 6 | Claude | — | — | Rank 4 on docs/research/ai-tools.md: why it matched (registry A-04). On each one-tap scan match (SCAN-02) and saved-scanner hit: the bar that triggered it, volume against its 20-day average, and that day's headlines with sources. Figures from rules; AI may only write one sentence, with its evidence line. Done when a scan match on #/scanner opens its reasons and a test covers them. |
 | HOME-02 | ready | 7 | Codex | — | — | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | TRUST-02 | ready | 7 | Claude | — | — | Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide "Require two-factor sign-in" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
@@ -91,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| AITOOLS-03 | done | 6 | Claude | Claude | 2026-12-07 17:38 | Rank 3 on docs/research/ai-tools.md: risk alerts in words (registry A-08). A daily rule check of the member's own account: one position over a set share of the account, earnings before an option's expiry, several holdings that move together, margin-call distance. Rules decide; AI may only write the sentence. Off by default per member, paper first. Done when #/riskview shows the checks for the paper account and a test covers each rule. |
 | AITOOLS-02 | done | 6 | Claude | Claude | 2026-12-07 17:30 | Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics. |
 | AITOOLS-01 | done | 6 | Claude | Claude | 2026-12-07 17:22 | Owner item 9. New AI tools, most user value first (a shortlist ranked in docs/research/ai-tools.md, then built one by one, each with its evidence line and not-advice note). Done when the list is written and the first tool is live. |
 | CI-01 | done | 5 | Codex | Claude | 2026-12-07 17:14 | Fix the Deep check (its issue-opening step). The clean-check part is done: the ai/ allowlist is on main (dc4d309), the same rule as the prepared branch ai/grok-ci-01-clean-check, which is superseded. Done when the Deep check is green on main. |
@@ -179,6 +179,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-07 17:38 UTC · Claude · AITOOLS-03 · done
+- **Last SHA:** f56d362
+- **Changed:** src/wealth/riskchecks.js + GET/PUT /api/portfolio-risk/checks + after-close alert (off by default) + #/riskview Daily risk checks card (A-08 done)
+- **Checks:** npm test pass; clean-check pass; browser 390/1280 with a paper position (Look then OK after limit change), no console errors; gate app/riskview PASS
+- **Blockers:** none
+- **Next action:** AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md
 
 ### 2026-12-07 17:30 UTC · Claude · AITOOLS-02 · done
 - **Last SHA:** 0373a1b
