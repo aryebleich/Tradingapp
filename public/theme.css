@@ -1745,3 +1745,19 @@ summary.tap24 { min-height: 24px; padding-block: 3px; cursor: pointer; }
 .ladder-card.ld-held .ld-state::after { content: ' · held still while you point at it'; }
 .ld-steps button { min-height: 26px; }
 @media (prefers-reduced-motion: reduce) { .ladder .ld-bar { transition: none; } }
+/* UX-03: the market map (public/treemap.js). Fills mix the gain and loss colours with the card background, so the
+   text stays readable in light and dark: the theme's text colour on the lighter steps, white only on the full fills. */
+.tmap { position: relative; width: 100%; min-height: 380px; border-radius: var(--r-sm); overflow: hidden; background: var(--bd); margin-top: 10px; }
+.tm-sec { position: absolute; box-sizing: border-box; padding: 0 1px 1px; }
+.tm-head { margin: 0; height: 18px; line-height: 18px; font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; color: var(--mu); background: var(--bg2); padding: 0 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tm-hp { font-weight: 600; text-transform: none; }
+.tm-body { position: relative; height: calc(100% - 18px); } .tm-sec.nohead .tm-body { height: 100%; }
+.tm-t { position: absolute; box-sizing: border-box; border: 1px solid var(--bd); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; overflow: hidden; text-decoration: none; color: var(--tx); font-size: 12px; line-height: 1.15; text-align: center; }
+.tm-t b { font-size: 13px; } .tm-t span { font-size: 11px; }
+.tm-t:hover, .tm-t:focus-visible { outline: 2px solid var(--ac); outline-offset: -2px; z-index: 1; }
+.tm-u3 { background: var(--gr-fill); color: #fff; } .tm-u2 { background: color-mix(in srgb, var(--gr-fill) 62%, var(--bg2)); } .tm-u1 { background: color-mix(in srgb, var(--gr-fill) 30%, var(--bg2)); }
+.tm-z { background: var(--bg2); }
+.tm-d1 { background: color-mix(in srgb, var(--rd-fill) 30%, var(--bg2)); } .tm-d2 { background: color-mix(in srgb, var(--rd-fill) 62%, var(--bg2)); } .tm-d3 { background: var(--rd-fill); color: #fff; }
+.tm-na { background: repeating-linear-gradient(45deg, var(--bg2) 0 6px, var(--card) 6px 12px); color: var(--mu); }
+.tm-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 8px; font-size: 12px; color: var(--mu); }
+.tm-legend span { display: inline-flex; align-items: center; gap: 4px; } .tm-legend i { width: 14px; height: 10px; border-radius: 2px; border: 1px solid var(--bd); }

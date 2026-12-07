@@ -1,5 +1,6 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
+import * as TM from '../treemap.js';
 import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
@@ -858,11 +859,24 @@ async function markets(view, q) {
   <div class="card news"><div class="row" style="justify-content:space-between"><h2>News</h2><form id="nf" class="row"><input name="symbols" placeholder="Filter: AAPL, TSLA, BTCUSD" style="max-width:240px"><button class="small">Filter</button></form></div><div id="news"><p class="mu">Loading…</p></div></div>
   <details class="card"><summary><b>What the price labels mean</b></summary><ul class="freshlist">${Object.entries(d.labels).map(([k, v]) => `<li>${freshBadge(k)} ${H.esc(v)}</li>`).join('')}<li><span class="fresh live">Live</span> Updated by a live stream the moment a trade happens.</li></ul></details>`;
   // Two late cards, each in its own slot at the end, in a fixed order: "why it moved", then the leveraged ETFs.
-  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'); view.append(whySlot, letfSlot, sectSlot);
+  const whySlot = document.createElement('div'), sectSlot = document.createElement('div'), letfSlot = document.createElement('div'), mapSlot = document.createElement('div'); view.append(whySlot, letfSlot, mapSlot, sectSlot);
   // Sectors in detail (SECT-01): each sector's fund and its six largest companies with the day's move. A symbol
   // already on this page (the watchlist tiles above) isn't repeated here.
   H.api('/market/categories').then(C => {
-    if (!C?.categories?.length || !view.isConnected || H.$('#sectDetail', view)) return;
+    if (!C?.categories?.length || !view.isConnected) return;
+    // The market map (UX-03, S-19): every large company by sector, sized by market value, coloured by today's move.
+    if (!H.$('#tmapCard', view) && TM.sectorsFor(C.categories).length) {
+      const card = document.createElement('div'); card.className = 'card'; card.id = 'tmapCard';
+      card.innerHTML = `<div class="row" style="justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px"><h2 style="margin:0">Market map</h2><span class="mu small-print">Size: market value · colour: today's move</span></div>
+        <div class="tmap" id="tmap" role="group" aria-label="Market map: the largest US companies by sector"></div>${TM.legendHtml()}
+        <p class="mu small-print">The ${C.categories.reduce((a, c) => a + c.companies.filter(x => x.marketCap > 0).length, 0)} largest US companies with a known market value (shares outstanding from SEC filings × today's price). Not the S&amp;P 500 itself: its exact weights are licensed. Information, not advice. Tap a box to trade it.</p>`;
+      mapSlot.replaceWith(card);
+      const box = H.$('#tmap', card);
+      const draw = () => { const w = box.clientWidth; if (!w) return; const h = Math.round(Math.max(380, Math.min(560, w * (w < 600 ? 1.25 : 0.55)))); box.style.height = h + 'px'; box.innerHTML = TM.treemapHtml(C.categories, w, h); box.dataset.w = w; };
+      draw();
+      const ro = new ResizeObserver(() => { if (+box.dataset.w !== box.clientWidth) draw(); }); ro.observe(box); H.onLeave(() => ro.disconnect());
+    }
+    if (H.$('#sectDetail', view)) return;
     const shown = new Set((d.watch || []).map(w => w.symbol)), pc2 = x => (x == null ? '-' : (x >= 0 ? '+' : '') + (+x).toFixed(2) + '%');
     const el = document.createElement('div'); el.className = 'card'; el.id = 'sectDetail';
     el.innerHTML = `<h2>Sectors in detail</h2><p class="mu" style="margin-top:0">Each sector's fund and its largest companies today.${shown.size ? ' Your watchlist symbols are in the tiles above.' : ''}</p>

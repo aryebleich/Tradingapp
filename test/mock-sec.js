@@ -36,6 +36,8 @@ export function startSecMock() {
       filings: { recent: { form: ['8-K', '10-Q', '8-K', '8-K', '8-K'], items: ['2.02', '', '5.02', '2.02,9.01', '2.02'], filingDate: ['2025-05-01', '2025-05-02', '2025-06-10', '2025-07-31', '2025-10-30'] } } }); }
     m = /^\/api\/xbrl\/companyfacts\/CIK(\d{10})\.json$/.exec(u.pathname);
     if (m) { const c = Object.values(COMPANIES).find(x => pad(x.cik) === m[1]); return c ? send(200, { entityName: c.entityName, facts: c.facts }) : send(404, {}); }
+    // Frames: only the shares outstanding (each company's market value on the market map, UX-03); other frames are not kept.
+    if (u.pathname.startsWith('/api/xbrl/frames/us-gaap/WeightedAverageNumberOfDilutedSharesOutstanding/')) return send(200, { data: Object.values(COMPANIES).map(c => ({ cik: c.cik, val: c.facts['us-gaap'].WeightedAverageNumberOfDilutedSharesOutstanding.units.shares.at(-1).val })) });
     if (u.pathname.startsWith('/api/xbrl/frames/')) return send(404, {});
     send(404, { message: 'not found ' + u.pathname });
   });

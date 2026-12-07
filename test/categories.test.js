@@ -16,7 +16,7 @@ test('every large company sits in a named sector, each with a description and it
   for (const c of g) { assert.ok(c.about.length > 10, c.name); assert.ok(c.etf, `${c.name}: a sector fund`); }
   const hc = g.find(c => c.name === 'Health care');
   assert.equal(hc.etf, 'XLV'); assert.equal(hc.etfChangePct, -1.23);
-  assert.deepEqual(hc.companies.find(x => x.symbol === 'LLY'), { symbol: 'LLY', name: 'Eli Lilly', price: 800, changePct: 2.5 });
+  assert.deepEqual(hc.companies.find(x => x.symbol === 'LLY'), { symbol: 'LLY', name: 'Eli Lilly', price: 800, changePct: 2.5, marketCap: null });
   assert.ok(g[0].companies.length >= g.at(-1).companies.length, 'largest categories first');
 });
 

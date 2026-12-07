@@ -17,12 +17,13 @@ export const ABOUT = {
 const r2 = x => (x == null ? null : Math.round(x * 100) / 100);
 
 // universe: symbols; sectorOf(sym); snaps: { SYM: { price, changePct } }; names: { SYM: name }; etfs: [[ETF, sector]].
-export function groupCompanies({ universe, sectorOf, snaps = {}, names = {}, etfs = [] }) {
+// shares: { SYM: shares outstanding } (SEC filings) gives each company's market value for the treemap (UX-03).
+export function groupCompanies({ universe, sectorOf, snaps = {}, names = {}, etfs = [], shares = {} }) {
   const etfOf = Object.fromEntries(etfs.map(([e, s]) => [s, e])), out = {};
   for (const sym of universe) {
     const sector = sectorOf(sym); if (!ABOUT[sector]) continue;
     (out[sector] ||= { name: sector, about: ABOUT[sector], etf: etfOf[sector] || null, etfChangePct: r2(snaps[etfOf[sector]]?.changePct), companies: [] })
-      .companies.push({ symbol: sym, name: names[sym] || sym, price: r2(snaps[sym]?.price), changePct: r2(snaps[sym]?.changePct) });
+      .companies.push({ symbol: sym, name: names[sym] || sym, price: r2(snaps[sym]?.price), changePct: r2(snaps[sym]?.changePct), marketCap: snaps[sym]?.price > 0 && shares[sym] > 0 ? Math.round(snaps[sym].price * shares[sym]) : null });
   }
   return Object.values(out).sort((a, b) => b.companies.length - a.companies.length || a.name.localeCompare(b.name));
 }

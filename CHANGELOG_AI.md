@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · UX-03 part 1: the market map, and FIX-10
+
+- Market map on the Market Overview (public/treemap.js, registry S-19): the largest US companies grouped by sector, each box sized by market value (shares outstanding from SEC filings × today's price, added to /api/market/categories) and coloured by today's move in seven steps, with a legend and a no-price pattern. Squarified layout, a link per company with its full text in the label; a sector too small for a heading shows only its companies. Labelled as not the S&P 500 (its weights are licensed, OWN-06). Added as a late card at the end, so nothing above it moves.
+- FIX-10: the hidden background loader opened Admin → Keys, Prices, Security and Database for the owner; those need the password again, so each gave a 403 and a console error. They are skipped now, and the password dialog never opens in the hidden copy.
+- test/mock-sec.js answers the shares frame, so the map is tested end to end.
+- Checks: test/treemap.test.js (8), npm test, clean check, a browser run in light and dark at 1280 and 390 (no console errors, no sideways scroll), the page gate on app/markets.
+
 ## 2026-12-07 · Claude · Owner later, FIX-09 (Docker image) and OPS-02 checked
 
 - Owner later: the owner's skipped items (OWN-01 to OWN-09, and OWN-10 for pull requests #86 and #68, left open and unchanged) are listed with how the work goes around them.

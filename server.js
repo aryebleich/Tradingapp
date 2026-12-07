@@ -1443,9 +1443,12 @@ api.get('/market/categories', U, wrap(async (req, res) => {
   if (catCache && Date.now() - catCache.at < 5 * 60e3) return res.json(catCache);
   const [C, F, P, O, D] = await Promise.all([import('./src/market/categories.js'), import('./src/market/fundamentals.js'), import('./src/wealth/portfoliorisk.js'), import('./src/market/overview.js'), import('./src/alpaca/data.js')]);
   const etfs = O.SECTORS, syms = [...F.UNIVERSE, ...etfs.map(([e]) => e)];
-  const [snaps, tick] = await Promise.all([D.dataEnabled() ? D.snapshots(syms).catch(() => ({})) : {}, F.tickerCiks().catch(() => ({}))]);
-  const names = Object.fromEntries(F.UNIVERSE.map(s => [s, (tick[s.replace('.', '-')] || tick[s])?.name]).filter(([, n]) => n));
-  catCache = { at: Date.now(), categories: C.groupCompanies({ universe: F.UNIVERSE, sectorOf: P.sectorOf, snaps, names, etfs }), live: D.dataEnabled(), note: 'Grouped by each company\'s usual sector. Prices from the market-data source; information, not advice.' };
+  const [snaps, tick, fr] = await Promise.all([D.dataEnabled() ? D.snapshots(syms).catch(() => ({})) : {}, F.tickerCiks().catch(() => ({})), F.frames().catch(() => ({}))]);
+  const cik = s => tick[s.replace('.', '-')] || tick[s];
+  const names = Object.fromEntries(F.UNIVERSE.map(s => [s, cik(s)?.name]).filter(([, n]) => n));
+  // Shares outstanding from SEC filings, for each company's market value on the treemap (UX-03).
+  const shares = Object.fromEntries(F.UNIVERSE.map(s => [s, cik(s) ? fr?.sh?.[cik(s).cik] : null]).filter(([, n]) => n > 0));
+  catCache = { at: Date.now(), categories: C.groupCompanies({ universe: F.UNIVERSE, sectorOf: P.sectorOf, snaps, names, etfs, shares }), live: D.dataEnabled(), note: 'Grouped by each company\'s usual sector. Prices from the market-data source; information, not advice.' };
   res.json(catCache);
 }));
 

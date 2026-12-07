@@ -18,7 +18,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
 | 2. Brightolio AI | 13 | 6 | 0 |
-| 3. Advanced market scanners | 6 | 11 | 2 |
+| 3. Advanced market scanners | 7 | 10 | 2 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **134** | **113** | **49** |
+| **All** | **135** | **112** | **49** |
 
 ### The 20 biggest gaps
 
@@ -49,20 +49,20 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 4 | S-04 | Unusual volume scanner | partial | 4/2 |
 | 5 | S-05 | Breakout scanner | partial | 4/2 |
 | 6 | S-13 | Dividend scanner | partial | 4/2 |
-| 7 | S-19 | Financial market heatmaps | partial | 4/2 |
-| 8 | I-05 | SEC filings monitor | partial | 4/2 |
-| 9 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 10 | N-03 | Economic calendars | partial | 4/2 |
-| 11 | F-02 | Balance sheets | partial | 4/2 |
-| 12 | F-03 | Income statements | partial | 4/2 |
-| 13 | F-04 | Cash flow statements | partial | 4/2 |
-| 14 | F-07 | Valuation calculators | partial | 4/2 |
-| 15 | F-10 | Company financial health scores | partial | 4/2 |
-| 16 | AC-08 | AI financial tutor | partial | 4/2 |
-| 17 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 18 | AP-02 | iPhone application | partial | 4/2 |
-| 19 | AP-03 | Windows application | partial | 4/2 |
-| 20 | AP-04 | Mac application | partial | 4/2 |
+| 7 | I-05 | SEC filings monitor | partial | 4/2 |
+| 8 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 9 | N-03 | Economic calendars | partial | 4/2 |
+| 10 | F-02 | Balance sheets | partial | 4/2 |
+| 11 | F-03 | Income statements | partial | 4/2 |
+| 12 | F-04 | Cash flow statements | partial | 4/2 |
+| 13 | F-07 | Valuation calculators | partial | 4/2 |
+| 14 | F-10 | Company financial health scores | partial | 4/2 |
+| 15 | AC-08 | AI financial tutor | partial | 4/2 |
+| 16 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 17 | AP-02 | iPhone application | partial | 4/2 |
+| 18 | AP-03 | Windows application | partial | 4/2 |
+| 19 | AP-04 | Mac application | partial | 4/2 |
+| 20 | SEC-06 | DDoS protection | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -135,7 +135,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | S-16 | Sector rotation scanner | missing | — (the sector heatmap in #/tradetools) | Relative strength of sectors over time, with the leaders in each | Scanner | Pro | — | 3/2 |
 | S-17 | Cryptocurrency scanner | done | src/market/scanner.js (crypto at any hour), #/scanner | — | Scanner | Free | — | 3/2 |
 | S-18 | Custom scanner builder | done | src/market/scanner.js, src/trading/engine.js rule language, #/scanner | — | Scanner | Free | — | 5/3 |
-| S-19 | Financial market heatmaps | partial | src/tradetools/math.js sector heatmap, #/tradetools | A market treemap (S&P 500 by sector and size) on the market overview | Scanner | Free | — | 4/2 |
+| S-19 | Financial market heatmaps | done | src/tradetools/math.js sector heatmap (#/tradetools); the market map on #/markets (public/treemap.js: the largest US companies by sector, sized by market value from SEC shares × price, coloured by today's move; UX-03) | — | Scanner | Free | — | 4/2 |
 
 ## 4. Automated trading ecosystem
 
@@ -643,6 +643,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | hotkeys.js | T-16 |
 | ladder.js | T-16 |
 | chartsync.js | T-04, T-05 |
+| treemap.js | S-19 |
 | comms.js | SEC-18 |
 | extras.js | J-06 |
 | giving-admin.js | GIVE-01 |

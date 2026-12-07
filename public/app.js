@@ -186,6 +186,7 @@ async function apiCall(path, opts = {}, retried) {
 async function adminUnlocked(path, opts = {}) {
   try { return await api(path, opts); } catch (e) {
     if (e.status !== 403 || !/Confirm your password/.test(e.message)) throw e;
+    if (PREFETCH) throw e; // never a password dialog in the hidden background copy
     const c = await secureConfirm({ title: 'Confirm it is you', html: '<p class="mu">Server and database settings need your password again. They stay open for 15 minutes on this device.</p>', okText: 'Open' });
     if (!c) throw new Error('Not confirmed.');
     const body = { password: c.password, confirm: c.confirm };
@@ -903,7 +904,9 @@ $('#nav').addEventListener('click', e => {
 // The hidden copy is opened together with the app itself, while the app is still opening, and then
 // waits: moving it from section to section later never shows the browser's own loading line (it
 // only shows while a page opens, and the copy is already open by then).
-const PF_SKIP = new Set(['start', 'code', 'quantconnect', 'android', 'leaders', 'admin-agents', 'admin-upgrades', 'admin-seo']);
+// Pages behind the owner's password again (adminUnlocked) are never loaded in the background: the hidden copy can't
+// ask for it, so it only got a 403 and a console error (FIX-10).
+const PF_SKIP = new Set(['start', 'code', 'quantconnect', 'android', 'leaders', 'admin-agents', 'admin-upgrades', 'admin-seo', 'admin-keys', 'admin-prices', 'admin-security', 'admin-database']);
 addEventListener('message', e => {
   if (e.origin !== location.origin || PREFETCH) return;
   const d = e.data?.qpData; if (!d) return;
