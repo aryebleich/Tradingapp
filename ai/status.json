@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-07 17:22",
-      "lastSha": "b1a33b5",
-      "next": "AITOOLS-02: journal coach (A-12), rank 2 on docs/research/ai-tools.md",
+      "task": "AITOOLS-02",
+      "state": "active",
+      "updated": "2026-12-07 17:25",
+      "lastSha": null,
+      "next": "Working on AITOOLS-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "AITOOLS-02",
+        "state": "active",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 17:25",
+        "task": "Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -61,15 +71,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "AITOOLS-02",
-        "state": "ready",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Rank 2 on docs/research/ai-tools.md: the journal coach (registry A-12). A weekly read of the member's own closed trades: losers held longer than winners, size after a loss, trades outside the plan's hours, results by setup. Statistics alone with no AI; AI only writes the sentences, with its evidence line and not-advice note. Done when #/insights shows it from paper trades and a test checks the statistics."
       },
       {
         "id": "HOME-02",
