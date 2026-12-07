@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · Security review of today's tools
+
+- Today's new routes reviewed: authorization, input checks, escaping and rate limits. Fixed: GET /api/portfolio-risk/checks (a year of prices for each holding) and GET /api/insights/coach had no rate limit; both now allow 60 an hour per member. docs/SECURITY_REQUIREMENTS.md lists the routes and their limits. npm audit: 0 vulnerabilities.
+
 ## 2026-12-07 · Claude · AITOOLS-04: why it matched
 
 - Every one-tap scan match on #/scanner has a "Why?" button that opens a row under it. The figures come from explain() in src/market/scanpresets.js, on the same daily bars as the scan:

@@ -7,7 +7,7 @@
 //   what if       add a pretend holding ("what if I bought $1,000 of TSLA?") without trading
 // Everything is an estimate from past prices; the page says so.
 import express from 'express';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { accountSummary, getBars, portfolioHistory, lastPrice, validSymbol, ACCOUNT_IDS } from '../trading/brokers.js';
 import { isLeveraged } from '../rotation/blueprints.js';
 
@@ -146,6 +146,7 @@ export const portfolioRiskRouter = (() => {
   });
   // Daily risk checks (AITOOLS-03) and the member's limit and alert switch (the alert is off by default).
   r.get('/checks', async (req, res) => {
+    if (!rateLimit('riskchecks:' + req.user.id, 60, 3600e3)) throw bad('Too many checks this hour', 429);
     const account = String(req.query.account || 'paper');
     if (!ACCOUNT_IDS.includes(account) && !/^alpaca/.test(account)) throw bad('Pick an account');
     res.json(await riskChecks(req.user.id, account));

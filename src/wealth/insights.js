@@ -4,7 +4,7 @@
 import express from 'express';
 import { one, all, run, now } from '../core/db.js';
 import { nyTime } from '../core/time.js';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 
 // Matches sells against earlier buys (first in, first out) per account and symbol.
 export function roundTrips(fills) {
@@ -115,6 +115,7 @@ export function insightsRouter({ summarize }) {
   // The journal coach (AITOOLS-02, src/wealth/coach.js): this week against last, and the patterns in the
   // member's own closed trades, with the journal's tags and moods.
   r.get('/coach', async (req, res) => {
+    if (!rateLimit('coach:' + req.user.id, 60, 3600e3)) throw Object.assign(new Error('Too many requests this hour'), { status: 429 });
     const account = acctOf(req), uid = req.user.id;
     const fills = await all('SELECT * FROM fills WHERE user_id = ? AND account = ? ORDER BY at, id', uid, account);
     const notes = new Map((await all('SELECT fill_id, tags, mood FROM journal_notes WHERE user_id = ?', uid)).map(n => [n.fill_id, n]));
