@@ -39,11 +39,32 @@ async function extendedCard(view, session) {
   H.$$('[data-ses]', el).forEach(b => (b.onclick = () => extendedCard(view, b.dataset.ses)));
 }
 // ---------- scanner ----------
+// One-tap scans (SCAN-02, src/market/scanpresets.js): the button labels; the server sends each one's rule and risk note.
+const PRESET_BTNS = [['unusual', 'Unusual volume'], ['high52', '52-week high'], ['range', 'Range breakout'], ['momentum', 'Momentum'], ['penny', 'Penny stocks']];
+const presetCell = (k, r) => (k === 'unusual' ? `${r.relVol}×` : k === 'high52' ? `${r.offHighPct > 0 ? '+' : ''}${r.offHighPct}%` : k === 'range' ? `${r.rangePct}% range` : k === 'momentum' ? `+${r.roc3m}%` : `$${r.dollarVolume == null ? '?' : (r.dollarVolume / 1e6).toFixed(1)}M/day${r.thin ? ' <span class="pill neg">Thin</span>' : ''}`);
+const PRESET_COL = { unusual: 'Volume vs 20-day', high52: 'From the high', range: 'Range width', momentum: '3 months', penny: 'Traded a day' };
+async function runPresetScan(view, k) {
+  const o = H.$('#psOut', view); o.innerHTML = '<div class="skel" role="status" aria-label="Scanning"><div></div><div class="w60"></div></div>';
+  H.$$('#psTab button', view).forEach(b => b.classList.toggle('on', b.dataset.ps === k));
+  try {
+    const d = await H.api('/scanners/preset', { body: { preset: k, universe: H.$('#psUni', view).value } });
+    const head = `<p class="small-print"><b>${H.esc(d.name)}:</b> ${H.esc(d.about)}</p>`, note = `<p class="mu small-print">${H.esc(d.note)} Candidates, not recommendations.</p>`;
+    if (d.unavailable) { o.innerHTML = head + `<p class="mu">${H.esc(d.message)}</p>` + note; return; }
+    o.innerHTML = head + (d.matches.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="${H.esc(d.name)} matches"><table class="slim"><tr><th>Symbol</th><th class="num">Price</th><th class="num">Today</th><th class="num">${PRESET_COL[k]}</th><th>Why</th></tr>
+      ${d.matches.map(r => `<tr><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}" data-no-tr><b>${H.esc(r.symbol)}</b></a></td><td class="num">${H.money(r.price)}</td><td class="num ${r.changePct > 0 ? 'pos' : r.changePct < 0 ? 'neg' : ''}">${r.changePct == null ? '-' : (r.changePct > 0 ? '+' : '') + r.changePct + '%'}</td><td class="num">${presetCell(k, r)}</td><td class="mu small-print">${H.esc(r.why || '')}</td></tr>`).join('')}</table></div>`
+      : `<div class="empty"><b>No matches right now.</b><span>${d.scanned} stocks checked.</span></div>`)
+      + (d.more ? `<p class="small-print">${d.more} more match${d.more === 1 ? '' : 'es'} on the full list. <a href="#/funding">${H.esc(unlockLabel('Full scanner results'))}</a></p>` : '') + (d.matches.length ? `<p class="mu small-print">${d.scanned} stocks checked on daily bars.</p>` : '') + note;
+  } catch (e) { o.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
+}
 async function scanner(view) {
   const [meta, saved, accts] = await Promise.all([H.api('/scanners/meta'), H.api('/scanners'), H.accounts()]);
   setTimeout(() => extendedCard(view).catch(() => {}), 0);
   view.innerHTML = `<div class="pagehead"><h1>Scanner</h1><p class="mu">Check a list of stocks or crypto against your rules and candlestick patterns. Saved scanners run around the clock: stocks during market hours, crypto any time, and alert you or buy.</p></div>
     <div class="banner">New: <a href="#/leaders"><b>New leaders</b></a>: stocks whose relative strength just jumped into the top fifth, at or near a 52-week high.</div>
+  <div class="card" id="presets"><h2>One-tap scans</h2>
+    <div class="seg wrap" id="psTab" role="group" aria-label="Scan presets">${PRESET_BTNS.map(([k, t]) => `<button type="button" data-ps="${k}">${t}</button>`).join('')}</div>
+    <label class="inline small-print" style="margin-top:8px">List <select id="psUni">${Object.entries(meta.universes).filter(([k]) => k !== 'crypto').map(([k, u]) => `<option value="${k}" ${k === 'mega' ? 'selected' : ''}>${H.esc(u.name)} (${u.count})</option>`).join('')}</select></label><p class="mu small-print" style="margin:4px 0 0">Penny stocks use today's most active stocks instead of the list.</p>
+    <div id="psOut" aria-live="polite"><p class="mu small-print">Pick a scan. Each one finds candidates and says why; none of them says what to buy.</p></div></div>
   <div class="card" id="gv"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Growth and value stocks</h2><div class="seg" id="gvTab"><button type="button" data-g="growth" class="on">Growth</button><button type="button" data-g="value">Value</button></div></div>
     <p class="mu" style="margin:6px 0 10px"><b>Growth</b>: sales and earnings rising fast (the market pays up for them). <b>Value</b>: priced low compared with earnings and assets (P/E and price-to-book). From each company's SEC filings and today's prices, across 130 large US companies.</p>
     <div id="gvOut"><button type="button" id="gvRun">Scan the market</button></div></div>
@@ -91,6 +112,7 @@ async function scanner(view) {
   H.$$('#gvTab button', view).forEach(b => (b.onclick = () => { gvTab = b.dataset.g; H.$$('#gvTab button', view).forEach(x => x.classList.toggle('on', x === b)); if (gvData) gvDraw(); }));
   const run = async e => { e.target.disabled = true; e.target.textContent = 'Scanning about 130 companies…'; try { gvData = await H.api('/fundamentals/screen'); gvDraw(); } catch (x) { H.$('#gvOut', view).innerHTML = `<p class="err">${H.esc(x.message)}</p>`; } };
   H.$('#gvRun', view).onclick = run;
+  H.$$('#psTab button', view).forEach(b => (b.onclick = () => runPresetScan(view, b.dataset.ps)));
 
   const f = H.$('#scan', view), sf = H.$('#saveScan', view);
   f.universe.onchange = () => (H.$('#symsL', view).hidden = f.universe.value !== 'custom');

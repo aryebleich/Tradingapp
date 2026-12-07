@@ -1785,3 +1785,5 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
 .aihonest .aih-rec { margin: 0 0 6px; font-variant-numeric: tabular-nums; }
 .aihonest .aih-how summary { cursor: pointer; font-weight: 600; }
 .aihonest .aih-how p { margin: 6px 0 0; }
+/* SCAN-02: the one-tap scan buttons wrap on phones. */
+#presets .seg.wrap { display: flex; flex-wrap: wrap; }

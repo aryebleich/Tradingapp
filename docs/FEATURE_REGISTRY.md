@@ -18,7 +18,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
 | 2. Brightolio AI | 13 | 6 | 0 |
-| 3. Advanced market scanners | 7 | 10 | 2 |
+| 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **135** | **112** | **49** |
+| **All** | **139** | **109** | **48** |
 
 ### The 20 biggest gaps
 
@@ -43,26 +43,26 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | # | ID | Feature | Status | V/E |
 | --- | --- | --- | --- | --- |
-| 1 | S-07 | Penny stock scanner | missing | 3/1 |
-| 2 | I-03 | Congressional stock trading tracker | missing | 4/2 |
-| 3 | F-08 | Discounted cash flow models | missing | 4/2 |
-| 4 | S-04 | Unusual volume scanner | partial | 4/2 |
-| 5 | S-05 | Breakout scanner | partial | 4/2 |
-| 6 | S-13 | Dividend scanner | partial | 4/2 |
-| 7 | I-05 | SEC filings monitor | partial | 4/2 |
-| 8 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 9 | N-03 | Economic calendars | partial | 4/2 |
-| 10 | F-02 | Balance sheets | partial | 4/2 |
-| 11 | F-03 | Income statements | partial | 4/2 |
-| 12 | F-04 | Cash flow statements | partial | 4/2 |
-| 13 | F-07 | Valuation calculators | partial | 4/2 |
-| 14 | F-10 | Company financial health scores | partial | 4/2 |
-| 15 | AC-08 | AI financial tutor | partial | 4/2 |
-| 16 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 17 | AP-02 | iPhone application | partial | 4/2 |
-| 18 | AP-03 | Windows application | partial | 4/2 |
-| 19 | AP-04 | Mac application | partial | 4/2 |
-| 20 | SEC-06 | DDoS protection | partial | 4/2 |
+| 1 | I-03 | Congressional stock trading tracker | missing | 4/2 |
+| 2 | F-08 | Discounted cash flow models | missing | 4/2 |
+| 3 | S-13 | Dividend scanner | partial | 4/2 |
+| 4 | I-05 | SEC filings monitor | partial | 4/2 |
+| 5 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 6 | N-03 | Economic calendars | partial | 4/2 |
+| 7 | F-02 | Balance sheets | partial | 4/2 |
+| 8 | F-03 | Income statements | partial | 4/2 |
+| 9 | F-04 | Cash flow statements | partial | 4/2 |
+| 10 | F-07 | Valuation calculators | partial | 4/2 |
+| 11 | F-10 | Company financial health scores | partial | 4/2 |
+| 12 | AC-08 | AI financial tutor | partial | 4/2 |
+| 13 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 14 | AP-02 | iPhone application | partial | 4/2 |
+| 15 | AP-03 | Windows application | partial | 4/2 |
+| 16 | AP-04 | Mac application | partial | 4/2 |
+| 17 | SEC-06 | DDoS protection | partial | 4/2 |
+| 18 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 19 | SEC-11 | Market data validation | partial | 4/2 |
+| 20 | A-15 | Conversational stock screening | partial | 5/3 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -120,10 +120,10 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | S-01 | Real-time stock scanner | partial | src/market/scanner.js (every 5 minutes on paid plans), #/scanner | Streaming scans on live ticks (needs T-01's real-time data) | Scanner | Elite | licensed | 4/4 |
 | S-02 | Premarket scanner | done | src/market/extscan.js, /api/scanners/extended, the premarket card on #/scanner (public/pages/build.js) | Volume for the session itself needs minute bars; consolidated (SIP) prices need the data subscription | Scanner | Pro | member | 4/2 |
 | S-03 | After-hours scanner | done | src/market/extscan.js, /api/scanners/extended, the after-hours card on #/scanner (public/pages/build.js) | Volume for the session itself needs minute bars; consolidated (SIP) prices need the data subscription | Scanner | Pro | member | 4/2 |
-| S-04 | Unusual volume scanner | partial | src/market/scanner.js volume rules, src/market/overview.js most actives | A preset with relative volume against the 20-day average | Scanner | Pro | — | 4/2 |
-| S-05 | Breakout scanner | partial | src/market/scanner.js rules and candlestick patterns | Presets: 52-week high, range breakout, with the chart | Scanner | Pro | — | 4/2 |
-| S-06 | Momentum scanner | partial | #/leaders (New leaders) | Rate-of-change and relative-strength presets | Scanner | Pro | — | 3/2 |
-| S-07 | Penny stock scanner | missing | — | A preset (price under $5) with liquidity and risk warnings | Scanner | Pro | — | 3/1 |
+| S-04 | Unusual volume scanner | done | src/market/scanpresets.js, src/market/scanner.js POST /scanners/preset, #/scanner one-tap scans | — | Scanner | Pro | — | 4/2 |
+| S-05 | Breakout scanner | done | src/market/scanpresets.js (52-week high, range breakout), #/scanner one-tap scans, each match links to its chart | — | Scanner | Pro | — | 4/2 |
+| S-06 | Momentum scanner | done | src/market/scanpresets.js momentum (3-month rate of change, 50/200-day averages), #/leaders (New leaders) | — | Scanner | Pro | — | 3/2 |
+| S-07 | Penny stock scanner | done | src/market/scanpresets.js penny (under $5 from the most active stocks, money traded a day, thin flagged, risk note) | — | Scanner | Pro | — | 3/1 |
 | S-08 | Options flow scanner | partial | src/market/intel.js unusual flow from the chain (delay by plan) | Market-wide flow from a paid vendor needs a license; today it is per symbol from the chain | Scanner | Elite | licensed | 4/4 |
 | S-09 | Unusual options activity | partial | src/market/intel.js | A market-wide list (S-08's license) | Scanner | Elite | licensed | 4/3 |
 | S-10 | Short squeeze indicators | partial | src/trading/shortdesk.js, src/market/intel.js (FINRA short volume) | Short interest (FINRA, twice a month) and days to cover in one score, labelled delayed | Scanner | Pro | delayed | 3/2 |

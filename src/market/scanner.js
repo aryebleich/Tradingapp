@@ -34,7 +34,7 @@ export async function loadBars(userId, symbols, timeframe = '1Day') {
     try {
       const days = timeframe === '1Day' ? 400 : timeframe === '1Hour' ? 30 : 8;
       const b = await D.bars(symbols, { timeframe, start: since(days), limit: 10000 });
-      for (const [s, rows] of Object.entries(b || {})) if (rows?.length) out[s] = { ohlc: rows.map(r => ({ o: r.o, h: r.h, l: r.l, c: r.c, t: r.t })), closes: rows.map(r => r.c), source: 'alpaca' };
+      for (const [s, rows] of Object.entries(b || {})) if (rows?.length) out[s] = { ohlc: rows.map(r => ({ o: r.o, h: r.h, l: r.l, c: r.c, v: r.v, t: r.t })), closes: rows.map(r => r.c), source: 'alpaca' };
     } catch (e) { console.warn('scanner bars', e.message); }
   }
   if (timeframe !== '1Day') return out; // intraday needs the market-data source
@@ -149,6 +149,25 @@ export const scannerRouter = (() => {
       const paid = isPaid(req.user);
       res.json({ ...d, rows: paid ? d.rows : d.rows.slice(0, 5), more: paid ? 0 : Math.max(0, d.rows.length - 5), paid });
     } catch (e) { res.status(503).json({ error: 'Premarket and after-hours prices are not available right now.', available: false }); }
+  });
+  // One-tap presets (SCAN-02, src/market/scanpresets.js): unusual volume, 52-week high, range breakout,
+  // momentum, penny stocks. Free shows the first 5 matches; paid plans all of them.
+  r.post('/preset', async (req, res) => {
+    if (!rateLimit('scan:' + req.user.id, 30, 3600e3)) throw bad('Too many scans this hour', 429);
+    const SP = await import('./scanpresets.js'), id = String(req.body?.preset || ''), P = SP.PRESETS[id];
+    if (!P) throw bad('Unknown preset');
+    const out = { preset: id, name: P.name, about: P.about, note: P.note };
+    if ((P.needsVolume || P.list) && !D.dataEnabled()) return res.json({ ...out, matches: [], scanned: 0, unavailable: true, message: 'This preset needs volume data from the market-data source, which is not set up on this server.' });
+    let symbols;
+    if (P.list === 'actives') {
+      const ma = await D.mostActives('volume', 100).catch(() => null), list = (ma?.most_actives || []).map(x => x.symbol).filter(s => /^[A-Z.]{1,6}$/.test(s));
+      const snaps = list.length ? await D.snapshots(list).catch(() => ({})) : {};
+      symbols = list.filter(s => snaps[s]?.price > 0 && snaps[s].price < SP.PENNY_MAX).slice(0, 60);
+    } else symbols = symbolsOf(UNIVERSES[req.body?.universe] ? req.body.universe : 'mega').filter(s => !isCryptoSymbol(s));
+    const bars = symbols.length ? await loadBars(req.user.id, symbols, '1Day') : {};
+    const series = Object.fromEntries(Object.entries(bars).map(([s, b]) => [s, b.ohlc || b.closes.map(c => ({ c, v: NaN }))]));
+    const matches = SP.runPreset(id, series).filter(x => x.match), paid = isPaid(req.user);
+    res.json({ ...out, scanned: symbols.length, matches: paid ? matches : matches.slice(0, 5), more: paid ? 0 : Math.max(0, matches.length - 5), paid });
   });
   r.post('/run', async (req, res) => {
     if (!rateLimit('scan:' + req.user.id, 30, 3600e3)) throw bad('Too many scans this hour', 429);

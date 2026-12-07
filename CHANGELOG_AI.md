@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-07 · Claude · SCAN-02: one-tap scanner presets
+
+- src/market/scanpresets.js (pure, on daily bars): unusual volume (today at least twice the 20-day average), 52-week high (within 2% of the year's highest close), range breakout (a close above a 20-day range under 12% wide), momentum (up 10% over 3 months, above the 50-day, which is above the 200-day) and penny stocks (under $5 among today's 100 most active stocks, the money traded a day, thin under $1M flagged).
+- POST /api/scanners/preset (src/market/scanner.js): the same rate limit as a scan; the bars now keep their volume. Free sees the first 5 matches, paid plans all of them (the same split as the premarket list). Volume presets say plainly when the server has no market-data source.
+- #/scanner: a "One-tap scans" card first, with the list to scan; each result says why it matched, links to its chart, and ends with the preset's risk note and "Candidates, not recommendations". Penny stocks carry the spreads, thin-trading and pump-and-dump warning.
+- Checks: test/scanpresets.test.js (6), npm test, clean check, a browser run at 390 and 1280 tapping all five (no console errors), the page gate on app/scanner (re-baselined: the new card moves the notes below it down by a fixed amount, and "52" now appears twice).
+
 ## 2026-12-07 · Claude · AIP-01: honesty block on the AI picks pages
 
 - From Grok's review (docs/research/ai-picks-review.md, RES-02). public/aihonest.js builds one block that AI morning picks (#/signals/newspicks) and AI long/short portfolios (#/aifunds) now show first, above the picks: the full not-advice line, a record strip that always counts the losses (days or weeks, losing picks or weeks, average, worst; never a win rate alone; before any record it says every loss will be counted), and a short "How this list is made" note.

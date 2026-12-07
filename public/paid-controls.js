@@ -17,6 +17,7 @@ export const requiredPlan = Object.freeze({
   'Dividend safety scores': 'Pro',
   'Live statistical arbitrage refresh': 'Pro',
   'Full premarket and after-hours lists': 'Pro',
+  'Full scanner results': 'Pro',
   'Scheduled trades': 'Pro',
   'Trading by text and phone': 'Pro',
   'More than one webhook': 'Pro',
