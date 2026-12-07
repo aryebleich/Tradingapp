@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-07 17:45",
-      "lastSha": "46afb41",
-      "next": "AITOOLS-05: my brief (A-17), rank 5 on docs/research/ai-tools.md",
+      "task": "AITOOLS-05",
+      "state": "active",
+      "updated": "2026-12-07 18:40",
+      "lastSha": null,
+      "next": "Working on AITOOLS-05 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "AITOOLS-05",
+        "state": "active",
+        "priority": 6,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-07 18:40",
+        "task": "Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -61,15 +71,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "AITOOLS-05",
-        "state": "ready",
-        "priority": 6,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Rank 5 on docs/research/ai-tools.md: my brief (registry A-17). The morning brief cut to the member's own holdings and watchlist: their earnings dates this week, their headlines, their sector moves. Facts listed without AI; AI may only summarise, with its evidence line. Done when #/brief shows a 'Your holdings' section from the paper account and a test covers it."
       },
       {
         "id": "AITOOLS-06",
