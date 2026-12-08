@@ -1799,3 +1799,5 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
 /* AITOOLS-03: the daily risk checks list. */
 .rchecks li { padding: 8px 0; border-bottom: 1px solid var(--bd); }
 .rchecks li:last-child { border-bottom: 0; }
+/* Sign-in forms: a text-style toggle (the two-factor page's "Use a recovery code"). */
+form.auth button.link { background: none; border: 0; box-shadow: none; padding: 0; min-height: 24px; width: auto; color: var(--ac); font: inherit; text-decoration: underline; cursor: pointer; }

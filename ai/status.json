@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-08 04:04",
-      "lastSha": "pending",
-      "next": "Claim TRUST-02 (passkeys) behind an Admin switch, off by default",
+      "updated": "2026-12-08 04:32",
+      "lastSha": "this-push",
+      "next": "Codex: review today's Claude work (AITOOLS-01 to 06, RES-06, the e2e fixes, TRUST-02)",
       "reset": null
     },
     {
@@ -61,15 +61,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests."
-      },
-      {
-        "id": "TRUST-02",
-        "state": "ready",
-        "priority": 7,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide \"Require two-factor sign-in\" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests."
       },
       {
         "id": "INVEST-01",
@@ -365,6 +356,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TRUST-02",
+        "state": "done",
+        "priority": 7,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 04:32",
+        "task": "Phase B. Passkeys (WebAuthn) as a sign-in option and two-factor sign-in, with the site-wide \"Require two-factor sign-in\" switch of SEC-01. Done when passkey sign-up and sign-in work in the e2e tests."
+      },
       {
         "id": "RES-06",
         "state": "done",
@@ -970,6 +970,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 04:32 UTC",
+      "assistant": "Claude",
+      "task": "TRUST-02",
+      "state": "done",
+      "last_sha": "this-push",
+      "changed": "public/app.js (#/mfa: passkey and recovery-code options), public/theme.css, test/redraw-guard.test.js, SECURITY_REQUIREMENTS, registry SEC-01",
+      "checks": "npm test, clean-check, browser check with a virtual authenticator (recovery code, passkey, authenticator code); passkey e2e green in CI mobile job",
+      "blockers": "none",
+      "next_action": "Codex: review today's Claude work (AITOOLS-01 to 06, RES-06, the e2e fixes, TRUST-02)"
+    },
+    {
       "at": "2026-12-08 04:04 UTC",
       "assistant": "Claude",
       "task": "RES-06",
@@ -1067,17 +1078,6 @@
       "checks": "Deep check green on main 8 runs in a row since 2026-12-06 20:11 UTC (the last failures were 2026-12-05 and 2026-12-06 19:24)",
       "blockers": "none",
       "next_action": "AITOOLS-01: write the ranked AI tools shortlist (docs/research/ai-tools.md), then build the first tool"
-    },
-    {
-      "at": "2026-12-07 17:13 UTC",
-      "assistant": "Claude",
-      "task": "SCAN-02",
-      "state": "done",
-      "last_sha": "672cafc",
-      "changed": "src/market/scanpresets.js (unusual volume, 52-week high, range breakout, momentum, penny stocks with liquidity and risk notes); POST /api/scanners/preset (free 5 matches, paid all; bars keep volume); #/scanner One-tap scans card",
-      "checks": "npm test pass; clean-check pass; browser 390/1280 all five presets, no console errors; gate app/scanner PASS after re-baseline",
-      "blockers": "none",
-      "next_action": "Next ready row by priority (FUND-01)"
     }
   ]
 }

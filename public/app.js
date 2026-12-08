@@ -1406,10 +1406,29 @@ routes.verify = async (view, q) => {
   try { await api('/auth/verify', { body: { token: q.get('token') } }); if (ME) ME.emailVerified = true; view.innerHTML = `<div class="card auth"><h2>Email confirmed</h2><p><a href="#/dashboard">Continue</a></p></div>`; }
   catch (e) { view.innerHTML = `<div class="card auth"><h2>Link problem</h2><p class="err">${esc(e.message)}</p></div>`; }
 };
+// The second step after the password: the authenticator code, a one-time recovery code (XXXXX-XXXXX, made when
+// two-factor was set up; it needs letters, so it gets its own text field), or a passkey, which is two-factor by itself.
 routes.mfa = view => {
-  view.innerHTML = `<form class="card auth"><h2>Two-factor code</h2><p class="mu">Open your authenticator app.</p>
-    <label>6-digit code<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
-    <button>Verify</button><div class="err"></div></form>`;
+  view.innerHTML = `<form class="card auth"><h2>Two-factor code</h2><p class="mu" id="mfaHint">Open your authenticator app.</p>
+    <label><span id="mfaLbl">6-digit code</span><input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required></label>
+    <button>Verify</button><div class="err"></div>
+    ${window.PublicKeyCredential ? '<button type="button" class="ghost" id="mfaPk" style="width:100%;margin-top:8px">Use a passkey instead</button>' : ''}
+    <p class="mu"><button type="button" class="link" id="mfaRec" aria-pressed="false">Lost your authenticator? Use a recovery code</button></p></form>`;
+  const inp = $('input[name=code]', view);
+  $('#mfaRec', view).onclick = e => {
+    const rec = e.currentTarget.getAttribute('aria-pressed') !== 'true'; e.currentTarget.setAttribute('aria-pressed', String(rec));
+    Object.assign(inp, { maxLength: rec ? 11 : 6, inputMode: rec ? 'text' : 'numeric', autocomplete: rec ? 'off' : 'one-time-code', value: '' });
+    inp.setAttribute('autocapitalize', rec ? 'characters' : 'off');
+    $('#mfaLbl', view).textContent = rec ? 'Recovery code' : '6-digit code';
+    $('#mfaHint', view).textContent = rec ? 'Type one of the ten codes you saved when you set up two-factor, like AB12C-3D4E5. Each works once.' : 'Open your authenticator app.';
+    e.currentTarget.textContent = rec ? 'Use the authenticator code' : 'Lost your authenticator? Use a recovery code';
+    inp.focus();
+  };
+  if ($('#mfaPk', view)) act($('#mfaPk', view), async () => {
+    const o = await api('/auth/passkey/options', { body: {} });
+    const response = await getPasskey(o);
+    ME = (await api('/auth/passkey/verify', { body: { challengeId: o.challengeId, response } })).user; location.hash = '#/dashboard';
+  });
   act($('button', view), async () => { ME = (await api('/auth/mfa', { body: form(view) })).user; location.hash = '#/dashboard'; });
 };
 

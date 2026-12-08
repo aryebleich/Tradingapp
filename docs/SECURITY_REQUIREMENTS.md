@@ -4,7 +4,7 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
 
 | Requirement | Registry | In place | Still to do |
 | --- | --- | --- | --- |
-| Two-factor authentication and passkeys | SEC-01 | TOTP and recovery codes (src/core/auth.js), passkeys (src/core/security.js, WebAuthn), the site-wide "Require two-factor sign-in" switch with an admin lock-out check (src/core/mfa-policy.js), sign-in lockout and rate limits | — |
+| Two-factor authentication and passkeys | SEC-01 | TOTP and recovery codes (src/core/auth.js), passkeys (src/core/security.js, WebAuthn), the site-wide "Require two-factor sign-in" switch with an admin lock-out check (src/core/mfa-policy.js), sign-in lockout and rate limits. The code step after the password (#/mfa) also takes a passkey or a recovery code (TRUST-02, 2026-12-08; before, its 6-digit numeric field could not take a recovery code). Passkey add and sign-in run in the mobile end-to-end test with a virtual authenticator | — |
 | Encrypted financial information | SEC-02 | Broker keys and the key store encrypted with AES-256-GCM (src/core/crypto.js, src/core/keystore.js); passwords hashed with scrypt; HTTPS only | — |
 | Secure brokerage connections | SEC-03 | OAuth for Schwab, tastytrade, Tradier, TradeStation, Alpaca; keys never shown again after saving | — |
 | Fraud detection | SEC-04 | Stripe's own checks, sign-in lockout, rate limits, step-up before money moves | Alerts on unusual sign-ins and withdrawals, with a review queue |

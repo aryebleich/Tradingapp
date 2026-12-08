@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · TRUST-02: passkeys as sign-in and as the second step
+
+- Passkey sign-up and sign-in already existed (src/core/security.js) and pass in the mobile end-to-end job with a virtual authenticator (test/e2e/mobile.mjs "add a passkey", "sign in with the passkey"); a passkey counts as two-factor for the site-wide switch (src/core/mfa-policy.js).
+- Gaps fixed on the code step after the password (#/mfa, public/app.js):
+  - "Use a passkey instead" signs in with a passkey;
+  - "Lost your authenticator? Use a recovery code" switches the field to an 11-character text field. The server always accepted recovery codes (XXXXX-XXXXX), but the field took only 6 digits on a number pad, so a member without their phone could not enter one.
+- Tests: test/redraw-guard.test.js. Browser check with a virtual authenticator: password then recovery code, password then passkey, password then authenticator code, all signed in.
+- Rollback: revert the commit.
+
 ## 2026-12-08 · Claude · FIX: end-to-end run green again (scanner on small phones, AI chat losing a question)
 
 - The end-to-end workflow had failed on main since 672cafc (SCAN-02). On a 320px phone, #/scanner was 331px wide: the one-tap scans' list picker is a select inside an inline label, and as a flex item it could not shrink below its longest option with CI's wider fonts. public/theme.css now lets inline-label selects and inputs shrink (min-width 0, max-width 100%), which fixes it on every page that uses them.

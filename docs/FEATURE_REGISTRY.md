@@ -435,7 +435,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SEC-01 | Two-factor authentication and passkeys | done | src/core/auth.js TOTP, src/core/security.js passkeys, src/core/mfa-policy.js, #/security | — | Security | Free | — | 5/1 |
+| SEC-01 | Two-factor authentication and passkeys | done | src/core/auth.js TOTP, src/core/security.js passkeys, src/core/mfa-policy.js, #/security, #/mfa | The code step also takes a passkey or a recovery code (TRUST-02) | Security | Free | — | 5/1 |
 | SEC-02 | Encrypted financial information | done | src/core/crypto.js (AES-256-GCM for broker keys at rest), src/core/keystore.js | — | Security | Free | — | 5/1 |
 | GIVE-01 | Giving with Daffy (the owner's donor-advised fund) | partial | src/wealth/daffy.js, src/core/keys-catalog.js (DAFFY_API_KEY secret, DAFFY_USERNAME shown), public/pages/giving-admin.js, #/admin-giving, docs/research/daffy.md | Giving from the site is behind the L-DAFFY switch (off); the device's Giving line; members' own Daffy keys | Security | Free | legal | 4/3 |
 | SEC-03 | Secure brokerage connections | done | OAuth and encrypted keys (src/ext/brokers.js) | — | Security | Free | — | 5/1 |

@@ -20,3 +20,12 @@ test('a page the user typed on counts as busy, so no background redraw replaces 
   assert.match(app, /addEventListener\('input', e => \{ const v = e\.target\?\.closest\?\.\('#view > div'\); if \(v\) v\.dataset\.dirty = '1'; \}, true\);/);
   assert.match(app, /!userBusySince\(render\.startedAt\) && render\(\{ quiet: true \}\)/, 'the cache refresh asks first');
 });
+
+// TRUST-02: the second step after the password offers every method the server accepts.
+test('the two-factor page takes the authenticator code, a recovery code (11 characters, letters) or a passkey', () => {
+  const app = fs.readFileSync('public/app.js', 'utf8'), page = app.slice(app.indexOf('routes.mfa = view =>'), app.indexOf('// ---------- portfolio'));
+  assert.match(page, /id="mfaPk"[^>]*>Use a passkey instead/);
+  assert.match(page, /api\('\/auth\/passkey\/verify'/);
+  assert.match(page, /maxLength: rec \? 11 : 6, inputMode: rec \? 'text' : 'numeric'/);
+  assert.match(fs.readFileSync('src/core/mfa-policy.js', 'utf8'), /b\.slice\(0, 5\) \+ '-' \+ b\.slice\(5\)/, 'recovery codes are XXXXX-XXXXX');
+});
