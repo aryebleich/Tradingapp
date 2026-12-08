@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "RES-06",
-      "state": "ready",
-      "updated": "2026-12-07 22:55",
-      "lastSha": "a874e48",
-      "next": "Claude or Grok: take RES-06 from ai/task-res-06",
+      "task": "RES-07",
+      "state": "active",
+      "updated": "2026-12-08 08:14",
+      "lastSha": "9c02f27",
+      "next": "Working on RES-07 in GitHub Actions (run 48017654486).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "RES-07",
-        "state": "ready",
+        "state": "active",
         "priority": 5,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-08 08:14",
         "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "RES-04",
         "state": "ready",
