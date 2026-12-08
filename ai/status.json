@@ -354,7 +354,7 @@
         "suggested": "Codex",
         "claimedBy": "Claude",
         "updated": "2026-12-08 14:05",
-        "task": "The GitHub Pages deploy fails with \"No artifacts named github-pages\". Done when a Pages run is green. Green since 762cb96 (four runs in a row on 2026-12-08)."
+        "task": "The GitHub Pages deploy fails with \"No artifacts named github-pages\". Done when a Pages run is green. Green since 762cb96, but 28a0514 hit the same transient GitHub error (artifact metadata fetch), so pages.yml now waits and retries the deploy once."
       },
       {
         "id": "MEAS-01",
