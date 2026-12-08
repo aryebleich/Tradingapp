@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FEAT-01",
-      "state": "active",
-      "updated": "2026-12-08 18:40",
-      "lastSha": null,
-      "next": "Working on FEAT-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-08 19:00",
+      "lastSha": "cc13e02",
+      "next": "Claude: GIVE-02 (Daffy, read only) or ONB-01 (onboarding); after the first daily build on the server, check the row count in Admin",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FEAT-01",
-        "state": "active",
-        "priority": 11,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-08 18:40",
-        "task": "Phase B. Dividend scanner: about 2,000 symbols, yield, safety, growth and scores, labelled not advice. Done when the scanner page and its tests are on main."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -330,6 +320,15 @@
       }
     ],
     "done": [
+      {
+        "id": "FEAT-01",
+        "state": "done",
+        "priority": 11,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 19:00",
+        "task": "Phase B. Dividend scanner: about 2,000 symbols, yield, safety, growth and scores, labelled not advice. Done when the scanner page and its tests are on main."
+      },
       {
         "id": "TREND-03",
         "state": "done",
@@ -993,6 +992,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 19:00 UTC",
+      "assistant": "Claude",
+      "task": "FEAT-01",
+      "state": "done",
+      "last_sha": "cc13e02",
+      "changed": "#/scanner/divscan: every US-listed dividend payer, rebuilt daily from Alpaca corporate actions and snapshots plus SEC frames; yield, schedule, growth, payout, quick safety with its parts, next ex-date, high-yield flag; filters and five presets; free members see 25 rows, paid all. Registry S-13 done.",
+      "checks": "npm test 866 pass, clean check, npm audit 0, browser check at 390 and 1280 against mock data",
+      "blockers": "none",
+      "next_action": "Claude: GIVE-02 (Daffy, read only) or ONB-01 (onboarding); after the first daily build on the server, check the row count in Admin"
+    },
+    {
       "at": "2026-12-08 13:53 UTC",
       "assistant": "Claude",
       "task": "TREND-03",
@@ -1090,17 +1100,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take RES-06 from ai/task-res-06"
-    },
-    {
-      "at": "2026-12-07 18:46 UTC",
-      "assistant": "Claude",
-      "task": "AITOOLS-05",
-      "state": "done",
-      "last_sha": "5a0659b",
-      "changed": "src/wealth/mybrief.js + GET /api/mybrief + #/brief Your holdings today (A-17 done); security: rate limits on /portfolio-risk/checks and /insights/coach (4962672)",
-      "checks": "npm test pass; clean-check pass; npm audit 0; browser 390/1280 after a paper buy, no console errors, no horizontal scroll; gate app/brief PASS",
-      "blockers": "none (owner items OWN-01 to OWN-10 skipped by the owner's order)",
-      "next_action": "AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only"
     }
   ]
 }
