@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · RES-04: pricing ladder review (taken over from Codex)
+
+- New docs/research/pricing-ladder-review.md: the ladder (Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499, credit packs) checked against TradingView, Robinhood Gold, Trade Ideas, TrendSpider, Danelfin and Composer as of December 2026, with dated sources.
+- Verdict: keep every price; give Ultimate one clear headline feature; on the pricing page add a "software, not a broker" line, the renewal price and cancel link next to each plan, and a small-account note; show the credit cost before each AI action. Proposals only; prices are set only in Admin → Prices.
+- Checks: npm test, clean check. No code change, so no security impact.
+
 ## 2026-12-08 · Claude · FX-SAFE: effects never get in the way of a trade, never dazzle, never slow a device (owner request)
 
 - Trades: the order's result is settled before any effect runs. Before, a toast that threw after a filled order would have been caught as an error and reported the sent order as "rejected" (a double-order risk); now only the request is inside the try (public/app.js `api`). Every exported effect in public/fx.js catches its own errors (`safe`), so no effect can break an order or a page. While an order is being sent, all decorative motion pauses (`FX.quiet`, the `fx-quiet` class).
