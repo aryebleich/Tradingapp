@@ -924,6 +924,10 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS agent_settings (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, json TEXT NOT NULL)',
   'CREATE TABLE IF NOT EXISTS agent_orders (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, agent TEXT, account TEXT NOT NULL, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL, notional REAL, type TEXT NOT NULL DEFAULT \'market\', limit_price REAL, extended INTEGER NOT NULL DEFAULT 0, est_usd REAL, reason TEXT, status TEXT NOT NULL, result TEXT, day TEXT NOT NULL, created_at INTEGER NOT NULL, decided_at INTEGER)',
   'CREATE INDEX IF NOT EXISTS agent_orders_user ON agent_orders (user_id, id)',
+  // The dividend scanner (FEAT-01): one row per paying symbol, rebuilt daily (src/market/divscan.js).
+  'CREATE TABLE IF NOT EXISTS div_scan (symbol TEXT PRIMARY KEY, name TEXT, kind TEXT, price REAL, dps REAL, dps_prev REAL, yield REAL, growth REAL, payments INTEGER, freq TEXT, special REAL, payout REAL, profitable INTEGER, market_cap REAL, cap TEXT, safety INTEGER, safety_label TEXT, parts TEXT, warn INTEGER NOT NULL DEFAULT 0, last_ex TEXT, next_ex TEXT, next_pay TEXT, next_rate REAL, updated_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS div_scan_yield ON div_scan (yield)',
+  'CREATE INDEX IF NOT EXISTS div_scan_safety ON div_scan (safety)',
   'CREATE TABLE IF NOT EXISTS ai_bots (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, name TEXT NOT NULL, account TEXT NOT NULL, symbol TEXT NOT NULL, config TEXT NOT NULL, state TEXT NOT NULL DEFAULT \'{}\', active INTEGER NOT NULL DEFAULT 0, every_min INTEGER NOT NULL DEFAULT 1440, last_run INTEGER, last_result TEXT, shared INTEGER NOT NULL DEFAULT 0, description TEXT, copies INTEGER NOT NULL DEFAULT 0, copied_from INTEGER, created_at INTEGER NOT NULL)',
   'CREATE INDEX IF NOT EXISTS ai_bots_user ON ai_bots (user_id)',
   'CREATE INDEX IF NOT EXISTS ai_bots_active ON ai_bots (active)',

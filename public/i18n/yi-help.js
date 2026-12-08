@@ -173,5 +173,9 @@ export const strings = {
   'Changing your email or password asks you to confirm.': 'טוישן אייער אימעיל אדער פאסווארט פרעגט אייך צו באשטעטיגן.',
   'SIPC does not cover losses from market drops.': 'SIPC דעקט נישט פארלוסטן פון מארקעט פאלן.',
   'Pairs can drift apart for good; a short position can lose more than you put in.': 'פעירס קענען זיך צעגיין אויף אייביג; א שארט פאזיציע קען פארלירן מער ווי איר האט אריינגעלייגט.',
+  'Dividend scanner': 'דיווידענד סקענער',
+  'Every US-listed stock and fund that paid a dividend in the last year, with its yield, schedule, growth, payout and a quick safety check.': 'יעדע אקציע און פאנד אויף א בערזע אין אמעריקע וואס האט באצאלט א דיווידענד אינעם לעצטן יאר, מיט איר ייעלד, ווען זי צאלט, וואוקס, פעיאַוט און א שנעלע זיכערהייט־קאנטראל.',
+  'Open a stock for the full five-part dividend safety score.': 'עפנט אן אקציע פאר די פולע דיווידענד זיכערהייט־צייכן פון פינף טיילן.',
+  'A high yield is often a warning sign, and companies can cut dividends. The scanner finds candidates; it does not tell you what to buy.': 'א הויכער ייעלד איז אפט א ווארענונג, און פירמעס קענען שניידן דיווידענדן. דער סקענער געפינט קאנדידאטן; ער זאגט אייך נישט וואס צו קויפן.',
 };
 export const patterns = [];

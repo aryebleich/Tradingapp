@@ -109,6 +109,9 @@ export function parseOcc(sym) {
   return { root: m[1], expiration: `20${m[2]}-${m[3]}-${m[4]}`, type: m[5] === 'C' ? 'call' : 'put', strike: +m[6] / 1000 };
 }
 
+// Every cash dividend in a date range, market-wide (no symbol list), following the pages (FEAT-01).
+export const allCashDividends = ({ start, end, maxPages = 30 } = {}) =>
+  getPaged('/v1/corporate-actions', { types: 'cash_dividend', start, end, limit: 1000 }, 'corporate_actions', maxPages).then(d => (Array.isArray(d) ? [] : d.cash_dividends || []));
 export const corporateActions = ({ symbols, types, start, end, limit = 100 } = {}) =>
   get('/v1/corporate-actions', { symbols: list(symbols), types, start, end, limit: Math.min(+limit || 100, 1000) }).then(d => d.corporate_actions || {});
 

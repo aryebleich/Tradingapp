@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · FEAT-01: the dividend scanner
+
+- #/scanner/divscan (public/pages/divscan.js; GET /api/divscan; src/market/divscan.js): every US-listed stock and fund that paid a cash dividend in the last year, rebuilt once a day (job 'divscan') from Alpaca corporate actions (all cash dividends market-wide, paged in quarter windows; duplicates dropped), Alpaca snapshots for prices, and SEC's listed-company file and XBRL frames (EPS, net income, shares for every filer at once, so no per-company calls).
+- Each row: yearly dividend (regular only; specials shown apart), yield, how often it pays, growth against the year before, payout ratio, size, the next announced ex-date, and a quick safety score with its four parts (payout, growth, paid both years, profitable). "Not enough data" instead of a verdict when two of the three figures are missing. Yields over 10% get a "check" flag (often a sign the market expects a cut). Penny stocks (under $1) and foreign dividends are left out.
+- Filters (symbol or name, type, schedule, size, yield range, safety, growth, payout, hide high yields, ex-date announced) and five presets (steady payers, higher income covered, growing, monthly, ex-dividend soon). Free members see the first 25 rows of any filter; paid plans see every row, 100 a page.
+- First visit on a server with data and no list starts the build in the background; admins can rebuild (POST /api/divscan/refresh). Registry S-13 done; #/divscan listed.
+- Security: sign-in only, rate limited, whitelisted filters and sorts into parameterised SQL (an injection attempt in q and sort is covered by the tests), admin-only rebuild.
+- Tests: test/divscan.test.js (summarize, quick safety, rows, filters, the route with free and paid limits). Browser check at 390 and 1280 against the mock data: no overflow, no console errors.
+- Rollback: revert the commit; the div_scan table is unused without it.
+
 ## 2026-12-08 · Claude · TREND-03: agent allowance and stop all agents
 
 - Why: brokers now wall agents off in their own funded partition (Interactive Brokers Autonomous Trading, 2026-10-21; Robinhood's agent account). Brightolio had per-agent permissions (TREND-01) and shared boundaries, but no per-agent limit and no single off switch. docs/research/tech-trends.md 7.1.

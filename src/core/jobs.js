@@ -113,6 +113,8 @@ export const JOBS = [
   ['margin', 1440, () => snapshotMargins()],
   // Dividends paid in the last week are bought back into the same stock (opt-in), every 6 hours.
   ['drip', 360, () => runDrip()],
+  // The dividend scanner's market-wide list, once a day (FEAT-01).
+  ['divscan', 1440, async t => (await import('../market/divscan.js')).runDivScan(t)],
   // Opt-in reminder to rebalance, on January 15 and July 15.
   ['rebalremind', 1440, t => rebalanceReminders(t)],
   // Last month's books by email (opt-in), on the 1st.
