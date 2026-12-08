@@ -5,3 +5,5 @@ Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite 
 Rules: AGENTS.md. One branch for this task: ai/task-res-04. Every assistant continues from here and adds to Progress.
 
 ## Progress
+
+### 2026-12-08 20:32 UTC · codex starts (run 48154834870)
