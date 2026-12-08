@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-08 19:00",
-      "lastSha": "cc13e02",
-      "next": "Claude: GIVE-02 (Daffy, read only) or ONB-01 (onboarding); after the first daily build on the server, check the row count in Admin",
+      "task": "RES-04",
+      "state": "active",
+      "updated": "2026-12-08 23:39",
+      "lastSha": null,
+      "next": "Working on RES-04 in Claude Code.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "RES-04",
-        "state": "ready",
+        "state": "active",
         "priority": 5,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-08 20:32",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 23:39",
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "TREND-04",
         "state": "ready",

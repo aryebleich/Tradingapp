@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| RES-04 | Codex | active | ai/task-res-04 | 2026-12-08 20:32 UTC | Claude or Grok: take RES-04 from ai/task-res-04 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -42,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-08 19:00 | cc13e02 | Claude: GIVE-02 (Daffy, read only) or ONB-01 (onboarding); after the first daily build on the server, check the row count in Admin | — |
+| Claude | RES-04 | active | 2026-12-08 23:39 | — | Working on RES-04 in Claude Code. | — |
 | Codex | RES-04 | ready | 2026-12-08 20:32 | aba4487 | Claude or Grok: take RES-04 from ai/task-res-04 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -52,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| RES-04 | ready | 5 | Grok | — | 2026-12-08 20:32 | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
+| RES-04 | active | 5 | Grok | Claude | 2026-12-08 23:39 | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
 | TREND-04 | ready | 6 | Codex | — | — | Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else "check with your broker"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test. |
 | HOME-02 | ready | 7 | Codex | — | — | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
