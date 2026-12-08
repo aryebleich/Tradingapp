@@ -355,6 +355,10 @@ label.chk { display: inline-flex; align-items: center; gap: 8px; font-weight: 50
 label.chk input { width: auto; margin: 0; }
 label.inline { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
 label.inline select, label.inline input { margin: 0; width: auto; }
+/* A select sizes to its longest option and, as a flex item, won't shrink below it; on a narrow phone with wider fonts
+   that pushed the page sideways (#/scanner at 320px, e2e). Let both shrink to the space there is. */
+label.inline { max-width: 100%; }
+label.inline select, label.inline input { min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 .nowrap { white-space: nowrap; }
 .cards { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); margin-bottom: 14px; }
 .cards > .card { margin: 0; }

@@ -183,7 +183,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
 
 ### 2026-12-08 04:04 UTC · Claude · RES-06 · done
-- **Last SHA:** pending
+- **Last SHA:** a2ff609
 - **Changed:** src/market/asset-profiles.js (six profiles confirmed), docs/research/asset-profiles-check.md (new, dated sources), docs/ASSET_PROFILES_FEATURE.md, test/asset-profiles.test.js (guard)
 - **Checks:** npm test, clean-check
 - **Blockers:** none

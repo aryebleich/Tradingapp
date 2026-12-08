@@ -974,7 +974,7 @@
       "assistant": "Claude",
       "task": "RES-06",
       "state": "done",
-      "last_sha": "pending",
+      "last_sha": "a2ff609",
       "changed": "src/market/asset-profiles.js (six profiles confirmed), docs/research/asset-profiles-check.md (new, dated sources), docs/ASSET_PROFILES_FEATURE.md, test/asset-profiles.test.js (guard)",
       "checks": "npm test, clean-check",
       "blockers": "none",

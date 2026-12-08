@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · FIX: end-to-end run green again (scanner on small phones, AI chat losing a question)
+
+- The end-to-end workflow had failed on main since 672cafc (SCAN-02). On a 320px phone, #/scanner was 331px wide: the one-tap scans' list picker is a select inside an inline label, and as a flex item it could not shrink below its longest option with CI's wider fonts. public/theme.css now lets inline-label selects and inputs shrink (min-width 0, max-width 100%), which fixes it on every page that uses them.
+- Intermittent (3 of 14 runs): the AI chat lost a question just sent. A background cache refresh redrew the page because focus had moved to Send, so the page did not look busy. public/app.js: a page the user typed on (data-dirty) now counts as busy for every quiet redraw, as it already did for the live refresh.
+- Tests: test/redraw-guard.test.js. Browser check: the chat sent and answered 5 of 5 times; #/scanner is 320px wide at 320px, even with very wide letter spacing.
+- Rollback: revert the commit.
+
 ## 2026-12-08 · Claude · RES-06: asset profiles confirmed (taken over from the Codex loop)
 
 - The six profiles marked "still being checked" are confirmed and filled in from filings and issuer and holdings pages (docs/research/asset-profiles-check.md, with dated sources): ANT is Anthropic (Nasdaq, November 2026), SPCX is SpaceX (Nasdaq, June 2026; the old SPAC fund is now SPCK), AIPO is the Defiance AI & Power Infrastructure ETF, LLYVA is Liberty Live Holdings (split off December 2025, about 30% of Live Nation), and IDGT and DTCR now name their largest holdings. No profile is flagged now; docs/ASSET_PROFILES_FEATURE.md is updated.

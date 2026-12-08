@@ -987,7 +987,9 @@ const LIVE_PAGES = new Set(['dashboard', 'positions', 'orders', 'accounts', 'acc
 let lastTouch = Date.now(), hiddenAt = 0, liveBusy = false;
 // The user has used the page since it opened (tapped, typed, has a dialog or a field in use): a
 // background refresh then leaves the page alone, so nothing they are doing is wiped.
-const userBusySince = t => lastTouch > (t || 0) || !!document.querySelector('dialog[open]') || !!document.activeElement?.closest?.('#view input, #view textarea, #view select');
+// Busy: touched since the redraw began, a dialog is open, a field has focus, or the page was typed on (data-dirty,
+// set below): a question just sent from the AI chat left focus on Send, and a cache refresh then redrew the chat away.
+const userBusySince = t => lastTouch > (t || 0) || !!document.querySelector('dialog[open], #view > div[data-dirty]') || !!document.activeElement?.closest?.('#view input, #view textarea, #view select');
 for (const ev of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'input']) addEventListener(ev, () => (lastTouch = Date.now()), { passive: true, capture: true });
 // A page where the user typed or picked something is never redrawn under them (it would lose it).
 addEventListener('input', e => { const v = e.target?.closest?.('#view > div'); if (v) v.dataset.dirty = '1'; }, true);
