@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-08 13:53",
-      "lastSha": "d538fff",
-      "next": "Claude: FEAT-01 dividend scanner (TREND-04 overnight-per-symbol is suggested for Codex)",
+      "task": "FEAT-01",
+      "state": "active",
+      "updated": "2026-12-08 18:40",
+      "lastSha": null,
+      "next": "Working on FEAT-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "FEAT-01",
+        "state": "active",
+        "priority": 11,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 18:40",
+        "task": "Phase B. Dividend scanner: about 2,000 symbols, yield, safety, growth and scores, labelled not advice. Done when the scanner page and its tests are on main."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -97,15 +107,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "FEAT-01",
-        "state": "ready",
-        "priority": 11,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase B. Dividend scanner: about 2,000 symbols, yield, safety, growth and scores, labelled not advice. Done when the scanner page and its tests are on main."
       },
       {
         "id": "GIVE-02",
