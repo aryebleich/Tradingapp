@@ -42,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-08 04:44 | this-push | Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner) | — |
+| Claude | — | idle | 2026-12-08 04:44 | a82d0fd | Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner) | — |
 | Codex | RES-06 | ready | 2026-12-07 22:55 | a874e48 | Claude or Grok: take RES-06 from ai/task-res-06 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -168,6 +168,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-08 | GitHub → Settings → Actions → General → Workflow permissions: choose "Read and write permissions" and tick "Allow GitHub Actions to create and approve pull requests". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request). |
 | OWN-09 | Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form. |
 | OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
+| OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 
 ## Scheduled runs
 
@@ -183,14 +184,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
 
 ### 2026-12-08 04:44 UTC · Claude · AI-01 · done
-- **Last SHA:** this-push
+- **Last SHA:** a82d0fd
 - **Changed:** src/ai/usage.js (new), ai_provider_usage table, src/ai/llm.js, src/aichat/engine.js, src/messaging/textapply.js, server.js (GET/PUT /api/admin/ai/usage), public/pages/owner.js (AI usage and caps card), tests
 - **Checks:** npm test, clean-check, page gate (admin-ai re-baselined: new card), browser check 390/1280 with the password step
 - **Blockers:** Owner: set a cap in Admin → AI & privacy if the app should keep using Claude or ChatGPT (per-use keys are /bin/bash by default)
 - **Next action:** Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner)
 
 ### 2026-12-08 04:32 UTC · Claude · TRUST-02 · done
-- **Last SHA:** this-push
+- **Last SHA:** d9dc8e9
 - **Changed:** public/app.js (#/mfa: passkey and recovery-code options), public/theme.css, test/redraw-guard.test.js, SECURITY_REQUIREMENTS, registry SEC-01
 - **Checks:** npm test, clean-check, browser check with a virtual authenticator (recovery code, passkey, authenticator code); passkey e2e green in CI mobile job
 - **Blockers:** none

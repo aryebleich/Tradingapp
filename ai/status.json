@@ -8,7 +8,7 @@
       "task": null,
       "state": "idle",
       "updated": "2026-12-08 04:44",
-      "lastSha": "this-push",
+      "lastSha": "a82d0fd",
       "next": "Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner)",
       "reset": null
     },
@@ -966,6 +966,10 @@
     {
       "id": "OWN-10",
       "task": "Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged."
+    },
+    {
+      "id": "OWN-11",
+      "task": "AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task."
     }
   ],
   "handoffs": [
@@ -974,7 +978,7 @@
       "assistant": "Claude",
       "task": "AI-01",
       "state": "done",
-      "last_sha": "this-push",
+      "last_sha": "a82d0fd",
       "changed": "src/ai/usage.js (new), ai_provider_usage table, src/ai/llm.js, src/aichat/engine.js, src/messaging/textapply.js, server.js (GET/PUT /api/admin/ai/usage), public/pages/owner.js (AI usage and caps card), tests",
       "checks": "npm test, clean-check, page gate (admin-ai re-baselined: new card), browser check 390/1280 with the password step",
       "blockers": "Owner: set a cap in Admin → AI & privacy if the app should keep using Claude or ChatGPT (per-use keys are /bin/bash by default)",
@@ -985,7 +989,7 @@
       "assistant": "Claude",
       "task": "TRUST-02",
       "state": "done",
-      "last_sha": "this-push",
+      "last_sha": "d9dc8e9",
       "changed": "public/app.js (#/mfa: passkey and recovery-code options), public/theme.css, test/redraw-guard.test.js, SECURITY_REQUIREMENTS, registry SEC-01",
       "checks": "npm test, clean-check, browser check with a virtual authenticator (recovery code, passkey, authenticator code); passkey e2e green in CI mobile job",
       "blockers": "none",
