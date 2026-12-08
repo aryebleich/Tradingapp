@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "TREND-03",
-      "state": "active",
-      "updated": "2026-12-08 13:47",
-      "lastSha": null,
-      "next": "Working on TREND-03 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-08 13:53",
+      "lastSha": "d538fff",
+      "next": "Claude: FEAT-01 dividend scanner (TREND-04 overnight-per-symbol is suggested for Codex)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "TREND-03",
-        "state": "active",
-        "priority": 5,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-08 13:47",
-        "task": "Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, orders per day, optional symbol list) checked on the server before the member's boundaries and approvals, plus one \"stop all agents\" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -339,6 +329,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TREND-03",
+        "state": "done",
+        "priority": 5,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 13:53",
+        "task": "Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, orders per day, optional symbol list) checked on the server before the member's boundaries and approvals, plus one \"stop all agents\" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both."
+      },
       {
         "id": "RES-07",
         "state": "done",
@@ -993,6 +992,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 13:53 UTC",
+      "assistant": "Claude",
+      "task": "TREND-03",
+      "state": "done",
+      "last_sha": "d538fff",
+      "changed": "Per-agent allowance (largest order, most per day, orders per day, symbols) checked on the server after the shared boundaries and counted per agent; edit per token (owner only, audited); Stop all agents on Agents & API refuses every agent order until resumed; get_boundaries shows the agent its allowance. RES-07 done before it (28a0514).",
+      "checks": "npm test 862 pass, clean check, browser check at 390 and 1280 (no overflow, no console errors)",
+      "blockers": "none",
+      "next_action": "Claude: FEAT-01 dividend scanner (TREND-04 overnight-per-symbol is suggested for Codex)"
+    },
+    {
       "at": "2026-12-08 13:47 UTC",
       "assistant": "Claude",
       "task": "RES-07",
@@ -1090,17 +1100,6 @@
       "checks": "npm test pass; clean-check pass; npm audit 0; browser 390/1280 after a paper buy, no console errors, no horizontal scroll; gate app/brief PASS",
       "blockers": "none (owner items OWN-01 to OWN-10 skipped by the owner's order)",
       "next_action": "AITOOLS-06: watch agents in plain words (A-18): parse 'tell me if NVDA closes under its 50-day average' into an existing rule alert, shown back before saving, alerts only"
-    },
-    {
-      "at": "2026-12-07 17:45 UTC",
-      "assistant": "Claude",
-      "task": "AITOOLS-04",
-      "state": "done",
-      "last_sha": "46afb41",
-      "changed": "src/market/scanpresets.js explain() + GET /api/scanners/why/:symbol + #/scanner Why? row on each one-tap match (A-04 done)",
-      "checks": "npm test pass; clean-check pass; route called from a signed-in browser (200 with plain unavailable on mock history, 400 for a bad symbol)",
-      "blockers": "none",
-      "next_action": "AITOOLS-05: my brief (A-17), rank 5 on docs/research/ai-tools.md"
     }
   ]
 }
