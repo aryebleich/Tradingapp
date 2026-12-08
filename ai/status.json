@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "RES-04",
-      "state": "active",
-      "updated": "2026-12-08 23:39",
-      "lastSha": null,
-      "next": "Working on RES-04 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-08 23:44",
+      "lastSha": "6697d8d",
+      "next": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price + cancel link per plan, small-account note, credit cost before AI actions), then GIVE-02",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "RES-04",
-        "state": "active",
-        "priority": 5,
-        "suggested": "Grok",
-        "claimedBy": "Claude",
-        "updated": "2026-12-08 23:39",
-        "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -98,6 +88,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "PRICE-02",
+        "state": "ready",
+        "priority": 10,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a \"software, not a broker\" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines."
       },
       {
         "id": "GIVE-02",
@@ -321,6 +320,15 @@
       }
     ],
     "done": [
+      {
+        "id": "RES-04",
+        "state": "done",
+        "priority": 5,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 23:44",
+        "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "FEAT-01",
         "state": "done",
@@ -993,6 +1001,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 23:44 UTC",
+      "assistant": "Claude",
+      "task": "RES-04",
+      "state": "done",
+      "last_sha": "6697d8d",
+      "changed": "docs/research/pricing-ladder-review.md (new), CHANGELOG_AI.md",
+      "checks": "npm test 869 pass, clean check",
+      "blockers": "none",
+      "next_action": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price + cancel link per plan, small-account note, credit cost before AI actions), then GIVE-02"
+    },
+    {
       "at": "2026-12-08 20:32 UTC",
       "assistant": "Codex",
       "task": "RES-04",
@@ -1090,17 +1109,6 @@
       "checks": "npm test, clean-check",
       "blockers": "none",
       "next_action": "Claim TRUST-02 (passkeys) behind an Admin switch, off by default"
-    },
-    {
-      "at": "2026-12-07 23:44 UTC",
-      "assistant": "Claude",
-      "task": "AITOOLS-06",
-      "state": "done",
-      "last_sha": "b954d2b",
-      "changed": "public/watchwords.js (new), public/pages/studio.js (Watch in plain words card on #/bots/agents), server.js (POST /api/alerts input checks), test/watchwords.test.js, registry A-18, ai-tools.md rank 6 Live, CHANGELOG_AI, SECURITY_REQUIREMENTS",
-      "checks": "npm test 846 pass, clean-check ok, browser check 390/1280 (parse, save scanner + alert, no overflow, no console errors), bad alert returns 400",
-      "blockers": "none",
-      "next_action": "Claim TRUST-02 (passkeys): add WebAuthn sign-in behind an Admin switch that is off by default"
     }
   ]
 }
