@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| RES-07 | Codex | active | ai/task-res-07 | 2026-12-08 08:14 UTC | Claude or Grok: take RES-07 from ai/task-res-07 |
+| TREND-03 | Claude | active | main | 2026-12-08 13:47 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | RES-07 | active | 2026-12-08 13:40 | — | Working on RES-07 in Claude Code. | — |
+| Claude | TREND-03 | active | 2026-12-08 13:47 | — | Working on TREND-03 in Claude Code. | — |
 | Codex | RES-07 | ready | 2026-12-08 08:14 | 5941da0 | Claude or Grok: take RES-07 from ai/task-res-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,9 +53,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| RES-07 | active | 5 | Grok | Claude | 2026-12-08 13:40 | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
+| TREND-03 | active | 5 | Claude | Claude | 2026-12-08 13:47 | Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, most open positions, optional symbol list) checked on the server before the member's boundaries and approvals, plus one "stop all agents" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both. |
 | RES-04 | ready | 5 | Grok | — | — | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
-| TREND-03 | ready | 5 | Claude | — | — | Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, most open positions, optional symbol list) checked on the server before the member's boundaries and approvals, plus one "stop all agents" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both. |
 | TREND-04 | ready | 6 | Codex | — | — | Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else "check with your broker"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test. |
 | HOME-02 | ready | 7 | Codex | — | — | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
@@ -87,6 +86,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| RES-07 | done | 5 | Grok | Claude | 2026-12-08 13:47 | Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off. |
 | PAGES-01 | done | 8 | Codex | Claude | 2026-12-08 14:05 | The GitHub Pages deploy fails with "No artifacts named github-pages". Done when a Pages run is green. Green since 762cb96 (four runs in a row on 2026-12-08). |
 | MEAS-01 | done | 9 | Claude | Claude | 2026-12-08 04:57 | Measurement in Admin (docs/research/growth-plan.md): free-to-Pro conversion, the AI-credit attach rate, churn, and support tickets about surprise charges. Done when Admin shows the four numbers from the database, with tests on the math. |
 | AI-01 | done | 8 | Claude | Claude | 2026-12-08 04:44 | Phase B. AI usage and caps in Admin: spend and tokens per day and month per provider, a monthly cap per provider ($0 default for per-use billing), and calls stop at the cap with a clear reason. Done when the tests with mocks pass. |
@@ -185,6 +185,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-08 13:47 UTC · Claude · RES-07 · done
+- **Last SHA:** 28a0514
+- **Changed:** docs/research/tech-trends.md: dated 2026-12 updates on agent partitions (IBKR, Robinhood, Public MCP), the exchanges' 23/5 start on 2026-12-06, Nasdaq tokenized securities, event contracts (research only) and two broker incidents; two ideas queued as TREND-03 and TREND-04. Tokenized page notes the US Nasdaq rule. PAGES-01 closed (green since 762cb96).
+- **Checks:** npm test 860 pass, clean check
+- **Blockers:** none
+- **Next action:** Claude: TREND-03 agent allowance
 
 ### 2026-12-08 08:14 UTC · Codex · RES-07 · ready
 - **Last SHA:** 5941da0

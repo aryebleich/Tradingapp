@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "RES-07",
+      "task": "TREND-03",
       "state": "active",
-      "updated": "2026-12-08 13:40",
+      "updated": "2026-12-08 13:47",
       "lastSha": null,
-      "next": "Working on RES-07 in Claude Code.",
+      "next": "Working on TREND-03 in Claude Code.",
       "reset": null
     },
     {
@@ -34,13 +34,13 @@
   "queue": {
     "active": [
       {
-        "id": "RES-07",
+        "id": "TREND-03",
         "state": "active",
         "priority": 5,
-        "suggested": "Grok",
+        "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-08 13:40",
-        "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
+        "updated": "2026-12-08 13:47",
+        "task": "Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, most open positions, optional symbol list) checked on the server before the member's boundaries and approvals, plus one \"stop all agents\" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both."
       }
     ],
     "paused": [],
@@ -53,15 +53,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "TREND-03",
-        "state": "ready",
-        "priority": 5,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, most open positions, optional symbol list) checked on the server before the member's boundaries and approvals, plus one \"stop all agents\" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both."
       },
       {
         "id": "TREND-04",
@@ -348,6 +339,15 @@
       }
     ],
     "done": [
+      {
+        "id": "RES-07",
+        "state": "done",
+        "priority": 5,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 13:47",
+        "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
+      },
       {
         "id": "PAGES-01",
         "state": "done",
@@ -993,6 +993,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 13:47 UTC",
+      "assistant": "Claude",
+      "task": "RES-07",
+      "state": "done",
+      "last_sha": "28a0514",
+      "changed": "docs/research/tech-trends.md: dated 2026-12 updates on agent partitions (IBKR, Robinhood, Public MCP), the exchanges' 23/5 start on 2026-12-06, Nasdaq tokenized securities, event contracts (research only) and two broker incidents; two ideas queued as TREND-03 and TREND-04. Tokenized page notes the US Nasdaq rule. PAGES-01 closed (green since 762cb96).",
+      "checks": "npm test 860 pass, clean check",
+      "blockers": "none",
+      "next_action": "Claude: TREND-03 agent allowance"
+    },
+    {
       "at": "2026-12-08 08:14 UTC",
       "assistant": "Codex",
       "task": "RES-07",
@@ -1090,17 +1101,6 @@
       "checks": "npm test pass; clean-check pass; route called from a signed-in browser (200 with plain unavailable on mock history, 400 for a bad symbol)",
       "blockers": "none",
       "next_action": "AITOOLS-05: my brief (A-17), rank 5 on docs/research/ai-tools.md"
-    },
-    {
-      "at": "2026-12-07 17:38 UTC",
-      "assistant": "Claude",
-      "task": "AITOOLS-03",
-      "state": "done",
-      "last_sha": "f56d362",
-      "changed": "src/wealth/riskchecks.js + GET/PUT /api/portfolio-risk/checks + after-close alert (off by default) + #/riskview Daily risk checks card (A-08 done)",
-      "checks": "npm test pass; clean-check pass; browser 390/1280 with a paper position (Look then OK after limit change), no console errors; gate app/riskview PASS",
-      "blockers": "none",
-      "next_action": "AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md"
     }
   ]
 }
