@@ -409,6 +409,34 @@ async function aiPrivacy(view) {
     const r = await H.api('/admin/site/ai', { method: 'PUT', body: { allow, search: f.search.checked, llmsOn: f.llmsOn.checked, llms: f.llms.value, accountData: f.accountData.value } });
     H.$('#robots', view).textContent = r.robots; return 'Saved';
   });
+  aiUsageCard(view);
+}
+// AI usage and caps (AI-01, src/ai/usage.js): what each provider was used for today and this month, and the
+// monthly cap of each one billed per use ($0 = off; the free providers answer instead). Last on the page: it
+// loads after the rest. Changing a cap or rate asks for the password again.
+async function aiUsageCard(view) {
+  const el = document.createElement('div'); el.className = 'card'; el.id = 'aiUsage'; view.append(el);
+  const tok = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
+  const usd = n => '$' + (n < 1 && n > 0 ? n.toFixed(4) : n.toFixed(2));
+  const STATE = { free: ['Free', ''], off: ['Off: cap $0', 'warn'], capped: ['Cap reached', 'neg'], on: ['On', 'pos'] };
+  const draw = u => {
+    const paid = u.providers.filter(p => p.paid);
+    el.innerHTML = `<h2>AI usage and caps</h2>
+      <p class="mu" style="margin-top:0">Calls, tokens and estimated spend per provider (${H.esc(u.month)}). Providers billed per use stay off until you give them a monthly cap; then the app stops using them when the cap is reached, and the free providers answer instead. Spend is an estimate from the rates below, not a bill.</p>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="AI usage"><table class="slim"><tr><th>Provider</th><th>State</th><th class="num">Calls today</th><th class="num">Calls this month</th><th class="num">Tokens in / out</th><th class="num">Spend this month</th><th class="num">Refused at cap</th></tr>
+      ${u.providers.map(p => `<tr><td>${H.esc(p.name)}</td><td><span class="pill ${STATE[p.state][1]}">${STATE[p.state][0]}</span></td><td class="num">${p.today.calls}</td><td class="num">${p.month.calls}</td><td class="num">${tok(p.month.input)} / ${tok(p.month.output)}</td><td class="num">${p.paid ? `${usd(p.month.cost)} of ${usd(p.cap)}` : 'free'}</td><td class="num">${p.month.blocked}</td></tr>`).join('')}</table></div>
+      <form id="aiUseF"><h3>Monthly caps and rates</h3><p class="mu small-print">Rates are US dollars per million tokens. Claude Opus 5.5 is $4 in and $20 out. OpenAI and xAI depend on the model your key uses: until you enter their real rates, a high placeholder makes the cap stop them early. Grok also needs its AI team cap (AI team → Work status).</p>
+      <div class="tablewrap"><table class="slim"><tr><th>Provider</th><th>Monthly cap ($)</th><th>In, $ per 1M</th><th>Out, $ per 1M</th></tr>
+      ${paid.map(p => `<tr><td>${H.esc(p.name)}${p.rate.set ? '' : ' <span class="mu small-print">(default rate)</span>'}</td><td><input name="cap_${p.id}" type="number" min="0" max="100000" step="1" value="${p.cap}" aria-label="${H.esc(p.name)} monthly cap"></td><td><input name="in_${p.id}" type="number" min="0" max="1000" step="0.01" value="${p.rate.in}" aria-label="${H.esc(p.name)} input rate"></td><td><input name="out_${p.id}" type="number" min="0" max="1000" step="0.01" value="${p.rate.out}" aria-label="${H.esc(p.name)} output rate"></td></tr>`).join('')}</table></div>
+      <button type="button" id="aiUseSave">Save caps and rates</button> <span class="mu small-print">${u.changedAt ? `Last changed ${H.esc(new Date(u.changedAt).toLocaleString())}${u.changedBy ? ' by ' + H.esc(u.changedBy) : ''}.` : 'Never changed: every cap is $0.'}</span><div id="aiUseOut" role="status"></div></form>`;
+    H.act(H.$('#aiUseSave', el), async () => {
+      const f = H.$('#aiUseF', el), body = { caps: {}, rates: {} };
+      for (const p of paid) { body.caps[p.id] = +f['cap_' + p.id].value; if (+f['in_' + p.id].value !== p.rate.in || +f['out_' + p.id].value !== p.rate.out) body.rates[p.id] = { in: +f['in_' + p.id].value, out: +f['out_' + p.id].value }; }
+      if (paid.some(p => body.caps[p.id] > p.cap) && !confirm('Raising a cap lets the app spend up to that amount a month on that provider. Continue?')) return '';
+      draw(await H.adminUnlocked('/admin/ai/usage', { method: 'PUT', body })); return '';
+    }, H.$('#aiUseOut', el));
+  };
+  try { draw(await H.api('/admin/ai/usage')); } catch (e) { el.innerHTML = `<h2>AI usage and caps</h2><p class="err">${H.esc(e.message)}</p>`; }
 }
 
 // Private README: the full project guide, kept encrypted in the database and shown only here. The

@@ -1645,6 +1645,19 @@ api.get('/admin/ai/status', U, auth.requireAdmin, wrap(async (req, res) => {
   const webhook = await W.webhookStatus(publicUrl(), K.has('OPENAI_WEBHOOK_SECRET'));
   res.json({ active: { setting: L.activeId() || 'auto', inUse: L.llmInfo(), providers: L.providers().map(p => ({ id: p.id, name: p.name, model: p.model || null })) }, warnings: K.report().warnings, webhook });
 }));
+// Admin → AI & privacy → AI usage and caps (AI-01, src/ai/usage.js): calls, tokens and estimated spend per
+// provider today and this month. A cap or rate change can let the app spend money, so it needs the password
+// step-up (Admin unlock) and is written to the audit log.
+api.get('/admin/ai/usage', U, auth.requireAdmin, wrap(async (req, res) => {
+  const Us = await import('./src/ai/usage.js');
+  res.json({ ...(await Us.summary()), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req) });
+}));
+api.put('/admin/ai/usage', U, auth.requireAdmin, wrap(async (req, res) => {
+  if (!(await import('./src/admin/server-admin.js')).isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to change what the AI may spend.', adminUnlock: true });
+  const Us = await import('./src/ai/usage.js'), s = await Us.setSettings(req.body || {}, req.user);
+  await audit(req.user.id, 'ai_usage_caps', { caps: s.caps, rates: Object.fromEntries(Object.entries(s.rates).map(([k, r]) => [k, [r.in, r.out]])) }, req.ip);
+  res.json(await Us.summary());
+}));
 // Admin → AI: the active provider ("auto" clears it). Saved in the key store as AI_PROVIDER: it applies at once, no restart.
 api.post('/admin/ai/active', U, auth.requireAdmin, wrap(async (req, res) => {
   const v = String(req.body?.value || 'auto').trim().toLowerCase();

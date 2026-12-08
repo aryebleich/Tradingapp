@@ -7,6 +7,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { redact } from './aiaccess.js';
 import { grokAllowed } from './ai-loop.js';
+import * as Usage from './usage.js';
 
 export const FREE = {
   groq: { name: 'Groq (free tier)', base: 'https://api.groq.com/openai/v1', key: 'GROQ_API_KEY', model: 'openai/gpt-oss-120b', signup: 'https://console.groq.com/keys' },
@@ -186,6 +187,14 @@ export const llmInfo = () => { const p = provider(); return p ? { provider: p.id
 
 let claude;
 const anthropic = () => (claude ||= new Anthropic());
+// Every Claude call goes through here: the monthly cap is checked before it is sent and the tokens are counted
+// after (src/ai/usage.js, AI-01). A capped call fails with 402, so the chain moves on to the next provider.
+async function claudeCreate(params) {
+  await Usage.gate('anthropic');
+  const res = await anthropic().beta.messages.create(params);
+  await Usage.record('anthropic', Usage.tokensOf(res.usage));
+  return res;
+}
 const failed = (e, p) => (p.id === 'openai' ? e : e.status === 401 || e.status === 403 ? Object.assign(new Error(`The AI service refused the request; check the API key for ${p.name}`), { status: 502 }) : e);
 
 // OpenAI-compatible chat completions (Groq, Gemini, OpenRouter, Ollama...).
@@ -210,7 +219,14 @@ export async function geminiModels(apiKey) {
     .filter(n => /^gemini-/.test(n) && !/(tts|image|embedding|audio|live|exp|preview|lite)/.test(n))
     .sort((a, b) => ((/flash/.test(b) ? 1 : 0) - (/flash/.test(a) ? 1 : 0)) || ver(b) - ver(a) || a.length - b.length);
 }
+// OpenAI-compatible calls, capped and counted like Claude's (src/ai/usage.js).
 async function completions(p, body) {
+  await Usage.gate(p.id);
+  const d = await completionsRaw(p, body);
+  await Usage.record(p.id, Usage.tokensOf(d?.usage));
+  return d;
+}
+async function completionsRaw(p, body) {
   if (p.id === 'openai') return openaiPost(p, body);
   if (p.id !== 'gemini') return post(p, body);
   // Gemini "thinks" before it answers and the thinking counts against max_tokens: keep it short and
@@ -244,7 +260,7 @@ async function jsonCallOne({ system, user, schema, maxTokens = 3000 }, p) {
   system = redact(system); user = redact(user);
   try {
     if (p.id === 'anthropic') {
-      const res = await anthropic().beta.messages.create({
+      const res = await claudeCreate({
         model: 'claude-opus-5-5', max_tokens: maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
         output_config: { effort: 'low', format: { type: 'json_schema', schema } }, system, messages: [{ role: 'user', content: user }],
       });
@@ -267,7 +283,7 @@ async function visionJsonOne({ image, prompt, schema, maxTokens = 800 }, p) {
   if (!m) throw Object.assign(new Error('Not an image'), { status: 400 });
   try {
     if (p.id === 'anthropic') {
-      const res = await anthropic().beta.messages.create({
+      const res = await claudeCreate({
         model: 'claude-opus-5-5', max_tokens: maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
         output_config: { effort: 'low', format: { type: 'json_schema', schema } },
         messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: m[1], data: m[2] } }, { type: 'text', text: prompt }] }],
@@ -297,7 +313,7 @@ async function toolChatOne({ system, messages: history, defs, webSearch = true, 
         ...(webSearch ? [{ type: 'web_search_20260209', name: 'web_search', max_uses: 3 }] : [])];
       const messages = history.map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: String(m.content).slice(0, 4000) }));
       for (let round = 0; round < maxRounds; round++) {
-        const res = await anthropic().beta.messages.create({
+        const res = await claudeCreate({
           model: 'claude-opus-5-5', max_tokens: 4000, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default',
           output_config: { effort: 'low' }, system, tools, messages,
         });
@@ -348,7 +364,7 @@ export async function textWith(id, { system, user, maxTokens = 3000 }) {
   system = redact(system); user = redact(user);
   try {
     if (p.id === 'anthropic') {
-      const res = await anthropic().beta.messages.create({ model: 'claude-opus-5-5', max_tokens: maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', thinking: { type: 'adaptive' }, system, messages: [{ role: 'user', content: user }] });
+      const res = await claudeCreate({ model: 'claude-opus-5-5', max_tokens: maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', thinking: { type: 'adaptive' }, system, messages: [{ role: 'user', content: user }] });
       if (res.stop_reason === 'refusal') throw Object.assign(new Error('The AI declined this request'), { status: 422, refusal: true });
       return res.content.filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
     }

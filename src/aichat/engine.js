@@ -10,6 +10,7 @@ import { siteGet, siteSet, isOwner } from '../admin/site.js';
 import { canonicalEmail } from '../core/auth.js';
 import { providers, openaiStream, activeId, codexChatProvider, codexChatStream } from '../ai/llm.js';
 import { redact } from '../ai/aiaccess.js';
+import * as Usage from '../ai/usage.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 let cfgCache = null;
@@ -126,10 +127,11 @@ export async function streamReply(modelId, args) {
   if (modelId.startsWith('fake') && process.env.NODE_ENV === 'test' && process.env.AI_CHAT_FAKE_MODEL) return streamFake(modelId, args);
   const p = modelId === 'codex' ? codexChatProvider() : providers().find(x => x.id === modelId);
   if (!p) throw bad('That model is not available.', 400, 'model');
-  if (p.id === 'anthropic') return streamAnthropic(args);
-  if (p.id === 'openai') return openaiStream(p, args);
-  if (p.id === 'codex') return codexChatStream(p, args);
-  return streamCompatible(p, args);
+  // The provider's monthly cap (AI-01, src/ai/usage.js): refused with the reason before anything is sent.
+  try { await Usage.gate(p.id); } catch (e) { throw bad(e.message, 402, 'cap'); }
+  const r = await (p.id === 'anthropic' ? streamAnthropic(args) : p.id === 'openai' ? openaiStream(p, args) : p.id === 'codex' ? codexChatStream(p, args) : streamCompatible(p, args));
+  await Usage.record(p.id, { input: r?.inputTokens, output: r?.outputTokens });
+  return r;
 }
 
 // ---------- storage ----------

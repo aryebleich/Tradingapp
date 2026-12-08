@@ -8,6 +8,8 @@ import http from 'node:http';
 let openai, custom, openaiHits = 0, customHits = 0, openaiFails = true;
 const okChat = { choices: [{ message: { content: '{"answer":"from the second provider"}' } }] };
 before(async () => {
+  // These tests stand for an owner who raised the per-use caps (AI-01, src/ai/usage.js: $0 by default).
+  await (await import('../src/admin/site.js')).siteSet('aiUsage', { caps: { anthropic: 1000, openai: 1000, xai: 1000 } });
   // The first OpenAI-style server fails with a server error while openaiFails is set.
   openai = http.createServer((req, res) => {
     openaiHits++;

@@ -12,12 +12,12 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 297 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
-| 2. Brightolio AI | 18 | 1 | 0 |
+| 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 11 | 7 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 296 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **144** | **104** | **48** |
+| **All** | **145** | **104** | **48** |
 
 ### The 20 biggest gaps
 
@@ -112,6 +112,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | A-17 | Personalized market intelligence | done | src/wealth/mybrief.js (Your holdings today: the practice holdings and watchlist, today's moves, sector funds, earnings in 7 days, the last day's headlines), GET /api/mybrief, #/brief, src/market/newspicks.js, src/wealth/brief.js | — | AI | Elite | — | 4/3 |
 | A-18 | AI agents that continuously monitor investments | partial | src/ai/ml.js, src/ai/agentic.js, public/watchwords.js, #/agents, #/agenthub | Agents that watch chosen symbols and alert with their reasons, within the plan's AI caps. Watch in plain words (AITOOLS-06) turns a sentence into a price alert or alert-only scanner | AI | Elite | — | 4/3 |
 | A-19 | Reasoning, sources and confidence on every AI answer | done | src/ai/ai-evidence.js on the chat, stock summaries, Why your P/L moved, AI tools, AI morning picks and AI signals (as forecasts, never "high"), and the options desk strategist, explainer and review; shown by evidenceHtml in public/app.js | — | AI | Free | — | 5/3 |
+| A-20 | AI usage and spend caps per provider | done | src/ai/usage.js, src/ai/llm.js, src/aichat/engine.js, public/pages/owner.js (Admin → AI & privacy), #/admin-ai | Calls, tokens and estimated spend per provider and day; per-use providers capped at $0 until the owner raises the cap (AI-01) | AI | Free | — | 5/2 |
 
 ## 3. Advanced market scanners
 

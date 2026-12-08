@@ -113,25 +113,29 @@ async function aiRead({ b64, mime }) {
   if (!aiReady()) return null;
   const system = 'You read US identity documents for a brokerage application. Read only what is printed; leave a field empty when it is not clearly readable. Never guess.';
   const ask = 'What does this photo show? Read the fields.';
-  if (process.env.ANTHROPIC_API_KEY && (!process.env.AI_PROVIDER || process.env.AI_PROVIDER === 'anthropic')) {
+  // Claude only while its monthly cap allows (AI-01, src/ai/usage.js); otherwise the next path below.
+  const Usage = await import('../ai/usage.js');
+  if (process.env.ANTHROPIC_API_KEY && (!process.env.AI_PROVIDER || process.env.AI_PROVIDER === 'anthropic') && (await Usage.check('anthropic')).ok) {
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
     const res = await new Anthropic().messages.create({
       model: 'claude-opus-5-5', max_tokens: 800, system,
       output_config: { effort: 'low', format: { type: 'json_schema', schema: READ_SCHEMA } },
       messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: mime, data: b64 } }, { type: 'text', text: ask }] }],
     });
+    await Usage.record('anthropic', Usage.tokensOf(res.usage));
     if (res.stop_reason === 'refusal') return null;
     return JSON.parse(res.content.find(b => b.type === 'text').text);
   }
   // OpenAI-compatible vision (Gemini, OpenRouter, a local model), only when the owner allows it.
   const { provider, parseJson } = await import('../ai/llm.js');
-  const p = provider(); if (!p?.base) return null;
+  const p = provider(); if (!p?.base || !(await Usage.check(p.id)).ok) return null;
   const r = await fetch(`${p.base}/chat/completions`, {
     method: 'POST', signal: AbortSignal.timeout(60000),
     headers: { 'Content-Type': 'application/json', ...(p.apiKey ? { Authorization: `Bearer ${p.apiKey}` } : {}) },
     body: JSON.stringify({ model: p.model, temperature: 0, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: `${system}\nAnswer with one JSON object matching: ${JSON.stringify(READ_SCHEMA)}` }, { role: 'user', content: [{ type: 'text', text: ask }, { type: 'image_url', image_url: { url: `data:${mime};base64,${b64}` } }] }] }),
   });
   const d = await r.json().catch(() => ({}));
+  if (r.ok) await Usage.record(p.id, Usage.tokensOf(d.usage));
   return r.ok ? parseJson(d.choices?.[0]?.message?.content) : null;
 }
 // Photos come from Twilio's media store (and nowhere else), at most 5 MB each.

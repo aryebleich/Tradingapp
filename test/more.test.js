@@ -140,6 +140,8 @@ test('insights math, Schedule D and mark-to-market', async () => {
 
 test('AI assistant tool loop with Claude (stand-in)', async () => {
   process.env.ANTHROPIC_API_KEY = 'test-key'; process.env.ANTHROPIC_BASE_URL = F + '/claude';
+  // An owner who raised Claude's per-use cap (AI-01, src/ai/usage.js: $0 by default).
+  await (await import('../src/admin/site.js')).siteSet('aiUsage', { caps: { anthropic: 1000 } });
   try {
     const c = srv.client(); await c.signup('chat@example.com');
     const r = (await c('/ai/chat', { messages: [{ role: 'user', content: 'Analyze AAPL and give me a dip-buying strategy' }] })).body;

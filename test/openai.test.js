@@ -8,6 +8,8 @@ import http from 'node:http';
 let srv, base, seen = [], script = [];
 // Each request takes the next scripted answer (status, body or stream text); the request is recorded.
 before(async () => {
+  // These tests stand for an owner who raised the per-use caps (AI-01, src/ai/usage.js: $0 by default).
+  await (await import('../src/admin/site.js')).siteSet('aiUsage', { caps: { anthropic: 1000, openai: 1000, xai: 1000 } });
   srv = http.createServer((req, res) => {
     let raw = ''; req.on('data', c => (raw += c)); req.on('end', () => {
       const body = raw ? JSON.parse(raw) : {};

@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · AI-01: AI usage and caps in Admin
+
+- src/ai/usage.js (new) and the table ai_provider_usage: every AI call is counted per provider and day (calls, input and output tokens, estimated spend from a rate per million tokens). Claude Opus 5.5 defaults to $4 in and $20 out; OpenAI and xAI get a high placeholder until the owner enters their real rate.
+- Per-use providers (Claude, ChatGPT, Grok) have a monthly cap that is $0 by default. A capped call is refused before it is sent, with the reason; the provider chain then answers from a free provider (Groq, Gemini, OpenRouter, a self-hosted server). Hooked into every Claude call and the shared completions helper (src/ai/llm.js), the chat stream (src/aichat/engine.js) and the ID-photo reader (src/messaging/textapply.js).
+- Admin → AI & privacy → "AI usage and caps" (public/pages/owner.js): today and this month per provider, the state (free, off, on, cap reached), refusals at the cap, and the caps and rates. Saving asks for the password again and is audited (GET/PUT /api/admin/ai/usage).
+- **Change for the owner:** if the app used Claude or ChatGPT through a per-use key, those calls now stop until a cap is set in Admin; the free providers answer in the meantime.
+- Tests: test/ai-usage.test.js (5); three older test files now raise the caps for their stand-in providers. Browser check at 390 and 1280: no overflow, and saving a $20 cap through the password step turns Claude on.
+- Rollback: revert the commit (the table stays, unused).
+
 ## 2026-12-08 · Claude · TRUST-02: passkeys as sign-in and as the second step
 
 - Passkey sign-up and sign-in already existed (src/core/security.js) and pass in the mobile end-to-end job with a virtual authenticator (test/e2e/mobile.mjs "add a passkey", "sign in with the passkey"); a passkey counts as two-factor for the site-wide switch (src/core/mfa-policy.js).
