@@ -69,3 +69,55 @@ test('ticker tape, live dot, toasts, alerts and skeletons are wired in', () => {
 test('command bar: "go to portfolio" finds the page', () => {
   assert.match(fs.readFileSync('public/pages/search.js', 'utf8'), /go\\s\*to\|goto\|open\|show/);
 });
+
+// Owner, 2026-12-08: effects must never get in the way of a trade, never dazzle, never slow a device.
+test('effects never break an order: every effect swallows its own errors, and the order result is settled first', () => {
+  const boom = { get classList() { throw new Error('boom'); } };
+  assert.doesNotThrow(() => FX.flash(boom, 2, 1));
+  assert.doesNotThrow(() => FX.countTo(boom, '$1'));
+  assert.doesNotThrow(() => FX.toast({ title: 'x' })); // no document in node: nothing to show, no throw
+  assert.doesNotThrow(() => FX.orderToast({ status: 'filled' }, { symbol: 'AAPL', side: 'buy', qty: 1 }));
+  assert.doesNotThrow(() => FX.wireTicket(boom, () => true));
+  assert.doesNotThrow(() => FX.placeButton(boom));
+  assert.doesNotThrow(() => FX.quiet(true)); assert.doesNotThrow(() => FX.quiet(false));
+  const app = fs.readFileSync('public/app.js', 'utf8');
+  const fn = app.slice(app.indexOf('async function api('), app.indexOf('async function apiOnce('));
+  assert.match(fn, /try \{ r = await apiOnce\(path, opts, retried\); \}/, 'only the request itself is inside the try');
+  assert.ok(fn.indexOf('FX.orderToast(r, opts.body)') > fn.indexOf('catch (e)'), 'the success toast runs after the try/catch, so it can never report a sent order as rejected');
+  assert.match(fn, /FX\.quiet\(true\)/);
+});
+
+test('no strobing: a price flashes at most once a second, and only a few prices at once', () => {
+  globalThis.document = { body: { classList: { contains: () => false } } };
+  try {
+    const t = Date.now() + 1e7, a = el(); // after anything an earlier test flashed
+    assert.equal(FX.flash(a, 101, 100, t), true);
+    assert.equal(FX.flash(a, 102, 101, t + 300), false, 'same price within a second: no second flash');
+    assert.equal(FX.flash(a, 103, 102, t + 1200), true);
+    const t2 = t + 5000, many = Array.from({ length: 10 }, el);
+    const shown = many.map(x => FX.flash(x, 2, 1, t2)).filter(Boolean).length;
+    assert.equal(shown, FX.FLASH_MAX, 'at most FLASH_MAX at once');
+    assert.ok(FX.FLASH_GAP >= 1000 && FX.FLASH_MAX <= 8);
+  } finally { delete globalThis.document; }
+});
+
+test('light effects on touch screens and small devices; still while scrolling and while an order is sent; a soft glow', () => {
+  assert.equal(FX.liteDevice({}, q => ({ matches: q === '(pointer: coarse)' })), true, 'touch screen');
+  assert.equal(FX.liteDevice({ hardwareConcurrency: 2 }, () => ({ matches: false })), true, 'few cores');
+  assert.equal(FX.liteDevice({ deviceMemory: 2 }, () => ({ matches: false })), true, 'little memory');
+  assert.equal(FX.liteDevice({ connection: { saveData: true } }, () => ({ matches: false })), true, 'Data Saver');
+  assert.equal(FX.liteDevice({ hardwareConcurrency: 8, deviceMemory: 8 }, () => ({ matches: false })), false);
+  const js = fs.readFileSync('public/fx.js', 'utf8');
+  assert.match(js, /addEventListener\(ev, moving, \{ passive: true, capture: true \}\)/, 'scroll and touch listeners are passive');
+  for (const f of ['public/theme.css', 'public/site.css']) {
+    const css = fs.readFileSync(f, 'utf8');
+    assert.match(css, /@media \(pointer: coarse\) \{[^}]*\.fx-beam::before, \.fx-beam::after \{ animation: none !important; \}/, f + ': no turning on touch screens');
+    assert.doesNotMatch(css, /fx-big:hover/, f + ': no faster spin on hover');
+    for (const m of css.matchAll(/\.fx-beam[^{]*::after \{ opacity: (\.\d+); \}/g)) assert.ok(+m[1] <= 0.5, `${f}: glow ${m[1]} at most .5`);
+    for (const m of css.matchAll(/--fx-speed: ([\d.]+)s/g)) assert.ok(+m[1] >= 3, `${f}: a turn takes at least 3 s`);
+  }
+  const theme = fs.readFileSync('public/theme.css', 'utf8');
+  assert.match(theme, /\.fx-quiet \.fx-beam::before[\s\S]*?animation-play-state: paused !important/);
+  assert.match(theme, /\.fx-scrolling \.fx-beam::before/);
+  assert.match(theme, /\.fx-lite header, \.fx-lite #pfbar \{ backdrop-filter: none/);
+});

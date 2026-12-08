@@ -1644,14 +1644,13 @@ dialog.search .skeys kbd { display: inline-block; min-width: 18px; padding: 0 5p
 /* The edge only: the inside of the gradient is masked away. */
 .fx-beam::before { padding: var(--fx-w); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); z-index: 1; }
 /* The glow: a blurred copy behind the element (its own background hides the middle). */
-.fx-beam::after { filter: blur(var(--fx-glow)); z-index: -1; opacity: calc(var(--fx-o) * .55); }
+.fx-beam::after { filter: blur(var(--fx-glow)); z-index: -1; opacity: calc(var(--fx-o) * .4); }
 .fx-beam.fx-on, .fx-beam.fx-focus:focus-within { --fx-o: 1; }
-.fx-beam.fx-busy { --fx-o: 1; --fx-speed: 1.6s; --fx-glow: 16px; }
-.fx-beam.fx-busy::after { opacity: .85; }
+.fx-beam.fx-busy { --fx-o: 1; --fx-speed: 3s; --fx-glow: 12px; }
+.fx-beam.fx-busy::after { opacity: .5; }
 /* Place order: the big one. */
-.fx-beam.fx-big { --fx-w: 3px; --fx-speed: 3s; --fx-glow: 18px; --fx-o: 1; }
-.fx-beam.fx-big::after { opacity: .9; }
-.fx-beam.fx-big:hover { --fx-speed: 1.8s; }
+.fx-beam.fx-big { --fx-w: 3px; --fx-speed: 4s; --fx-glow: 12px; --fx-o: 1; }
+.fx-beam.fx-big::after { opacity: .45; }
 @keyframes fx-spin { to { --fx-a: 360deg; } }
 /* Elements that clip their edges would hide the beam. */
 .card.fx-beam, form.fx-beam, .chatin.fx-beam { overflow: visible; }
@@ -1667,7 +1666,7 @@ button.fx-beam.ghost { background: var(--card); }
 .flash-dn { animation: fx-dn .6s ease-out; border-radius: 4px; }
 
 /* ---------- a watchlist row whose alert fired ---------- */
-@keyframes fx-alert { 0% { outline-color: var(--fx-c); box-shadow: 0 0 0 0 color-mix(in srgb, var(--fx-c) 0%, transparent), inset 0 0 0 999px color-mix(in srgb, var(--fx-c) 12%, transparent); } 30% { box-shadow: 0 0 18px 2px color-mix(in srgb, var(--fx-c) 45%, transparent), inset 0 0 0 999px color-mix(in srgb, var(--fx-c) 10%, transparent); } 100% { outline-color: transparent; box-shadow: none; } }
+@keyframes fx-alert { 0% { outline-color: var(--fx-c); box-shadow: 0 0 0 0 color-mix(in srgb, var(--fx-c) 0%, transparent), inset 0 0 0 999px color-mix(in srgb, var(--fx-c) 12%, transparent); } 30% { box-shadow: 0 0 12px 1px color-mix(in srgb, var(--fx-c) 30%, transparent), inset 0 0 0 999px color-mix(in srgb, var(--fx-c) 10%, transparent); } 100% { outline-color: transparent; box-shadow: none; } }
 .fx-alert { outline: 2px solid transparent; outline-offset: -2px; animation: fx-alert 2.5s ease-out; }
 
 /* ---------- skeleton shimmer ---------- */
@@ -1808,3 +1807,18 @@ html.lv2 #view .wl-row { display: grid; } html.lv2 #view .tm-t { display: flex; 
 .rchecks li:last-child { border-bottom: 0; }
 /* Sign-in forms: a text-style toggle (the two-factor page's "Use a recovery code"). */
 form.auth button.link { background: none; border: 0; box-shadow: none; padding: 0; min-height: 24px; width: auto; color: var(--ac); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* ---------- effects never dazzle, never get in the way of a trade, never slow a device (owner, 2026-12-08) ---------- */
+/* While an order is being sent (public/fx.js quiet) and while the page scrolls or is swiped: everything decorative holds still. */
+.fx-quiet .fx-beam::before, .fx-quiet .fx-beam::after, .fx-quiet .fx-track, .fx-quiet .card.plan.best, .fx-quiet .kpi,
+.fx-scrolling .fx-beam::before, .fx-scrolling .fx-beam::after, .fx-scrolling .fx-track, .fx-scrolling .card.plan.best, .fx-scrolling .kpi { animation-play-state: paused !important; }
+.fx-quiet .fx-beam::after { opacity: 0 !important; }
+/* Touch screens and low-end devices: the border stands still and there is no blurred glow (blur and an
+   animated gradient repaint every frame, which costs battery and makes swiping stutter). */
+@media (pointer: coarse) {
+  .fx-beam::before, .fx-beam::after { animation: none !important; }
+  .fx-beam::after { display: none; }
+}
+.fx-lite .fx-beam::before, .fx-lite .fx-beam::after, .fx-lite .card.plan.best, .fx-lite .kpi, .fx-lite .skel div, .fx-lite .fx-sk, .fx-lite .chartbox.fx-loading::after { animation: none !important; }
+.fx-lite .fx-beam::after { display: none; }
+.fx-lite header, .fx-lite #pfbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card); }

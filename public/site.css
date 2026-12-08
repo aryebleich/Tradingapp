@@ -606,14 +606,13 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 /* The edge only: the inside of the gradient is masked away. */
 .fx-beam::before { padding: var(--fx-w); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); z-index: 1; }
 /* The glow: a blurred copy behind the element (its own background hides the middle). */
-.fx-beam::after { filter: blur(var(--fx-glow)); z-index: -1; opacity: calc(var(--fx-o) * .55); }
+.fx-beam::after { filter: blur(var(--fx-glow)); z-index: -1; opacity: calc(var(--fx-o) * .4); }
 .fx-beam.fx-on, .fx-beam.fx-focus:focus-within { --fx-o: 1; }
-.fx-beam.fx-busy { --fx-o: 1; --fx-speed: 1.6s; --fx-glow: 16px; }
-.fx-beam.fx-busy::after { opacity: .85; }
+.fx-beam.fx-busy { --fx-o: 1; --fx-speed: 3s; --fx-glow: 12px; }
+.fx-beam.fx-busy::after { opacity: .5; }
 /* Place order: the big one. */
-.fx-beam.fx-big { --fx-w: 3px; --fx-speed: 3s; --fx-glow: 18px; --fx-o: 1; }
-.fx-beam.fx-big::after { opacity: .9; }
-.fx-beam.fx-big:hover { --fx-speed: 1.8s; }
+.fx-beam.fx-big { --fx-w: 3px; --fx-speed: 4s; --fx-glow: 12px; --fx-o: 1; }
+.fx-beam.fx-big::after { opacity: .45; }
 @keyframes fx-spin { to { --fx-a: 360deg; } }
 /* Elements that clip their edges would hide the beam. */
 .card.fx-beam, form.fx-beam, .chatin.fx-beam { overflow: visible; }
@@ -623,3 +622,5 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 /* The glow sits behind the button: the see-through outline button gets the hero's dark ink. */
 .btn.outline.fx-beam { background: var(--ink2, #0b2140); border-color: transparent; }
 @media (prefers-reduced-motion: reduce) { .fx-beam::before, .fx-beam::after { animation: none !important; } }
+/* Touch screens: the border stands still and there is no blurred glow (smooth swiping, less battery). */
+@media (pointer: coarse) { .fx-beam::before, .fx-beam::after { animation: none !important; } .fx-beam::after { display: none; } }

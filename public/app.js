@@ -59,8 +59,13 @@ const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(n
 const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
   if (retried || !opts.body || (opts.method && opts.method !== 'POST') || !ORDER_PATH.test(path)) return apiOnce(path, opts, retried);
-  try { const r = await apiOnce(path, opts, retried); FX.orderToast(r, opts.body); return r; }
-  catch (e) { FX.orderToast(null, opts.body, e); throw e; }
+  // The order's result is settled first; the toast and the pause of effects can never change it.
+  FX.quiet(true);
+  let r;
+  try { r = await apiOnce(path, opts, retried); }
+  catch (e) { FX.quiet(false); FX.orderToast(null, opts.body, e); throw e; }
+  FX.quiet(false); FX.orderToast(r, opts.body);
+  return r;
 }
 async function apiOnce(path, opts = {}, retried) {
   const get = !opts.method && !opts.body;

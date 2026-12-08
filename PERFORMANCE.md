@@ -82,3 +82,7 @@ It never places an order. Lighthouse runs too, through `scripts/lighthouse-live.
 - Measure stock-card traffic by symbol to tune the initial warmup set. The active server leader now prepares AAPL, MSFT, NVDA and AMZN when platform market data is configured. Request workers share the resulting database cache. Expired or unavailable warmup entries follow the standard card path. Verify the effect under an authorized load test.
 - The font: 48 KB, and its p95 from the runner is just over 300 ms. Browsers cache it after the first visit; a smaller subset of the font would get it under the target.
 - Run the load test through app.brightolio.com once the DNS points straight at the server.
+
+## 2026-12-08 · Effects on touch screens and small devices (Claude, owner request)
+
+The turning border (`fx-beam`) animates a CSS custom property inside a conic gradient plus a blurred copy; both repaint every frame and cannot run on the compositor. On touch screens and low-end devices (`pointer: coarse`, 2 cores, 2 GB or Data Saver) the border is now still and unblurred, the shimmer and pulses stop, and the header's backdrop blur is off. Everywhere, the decorative animations pause while the page scrolls or an order is in flight. See CHANGELOG_AI.md FX-SAFE and test/fx.test.js.

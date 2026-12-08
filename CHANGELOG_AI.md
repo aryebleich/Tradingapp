@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · FX-SAFE: effects never get in the way of a trade, never dazzle, never slow a device (owner request)
+
+- Trades: the order's result is settled before any effect runs. Before, a toast that threw after a filled order would have been caught as an error and reported the sent order as "rejected" (a double-order risk); now only the request is inside the try (public/app.js `api`). Every exported effect in public/fx.js catches its own errors (`safe`), so no effect can break an order or a page. While an order is being sent, all decorative motion pauses (`FX.quiet`, the `fx-quiet` class).
+- Eyes: the glow is softer (at most 45% instead of 90%, smaller blur), the Place-order border no longer speeds up on hover, a turn takes at least 3 s, and the alert outline glow is lighter. Price flashes: at most once a second per price and at most 6 prices within a second (no strobing; WCAG 2.3.1 allows at most 3 flashes a second). Calm mode and "reduce motion" work as before.
+- Touch and speed: on touch screens (CSS `pointer: coarse`, also on the landing page) and low-end devices (2 cores or 2 GB or Data Saver: `fx-lite`), the borders stand still with no blurred glow, the loading shimmer and the pulsing plan card and gradient numbers stop, and the frosted header (backdrop blur) becomes solid. While the user scrolls, swipes or uses the wheel, the turning borders, the ticker tape and the pulses pause (passive listeners, so touch is never delayed).
+- Tests: test/fx.test.js (effects never throw; the success toast sits after the try/catch; the flash limits; the light mode, passive listeners and the CSS limits in both style sheets). Browser check: a paper order on a desktop and on a touch phone fills, the toast shows, effects pause while sending and resume after, no console errors; on the phone the border stands still with no blur.
+
 ## 2026-12-08 · Claude · FEAT-01: the dividend scanner
 
 - #/scanner/divscan (public/pages/divscan.js; GET /api/divscan; src/market/divscan.js): every US-listed stock and fund that paid a cash dividend in the last year, rebuilt once a day (job 'divscan') from Alpaca corporate actions (all cash dividends market-wide, paged in quarter windows; duplicates dropped), Alpaca snapshots for prices, and SEC's listed-company file and XBRL frames (EPS, net income, shares for every filer at once, so no per-company calls).

@@ -7,21 +7,37 @@
 //  • toast: short notes in the top-right corner (fills, rejections, alerts) that close after ~4 s.
 //  • sparkline, ticker tape, live dot.
 // Everything respects "reduce motion" and the Calm mode setting (no price flashes).
+// Safety rules (owner, 2026-12-08: effects must never get in the way of a trade, never dazzle, and
+// never slow down touch or the device):
+//  • every exported effect catches its own errors, so an effect can never break an order or a page;
+//  • while an order is being sent (quiet), all decorative motion pauses;
+//  • while the user scrolls or swipes, the turning borders pause (passive listeners: never delay touch);
+//  • on touch screens and low-end devices (fx-lite) the borders stand still, without blur;
+//  • a price flashes at most once a second, and only a few at once (no strobing, WCAG 2.3.1).
 const reduced = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const calm = () => typeof document !== 'undefined' && document.body?.classList.contains('calm');
+const safe = fn => function (...a) { try { return fn.apply(this, a); } catch { return undefined; } };
+const root = () => (typeof document !== 'undefined' ? document.documentElement : null);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 // ---------- price flash ----------
 // Only when the value really changed: same price, no flash.
-export function flash(el, next, prev) {
+// At most one flash a second per price, and at most FLASH_MAX prices flashing within a second.
+export const FLASH_GAP = 1000, FLASH_MAX = 6;
+let flashWin = 0, flashCount = 0;
+export const flash = safe(function flash(el, next, prev, t = Date.now()) {
   if (!el || calm()) return false;
   const a = +next, b = +prev;
   if (!isFinite(a) || !isFinite(b) || !b || a === b) return false;
+  if (el._fxLast && t - el._fxLast < FLASH_GAP) return false;
+  if (t - flashWin >= 1000) { flashWin = t; flashCount = 0; }
+  if (flashCount >= FLASH_MAX) return false;
+  flashCount++; el._fxLast = t;
   el.classList.remove('flash-up', 'flash-dn'); void el.offsetWidth; // restart the animation
   el.classList.add(a > b ? 'flash-up' : 'flash-dn');
   clearTimeout(el._fxFlash); el._fxFlash = setTimeout(() => el.classList.remove('flash-up', 'flash-dn'), 650);
   return true;
-}
+});
 
 // ---------- count-up ----------
 // The first number in a formatted text ("$1,234.56", "+$12.30 (1.2%)"): its value, decimals and place.
@@ -32,7 +48,7 @@ export function numberIn(text) {
 }
 const fmtLike = (v, n) => Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: n.decimals, maximumFractionDigits: n.decimals, useGrouping: n.commas || Math.abs(v) >= 1000 });
 // Sets el's text to `text`, counting the number in it up or down from the old one (max 450 ms).
-export function countTo(el, text, ms = 450) {
+export const countTo = safe(function countTo(el, text, ms = 450) {
   if (!el || el.textContent === text) return;
   const from = numberIn(el.textContent), to = numberIn(text);
   cancelAnimationFrame(el._fxCount);
@@ -46,11 +62,11 @@ export function countTo(el, text, ms = 450) {
     if (p < 1) el._fxCount = requestAnimationFrame(step);
   };
   el._fxCount = requestAnimationFrame(step);
-}
+});
 
 // ---------- toasts ----------
 const ICON = { fill: '✓', reject: '!', alert: '🔔', info: 'i' };
-export function toast({ kind = 'info', title, body = '', href = '', ms = 4000 } = {}) {
+export const toast = safe(function toast({ kind = 'info', title, body = '', href = '', ms = 4000 } = {}) {
   if (typeof document === 'undefined' || !title) return null;
   let box = document.getElementById('fxToasts');
   if (!box) { box = Object.assign(document.createElement('div'), { id: 'fxToasts', className: 'fx-toasts' }); box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.append(box); }
@@ -67,10 +83,10 @@ export function toast({ kind = 'info', title, body = '', href = '', ms = 4000 } 
   t.addEventListener('mouseenter', () => clearTimeout(timer)); t.addEventListener('mouseleave', arm); // reading it keeps it open
   arm();
   return t;
-}
+});
 // After an order is sent: filled, waiting or rejected (the result of POST /orders and friends).
 const FINAL_BAD = /reject|cancel|expired|fail/i;
-export function orderToast(res, body = {}, err = null) {
+export const orderToast = safe(function orderToast(res, body = {}, err = null) {
   const sym = String(body.symbol || res?.symbol || '').toUpperCase(), side = String(body.side || res?.side || '').toLowerCase();
   const what = `${side === 'sell' ? 'Sell' : 'Buy'} ${body.qty ? `${+body.qty} ` : body.notional ? `$${(+body.notional).toLocaleString('en-US', { maximumFractionDigits: 2 })} of ` : ''}${sym}`.trim();
   if (err) { if (!/not sent/i.test(err.message || '')) toast({ kind: 'reject', title: 'Order rejected', body: `${what}: ${err.message || 'the brokerage refused it'}`, href: '#/orders' }); return; }
@@ -79,7 +95,7 @@ export function orderToast(res, body = {}, err = null) {
   if (/^filled$/i.test(st)) toast({ kind: 'fill', title: 'Order filled', body: `${what}${px > 0 ? ` at $${px.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 4 })}` : ''}`, href: '#/orders' });
   else if (FINAL_BAD.test(st)) toast({ kind: 'reject', title: 'Order rejected', body: `${what}: ${st}`, href: '#/orders' });
   else toast({ kind: 'info', title: 'Order sent', body: `${what}: ${st.replace(/_/g, ' ') || 'waiting'}`, href: '#/orders' });
-}
+});
 
 // ---------- price alerts ----------
 // Watches the user's price alerts; when one fires: a toast, and its watchlist row on screen is
@@ -96,26 +112,26 @@ export function watchAlerts(api, { every = 30000, enabled = () => true } = {}) {
   tick(); const t = setInterval(tick, every);
   return () => { stopped = true; clearInterval(t); };
 }
-export function alertFired(a) {
+export const alertFired = safe(function alertFired(a) {
   toast({ kind: 'alert', title: `Alert: ${a.symbol}`, body: `${a.op === 'below' ? 'Fell to' : 'Rose to'} ${a.price}`, href: `#/trade?symbol=${encodeURIComponent(a.symbol)}` });
   outlineRows(a.symbol);
-}
-export function outlineRows(symbol, root = document) {
+});
+export const outlineRows = safe(function outlineRows(symbol, root = document) {
   for (const r of root.querySelectorAll(`[data-s="${CSS.escape(String(symbol))}"]`)) {
     r.classList.remove('fx-alert'); void r.offsetWidth; r.classList.add('fx-alert');
     setTimeout(() => r.classList.remove('fx-alert'), 2600);
   }
-}
+});
 
 // ---------- beam ----------
 // The order ticket glows while it has the focus (CSS :focus-within) and while a valid order is ready.
-export function wireTicket(form, ready) {
+export const wireTicket = safe(function wireTicket(form, ready) {
   if (!form) return;
   form.classList.add('fx-beam', 'fx-focus');
   const upd = () => form.classList.toggle('fx-on', !!ready(form));
   form.addEventListener('input', upd); form.addEventListener('change', upd); form.addEventListener('click', () => setTimeout(upd, 0));
   upd();
-}
+});
 // A filled-in order: a symbol and an amount (shares or dollars) above zero, every field valid.
 export const orderReady = form => {
   const f = form.tagName === 'FORM' ? form : form.querySelector('form'); if (!f) return false;
@@ -123,7 +139,23 @@ export const orderReady = form => {
   return (qty > 0 || usd > 0) && [...f.querySelectorAll('input,select')].every(i => i.checkValidity());
 };
 // The "Place order" button in a review dialog: the big always-on beam.
-export const placeButton = b => { if (b) b.classList.add('fx-beam', 'fx-big', 'fx-on'); return b; };
+export const placeButton = b => { try { b?.classList.add('fx-beam', 'fx-big', 'fx-on'); } catch {} return b; };
+
+// ---------- calm while trading, still while scrolling, light on small devices ----------
+// quiet(true) while an order request is in flight (counted, so overlapping orders work).
+let quietN = 0;
+export const quiet = safe(on => { quietN = Math.max(0, quietN + (on ? 1 : -1)); root()?.classList.toggle('fx-quiet', quietN > 0); return quietN > 0; });
+// Touch screens, few cores, little memory or Data Saver: the light version of the effects.
+export const liteDevice = (nav = typeof navigator !== 'undefined' ? navigator : {}, mm = typeof matchMedia === 'function' ? matchMedia : null) =>
+  !!(mm?.('(pointer: coarse)').matches || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 2) || (nav.deviceMemory && nav.deviceMemory <= 2) || nav.connection?.saveData);
+export const initFx = safe(() => {
+  const r = root(); if (!r || r.dataset.fx) return; r.dataset.fx = '1';
+  if (liteDevice()) r.classList.add('fx-lite');
+  let t;
+  const moving = () => { if (!r.classList.contains('fx-scrolling')) r.classList.add('fx-scrolling'); clearTimeout(t); t = setTimeout(() => r.classList.remove('fx-scrolling'), 180); };
+  for (const ev of ['scroll', 'wheel', 'touchmove']) addEventListener(ev, moving, { passive: true, capture: true });
+});
+if (typeof document !== 'undefined' && typeof addEventListener === 'function') initFx();
 
 // ---------- sparkline ----------
 export function sparkline(values, { w = 84, h = 26, label = 'Recent trend' } = {}) {
@@ -137,12 +169,12 @@ export function sparkline(values, { w = 84, h = 26, label = 'Recent trend' } = {
 
 // ---------- live dot ----------
 export const liveDot = (label = 'Live') => `<span class="fx-live" data-state="wait"><i aria-hidden="true"></i><span class="fx-ll">${esc(label)}</span></span>`;
-export function setLive(el, on, label) {
+export const setLive = safe(function setLive(el, on, label) {
   if (!el) return;
   el.dataset.state = on ? 'on' : 'off';
   const l = el.querySelector('.fx-ll'); if (l && label) l.textContent = label;
   el.title = on ? 'Live data connected' : 'Live data disconnected: prices may be delayed';
-}
+});
 
 // ---------- ticker tape ----------
 // What the tape shows on the Trade screen: the main index funds and the most traded large companies.
