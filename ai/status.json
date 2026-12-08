@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-07 23:44",
-      "lastSha": "b954d2b",
-      "next": "Claim TRUST-02 (passkeys): add WebAuthn sign-in behind an Admin switch that is off by default",
+      "updated": "2026-12-08 04:04",
+      "lastSha": "pending",
+      "next": "Claim TRUST-02 (passkeys) behind an Admin switch, off by default",
       "reset": null
     },
     {
@@ -35,15 +35,6 @@
     "active": [],
     "paused": [],
     "ready": [
-      {
-        "id": "RES-06",
-        "state": "ready",
-        "priority": 3,
-        "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-07 22:55",
-        "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
-      },
       {
         "id": "RES-07",
         "state": "ready",
@@ -374,6 +365,15 @@
       }
     ],
     "done": [
+      {
+        "id": "RES-06",
+        "state": "done",
+        "priority": 3,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 04:04",
+        "task": "Confirm the six asset profiles marked needsReview in src/market/asset-profiles.js (ANT, SPCX, AIPO, LLYVA, IDGT, DTCR; docs/ASSET_PROFILES_FEATURE.md): the issuer or company, a 2-3 sentence plain overview, 3-5 holdings or products, with a dated source each. Done when the note docs/research/asset-profiles-check.md has all six, for Claude or Codex to update the data file."
+      },
       {
         "id": "AITOOLS-06",
         "state": "done",
@@ -970,6 +970,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 04:04 UTC",
+      "assistant": "Claude",
+      "task": "RES-06",
+      "state": "done",
+      "last_sha": "pending",
+      "changed": "src/market/asset-profiles.js (six profiles confirmed), docs/research/asset-profiles-check.md (new, dated sources), docs/ASSET_PROFILES_FEATURE.md, test/asset-profiles.test.js (guard)",
+      "checks": "npm test, clean-check",
+      "blockers": "none",
+      "next_action": "Claim TRUST-02 (passkeys) behind an Admin switch, off by default"
+    },
+    {
       "at": "2026-12-07 23:44 UTC",
       "assistant": "Claude",
       "task": "AITOOLS-06",
@@ -1067,17 +1078,6 @@
       "checks": "npm test pass; clean-check pass; browser 390/1280 all five presets, no console errors; gate app/scanner PASS after re-baseline",
       "blockers": "none",
       "next_action": "Next ready row by priority (FUND-01)"
-    },
-    {
-      "at": "2026-12-07 16:57 UTC",
-      "assistant": "Claude",
-      "task": "AIP-01",
-      "state": "done",
-      "last_sha": "c4cb15a",
-      "changed": "public/aihonest.js: not-advice line, record strip that counts losses, method note, first on #/newspicks and #/aifunds; newspicks METHOD; aifunds NOT_ADVICE, METHOD, fundRecord per portfolio",
-      "checks": "npm test 816 pass; clean-check pass; browser 390/1280 both pages, no console errors",
-      "blockers": "none",
-      "next_action": "SCAN-02: one-tap scanner presets (unusual volume, breakout, momentum, penny stocks with liquidity and risk notes)"
     }
   ]
 }

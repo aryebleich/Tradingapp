@@ -32,6 +32,15 @@ test('each profile has the required fields in the documented shape', () => {
   }
 });
 
+test('no profile carries another one\'s text: overviews are unique, and a company\'s names the company; none is left unchecked', () => {
+  const seen = new Map();
+  for (const p of Object.values(PROFILES)) {
+    assert.ok(!seen.has(p.overview), `${p.ticker} repeats ${seen.get(p.overview)}`); seen.set(p.overview, p.ticker);
+    if (p.assetType === 'Equity') { const w = p.name.replace(/^The /, '').split(/[ ,.]/)[0]; assert.ok(p.overview.includes(w) || p.overview.includes(p.ticker), `${p.ticker}: the overview names ${w}`); }
+  }
+  for (const t of ['ANT', 'SPCX', 'AIPO', 'LLYVA', 'IDGT', 'DTCR']) assert.ok(!PROFILES[t].needsReview && !/to be confirmed/i.test(PROFILES[t].name), t + ' confirmed (RES-06)');
+});
+
 test('leveraged funds carry the decay-risk badge; nothing else does', () => {
   for (const t of ['TQQQ', 'SOXL']) { assert.equal(PROFILES[t].assetType, 'Leveraged ETF'); assert.match(PROFILES[t].riskBadge, /3x Daily Leveraged - Decay Risk/); }
   for (const p of Object.values(PROFILES)) if (p.assetType !== 'Leveraged ETF') assert.equal(p.riskBadge, null, p.ticker);

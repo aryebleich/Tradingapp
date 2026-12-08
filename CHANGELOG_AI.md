@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · RES-06: asset profiles confirmed (taken over from the Codex loop)
+
+- The six profiles marked "still being checked" are confirmed and filled in from filings and issuer and holdings pages (docs/research/asset-profiles-check.md, with dated sources): ANT is Anthropic (Nasdaq, November 2026), SPCX is SpaceX (Nasdaq, June 2026; the old SPAC fund is now SPCK), AIPO is the Defiance AI & Power Infrastructure ETF, LLYVA is Liberty Live Holdings (split off December 2025, about 30% of Live Nation), and IDGT and DTCR now name their largest holdings. No profile is flagged now; docs/ASSET_PROFILES_FEATURE.md is updated.
+- Tests: test/asset-profiles.test.js gains a guard: overviews are unique, a company's overview names it, and the six stay confirmed.
+- Rollback: revert the commit; the drawer then shows "still being checked" for the six again.
+
 ## 2026-12-07 · Claude · AITOOLS-06: Watch in plain words
 
 - public/watchwords.js: reads a sentence such as "tell me if NVDA closes under its 50-day average" into a price alert or a scanner rule: a price above or below, crossing or closing under or over an N-day average, RSI over or under a level, a new 52-week high or low, or a day's move of N%. It says what it understood before anything is saved, and names the phrasings it can read when it can't.

@@ -153,8 +153,6 @@ Open a **slide-over drawer** (preferred on desktop) or a clean **modal** (mobile
 
 ### For the owner to confirm
 
-These seed tickers could not be confirmed when written and show "still being checked" in the drawer (`needsReview: true`):
-- **ANT**, **SPCX**, **AIPO**: the issuer or company was not confirmed, so the profile says to check the name on the trade ticket.
-- **LLYVA** (Liberty Live, Series A), **IDGT** (iShares U.S. Digital Infrastructure and Real Estate ETF), **DTCR** (Global X Data Center & Digital Infrastructure ETF): written, but not checked against the issuer's own page.
+All six seed tickers that were marked `needsReview` were confirmed on 2026-12-08 (RES-06, sources in docs/research/asset-profiles-check.md): ANT is Anthropic, SPCX is SpaceX (the old SPAC fund moved to SPCK), AIPO is the Defiance AI & Power Infrastructure ETF, and LLYVA, IDGT and DTCR were checked against filings and holdings pages. None is flagged now.
 
-Correct an entry and remove its `needsReview` flag in the data file.
+If a new entry can't be confirmed, add `needsReview: true` (the drawer then says it is still being checked), and remove the flag once it is checked.
