@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-08 04:57",
-      "lastSha": "2f391bb",
-      "next": "Claude: confirm the e2e workflow is green on 762cb96 or later; then FEAT-01 (dividend scanner)",
+      "task": "RES-07",
+      "state": "active",
+      "updated": "2026-12-08 13:40",
+      "lastSha": null,
+      "next": "Working on RES-07 in Claude Code.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "RES-07",
-        "state": "ready",
+        "state": "active",
         "priority": 5,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-08 08:14",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 13:40",
         "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "RES-04",
         "state": "ready",
