@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "RES-07",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-08 08:14",
-      "lastSha": "9c02f27",
-      "next": "Working on RES-07 in GitHub Actions (run 48017654486).",
+      "lastSha": "5941da0",
+      "next": "Claude or Grok: take RES-07 from ai/task-res-07",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "RES-07",
-        "state": "active",
-        "priority": 5,
-        "suggested": "Grok",
-        "claimedBy": "Codex",
-        "updated": "2026-12-08 08:14",
-        "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "RES-07",
+        "state": "ready",
+        "priority": 5,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": "2026-12-08 08:14",
+        "task": "Update docs/research/tech-trends.md with the newest trading-app technology (AI agents, 24/5 and weekend trading, tokenized assets, new order types, security incidents), each with a dated source, and say which two ideas Brightolio should build next. Done when the note is updated and the two ideas are written as ready rows in the hand-off."
+      },
       {
         "id": "RES-04",
         "state": "ready",
@@ -975,6 +974,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 08:14 UTC",
+      "assistant": "Codex",
+      "task": "RES-07",
+      "state": "ready",
+      "last_sha": "5941da0",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take RES-07 from ai/task-res-07"
+    },
+    {
       "at": "2026-12-08 04:57 UTC",
       "assistant": "Claude",
       "task": "MEAS-01",
@@ -1072,17 +1082,6 @@
       "checks": "npm test pass; clean-check pass; browser 390/1280 with a paper position (Look then OK after limit change), no console errors; gate app/riskview PASS",
       "blockers": "none",
       "next_action": "AITOOLS-04: why it matched (A-04), rank 4 on docs/research/ai-tools.md"
-    },
-    {
-      "at": "2026-12-07 17:30 UTC",
-      "assistant": "Claude",
-      "task": "AITOOLS-02",
-      "state": "done",
-      "last_sha": "0373a1b",
-      "changed": "src/wealth/coach.js + GET /api/insights/coach + #/insights Coach tab (A-12 done)",
-      "checks": "npm test pass; clean-check pass; browser 390/1280 after 4 paper round trips, no console errors; gate app/insights PASS",
-      "blockers": "none",
-      "next_action": "AITOOLS-03: risk alerts in words (A-08), rank 3 on docs/research/ai-tools.md"
     }
   ]
 }
