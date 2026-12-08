@@ -198,6 +198,7 @@ async function tokenized(view) {
   <section id="tkKinds"><h2 class="tk-h">The main kinds</h2>
     <div class="tk-kinds">${TOKEN_EXAMPLES.map(([a, b, c], i) => `<div class="card tk-kind"><span class="tk-num">${i + 1}</span><h3>${a}</h3><p>${b}</p><div class="tk-who"><b>Who can buy</b><span>${c}</span></div></div>`).join('')}</div>
     <p class="mu small-print">What is offered changes often and depends on where you live. Brightolio does not sell tokens.</p>
+    <p class="mu small-print" id="tkUS"><b>In the US (2026):</b> the SEC approved a Nasdaq rule in March 2026 that lets tokenized versions of large US stocks (the Russell 1000), major index ETFs and Treasuries trade on the same order book as the regular shares, with the same ticker. That is the first kind above: the security itself, with the usual rights. Nasdaq gives its members 30 days' notice before a security starts trading in token form.</p>
   </section>
 
   <section class="tk-two" id="tkRisks">
