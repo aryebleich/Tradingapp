@@ -1138,6 +1138,10 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS ix_live_pair_log_user ON live_pair_log (user_id)',
   'CREATE INDEX IF NOT EXISTS ix_job_runs_at ON job_runs (at)',
   'CREATE INDEX IF NOT EXISTS ix_sessions_expires_at ON sessions (expires_at)',
+  // MEAS-01: every change of a member's plan (src/admin/measures.js), for churn and conversion in Admin.
+  'CREATE TABLE IF NOT EXISTS plan_changes (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, from_plan TEXT NOT NULL, to_plan TEXT NOT NULL, source TEXT NOT NULL, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_plan_changes_at ON plan_changes (at)',
+  'CREATE INDEX IF NOT EXISTS ix_plan_changes_user ON plan_changes (user_id)',
   // AI-01: calls, tokens and estimated spend per AI provider and day (src/ai/usage.js).
   'CREATE TABLE IF NOT EXISTS ai_provider_usage (provider TEXT NOT NULL, day TEXT NOT NULL, calls INTEGER NOT NULL DEFAULT 0, input_tokens INTEGER NOT NULL DEFAULT 0, output_tokens INTEGER NOT NULL DEFAULT 0, cost REAL NOT NULL DEFAULT 0, blocked INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (provider, day))',
   'CREATE INDEX IF NOT EXISTS ix_scheduled_orders_active_next_run ON scheduled_orders (active, next_run)',

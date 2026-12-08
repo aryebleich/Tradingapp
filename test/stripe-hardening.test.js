@@ -310,3 +310,13 @@ test('errors: every response has a request id; a Stripe failure reaches the cust
   assert.ok(lines.some(l => l.includes('request_failed') && l.includes('req_test_123') && l.includes('"rid"')), lines.join('\n'));
   process.env.STRIPE_PRICE_PRO = 'price_pro_m';
 });
+
+test('MEAS-01: a paid plan change is kept in the plan history (churn in Admin); an unchanged plan writes nothing', async () => {
+  const a = await mkUser('h-meas@example.com', 'cus_meas', 'pro', 'active');
+  const sub = { id: 'sub_meas', customer: 'cus_meas', status: 'active', metadata: { plan: 'pro' } };
+  assert.equal((await hook(ev('customer.subscription.updated', sub))).status, 200);
+  assert.equal((await all('SELECT * FROM plan_changes WHERE user_id = ?', a)).length, 0, 'still pro: no row');
+  assert.equal((await hook(ev('customer.subscription.deleted', { ...sub, status: 'canceled' }))).status, 200);
+  const rows = await all('SELECT from_plan, to_plan, source FROM plan_changes WHERE user_id = ?', a);
+  assert.deepEqual(rows.map(r => ({ ...r })), [{ from_plan: 'pro', to_plan: 'free', source: 'stripe' }]);
+});

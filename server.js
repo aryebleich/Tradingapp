@@ -486,8 +486,9 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       const plan = Object.hasOwn(PLANS, o.metadata.plan) ? o.metadata.plan : 'free';
       // A trial checkout charges $0 now; the first real charge arrives later as invoice.paid.
       const trialing = !(o.amount_total > 0);
-      await run('UPDATE users SET plan = ?, plan_status = ?, plan_interval = ?, stripe_customer = ?, plan_renews = ?, trial_used = 1 WHERE id = ?',
-        plan, trialing ? 'trialing' : 'active', o.metadata.interval === 'year' ? 'year' : 'month', o.customer, now() + (trialing ? TRIAL_DAYS : 31) * 86400e3, +o.client_reference_id);
+      const M = await import('./src/admin/measures.js'); // plan history for churn and conversion (MEAS-01)
+      await M.trackPlans('id = ?', [+o.client_reference_id], () => run('UPDATE users SET plan = ?, plan_status = ?, plan_interval = ?, stripe_customer = ?, plan_renews = ?, trial_used = 1 WHERE id = ?',
+        plan, trialing ? 'trialing' : 'active', o.metadata.interval === 'year' ? 'year' : 'month', o.customer, now() + (trialing ? TRIAL_DAYS : 31) * 86400e3, +o.client_reference_id));
       if (!trialing) await run('INSERT OR IGNORE INTO ledger (user_id, kind, amount, status, ref, memo, at) VALUES (?,?,?,?,?,?,?)', +o.client_reference_id, 'subscription', o.amount_total / 100, 'paid', o.invoice || o.id, `${PLANS[plan].name} plan`, now());
     } else if (ev.type === 'invoice.paid' && o.amount_paid > 0) {
       const u = await one('SELECT * FROM users WHERE stripe_customer = ?', o.customer);
@@ -504,8 +505,9 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       const plan = byPrice?.plan || (Object.hasOwn(PLANS, o.metadata?.plan) ? o.metadata.plan : null);
       const ended = ['canceled', 'unpaid', 'incomplete_expired'].includes(o.status);
       // Newer Stripe API versions (a webhook made by hand in the dashboard) keep the period end on the item.
-      await run('UPDATE users SET plan_status = ?, plan = CASE WHEN ? THEN \'free\' ELSE COALESCE(?, plan) END, plan_interval = COALESCE(?, plan_interval), plan_renews = ? WHERE stripe_customer = ?',
-        o.status, ended ? 1 : 0, plan, byPrice?.interval || null, (o.current_period_end ?? o.items?.data?.[0]?.current_period_end) ? (o.current_period_end ?? o.items.data[0].current_period_end) * 1000 : null, o.customer);
+      const M = await import('./src/admin/measures.js');
+      await M.trackPlans('stripe_customer = ?', [o.customer], () => run('UPDATE users SET plan_status = ?, plan = CASE WHEN ? THEN \'free\' ELSE COALESCE(?, plan) END, plan_interval = COALESCE(?, plan_interval), plan_renews = ? WHERE stripe_customer = ?',
+        o.status, ended ? 1 : 0, plan, byPrice?.interval || null, (o.current_period_end ?? o.items?.data?.[0]?.current_period_end) ? (o.current_period_end ?? o.items.data[0].current_period_end) * 1000 : null, o.customer));
     } else if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'credits') {
       // A credit pack: added once per checkout session, only when the payment went through.
       if (o.payment_status === 'paid') await CR.grant(+o.client_reference_id, +o.metadata.credits, 'purchase', `${(+o.metadata.credits).toLocaleString('en-US')} credits pack`, `stripe:${o.id}`);
@@ -533,7 +535,8 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       await run("UPDATE ledger SET status = 'failed', memo = 'The bank transfer failed' WHERE id = ?", +o.metadata.ledger_id);
       await run("UPDATE ledger SET status = 'failed' WHERE kind = 'deposit_fee' AND ref = ?", `fee:${+o.metadata.ledger_id}`);
     } else if (ev.type === 'customer.subscription.deleted') {
-      await run("UPDATE users SET plan = 'free', plan_status = 'canceled', plan_renews = NULL WHERE stripe_customer = ?", o.customer);
+      const M = await import('./src/admin/measures.js');
+      await M.trackPlans('stripe_customer = ?', [o.customer], () => run("UPDATE users SET plan = 'free', plan_status = 'canceled', plan_renews = NULL WHERE stripe_customer = ?", o.customer));
     } else if (SE.EXTRA_EVENTS.has(ev.type)) {
       // payment_intent.*, charge.refunded, charge.dispute.created, invoice.payment_failed, checkout.session.expired
       await SE.handleExtra(ev, stripeDeps);
@@ -1683,6 +1686,12 @@ api.post('/admin/test-email', U, auth.requireAdmin, wrap(async (req, res) => {
   await siteSet('emailError', null);
   res.json({ ok: true, to: req.user.email });
 }));
+// Admin → Analytics → Business (MEAS-01, src/admin/measures.js): conversion, AI-credit attach, churn and
+// support messages about surprise charges, from the app's own tables.
+api.get('/admin/measures', U, auth.requireAdmin, wrap(async (req, res) => {
+  const days = [7, 30, 90, 365].includes(+req.query.days) ? +req.query.days : 30;
+  res.json(await (await import('./src/admin/measures.js')).measures(days));
+}));
 // Change a user's plan (e.g. a free Pro account for a friend) or admin role.
 api.post('/admin/users/:id', U, auth.requireAdmin, wrap(async (req, res) => {
   const u = await one('SELECT id, email, role FROM users WHERE id = ?', +req.params.id);
@@ -1690,7 +1699,8 @@ api.post('/admin/users/:id', U, auth.requireAdmin, wrap(async (req, res) => {
   const { plan, role } = req.body || {};
   if (plan !== undefined) {
     if (!Object.keys(PLANS).includes(plan)) throw new Error('Unknown plan');
-    await run("UPDATE users SET plan = ?, plan_status = CASE WHEN ? = 'free' THEN NULL ELSE 'active' END WHERE id = ?", plan, plan, u.id);
+    const M = await import('./src/admin/measures.js'); // recorded as 'admin': left out of churn (MEAS-01)
+    await M.trackPlans('id = ?', [u.id], () => run("UPDATE users SET plan = ?, plan_status = CASE WHEN ? = 'free' THEN NULL ELSE 'active' END WHERE id = ?", plan, plan, u.id), 'admin');
   }
   if (role !== undefined) {
     if (!['user', 'admin'].includes(role)) throw new Error('Unknown role');

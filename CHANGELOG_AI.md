@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · MEAS-01: the growth plan's four numbers in Admin
+
+- Admin → Analytics → Business (public/pages/analytics-admin.js; GET /api/admin/measures; src/admin/measures.js), for 7, 30, 90 or 365 days:
+  - free to paid: members who signed up in the period and pay now (or are in a paid trial);
+  - AI-credit attach rate: paying members who bought a credit pack;
+  - churn: paid changes back to free, out of those paying at the start;
+  - surprise-charge messages: support messages that mention an unexpected charge, per 100 paying members.
+- Plan changes were not kept before, so a new table plan_changes records every change from now on (the Stripe checkout, subscription update and delete handlers, and Admin → Users). Plans the owner grants in Admin are recorded but left out of churn.
+- Tests: test/measures.test.js (the math, the message matcher, the database reads, admin only) and a webhook case in test/stripe-hardening.test.js. Browser check at 390 and 1280.
+- Rollback: revert the commit (the table stays, unused).
+
 ## 2026-12-08 · Claude · AI-01: AI usage and caps in Admin
 
 - src/ai/usage.js (new) and the table ai_provider_usage: every AI call is counted per provider and day (calls, input and output tokens, estimated spend from a rate per million tokens). Claude Opus 5.5 defaults to $4 in and $20 out; OpenAI and xAI get a high placeholder until the owner enters their real rate.

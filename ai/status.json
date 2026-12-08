@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-08 04:44",
-      "lastSha": "a82d0fd",
-      "next": "Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner)",
+      "task": "MEAS-01",
+      "state": "active",
+      "updated": "2026-12-08 04:49",
+      "lastSha": null,
+      "next": "Working on MEAS-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "MEAS-01",
+        "state": "active",
+        "priority": 9,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 04:49",
+        "task": "Measurement in Admin (docs/research/growth-plan.md): free-to-Pro conversion, the AI-credit attach rate, churn, and support tickets about surprise charges. Done when Admin shows the four numbers from the database, with tests on the math."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -97,15 +107,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "MEAS-01",
-        "state": "ready",
-        "priority": 9,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Measurement in Admin (docs/research/growth-plan.md): free-to-Pro conversion, the AI-credit attach rate, churn, and support tickets about surprise charges. Done when Admin shows the four numbers from the database, with tests on the math."
       },
       {
         "id": "FUND-01",

@@ -1,7 +1,7 @@
 // Admin → Analytics: overview, website, sections of the app, phone line, texts, profit and loss,
 // and (its own tab) system health.
 let H;
-export const ANALYTICS_TABS = [['overview', 'Overview'], ['web', 'Website & traffic'], ['sections', 'Section usage'], ['voice', 'Phone line'], ['sms', 'Text messages'], ['pnl', 'P&L'], ['health', 'System health']];
+export const ANALYTICS_TABS = [['overview', 'Overview'], ['web', 'Website & traffic'], ['sections', 'Section usage'], ['voice', 'Phone line'], ['sms', 'Text messages'], ['pnl', 'P&L'], ['business', 'Business'], ['health', 'System health']];
 export const analyticsNav = (tab, days = 30) => `<div class="chips antabs">${ANALYTICS_TABS.map(([k, n]) => `<a href="${k === 'health' ? '#/admin-system' : `#/admin-analytics?tab=${k}&days=${days}`}"><button type="button" class="${k === tab ? 'on' : ''}">${n}</button></a>`).join('')}</div>`;
 export function registerAnalyticsAdmin(routes, helpers) { H = helpers; routes['admin-analytics'] = page; }
 
@@ -21,6 +21,7 @@ async function page(view, q) {
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-analytics')}<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Analytics</h2>
     <label class="inline">Period <select id="andays">${[7, 30, 90, 365].map(d => `<option value="${d}" ${d === days ? 'selected' : ''}>Last ${d} days</option>`).join('')}</select></label></div>${analyticsNav(tab, days)}<div id="ano"><p class="mu card">Loading…</p></div>`;
   H.$('#andays', view).onchange = e => (location.hash = `#/admin-analytics?tab=${tab}&days=${e.target.value}`);
+  if (tab === 'business') { await business(H.$('#ano', view), days); return; }
   let d; try { d = await H.api('/a/admin?days=' + days); } catch (x) { H.$('#ano', view).innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
   const o = H.$('#ano', view), O = d.overview;
   if (tab === 'overview') {
@@ -46,4 +47,17 @@ async function page(view, q) {
       ${d.pnl.ledger.length ? `<table class="slim"><tr><th>Kind</th><th>Status</th><th class="num">Count</th><th class="num">Total</th></tr>${d.pnl.ledger.map(r => `<tr><td>${H.esc(r.kind.replace(/_/g, ' '))}</td><td>${H.esc(r.status)}</td><td class="num">${n0(r.n)}</td><td class="num">${H.money(r.total)}</td></tr>`).join('')}</table>` : '<p class="mu">No payments in this period.</p>'}</div>
       <div class="card"><h3>Users' accounts</h3><div class="stats">${uc('Real-money accounts', U.live)}${uc('Practice accounts', U.paper)}</div><p class="mu small-print">All accounts added up, from the daily snapshots: the first day of the period against the latest. Deposits and withdrawals count as changes too.</p></div>`;
   }
+}
+
+// Business (MEAS-01, src/admin/measures.js): the four numbers of the growth plan, each with what it counts.
+async function business(o, days) {
+  let m; try { m = await H.api('/admin/measures?days=' + days); } catch (x) { o.innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
+  const pc = v => (v == null ? '-' : v + '%'), C = m.conversion, A = m.attach, X = m.churn, S = m.surprise;
+  o.innerHTML = `<div class="card"><div class="stats">
+      ${st('Free to paid', pc(C.pct), `${n0(C.converted)} of ${n0(C.signups)} who signed up in ${days} days pay now (or are in a paid trial)`)}
+      ${st('AI credit attach rate', pc(A.pct), `${n0(A.bought)} of ${n0(A.paying)} paying members bought AI credits (${n0(A.anyBought)} members in all)`)}
+      ${st('Churn', pc(X.pct), `${n0(X.cancelled)} of about ${n0(X.start)} paying at the start went back to free`)}
+      ${st('Surprise-charge messages', S.per100 == null ? '-' : S.per100 + ' per 100', `${n0(S.tickets)} of ${n0(S.messages)} support messages mention an unexpected charge`)}
+    </div>
+    <p class="mu small-print">From this server's own tables for the last ${days} days. Churn counts only paid changes (Stripe), not plans you grant in Admin. Plan changes are recorded from ${H.esc(m.recordedSince)}${m.planHistoryFrom ? ` (first one ${H.esc(new Date(m.planHistoryFrom).toLocaleDateString())})` : ', none yet'}, so churn before that is unknown. The surprise-charge count matches words like "charged", "refund" or "didn't expect": a signal to read those messages in Admin → Support, not a verdict.</p></div>`;
 }
