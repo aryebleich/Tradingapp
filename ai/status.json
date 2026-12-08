@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MEAS-01",
-      "state": "active",
-      "updated": "2026-12-08 04:49",
-      "lastSha": null,
-      "next": "Working on MEAS-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-08 04:57",
+      "lastSha": "2f391bb",
+      "next": "Claude: confirm the e2e workflow is green on 762cb96 or later; then FEAT-01 (dividend scanner)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MEAS-01",
-        "state": "active",
-        "priority": 9,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-08 04:49",
-        "task": "Measurement in Admin (docs/research/growth-plan.md): free-to-Pro conversion, the AI-credit attach rate, churn, and support tickets about surprise charges. Done when Admin shows the four numbers from the database, with tests on the math."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -348,6 +338,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MEAS-01",
+        "state": "done",
+        "priority": 9,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-08 04:57",
+        "task": "Measurement in Admin (docs/research/growth-plan.md): free-to-Pro conversion, the AI-credit attach rate, churn, and support tickets about surprise charges. Done when Admin shows the four numbers from the database, with tests on the math."
+      },
       {
         "id": "AI-01",
         "state": "done",
@@ -975,6 +974,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-08 04:57 UTC",
+      "assistant": "Claude",
+      "task": "MEAS-01",
+      "state": "done",
+      "last_sha": "2f391bb",
+      "changed": "src/admin/measures.js (new), plan_changes table, server.js (plan history in the Stripe and admin plan handlers; GET /api/admin/measures), public/pages/analytics-admin.js (Business tab), tests",
+      "checks": "npm test (full), clean-check, browser check 390/1280; e2e workflow for the 762cb96 fix still running at hand-off",
+      "blockers": "none",
+      "next_action": "Claude: confirm the e2e workflow is green on 762cb96 or later; then FEAT-01 (dividend scanner)"
+    },
+    {
       "at": "2026-12-08 04:44 UTC",
       "assistant": "Claude",
       "task": "AI-01",
@@ -1072,17 +1082,6 @@
       "checks": "npm test pass; clean-check pass; browser 390/1280 after 4 paper round trips, no console errors; gate app/insights PASS",
       "blockers": "none",
       "next_action": "AITOOLS-03: risk alerts in words (A-08), rank 3 on docs/research/ai-tools.md"
-    },
-    {
-      "at": "2026-12-07 17:22 UTC",
-      "assistant": "Claude",
-      "task": "AITOOLS-01",
-      "state": "done",
-      "last_sha": "b1a33b5",
-      "changed": "docs/research/ai-tools.md ranked shortlist; src/market/askscreen.js + POST /api/plain-research/ask + #/research Ask in plain words (A-15 done)",
-      "checks": "npm test pass; clean-check pass; browser 390/1280 form filled, no console errors; gate app/research PASS",
-      "blockers": "none",
-      "next_action": "AITOOLS-02: journal coach (A-12), rank 2 on docs/research/ai-tools.md"
     }
   ]
 }
