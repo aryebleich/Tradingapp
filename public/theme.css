@@ -1547,6 +1547,13 @@ button.toppnl:focus-visible { outline: 2px solid var(--ac); outline-offset: 2px;
 .tlogo-btn { margin-block: -3px; }
 fieldset.tokscopes { border: 0; padding: 0; margin: 8px 0; min-width: 0; }
 fieldset.tokscopes legend { margin-bottom: 4px; font-weight: 600; white-space: normal; }
+/* TREND-03: the stop-all-agents bar and each agent's allowance. */
+.agstop { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.agstop h2 { margin: 0; } .agstop p { margin: 4px 0 0; }
+.agstop.stopped { border-color: color-mix(in srgb, var(--rd) 45%, var(--bd)); background: color-mix(in srgb, var(--rd) 8%, var(--card)); }
+.agallow { text-align: start; }
+.agallow summary { cursor: pointer; color: var(--mu); max-width: 260px; }
+.agallow form { margin-top: 8px; min-width: 220px; }
 .tksession { margin: 8px 0 4px; }
 .tksession .small-print { margin: 4px 0 0; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

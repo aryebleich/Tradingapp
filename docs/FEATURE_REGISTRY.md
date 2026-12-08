@@ -413,7 +413,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | D-09 | Custom financial applications | partial | API keys with scopes, src/ai/mcp.js | OAuth apps for third parties | Developer Cloud | Ultimate | — | 2/4 |
 | D-10 | Third-party plugin framework | missing | — | Sandboxed plugins for pages and charts | Developer Cloud | Ultimate | — | 2/5 |
 | D-11 | Developer sandbox | partial | the paper account through /api/v1 | Test keys that can only reach paper, documented | Developer Cloud | Free | — | 3/2 |
-| D-12 | AI financial intelligence API | partial | src/ai/mcp.js (Brightolio as an MCP server; per-agent permissions read / paper / live, TREND-01) | Metered AI endpoints within the $0 caps | Developer Cloud | Elite | — | 3/3 |
+| D-12 | AI financial intelligence API | partial | src/ai/mcp.js (Brightolio as an MCP server; per-agent permissions read / paper / live, TREND-01; per-agent allowance and a stop-all-agents switch, TREND-03) | Metered AI endpoints within the $0 caps | Developer Cloud | Elite | — | 3/3 |
 
 ## 18. Mobile and desktop ecosystem
 

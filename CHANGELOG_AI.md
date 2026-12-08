@@ -4,6 +4,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-08 · Claude · TREND-03: agent allowance and stop all agents
+
+- Why: brokers now wall agents off in their own funded partition (Interactive Brokers Autonomous Trading, 2026-10-21; Robinhood's agent account). Brightolio had per-agent permissions (TREND-01) and shared boundaries, but no per-agent limit and no single off switch. docs/research/tech-trends.md 7.1.
+- Each agent token can have its own allowance: largest order, most per day, orders per day and a symbol list (src/ai/agentic.js `cleanAllowance`, `allowanceProblems`; api_tokens.allowance). It is checked on the server after the shared boundaries, against that agent's own orders today (agent_orders.token_id). Set it when creating a token, or edit it per agent (PUT /api/tokens/:id/allowance, owner only, audited). The agent sees it in get_boundaries.
+- "Stop all agents" on Agents & API (POST /api/agent/stop; boundaries.paused): every agent order on every account is refused and recorded as blocked with the reason, reads still work, and resuming restores orders. Audited.
+- Paper stays the default; real money still needs the live permission, the plan, the boundaries, the approval mode and the step-up.
+- Tests: test/agent-allowance.test.js (helpers; over-allowance refusal with the reason; per-agent counting; owner-only edit; stop and resume). mcp-scopes updated for the new create body. Browser check at 390 and 1280: no overflow, no console errors.
+- Rollback: revert the commit; the two added columns are unused without it.
+
+## 2026-12-08 · Claude · RES-07: tech trends, December update (taken over from Codex)
+
+- docs/research/tech-trends.md: dated updates on agent partitions, the exchanges' 23/5 start (2026-12-06), Nasdaq tokenized securities, event contracts (research only, not built) and two broker incidents in Japan, with what they mean for Brightolio. Two ideas queued: TREND-03 (Claude) and TREND-04 (Codex).
+- The tokenized-securities page notes the March 2026 Nasdaq rule. PAGES-01 closed (Pages green since 762cb96).
+
 ## 2026-12-08 · Claude · MEAS-01: the growth plan's four numbers in Admin
 
 - Admin → Analytics → Business (public/pages/analytics-admin.js; GET /api/admin/measures; src/admin/measures.js), for 7, 30, 90 or 365 days:

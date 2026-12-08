@@ -40,7 +40,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-12-08 13:47",
-        "task": "Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, most open positions, optional symbol list) checked on the server before the member's boundaries and approvals, plus one \"stop all agents\" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both."
+        "task": "Trend (docs/research/tech-trends.md 7.1). Agent allowance: each agent token gets its own limits (largest order, most spent per day, orders per day, optional symbol list) checked on the server before the member's boundaries and approvals, plus one \"stop all agents\" switch on the Agents page. Paper by default; real money keeps the live switch and step-up. Done when the MCP order tool refuses an order over the allowance with the reason, the stop switch blocks every agent, and tests cover both."
       }
     ],
     "paused": [],

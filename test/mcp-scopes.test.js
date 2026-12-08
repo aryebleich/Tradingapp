@@ -76,6 +76,6 @@ test('the Agents & API page asks for permissions and shows them; real money is o
   assert.match(page, /<input type="checkbox" value="read" checked>/);
   assert.match(page, /<input type="checkbox" value="paper" checked>/);
   assert.match(page, /<input type="checkbox" value="live">/);
-  assert.match(page, /body: \{ name: H\.\$\('#tokName', view\)\.value, scopes \}/);
+  assert.match(page, /body: \{ name: H\.\$\('#tokName', view\)\.value, scopes, allowance: /);
   assert.match(page, /<th>Permissions<\/th>/);
 });

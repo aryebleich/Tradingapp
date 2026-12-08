@@ -1080,6 +1080,10 @@ const MIGRATIONS = [
   // member's orders) and the AI intraday engine's trade log.
   // AI long/short portfolios: a cap on each position and the value history (drawdown, paper record).
   'ALTER TABLE ai_funds ADD COLUMN max_weight REAL',
+  // TREND-03: each agent token's own allowance (JSON: largest order, most per day, orders per day,
+  // symbols), and which token sent each agent order, so the allowance is counted per agent.
+  'ALTER TABLE api_tokens ADD COLUMN allowance TEXT',
+  'ALTER TABLE agent_orders ADD COLUMN token_id INTEGER',
   'CREATE TABLE IF NOT EXISTS ai_fund_nav (fund_id INTEGER NOT NULL REFERENCES ai_funds(id) ON DELETE CASCADE, at INTEGER NOT NULL, nav REAL NOT NULL)',
   'CREATE INDEX IF NOT EXISTS ai_fund_nav_fund ON ai_fund_nav (fund_id, at)',
   'CREATE TABLE IF NOT EXISTS newspicks_log (day TEXT NOT NULL, symbol TEXT NOT NULL, rank INTEGER NOT NULL, score REAL, reasons TEXT, sources TEXT, open REAL, close REAL, ret REAL, PRIMARY KEY (day, symbol))',
