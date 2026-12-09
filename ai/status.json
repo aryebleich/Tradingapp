@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "I-03S",
-      "state": "active",
-      "updated": "2026-12-09 19:58",
-      "lastSha": null,
-      "next": "Working on I-03S in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 20:06",
+      "lastSha": "bc9c217",
+      "next": "O-08C: draw the open-interest levels on the price chart",
       "reset": null
     },
     {
       "name": "Codex",
-      "task": "TREND-04",
-      "state": "ready",
-      "updated": "2026-12-09 05:50",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 20:05",
       "lastSha": "baa6617",
-      "next": "Claude or Grok: take TREND-04 from ai/task-trend-04",
+      "next": "TREND-04 was finished by Claude (2026-12-09 13:54); next Codex row: FUND-01",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "I-03S",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 19:58",
-        "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -98,15 +88,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server."
-      },
-      {
-        "id": "FEAT-03",
-        "state": "ready",
-        "priority": 11,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": "2026-11-26 22:13",
-        "task": "Congressional PTR tracker (I-03), from docs/research/insider-congressional.md: House + Senate table with amount ranges, 45-day lag label, official filing links, not-advice copy. Done when the page and tests are on main and the registry row is updated."
       },
       {
         "id": "ONB-01",
@@ -330,6 +311,24 @@
       }
     ],
     "done": [
+      {
+        "id": "FEAT-03",
+        "state": "done",
+        "priority": 11,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:05",
+        "task": "Congressional PTR tracker (I-03), from docs/research/insider-congressional.md: House + Senate table with amount ranges, 45-day lag label, official filing links, not-advice copy. Done when the page and tests are on main and the registry row is updated. Done as I-03 (House, 1f2263b) and I-03S (Senate, bc9c217)."
+      },
+      {
+        "id": "I-03S",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:06",
+        "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
+      },
       {
         "id": "O-08",
         "state": "done",
@@ -1092,6 +1091,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 20:06 UTC",
+      "assistant": "Claude",
+      "task": "I-03S",
+      "state": "done",
+      "last_sha": "bc9c217",
+      "changed": "src/market/congress.js senateIngest, parseSenatePtr, chamber filter; server.js; public/pages/congress.js; guide + Yiddish; test/congress.test.js",
+      "checks": "npm test, clean-check",
+      "blockers": "The Senate site is unreachable from this container; the first live read is unverified",
+      "next_action": "O-08C: draw the open-interest levels on the price chart"
+    },
+    {
       "at": "2026-12-09 18:46 UTC",
       "assistant": "Claude",
       "task": "O-08",
@@ -1189,17 +1199,6 @@
       "checks": "npm test 871 pass, clean check, browser 1280 and 390 (AAPL yes, AMZN no, MSFT unknown, no overflow, no console errors), npm audit 0",
       "blockers": "none",
       "next_action": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price and cancel link per plan, small-account note, credit cost before AI actions)"
-    },
-    {
-      "at": "2026-12-09 05:50 UTC",
-      "assistant": "Codex",
-      "task": "TREND-04",
-      "state": "ready",
-      "last_sha": "baa6617",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take TREND-04 from ai/task-trend-04"
     }
   ]
 }
