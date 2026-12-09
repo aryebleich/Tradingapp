@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · O-08 (and O-07): open-interest levels on the options desk (scheduled run 18:37 UTC)
+
+- src/trading/optionsdesk.js oiLevels, returned with every chain and at GET /api/optdesk/levels/:u: open interest by strike, the call wall (most call open interest at or above the price), the put wall (most put open interest at or below it), max pain (the strike where holders would collect least at expiry), the put/call open-interest ratio, and an estimated dealer gamma per strike (gamma x open interest x 100 x price^2 x 1%, calls positive, puts negative, under the common positioning convention) with its net, its sign in plain words and the flip level. The note says open interest is a once-a-day count and gamma is an estimate, not a forecast.
+- #/options: a new Open interest levels card under the chain with walls, max pain, the ratio, estimated gamma, and bars of call and put open interest for the strikes near the price; no open interest means a plain "none reported", nothing invented.
+- Queued O-08C: draw these levels on the price chart behind a toggle.
+- Security: the new route sits behind requireUser and the same symbol check as the chain (bad symbols refused with 400, tested); output is escaped; npm audit: 0 vulnerabilities.
+- Checks: test/oilevels.test.js (3), test/batch23.test.js (levels over the API), npm test, clean check; browser at 1280 and 390 (no sideways scroll, no console errors).
+
 ## 2026-12-09 · Claude · S-16: sector rotation
 
 - A Sector rotation card at the top of #/regime and GET /api/regime/rotation (shared, 30 minutes): each of the 11 sector funds against SPY, its 1, 3 and 6-month return minus SPY's in percentage points (strongest over 3 months first), and a rotation quadrant from the sector/SPY line against its 50-day average (strong or weak) and against 10 days ago (getting stronger or weaker): leading, weakening, lagging, improving, with a plain-words note that sectors often move through these in turn but not on a schedule. Sample prices are never read; the card stays hidden without real prices.

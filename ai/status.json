@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "O-08",
-      "state": "active",
-      "updated": "2026-12-09 18:40",
-      "lastSha": null,
-      "next": "Working on O-08 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 18:46",
+      "lastSha": "6430345",
+      "next": "I-03S: Senate congressional trades",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "O-08",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 18:40",
-        "task": "Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -339,6 +329,15 @@
       }
     ],
     "done": [
+      {
+        "id": "O-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 18:46",
+        "task": "Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests."
+      },
       {
         "id": "S-16",
         "state": "done",
@@ -1092,6 +1091,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 18:46 UTC",
+      "assistant": "Claude",
+      "task": "O-08",
+      "state": "done",
+      "last_sha": "6430345",
+      "changed": "src/trading/optionsdesk.js oiLevels and /levels route, public/pages/optionsdesk.js levels card, theme.css, test/oilevels.test.js",
+      "checks": "npm test pass, clean check, page check 1280/390, npm audit 0",
+      "blockers": "none",
+      "next_action": "I-03S: Senate congressional trades"
+    },
+    {
       "at": "2026-12-09 17:17 UTC",
       "assistant": "Claude",
       "task": "S-16",
@@ -1189,17 +1199,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take TREND-04 from ai/task-trend-04"
-    },
-    {
-      "at": "2026-12-08 23:44 UTC",
-      "assistant": "Claude",
-      "task": "RES-04",
-      "state": "done",
-      "last_sha": "6697d8d",
-      "changed": "docs/research/pricing-ladder-review.md (new), CHANGELOG_AI.md",
-      "checks": "npm test 869 pass, clean check",
-      "blockers": "none",
-      "next_action": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price + cancel link per plan, small-account note, credit cost before AI actions), then GIVE-02"
     }
   ]
 }

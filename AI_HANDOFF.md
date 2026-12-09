@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| O-08 | Claude | active | main | 2026-12-09 18:40 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | O-08 | active | 2026-12-09 18:40 | — | Working on O-08 in Claude Code. | — |
+| Claude | — | idle | 2026-12-09 18:46 | 6430345 | I-03S: Senate congressional trades | — |
 | Codex | TREND-04 | ready | 2026-12-09 05:50 | baa6617 | Claude or Grok: take TREND-04 from ai/task-trend-04 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| O-08 | active | P2 | Claude | Claude | 2026-12-09 18:40 | Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests. |
 | HOME-02 | ready | 7 | Codex | — | — | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device, needs-legal-review (card and payment hardware, money transmission): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
@@ -86,6 +84,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| O-08 | done | P2 | Claude | Claude | 2026-12-09 18:46 | Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests. |
 | S-16 | done | P2 | Codex | Claude | 2026-12-09 17:17 | Sector rotation: relative strength of the 11 sector funds over 1, 3 and 6 months, built on REGIME-01. Done when the sector rotation table is on a page with tests. |
 | AL-07 | done | P2 | Codex | Claude | 2026-12-09 17:11 | Insider transaction alerts: a Form 4 on a watched symbol sends an in-app alert (builds on S-11). Done when a watched symbol's Form 4 creates an alert, with a test. |
 | I-03 | done | P1 | Claude | Claude | 2026-12-09 17:05 | Congressional trades tracker from the House and Senate periodic transaction reports (plan in docs/research/insider-congressional.md). Done when filings are parsed, stored and shown on a page with tests. |
@@ -190,12 +189,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-09 13:37 | ok: TREND-04 overnight per symbol (c4235f2), taken over from Codex; tests 871; npm audit 0 | PRICE-02, then GIVE-02 (Claude rows) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-09 18:37 UTC | O-08 done (open-interest levels, 10b73ed); earlier today REGIME-01, MOMO-01, I-03, AL-07, S-16 | I-03S Senate trades, or O-08C chart levels |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-09 18:46 UTC · Claude · O-08 · done
+- **Last SHA:** 6430345
+- **Changed:** src/trading/optionsdesk.js oiLevels and /levels route, public/pages/optionsdesk.js levels card, theme.css, test/oilevels.test.js
+- **Checks:** npm test pass, clean check, page check 1280/390, npm audit 0
+- **Blockers:** none
+- **Next action:** I-03S: Senate congressional trades
 
 ### 2026-12-09 17:17 UTC · Claude · S-16 · done
 - **Last SHA:** b5bb8b0
