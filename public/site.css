@@ -624,3 +624,8 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 @media (prefers-reduced-motion: reduce) { .fx-beam::before, .fx-beam::after { animation: none !important; } }
 /* Touch screens: the border stands still and there is no blurred glow (smooth swiping, less battery). */
 @media (pointer: coarse) { .fx-beam::before, .fx-beam::after { animation: none !important; } .fx-beam::after { display: none; } }
+/* PRICE-02: renewal line under each price, and the plain facts before choosing */
+.plan .renew { margin: 6px 0 0; font-size: 13px; color: var(--mu); }
+.honest { max-width: 820px; margin: 22px auto 0; padding: 18px 22px; border: 1px solid var(--bd); border-radius: 14px; background: var(--card); font-size: 14.5px; line-height: 1.5; }
+.honest p { margin: 0 0 8px; }
+.honest p:last-child { margin: 0; }

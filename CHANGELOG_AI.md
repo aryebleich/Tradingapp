@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · PRICE-02: the plain facts next to the prices, and the credit cost before each AI action
+
+- From RES-04 (docs/research/pricing-ladder-review.md). Homepage (English and Yiddish, scripts/home.py and yi_home.py) and Plans & billing: each paid plan says it renews at the same price until you cancel, with a "How to cancel" link; a "Before you choose" block says Brightolio is software, not a broker (it never holds the member's cash), how to cancel (Manage billing → Cancel plan, no call, no fee, the plan runs to the end of the paid period, as the Stripe portal is set up: cancel at period end), and a small-account note. In the app the note gives one example from the cheapest priced plan in Admin → Prices (its yearly price as a share of a $5,000 account); no price is written in the code.
+- Credit costs before the action: new public/credit-cost.js (GET /api/credits once per page) shows "Costs N credits · you have M" next to Summarize (plain-language research), Save as agent (AI studio) and Run backtest when the rules use the optimizer. Free actions show nothing.
+- Fix found on the way: opening Plain-language research with a symbol in the address ran the AI filing summary at once and spent 5 credits without a tap. It now reads only the free news and waits for Summarize.
+- Checks: test/price-honesty.test.js (4), npm test, clean check; browser at 1280 and 390 (homepage, /yi, Plans & billing with test prices, optimizer and filing notes): right text, no sideways scroll.
+- Security: no new route; the cost and balance come from the member's own GET /api/credits; all text is escaped or static.
+
 ## 2026-12-09 · Claude · SCHED-02: scheduled closes run while signed out, and show with the real orders (owner request)
 
 - Checked: scheduled orders (and closes) already run on the server's scheduler from the stored broker connection; nothing depends on a signed-in browser. Now proven by a test: a practice close and an Alpaca order are scheduled, the member signs out on every device (no session left, requests get 401), and both run at their time (test/schedule.test.js).

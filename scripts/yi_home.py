@@ -557,3 +557,14 @@ if _os.path.exists(_more):
 # Pro polish (2026-11-20): the risk line under the final sign-up box is the first sentence of the footer disclosure.
 YI.update({"Investing involves risk, including possible loss of principal.": "אינוועסטירן טראגט מיט זיך ריזיקע, אריינגערעכנט פארלירן דעם קרן."})
 YI.update({"Recommended": "רעקאמענדירט"})
+# PRICE-02 (2026-12-09): the renewal line under each price and the plain facts before choosing.
+YI.update({
+    "Same price each time it renews, until you cancel.": "דער זעלבער פרייז יעדעס מאל ווען עס באנייט זיך, ביז איר אנולירט.",
+    "How to cancel": "ווי אזוי צו אנולירן",
+    "Brightolio is software, not a broker.": "Brightolio איז א ווייכווארג, נישט קיין ברוקער.",
+    "Your money and your trades stay at your own brokerage (or in the practice account); Brightolio never holds your cash.": "אייער געלט און אייערע טריידס בלייבן ביי אייער אייגענער ברוקערידזש (אדער אינעם פרעקטיס קאנטע); Brightolio האלט קיינמאל נישט אייער געלט.",
+    "Cancel anytime, without a call or a fee:": "אנולירט ווען איר ווילט, אן א טעלעפאן־רוף און אן א אפצאל:",
+    "in the app, Plans &amp; billing &rarr; Manage billing &rarr; Cancel plan. You keep the plan until the end of the period you paid for, and it does not renew.": "אין דער עפּ, Plans &amp; billing &rarr; Manage billing &rarr; Cancel plan. איר האלט דעם פלאן ביזן סוף פון דער צייט וואס איר האט באצאלט, און ער באנייט זיך נישט.",
+    "A small account?": "א קליינער קאנטע?",
+    "Starter and Pro cover what most small accounts need. A subscription is a cost against your returns, so weigh its yearly price against the size of your account.": "Starter און Pro דעקן וואס רוב קליינע קאנטעס דארפן. אן אבאנעמענט איז א הוצאה קעגן אייערע רווחים, דערפאר וועגט אפ זיין יערליכן פרייז קעגן דער גרייס פון אייער קאנטע.",
+})

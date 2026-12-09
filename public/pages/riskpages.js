@@ -90,17 +90,24 @@ async function riskview(view, q) {
 async function research(view, q) {
   const sym0 = (q.get('symbol') || '').toUpperCase();
   view.innerHTML = `<div class="pagehead"><h1>Plain-language research</h1><p class="mu">Find stocks by numbers you can check, and read short summaries of a company's latest report and news. Every summary links to the original source with its date. Summaries can miss things; read the source before deciding.</p></div>
-  <div class="card"><h2>Look up a company</h2><form id="lf" class="row" style="gap:8px"><input name="s" value="${H.esc(sym0)}" placeholder="AAPL" dir="ltr" autocomplete="off" style="max-width:160px" data-no-tr><select name="form" aria-label="Filing type"><option value="10-K">Yearly report (10-K)</option><option value="10-Q">Quarterly report (10-Q)</option></select><button>Summarize</button></form>
+  <div class="card"><h2>Look up a company</h2><form id="lf" class="row" style="gap:8px"><input name="s" value="${H.esc(sym0)}" placeholder="AAPL" dir="ltr" autocomplete="off" style="max-width:160px" data-no-tr><select name="form" aria-label="Filing type"><option value="10-K">Yearly report (10-K)</option><option value="10-Q">Quarterly report (10-Q)</option></select><button>Summarize</button><span class="mu small-print" id="fCost" hidden></span></form>
     <div class="grid" style="margin-top:12px"><div id="fOut"></div><div id="nOut"></div></div></div>
   <div class="card"><h2>Find stocks by the numbers</h2><div id="sOut"><p class="mu">Loading company numbers from SEC filings…</p></div></div>`;
-  const lookup = async (s, form) => {
+  // The AI summary of a filing costs credits (PRICE-02): its cost shows next to Summarize, and it runs
+  // only when the member taps it; opening the page with a symbol reads the free news only.
+  const CC = await import('../credit-cost.js');
+  CC.showCost(H.$('#fCost', view), H.api, 'filing').then(t => { const c = H.$('#fCost', view); if (c && t) c.textContent = 'AI summary: ' + t.charAt(0).toLowerCase() + t.slice(1); });
+  const lookup = async (s, form, { summarize = true } = {}) => {
     const fOut = H.$('#fOut', view), nOut = H.$('#nOut', view);
-    fOut.innerHTML = '<p class="mu">Reading the filing…</p>'; nOut.innerHTML = '<p class="mu">Reading the news…</p>';
-    H.api(`/plain-research/filing/${encodeURIComponent(s)}?form=${form}`).then(f => {
+    nOut.innerHTML = '<p class="mu">Reading the news…</p>';
+    if (!summarize) fOut.innerHTML = `<p class="mu">Tap Summarize to read ${H.esc(s)}'s latest report in plain words.</p>`;
+    else fOut.innerHTML = '<p class="mu">Reading the filing…</p>';
+    if (summarize) H.api(`/plain-research/filing/${encodeURIComponent(s)}?form=${form}`).then(f => {
       const S = f.summary, list = (t, a) => (a?.length ? `<h3>${t}</h3><ul>${a.map(x => `<li>${H.esc(x)}</li>`).join('')}</ul>` : '');
       fOut.innerHTML = `<h3>${H.esc(f.company)}: ${H.esc(f.form)}</h3><p class="mu">Filed ${H.esc(f.filed)} · period ending ${H.esc(f.period)} · <a href="${H.esc(H.safeUrl(f.url))}" target="_blank" rel="noopener">Read the original on SEC.gov ↗</a></p>
         ${S ? `<p>${H.esc(S.plain)}</p>${S.business ? `<h3>The business</h3><p>${H.esc(S.business)}</p>` : ''}${list('Key numbers (as stated)', S.numbers)}${list('Risks the company names', S.risks)}${list('What the company says to watch', S.watch)}<p class="mu small-print">AI summary of the filing above. It can leave things out or get things wrong.</p>`
           : `<p class="mu">${H.esc(f.note || '')}</p>${['business', 'riskFactors', 'mdna'].map(k => f.excerpts[k] ? `<h3>${{ business: 'The business', riskFactors: 'Risk factors', mdna: "Management's discussion" }[k]}</h3><p class="small-print">${H.esc(f.excerpts[k])}…</p>` : '').join('')}`}`;
+      CC.forget();
     }).catch(e => (fOut.innerHTML = `<p class="err">${H.esc(e.message)}</p>`));
     H.api(`/plain-research/news/${encodeURIComponent(s)}`).then(n => {
       if (n.unavailable || !n.items.length) { nOut.innerHTML = `<h3>News</h3><p class="mu">${H.esc(n.message || 'No recent news found.')}</p>`; return; }
@@ -110,7 +117,7 @@ async function research(view, q) {
     }).catch(e => (nOut.innerHTML = `<p class="err">${H.esc(e.message)}</p>`));
   };
   H.$('#lf', view).onsubmit = e => { e.preventDefault(); const f = H.form(e.target), s = f.s.trim().toUpperCase(); if (s) lookup(s, f.form); };
-  if (sym0) lookup(sym0, '10-K');
+  if (sym0) lookup(sym0, '10-K', { summarize: false });
 
   const sOut = H.$('#sOut', view);
   let d;

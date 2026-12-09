@@ -298,7 +298,7 @@ def index(lang='en'):
         '@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang,
         'mainEntity': [{'@type': 'Question', 'name': _strip(T(q)), 'acceptedAnswer': {'@type': 'Answer', 'text': _strip(T(a))}} for q, a in FAQ_AUTO + FAQ_ACCOUNT]})
     plans = ''.join(f'''<div class="plan{' best' if best else ''}">{'<div class="ribbon">' + T('Recommended') + '</div>' if best else ''}<h3>{T(n)}</h3><p class="tag">{T(tg)}</p>
-      <div class="price"{f' data-plan="{n.lower()}" data-m="{pm}" data-y="{py}"' if py else ''}>{pm}<small{f' data-m="{T(sm)}" data-y="{T(sy)}"' if sy else ''}>{T(sm)}</small></div>
+      <div class="price"{f' data-plan="{n.lower()}" data-m="{pm}" data-y="{py}"' if py else ''}>{pm}<small{f' data-m="{T(sm)}" data-y="{T(sy)}"' if sy else ''}>{T(sm)}</small></div>{f'<p class="renew">{T("Same price each time it renews, until you cancel.")} <a href="#cancel">{T("How to cancel")}</a></p>' if py else ''}
       <ul>{''.join(f'<li>{T(x)}</li>' for x in feats_)}</ul><a class="btn{'' if best else ' ghost'}" data-app="#/register" href="app">{T(cta)}</a></div>''' for n, tg, pm, py, sm, sy, fee, feats_, cta, best in PLANS)
     body = f'''
 <section class="hero"><div class="wrap hero-grid">
@@ -487,6 +487,11 @@ def index(lang='en'):
     <div><span class="kicker">{T('Credits')}</span><h3>{T('Every plan comes with monthly credits.')}</h3>
       <p>{T('Credits pay for the extras that cost us to run: AI messages beyond your daily allowance, text alerts, phone calls, AI summaries of company filings, AI agent training and optimizer runs. Monthly credits refill on the 1st; packs you buy never expire.')}</p></div>
     <ul class="cpacks" dir="ltr"><li data-pack="c500"><b>500</b><span>{T('credits')}</span><em>—</em></li><li class="hi" data-pack="c3000"><b>3,000</b><span>{T('credits')}</span><em>—</em></li><li data-pack="c12000"><b>12,000</b><span>{T('credits')}</span><em>—</em></li></ul>
+  </div>
+  <div class="honest" id="cancel">
+    <p><b>{T('Brightolio is software, not a broker.')}</b> {T('Your money and your trades stay at your own brokerage (or in the practice account); Brightolio never holds your cash.')}</p>
+    <p><b>{T('Cancel anytime, without a call or a fee:')}</b> {T('in the app, Plans &amp; billing &rarr; Manage billing &rarr; Cancel plan. You keep the plan until the end of the period you paid for, and it does not renew.')}</p>
+    <p><b>{T('A small account?')}</b> {T('Starter and Pro cover what most small accounts need. A subscription is a cost against your returns, so weigh its yearly price against the size of your account.')}</p>
   </div>
   <p class="fine">{T('Secure checkout by Stripe. Cancel anytime. Trading involves risk; see the')} <a href="risk.html">{T('Risk Disclosure')}</a>.</p>
 </div></section>

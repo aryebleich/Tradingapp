@@ -1827,3 +1827,7 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .tkovn:empty { display: none; }
 .ovnpill { white-space: normal; line-height: 1.3; }
 #ovnHead .ovnpill { margin-left: 6px; }
+/* PRICE-02: renewal line on each plan and the plain facts card */
+.plan .renew { margin: 6px 0 0; font-size: 13px; color: var(--mu); }
+.card.honest p { margin: 0 0 8px; line-height: 1.5; }
+.card.honest h2 { margin-top: 0; }

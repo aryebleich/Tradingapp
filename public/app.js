@@ -1924,14 +1924,17 @@ routes.backtest = async (view, q) => {
     </div>
     <p class="mu" style="font-size:12px">Indicators: Close, SMA(n), EMA(n), RSI(n), BBU(n,k), BBL(n,k), HIGH(n), LOW(n), ROC(n), MACD(f,s), MACDSIG(f,s,sig). Ops: &gt; &lt; &gt;= &lt;= crosses_above crosses_below.
     Optimizer: put choices in braces, e.g. <code>SMA({10,20,50}) crosses_above SMA({100,200})</code>.</p>
-    <button>Run backtest</button> <button type="button" class="ghost" id="save">Save strategy</button><div class="err"></div>
+    <button>Run backtest</button> <button type="button" class="ghost" id="save">Save strategy</button> <span class="mu small-print" id="optCost" hidden></span><div class="err"></div>
   </form>
   <div id="result"></div>`;
   const f = $('#bt', view);
-  $('#preset', view).onchange = e => { const p = CFG.presets[e.target.value]; if (p) { f.entry.value = p.entry; f.exit.value = p.exit; } };
+  // Rules with choices in braces run the optimizer, which costs credits (PRICE-02): the cost shows next to Run.
+  const optNote = () => { const el = $('#optCost', view); if (!el) return; if (/\{/.test(f.entry.value + f.exit.value)) import('./credit-cost.js').then(CC => CC.showCost(el, api, 'optimize')).then(t => { if (t) el.textContent = 'Optimizer: ' + t.charAt(0).toLowerCase() + t.slice(1); }); else el.hidden = true; };
+  f.entry.addEventListener('input', optNote); f.exit.addEventListener('input', optNote); optNote();
+  $('#preset', view).onchange = e => { const p = CFG.presets[e.target.value]; if (p) { f.entry.value = p.entry; f.exit.value = p.exit; optNote(); } };
   act($('#build', view), async () => {
     const r = await api('/ai/strategy', { body: { prompt: $('#idea', view).value } });
-    f.symbol.value = r.symbol; f.entry.value = r.entry; f.exit.value = r.exit; f.sl.value = r.stopLoss; f.tp.value = r.takeProfit; f.ts.value = r.trailingStop;
+    f.symbol.value = r.symbol; f.entry.value = r.entry; f.exit.value = r.exit; f.sl.value = r.stopLoss; f.tp.value = r.takeProfit; f.ts.value = r.trailingStop; optNote();
     $('#explain', view).textContent = `${r.name}: ${r.explanation}`;
     return 'Rules filled in below. Run the backtest to check them.';
   });
@@ -2318,6 +2321,17 @@ routes.tax = async (view, q) => {
 };
 
 // ---------- funding & plans ----------
+// The plain facts next to the prices (PRICE-02, docs/research/pricing-ladder-review.md): software, not
+// a broker; how to cancel, with no fee and no call; and the plan's cost against a small account. The
+// example uses the cheapest priced plan's yearly price from Admin → Prices; without one it is left out.
+function honestHtml(plans = {}) {
+  const priced = Object.values(plans).filter(p => p && p.yearly > 0).sort((a, b) => a.yearly - b.yearly)[0];
+  const ex = priced ? ` For example, ${esc(priced.name)} at ${money0(priced.yearly, priced.currency)} a year is ${(priced.yearly / 5000 * 100).toFixed(1)}% of a $5,000 account, every year.` : '';
+  return `<div class="card honest" id="cancelHow"><h2>Before you choose</h2>
+    <p><b>Brightolio is software, not a broker.</b> Your money and your trades stay at your own brokerage (or in the practice account); Brightolio never holds your cash.</p>
+    <p><b>Cancel anytime, without a call or a fee:</b> Plans &amp; billing → Manage billing → Cancel plan. You keep the plan until the end of the period you paid for, and it does not renew.</p>
+    <p><b>A small account?</b> Starter and Pro cover what most small accounts need. A subscription is a cost against your returns, so weigh its yearly price against the size of your account.${ex}</p></div>`;
+}
 routes.funding = routes.billing = async (view, q) => {
   CFG ||= await api('/config');
   const [ledger, fees, pay, accts, cr, aip] = await Promise.all([api('/ledger'), api('/fees'), api('/funding/methods').catch(() => ({ methods: [], fee: {} })), accounts(), api('/credits').catch(() => null), api('/aiplans').catch(() => null)]);
@@ -2340,13 +2354,14 @@ routes.funding = routes.billing = async (view, q) => {
       return `<div class="card plan ${p.popular ? 'best' : ''}">${p.popular ? '<div class="ribbon">Recommended</div>' : ''}
         <h2 style="margin:0">${esc(p.name)}${CFG.tiers?.[k] && CFG.tiers[k] !== p.name ? ` <small class="tier">${esc(CFG.tiers[k])}</small>` : ""} ${cur ? '<span class="pill">Current</span>' : ''}</h2><div class="mu" style="font-size:14px">${esc(p.tagline || '')}</div>
         ${free ? '<div class="price">Free<small> forever</small></div><div style="height:19px"></div>' : !priced ? '<div class="price mu" style="font-size:18px">Price not set yet</div><div style="height:19px"></div>'
-          : `<div class="price">${m(yearly ? p.yearly / 12 : p.monthly)}<small>/month</small></div>${yearly ? `<div class="mu" style="font-size:13px">${m(p.yearly / 12)}/month, billed ${m(p.yearly)} yearly</div>` : `<div class="mu" style="font-size:13px">or ${m(p.yearly / 12)}/month billed yearly</div>`}`}
+          : `<div class="price">${m(yearly ? p.yearly / 12 : p.monthly)}<small>/month</small></div>${yearly ? `<div class="mu" style="font-size:13px">${m(p.yearly / 12)}/month, billed ${m(p.yearly)} yearly</div>` : `<div class="mu" style="font-size:13px">or ${m(p.yearly / 12)}/month billed yearly</div>`}<p class="renew">Renews at ${yearly ? m(p.yearly) + ' a year' : m(p.monthly) + ' a month'} until you cancel. <a href="#cancelHow" data-go="#cancelHow">How to cancel</a></p>`}
         <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
         ${!free && priced && !cur ? `<button data-plan="${k}" class="${p.popular ? '' : 'ghost'}">${trial && !subscribed() ? `Start ${days}-day free trial` : subscribed() ? `Switch to ${esc(p.name)}` : `Choose ${esc(p.name)}`}</button>` : cur ? '<button class="ghost" disabled>Your plan</button>' : ''}</div>`;
     }).join('')}</div>
     ${CFG.institutional ? `<div class="card plan inst"><h2 style="margin:0">${esc(CFG.institutional.name)}</h2><div class="mu" style="font-size:14px">${esc(CFG.institutional.tagline)}</div>
       <div class="price">${CFG.institutional.from > 0 ? `From ${money0(CFG.institutional.from, CFG.institutional.currency)}<small>/month</small>` : '<span class="mu" style="font-size:18px">Price on request</span>'}</div><div class="mu" style="font-size:13px">On an annual contract; no card is taken here.</div>
       <ul>${CFG.institutional.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul><button type="button" class="ghost" id="instContact">Talk to us</button></div>` : ''}
+    ${honestHtml(CFG.plans)}
     <div class="err" id="planErr"></div><p class="mu small-print">Payment is on Stripe's secure page. On a phone, if the card numbers you type don't show, turn off your browser's dark theme for websites (Chrome: Settings → Theme; Samsung Internet: dark mode off) or open the page in another browser.</p>
     <p class="mu" style="text-align:center;font-size:13px">Secure checkout by Stripe. Cancel anytime from "Manage billing". Prices in USD.</p>
     ${CFG.compare ? `<details class="card compare" ${ME.plan === 'free' ? 'open' : ''}><summary><b>Compare plans</b></summary><div class="tablewrap" tabindex="0" role="region" aria-label="Compare plans"><table class="cmp"><thead><tr><th scope="col">Feature</th>${Object.entries(CFG.plans).map(([k, p]) => `<th scope="col" class="${k === ME.plan ? 'cur' : ''}${p.popular ? ' rec' : ''}">${esc(p.name)}${CFG.tiers?.[k] && CFG.tiers[k] !== p.name ? `<br><small class="tier">${esc(CFG.tiers[k])}</small>` : ''}${k === ME.plan ? ' <span class="pill">Your plan</span>' : ''}</th>`).join('')}</tr></thead>
