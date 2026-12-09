@@ -3,7 +3,7 @@
 //   - volume: a volume spike, today's volume so far at least `factor` times the 20-day average for the
 //     same share of the session (so 11 AM is compared with an average 11 AM), once per day;
 //   - insider (AL-07): a new open-market buy or sale on Form 4 (insider_tx, src/market/insiders.js);
-//   - congress (I-03): a new trade in a House Periodic Transaction Report (congress_tx, src/market/congress.js).
+//   - congress (I-03): a new trade in a House or Senate Periodic Transaction Report (congress_tx, src/market/congress.js).
 // The insider and congress kinds read the app's own tables, so they work without a market-data source.
 // Alerts go through the member's usual channels (src/messaging/notify-user.js: push on devices that turned it on,
 // text on paid plans with a verified phone, otherwise email). One tap turns an alert off (active = 0),

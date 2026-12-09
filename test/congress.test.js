@@ -80,9 +80,9 @@ test('ingest: stores filings once, reads each PTR once, keeps paper filings visi
   const calls = [], files = { [C.indexUrl(2026)]: makeZip({ '2026FD.txt': INDEX }), [C.ptrUrl(2026, '20012345')]: makePdf(PTR), [C.ptrUrl(2026, '8012346')]: Buffer.from('%PDF-1.4 scanned image only %%EOF') };
   const fetchBuf = async u => { calls.push(u); if (!files[u]) throw new Error('404'); return files[u]; };
   const t = Date.UTC(2026, 2, 20);
-  const r = await C.ingest(t, { fetchBuf });
+  const r = await C.ingest(t, { fetchBuf, noSenate: true });
   assert.deepEqual(r, { added: 2, read: 2 });
-  const again = await C.ingest(t, { fetchBuf });
+  const again = await C.ingest(t, { fetchBuf, noSenate: true });
   assert.deepEqual(again, { added: 0, read: 0 }, 'the second run reads nothing new');
   assert.equal(calls.filter(u => /ptr-pdfs/.test(u)).length, 2);
   const now = Date.now; Date.now = () => Date.UTC(2026, 2, 25);
@@ -110,4 +110,61 @@ test('route: signed in only; bad symbols refused', async () => {
     assert.equal(r.status, 200); assert.ok(Array.isArray(r.body.rows)); assert.match(r.body.note, /STOCK Act/);
     assert.equal((await c('/congress?symbol=' + encodeURIComponent('<x>'))).status, 400);
   } finally { s.close(); }
+});
+
+// ---------- I-03S: the Senate eFD site ----------
+const PTR_ID = '1a2b3c4d-0000-4000-8000-00000000abcd', PAPER_ID = '9f8e7d6c-0000-4000-8000-00000000dcba';
+const ptrHtml = `<html><body><table class="table"><thead><tr><th>#</th><th>Transaction Date</th><th>Owner</th><th>Ticker</th><th>Asset Name</th><th>Asset Type</th><th>Type</th><th>Amount</th><th>Comment</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>02/03/2026</td><td>Spouse</td><td><a href="https://finance.yahoo.com/quote/AAPL" target="_blank">AAPL</a></td><td>Apple Inc. &amp; Co</td><td>Stock</td><td>Purchase</td><td>$15,001 - $50,000</td><td>--</td></tr>
+<tr><td>2</td><td>02/04/2026</td><td>Self</td><td>--</td><td>US Treasury Bill</td><td>Other Securities</td><td>Purchase</td><td>$1,001 - $15,000</td><td>--</td></tr>
+<tr><td>3</td><td>02/05/2026</td><td>Joint</td><td>TSLA</td><td>Tesla, Inc.</td><td>Stock</td><td>Sale (Partial)</td><td>Over $50,000,000</td><td>--</td></tr>
+</tbody></table></body></html>`;
+function senateFetch(calls) {
+  return async (url, opt = {}) => {
+    calls.push([opt.method || 'GET', url, opt.headers?.Cookie || '']);
+    const res = (body, headers = {}) => new Response(body, { status: 200, headers });
+    if (url.endsWith('/search/home/') && !opt.method) return res('<form><input type="hidden" name="csrfmiddlewaretoken" value="tok123"></form>', { 'set-cookie': 'csrftoken=ck1; Path=/' });
+    if (url.endsWith('/search/home/')) { assert.match(String(opt.body), /prohibition_agreement=1/); return new Response('', { status: 302, headers: { 'set-cookie': 'sessionid=s99; Path=/', location: '/search/' } }); }
+    if (url.endsWith('/search/report/data/')) {
+      assert.match(opt.headers.Cookie, /sessionid=s99/); assert.equal(opt.headers['X-CSRFToken'], 'ck1'); assert.match(String(opt.body), /report_types=%5B11%5D/);
+      return res(JSON.stringify({ recordsTotal: 2, data: [
+        ['Mary', 'Senator', 'Senator, OH', `<a href="/search/view/ptr/${PTR_ID}/" target="_blank">Periodic Transaction Report for 02/10/2026</a>`, '02/10/2026'],
+        ['Tom', 'Paper', 'Senator, VT', `<a href="/search/view/paper/${PAPER_ID}/" target="_blank">Periodic Transaction Report for 02/11/2026</a>`, '02/11/2026'],
+        ['Bad', 'Row', 'x', 'no link', '02/11/2026']] }));
+    }
+    if (url.includes('/search/view/ptr/')) return res(ptrHtml);
+    return new Response('nope', { status: 404 });
+  };
+}
+
+test('Senate: the PTR table is read; rows without a ticker are skipped', () => {
+  const tx = C.parseSenatePtr(ptrHtml);
+  assert.deepEqual(tx.map(x => [x.symbol, x.tx, x.owner, x.tradeDate, x.low, x.high]), [['AAPL', 'P', 'SP', '2026-02-03', 15001, 50000], ['TSLA', 'S (partial)', 'JT', '2026-02-05', 50000001, null]]);
+  assert.equal(tx[0].asset, 'Apple Inc. & Co');
+  assert.equal(C.senateRow(['a', 'b', 'c', 'no link', '01/01/2026']), null);
+  assert.equal(C.parseSenatePtr('<p>no table</p>').length, 0);
+});
+
+test('Senate: the agreement, search and PTR pages go into congress_tx with chamber Senate', async () => {
+  const calls = [], t = Date.parse('2026-03-01T12:00:00Z');
+  const r = await C.senateIngest(t, { fetch: senateFetch(calls) });
+  assert.deepEqual(r, { added: 2, read: 1 });
+  assert.ok(calls.find(c => c[0] === 'POST' && c[1].endsWith('/search/home/') && /csrftoken=ck1/.test(c[2])), 'the agreement is posted with the CSRF cookie');
+  assert.deepEqual(await C.senateIngest(t, { fetch: senateFetch([]) }), { added: 0, read: 0 }, 'a second run adds nothing');
+  const now = Date.now; Date.now = () => t;
+  try {
+    const sen = await C.list({ days: 365, chamber: 'Senate' });
+    assert.deepEqual(sen.rows.map(x => [x.chamber, x.member, x.symbol, x.tx, x.owner, x.filed, x.lagDays]), [['Senate', 'Mary Senator', 'AAPL', 'Purchase', 'Spouse', '2026-02-10', 7], ['Senate', 'Mary Senator', 'TSLA', 'Partial sale', 'Joint', '2026-02-10', 5]]);
+    assert.match(sen.rows[1].url, new RegExp(`/search/view/ptr/${PTR_ID}/$`));
+    assert.deepEqual(sen.paper.map(p => p.member), ['Tom Paper'], 'the paper filing is listed with its link');
+    assert.ok((await C.list({ days: 365, chamber: 'House' })).rows.every(x => x.chamber === 'House'));
+    assert.match(sen.note, /Senate/);
+  } finally { Date.now = now; }
+});
+
+test('Senate: a site that refuses is an error, and the House read still finishes', async () => {
+  await assert.rejects(C.senateIngest(Date.now(), { fetch: async () => new Response('down', { status: 503 }) }), /Senate eFD site answered 503/);
+  const r = await C.ingest(Date.parse('2026-03-01T12:00:00Z'), { fetchBuf: async () => { throw new Error('offline'); }, fetch: async () => new Response('down', { status: 503 }) });
+  assert.equal(r.senate, null);
 });

@@ -127,7 +127,7 @@ export const JOBS = [
   ['eventalerts', 10, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/event-alerts.js')).runEventAlerts(t))],
   // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/market/insiders.js), every 30 minutes.
   ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/insiders.js')).ingest())],
-  // Congressional trades (I-03): the House Clerk's PTR index and new PTR PDFs, every 6 hours (src/market/congress.js).
+  // Congressional trades (I-03): the House Clerk's PTR index and PDFs plus the Senate eFD PTRs (I-03S), every 6 hours (src/market/congress.js).
   ['congress', 360, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/congress.js')).ingest(t))],
   // Trial-end reminders by email, 3 days and 1 day before (opt-in; src/billing/trial-notice.js), twice a day.
   ['trialremind', 720, t => import('../billing/trial-notice.js').then(T => T.trialEmails(t))],

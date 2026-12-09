@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 18:46",
-      "lastSha": "6430345",
-      "next": "I-03S: Senate congressional trades",
+      "task": "I-03S",
+      "state": "active",
+      "updated": "2026-12-09 19:58",
+      "lastSha": null,
+      "next": "Working on I-03S in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "I-03S",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 19:58",
+        "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -106,15 +116,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
-      },
-      {
-        "id": "I-03S",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
       },
       {
         "id": "O-08C",

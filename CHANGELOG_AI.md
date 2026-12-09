@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · I-03S Senate congressional trades
+
+- src/market/congress.js: senateIngest accepts the eFD agreement (Django CSRF + session cookie), reads the PTR search for the last 60 days (report type 11), stores each filing in congress_filings with chamber Senate, and reads up to 25 electronic PTR tables a run into congress_tx. Paper filings are listed with their link; rows without a ticker are skipped. The House reader now only picks up House filings.
+- list() and GET /api/congress take chamber (House or Senate); #/congress has a Chamber filter and shows the chamber on each row. Guide and Yiddish text updated.
+- The 6-hour congress job runs both; a Senate failure never stops the House read. Tests in test/congress.test.js use a mocked eFD site (this container can't reach it).
+
 ## 2026-12-09 · Claude · Alpaca NMS 23/5 overnight review
 
 - Orders: extended-hours limit orders accept DAY or GTC (before: DAY only, and the Alpaca broker body forced DAY).
