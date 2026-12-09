@@ -79,6 +79,45 @@ export async function chain(underlying, expiration) {
     expirations: all.expirations.map(e => ({ date: e, dte: Math.round(dteOf(e)) })),
     expectedMove: { straddle, pct: straddle && S ? r2(straddle / S * 100) : null, oneSd: ivAtm ? r2(S * ivAtm / 100 * Math.sqrt(dteOf(exp) / 365)) : null },
     contracts: rows.sort((a, b) => a.strike - b.strike || a.type.localeCompare(b.type)),
+    levels: oiLevels(rows, S),
+  };
+}
+
+// Open-interest levels for one expiration (O-07, O-08): open interest by strike, the call wall (most
+// call open interest at or above the price) and the put wall (most put open interest at or below it),
+// max pain (the strike where option holders would collect least at expiry), and an ESTIMATE of dealer
+// gamma by strike. The estimate uses the common convention that dealers are long the calls (customers
+// sell them, as covered calls) and short the puts (customers buy them, as protection); real positioning
+// can be the reverse, so it is labelled an estimate: per strike,
+// gamma x open interest x 100 x price^2 x 1%, calls positive and puts negative (dollars of delta per
+// 1% move). The flip is the price level where the running total across strikes changes sign.
+export const LEVELS_NOTE = 'Open interest is yesterday\'s count (the exchanges update it once a day). Gamma exposure is an estimate that assumes who holds which side; it is not a forecast. Walls and max pain are levels traders watch, not prices the stock must reach. Not investment advice.';
+export function oiLevels(contracts, spot) {
+  const by = new Map();
+  for (const c of contracts || []) {
+    const oi = +c.openInterest || 0; if (!(c.strike > 0)) continue;
+    const r = by.get(c.strike) || { strike: c.strike, callOI: 0, putOI: 0, gex: 0 };
+    if (c.type === 'call') r.callOI += oi; else r.putOI += oi;
+    r.gex += (c.type === 'call' ? 1 : -1) * (+c.gamma || 0) * oi * 100 * spot * spot * 0.01;
+    by.set(c.strike, r);
+  }
+  const rows = [...by.values()].sort((a, b) => a.strike - b.strike).map(r => ({ ...r, totalOI: r.callOI + r.putOI, gex: Math.round(r.gex) }));
+  const totalOI = rows.reduce((a, r) => a + r.totalOI, 0);
+  if (!rows.length || !totalOI) return { enough: false, rows, note: LEVELS_NOTE };
+  const maxBy = (list, k) => list.reduce((m, r) => (r[k] > (m?.[k] ?? 0) ? r : m), null);
+  const callWall = maxBy(rows.filter(r => r.strike >= spot), 'callOI') || maxBy(rows, 'callOI');
+  const putWall = maxBy(rows.filter(r => r.strike <= spot), 'putOI') || maxBy(rows, 'putOI');
+  const pain = K => rows.reduce((a, r) => a + r.callOI * Math.max(0, K - r.strike) + r.putOI * Math.max(0, r.strike - K), 0) * 100;
+  const maxPain = rows.reduce((m, r) => (m == null || pain(r.strike) < pain(m) ? r.strike : m), null);
+  let run = 0, flip = null;
+  for (let i = 0; i < rows.length; i++) { const before = run; run += rows[i].gex; if (i && Math.sign(before) !== Math.sign(run) && before !== 0) { flip = rows[i].strike; } }
+  const netGex = Math.round(rows.reduce((a, r) => a + r.gex, 0));
+  const putCall = rows.reduce((a, r) => a + r.putOI, 0) / Math.max(1, rows.reduce((a, r) => a + r.callOI, 0));
+  return {
+    enough: true, spot: r2(spot), totalOI, putCallOI: r2(putCall), callWall: callWall?.strike ?? null, putWall: putWall?.strike ?? null, maxPain, gammaFlip: flip, netGex,
+    gexSign: netGex >= 0 ? 'positive' : 'negative',
+    gexWords: netGex >= 0 ? 'Estimated dealer gamma is positive: hedging tends to damp moves (buy dips, sell rallies).' : 'Estimated dealer gamma is negative: hedging tends to add to moves, so swings can be larger.',
+    rows, note: LEVELS_NOTE,
   };
 }
 
@@ -202,6 +241,10 @@ export const optionsDeskRouter = (() => {
   const wrap = fn => (req, res, next) => fn(req, res).catch(next);
   const und = s => { const u = String(s || '').toUpperCase(); if (!/^[A-Z][A-Z0-9.]{0,9}$/.test(u)) throw bad('Check the symbol'); return u; };
   r.get('/chain/:u', wrap(async (req, res) => res.json(await chain(und(req.params.u), /^\d{4}-\d{2}-\d{2}$/.test(req.query.expiration || '') ? req.query.expiration : undefined))));
+  r.get('/levels/:u', wrap(async (req, res) => {
+    const ch = await chain(und(req.params.u), /^\d{4}-\d{2}-\d{2}$/.test(req.query.expiration || '') ? req.query.expiration : undefined);
+    res.json({ underlying: ch.underlying, expiration: ch.expiration, dte: ch.dte, expirations: ch.expirations, ...ch.levels });
+  }));
   r.get('/contract/:sym', wrap(async (req, res) => {
     const sym = String(req.params.sym).toUpperCase(); if (!OCC.test(sym)) throw bad('Not an option symbol');
     const p = D.parseOcc(sym), ch = await chain(p.root, p.expiration), c = ch.contracts.find(x => x.symbol === sym);

@@ -60,16 +60,36 @@ async function chainTab(out, und, q, view, go) {
       <div class="tablewrap"><table class="chain optchain"><tr><th colspan="7" class="ctr">Calls</th><th class="ctr">Strike</th><th colspan="7" class="ctr">Puts</th></tr><tr>${head}<th class="ctr">Price</th>${head}</tr>
       ${strikes.map(k => `<tr class="${k === d.atmStrike ? 'atmrow' : ''}">${cells(by[k].call, 'call')}<td class="strike"><b>${f2(k)}</b><small class="mu">${(k / d.spot - 1) * 100 >= 0 ? '+' : ''}${((k / d.spot - 1) * 100).toFixed(1)}%</small></td>${cells(by[k].put, 'put')}</tr>`).join('')}</table></div>
       <p class="mu small-print">Shaded: in the money. Highlighted row: at the money. Click a call's or put's bid or ask to open the contract. Premium is the mid price, per share (one contract is 100 shares).${widened ? ' No strikes are that close to the price, so all strikes are shown.' : ''}</p></div>`;
+    H.$('#lv', out).innerHTML = levelsHtml(d.levels, d.spot);
     H.$('#rg', out).onchange = e => go(`&range=${e.target.value}&exp=${d.expiration}`);
     H.$$('[data-e]', out).forEach(b => (b.onclick = () => go(`&range=${range}&exp=${b.dataset.e}`)));
     H.$$('td.pick', out).forEach(td => (td.onclick = () => contract(H.$('#ct', out), td.dataset.sym, q.get('account') || H.state.account)));
   };
-  out.innerHTML = '<div id="cb"></div><div id="ct"></div>';
+  out.innerHTML = '<div id="cb"></div><div id="lv"></div><div id="ct"></div>';
   draw();
   const ct = H.$('#ct', out);
   if (q.get('contract')) contract(ct, q.get('contract'), q.get('account') || H.state.account);
   // Live: the chain and the open contract follow the market (not while the user is typing in it).
   every(async () => { await load(); draw(); if (ct.dataset.sym && !ct.contains(document.activeElement)) await contract(ct, ct.dataset.sym, q.get('account') || H.state.account, true); }, 20000, view);
+}
+
+// Open-interest levels (O-07, O-08): walls, max pain, estimated dealer gamma, and open interest by strike.
+const big = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + (a >= 1e9 ? (a / 1e9).toFixed(1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(0) + 'K' : String(Math.round(a))); };
+function levelsHtml(L, spot) {
+  if (!L?.enough) return '<p class="mu small-print card">No open interest reported for this expiration yet.</p>';
+  const near = L.rows.filter(r => Math.abs(r.strike / spot - 1) <= 0.15 && r.totalOI > 0), top = Math.max(1, ...near.map(r => Math.max(r.callOI, r.putOI)));
+  const bar = (v, cls) => `<span class="oibar ${cls}" style="width:${Math.round(v / top * 100)}%"></span>`;
+  const mark = k => [k === L.callWall && 'call wall', k === L.putWall && 'put wall', k === L.maxPain && 'max pain', k === L.gammaFlip && 'gamma flip'].filter(Boolean).join(', ');
+  return `<div class="card"><h2 style="margin-top:0">Open interest levels</h2>
+    <div class="stats"><div class="stat"><span>Call wall</span><b>${f2(L.callWall)}</b><small class="mu">most call open interest at or above the price</small></div>
+      <div class="stat"><span>Put wall</span><b>${f2(L.putWall)}</b><small class="mu">most put open interest at or below the price</small></div>
+      <div class="stat"><span>Max pain</span><b>${f2(L.maxPain)}</b><small class="mu">where option holders would collect least at expiry</small></div>
+      <div class="stat"><span>Put/call open interest</span><b>${L.putCallOI}</b></div>
+      <div class="stat"><span>Estimated dealer gamma</span><b class="${L.netGex >= 0 ? 'pos' : 'neg'}">${big(L.netGex)}</b><small class="mu">dollars per 1% move${L.gammaFlip ? ` · flips near ${f2(L.gammaFlip)}` : ''}</small></div></div>
+    <p>${H.esc(L.gexWords)}</p>
+    ${near.length ? `<div class="tablewrap"><table class="slim oitable"><tr><th class="num">Strike</th><th>Calls</th><th>Puts</th><th class="num">Gamma (est.)</th><th></th></tr>
+      ${near.map(r => `<tr class="${Math.abs(r.strike - spot) === Math.min(...near.map(x => Math.abs(x.strike - spot))) ? 'atmrow' : ''}"><td class="num"><b>${f2(r.strike)}</b></td><td>${bar(r.callOI, 'call')}<small>${r.callOI.toLocaleString()}</small></td><td>${bar(r.putOI, 'put')}<small>${r.putOI.toLocaleString()}</small></td><td class="num ${r.gex >= 0 ? 'pos' : 'neg'}">${big(r.gex)}</td><td class="mu small-print">${mark(r.strike)}</td></tr>`).join('')}</table></div>` : ''}
+    <p class="mu small-print">${H.esc(L.note)}</p></div>`;
 }
 
 // ---------- one contract ----------

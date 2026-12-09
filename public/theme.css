@@ -1831,3 +1831,8 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .plan .renew { margin: 6px 0 0; font-size: 13px; color: var(--mu); }
 .card.honest p { margin: 0 0 8px; line-height: 1.5; }
 .card.honest h2 { margin-top: 0; }
+/* Open-interest levels on the options desk (O-08): bars sized by open interest. */
+.oitable td { white-space: nowrap; }
+.oitable .oibar { display: inline-block; height: 8px; border-radius: 4px; margin-right: 6px; vertical-align: middle; min-width: 2px; max-width: 120px; }
+.oitable .oibar.call { background: var(--pos, #16a34a); }
+.oitable .oibar.put { background: var(--neg, #dc2626); }

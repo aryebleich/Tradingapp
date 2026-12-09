@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 17:17",
-      "lastSha": "b5bb8b0",
-      "next": "O-08: open-interest and gamma levels on the chart",
+      "task": "O-08",
+      "state": "active",
+      "updated": "2026-12-09 18:40",
+      "lastSha": null,
+      "next": "Working on O-08 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "O-08",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 18:40",
+        "task": "Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -117,13 +127,13 @@
         "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
       },
       {
-        "id": "O-08",
+        "id": "O-08C",
         "state": "ready",
         "priority": null,
-        "suggested": "Claude",
+        "suggested": "Codex",
         "claimedBy": null,
         "updated": null,
-        "task": "Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests."
+        "task": "Draw the open-interest levels (call wall, put wall, max pain, gamma flip) on the price chart as labelled dashed lines from GET /api/optdesk/levels/:u, behind a chart toggle. Done when the toggle draws them with a test."
       },
       {
         "id": "BRK-01",

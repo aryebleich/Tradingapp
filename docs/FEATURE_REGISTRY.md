@@ -23,7 +23,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
-| 8. Advanced options trading | 9 | 3 | 2 |
+| 8. Advanced options trading | 10 | 3 | 1 |
 | 9. Fundamental research terminal | 7 | 7 | 2 |
 | 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **150** | **104** | **45** |
+| **All** | **151** | **104** | **44** |
 
 ### The 20 biggest gaps
 
@@ -237,8 +237,8 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | O-04 | Implied volatility analytics | partial | src/trading/optionsdesk.js (IV per contract, expected move) | IV rank and percentile from IV history | Terminal | Elite | — | 4/3 |
 | O-05 | Probability analysis | done | src/trading/optionsdesk.js (chance in the money, of profit) | — | Terminal | Pro | — | 4/2 |
 | O-06 | Multi-leg strategy builder | done | src/trading/options.js templates, #/optionslab | — | Terminal | Pro | — | 4/3 |
-| O-07 | Options expiration analytics | partial | src/trading/optionsdesk.js expected move per expiration | Max pain and open interest by strike per expiration | Terminal | Elite | — | 3/2 |
-| O-08 | Gamma exposure analysis | missing | — | Dealer gamma by strike from open interest (an estimate, labelled so) | Terminal | Ultimate | — | 3/3 |
+| O-07 | Options expiration analytics | done | src/trading/optionsdesk.js expected move per expiration; open interest by strike, call and put walls, max pain and the put/call open-interest ratio (oiLevels, the Open interest levels card) | — | Terminal | Elite | — | 3/2 |
+| O-08 | Gamma exposure analysis | partial | src/trading/optionsdesk.js oiLevels (per-strike gamma x open interest x 100 x price^2 x 1%, calls positive and puts negative, net and flip level, labelled an estimate), GET /api/optdesk/levels/:u, the Open interest levels card on #/optionsdesk, test/oilevels.test.js | The levels drawn on the price chart (O-08C); gamma summed across expirations | Terminal | Ultimate | — | 3/3 |
 | O-09 | Options liquidity analysis | partial | src/trading/optionsdesk.js bid/ask and open interest | A liquidity score per contract with a warning on wide spreads | Terminal | Pro | — | 3/2 |
 | O-10 | Strategy simulations | done | src/trading/options.js what-if curves | — | Terminal | Pro | — | 3/2 |
 | O-11 | Covered call scanner | done | src/trading/options.js, #/optionslab | — | Scanner | Elite | — | 3/2 |

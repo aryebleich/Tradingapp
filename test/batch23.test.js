@@ -142,6 +142,10 @@ test('options desk over the API: chain, contract, positions, AI strategist witho
   const call150 = ch.contracts.find(c => c.symbol === 'AAPL261120C00150000');
   assert.equal(call150.moneyness, 'OTM'); assert.equal(call150.mid, 5.2); assert.equal(call150.delta, 0.55);
   assert.ok(ch.contracts.some(c => c.type === 'put' && c.moneyness === 'ITM'));
+  assert.ok(ch.levels && typeof ch.levels.enough === 'boolean' && /estimate/.test(ch.levels.note)); // O-08: the open-interest levels ride with the chain
+  const lv = await u('/optdesk/levels/AAPL?expiration=2026-11-20');
+  assert.equal(lv.status, 200); assert.equal(lv.body.expiration, '2026-11-20');
+  assert.equal((await u('/optdesk/levels/' + encodeURIComponent('<x>'))).status, 400);
   const k = (await u('/optdesk/contract/AAPL261120P00150000?side=buy&qty=1')).body;
   assert.equal(k.contract.moneyness, 'ITM'); assert.equal(k.analysis.cost, 410);
   assert.equal((await u('/optdesk/contract/NOTANOPTION')).status, 400);
