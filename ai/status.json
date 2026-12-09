@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "O-08C",
-      "state": "active",
-      "updated": "2026-12-09 20:10",
-      "lastSha": null,
-      "next": "Working on O-08C in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 20:13",
+      "lastSha": "912adb7",
+      "next": "FUND-01: DCF with the member's inputs, Piotroski and Altman scores",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "O-08C",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 20:10",
-        "task": "Draw the open-interest levels (call wall, put wall, max pain, gamma flip) on the price chart as labelled dashed lines from GET /api/optdesk/levels/:u, behind a chart toggle. Done when the toggle draws them with a test."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -312,6 +302,15 @@
       }
     ],
     "done": [
+      {
+        "id": "O-08C",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:13",
+        "task": "Draw the open-interest levels (call wall, put wall, max pain, gamma flip) on the price chart as labelled dashed lines from GET /api/optdesk/levels/:u, behind a chart toggle. Done when the toggle draws them with a test."
+      },
       {
         "id": "FEAT-03",
         "state": "done",
@@ -1092,6 +1091,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 20:13 UTC",
+      "assistant": "Claude",
+      "task": "O-08C",
+      "state": "done",
+      "last_sha": "912adb7",
+      "changed": "public/chartai.js oiLevelLines; public/chart.js toggle and drawOiLines; test/oi-chart-lines.test.js",
+      "checks": "npm test, clean-check, Chromium 1280/390",
+      "blockers": "none",
+      "next_action": "FUND-01: DCF with the member's inputs, Piotroski and Altman scores"
+    },
+    {
       "at": "2026-12-09 20:06 UTC",
       "assistant": "Claude",
       "task": "I-03S",
@@ -1189,17 +1199,6 @@
       "checks": "npm test 867 pass, clean check, browser 1280 and 390 (practice and Alpaca Orders, Trade card, cancel, sign-out button), no console errors",
       "blockers": "none",
       "next_action": "Claude: PRICE-02 pricing page honesty lines"
-    },
-    {
-      "at": "2026-12-09 13:54 UTC",
-      "assistant": "Claude",
-      "task": "TREND-04",
-      "state": "done",
-      "last_sha": "c4235f2",
-      "changed": "src/market/overnight.js (new), src/routes/alpaca.js (GET /assets/:symbol/overnight), public/market-calendar.js, public/pages/orderdesk.js, trading.js, invest.js, app.js, theme.css, tests",
-      "checks": "npm test 871 pass, clean check, browser 1280 and 390 (AAPL yes, AMZN no, MSFT unknown, no overflow, no console errors), npm audit 0",
-      "blockers": "none",
-      "next_action": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price and cancel link per plan, small-account note, credit cost before AI actions)"
     }
   ]
 }
