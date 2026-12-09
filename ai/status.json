@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "GIVE-02",
-      "state": "active",
-      "updated": "2026-12-09 20:45",
-      "lastSha": null,
-      "next": "Working on GIVE-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 20:48",
+      "lastSha": "003baeb",
+      "next": "ONB-01: language choice at sign-up and the setup assistant in the chat",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GIVE-02",
-        "state": "active",
-        "priority": 11,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 20:45",
-        "task": "Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -303,6 +293,15 @@
       }
     ],
     "done": [
+      {
+        "id": "GIVE-02",
+        "state": "done",
+        "priority": 11,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:48",
+        "task": "Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server."
+      },
       {
         "id": "FUND-01",
         "state": "done",
@@ -1101,6 +1100,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 20:48 UTC",
+      "assistant": "Claude",
+      "task": "GIVE-02",
+      "state": "done",
+      "last_sha": "003baeb",
+      "changed": "src/wealth/daffy.js member keys; src/wealth/wealth.js /daffy routes; public/pages/wealth.js Giving fund tab; test/daffy-member.test.js",
+      "checks": "npm test, clean-check, Chromium 1280/390",
+      "blockers": "Daffy unreachable from this container; live connect unverified",
+      "next_action": "ONB-01: language choice at sign-up and the setup assistant in the chat"
+    },
+    {
       "at": "2026-12-09 20:34 UTC",
       "assistant": "Claude",
       "task": "FUND-01",
@@ -1198,17 +1208,6 @@
       "checks": "npm test 875 pass, clean check, page check 1280/390",
       "blockers": "none",
       "next_action": "MOMO-01: momentum ranking with managed paper positions"
-    },
-    {
-      "at": "2026-12-09 16:13 UTC",
-      "assistant": "Claude",
-      "task": "PRICE-02",
-      "state": "done",
-      "last_sha": "442bf7c",
-      "changed": "public/credit-cost.js (new), public/app.js (plan cards, honestHtml, optimizer cost), riskpages.js (filing cost, no charge on load), studio.js (agent cost), scripts/home.py + yi_home.py (homepage lines, Yiddish), site.css, theme.css, test/price-honesty.test.js",
-      "checks": "npm test 875 pass, clean check, browser 1280 and 390 (homepage, /yi, Plans & billing, cost notes), no sideways scroll",
-      "blockers": "none (prices still only from Admin → Prices, OWN-07)",
-      "next_action": "Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY)"
     }
   ]
 }
