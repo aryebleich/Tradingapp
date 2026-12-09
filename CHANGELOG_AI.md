@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · Alpaca NMS 23/5 overnight review
+
+- Orders: extended-hours limit orders accept DAY or GTC (before: DAY only, and the Alpaca broker body forced DAY).
+- Symbols: overnightGuard refuses an overnight order when the asset is not overnight_tradable or is overnight_halted; the asset list is synced each night at 7:55 PM ET (job overnightAssets). Unknown symbols pass to the broker.
+- Data: ALPACA_OVERNIGHT_FEED=sip merges SIP (9 PM-4 AM ET) with the ATS feed (ALPACA_ATS_FEED boats or overnight) for latest quotes, trades and snapshots. Off by default; bars and the stream are unchanged.
+- 8-9 PM ET: tradingSession reports atsOnly with a thin-liquidity note; orders placed then carry the note, and the merged data uses the ATS feed only.
+- Tests: test/overnight-nms.test.js.
+
 ## 2026-12-09 · Claude · OWN-04 removed: no legal sign-off step (owner request)
 
 - The owner asked to remove the sign-off system. Nothing waits for a legal sign-off any more: AGENTS.md (legal rows are built behind their off-by-default switch, no sign-off), the Owner later row OWN-04 (closed), LEGAL_REVIEW.md (a note at the top: the items are notes now), the Admin README's step 2, and the registry's gaps list (legal rows now count as buildable; only licensed rows wait, for a data license). The Admin → Security → Legal gates card no longer says a signed legal review is needed, and turning a switch on asks "It affects real money for members" instead of "only with a signed legal review".

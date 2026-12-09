@@ -27,6 +27,8 @@ const K = [
   ['ALPACA_TRADING_URL', 'Brokers', 'Alpaca trading address (paper or live).', 'optional', null],
   ['ALPACA_STOCK_FEED', 'Brokers', 'Alpaca stock data feed (iex or sip).', 'optional', null],
   ['ALPACA_OPTIONS_FEED', 'Brokers', 'Alpaca options data feed.', 'optional', null],
+  ['ALPACA_OVERNIGHT_FEED', 'Brokers', 'Overnight stock data: sip (needs Algo Trader Plus) merges real-time SIP (9 PM-4 AM ET) with the ATS feed; unset keeps ALPACA_STOCK_FEED.', 'optional', null],
+  ['ALPACA_ATS_FEED', 'Brokers', 'The ATS feed merged overnight: boats (default) or overnight.', 'optional', null],
   ['ALPACA_OAUTH_CLIENT_ID', 'Brokers', 'Alpaca OAuth: members connect their own Alpaca account.', 'optional', 'https://app.alpaca.markets/brokerage/apps/manage'],
   ['ALPACA_OAUTH_CLIENT_SECRET', 'Brokers', 'Alpaca OAuth secret.', 'optional', 'https://app.alpaca.markets/brokerage/apps/manage'],
   ['ALPACA_OAUTH_ENV', 'Brokers', 'Alpaca OAuth environment (paper or live).', 'optional', null],

@@ -1,6 +1,7 @@
 // /api/alpaca/* - brokerage accounts, trading, portfolio, market data and watchlists.
 import express from 'express';
-import { overnightInfo, OVERNIGHT_NOTE } from '../market/overnight.js';
+import { overnightInfo, OVERNIGHT_NOTE, overnightGuard } from '../market/overnight.js';
+import { isAtsOnly, ATS_ONLY_NOTE } from '../market/market-calendar.js';
 import { one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import * as B from '../alpaca/broker.js';
@@ -209,6 +210,7 @@ router.get('/orders/:id', async (req, res) => res.json(await (await T(req)).orde
 export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = {}) {
   if (!rateLimit('order:' + user.id, 60, 60e3)) throw Object.assign(new Error('Too many orders in a minute'), { status: 429 });
   const body = buildOrder(input || {});
+  await overnightGuard(body, s => t.asset(s)); // overnight: only overnight-tradable, not halted
   await sellCheck(t, body, { allowShort: input?.allow_short === true || input?.allow_short === 'true' });
   const chk = await checkOrder(user.id, 'alpaca', { symbol: body.symbol || '', side: body.side || 'buy', qty: +body.qty || 0, notional: +body.notional || 0, limitPrice: +body.limit_price || 0, order_class: body.order_class, legs: body.legs }, source, riskDeps(user.id));
   if (chk?.resize && !body.order_class) { if (chk.resize.notional && body.notional) body.notional = chk.resize.notional.toFixed(2); else if (chk.resize.qty && body.qty) body.qty = String(chk.resize.qty); }
@@ -222,6 +224,7 @@ export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = 
   await logOrder(user.id, 'alpaca', { symbol: body.symbol || 'mleg', side: body.side, value: +body.notional || 0 }, source);
   await audit(user.id, 'alpaca_order', { id: o.id, symbol: o.symbol || 'mleg', side: o.side, type: o.type, class: o.order_class, live: t.live, source }, ip);
   if (chk?.notes?.length) o.notes = chk.notes;
+  if (body.extended_hours && isAtsOnly()) o.notes = [...(o.notes || []), ATS_ONLY_NOTE]; // 8-9 PM ET: thinnest liquidity
   setTimeout(() => syncAlpacaFills(user.id).catch(() => {}), 4000);
   return o;
 }

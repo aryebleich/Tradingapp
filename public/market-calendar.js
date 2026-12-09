@@ -124,14 +124,23 @@ export const SESSION_NOTES = {
   regular: '',
   'pre-market': 'Pre-market (4:00 to 9:30 AM ET): limit orders only; fewer buyers and sellers, wider spreads and faster moves.',
   'after-hours': 'After hours (until 8:00 PM ET): limit orders only; fewer buyers and sellers, wider spreads and faster moves.',
-  overnight: 'Overnight session (8:00 PM to 4:00 AM ET): limit orders only; very few buyers and sellers, wide spreads and prices that can jump. Not every stock trades overnight. The exchanges began their own overnight sessions on 2026-12-06 (9 PM to 4 AM ET).',
+  overnight: 'Overnight session (8:00 PM to 4:00 AM ET): limit orders only; very few buyers and sellers, wide spreads and prices that can jump. Not every stock trades overnight. The exchanges began their own overnight sessions on 2026-12-06 (9 PM to 4 AM ET); from 8 to 9 PM only alternative trading systems trade.',
   closed: 'No session is open. Orders wait for the next session.',
 };
+// 8:00 to 9:00 PM ET: the exchanges' overnight sessions are paused for maintenance and only the
+// alternative trading systems (Blue Ocean, Bruce, Moon) trade, so liquidity is thinnest.
+export const ATS_ONLY_START_MIN = OVERNIGHT_START_MIN, ATS_ONLY_END_MIN = 1260;
+export const ATS_ONLY_NOTE = '8:00 to 9:00 PM ET: the exchanges are paused for maintenance and only alternative trading systems trade, so there are even fewer buyers and sellers and spreads can be wider. Consider a smaller order, a tighter limit, or waiting until 9 PM.';
+export function isAtsOnly(t = Date.now()) {
+  const { minutes } = nyParts(t);
+  return minutes >= ATS_ONLY_START_MIN && minutes < ATS_ONLY_END_MIN && isOvernight(t);
+}
 export function tradingSession(t = Date.now()) {
   const m = marketStatus(t);
   const session = m.open ? 'regular' : m.status === 'pre-market' || m.status === 'after-hours' ? m.status : isOvernight(t) ? 'overnight' : 'closed';
-  const label = session === 'overnight' ? `Overnight session · ${m.label.replace(/^Market closed · /, '')}` : m.label;
-  return { session, label, limitOnly: session !== 'regular' && session !== 'closed', note: SESSION_NOTES[session] };
+  const atsOnly = session === 'overnight' && isAtsOnly(t);
+  const label = session === 'overnight' ? `Overnight session${atsOnly ? ' (8-9 PM: alternative trading systems only)' : ''} · ${m.label.replace(/^Market closed · /, '')}` : m.label;
+  return { session, label, limitOnly: session !== 'regular' && session !== 'closed', atsOnly, note: atsOnly ? `${SESSION_NOTES.overnight} ${ATS_ONLY_NOTE}` : SESSION_NOTES[session] };
 }
 // The Home clock's state: the server's answer (s) while it holds, otherwise the shared calendar.
 // Without a server answer, weekends and holidays are always "closed".

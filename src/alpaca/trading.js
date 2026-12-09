@@ -181,7 +181,8 @@ export function buildOrder(f) {
     else o.trail_price = price(f.trail_price, 'Trail amount');
   }
   if (f.extended_hours) {
-    if (type !== 'limit' || tif !== 'day') throw bad('Extended hours needs a limit order with time in force DAY');
+    // Pre-market, after hours and overnight (NMS 23/5 since 2026-12-06): limit orders, DAY or GTC.
+    if (type !== 'limit' || !['day', 'gtc'].includes(tif)) throw bad('Extended hours needs a limit order with time in force DAY or GTC');
     o.extended_hours = true;
   }
 

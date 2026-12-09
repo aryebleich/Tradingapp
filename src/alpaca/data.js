@@ -4,6 +4,7 @@
 import { URLS, request, paged } from './http.js';
 import { brokerEnabled, brokerAuth } from './broker.js';
 import { shared } from '../core/shared-cache.js';
+import { isOvernight, isAtsOnly } from '../market/market-calendar.js';
 
 export function dataSource() {
   if (process.env.ALPACA_KEY_ID && process.env.ALPACA_SECRET) return { base: URLS.data(), auth: { keys: [process.env.ALPACA_KEY_ID, process.env.ALPACA_SECRET] } };
@@ -20,6 +21,28 @@ const get = (path, query) => { const s = src(); return request(s.base, path, { a
 const getPaged = (path, query, key, maxPages) => { const s = src(); return paged(s.base, path, { auth: s.auth, query }, key, maxPages); };
 
 const feed = () => process.env.ALPACA_STOCK_FEED || 'iex';
+// Overnight data (NMS 23/5, since 2026-12-06). With ALPACA_OVERNIGHT_FEED=sip (Algo Trader Plus: SIP is
+// real-time overnight from 9 PM to 4 AM ET), the latest quotes, trades and snapshots in the overnight
+// session come from SIP merged with the ATS feed (ALPACA_ATS_FEED, default boats; or overnight), because
+// SIP has no ATS data and Alpaca has no combined feed. From 8 to 9 PM ET the exchanges are paused, so
+// only the ATS feed is read. Unset (the default): every session uses ALPACA_STOCK_FEED, as before.
+export function stockFeeds(t = Date.now()) {
+  if (process.env.ALPACA_OVERNIGHT_FEED !== 'sip' || !isOvernight(t)) return [feed()];
+  const ats = process.env.ALPACA_ATS_FEED === 'overnight' ? 'overnight' : 'boats';
+  return isAtsOnly(t) ? [ats] : ['sip', ats];
+}
+const newest = list => list.filter(Boolean).sort((a, b) => Date.parse(b.t || 0) - Date.parse(a.t || 0))[0] || null;
+// The best bid and the best ask across the feeds (with their sizes); a crossed or locked result falls
+// back to the newest single quote. `feeds` names where it came from.
+export function mergeQuotes(quotes, feeds) {
+  const qs = quotes.filter(q => q && (q.bp > 0 || q.ap > 0));
+  if (!qs.length) return null;
+  const bid = qs.filter(q => q.bp > 0).sort((a, b) => b.bp - a.bp)[0], ask = qs.filter(q => q.ap > 0).sort((a, b) => a.ap - b.ap)[0];
+  const top = newest(qs);
+  if (bid && ask && bid.bp >= ask.ap) return { ...top, feed: feeds.join('+') };
+  return { ...top, bp: bid?.bp ?? 0, bs: bid?.bs ?? 0, ap: ask?.ap ?? 0, as: ask?.as ?? 0, t: newest([bid, ask])?.t || top.t, feed: feeds.join('+') };
+}
+export const mergeTrades = (trades, feeds) => { const t = newest(trades); return t ? { ...t, feed: feeds.join('+') } : null; };
 export const isCrypto = s => s.includes('/');
 const list = symbols => (Array.isArray(symbols) ? symbols : String(symbols || '').split(',')).map(s => s.trim().toUpperCase()).filter(Boolean);
 const split = syms => ({ stocks: syms.filter(s => !isCrypto(s)), crypto: syms.filter(isCrypto) });
@@ -47,18 +70,54 @@ export async function latest(symbols) {
   const { stocks, crypto } = split(list(symbols)), out = {};
   const put = (sym, k, v) => { (out[sym] ||= {})[k] = v; };
   await Promise.all([
-    stocks.length && get('/v2/stocks/quotes/latest', { symbols: stocks, feed: feed() }).then(d => Object.entries(d.quotes || {}).forEach(([s, q]) => put(s, 'quote', q))),
-    stocks.length && get('/v2/stocks/trades/latest', { symbols: stocks, feed: feed() }).then(d => Object.entries(d.trades || {}).forEach(([s, t]) => put(s, 'trade', t))),
+    stocks.length && latestStocks(stocks, put),
     crypto.length && get('/v1beta3/crypto/us/latest/quotes', { symbols: crypto }).then(d => Object.entries(d.quotes || {}).forEach(([s, q]) => put(s, 'quote', q))),
     crypto.length && get('/v1beta3/crypto/us/latest/trades', { symbols: crypto }).then(d => Object.entries(d.trades || {}).forEach(([s, t]) => put(s, 'trade', t))),
   ]);
   return out;
 }
 
+// Stocks' latest quote and trade: one feed, or in the overnight session (see stockFeeds) each feed
+// read and merged. A feed that fails is skipped when another one answers.
+async function latestStocks(stocks, put) {
+  const feeds = stockFeeds();
+  if (feeds.length === 1) {
+    await Promise.all([
+      get('/v2/stocks/quotes/latest', { symbols: stocks, feed: feeds[0] }).then(d => Object.entries(d.quotes || {}).forEach(([s, q]) => put(s, 'quote', q))),
+      get('/v2/stocks/trades/latest', { symbols: stocks, feed: feeds[0] }).then(d => Object.entries(d.trades || {}).forEach(([s, t]) => put(s, 'trade', t))),
+    ]);
+    return;
+  }
+  const each = await Promise.allSettled(feeds.map(f => Promise.all([get('/v2/stocks/quotes/latest', { symbols: stocks, feed: f }), get('/v2/stocks/trades/latest', { symbols: stocks, feed: f })])));
+  const ok = each.map((r, i) => r.status === 'fulfilled' && { feed: feeds[i], quotes: r.value[0].quotes || {}, trades: r.value[1].trades || {} }).filter(Boolean);
+  if (!ok.length) throw each[0].reason;
+  const used = ok.map(x => x.feed);
+  for (const s of stocks) {
+    const q = mergeQuotes(ok.map(x => x.quotes[s]), used), t = mergeTrades(ok.map(x => x.trades[s]), used);
+    if (q) put(s, 'quote', q); if (t) put(s, 'trade', t);
+  }
+}
+// Snapshots across the overnight feeds: the newest trade and minute bar, the best bid and ask, and the
+// daily bars from SIP (the exchanges' official day) when it answered.
+async function snapshotStocks(stocks) {
+  const feeds = stockFeeds();
+  if (feeds.length === 1) return get('/v2/stocks/snapshots', { symbols: stocks, feed: feeds[0] });
+  const each = await Promise.allSettled(feeds.map(f => get('/v2/stocks/snapshots', { symbols: stocks, feed: f })));
+  const ok = each.map((r, i) => r.status === 'fulfilled' && { feed: feeds[i], snaps: r.value || {} }).filter(Boolean);
+  if (!ok.length) throw each[0].reason;
+  const used = ok.map(x => x.feed), out = {};
+  for (const s of stocks) {
+    const list = ok.map(x => x.snaps[s]).filter(Boolean); if (!list.length) continue;
+    const base = list[0]; // SIP first when it answered (feeds are listed SIP first)
+    out[s] = { ...base, latestTrade: mergeTrades(list.map(x => x.latestTrade), used), latestQuote: mergeQuotes(list.map(x => x.latestQuote), used) || base.latestQuote, minuteBar: newest(list.map(x => x.minuteBar)) || base.minuteBar, feed: used.join('+') };
+  }
+  return out;
+}
+
 // Snapshot = latest trade + quote + minute bar + daily bar + previous daily bar.
 export async function snapshots(symbols) {
   const { stocks, crypto } = split(list(symbols)), out = {};
-  if (stocks.length) Object.assign(out, await get('/v2/stocks/snapshots', { symbols: stocks, feed: feed() }));
+  if (stocks.length) Object.assign(out, await snapshotStocks(stocks));
   if (crypto.length) Object.assign(out, (await get('/v1beta3/crypto/us/snapshots', { symbols: crypto })).snapshots || {});
   for (const s of Object.values(out)) {
     const last = s?.latestTrade?.p ?? s?.dailyBar?.c, prev = s?.prevDailyBar?.c;

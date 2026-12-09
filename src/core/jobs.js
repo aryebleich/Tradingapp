@@ -79,6 +79,8 @@ export const JOBS = [
   // minutes in the session, and whale wallets are read every 6 hours.
   ['aibots', 1, async t => (await import('../ai/aibots.js')).runAiBots(t)],
   ['aisignals', 30, async t => (await import('../ai/aisignals.js')).runSignals(t)],
+  // Overnight (NMS 23/5): the asset list's overnight_tradable / overnight_halted, synced at 7:55 PM ET.
+  ['overnightAssets', 5, async t => (await import('../market/overnight.js')).overnightSyncTick(t)],
   ['signaltrades', 5, async t => (await import('../ai/aisignals.js')).runSignalTrades(t), 'session'],
   // Managed momentum positions (MOMO-01, practice account): stops, targets, rank exits and the top N.
   ['momentum', 5, async t => (await import('../market/momentum.js')).runMomentum(t), 'session'],

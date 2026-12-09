@@ -375,12 +375,13 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     const limQty = lim && !(q > 0) ? (lim.extended ? Math.floor(n / lim.price) : +(n / lim.price).toFixed(6)) : 0;
     if (lim && !(q > 0) && !(limQty > 0)) throw new Error('Amount is less than one share at the limit price');
     const body = adv ? advancedBody(symbol, side, adv) : lim
-      ? { symbol, side, type: 'limit', limit_price: String(lim.price), time_in_force: lim.extended ? 'day' : lim.tif, qty: String(q > 0 ? q : limQty), ...(lim.extended ? { extended_hours: true } : {}) }
+      ? { symbol, side, type: 'limit', limit_price: String(lim.price), time_in_force: lim.extended ? (lim.tif === 'gtc' ? 'gtc' : 'day') : lim.tif, qty: String(q > 0 ? q : limQty), ...(lim.extended ? { extended_hours: true } : {}) }
       : { symbol, side, type: 'market', time_in_force: auction || 'day', ...(q > 0 ? { qty: String(q) } : { notional: n.toFixed(2) }) };
     if (side === 'sell' && order.allowShort) {
       const held = +(await t.position(symbol).then(p => p.qty, () => 0)) || 0, want = q > 0 ? q : (lim ? limQty : n / (await lastPrice(symbol, userId)));
       if (want > Math.max(0, held) + 1e-9 && !(await marginOn(userId, account))) throw needMargin();
     }
+    await (await import('../market/overnight.js')).overnightGuard(body, s => t.asset(s)); // overnight: only overnight-tradable, not halted
     await (await import('../alpaca/trading.js')).sellCheck(t, body, { allowShort: !!order.allowShort });
     const o = await t.placeOrder(body);
     await intent(o.id, account);
