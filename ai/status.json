@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "TREND-04",
-      "state": "active",
-      "updated": "2026-12-09 13:38",
-      "lastSha": null,
-      "next": "Working on TREND-04 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 13:54",
+      "lastSha": "c4235f2",
+      "next": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price and cancel link per plan, small-account note, credit cost before AI actions)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "TREND-04",
-        "state": "active",
-        "priority": 6,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 13:38",
-        "task": "Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else \"check with your broker\"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -321,6 +311,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TREND-04",
+        "state": "done",
+        "priority": 6,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 13:54",
+        "task": "Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else \"check with your broker\"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test."
+      },
       {
         "id": "RES-04",
         "state": "done",
@@ -1002,6 +1001,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 13:54 UTC",
+      "assistant": "Claude",
+      "task": "TREND-04",
+      "state": "done",
+      "last_sha": "c4235f2",
+      "changed": "src/market/overnight.js (new), src/routes/alpaca.js (GET /assets/:symbol/overnight), public/market-calendar.js, public/pages/orderdesk.js, trading.js, invest.js, app.js, theme.css, tests",
+      "checks": "npm test 871 pass, clean check, browser 1280 and 390 (AAPL yes, AMZN no, MSFT unknown, no overflow, no console errors), npm audit 0",
+      "blockers": "none",
+      "next_action": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price and cancel link per plan, small-account note, credit cost before AI actions)"
+    },
+    {
       "at": "2026-12-09 05:50 UTC",
       "assistant": "Codex",
       "task": "TREND-04",
@@ -1099,17 +1109,6 @@
       "checks": "npm test, clean-check, page gate (admin-ai re-baselined: new card), browser check 390/1280 with the password step",
       "blockers": "Owner: set a cap in Admin → AI & privacy if the app should keep using Claude or ChatGPT (per-use keys are /bin/bash by default)",
       "next_action": "Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner)"
-    },
-    {
-      "at": "2026-12-08 04:32 UTC",
-      "assistant": "Claude",
-      "task": "TRUST-02",
-      "state": "done",
-      "last_sha": "d9dc8e9",
-      "changed": "public/app.js (#/mfa: passkey and recovery-code options), public/theme.css, test/redraw-guard.test.js, SECURITY_REQUIREMENTS, registry SEC-01",
-      "checks": "npm test, clean-check, browser check with a virtual authenticator (recovery code, passkey, authenticator code); passkey e2e green in CI mobile job",
-      "blockers": "none",
-      "next_action": "Codex: review today's Claude work (AITOOLS-01 to 06, RES-06, the e2e fixes, TRUST-02)"
     }
   ]
 }
