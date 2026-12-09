@@ -1257,10 +1257,10 @@ export const ready = (async () => {
   if (url.startsWith('file:') && isLeader()) await compactFile().catch(e => console.warn('compact:', e.message)); // one process tidies the file
 })();
 // Whole SEC company-facts documents (5-10 MB each) were cached under sec:facts: until 2026-11-23 and
-// filled the file; they are trimmed now (sec:facts2:). The old ones are removed, and when most of the
+// filled the file; they are trimmed now (sec:facts3: since FUND-01 added retained earnings; sec:facts2: is removed too). The old ones are removed, and when most of the
 // file is free space it is compacted once (VACUUM rewrites only the live data: a second or two).
 async function compactFile() {
-  await db.execute("DELETE FROM cache WHERE k LIKE 'sec:facts:%' OR k LIKE 'sec:subs2:%' OR (k LIKE 'sec:sub:%' AND length(v) > 200000)");
+  await db.execute("DELETE FROM cache WHERE k LIKE 'sec:facts:%' OR k LIKE 'sec:facts2:%' OR k LIKE 'sec:subs2:%' OR (k LIKE 'sec:sub:%' AND length(v) > 200000)");
   const n = q => db.execute(q).then(r => Number(Object.values(r.rows[0])[0]));
   const pages = await n('PRAGMA page_count'), free = await n('PRAGMA freelist_count'), size = await n('PRAGMA page_size');
   if (free * size > 100 * 1048576 && free > pages / 2) {

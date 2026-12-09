@@ -16,6 +16,7 @@ const SERVER = {
   'Automatic dividend reinvestment': ['src/wealth/wealth.js', /throw upgrade\('Automatic dividend reinvestment'\)/],
   'Linking your bank card': ['src/wealth/roundup.js', /feature: 'Linking your bank card/],
   '5-year valuation history': ['src/market/stock.js', /valuation: \{ \.\.\.s\.valuation, history: s\.valuation\.history\.slice\(-2\) \}/],
+  'DCF calculator': ['src/market/stock.js', /dcf: \{ enough: false, locked: true \}/],
   'AI company summary': ['src/market/stock.js', /paid \? await cached\(`ai:\$\{s\}`/],
   '5-year financial statements': ['src/market/stock.js', /statements: \{ \.\.\.s\.statements, rows: s\.statements\.rows\.slice\(-2\) \}/],
   'Volume profile': ['src/market/stock.js', /supply: paid \|\| !sd\.available \? sd : \{ \.\.\.sd, profile: null, locked: true \}/],

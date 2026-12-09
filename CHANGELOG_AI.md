@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · FUND-01 DCF and health scores
+
+- public/valuation-models.js (shared by the server and the page): dcf and dcfDefaults, piotroski (nine tests from two 10-K years), altman (the original five ratios, zones, no score for financial companies).
+- src/market/stock.js: stockData returns models (DCF defaults with today's price, the F-score and the Z-score). Retained earnings were added to the trimmed SEC facts, whose cache key moved to sec:facts3 (the old sec:facts2 rows are removed at start). Free accounts get the scores; the DCF calculator is Pro.
+- The stock page: a Discounted cash flow card on Valuation (growth, years, terminal growth and discount rate, recalculated as you type, the cash flows on request) and a Financial health scores card on Fundamentals. Both say they are illustrations from filings, not targets or predictions.
+- Tests: test/valuation-models.test.js (hand-checked DCF, limits, defaults, F-score 9 and 0, Z zones), test/stock-routes.test.js (models in the route, free vs Pro). Checked in Chromium at 1280 and 390 px.
+
 ## 2026-12-09 · Claude · O-08C options levels on the chart
 
 - #/chart has an "Options levels (walls, max pain, gamma flip)" toggle. When it is on, each panel fetches GET /api/optdesk/levels/:symbol once per symbol (signed in, stocks only) and draws the call wall, put wall, max pain and estimated gamma flip as labelled dashed lines. A strike shared by two levels is drawn once with both names; the toggle's tooltip says the levels are an estimate, not predictions.

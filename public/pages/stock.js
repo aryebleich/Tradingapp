@@ -1,5 +1,6 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
+import { dcf, DCF_LIMITS } from '../valuation-models.js';
 // The stock page sections (Research → Stock & fund analyzer, #/analyze?symbol=X&view=…), the
 // comparison (#/analyze/compare) and the growth-at-a-price scanner (#/scanner/valuescan).
 // Data: /api/stock (src/market/stock.js). Every figure says where it comes from; estimates and indicative
@@ -86,7 +87,44 @@ function drawValuation(el, d, sym) {
       <div><h3>Against its sector</h3><p>${v.sectorPE != null ? `P/E <b>${n(v.pe, 1)}</b> against <b>${n(v.sectorPE, 1)}</b>, the median of large ${H.esc(d.sector || 'same-industry')} companies (${n((v.vsSector - 1) * 100, 0)}% ${v.vsSector >= 1 ? 'above' : 'below'}).` : 'No sector comparison: too few large companies in its SEC industry group.'}</p></div></div>
     <h3>P/E at each fiscal year end</h3>${svgBars(v.history.map(h => ({ label: h.year, value: h.pe })), { label: `P/E by year for ${sym}`, avg: v.avg5, fmt: x => n(x, 1) })}
     ${d.locked ? lockNote('Showing 2 years. The 5-year P/E history and chart are in Pro.', '5-year valuation history') : ''}
-    <details class="method"><summary>How this is worked out</summary><p class="mu">${H.esc(v.method)}</p></details>${NOTE}`);
+    <details class="method"><summary>How this is worked out</summary><p class="mu">${H.esc(v.method)}</p></details>${NOTE}`) + dcfCard(d);
+  wireDcf(el, d);
+}
+// FUND-01: a DCF with the member's own inputs; the defaults come from the filings (public/valuation-models.js).
+const DCF_FIELDS = [['growth', 'Growth a year (%)', 0.5], ['years', 'Years of growth', 1], ['terminalGrowth', 'Growth after that (%)', 0.1], ['discount', 'Discount rate (%)', 0.5]];
+function dcfCard(d) {
+  const m = d.models?.dcf;
+  if (!m) return '';
+  if (m.locked) return card('Discounted cash flow', lockNote('The DCF calculator with your own inputs is part of Pro.', 'DCF calculator'));
+  if (!m.enough) return card('Discounted cash flow', `<p class="mu">${H.esc(m.reason || 'Not enough figures in the filings.')}</p>`);
+  return card('Discounted cash flow', `<p class="mu small-print">Starts from free cash flow of <b>${big(m.fcf)}</b> in ${m.year}; growth defaults to ${H.esc(m.growthFrom)}. Change any input.</p>
+    <form class="grid2 dcfform" style="gap:10px">${DCF_FIELDS.map(([k, label, step]) => `<label>${label}<input type="number" name="${k}" value="${m[k]}" min="${DCF_LIMITS[k][0]}" max="${DCF_LIMITS[k][1]}" step="${step}" inputmode="decimal"></label>`).join('')}</form>
+    <div class="dcfout" aria-live="polite"></div><p class="mu small-print">${H.esc(d.models.dcfNote)}</p>`);
+}
+function wireDcf(el, d) {
+  const m = d.models?.dcf, f = H.$('.dcfform', el), out = H.$('.dcfout', el); if (!m?.enough || !f || !out) return;
+  const show = () => {
+    const inp = Object.fromEntries(DCF_FIELDS.map(([k]) => [k, +f.elements[k].value]));
+    const r = dcf({ ...m, ...inp });
+    if (!r.ok) { out.innerHTML = `<p class="err">${H.esc(r.error)}</p>`; return; }
+    const gap = m.price > 0 ? (r.perShare / m.price - 1) * 100 : null;
+    out.innerHTML = `<div class="stats">${stat('Value a share (model)', r.perShare != null ? '$' + n(r.perShare, 2) : '-', 'from your inputs')}${stat('Price now', m.price > 0 ? '$' + n(m.price, 2) : '-')}${stat('Model vs price', gap != null ? (gap >= 0 ? '+' : '') + n(gap, 0) + '%' : '-', 'not a target')}${stat('From the terminal value', r.terminalShare + '%', 'of the total')}</div>
+      <details class="method"><summary>The cash flows</summary><div class="tablewrap"><table class="slim"><tr><th>Year</th><th class="num">Free cash flow</th><th class="num">Today's value</th></tr>${r.flows.map(x => `<tr><td>${x.year}</td><td class="num">${big(x.fcf)}</td><td class="num">${big(x.pv)}</td></tr>`).join('')}</table></div>
+      <p class="mu small-print">Enterprise value ${big(r.ev)} + cash ${big(m.cash)} - long-term debt ${big(m.debt)} = ${big(r.equity)}, divided by ${n(m.shares / 1e6, 1)} million shares.</p></details>`;
+  };
+  f.oninput = show; f.onsubmit = e => e.preventDefault(); show();
+}
+// FUND-01: Piotroski F-score and Altman Z-score from the filings.
+const ZONE = { safe: ['Safe zone', 'pos'], grey: ['Grey zone', 'warn'], distress: ['Distress zone', 'neg'] };
+function healthCard(d) {
+  const p = d.models?.piotroski, z = d.models?.altman; if (!p && !z) return '';
+  const pHtml = p?.enough ? `<p class="big"><b>${p.score}</b> / 9 <span class="pill ${p.band === 'strong' ? 'pos' : p.band === 'weak' ? 'neg' : ''}">${p.band}</span></p><p class="mu small-print">${p.year} against ${p.vs}${p.known < 9 ? `; ${9 - p.known} test${p.known === 8 ? '' : 's'} could not be checked` : ''}.</p>
+      <ul class="plain">${p.tests.map(t => `<li>${t.pass == null ? '<span class="mu">–</span>' : t.pass ? '<span class="pos">✓</span>' : '<span class="neg">✗</span>'} ${H.esc(t.label)}</li>`).join('')}</ul>` : `<p class="mu">${H.esc(p?.reason || 'Not available.')}</p>`;
+  const zHtml = z?.enough ? `<p class="big"><b>${n(z.z, 2)}</b> <span class="pill ${ZONE[z.zone][1]}">${ZONE[z.zone][0]}</span></p><p class="mu small-print">Above 2.99 safe, 1.81 to 2.99 grey, below 1.81 distress (fiscal ${z.year}).</p>
+      <div class="tablewrap"><table class="slim"><tr><th>Ratio</th><th class="num">Value</th><th class="num">Weight</th><th class="num">Points</th></tr>${z.parts.map(x => `<tr><td>${H.esc(x.label)}</td><td class="num">${n(x.ratio, 3)}</td><td class="num">${x.weight}</td><td class="num">${n(x.points, 2)}</td></tr>`).join('')}</table></div>` : `<p class="mu">${H.esc(z?.reason || 'Not available.')}</p>`;
+  return card('Financial health scores', `<div class="grid2"><div><h3>Piotroski F-score</h3>${pHtml}</div><div><h3>Altman Z-score</h3>${zHtml}</div></div>
+    <details class="method"><summary>What these mean</summary><p class="mu">The F-score gives a point for each of nine signs of strength from one year to the next: profit, cash, efficiency, debt, liquidity and dilution. The Z-score weighs five balance-sheet and income ratios; it was built to flag the risk of financial distress for manufacturers.</p></details>
+    <p class="mu small-print">${H.esc(d.models.healthNote)}</p>`);
 }
 function drawFundamentals(el, d) {
   const rows = d.statements.rows, R = d.ratios, s = d.summary || {};
@@ -103,7 +141,7 @@ function drawFundamentals(el, d) {
       ${tbl('Cash flow', line('From operations', 'ocf') + line('Capital spending', 'capex') + line('Free cash flow', 'fcf') + line('Dividends paid', 'dividendsPaid'))}
       ${d.locked ? lockNote('Showing 2 years. Five-year trends are in Pro.', '5-year financial statements') : ''}<p class="mu small-print">From the company's annual reports filed with the SEC (10-K). Fiscal years.</p>`)
     + card('Key ratios', `<div class="stats">${stat('Revenue growth', pct(R.revenueGrowth), `a year over ${R.revenueYears} years · ${R.revenueTrend || ''}`)}${stat('EPS growth', pct(R.epsGrowth), 'a year')}${stat('Gross margin', pct(R.latest.grossMargin))}${stat('Net margin', pct(R.latest.netMargin))}${stat('Return on equity', pct(R.latest.roe))}${stat('Debt / equity', n(R.latest.debtToEquity, 2))}${stat('Free cash flow margin', pct(R.latest.fcfMargin))}${stat('Current ratio', n(R.latest.currentRatio, 2))}</div>
-      <h3>Net margin by year</h3>${svgBars(rr.map(x => ({ label: x.year, value: x.netMargin })), { label: 'Net margin by year', fmt: x => n(x, 1) + '%' })}${NOTE}`);
+      <h3>Net margin by year</h3>${svgBars(rr.map(x => ({ label: x.year, value: x.netMargin })), { label: 'Net margin by year', fmt: x => n(x, 1) + '%' })}${NOTE}`) + healthCard(d);
 }
 function drawEarnings(el, d, sym) {
   const e = d.earnings, nx = e.next;

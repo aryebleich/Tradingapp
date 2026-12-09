@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 20:13",
-      "lastSha": "912adb7",
-      "next": "FUND-01: DCF with the member's inputs, Piotroski and Altman scores",
+      "task": "FUND-01",
+      "state": "active",
+      "updated": "2026-12-09 20:21",
+      "lastSha": null,
+      "next": "Working on FUND-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "FUND-01",
+        "state": "active",
+        "priority": 10,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:21",
+        "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -70,15 +80,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "FUND-01",
-        "state": "ready",
-        "priority": 10,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "GIVE-02",

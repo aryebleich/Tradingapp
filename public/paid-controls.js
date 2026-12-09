@@ -7,6 +7,7 @@ export const requiredPlan = Object.freeze({
   'Automatic dividend reinvestment': 'Pro',
   'Linking your bank card': 'Pro',
   '5-year valuation history': 'Pro',
+  'DCF calculator': 'Pro',
   'AI company summary': 'Pro',
   '5-year financial statements': 'Pro',
   'Volume profile': 'Pro',

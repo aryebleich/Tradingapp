@@ -43,7 +43,7 @@ export const FACT_CONCEPTS = new Set(['RevenueFromContractWithCustomerExcludingA
   'Assets', 'Liabilities', 'StockholdersEquity', 'StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest', 'AssetsCurrent', 'LiabilitiesCurrent',
   'CashAndCashEquivalentsAtCarryingValue', 'CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents', 'LongTermDebtNoncurrent', 'LongTermDebt', 'LongTermDebtAndCapitalLeaseObligations',
   'EarningsPerShareDiluted', 'EarningsPerShareBasic', 'CommonStockDividendsPerShareDeclared', 'CommonStockDividendsPerShareCashPaid',
-  'WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic']);
+  'WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic', 'RetainedEarningsAccumulatedDeficit']);
 const FACT_FIELDS = ['start', 'end', 'val', 'form', 'filed', 'fy', 'fp', 'frame'];
 export function trimFacts(doc, now = Date.now()) {
   const since = new Date(now - 12 * 365.25 * 864e5).toISOString().slice(0, 10), out = {};
@@ -68,7 +68,7 @@ export function trimSubmissions(doc) {
     stateOfIncorporation: doc?.stateOfIncorporation ?? null, addresses: { business: { stateOrCountry: b.stateOrCountry ?? null, isForeignLocation: b.isForeignLocation ?? null } }, filings: { recent: keep } };
 }
 export const companySubmissions = (cik, ttl = 864e5) => cached('sec:subs3:' + cik, ttl, async () => trimSubmissions(await get(`${DATA()}/submissions/CIK${cik}.json`)));
-export const companyFacts = (cik, ttl = 2 * 864e5) => cached('sec:facts2:' + cik, ttl, async () => trimFacts(await get(`${DATA()}/api/xbrl/companyfacts/CIK${cik}.json`)));
+export const companyFacts = (cik, ttl = 2 * 864e5) => cached('sec:facts3:' + cik, ttl, async () => trimFacts(await get(`${DATA()}/api/xbrl/companyfacts/CIK${cik}.json`)));
 const norm = s => ' ' + String(s || '').toUpperCase().replace(/&/g, ' AND ').replace(/[^A-Z0-9 ]/g, ' ').replace(/\b(THE|INC|INCORPORATED|CORP|CORPORATION|CO|COMPANY|LTD|LIMITED|PLC|HLDGS|HOLDINGS|HOLDING|GROUP|CL|CLASS|COM|NEW|DEL|SA|NV|AG|SE|ADR|SPONSORED|SHS|ORD|A|B|C)\b/g, ' ').replace(/\s+/g, ' ').trim();
 // Company names to tickers, from the SEC's own ticker file.
 async function tickerMap() {

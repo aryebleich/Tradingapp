@@ -21,6 +21,7 @@ import { isPaid } from '../trading/fees.js';
 import { dbCached, readDbCache } from '../core/memo.js';
 import { jobAllowed } from '../core/reliability.js';
 import { evidence } from '../ai/ai-evidence.js';
+import { dcfDefaults, piotroski, altman, DCF_NOTE, HEALTH_NOTE } from '../../public/valuation-models.js';
 
 const DAY = 864e5;
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
@@ -385,7 +386,11 @@ export async function stockData(symbol, userId, { sector = true } = {}) {
     const earn = { reports: earningsReactions(reports, closes, dates), quarters: q.map(x => ({ end: x.end, eps: x.value })), estimates: fh?.history || null, upcoming: fh?.next || null, next: nextEarnings(reports, fh?.next?.date || null), last: reports.at(-1) || null, keyed: eventsEnabled(),
       note: eventsEnabled() ? 'Expected EPS from Finnhub analyst estimates.' : 'Report dates and EPS come from SEC filings. Expected EPS, revenue and guidance need the Finnhub key (Admin → Keys); the next date is estimated.' };
     const div = dividendView(st.rows, price);
-    return { symbol, kind: 'stock', name: factsDoc.entityName || id.name, sector: subs?.sicDescription || null, sic: subs?.sic || null, exchange: subs?.exchanges?.[0] || null, price, statements: st, ratios: rt, valuation: val, earnings: earn, dividends: div, series: { full: !!series?.full, source: series?.source || null }, range52: range52(closes), at: Date.now() };
+    // FUND-01: DCF defaults from the filings, Piotroski F-score and Altman Z (public/valuation-models.js).
+    const lastRow = st.rows.at(-1), retained = lastRow ? annualSeries(facts, ['RetainedEarningsAccumulatedDeficit']).find(x => x.year === lastRow.year)?.value ?? null : null;
+    const mcap = price > 0 && lastRow?.shares > 0 ? price * lastRow.shares : null, sicN = +String(subs?.sic || '').slice(0, 2);
+    const models = { dcf: { ...dcfDefaults(st.rows), price }, piotroski: piotroski(st.rows), altman: altman(lastRow, { marketCap: mcap, retained, financial: sicN >= 60 && sicN <= 67 }), dcfNote: DCF_NOTE, healthNote: HEALTH_NOTE };
+    return { symbol, kind: 'stock', models, name: factsDoc.entityName || id.name, sector: subs?.sicDescription || null, sic: subs?.sic || null, exchange: subs?.exchanges?.[0] || null, price, statements: st, ratios: rt, valuation: val, earnings: earn, dividends: div, series: { full: !!series?.full, source: series?.source || null }, range52: range52(closes), at: Date.now() };
   });
 }
 async function headlines(symbol) {
@@ -457,7 +462,7 @@ async function aiSummary(s) {
 // summary and the volume profile. The rest is the same for everyone (DECISIONS.md G-6).
 const trimFree = (s, paid) => {
   if (paid || s.kind !== 'stock') return { ...s, locked: false };
-  return { ...s, locked: true, statements: { ...s.statements, rows: s.statements.rows.slice(-2) }, valuation: { ...s.valuation, history: s.valuation.history.slice(-2) } };
+  return { ...s, locked: true, models: s.models && { ...s.models, dcf: { enough: false, locked: true } }, statements: { ...s.statements, rows: s.statements.rows.slice(-2) }, valuation: { ...s.valuation, history: s.valuation.history.slice(-2) } };
 };
 
 export const stockRouter = (() => {
