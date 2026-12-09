@@ -156,7 +156,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AT-12 | Python strategy support | partial | src/trading/code.js (Python in the browser), src/trading/quantconnect.js, #/code, #/quantconnect | Python strategies that run on the server's paper engine on a schedule | AutoTrade | Ultimate | — | 3/4 |
 | AT-13 | Custom scripting language | done | public/script.js, src/trading/scripts.js | — | AutoTrade | Pro | — | 4/3 |
 | AT-14 | Cloud-hosted trading bots | done | src/core/scheduler.js, src/core/jobs.js, src/trading/orderqueue.js | — | AutoTrade | Pro | — | 5/3 |
-| AT-15 | Automated trading schedules | done | src/trading/schedule-plan.js, #/schedule | — | AutoTrade | Free | — | 3/2 |
+| AT-15 | Automated trading schedules | done | src/trading/schedule-plan.js, #/schedule; runs on the server while signed out everywhere, listed with the real orders on #/orders and the Trade card (public/pages/when.js scheduledFor, SCHED-02) | — | AutoTrade | Free | — | 3/2 |
 | AT-16 | Emergency shutdown controls | done | src/trading/risk.js kill switch, #/risk | — | AutoTrade | Free | — | 5/1 |
 | AT-17 | Strategy performance monitoring | done | src/wealth/insights.js by strategy, src/trading/playbooks.js history | — | AutoTrade | Pro | — | 4/2 |
 | AT-18 | Trading bot marketplace | partial | src/market/market.js, #/aimarket, #/sharedstrategies (free sharing) | Paid listings and revenue share wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |

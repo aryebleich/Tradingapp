@@ -324,6 +324,14 @@ router.get('/sessions', requireUser, async (req, res) => {
   res.json((await all('SELECT token_hash, ip, ua, created_at, expires_at FROM sessions WHERE user_id = ? AND mfa_pending = 0 AND expires_at > ? ORDER BY created_at DESC', req.user.id, now()))
     .map(s => ({ id: s.token_hash.slice(0, 16), current: s.token_hash === req.sessionHash, ip: s.ip, ua: s.ua, createdAt: s.created_at })));
 });
+// Sign out on every device, this one included. Scheduled orders, alerts and automations keep running:
+// they run on the server and never depend on a signed-in browser (owner, 2026-12-09).
+router.post('/sessions/signout-all', requireUser, async (req, res) => {
+  const n = (await run('DELETE FROM sessions WHERE user_id = ?', req.user.id)).changes;
+  await audit(req.user.id, 'signout_all', { sessions: n }, req.ip);
+  setCookie(res, '', 0);
+  res.json({ ok: true, sessions: n });
+});
 router.delete('/sessions/:id', requireUser, async (req, res) => {
   await run("DELETE FROM sessions WHERE user_id = ? AND substr(token_hash, 1, 16) = ?", req.user.id, req.params.id);
   res.json({ ok: true });

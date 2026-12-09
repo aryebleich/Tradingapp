@@ -164,7 +164,7 @@ export function closeLater(api, { account, symbol, qty, live = false }) {
   return new Promise(resolve => {
     const d = document.createElement('dialog');
     d.className = 'when-dialog'; d.setAttribute('aria-labelledby', 'clTitle');
-    d.innerHTML = `<form method="dialog"><h2 id="clTitle">Close ${esc(symbol)} later</h2><p class="mu">Position now: ${esc(qty)}. The amount is checked again when the order runs and never exceeds the position.</p>
+    d.innerHTML = `<form method="dialog"><h2 id="clTitle">Close ${esc(symbol)} later</h2><p class="mu">Position now: ${esc(qty)}. The amount is checked again when the order runs and never exceeds the position. It runs on Brightolio's servers, even if you sign out on every device, and shows under Orders until then.</p>
       <label>How much<select name="mode"><option value="all">Entire position</option><option value="qty">A quantity</option><option value="pct">A percentage</option><option value="steps">Scale out in steps</option></select></label>
       <label class="cl-amt" hidden><span class="cl-lbl">Quantity</span><input name="amount" type="number" step="any" min="0"></label>
       <div class="row cl-steps" hidden><label>Steps<input name="steps" type="number" min="2" max="10" step="1" value="3"></label><label>Minutes between steps<input name="every" type="number" min="5" max="1440" step="1" value="30"></label></div>
@@ -190,3 +190,38 @@ export function closeLater(api, { account, symbol, qty, live = false }) {
     d.showModal();
   });
 }
+
+// Scheduled orders next to the real ones (owner, 2026-12-09): the Orders page of the account chosen
+// in the side panel, and the Trade page's open orders, list the account's waiting scheduled orders
+// too. They run on Brightolio's servers at their time, whether or not the member is signed in on any
+// device. scheduledFor() keeps the active ones for one account (and symbol); scheduledCells() is the
+// plain-English content each table places in its own columns.
+export async function scheduledFor(api, account, symbol = '') {
+  const list = await api('/schedule').catch(() => []);
+  const sym = String(symbol || '').toUpperCase();
+  return (Array.isArray(list) ? list : []).filter(o => o.active && o.account === account && (!sym || o.symbol === sym))
+    .sort((a, b) => a.next_run - b.next_run);
+}
+const TYPE_NAMES = { market: 'Market', limit: 'Limit', stop: 'Stop', stop_limit: 'Stop limit', trailing_stop: 'Trailing stop' };
+export function scheduledCells(o, now = Date.now()) {
+  const close = o.close_mode;
+  const what = close ? (close === 'all' ? 'Close the position' : close === 'pct' ? `Close ${+o.close_pct}%` : close === 'steps' ? `Close in ${+o.close_steps} steps (${+o.steps_done || 0} done)` : 'Close part')
+    : TYPE_NAMES[o.order_type] || 'Market';
+  const amount = ['all', 'pct', 'steps'].includes(close) ? 'What is held then' : o.qty ? String(+o.qty) : o.notional ? '$' + (+o.notional).toFixed(2) : '-';
+  const price = o.limit_price ? '$' + (+o.limit_price).toFixed(2) : o.stop_price ? 'stop $' + (+o.stop_price).toFixed(2) : '';
+  const repeat = { daily: 'every trading day', weekly: 'weekly', monthly: 'monthly' }[o.repeat] || '';
+  const cond = o.cond_op && o.cond_price ? ` if ${o.symbol} is ${o.cond_op} $${(+o.cond_price).toFixed(2)}` : '';
+  return { id: o.id, symbol: o.symbol, side: o.side === 'sell' ? 'sell' : 'buy', what, amount, price, repeat, when: fmt(o.next_run), paused: !!o.paused,
+    status: o.paused ? 'Paused' : `Scheduled · ${countdown(o.next_run - now)}`, note: `${what}${cond}${repeat ? ', ' + repeat : ''}` };
+}
+// Cancel buttons on scheduled rows (data-scancel), with a confirm; reload() redraws the list.
+export function wireScheduled(el, api, reload) {
+  el.querySelectorAll('[data-scancel]').forEach(b => (b.onclick = async () => {
+    if (!confirm('Cancel this scheduled order? It will not run.')) return;
+    b.disabled = true;
+    try { await api('/schedule/' + encodeURIComponent(b.dataset.scancel), { method: 'DELETE' }); } catch (e) { alert(e.message); }
+    reload();
+  }));
+}
+export const SCHEDULED_NOTE = 'Scheduled orders run on Brightolio\'s servers at their time, even when you are signed out on every device. Each one is checked again when it runs.';
+export { esc as escWhen };

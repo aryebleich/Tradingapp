@@ -9,7 +9,7 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
 | Encrypted financial information | SEC-02 | Broker keys and the key store encrypted with AES-256-GCM (src/core/crypto.js, src/core/keystore.js); passwords hashed with scrypt; HTTPS only | — |
 | Secure brokerage connections | SEC-03 | OAuth for Schwab, tastytrade, Tradier, TradeStation, Alpaca; keys never shown again after saving | — |
 | Fraud detection | SEC-04 | Stripe's own checks, sign-in lockout, rate limits, step-up before money moves | Alerts on unusual sign-ins and withdrawals, with a review queue |
-| Account activity monitoring | SEC-05 | Sessions and sign-in history, sign out elsewhere (#/security) | — |
+| Account activity monitoring | SEC-05 | Sessions and sign-in history, sign out elsewhere (#/security), sign out on all devices (POST /api/auth/sessions/signout-all, audited; scheduled orders keep running) | — |
 | DDoS protection | SEC-06 | Rate limits, load shedding and circuit breakers (src/core/reliability.js), the optional Cloudflare edge | Switch the edge on for the main address (owner) |
 | Automated backups | SEC-07 | Daily copies of the database off the server (src/admin/backup.js) | — |
 | Disaster recovery | SEC-08 | A restore path (oracle-migrate.yml, MIGRATION_ORACLE.md) | A restore drill on a schedule, with the result recorded |

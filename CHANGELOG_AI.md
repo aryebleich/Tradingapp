@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · SCHED-02: scheduled closes run while signed out, and show with the real orders (owner request)
+
+- Checked: scheduled orders (and closes) already run on the server's scheduler from the stored broker connection; nothing depends on a signed-in browser. Now proven by a test: a practice close and an Alpaca order are scheduled, the member signs out on every device (no session left, requests get 401), and both run at their time (test/schedule.test.js).
+- New `POST /api/auth/sessions/signout-all` (signed-in member, audited `signout_all`, clears the cookie) and a "Sign out on all devices" button under Settings → Active sessions, with the note that scheduled orders, alerts and automations keep running.
+- Orders (the account chosen in the side panel), for Alpaca, the practice account and the other brokerages, list the account's waiting scheduled orders in the same table as the real ones, marked Scheduled, with the run time, the countdown, Edit and Cancel; the Trade page's open-orders card does the same for its symbol. The Open tab count includes them. Scheduled orders are read again at most every 30 s while the list refreshes every 5 s. The close-later dialog says it runs even when signed out and shows under Orders. Shared helper: public/pages/when.js (scheduledFor, scheduledCells, wireScheduled).
+- Checks: npm test, clean check; browser at 1280 and 390 (practice and Alpaca Orders, Trade card, cancel from Orders, the new button): rows right, no sideways scroll, no console errors.
+- Security: the new route needs a session and only deletes the member's own sessions; scheduled rows come from the member's own GET /schedule and are escaped; cancel uses the existing owner-checked DELETE /schedule/:id.
+
 ## 2026-12-09 · Claude · TREND-04: overnight trading per symbol (taken over from Codex)
 
 - New src/market/overnight.js and `GET /api/alpaca/assets/:symbol/overnight`: reads the broker's asset attributes (`overnight_tradable`, `overnight_halted`) and answers yes, no, paused or unknown, with the note that the exchanges began their 23/5 sessions on 2026-12-06. Signed-in members only, symbol validated (400 otherwise), the market-data rate limit, cached for an hour per account type and symbol (the cache is capped).

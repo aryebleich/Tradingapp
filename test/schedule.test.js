@@ -469,3 +469,36 @@ test('scheduled trailing-stop and bracket orders reach Alpaca with their fields,
   await S.runScheduledOrders(t + MIN);
   assert.equal(sent().length, before + 1);
 });
+
+// ---------------------------------------------------------------- signed out everywhere (owner, 2026-12-09)
+test('scheduled closes run after the member signs out on every device (practice and Alpaca)', async () => {
+  // Signs in as the member from the scheduled-close test (the test server limits sign-ups per address).
+  const c = client(); const reg = await c('/auth/login', { email: 'sched-close@example.com', password: 'Str0ngPassword1' });
+  assert.ok(reg.body?.user, JSON.stringify(reg));
+  const u = reg.body.user.id, t = ny('2026-11-24', 11);
+  await run("UPDATE users SET plan = 'pro', plan_status = 'active' WHERE id = ?", u);
+  assert.equal((await c('/alpaca/keys', { keyId: 'SCHEDAWAY', secret: 'S' })).status, 200);
+  assert.equal((await c('/orders', { account: 'paper', symbol: 'NVDA', side: 'buy', qty: 4 })).status, 200);
+  const close = await c('/schedule', { account: 'paper', symbol: 'NVDA', side: 'sell', close: { mode: 'all' }, when: { kind: 'close', offsetMin: 30 } });
+  assert.equal(close.status, 200, JSON.stringify(close.body));
+  const sell = await c('/schedule', { account: 'alpaca', symbol: 'AAPL', side: 'sell', qty: 2, when: { kind: 'delay', delayMin: 60 } });
+  assert.equal(sell.status, 200, JSON.stringify(sell.body));
+  // Both show in the list the Orders pages read (GET /schedule), with their account.
+  const listed = (await c('/schedule')).body.filter(o => o.active && [close.body.id, sell.body.id].includes(o.id)).map(o => o.account + ':' + o.symbol).sort();
+  assert.deepEqual(listed, ['alpaca:AAPL', 'paper:NVDA']);
+  // Sign out on every device: no session is left.
+  const out = await c('/auth/sessions/signout-all', {});
+  assert.equal(out.status, 200); assert.ok(out.body.sessions >= 1);
+  assert.equal((await one('SELECT COUNT(*) n FROM sessions WHERE user_id = ?', u)).n, 0);
+  assert.equal((await c('/schedule')).status, 401, 'signed out');
+  assert.ok(await one("SELECT 1 FROM audit_log WHERE user_id = ? AND event = 'signout_all'", u));
+  // The server still runs them at their time.
+  await run('UPDATE scheduled_orders SET next_run = ? WHERE id IN (?, ?)', t - MIN, close.body.id, sell.body.id);
+  const sent = () => mock.log.filter(x => x.method === 'POST' && x.path === '/v2/orders' && x.headers['apca-api-key-id'] === 'SCHEDAWAY');
+  const n = sent().length;
+  assert.ok(await S.runScheduledOrders(t) >= 2);
+  assert.equal((await one("SELECT qty FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = 'NVDA'", u))?.qty || 0, 0, 'the practice position was closed');
+  assert.match((await row(close.body.id)).last_result, /^sent/);
+  assert.equal(sent().length, n + 1, 'the Alpaca order reached the broker');
+  assert.match((await row(sell.body.id)).last_result, /^sent/);
+});

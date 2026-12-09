@@ -10,7 +10,7 @@ import * as FX from '../fx.js';
 import * as LD from './ladder.js';
 import { hintHtml as hotkeyHint } from './hotkeys.js';
 import { tradingSession } from '../market-calendar.js';
-import { whenHtml, wireWhen, reviewAndSchedule, closeLater } from './when.js';
+import { whenHtml, wireWhen, reviewAndSchedule, closeLater, scheduledFor, scheduledCells, wireScheduled, SCHEDULED_NOTE } from './when.js';
 import { profileCard } from './profile.js';
 let H; // helpers from app.js
 
@@ -543,13 +543,14 @@ async function trade(view, q) {
 
   profileCard(H.$('#profileCard', view), symbol, H);
   const acct = await A('/account').catch(() => null);
-  const loadOrders = async () => {
-    const os = await A('/orders?status=open&symbols=' + encodeURIComponent(symbol)).catch(() => []);
+  const symSched = schedCache(H.state?.account || 'alpaca', symbol);
+  const loadOrders = async (force) => {
+    const [os, sc] = await Promise.all([A('/orders?status=open&symbols=' + encodeURIComponent(symbol)).catch(() => []), symSched(force === true)]);
     const el = H.$('#symOrders', view); if (!el) return;
-    el.innerHTML = os.length ? ordersTable(os) : '<p class="mu">None</p>';
-    wireOrderActions(el, loadOrders);
+    el.innerHTML = os.length || sc.length ? ordersTable(os, sc) + (sc.length ? `<p class="mu small-print">${SCHEDULED_NOTE}</p>` : '') : '<p class="mu">None</p>';
+    wireOrderActions(el, loadOrders); wireScheduled(el, H.api, () => loadOrders(true));
   };
-  renderTicket(H.$('#ticket', view), symbol, kind, acct, () => last, q, () => setTimeout(loadOrders, 800));
+  renderTicket(H.$('#ticket', view), symbol, kind, acct, () => last, q, () => setTimeout(() => loadOrders(true), 800));
   FX.wireTicket(H.$('#ticket', view), FX.orderReady); // glows while in use and when the order is ready
   if (kind !== 'option') LD.wireLadder(H.$('#ladderCard', view), { api: H.api, symbol, account: H.state?.account || 'alpaca', crypto: kind === 'crypto', ticket: () => H.$('#ticket', view), onLeave: H.onLeave });
   FX.wireTape(H.$('.fx-tape', view), { api: H.api, symbols: [...FX.TAPE, symbol].filter(x => !isOption(x)), live: (syms, on, st) => live(syms, on, st) });
@@ -693,8 +694,20 @@ function orderRow(o, sub) {
     <td>${px || '-'}</td><td>${H.esc((o.time_in_force || '').toUpperCase())}</td><td>${H.esc(o.status)}</td>
     <td>${open ? `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Modify</button> <button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''}</td></tr>`;
 }
-function ordersTable(list) {
-  const rows = list.map(o => orderRow(o) + (o.legs || []).map(l => orderRow(l, true)).join('')).join('');
+// A scheduled order (it runs later on the server) as a row of the same table, marked Scheduled.
+function scheduledRow(o) {
+  const c = scheduledCells(o);
+  return `<tr class="schedrow"><td>Runs ${H.esc(c.when)}</td><td><a href="#/trade?symbol=${encodeURIComponent(c.symbol)}">${H.esc(c.symbol)}</a></td><td class="${c.side === 'buy' ? 'pos' : 'neg'}">${c.side}</td>
+    <td><span class="pill">Scheduled</span> ${H.esc(c.note)}</td><td class="num">${H.esc(c.amount)}</td><td>${H.esc(c.price || '-')}</td><td>-</td><td><span class="pill ${c.paused ? '' : 'warn'}">${H.esc(c.status)}</span></td>
+    <td><a class="small" href="#/schedule">Edit</a> <button class="small ghost" data-scancel="${H.esc(c.id)}">Cancel</button></td></tr>`;
+}
+// Scheduled orders change rarely: read again at most every 30 s while the list refreshes every 5 s.
+function schedCache(account, symbol) {
+  let at = 0, rows = [];
+  return async (force) => { if (force || Date.now() - at > 30e3) { rows = await scheduledFor(H.api, account, symbol); at = Date.now(); } return rows; };
+}
+function ordersTable(list, sched = []) {
+  const rows = sched.map(scheduledRow).join('') + list.map(o => orderRow(o) + (o.legs || []).map(l => orderRow(l, true)).join('')).join('');
   return `<table><tr><th>Submitted</th><th>Symbol</th><th>Side</th><th>Type</th><th class="num">Qty</th><th>Prices</th><th>TIF</th><th>Status</th><th></th></tr>${rows}</table>`;
 }
 function wireOrderActions(el, reload) {
@@ -722,11 +735,13 @@ async function orders(view, q) {
     <button class="danger small" id="cancelAll">Cancel all open</button></div></div>
     <div class="card tablewrap" id="list"><p class="mu">Loading…</p></div>`;
   H.$$('#orderTabs button', view).forEach(b => (b.onclick = () => (location.hash = '#/orders?status=' + b.dataset.k)));
-  const load = async () => {
-    const list = await A('/orders?status=' + status + '&limit=200');
+  // Open and All also list this account's scheduled orders, marked Scheduled, at the top.
+  const sched = schedCache(H.state?.account || 'alpaca');
+  const load = async (force) => {
+    const [list, sc] = await Promise.all([A('/orders?status=' + status + '&limit=200'), status === 'closed' ? [] : sched(force === true)]);
     const el = H.$('#list', view); if (!el) return;
-    el.innerHTML = list.length ? ordersTable(list) : '<div class="empty"><b>No orders here.</b><a href="#/trade">Place a trade</a></div>';
-    wireOrderActions(el, load);
+    el.innerHTML = list.length || sc.length ? ordersTable(list, sc) + (sc.length ? `<p class="mu small-print">${SCHEDULED_NOTE}</p>` : '') : '<div class="empty"><b>No orders here.</b><a href="#/trade">Place a trade</a></div>';
+    wireOrderActions(el, load); wireScheduled(el, H.api, () => load(true));
   };
   await load();
   every(5000, load);
