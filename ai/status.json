@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 17:05",
-      "lastSha": "1f2263b",
-      "next": "Check /api/congress on production after the first 6-hour run; then AL-07 insider alerts",
+      "task": "AL-07",
+      "state": "active",
+      "updated": "2026-12-09 17:08",
+      "lastSha": null,
+      "next": "Working on AL-07 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "AL-07",
+        "state": "active",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 17:08",
+        "task": "Insider transaction alerts: a Form 4 on a watched symbol sends an in-app alert (builds on S-11). Done when a watched symbol's Form 4 creates an alert, with a test."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -115,15 +125,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
-      },
-      {
-        "id": "AL-07",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Insider transaction alerts: a Form 4 on a watched symbol sends an in-app alert (builds on S-11). Done when a watched symbol's Form 4 creates an alert, with a test."
       },
       {
         "id": "S-16",

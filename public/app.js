@@ -2177,7 +2177,7 @@ routes.schedule = async view => {
   const ev = document.createElement('div'); ev.className = 'card'; ev.id = 'evAlerts'; view.append(ev);
   const drawEv = async () => {
     const d = await api('/event-alerts').catch(() => null); if (!d) { ev.remove(); return; }
-    ev.innerHTML = `<h2>News and volume alerts</h2><p class="mu" style="margin-top:0">Get a message when a stock you follow is in the news, or trades unusually heavily for the time of day. They come the same way as your other alerts (notifications on devices where you turned them on, texts on paid plans, otherwise email).</p>
+    ev.innerHTML = `<h2>News and volume alerts</h2><p class="mu" style="margin-top:0">Get a message when a stock you follow is in the news, trades unusually heavily for the time of day, or shows up in a new insider or congressional filing. They come the same way as your other alerts (notifications on devices where you turned them on, texts on paid plans, otherwise email).</p>
       <form class="row" id="evForm" style="align-items:flex-end"><label>Symbol<input name="symbol" required placeholder="AAPL" autocomplete="off" spellcheck="false"></label>
         <label>Alert me on<select name="kind">${Object.entries(d.kinds).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join('')}</select></label>
         <label>Spike at (× usual volume)<input name="factor" type="number" min="1.5" max="10" step="0.5" value="3"></label><button>Add alert</button></form><div class="err" role="alert"></div>

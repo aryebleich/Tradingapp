@@ -30,12 +30,12 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
-| 15. Advanced alerts and monitoring | 9 | 3 | 2 |
+| 15. Advanced alerts and monitoring | 10 | 3 | 1 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **148** | **104** | **47** |
+| **All** | **149** | **104** | **46** |
 
 ### The 20 biggest gaps
 
@@ -368,7 +368,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | AL-04 | Options activity alerts | missing | — | Alerts on unusual flow for watched symbols (S-08 data) | Scanner | Elite | licensed | 3/3 |
 | AL-05 | News alerts | done | src/market/event-alerts.js (a job every 10 minutes), /api/event-alerts, the News and volume alerts card on #/schedule | Alerts on AI-detected events (AL-09) | Scanner | Pro | member | 4/2 |
 | AL-06 | Portfolio risk alerts | partial | src/trading/risk.js limits | Alerts on drawdown, concentration and margin before limits trip | Portfolio | Pro | — | 4/2 |
-| AL-07 | Insider transaction alerts | missing | — | Form 4 on a watched symbol alerts (I-04) | Intelligence | Pro | delayed | 3/2 |
+| AL-07 | Insider transaction alerts | done | src/market/event-alerts.js filingAlerts (kinds insider and congress: a new open-market Form 4 buy or sale, or a new House PTR trade, on a watched symbol; once per filing, works without market data), test/filing-alerts.test.js; the alerts card on the Alerts page | Senate trades (I-03S) | Intelligence | Pro | delayed | 3/2 |
 | AL-08 | Custom conditional alerts | done | src/trading/scripts.js, src/market/scanner.js | — | Scanner | Pro | — | 4/2 |
 | AL-09 | AI-generated event alerts | partial | src/ai/aisignals.js | Alerts with the AI's reason and confidence (A-18) | AI | Elite | — | 3/3 |
 | AL-10 | Email notifications | done | src/messaging/notify-user.js | — | Scanner | Free | — | 4/1 |

@@ -14,7 +14,7 @@ export const strings = {
   'Premarket and after-hours movers': 'פרי-מארקעט און נאך-שעה באוועגונגען', 'Premarket': 'פרי-מארקעט', 'After hours': 'נאך די שעה', 'Last trade (New York)': 'לעצטער טרעיד (ניו יארק)',
   'A move outside the regular session can reverse at the open, and thin trading makes prices jump. Information, not advice.': 'א באוועגונג אויסער די רעגולערע שעה קען זיך אומדרייען ביים עפענען, און ווייניג טרעידן מאכט פרייזן שפרינגען. אינפארמאציע, נישט קיין עצה.',
   'Insider trades': 'אינסיידער טרעידס', 'Show filings': 'ווייזט די פיילינגס', 'Clusters only (2 or more insiders within 14 days)': 'נאר גרופעס (2 אדער מער אינסיידערס אין 14 טעג)',
-  'News and volume alerts': 'נייעס און וואליום אלערטס', 'News about it': 'נייעס דערוועגן', 'Volume spike': 'וואליום שפרונג', 'Add alert': 'לייגט צו אן אלערט', 'Turn off': 'לעשט אויס', 'Turn on': 'צינדט אן',
+  'News and volume alerts': 'נייעס און וואליום אלערטס', 'Insider buy or sale (Form 4)': 'אינסיידער קויף אדער פארקויף (Form 4)', 'Trade by a member of Congress': 'א האנדל פון א קאנגרעס מיטגליד', 'Congressional trades': 'קאנגרעס האנדלונגען', 'News about it': 'נייעס דערוועגן', 'Volume spike': 'וואליום שפרונג', 'Add alert': 'לייגט צו אן אלערט', 'Turn off': 'לעשט אויס', 'Turn on': 'צינדט אן',
   'By hour opened (New York)': 'לויט דער שעה ווען געעפנט (ניו יארק)', 'By mood': 'לויט די שטימונג', 'Mood': 'שטימונג', 'Your notes, moods and plans are private to you.': 'אייערע נאטיצן, שטימונגען און פלענער זענען פריוואט פאר אייך.',
   'For teams and firms': 'פאר גרופעס און פירמעס', 'On an annual contract; no card is taken here.': 'אויף א יערליכן קאנטראקט; קיין קארטל ווערט דא נישט גענומען.', 'Talk to us': 'רעדט מיט אונז',
 };
