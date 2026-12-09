@@ -293,6 +293,14 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
 
   assert.equal((await call('/alpaca/calendar')).body.length, 2);
   assert.equal((await call('/alpaca/assets/search?q=AM')).body[0].symbol, 'AMZN');
+  // TREND-04: overnight per symbol, from the broker's asset attributes.
+  const ov = async s => (await call('/alpaca/assets/' + s + '/overnight')).body;
+  assert.deepEqual([(await ov('AAPL')).overnight, (await ov('AAPL')).source], [true, 'broker']);
+  assert.deepEqual([(await ov('AMZN')).overnight, (await ov('AMZN')).source], [false, 'broker']);
+  assert.equal((await ov('GME')).halted, true);
+  assert.deepEqual([(await ov('ZZZZ')).overnight, (await ov('ZZZZ')).source], [null, 'unknown']);
+  assert.match((await ov('AAPL')).note, /2026-12-06/);
+  assert.equal((await call('/alpaca/assets/%3Cx%3E/overnight')).status, 400);
   assert.equal((await call('/alpaca/announcements')).body[0].ca_type, 'dividend');
 });
 

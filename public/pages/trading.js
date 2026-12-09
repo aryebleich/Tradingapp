@@ -414,7 +414,7 @@ async function trade(view, q) {
       <button type="button" class="ghost tsclear" id="tsClear" aria-label="Clear" hidden>×</button><kbd class="tskey" aria-hidden="true">/</kbd>
       <button type="submit">Go</button></div><ul id="symList" class="tslist" role="listbox" hidden></ul></form>
   <div class="cols tradegrid">
-      <div class="card" id="chartCard"><div class="quote"><h2 style="margin:0">${H.esc(symbol)}</h2><span class="px" id="px">-</span><span id="chg"></span><span class="mu" id="ba"></span><span class="mu" id="assetName"></span></div>
+      <div class="card" id="chartCard"><div class="quote"><h2 style="margin:0">${H.esc(symbol)}</h2><span class="px" id="px">-</span><span id="chg"></span><span class="mu" id="ba"></span><span class="mu" id="assetName"></span><span id="ovnHead"></span></div>
         ${kind === 'option' ? '' : `<div class="chips" id="ranges" style="margin:10px 0">${Object.keys(RANGES).map(r => `<button data-r="${r}" class="${r === range ? 'on' : ''}">${r}</button>`).join('')}</div>
         <div class="chartbox fx-loading"><canvas id="candles" style="height:340px"></canvas><div class="tip" id="tip" hidden></div></div>`}
       </div>
@@ -514,6 +514,7 @@ async function trade(view, q) {
     }).catch(() => {});
     // Stocks and ETFs; crypto keeps its own live stream and snapshot.
     if (kind === 'stock') {
+      OD.fillOvernight(H.$('#ovnHead', view), H.api, symbol, 'alpaca');
       deskQuote();
       const pxTimer = setInterval(() => { if (!document.hidden) deskQuote(); }, 15000);
       H.onLeave?.(() => clearInterval(pxTimer));
@@ -585,7 +586,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     box.innerHTML = `<h2>${st.side === 'buy' ? 'Buy' : 'Sell'} ${H.esc(symbol)}</h2>
       <div class="seg" id="sideSeg"><button type="button" class="buy ${st.side === 'buy' ? 'on' : ''}" data-s="buy">Buy</button><button type="button" class="sell ${st.side === 'sell' ? 'on' : ''}" data-s="sell">Sell</button></div>
       <form id="tk">
-        <div id="tkDesk"></div>${kind === 'stock' ? sessionHtml(t) : ''}
+        <div id="tkDesk"></div>${kind === 'stock' ? sessionHtml(t) : ''}${kind === 'stock' ? '<p class="tkovn" id="tkOvn" aria-live="polite"></p>' : ''}
         <label>Order type<select name="type">${typesFor.map(([v, n]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div id="tkGuide">${kind === 'option' ? '' : OD.guide(t, st.side, lastPx())}</div><div id="tkHold"></div>
         ${dollars ? `<div class="chips" style="margin-top:8px"><button type="button" data-m="qty" class="${st.mode === 'qty' ? 'on' : ''}">${kind === 'crypto' ? 'Quantity' : 'Shares'}</button><button type="button" data-m="notional" class="${st.mode === 'notional' ? 'on' : ''}">Dollars</button></div>` : ''}
@@ -611,6 +612,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         ${hotkeyHint()}
         ${OD.toolsStrip(symbol)}
       </form>`;
+    if (kind === 'stock') OD.fillOvernight(H.$('#tkOvn', box), H.api, symbol, 'alpaca');
     const f = H.$('#tk', box);
     // Buying a stock: the company card above the review button (loads on its own, never holds up the order).
     if (H.$('#tkCard', box)) H.preBuyCard?.(H.$('#tkCard', box), symbol);

@@ -77,6 +77,7 @@ export function startMock() {
     if (path === '/clock') return { timestamp: new Date().toISOString(), is_open: true, next_open: '2026-10-23T13:30:00Z', next_close: '2026-10-22T20:00:00Z' };
     if (path === '/calendar') return [{ date: '2026-10-23', open: '09:30', close: '16:00' }, { date: '2026-11-27', open: '09:30', close: '13:00' }];
     if (path === '/assets') return [{ symbol: 'AAPL', name: 'Apple Inc.', exchange: 'NASDAQ', class: 'us_equity', tradable: true, fractionable: true, shortable: true }, { symbol: 'AMZN', name: 'Amazon.com Inc.', exchange: 'NASDAQ', class: 'us_equity', tradable: true }];
+    { const am = path.match(/^\/assets\/([^/]+)$/); if (am) { const sym = decodeURIComponent(am[1]); if (sym === 'AAPL') return { symbol: 'AAPL', class: 'us_equity', tradable: true, attributes: ['fractional_eh_enabled', 'has_options', 'overnight_tradable'] }; if (sym === 'AMZN') return { symbol: 'AMZN', class: 'us_equity', tradable: true, attributes: ['has_options'] }; if (sym === 'GME') return { symbol: 'GME', class: 'us_equity', tradable: true, attributes: ['overnight_tradable', 'overnight_halted'] }; } }
     if (path === '/corporate_actions/announcements') return [{ id: 'ca1', ca_type: 'dividend', ca_sub_type: 'cash', initiating_symbol: 'AAPL', ex_date: '2026-11-07', payable_date: '2026-11-14', cash: '0.26' }];
     return { __status: 404, message: 'not found ' + path };
   }

@@ -124,7 +124,7 @@ export const SESSION_NOTES = {
   regular: '',
   'pre-market': 'Pre-market (4:00 to 9:30 AM ET): limit orders only; fewer buyers and sellers, wider spreads and faster moves.',
   'after-hours': 'After hours (until 8:00 PM ET): limit orders only; fewer buyers and sellers, wider spreads and faster moves.',
-  overnight: 'Overnight session (8:00 PM to 4:00 AM ET): limit orders only; very few buyers and sellers, wide spreads and prices that can jump. Not every stock trades overnight.',
+  overnight: 'Overnight session (8:00 PM to 4:00 AM ET): limit orders only; very few buyers and sellers, wide spreads and prices that can jump. Not every stock trades overnight. The exchanges began their own overnight sessions on 2026-12-06 (9 PM to 4 AM ET).',
   closed: 'No session is open. Orders wait for the next session.',
 };
 export function tradingSession(t = Date.now()) {
@@ -139,4 +139,19 @@ export function marketState(t, s) {
   if (s && t < s.until) return s;
   const m = marketStatus(t);
   return { status: m.status, label: m.label };
+}
+
+// Overnight trading per symbol (TREND-04): the label for the broker's answer from
+// /api/alpaca/assets/:symbol/overnight. tone is ok, warn or muted; null info means not loaded yet.
+export function overnightLabel(info) {
+  if (!info) return null;
+  if (info.source === 'not-a-stock') return null;
+  if (info.overnight === true && info.halted) return { tone: 'warn', text: 'Overnight trading is paused for this stock at your broker' };
+  if (info.overnight === true) return { tone: 'ok', text: 'Trades overnight at your broker (8 PM to 4 AM ET, limit orders only)' };
+  if (info.overnight === false) return { tone: 'muted', text: 'Not offered overnight at your broker: regular, pre-market and after-hours only' };
+  return { tone: 'muted', text: 'Overnight trading: check with your broker' };
+}
+export function overnightHtml(info, esc = x => String(x)) {
+  const l = overnightLabel(info);
+  return l ? `<span class="pill ${l.tone === 'muted' ? '' : l.tone} ovnpill" title="Whether this stock trades in the overnight session">${esc(l.text)}</span>` : '';
 }

@@ -4,7 +4,7 @@
 //  - costs: commission, SEC and FINRA fees on sales, half the spread and expected slippage;
 //  - ways to bet on a fall without a margin account (inverse funds, puts);
 //  - the desk strip: price, its data source and response time, bid/ask, spread, session clock.
-import { marketStatus } from '../market-calendar.js';
+import { marketStatus, overnightHtml } from '../market-calendar.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const usd = (x, d = 2) => (x == null || isNaN(x) ? '-' : (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
@@ -160,4 +160,24 @@ export function deskStrip(d, { session = true } = {}) {
   return `<div class="deskstrip">${session ? `<span class="sess ${s.open ? 'on' : ''}"><i></i>${esc((s.label || marketStatus().label))} <span class="mu">(${s.open ? `in ${until(s.nextClose)}` : `in ${until(s.nextOpen)}`})</span></span>` : ''}
     <span>Last <b class="num">${usd(d.price)}</b></span>${d.bid ? `<span>Bid <b class="num">${usd(d.bid)}</b> · Ask <b class="num">${usd(d.ask)}</b></span>` : ''}
     <span title="Where the price came from and how long it took">${esc(d.source)} · <b class="num">${d.latencyMs} ms</b></span>${d.orderLatency ? `<span title="Your orders: time from sending to the broker accepting it">Order ack <b class="num">${d.orderLatency.medianMs} ms</b> median</span>` : ''}</div>`;
+}
+
+// Overnight per symbol (TREND-04), shared by the quick ticket, the Trade page and the stock page.
+// The broker's asset data answers for Alpaca accounts; the practice account and other brokerages
+// get "check with your broker". One request per symbol and account per page load.
+const OVN = new Map();
+const isStock = sym => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(sym) && !/\d{6}[CP]\d{8}$/.test(sym);
+export function overnight(api, symbol, account) {
+  const sym = String(symbol || '').trim().toUpperCase();
+  if (!isStock(sym)) return Promise.resolve(null);
+  const brokerData = account && account !== 'paper';
+  const key = (brokerData ? account : 'none') + ':' + sym;
+  if (!OVN.has(key)) OVN.set(key, brokerData ? api('/alpaca/assets/' + encodeURIComponent(sym) + '/overnight?acct=' + encodeURIComponent(account)).catch(() => ({ symbol: sym, overnight: null, source: 'unknown' })) : Promise.resolve({ symbol: sym, overnight: null, source: 'unknown' }));
+  return OVN.get(key);
+}
+// Fills el with the overnight pill once the answer is in, unless el was reused for another symbol.
+export function fillOvernight(el, api, symbol, account) {
+  if (!el) return;
+  el.dataset.sym = symbol;
+  overnight(api, symbol, account).then(v => { if (el.isConnected && el.dataset.sym === symbol) el.innerHTML = overnightHtml(v, esc); });
 }

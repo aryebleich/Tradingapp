@@ -1,5 +1,6 @@
 // /api/alpaca/* - brokerage accounts, trading, portfolio, market data and watchlists.
 import express from 'express';
+import { overnightInfo, OVERNIGHT_NOTE } from '../market/overnight.js';
 import { one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import * as B from '../alpaca/broker.js';
@@ -302,6 +303,21 @@ router.get('/assets/search', async (req, res) => {
   res.json(hits.map(a => ({ symbol: a.symbol, name: a.name, exchange: a.exchange, class: a.class, tradable: a.tradable, fractionable: a.fractionable, shortable: a.shortable })));
 });
 const assetCache = {};
+// Does this stock trade in the broker's overnight session (TREND-04)? From the broker's asset
+// record, cached for an hour per account type and symbol; unknown when the broker doesn't say.
+const ovnCache = new Map();
+router.get('/assets/:symbol/overnight', async (req, res) => {
+  dataLimit(req);
+  const sym = symParam(req.params.symbol);
+  if (sym.includes('/')) return res.json({ ...overnightInfo(null, sym), source: 'not-a-stock', note: OVERNIGHT_NOTE });
+  const t = await T(req), key = t.type + ':' + sym, hit = ovnCache.get(key);
+  if (hit && now() - hit.at < 3600e3) return res.json(hit.v);
+  const asset = await t.asset(sym).catch(() => null);
+  const v = { ...overnightInfo(asset, sym), note: OVERNIGHT_NOTE };
+  if (ovnCache.size > 5000) ovnCache.clear();
+  ovnCache.set(key, { at: now(), v });
+  res.json(v);
+});
 router.get('/announcements', async (req, res) => {
   const since = req.query.since || new Date(Date.now() - 30 * 86400e3).toISOString().slice(0, 10), until = req.query.until || new Date(Date.now() + 60 * 86400e3).toISOString().slice(0, 10);
   const types = String(req.query.types || 'dividend,merger,spinoff,split').split(',').filter(x => ['dividend', 'merger', 'spinoff', 'split'].includes(x));

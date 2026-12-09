@@ -29,7 +29,8 @@ async function analyze(view, q) {
   const { VIEWS, stockSection } = await import('./stock.js');
   const sec = VIEWS.some(([k]) => k === q.get('view')) ? q.get('view') : 'overview';
   out.insertAdjacentHTML('beforebegin', `<nav class="chips secnav" aria-label="Sections of the stock page">${VIEWS.map(([k, t]) => `<a href="#/analyze?symbol=${encodeURIComponent(sym)}${k === 'overview' ? '' : '&view=' + k}" class="${k === sec ? 'on' : ''}"${k === sec ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
-    <div class="row buyrow"><a href="#/trade?symbol=${encodeURIComponent(sym)}"><button type="button" class="small">Trade ${H.esc(sym)}</button></a><a href="#/analyze/compare?symbols=${encodeURIComponent(sym)},SPY" class="small-print">Compare →</a><a href="#/research/news" class="small-print">News →</a></div>`);
+    <div class="row buyrow"><a href="#/trade?symbol=${encodeURIComponent(sym)}"><button type="button" class="small">Trade ${H.esc(sym)}</button></a><span id="anOvn"></span><a href="#/analyze/compare?symbols=${encodeURIComponent(sym)},SPY" class="small-print">Compare →</a><a href="#/research/news" class="small-print">News →</a></div>`);
+  import('./orderdesk.js').then(OD => OD.fillOvernight(H.$('#anOvn', view), H.api, sym, H.state?.account));
   if (sec !== 'overview') return stockSection(H, out, sym, sec);
   let d; try { d = await H.api('/invest/analyze/' + encodeURIComponent(sym)); } catch (e) { out.innerHTML = `<div class="card err">${H.esc(e.message)}</div>`; return; }
   const p = d.profile || {}, rt = p.ratios || {}, fd = p.fundamentals || {}, t = d.technical, e = d.earnings;

@@ -1822,3 +1822,8 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .fx-lite .fx-beam::before, .fx-lite .fx-beam::after, .fx-lite .card.plan.best, .fx-lite .kpi, .fx-lite .skel div, .fx-lite .fx-sk, .fx-lite .chartbox.fx-loading::after { animation: none !important; }
 .fx-lite .fx-beam::after { display: none; }
 .fx-lite header, .fx-lite #pfbar { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--card); }
+/* TREND-04: whether the stock trades overnight at the member's broker */
+.tkovn { margin: 4px 0 0; min-height: 0; }
+.tkovn:empty { display: none; }
+.ovnpill { white-space: normal; line-height: 1.3; }
+#ovnHead .ovnpill { margin-left: 6px; }

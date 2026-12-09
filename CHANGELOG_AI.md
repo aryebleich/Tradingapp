@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · TREND-04: overnight trading per symbol (taken over from Codex)
+
+- New src/market/overnight.js and `GET /api/alpaca/assets/:symbol/overnight`: reads the broker's asset attributes (`overnight_tradable`, `overnight_halted`) and answers yes, no, paused or unknown, with the note that the exchanges began their 23/5 sessions on 2026-12-06. Signed-in members only, symbol validated (400 otherwise), the market-data rate limit, cached for an hour per account type and symbol (the cache is capped).
+- The label shows on the Home and Trade ticket, on the Alpaca Trade page (next to the name and in the ticket) and on the stock page (#/analyze). The practice account and other brokerages show "Overnight trading: check with your broker". The overnight session note now mentions the exchanges' 2026-12-06 start. No order changes.
+- Shared client helper in public/pages/orderdesk.js (one request per symbol and account per page load); the label text is in public/market-calendar.js (overnightLabel, overnightHtml) and is escaped.
+- Checks: npm test, clean check, test/overnight.test.js and the mock-broker checks in test/alpaca.test.js (overnight, not overnight, paused, unknown, bad symbol). Browser check at 1280 and 390: labels right for AAPL (yes), AMZN (no) and MSFT (unknown), no sideways scroll, no console errors.
+- Security: read only, behind requireUser and the rate limit, no new secrets, the output is escaped. npm audit: 0.
+
 ## 2026-12-08 · Claude · RES-04: pricing ladder review (taken over from Codex)
 
 - New docs/research/pricing-ladder-review.md: the ladder (Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499, credit packs) checked against TradingView, Robinhood Gold, Trade Ideas, TrendSpider, Danelfin and Composer as of December 2026, with dated sources.
