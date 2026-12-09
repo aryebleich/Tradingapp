@@ -43,8 +43,8 @@ test('registry: legal rows are named in LEGAL_REVIEW.md, and the summary is curr
   assert.equal(R.rebuild(md), md, 'the summary is out of date: run node scripts/registry.mjs');
 });
 
-test('registry: the gaps list leaves out rows that wait for a sign-off or a license', () => {
+test('registry: the gaps list leaves out rows that wait for a data license (legal rows count: they are built behind their switch)', () => {
   const { gaps } = R.summary(rows);
   assert.equal(gaps.length, 20);
-  assert.ok(gaps.every(g => g.status !== 'done' && g.flag !== 'legal' && g.flag !== 'licensed'));
+  assert.ok(gaps.every(g => g.status !== 'done' && g.flag !== 'licensed'));
 });

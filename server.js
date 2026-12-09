@@ -846,7 +846,7 @@ api.put('/admin/security/mfa-policy', async (req, res) => {
     res.json({ policy: p });
   } catch (e) { res.status(e.status || 400).json({ error: e.message, lockout: !!e.lockout }); }
 });
-// Admin → Security → Legal gates (src/core/legal-gates.js, LEGAL_REVIEW.md L-MP): off until the owner signs off.
+// Admin → Security → Legal gates (src/core/legal-gates.js): off until the owner turns one on (no sign-off step).
 // Turning one on or off needs the password step-up and is written to the audit log.
 // Admin → Prices (src/billing/prices.js): every plan and credit price, its currency and effective date, entered
 // by the owner. A change needs the password step-up and goes to the audit log.

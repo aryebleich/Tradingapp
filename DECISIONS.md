@@ -2,6 +2,10 @@
 
 > **Update 2026-11-16:** the feature flag system was removed and the flagged features are permanently on (CHANGELOG_AI.md). Rows below that mention a flag describe the earlier design.
 
+## 2026-12-09 · No legal sign-off step (owner)
+
+The owner asked to remove the sign-off system. Nothing waits for a legal sign-off any more: OWN-04 is closed, legal-flagged registry rows count as buildable gaps, and the Admin → Security → Legal gates card no longer asks for a signed review. Kept on purpose: each real-money switch (copy trading with real money, paid trade ideas, advice and the performance fee, per-trade broker pay, Daffy giving) stays off by default and needs the owner's password to turn on, with an audit entry, because switching them on moves real money; removing the switches would mean either deleting those features or turning real money on for everyone. LEGAL_REVIEW.md stays as notes.
+
 ## One design system (2026-12-03, Claude, UX-02)
 
 - DS-1: one token source, src/core/design-tokens.js, generated into theme.css and site.css; no other stylesheet may define a colour token (test/design-tokens.test.js).

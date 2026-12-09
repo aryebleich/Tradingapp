@@ -59,7 +59,7 @@ export function nextMilestone(paying) {
 // Added to orders in accounts Brightolio opened (Broker API); Alpaca collects it for the partner.
 export function withCommission(body) {
   const s = settings();
-  // Per-trade pay from a broker waits for the owner's legal sign-off (Legal gates, L-MP4).
+  // Per-trade pay from a broker stays off until the owner turns it on (Legal gates, brokerPerTrade).
   if (!(s.commissionValue > 0) || !brokerCommissionAllowed()) return body;
   return { ...body, commission: String(s.commissionValue), commission_type: s.commissionType };
 }

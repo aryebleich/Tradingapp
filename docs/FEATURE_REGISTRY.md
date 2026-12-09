@@ -39,7 +39,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 
 ### The 20 biggest gaps
 
-Missing or partial rows with the highest value for the effort (V/E), legal and licensed rows left out (they wait for sign-off or a license):
+Missing or partial rows with the highest value for the effort (V/E), licensed rows left out (they wait for a data license):
 
 | # | ID | Feature | Status | V/E |
 | --- | --- | --- | --- | --- |

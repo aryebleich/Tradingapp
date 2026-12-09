@@ -62,13 +62,13 @@ export function summary(rows) {
     '| Section | Done | Partial | Missing |', '| --- | --- | --- | --- |'];
   for (const [n, title] of sections) { const l = rows.filter(r => r.section === n); lines.push(`| ${n}. ${title} | ${count(l, 'done')} | ${count(l, 'partial')} | ${count(l, 'missing')} |`); }
   lines.push(`| **All** | **${count(rows, 'done')}** | **${count(rows, 'partial')}** | **${count(rows, 'missing')}** |`);
-  // The best value for the effort first, then the higher value, then missing before partial; legal and
-  // licensed rows wait for a sign-off or a license.
+  // The best value for the effort first, then the higher value, then missing before partial; licensed rows
+  // wait for a data license. Legal rows are built behind their off-by-default switch, so they count.
   const missingFirst = r => (r.status === 'missing' ? 0 : 1);
-  const gaps = rows.filter(r => r.status !== 'done' && r.flag !== 'legal' && r.flag !== 'licensed')
+  const gaps = rows.filter(r => r.status !== 'done' && r.flag !== 'licensed')
     .sort((a, b) => ratio(b) - ratio(a) || b.value - a.value || missingFirst(a) - missingFirst(b))
     .slice(0, 20);
-  lines.push('', '### The 20 biggest gaps', '', 'Missing or partial rows with the highest value for the effort (V/E), legal and licensed rows left out (they wait for sign-off or a license):', '',
+  lines.push('', '### The 20 biggest gaps', '', 'Missing or partial rows with the highest value for the effort (V/E), licensed rows left out (they wait for a data license):', '',
     '| # | ID | Feature | Status | V/E |', '| --- | --- | --- | --- | --- |');
   gaps.forEach((r, i) => lines.push(`| ${i + 1} | ${r.id} | ${r.feature} | ${r.status} | ${r.value}/${r.effort} |`));
   return { text: lines.join('\n'), gaps };

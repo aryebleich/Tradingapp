@@ -12,9 +12,9 @@ Everything that is waiting on you, in order. This list is kept up to date by the
 - [ ] **Sources** for the "922% a year" backtest example (L3) and "about 10% a year since 1957" for the S&P 500 (L4), or say they should be relabelled or removed.
 - [x] **The three bugs once held back by the safety rules** are fixed with tests (2026-11-29): BUG-003 practice margin race, BUG-004 AI refresh credits now taken only after it works, BUG-005 options orders use the app's order review.
 
-### 2. Legal sign-off before switching things on
-- [ ] Have LEGAL_REVIEW.md items L1 to L12 checked.
-- [ ] The audited-order homepage (L9 to L12) was not released: when the flags were removed, the previous homepage was kept and the new version's code deleted. It can be rebuilt from git history (commit 1d9efaf) once L9 to L12 are approved.
+### 2. Legal notes (no sign-off step)
+- The separate legal sign-off was removed by the owner on 2026-12-09. LEGAL_REVIEW.md L1 to L12 stay as notes to read before turning a switch on.
+- The audited-order homepage (L9 to L12) was not released: when the flags were removed, the previous homepage was kept and the new version's code deleted. It can be rebuilt from git history (commit 1d9efaf).
 
 ### 3. Everything is merged and live (nothing is waiting on a merge)
 - The Stripe fixes, the SMS and voice drawer, the AI team Chat, the planning tools with two AI explainers and the new page layout are all in the live site. There are **no feature flags any more** (see CHANGELOG_AI.md). Details: STRIPE_AUDIT.md, STRIPE_TEST_PLAN.md, COMMS_SETUP.md, COMMS_ARCHITECTURE.md, AI_CHAT.md, TRADING_TOOLS.md, DESIGN_SYSTEM.md.

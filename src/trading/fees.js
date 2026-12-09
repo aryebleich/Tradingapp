@@ -44,7 +44,7 @@ export const COMPARE = [
 // The three tiers the plans are grouped in on Plans & billing: Free (Starter), Pro, Premium (Elite and
 // Ultimate). The plan names, prices and Stripe products are unchanged (DECISIONS.md G-1).
 export const TIERS = { free: 'Free', pro: 'Pro', elite: 'Premium', ultimate: 'Premium' };
-// Research and AI features by plan (in the app only; the homepage table waits for sign-off, LEGAL_REVIEW.md
+// Research and AI features by plan (in the app only; the homepage table is a separate step, LEGAL_REVIEW.md
 // L18). Each row matches the server's own check (test/pricing.test.js).
 export const GROWTH_COMPARE = [
   ['Stock page: valuation, earnings, dividends, technicals', '2 years', '5 years + AI summary', '5 years + AI summary', '5 years + AI summary'],

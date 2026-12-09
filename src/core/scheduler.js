@@ -224,7 +224,7 @@ export async function snapshotAll() {
 export async function assessAllFees() {
   const out = [];
   // Software-only mode charges no performance fee (that needs a registered investment adviser).
-  // It also waits for the owner's legal sign-off (Admin → Security → Legal gates, L-MP3).
+  // It also needs the owner's switch (Admin → Security → Legal gates, adviceAndCut).
   if (!performanceFeeAllowed()) return out;
   for (const s of await all('SELECT user_id, account FROM fee_state')) {
     try {

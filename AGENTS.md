@@ -19,7 +19,7 @@ These rules apply to all three assistants on this repo: **Claude** (Claude Code)
 - [docs/SECURITY_REQUIREMENTS.md](docs/SECURITY_REQUIREMENTS.md): the security requirements and what is in place.
 - [docs/research/growth-plan.md](docs/research/growth-plan.md): the revenue strategy and the price ladder ("Revenue").
 - This file stays the development rules; AI_HANDOFF.md and ai/status.json stay the board and the current status.
-- Rows flagged `legal` in the registry are built only behind their Admin switch (Admin → Security → Legal gates), off until the owner signs off (LEGAL_REVIEW.md L-MP, OWN-04). Rows flagged `licensed` wait for a data license (OWN-06).
+- Rows flagged `legal` in the registry are built behind their Admin switch (Admin → Security → Legal gates), off by default until the owner turns it on. There is no separate sign-off step (the owner removed it on 2026-12-09); LEGAL_REVIEW.md stays as notes. Rows flagged `licensed` wait for a data license (OWN-06).
 
 **The goal:** grow Brightolio into a large, professional trading platform that earns money honestly: real value, clear prices, no promised returns and no dark patterns.
 
@@ -122,7 +122,7 @@ The per-use keys (OPENAI_API_KEY, XAI_API_KEY, ANTHROPIC_API_KEY) are optional e
 - Spend money, place real-money trades, or send real emails or texts to users. Use the paper account, fixtures and mocks. Per-use AI billing has a $0 cap until the owner raises it in Admin.
 - Promise returns, use dark patterns (countdowns, fake scarcity, invented reviews, hidden cancel), or make live trading the default. Follow [LEGAL_REVIEW.md](LEGAL_REVIEW.md) and [COMPLIANCE_REVIEW.md](COMPLIANCE_REVIEW.md).
 - Remove or break an existing feature, rewrite history on main, or force-push.
-- Take an owner-only action (the "Owner later" table): DNS, dashboards, secrets, switching billing live, legal sign-off. Write it there instead; none of them blocks a task.
+- Take an owner-only action (the "Owner later" table): DNS, dashboards, secrets, switching billing live, turning on a legal-gate switch. Write it there instead; none of them blocks a task.
 - Put anything private in the repo; it is public. That includes the board and ai/status.json: no emails, server addresses, account details or private plans.
 
 ## Production

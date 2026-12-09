@@ -60,7 +60,7 @@
         "suggested": "Grok",
         "claimedBy": null,
         "updated": null,
-        "task": "Owner item 2. Trading device, needs-legal-review (card and payment hardware, money transmission): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
+        "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
       },
       {
         "id": "RES-05",
@@ -132,7 +132,7 @@
         "suggested": "Grok",
         "claimedBy": null,
         "updated": null,
-        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an off Admin switch, needs-legal-review. Done when a research note and an off-by-default panel exist."
+        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
       }
     ],
     "blocked": [
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "OWN-04",
-      "task": "Legal sign-off on the open LEGAL_REVIEW.md items, including the regulatory status line in the footer (L6)."
+      "task": "Removed 2026-12-09: the owner dropped the legal sign-off step. Legal-flagged features stay behind their off-by-default switches in Admin → Security → Legal gates; the owner turns one on when they choose."
     },
     {
       "id": "OWN-05",

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · OWN-04 removed: no legal sign-off step (owner request)
+
+- The owner asked to remove the sign-off system. Nothing waits for a legal sign-off any more: AGENTS.md (legal rows are built behind their off-by-default switch, no sign-off), the Owner later row OWN-04 (closed), LEGAL_REVIEW.md (a note at the top: the items are notes now), the Admin README's step 2, and the registry's gaps list (legal rows now count as buildable; only licensed rows wait, for a data license). The Admin → Security → Legal gates card no longer says a signed legal review is needed, and turning a switch on asks "It affects real money for members" instead of "only with a signed legal review".
+- Kept on purpose (DECISIONS.md): the five real-money switches themselves (copy trading with real money, paid trade ideas, advice and the performance fee, per-trade broker pay, Daffy giving) stay off by default and need the owner's password, with an audit entry. Removing them would mean either deleting those features or turning real money on for every member.
+- Checks: test/feature-registry.test.js, test/legal-gates.test.js, npm test, clean check.
+
 ## 2026-12-09 · Claude · O-08 (and O-07): open-interest levels on the options desk (scheduled run 18:37 UTC)
 
 - src/trading/optionsdesk.js oiLevels, returned with every chain and at GET /api/optdesk/levels/:u: open interest by strike, the call wall (most call open interest at or above the price), the put wall (most put open interest at or below it), max pain (the strike where holders would collect least at expiry), the put/call open-interest ratio, and an estimated dealer gamma per strike (gamma x open interest x 100 x price^2 x 1%, calls positive, puts negative, under the common positioning convention) with its net, its sign in plain words and the flip level. The note says open interest is a once-a-day count and gamma is an estimate, not a forecast.

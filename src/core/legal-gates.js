@@ -1,7 +1,8 @@
 // Legal gates (Admin → Security → Legal gates; LEGAL_REVIEW.md L-MP1 to L-MP4). Parts of the master plan
 // that can make Brightolio a broker, an adviser or a seller of trade ideas run only behind a switch that
-// stays off until the owner has the legal sign-off (OWN-04). Off is the default, and turning one on asks
-// for the owner's password (the Admin unlock) and is written to the audit log (server.js).
+// is off until the owner turns it on (the owner removed the separate legal sign-off step on 2026-12-09).
+// Off is the default, and turning one on asks for the owner's password (the Admin unlock) and is written
+// to the audit log (server.js).
 // What stays open with every gate off: paper trading and paper copies, copies the member approves trade
 // by trade, free sharing of strategies, and every member's own orders on their own broker.
 import { siteGet, siteSet, adviserMode } from '../admin/site.js';
