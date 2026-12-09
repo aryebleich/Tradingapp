@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · S-16: sector rotation
+
+- A Sector rotation card at the top of #/regime and GET /api/regime/rotation (shared, 30 minutes): each of the 11 sector funds against SPY, its 1, 3 and 6-month return minus SPY's in percentage points (strongest over 3 months first), and a rotation quadrant from the sector/SPY line against its 50-day average (strong or weak) and against 10 days ago (getting stronger or weaker): leading, weakening, lagging, improving, with a plain-words note that sectors often move through these in turn but not on a schedule. Sample prices are never read; the card stays hidden without real prices.
+- Checks: test/regime.test.js (7), npm test, clean check; browser at 1280 and 390 with data.
+
 ## 2026-12-09 · Claude · AL-07: insider and congressional filing alerts
 
 - Two new kinds in the event alerts (Alerts page → News and volume alerts): "Insider buy or sale (Form 4)" and "Trade by a member of Congress". The event-alerts job sends one message per alert and run when new rows for the watched symbol arrive in insider_tx (open-market buys and sales only, not grants or exercises) or congress_tx (I-03), never for a filing read before the alert was made; each message gives who, what, the amount or range and the trade date, and says how late such filings can be. They read the app's own tables, so they also work when no market-data source is set up. Same channels and one-tap off as the other alerts.
