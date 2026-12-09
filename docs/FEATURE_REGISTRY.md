@@ -12,13 +12,13 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 297 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 298 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
 | 2. Brightolio AI | 19 | 1 | 0 |
-| 3. Advanced market scanners | 12 | 6 | 1 |
+| 3. Advanced market scanners | 13 | 6 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 6 | 5 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 297 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **146** | **103** | **48** |
+| **All** | **147** | **103** | **48** |
 
 ### The 20 biggest gaps
 
@@ -131,6 +131,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | S-11 | Insider buying tracker | done | src/market/insiders.js (EDGAR Form 4, a job every 30 minutes), /api/insiders, #/insiders (Research → Insider trades), a link from the stock page | Alerts on a watched symbol (AL-07); saved cluster presets | Scanner | Pro | delayed | 5/2 |
 | S-12 | Institutional ownership tracker | partial | src/market/institutions.js (13F by manager), #/institutions | Per-stock ownership: which funds hold it and what changed | Intelligence | Pro | delayed | 4/3 |
 | S-13 | Dividend scanner | done | src/market/divscan.js (market-wide, rebuilt daily from Alpaca corporate actions, snapshots and SEC frames), #/divscan (FEAT-01); src/wealth/income.js (holdings), #/dividends | — | Scanner | Pro | — | 4/2 |
+| REGIME-01 | Market regime and volatility | done | src/market/regime.js (trend from 50/200-day averages, volatility phase from the 20-day range percentile, swing-point support and resistance, sector breadth, risk-on/off; sample prices never read as a regime), public/pages/regime.js, test/regime.test.js | Intraday levels and a regime alert (S-16 sector rotation builds on it) | Intelligence | Free | — | 4/2 |
 | S-14 | Undervalued stock scanner | done | src/market/stock.js growth-at-a-price, src/market/plainresearch.js, #/valuescan | — | Scanner | Free | — | 4/2 |
 | S-15 | Earnings scanner | partial | src/market/events.js, #/earnings | Upcoming and surprise scans with the reaction | Scanner | Pro | — | 3/2 |
 | S-16 | Sector rotation scanner | missing | — (the sector heatmap in #/tradetools) | Relative strength of sectors over time, with the leaders in each | Scanner | Pro | — | 3/2 |
@@ -521,6 +522,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/passive | P-06 |
 | #/dividends | P-05, S-13 |
 | #/divscan | S-13 |
+| #/regime | REGIME-01 |
 | #/portfolios | AT-10 |
 | #/robo | P-09 |
 | #/aifunds | A-17 |
@@ -651,6 +653,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | giving-admin.js | GIVE-01 |
 | glossary.js | AC-04 |
 | divscan.js | S-13 |
+| regime.js | REGIME-01 |
 | growth.js | S-14 |
 | guides-more.js | AC-02 |
 | guides.js | AC-01 |

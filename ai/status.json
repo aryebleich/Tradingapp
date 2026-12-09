@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 16:13",
-      "lastSha": "442bf7c",
-      "next": "Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY)",
+      "task": "REGIME-01",
+      "state": "active",
+      "updated": "2026-12-09 16:22",
+      "lastSha": null,
+      "next": "Working on REGIME-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "REGIME-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:22",
+        "task": "Market regime and volatility analytics: trend, compression/expansion, support/resistance, sector breadth (owner feature list, item 3)"
+      }
+    ],
     "paused": [],
     "ready": [
       {

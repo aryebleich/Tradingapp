@@ -85,6 +85,7 @@ import { newspicksRouter } from './src/market/newspicks.js';
 import { intradayRouter } from './src/market/intraday.js';
 import { incomeRouter } from './src/wealth/income.js';
 import { divscanRouter } from './src/market/divscan.js';
+import { regimeRouter } from './src/market/regime.js';
 import { activeRouter } from './src/trading/active.js';
 import { hfofiRouter } from './src/market/hfofilab.js';
 import { aiFundsRouter } from './src/ai/aifunds.js';
@@ -943,6 +944,7 @@ api.use('/newspicks', newspicksRouter);
 api.use('/intraday', intradayRouter);
 api.use('/income', incomeRouter);
 api.use('/divscan', divscanRouter);
+api.use('/regime', regimeRouter);
 api.use('/active', activeRouter);
 api.use('/hfofi', hfofiRouter);
 // AI trading: agents and API, AI bots, AI signals, market intelligence, the chart co-pilot.
