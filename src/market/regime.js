@@ -110,6 +110,31 @@ export function marketRead(rows) {
   return { risk, words, breadth, sectorsAbove: above, sectors: sec.length };
 }
 
+// Sector rotation (S-16): each sector fund against SPY. Relative return over 1, 3 and 6 months (in
+// percentage points), and a rotation quadrant from two numbers: the relative-strength ratio (the
+// sector/SPY line against its own 50-day average, 100 = in line) and its momentum (that ratio against
+// 10 days ago, 100 = flat). Leading: strong and getting stronger; weakening: strong, fading; lagging:
+// weak, getting weaker; improving: weak, recovering. Sectors tend to move through these in turn, but
+// not on a schedule.
+export const QUADRANTS = { leading: 'Leading', weakening: 'Weakening', lagging: 'Lagging', improving: 'Improving' };
+export function rotationOf(sector, spy) {
+  const n = Math.min(sector?.length || 0, spy?.length || 0);
+  if (n < 140) return null;
+  const a = sector.slice(-n), b = spy.slice(-n), rs = a.map((x, i) => x / b[i]);
+  const rel = k => r2(((a[n - 1] / a[n - 1 - k]) - (b[n - 1] / b[n - 1 - k])) * 100);
+  const ratioAt = i => 100 * rs[i] / mean(rs.slice(i - 49, i + 1));
+  const ratio = ratioAt(n - 1), mom = 100 * ratio / ratioAt(n - 11);
+  const quadrant = ratio >= 100 ? (mom >= 100 ? 'leading' : 'weakening') : (mom >= 100 ? 'improving' : 'lagging');
+  return { rel1m: rel(21), rel3m: rel(63), rel6m: rel(126), rsRatio: r2(ratio), rsMomentum: r2(mom), quadrant };
+}
+export async function rotation(userId) {
+  const syms = ['SPY', ...Object.keys(SECTORS)], bars = await loadBars(userId, syms), real = s => bars[s] && bars[s].source !== 'synthetic' ? bars[s].closes : null;
+  const spy = real('SPY');
+  const rows = Object.keys(SECTORS).map(s => ({ symbol: s, name: SECTORS[s], ...(spy && real(s) ? rotationOf(real(s), spy) || { quadrant: null } : { quadrant: null }) }))
+    .sort((x, y) => (y.rel3m ?? -1e9) - (x.rel3m ?? -1e9));
+  return { rows, enough: rows.some(r => r.quadrant), note: NOTE };
+}
+
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const SYM = /^[A-Z][A-Z0-9.\-]{0,9}$/;
 async function readMany(userId, symbols) {
@@ -131,6 +156,9 @@ export const regimeRouter = (() => {
       const rows = await shared('regime:market', 30 * 60e3, 30 * 60e3, () => readMany(req.user.id, [...MARKET, ...Object.keys(SECTORS)]));
       res.json({ market: marketRead(rows), rows, note: NOTE, evidence: evidence({ data: ['Daily prices of SPY, QQQ, IWM, TLT, GLD and the 11 sector funds'] }) });
     } catch (e) { next(e); }
+  });
+  r.get('/rotation', async (req, res, next) => {
+    try { res.json({ ...(await shared('regime:rotation', 30 * 60e3, 30 * 60e3, () => rotation(req.user.id))), evidence: evidence({ data: ['Daily prices of SPY and the 11 sector funds'] }) }); } catch (e) { next(e); }
   });
   r.get('/:symbol', async (req, res, next) => {
     try {

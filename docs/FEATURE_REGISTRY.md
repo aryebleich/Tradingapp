@@ -18,7 +18,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 10 | 7 | 2 |
 | 2. Brightolio AI | 19 | 1 | 0 |
-| 3. Advanced market scanners | 14 | 6 | 1 |
+| 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **149** | **104** | **46** |
+| **All** | **150** | **104** | **45** |
 
 ### The 20 biggest gaps
 
@@ -62,7 +62,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | 17 | SEC-08 | Disaster recovery | partial | 4/2 |
 | 18 | SEC-11 | Market data validation | partial | 4/2 |
 | 19 | T-08 | Time and sales | missing | 3/2 |
-| 20 | S-16 | Sector rotation scanner | missing | 3/2 |
+| 20 | SO-12 | Paper trading competitions | missing | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -135,7 +135,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | MOMO-01 | Momentum ranking with managed practice positions | done | src/market/momentum.js (12-1 month, 3-month and 52-week-high percentiles, 40/30/30; uptrend filter; sample prices never ranked; the momentum job every 5 minutes in the session holds the top N on the practice account with a trailing stop, a target and rank exits), public/pages/momentum.js, test/momentum.test.js | The ranking is free and managed positions need a paid plan; still missing: a live-money option (behind the live-trading switch) and a backtest of the plan | Scanner | Free | — | 4/3 |
 | S-14 | Undervalued stock scanner | done | src/market/stock.js growth-at-a-price, src/market/plainresearch.js, #/valuescan | — | Scanner | Free | — | 4/2 |
 | S-15 | Earnings scanner | partial | src/market/events.js, #/earnings | Upcoming and surprise scans with the reaction | Scanner | Pro | — | 3/2 |
-| S-16 | Sector rotation scanner | missing | — (the sector heatmap in #/tradetools) | Relative strength of sectors over time, with the leaders in each | Scanner | Pro | — | 3/2 |
+| S-16 | Sector rotation scanner | done | src/market/regime.js rotationOf and GET /api/regime/rotation (each sector fund against SPY: 1, 3 and 6-month relative return, a relative-strength ratio and its momentum, quadrant leading / weakening / lagging / improving; sample prices never read), the Sector rotation card on #/regime, test/regime.test.js | A rotation chart (ratio against momentum over time), and rotation for industry groups | Scanner | Pro | — | 3/2 |
 | S-17 | Cryptocurrency scanner | done | src/market/scanner.js (crypto at any hour), #/scanner | — | Scanner | Free | — | 3/2 |
 | S-18 | Custom scanner builder | done | src/market/scanner.js, src/trading/engine.js rule language, #/scanner | — | Scanner | Free | — | 5/3 |
 | S-19 | Financial market heatmaps | done | src/tradetools/math.js sector heatmap (#/tradetools); the market map on #/markets (public/treemap.js: the largest US companies by sector, sized by market value from SEC shares × price, coloured by today's move; UX-03) | — | Scanner | Free | — | 4/2 |

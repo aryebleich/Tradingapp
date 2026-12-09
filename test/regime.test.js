@@ -69,6 +69,22 @@ test('marketRead: risk-on, risk-off, mixed and unknown', () => {
   assert.equal(m.risk, 'unknown'); assert.equal(m.breadth, null);
 });
 
+test('sector rotation: relative returns and the quadrant', () => {
+  const spy = Array.from({ length: 300 }, (_, i) => 100 * Math.pow(1.001, i));
+  // Outperforms the whole time and faster lately: leading. Underperforms, then recovers: improving.
+  const lead = spy.map((x, i) => x * Math.pow(1.002, i) * (i > 280 ? Math.pow(1.004, i - 280) : 1));
+  const lag = spy.map((x, i) => x * Math.pow(0.998, i));
+  const fade = spy.map((x, i) => x * (i < 290 ? Math.pow(1.003, i) : Math.pow(1.003, 290) * Math.pow(0.999, i - 290)));
+  const rec = spy.map((x, i) => x * (i < 290 ? Math.pow(0.997, i) : Math.pow(0.997, 290) * Math.pow(1.004, i - 290)));
+  const L = R.rotationOf(lead, spy);
+  assert.equal(L.quadrant, 'leading'); assert.ok(L.rel1m > 0 && L.rel3m > 0 && L.rel6m > 0); assert.ok(L.rsRatio > 100 && L.rsMomentum > 100);
+  assert.equal(R.rotationOf(lag, spy).quadrant, 'lagging'); assert.ok(R.rotationOf(lag, spy).rel3m < 0);
+  assert.equal(R.rotationOf(fade, spy).quadrant, 'weakening');
+  assert.equal(R.rotationOf(rec, spy).quadrant, 'improving');
+  assert.equal(R.rotationOf(lead.slice(0, 100), spy), null);
+  assert.deepEqual(Object.keys(R.QUADRANTS), ['leading', 'weakening', 'lagging', 'improving']);
+});
+
 test('routes: sign-in, symbol check, and no history', async () => {
   const s = await serve();
   try {
@@ -83,5 +99,8 @@ test('routes: sign-in, symbol check, and no history', async () => {
     assert.equal(m.body.rows.length, R.MARKET.length + Object.keys(R.SECTORS).length);
     assert.ok(m.body.rows.every(r => !r.enough && r.label === 'No market data')); assert.equal(m.body.market.risk, 'unknown'); assert.match(m.body.note, /Not investment advice/);
     assert.ok(m.body.evidence);
+    const rot = await c('/regime/rotation');
+    assert.equal(rot.status, 200); assert.equal(rot.body.rows.length, Object.keys(R.SECTORS).length);
+    assert.equal(rot.body.enough, false, 'sample prices are never read as rotation');
   } finally { s.close(); }
 });

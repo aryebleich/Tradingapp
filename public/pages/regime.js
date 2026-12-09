@@ -26,11 +26,22 @@ const levelsHtml = (L, price) => {
     <p class="mu small-print">Levels where the price turned at least twice in the past year (swing highs and lows within 1.5% of each other). Price is ${n(price)}. Levels can break; they are not stops or targets on their own.</p>`;
 };
 
+const QUAD = { leading: ['Leading', 'pos', 'Stronger than the market and getting stronger'], weakening: ['Weakening', 'warn', 'Stronger than the market, but fading'], lagging: ['Lagging', 'neg', 'Weaker than the market and getting weaker'], improving: ['Improving', '', 'Weaker than the market, but recovering'] };
+const quadPill = q => { if (!q) return '-'; const [t, c, why] = QUAD[q]; return `<span class="pill ${c}" title="${H.esc(why)}">${t}</span>`; };
+function rotationHtml(r) {
+  const count = q => r.rows.filter(x => x.quadrant === q).length;
+  return `<div class="card tablewrap"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h2 style="margin:0">Sector rotation</h2>
+      <span class="mu small-print">${Object.keys(QUAD).map(q => `${QUAD[q][0]} ${count(q)}`).join(' · ')}</span></div>
+    <table><tr><th>Sector</th><th>Rotation</th><th class="num">vs S&amp;P 500, 1 month</th><th class="num">3 months</th><th class="num">6 months</th></tr>
+    ${r.rows.map(x => `<tr><td data-no-tr><a href="#/regime?symbol=${encodeURIComponent(x.symbol)}"><b>${H.esc(x.symbol)}</b></a><div class="mu small-print">${H.esc(x.name)}</div></td><td>${quadPill(x.quadrant)}</td>
+      ${['rel1m', 'rel3m', 'rel6m'].map(k => `<td class="num ${x[k] > 0 ? 'pos' : x[k] < 0 ? 'neg' : ''}">${x[k] == null ? '-' : (x[k] > 0 ? '+' : '') + x[k].toFixed(1) + ' pts'}</td>`).join('')}</tr>`).join('')}</table>
+    <p class="mu small-print">Each sector fund's return minus the S&amp;P 500's (SPY), in percentage points, strongest over 3 months first. Rotation compares the sector/S&amp;P line with its 50-day average (strong or weak) and with 10 days ago (getting stronger or weaker). Sectors often move from improving to leading to weakening to lagging, but not on a schedule.</p></div>`;
+}
 async function regime(view, q) {
   const sym = String(q.get('symbol') || '').trim().toUpperCase();
   view.innerHTML = `<div class="pagehead"><h1>Market regime</h1><p class="mu" style="margin:4px 0 0">Is the market trending or stuck, calm or volatile? The trend, the volatility phase and sector breadth, from daily prices, and support and resistance for any symbol.</p></div>
     <form class="card row" id="rgf" style="align-items:flex-end"><label style="flex:1">Symbol<input name="s" value="${H.esc(sym)}" placeholder="Any stock or ETF, e.g. AAPL" data-no-tr autocomplete="off" dir="ltr"></label><button>Check</button></form>
-    <div id="rgSym"></div><div id="rgMkt"><div class="card"><div class="skel"><div class="h1"></div><div></div><div class="box"></div></div></div></div>`;
+    <div id="rgSym"></div><div id="rgRot"></div><div id="rgMkt"><div class="card"><div class="skel"><div class="h1"></div><div></div><div class="box"></div></div></div></div>`;
   H.$('#rgf', view).onsubmit = e => { e.preventDefault(); const s = H.$('[name=s]', view).value.trim().toUpperCase(); location.hash = '#/regime' + (s ? '?symbol=' + encodeURIComponent(s) : ''); };
   if (sym) H.api('/regime/' + encodeURIComponent(sym)).then(r => {
     const out = H.$('#rgSym', view); if (!out) return;
@@ -41,6 +52,7 @@ async function regime(view, q) {
       ${levelsHtml(r.levels, r.price)}
       <p class="mu small-print"><a href="#/chart?symbol=${encodeURIComponent(sym)}">Open the chart →</a> · <a href="#/analyze?symbol=${encodeURIComponent(sym)}">Stock page →</a></p>${H.evidenceHtml ? H.evidenceHtml(r.evidence) : ''}</div>`;
   }).catch(e => { const out = H.$('#rgSym', view); if (out) out.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; });
+  H.api('/regime/rotation').then(r => { const el = H.$('#rgRot', view); if (el && r.enough) el.innerHTML = rotationHtml(r); }).catch(() => {});
   let d;
   try { d = await H.api('/regime'); } catch (e) { H.$('#rgMkt', view).innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
   const out = H.$('#rgMkt', view); if (!out) return;

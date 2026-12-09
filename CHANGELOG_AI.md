@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · AL-07: insider and congressional filing alerts
+
+- Two new kinds in the event alerts (Alerts page → News and volume alerts): "Insider buy or sale (Form 4)" and "Trade by a member of Congress". The event-alerts job sends one message per alert and run when new rows for the watched symbol arrive in insider_tx (open-market buys and sales only, not grants or exercises) or congress_tx (I-03), never for a filing read before the alert was made; each message gives who, what, the amount or range and the trade date, and says how late such filings can be. They read the app's own tables, so they also work when no market-data source is set up. Same channels and one-tap off as the other alerts.
+- Checks: test/filing-alerts.test.js, test/event-alerts.test.js, npm test, clean check.
+
 ## 2026-12-09 · Claude · I-03: congressional trades tracker (House)
 
 - New src/market/congress.js, #/congress (Research & news → Congressional trades) and GET /api/congress. A job every 6 hours reads the House Clerk's yearly disclosure index (<year>FD.zip, the PTR rows), keeps each Periodic Transaction Report once, and reads up to 25 new PTR PDFs a run: ticker, asset, stock or options, purchase / sale / partial sale / exchange, owner (member, spouse, joint, child), trade and notification dates, the amount range as filed. Shown with the filing date, the days to report and a "late" flag over the STOCK Act's 45 days, and a link to the official PDF. Scanned paper filings have no text to read: they are listed with their link rather than dropped.

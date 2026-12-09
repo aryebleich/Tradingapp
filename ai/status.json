@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "AL-07",
+      "task": "S-16",
       "state": "active",
-      "updated": "2026-12-09 17:08",
+      "updated": "2026-12-09 17:11",
       "lastSha": null,
-      "next": "Working on AL-07 in Claude Code.",
+      "next": "Working on S-16 in Claude Code.",
       "reset": null
     },
     {
@@ -34,13 +34,13 @@
   "queue": {
     "active": [
       {
-        "id": "AL-07",
+        "id": "S-16",
         "state": "active",
         "priority": null,
         "suggested": "Codex",
         "claimedBy": "Claude",
-        "updated": "2026-12-09 17:08",
-        "task": "Insider transaction alerts: a Form 4 on a watched symbol sends an in-app alert (builds on S-11). Done when a watched symbol's Form 4 creates an alert, with a test."
+        "updated": "2026-12-09 17:11",
+        "task": "Sector rotation: relative strength of the 11 sector funds over 1, 3 and 6 months, built on REGIME-01. Done when the sector rotation table is on a page with tests."
       }
     ],
     "paused": [],
@@ -125,15 +125,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
-      },
-      {
-        "id": "S-16",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Sector rotation: relative strength of the 11 sector funds over 1, 3 and 6 months, built on REGIME-01. Done when the sector rotation table is on a page with tests."
       },
       {
         "id": "O-08",
@@ -348,6 +339,15 @@
       }
     ],
     "done": [
+      {
+        "id": "AL-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 17:11",
+        "task": "Insider transaction alerts: a Form 4 on a watched symbol sends an in-app alert (builds on S-11). Done when a watched symbol's Form 4 creates an alert, with a test."
+      },
       {
         "id": "I-03",
         "state": "done",
@@ -1083,6 +1083,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 17:11 UTC",
+      "assistant": "Claude",
+      "task": "AL-07",
+      "state": "done",
+      "last_sha": "f84cc99",
+      "changed": "src/market/event-alerts.js filingAlerts, test/filing-alerts.test.js, app.js alerts text",
+      "checks": "npm test pass, clean check",
+      "blockers": "none",
+      "next_action": "S-16: sector rotation on the regime page"
+    },
+    {
       "at": "2026-12-09 17:05 UTC",
       "assistant": "Claude",
       "task": "I-03",
@@ -1180,17 +1191,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take RES-04 from ai/task-res-04"
-    },
-    {
-      "at": "2026-12-08 19:00 UTC",
-      "assistant": "Claude",
-      "task": "FEAT-01",
-      "state": "done",
-      "last_sha": "cc13e02",
-      "changed": "#/scanner/divscan: every US-listed dividend payer, rebuilt daily from Alpaca corporate actions and snapshots plus SEC frames; yield, schedule, growth, payout, quick safety with its parts, next ex-date, high-yield flag; filters and five presets; free members see 25 rows, paid all. Registry S-13 done.",
-      "checks": "npm test 866 pass, clean check, npm audit 0, browser check at 390 and 1280 against mock data",
-      "blockers": "none",
-      "next_action": "Claude: GIVE-02 (Daffy, read only) or ONB-01 (onboarding); after the first daily build on the server, check the row count in Admin"
     }
   ]
 }
