@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "RES-04",
-      "state": "ready",
-      "updated": "2026-12-08 20:32",
-      "lastSha": "aba4487",
-      "next": "Claude or Grok: take RES-04 from ai/task-res-04",
+      "task": "TREND-04",
+      "state": "active",
+      "updated": "2026-12-09 05:49",
+      "lastSha": "ced97b4",
+      "next": "Working on TREND-04 in GitHub Actions (run 48238964313).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "TREND-04",
-        "state": "ready",
+        "state": "active",
         "priority": 6,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-09 05:49",
         "task": "Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else \"check with your broker\"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "HOME-02",
         "state": "ready",
