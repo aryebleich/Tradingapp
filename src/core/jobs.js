@@ -80,6 +80,8 @@ export const JOBS = [
   ['aibots', 1, async t => (await import('../ai/aibots.js')).runAiBots(t)],
   ['aisignals', 30, async t => (await import('../ai/aisignals.js')).runSignals(t)],
   ['signaltrades', 5, async t => (await import('../ai/aisignals.js')).runSignalTrades(t), 'session'],
+  // Managed momentum positions (MOMO-01, practice account): stops, targets, rank exits and the top N.
+  ['momentum', 5, async t => (await import('../market/momentum.js')).runMomentum(t), 'session'],
   ['whales', 360, async t => (await import('../market/intel.js')).checkWhales(t)],
   // Scanners and intraday bots check every minute whether their own interval has come round.
   ['scanners', 1, t => runScanners(t)],

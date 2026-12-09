@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 16:30",
-      "lastSha": "0677316",
-      "next": "MOMO-01: momentum ranking with managed paper positions",
+      "task": "MOMO-01",
+      "state": "active",
+      "updated": "2026-12-09 16:38",
+      "lastSha": null,
+      "next": "Working on MOMO-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "MOMO-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:38",
+        "task": "Momentum ranking (12-1 and 3-month returns, distance from the 52-week high, trend) with an optional paper hold-top-N and preset stop and target (docs/research/feature-gap-2026-12.md). Done when a ranked list and a paper hold-top-N with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -106,15 +116,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
-      },
-      {
-        "id": "MOMO-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Momentum ranking (12-1 and 3-month returns, distance from the 52-week high, trend) with an optional paper hold-top-N and preset stop and target (docs/research/feature-gap-2026-12.md). Done when a ranked list and a paper hold-top-N with tests."
       },
       {
         "id": "I-03",

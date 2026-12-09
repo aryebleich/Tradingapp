@@ -529,7 +529,7 @@ const NAV = [
 const HUBS = {
   analyze: ['Stock & fund analyzer', [['analyze', 'Stock & fund analyzer'], ['earnings', 'Earnings vs expectations'], ['compare', 'Compare stocks']]],
   research: ['Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['regime', 'Market regime'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['categories', 'Companies by category'], ['rates', 'Rates vs stocks']]],
-  scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends']]],
+  scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
   ai: ['AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
   chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
@@ -2866,6 +2866,7 @@ lazyRoutes(() => import('./pages/invest.js'), 'registerInvest', shared, ["analyz
 lazyRoutes(() => import('./pages/stock.js'), 'registerStock', shared, ["compare", "valuescan", "rates"]);
 lazyRoutes(() => import('./pages/divscan.js'), 'registerDivscan', shared, ["divscan"]);
 lazyRoutes(() => import('./pages/regime.js'), 'registerRegime', shared, ["regime"]);
+lazyRoutes(() => import('./pages/momentum.js'), 'registerMomentum', shared, ["momentum"]);
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);
 
