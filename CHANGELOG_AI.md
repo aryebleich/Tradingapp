@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · O-08C options levels on the chart
+
+- #/chart has an "Options levels (walls, max pain, gamma flip)" toggle. When it is on, each panel fetches GET /api/optdesk/levels/:symbol once per symbol (signed in, stocks only) and draws the call wall, put wall, max pain and estimated gamma flip as labelled dashed lines. A strike shared by two levels is drawn once with both names; the toggle's tooltip says the levels are an estimate, not predictions.
+- public/chartai.js oiLevelLines and OI_LINE_NOTE; public/chart.js drawOiLines; test/oi-chart-lines.test.js. Checked in Chromium at 1280 and 390 px with a mocked levels answer.
+
 ## 2026-12-09 · Claude · I-03S Senate congressional trades
 
 - src/market/congress.js: senateIngest accepts the eFD agreement (Django CSRF + session cookie), reads the PTR search for the last 60 days (report type 11), stores each filing in congress_filings with chamber Senate, and reads up to 25 electronic PTR tables a run into congress_tx. Paper filings are listed with their link; rows without a ticker are skipped. The House reader now only picks up House filings.

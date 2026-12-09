@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 20:06",
-      "lastSha": "bc9c217",
-      "next": "O-08C: draw the open-interest levels on the price chart",
+      "task": "O-08C",
+      "state": "active",
+      "updated": "2026-12-09 20:10",
+      "lastSha": null,
+      "next": "Working on O-08C in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "O-08C",
+        "state": "active",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:10",
+        "task": "Draw the open-interest levels (call wall, put wall, max pain, gamma flip) on the price chart as labelled dashed lines from GET /api/optdesk/levels/:u, behind a chart toggle. Done when the toggle draws them with a test."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -97,15 +107,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
-      },
-      {
-        "id": "O-08C",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Draw the open-interest levels (call wall, put wall, max pain, gamma flip) on the price chart as labelled dashed lines from GET /api/optdesk/levels/:u, behind a chart toggle. Done when the toggle draws them with a test."
       },
       {
         "id": "BRK-01",

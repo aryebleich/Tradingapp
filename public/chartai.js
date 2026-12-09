@@ -121,3 +121,17 @@ export function parsePrompt(text) {
   if (!out.patterns.length && !out.zones && !out.trendlines && !out.options && !out.short) { out.zones = true; out.trendlines = true; out.patterns = ['hs', 'ihs', 'dtop', 'dbottom', 'asc', 'desc', 'sym']; }
   return out;
 }
+
+// Open-interest levels (O-08C) as labelled dashed lines on the price chart, from GET /api/optdesk/levels/:u
+// (call wall, put wall, max pain, estimated gamma flip). Strikes that repeat are drawn once, with both names.
+export const OI_LINE_NOTE = 'Options levels come from open interest at one expiration; dealer gamma is an estimate. Levels are not predictions.';
+export function oiLevelLines(L) {
+  if (!L || !L.enough) return [];
+  const out = [];
+  for (const [k, name, color] of [['callWall', 'Call wall', '#0891b2'], ['putWall', 'Put wall', '#ea580c'], ['maxPain', 'Max pain', '#7c3aed'], ['gammaFlip', 'Gamma flip (est.)', '#ca8a04']]) {
+    const p = +L[k]; if (!(L[k] != null && Number.isFinite(p) && p > 0)) continue;
+    const same = out.find(x => x.price === p);
+    if (same) same.label += ' · ' + name; else out.push({ key: k, price: p, label: name, color });
+  }
+  return out;
+}

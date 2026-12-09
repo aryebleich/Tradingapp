@@ -3,7 +3,7 @@
 // per symbol on this device, 1/2/4-chart layouts, pop-out windows for more monitors, click-to-trade
 // and a live order-book ladder (depth for crypto, top of book for stocks).
 import { detect, PATTERNS } from './patterns.js';
-import { analyze } from './chartai.js';
+import { analyze, oiLevelLines, OI_LINE_NOTE } from './chartai.js';
 import { canvasNote } from './i18n.js';
 import { freshBadge } from './fresh.js';
 import { INDICATORS, GROUPS, byId, compute } from './indicators.js';
@@ -109,7 +109,7 @@ async function chartPage(view, q) {
   document.body.classList.toggle('popout', popout);
   H.onLeave(() => document.body.classList.remove('popout'));
   const accts = await H.accounts();
-  const IND = { regime: 'Bull / bear', sma20: 'SMA 20', sma50: 'SMA 50', ema20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns' };
+  const IND = { regime: 'Bull / bear', sma20: 'SMA 20', sma50: 'SMA 50', ema20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)' };
   view.innerHTML = `<div class="charttop">
       ${popout ? '' : '<h1 style="margin:0">Chart</h1>'}
       <div class="seg" id="tf">${Object.keys(TFS).map(t => `<button type="button" data-tf="${t}" class="${t === cfg.tf ? 'on' : ''}">${{ '5Min': '5m', '15Min': '15m', '1Hour': '1h', '1Day': '1D', '1Week': '1W' }[t]}</button>`).join('')}</div>
@@ -124,7 +124,7 @@ async function chartPage(view, q) {
     <div class="replaybar" id="rpBar" hidden><b>Replay</b> <input type="range" id="rpPos" min="20" max="100" value="60" aria-label="Start point"> <button type="button" class="small ghost" id="rpBack" title="One bar back">⏮</button><button type="button" class="small" id="rpPlay">⏵ Play</button><button type="button" class="small ghost" id="rpStep" title="One bar forward">⏭</button>
       <select id="rpSpeed" aria-label="Speed"><option value="1000">1×</option><option value="500">2×</option><option value="200" selected>5×</option><option value="100">10×</option></select><span class="mu small-print" id="rpAt"></span><button type="button" class="small ghost" id="rpExit">Exit replay</button></div>
     <div class="chips studies" id="studies"></div>
-    <div class="chips inds">${Object.entries(IND).map(([k, t]) => `<label class="chk"><input type="checkbox" data-ind="${k}" ${cfg.ind[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
+    <div class="chips inds">${Object.entries(IND).map(([k, t]) => `<label class="chk"${k === 'oil' ? ` title="${H.esc(OI_LINE_NOTE)}"` : ''}><input type="checkbox" data-ind="${k}" ${cfg.ind[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
     <form class="copilot" id="cpForm"><span class="cp-ic" aria-hidden="true">✦</span><input id="cpQ" maxlength="500" autocomplete="off" placeholder="Ask the chart: &quot;Highlight head-and-shoulders patterns from the last quarter and short volume spikes&quot;" aria-label="Ask the chart co-pilot"><button>Ask</button><button type="button" class="ghost small" id="cpClear" hidden>Clear</button></form>
     <div class="copilot-out mu" id="cpOut" hidden></div>
     <div class="chartgrid l${cfg.layout}" id="grid"></div>
@@ -348,6 +348,14 @@ class Panel {
     const layer = { zones: a.zones.map(z => ({ ...z, from: T(z.from) })), trendlines: a.trendlines.map(l => ({ ...l, a: { t: T(l.a.i), p: l.a.p }, b: { t: T(l.b.i), p: l.b.p } })), patterns: a.patterns.map(p => ({ ...p, points: p.points.map(q => ({ t: T(q.i), p: q.p })), from: T(p.from), to: T(p.to) })) };
     this.auto = { key, layer }; return layer;
   }
+  oiLines() {
+    const sym = this.sym;
+    if (!sym || /[/-]/.test(sym) || !H.me()) return [];
+    if (this.oil?.sym === sym) return this.oil.lines;
+    this.oil = { sym, lines: [] };
+    H.api('/optdesk/levels/' + encodeURIComponent(sym)).then(d => { if (this.oil?.sym !== sym) return; this.oil.lines = oiLevelLines(d); this.oil.exp = d.expiration; this.draw(); }).catch(() => {});
+    return [];
+  }
   cursor() { this.cv.style.cursor = this.tool() === 'none' ? 'grab' : this.tool() === 'erase' ? 'not-allowed' : 'crosshair'; }
   async load() {
     const note = H.$('.cnote', this.el); note.textContent = 'Loading...'; this.bars = [];
@@ -482,6 +490,8 @@ class Panel {
     // automatic structure (support/resistance zones, trendlines, chart patterns) and co-pilot answers
     if (ind.ai) drawAi(g, G, b, this.autoLayer(), C);
     if (this.copilot) drawAi(g, G, b, this.copilot, C);
+    // open-interest levels from the options desk (O-08C), fetched once per symbol when the toggle is on
+    if (ind.oil) drawOiLines(g, G, this.oiLines(), C);
     // script lines on the price, and its backtest's buys and sells
     if (this.script && this.script.r.overlay) this.script.r.plots.forEach((pl, k) => line(g, G, pl.values, pl.color || ['#7c3aed', '#0891b2', '#ea580c', '#16a34a'][k % 4], 1.6));
     if (this.script?.bt) {
@@ -579,6 +589,16 @@ function drawAi(g, G, bars, L, C) {
   }
   for (const s of L.short?.spikes || []) { const x = X(Date.parse(s.day)); g.fillStyle = '#7c3aed'; g.fillRect(x - 2, G.Y(bars[idx(bars, Date.parse(s.day))].l) + 8, 4, 8); }
   g.restore();
+}
+function drawOiLines(g, G, lines, C) {
+  if (!lines.length) return;
+  const right = G.w - G.axis; g.save(); g.font = '11px system-ui, sans-serif'; g.lineWidth = 1.2; g.setLineDash([6, 4]);
+  for (const l of lines) {
+    const y = G.Y(l.price); if (y < G.top || y > G.priceH) continue;
+    g.strokeStyle = l.color; g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(right, y); g.stroke();
+    g.fillStyle = l.color; g.textAlign = 'right'; g.fillText(`${l.label} ${fmt(l.price)}`, right - 4, y - 3);
+  }
+  g.setLineDash([]); g.restore();
 }
 const idx = (bars, t) => { let lo = 0, hi = bars.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (bars[m].t < t) lo = m + 1; else hi = m; } return lo; };
 function drawShape(g, G, d, bars, C) {
