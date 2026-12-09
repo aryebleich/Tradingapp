@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FUND-01 | Claude | active | main | 2026-12-09 20:21 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | FUND-01 | active | 2026-12-09 20:21 | — | Working on FUND-01 in Claude Code. | — |
+| Claude | — | idle | 2026-12-09 20:34 | 0f847ca | GIVE-02: members connect their own Daffy key (encrypted, read only) | — |
 | Codex | — | idle | 2026-12-09 20:05 | baa6617 | TREND-04 was finished by Claude (2026-12-09 13:54); next Codex row: FUND-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,20 +52,22 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FUND-01 | active | 10 | Codex | Claude | 2026-12-09 20:21 | Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md. |
 | HOME-02 | ready | 7 | Codex | — | — | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | GIVE-02 | ready | 11 | Claude | — | — | Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server. |
 | ONB-01 | ready | 12 | Claude | — | — | Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both. |
+| APP-01 | ready | 13 | Codex | — | — | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
+| PERF-02 | ready | 13 | Codex | — | — | Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md. |
+| OPT-01 | ready | 30 | Codex | — | — | Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md. |
+| TAPE-01 | ready | 31 | Codex | — | — | Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
+| FUND-02 | ready | P2 | Claude | — | — | Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | OPS-02 | blocked | 30 | Claude | Claude | 2026-12-07 14:40 | The Turso recovery window (oracle-merge-scheduled.yml, every 6 hours since 2026-12-01). Checked 2026-12-07: every run stops at merge-turso because the old Turso database still refuses reads ("SQL read operations are forbidden ... upgrade your plan"); the live database on Oracle is fine (/healthz ok) and nothing is changed by a failed run. Waits for Turso to allow reads again (its monthly reset, or a plan change the owner decides on: OWN-03 note). The image build's missing src/runtime-check.js is fixed (FIX-09). Done when a run merges, verifies and cleans up. |
 | DEV-BIO | later | 20 | Claude | — | — | Fingerprint and face approval of trades on a device: needs a board with that hardware (the CYD has neither) and a legal review of biometric data. Research only until both. Done when the research note names the hardware and the legal review is written. |
 | DEV-CARD | later | 20 | Claude | — | — | Tap or swipe a debit card to fund the brokerage cash: needs a certified card reader, a payment processor and a legal review (money transmission, PCI DSS). Nothing built until then. Done when the research note and the legal review are written. |
-| OPT-01 | later | 30 | Codex | — | — | Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history, and open interest by strike with max pain per expiration. Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md. |
-| TAPE-01 | later | 31 | Codex | — | — | Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md. |
 | REPLAY-01 | later | 40 | Claude | — | — | Phase 3 (registry T-17, AT-05). Market replay: a past session bar by bar on the chart with paper orders. Done when a replayed session can be traded on paper in the e2e tests. See docs/FEATURE_REGISTRY.md. |
 | SOC-01 | later | 41 | Codex | — | — | Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by risk-adjusted return, no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md. |
 | ACAD-01 | later | 42 | Claude | — | — | Phase 4 (registry AC-01 to AC-07). Structured courses with lessons in order, quizzes and progress, built on the learning center. Done when one full course is live with tests. See docs/FEATURE_REGISTRY.md. |
@@ -74,14 +75,13 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MKT-01 | later | 44 | Claude | — | — | Phase 4 (registry MK-01, MK-11, MK-12). Paid indicator listings (no trade ideas, so no legal gate) with verified-purchase reviews and creator payouts in Stripe test mode. Done when a listing can be bought in test mode. See docs/FEATURE_REGISTRY.md. |
 | NATIVE-01 | later | 45 | Claude | — | — | Later (registry AP-02 to AP-04, DECISIONS.md MP-6). A native iPhone app or a desktop wrapper, only if the installable web app (APP-02) falls short. Done when the reasons and the choice are in DECISIONS.md. See docs/FEATURE_REGISTRY.md. |
 | DEV-01 | later | 9 | Codex | — | — | Developer API as a paid tier: usage metering per key, per-plan limits, and an OpenAPI file. Done when limits are enforced in tests and the docs page shows them. |
-| APP-01 | later | 13 | Codex | — | — | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
-| PERF-02 | later | 13 | Codex | — | — | Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md. |
 | AI-02 | later | 14 | Claude | — | — | AI work queue (AIADMIN-4 and SEVEN-6, built once): ai-queue.yml and an Admin page to list, add, cancel and prioritise queued AI tasks. Done when the Work status buttons use it. |
 | AI-03 | later | 15 | Codex | — | — | GitHub Actions in Admin (was AIADMIN-5): recent runs, start the read-only workflows, and status, logs and health tools in the chat. Done when tested with a mocked GitHub API. |
 | QA-01 | later | 16 | Codex | — | — | Readability checks everywhere (was SEVEN-7): reading level and jargon on every page's copy, with fixes. Done when a test fails on new hard copy. |
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| FUND-01 | done | 10 | Codex | Claude | 2026-12-09 20:34 | Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md. |
 | O-08C | done | P2 | Codex | Claude | 2026-12-09 20:13 | Draw the open-interest levels (call wall, put wall, max pain, gamma flip) on the price chart as labelled dashed lines from GET /api/optdesk/levels/:u, behind a chart toggle. Done when the toggle draws them with a test. |
 | FEAT-03 | done | 11 | Codex | Claude | 2026-12-09 20:05 | Congressional PTR tracker (I-03), from docs/research/insider-congressional.md: House + Senate table with amount ranges, 45-day lag label, official filing links, not-advice copy. Done when the page and tests are on main and the registry row is updated. Done as I-03 (House, 1f2263b) and I-03S (Senate, bc9c217). |
 | I-03S | done | P2 | Claude | Claude | 2026-12-09 20:06 | Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests. |
@@ -196,6 +196,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-09 20:34 UTC · Claude · FUND-01 · done
+- **Last SHA:** 0f847ca
+- **Changed:** public/valuation-models.js; src/market/stock.js models; public/pages/stock.js DCF and health cards; tests
+- **Checks:** npm test, clean-check, Chromium 1280/390
+- **Blockers:** none
+- **Next action:** GIVE-02: members connect their own Daffy key (encrypted, read only)
 
 ### 2026-12-09 20:13 UTC · Claude · O-08C · done
 - **Last SHA:** 912adb7

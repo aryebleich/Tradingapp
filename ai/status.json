@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FUND-01",
-      "state": "active",
-      "updated": "2026-12-09 20:21",
-      "lastSha": null,
-      "next": "Working on FUND-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 20:34",
+      "lastSha": "0f847ca",
+      "next": "GIVE-02: members connect their own Daffy key (encrypted, read only)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FUND-01",
-        "state": "active",
-        "priority": 10,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 20:21",
-        "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -100,6 +90,42 @@
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
       },
       {
+        "id": "APP-01",
+        "state": "ready",
+        "priority": 13,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass."
+      },
+      {
+        "id": "PERF-02",
+        "state": "ready",
+        "priority": 13,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md."
+      },
+      {
+        "id": "OPT-01",
+        "state": "ready",
+        "priority": 30,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "TAPE-01",
+        "state": "ready",
+        "priority": 31,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md."
+      },
+      {
         "id": "BRK-01",
         "state": "ready",
         "priority": null,
@@ -107,6 +133,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
+      },
+      {
+        "id": "FUND-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
       }
     ],
     "blocked": [
@@ -147,24 +182,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Tap or swipe a debit card to fund the brokerage cash: needs a certified card reader, a payment processor and a legal review (money transmission, PCI DSS). Nothing built until then. Done when the research note and the legal review are written."
-      },
-      {
-        "id": "OPT-01",
-        "state": "later",
-        "priority": 30,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history, and open interest by strike with max pain per expiration. Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "TAPE-01",
-        "state": "later",
-        "priority": 31,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "REPLAY-01",
@@ -230,24 +247,6 @@
         "task": "Developer API as a paid tier: usage metering per key, per-plan limits, and an OpenAPI file. Done when limits are enforced in tests and the docs page shows them."
       },
       {
-        "id": "APP-01",
-        "state": "later",
-        "priority": 13,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass."
-      },
-      {
-        "id": "PERF-02",
-        "state": "later",
-        "priority": 13,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md."
-      },
-      {
         "id": "AI-02",
         "state": "later",
         "priority": 14,
@@ -303,6 +302,15 @@
       }
     ],
     "done": [
+      {
+        "id": "FUND-01",
+        "state": "done",
+        "priority": 10,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:34",
+        "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "O-08C",
         "state": "done",
@@ -1092,6 +1100,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 20:34 UTC",
+      "assistant": "Claude",
+      "task": "FUND-01",
+      "state": "done",
+      "last_sha": "0f847ca",
+      "changed": "public/valuation-models.js; src/market/stock.js models; public/pages/stock.js DCF and health cards; tests",
+      "checks": "npm test, clean-check, Chromium 1280/390",
+      "blockers": "none",
+      "next_action": "GIVE-02: members connect their own Daffy key (encrypted, read only)"
+    },
+    {
       "at": "2026-12-09 20:13 UTC",
       "assistant": "Claude",
       "task": "O-08C",
@@ -1189,17 +1208,6 @@
       "checks": "npm test 875 pass, clean check, browser 1280 and 390 (homepage, /yi, Plans & billing, cost notes), no sideways scroll",
       "blockers": "none (prices still only from Admin → Prices, OWN-07)",
       "next_action": "Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY)"
-    },
-    {
-      "at": "2026-12-09 16:01 UTC",
-      "assistant": "Claude",
-      "task": "SCHED-02",
-      "state": "done",
-      "last_sha": "a01194e",
-      "changed": "src/core/auth.js (POST /auth/sessions/signout-all), public/pages/when.js (scheduledFor, scheduledCells, wireScheduled), trading.js and simple.js Orders + Trade card, app.js Settings button, test/schedule.test.js",
-      "checks": "npm test 867 pass, clean check, browser 1280 and 390 (practice and Alpaca Orders, Trade card, cancel, sign-out button), no console errors",
-      "blockers": "none",
-      "next_action": "Claude: PRICE-02 pricing page honesty lines"
     }
   ]
 }
