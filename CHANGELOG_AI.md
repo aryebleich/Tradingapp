@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · MOMO-01: momentum ranking with managed practice positions
+
+- New src/market/momentum.js and #/momentum (Scanners → Momentum ranking). Each list (US mega caps, Nasdaq-100 leaders, Dow 30, major ETFs) is ranked by a 0-100 score: 40% the 12-month return without the last month, 30% the 3-month return, 30% how close the price is to its 52-week high, each as a percentile within the list; trend (above the 200-day average, 50-day above 200-day) and 3-month volatility are shown. Sample prices are never ranked. Shared 30-minute cache.
+- Managed practice positions (paid plans; the ranking is free): hold the top N (1 to 10) in an uptrend with a fixed dollar amount each, a stop that trails the highest price since entry and a target, both set in advance. The new momentum job (every 5 minutes in the session, from 9:45 New York time) sells at the stop, at the target, or when a name leaves the top 2N or its uptrend; stops keep working after the plan is switched off. Always the practice account, with source 'momentum', so every guardrail and the load queue apply. "Sell now" for each position; plan changes are audited.
+- Checks: test/momentum.test.js (6), npm test, clean check; browser at 1280 and 390 with no data and with data: no sideways scroll, no console errors.
+
 ## 2026-12-09 · Claude · REGIME-01: market regime and volatility analytics, and the feature gap check
 
 - From the owner's professional-platform list. New src/market/regime.js and #/regime (Research & news → Market regime): the trend for each series from the 50- and 200-day averages and the 50-day slope; the volatility phase from where today's 20-day range (Bollinger width) sits in the past year (narrowest fifth = compression, widest fifth and widening = expansion); 20-day realized volatility and its rank; the date the regime last changed and what it was before; support and resistance from swing points the price turned at two or more times in the past year. The market card reads SPY, QQQ, IWM, TLT, GLD and the 11 sector funds: sector breadth and a risk-on, risk-off or mixed read in plain words. Shared 30-minute cache, 60 requests a minute per member.

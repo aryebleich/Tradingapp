@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOMO-01",
-      "state": "active",
-      "updated": "2026-12-09 16:38",
-      "lastSha": null,
-      "next": "Working on MOMO-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 16:49",
+      "lastSha": "0819d9b",
+      "next": "I-03: congressional trades tracker (plan in docs/research/insider-congressional.md)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOMO-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 16:38",
-        "task": "Momentum ranking (12-1 and 3-month returns, distance from the 52-week high, trend) with an optional paper hold-top-N and preset stop and target (docs/research/feature-gap-2026-12.md). Done when a ranked list and a paper hold-top-N with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -357,6 +347,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOMO-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:49",
+        "task": "Momentum ranking (12-1 and 3-month returns, distance from the 52-week high, trend) with an optional paper hold-top-N and preset stop and target (docs/research/feature-gap-2026-12.md). Done when a ranked list and a paper hold-top-N with tests."
+      },
       {
         "id": "REGIME-01",
         "state": "done",
@@ -1074,6 +1073,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 16:49 UTC",
+      "assistant": "Claude",
+      "task": "MOMO-01",
+      "state": "done",
+      "last_sha": "0819d9b",
+      "changed": "src/market/momentum.js, public/pages/momentum.js, test/momentum.test.js, jobs.js momentum job, db.js momo tables",
+      "checks": "npm test pass, clean check, page check 1280/390, npm audit",
+      "blockers": "none",
+      "next_action": "I-03: congressional trades tracker (plan in docs/research/insider-congressional.md)"
+    },
+    {
       "at": "2026-12-09 16:30 UTC",
       "assistant": "Claude",
       "task": "REGIME-01",
@@ -1171,17 +1181,6 @@
       "checks": "npm test 862 pass, clean check, browser check at 390 and 1280 (no overflow, no console errors)",
       "blockers": "none",
       "next_action": "Claude: FEAT-01 dividend scanner (TREND-04 overnight-per-symbol is suggested for Codex)"
-    },
-    {
-      "at": "2026-12-08 13:47 UTC",
-      "assistant": "Claude",
-      "task": "RES-07",
-      "state": "done",
-      "last_sha": "28a0514",
-      "changed": "docs/research/tech-trends.md: dated 2026-12 updates on agent partitions (IBKR, Robinhood, Public MCP), the exchanges' 23/5 start on 2026-12-06, Nasdaq tokenized securities, event contracts (research only) and two broker incidents; two ideas queued as TREND-03 and TREND-04. Tokenized page notes the US Nasdaq rule. PAGES-01 closed (green since 762cb96).",
-      "checks": "npm test 860 pass, clean check",
-      "blockers": "none",
-      "next_action": "Claude: TREND-03 agent allowance"
     }
   ]
 }
