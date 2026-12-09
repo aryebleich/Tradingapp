@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · GIVE-02 members' own Daffy fund
+
+- A member pastes their own Daffy API key on #/wealth → Giving fund. The server checks it with GET /users/me, stores it encrypted (AES-256-GCM, ENCRYPTION_KEY) in the member's settings, and returns only its last 4 characters. The tab shows the fund value, available, invested and pending, the member's portfolio value beside it, and the last 10 donations.
+- Read only: a member's key is used for GET calls only; giving from the site stays the owner's, behind L-DAFFY. The Daffy cache is now per key, so one member's answers never reach another. Connecting and disconnecting are audited; Disconnect deletes the saved key.
+- test/daffy-member.test.js. Checked in Chromium at 1280 and 390 px (this container can't reach Daffy, so a live connect is unverified).
+
 ## 2026-12-09 · Claude · FUND-01 DCF and health scores
 
 - public/valuation-models.js (shared by the server and the page): dcf and dcfDefaults, piotroski (nine tests from two 10-K years), altman (the original five ratios, zones, no score for financial companies).

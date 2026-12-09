@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 20:34",
-      "lastSha": "0f847ca",
-      "next": "GIVE-02: members connect their own Daffy key (encrypted, read only)",
+      "task": "GIVE-02",
+      "state": "active",
+      "updated": "2026-12-09 20:45",
+      "lastSha": null,
+      "next": "Working on GIVE-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "GIVE-02",
+        "state": "active",
+        "priority": 11,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 20:45",
+        "task": "Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -70,15 +80,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "GIVE-02",
-        "state": "ready",
-        "priority": 11,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server."
       },
       {
         "id": "ONB-01",

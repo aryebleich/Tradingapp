@@ -224,6 +224,22 @@ export async function rebalanceReminders(t = now()) {
 export const wealthRouter = express.Router();
 wealthRouter.use(requireUser);
 const acctOf = req => (ACCOUNT_IDS.includes(req.query.account || req.body?.account) ? req.query.account || req.body.account : 'paper');
+// GIVE-02: the member's own Daffy fund next to their portfolio (read only; src/wealth/daffy.js).
+const daffyDeps = () => ({ getSetting, setSetting });
+wealthRouter.get('/daffy', async (req, res) => {
+  const D = await import('./daffy.js'), d = await D.memberSummary(req.user.id, daffyDeps());
+  const acct = d.connected ? await accountSummary(req.user.id, acctOf(req)).catch(() => null) : null;
+  res.json({ ...d, portfolio: acct ? { equity: acct.equity ?? acct.portfolio_value ?? null, account: acctOf(req) } : null });
+});
+wealthRouter.post('/daffy', async (req, res) => {
+  const D = await import('./daffy.js');
+  try { const d = await D.connectMember(req.user.id, req.body?.key, daffyDeps()); await audit(req.user.id, 'daffy_member_connected', { last4: d.last4 }, req.ip); res.json(d); }
+  catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'Could not connect Daffy right now.' }); }
+});
+wealthRouter.delete('/daffy', async (req, res) => {
+  const D = await import('./daffy.js'); const d = await D.disconnectMember(req.user.id, daffyDeps());
+  await audit(req.user.id, 'daffy_member_disconnected', null, req.ip); res.json(d);
+});
 wealthRouter.get('/funds', async (req, res) => res.json(await fundRecords(req.user.id)));
 wealthRouter.get('/diversify', async (req, res) => res.json(await diversification(req.user.id, acctOf(req))));
 wealthRouter.get('/fundamentals/:symbol', async (req, res) => res.json(await fundamentals(req.params.symbol)));

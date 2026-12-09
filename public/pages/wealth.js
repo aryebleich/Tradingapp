@@ -6,7 +6,7 @@ let H;
 export function registerWealth(routes, helpers) { H = helpers; routes.wealth = wealth; }
 
 const TABS = [['funds', 'Index funds'], ['compound', 'Compound growth'], ['auto', 'Automatic investing'], ['hold', 'Buy & hold'], ['drip', 'Reinvest dividends'],
-  ['understand', 'Know what you own'], ['tax', 'Tax-advantaged accounts'], ['core', 'Core & satellite'], ['diversify', 'Diversify & rebalance']];
+  ['understand', 'Know what you own'], ['tax', 'Tax-advantaged accounts'], ['core', 'Core & satellite'], ['diversify', 'Diversify & rebalance'], ['giving', 'Giving fund']];
 const LESSON = {
   funds: 'Instead of spending hours picking single stocks, buy broad index funds (an S&P 500 or total-market fund). They spread your money across hundreds of companies, and over 10 to 30 years they beat most active traders.',
   compound: 'Time is the most powerful tool in the market. With compound growth your earnings earn more earnings, so starting early with small monthly amounts often beats starting late with much more.',
@@ -16,6 +16,7 @@ const LESSON = {
   understand: 'If you pick single stocks, stick to businesses whose revenue, advantage over competitors and financial statements you understand. Look for growing revenue and earnings per share, and low debt.',
   tax: 'Fill tax-sheltered accounts (401(k), IRA) before a taxable brokerage account. Growth without a yearly tax bill compounds much faster.',
   core: 'Keep a stable core in index funds (70-80%) and a smaller satellite (10-20%) in growth themes such as AI or clean energy: room to grow without risking your main savings.',
+  giving: 'A donor-advised fund such as Daffy holds money you have set aside for charity, often invested, until you give it. Seeing it next to your portfolio keeps the whole picture in one place.',
   diversify: 'Spread money across sectors and countries so one industry or country going down cannot sink you. Once or twice a year, sell a little of what grew most and buy what lagged, back to your target mix.',
 };
 const THEMES = [['AI & robotics', 'BOTZ'], ['Artificial intelligence', 'AIQ'], ['Semiconductors', 'SMH'], ['Clean energy', 'ICLN'], ['Cybersecurity', 'CIBR'], ['Nasdaq-100 growth', 'QQQM'], ['Emerging markets', 'VWO']];
@@ -27,7 +28,7 @@ async function wealth(view, q) {
     <div class="chips wtabs">${TABS.map(([k, t]) => `<a href="#/wealth?tab=${k}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div>
     <template data-info><h3>${TABS.find(t => t[0] === tab)?.[1] || ''}</h3><p>${LESSON[tab] || ''}</p></template><div id="wbody"></div>`;
   const body = H.$('#wbody', view);
-  await ({ funds, compound, auto, hold, drip, understand, tax, core, diversify }[tab] || funds)(body);
+  await ({ funds, compound, auto, hold, drip, understand, tax, core, diversify, giving }[tab] || funds)(body);
 }
 
 async function funds(el) {
@@ -93,6 +94,29 @@ async function hold(el) {
     <div class="card"><h2>Staying invested</h2><ul class="tips"><li>The S&P 500 fell in about 1 of every 4 years since 1950, and still grew more than a thousand-fold with dividends.</li><li>Missing just the 10 best days of a 20-year stretch roughly halves the result, and the best days often come right after the worst.</li><li>Calm mode (Settings) hides flashing prices so short moves are easier to ignore.</li></ul></div>`;
 }
 
+// GIVE-02: the member's own Daffy fund, read only, next to their portfolio (src/wealth/daffy.js).
+async function giving(el) {
+  const money = v => (v == null ? '-' : '$' + (+v).toLocaleString('en-US', { maximumFractionDigits: 2 }));
+  let d; try { d = await H.api('/wealth/daffy'); } catch (e) { el.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
+  if (!d.connected) {
+    el.innerHTML = `<form class="card" id="dfy"><h2>Connect your Daffy fund</h2><p class="mu">Make an API key at daffy.org → Settings → Developers and paste it here to see your fund and donations next to your portfolio.</p>
+      <label>Daffy API key<input name="key" type="password" autocomplete="off" spellcheck="false" required minlength="16" maxlength="200" dir="ltr" data-no-tr></label>
+      <button>Connect</button><div class="err" role="alert"></div><p class="mu small-print">${H.esc(d.note)} The key is stored encrypted and is never shown again.</p></form>`;
+    H.$('#dfy', el).onsubmit = async e => {
+      e.preventDefault(); const f = e.target, err = H.$('.err', f); err.textContent = '';
+      try { await H.api('/wealth/daffy', { method: 'POST', body: { key: f.key.value } }); f.key.value = ''; giving(el); } catch (x) { err.textContent = x.message; }
+    };
+    return;
+  }
+  const b = d.balance || {}, eq = d.portfolio?.equity;
+  el.innerHTML = `<div class="card"><h2>Your giving fund${d.profile?.name ? ` · ${H.esc(d.profile.name)}` : ''}</h2>
+      ${d.unreadable ? `<p class="err">${H.esc(d.error)}</p>` : `<div class="stats"><div class="stat"><span>Fund value</span><b>${money(b.amount)}</b></div><div class="stat"><span>Available to give</span><b>${money(b.available)}</b></div><div class="stat"><span>Invested</span><b>${money(b.portfolio)}</b></div><div class="stat"><span>Pending deposits</span><b>${money(b.pending)}</b></div>
+        <div class="stat"><span>Your portfolio (${H.esc(d.portfolio?.account || 'paper')})</span><b>${money(eq)}</b></div>${eq > 0 && b.amount != null ? `<div class="stat"><span>Fund as a share of both</span><b>${((b.amount / (b.amount + eq)) * 100).toFixed(1)}%</b></div>` : ''}</div>`}
+      ${Object.keys(d.errors || {}).length ? `<p class="mu small-print">Not available right now: ${H.esc(Object.keys(d.errors).join(', '))}.</p>` : ''}
+      <p class="mu small-print">Key ending ${H.esc(d.last4 || '????')}. ${H.esc(d.note)}</p><button type="button" class="ghost small" id="dfyOff">Disconnect</button></div>
+    ${d.donations?.length ? `<div class="card tablewrap"><h2>Recent donations</h2><table><tr><th>Date</th><th>Charity</th><th class="num">Amount</th><th>Status</th></tr>${d.donations.map(x => `<tr><td>${H.esc(String(x.at || '').slice(0, 10))}</td><td>${H.esc(x.charity?.name || '')}</td><td class="num">${money(x.amount)}</td><td>${H.esc(x.status || '')}</td></tr>`).join('')}</table></div>` : ''}`;
+  H.$('#dfyOff', el).onclick = async () => { if (!confirm('Disconnect your Daffy fund? The saved key is deleted from Brightolio.')) return; await H.api('/wealth/daffy', { method: 'DELETE' }); giving(el); };
+}
 async function drip(el) {
   const [s, accts] = await Promise.all([H.api('/wealth/settings'), H.accounts()]);
   const live = accts.filter(a => a.connected && a.id !== 'paper');

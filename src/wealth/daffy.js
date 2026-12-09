@@ -7,6 +7,7 @@
 // The key goes only to public.daffy.org; it is never logged, returned or put in an error message.
 import { secret, storedNames } from '../core/keystore.js';
 import { isSecret } from '../core/keys-catalog.js';
+import crypto from 'node:crypto';
 
 export const BASE = 'https://public.daffy.org/v1';
 export const MIN_DONATION = 10;
@@ -27,10 +28,11 @@ const cache = new Map();
 export function clearCache() { cache.clear(); }
 
 // One call. Returns { ok, status, data } or { ok: false, status, error } (never throws, never includes the key).
-export async function call(path, { method = 'GET', body, fetchImpl = fetch, ttl = 60e3 } = {}) {
-  const key = daffyKey();
-  if (!key) return { ok: false, status: 0, error: 'No Daffy key yet: add DAFFY_API_KEY in Admin → Keys.' };
-  const id = method + ' ' + path;
+export async function call(path, { method = 'GET', body, fetchImpl = fetch, ttl = 60e3, key: own = null } = {}) {
+  const key = own || daffyKey();
+  if (!key) return { ok: false, status: 0, error: own === null ? 'No Daffy key yet: add DAFFY_API_KEY in Admin → Keys.' : 'No Daffy key.' };
+  // The cache is per key (a member's key never answers for another member or the owner).
+  const id = crypto.createHash('sha256').update(key).digest('hex').slice(0, 16) + ' ' + method + ' ' + path;
   if (method === 'GET' && ttl && cache.has(id) && Date.now() - cache.get(id).at < ttl) return cache.get(id).r;
   let r;
   try {
@@ -96,4 +98,42 @@ export async function donate(input, opts = {}) {
   const r = await call('/donations', { ...opts, method: 'POST', body, ttl: 0 });
   clearCache();
   return r.ok ? { ok: true, donation: shapeDonation(r.data || {}) } : { ok: false, error: r.error };
+}
+
+// ---------- members' own Daffy keys (GIVE-02) ----------
+// A member connects their own Daffy key to see their fund next to their portfolio. Read only: only GET calls are made
+// with a member's key, whatever the giving switch says. The key is stored encrypted (AES-256-GCM, src/core/crypto.js)
+// in the member's settings, is never sent back (only its last 4 characters), and is removed with one click.
+export const MEMBER_NOTE = 'Read only: Brightolio shows your Daffy fund and donations but cannot give, move or withdraw money with your key. Revoke the key at daffy.org → Settings → Developers at any time.';
+const KEY_SHAPE = /^[\x21-\x7e]{16,200}$/;
+export function cleanMemberKey(k) {
+  const v = String(k || '').trim();
+  if (!KEY_SHAPE.test(v)) throw Object.assign(new Error('That does not look like a Daffy API key (make one at daffy.org → Settings → Developers).'), { status: 400 });
+  return v;
+}
+export async function memberKey(userId, deps) {
+  const { getSetting } = deps; const s = await getSetting(userId, 'daffy:member', null);
+  if (!s?.enc) return null;
+  const { tryDecrypt } = await import('../core/crypto.js'); return tryDecrypt(s.enc, 'Daffy key')?.k || null;
+}
+export async function connectMember(userId, rawKey, { getSetting, setSetting, fetchImpl } = {}) {
+  const key = cleanMemberKey(rawKey);
+  const me = await call('/users/me', { key, fetchImpl, ttl: 0 });
+  if (!me.ok) throw Object.assign(new Error(me.status === 401 || me.status === 403 ? 'Daffy did not accept that key.' : me.status === 0 ? 'Daffy did not answer. Try again in a minute.' : me.error || 'Daffy did not answer.'), { status: 400 });
+  const { encrypt } = await import('../core/crypto.js');
+  await setSetting(userId, 'daffy:member', { enc: encrypt({ k: key }), last4: key.slice(-4), username: me.data?.username ?? null, at: Date.now() });
+  return memberSummary(userId, { getSetting, fetchImpl });
+}
+export async function disconnectMember(userId, { setSetting }) { await setSetting(userId, 'daffy:member', null); return { connected: false, note: MEMBER_NOTE }; }
+export async function memberSummary(userId, { getSetting, fetchImpl } = {}) {
+  const s = await getSetting(userId, 'daffy:member', null);
+  if (!s?.enc) return { connected: false, note: MEMBER_NOTE };
+  const key = await memberKey(userId, { getSetting });
+  if (!key) return { connected: true, unreadable: true, last4: s.last4 || null, note: MEMBER_NOTE, error: 'Your saved key can no longer be read. Disconnect and connect it again.' };
+  const [me, bal, don] = await Promise.all(['/users/me', '/users/me/balance', '/donations'].map(p => call(p, { key, fetchImpl })));
+  return { connected: true, last4: s.last4 || null, since: s.at || null, note: MEMBER_NOTE,
+    profile: me.ok ? { name: me.data?.name ?? null, username: me.data?.username ?? null } : null,
+    balance: bal.ok ? shapeBalance(bal.data) : null,
+    donations: don.ok ? list(don.data).slice(0, 10).map(shapeDonation) : null,
+    errors: Object.fromEntries([['profile', me], ['balance', bal], ['donations', don]].filter(([, r]) => !r.ok).map(([k, r]) => [k, r.error])) };
 }
