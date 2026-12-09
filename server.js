@@ -1427,6 +1427,8 @@ api.get('/insiders', U, wrap(async (req, res) => {
   res.json(await I.marketList({ code: q.code || 'P', minValue: +q.minValue || 0, role: String(q.role || '').slice(0, 30), cluster: q.cluster === '1', days: Math.min(90, Math.max(1, +q.days || 30)) }));
 }));
 api.get('/insiders/:symbol', U, wrap(async (req, res) => res.json(await (await import('./src/market/insiders.js')).forSymbol(req.params.symbol))));
+// Congressional trades from House PTRs (src/market/congress.js, I-03). Public, delayed data.
+api.get('/congress', U, wrap(async (req, res) => { const q = req.query; res.json(await (await import('./src/market/congress.js')).list({ symbol: q.symbol, member: q.member, tx: q.tx, days: q.days, minAmount: q.minAmount })); }));
 // The owner's "Ask AI" box (src/ai/ai-requests.js, ASK-01): Admin saves requests; the ai-requests workflow
 // publishes them to ai/requests.md with CRON_SECRET and sends back the statuses the assistants set there.
 api.get('/admin/ai-requests', wrap(async (req, res) => { const Q = await import('./src/ai/ai-requests.js'); res.json({ requests: await Q.listRequests(), statuses: Q.STATUSES }); }));

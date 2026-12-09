@@ -20,7 +20,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 14 | 6 | 1 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
-| 5. Institutional financial intelligence | 5 | 6 | 5 |
+| 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 9 | 3 | 2 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 299 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 11 | 8 | 1 |
-| **All** | **148** | **103** | **48** |
+| **All** | **148** | **104** | **47** |
 
 ### The 20 biggest gaps
 
@@ -43,8 +43,8 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 
 | # | ID | Feature | Status | V/E |
 | --- | --- | --- | --- | --- |
-| 1 | I-03 | Congressional stock trading tracker | missing | 4/2 |
-| 2 | F-08 | Discounted cash flow models | missing | 4/2 |
+| 1 | F-08 | Discounted cash flow models | missing | 4/2 |
+| 2 | I-03 | Congressional stock trading tracker | partial | 4/2 |
 | 3 | I-05 | SEC filings monitor | partial | 4/2 |
 | 4 | I-16 | Economic intelligence dashboard | partial | 4/2 |
 | 5 | N-03 | Economic calendars | partial | 4/2 |
@@ -169,7 +169,7 @@ Missing or partial rows with the highest value for the effort (V/E), legal and l
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | I-01 | Hedge fund holdings tracker | done | src/market/institutions.js, #/institutions | — | Intelligence | Pro | delayed | 4/2 |
 | I-02 | 13F filing analysis | done | src/market/institutions.js (changes since last quarter) | — | Intelligence | Pro | delayed | 4/2 |
-| I-03 | Congressional stock trading tracker | missing | — | Periodic transaction reports from the House Clerk and Senate disclosure sites (public), with the filing lag shown | Intelligence | Pro | delayed | 4/2 |
+| I-03 | Congressional stock trading tracker | partial | src/market/congress.js (House Clerk yearly PTR index and PTR PDFs, read every 6 hours with no PDF library; ticker, type, owner, trade and filing dates, amount range as filed, days to report with a late flag over 45 days, the official filing link; paper filings listed), #/congress, test/congress.test.js | Senate eFD reports; an alert when a watched symbol appears in a new report | Intelligence | Free | delayed | 4/2 |
 | I-04 | Insider transactions | done | src/market/insiders.js (EDGAR Form 4, a job every 30 minutes), /api/insiders, #/insiders (Research → Insider trades), a link from the stock page | Alerts on a watched symbol (AL-07); saved cluster presets | Intelligence | Free | delayed | 5/2 |
 | I-05 | SEC filings monitor | partial | src/market/research.js (summaries on request) | A feed of new 8-K, 10-Q, 10-K, S-1 for watched symbols with alerts | Intelligence | Pro | delayed | 4/2 |
 | I-06 | Institutional ownership changes | partial | src/market/institutions.js | Per stock, quarter over quarter (with S-12) | Intelligence | Pro | delayed | 3/2 |
@@ -525,6 +525,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/divscan | S-13 |
 | #/regime | REGIME-01 |
 | #/momentum | MOMO-01 |
+| #/congress | I-03 |
 | #/portfolios | AT-10 |
 | #/robo | P-09 |
 | #/aifunds | A-17 |
@@ -657,6 +658,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | divscan.js | S-13 |
 | regime.js | REGIME-01 |
 | momentum.js | MOMO-01 |
+| congress.js | I-03 |
 | growth.js | S-14 |
 | guides-more.js | AC-02 |
 | guides.js | AC-01 |

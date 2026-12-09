@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 16:49",
-      "lastSha": "0819d9b",
-      "next": "I-03: congressional trades tracker (plan in docs/research/insider-congressional.md)",
+      "task": "I-03",
+      "state": "active",
+      "updated": "2026-12-09 17:02",
+      "lastSha": null,
+      "next": "Working on I-03 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "I-03",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 17:02",
+        "task": "Congressional trades tracker from the House and Senate periodic transaction reports (plan in docs/research/insider-congressional.md). Done when filings are parsed, stored and shown on a page with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -106,15 +116,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
-      },
-      {
-        "id": "I-03",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Congressional trades tracker from the House and Senate periodic transaction reports (plan in docs/research/insider-congressional.md). Done when filings are parsed, stored and shown on a page with tests."
       },
       {
         "id": "AL-07",

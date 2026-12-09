@@ -826,6 +826,40 @@ CREATE TABLE IF NOT EXISTS insider_tx (
 );
 CREATE INDEX IF NOT EXISTS insider_tx_filed ON insider_tx(code, filed);
 CREATE INDEX IF NOT EXISTS insider_tx_symbol ON insider_tx(symbol, filed);
+CREATE TABLE IF NOT EXISTS congress_filings (
+  doc_id TEXT PRIMARY KEY,
+  chamber TEXT NOT NULL,
+  member TEXT,
+  state TEXT,
+  year INTEGER,
+  filed TEXT,
+  url TEXT,
+  parsed INTEGER,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS congress_filings_parsed ON congress_filings(parsed, filed);
+CREATE TABLE IF NOT EXISTS congress_tx (
+  doc_id TEXT NOT NULL,
+  line INTEGER NOT NULL,
+  chamber TEXT,
+  member TEXT,
+  state TEXT,
+  symbol TEXT NOT NULL,
+  asset TEXT,
+  asset_type TEXT,
+  owner TEXT,
+  tx TEXT,
+  trade_date TEXT,
+  filed TEXT,
+  amount_low REAL,
+  amount_high REAL,
+  amount_text TEXT,
+  url TEXT,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (doc_id, line)
+);
+CREATE INDEX IF NOT EXISTS congress_tx_filed ON congress_tx(filed);
+CREATE INDEX IF NOT EXISTS congress_tx_symbol ON congress_tx(symbol, filed);
 CREATE TABLE IF NOT EXISTS prices (
   id INTEGER PRIMARY KEY,
   item TEXT NOT NULL,
