@@ -77,7 +77,9 @@ async function chainTab(out, und, q, view, go) {
 const big = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + (a >= 1e9 ? (a / 1e9).toFixed(1) + 'B' : a >= 1e6 ? (a / 1e6).toFixed(1) + 'M' : a >= 1e3 ? (a / 1e3).toFixed(0) + 'K' : String(Math.round(a))); };
 function levelsHtml(L, spot) {
   if (!L?.enough) return '<p class="mu small-print card">No open interest reported for this expiration yet.</p>';
-  const near = L.rows.filter(r => Math.abs(r.strike / spot - 1) <= 0.15 && r.totalOI > 0), top = Math.max(1, ...near.map(r => Math.max(r.callOI, r.putOI)));
+  const withOI = L.rows.filter(r => r.totalOI > 0), close15 = withOI.filter(r => Math.abs(r.strike / spot - 1) <= 0.15);
+  // Strikes within 15% of the price; when there are none, the 12 nearest.
+  const near = close15.length ? close15 : [...withOI].sort((a, b) => Math.abs(a.strike - spot) - Math.abs(b.strike - spot)).slice(0, 12).sort((a, b) => a.strike - b.strike), top = Math.max(1, ...near.map(r => Math.max(r.callOI, r.putOI)));
   const bar = (v, cls) => `<span class="oibar ${cls}" style="width:${Math.round(v / top * 100)}%"></span>`;
   const mark = k => [k === L.callWall && 'call wall', k === L.putWall && 'put wall', k === L.maxPain && 'max pain', k === L.gammaFlip && 'gamma flip'].filter(Boolean).join(', ');
   return `<div class="card"><h2 style="margin-top:0">Open interest levels</h2>
