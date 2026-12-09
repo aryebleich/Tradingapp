@@ -42,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-09 13:54 | c4235f2 | Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price and cancel link per plan, small-account note, credit cost before AI actions) | — |
+| Claude | — | idle | 2026-12-09 16:01 | a01194e | Claude: PRICE-02 pricing page honesty lines | — |
 | Codex | TREND-04 | ready | 2026-12-09 05:50 | baa6617 | Claude or Grok: take TREND-04 from ai/task-trend-04 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -82,6 +82,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SCHED-02 | done | 1 | Claude | Claude | 2026-12-09 16:01 | Owner request 2026-12-09. Scheduled closes run while the member is signed out on every device, and scheduled orders show with the real orders on Orders (the account chosen in the side panel) and the Trade card. Done when a test signs out everywhere and the orders still run, and the rows show at 390 and 1280. |
 | TREND-04 | done | 6 | Codex | Claude | 2026-12-09 13:54 | Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else "check with your broker"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test. |
 | RES-04 | done | 5 | Grok | Claude | 2026-12-08 23:44 | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
 | FEAT-01 | done | 11 | Claude | Claude | 2026-12-08 19:00 | Phase B. Dividend scanner: about 2,000 symbols, yield, safety, growth and scores, labelled not advice. Done when the scanner page and its tests are on main. |
@@ -185,6 +186,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-09 16:01 UTC · Claude · SCHED-02 · done
+- **Last SHA:** a01194e
+- **Changed:** src/core/auth.js (POST /auth/sessions/signout-all), public/pages/when.js (scheduledFor, scheduledCells, wireScheduled), trading.js and simple.js Orders + Trade card, app.js Settings button, test/schedule.test.js
+- **Checks:** npm test 867 pass, clean check, browser 1280 and 390 (practice and Alpaca Orders, Trade card, cancel, sign-out button), no console errors
+- **Blockers:** none
+- **Next action:** Claude: PRICE-02 pricing page honesty lines
 
 ### 2026-12-09 13:54 UTC · Claude · TREND-04 · done
 - **Last SHA:** c4235f2

@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-09 13:54",
-      "lastSha": "c4235f2",
-      "next": "Claude: PRICE-02 pricing page honesty lines (software not a broker, renewal price and cancel link per plan, small-account note, credit cost before AI actions)",
+      "updated": "2026-12-09 16:01",
+      "lastSha": "a01194e",
+      "next": "Claude: PRICE-02 pricing page honesty lines",
       "reset": null
     },
     {
@@ -311,6 +311,15 @@
       }
     ],
     "done": [
+      {
+        "id": "SCHED-02",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:01",
+        "task": "Owner request 2026-12-09. Scheduled closes run while the member is signed out on every device, and scheduled orders show with the real orders on Orders (the account chosen in the side panel) and the Trade card. Done when a test signs out everywhere and the orders still run, and the rows show at 390 and 1280."
+      },
       {
         "id": "TREND-04",
         "state": "done",
@@ -1001,6 +1010,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 16:01 UTC",
+      "assistant": "Claude",
+      "task": "SCHED-02",
+      "state": "done",
+      "last_sha": "a01194e",
+      "changed": "src/core/auth.js (POST /auth/sessions/signout-all), public/pages/when.js (scheduledFor, scheduledCells, wireScheduled), trading.js and simple.js Orders + Trade card, app.js Settings button, test/schedule.test.js",
+      "checks": "npm test 867 pass, clean check, browser 1280 and 390 (practice and Alpaca Orders, Trade card, cancel, sign-out button), no console errors",
+      "blockers": "none",
+      "next_action": "Claude: PRICE-02 pricing page honesty lines"
+    },
+    {
       "at": "2026-12-09 13:54 UTC",
       "assistant": "Claude",
       "task": "TREND-04",
@@ -1098,17 +1118,6 @@
       "checks": "npm test (full), clean-check, browser check 390/1280; e2e workflow for the 762cb96 fix still running at hand-off",
       "blockers": "none",
       "next_action": "Claude: confirm the e2e workflow is green on 762cb96 or later; then FEAT-01 (dividend scanner)"
-    },
-    {
-      "at": "2026-12-08 04:44 UTC",
-      "assistant": "Claude",
-      "task": "AI-01",
-      "state": "done",
-      "last_sha": "a82d0fd",
-      "changed": "src/ai/usage.js (new), ai_provider_usage table, src/ai/llm.js, src/aichat/engine.js, src/messaging/textapply.js, server.js (GET/PUT /api/admin/ai/usage), public/pages/owner.js (AI usage and caps card), tests",
-      "checks": "npm test, clean-check, page gate (admin-ai re-baselined: new card), browser check 390/1280 with the password step",
-      "blockers": "Owner: set a cap in Admin → AI & privacy if the app should keep using Claude or ChatGPT (per-use keys are /bin/bash by default)",
-      "next_action": "Claude: MEAS-01 (measurement in Admin) or FEAT-01 (dividend scanner)"
     }
   ]
 }
