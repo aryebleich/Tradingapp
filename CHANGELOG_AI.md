@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · I-03: congressional trades tracker (House)
+
+- New src/market/congress.js, #/congress (Research & news → Congressional trades) and GET /api/congress. A job every 6 hours reads the House Clerk's yearly disclosure index (<year>FD.zip, the PTR rows), keeps each Periodic Transaction Report once, and reads up to 25 new PTR PDFs a run: ticker, asset, stock or options, purchase / sale / partial sale / exchange, owner (member, spouse, joint, child), trade and notification dates, the amount range as filed. Shown with the filing date, the days to report and a "late" flag over the STOCK Act's 45 days, and a link to the official PDF. Scanned paper filings have no text to read: they are listed with their link rather than dropped.
+- No new dependency: ZIP and PDF streams are inflated with Node's zlib (capped at 60 MB per file or stream; downloads over 60 MB are refused) and the PDF text operators are read directly. Filters: symbol, member, purchases or sales, period, smallest amount. Free, labelled delayed; no copy-trading of members.
+- Not yet: Senate eFD reports (new row I-03S) and alerts for watched symbols.
+- Checks: test/congress.test.js (5, with a ZIP and PDF built in the Clerk's formats), npm test, clean check; browser at 1280 and 390 with data: no sideways scroll, no console errors. The House site is not reachable from this build container, so the first live read happens on the server.
+
 ## 2026-12-09 · Claude · MOMO-01: momentum ranking with managed practice positions
 
 - New src/market/momentum.js and #/momentum (Scanners → Momentum ranking). Each list (US mega caps, Nasdaq-100 leaders, Dow 30, major ETFs) is ranked by a 0-100 score: 40% the 12-month return without the last month, 30% the 3-month return, 30% how close the price is to its 52-week high, each as a percentile within the list; trend (above the 200-day average, 50-day above 200-day) and 3-month volatility are shown. Sample prices are never ranked. Shared 30-minute cache.

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "I-03",
-      "state": "active",
-      "updated": "2026-12-09 17:02",
-      "lastSha": null,
-      "next": "Working on I-03 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 17:05",
+      "lastSha": "1f2263b",
+      "next": "Check /api/congress on production after the first 6-hour run; then AL-07 insider alerts",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "I-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 17:02",
-        "task": "Congressional trades tracker from the House and Senate periodic transaction reports (plan in docs/research/insider-congressional.md). Done when filings are parsed, stored and shown on a page with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -116,6 +106,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
+      },
+      {
+        "id": "I-03S",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Senate congressional trades: read the Senate eFD PTR search (accept-terms session) into congress_tx with chamber Senate. Done when Senate rows show on #/congress with tests."
       },
       {
         "id": "AL-07",
@@ -348,6 +347,15 @@
       }
     ],
     "done": [
+      {
+        "id": "I-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 17:05",
+        "task": "Congressional trades tracker from the House and Senate periodic transaction reports (plan in docs/research/insider-congressional.md). Done when filings are parsed, stored and shown on a page with tests."
+      },
       {
         "id": "MOMO-01",
         "state": "done",
@@ -1074,6 +1082,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 17:05 UTC",
+      "assistant": "Claude",
+      "task": "I-03",
+      "state": "done",
+      "last_sha": "1f2263b",
+      "changed": "src/market/congress.js, public/pages/congress.js, test/congress.test.js, congress job, congress tables",
+      "checks": "npm test pass, clean check, page check 1280/390",
+      "blockers": "House site unreachable from the build container; first live read is on the server",
+      "next_action": "Check /api/congress on production after the first 6-hour run; then AL-07 insider alerts"
+    },
+    {
       "at": "2026-12-09 16:49 UTC",
       "assistant": "Claude",
       "task": "MOMO-01",
@@ -1171,17 +1190,6 @@
       "checks": "npm test 866 pass, clean check, npm audit 0, browser check at 390 and 1280 against mock data",
       "blockers": "none",
       "next_action": "Claude: GIVE-02 (Daffy, read only) or ONB-01 (onboarding); after the first daily build on the server, check the row count in Admin"
-    },
-    {
-      "at": "2026-12-08 13:53 UTC",
-      "assistant": "Claude",
-      "task": "TREND-03",
-      "state": "done",
-      "last_sha": "d538fff",
-      "changed": "Per-agent allowance (largest order, most per day, orders per day, symbols) checked on the server after the shared boundaries and counted per agent; edit per token (owner only, audited); Stop all agents on Agents & API refuses every agent order until resumed; get_boundaries shows the agent its allowance. RES-07 done before it (28a0514).",
-      "checks": "npm test 862 pass, clean check, browser check at 390 and 1280 (no overflow, no console errors)",
-      "blockers": "none",
-      "next_action": "Claude: FEAT-01 dividend scanner (TREND-04 overnight-per-symbol is suggested for Codex)"
     }
   ]
 }
