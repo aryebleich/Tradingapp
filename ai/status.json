@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "REGIME-01",
-      "state": "active",
-      "updated": "2026-12-09 16:22",
-      "lastSha": null,
-      "next": "Working on REGIME-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 16:30",
+      "lastSha": "0677316",
+      "next": "MOMO-01: momentum ranking with managed paper positions",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "REGIME-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 16:22",
-        "task": "Market regime and volatility analytics: trend, compression/expansion, support/resistance, sector breadth (owner feature list, item 3)"
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -116,6 +106,60 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
+      },
+      {
+        "id": "MOMO-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Momentum ranking (12-1 and 3-month returns, distance from the 52-week high, trend) with an optional paper hold-top-N and preset stop and target (docs/research/feature-gap-2026-12.md). Done when a ranked list and a paper hold-top-N with tests."
+      },
+      {
+        "id": "I-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Congressional trades tracker from the House and Senate periodic transaction reports (plan in docs/research/insider-congressional.md). Done when filings are parsed, stored and shown on a page with tests."
+      },
+      {
+        "id": "AL-07",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Insider transaction alerts: a Form 4 on a watched symbol sends an in-app alert (builds on S-11). Done when a watched symbol's Form 4 creates an alert, with a test."
+      },
+      {
+        "id": "S-16",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Sector rotation: relative strength of the 11 sector funds over 1, 3 and 6 months, built on REGIME-01. Done when the sector rotation table is on a page with tests."
+      },
+      {
+        "id": "O-08",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Open-interest and gamma levels by strike on the chart (an estimate, labelled), from the options chain. Done when the chart shows labelled open-interest levels, with tests."
+      },
+      {
+        "id": "BRK-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an off Admin switch, needs-legal-review. Done when a research note and an off-by-default panel exist."
       }
     ],
     "blocked": [
@@ -312,6 +356,15 @@
       }
     ],
     "done": [
+      {
+        "id": "REGIME-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:30",
+        "task": "Market regime and volatility analytics: trend, compression/expansion, support/resistance, sector breadth (owner feature list, item 3)"
+      },
       {
         "id": "PRICE-02",
         "state": "done",
@@ -1020,6 +1073,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 16:30 UTC",
+      "assistant": "Claude",
+      "task": "REGIME-01",
+      "state": "done",
+      "last_sha": "0677316",
+      "changed": "src/market/regime.js, public/pages/regime.js, test/regime.test.js, docs/research/feature-gap-2026-12.md",
+      "checks": "npm test 875 pass, clean check, page check 1280/390",
+      "blockers": "none",
+      "next_action": "MOMO-01: momentum ranking with managed paper positions"
+    },
+    {
       "at": "2026-12-09 16:13 UTC",
       "assistant": "Claude",
       "task": "PRICE-02",
@@ -1117,17 +1181,6 @@
       "checks": "npm test 860 pass, clean check",
       "blockers": "none",
       "next_action": "Claude: TREND-03 agent allowance"
-    },
-    {
-      "at": "2026-12-08 08:14 UTC",
-      "assistant": "Codex",
-      "task": "RES-07",
-      "state": "ready",
-      "last_sha": "5941da0",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take RES-07 from ai/task-res-07"
     }
   ]
 }

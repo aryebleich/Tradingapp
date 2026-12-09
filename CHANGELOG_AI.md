@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-09 · Claude · REGIME-01: market regime and volatility analytics, and the feature gap check
+
+- From the owner's professional-platform list. New src/market/regime.js and #/regime (Research & news → Market regime): the trend for each series from the 50- and 200-day averages and the 50-day slope; the volatility phase from where today's 20-day range (Bollinger width) sits in the past year (narrowest fifth = compression, widest fifth and widening = expansion); 20-day realized volatility and its rank; the date the regime last changed and what it was before; support and resistance from swing points the price turned at two or more times in the past year. The market card reads SPY, QQQ, IWM, TLT, GLD and the 11 sector funds: sector breadth and a risk-on, risk-off or mixed read in plain words. Shared 30-minute cache, 60 requests a minute per member.
+- Honesty: sample (synthetic) prices, used elsewhere when no source answers, are never read as a regime; the page says "No market prices right now" instead. Every view carries the note that a regime describes the past and does not predict.
+- docs/research/feature-gap-2026-12.md maps the whole list to what exists; the gaps are queue rows MOMO-01, I-03, AL-07, S-16, O-08 and BRK-01 (broker perks: research plus an off switch, needs legal review).
+- Checks: test/regime.test.js (6), npm test 875 pass, clean check; browser at 1280 and 390, with no data and with data: no sideways scroll, no console errors.
+
 ## 2026-12-09 · Claude · PRICE-02: the plain facts next to the prices, and the credit cost before each AI action
 
 - From RES-04 (docs/research/pricing-ladder-review.md). Homepage (English and Yiddish, scripts/home.py and yi_home.py) and Plans & billing: each paid plan says it renews at the same price until you cancel, with a "How to cancel" link; a "Before you choose" block says Brightolio is software, not a broker (it never holds the member's cash), how to cancel (Manage billing → Cancel plan, no call, no fee, the plan runs to the end of the paid period, as the Stripe portal is set up: cancel at period end), and a small-account note. In the app the note gives one example from the cheapest priced plan in Admin → Prices (its yearly price as a share of a $5,000 account); no price is written in the code.
