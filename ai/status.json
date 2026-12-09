@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 16:01",
-      "lastSha": "a01194e",
-      "next": "Claude: PRICE-02 pricing page honesty lines",
+      "task": "PRICE-02",
+      "state": "active",
+      "updated": "2026-12-09 16:05",
+      "lastSha": null,
+      "next": "Working on PRICE-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "PRICE-02",
+        "state": "active",
+        "priority": 10,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:05",
+        "task": "From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a \"software, not a broker\" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -79,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "PRICE-02",
-        "state": "ready",
-        "priority": 10,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a \"software, not a broker\" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines."
       },
       {
         "id": "GIVE-02",
