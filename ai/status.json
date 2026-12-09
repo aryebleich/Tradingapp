@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 20:05",
-      "lastSha": "baa6617",
-      "next": "TREND-04 was finished by Claude (2026-12-09 13:54); next Codex row: FUND-01",
+      "task": "HOME-02",
+      "state": "active",
+      "updated": "2026-12-09 21:05",
+      "lastSha": "63fec7d",
+      "next": "Working on HOME-02 in GitHub Actions (run 48404983730).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "HOME-02",
-        "state": "ready",
+        "state": "active",
         "priority": 7,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-09 21:05",
         "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "INVEST-01",
         "state": "ready",
