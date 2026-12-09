@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| PRICE-02 | Claude | active | main | 2026-12-09 16:05 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | PRICE-02 | active | 2026-12-09 16:05 | — | Working on PRICE-02 in Claude Code. | — |
+| Claude | — | idle | 2026-12-09 16:13 | 442bf7c | Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY) | — |
 | Codex | TREND-04 | ready | 2026-12-09 05:50 | baa6617 | Claude or Grok: take TREND-04 from ai/task-trend-04 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| PRICE-02 | active | 10 | Claude | Claude | 2026-12-09 16:05 | From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a "software, not a broker" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines. |
 | HOME-02 | ready | 7 | Codex | — | — | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device, needs-legal-review (card and payment hardware, money transmission): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
@@ -83,6 +81,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| PRICE-02 | done | 10 | Claude | Claude | 2026-12-09 16:13 | From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a "software, not a broker" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines. |
 | SCHED-02 | done | 1 | Claude | Claude | 2026-12-09 16:01 | Owner request 2026-12-09. Scheduled closes run while the member is signed out on every device, and scheduled orders show with the real orders on Orders (the account chosen in the side panel) and the Trade card. Done when a test signs out everywhere and the orders still run, and the rows show at 390 and 1280. |
 | TREND-04 | done | 6 | Codex | Claude | 2026-12-09 13:54 | Trend (docs/research/tech-trends.md 7.2). Overnight per symbol: the ticket and stock page say whether the symbol trades in the overnight session at the member's broker (from the broker's asset data, else "check with your broker"), and the session help mentions the exchanges' 23/5 start on 2026-12-06. No order changes. Done when the label shows for a mocked overnight and non-overnight symbol in a test. |
 | RES-04 | done | 5 | Grok | Claude | 2026-12-08 23:44 | Market-realism review of the price ladder (DECISIONS.md MP-3: Pro $14.99, Elite $39.99, Ultimate $89.99, Institutional from $499) against TradingView, Robinhood Gold and AI trading tools today. Done when docs/research/pricing-ladder-review.md lists what to keep or change, with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -187,6 +186,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-09 16:13 UTC · Claude · PRICE-02 · done
+- **Last SHA:** 442bf7c
+- **Changed:** public/credit-cost.js (new), public/app.js (plan cards, honestHtml, optimizer cost), riskpages.js (filing cost, no charge on load), studio.js (agent cost), scripts/home.py + yi_home.py (homepage lines, Yiddish), site.css, theme.css, test/price-honesty.test.js
+- **Checks:** npm test 875 pass, clean check, browser 1280 and 390 (homepage, /yi, Plans & billing, cost notes), no sideways scroll
+- **Blockers:** none (prices still only from Admin → Prices, OWN-07)
+- **Next action:** Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY)
 
 ### 2026-12-09 16:01 UTC · Claude · SCHED-02 · done
 - **Last SHA:** a01194e

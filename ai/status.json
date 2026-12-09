@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "PRICE-02",
-      "state": "active",
-      "updated": "2026-12-09 16:05",
-      "lastSha": null,
-      "next": "Working on PRICE-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-09 16:13",
+      "lastSha": "442bf7c",
+      "next": "Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRICE-02",
-        "state": "active",
-        "priority": 10,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-09 16:05",
-        "task": "From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a \"software, not a broker\" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -312,6 +302,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRICE-02",
+        "state": "done",
+        "priority": 10,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-09 16:13",
+        "task": "From RES-04 (docs/research/pricing-ladder-review.md). Plans page and homepage prices: a \"software, not a broker\" line, the renewal price and a cancel link next to each plan, a small-account note, and the credit cost shown before each AI action. Prices still come only from Admin → Prices. Done when the page gate passes at 390 and 1280 and a test checks the lines."
+      },
       {
         "id": "SCHED-02",
         "state": "done",
@@ -1011,6 +1010,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 16:13 UTC",
+      "assistant": "Claude",
+      "task": "PRICE-02",
+      "state": "done",
+      "last_sha": "442bf7c",
+      "changed": "public/credit-cost.js (new), public/app.js (plan cards, honestHtml, optimizer cost), riskpages.js (filing cost, no charge on load), studio.js (agent cost), scripts/home.py + yi_home.py (homepage lines, Yiddish), site.css, theme.css, test/price-honesty.test.js",
+      "checks": "npm test 875 pass, clean check, browser 1280 and 390 (homepage, /yi, Plans & billing, cost notes), no sideways scroll",
+      "blockers": "none (prices still only from Admin → Prices, OWN-07)",
+      "next_action": "Claude: GIVE-02 (Daffy, member's own key, encrypted, read only behind L-DAFFY)"
+    },
+    {
       "at": "2026-12-09 16:01 UTC",
       "assistant": "Claude",
       "task": "SCHED-02",
@@ -1108,17 +1118,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take RES-07 from ai/task-res-07"
-    },
-    {
-      "at": "2026-12-08 04:57 UTC",
-      "assistant": "Claude",
-      "task": "MEAS-01",
-      "state": "done",
-      "last_sha": "2f391bb",
-      "changed": "src/admin/measures.js (new), plan_changes table, server.js (plan history in the Stripe and admin plan handlers; GET /api/admin/measures), public/pages/analytics-admin.js (Business tab), tests",
-      "checks": "npm test (full), clean-check, browser check 390/1280; e2e workflow for the 762cb96 fix still running at hand-off",
-      "blockers": "none",
-      "next_action": "Claude: confirm the e2e workflow is green on 762cb96 or later; then FEAT-01 (dividend scanner)"
     }
   ]
 }
