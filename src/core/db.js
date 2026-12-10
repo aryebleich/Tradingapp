@@ -110,6 +110,21 @@ CREATE TABLE IF NOT EXISTS equity_history (
   PRIMARY KEY (user_id, account, day)
 );
 -- One 30-day at-the-money implied volatility per symbol and New York day (OPT-01, src/trading/ivhistory.js).
+-- Momentum Breakout paper trades and journal (MB-01 to MB-05, src/trading/breakout.js).
+CREATE TABLE IF NOT EXISTS breakout_trades (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  symbol TEXT NOT NULL, shares REAL NOT NULL, entry REAL NOT NULL, stop REAL NOT NULL, init_stop REAL NOT NULL,
+  level REAL NOT NULL, target REAL, hh REAL, entry_day TEXT NOT NULL, status TEXT NOT NULL,
+  exit REAL, exit_day TEXT, pnl REAL, r REAL, why TEXT, opened_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_breakout_trades_user ON breakout_trades (user_id, status);
+CREATE TABLE IF NOT EXISTS breakout_journal (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  at INTEGER NOT NULL, kind TEXT NOT NULL, symbol TEXT, detail TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_breakout_journal_user ON breakout_journal (user_id, id);
 -- The strategy a member moved a position to (POS-03, src/trading/posstrategy.js); '' = Unassigned.
 CREATE TABLE IF NOT EXISTS position_strategy (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

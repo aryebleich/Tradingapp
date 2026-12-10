@@ -5,10 +5,10 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MB-01",
-      "state": "active",
-      "updated": "2026-12-10 21:30",
-      "lastSha": "PERF-03 (part)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-10 20:12",
+      "lastSha": "MB-01 to MB-05",
       "next": "Momentum breakout (owner request)",
       "reset": null
     },
@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-10 21:30",
         "task": "Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget."
-      },
-      {
-        "id": "MB-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-10 21:30",
-        "task": "Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests."
       }
     ],
     "paused": [],
@@ -82,42 +73,6 @@
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
       },
       {
-        "id": "MB-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Momentum breakout, Phase 3. A backtester with commissions, slippage (fills at the next bar's open, not the signal price) and short borrow costs. Walk-forward windows (train and test, rolled forward), a minimum trade count, and a fixed parameter search with a penalty for too many parameters. Done when out-of-sample results show expectancy, profit factor and max drawdown after costs, with tests."
-      },
-      {
-        "id": "MB-03",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Momentum breakout, Phase 4. Fakeout filters, each one on or off and measured one at a time by expectancy after costs, not win rate: close above the level, sustained volume, holding a retest, relative strength against the index, overhead supply, gap and extension limits, market trend (index above its 50-day average), and trades per day. Done when the backtest shows a filter-impact table, with tests."
-      },
-      {
-        "id": "MB-04",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Momentum breakout risk module. A separate module that can veto any order: risk per trade, maximum position (% of equity and % of average daily volume), maximum concurrent positions, maximum exposure per sector, a daily loss kill switch, a weekly drawdown limit, trades per day, a cash buffer, margin off by default, and pauses on a VIX level or market breadth. Done when every veto goes to the journal, with tests."
-      },
-      {
-        "id": "MB-05",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Momentum breakout, Phase 6. Success criteria are set before the run and locked afterwards: expectancy after costs out of sample, profit factor, maximum drawdown, paper results within a set distance of the backtest, and a minimum number of trades. A drift alert fires when live paper results move away from the backtest. The trade journal records the setup, regime, filters passed and R-multiple. Done when the criteria and the drift alert work on paper, with tests. Live money stays behind its Admin switch."
-      },
-      {
         "id": "BRK-01",
         "state": "ready",
         "priority": null,
@@ -143,6 +98,33 @@
         "claimedBy": null,
         "updated": null,
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
+      },
+      {
+        "id": "MB-06",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row."
+      },
+      {
+        "id": "MB-07",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the \"skip stocks with earnings within N days\" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them."
+      },
+      {
+        "id": "MB-08",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass."
       }
     ],
     "blocked": [
@@ -303,6 +285,51 @@
       }
     ],
     "done": [
+      {
+        "id": "MB-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 20:12",
+        "task": "Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests."
+      },
+      {
+        "id": "MB-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 20:12",
+        "task": "Momentum breakout, Phase 3. A backtester with commissions, slippage (fills at the next bar's open, not the signal price) and short borrow costs. Walk-forward windows (train and test, rolled forward), a minimum trade count, and a fixed parameter search with a penalty for too many parameters. Done when out-of-sample results show expectancy, profit factor and max drawdown after costs, with tests."
+      },
+      {
+        "id": "MB-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 20:12",
+        "task": "Momentum breakout, Phase 4. Fakeout filters, each one on or off and measured one at a time by expectancy after costs, not win rate: close above the level, sustained volume, holding a retest, relative strength against the index, overhead supply, gap and extension limits, market trend (index above its 50-day average), and trades per day. Done when the backtest shows a filter-impact table, with tests."
+      },
+      {
+        "id": "MB-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 20:12",
+        "task": "Momentum breakout risk module. A separate module that can veto any order: risk per trade, maximum position (% of equity and % of average daily volume), maximum concurrent positions, maximum exposure per sector, a daily loss kill switch, a weekly drawdown limit, trades per day, a cash buffer, margin off by default, and pauses on a VIX level or market breadth. Done when every veto goes to the journal, with tests."
+      },
+      {
+        "id": "MB-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 20:12",
+        "task": "Momentum breakout, Phase 6. Success criteria are set before the run and locked afterwards: expectancy after costs out of sample, profit factor, maximum drawdown, paper results within a set distance of the backtest, and a minimum number of trades. A drift alert fires when live paper results move away from the backtest. The trade journal records the setup, regime, filters passed and R-multiple. Done when the criteria and the drift alert work on paper, with tests. Live money stays behind its Admin switch."
+      },
       {
         "id": "POS-04",
         "state": "done",
@@ -1227,6 +1254,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 20:12",
+      "assistant": "Claude",
+      "task": "MB-01 to MB-05",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "Momentum breakout at #/breakout (Strategies hub tab). public/breakout-core.js is the pure engine: universe, breakout and volume rules, next-open fills with commission and slippage, ATR/percent/level stops, trailing and chandelier stops, scale-out, target, time stop, walk-forward over a small grid with a penalty for moving settings, each fakeout filter measured on its own, the risk module's vetoes, the criteria and paper-versus-backtest drift. src/trading/breakout.js: settings (criteria locked while the paper run is on), scan, the study on the CPU pool, the daily paper run after 3:50 pm New York (paper account only), the journal; the tables breakout_trades and breakout_journal. The page has Overview, Scanner, Backtest, Paper trading, Settings and Journal tabs; settings that need data the app lacks (fundamentals, earnings dates, intraday) show switched off. Paper positions group under \"Momentum breakout\" on Positions.",
+      "checks": "npm test, clean check; Chromium at 1280 and 390 px on every tab: no sideways scroll, no errors; without volume bars the scan and the backtest say so clearly; saving the settings with the paper run on locks the criteria.",
+      "blockers": "none. Live trading with small size stays off (behind the live-trading switch).",
+      "next_action": "PERF-03 rest: cut the #/intel (86 ms) and #/dashboard (54 ms) long tasks at 4x CPU, then add a CI browser budget."
+    },
+    {
       "at": "2026-12-10 21:30",
       "assistant": "Claude",
       "task": "PERF-03",
@@ -1327,17 +1365,6 @@
       "checks": "npm test, clean-check, Chromium 1280 and 390 (mock Alpaca: preview, password, 4 sells placed)",
       "blockers": "none",
       "next_action": "Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E)"
-    },
-    {
-      "at": "2026-12-10 14:20 UTC",
-      "assistant": "Claude",
-      "task": "FUND-02",
-      "state": "done",
-      "last_sha": "6a6e24e",
-      "changed": "public/valuation-models.js multiplesRange; stock.js models.multiples; stock page; tests",
-      "checks": "npm test, clean-check, Chromium 1280 (Pro) and 390 (free lock)",
-      "blockers": "none",
-      "next_action": "Claude rows are done; next highest-value ready rows are Codex's (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) and Grok's research (INVEST-01, DEVICE-01, RES-05, BRK-01, HOME-02F)"
     }
   ]
 }

@@ -12,14 +12,14 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 303 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 304 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 13 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
-| 4. Automated trading ecosystem | 15 | 3 | 0 |
+| 4. Automated trading ecosystem | 16 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 303 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **160** | **101** | **42** |
+| **All** | **161** | **101** | **42** |
 
 ### The 20 biggest gaps
 
@@ -150,6 +150,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AT-02 | Algorithmic trading | done | src/trading/engine.js, src/core/scheduler.js, #/bots | — | AutoTrade | Pro | — | 5/3 |
 | AT-03 | Automated entry and exit rules | done | src/trading/engine.js rule language | — | AutoTrade | Free | — | 5/2 |
 | AT-04 | Strategy backtesting | done | src/trading/engine.js, src/rotation/engine.js, #/backtest | — | AutoTrade | Free | — | 5/2 |
+| MB-01 | Momentum breakout trading (scanner, backtester, walk-forward, fakeout filters, risk module, paper run, journal) | done | public/breakout-core.js (pure engine: universe, breakout rules, next-open fills with costs, stops, trailing, scale-out, time stop, walk-forward, filter impact, criteria, drift), src/trading/breakout.js (settings, scan, study on the CPU pool, daily paper run after 3:50 pm New York), public/pages/breakout.js (#/breakout in the Strategies hub), test/breakout.test.js, test/breakout-paper.test.js | Paper only; live trading with small size waits for the live-trading Admin switch and paper matching the backtest; settings that need fundamentals, earnings dates or intraday data show switched off | AutoTrade | Free | — | 4/4 |
 | AT-05 | Historical market simulation | partial | the backtests (daily and intraday bars) | A tick or minute replay with fills, queue and slippage (with T-17) | AutoTrade | Ultimate | — | 3/4 |
 | AT-06 | Forward testing | done | paper deployment, walk-forward (src/trading/engine.js), #/strategies | — | AutoTrade | Free | — | 4/2 |
 | AT-07 | Automated stop-loss management | done | src/trading/engine.js stopLoss, src/trading/risk.js | — | AutoTrade | Free | — | 5/2 |
@@ -545,6 +546,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/playbooks | AT-01, A-13 |
 | #/playbook | AT-01 |
 | #/backtest | AT-04 |
+| #/breakout | MB-01 |
 | #/bots | AT-02 |
 | #/aibots | AT-01 |
 | #/agents | A-18 |
@@ -690,6 +692,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | owner.js | SEC-18 |
 | pairs.js | AT-02 |
 | playbooks.js | AT-01 |
+| breakout.js | MB-01 |
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |

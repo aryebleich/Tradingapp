@@ -1,0 +1,184 @@
+// Momentum Breakout (MB-01 to MB-05): overview, scanner, backtest (walk-forward, fakeout filters,
+// success criteria), paper trading, settings and journal. Paper only. The engine is breakout-core.js.
+import * as B from '../breakout-core.js';
+
+let H;
+export function registerBreakout(routes, helpers) { H = helpers; routes.breakout = page; }
+
+const TABS = [['overview', 'Overview'], ['scan', 'Scanner'], ['test', 'Backtest'], ['paper', 'Paper trading'], ['settings', 'Settings'], ['journal', 'Journal']];
+const pct = (x, d = 1) => (x == null || !Number.isFinite(+x) ? '-' : `${(+x).toFixed(d)}%`);
+const num = (x, d = 2) => (x == null || !Number.isFinite(+x) ? '-' : (+x).toFixed(d));
+const sgn = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
+const label = k => B.FIELDS.find(f => f.k === k)?.label || k;
+const CHECK = { price: 'Price range', liquidity: 'Liquidity', breakout: 'Breakout', volume: 'Volume', rsi: 'RSI', atr: 'ATR', closeAbove: 'Close above', gap: 'Gap', overhead: 'No overhead supply', relStrength: 'Beats SPY', market: 'Market trend', history: 'History' };
+
+// The rules in plain words, from the settings.
+export function rulesText(s) {
+  const lvl = { nday: `the highest high of the last ${s.lookback} days`, prior: "the prior day's high", round: `the next round number above the ${s.lookback}-day high` }[s.level];
+  const stop = { atr: `${s.stopAtr} ATR below the entry`, pct: `${s.stopPct}% below the entry`, level: 'just below the breakout level' }[s.stopType];
+  const trail = { none: 'no trailing stop', atr: `a trailing stop ${s.trailAtr} ATR under the highest close`, pct: `a trailing stop ${s.trailPct}% under the highest close`, chandelier: `a chandelier stop ${s.trailAtr} ATR under the highest high` }[s.trail];
+  return [
+    `Look at ${s.universe === 'watchlist' && s.symbols.length ? `your ${s.symbols.length} symbols` : 'about 80 liquid US large caps'} priced $${s.minPrice} to $${s.maxPrice}, trading at least ${(s.minAvgVol / 1e6).toFixed(1)} million shares a day${s.excludeEtfs ? ', ETFs left out' : ''}.`,
+    `A breakout is ${s.trigger === 'close' || s.fClose ? 'a close' : 'a trade'} more than ${s.bufferPct}% above ${lvl}, on at least ${s.relVol}× the ${s.volLookback}-day average volume${s.volBars > 1 || s.fSustainedVol ? ` for ${Math.max(s.volBars, 2)} days in a row` : ''}.`,
+    `Buy ${s.retest ? `after a retest within ${s.retestTolPct}% of the level that holds (up to ${s.retestBars} days), ` : ''}${{ open: "at the next day's open", limit: 'with a limit at the trigger level', chase: `with a limit at most ${s.maxChasePct}% above the level` }[s.entry]}, never at the signal price.`,
+    `Exit with a stop ${stop}, ${trail}${s.targetR ? `, a target at ${s.targetR} R` : ''}${s.scaleOutPct ? `, ${s.scaleOutPct}% taken off at ${s.scaleOutR} R` : ''}${s.exitBelowLevel ? ', on a close back below the level' : ''}${s.timeStopBars ? `, or after ${s.timeStopBars} days without half an R` : ''}.`,
+    `Risk ${s.riskPct}% of equity per trade, at most ${s.maxPositions} positions and ${s.maxTradesDay} new trades a day; no new trades after a ${s.dailyLossPct}% day or a ${s.weeklyDdPct}% week. No margin.`,
+  ];
+}
+
+async function page(view, q) {
+  const tab = TABS.some(t => t[0] === q.get('tab')) ? q.get('tab') : 'overview';
+  let d; try { d = await H.api('/breakout'); } catch (e) { view.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
+  const s = d.settings, open = d.paper.open.length;
+  view.innerHTML = `<div class="mb-head"><div><p class="mb-eyebrow">Strategy · daily bars · long only</p><h1>Momentum breakout</h1>
+      <p class="mu" style="margin:4px 0 0">Rules a computer can follow with no judgment calls, tested after costs and proved on paper first.</p></div>
+      <div class="mb-badges"><span class="pill">Paper only</span>${s.paperOn ? `<span class="pill pos" title="Runs every trading day after 3:50 pm New York">Paper run on${d.lock ? ` since ${H.esc(d.lock.since)}` : ''}</span>` : '<span class="pill">Paper run off</span>'}</div></div>
+    <div class="mb-kpis">
+      <div class="stat"><span>Open paper trades</span><b>${open}</b></div>
+      <div class="stat"><span>Closed paper trades</span><b>${d.paper.stats.trades}</b></div>
+      <div class="stat"><span>Paper expectancy</span><b class="${sgn(d.paper.stats.expectancyR)}">${d.paper.stats.trades ? num(d.paper.stats.expectancyR) + ' R' : '-'}</b></div>
+      <div class="stat"><span>Paper P&amp;L</span><b class="${sgn(d.paper.stats.pnl)}">${d.paper.stats.trades ? H.money(d.paper.stats.pnl) : '-'}</b></div></div>
+    <nav class="chips mb-tabs" aria-label="Momentum breakout">${TABS.map(([k, t]) => `<a href="#/breakout?tab=${k}" class="${k === tab ? 'on' : ''}"${k === tab ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav>
+    <div id="mbBody"></div>
+    <p class="mu small-print mb-note">${H.esc(d.note)}</p>`;
+  const body = H.$('#mbBody', view);
+  await ({ overview, scan, test: study, paper, settings, journal }[tab])(body, d);
+}
+
+function overview(el, d) {
+  const s = d.settings, steps = [
+    ['Data', 'Daily bars with high, low and volume, adjusted, for the universe and SPY.', true],
+    ['Scanner', 'Every stock checked against every rule each day, ranked by breakout strength times relative volume.', true],
+    ['Backtester', "Commissions and slippage on every fill, entries at the next bar's open, stops checked bar by bar.", true],
+    ['Walk-forward', `Tuned on ${s.wfTrain} days, judged on the next ${s.wfTest}, rolled forward. Never tuned on the whole history.`, true],
+    ['Fakeout filters', 'Each filter measured on its own by expectancy after costs, not by win rate.', true],
+    ['Risk module', 'Sizes every trade and can veto any order: positions, trades a day, loss limits, cash without margin.', true],
+    ['Paper trading', s.paperOn ? `Running since ${d.lock?.since || 'today'}; run it for 2 to 3 months and compare with the backtest.` : 'Off. Turn it on in Settings once the backtest passes the criteria.', s.paperOn],
+    ['Live with small size', 'Not available for this strategy. Live trading stays behind its Admin switch, and only after paper matches the backtest.', false],
+  ];
+  el.innerHTML = `<div class="grid mb-grid"><div class="card"><h2>The rules now</h2><ol class="mb-rules">${rulesText(s).map(t => `<li>${H.esc(t)}</li>`).join('')}</ol>
+      <a href="#/breakout?tab=settings"><button type="button" class="small ghost">Change the settings</button></a></div>
+    <div class="card"><h2>Build order</h2><ol class="mb-steps">${steps.map(([t, x, ok], i) => `<li class="${ok ? 'done' : ''}"><span class="mb-dot" aria-hidden="true">${ok ? '✓' : i + 1}</span><div><b>${t}</b><p class="mu small-print">${H.esc(x)}</p></div></li>`).join('')}</ol></div></div>
+    <div class="card"><h2>Before any real money</h2><p class="mu">The criteria below are set before testing and locked while paper trading runs. If the strategy fails them, revise it or drop it; don't loosen them.</p>
+      <ul class="mb-crit">${[['Expectancy after costs, out of sample, above', `${s.cExpectancy} R`], ['Profit factor at least', s.cProfitFactor], ['Largest drawdown at most', `${s.cMaxDd}%`], ['Out-of-sample trades at least', s.minTrades], ['Paper within this distance of the backtest', `${s.cDrift}%`]].map(([a, b]) => `<li><span>${a}</span><b>${H.esc(String(b))}</b></li>`).join('')}</ul>
+      <a href="#/breakout?tab=test"><button type="button">Run the backtest</button></a></div>`;
+}
+
+const checksHtml = r => `<span class="mb-checks">${Object.entries(r.reasons || {}).map(([k, ok]) => `<span class="mb-chk ${ok ? 'ok' : 'no'}" title="${H.esc(CHECK[k] || k)}: ${ok ? 'passed' : 'failed'}">${ok ? '✓' : '✕'} ${H.esc(CHECK[k] || k)}</span>`).join('')}</span>`;
+
+async function scan(el) {
+  el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Today's scan</h2><p class="mu small-print" style="margin:2px 0 0">Every stock in the universe against every rule, on the latest daily bar.</p></div><button type="button" id="mbScan">Scan now</button></div><div id="mbScanOut"><p class="mu">Press Scan now. It takes a few seconds.</p></div></div>`;
+  const out = H.$('#mbScanOut', el), btn = H.$('#mbScan', el);
+  btn.onclick = async () => {
+    btn.disabled = true; out.innerHTML = '<div class="skel" role="status" aria-label="Scanning"><div class="h1"></div><div class="box"></div></div>';
+    try {
+      const r = await H.api('/breakout/scan', { body: {} });
+      out.innerHTML = `<p class="mu small-print">${r.hits} breakout${r.hits === 1 ? '' : 's'} among ${r.count} stocks on ${H.esc(r.day || '-')}.${r.missing.length ? ` No full daily bars for ${r.missing.length}: ${H.esc(r.missing.slice(0, 8).join(', '))}${r.missing.length > 8 ? '…' : ''}.` : ''}${r.index ? '' : ' SPY bars were not available, so the market filters could not run.'}</p>
+        <div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th class="num">Close</th><th class="num">Level</th><th class="num">Strength</th><th class="num">Rel. volume</th><th class="num">ATR</th><th>Checks</th></tr></thead><tbody>
+        ${r.rows.map(x => `<tr class="${x.ok ? 'mb-hit' : ''}"><td data-no-tr><b>${H.esc(x.symbol)}</b>${x.ok ? ' <span class="pill pos">Breakout</span>' : ''}</td><td class="num">${H.money(x.close)}</td><td class="num">${x.level ? H.money(x.level) : '-'}</td><td class="num ${sgn(x.strength)}">${pct(x.strength, 2)}</td><td class="num">${x.relVol ? num(x.relVol, 1) + '×' : '-'}</td><td class="num">${x.atr && x.close ? pct(x.atr / x.close * 100) : '-'}</td><td>${checksHtml(x)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="mu small-print">A breakout here is a candidate, not a recommendation: most breakouts fail. The paper run sizes and checks each one before any order.</p>`;
+    } catch (e) { out.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
+    btn.disabled = false;
+  };
+}
+
+// An SVG line of one or two equity curves.
+function curveSvg(series, { h = 180 } = {}) {
+  const all = series.flatMap(x => x.pts.map(p => p.equity)); if (all.length < 2) return '<p class="mu">Not enough points to draw.</p>';
+  const lo = Math.min(...all), hi = Math.max(...all), W = 640, sp = hi - lo || 1;
+  const line = pts => pts.map((p, i) => `${(i / Math.max(1, pts.length - 1) * W).toFixed(1)},${(h - (p.equity - lo) / sp * (h - 8) - 4).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" class="mb-curve" role="img" aria-label="${H.esc(series.map(x => x.name).join(' and '))}">${series.map((x, i) => `<polyline fill="none" class="mb-l${i}" stroke-width="2" vector-effect="non-scaling-stroke" points="${line(x.pts)}"/>`).join('')}</svg>
+    <p class="small-print mb-legend">${series.map((x, i) => `<span><i class="mb-k${i}"></i>${H.esc(x.name)}</span>`).join('')}<span class="mu">${H.money(lo)} to ${H.money(hi)}</span></p>`;
+}
+const kpi = (t, v, cls = '', sub = '') => `<div class="stat"><span>${t}</span><b class="${cls}">${v}</b>${sub ? `<small class="mu">${sub}</small>` : ''}</div>`;
+
+async function study(el) {
+  el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Backtest, walk-forward and fakeout filters</h2><p class="mu small-print" style="margin:2px 0 0">Costs on every fill, entries at the next open, tuned only on past windows. About 10 to 30 seconds.</p></div><button type="button" id="mbRun">Run the backtest</button></div></div><div id="mbOut"></div>`;
+  const out = H.$('#mbOut', el), btn = H.$('#mbRun', el);
+  btn.onclick = async () => {
+    btn.disabled = true; out.innerHTML = '<div class="card"><div class="skel" role="status" aria-label="Testing"><div class="h1"></div><div class="box"></div><div class="box"></div></div><p class="mu small-print">Testing the universe over the history…</p></div>';
+    try { draw(await H.api('/breakout/study', { body: {}, timeoutMs: 180e3 })); } catch (e) { out.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; }
+    btn.disabled = false;
+  };
+  function draw(r) {
+    const o = r.walkForward.stats, f = r.full.stats, c = r.criteria;
+    out.innerHTML = `<div class="card mb-verdict ${c.pass ? 'ok' : 'no'}"><h2 style="margin:0">${c.pass ? 'Passes the criteria you set, so far' : 'Does not pass the criteria you set'}</h2>
+        <p class="mu small-print" style="margin:4px 0 10px">${c.pass ? 'A pass is a reason to paper trade, not to expect the same live. Past results are not a forecast.' : 'Revise the rules or drop the strategy; loosening the thresholds after seeing the results defeats the test.'}</p>
+        <ul class="mb-crit">${c.rows.map(x => `<li class="${x.ok ? 'ok' : 'no'}"><span>${x.ok ? '✓' : '✕'} ${H.esc(x.label)}${x.note ? ` <small class="mu">(${H.esc(x.note)})</small>` : ''}</span><b>${x.value == null ? '-' : H.esc(String(x.value))}</b></li>`).join('')}</ul></div>
+      <div class="card"><h2>Out of sample (walk-forward)</h2><div class="stats mb-kpis">${kpi('Trades', o.trades, '', o.enough ? '' : `under the ${r.settings.minTrades} needed`)}${kpi('Expectancy', num(o.expectancyR) + ' R', sgn(o.expectancyR), H.money(o.expectancy) + ' a trade')}${kpi('Profit factor', num(o.profitFactor))}${kpi('Win rate', pct(o.winRate))}${kpi('Largest drawdown', pct(o.maxDrawdownPct), 'neg')}${kpi('Avg win / loss', `${num(o.avgWinR)} / ${num(o.avgLossR)} R`)}</div>
+        ${curveSvg([{ name: 'Out-of-sample trades, compounded at the risk per trade', pts: r.walkForward.curve }])}</div>
+      <div class="card"><h2>Whole history, the settings as they are</h2><p class="mu small-print">In sample: this includes the periods the walk-forward tuned on, so it flatters the rules. Judge by the out-of-sample numbers above.</p>
+        <div class="stats mb-kpis">${kpi('Trades', f.trades)}${kpi('Expectancy', num(f.expectancyR) + ' R', sgn(f.expectancyR))}${kpi('Profit factor', num(f.profitFactor))}${kpi('Total return', pct(f.totalReturnPct), sgn(f.totalReturnPct))}${kpi('Largest drawdown', pct(f.maxDrawdownPct), 'neg')}${kpi('Time in the market', pct(f.exposurePct))}</div>
+        ${curveSvg([{ name: 'Equity, whole history', pts: r.full.curve }])}
+        <p class="mu small-print">${r.symbols} stocks tested${r.missing.length ? `, ${r.missing.length} without full bars left out` : ''}. The risk module vetoed ${r.full.vetoCount} orders.</p></div>
+      <div class="card"><h2>Walk-forward windows</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th>Test window</th><th class="num">Chosen lookback</th><th class="num">Chosen rel. volume</th><th class="num">Training expectancy</th><th class="num">Test trades</th><th class="num">Test expectancy</th></tr></thead><tbody>
+        ${r.walkForward.windows.map(w => `<tr><td>${H.esc(w.from)} to ${H.esc(w.to || 'now')}</td><td class="num">${w.lookback}</td><td class="num">${w.relVol}×</td><td class="num">${num(w.trainExpectancyR)} R</td><td class="num">${w.testTrades}</td><td class="num ${sgn(w.testExpectancyR)}">${num(w.testExpectancyR)} R</td></tr>`).join('')}</tbody></table></div>
+        <p class="mu small-print">Each window tries ${B.GRID.lookback.length * B.GRID.relVol.length} combinations on the training days only, with a ${B.PENALTY_R} R penalty for each setting moved away from yours.</p></div>
+      <div class="card"><h2>Fakeout filters, one at a time</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th>Filter</th><th>Now</th><th class="num">Trades on / off</th><th class="num">Expectancy on / off</th><th class="num">Profit factor on / off</th><th>After costs</th></tr></thead><tbody>
+        ${r.filters.rows.map(x => `<tr><td>${H.esc(x.label)}</td><td>${x.enabled ? '<span class="pill">On</span>' : '<span class="pill">Off</span>'}</td><td class="num">${x.on.trades} / ${x.off.trades}</td><td class="num">${num(x.on.expectancyR)} / ${num(x.off.expectancyR)} R</td><td class="num">${num(x.on.profitFactor)} / ${num(x.off.profitFactor)}</td><td>${x.on.trades ? (x.helps ? '<span class="pos">Helps</span>' : '<span class="neg">Does not help</span>') : '<span class="mu">No trades with it on</span>'}</td></tr>`).join('')}</tbody></table></div>
+        <p class="mu small-print">Measured on the whole history, so treat small differences as noise.</p></div>
+      <div class="card"><h2>Recent trades in the test</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th>Entry</th><th>Exit</th><th class="num">Entry price</th><th class="num">Exit price</th><th class="num">R</th><th class="num">P&amp;L</th><th>Why it closed</th></tr></thead><tbody>
+        ${r.full.trades.slice(-40).reverse().map(t => `<tr><td data-no-tr><b>${H.esc(t.symbol)}</b></td><td>${H.esc(t.entryDay)}</td><td>${H.esc(t.exitDay)}</td><td class="num">${H.money(t.entry)}</td><td class="num">${H.money(t.exit)}</td><td class="num ${sgn(t.r)}">${num(t.r)}</td><td class="num ${sgn(t.pnl)}">${H.money(t.pnl)}</td><td>${H.esc(t.why)}</td></tr>`).join('') || '<tr><td colspan="8" class="mu">No trades with these settings.</td></tr>'}</tbody></table></div></div>`;
+  }
+}
+
+async function paper(el, d) {
+  const s = d.settings, st = d.paper.stats;
+  el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Paper trading</h2><p class="mu small-print" style="margin:2px 0 0">${s.paperOn ? `On since ${H.esc(d.lock?.since || '-')}. It runs every trading day after 3:50 pm New York on your paper account, and the criteria are locked.` : 'Off. Turn it on in Settings; it trades only the paper account.'}</p></div>
+      ${s.paperOn ? '<button type="button" id="mbPaperRun">Run now</button>' : '<a href="#/breakout?tab=settings"><button type="button">Open the settings</button></a>'}</div><div id="mbPaperMsg" role="status"></div></div>
+    <div class="card"><h2>Open trades</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th>Since</th><th class="num">Shares</th><th class="num">Entry</th><th class="num">Stop</th><th class="num">Level</th><th class="num">Target</th></tr></thead><tbody>
+      ${d.paper.open.map(t => `<tr><td data-no-tr><b>${H.esc(t.symbol)}</b></td><td>${H.esc(t.entry_day)}</td><td class="num">${t.shares}</td><td class="num">${H.money(t.entry)}</td><td class="num">${H.money(t.stop)}</td><td class="num">${H.money(t.level)}</td><td class="num">${t.target ? H.money(t.target) : '-'}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">No open paper trades.</td></tr>'}</tbody></table></div>
+      <p class="mu small-print">These positions show under "Momentum breakout" on the Positions page when it is grouped by strategy.</p></div>
+    <div class="card"><h2>Closed trades</h2><div class="stats mb-kpis">${kpi('Trades', st.trades)}${kpi('Win rate', pct(st.winRate))}${kpi('Expectancy', st.trades ? num(st.expectancyR) + ' R' : '-', sgn(st.expectancyR))}${kpi('P&amp;L', H.money(st.pnl), sgn(st.pnl))}</div>
+      <div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th>Entry</th><th>Exit</th><th class="num">R</th><th class="num">P&amp;L</th><th>Why</th></tr></thead><tbody>
+      ${d.paper.closed.map(t => `<tr><td data-no-tr><b>${H.esc(t.symbol)}</b></td><td>${H.esc(t.entry_day)}</td><td>${H.esc(t.exit_day || '-')}</td><td class="num ${sgn(t.r)}">${num(t.r)}</td><td class="num ${sgn(t.pnl)}">${H.money(t.pnl)}</td><td>${H.esc(t.why || '')}</td></tr>`).join('') || '<tr><td colspan="6" class="mu">None yet.</td></tr>'}</tbody></table></div>
+      <p class="mu small-print">The drift check against the backtest needs at least 10 closed paper trades; it shows on the Backtest tab.</p></div>`;
+  const b = H.$('#mbPaperRun', el);
+  if (b) b.onclick = async () => {
+    b.disabled = true; const m = H.$('#mbPaperMsg', el); m.textContent = 'Running…';
+    try { const r = await H.api('/breakout/paper/run', { body: {}, timeoutMs: 180e3 }); m.className = 'ok'; m.textContent = `${r.entries.length} bought, ${r.exits.length} closed, ${r.vetoes.length} vetoed by the risk module.`; setTimeout(() => H.render(), 1500); }
+    catch (e) { m.className = 'err'; m.textContent = e.message; }
+    b.disabled = false;
+  };
+}
+
+function fieldHtml(f, v, locked) {
+  const dis = f.needs || f.locked || locked, id = 'mb_' + f.k;
+  const note = f.needs ? `<span class="pill mb-needs">Needs ${H.esc(f.needs)}</span>` : f.locked ? `<span class="mu small-print">${H.esc(f.locked)}</span>` : locked ? '<span class="mu small-print">Locked during the paper run</span>' : '';
+  if (f.type === 'bool') return `<label class="mb-f mb-bool${dis ? ' off' : ''}" for="${id}"><input type="checkbox" id="${id}" name="${f.k}"${v ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${H.esc(f.label)}</span>${note}</label>`;
+  if (f.type === 'pick') return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><select id="${id}" name="${f.k}"${dis ? ' disabled' : ''}>${f.options.map(([k, t]) => `<option value="${H.esc(String(k))}"${String(k) === String(v) ? ' selected' : ''}>${H.esc(t)}</option>`).join('')}</select>${note}</label>`;
+  if (f.type === 'list') return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><input id="${id}" name="${f.k}" value="${H.esc((v || []).join(', '))}" autocomplete="off" spellcheck="false"${dis ? ' disabled' : ''} placeholder="AAPL, MSFT">${note}</label>`;
+  return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><input type="number" id="${id}" name="${f.k}" value="${dis && f.needs ? '' : v}" min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 'any'}" inputmode="decimal"${dis ? ' disabled' : ''}>${note}</label>`;
+}
+
+function settings(el, d) {
+  const s = d.settings, lockKeys = new Set(d.lock ? Object.keys(d.lock.criteria) : []);
+  el.innerHTML = `<form id="mbSet" class="mb-set" novalidate><p class="mu small-print">Every value is a starting point to test, not a recommendation. Settings that need data this app does not have yet are shown switched off.</p>
+    <div class="mb-groups">${B.GROUPS.map((g, i) => `<details class="card mb-group"${i < 3 ? ' open' : ''}><summary><h2>${H.esc(g.title)}</h2></summary><div class="mb-fields">${g.fields.map(f => fieldHtml(f, s[f.k], lockKeys.has(f.k))).join('')}</div></details>`).join('')}</div>
+    <div class="mb-save"><span class="mu small-print" id="mbSetMsg" role="status"></span><button type="button" class="ghost" id="mbDefaults">Defaults</button><button>Save settings</button></div></form>`;
+  const f = H.$('#mbSet', el), msg = H.$('#mbSetMsg', el);
+  f.oninput = () => { msg.textContent = 'Unsaved changes'; };
+  H.$('#mbDefaults', el).onclick = () => { for (const fl of B.FIELDS) { const i = f.elements[fl.k]; if (!i || i.disabled) continue; if (fl.type === 'bool') i.checked = !!fl.d; else if (fl.type === 'list') i.value = (fl.d || []).join(', '); else i.value = fl.d; } msg.textContent = 'Defaults filled in; not saved yet'; };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const v = {}; for (const fl of B.FIELDS) { const i = f.elements[fl.k]; if (!i) continue; v[fl.k] = fl.type === 'bool' ? i.checked : i.value; }
+    if (v.paperOn && !s.paperOn && !confirm('Turn on the daily paper run? It places orders on your paper account only, and the success criteria stay locked until you turn it off.')) return;
+    try { await H.api('/breakout/settings', { method: 'PUT', body: { settings: v } }); msg.className = 'ok small-print'; msg.textContent = 'Saved.'; setTimeout(() => H.render(), 600); }
+    catch (x) { msg.className = 'err small-print'; msg.textContent = x.message; }
+  };
+}
+
+function journal(el, d) {
+  const what = { signal: 'Signal', veto: 'Vetoed', order: 'Order', exit: 'Exit', run: 'Daily run', error: 'Problem' };
+  const line = x => {
+    const t = x.detail || {};
+    if (x.kind === 'signal') return `close ${H.money(t.close)} above ${H.money(t.level)}, ${num(t.relVol, 1)}× volume, ${pct(t.strength, 2)} strength`;
+    if (x.kind === 'veto') return (t.why || []).join('; ');
+    if (x.kind === 'order') return `bought ${t.shares} at ${H.money(t.price)}, stop ${H.money(t.stop)}`;
+    if (x.kind === 'exit') return `${t.why}, ${H.money(t.price)}, ${num(t.r)} R`;
+    if (x.kind === 'run') return `${t.entries} bought, ${t.exits} closed, ${t.vetoes} vetoed, ${t.candidates} candidates`;
+    return t.error || '';
+  };
+  el.innerHTML = `<div class="card"><h2>Journal</h2><p class="mu small-print">Every signal, order, veto and exit of the paper run, newest first.</p>
+    <ul class="mb-journal">${d.journal.map(x => `<li class="k-${H.esc(x.kind)}"><span class="pill">${what[x.kind] || H.esc(x.kind)}</span><b data-no-tr>${H.esc(x.symbol || '')}</b><span>${H.esc(line(x))}</span><time class="mu small-print">${new Date(x.at).toLocaleString()}</time></li>`).join('') || '<li class="mu">Nothing yet. The journal fills once paper trading runs.</li>'}</ul></div>`;
+}

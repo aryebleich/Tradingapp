@@ -262,6 +262,8 @@ export async function runDueJobs(t = now()) {
   if (n.minutes >= 975 && trading && await claimOnce('strategydays:' + n.day)) await recordDaily(t).catch(e => console.error('strategy days', e));
   if (n.minutes >= 965 && trading && await claimOnce('snapshot:' + n.day)) await snapshotAll();
   // IV history (OPT-01): one 30-day at-the-money IV a day for every symbol looked at on the options desk lately.
+  // Momentum Breakout paper runs (MB-01): after 3:50 pm, once a day for each member who turned it on.
+  if (n.minutes >= 950 && n.minutes <= 1020 && trading) out.breakout = await import('../trading/breakout.js').then(m => m.runDaily(t, claimOnce)).catch(e => (console.error('breakout', e), 0));
   if (n.minutes >= 945 && trading && await claimOnce('ivhistory:' + n.day)) out.ivHistory = await import('../trading/ivhistory.js').then(m => m.recordDaily(t)).catch(e => (console.error('iv history', e), 0));
   // Monthly fees on the 1st (days 2-3 cover an app that was asleep), never mid-month after a deploy.
   if (+n.day.slice(8) <= 3 && n.minutes >= 600 && await claimOnce('fees:' + n.day.slice(0, 7))) out.fees = (await assessAllFees()).length;

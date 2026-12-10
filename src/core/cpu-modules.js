@@ -6,4 +6,6 @@ export const CPU_MODULES = new Map([
   ['pairslive-math', new URL('../trading/pairslive-math.js', import.meta.url).href],
   ['cpu-tasks', new URL('./cpu-tasks.js', import.meta.url).href],
   ['baskets-math', new URL('../trading/baskets-math.js', import.meta.url).href],
+  // Momentum Breakout (MB-01 to MB-05): the backtests, walk-forward and filter study.
+  ['breakout', new URL('../../public/breakout-core.js', import.meta.url).href],
 ]);

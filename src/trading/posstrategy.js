@@ -9,7 +9,7 @@ import { getSetting, setSetting } from '../core/settings.js';
 import { cleanPrefs } from '../../public/pages/posgroup.js';
 
 // Order sources that belong to no strategy: hand trades and the portfolio tools.
-const GENERIC = { ai: 'AI trader', 'ai-live': 'AI trader', aibot: 'AI bots', aifund: 'AI funds', aisignal: 'AI signals', agent: 'AI agent', webhook: 'Webhook signals', drip: 'Dividend reinvesting', roundup: 'Round-ups', taxpilot: 'Tax-saving autopilot' };
+const GENERIC = { ai: 'AI trader', 'ai-live': 'AI trader', aibot: 'AI bots', aifund: 'AI funds', aisignal: 'AI signals', agent: 'AI agent', webhook: 'Webhook signals', drip: 'Dividend reinvesting', roundup: 'Round-ups', taxpilot: 'Tax-saving autopilot', breakout: 'Momentum breakout' };
 const ONE_KEY = { 'ai-live': 'ai' };
 const KINDS = { strategy: 'Strategy', rule: 'Rule', basket: 'Basket', pair: 'Pairs bot', livepair: 'Live pairs', agent: 'ML agent', fleet: 'Signal channel' };
 

@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · MB-01 to MB-05 momentum breakout trading
+
+- Engine (public/breakout-core.js, pure, shared by the server and the tests): the universe filters, the breakout level (N-day high, prior high, round number), the buffer and close trigger, relative volume, RSI and ATR bands, the gap skip, entries at the next open, at a limit or with a chase cap (never at the signal price), commission and slippage on every fill, the stops, the trailing and chandelier stops, the scale-out, the target, the exit below the level, the volume-collapse exit and the time stop.
+- Walk-forward: tuned on the training window only (lookback and relative volume), with a penalty for each setting moved, and judged on the next window. Each fakeout filter is measured on its own by expectancy after costs. The success criteria are set first and locked while the paper run is on; the drift check compares paper with the backtest.
+- Risk module: risk per trade, maximum positions, new trades a day, daily and weekly loss limits, cash without margin; every veto goes in the journal.
+- Server (src/trading/breakout.js): settings, scan, the study on the CPU pool, the daily paper run after 3:50 pm New York (paper account only), the tables breakout_trades and breakout_journal. Positions grouped by strategy show it as "Momentum breakout".
+- Page #/breakout, a tab of the Strategies hub, with Overview, Scanner, Backtest, Paper trading, Settings and Journal. Settings that need data the app lacks show switched off with the data they need. Checked in Chromium at 1280 and 390 px.
+- Live trading with small size is not offered; it waits for the live-trading switch and paper matching the backtest.
+
 ## 2026-12-10 · Claude · PERF-03 (part) every page fast, none freezes
 
 - Measured all 146 routes at a 4x CPU slowdown: each draws in under 1 s. The numbers are in PERFORMANCE.md.
