@@ -110,6 +110,15 @@ CREATE TABLE IF NOT EXISTS equity_history (
   PRIMARY KEY (user_id, account, day)
 );
 -- One 30-day at-the-money implied volatility per symbol and New York day (OPT-01, src/trading/ivhistory.js).
+-- The strategy a member moved a position to (POS-03, src/trading/posstrategy.js); '' = Unassigned.
+CREATE TABLE IF NOT EXISTS position_strategy (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account TEXT NOT NULL,
+  symbol TEXT NOT NULL,
+  strategy_key TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, account, symbol)
+);
 CREATE TABLE IF NOT EXISTS iv_history (
   symbol TEXT NOT NULL,
   day TEXT NOT NULL,

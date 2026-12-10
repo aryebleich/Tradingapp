@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 303 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 12 | 7 | 1 |
+| 1. Professional trading terminal | 13 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **159** | **101** | **42** |
+| **All** | **160** | **101** | **42** |
 
 ### The 20 biggest gaps
 
@@ -89,6 +89,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
 | T-20 | Positions toolbar: Add cash evenly and Trim all positions | done | public/pages/posactions.js, public/pages/trading.js (toolbar next to Equalize positions), src/trading/equalize.js planSpread, POST /api/equalize/spread/preview and /run (POS-02: a percentage or a dollar amount, cash only and never margin, trades under $1.00 skipped and listed, holdings to include, whole shares, leveraged ETFs flagged with their risk note, password to place) | — | Terminal | Free | — | 4/2 |
+| T-21 | Positions grouped by strategy | done | public/pages/posgroup.js, src/trading/posstrategy.js, public/pages/trading.js and simple.js (a gear on both Positions pages), GET /api/posstrategy, POST /api/posstrategy/view and /move (POS-03: one section per strategy with its paper or live status, value, day change and P&L, adding up to the combined total; Unassigned; moved from Details and audited; the choice kept for each member; sections collapse on phones) | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -710,6 +711,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | tools.js | AT-09 |
 | tradetools.js | J-05 |
 | posactions.js | T-20 |
+| posgroup.js | T-21 |
 | tape.js | T-08 |
 | trading.js | T-08, T-09, T-18, T-20 |
 | trust-admin.js | SEC-10 |

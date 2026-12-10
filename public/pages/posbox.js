@@ -91,7 +91,7 @@ export function mountPositions(H, el, rows, opts = {}) {
   const save = () => { try { localStorage.setItem(key, JSON.stringify({ k: st.k, dir: st.dir, show: st.show })); } catch {} };
   const shows = [['all', 'All'], ['win', 'Winners'], ['lose', 'Losers'], ['upday', 'Up today'], ['downday', 'Down today']];
   const cols = [['symbol', 'Symbol'], ['qty', 'Qty'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['pl', 'Total P/L']];
-  el.innerHTML = `<div class="row pb-tools">
+  el.innerHTML = `<div class="row pb-tools"${opts.tools === false ? ' hidden' : ''}>
       <input type="search" class="pb-q" placeholder="Find a symbol" aria-label="Find a symbol in your positions">
       <div class="chips" role="group" aria-label="Show">${shows.map(([k, t]) => `<button type="button" data-show="${k}" aria-pressed="${st.show === k}" class="${st.show === k ? 'on' : ''}">${t}</button>`).join('')}</div>
       <label class="pb-sort">Sort <select aria-label="Sort by">${POS_SORTS.map(([k, t]) => `<option value="${k}"${k === st.k ? ' selected' : ''}>${t}</option>`).join('')}</select></label>

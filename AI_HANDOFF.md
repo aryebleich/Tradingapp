@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| POS-03 | Claude | active | main | 2026-12-10 19:30 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | POS-03 | active | 2026-12-10 19:30 | HOME-02C | Positions grouped by strategy | — |
+| Claude | — | idle | 2026-12-10 20:05 | POS-03 | Next ready row: PERF-03 (fast loading, no freezing), then MB-01 | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| POS-03 | active | P1 | Claude | Claude | 2026-12-10 19:30 | Owner request: a gear on #/positions with a "Group by strategy" setting, remembered for each user. Each strategy gets its own section with its name, paper or live status, total value, day change and P&L, and positions opened without a strategy go under "Unassigned". The strategy totals add up to the combined total. Positions can be assigned or moved from the position's detail view, and each move is written to the audit log. The sections stack and collapse on phones. Done with tests for grouping, totals, moves and Unassigned. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -83,6 +81,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| POS-03 | done | P1 | Claude | Claude | 2026-12-10 20:05 | Owner request: a gear on #/positions with a "Group by strategy" setting, remembered for each user. Each strategy gets its own section with its name, paper or live status, total value, day change and P&L, and positions opened without a strategy go under "Unassigned". The strategy totals add up to the combined total. Positions can be assigned or moved from the position's detail view, and each move is written to the audit log. The sections stack and collapse on phones. Done with tests for grouping, totals, moves and Unassigned. Done: public/pages/posgroup.js, src/trading/posstrategy.js, test/posgroup.test.js. |
 | HOME-02C | done | P2 | Codex | Claude | 2026-12-10 19:20 | Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test. Done: #/wealth?tab=passive, src/wealth/passive.js, test/passive-active.test.js. |
 | APP-01 | done | 13 | Codex | Claude | 2026-12-10 18:36 | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
 | PERF-02 | done | 13 | Codex | Claude | 2026-12-10 18:15 | Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md. |
@@ -208,6 +207,23 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-10 20:05 · Claude · POS-03 · done
+
+- **Last SHA:** (this push)
+- **Changed:**
+  - A gear on both Positions pages turns on "Group by strategy", remembered for each member on the server.
+  - One section per strategy: its name, its kind, a Paper or Live label, and its value, day change and P&L. Positions with no strategy go under Unassigned. A line confirms the sections add up to the combined total, summed in cents.
+  - Each position belongs to one strategy at a time: the automation whose order opened it (from the fill's source), or the strategy the member moved it to from the row's Details dialog. Every move is written to the audit log as `position.strategy`. A move applies until the position is closed and opened again.
+  - The sections collapse, and stay collapsed after a reload. On phones they stack.
+- **Checks:** npm test, clean-check, test/posgroup.test.js; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the move, the collapse and switching back all work).
+- **Security:**
+  - The routes need a signed-in member and only reach that member's own data.
+  - Accounts and symbols are checked, and the strategy must be one of the member's own.
+  - Writes are limited to 120 a minute.
+  - Names are escaped in the page.
+- **Blockers:** none.
+- **Next action:** PERF-03: measure first load and the longest task on every route, then split or break up what is over budget.
 
 ### 2026-12-10 19:20 · Claude · HOME-02C · done
 

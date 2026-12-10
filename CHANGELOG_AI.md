@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · POS-03 positions grouped by strategy
+
+- A gear on both Positions pages turns on "Group by strategy". The choice is kept for each member (user setting `posGroup`).
+- One section per strategy: its name, its kind, Paper or Live, and its value, day change and P&L. Positions opened without a strategy go under Unassigned. The totals are summed in cents, so the sections always add up to the combined total, and the page says so.
+- Each position's strategy is the one whose order opened it, taken from the source of the fill after the last time the position was flat. A member can move a position from the row's Details dialog. The move is stored in the new `position_strategy` table and written to the audit log, and it applies until the position is closed and opened again.
+- The sections collapse, and stay collapsed after a reload; they stack on phones.
+- Tests: test/posgroup.test.js (grouping, totals matching the combined view, Unassigned, the opening order, moves and the audit log, wiring).
+
 ## 2026-12-10 · Claude · HOME-02C passive vs active (taken over from Codex)
 
 - New tab on the Investing toolkit (#/wealth?tab=passive). It compares the member's paper account with buying one index fund (VOO, SPY, VTI or QQQ) on the same first recorded day and holding it.

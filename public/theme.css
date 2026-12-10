@@ -1908,3 +1908,28 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .tape-card.tp-held { outline: 1px dashed var(--bd); }
 @keyframes tp-flash { from { background: var(--acs); } to { background: transparent; } }
 @media (prefers-reduced-motion: reduce) { .tp-t tr.tp-new td { animation: none; } }
+
+/* Positions grouped by strategy (POS-03, public/pages/posgroup.js). */
+.pg-gear { min-width: 36px; font-size: 16px; }
+.pg-sec { border: 1px solid var(--bd); border-radius: var(--r-sm, 10px); margin: 0 0 10px; background: var(--card); }
+.pg-sec > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 12px; cursor: pointer; list-style: none; }
+.pg-sec > summary::-webkit-details-marker { display: none; }
+.pg-sec > summary::before { content: '▸'; color: var(--mu); transition: transform .15s; }
+.pg-sec[open] > summary::before { transform: rotate(90deg); }
+.pg-sec > summary:focus-visible { outline: 2px solid var(--ac, #2563eb); outline-offset: 2px; border-radius: var(--r-sm, 10px); }
+.pg-name { display: flex; flex-direction: column; min-width: 0; flex: 1 1 200px; }
+.pg-name b { overflow-wrap: anywhere; }
+.pg-tot { display: flex; gap: 16px; margin-left: auto; font-variant-numeric: tabular-nums; }
+.pg-tot > span { display: flex; flex-direction: column; align-items: flex-end; font-weight: 600; }
+.pg-tot small { font-weight: 400; font-size: 11px; }
+.pg-body { padding: 0 8px 8px; }
+.pg-check { margin: 4px 2px 0; }
+.pg-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
+.pg-dl dt { color: var(--mu); } .pg-dl dd { margin: 0; text-align: right; }
+.pg-dlg .switch-row { display: flex; gap: 10px; align-items: flex-start; }
+.pg-dlg .switch-row input { margin-top: 3px; width: auto; }
+@media (max-width: 640px) {
+  .pg-tot { width: 100%; justify-content: space-between; margin-left: 0; }
+  .pg-tot > span { align-items: flex-start; }
+  .pg-body { padding: 0 4px 6px; }
+}

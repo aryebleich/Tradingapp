@@ -76,7 +76,7 @@ test('both Positions pages use the shared box and keep their actions', () => {
   const simple = readFileSync(new URL('../public/pages/simple.js', import.meta.url), 'utf8');
   const trading = readFileSync(new URL('../public/pages/trading.js', import.meta.url), 'utf8');
   for (const s of [simple, trading]) {
-    assert.match(s, /PB\.totalBox\(H, t/); assert.match(s, /PB\.mountPositions\(H, H\.\$\('#posList', view\), rows/);
+    assert.match(s, /PB\.totalBox\(H, t/); assert.match(s, /mountWithStrategies\(H, view, \{ rows, mopts, mount: PB\.mountPositions/);
     assert.match(s, /data-close=/); assert.match(s, /data-later=/);
   }
   assert.match(trading, /data-ex=/); assert.match(trading, /id="closeAll"/); assert.match(trading, /id="eqPos"/); assert.match(trading, /priceAttr: 'data-px'/);

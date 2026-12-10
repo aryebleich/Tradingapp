@@ -931,6 +931,8 @@ api.use('/taxpilot', taxPilotRouter);
 api.use('/rules', rulesRouter);
 api.use('/combined', combinedRouter);
 api.use('/equalize', equalizeRouter);
+// Positions grouped by strategy (POS-03).
+api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
 api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));
 api.use('/biz', bizRouter);

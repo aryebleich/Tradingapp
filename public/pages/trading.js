@@ -771,6 +771,7 @@ async function positions(view) {
   // The Total box and the sortable, filterable table come from posbox.js (shared with the other Positions page).
   // Cash and buying power come from the account when it answers; without them the box shows the holdings only.
   const PB = await import('./posbox.js');
+  const M0 = await import('./posgroup.js'), grpP = M0.loadStrategies(H, acct, ps);
   const ac = await A('/account' + (qs ? '?' + qs : '')).catch(() => null);
   const optMult = p => (p.assetClass === 'us_option' ? 100 : 1);
   const rows = ps.map(p => ({ symbol: p.symbol, qty: (p.side === 'short' ? -1 : 1) * Math.abs(+p.qty), avg: +p.avgEntry, mult: optMult(p), price: +p.price, value: +p.marketValue || 0, day: p.todayPl ?? null, pl: +p.unrealizedPl || 0, side: p.side, kind: p.assetClass, qtyAvailable: p.qtyAvailable }));
@@ -781,7 +782,7 @@ async function positions(view) {
     ${longs ? `<div class="pos-tools" role="toolbar" aria-label="Portfolio actions"><div class="tgrp">
       <button type="button" class="small" id="sprBuy" aria-pressed="false" title="Split your cash evenly across your holdings (a percentage or a dollar amount)"><span class="ti" aria-hidden="true">＋</span>Add cash evenly</button>
       <button type="button" class="small" id="sprSell" aria-pressed="false" title="Sell a percentage or a dollar amount of all your holdings evenly"><span class="ti" aria-hidden="true">−</span>Trim all</button>
-      ${longs >= 2 ? '<button type="button" class="small" id="eqPos" aria-pressed="false" title="Put the same dollar amount in every holding of this account"><span class="ti" aria-hidden="true">⇌</span>Equalize positions</button>' : ''}</div>` : '<div class="pos-tools">'}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}</div></div></div>
+      ${longs >= 2 ? '<button type="button" class="small" id="eqPos" aria-pressed="false" title="Put the same dollar amount in every holding of this account"><span class="ti" aria-hidden="true">⇌</span>Equalize positions</button>' : ''}</div>` : '<div class="pos-tools">'}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}${M0.gearHtml}</div></div></div>
   <div id="eqPosBox"></div>
   ${PB.totalBox(H, t, { bp: ac?.buyingPower ?? null })}
   <div class="card" id="posList"></div>${ps.length ? OD.priceLine(ac?.priceInfo) : ''}
@@ -814,10 +815,12 @@ async function positions(view) {
   };
   H.api('/account?account=' + encodeURIComponent(acct)).then(x => { const el = H.$('#posHist', view); if (el) PB.mountHistory(H, el, x.history || [], { key: 'qp_pos_range_alp' }); }, () => { const el = H.$('#posHist', view); if (el) el.hidden = true; });
   const raw = Object.fromEntries(ps.map(p => [p.symbol, p]));
-  PB.mountPositions(H, H.$('#posList', view), rows, { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
+  const mopts = { key: 'qp_pos_view_alp', cash: cash || 0, file: 'positions-' + acct, bind: wire, priceAttr: 'data-px',
     sub: p => `${p.side === 'short' ? ' · short' : ''}${p.kind && p.kind !== 'us_equity' ? ` · ${H.esc(p.kind === 'us_option' ? 'option' : p.kind)}` : ''}`,
     empty: 'No open positions. <a href="#/trade">Place a trade</a>',
-    actions: p => { const r = raw[p.symbol]; return `<button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } });
+    actions: p => { const r = raw[p.symbol]; return `${M0.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${r.qtyAvailable}">Close</button>${r.assetClass === 'us_option' ? '' : ` <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${r.side === 'short' ? -Math.abs(r.qtyAvailable) : r.qtyAvailable}">Close later</button>`}${r.assetClass === 'us_option' && r.side === 'long' ? ` <button class="small ghost" data-ex="${H.esc(p.symbol)}">Exercise</button>` : ''}`; } };
+  // Positions grouped by strategy (POS-03): the gear switches the view; Details moves a position.
+  M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live });
   if (H.$('#closeAll', view)) H.$('#closeAll', view).onclick = async () => {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
     await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); setTimeout(H.render, 1500);

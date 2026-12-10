@@ -36,10 +36,11 @@ export async function positions(view, q, H) {
   const account = H.state.account;
   let a; try { a = await H.api('/account?account=' + account); } catch (e) { return failed(view, 'Positions', e, H); }
   // The Total box and the sortable, filterable table come from posbox.js (also used by the Alpaca page).
-  const PB = await import('./posbox.js');
+  const [PB, PG] = await Promise.all([import('./posbox.js'), import('./posgroup.js')]);
   const rows = a.positions.map(p => ({ symbol: p.symbol, qty: +p.qty, avg: +p.avgPrice, price: +p.price, value: +p.value || 0, day: p.dayPl ?? null, pl: +p.pnl || 0, qtyAvailable: p.qtyAvailable ?? p.qty }));
   const t = PB.summarize(rows, { cash: a.cash == null ? null : +a.cash, equity: a.equity == null ? null : +a.equity });
-  view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions ${badge(a)}</h1><span class="mu">${H.esc(await acctName(H))}</span></div>
+  const grpP = PG.loadStrategies(H, account, rows), name = await acctName(H);
+  view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions ${badge(a)}</h1><div class="row" style="gap:8px;align-items:center"><span class="mu">${H.esc(name)}</span>${PG.gearHtml}</div></div>
   ${PB.totalBox(H, t, { bp: a.buyingPower ?? null })}
   ${a.positions.length ? OD.priceLine(a.priceInfo) : ''}
   <div class="card" id="posList"></div><div class="err" id="posErr"></div>
@@ -59,8 +60,10 @@ export async function positions(view, q, H) {
     }));
   };
   PB.mountHistory(H, H.$('#posHist', view), a.history || []);
-  PB.mountPositions(H, H.$('#posList', view), rows, { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
-    actions: p => `<button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` });
+  const mopts = { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
+    actions: p => `${PG.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` };
+  // Positions grouped by strategy (POS-03).
+  PG.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account, acctName: name, live: !!a.live });
 }
 
 export async function orders(view, q, H) {

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "POS-03",
-      "state": "active",
-      "updated": "2026-12-10 19:30",
-      "lastSha": "HOME-02C",
-      "next": "Positions grouped by strategy",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-10 20:05",
+      "lastSha": "POS-03",
+      "next": "Next ready row: PERF-03 (fast loading, no freezing), then MB-01",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "POS-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-10 19:30",
-        "task": "Owner request: a gear on #/positions with a \"Group by strategy\" setting, remembered for each user. Each strategy gets its own section with its name, paper or live status, total value, day change and P&L, and positions opened without a strategy go under \"Unassigned\". The strategy totals add up to the combined total. Positions can be assigned or moved from the position's detail view, and each move is written to the audit log. The sections stack and collapse on phones. Done with tests for grouping, totals, moves and Unassigned."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -312,6 +302,15 @@
       }
     ],
     "done": [
+      {
+        "id": "POS-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 20:05",
+        "task": "Owner request: a gear on #/positions with a \"Group by strategy\" setting, remembered for each user. Each strategy gets its own section with its name, paper or live status, total value, day change and P&L, and positions opened without a strategy go under \"Unassigned\". The strategy totals add up to the combined total. Positions can be assigned or moved from the position's detail view, and each move is written to the audit log. The sections stack and collapse on phones. Done with tests for grouping, totals, moves and Unassigned. Done: public/pages/posgroup.js, src/trading/posstrategy.js, test/posgroup.test.js."
+      },
       {
         "id": "HOME-02C",
         "state": "done",
@@ -1218,6 +1217,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 20:05",
+      "assistant": "Claude",
+      "task": "POS-03",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "",
+      "checks": "npm test, clean-check, test/posgroup.test.js; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the move, the collapse and switching back all work).",
+      "security": "",
+      "blockers": "none.",
+      "next_action": "PERF-03: measure first load and the longest task on every route, then split or break up what is over budget."
+    },
+    {
       "at": "2026-12-10 19:20",
       "assistant": "Claude",
       "task": "HOME-02C",
@@ -1315,17 +1326,6 @@
       "checks": "npm test, clean-check, e2e onboarding block in Chromium",
       "blockers": "none",
       "next_action": "HOME-02 is Codex's (ready on ai/task-home-02); Claude next: FUND-02 multiples fair-value range"
-    },
-    {
-      "at": "2026-12-09 21:05 UTC",
-      "assistant": "Codex",
-      "task": "HOME-02",
-      "state": "ready",
-      "last_sha": "863deb8",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take HOME-02 from ai/task-home-02"
     }
   ]
 }
