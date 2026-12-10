@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FUND-02",
-      "state": "active",
-      "updated": "2026-12-10 14:17",
-      "lastSha": null,
-      "next": "Working on FUND-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-10 14:20",
+      "lastSha": "6a6e24e",
+      "next": "Claude rows are done; next highest-value ready rows are Codex's (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) and Grok's research (INVEST-01, DEVICE-01, RES-05, BRK-01, HOME-02F)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FUND-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-10 14:17",
-        "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -303,6 +293,15 @@
       }
     ],
     "done": [
+      {
+        "id": "FUND-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 14:20",
+        "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
+      },
       {
         "id": "HOME-02B",
         "state": "done",
@@ -1146,6 +1145,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 14:20 UTC",
+      "assistant": "Claude",
+      "task": "FUND-02",
+      "state": "done",
+      "last_sha": "6a6e24e",
+      "changed": "public/valuation-models.js multiplesRange; stock.js models.multiples; stock page; tests",
+      "checks": "npm test, clean-check, Chromium 1280 (Pro) and 390 (free lock)",
+      "blockers": "none",
+      "next_action": "Claude rows are done; next highest-value ready rows are Codex's (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) and Grok's research (INVEST-01, DEVICE-01, RES-05, BRK-01, HOME-02F)"
+    },
+    {
       "at": "2026-12-10 14:08 UTC",
       "assistant": "Claude",
       "task": "HOME-02",
@@ -1243,17 +1253,6 @@
       "checks": "npm test pass, clean check, page check 1280/390",
       "blockers": "none",
       "next_action": "O-08: open-interest and gamma levels on the chart"
-    },
-    {
-      "at": "2026-12-09 17:11 UTC",
-      "assistant": "Claude",
-      "task": "AL-07",
-      "state": "done",
-      "last_sha": "f84cc99",
-      "changed": "src/market/event-alerts.js filingAlerts, test/filing-alerts.test.js, app.js alerts text",
-      "checks": "npm test pass, clean check",
-      "blockers": "none",
-      "next_action": "S-16: sector rotation on the regime page"
     }
   ]
 }
