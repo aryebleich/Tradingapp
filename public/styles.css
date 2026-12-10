@@ -117,8 +117,8 @@ header { flex-wrap: nowrap; }
 
 /* ---------- Trade page layout: chart, ticket, orders, news ---------- */
 .tradegrid { grid-template-areas: "chart ticket" "orders ticket" "news ticket"; grid-template-rows: auto auto 1fr; }
-.tradegrid > #chartCard { grid-area: chart; } .tradegrid > #ticket { grid-area: ticket; position: sticky; top: 72px; } .tradegrid > #ordersCard { grid-area: orders; } .tradegrid > #newsCard { grid-area: news; } .tradegrid > #ladderCard { grid-column: 1; } /* never under the sticky ticket's column */
-@media (max-width: 1100px) { .tradegrid { grid-template-areas: "chart" "ticket" "orders" "news"; grid-template-rows: auto; } .tradegrid > #ticket { position: static; } .tradegrid > #ladderCard { grid-column: auto; } }
+.tradegrid > #chartCard { grid-area: chart; } .tradegrid > #ticket { grid-area: ticket; position: sticky; top: 72px; } .tradegrid > #ordersCard { grid-area: orders; } .tradegrid > #newsCard { grid-area: news; } .tradegrid > #ladderCard, .tradegrid > #tapeCard { grid-column: 1; } /* never under the sticky ticket's column */
+@media (max-width: 1100px) { .tradegrid { grid-template-areas: "chart" "ticket" "orders" "news"; grid-template-rows: auto; } .tradegrid > #ticket { position: static; } .tradegrid > #ladderCard, .tradegrid > #tapeCard { grid-column: auto; } }
 .cols > .card { margin-bottom: 0; }
 .cols { margin-bottom: 16px; }
 

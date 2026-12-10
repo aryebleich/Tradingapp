@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · TAPE-01 time and sales (taken over from Codex)
+
+- On the Trade page, under the price ladder: the latest trades of the symbol, newest first, with time (New York), price, size and exchange. Each print is coloured by the tick test; for crypto, Alpaca's taker side is used when it is given.
+- Size filters: All, 100+, 1K+ and 10K+ for stocks; All, 0.1+, 1+ and 10+ for crypto. The choice is remembered on the device. Big prints are shown in bold.
+- A summary of the prints shown: volume, VWAP, and the share traded on upticks against downticks.
+- The card pauses while the pointer or the focus is on it, and refreshes every 3 s only while the page is visible. On the free IEX feed it says it shows that exchange's trades only.
+- The card sits in the left column, like the ladder, so the sticky order ticket never covers it.
+- Code: src/alpaca/data.js tape(); GET /api/alpaca/data/tape (rate-limited with the other data routes); public/pages/tape.js; test/mock-alpaca.js trades; test/tape.test.js; registry T-08.
+
 ## 2026-12-10 · Claude · POS-02 Add cash evenly and Trim all positions
 
 - Positions (one Alpaca account): a toolbar of grouped buttons, Add cash evenly · Trim all · Equalize positions, with Close all positions on its own. One panel open at a time, and its button shows as pressed.

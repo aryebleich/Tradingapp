@@ -8,6 +8,7 @@ import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
+import * as TP from './tape.js';
 import { hintHtml as hotkeyHint } from './hotkeys.js';
 import { tradingSession } from '../market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule, closeLater, scheduledFor, scheduledCells, wireScheduled, SCHEDULED_NOTE } from './when.js';
@@ -424,6 +425,7 @@ async function trade(view, q) {
       ${OD.toolsCard(symbol)}
       ${kind === 'option' ? '' : '<div class="card news" id="newsCard"><h2>News</h2><div id="news"><p class="mu">Loading…</p></div></div>'}
       ${kind === 'option' ? '' : LD.ladderCard(symbol)}
+      ${kind === 'option' ? '' : TP.tapeCard(symbol)}
   </div>
   <div class="actionbar" id="tradeBar" hidden><button type="button" id="toTicket">Trade ${H.esc(symbol)} ↓</button></div>`;
 
@@ -553,6 +555,8 @@ async function trade(view, q) {
   renderTicket(H.$('#ticket', view), symbol, kind, acct, () => last, q, () => setTimeout(() => loadOrders(true), 800));
   FX.wireTicket(H.$('#ticket', view), FX.orderReady); // glows while in use and when the order is ready
   if (kind !== 'option') LD.wireLadder(H.$('#ladderCard', view), { api: H.api, symbol, account: H.state?.account || 'alpaca', crypto: kind === 'crypto', ticket: () => H.$('#ticket', view), onLeave: H.onLeave });
+  // Time and sales (TAPE-01): stops by itself when the page changes (the card leaves the page).
+  if (kind !== 'option') TP.wireTape(H.$('#tapeCard', view), { api: H.api, symbol, crypto: kind === 'crypto' });
   FX.wireTape(H.$('.fx-tape', view), { api: H.api, symbols: [...FX.TAPE, symbol].filter(x => !isOption(x)), live: (syms, on, st) => live(syms, on, st) });
   // Phones: a "Trade" button stays on screen until the order form itself is visible.
   const bar = H.$('#tradeBar', view), tk = H.$('#ticket', view);

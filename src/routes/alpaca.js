@@ -339,6 +339,12 @@ router.get('/data/orderbook', async (req, res) => {
   const book = await D.orderbook(sym).catch(() => null);
   res.json(book ? { depth: true, ...book } : { symbol: sym, depth: false, bids: [], asks: [] });
 });
+// Time and sales (TAPE-01, public/pages/tape.js): the latest trades, newest first. No data right now: an empty tape.
+router.get('/data/tape', async (req, res) => {
+  dataLimit(req);
+  const sym = symParam(req.query.symbol);
+  res.json(await D.tape(sym, { limit: req.query.limit }).catch(e => ({ symbol: sym, trades: [], error: e.status === 503 ? e.message : 'The trades could not be loaded right now.' })));
+});
 router.get('/data/fixed-income', async (req, res) => { dataLimit(req); res.json(await D.fixedIncome(req.query.isins)); });
 router.get('/data/crypto-venues', async (req, res) => { dataLimit(req); res.json(await D.cryptoQuotes(req.query.symbols)); });
 router.get('/data/latest', async (req, res) => { dataLimit(req); res.json(await D.latest(req.query.symbols)); });

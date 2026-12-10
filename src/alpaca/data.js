@@ -139,6 +139,21 @@ export async function news({ symbols, limit = 20, start, end } = {}) {
   return start || end ? load() : shared(`alpaca:news:${q.symbols || ''}:${q.limit}`, SHARED_TTL, SHARED_STALE, load);
 }
 
+// Time and sales (TAPE-01): the latest trades of one symbol, newest first, from the last four days (so a
+// weekend or a holiday still shows the last session). Stocks come from the configured feed (IEX on the free
+// plan: only that exchange's trades, which the page says); crypto from Alpaca's US crypto venues.
+export async function tape(symbol, { limit = 100 } = {}) {
+  const sym = String(symbol).toUpperCase(), n = Math.max(1, Math.min(500, +limit || 100));
+  const start = new Date(Date.now() - 4 * 86400e3).toISOString();
+  if (isCrypto(sym)) {
+    const d = await get('/v1beta3/crypto/us/trades', { symbols: sym, limit: n, sort: 'desc', start });
+    return { symbol: sym, feed: 'crypto', trades: (d.trades?.[sym] || []).map(t => ({ t: t.t, price: +t.p, size: +t.s, side: t.tks === 'B' ? 'buy' : t.tks === 'S' ? 'sell' : null })) };
+  }
+  const f = feed();
+  const d = await get(`/v2/stocks/${encodeURIComponent(sym)}/trades`, { limit: n, sort: 'desc', start, feed: f });
+  return { symbol: sym, feed: f, trades: (d.trades || []).map(t => ({ t: t.t, price: +t.p, size: +t.s, x: t.x || null, c: t.c || [] })) };
+}
+
 // Level II for crypto: the latest order book (bids and asks with sizes). US stock depth is not part
 // of Alpaca's data, so stocks show the best bid and ask only.
 export async function orderbook(symbol) {

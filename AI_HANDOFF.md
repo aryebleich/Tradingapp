@@ -42,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 17:54 | POS-02 | Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) | — |
+| Claude | — | idle | 2026-12-10 18:02 | TAPE-01 | Next ready rows by priority: OPT-01 (IV rank), HOME-02C, APP-01, PERF-02 | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -58,7 +58,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | APP-01 | ready | 13 | Codex | — | — | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
 | PERF-02 | ready | 13 | Codex | — | — | Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md. |
 | OPT-01 | ready | 30 | Codex | — | — | Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md. |
-| TAPE-01 | ready | 31 | Codex | — | — | Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02C | ready | P2 | Codex | — | — | Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -80,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| TAPE-01 | done | 31 | Codex | Claude | 2026-12-10 18:02 | Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md. |
 | POS-02 | done | P1 | Claude | Claude | 2026-12-10 17:54 | Owner request: on Positions, next to Equalize, "Add cash evenly" (cash split evenly across holdings, a percentage or a dollar amount) and "Trim all" (sell a percentage or a dollar amount of every holding evenly), trades under $1.00 skipped, and a more professional toolbar. Done when both place orders after a preview and the password, with tests. |
 | FUND-02 | done | P2 | Claude | Claude | 2026-12-10 14:20 | Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests. |
 | HOME-02B | done | P2 | Claude | Claude | 2026-12-10 14:40 | Split from HOME-02. AI hedge-fund style strategies (long/short factor, market-neutral pairs, risk parity) run on paper with live results since start, each with its rules, drawdown and a no-promise note. Done when three strategies run on paper with a results table and tests. Already built: src/ai/aifunds.js (#/aifunds), market-neutral momentum, hedged leaders, all-weather trend and multi-strategy on paper with results. |
@@ -202,6 +202,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-10 18:02 UTC · Claude · TAPE-01 · done
+- **Last SHA:** (this push)
+- **Changed:** taken over from Codex (idle). public/pages/tape.js (Time & sales card under the ladder, left column so the sticky ticket never covers it); src/alpaca/data.js tape; GET /api/alpaca/data/tape; mock trades; theme.css; Yiddish; test/tape.test.js; registry T-08
+- **Checks:** npm test, clean-check, Chromium 1280 and 390 (AAPL and BTC/USD, size filters)
+- **Blockers:** none
+- **Next action:** OPT-01: IV rank and percentile from stored IV history
 
 ### 2026-12-10 17:54 UTC · Claude · POS-02 · done
 - **Last SHA:** (this push)

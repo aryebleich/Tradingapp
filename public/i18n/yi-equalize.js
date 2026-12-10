@@ -1,5 +1,10 @@
 // Yiddish for Equalize positions: choosing which holdings to include.
 export const strings = {
+  // Time and sales (TAPE-01).
+  'Time & sales': 'צייט און פארקויפן', 'Smallest size shown': 'קלענסטע גרייס געוויזן', 'Volume': 'וואליום', 'VWAP': 'VWAP', 'Price': 'פרייז', 'Size': 'גרייס', 'Exch.': 'בערזע',
+  'New York time.': 'ניו יארקער צייט.', 'IEX exchange trades only (free data feed). New York time.': 'נאר IEX בערזע טרעידס (פרייע דאטא). ניו יארקער צייט.',
+  'Paused while you look. New York time.': 'אפגעשטעלט בשעת איר קוקט. ניו יארקער צייט.', 'Paused while you look. IEX exchange trades only (free data feed). New York time.': 'אפגעשטעלט בשעת איר קוקט. נאר IEX בערזע טרעידס (פרייע דאטא). ניו יארקער צייט.',
+  'No trades in the last few days from this feed.': 'קיין טרעידס אין די לעצטע פאר טעג פון דעם פיד.', 'The trades could not be loaded right now.': 'די טרעידס האבן זיך יעצט נישט געלאזט לאדן.', 'All': 'אלע',
   // Add cash evenly / Trim all positions (POS-02).
   'Add cash evenly': 'לייגט צו געלט גלייך', 'Trim all': 'פארקלענערט אלע', 'Trim all positions': 'פארקלענערט אלע פאזיציעס',
   'Split your cash evenly across the holdings you pick. Margin is never used.': 'צעטיילט אייער געלט גלייך צווישן די האלדינגס וואס איר קלייבט. מארדזשין ווערט קיינמאל נישט גענוצט.',
@@ -22,6 +27,8 @@ export const strings = {
   'To buy': 'צו קויפן', 'To sell': 'צו פארקויפן', 'Holding': 'האלדינג', 'Change': 'ענדערונג', 'Not held in this account': 'נישט געהאלטן אין דעם קאנטע',
 };
 export const patterns = [
+  [/^On upticks (\d+)% · downticks (\d+)%$/, m => `אויף אפטיקס ${m[1]}% · דאונטיקס ${m[2]}%`],
+  [/^No prints of (.+) or more in the latest (\d+) trades\.$/, m => `קיין טרעידס פון ${m[1]} אדער מער אין די לעצטע ${m[2]} טרעידס.`],
   [/^Review (\d+) (buy|sell)s?$/, m => `איבערקוקן ${m[1]} ${m[2] === 'buy' ? 'קויפן' : 'פארקויפן'}`],
   [/^(Buy|Sell) in (\d+) holdings?\?$/, m => `${m[1] === 'Buy' ? 'קויפן' : 'פארקויפן'} אין ${m[2]} האלדינגס?`],
   [/^Place (\d+) orders?$/, m => `שטעלט אריין ${m[1]} ארדערס`],

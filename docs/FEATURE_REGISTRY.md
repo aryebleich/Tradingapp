@@ -16,7 +16,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 11 | 7 | 2 |
+| 1. Professional trading terminal | 12 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **157** | **102** | **43** |
+| **All** | **158** | **102** | **42** |
 
 ### The 20 biggest gaps
 
@@ -58,11 +58,11 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 13 | SEC-06 | DDoS protection | partial | 4/2 |
 | 14 | SEC-08 | Disaster recovery | partial | 4/2 |
 | 15 | SEC-11 | Market data validation | partial | 4/2 |
-| 16 | T-08 | Time and sales | missing | 3/2 |
-| 17 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 18 | D-07 | API usage dashboards | missing | 3/2 |
-| 19 | T-04 | Custom drawing tools | partial | 3/2 |
-| 20 | T-10 | One-click trading | partial | 3/2 |
+| 16 | SO-12 | Paper trading competitions | missing | 3/2 |
+| 17 | D-07 | API usage dashboards | missing | 3/2 |
+| 18 | T-04 | Custom drawing tools | partial | 3/2 |
+| 19 | T-10 | One-click trading | partial | 3/2 |
+| 20 | T-13 | Extended-hours trading | partial | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -76,7 +76,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-05 | Multiple synchronized charts | done | public/chart.js and public/chartsync.js (1/2/4-chart layouts; linked symbol, timeframe or one per pane, and crosshair; the symbol link reaches pop-out windows; CHART-01) | — | Terminal | Pro | — | 4/2 |
 | T-06 | Level II market data | partial | public/chart.js order-book ladder (depth for crypto, top of book for stocks) | Level II for stocks needs an exchange depth license | Terminal | Elite | licensed | 3/4 |
 | T-07 | Market depth visualization | partial | public/chart.js ladder | A depth chart; stock depth needs the Level II license | Terminal | Elite | licensed | 3/3 |
-| T-08 | Time and sales | missing | — | The tape from the trade stream (src/market/streams.js), with size filters | Terminal | Pro | member | 3/2 |
+| T-08 | Time and sales | done | public/pages/tape.js (TAPE-01: on the Trade page under the price ladder; the latest trades newest first with time, price, size and exchange, the tick test colours each print, size filters All/100+/1K+/10K+ for stocks and All/0.1+/1+/10+ for crypto, a summary of volume, VWAP and uptick share, pauses while looked at, refreshes only while visible; the free IEX feed is named), src/alpaca/data.js tape, GET /api/alpaca/data/tape | — | Terminal | Pro | member | 4/2 |
 | T-09 | Advanced order types | done | src/trading/paperorders.js, src/alpaca/trading.js, public/pages/orderdesk.js, #/trade (Max and 25/50/75% of buying power in the dollar box, costs and price source in the review, the Trade tools card) | — | Terminal | Free | — | 5/3 |
 | T-10 | One-click trading | partial | public/chart.js click-to-trade | An opt-in one-click mode for paper first, step-up before live (never the default) | Terminal | Pro | — | 3/2 |
 | T-11 | Options chains | done | src/trading/optionsdesk.js, public/pages/optionsdesk.js, #/options | — | Terminal | Free | member | 5/3 |
@@ -700,7 +700,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | tools.js | AT-09 |
 | tradetools.js | J-05 |
 | posactions.js | T-20 |
-| trading.js | T-09, T-18, T-20 |
+| tape.js | T-08 |
+| trading.js | T-08, T-09, T-18, T-20 |
 | trust-admin.js | SEC-10 |
 | voice-admin.js | A-16 |
 | wealth.js | P-15 |

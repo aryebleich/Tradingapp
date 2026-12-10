@@ -94,6 +94,10 @@ export function startMock() {
     const hq = path.match(/^\/v2\/stocks\/([A-Z.]+)\/quotes$/);
     if (hq) { const t0 = Date.parse(query.start || '2026-11-24T15:00:00Z'); return { quotes: Array.from({ length: 400 }, (_, i) => ({ t: new Date(t0 + i * 1000).toISOString(), bp: 100 + Math.round(Math.sin(i / 9) * 4) / 100, ap: 100.02 + Math.round(Math.sin(i / 9) * 4) / 100, bs: 1 + (i * 7) % 9, as: 1 + (i * 5) % 8 })), next_page_token: null }; }
     if (/\/(stocks\/quotes|crypto\/us\/latest\/quotes|stocks\/quotes\/latest)/.test(path)) return { quotes: Object.fromEntries(syms.map(s => [s, { bp: 99.5, ap: 100.5, t: new Date().toISOString() }])) };
+    // Time and sales: one symbol's trades, newest first (prices step up and down; sizes from 1 to 12,000).
+    const ht = path.match(/^\/v2\/stocks\/([A-Z.]+)\/trades$/);
+    if (ht) { const n = Math.min(+query.limit || 100, 200), t0 = Date.now(); return { trades: Array.from({ length: n }, (_, i) => ({ t: new Date(t0 - i * 1500).toISOString(), p: +(100 + Math.round(Math.sin(i / 3) * 5) / 100).toFixed(2), s: [100, 5, 1200, 300, 12000, 1, 50][i % 7], x: 'V', c: ['@'] })) }; }
+    if (path === '/v1beta3/crypto/us/trades') return { trades: Object.fromEntries(syms.map(s => [s, Array.from({ length: Math.min(+query.limit || 100, 200) }, (_, i) => ({ t: new Date(Date.now() - i * 900).toISOString(), p: 60000 + (i % 5) * 3, s: [0.01, 0.5, 2, 0.002][i % 4], tks: i % 2 ? 'B' : 'S' }))])) };
     if (/trades/.test(path)) return { trades: Object.fromEntries(syms.map(s => [s, { p: 100, s: 5, t: new Date().toISOString() }])) };
     if (path === '/v2/stocks/snapshots') return Object.fromEntries(syms.map(s => [s, { latestTrade: { p: 110 }, latestQuote: { bp: 109.9, ap: 110.1 }, dailyBar: bar(0, 108), prevDailyBar: { c: 100 } }]));
     if (path === '/v1beta3/crypto/us/snapshots') return { snapshots: Object.fromEntries(syms.map(s => [s, { latestTrade: { p: 60000 }, prevDailyBar: { c: 50000 }, dailyBar: bar(0, 59000) }])) };

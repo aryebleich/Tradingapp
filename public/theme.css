@@ -1890,3 +1890,21 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
   .spr-foot > .row { width: 100%; }
   .spr-foot > .row button { flex: 1; }
 }
+
+/* Time and sales (TAPE-01). */
+.tape-card .tp-sizes .chip { min-height: 30px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--bd); background: var(--card); color: var(--tx); box-shadow: none; font-variant-numeric: tabular-nums; }
+.tape-card .tp-sizes .chip.on { background: var(--acs); border-color: var(--ac); color: var(--ac-ink); }
+.tape-card .tp-sum { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--mu); margin-bottom: 6px; }
+.tape-card .tp-sum b { color: var(--tx); font-variant-numeric: tabular-nums; }
+.tape-card .tp-body { max-height: 360px; overflow-y: auto; }
+.tp-t { width: 100%; font-variant-numeric: tabular-nums; font-size: 13px; }
+.tp-t th { position: sticky; top: 0; background: var(--card); }
+.tp-t th.num, .tp-t td.num { text-align: right; }
+.tp-t td { padding-block: 3px; }
+.tp-t tr.tp-up td.num { color: var(--gr-ink); }
+.tp-t tr.tp-down td.num { color: var(--rd-ink); }
+.tp-t tr.tp-big td { font-weight: 700; }
+.tp-t tr.tp-new td { animation: tp-flash 1.2s ease-out; }
+.tape-card.tp-held { outline: 1px dashed var(--bd); }
+@keyframes tp-flash { from { background: var(--acs); } to { background: transparent; } }
+@media (prefers-reduced-motion: reduce) { .tp-t tr.tp-new td { animation: none; } }
