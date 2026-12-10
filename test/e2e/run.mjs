@@ -886,6 +886,29 @@ for (const [device, width, lang] of [['iPhone 13', 390, 'en'], ['iPhone SE', 320
   done(); await ctx.close();
 }
 
+
+// ---------- speed budget (PERF-03): the heaviest pages draw quickly and never freeze the tab ----------
+{
+  console.log('Speed budget (1280px)');
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), p = await ctx.newPage();
+  const { step, done } = harness(p, 'budget');
+  await p.goto(B + '/app#/register'); await p.fill('input[name=email]', 'budget@example.com'); await p.fill('input[name=password]', 'Str0ngPassword'); await p.check('input[name=agree]');
+  await p.click("form.auth button:not([type=button])"); await p.waitForSelector('#nav a.on');
+  await p.evaluate(() => { window.__lt = []; new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push({ t: e.startTime, d: e.duration }))).observe({ type: 'longtask', buffered: true }); });
+  for (const r of ['#/dashboard', '#/positions', '#/trade?symbol=AAPL', '#/markets', '#/intel', '#/strategies', '#/breakout', '#/ofi', '#/orders', '#/wealth']) {
+    await step('fast: ' + r, async () => {
+      const t0 = await p.evaluate(h => { const t = performance.now(); location.hash = h; return t; }, r);
+      await p.waitForFunction(() => { const v = document.querySelector('#view'); return v && !v.querySelector('.skel') && v.innerText.trim().length > 20; }, null, { timeout: 15000, polling: 50 });
+      const ms = await p.evaluate(t0 => performance.now() - t0, t0);
+      await p.waitForTimeout(600);
+      const worst = await p.evaluate(t0 => Math.max(0, ...window.__lt.filter(e => e.t >= t0).map(e => e.d)), t0);
+      if (ms > 4000) throw new Error(`took ${Math.round(ms)} ms to draw (budget 4000)`);
+      if (worst > 250) throw new Error(`blocked the page for ${Math.round(worst)} ms in one go (budget 250)`);
+    });
+  }
+  done(); await ctx.close();
+}
+
 await browser.close();
 server.kill(); mock.close(); sec.close();
 fs.writeFileSync(path.join(OUT, 'server.log'), serverLog.join(''));

@@ -30,7 +30,9 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 // Links built from outside data (news, filings, feeds) may only open http(s) addresses.
 const safeUrl = u => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '#');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const money = x => (x < 0 ? '-$' : '$') + Math.abs(+x || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+// Formatters are built once: toLocaleString with options builds a new one on every call (PERF-03).
+const MONEY_FMT = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = x => (x < 0 ? '-$' : '$') + MONEY_FMT.format(Math.abs(+x || 0));
 const pct = (x, d = 1) => (isFinite(x) ? (x > 0 ? '+' : '') + (+x).toFixed(d) + '%' : '-');
 const num = (x, d = 2) => (isFinite(x) ? (+x).toFixed(d) : '-');
 const cls = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
@@ -463,7 +465,8 @@ if ($('#themeBtn')) $('#themeBtn').onclick = () => { setTheme(THEMES[(THEMES.ind
 // the free trial only to members who have not used it. Members who already pay change plan in the
 // billing portal (never a second checkout). Nothing that costs money is pre-selected.
 // A price in its own currency (prices come from Admin → Prices).
-const money0 = (n, currency) => new Intl.NumberFormat('en-US', { style: 'currency', currency: currency || 'USD' }).format(n);
+const CUR_FMT = new Map();
+const money0 = (n, currency) => { const c = currency || 'USD'; let f = CUR_FMT.get(c); if (!f) CUR_FMT.set(c, f = new Intl.NumberFormat('en-US', { style: 'currency', currency: c })); return f.format(n); };
 const PLAN_ORDER = ['free', 'pro', 'elite', 'ultimate'];
 const subscribed = () => !!ME && ME.plan !== 'free' && ['active', 'trialing', 'past_due'].includes(ME.planStatus);
 async function showUpgrade(feature) {
@@ -844,7 +847,7 @@ async function render(opts) {
     const START = await import('./pages/start.js').then(m => m.startDone()).catch(() => true);
     // The menu is built again only when something in it changes (page, plan, add-ons, trading mode):
     // a background refresh of the page never rebuilds it, so a tap on the menu is never lost.
-    const navKey = JSON.stringify([route, ME.role, ME.plan, ME.planStatus, ME.previewPlan, ME.previewAdviser, ME.addons, ME.email, ME.trialUsed, START, state.account, TOOL_KEYS.some(k => EXTRAS[k])]);
+    const navKey = JSON.stringify([route === 'start', ME.role, ME.plan, ME.planStatus, ME.previewPlan, ME.previewAdviser, ME.addons, ME.email, ME.trialUsed, START, state.account, TOOL_KEYS.some(k => EXTRAS[k])]);
     if (render.navKey !== navKey || !$('#nav').firstElementChild) {
     render.navKey = navKey;
     const link = ([k, t]) => k == null ? `<div class="navsub">${esc(t)}</div>` : `<a href="#/${k}" class="${k === entry ? 'on' : ''}">${icon(k)}${t}</a>`;
@@ -858,6 +861,10 @@ async function render(opts) {
     drawModeBtn();
     $('#navLogout').onclick = e => { e.preventDefault(); $('#logout').click(); };
     }
+    // Moving to another page only moves the highlight and opens its group: the menu is not rebuilt (PERF-03).
+    for (const a of $$('#nav a[href^="#/"]:not(.upsell)')) a.classList.toggle('on', a.getAttribute('href') === '#/' + entry);
+    const curBody = $('#nav a.on')?.closest('.grpbody');
+    if (curBody?.hidden) { curBody.hidden = false; curBody.previousElementSibling?.setAttribute('aria-expanded', 'true'); }
     updateBadge(); refreshTopPnl();
   }
   const show = () => { for (const c of [...$('#view').children]) if (c !== view) c.remove(); view.style.cssText = ''; scrollTo(0, keepY); };

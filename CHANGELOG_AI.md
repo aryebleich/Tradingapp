@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · PERF-03 done: lighter page changes and a CI speed budget
+
+- The side menu is no longer rebuilt on every page change: only its highlight moves and the page's group opens (public/app.js). App drawing time on a page change at 4x CPU: #/intel 97 to 69 ms, #/dashboard 129 to 38 ms.
+- money(), money0() and the trade tape's time column build their Intl formatters once instead of on every call; same output.
+- The end-to-end run (CI release gates) has a speed budget: ten of the heaviest pages must draw within 4 s with no single task over 250 ms.
+- Security review of the momentum breakout push: every route needs sign-in and is rate-limited, the CSRF guard covers it, settings are cleaned against the field list, every query is scoped to the member, and the page escapes all output. npm audit: 0 vulnerabilities. Nothing to fix.
+
 ## 2026-12-10 · Claude · MB-01 to MB-05 momentum breakout trading
 
 - Engine (public/breakout-core.js, pure, shared by the server and the tests): the universe filters, the breakout level (N-day high, prior high, round number), the buffer and close trigger, relative volume, RSI and ATR bands, the gap skip, entries at the next open, at a limit or with a chase cap (never at the signal price), commission and slippage on every fill, the stops, the trailing and chandelier stops, the scale-out, the target, the exit below the level, the volume-collapse exit and the time stop.

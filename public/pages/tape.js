@@ -32,7 +32,9 @@ export function tapeRows(trades, { minSize = 0 } = {}) {
 const num = (n, d) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 const priceDp = p => (p >= 1 ? 2 : 4);
 const sizeFmt = n => (Number.isInteger(n) ? n.toLocaleString('en-US') : num(n, n < 1 ? 4 : 2));
-const timeFmt = t => { const d = new Date(t); return isNaN(d) ? '' : d.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York' }); };
+// One formatter for every row: toLocaleTimeString with options builds a new one each call (PERF-03).
+const NY_TIME = new Intl.DateTimeFormat('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'America/New_York' });
+const timeFmt = t => { const d = new Date(t); return isNaN(d) ? '' : NY_TIME.format(d); };
 
 export function tapeCard(symbol) {
   return `<div class="card tape-card" id="tapeCard"><div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">

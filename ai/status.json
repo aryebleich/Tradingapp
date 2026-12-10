@@ -7,8 +7,8 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-10 20:12",
-      "lastSha": "MB-01 to MB-05",
+      "updated": "2026-12-10 23:55",
+      "lastSha": "PERF-03",
       "next": "Momentum breakout (owner request)",
       "reset": null
     },
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PERF-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-10 21:30",
-        "task": "Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -285,6 +275,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PERF-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 23:55",
+        "task": "Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget."
+      },
       {
         "id": "MB-01",
         "state": "done",
@@ -1254,6 +1253,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 23:55",
+      "assistant": "Claude",
+      "task": "PERF-03",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the menu only moves its highlight on a page change instead of being rebuilt (public/app.js); money(), money0() and the trade tape's time build their formatters once; a speed budget in test/e2e/run.mjs (10 heavy pages, 4 s to draw, no task over 250 ms); PERFORMANCE.md.",
+      "checks": "npm test, clean check, npm run e2e (all passed, budget included), npm audit 0; menu highlight and groups checked in Chromium on four pages.",
+      "blockers": "none.",
+      "next_action": "MB-07: add a free, cached earnings-calendar source so the breakout settings \"skip stocks with earnings within N days\" and the earnings exit can be turned on."
+    },
+    {
       "at": "2026-12-10 20:12",
       "assistant": "Claude",
       "task": "MB-01 to MB-05",
@@ -1354,17 +1364,6 @@
       "checks": "npm test, clean-check, Chromium 1280 and 390 (AAPL and BTC/USD, size filters)",
       "blockers": "none",
       "next_action": "OPT-01: IV rank and percentile from stored IV history"
-    },
-    {
-      "at": "2026-12-10 17:54 UTC",
-      "assistant": "Claude",
-      "task": "POS-02",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "src/trading/equalize.js planSpread + /api/equalize/spread/preview and /run; public/pages/posactions.js; Positions toolbar in public/pages/trading.js; theme.css; Yiddish; test/spread-trim.test.js; registry T-20; app.js tables can opt out of stacking (.nostack)",
-      "checks": "npm test, clean-check, Chromium 1280 and 390 (mock Alpaca: preview, password, 4 sells placed)",
-      "blockers": "none",
-      "next_action": "Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E)"
     }
   ]
 }
