@@ -6,7 +6,7 @@
 // · sector and region diversification · twice-yearly rebalance reminders.
 import express from 'express';
 import { all, run, now, audit } from '../core/db.js';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { getBars, accountSummary, placeOrder, ACCOUNT_IDS } from '../trading/brokers.js';
 import { isPaid } from '../trading/fees.js';
 import { getSetting, setSetting } from '../core/settings.js';
@@ -232,6 +232,8 @@ wealthRouter.get('/daffy', async (req, res) => {
   res.json({ ...d, portfolio: acct ? { equity: acct.equity ?? acct.portfolio_value ?? null, account: acctOf(req) } : null });
 });
 wealthRouter.post('/daffy', async (req, res) => {
+  // At most 10 tries an hour per member, so the form can't be used to test keys one after another.
+  if (!rateLimit('daffy-connect:' + req.user.id, 10, 3600e3)) return res.status(429).json({ error: 'Too many tries. Wait an hour and try again.' });
   const D = await import('./daffy.js');
   try { const d = await D.connectMember(req.user.id, req.body?.key, daffyDeps()); await audit(req.user.id, 'daffy_member_connected', { last4: d.last4 }, req.ip); res.json(d); }
   catch (e) { res.status(e.status || 500).json({ error: e.status ? e.message : 'Could not connect Daffy right now.' }); }

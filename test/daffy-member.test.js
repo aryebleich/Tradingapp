@@ -51,7 +51,7 @@ test('two members never see each other\'s fund (the cache is per key); disconnec
 test('the routes and the page: read only, audited, the key field is a password field', () => {
   const w = fs.readFileSync(new URL('../src/wealth/wealth.js', import.meta.url), 'utf8'), p = fs.readFileSync(new URL('../public/pages/wealth.js', import.meta.url), 'utf8');
   for (const m of ['get', 'post', 'delete']) assert.match(w, new RegExp(`wealthRouter\\.${m}\\('/daffy'`));
-  assert.match(w, /daffy_member_connected/); assert.match(w, /daffy_member_disconnected/);
+  assert.match(w, /daffy_member_connected/); assert.match(w, /rateLimit\('daffy-connect:' \+ req\.user\.id, 10, 3600e3\)/); assert.match(w, /daffy_member_disconnected/);
   assert.doesNotMatch(w.slice(w.indexOf("'/daffy'"), w.indexOf("wealthRouter.get('/funds'")), /donate/, 'no giving with a member key');
   assert.match(p, /\['giving', 'Giving fund'\]/); assert.match(p, /name="key" type="password"/);
 });

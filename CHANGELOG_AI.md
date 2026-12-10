@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · security pass on this session's changes
+
+- POST /api/wealth/daffy is rate-limited (10 tries an hour per member), so it can't be used to test Daffy keys one after another.
+- docs/SECURITY_REQUIREMENTS.md: rules for members' Daffy keys, the overnight order guard and the Senate reader; the legal-gate line updated for the removed sign-off step.
+- npm audit (production): 0 vulnerabilities. Every new route sits behind requireUser (stock, wealth, congress, optdesk) and checks its input (symbols, chamber, key shape).
+
 ## 2026-12-10 · Claude · ONB-01 language at sign-up and the setup assistant
 
 - The sign-up form has a Language picker that switches the page at once (the typed email is kept).
