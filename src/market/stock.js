@@ -508,7 +508,9 @@ export const stockRouter = (() => {
       news: async sym => ((await D.news({ symbols: [sym], limit: 3, start: new Date(Date.now() - 36 * 3600e3).toISOString() })) || []).map(n => ({ headline: n.headline, source: n.source, url: n.url })),
     })).catch(() => null) : null;
     const category = sectorOf(s);
-    res.json({ ...card, category: category === 'Other' ? null : category, today });
+    // HOME-02: the rates next to the company before a buy (the 10-year yield against its earnings yield).
+    const RT = await import('./rates.js'), rates = card.etf ? null : RT.rateCompare(card.pe, await RT.latestRates().catch(() => null));
+    res.json({ ...card, category: category === 'Other' ? null : category, today, rates });
   }));
   r.get('/:symbol/technicals', wrap(async (req, res) => {
     const s = String(req.params.symbol).toUpperCase(); if (!SYM.test(s)) throw bad('Check the symbol');

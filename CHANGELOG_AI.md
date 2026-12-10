@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · HOME-02 rates on the pre-buy card; HOME-02 split (taken over from Codex)
+
+- The first two parts of HOME-02 are live. The P/E view (valuation against the stock's own history and its sector) and the high-P/E-with-solid-earnings scanner ("Growth worth paying for") already existed. The card shown before a buy now adds the rates: the 10-year Treasury yield and the Fed funds rate (one FRED read, cached 12 hours), against the stock's earnings yield, in one plain sentence, with a link to Rates vs stocks.
+- src/market/rates.js latestRates and rateCompare; GET /api/stock/:symbol/card returns rates; public/app.js shows them; test/prebuy-rates.test.js.
+- The rest of HOME-02 is split into rows HOME-02B (AI hedge-fund style strategies on paper), 02C (passive vs active), 02D (AI news trading on paper), 02E (AI high-dividend paper strategy) and 02F (HFT research and a paper simulator). Paper futures and mutual funds beyond paper stay with INVEST-01 (needs-legal-review). AI diversification, supply and demand, fundamentals, technicals, the dividend scanner and the interest-rate view already exist.
+
 ## 2026-12-10 · Claude · security pass on this session's changes
 
 - POST /api/wealth/daffy is rate-limited (10 tries an hour per member), so it can't be used to test Daffy keys one after another.

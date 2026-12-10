@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-10 13:53",
-      "lastSha": "0017d3f",
-      "next": "HOME-02 is Codex's (ready on ai/task-home-02); Claude next: FUND-02 multiples fair-value range",
+      "task": "HOME-02",
+      "state": "active",
+      "updated": "2026-12-10 14:00",
+      "lastSha": null,
+      "next": "Working on HOME-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "HOME-02",
-        "state": "ready",
+        "state": "active",
         "priority": 7,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": "2026-12-09 21:05",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 14:00",
         "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "INVEST-01",
         "state": "ready",
@@ -124,6 +125,51 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
+      },
+      {
+        "id": "HOME-02B",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Split from HOME-02. AI hedge-fund style strategies (long/short factor, market-neutral pairs, risk parity) run on paper with live results since start, each with its rules, drawdown and a no-promise note. Done when three strategies run on paper with a results table and tests."
+      },
+      {
+        "id": "HOME-02C",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test."
+      },
+      {
+        "id": "HOME-02D",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Split from HOME-02. AI news trading on paper: each morning the AI names the stock it predicts will gain most from the news, buys a small paper position and closes it at the end of the day; every pick and result is kept, wins and losses. Done when a week of picks shows with results and tests, labelled paper only."
+      },
+      {
+        "id": "HOME-02E",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test."
+      },
+      {
+        "id": "HOME-02F",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       }
     ],
     "blocked": [

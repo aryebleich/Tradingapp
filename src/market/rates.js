@@ -49,6 +49,25 @@ async function fred(ids, years = 6) {
   for (let c = 1; c < head.length; c++) { const id = head[c].trim(), pts = []; for (const l of lines.slice(1)) { const p = l.split(','); if (p[c] && p[c] !== '.' && !isNaN(+p[c])) pts.push([p[0], +p[c]]); } if (pts.length) out[id] = pts; }
   return Object.keys(out).length ? out : null;
 }
+// The latest 10-year Treasury yield and Fed funds rate, for the card shown before a buy (HOME-02). One small FRED
+// read, cached 12 hours; null when FRED is not reachable.
+let latestCache = null;
+export async function latestRates(deps = {}) {
+  if (!deps.fred && latestCache && Date.now() - latestCache.at < 12 * 3600e3) return latestCache.v;
+  const f = await (deps.fred || fred)(['DGS10', 'DFF'], 1).catch(() => null);
+  const v = f ? { tenYear: f.DGS10?.at(-1)?.[1] ?? null, fed: f.DFF?.at(-1)?.[1] ?? null, asOf: f.DGS10?.at(-1)?.[0] || f.DFF?.at(-1)?.[0] || null } : null;
+  if (!deps.fred) latestCache = { at: Date.now(), v };
+  return v;
+}
+// The stock's earnings yield (1 / P/E) against the 10-year yield, in plain words.
+export function rateCompare(pe, r) {
+  if (!r || r.tenYear == null) return null;
+  const ey = pe > 0 ? r2(100 / pe) : null;
+  const text = ey == null ? 'No earnings to compare with the 10-year Treasury yield.'
+    : ey >= r.tenYear ? `Its earnings yield (${ey}%) is above the 10-year Treasury (${r.tenYear}%).`
+    : `Its earnings yield (${ey}%) is below the 10-year Treasury (${r.tenYear}%): the price counts on profits growing.`;
+  return { tenYear: r.tenYear, fed: r.fed, asOf: r.asOf, earningsYield: ey, text };
+}
 let cache = null;
 export async function ratesVsStocks(userId) {
   if (cache && Date.now() - cache.at < 12 * 3600e3) return cache.v;
