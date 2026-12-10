@@ -34,7 +34,8 @@ test('the stock page: valuation, statements, earnings, dividends; free sees two 
   // FUND-01: the models ride with the stock data; the DCF calculator is Pro, the health scores are for everyone.
   assert.ok(d.models && typeof d.models.dcf.enough === 'boolean' && typeof d.models.piotroski.enough === 'boolean' && typeof d.models.altman.enough === 'boolean', JSON.stringify(d.models));
   assert.match(d.models.dcfNote, /not a price target/); assert.match(d.models.healthNote, /not predict/);
-  assert.deepEqual(f.models.dcf, { enough: false, locked: true }); assert.deepEqual(f.models.piotroski, d.models.piotroski);
+  assert.deepEqual(f.models.dcf, { enough: false, locked: true }); assert.equal(f.models.multiples, null);
+  assert.ok(d.models.multiples && 'ownPE' in d.models.multiples && 'sectorPE' in d.models.multiples, 'FUND-02 inputs for Pro'); assert.deepEqual(f.models.piotroski, d.models.piotroski);
 });
 
 test('the card before a buy: the essentials, cached, and "don\'t show for this stock"', async () => {

@@ -389,7 +389,7 @@ export async function stockData(symbol, userId, { sector = true } = {}) {
     // FUND-01: DCF defaults from the filings, Piotroski F-score and Altman Z (public/valuation-models.js).
     const lastRow = st.rows.at(-1), retained = lastRow ? annualSeries(facts, ['RetainedEarningsAccumulatedDeficit']).find(x => x.year === lastRow.year)?.value ?? null : null;
     const mcap = price > 0 && lastRow?.shares > 0 ? price * lastRow.shares : null, sicN = +String(subs?.sic || '').slice(0, 2);
-    const models = { dcf: { ...dcfDefaults(st.rows), price }, piotroski: piotroski(st.rows), altman: altman(lastRow, { marketCap: mcap, retained, financial: sicN >= 60 && sicN <= 67 }), dcfNote: DCF_NOTE, healthNote: HEALTH_NOTE };
+    const models = { multiples: { eps: val.pe > 0 && price > 0 ? r2(price / val.pe) : null, ownPE: val.avg5, sectorPE: val.sectorPE, price }, dcf: { ...dcfDefaults(st.rows), price }, piotroski: piotroski(st.rows), altman: altman(lastRow, { marketCap: mcap, retained, financial: sicN >= 60 && sicN <= 67 }), dcfNote: DCF_NOTE, healthNote: HEALTH_NOTE };
     return { symbol, kind: 'stock', models, name: factsDoc.entityName || id.name, sector: subs?.sicDescription || null, sic: subs?.sic || null, exchange: subs?.exchanges?.[0] || null, price, statements: st, ratios: rt, valuation: val, earnings: earn, dividends: div, series: { full: !!series?.full, source: series?.source || null }, range52: range52(closes), at: Date.now() };
   });
 }
@@ -462,7 +462,7 @@ async function aiSummary(s) {
 // summary and the volume profile. The rest is the same for everyone (DECISIONS.md G-6).
 const trimFree = (s, paid) => {
   if (paid || s.kind !== 'stock') return { ...s, locked: false };
-  return { ...s, locked: true, models: s.models && { ...s.models, dcf: { enough: false, locked: true } }, statements: { ...s.statements, rows: s.statements.rows.slice(-2) }, valuation: { ...s.valuation, history: s.valuation.history.slice(-2) } };
+  return { ...s, locked: true, models: s.models && { ...s.models, dcf: { enough: false, locked: true }, multiples: null }, statements: { ...s.statements, rows: s.statements.rows.slice(-2) }, valuation: { ...s.valuation, history: s.valuation.history.slice(-2) } };
 };
 
 export const stockRouter = (() => {

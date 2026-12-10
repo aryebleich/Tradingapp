@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| FUND-02 | Claude | active | main | 2026-12-10 14:17 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -42,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 14:08 | b25136a | HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept) | — |
+| Claude | FUND-02 | active | 2026-12-10 14:17 | — | Working on FUND-02 in Claude Code. | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -52,6 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| FUND-02 | active | P2 | Claude | Claude | 2026-12-10 14:17 | Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -60,7 +62,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | OPT-01 | ready | 30 | Codex | — | — | Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md. |
 | TAPE-01 | ready | 31 | Codex | — | — | Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
-| FUND-02 | ready | P2 | Claude | — | — | Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests. |
 | HOME-02C | ready | P2 | Codex | — | — | Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |

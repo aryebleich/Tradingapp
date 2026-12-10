@@ -75,3 +75,16 @@ export function altman(row, { marketCap = null, retained = null, financial = fal
   const z = r2(parts.reduce((s, p) => s + p.weight * (+p.ratio), 0), 2);
   return { enough: true, year: row.year, z, parts, zone: z > 2.99 ? 'safe' : z >= 1.81 ? 'grey' : 'distress' };
 }
+
+// ---------- fair value from P/E multiples (FUND-02, registry F-07) ----------
+// Earnings per share × a P/E: the stock's own average of up to five years, its sector's median, and one the member
+// picks. The range is the lowest to the highest of them. An illustration, like the DCF.
+export function multiplesRange({ eps, ownPE = null, sectorPE = null, myPE = null, price = null } = {}) {
+  if (!(eps > 0)) return { ok: false, error: 'Earnings per share must be above zero for a P/E value.' };
+  const rows = [['Its own average P/E', ownPE], ['Its sector\'s P/E', sectorPE], ['Your P/E', myPE]]
+    .filter(([, m]) => m > 0 && m <= 200).map(([label, m]) => ({ label, pe: r2(+m, 1), value: r2(eps * m) }));
+  if (!rows.length) return { ok: false, error: 'Enter a P/E between 0 and 200.' };
+  const vals = rows.map(x => x.value), low = Math.min(...vals), high = Math.max(...vals);
+  const where = price > 0 ? (price < low ? 'below' : price > high ? 'above' : 'inside') : null;
+  return { ok: true, rows, low, high, where };
+}

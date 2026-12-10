@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-10 14:08",
-      "lastSha": "b25136a",
-      "next": "HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept)",
+      "task": "FUND-02",
+      "state": "active",
+      "updated": "2026-12-10 14:17",
+      "lastSha": null,
+      "next": "Working on FUND-02 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "FUND-02",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 14:17",
+        "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -106,15 +116,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
-      },
-      {
-        "id": "FUND-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
       },
       {
         "id": "HOME-02C",

@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · FUND-02 fair value from P/E multiples
+
+- The Discounted cash flow card (Valuation view, Pro) adds "From P/E multiples": earnings a share × the stock's own average P/E, its sector's P/E and a P/E the member picks, as a range, with where today's price sits. EPS and the P/E can be changed.
+- public/valuation-models.js multiplesRange; stockData models.multiples (removed for free accounts with the DCF); tests in test/valuation-models.test.js and test/stock-routes.test.js.
+
 ## 2026-12-10 · Claude · HOME-02 rates on the pre-buy card; HOME-02 split (taken over from Codex)
 
 - The first two parts of HOME-02 are live. The P/E view (valuation against the stock's own history and its sector) and the high-P/E-with-solid-earnings scanner ("Growth worth paying for") already existed. The card shown before a buy now adds the rates: the 10-year Treasury yield and the Fed funds rate (one FRED read, cached 12 hours), against the stock's earnings yield, in one plain sentence, with a link to Rates vs stocks.

@@ -50,3 +50,12 @@ test('Altman Z: the five ratios, the zones, and no score for banks or missing fi
   assert.match(M.altman(row(2025), { marketCap: 1800, retained: 500, financial: true }).reason, /financial companies/);
   assert.match(M.altman(row(2025), { marketCap: 1800 }).reason, /retained earnings/);
 });
+
+test('FUND-02: fair value from P/E multiples, with the member\'s own P/E', () => {
+  const r = M.multiplesRange({ eps: 5, ownPE: 20, sectorPE: 25, myPE: 15, price: 110 });
+  assert.equal(r.ok, true); assert.deepEqual(r.rows.map(x => x.value), [100, 125, 75]);
+  assert.equal(r.low, 75); assert.equal(r.high, 125); assert.equal(r.where, 'inside');
+  assert.equal(M.multiplesRange({ eps: 5, ownPE: 20, price: 50 }).where, 'below');
+  assert.match(M.multiplesRange({ eps: 0, ownPE: 20 }).error, /above zero/);
+  assert.match(M.multiplesRange({ eps: 2, myPE: 500 }).error, /between 0 and 200/);
+});

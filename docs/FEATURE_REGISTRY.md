@@ -24,7 +24,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 301 features.
 | 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 10 | 3 | 1 |
-| 9. Fundamental research terminal | 9 | 6 | 1 |
+| 9. Fundamental research terminal | 10 | 5 | 1 |
 | 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 301 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **155** | **103** | **43** |
+| **All** | **156** | **102** | **43** |
 
 ### The 20 biggest gaps
 
@@ -50,19 +50,19 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 5 | F-02 | Balance sheets | partial | 4/2 |
 | 6 | F-03 | Income statements | partial | 4/2 |
 | 7 | F-04 | Cash flow statements | partial | 4/2 |
-| 8 | F-07 | Valuation calculators | partial | 4/2 |
-| 9 | AC-08 | AI financial tutor | partial | 4/2 |
-| 10 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 11 | AP-02 | iPhone application | partial | 4/2 |
-| 12 | AP-03 | Windows application | partial | 4/2 |
-| 13 | AP-04 | Mac application | partial | 4/2 |
-| 14 | SEC-06 | DDoS protection | partial | 4/2 |
-| 15 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 16 | SEC-11 | Market data validation | partial | 4/2 |
-| 17 | T-08 | Time and sales | missing | 3/2 |
-| 18 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 19 | D-07 | API usage dashboards | missing | 3/2 |
-| 20 | T-04 | Custom drawing tools | partial | 3/2 |
+| 8 | AC-08 | AI financial tutor | partial | 4/2 |
+| 9 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 10 | AP-02 | iPhone application | partial | 4/2 |
+| 11 | AP-03 | Windows application | partial | 4/2 |
+| 12 | AP-04 | Mac application | partial | 4/2 |
+| 13 | SEC-06 | DDoS protection | partial | 4/2 |
+| 14 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 15 | SEC-11 | Market data validation | partial | 4/2 |
+| 16 | T-08 | Time and sales | missing | 3/2 |
+| 17 | SO-12 | Paper trading competitions | missing | 3/2 |
+| 18 | D-07 | API usage dashboards | missing | 3/2 |
+| 19 | T-04 | Custom drawing tools | partial | 3/2 |
+| 20 | T-10 | One-click trading | partial | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -257,7 +257,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | F-04 | Cash flow statements | partial | src/market/fundamentals.js | The full statement, 10 years | Intelligence | Pro | delayed | 4/2 |
 | F-05 | Historical financial ratios | done | src/market/stock.js (5 years) | — | Intelligence | Pro | — | 4/2 |
 | F-06 | Revenue forecasts | partial | src/market/stock.js (EPS estimates where Finnhub allows) | Consensus revenue needs a licensed estimates feed | Intelligence | Elite | licensed | 3/3 |
-| F-07 | Valuation calculators | partial | src/market/stock.js valuation against its own history; the DCF calculator with the member's inputs (F-08) | Multiples-based fair-value range the member can change | Intelligence | Pro | — | 4/2 |
+| F-07 | Valuation calculators | done | src/market/stock.js valuation against its own history; the DCF calculator with the member's inputs (F-08); a fair-value range from P/E multiples (its own average, its sector, the member's P/E and EPS; public/valuation-models.js multiplesRange, FUND-02) | — | Intelligence | Pro | — | 4/2 |
 | F-08 | Discounted cash flow models | done | public/valuation-models.js dcf + dcfDefaults (free cash flow, growth from revenue history capped at -5% to 15%, 9% discount, 2.5% terminal, cash and debt from the 10-K), the Discounted cash flow card on the stock page's Valuation view with the member's own inputs, test/valuation-models.test.js (FUND-01) | — | Intelligence | Pro | — | 4/2 |
 | F-09 | Competitor comparisons | done | #/compare | — | Intelligence | Free | — | 4/2 |
 | F-10 | Company financial health scores | done | src/wealth/income.js dividend safety; public/valuation-models.js piotroski (nine tests, each shown) and altman (five ratios, zones; not for financial companies), the Financial health scores card on the stock page's Fundamentals view, test/valuation-models.test.js (FUND-01) | — | Intelligence | Pro | — | 4/2 |

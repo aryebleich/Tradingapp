@@ -1,6 +1,6 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
-import { dcf, DCF_LIMITS } from '../valuation-models.js';
+import { dcf, DCF_LIMITS, multiplesRange } from '../valuation-models.js';
 // The stock page sections (Research → Stock & fund analyzer, #/analyze?symbol=X&view=…), the
 // comparison (#/analyze/compare) and the growth-at-a-price scanner (#/scanner/valuescan).
 // Data: /api/stock (src/market/stock.js). Every figure says where it comes from; estimates and indicative
@@ -88,7 +88,7 @@ function drawValuation(el, d, sym) {
     <h3>P/E at each fiscal year end</h3>${svgBars(v.history.map(h => ({ label: h.year, value: h.pe })), { label: `P/E by year for ${sym}`, avg: v.avg5, fmt: x => n(x, 1) })}
     ${d.locked ? lockNote('Showing 2 years. The 5-year P/E history and chart are in Pro.', '5-year valuation history') : ''}
     <details class="method"><summary>How this is worked out</summary><p class="mu">${H.esc(v.method)}</p></details>${NOTE}`) + dcfCard(d);
-  wireDcf(el, d);
+  wireDcf(el, d); wireMult(el, d);
 }
 // FUND-01: a DCF with the member's own inputs; the defaults come from the filings (public/valuation-models.js).
 const DCF_FIELDS = [['growth', 'Growth a year (%)', 0.5], ['years', 'Years of growth', 1], ['terminalGrowth', 'Growth after that (%)', 0.1], ['discount', 'Discount rate (%)', 0.5]];
@@ -99,7 +99,23 @@ function dcfCard(d) {
   if (!m.enough) return card('Discounted cash flow', `<p class="mu">${H.esc(m.reason || 'Not enough figures in the filings.')}</p>`);
   return card('Discounted cash flow', `<p class="mu small-print">Starts from free cash flow of <b>${big(m.fcf)}</b> in ${m.year}; growth defaults to ${H.esc(m.growthFrom)}. Change any input.</p>
     <form class="grid2 dcfform" style="gap:10px">${DCF_FIELDS.map(([k, label, step]) => `<label>${label}<input type="number" name="${k}" value="${m[k]}" min="${DCF_LIMITS[k][0]}" max="${DCF_LIMITS[k][1]}" step="${step}" inputmode="decimal"></label>`).join('')}</form>
-    <div class="dcfout" aria-live="polite"></div><p class="mu small-print">${H.esc(d.models.dcfNote)}</p>`);
+    <div class="dcfout" aria-live="polite"></div>${multHtml(d.models.multiples)}<p class="mu small-print">${H.esc(d.models.dcfNote)}</p>`);
+}
+// FUND-02: a fair-value range from P/E multiples, with the member's own EPS and P/E.
+function multHtml(x) {
+  if (!x || !(x.eps > 0)) return '';
+  return `<h3>From P/E multiples</h3><form class="grid2 multform" style="gap:10px"><label>Earnings a share ($)<input type="number" name="eps" value="${x.eps}" min="0.01" step="0.01" inputmode="decimal"></label>
+    <label>Your P/E<input type="number" name="myPE" value="${x.ownPE || x.sectorPE || 15}" min="1" max="200" step="0.5" inputmode="decimal"></label></form><div class="multout" aria-live="polite"></div>`;
+}
+function wireMult(el, d) {
+  const x = d.models?.multiples, f = H.$('.multform', el), out = H.$('.multout', el); if (!x || !f || !out) return;
+  const show = () => {
+    const r = multiplesRange({ eps: +f.elements.eps.value, ownPE: x.ownPE, sectorPE: x.sectorPE, myPE: +f.elements.myPE.value, price: x.price });
+    if (!r.ok) { out.innerHTML = `<p class="err">${H.esc(r.error)}</p>`; return; }
+    out.innerHTML = `<div class="tablewrap"><table class="slim"><tr><th>P/E used</th><th class="num">P/E</th><th class="num">Value a share</th></tr>${r.rows.map(y => `<tr><td>${H.esc(y.label)}</td><td class="num">${n(y.pe, 1)}</td><td class="num">$${n(y.value, 2)}</td></tr>`).join('')}</table></div>
+      <p>Range <b>$${n(r.low, 2)} to $${n(r.high, 2)}</b>${r.where ? `; today's price ($${n(x.price, 2)}) is ${r.where} it` : ''}.</p>`;
+  };
+  f.oninput = show; f.onsubmit = e => e.preventDefault(); show();
 }
 function wireDcf(el, d) {
   const m = d.models?.dcf, f = H.$('.dcfform', el), out = H.$('.dcfout', el); if (!m?.enough || !f || !out) return;
