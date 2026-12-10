@@ -117,15 +117,6 @@
         "task": "Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests."
       },
       {
-        "id": "HOME-02B",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Split from HOME-02. AI hedge-fund style strategies (long/short factor, market-neutral pairs, risk parity) run on paper with live results since start, each with its rules, drawdown and a no-promise note. Done when three strategies run on paper with a results table and tests."
-      },
-      {
         "id": "HOME-02C",
         "state": "ready",
         "priority": null,
@@ -133,15 +124,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test."
-      },
-      {
-        "id": "HOME-02D",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Split from HOME-02. AI news trading on paper: each morning the AI names the stock it predicts will gain most from the news, buys a small paper position and closes it at the end of the day; every pick and result is kept, wins and losses. Done when a week of picks shows with results and tests, labelled paper only."
       },
       {
         "id": "HOME-02E",
@@ -320,6 +302,24 @@
       }
     ],
     "done": [
+      {
+        "id": "HOME-02B",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 14:40",
+        "task": "Split from HOME-02. AI hedge-fund style strategies (long/short factor, market-neutral pairs, risk parity) run on paper with live results since start, each with its rules, drawdown and a no-promise note. Done when three strategies run on paper with a results table and tests. Already built: src/ai/aifunds.js (#/aifunds), market-neutral momentum, hedged leaders, all-weather trend and multi-strategy on paper with results."
+      },
+      {
+        "id": "HOME-02D",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 14:40",
+        "task": "Split from HOME-02. AI news trading on paper: each morning the AI names the stock it predicts will gain most from the news, buys a small paper position and closes it at the end of the day; every pick and result is kept, wins and losses. Done when a week of picks shows with results and tests, labelled paper only. Already built: src/market/newspicks.js (#/newspicks), the AI morning news picks: paper by default, closed before the close, every day kept with losses."
+      },
       {
         "id": "HOME-02",
         "state": "done",
