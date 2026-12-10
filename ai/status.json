@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ONB-01",
-      "state": "active",
-      "updated": "2026-12-10 13:49",
-      "lastSha": null,
-      "next": "Working on ONB-01 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-10 13:53",
+      "lastSha": "0017d3f",
+      "next": "HOME-02 is Codex's (ready on ai/task-home-02); Claude next: FUND-02 multiples fair-value range",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "ONB-01",
-        "state": "active",
-        "priority": 12,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-10 13:49",
-        "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -294,6 +284,15 @@
       }
     ],
     "done": [
+      {
+        "id": "ONB-01",
+        "state": "done",
+        "priority": 12,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 13:53",
+        "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
+      },
       {
         "id": "GIVE-02",
         "state": "done",
@@ -1101,6 +1100,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 13:53 UTC",
+      "assistant": "Claude",
+      "task": "ONB-01",
+      "state": "done",
+      "last_sha": "0017d3f",
+      "changed": "public/app.js sign-up language; public/setup-assistant.js; public/pages/studio.js; e2e block; tests",
+      "checks": "npm test, clean-check, e2e onboarding block in Chromium",
+      "blockers": "none",
+      "next_action": "HOME-02 is Codex's (ready on ai/task-home-02); Claude next: FUND-02 multiples fair-value range"
+    },
+    {
       "at": "2026-12-09 21:05 UTC",
       "assistant": "Codex",
       "task": "HOME-02",
@@ -1198,17 +1208,6 @@
       "checks": "npm test pass, clean check, page check 1280/390",
       "blockers": "House site unreachable from the build container; first live read is on the server",
       "next_action": "Check /api/congress on production after the first 6-hour run; then AL-07 insider alerts"
-    },
-    {
-      "at": "2026-12-09 16:49 UTC",
-      "assistant": "Claude",
-      "task": "MOMO-01",
-      "state": "done",
-      "last_sha": "0819d9b",
-      "changed": "src/market/momentum.js, public/pages/momentum.js, test/momentum.test.js, jobs.js momentum job, db.js momo tables",
-      "checks": "npm test pass, clean check, page check 1280/390, npm audit",
-      "blockers": "none",
-      "next_action": "I-03: congressional trades tracker (plan in docs/research/insider-congressional.md)"
     }
   ]
 }
