@@ -114,3 +114,13 @@ The preloaded font was the only miss of the load test (48 KB, 334 ms p95 from th
 ## 2026-12-08 · Effects on touch screens and small devices (Claude, owner request)
 
 The turning border (`fx-beam`) animates a CSS custom property inside a conic gradient plus a blurred copy; both repaint every frame and cannot run on the compositor. On touch screens and low-end devices (`pointer: coarse`, 2 cores, 2 GB or Data Saver) the border is now still and unblurred, the shimmer and pulses stop, and the header's backdrop blur is off. Everywhere, the decorative animations pause while the page scrolls or an order is in flight. See CHANGELOG_AI.md FX-SAFE and test/fx.test.js.
+
+## PERF-03: every page fast, and none freezes (2026-12-10, Claude)
+
+Measured in Chromium with a 4x CPU slowdown (about a mid-range phone). Each of the 146 routes in the registry was opened from the menu, using the mock Alpaca account. The scripts are in the session notes; the numbers:
+
+- **Time to draw:** every route draws in under 1 s. The slowest are #/dashboard (820 ms), #/portfolio (473 ms), #/positions (466 ms) and #/trade (431 ms). #/admin-keys waits for the password confirmation, as designed.
+- **Longest task:** #/ofi took 216 ms, #/intel 86 ms and #/dashboard 54 ms. Every other route has no task over 50 ms.
+- **#/ofi fix:** the OFI analysis (and parsing an uploaded file) now runs in a module worker (public/workers/ofi-worker.js). If no worker can start, it runs on the page as before. The longest task fell from 216 ms to 79 ms; what is left is drawing the charts.
+- **Time limits:** every API call from the app (apiCall, through fetchWithin in public/shed-retry.js) now has one. Reads stop after 45 s; changes stop after 2 minutes with a message that the change may still have gone through, so nobody sends an order twice. The request is cancelled, not left open.
+- **Still to do:** #/intel (86 ms) and #/dashboard (54 ms), and a browser budget check in CI.

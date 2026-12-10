@@ -4,6 +4,25 @@
 // matches the R project to 6 decimal places. Simulation only: this page never places orders.
 import * as O from '../hfofi.js';
 
+// Heavy work runs in a worker so the page never freezes; without one (an old browser, a blocked
+// worker) it runs here as before.
+let W = null, wid = 0;
+const pending = new Map();
+function worker() {
+  if (W !== null) return W;
+  try {
+    W = new Worker(new URL('../workers/ofi-worker.js', import.meta.url), { type: 'module' });
+    W.onmessage = e => { const p = pending.get(e.data.id); if (!p) return; pending.delete(e.data.id); e.data.ok ? p.ok(e.data.out) : p.no(new Error(e.data.error)); };
+    W.onerror = () => { W = false; for (const p of pending.values()) p.fallback(); pending.clear(); };
+  } catch { W = false; }
+  return W;
+}
+export function offMain(kind, msg, here) {
+  const w = worker();
+  if (!w) return Promise.resolve().then(here);
+  return new Promise((ok, no) => { const id = ++wid; pending.set(id, { ok, no, fallback: () => Promise.resolve().then(here).then(ok, no) }); w.postMessage({ id, kind, ...msg }); });
+}
+
 let H;
 export function registerOfiLab(routes, helpers) { H = helpers; routes.ofi = ofiPage; }
 
@@ -52,7 +71,7 @@ async function ofiPage(view, q) {
       const file = f.file.files[0]; if (!file) throw new Error('Choose a CSV file first.');
       if (file.size > O.MAX_BYTES) throw new Error(`The file is too big: at most 20 MB (this one is ${(file.size / 1048576).toFixed(1)} MB).`);
       const key = 'up:' + file.name + file.size + file.lastModified;
-      if (cache.key !== key) cache = { key, ticks: O.parseTicks(await file.text(), { bytes: file.size }), source: 'Your file: ' + file.name };
+      if (cache.key !== key) { const text = await file.text(); cache = { key, ticks: await offMain('parse', { text, bytes: file.size }, () => O.parseTicks(text, { bytes: file.size })), source: 'Your file: ' + file.name }; }
       return cache;
     }
     const v = H.form(f), key = `al:${v.symbol}:${v.day}:${v.from}:${v.minutes}`;
@@ -64,7 +83,9 @@ async function ofiPage(view, q) {
     try {
       const { ticks, source } = await load(), v = H.form(f);
       const tick = +v.tick || 1;
-      const a = O.analyze(ticks, { n: +v.n || 10, hi: (+v.hi || 80) / 100, lo: (+v.lo || 20) / 100, inSample: (+v.ins || 50) / 100, fee: (+v.fee || 0) / 1e4, slip: +v.slip || 0, tick });
+      const opts = { n: +v.n || 10, hi: (+v.hi || 80) / 100, lo: (+v.lo || 20) / 100, inSample: (+v.ins || 50) / 100, fee: (+v.fee || 0) / 1e4, slip: +v.slip || 0, tick };
+      const a = await offMain('analyze', { ticks, opts }, () => O.analyze(ticks, opts));
+      if (!out.isConnected) return; // the member moved to another page meanwhile
       draw(a, source);
     } catch (e) { out.innerHTML = ''; err.textContent = e.message; }
   };

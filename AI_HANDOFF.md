@@ -19,6 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| PERF-03 | Claude | active | main | 2026-12-10 21:30 | PERF-03: profile #/intel (86 ms) and #/dashboard (54 ms) and split their work; add a CI browser budget. |
+| MB-01 | Claude | active | main | 2026-12-10 21:30 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -42,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 21:00 | POS-04 | Next ready row: PERF-03 (fast loading, no freezing), then MB-01 | — |
+| Claude | MB-01 | active | 2026-12-10 21:30 | PERF-03 (part) | Momentum breakout (owner request) | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -52,11 +54,11 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| PERF-03 | active | P1 | Claude | Claude | 2026-12-10 21:30 | Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget. |
+| MB-01 | active | P2 | Claude | Claude | 2026-12-10 21:30 | Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
-| PERF-03 | ready | P1 | Claude | — | — | Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. |
-| MB-01 | ready | P2 | Claude | — | — | Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests. |
 | MB-02 | ready | P2 | Claude | — | — | Momentum breakout, Phase 3. A backtester with commissions, slippage (fills at the next bar's open, not the signal price) and short borrow costs. Walk-forward windows (train and test, rolled forward), a minimum trade count, and a fixed parameter search with a penalty for too many parameters. Done when out-of-sample results show expectancy, profit factor and max drawdown after costs, with tests. |
 | MB-03 | ready | P2 | Claude | — | — | Momentum breakout, Phase 4. Fakeout filters, each one on or off and measured one at a time by expectancy after costs, not win rate: close above the level, sustained volume, holding a retest, relative strength against the index, overhead supply, gap and extension limits, market trend (index above its 50-day average), and trades per day. Done when the backtest shows a filter-impact table, with tests. |
 | MB-04 | ready | P2 | Claude | — | — | Momentum breakout risk module. A separate module that can veto any order: risk per trade, maximum position (% of equity and % of average daily volume), maximum concurrent positions, maximum exposure per sector, a daily loss kill switch, a weekly drawdown limit, trades per day, a cash buffer, margin off by default, and pauses on a VIX level or market breadth. Done when every veto goes to the journal, with tests. |
@@ -208,6 +210,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-10 21:30 · Claude · PERF-03 · paused (part done)
+
+- **Last SHA:** (this push)
+- **Changed:**
+  - Every route was measured at a 4x CPU slowdown: all draw in under 1 s (see PERFORMANCE.md).
+  - The OFI analysis now runs in a module worker, with a fallback on the page; its longest task fell from 216 to 79 ms.
+  - Every API call has a time limit: 45 s for reads, 2 minutes for changes, with a "may still have gone through" message.
+- **Checks:** npm test, clean-check, test/no-freeze.test.js; Chromium #/ofi at 4x slowdown (the worker loads under the site's security policy, no errors).
+- **Blockers:** none. The owner asked for Momentum Breakout next, so MB-01 is claimed.
+- **Next action:** PERF-03: profile #/intel (86 ms) and #/dashboard (54 ms) and split their work; add a CI browser budget.
 
 ### 2026-12-10 21:00 · Claude · POS-04 · done
 

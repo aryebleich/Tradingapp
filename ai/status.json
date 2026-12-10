@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-10 21:00",
-      "lastSha": "POS-04",
-      "next": "Next ready row: PERF-03 (fast loading, no freezing), then MB-01",
+      "task": "MB-01",
+      "state": "active",
+      "updated": "2026-12-10 21:30",
+      "lastSha": "PERF-03 (part)",
+      "next": "Momentum breakout (owner request)",
       "reset": null
     },
     {
@@ -32,7 +32,26 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "PERF-03",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 21:30",
+        "task": "Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget."
+      },
+      {
+        "id": "MB-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 21:30",
+        "task": "Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -61,24 +80,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "PERF-03",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget."
-      },
-      {
-        "id": "MB-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests."
       },
       {
         "id": "MB-02",
@@ -1226,6 +1227,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 21:30",
+      "assistant": "Claude",
+      "task": "PERF-03",
+      "state": "paused (part done)",
+      "last_sha": "(this push)",
+      "changed": "",
+      "checks": "npm test, clean-check, test/no-freeze.test.js; Chromium #/ofi at 4x slowdown (the worker loads under the site's security policy, no errors).",
+      "blockers": "none. The owner asked for Momentum Breakout next, so MB-01 is claimed.",
+      "next_action": "PERF-03: profile #/intel (86 ms) and #/dashboard (54 ms) and split their work; add a CI browser budget."
+    },
+    {
       "at": "2026-12-10 21:00",
       "assistant": "Claude",
       "task": "POS-04",
@@ -1326,17 +1338,6 @@
       "checks": "npm test, clean-check, Chromium 1280 (Pro) and 390 (free lock)",
       "blockers": "none",
       "next_action": "Claude rows are done; next highest-value ready rows are Codex's (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) and Grok's research (INVEST-01, DEVICE-01, RES-05, BRK-01, HOME-02F)"
-    },
-    {
-      "at": "2026-12-10 14:08 UTC",
-      "assistant": "Claude",
-      "task": "HOME-02",
-      "state": "done",
-      "last_sha": "b25136a",
-      "changed": "taken over from Codex. src/market/rates.js latestRates/rateCompare; card route rates; public/app.js pre-buy card; rows HOME-02B-02F",
-      "checks": "npm test, clean-check, npm audit 0",
-      "blockers": "none",
-      "next_action": "HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept)"
     }
   ]
 }

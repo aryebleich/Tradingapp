@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · PERF-03 (part) every page fast, none freezes
+
+- Measured all 146 routes at a 4x CPU slowdown: each draws in under 1 s. The numbers are in PERFORMANCE.md.
+- The OFI lab's analysis and file parsing run in a module worker (public/workers/ofi-worker.js), with a fallback on the page. Its longest task fell from 216 ms to 79 ms.
+- Every API call from the app has a time limit (fetchWithin): 45 s for reads, 2 minutes for changes. A change that runs out of time says it may still have gone through, so nobody sends an order twice.
+- Tests: test/no-freeze.test.js.
+
 ## 2026-12-10 · Claude · POS-04 better Positions settings in all views
 
 - The gear now holds every Positions setting, the same on both Positions pages and in both views:

@@ -7,7 +7,7 @@ import { accountPlanSuffix, unlockLabel } from './paid-controls.js';
 //   index.html, yi.html, terms.html ...   the public website; site.js, site.css, chartstates.js
 //   sw.js              keeps files on the device so repeat visits open at once
 // Brightolio single-page client. Hash routes, no framework.
-import { withShedRetry, SHED_TEXT } from './shed-retry.js';
+import { withShedRetry, SHED_TEXT, fetchWithin } from './shed-retry.js';
 import { chartStates, RICH_STATES, richStates, blendedColors } from './chartstates.js';
 import { registerBrokers } from './pages/brokers.js';
 import { registerProtect, getPasskey } from './pages/protect.js';
@@ -164,11 +164,12 @@ function mfaBanner() {
 async function apiCall(path, opts = {}, retried) {
   // A call the overloaded server refused (503, shed) is tried again quietly (public/shed-retry.js).
   const { r, data: d } = await withShedRetry(async () => {
-    const r = await fetch('/api' + path, {
-      method: opts.method || (opts.body ? 'POST' : 'GET'),
+    const method = opts.method || (opts.body ? 'POST' : 'GET');
+    const r = await fetchWithin('/api' + path, {
+      method,
       headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
-    });
+    }, { write: method !== 'GET', ms: opts.timeoutMs });
     return { r, status: r.status, retryAfter: r.headers.get('retry-after'), data: await r.json().catch(() => ({})) };
   });
   maintenanceBanner(false); // never shown (owner, 2026-12-03): maintenance does not pause trading

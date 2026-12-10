@@ -15,3 +15,18 @@ export async function withShedRetry(send, { tries = 3, sleep = pause, onWait } =
     await sleep(wait);
   }
 }
+
+// A request that never answers must not leave a page loading forever (PERF-03). Reads give up after
+// 45 seconds; a change (an order, a save, a backtest) waits 2 minutes and says it may still have gone through,
+// so nobody sends it twice by mistake.
+export const READ_MS = 45e3, WRITE_MS = 120e3;
+export const TIMEOUT_READ = 'The server did not answer in time. Check your connection and try again.';
+export const TIMEOUT_WRITE = 'The server did not answer in time. It may still have gone through: check before trying again.';
+export async function fetchWithin(url, init = {}, { ms, write = false, fetcher = fetch } = {}) {
+  const limit = ms ?? (write ? WRITE_MS : READ_MS);
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  let timer;
+  const late = new Promise((_, no) => { timer = setTimeout(() => { ctl?.abort(); no(Object.assign(new Error(write ? TIMEOUT_WRITE : TIMEOUT_READ), { status: 0, timeout: true })); }, limit); });
+  try { return await Promise.race([fetcher(url, ctl ? { ...init, signal: ctl.signal } : init), late]); }
+  finally { clearTimeout(timer); }
+}
