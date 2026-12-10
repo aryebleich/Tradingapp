@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| HOME-02 | Codex | active | ai/task-home-02 | 2026-12-09 21:05 UTC | Claude or Grok: take HOME-02 from ai/task-home-02 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | HOME-02 | active | 2026-12-10 14:00 | — | Working on HOME-02 in Claude Code. | — |
+| Claude | — | idle | 2026-12-10 14:08 | b25136a | HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept) | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +52,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| HOME-02 | active | 7 | Codex | Claude | 2026-12-10 14:00 | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -85,6 +83,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| HOME-02 | done | 7 | Codex | Claude | 2026-12-10 14:08 | Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests. |
 | ONB-01 | done | 12 | Claude | Claude | 2026-12-10 13:53 | Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both. |
 | GIVE-02 | done | 11 | Claude | Claude | 2026-12-09 20:48 | Owner item (Daffy). Members connect their own Daffy key (stored encrypted per member, revocable) and see their fund next to their portfolio; read only until L-DAFFY is signed off. docs/research/daffy.md. Done when the member page, encrypted storage and tests are on main, and the key never leaves the server. |
 | FUND-01 | done | 10 | Codex | Claude | 2026-12-09 20:34 | Phase 2, fundamentals (registry F-08, F-10, F-07). A DCF with the member's own inputs (defaults from filings, labelled an illustration), and Piotroski and Altman scores from SEC data, explained. Done when the stock page shows them with tests. See docs/FEATURE_REGISTRY.md. |
@@ -196,12 +195,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-09 18:37 UTC | O-08 done (open-interest levels, 10b73ed); earlier today REGIME-01, MOMO-01, I-03, AL-07, S-16 | I-03S Senate trades, or O-08C chart levels |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-10 13:37 UTC | Since 12-09 18:37: overnight 23/5 review (5b1c09e), I-03S Senate trades, O-08C levels on the chart, FUND-01 DCF and health scores, GIVE-02 member Daffy, ONB-01 sign-up language and chat setup, Daffy rate limit, HOME-02 rates on the pre-buy card and split | Take HOME-02D (AI news trading on paper), then FUND-02 and HOME-02B |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-10 14:08 UTC · Claude · HOME-02 · done
+- **Last SHA:** b25136a
+- **Changed:** taken over from Codex. src/market/rates.js latestRates/rateCompare; card route rates; public/app.js pre-buy card; rows HOME-02B-02F
+- **Checks:** npm test, clean-check, npm audit 0
+- **Blockers:** none
+- **Next action:** HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept)
 
 ### 2026-12-10 13:53 UTC · Claude · ONB-01 · done
 - **Last SHA:** 0017d3f

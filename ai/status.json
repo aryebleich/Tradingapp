@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "HOME-02",
-      "state": "active",
-      "updated": "2026-12-10 14:00",
-      "lastSha": null,
-      "next": "Working on HOME-02 in Claude Code.",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-10 14:08",
+      "lastSha": "b25136a",
+      "next": "HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "HOME-02",
-        "state": "active",
-        "priority": 7,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-10 14:00",
-        "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -330,6 +320,15 @@
       }
     ],
     "done": [
+      {
+        "id": "HOME-02",
+        "state": "done",
+        "priority": 7,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 14:08",
+        "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests."
+      },
       {
         "id": "ONB-01",
         "state": "done",
@@ -1146,6 +1145,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 14:08 UTC",
+      "assistant": "Claude",
+      "task": "HOME-02",
+      "state": "done",
+      "last_sha": "b25136a",
+      "changed": "taken over from Codex. src/market/rates.js latestRates/rateCompare; card route rates; public/app.js pre-buy card; rows HOME-02B-02F",
+      "checks": "npm test, clean-check, npm audit 0",
+      "blockers": "none",
+      "next_action": "HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept)"
+    },
+    {
       "at": "2026-12-10 13:53 UTC",
       "assistant": "Claude",
       "task": "ONB-01",
@@ -1243,17 +1253,6 @@
       "checks": "npm test pass, clean check",
       "blockers": "none",
       "next_action": "S-16: sector rotation on the regime page"
-    },
-    {
-      "at": "2026-12-09 17:05 UTC",
-      "assistant": "Claude",
-      "task": "I-03",
-      "state": "done",
-      "last_sha": "1f2263b",
-      "changed": "src/market/congress.js, public/pages/congress.js, test/congress.test.js, congress job, congress tables",
-      "checks": "npm test pass, clean check, page check 1280/390",
-      "blockers": "House site unreachable from the build container; first live read is on the server",
-      "next_action": "Check /api/congress on production after the first 6-hour run; then AL-07 insider alerts"
     }
   ]
 }
