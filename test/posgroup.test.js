@@ -4,8 +4,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { groupByStrategy, combined, UNASSIGNED } from '../public/pages/posgroup.js';
-import { keyOf, openingFill, assignments, move, catalogue } from '../src/trading/posstrategy.js';
+import { groupByStrategy, combined, UNASSIGNED, cleanPrefs, PREF_DEFAULTS } from '../public/pages/posgroup.js';
+import { keyOf, openingFill, assignments, move, catalogue, prefsFor } from '../src/trading/posstrategy.js';
+import { setSetting } from '../src/core/settings.js';
 import { run, one, all } from '../src/core/db.js';
 
 const rows = [
@@ -102,7 +103,25 @@ test('wiring: the gear, the grouped view, the detail view and the routes', () =>
   assert.ok(page.length);
   assert.match(fs.readFileSync('server.js', 'utf8'), /api\.use\('\/posstrategy'/);
   const pg = fs.readFileSync('public/pages/posgroup.js', 'utf8');
-  assert.match(pg, /<details class="pg-sec"/); assert.match(pg, /\/posstrategy\/move/); assert.match(pg, /id="posGear"/); assert.match(pg, /\/posstrategy\/view/);
-  assert.match(fs.readFileSync('src/trading/posstrategy.js', 'utf8'), /setSetting\(req\.user\.id, 'posGroup'/);
+  assert.match(pg, /<details class="pg-sec"/); assert.match(pg, /\/posstrategy\/move/); assert.match(pg, /id="posGear"/); assert.match(pg, /\/posstrategy\/prefs/);
+  assert.match(fs.readFileSync('src/trading/posstrategy.js', 'utf8'), /setSetting\(req\.user\.id, 'posPrefs'/);
   assert.match(fs.readFileSync('public/theme.css', 'utf8'), /@media \(max-width: 640px\) \{\n {2}\.pg-tot/);
+});
+
+test('the Positions settings: cleaned the same way on the page and the server, kept per member', async () => {
+  assert.deepEqual(cleanPrefs({}), { ...PREF_DEFAULTS, cols: [...PREF_DEFAULTS.cols] });
+  const p = cleanPrefs({ grouped: 1, cols: ['pl', 'qty', 'bogus', '<x>'], density: 'tiny', sub: 0, hideUnder: '12.345', sections: 'weird' });
+  assert.deepEqual(p, { grouped: true, cols: ['qty', 'pl'], density: 'comfortable', sub: false, hideUnder: 12.35, sections: 'remember' });
+  assert.deepEqual(cleanPrefs({ cols: [] }).cols, ['value']);
+  assert.equal(cleanPrefs({ hideUnder: -5 }).hideUnder, 0); assert.equal(cleanPrefs({ hideUnder: 1e12 }).hideUnder, 1e6);
+  assert.equal(cleanPrefs({ density: 'compact', sections: 'closed' }).density, 'compact');
+  const uid = Number((await run('INSERT INTO users (email, pass_hash, created_at) VALUES (?, ?, ?)', 'pgprefs@example.com', 'x', Date.now())).lastInsertRowid);
+  assert.equal((await prefsFor(uid)).grouped, false);
+  await setSetting(uid, 'posGroup', true); // the earlier one-switch setting still counts
+  assert.equal((await prefsFor(uid)).grouped, true);
+  await setSetting(uid, 'posPrefs', cleanPrefs({ grouped: false, cols: ['value'], density: 'compact' }));
+  assert.deepEqual([(await prefsFor(uid)).grouped, (await prefsFor(uid)).density, (await prefsFor(uid)).cols], [false, 'compact', ['value']]);
+  const box = fs.readFileSync('public/pages/posbox.js', 'utf8');
+  assert.match(box, /pr\.hideUnder > 0/); assert.match(box, /pb-compact/); assert.match(box, /still in the totals/);
+  assert.match(fs.readFileSync('src/trading/posstrategy.js', 'utf8'), /r\.post\('\/prefs'/);
 });

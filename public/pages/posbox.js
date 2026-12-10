@@ -99,18 +99,31 @@ export function mountPositions(H, el, rows, opts = {}) {
       <button type="button" class="small ghost pb-csv" ${rows.length ? '' : 'disabled'}>Export CSV</button>
     </div><div class="tablewrap"><table class="postable pb-table"></table></div><p class="mu small-print pb-count" aria-live="polite"></p>`;
   const table = H.$('.pb-table', el);
+  // The Positions settings (posgroup.js): columns, row spacing, detail lines, small positions hidden.
+  const pr = opts.prefs || {}, vcols = cols.filter(([c]) => c === 'symbol' || !pr.cols || pr.cols.includes(c));
+  table.classList.toggle('pb-compact', pr.density === 'compact'); table.classList.toggle('pb-nosub', pr.sub === false);
+  let showSmall = false;
   const draw = () => {
-    const list = view(rows, st, opts.cash || 0), nc = c => (c === 'symbol' ? '' : ' class="num"');
-    const head = cols.map(([c, t]) => { const on = c === st.k || (c === 'day' && st.k === 'dayPct') || (c === 'pl' && st.k === 'plPct'); return `<th${nc(c)} aria-sort="${on ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${on ? ' on' : ''}" data-sort="${c}" data-arrow="${on ? (st.dir === 'asc' ? '▲' : '▼') : ''}">${t}</button></th>`; }).join('') + (opts.actions ? '<th><span class="sr-only">Actions</span></th>' : '');
-    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${H.esc(p.symbol)}</b></a><small class="mu pos-sub">avg ${H.money(p.avg)}${opts.sub ? opts.sub(p) : ''}</small></td>
-      <td class="num">${qtyTxt(H, p.qty)}</td><td class="num"${opts.priceAttr ? ' ' + opts.priceAttr : ''}>${H.money(p.price)}</td><td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>
-      <td class="num">${p.weight == null ? '-' : p.weight.toFixed(1) + '%'}<span class="pb-wbar" aria-hidden="true"><i style="width:${Math.min(100, p.weight || 0).toFixed(1)}%"></i></span></td>
-      <td class="num ${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}${p.dayPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.dayPct, 2)}</small>`}</td>
-      <td class="num ${H.cls(p.pl)}">${H.money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.plPct, 2)}</small>`}</td>${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
-    const span = cols.length + (opts.actions ? 1 : 0);
+    const all = view(rows, st, opts.cash || 0), nc = c => (c === 'symbol' ? '' : ' class="num"');
+    const small = !showSmall && pr.hideUnder > 0 ? all.filter(p => Math.abs(+p.value || 0) < pr.hideUnder) : [];
+    const list = small.length ? all.filter(p => !small.includes(p)) : all;
+    const head = vcols.map(([c, t]) => { const on = c === st.k || (c === 'day' && st.k === 'dayPct') || (c === 'pl' && st.k === 'plPct'); return `<th${nc(c)} aria-sort="${on ? (st.dir === 'asc' ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${on ? ' on' : ''}" data-sort="${c}" data-arrow="${on ? (st.dir === 'asc' ? '▲' : '▼') : ''}">${t}</button></th>`; }).join('') + (opts.actions ? '<th><span class="sr-only">Actions</span></th>' : '');
+    const cell = (c, p) => ({
+      symbol: `<td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${H.esc(p.symbol)}</b></a><small class="mu pos-sub">avg ${H.money(p.avg)}${opts.sub ? opts.sub(p) : ''}</small></td>`,
+      qty: `<td class="num">${qtyTxt(H, p.qty)}</td>`,
+      price: `<td class="num"${opts.priceAttr ? ' ' + opts.priceAttr : ''}>${H.money(p.price)}</td>`,
+      value: `<td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>`,
+      weight: `<td class="num">${p.weight == null ? '-' : p.weight.toFixed(1) + '%'}<span class="pb-wbar" aria-hidden="true"><i style="width:${Math.min(100, p.weight || 0).toFixed(1)}%"></i></span></td>`,
+      day: `<td class="num ${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}${p.dayPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.dayPct, 2)}</small>`}</td>`,
+      pl: `<td class="num ${H.cls(p.pl)}">${H.money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.plPct, 2)}</small>`}</td>`,
+    }[c]);
+    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}>${vcols.map(([c]) => cell(c, p)).join('')}${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
+    const span = vcols.length + (opts.actions ? 1 : 0);
     delete table.dataset.labeled;
     table.innerHTML = `<tr>${head}</tr>${body || `<tr><td colspan="${span}" class="mu">${rows.length ? 'No positions match. <button type="button" class="small ghost" data-clear>Show all</button>' : opts.empty || 'No positions yet. <a href="#/trade">Place a trade</a> and it shows up here.'}</td></tr>`}`;
-    H.$('.pb-count', el).textContent = rows.length && list.length !== rows.length ? `Showing ${list.length} of ${rows.length} positions.` : '';
+    const cnt = H.$('.pb-count', el);
+    cnt.textContent = rows.length && list.length !== rows.length ? `Showing ${list.length} of ${rows.length} positions.` : '';
+    if (small.length) { cnt.insertAdjacentHTML('beforeend', ` ${small.length} worth less than ${H.esc(H.money(pr.hideUnder))} hidden (still in the totals). <button type="button" class="small ghost" data-small>Show them</button>`); H.$('[data-small]', cnt).onclick = () => { showSmall = true; draw(); }; }
     H.$$('[data-sort]', table).forEach(b => (b.onclick = () => { const c = b.dataset.sort; st.dir = st.k === c ? (st.dir === 'asc' ? 'desc' : 'asc') : c === 'symbol' ? 'asc' : 'desc'; st.k = c; sync(); }));
     if (H.$('[data-clear]', table)) H.$('[data-clear]', table).onclick = () => { st.show = 'all'; st.q = ''; H.$('.pb-q', el).value = ''; sync(); };
     opts.bind?.(el, list);

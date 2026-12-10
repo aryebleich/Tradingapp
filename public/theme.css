@@ -1933,3 +1933,28 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
   .pg-tot > span { align-items: flex-start; }
   .pg-body { padding: 0 4px 6px; }
 }
+/* Positions settings (the gear): compact rows, detail lines off, the dialog. */
+.pb-table.pb-compact td, .pb-table.pb-compact th { padding-top: 4px; padding-bottom: 4px; }
+.pb-table.pb-compact .pb-act button { min-height: 28px; padding: 0 8px; }
+.pb-table.pb-nosub .pos-sub { display: none; }
+.pg-set { max-width: min(560px, calc(100vw - 24px)); }
+.pg-set fieldset { border: 1px solid var(--bd); border-radius: var(--r-sm, 10px); padding: 10px 12px; margin: 0 0 10px; }
+.pg-set legend { font-weight: 700; padding: 0 4px; }
+.pg-set .switch-row { margin: 4px 0; }
+.pg-cols { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 4px 12px; }
+.pg-chk { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.pg-chk input { width: auto; margin: 0; }
+.pg-inline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 8px 0 4px; }
+.pg-inline select { width: auto; }
+.pg-usd { display: inline-flex; align-items: center; gap: 4px; }
+.pg-usd input { width: 120px; }
+.pg-set-btns { gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+.pg-bar { gap: 6px; justify-content: flex-end; margin: 0 0 8px; }
+.pg-set .switch-row > span { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.pg-set .switch-row input, .pg-set .pg-chk input { flex: 0 0 auto; width: 18px; height: 18px; }
+.pg-set .pg-set-btns { position: sticky; bottom: -1px; background: var(--card, #fff); padding: 10px 0 2px; border-top: 1px solid var(--bd); }
+@media (max-width: 480px) {
+  .pg-set .pg-set-btns > span { display: none; }
+  .pg-set .pg-set-btns > [data-reset] { flex: 1 1 100%; order: 3; }
+  .pg-set .pg-set-btns > button:not([data-reset]) { flex: 1 1 0; }
+}

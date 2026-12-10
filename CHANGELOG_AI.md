@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · POS-04 better Positions settings in all views
+
+- The gear now holds every Positions setting, the same on both Positions pages and in both views:
+  - combined or grouped by strategy, and how sections start;
+  - the columns shown, and row spacing (comfortable or compact);
+  - the detail lines;
+  - hiding positions worth less than a dollar amount (they still count in every total, and the list says how many are hidden, with a button to show them);
+  - a reset to defaults.
+- The grouped view has Expand all and Collapse all.
+- Settings are kept for each member (user setting posPrefs, POST /api/posstrategy/prefs) and cleaned by one function on the page and the server.
+- Tests: test/posgroup.test.js (settings cleaning, saving, the earlier switch still read).
+
 ## 2026-12-10 · Claude · POS-03 positions grouped by strategy
 
 - A gear on both Positions pages turns on "Group by strategy". The choice is kept for each member (user setting `posGroup`).

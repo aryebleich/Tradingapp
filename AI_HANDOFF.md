@@ -42,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 20:05 | POS-03 | Next ready row: PERF-03 (fast loading, no freezing), then MB-01 | — |
+| Claude | — | idle | 2026-12-10 21:00 | POS-04 | Next ready row: PERF-03 (fast loading, no freezing), then MB-01 | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -81,6 +81,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| POS-04 | done | P1 | Claude | Claude | 2026-12-10 21:00 | Owner request: better Positions settings in all views. The gear holds every setting for both pages and both views: combined or grouped, how sections start, the columns shown, row spacing, the detail lines, hiding small positions (still in the totals), expand or collapse all, and a reset. Kept for each member. Done: public/pages/posgroup.js cleanPrefs and settingsDialog, posbox.js, test/posgroup.test.js. |
 | POS-03 | done | P1 | Claude | Claude | 2026-12-10 20:05 | Owner request: a gear on #/positions with a "Group by strategy" setting, remembered for each user. Each strategy gets its own section with its name, paper or live status, total value, day change and P&L, and positions opened without a strategy go under "Unassigned". The strategy totals add up to the combined total. Positions can be assigned or moved from the position's detail view, and each move is written to the audit log. The sections stack and collapse on phones. Done with tests for grouping, totals, moves and Unassigned. Done: public/pages/posgroup.js, src/trading/posstrategy.js, test/posgroup.test.js. |
 | HOME-02C | done | P2 | Codex | Claude | 2026-12-10 19:20 | Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test. Done: #/wealth?tab=passive, src/wealth/passive.js, test/passive-active.test.js. |
 | APP-01 | done | 13 | Codex | Claude | 2026-12-10 18:36 | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
@@ -207,6 +208,22 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-10 21:00 · Claude · POS-04 · done
+
+- **Last SHA:** (this push)
+- **Changed:**
+  - The Positions gear now holds every setting, the same on both Positions pages and in both views: combined or grouped by strategy, how sections start (as left, open or collapsed), the columns shown, row spacing, the detail lines, hiding positions under a dollar amount (they still count in every total, and the list says how many are hidden), and a reset.
+  - The grouped view has Expand all and Collapse all.
+  - Settings are kept for each member on the server (posPrefs). The earlier posGroup switch is still read.
+- **Checks:** npm test, clean-check; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the settings survive a reload, and reset works).
+- **Security:** settings are cleaned by the same function on the page and the server (known columns only, the amount capped); writes are limited to 120 a minute.
+- **Measured for PERF-03 at 4x CPU slowdown:**
+  - Every route draws in under 1 s.
+  - The longest tasks are #/ofi at 216 ms, #/intel at 86 ms and #/dashboard at 54 ms.
+  - #/admin-keys waits for the password confirmation.
+- **Blockers:** none.
+- **Next action:** PERF-03: break up the 216 ms task on #/ofi and the 86 ms task on #/intel, and add request time limits so a page never hangs.
 
 ### 2026-12-10 20:05 · Claude · POS-03 · done
 

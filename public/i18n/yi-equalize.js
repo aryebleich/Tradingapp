@@ -9,6 +9,7 @@ export const strings = {
   'Paused while you look. New York time.': 'אפגעשטעלט בשעת איר קוקט. ניו יארקער צייט.', 'Paused while you look. IEX exchange trades only (free data feed). New York time.': 'אפגעשטעלט בשעת איר קוקט. נאר IEX בערזע טרעידס (פרייע דאטא). ניו יארקער צייט.',
   'No trades in the last few days from this feed.': 'קיין טרעידס אין די לעצטע פאר טעג פון דעם פיד.', 'The trades could not be loaded right now.': 'די טרעידס האבן זיך יעצט נישט געלאזט לאדן.', 'All': 'אלע',
   // Add cash evenly / Trim all positions (POS-02).
+  'Combined': 'צוזאמען', 'Every position in one list.': 'יעדע פאזיציע אין איין ליסטע.', 'Columns': 'קאלאמען', 'Display': 'אויסזען', 'Row spacing': 'שורה אָפּשטאַנד', 'Comfortable': 'באקוועם', 'Compact': 'קאמפאקט', 'Reset to defaults': 'צוריק צו די אנהייב איינשטעלונגען', 'Expand all': 'עפנט אלע', 'Collapse all': 'פארמאכט אלע', 'Show them': 'ווייזט זיי', 'Sections start': 'סעקציעס הייבן אן',
   'Positions settings': 'פאזיציעס איינשטעלונגען', 'Group by strategy': 'גרופירט לויט סטראטעגיע', 'Unassigned': 'נישט צוגעטיילט', 'Opened by hand or outside the app': 'געעפנט מיט דער האנט אדער אינדרויסן פון דער עפ', 'Strategy': 'סטראטעגיע', 'Details': 'פרטים', 'Move': 'באוועגן', 'Paper': 'פראקטיק', 'Live': 'לייוו',
   'Add cash evenly': 'לייגט צו געלט גלייך', 'Trim all': 'פארקלענערט אלע', 'Trim all positions': 'פארקלענערט אלע פאזיציעס',
   'Split your cash evenly across the holdings you pick. Margin is never used.': 'צעטיילט אייער געלט גלייך צווישן די האלדינגס וואס איר קלייבט. מארדזשין ווערט קיינמאל נישט גענוצט.',

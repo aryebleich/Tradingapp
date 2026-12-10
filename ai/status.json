@@ -7,8 +7,8 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-10 20:05",
-      "lastSha": "POS-03",
+      "updated": "2026-12-10 21:00",
+      "lastSha": "POS-04",
       "next": "Next ready row: PERF-03 (fast loading, no freezing), then MB-01",
       "reset": null
     },
@@ -302,6 +302,15 @@
       }
     ],
     "done": [
+      {
+        "id": "POS-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 21:00",
+        "task": "Owner request: better Positions settings in all views. The gear holds every setting for both pages and both views: combined or grouped, how sections start, the columns shown, row spacing, the detail lines, hiding small positions (still in the totals), expand or collapse all, and a reset. Kept for each member. Done: public/pages/posgroup.js cleanPrefs and settingsDialog, posbox.js, test/posgroup.test.js."
+      },
       {
         "id": "POS-03",
         "state": "done",
@@ -1217,6 +1226,19 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 21:00",
+      "assistant": "Claude",
+      "task": "POS-04",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "",
+      "checks": "npm test, clean-check; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the settings survive a reload, and reset works).",
+      "security": "settings are cleaned by the same function on the page and the server (known columns only, the amount capped); writes are limited to 120 a minute.",
+      "measured_for_perf_at_x_cpu_slowdown": "",
+      "blockers": "none.",
+      "next_action": "PERF-03: break up the 216 ms task on #/ofi and the 86 ms task on #/intel, and add request time limits so a page never hangs."
+    },
+    {
       "at": "2026-12-10 20:05",
       "assistant": "Claude",
       "task": "POS-03",
@@ -1315,17 +1337,6 @@
       "checks": "npm test, clean-check, npm audit 0",
       "blockers": "none",
       "next_action": "HOME-02D: AI news trading on paper (daily pick, closed at day end, every result kept)"
-    },
-    {
-      "at": "2026-12-10 13:53 UTC",
-      "assistant": "Claude",
-      "task": "ONB-01",
-      "state": "done",
-      "last_sha": "0017d3f",
-      "changed": "public/app.js sign-up language; public/setup-assistant.js; public/pages/studio.js; e2e block; tests",
-      "checks": "npm test, clean-check, e2e onboarding block in Chromium",
-      "blockers": "none",
-      "next_action": "HOME-02 is Codex's (ready on ai/task-home-02); Claude next: FUND-02 multiples fair-value range"
     }
   ]
 }

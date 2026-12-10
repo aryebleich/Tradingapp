@@ -6,6 +6,7 @@ import express from 'express';
 import { all, run, audit, now } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { getSetting, setSetting } from '../core/settings.js';
+import { cleanPrefs } from '../../public/pages/posgroup.js';
 
 // Order sources that belong to no strategy: hand trades and the portfolio tools.
 const GENERIC = { ai: 'AI trader', 'ai-live': 'AI trader', aibot: 'AI bots', aifund: 'AI funds', aisignal: 'AI signals', agent: 'AI agent', webhook: 'Webhook signals', drip: 'Dividend reinvesting', roundup: 'Round-ups', taxpilot: 'Tax-saving autopilot' };
@@ -87,18 +88,26 @@ export async function move(userId, { account, symbol, key }, ip) {
   return { symbol: sym, key: k, by: 'you', at, from: before };
 }
 
+// The member's Positions settings; the earlier one-switch setting (posGroup) is read when nothing newer is saved.
+export async function prefsFor(userId) {
+  const [p, old] = await Promise.all([getSetting(userId, 'posPrefs', null), getSetting(userId, 'posGroup', null)]);
+  return cleanPrefs(p || (old == null ? {} : { grouped: !!old }));
+}
+
 export const posStrategyRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
   const wrap = fn => (req, res) => fn(req, res).catch(e => res.status(e.status || 500).json({ error: e.status ? e.message : 'Could not load strategies' }));
   r.get('/', wrap(async (req, res) => {
     const account = String(req.query.account || 'alpaca'), symbols = String(req.query.symbols || '').split(',');
-    const [strategies, assign, grouped] = await Promise.all([catalogue(req.user.id), assignments(req.user.id, account, symbols), getSetting(req.user.id, 'posGroup', false)]);
-    res.json({ grouped: !!grouped, strategies, assign });
+    const [strategies, assign, prefs] = await Promise.all([catalogue(req.user.id), assignments(req.user.id, account, symbols), prefsFor(req.user.id)]);
+    res.json({ grouped: prefs.grouped, prefs, strategies, assign });
   }));
   // Writes: at most 120 a minute for each member.
   r.use((req, res, next) => (req.method !== 'POST' || rateLimit('posstrategy:' + req.user.id, 120, 60e3) ? next() : res.status(429).json({ error: 'Too many changes. Wait a minute and try again.' })));
-  r.post('/view', wrap(async (req, res) => res.json({ grouped: !!(await setSetting(req.user.id, 'posGroup', !!req.body?.grouped)) })));
+  // The whole settings object (the gear); /view keeps working for the one switch.
+  r.post('/prefs', wrap(async (req, res) => res.json(await setSetting(req.user.id, 'posPrefs', cleanPrefs(req.body || {})))));
+  r.post('/view', wrap(async (req, res) => res.json({ grouped: (await setSetting(req.user.id, 'posPrefs', { ...(await prefsFor(req.user.id)), grouped: !!req.body?.grouped })).grouped })));
   r.post('/move', wrap(async (req, res) => res.json(await move(req.user.id, req.body || {}, req.ip))));
   return r;
 })();
