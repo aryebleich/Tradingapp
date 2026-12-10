@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · PERF-02 a smaller font (taken over from Codex)
+
+- Inter, the preloaded font, is 29 KB instead of 48 KB, and its latin-ext file is 56 KB instead of 85 KB. The weight axis is limited to 400–800 and only the features the app uses are kept; hinting is dropped. The characters are the same, so every language renders as before. Details and the check are in PERFORMANCE.md.
+- scripts/font-subset.py rebuilds the files when the font changes; test/font-subset.test.js keeps them small.
+
 ## 2026-12-10 · Claude · OPT-01 IV rank and percentile (taken over from Codex)
 
 - The options desk records one 30-day at-the-money implied volatility per symbol and New York day (table iv_history): the expiration nearest 30 days (never one under a week), the strike nearest the price, and the call's and put's IV averaged. It is recorded when the chain is opened (at most every 10 minutes), and a daily job after 3:45 PM on trading days refreshes every symbol seen in the last 60 days (at most 150).

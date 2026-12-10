@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-10 18:11",
-      "lastSha": "OPT-01",
-      "next": "Next ready rows by priority: HOME-02C (passive vs active), APP-01, PERF-02, HOME-02E",
+      "updated": "2026-12-10 18:15",
+      "lastSha": "PERF-02",
+      "next": "Next ready rows by priority: APP-01 (lazy app.js), HOME-02C, HOME-02E",
       "reset": null
     },
     {
@@ -70,15 +70,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass."
-      },
-      {
-        "id": "PERF-02",
-        "state": "ready",
-        "priority": 13,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md."
       },
       {
         "id": "BRK-01",
@@ -275,6 +266,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PERF-02",
+        "state": "done",
+        "priority": 13,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 18:15",
+        "task": "Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md."
+      },
       {
         "id": "OPT-01",
         "state": "done",
@@ -1154,6 +1154,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 18:15 UTC",
+      "assistant": "Claude",
+      "task": "PERF-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "taken over from Codex (idle). public/fonts/inter-latin.woff2 48→29 KB, inter-latin-ext.woff2 85→56 KB (weights 400–800, used features only, no hinting, same characters); scripts/font-subset.py; test/font-subset.test.js; PERFORMANCE.md",
+      "checks": "npm test, clean-check, Chromium render of 13 Latin scripts at 400–800 (same widths old vs new)",
+      "blockers": "none",
+      "next_action": "APP-01: lazy-load Home and settings out of app.js"
+    },
+    {
       "at": "2026-12-10 18:11 UTC",
       "assistant": "Claude",
       "task": "OPT-01",
@@ -1251,17 +1262,6 @@
       "checks": "npm test, clean-check, Chromium 1280/390",
       "blockers": "none",
       "next_action": "GIVE-02: members connect their own Daffy key (encrypted, read only)"
-    },
-    {
-      "at": "2026-12-09 20:13 UTC",
-      "assistant": "Claude",
-      "task": "O-08C",
-      "state": "done",
-      "last_sha": "912adb7",
-      "changed": "public/chartai.js oiLevelLines; public/chart.js toggle and drawOiLines; test/oi-chart-lines.test.js",
-      "checks": "npm test, clean-check, Chromium 1280/390",
-      "blockers": "none",
-      "next_action": "FUND-01: DCF with the member's inputs, Piotroski and Altman scores"
     }
   ]
 }

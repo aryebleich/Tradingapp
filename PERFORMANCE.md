@@ -80,8 +80,23 @@ It never places an order. Lighthouse runs too, through `scripts/lighthouse-live.
 ## Still to do
 
 - Measure stock-card traffic by symbol to tune the initial warmup set. The active server leader now prepares AAPL, MSFT, NVDA and AMZN when platform market data is configured. Request workers share the resulting database cache. Expired or unavailable warmup entries follow the standard card path. Verify the effect under an authorized load test.
-- The font: 48 KB, and its p95 from the runner is just over 300 ms. Browsers cache it after the first visit; a smaller subset of the font would get it under the target.
+- ~~The font: 48 KB, just over 300 ms p95.~~ Done 2026-12-10 (PERF-02): 29 KB, see below.
 - Run the load test through app.brightolio.com once the DNS points straight at the server.
+
+## 2026-12-10 · A smaller Inter (PERF-02, Claude)
+
+The preloaded font was the only miss of the load test (48 KB, 334 ms p95 from the runner against 300 ms). `scripts/font-subset.py` (fontTools, run by hand) rebuilds both Inter files:
+
+| File | Before | After |
+| --- | --- | --- |
+| inter-latin.woff2 (preloaded on every page) | 48,256 B | 28,992 B (−40%) |
+| inter-latin-ext.woff2 (only for pages with those letters) | 85,068 B | 55,804 B (−34%) |
+
+- The weight axis is limited to 400–800 (what site.css declares and the app uses; it was 100–900).
+- Only the layout features the app uses are kept: tabular numbers, kerning, accents (mark, mkmk), calt, ccmp and locl. Hinting is dropped.
+- Every character in each file's unicode-range is still there, so every language renders as before. The characters dropped all lie outside the declared ranges, where the browser never uses these files anyway. Yiddish and Hebrew use Rubik and Noto Sans Hebrew, which are unchanged.
+- Check: the same text in 13 Latin scripts at weights 400 to 800 renders with the same line widths in Chromium, old against new. test/font-subset.test.js guards the sizes, the weight range and the tabular figures.
+- At the runner's measured throughput, 29 KB is roughly 200 ms p95, under the 300 ms target; the next load test confirms it.
 
 ## 2026-12-08 · Effects on touch screens and small devices (Claude, owner request)
 
