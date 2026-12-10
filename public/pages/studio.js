@@ -3,6 +3,9 @@
 
 import { statArbPython } from './pairs.js';
 import * as WW from '../watchwords.js';
+import { SETUP_ASK, setupSteps, setupCardHtml } from '../setup-assistant.js';
+import { LANGS, current as currentLang, setLang, langSaved } from '../i18n.js';
+import { startDone, startState } from './start.js';
 let H;
 export function registerStudio(routes, helpers) {
   H = helpers;
@@ -34,7 +37,7 @@ export function md(src) {
 }
 
 // ---------- AI assistant ----------
-const SUGGEST = ['What is the price of AAPL right now?', 'How did SPY move this year?', 'Buy 1 share of AAPL with practice money', 'Did my practice orders fill? What is my buying power?', 'What do I hold in my real account?', 'How does NVDA look technically?', 'Build a strategy that buys QQQ dips in an uptrend', 'Explain the Sharpe ratio simply'];
+const SUGGEST = ['Help me set up my account', 'What is the price of AAPL right now?', 'How did SPY move this year?', 'Buy 1 share of AAPL with practice money', 'Did my practice orders fill? What is my buying power?', 'What do I hold in my real account?', 'How does NVDA look technically?', 'Build a strategy that buys QQQ dips in an uptrend', 'Explain the Sharpe ratio simply'];
 async function assistant(view) {
   const [st, accts] = await Promise.all([H.api('/ai/status'), H.accounts()]);
   let msgs = []; try { msgs = JSON.parse(sessionStorage.getItem('qp_chat') || '[]'); } catch {}
@@ -51,10 +54,15 @@ async function assistant(view) {
   const log = H.$('#log', view), box = H.$('#draftBox', view), ta = H.$('textarea', view);
   const save = () => { try { sessionStorage.setItem('qp_chat', JSON.stringify(msgs.slice(-30))); } catch {} };
   const draw = () => {
-    log.innerHTML = msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${m.role === 'user' ? H.esc(m.content) : md(m.content)}${m.sources?.length ? `<div class="mu srcs">Sources: ${m.sources.map(s => `<a href="${H.esc(H.safeUrl(s.url))}" target="_blank" rel="noopener">${H.esc(s.title || new URL(s.url).hostname)}</a>`).join(' · ')}</div>` : ''}${m.role === 'assistant' ? H.evidenceHtml(m.evidence) : ''}</div>`).join('')
+    log.innerHTML = msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${m.setup ? setupHtml() : m.role === 'user' ? H.esc(m.content) : md(m.content)}${m.sources?.length ? `<div class="mu srcs">Sources: ${m.sources.map(s => `<a href="${H.esc(H.safeUrl(s.url))}" target="_blank" rel="noopener">${H.esc(s.title || new URL(s.url).hostname)}</a>`).join(' · ')}</div>` : ''}${m.role === 'assistant' ? H.evidenceHtml(m.evidence) : ''}</div>`).join('')
       : '<div class="mu" style="padding:12px">Start with a question, or tap a suggestion.</div>';
     log.scrollTop = log.scrollHeight;
+    // The setup card's language picker changes the language at once (ONB-01).
+    H.$$('.setup-lang', log).forEach(s => (s.onchange = async () => { await setLang(s.value); draw(); }));
   };
+  // The setup assistant (ONB-01, public/setup-assistant.js): a checklist card in the chat, worked out here.
+  const setupHtml = () => setupCardHtml(setupSteps({ me: H.me(), start: startState(), langSaved: langSaved() }), { esc: H.esc, langs: LANGS, current: currentLang() });
+  if (!msgs.length && !startDone()) msgs.push({ role: 'assistant', setup: true, content: 'Setup checklist' });
   const say = text => { if (!speak || !window.speechSynthesis) return; const u = new SpeechSynthesisUtterance(text.replace(/[*`#|]/g, '').slice(0, 1500)); speechSynthesis.cancel(); speechSynthesis.speak(u); };
   const showDraft = () => {
     if (!draft) { box.innerHTML = ''; return; }
@@ -136,10 +144,12 @@ async function assistant(view) {
   const send = async text => {
     if (!text.trim()) return;
     msgs.push({ role: 'user', content: text.trim() }); save(); draw(); ta.value = '';
+    // "Help me set up" is answered here with the checklist: no AI call, no credit.
+    if (SETUP_ASK.test(text) && text.length < 120) { msgs.push({ role: 'assistant', setup: true, content: 'Setup checklist' }); save(); draw(); return; }
     log.insertAdjacentHTML('beforeend', '<div class="msg assistant typing"><span></span><span></span><span></span></div>'); log.scrollTop = log.scrollHeight;
     const askBox = H.$('#ask', view); askBox?.classList.add('fx-busy'); // the input's border turns faster while the AI answers
     try {
-      const r = await H.api('/ai/chat', { body: { messages: msgs.map(({ role, content }) => ({ role, content })) } });
+      const r = await H.api('/ai/chat', { body: { messages: msgs.filter(m => !m.setup).map(({ role, content }) => ({ role, content })) } });
       msgs.push({ role: 'assistant', content: r.reply || '(no answer)', sources: r.sources, evidence: r.evidence });
       if (r.draft) { draft = r.draft; showDraft(); }
       if (r.order) showOrder(r.order);

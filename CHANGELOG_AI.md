@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · ONB-01 language at sign-up and the setup assistant
+
+- The sign-up form has a Language picker that switches the page at once (the typed email is kept).
+- The AI assistant (#/ai) opens with a setup checklist for members who haven't finished the guided setup: the language (picked right in the chat), what brings them here, a first practice purchase, two-factor login and text alerts. Each step is ticked from the account and the guided setup and links to the screen that does it. "Help me set up my account", "how do I get started" and similar questions bring it back. It runs in the browser: no AI call or credit, and the card is never sent to the AI. Questions about trading "setups" do not trigger it.
+- public/setup-assistant.js, test/setup-assistant.test.js, a new e2e block (both steps pass in Chromium).
+
 ## 2026-12-09 · Claude · GIVE-02 members' own Daffy fund
 
 - A member pastes their own Daffy API key on #/wealth → Giving fund. The server checks it with GET /users/me, stores it encrypted (AES-256-GCM, ENCRYPTION_KEY) in the member's settings, and returns only its last 4 characters. The tab shows the fund value, available, invested and pending, the member's portfolio value beside it, and the last 10 donations.

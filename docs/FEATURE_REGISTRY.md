@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 300 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 301 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 300 features.
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 12 | 8 | 1 |
-| **All** | **154** | **103** | **43** |
+| 19. Security and infrastructure | 13 | 8 | 1 |
+| **All** | **155** | **103** | **43** |
 
 ### The 20 biggest gaps
 
@@ -442,6 +442,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-02 | Encrypted financial information | done | src/core/crypto.js (AES-256-GCM for broker keys at rest), src/core/keystore.js | — | Security | Free | — | 5/1 |
 | GIVE-01 | Giving with Daffy (the owner's donor-advised fund) | partial | src/wealth/daffy.js, src/core/keys-catalog.js (DAFFY_API_KEY secret, DAFFY_USERNAME shown), public/pages/giving-admin.js, #/admin-giving, docs/research/daffy.md | Giving from the site is behind the L-DAFFY switch (off); the device's Giving line; members' own Daffy keys | Security | Free | legal | 4/3 |
 | GIVE-02 | Members' own Daffy fund next to their portfolio | done | src/wealth/daffy.js connectMember/memberSummary/disconnectMember (the key checked with GET /users/me, stored AES-256-GCM encrypted in the member's settings, only the last 4 shown, a per-key cache, GET calls only), GET/POST/DELETE /api/wealth/daffy (audited), the Giving fund tab on #/wealth, test/daffy-member.test.js | Giving with a member's key (never; giving stays the owner's, behind L-DAFFY) | Portfolio | Free | — | 3/2 |
+| ONB-01 | Onboarding: language at sign-up and the setup assistant in the chat | done | public/app.js register form (#regLang, applies at once), public/setup-assistant.js (checklist: language, goal, first practice buy, two-factor, phone; ticked from the account and the guided setup; no AI call), public/pages/studio.js, test/setup-assistant.test.js, test/e2e/run.mjs | — | AI | Free | — | 4/2 |
 | SEC-03 | Secure brokerage connections | done | OAuth and encrypted keys (src/ext/brokers.js) | — | Security | Free | — | 5/1 |
 | SEC-04 | Fraud detection | partial | Stripe checks, sign-in lockout and rate limits (src/core/auth.js) | Signals on unusual sign-ins and withdrawals, with review | Security | Free | — | 3/3 |
 | SEC-05 | Account activity monitoring | done | sessions and sign-in history (src/core/security.js), #/security | — | Security | Free | — | 4/1 |

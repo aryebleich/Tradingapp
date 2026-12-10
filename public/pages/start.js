@@ -13,6 +13,7 @@ const KEY = 'qp_start';
 const get = () => { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } };
 const put = v => { try { localStorage.setItem(KEY, JSON.stringify({ ...get(), ...v })); } catch {} };
 export const startDone = () => !!get().done;
+export const startState = () => get(); // read by the setup assistant in the AI chat (public/setup-assistant.js)
 
 const GOALS = [
   ['learn', 'Learn and practice', 'I am new to investing and want to try it safely first.', '🎓'],

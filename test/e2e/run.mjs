@@ -348,6 +348,34 @@ console.log('Phone (iPhone 13)');
   done(); await ctx.close();
 }
 
+// ---------- ONB-01: the language on the sign-up form, and the setup assistant in the AI chat ----------
+console.log('Sign-up language and setup assistant');
+{
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 850 } });
+  const p = await ctx.newPage();
+  const { step, done } = harness(p, 'onboarding');
+  await step('choose a language on the sign-up form', async () => {
+    await p.goto(B + '/app#/register'); await p.waitForSelector('#regLang');
+    await p.fill('input[name=email]', 'onb@example.com');
+    await p.selectOption('#regLang', 'yi'); await p.waitForSelector('html[dir=rtl]');
+    if ((await p.inputValue('input[name=email]')) !== 'onb@example.com') throw new Error('the email was lost when the language changed');
+    await p.selectOption('#regLang', 'en'); await p.waitForSelector('html[dir=ltr]');
+    await p.fill('input[name=password]', 'Str0ngPassword'); await p.check('input[name=agree]');
+    await p.click('form.auth button:not([type=button])'); await p.waitForSelector('.st-card');
+  });
+  await step('the AI chat opens with the setup checklist and answers "how do I get started"', async () => {
+    await p.goto(B + '/app#/ai'); await p.waitForSelector('#log .setup-card');
+    const steps = await p.$$eval('#log .setup-steps li', l => l.map(x => x.dataset.step));
+    if (steps.join() !== 'lang,goal,buy,2fa,phone') throw new Error('setup steps: ' + steps.join());
+    await p.fill('#ask textarea', 'how do I get started?'); await p.press('#ask textarea', 'Enter');
+    await p.waitForFunction(() => document.querySelectorAll('#log .setup-card').length === 2);
+    await p.selectOption('#log .setup-card >> nth=-1 >> select.setup-lang', 'en');
+    await p.waitForSelector('#log li[data-step=lang].done');
+    await p.screenshot({ path: path.join(OUT, 'setup-assistant.png') });
+  });
+  done(); await ctx.close();
+}
+
 // ---------- language is chosen in Settings, not in the header ----------
 console.log('Settings → Language');
 {

@@ -1332,6 +1332,7 @@ routes.register = async (view, q) => {
   view.innerHTML = `<div class="authwrap">
   <form class="card auth"><h1 class="auth-h">Create your account</h1>
     ${g ? g.replace('<div class="or">', '<p class="mu small-print">By continuing with Google or GitHub you agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a> and have read the <a href="/risk" target="_blank">Risk Disclosure</a>.</p><div class="or">') : ''}
+    <label>Language<select id="regLang" aria-label="Language" data-no-tr>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" ${k === currentLang() ? 'selected' : ''}>${esc(v.name)}</option>`).join('')}</select></label>
     <label>Email<input name="email" type="email" autocomplete="username" required></label>
     <label>Password (10+ chars, upper, lower, digit)<input name="password" type="password" autocomplete="new-password" required></label>
     <label><input type="checkbox" name="agree" style="width:auto"> I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a> and have read the <a href="/risk" target="_blank">Risk Disclosure</a>.</label>
@@ -1341,6 +1342,8 @@ routes.register = async (view, q) => {
     <ul class="ticks"><li>$100,000 in practice money with real market prices</li><li>No card needed for the free plan</li><li>Paid plans start with a ${days}-day free trial; cancel anytime</li><li>Two-factor login and passkeys to protect your account</li></ul>
     <p class="mu small-print"><a href="/risk" target="_blank">Read the risk disclosure</a> · <a href="/security" target="_blank">How we protect your account</a></p></aside></div>`;
   if (q.get('email')) { view.querySelector('[name=email]').value = q.get('email'); view.querySelector('[name=password]').focus(); }
+  // ONB-01: the language is chosen on the sign-up form itself and applies at once (kept in this browser).
+  const rl = $('#regLang', view); if (rl) rl.onchange = async () => { const keep = form(view); await setLangHere(rl.value); routes.register(view, new URLSearchParams(keep.email ? { email: keep.email } : {})); };
   act($('button', view), async () => {
     const f = form(view);
     if (!f.agree) throw new Error('Please accept the Terms to continue');

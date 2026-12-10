@@ -19,6 +19,7 @@ export const LANGS = {
   zh: { name: '中文', dir: 'ltr', simple: true, load: () => import('./i18n/simple.js').then(m => m.forLang('zh')) },
 };
 const KEY = 'qp_lang';
+export const langSaved = () => { try { return !!LANGS[localStorage.getItem(KEY)]; } catch { return false; } };
 export const current = () => { try { const l = localStorage.getItem(KEY); return LANGS[l] ? l : detect(); } catch { return detect(); } };
 // Before a choice is saved: the browser's language, if the app has it (Yiddish is 'yi' or 'ji').
 export function detect() {

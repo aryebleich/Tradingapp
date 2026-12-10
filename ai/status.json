@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 20:48",
-      "lastSha": "003baeb",
-      "next": "ONB-01: language choice at sign-up and the setup assistant in the chat",
+      "task": "ONB-01",
+      "state": "active",
+      "updated": "2026-12-10 13:49",
+      "lastSha": null,
+      "next": "Working on ONB-01 in Claude Code.",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "ONB-01",
+        "state": "active",
+        "priority": 12,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 13:49",
+        "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -70,15 +80,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
-      {
-        "id": "ONB-01",
-        "state": "ready",
-        "priority": 12,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase B. Onboarding with the language choice at sign-up and the setup assistant in the chat. Done when the e2e sign-up covers both."
       },
       {
         "id": "APP-01",
