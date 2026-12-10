@@ -83,6 +83,19 @@ It never places an order. Lighthouse runs too, through `scripts/lighthouse-live.
 - ~~The font: 48 KB, just over 300 ms p95.~~ Done 2026-12-10 (PERF-02): 29 KB, see below.
 - Run the load test through app.brightolio.com once the DNS points straight at the server.
 
+## 2026-12-10 · A smaller first download (APP-01, Claude)
+
+The JavaScript a browser must fetch before the app can draw a page (app.js and everything it imports up front):
+
+| | Before | After |
+| --- | --- | --- |
+| app.js | 305,033 B (95 KB gzip) | 200,479 B (65 KB gzip), −34% |
+| First-load JavaScript (app.js and its static imports) | 26 files, 648 KB (221 KB gzip) | 20 files, 392 KB (140 KB gzip), −40% (−36% gzip) |
+
+- These pages moved out of app.js into lazy files that load the first time they open: Taxes (pages/taxes.js); Backtest, Bots and QuantConnect (labs.js); Scheduled trades, Text, Hotline, Android and Referrals (schedule.js); Plans and billing (billing.js); Settings with the tax settings (settings.js); and the owner's main admin tabs (admin-main.js).
+- The trading pages (pages/trading.js, 120 KB, with the price ladder and the time-and-sales card) load the first time Trade, Positions, Orders, Markets, Watchlists, Calendar or the Alpaca Home opens. The hidden-frame prefetch still warms them after the first page.
+- The code is the same: an extractor parsed app.js and moved whole statements unchanged. ME, CFG and the theme are read through the page kit (they change while the app runs), and lazyRoutes now calls a module's own page, so a wrapper added later (Settings, Android) cannot call itself. The text of every moved page was compared in Chromium against the old build: the same.
+
 ## 2026-12-10 · A smaller Inter (PERF-02, Claude)
 
 The preloaded font was the only miss of the load test (48 KB, 334 ms p95 from the runner against 300 ms). `scripts/font-subset.py` (fontTools, run by hand) rebuilds both Inter files:

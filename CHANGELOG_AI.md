@@ -4,6 +4,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · HOME-02C passive vs active (taken over from Codex)
+
+- New tab on the Investing toolkit (#/wealth?tab=passive). It compares the member's paper account with buying one index fund (VOO, SPY, VTI or QQQ) on the same first recorded day and holding it.
+- The active side subtracts an estimated trading cost on every dollar traded (5 basis points by default, adjustable from 0 to 100). The passive side subtracts the fund's yearly expense ratio. Both appear in a cost table.
+- Past paper results, not a forecast. Taxes are not included, and the note says so.
+- Tests: test/passive-active.test.js (math, costs, a fund start on a weekend, too little history, wiring).
+
+## 2026-12-10 · Claude · APP-01 a smaller first download (taken over from Codex)
+
+- The JavaScript loaded before the first page is drawn is 392 KB instead of 648 KB (140 KB instead of 221 KB gzipped), and app.js is 200 KB instead of 305 KB. Numbers are in PERFORMANCE.md.
+- Settings, Taxes, Plans and billing, Scheduled trades, Text and Hotline, Android, Referrals, Backtest, Bots, QuantConnect and the owner's main admin tabs moved, unchanged, into six lazy page files. The trading pages (pages/trading.js) load on first use.
+- lazyRoutes calls the module's own page, so a wrapper placed around a lazy page later cannot call itself.
+- Tests that read app.js's text now use test/app-source.js (app.js plus the moved files). The registry lists the new files and the routes it had missed (#/billing, #/open-account, #/portfolio, #/optionschain).
+
 ## 2026-12-10 · Claude · PERF-02 a smaller font (taken over from Codex)
 
 - Inter, the preloaded font, is 29 KB instead of 48 KB, and its latin-ext file is 56 KB instead of 85 KB. The weight axis is limited to 400–800 and only the features the app uses are kept; hinting is dropped. The characters are the same, so every language renders as before. Details and the check are in PERFORMANCE.md.

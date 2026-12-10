@@ -37,7 +37,7 @@ test('the route and the #/markets card are wired', () => {
   assert.match(fs.readFileSync('server.js', 'utf8'), /api\.get\('\/market\/why', U,/);
   const t = fs.readFileSync('public/pages/trading.js', 'utf8');
   assert.match(t, /H\.api\('\/market\/why'\)/); assert.match(t, /<h2>Why the market moved today<\/h2>/);
-  assert.match(fs.readFileSync('public/app.js', 'utf8'), /^registerTrading\(routes, \{ paid: \(\) => isPaid\(ME\), safeUrl, evidenceHtml,/m, 'the trade pages get safeUrl and the evidence line');
+  assert.match(fs.readFileSync('public/app.js', 'utf8'), /^const TRADING_KIT = \{ paid: \(\) => isPaid\(ME\), safeUrl, evidenceHtml,/m, 'the trade pages get safeUrl and the evidence line');
 });
 
 test('without company data it says so, instead of "0 companies"', async () => {

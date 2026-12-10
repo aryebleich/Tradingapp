@@ -11,7 +11,7 @@ test('only gated brokerage choices show a Pro label', () => {
 
 test('every stock and growth lock resolves to a known plan, including Elite controls', () => {
   const features = new Set();
-  for (const file of ['pages/growth', 'pages/stock', 'pages/analytics', 'pages/wealth', 'pages/pairs', 'pages/build', 'pages/trading', 'pages/signals', 'app']) {
+  for (const file of ['pages/growth', 'pages/stock', 'pages/analytics', 'pages/wealth', 'pages/pairs', 'pages/build', 'pages/trading', 'pages/signals', 'app', 'pages/taxes', 'pages/labs', 'pages/schedule', 'pages/billing', 'pages/settings', 'pages/admin-main']) {
     const source = readFileSync(new URL('../public/' + file + '.js', import.meta.url), 'utf8');
     for (const match of source.matchAll(/(?:unlockLabel\('([^']+)'\)|(?:lockNote|lock)\([^\n]*?, '([^']+)'\))/g)) {
       features.add(match[1] || match[2]);
@@ -25,6 +25,6 @@ test('every stock and growth lock resolves to a known plan, including Elite cont
 
 test('the trade page gets the plan, so its "When" picker can show the scheduled-orders label', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
-  assert.match(app, /^registerTrading\(routes, \{ paid: \(\) => isPaid\(ME\),/m);
+  assert.match(app, /^const TRADING_KIT = \{ paid: \(\) => isPaid\(ME\),/m);
   assert.match(readFileSync(new URL('../public/pages/trading.js', import.meta.url), 'utf8'), /whenHtml\(\{ locked: !H\.paid\(\) \?/);
 });

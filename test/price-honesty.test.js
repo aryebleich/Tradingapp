@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { appSource } from './app-source.js';
 import { costText, showCost, creditCosts, forget } from '../public/credit-cost.js';
 
 test('homepage (English and Yiddish): software not a broker, how to cancel, small-account note, renewal line on each paid plan', () => {
@@ -22,10 +23,10 @@ test('homepage (English and Yiddish): software not a broker, how to cancel, smal
 });
 
 test('app Plans & billing: the same facts, the renewal price on each priced plan, an example from the Admin prices', () => {
-  const app = fs.readFileSync('public/app.js', 'utf8');
+  const app = appSource();
   assert.match(app, /function honestHtml\(plans = \{\}\)/);
   assert.match(app, /Renews at \$\{yearly \? m\(p\.yearly\) \+ ' a year' : m\(p\.monthly\) \+ ' a month'\} until you cancel/);
-  assert.match(app, /\$\{honestHtml\(CFG\.plans\)\}/);
+  assert.match(app, /\$\{honestHtml\((?:CFG|h\.cfg\(\))\.plans\)\}/);
   assert.match(app, /Brightolio is software, not a broker\./);
   assert.match(app, /id="cancelHow"/);
   // The example uses the cheapest priced plan, not a number in the code.
@@ -57,5 +58,5 @@ test('each credit-spending action shows its cost first; the filing summary no lo
   assert.match(research, /showCost\(H\.\$\('#fCost', view\), H\.api, 'filing'\)/);
   assert.match(research, /if \(sym0\) lookup\(sym0, '10-K', \{ summarize: false \}\);/);
   assert.match(fs.readFileSync('public/pages/studio.js', 'utf8'), /showCost\(H\.\$\('#svCost', view\), H\.api, 'agent'\)/);
-  assert.match(fs.readFileSync('public/app.js', 'utf8'), /showCost\(el, api, 'optimize'\)/);
+  assert.match(appSource(), /showCost\(el, api, 'optimize'\)/);
 });

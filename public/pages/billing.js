@@ -1,0 +1,127 @@
+// Plans and billing (#/billing, #/funding).
+// Moved out of public/app.js (APP-01) so the first page load is smaller: loaded the first time one of
+// these pages opens (lazyRoutes in app.js). `h` is the app's page kit: ME, CFG and the theme are read
+// through it (they change while the app runs), the rest are the app's own helpers.
+let h, routes, $, $$, accounts, act, api, date, esc, form, isPaid, money, money0, render, subscribed;
+export function setup(kit) {
+  if (h) return;
+  h = kit; routes = kit.routes;
+  ({ $, $$, accounts, act, api, date, esc, form, isPaid, money, money0, render, subscribed } = kit);
+}
+// ---------- funding & plans ----------
+// The plain facts next to the prices (PRICE-02, docs/research/pricing-ladder-review.md): software, not
+// a broker; how to cancel, with no fee and no call; and the plan's cost against a small account. The
+// example uses the cheapest priced plan's yearly price from Admin → Prices; without one it is left out.
+function honestHtml(plans = {}) {
+  const priced = Object.values(plans).filter(p => p && p.yearly > 0).sort((a, b) => a.yearly - b.yearly)[0];
+  const ex = priced ? ` For example, ${esc(priced.name)} at ${money0(priced.yearly, priced.currency)} a year is ${(priced.yearly / 5000 * 100).toFixed(1)}% of a $5,000 account, every year.` : '';
+  return `<div class="card honest" id="cancelHow"><h2>Before you choose</h2>
+    <p><b>Brightolio is software, not a broker.</b> Your money and your trades stay at your own brokerage (or in the practice account); Brightolio never holds your cash.</p>
+    <p><b>Cancel anytime, without a call or a fee:</b> Plans &amp; billing → Manage billing → Cancel plan. You keep the plan until the end of the period you paid for, and it does not renew.</p>
+    <p><b>A small account?</b> Starter and Pro cover what most small accounts need. A subscription is a cost against your returns, so weigh its yearly price against the size of your account.${ex}</p></div>`;
+}
+// Helcim's secure payment window (HelcimPay.js); the result is verified on the server.
+function helcimPay(checkoutToken, ledgerId) {
+  return new Promise((resolve, reject) => {
+    const open = () => window.appendHelcimPayIframe(checkoutToken);
+    const onMsg = async e => {
+      if (e.data?.eventName !== 'helcim-pay-js-' + checkoutToken) return;
+      if (e.data.eventStatus === 'ABORTED') { window.removeEventListener('message', onMsg); window.removeHelcimPayIframe?.(); reject(new Error('Payment cancelled')); }
+      if (e.data.eventStatus === 'SUCCESS') {
+        window.removeEventListener('message', onMsg); window.removeHelcimPayIframe?.();
+        const m = typeof e.data.eventMessage === 'string' ? JSON.parse(e.data.eventMessage) : e.data.eventMessage;
+        try { await api('/funding/helcim/confirm', { body: { ledgerId, data: m?.data?.data ?? m?.data, hash: m?.data?.hash ?? m?.hash } }); resolve(); } catch (err) { reject(err); }
+      }
+    };
+    window.addEventListener('message', onMsg);
+    if (window.appendHelcimPayIframe) return open();
+    const s = document.createElement('script'); s.src = 'https://secure.helcim.app/helcim-pay/services/start.js'; s.onload = open; s.onerror = () => reject(new Error('Could not load the payment window'));
+    document.head.append(s);
+  });
+}
+
+export function registerBilling(own, kit) {
+  setup(kit);
+  own.funding = own.billing = async (view, q) => {
+    h.cfg() || h.setCfg(await api('/config'));
+    const [ledger, fees, pay, accts, cr, aip] = await Promise.all([api('/ledger'), api('/fees'), api('/funding/methods').catch(() => ({ methods: [], fee: {} })), accounts(), api('/credits').catch(() => null), api('/aiplans').catch(() => null)]);
+    let yearly = q.get('interval') === 'year';
+    const days = h.cfg().trialDays || 14, trial = !h.me().trialUsed, paid = isPaid(h.me());
+    const status = h.me().planStatus === 'trialing' ? `Free trial · renews ${h.me().planRenews ? new Date(h.me().planRenews).toLocaleDateString() : ''}` : h.me().planStatus === 'past_due' ? 'Payment failed - update your card' : h.me().planRenews ? `Renews ${new Date(h.me().planRenews).toLocaleDateString()}` : '';
+    const draw = () => {
+      view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1>Plans & billing</h1>${h.me().plan !== 'free' ? '<button class="ghost" id="portal">Manage billing</button>' : ''}</div>
+      ${q.get('ok') ? '<div class="banner">Thank you! Your plan is being activated. It can take a few seconds to show here.</div>' : ''}
+      ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here.</div>' : ''}
+      ${h.me().plan !== 'free' ? `<div class="banner">You are on <b>${esc(h.cfg().plans[h.me().plan]?.name || h.me().plan)}</b>${h.me().planInterval === 'year' ? ' (yearly)' : ''}. ${esc(status)}</div>` : trial ? `<div class="banner">Every paid plan starts with a <b>${days}-day free trial</b>. You won't be charged until it ends, and you can cancel anytime.</div>` : ''}
+      ${h.me().planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${h.me().trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
+      <div class="billing-toggle"><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
+      <div class="plans">${Object.entries(h.cfg().plans).map(([k, p]) => {
+        // Prices come only from Admin → Prices (src/billing/prices.js), in their own currency. Free is Starter; a paid
+        // plan without a price shows that and can't be chosen.
+        const cur = h.me().plan === k, free = k === 'free', priced = free || (p.monthly > 0 && p.yearly > 0);
+        const m = n => money0(n, p.currency);
+        // Yearly: the monthly amount large (what people compare), the yearly charge right under it.
+        return `<div class="card plan ${p.popular ? 'best' : ''}">${p.popular ? '<div class="ribbon">Recommended</div>' : ''}
+          <h2 style="margin:0">${esc(p.name)}${h.cfg().tiers?.[k] && h.cfg().tiers[k] !== p.name ? ` <small class="tier">${esc(h.cfg().tiers[k])}</small>` : ""} ${cur ? '<span class="pill">Current</span>' : ''}</h2><div class="mu" style="font-size:14px">${esc(p.tagline || '')}</div>
+          ${free ? '<div class="price">Free<small> forever</small></div><div style="height:19px"></div>' : !priced ? '<div class="price mu" style="font-size:18px">Price not set yet</div><div style="height:19px"></div>'
+            : `<div class="price">${m(yearly ? p.yearly / 12 : p.monthly)}<small>/month</small></div>${yearly ? `<div class="mu" style="font-size:13px">${m(p.yearly / 12)}/month, billed ${m(p.yearly)} yearly</div>` : `<div class="mu" style="font-size:13px">or ${m(p.yearly / 12)}/month billed yearly</div>`}<p class="renew">Renews at ${yearly ? m(p.yearly) + ' a year' : m(p.monthly) + ' a month'} until you cancel. <a href="#cancelHow" data-go="#cancelHow">How to cancel</a></p>`}
+          <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+          ${!free && priced && !cur ? `<button data-plan="${k}" class="${p.popular ? '' : 'ghost'}">${trial && !subscribed() ? `Start ${days}-day free trial` : subscribed() ? `Switch to ${esc(p.name)}` : `Choose ${esc(p.name)}`}</button>` : cur ? '<button class="ghost" disabled>Your plan</button>' : ''}</div>`;
+      }).join('')}</div>
+      ${h.cfg().institutional ? `<div class="card plan inst"><h2 style="margin:0">${esc(h.cfg().institutional.name)}</h2><div class="mu" style="font-size:14px">${esc(h.cfg().institutional.tagline)}</div>
+        <div class="price">${h.cfg().institutional.from > 0 ? `From ${money0(h.cfg().institutional.from, h.cfg().institutional.currency)}<small>/month</small>` : '<span class="mu" style="font-size:18px">Price on request</span>'}</div><div class="mu" style="font-size:13px">On an annual contract; no card is taken here.</div>
+        <ul>${h.cfg().institutional.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul><button type="button" class="ghost" id="instContact">Talk to us</button></div>` : ''}
+      ${honestHtml(h.cfg().plans)}
+      <div class="err" id="planErr"></div><p class="mu small-print">Payment is on Stripe's secure page. On a phone, if the card numbers you type don't show, turn off your browser's dark theme for websites (Chrome: Settings → Theme; Samsung Internet: dark mode off) or open the page in another browser.</p>
+      <p class="mu" style="text-align:center;font-size:13px">Secure checkout by Stripe. Cancel anytime from "Manage billing". Prices in USD.</p>
+      ${h.cfg().compare ? `<details class="card compare" ${h.me().plan === 'free' ? 'open' : ''}><summary><b>Compare plans</b></summary><div class="tablewrap" tabindex="0" role="region" aria-label="Compare plans"><table class="cmp"><thead><tr><th scope="col">Feature</th>${Object.entries(h.cfg().plans).map(([k, p]) => `<th scope="col" class="${k === h.me().plan ? 'cur' : ''}${p.popular ? ' rec' : ''}">${esc(p.name)}${h.cfg().tiers?.[k] && h.cfg().tiers[k] !== p.name ? `<br><small class="tier">${esc(h.cfg().tiers[k])}</small>` : ''}${k === h.me().plan ? ' <span class="pill">Your plan</span>' : ''}</th>`).join('')}</tr></thead>
+        <tbody>${h.cfg().compare.map(([label, ...v]) => `<tr><th scope="row">${esc(label)}</th>${v.map((x, i) => `<td class="${Object.keys(h.cfg().plans)[i] === h.me().plan ? 'cur' : ''}">${x === true ? '<span class="yes" aria-label="Included">✓</span>' : x === false ? '<span class="no" aria-label="Not included">–</span>' : esc(x)}</td>`).join('')}</tr>`).join('')}
+        ${h.cfg().growthCompare ? `<tr class="cmp-group"><th scope="rowgroup" colspan="${1 + Object.keys(h.cfg().plans).length}">Research and AI</th></tr>${h.cfg().growthCompare.map(([label, ...v]) => `<tr><th scope="row">${esc(label)}</th>${v.map((x, i) => `<td class="${Object.keys(h.cfg().plans)[i] === h.me().plan ? 'cur' : ''}">${x === true ? '<span class="yes" aria-label="Included">✓</span>' : x === false ? '<span class="no" aria-label="Not included">–</span>' : esc(x)}</td>`).join('')}</tr>`).join('')}` : ''}</tbody></table></div>
+        <p class="mu small-print">Free is Starter; Premium is Elite and Ultimate. AI picks, scores and forecasts are not investment advice, and every record shows its losses.</p></details>` : ''}
+      ${aip ? `<details class="card aiplans"><summary><b>Intelligence and AI in each plan</b> <span class="mu">agents and API, AI bots, signals, market intelligence, chart co-pilot</span></summary><div class="tablewrap"><table><tr><th></th>${Object.values(aip.plans).map(n => `<th>${esc(n)}</th>`).join('')}</tr>${aip.rows.map(([n, ...v]) => `<tr><th scope="row">${esc(n)}</th>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>` : ''}
+      ${cr ? `<div class="card" id="credits"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Credits</h2><b class="credbal">${cr.balance.total.toLocaleString()} <span class="mu" style="font-weight:500;font-size:14px">credits</span></b></div>
+        <div class="credbar" title="Monthly credits left"><i style="width:${cr.balance.allowance ? Math.min(100, cr.balance.monthly / cr.balance.allowance * 100) : 0}%"></i></div>
+        <p class="mu" style="margin:6px 0 14px;font-size:13px">${cr.balance.monthly.toLocaleString()} of ${cr.balance.allowance.toLocaleString()} monthly credits left (they refill on the 1st)${cr.balance.bought ? ` · ${cr.balance.bought.toLocaleString()} bought credits (never expire)` : ''}.</p>
+        <div class="grid2"><div><h3 style="margin:0 0 6px">What credits pay for</h3><table class="slim">${Object.entries(cr.costs).filter(([, c]) => c > 0).map(([k, c]) => `<tr><td>${esc(cr.labels[k] || k)}</td><td style="text-align:end"><b>${c}</b></td></tr>`).join('')}</table></div>
+          <div><h3 style="margin:0 0 6px">Buy credits</h3><div class="packs">${cr.packs.filter(p => p.price > 0).map(p => `<button type="button" class="pack ghost" data-pack="${esc(p.id)}"><b>${p.credits.toLocaleString()}</b><span>credits</span><em>${money0(p.price, p.currency)}</em></button>`).join('') || '<p class="mu">Credit packs have no price yet.</p>'}</div>
+            <p class="mu" style="font-size:12.5px">Bought credits never expire and are used after your monthly ones.</p><div class="err" id="credErr"></div></div></div>
+        ${cr.history.length ? `<details style="margin-top:10px"><summary class="mu">Recent credit use</summary><table class="slim">${cr.history.map(h => `<tr><td>${date(h.at)}</td><td>${esc(cr.labels[h.kind] || (h.kind === 'purchase' ? 'Credits bought' : h.kind))}${h.memo ? ` <span class="mu" data-no-tr>${esc(h.memo)}</span>` : ''}</td><td style="text-align:end" class="${h.delta > 0 ? 'pos' : ''}">${h.delta > 0 ? '+' : ''}${h.delta}</td></tr>`).join('')}</table></details>` : ''}</div>` : ''}
+      <div class="grid">
+        <form class="card" id="dep"><h2>Add paper money</h2>
+          <div class="row"><label>Amount (USD)<input name="amount" type="number" min="10" max="10000" value="10000"></label><input type="hidden" name="account" value="paper"></div>
+          <button>Add to paper account</button><div class="err"></div>
+          <p class="mu" style="font-size:13px">Real money goes to your brokerage account by bank transfer on the <a href="#/account">Brokerage account</a> page.</p></form>
+        <form class="card" id="realDep"><h2>Deposit to your brokerage</h2>
+          ${pay.methods.length ? `<label>Amount (USD)<input name="amount" type="number" min="10" max="10000" value="500"></label>
+          <div class="methods">${pay.methods.map((m, i) => `<label class="method"><input type="radio" name="method" value="${m.id}" ${i ? '' : 'checked'}><span><b>${esc(m.name)}</b> <span class="mu">via ${esc(m.via)}</span><br><span class="mu" style="font-size:13px">${esc(m.note)}</span></span></label>`).join('')}</div>
+          <p class="mu" id="feeLine" style="font-size:13px"></p>
+          <input type="hidden" name="account" value="${esc(accts.find(a => a.connected && a.id !== 'paper')?.id || 'alpaca')}">
+          <button>Continue to payment</button><div class="err"></div>` : '<p class="mu">Card and bank deposits are not set up on this server yet. You can fund your brokerage account by bank transfer on the <a href="#/account">Alpaca account</a> page.</p>'}</form>
+        ${fees.adviser ? `<div class="card"><h2>Performance fee</h2><p>Your rate: <b>${fees.rate * 100}%</b> of new profit. You only pay when an account is above its previous peak, after deposits and withdrawals.</p>
+          ${fees.accounts.map(a => `<p class="mu">${esc(a.account)}: high-water mark ${money(a.high_water)}</p>`).join('')}</div>` : ''}
+      </div>
+      <div class="card tablewrap"><h2>Billing history</h2><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr>
+        ${ledger.map(l => `<tr><td>${date(l.at)}</td><td>${esc(l.kind.replace(/_/g, ' '))}</td><td>${money(l.amount)}</td><td>${esc(l.status)}</td><td>${esc(l.memo || '')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><b>Nothing billed yet.</b><span>Charges, refunds and credit purchases show here.</span></div></td></tr>'}</table></div>`;
+      $$('#interval button', view).forEach(b => (b.onclick = () => { yearly = b.dataset.i === 'year'; draw(); }));
+      // Members who already pay switch in the billing portal (one subscription, prorated), never a second checkout.
+      const ic = $('#instContact', view); if (ic) ic.onclick = () => { location.href = '/contact'; };
+      const te = $('#trialEmails', view); if (te) te.onchange = async () => { await api('/billing/trial-emails', { method: 'PUT', body: { on: te.checked } }).catch(() => { te.checked = !te.checked; }); h.me().trialEmails = te.checked; };
+      $$('[data-plan]', view).forEach(b => act(b, async () => { location.href = subscribed() ? (await api('/billing/portal', { body: {} })).url : (await api('/billing/checkout', { body: { plan: b.dataset.plan, interval: yearly ? 'year' : 'month' } })).url; }, $('#planErr', view)));
+      $$('[data-pack]', view).forEach(b => act(b, async () => { location.href = (await api('/credits/buy', { body: { pack: b.dataset.pack } })).url; }, $('#credErr', view)));
+      if ($('#portal', view)) act($('#portal', view), async () => { location.href = (await api('/billing/portal', { body: {} })).url; }, $('#planErr', view));
+      act($('button', $('#dep', view)), async () => { await api('/funding/deposit', { body: form($('#dep', view)) }); setTimeout(render, 500); return 'Paper money added.'; });
+      const rd = $('#realDep', view);
+      if (rd && pay.methods.length) {
+        const feeOf = a => +(a * (pay.fee.percent || 0) / 100 + (pay.fee.percent || pay.fee.fixed ? pay.fee.fixed || 0 : 0)).toFixed(2);
+        const show = () => { const a = +rd.amount.value || 0, f = feeOf(a); $('#feeLine', rd).textContent = f ? `You pay ${money(a + f)}: ${money(a)} deposit + ${money(f)} service fee. ${money(a)} goes to your account.` : `You pay ${money(a)}. No service fee.`; };
+        rd.amount.oninput = show; show();
+        act($('button', rd), async () => {
+          const r = await api('/funding/deposit', { body: form(rd) });
+          if (r.url) { location.href = r.url; return 'Opening secure checkout…'; }
+          if (r.helcim) { await helcimPay(r.helcim.checkoutToken, r.ledgerId); setTimeout(render, 800); return 'Payment received. Thank you!'; }
+        });
+      }
+    };
+    draw();
+  };
+}

@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| POS-03 | Claude | active | main | 2026-12-10 19:30 | — |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -42,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 18:15 | PERF-02 | Next ready rows by priority: APP-01 (lazy app.js), HOME-02C, HOME-02E | — |
+| Claude | POS-03 | active | 2026-12-10 19:30 | HOME-02C | Positions grouped by strategy | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -52,12 +53,17 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| POS-03 | active | P1 | Claude | Claude | 2026-12-10 19:30 | Owner request: a gear on #/positions with a "Group by strategy" setting, remembered for each user. Each strategy gets its own section with its name, paper or live status, total value, day change and P&L, and positions opened without a strategy go under "Unassigned". The strategy totals add up to the combined total. Positions can be assigned or moved from the position's detail view, and each move is written to the audit log. The sections stack and collapse on phones. Done with tests for grouping, totals, moves and Unassigned. |
 | INVEST-01 | ready | 8 | Grok | — | — | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. |
 | DEVICE-01 | ready | 9 | Grok | — | — | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
-| APP-01 | ready | 13 | Codex | — | — | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
+| PERF-03 | ready | P1 | Claude | — | — | Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. |
+| MB-01 | ready | P2 | Claude | — | — | Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests. |
+| MB-02 | ready | P2 | Claude | — | — | Momentum breakout, Phase 3. A backtester with commissions, slippage (fills at the next bar's open, not the signal price) and short borrow costs. Walk-forward windows (train and test, rolled forward), a minimum trade count, and a fixed parameter search with a penalty for too many parameters. Done when out-of-sample results show expectancy, profit factor and max drawdown after costs, with tests. |
+| MB-03 | ready | P2 | Claude | — | — | Momentum breakout, Phase 4. Fakeout filters, each one on or off and measured one at a time by expectancy after costs, not win rate: close above the level, sustained volume, holding a retest, relative strength against the index, overhead supply, gap and extension limits, market trend (index above its 50-day average), and trades per day. Done when the backtest shows a filter-impact table, with tests. |
+| MB-04 | ready | P2 | Claude | — | — | Momentum breakout risk module. A separate module that can veto any order: risk per trade, maximum position (% of equity and % of average daily volume), maximum concurrent positions, maximum exposure per sector, a daily loss kill switch, a weekly drawdown limit, trades per day, a cash buffer, margin off by default, and pauses on a VIX level or market breadth. Done when every veto goes to the journal, with tests. |
+| MB-05 | ready | P3 | Claude | — | — | Momentum breakout, Phase 6. Success criteria are set before the run and locked afterwards: expectancy after costs out of sample, profit factor, maximum drawdown, paper results within a set distance of the backtest, and a minimum number of trades. A drift alert fires when live paper results move away from the backtest. The trade journal records the setup, regime, filters passed and R-multiple. Done when the criteria and the drift alert work on paper, with tests. Live money stays behind its Admin switch. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
-| HOME-02C | ready | P2 | Codex | — | — | Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -77,6 +83,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| HOME-02C | done | P2 | Codex | Claude | 2026-12-10 19:20 | Split from HOME-02. Passive vs active, live: an index-fund paper portfolio against the member's own active paper trading since the same date, after costs. Done when the comparison shows on #/wealth with a test. Done: #/wealth?tab=passive, src/wealth/passive.js, test/passive-active.test.js. |
+| APP-01 | done | 13 | Codex | Claude | 2026-12-10 18:36 | Phase B (performance). A smaller app.js: Home and settings load as lazy files (PRO_REVIEW #20). Done when the first-load JS is at least 25% smaller and the e2e tests pass. |
 | PERF-02 | done | 13 | Codex | Claude | 2026-12-10 18:15 | Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md. |
 | OPT-01 | done | 30 | Codex | Claude | 2026-12-10 18:11 | Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md. |
 | TAPE-01 | done | 31 | Codex | Claude | 2026-12-10 18:02 | Phase 1 extra (registry T-08). Time and sales from the trade stream, with size filters. Done when the trade page shows the tape with a test. See docs/FEATURE_REGISTRY.md. |
@@ -201,7 +209,23 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-10 19:20 · Claude · HOME-02C · done
+
+Taken over from Codex.
+- **Last SHA:** (this push)
+- **Changed:** src/wealth/passive.js (pure passiveVsActive plus passiveReport); GET /api/wealth/passive; the "Passive vs active" tab on #/wealth. It compares the paper account with VOO, SPY, VTI or QQQ bought on the same first recorded day, after the fund's yearly fee and an estimated trading cost per trade (5 basis points by default, 0 to 100). Includes a curve, a cost breakdown, the note and Yiddish.
+- **Checks:** npm test, clean-check; Chromium at 390 and 1280 px (no sideways scroll, no errors, the fund and cost carried in the link).
+- **Blockers:** none.
+- **Next action:** POS-03: group positions by strategy on #/positions (owner request).
+
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-10 18:36 UTC · Claude · APP-01 · done
+- **Last SHA:** (this push)
+- **Changed:** taken over from Codex (idle). Six lazy page files out of app.js (taxes, labs, schedule, billing, settings, admin-main) and pages/trading.js on demand; KIT/TRADING_KIT; lazyRoutes calls own[k]; test/app-source.js; registry rows; PERFORMANCE.md
+- **Checks:** npm test, clean-check, full e2e, Chromium pass over every moved page (same text as before, no errors)
+- **Blockers:** none
+- **Next action:** HOME-02C: passive vs active paper comparison on #/wealth
 
 ### 2026-12-10 18:15 UTC · Claude · PERF-02 · done
 - **Last SHA:** (this push)

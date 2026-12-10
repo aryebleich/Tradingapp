@@ -6,7 +6,7 @@ let H;
 export function registerWealth(routes, helpers) { H = helpers; routes.wealth = wealth; }
 
 const TABS = [['funds', 'Index funds'], ['compound', 'Compound growth'], ['auto', 'Automatic investing'], ['hold', 'Buy & hold'], ['drip', 'Reinvest dividends'],
-  ['understand', 'Know what you own'], ['tax', 'Tax-advantaged accounts'], ['core', 'Core & satellite'], ['diversify', 'Diversify & rebalance'], ['giving', 'Giving fund']];
+  ['understand', 'Know what you own'], ['tax', 'Tax-advantaged accounts'], ['core', 'Core & satellite'], ['diversify', 'Diversify & rebalance'], ['passive', 'Passive vs active'], ['giving', 'Giving fund']];
 const LESSON = {
   funds: 'Instead of spending hours picking single stocks, buy broad index funds (an S&P 500 or total-market fund). They spread your money across hundreds of companies, and over 10 to 30 years they beat most active traders.',
   compound: 'Time is the most powerful tool in the market. With compound growth your earnings earn more earnings, so starting early with small monthly amounts often beats starting late with much more.',
@@ -16,6 +16,7 @@ const LESSON = {
   understand: 'If you pick single stocks, stick to businesses whose revenue, advantage over competitors and financial statements you understand. Look for growing revenue and earnings per share, and low debt.',
   tax: 'Fill tax-sheltered accounts (401(k), IRA) before a taxable brokerage account. Growth without a yearly tax bill compounds much faster.',
   core: 'Keep a stable core in index funds (70-80%) and a smaller satellite (10-20%) in growth themes such as AI or clean energy: room to grow without risking your main savings.',
+  passive: 'Your paper trading next to simply buying one index fund on the same first day and holding it. The active side pays an estimated trading cost on every trade; the passive side pays the fund\'s yearly fee. Past paper results, not a forecast.',
   giving: 'A donor-advised fund such as Daffy holds money you have set aside for charity, often invested, until you give it. Seeing it next to your portfolio keeps the whole picture in one place.',
   diversify: 'Spread money across sectors and countries so one industry or country going down cannot sink you. Once or twice a year, sell a little of what grew most and buy what lagged, back to your target mix.',
 };
@@ -28,7 +29,7 @@ async function wealth(view, q) {
     <div class="chips wtabs">${TABS.map(([k, t]) => `<a href="#/wealth?tab=${k}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div>
     <template data-info><h3>${TABS.find(t => t[0] === tab)?.[1] || ''}</h3><p>${LESSON[tab] || ''}</p></template><div id="wbody"></div>`;
   const body = H.$('#wbody', view);
-  await ({ funds, compound, auto, hold, drip, understand, tax, core, diversify, giving }[tab] || funds)(body);
+  await ({ funds, compound, auto, hold, drip, understand, tax, core, diversify, passive, giving }[tab] || funds)(body, q);
 }
 
 async function funds(el) {
@@ -95,6 +96,41 @@ async function hold(el) {
 }
 
 // GIVE-02: the member's own Daffy fund, read only, next to their portfolio (src/wealth/daffy.js).
+// Passive vs active: the member's paper account against simply holding one index fund from the same day.
+async function passive(el, q) {
+  const fund = (q?.get('fund') || 'VOO').toUpperCase(), bps = q?.get('costBps') ?? '5';
+  el.innerHTML = '<div class="card"><p class="mu">Comparing…</p></div>';
+  let d; try { d = await H.api(`/wealth/passive?fund=${encodeURIComponent(fund)}&costBps=${encodeURIComponent(bps)}`); } catch (e) { el.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
+  const sign = v => (v > 0 ? '+' : '') + (+v).toFixed(2) + '%';
+  const form = `<form class="card row" id="pvf"><label>Index fund<select name="fund">${d.funds.map(f => `<option value="${f.symbol}"${f.symbol === d.fund ? ' selected' : ''} data-no-tr>${f.symbol} · ${H.esc(f.name)} (${f.expensePct}% a year)</option>`).join('')}</select></label>
+    <label>Estimated trading cost per trade (basis points)<input name="costBps" type="number" min="0" max="100" step="1" value="${d.costBps}" inputmode="numeric"></label><button>Compare</button></form>`;
+  if (!d.enough) {
+    el.innerHTML = form + `<div class="card"><h2>Not enough history yet</h2><p class="mu">The comparison needs at least two recorded days of your paper account (${d.days} so far). The account value is recorded once a day.</p><p class="mu small-print">${H.esc(d.note)}</p></div>`;
+  } else {
+    const a = d.active, p = d.passive, W = 640, HT = 180, c = d.curve;
+    const vals = c.flatMap(x => [x.active, x.passive]), lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+    const pts = k => c.map((x, i) => `${(i / Math.max(1, c.length - 1) * W).toFixed(1)},${(HT - (x[k] - lo) / span * HT).toFixed(1)}`).join(' ');
+    el.innerHTML = form + `<div class="card"><h2>Your paper trading against holding <span data-no-tr>${H.esc(d.fund)}</span></h2>
+      <p class="mu">From ${H.esc(d.start)} to ${H.esc(d.end)} (${d.days} trading days), both starting at ${H.money(d.startValue)}.</p>
+      <div class="stats"><div class="stat"><span>Active (your trades, after estimated costs)</span><b>${H.money(a.value)}</b><small>${sign(a.returnPct)}</small></div>
+        <div class="stat"><span>Passive (held <span data-no-tr>${H.esc(d.fund)}</span>, after its fee)</span><b>${H.money(p.value)}</b><small>${sign(p.returnPct)}</small></div>
+        <div class="stat"><span>Difference</span><b style="color:var(${d.differencePct >= 0 ? '--gr-ink' : '--rd-ink'})">${sign(d.differencePct)}</b><small>${d.differencePct >= 0 ? 'active ahead' : 'passive ahead'}</small></div></div>
+      <svg viewBox="0 0 ${W} ${HT}" preserveAspectRatio="none" class="pv-chart" role="img" aria-label="Active and passive value over time" style="width:100%;height:180px">
+        <polyline fill="none" stroke="var(--acc, #4f8cff)" stroke-width="2" vector-effect="non-scaling-stroke" points="${pts('active')}"/>
+        <polyline fill="none" stroke="var(--mu, #888)" stroke-width="2" stroke-dasharray="5 4" vector-effect="non-scaling-stroke" points="${pts('passive')}"/></svg>
+      <p class="small-print"><span style="color:var(--acc, #4f8cff)">━</span> Active &nbsp; <span class="mu">┅</span> Passive</p></div>
+      <div class="card tablewrap"><h2>Where the costs went</h2><table class="nostack">
+        <tr><th>Item</th><th>Active</th><th>Passive</th></tr>
+        <tr><td>Trades</td><td>${a.trades}</td><td>1 (bought once)</td></tr>
+        <tr><td>Dollars traded</td><td>${H.money(a.traded)} (${a.turnover.toFixed(2)}× the start)</td><td>${H.money(d.startValue)}</td></tr>
+        <tr><td>Estimated trading costs</td><td>${H.money(a.costs)} at ${d.costBps} bp a trade</td><td>-</td></tr>
+        <tr><td>Fund fee</td><td>-</td><td>${H.money(p.expense)} at ${d.expensePct}% a year</td></tr>
+        <tr><td>Value before costs</td><td>${H.money(a.beforeCosts)}</td><td>${H.money(p.value + p.expense)}</td></tr></table>
+      <p class="mu small-print">${H.esc(d.note)}</p></div>`;
+  }
+  H.$('#pvf', el).onsubmit = e => { e.preventDefault(); const f = e.target; location.hash = `#/wealth?tab=passive&fund=${encodeURIComponent(f.fund.value)}&costBps=${encodeURIComponent(f.costBps.value)}`; };
+}
+
 async function giving(el) {
   const money = v => (v == null ? '-' : '$' + (+v).toLocaleString('en-US', { maximumFractionDigits: 2 }));
   let d; try { d = await H.api('/wealth/daffy'); } catch (e) { el.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }

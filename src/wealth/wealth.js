@@ -243,6 +243,7 @@ wealthRouter.delete('/daffy', async (req, res) => {
   await audit(req.user.id, 'daffy_member_disconnected', null, req.ip); res.json(d);
 });
 wealthRouter.get('/funds', async (req, res) => res.json(await fundRecords(req.user.id)));
+wealthRouter.get('/passive', async (req, res) => res.json(await (await import('./passive.js')).passiveReport(req.user.id, { fund: req.query.fund, costBps: req.query.costBps })));
 wealthRouter.get('/diversify', async (req, res) => res.json(await diversification(req.user.id, acctOf(req))));
 wealthRouter.get('/fundamentals/:symbol', async (req, res) => res.json(await fundamentals(req.params.symbol)));
 wealthRouter.get('/habits', async (req, res) => res.json(await habits(req.user, acctOf(req))));

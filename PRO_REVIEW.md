@@ -92,7 +92,7 @@ Ranked by effect on trust and revenue against effort (H/M/L).
 | 17 | Product screenshots of real screens (order desk, Reality Check) on the homepage | M | M | M | Later: images must be labelled illustrative (L2) |
 | 18 | In-app "Unlock with Pro" labels on paid-only controls before they are pressed | M | M | M | Later: needs a list of paid controls per page |
 | 19 | Customer stories | M | M | — | Not done: only with real, verifiable members and consent (no invented reviews) |
-| 20 | Smaller app.js (split Home and settings into lazy files) | L | L | M | Later |
+| 20 | Smaller app.js (split Home and settings into lazy files) | L | L | M | Done 2026-12-10 (APP-01): first-load JS −40%, see PERFORMANCE.md |
 
 ## 7. Rules followed
 

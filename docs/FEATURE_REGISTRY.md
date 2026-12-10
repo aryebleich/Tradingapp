@@ -203,7 +203,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-12 | Retirement planning | done | src/wealth/retirement.js, #/retirement | — | Portfolio | Free | — | 3/2 |
 | P-13 | Benchmark comparisons | done | src/wealth/longterm.js, src/wealth/insights.js | — | Portfolio | Free | — | 3/1 |
 | P-14 | Portfolio stress testing | done | src/wealth/portfoliorisk.js | — | Portfolio | Pro | — | 4/2 |
-| P-15 | Investment scenario simulations | done | src/wealth/insights.js what-if, src/market/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
+| P-15 | Investment scenario simulations | done | src/wealth/insights.js what-if, src/wealth/passive.js passive vs active (#/wealth?tab=passive), src/market/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/wealth/books.js, src/wealth/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
 | P-17 | Portfolio fundamentals vs the market | done | src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
 
@@ -514,6 +514,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/active | T-13 |
 | #/chart | T-02, T-03, T-04, T-05 |
 | #/options | T-11, O-01 |
+| #/optionschain | T-11, O-01 |
 | #/optionslab | T-12, O-02, O-06 |
 | #/short | S-10 |
 | #/tradetools | AT-09, J-05, S-19 |
@@ -584,7 +585,10 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/accounts | P-01 |
 | #/brokers | T-14 |
 | #/account | P-01 |
+| #/open-account | P-01 |
+| #/portfolio | P-02, P-03 |
 | #/funding | SEC-17 |
+| #/billing | SEC-17 |
 | #/referrals | SEC-17 |
 | #/learn | AC-01 |
 | #/security | SEC-01, SEC-05 |
@@ -633,6 +637,12 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | Page file (public/pages/) | Rows |
 | --- | --- |
 | addons.js | AP-12 |
+| admin-main.js | SEC-18 |
+| billing.js | SEC-17 |
+| labs.js | AT-02, AT-04, AT-12 |
+| schedule.js | AT-15, AL-01, A-16, AP-01, SEC-17 |
+| settings.js | AP-12 |
+| taxes.js | P-11 |
 | admin-ops.js | SEC-10 |
 | aichat.js | A-01 |
 | aitools.js | A-15 |
