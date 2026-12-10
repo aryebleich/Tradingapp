@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-09 20:05",
-      "lastSha": "baa6617",
-      "next": "TREND-04 was finished by Claude (2026-12-09 13:54); next Codex row: FUND-01",
+      "task": "HOME-02",
+      "state": "ready",
+      "updated": "2026-12-09 21:05",
+      "lastSha": "863deb8",
+      "next": "Claude or Grok: take HOME-02 from ai/task-home-02",
       "reset": null
     },
     {
@@ -51,7 +51,7 @@
         "priority": 7,
         "suggested": "Codex",
         "claimedBy": null,
-        "updated": null,
+        "updated": "2026-12-09 21:05",
         "task": "Owner item 5. Home charts and tools: a better P/E view and a high-P/E-with-solid-earnings scanner, paper futures, AI hedge-fund style strategies with live paper results, AI diversification, mutual funds, passive vs active with live results, supply and demand per stock, high-frequency trading research and paper simulation, AI news trading (including a daily paper strategy on the predicted biggest gainer), fundamental and technical analysis, dividend investing and an AI high-dividend paper strategy, an interest-rate view, and a pre-buy confirmation with the company overview, earnings and rates. Split into rows as each starts; mutual funds and futures are needs-legal-review for anything beyond paper. Done when each part is its own row and the first two (the P/E view and scanner, the pre-buy confirmation) are live with tests."
       },
       {
@@ -1101,6 +1101,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-09 21:05 UTC",
+      "assistant": "Codex",
+      "task": "HOME-02",
+      "state": "ready",
+      "last_sha": "863deb8",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take HOME-02 from ai/task-home-02"
+    },
+    {
       "at": "2026-12-09 20:48 UTC",
       "assistant": "Claude",
       "task": "GIVE-02",
@@ -1198,17 +1209,6 @@
       "checks": "npm test pass, clean check, page check 1280/390, npm audit",
       "blockers": "none",
       "next_action": "I-03: congressional trades tracker (plan in docs/research/insider-congressional.md)"
-    },
-    {
-      "at": "2026-12-09 16:30 UTC",
-      "assistant": "Claude",
-      "task": "REGIME-01",
-      "state": "done",
-      "last_sha": "0677316",
-      "changed": "src/market/regime.js, public/pages/regime.js, test/regime.test.js, docs/research/feature-gap-2026-12.md",
-      "checks": "npm test 875 pass, clean check, page check 1280/390",
-      "blockers": "none",
-      "next_action": "MOMO-01: momentum ranking with managed paper positions"
     }
   ]
 }
