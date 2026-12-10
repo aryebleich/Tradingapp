@@ -80,6 +80,8 @@ export async function chain(underlying, expiration) {
     expectedMove: { straddle, pct: straddle && S ? r2(straddle / S * 100) : null, oneSd: ivAtm ? r2(S * ivAtm / 100 * Math.sqrt(dteOf(exp) / 365)) : null },
     contracts: rows.sort((a, b) => a.strike - b.strike || a.type.localeCompare(b.type)),
     levels: oiLevels(rows, S),
+    // IV rank and percentile (OPT-01): the 30-day at-the-money IV across all expirations, against its history.
+    iv: await (await import('./ivhistory.js')).deskIv(u, all.contracts, S).catch(() => null),
   };
 }
 

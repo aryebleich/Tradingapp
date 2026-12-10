@@ -1,5 +1,8 @@
 // Yiddish for Equalize positions: choosing which holdings to include.
 export const strings = {
+  // IV rank and percentile (OPT-01).
+  'IV, 30 days at the money': 'IV, 30 טעג ביים געלט', 'IV rank': 'IV ראנג', 'IV percentile': 'IV פראצענטיל', 'IV rank and percentile': 'IV ראנג און פראצענטיל', 'Realized, 30 days': 'פאקטיש, 30 טעג', 'Implied volatility': 'אימפליצירטע וואלאטיליטעט',
+  "IV rank and percentile compare today's 30-day at-the-money implied volatility with the days Brightolio recorded for this symbol (up to a year). They describe how options are priced, not where the stock will go.": 'IV ראנג און פראצענטיל פארגלייכן היינטיגע 30-טאגיגע אימפליצירטע וואלאטיליטעט ביים געלט מיט די טעג וואס Brightolio האט רעקארדירט פאר דעם סימבאל (ביז א יאר). זיי באשרייבן ווי אפּשאנס זענען פרייזט, נישט וואו די אקציע וועט גיין.',
   // Time and sales (TAPE-01).
   'Time & sales': 'צייט און פארקויפן', 'Smallest size shown': 'קלענסטע גרייס געוויזן', 'Volume': 'וואליום', 'VWAP': 'VWAP', 'Price': 'פרייז', 'Size': 'גרייס', 'Exch.': 'בערזע',
   'New York time.': 'ניו יארקער צייט.', 'IEX exchange trades only (free data feed). New York time.': 'נאר IEX בערזע טרעידס (פרייע דאטא). ניו יארקער צייט.',
@@ -27,6 +30,9 @@ export const strings = {
   'To buy': 'צו קויפן', 'To sell': 'צו פארקויפן', 'Holding': 'האלדינג', 'Change': 'ענדערונג', 'Not held in this account': 'נישט געהאלטן אין דעם קאנטע',
 };
 export const patterns = [
+  [/^Building history: (\d+) of (\d+) days$/, m => `מען בויט די היסטאריע: ${m[1]} פון ${m[2]} טעג`],
+  [/^Range of the last (\d+) days$/, m => `ראנזש פון די לעצטע ${m[1]} טעג`],
+  [/^IV is ([\d.]+)× realized$/, m => `IV איז ${m[1]}× פאקטיש`],
   [/^On upticks (\d+)% · downticks (\d+)%$/, m => `אויף אפטיקס ${m[1]}% · דאונטיקס ${m[2]}%`],
   [/^No prints of (.+) or more in the latest (\d+) trades\.$/, m => `קיין טרעידס פון ${m[1]} אדער מער אין די לעצטע ${m[2]} טרעידס.`],
   [/^Review (\d+) (buy|sell)s?$/, m => `איבערקוקן ${m[1]} ${m[2] === 'buy' ? 'קויפן' : 'פארקויפן'}`],

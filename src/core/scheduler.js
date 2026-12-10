@@ -261,6 +261,8 @@ export async function runDueJobs(t = now()) {
   if (marketOpen(t) && t - lastStops > 5 * 60e3) { lastStops = t; await checkStops(t).catch(e => console.error('strategy stops', e)); }
   if (n.minutes >= 975 && trading && await claimOnce('strategydays:' + n.day)) await recordDaily(t).catch(e => console.error('strategy days', e));
   if (n.minutes >= 965 && trading && await claimOnce('snapshot:' + n.day)) await snapshotAll();
+  // IV history (OPT-01): one 30-day at-the-money IV a day for every symbol looked at on the options desk lately.
+  if (n.minutes >= 945 && trading && await claimOnce('ivhistory:' + n.day)) out.ivHistory = await import('../trading/ivhistory.js').then(m => m.recordDaily(t)).catch(e => (console.error('iv history', e), 0));
   // Monthly fees on the 1st (days 2-3 cover an app that was asleep), never mid-month after a deploy.
   if (+n.day.slice(8) <= 3 && n.minutes >= 600 && await claimOnce('fees:' + n.day.slice(0, 7))) out.fees = (await assessAllFees()).length;
   if (await claimOnce('hourly:' + new Date(t).toISOString().slice(0, 13))) await hourly();

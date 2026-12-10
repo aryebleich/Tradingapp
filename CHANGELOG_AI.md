@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · OPT-01 IV rank and percentile (taken over from Codex)
+
+- The options desk records one 30-day at-the-money implied volatility per symbol and New York day (table iv_history): the expiration nearest 30 days (never one under a week), the strike nearest the price, and the call's and put's IV averaged. It is recorded when the chain is opened (at most every 10 minutes), and a daily job after 3:45 PM on trading days refreshes every symbol seen in the last 60 days (at most 150).
+- The chain card shows: the IV; IV rank and percentile against up to 252 recorded days, once there are 20 (before that, "Building history: N of 20 days"); the range of those days; and 30-day realized volatility from daily closes, with IV as a multiple of realized volatility. A note says these describe option prices, not where the stock goes.
+- Code: src/trading/ivhistory.js; optionsdesk.js chain().iv; scheduler.js; db.js; public/pages/optionsdesk.js ivStrip; test/iv-rank.test.js; registry O-04 done.
+
 ## 2026-12-10 · Claude · TAPE-01 time and sales (taken over from Codex)
 
 - On the Trade page, under the price ladder: the latest trades of the symbol, newest first, with time (New York), price, size and exchange. Each print is coloured by the tick test; for crypto, Alpaca's taker side is used when it is given.

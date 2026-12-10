@@ -109,6 +109,13 @@ CREATE TABLE IF NOT EXISTS equity_history (
   equity REAL NOT NULL,
   PRIMARY KEY (user_id, account, day)
 );
+-- One 30-day at-the-money implied volatility per symbol and New York day (OPT-01, src/trading/ivhistory.js).
+CREATE TABLE IF NOT EXISTS iv_history (
+  symbol TEXT NOT NULL,
+  day TEXT NOT NULL,
+  iv REAL NOT NULL,
+  PRIMARY KEY (symbol, day)
+);
 CREATE TABLE IF NOT EXISTS scheduled_orders (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

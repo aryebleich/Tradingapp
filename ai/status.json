@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-10 18:02",
-      "lastSha": "TAPE-01",
-      "next": "Next ready rows by priority: OPT-01 (IV rank), HOME-02C, APP-01, PERF-02",
+      "updated": "2026-12-10 18:11",
+      "lastSha": "OPT-01",
+      "next": "Next ready rows by priority: HOME-02C (passive vs active), APP-01, PERF-02, HOME-02E",
       "reset": null
     },
     {
@@ -79,15 +79,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Phase B (performance). A smaller subset of the font (the only performance miss, 334 ms against 300 ms). Done when the subset is served, every supported language still renders, and the sizes are recorded in PERFORMANCE.md."
-      },
-      {
-        "id": "OPT-01",
-        "state": "ready",
-        "priority": 30,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "BRK-01",
@@ -284,6 +275,15 @@
       }
     ],
     "done": [
+      {
+        "id": "OPT-01",
+        "state": "done",
+        "priority": 30,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 18:11",
+        "task": "Phase 3, options (registry O-04, O-07). IV rank and percentile from stored IV history (open interest by strike and max pain are done in O-08). Done when the options desk shows them with tests. See docs/FEATURE_REGISTRY.md."
+      },
       {
         "id": "TAPE-01",
         "state": "done",
@@ -1154,6 +1154,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 18:11 UTC",
+      "assistant": "Claude",
+      "task": "OPT-01",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "taken over from Codex (idle). src/trading/ivhistory.js (iv30, ivStats, realizedVol, record, deskIv, recordDaily); iv_history table; chain() returns iv; scheduler job after 3:45 PM; options desk IV strip; Yiddish; test/iv-rank.test.js; registry O-04 done",
+      "checks": "npm test, clean-check, Chromium 1280 and 390 (options desk, building-history state)",
+      "blockers": "none (rank and percentile appear once 20 days are recorded per symbol)",
+      "next_action": "HOME-02C: passive vs active paper comparison"
+    },
+    {
       "at": "2026-12-10 18:02 UTC",
       "assistant": "Claude",
       "task": "TAPE-01",
@@ -1251,17 +1262,6 @@
       "checks": "npm test, clean-check, Chromium 1280/390",
       "blockers": "none",
       "next_action": "FUND-01: DCF with the member's inputs, Piotroski and Altman scores"
-    },
-    {
-      "at": "2026-12-09 20:06 UTC",
-      "assistant": "Claude",
-      "task": "I-03S",
-      "state": "done",
-      "last_sha": "bc9c217",
-      "changed": "src/market/congress.js senateIngest, parseSenatePtr, chamber filter; server.js; public/pages/congress.js; guide + Yiddish; test/congress.test.js",
-      "checks": "npm test, clean-check",
-      "blockers": "The Senate site is unreachable from this container; the first live read is unverified",
-      "next_action": "O-08C: draw the open-interest levels on the price chart"
     }
   ]
 }

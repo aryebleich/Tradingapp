@@ -23,7 +23,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 16 | 1 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
-| 8. Advanced options trading | 10 | 3 | 1 |
+| 8. Advanced options trading | 11 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
 | 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **158** | **102** | **42** |
+| **All** | **159** | **101** | **42** |
 
 ### The 20 biggest gaps
 
@@ -235,7 +235,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | O-01 | Real-time options chains | done | src/trading/optionsdesk.js, #/options | Real time depends on the member's feed (OPRA license otherwise) | Terminal | Free | member | 5/3 |
 | O-02 | Options profit and loss calculator | done | src/trading/options.js payoff, #/optionslab | — | Terminal | Free | — | 4/2 |
 | O-03 | Options Greeks visualization | done | src/trading/optionsdesk.js (every Greek, portfolio Greeks) | — | Terminal | Pro | — | 4/2 |
-| O-04 | Implied volatility analytics | partial | src/trading/optionsdesk.js (IV per contract, expected move) | IV rank and percentile from IV history | Terminal | Elite | — | 4/3 |
+| O-04 | Implied volatility analytics | done | src/trading/optionsdesk.js (IV per contract, expected move), src/trading/ivhistory.js (OPT-01: the 30-day at-the-money IV recorded once a day per symbol in iv_history, on opening the chain and by a daily job after 3:45 PM New York; IV rank and percentile over up to a year once 20 days exist, the year's range, 30-day realized volatility and IV/realized; the strip on the options desk) | — | Terminal | Elite | — | 4/3 |
 | O-05 | Probability analysis | done | src/trading/optionsdesk.js (chance in the money, of profit) | — | Terminal | Pro | — | 4/2 |
 | O-06 | Multi-leg strategy builder | done | src/trading/options.js templates, #/optionslab | — | Terminal | Pro | — | 4/3 |
 | O-07 | Options expiration analytics | done | src/trading/optionsdesk.js expected move per expiration; open interest by strike, call and put walls, max pain and the put/call open-interest ratio (oiLevels, the Open interest levels card) | — | Terminal | Elite | — | 3/2 |

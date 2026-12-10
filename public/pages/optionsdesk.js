@@ -14,6 +14,17 @@ const DISCLOSE = `<details class="optrisk"><summary><b>Options risk disclosure</
   <li>Spreads limit risk but also gain; early assignment of one leg can leave the rest of a spread open. Commissions and the bid/ask spread reduce returns.</li>
   <li>Read <a href="${ODD}" target="_blank" rel="noopener">Characteristics and Risks of Standardized Options</a> (the Options Disclosure Document). A real account needs options approval from the brokerage.</li></ul></details>`;
 
+// IV rank and percentile (OPT-01): today's 30-day at-the-money IV against the days recorded for this symbol.
+export function ivStrip(v) {
+  if (!v || v.iv30 == null) return '';
+  const pc = x => (x == null ? '-' : `${(+x).toFixed(1)}%`), lvl = x => (x == null ? '' : x >= 70 ? ' warn' : x <= 30 ? ' ok' : '');
+  const ranked = v.enough
+    ? `<div class="stat"><span>IV rank</span><b class="${lvl(v.rank).trim()}">${Math.round(v.rank)}</b></div><div class="stat"><span>IV percentile</span><b>${Math.round(v.percentile)}</b></div><div class="stat"><span>Range of the last ${v.days} days</span><b>${pc(v.low)} – ${pc(v.high)}</b></div>`
+    : `<div class="stat"><span>IV rank and percentile</span><b class="mu">Building history: ${v.days} of ${v.minDays} days</b></div>`;
+  return `<div class="stats ivstrip" aria-label="Implied volatility"><div class="stat"><span>IV, 30 days at the money</span><b>${pc(v.iv30)}</b></div>${ranked}${v.realized30 == null ? '' : `<div class="stat"><span>Realized, 30 days</span><b>${pc(v.realized30)}</b>${v.ivToRealized ? `<small class="mu">IV is ${v.ivToRealized}× realized</small>` : ''}</div>`}</div>
+    <p class="mu small-print" style="margin-top:4px">${String(v.note || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>`;
+}
+
 export function registerOptionsDesk(routes, helpers) { H = helpers; routes.options = desk; }
 
 let timer = null;
@@ -56,6 +67,7 @@ async function chainTab(out, und, q, view, go) {
     H.$('#cb', out).innerHTML = `<div class="card"><div class="row" style="justify-content:space-between;align-items:center;gap:10px">
         <div><b data-no-tr>${H.esc(d.underlying)}</b> <b>${f2(d.spot)}</b> · expires ${H.esc(d.expiration)} (${Math.round(d.dte)} days)${d.expectedMove.straddle ? ` · expected move ±${f2(d.expectedMove.straddle)} (${d.expectedMove.pct}%)` : ''}</div>
         <div class="row"><label class="inline">Strikes <select id="rg">${[['5', '±5%'], ['10', '±10%'], ['20', '±20%'], ['all', 'All']].map(([v, n]) => `<option value="${v}" ${v === range ? 'selected' : ''}>${n}</option>`).join('')}</select></label><span class="mu small-print" id="upd">Live · updates every 20 s</span></div></div>
+      ${ivStrip(d.iv)}
       <div class="chips expchips" data-no-fig>${d.expirations.map(e => `<button type="button" class="chip ${e.date === d.expiration ? 'on' : ''}" data-e="${e.date}">${e.date.slice(5)} <small>${e.dte}d</small></button>`).join('')}</div>
       <div class="tablewrap"><table class="chain optchain"><tr><th colspan="7" class="ctr">Calls</th><th class="ctr">Strike</th><th colspan="7" class="ctr">Puts</th></tr><tr>${head}<th class="ctr">Price</th>${head}</tr>
       ${strikes.map(k => `<tr class="${k === d.atmStrike ? 'atmrow' : ''}">${cells(by[k].call, 'call')}<td class="strike"><b>${f2(k)}</b><small class="mu">${(k / d.spot - 1) * 100 >= 0 ? '+' : ''}${((k / d.spot - 1) * 100).toFixed(1)}%</small></td>${cells(by[k].put, 'put')}</tr>`).join('')}</table></div>
