@@ -14,6 +14,7 @@ import { tradingFor } from '../alpaca/connections.js';
 import { notifyUser } from '../messaging/notify-user.js';
 import { nyTime } from '../core/time.js';
 import { getSetting, setSetting } from '../core/settings.js';
+import { symbols as leveragedSymbols, RISK_NOTE as LEVERAGED_NOTE } from './leveraged.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const r2 = x => +(+x || 0).toFixed(2);
@@ -117,6 +118,84 @@ async function positionsPlan(userId, b = {}, { save = false } = {}) {
   const p = planPositions(row, { cashPct: b.cashPct === '' || b.cashPct == null ? null : n(b.cashPct, 0, 0, 90), minTrade: n(b.minTrade, 5, 1, 100000), wholeShares: !!b.wholeShares, exclude });
   if (save && b.exclude !== undefined) await setSetting(userId, EXKEY, { ...saved, [id]: exclude });
   return { ...p, remembered: (saved[id] || []).length > 0 || (save && exclude.length > 0) };
+}
+
+// Add cash evenly / Trim all positions (one account). "buy": a share of the account's cash (a
+// percentage, or a dollar amount up to the cash) split evenly over the included stocks and funds.
+// "sell": a percentage of every included holding, or a dollar amount split evenly over them (a
+// holding worth less than its share is sold whole). Any trade under minTrade (at least $1.00) is
+// skipped and listed. Options and short positions are never touched. Margin is never used: buys
+// come out of cash only (the lower of cash and buying power).
+export const SPREAD_MIN = 1;
+export function planSpread(row, { side = 'buy', mode = 'pct', amount, minTrade = SPREAD_MIN, wholeShares = false, exclude } = {}) {
+  side = side === 'sell' ? 'sell' : 'buy'; mode = mode === 'usd' ? 'usd' : 'pct';
+  const amt = +amount, min = Math.max(SPREAD_MIN, +minTrade || SPREAD_MIN);
+  if (!(amt > 0)) throw bad(mode === 'pct' ? 'Give a percentage above 0' : 'Give a dollar amount above 0');
+  if (mode === 'pct' && amt > 100) throw bad('The percentage can be at most 100');
+  const longs = (row.positions || []).filter(p => !OPTION.test(p.symbol) && +p.value > 0 && +p.qty > 0);
+  if (!longs.length) throw bad('This account has no stock or fund holdings');
+  const out = new Set(cleanExclude(row, exclude));
+  const inc = longs.filter(p => !out.has(String(p.symbol).toUpperCase()));
+  if (!inc.length) throw bad('Pick at least one holding');
+  const bp = row.buyingPower == null || row.buyingPower === '' || !Number.isFinite(+row.buyingPower) ? Infinity : +row.buyingPower;
+  const cash = Math.max(0, Math.min(+row.cash || 0, bp));
+  const usable = Math.max(0, cash - 0.5); // half a dollar of room for price moves
+  const cents = x => Math.floor(x * 100 + 1e-6) / 100;
+  const orders = [], skipped = [];
+  let total = 0, each = null;
+  if (side === 'buy') {
+    if (mode === 'usd' && amt > usable + 1e-9) throw bad(`That is more than the cash you can use ($${usable.toFixed(2)}). Margin is never used here.`);
+    total = mode === 'pct' ? usable * amt / 100 : amt;
+    each = total / inc.length;
+    for (const p of inc) {
+      const px = +p.price || 0, d = cents(each);
+      if (d < min) { skipped.push({ symbol: p.symbol, dollars: r2(each), why: `under $${min.toFixed(2)}` }); continue; }
+      if (wholeShares) {
+        const q = px > 0 ? Math.floor(d / px) : 0;
+        if (q < 1) { skipped.push({ symbol: p.symbol, dollars: r2(d), why: 'less than one share' }); continue; }
+        orders.push({ account: row.id, symbol: p.symbol, side, qty: q, price: px, dollars: r2(q * px) }); continue;
+      }
+      orders.push({ account: row.id, symbol: p.symbol, side, notional: d, price: px || null, dollars: d });
+    }
+  } else {
+    const value = inc.reduce((s, p) => s + +p.value, 0);
+    total = mode === 'pct' ? value * amt / 100 : Math.min(amt, value);
+    // A dollar amount: equal shares, and what a small holding cannot give is shared by the rest.
+    const take = {};
+    if (mode === 'usd') {
+      each = total / inc.length;
+      let left = total; const by = [...inc].sort((a, b) => +a.value - +b.value);
+      by.forEach((p, i) => { const t = Math.min(+p.value, left / (by.length - i)); take[p.symbol] = t; left -= t; });
+    }
+    for (const p of inc) {
+      const v = +p.value, qty = +p.qty, px = +p.price || (qty ? v / qty : 0);
+      const want = mode === 'pct' ? v * amt / 100 : take[p.symbol];
+      const whole = mode === 'pct' ? amt >= 100 : want >= v - 0.01;
+      if (want < min) { skipped.push({ symbol: p.symbol, dollars: r2(want), why: `under $${min.toFixed(2)}` }); continue; }
+      if (whole) { orders.push({ account: row.id, symbol: p.symbol, side, qty, all: true, price: px, dollars: r2(v) }); continue; }
+      if (wholeShares) {
+        const q = Math.min(px > 0 ? Math.floor(want / px) : 0, Math.floor(qty));
+        if (q < 1) { skipped.push({ symbol: p.symbol, dollars: r2(want), why: 'less than one share' }); continue; }
+        orders.push({ account: row.id, symbol: p.symbol, side, qty: q, price: px, dollars: r2(q * px) }); continue;
+      }
+      orders.push({ account: row.id, symbol: p.symbol, side, notional: cents(want), price: px || null, dollars: cents(want) });
+    }
+  }
+  // Leveraged and inverse ETFs always carry their risk note (never called safe).
+  const lev = new Set(leveragedSymbols());
+  const leveraged = orders.filter(o => lev.has(String(o.symbol).toUpperCase())).map(o => o.symbol);
+  return { side, mode, amount: amt, minTrade: min, leveraged, leveragedNote: leveraged.length ? LEVERAGED_NOTE : null, account: row.id, label: row.label, cash: r2(cash), usable: r2(usable), equity: r2(row.equity),
+    total: r2(total), each: each == null ? null : r2(each), orders, skipped, sum: r2(orders.reduce((s, o) => s + o.dollars, 0)),
+    holdings: longs.map(x => ({ symbol: x.symbol, value: r2(x.value), included: !out.has(String(x.symbol).toUpperCase()) })).sort((x, y) => y.value - x.value),
+    untouched: (row.positions || []).filter(x => !longs.includes(x)).map(x => x.symbol) };
+}
+async function spreadPlan(userId, b = {}) {
+  const id = String(b.account || 'alpaca');
+  if (!(id === 'alpaca' || /^alpaca:\d{1,3}$/.test(id))) throw bad('Pick an Alpaca account');
+  const row = (await loadAccounts(userId)).find(r => r.id === id);
+  if (!row) throw bad('That account is not connected', 404);
+  if (row.error) throw bad(row.error, 409);
+  return planSpread(row, { side: b.side, mode: b.mode, amount: b.amount, minTrade: Math.min(100000, +b.minTrade || SPREAD_MIN), wholeShares: !!b.wholeShares, exclude: b.exclude });
 }
 
 // ---------- settings ----------
@@ -238,6 +317,18 @@ export const equalizeRouter = (() => {
     const results = await place(req.user.id, p.orders, 'equalize');
     await audit(req.user.id, 'equalize_positions', { account: p.account, orders: results.length, failed: results.filter(x => !x.ok).length }, req.ip);
     res.json({ results });
+  });
+  // Add cash evenly / Trim all positions: preview, then run. The plan is rebuilt here from the
+  // account; orders sent by the browser are never used.
+  r.post('/spread/preview', async (req, res) => res.json(await spreadPlan(req.user.id, req.body || {})));
+  r.post('/spread/run', async (req, res) => {
+    pw(req);
+    const { orders: _ignored, ...b } = req.body || {};
+    const p = await spreadPlan(req.user.id, b);
+    if (!p.orders.length) return res.json({ results: [], skipped: p.skipped, message: `No trade comes to $${p.minTrade.toFixed(2)} or more, so nothing was placed.` });
+    const results = await place(req.user.id, p.orders, 'equalize');
+    await audit(req.user.id, p.side === 'buy' ? 'spread_cash' : 'trim_positions', { account: p.account, mode: p.mode, amount: p.amount, orders: results.length, failed: results.filter(x => !x.ok).length }, req.ip);
+    res.json({ results, skipped: p.skipped });
   });
   r.delete('/pending', async (req, res) => { await run('UPDATE equalize SET pending = NULL WHERE user_id = ?', req.user.id); res.json({ ok: true }); });
   return r;

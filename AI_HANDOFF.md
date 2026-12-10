@@ -42,7 +42,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 14:20 | 6a6e24e | Claude rows are done; next highest-value ready rows are Codex's (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) and Grok's research (INVEST-01, DEVICE-01, RES-05, BRK-01, HOME-02F) | — |
+| Claude | — | idle | 2026-12-10 17:54 | POS-02 | Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) | — |
 | Codex | HOME-02 | ready | 2026-12-09 21:05 | 863deb8 | Claude or Grok: take HOME-02 from ai/task-home-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -80,6 +80,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| POS-02 | done | P1 | Claude | Claude | 2026-12-10 17:54 | Owner request: on Positions, next to Equalize, "Add cash evenly" (cash split evenly across holdings, a percentage or a dollar amount) and "Trim all" (sell a percentage or a dollar amount of every holding evenly), trades under $1.00 skipped, and a more professional toolbar. Done when both place orders after a preview and the password, with tests. |
 | FUND-02 | done | P2 | Claude | Claude | 2026-12-10 14:20 | Phase 2, fundamentals (registry F-07). A fair-value range from multiples (P/E, EV/EBITDA, P/S against the stock's own five-year history and its sector), each input changeable by the member, next to the DCF on the Valuation view. Done when the range and its inputs show with tests. |
 | HOME-02B | done | P2 | Claude | Claude | 2026-12-10 14:40 | Split from HOME-02. AI hedge-fund style strategies (long/short factor, market-neutral pairs, risk parity) run on paper with live results since start, each with its rules, drawdown and a no-promise note. Done when three strategies run on paper with a results table and tests. Already built: src/ai/aifunds.js (#/aifunds), market-neutral momentum, hedged leaders, all-weather trend and multi-strategy on paper with results. |
 | HOME-02D | done | P2 | Claude | Claude | 2026-12-10 14:40 | Split from HOME-02. AI news trading on paper: each morning the AI names the stock it predicts will gain most from the news, buys a small paper position and closes it at the end of the day; every pick and result is kept, wins and losses. Done when a week of picks shows with results and tests, labelled paper only. Already built: src/market/newspicks.js (#/newspicks), the AI morning news picks: paper by default, closed before the close, every day kept with losses. |
@@ -201,6 +202,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 Newest first. Use these fields every time; the next assistant continues from **Next action**.
+
+### 2026-12-10 17:54 UTC · Claude · POS-02 · done
+- **Last SHA:** (this push)
+- **Changed:** src/trading/equalize.js planSpread + /api/equalize/spread/preview and /run; public/pages/posactions.js; Positions toolbar in public/pages/trading.js; theme.css; Yiddish; test/spread-trim.test.js; registry T-20; app.js tables can opt out of stacking (.nostack)
+- **Checks:** npm test, clean-check, Chromium 1280 and 390 (mock Alpaca: preview, password, 4 sells placed)
+- **Blockers:** none
+- **Next action:** Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E)
 
 ### 2026-12-10 14:20 UTC · Claude · FUND-02 · done
 - **Last SHA:** 6a6e24e

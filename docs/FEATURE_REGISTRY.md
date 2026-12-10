@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 301 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 302 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 10 | 7 | 2 |
+| 1. Professional trading terminal | 11 | 7 | 2 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 15 | 3 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 301 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **156** | **102** | **43** |
+| **All** | **157** | **102** | **43** |
 
 ### The 20 biggest gaps
 
@@ -88,6 +88,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-17 | Market replay | missing | — | Replay a past session bar by bar on the chart with paper orders | Terminal | Elite | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
+| T-20 | Positions toolbar: Add cash evenly and Trim all positions | done | public/pages/posactions.js, public/pages/trading.js (toolbar next to Equalize positions), src/trading/equalize.js planSpread, POST /api/equalize/spread/preview and /run (POS-02: a percentage or a dollar amount, cash only and never margin, trades under $1.00 skipped and listed, holdings to include, whole shares, leveraged ETFs flagged with their risk note, password to place) | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -489,7 +490,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/dashboard | P-02, A-03 |
 | #/start | AC-01 |
 | #/trade | T-09, T-18, M-01 |
-| #/positions | P-02 |
+| #/positions | P-02, T-20 |
 | #/orders | T-09 |
 | #/watchlists | AP-06 |
 | #/markets | S-19, M-11, M-13, M-14 |
@@ -698,7 +699,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | studio.js | A-01 |
 | tools.js | AT-09 |
 | tradetools.js | J-05 |
-| trading.js | T-09, T-18 |
+| posactions.js | T-20 |
+| trading.js | T-09, T-18, T-20 |
 | trust-admin.js | SEC-10 |
 | voice-admin.js | A-16 |
 | wealth.js | P-15 |

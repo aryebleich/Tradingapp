@@ -1094,7 +1094,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 // On phones, tables render as stacked cards. Each cell gets its column name as a label; a
 // MutationObserver keeps labels on tables that pages re-render (e.g. auto-refreshing orders).
 function labelTables(root) {
-  for (const t of root.querySelectorAll('table:not(.chain):not(.heat):not([data-labeled])')) {
+  for (const t of root.querySelectorAll('table:not(.chain):not(.heat):not(.nostack):not([data-labeled])')) {
     const head = [...t.rows].find(r => r.querySelector('th'));
     if (!head) continue;
     const names = [];

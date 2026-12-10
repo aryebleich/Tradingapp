@@ -774,7 +774,10 @@ async function positions(view) {
   const t = PB.summarize(rows, { cash, equity: ac?.equity == null ? null : +ac.equity });
   view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px"><h1>Positions</h1>
     <div class="row" style="gap:8px;align-items:center;flex-wrap:wrap">${alp.length > 1 ? `<span class="pill" id="posAcct">${H.esc(acctName)}</span>` : ''}
-    ${longs >= 2 ? '<button class="small" id="eqPos" title="Put the same dollar amount in every holding of this account">Equalize positions</button>' : ''}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}</div></div>
+    ${longs ? `<div class="pos-tools" role="toolbar" aria-label="Portfolio actions"><div class="tgrp">
+      <button type="button" class="small" id="sprBuy" aria-pressed="false" title="Split your cash evenly across your holdings (a percentage or a dollar amount)"><span class="ti" aria-hidden="true">＋</span>Add cash evenly</button>
+      <button type="button" class="small" id="sprSell" aria-pressed="false" title="Sell a percentage or a dollar amount of all your holdings evenly"><span class="ti" aria-hidden="true">−</span>Trim all</button>
+      ${longs >= 2 ? '<button type="button" class="small" id="eqPos" aria-pressed="false" title="Put the same dollar amount in every holding of this account"><span class="ti" aria-hidden="true">⇌</span>Equalize positions</button>' : ''}</div>` : '<div class="pos-tools">'}${ps.length ? '<button class="danger small" id="closeAll">Close all positions</button>' : ''}</div></div></div>
   <div id="eqPosBox"></div>
   ${PB.totalBox(H, t, { bp: ac?.buyingPower ?? null })}
   <div class="card" id="posList"></div>${ps.length ? OD.priceLine(ac?.priceInfo) : ''}
@@ -815,17 +818,34 @@ async function positions(view) {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
     await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); setTimeout(H.render, 1500);
   };
+  // The toolbar: one panel open at a time under the header; its button shows as pressed.
+  const tools = ['#sprBuy', '#sprSell', '#eqPos'].map(s => H.$(s, view)).filter(Boolean);
+  const press = b => tools.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  H.$('#eqPosBox', view).addEventListener('spr-close', () => press(null));
+  // Add cash evenly / Trim all positions (POS-02): posactions.js.
+  for (const [id, side] of [['#sprBuy', 'buy'], ['#sprSell', 'sell']]) {
+    const b = H.$(id, view); if (!b) continue;
+    b.onclick = async () => {
+      const box = H.$('#eqPosBox', view);
+      if (b.getAttribute('aria-pressed') === 'true') { box.innerHTML = ''; return press(null); }
+      press(b);
+      (await import('./posactions.js')).openSpread(H, box, { side, acct, name: acctName, done: () => setTimeout(H.render, 4000) });
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
+  }
   // Equalize positions: the same dollar amount in every stock and fund this account holds.
   const eb = H.$('#eqPos', view);
   if (eb) eb.onclick = async () => {
     const box = H.$('#eqPosBox', view);
+    if (eb.getAttribute('aria-pressed') === 'true') { box.innerHTML = ''; return press(null); }
+    press(eb);
     box.innerHTML = `<form class="card" id="eqPosF"><h2 style="margin-top:0">Equalize positions in ${H.esc(acctName)}</h2>
       <p class="mu" style="margin-top:0">Every stock and fund in this account gets the same dollar amount. Options and short positions stay as they are.</p>
       <div class="row"><label>Cash to keep %<input name="cashPct" type="number" min="0" max="90" step="0.5" placeholder="same as now"></label><label>Smallest trade $<input name="minTrade" type="number" min="1" step="1" value="5"></label></div>
       <label class="chk"><input type="checkbox" name="wholeShares"> Whole shares only</label>
       <div class="row" style="gap:8px;margin-top:8px"><button>Preview and confirm</button><button type="button" class="ghost" id="eqPosX">Cancel</button></div><div id="eqPosOut"></div></form>`;
     const f = H.$('#eqPosF', box);
-    H.$('#eqPosX', box).onclick = () => { box.innerHTML = ''; };
+    H.$('#eqPosX', box).onclick = () => { box.innerHTML = ''; press(null); };
     f.onsubmit = async e => {
       e.preventDefault();
       const v = H.form(f), btn = H.$('button', f); btn.disabled = true;

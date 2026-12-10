@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-10 14:20",
-      "lastSha": "6a6e24e",
-      "next": "Claude rows are done; next highest-value ready rows are Codex's (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E) and Grok's research (INVEST-01, DEVICE-01, RES-05, BRK-01, HOME-02F)",
+      "updated": "2026-12-10 17:54",
+      "lastSha": "POS-02",
+      "next": "Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E)",
       "reset": null
     },
     {
@@ -293,6 +293,15 @@
       }
     ],
     "done": [
+      {
+        "id": "POS-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-10 17:54",
+        "task": "Owner request: on Positions, next to Equalize, \"Add cash evenly\" (cash split evenly across holdings, a percentage or a dollar amount) and \"Trim all\" (sell a percentage or a dollar amount of every holding evenly), trades under $1.00 skipped, and a more professional toolbar. Done when both place orders after a preview and the password, with tests."
+      },
       {
         "id": "FUND-02",
         "state": "done",
@@ -1145,6 +1154,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-10 17:54 UTC",
+      "assistant": "Claude",
+      "task": "POS-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "src/trading/equalize.js planSpread + /api/equalize/spread/preview and /run; public/pages/posactions.js; Positions toolbar in public/pages/trading.js; theme.css; Yiddish; test/spread-trim.test.js; registry T-20; app.js tables can opt out of stacking (.nostack)",
+      "checks": "npm test, clean-check, Chromium 1280 and 390 (mock Alpaca: preview, password, 4 sells placed)",
+      "blockers": "none",
+      "next_action": "Codex reviews POS-02; then the ready Codex rows (APP-01, PERF-02, OPT-01, TAPE-01, HOME-02C/E)"
+    },
+    {
       "at": "2026-12-10 14:20 UTC",
       "assistant": "Claude",
       "task": "FUND-02",
@@ -1242,17 +1262,6 @@
       "checks": "npm test pass, clean check, page check 1280/390, npm audit 0",
       "blockers": "none",
       "next_action": "I-03S: Senate congressional trades"
-    },
-    {
-      "at": "2026-12-09 17:17 UTC",
-      "assistant": "Claude",
-      "task": "S-16",
-      "state": "done",
-      "last_sha": "b5bb8b0",
-      "changed": "src/market/regime.js rotation, public/pages/regime.js rotation card, test/regime.test.js",
-      "checks": "npm test pass, clean check, page check 1280/390",
-      "blockers": "none",
-      "next_action": "O-08: open-interest and gamma levels on the chart"
     }
   ]
 }

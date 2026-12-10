@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-10 · Claude · POS-02 Add cash evenly and Trim all positions
+
+- Positions (one Alpaca account): a toolbar of grouped buttons, Add cash evenly · Trim all · Equalize positions, with Close all positions on its own. One panel open at a time, and its button shows as pressed.
+- Add cash evenly: a percentage of the cash, or a dollar amount up to the cash, split evenly across the holdings picked. Buys use the lower of cash and buying power, less 50 cents of room, and never margin.
+- Trim all: the same percentage of each holding (100% sells each one whole, by quantity), or a dollar amount split evenly. What a small holding cannot give is shared by the rest.
+- Every trade under the smallest trade ($1.00, and never lower) is skipped and listed. Options and short positions are never touched. Leveraged ETFs in the plan carry their risk note.
+- A live preview table (Value now, Buy/Sell, After), with tick boxes to include holdings and an option for whole shares only. Placing the orders needs the password. The server rebuilds the plan from the account (orders from the browser are ignored), and every order goes through placeOrder's guardrails.
+- Code: src/trading/equalize.js planSpread and the routes /api/equalize/spread/preview and /run; public/pages/posactions.js; theme.css (.pos-tools, .spr-*); Yiddish in public/i18n/yi-equalize.js; test/spread-trim.test.js; registry T-20.
+
 ## 2026-12-10 · Claude · FUND-02 fair value from P/E multiples
 
 - The Discounted cash flow card (Valuation view, Pro) adds "From P/E multiples": earnings a share × the stock's own average P/E, its sector's P/E and a P/E the member picks, as a range, with where today's price sits. EPS and the P/E can be changed.

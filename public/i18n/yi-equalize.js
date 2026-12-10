@@ -1,5 +1,20 @@
 // Yiddish for Equalize positions: choosing which holdings to include.
 export const strings = {
+  // Add cash evenly / Trim all positions (POS-02).
+  'Add cash evenly': 'לייגט צו געלט גלייך', 'Trim all': 'פארקלענערט אלע', 'Trim all positions': 'פארקלענערט אלע פאזיציעס',
+  'Split your cash evenly across the holdings you pick. Margin is never used.': 'צעטיילט אייער געלט גלייך צווישן די האלדינגס וואס איר קלייבט. מארדזשין ווערט קיינמאל נישט גענוצט.',
+  'Sell the same percentage of every holding you pick, or a dollar amount split evenly across them.': 'פארקויפט דעם זעלבן פראצענט פון יעדן האלדינג וואס איר קלייבט, אדער א דאלאר סכום צעטיילט גלייך צווישן זיי.',
+  'Amount as': 'סכום אלס', '% of cash': '% פון געלט', '% of each holding': '% פון יעדן האלדינג', 'Dollar amount': 'דאלאר סכום', 'Percentage': 'פראצענט',
+  'Total to sell': 'סך הכל צו פארקויפן', 'Total to invest': 'סך הכל צו אינוועסטירן', 'Smallest trade': 'קלענסטער טרעיד', 'Value now': 'ווערט יעצט', 'After': 'נאכדעם',
+  'Left out': 'אויסגעלאזט', 'Skipped': 'איבערגעהיפּט', 'Review': 'איבערקוקן', 'Cash you can use': 'געלט וואס איר קענט נוצן', 'Each about': 'יעדער בערך', 'Total': 'סך הכל',
+  'Account:': 'קאנטע:', 'Include all / none': 'אלע / קיינע', 'Portfolio actions': 'פארטפאליא אקציעס', 'Placing the orders…': 'מען שטעלט אריין די ארדערס…',
+  '100% closes every holding you included.': '100% פארמאכט יעדן האלדינג וואס איר האט אריינגערעכנט.',
+  'Market orders at the latest prices; each fills at the market price, which can differ. Options and short positions are not touched. Not investment advice.': 'מארקעט ארדערס לויט די לעצטע פרייזן; יעדער ווערט אויסגעפירט ביים מארקעט פרייז, וואס קען זיין אנדערש. אפּשאנס און שארט פאזיציעס ווערן נישט אנגערירט. נישט קיין אינוועסטמענט עצה.',
+  'Not touched (options and short positions):': 'נישט אנגערירט (אפּשאנס און שארט פאזיציעס):',
+  'The plan is worked out again with this moment\'s prices when you confirm.': 'דער פלאן ווערט ווידער אויסגערעכנט מיט די פרייזן פון יענעם מאמענט ווען איר באשטעטיגט.',
+  'Type a percentage above 0.': 'שרייבט א פראצענט העכער 0.', 'Type a dollar amount above 0.': 'שרייבט א דאלאר סכום העכער 0.',
+  'Split your cash evenly across your holdings (a percentage or a dollar amount)': 'צעטיילט אייער געלט גלייך צווישן אייערע האלדינגס (א פראצענט אדער א דאלאר סכום)',
+  'Sell a percentage or a dollar amount of all your holdings evenly': 'פארקויפט א פראצענט אדער א דאלאר סכום פון אלע אייערע האלדינגס גלייך',
   'Pick at least two holdings.': 'קלייבט כאטש צוויי האלדינגס.', 'Pick at least two holdings': 'קלייבט כאטש צוויי האלדינגס',
   'Pick at least two holdings to equalize': 'קלייבט כאטש צוויי האלדינגס צו גלייכן', 'Reset to all': 'צוריק צו אלע', 'Select all / none': 'אלע / קיינע',
   'Not changed': 'נישט געטוישט', 'Updating…': 'מען רעכנט איבער…', 'No trades needed': 'קיין טרעידס נישט נויטיג', 'Each included holding gets about': 'יעדע אריינגערעכנטע האלדינג באקומט בערך',
@@ -7,6 +22,12 @@ export const strings = {
   'To buy': 'צו קויפן', 'To sell': 'צו פארקויפן', 'Holding': 'האלדינג', 'Change': 'ענדערונג', 'Not held in this account': 'נישט געהאלטן אין דעם קאנטע',
 };
 export const patterns = [
+  [/^Review (\d+) (buy|sell)s?$/, m => `איבערקוקן ${m[1]} ${m[2] === 'buy' ? 'קויפן' : 'פארקויפן'}`],
+  [/^(Buy|Sell) in (\d+) holdings?\?$/, m => `${m[1] === 'Buy' ? 'קויפן' : 'פארקויפן'} אין ${m[2]} האלדינגס?`],
+  [/^Place (\d+) orders?$/, m => `שטעלט אריין ${m[1]} ארדערס`],
+  [/^Holdings (\d+) of (\d+)$/, m => `האלדינגס ${m[1]} פון ${m[2]}`],
+  [/^(\d+) trades? · (.+) to (buy|sell)(?: · (\d+) skipped \(under (.+) or less than a share\))?$/, m => `${m[1]} טרעידס · ${m[2]} צו ${m[3] === 'buy' ? 'קויפן' : 'פארקויפן'}${m[4] ? ` · ${m[4]} איבערגעהיפּט (אונטער ${m[5]} אדער ווייניגער ווי א שער)` : ''}`],
+  [/^under (\$[\d.,]+)$/, m => `אונטער ${m[1]}`], [/^less than one share$/, () => 'ווייניגער ווי א שער'],
   [/^(\d+) of (\d+) included$/, m => `${m[1]} פון ${m[2]} אריינגערעכנט`],
   [/^Place (\d+) trades?$/, m => `שטעלט אריין ${m[1]} טרעידס`],
   [/^(\d+) trades?$/, m => `${m[1]} טרעידס`],
