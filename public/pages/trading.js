@@ -746,6 +746,8 @@ async function orders(view, q) {
     const el = H.$('#list', view); if (!el) return;
     el.innerHTML = list.length || sc.length ? ordersTable(list, sc) + (sc.length ? `<p class="mu small-print">${SCHEDULED_NOTE}</p>` : '') : '<div class="empty"><b>No orders here.</b><a href="#/trade">Place a trade</a></div>';
     wireOrderActions(el, load); wireScheduled(el, H.api, () => load(true));
+    // A red button with nothing to cancel only invites a mistake: shown when there is something to cancel.
+    const ca = H.$('#cancelAll', view); if (ca) ca.hidden = status === 'closed' || (status === 'open' && !list.length);
   };
   await load();
   every(5000, load);

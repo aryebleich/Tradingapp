@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · small fixes from the phone check
+
+- Orders: "Cancel all open" shows only when there is something to cancel (hidden on an empty Open tab and on Filled & closed); a red button with nothing behind it only invites a mistake.
+- The "Loading your data" ring of the background preload appears once the first section is done, instead of sitting at 0% for up to 15 seconds over the page on phones. The preload itself is unchanged.
+
 ## 2026-12-11 · Claude · POS-05 P/E ratio in position details; tidier phone cards
 
 - Owner request: the P/E ratio in the position details. Details now shows the P/E (the live price divided by the last annual earnings per share, with the sum written out and the fiscal year), earnings growth per share, and a one-line explanation that a P/E is not a buy or sell signal. A loss says "None: a loss in fiscal …"; a fund says it holds many companies; crypto shows nothing.

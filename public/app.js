@@ -973,9 +973,9 @@ function prefetchAll() {
   const bar = document.createElement('div'); bar.id = 'pfbar'; bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Loading your data'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
   // r = 15.9155 makes the ring's length 100, so the filled part is simply the percentage.
   bar.innerHTML = '<svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pf-track" cx="18" cy="18" r="15.9155"/><circle class="pf-fill" cx="18" cy="18" r="15.9155" pathLength="100"/></svg><span class="pf-t">Loading your data...</span><b class="pf-n">0%</b>';
-  document.body.append(bar);
+  // Shown from the first finished section on: a ring sitting at 0% while the first one loads looked stuck.
   let i = 0, timer = null;
-  const set = () => { const pct = Math.round(i / list.length * 100); bar.querySelector('.pf-fill').style.strokeDasharray = `${pct} 100`; bar.querySelector('.pf-n').textContent = pct + '%'; bar.setAttribute('aria-valuenow', pct); };
+  const set = () => { if (i > 0 && !bar.isConnected) document.body.append(bar); const pct = Math.round(i / list.length * 100); bar.querySelector('.pf-fill').style.strokeDasharray = `${pct} 100`; bar.querySelector('.pf-n').textContent = pct + '%'; bar.setAttribute('aria-valuenow', pct); };
   const finish = () => { clearTimeout(timer); removeEventListener('message', onMsg); frame.remove(); i = list.length; set(); bar.classList.add('done'); setTimeout(() => bar.remove(), 900); };
   const next = () => {
     i++; set();
