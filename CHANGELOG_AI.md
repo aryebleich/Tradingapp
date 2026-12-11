@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · POS-05 P/E ratio in position details; tidier phone cards
+
+- Owner request: the P/E ratio in the position details. Details now shows the P/E (the live price divided by the last annual earnings per share, with the sum written out and the fiscal year), earnings growth per share, and a one-line explanation that a P/E is not a buy or sell signal. A loss says "None: a loss in fiscal …"; a fund says it holds many companies; crypto shows nothing.
+- P/E is also a column to turn on in the Positions settings (off by default), on both Positions pages, sortable.
+- GET /api/fundamentals/eps (signed in, at most 100 symbols, cached an hour): earnings per share from the SEC's all-company file, and for a company missing there, from its own filings (at most 30 a call). Funds are answered without the SEC.
+- Phone cards on Positions are placed by column name instead of position, so hiding or adding columns keeps them in order, and Details, Close and Close later share one row (they stacked one per line).
+- Tests: test/posgroup.test.js (P/E, loss, fund, unknown; the column off by default). Checked in Chromium at 390 and 1280 px against the SEC stand-in: P/E 9.0 for MSFT, "fund" for SPY, no sideways scroll, no errors.
+
 ## 2026-12-11 · Claude · MB-07 earnings dates and industries for momentum breakout
 
 - The "skip stocks with earnings within N days" setting now works. Past report dates come from the SEC filings of earnings releases (8-K item 2.02, free, cached a day). Upcoming dates come from the Finnhub calendar when its key is set; otherwise the next date is estimated a quarter after the last report and marked "est." in the scanner. A company with no reports skips the earnings check instead of getting an invented date, and the scanner counts them.

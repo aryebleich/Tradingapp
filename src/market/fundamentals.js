@@ -166,6 +166,35 @@ export const fundamentalsRouter = (() => {
   r.get('/profile/:symbol', async (req, res) => res.json(await profile(req.params.symbol, req.user.id)));
   // When the SEC cannot be reached the page says so instead of failing.
   r.get('/screen', async (req, res) => res.json(await screen(req.user.id, { refresh: req.query.refresh === '1' }).catch(e => ({ unavailable: true, message: 'Company financials from the SEC are not available right now; try again in a few minutes.', detail: String(e.message).slice(0, 120), growth: [], value: [], scanned: 0, year: fiscalYear() }))));
+  // Earnings per share for many symbols at once (the Positions P/E, POS-05): the latest annual filing,
+  // one cached SEC file for every company. The page divides its own live price by this; funds have none.
+  r.get('/eps', async (req, res) => {
+    const syms = [...new Set(String(req.query.symbols || '').toUpperCase().split(',').map(x => x.trim()).filter(x => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(x)))].slice(0, 100);
+    const eps = {};
+    for (const x of syms) if (ETFS[x]) eps[x] = { kind: 'etf' }; // funds need no filing
+    const [map, f] = await Promise.all([tickerCiks().catch(() => null), frames().catch(() => null)]);
+    const stocks = syms.filter(x => !eps[x]), later = [];
+    for (const x of stocks) {
+      const hit = map?.[x.replace('.', '-')] || map?.[x]; if (!hit) continue;
+      const fd = f ? fundamentalsFromFrames(f, hit.cik) : null;
+      if (fd?.eps != null) eps[x] = { kind: 'stock', eps: fd.eps, epsPrev: fd.epsPrev, epsGrowth: fd.epsGrowth };
+      else later.push([x, hit.cik]);
+    }
+    // Not in the all-company file (late filers, or that file is down): the company's own filings, cached.
+    if (later.length) {
+      const [{ companyFacts }, { annualSeries }] = await Promise.all([import('./institutions.js'), import('./stock.js')]);
+      const todo = later.slice(0, 30);
+      for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async ([x, cik]) => {
+        try {
+          const s2 = annualSeries((await companyFacts(String(cik).padStart(10, '0'))).facts, ['EarningsPerShareDiluted', 'EarningsPerShareBasic'], 'USD/shares');
+          const last = s2.at(-1), prev = s2.at(-2);
+          if (last?.value != null) eps[x] = { kind: 'stock', eps: last.value, epsPrev: prev?.value ?? null, epsGrowth: prev?.value > 0 ? Math.round((last.value / prev.value - 1) * 1000) / 10 : null, year: last.year ?? null };
+        } catch {}
+      }));
+    }
+    if (!map && !syms.some(x => eps[x])) return res.json({ unavailable: true, eps: {} });
+    res.set('Cache-Control', 'private, max-age=3600').json({ year: f?.year ?? null, eps });
+  });
   r.get('/caps', (req, res) => res.json({ classes: CAP_CLASSES.map(([id, min, name, about]) => ({ id, min, name, about })) }));
   return r;
 })();

@@ -53,8 +53,8 @@ export function mountGrouped(H, el, rows, opts) {
 
 // The Positions settings (the gear), the same on both Positions pages and in both views. Kept for each
 // member on the server (user setting posPrefs); cleanPrefs is used by the page and the server alike.
-export const PREF_COLS = [['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['pl', 'Total P/L']];
-export const PREF_DEFAULTS = Object.freeze({ grouped: false, cols: PREF_COLS.map(c => c[0]), density: 'comfortable', sub: true, hideUnder: 0, sections: 'remember' });
+export const PREF_COLS = [['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['pe', 'P/E ratio'], ['day', 'Today'], ['pl', 'Total P/L']];
+export const PREF_DEFAULTS = Object.freeze({ grouped: false, cols: PREF_COLS.map(c => c[0]).filter(c => c !== 'pe'), density: 'comfortable', sub: true, hideUnder: 0, sections: 'remember' });
 export function cleanPrefs(p = {}) {
   const d = PREF_DEFAULTS, ok = new Set(PREF_COLS.map(c => c[0]));
   const cols = Array.isArray(p.cols) ? PREF_COLS.map(c => c[0]).filter(c => p.cols.includes(c)) : d.cols;
@@ -108,6 +108,39 @@ export function settingsDialog(H, prefs) {
 
 // The position's detail view: its numbers and the strategy it belongs to, which can be changed.
 // Resolves true after a move.
+// P/E (POS-05): the live price divided by the last annual earnings per share from SEC filings. A loss, a
+// fund or a missing filing has no P/E, and says which.
+export function peOf(price, info) {
+  if (!info) return { pe: null, note: '-' };
+  if (info.kind === 'etf') return { pe: null, note: 'fund' };
+  if (!(info.eps > 0)) return { pe: null, note: 'loss' };
+  return price > 0 ? { pe: Math.round(price / info.eps * 10) / 10, note: '' } : { pe: null, note: '-' };
+}
+const EPS = { at: 0, year: null, map: {} };
+export async function loadEps(H, symbols) {
+  const want = [...new Set(symbols.filter(x => x && !x.includes('/')))];
+  const fresh = Date.now() - EPS.at < 3600e3, miss = fresh ? want.filter(x => !(x in EPS.map)) : want;
+  if (miss.length) {
+    const r = await H.api('/fundamentals/eps?symbols=' + encodeURIComponent(miss.slice(0, 100).join(','))).catch(() => null);
+    if (!r || r.unavailable) return null;
+    if (!fresh) EPS.map = {};
+    EPS.at = Date.now(); EPS.year = r.year;
+    for (const x of miss) EPS.map[x] = r.eps[x] || null;
+  }
+  return { year: EPS.year, eps: EPS.map };
+}
+export function addPe(rows, m) {
+  for (const r of rows) { const info = m.eps[r.symbol]; const { pe, note } = peOf(+r.price, info); r.pe = pe; r.peNote = note; r.epsInfo = info || null; }
+  return rows;
+}
+const peLines = (H, p, year) => {
+  const i = p.epsInfo, y = i?.year || year, fy = y ? `fiscal ${y}` : 'the last fiscal year';
+  if (p.epsInfo === undefined) return '<dt>P/E ratio</dt><dd class="mu" data-pe>Loading…</dd>';
+  const val = i?.kind === 'etf' ? '<span class="mu">None: a fund holds many companies</span>' : !i ? '<span class="mu">Not available</span>'
+    : !(i.eps > 0) ? `<span class="mu">None: a loss in ${fy}</span>` : `${p.pe.toFixed(1)} <small class="mu">(${H.money(p.price)} ÷ ${H.money(i.eps)} earnings per share, ${fy})</small>`;
+  return `<dt>P/E ratio</dt><dd data-pe>${val}</dd>${i?.kind === 'stock' && i.epsGrowth != null ? `<dt>Earnings growth</dt><dd class="${H.cls(i.epsGrowth)}">${H.pct(i.epsGrowth, 1)} <small class="mu">per share, year over year</small></dd>` : ''}`;
+};
+
 export function detailDialog(H, p, { grp, account, acctName }) {
   const cur = grp?.assign?.[p.symbol] || { key: '', by: 'auto' };
   const list = grp?.strategies || [];
@@ -116,12 +149,14 @@ export function detailDialog(H, p, { grp, account, acctName }) {
     d.className = 'pg-dlg';
     d.innerHTML = `<form method="dialog"><h2 data-no-tr>${H.esc(p.symbol)}</h2><p class="mu">${H.esc(acctName || account)}</p>
       <dl class="pg-dl"><dt>Quantity</dt><dd>${H.num(+p.qty, 4)}</dd><dt>Average cost</dt><dd>${H.money(p.avg)}</dd><dt>Price</dt><dd>${H.money(p.price)}</dd><dt>Value</dt><dd>${H.money(p.value)}</dd>
-        <dt>Today</dt><dd class="${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}</dd><dt>Total P&amp;L</dt><dd class="${H.cls(p.pl)}">${H.money(p.pl)}</dd></dl>
+        <dt>Today</dt><dd class="${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}</dd><dt>Total P&amp;L</dt><dd class="${H.cls(p.pl)}">${H.money(p.pl)}</dd>${p.symbol.includes('/') ? '' : `<div class="pg-pe">${peLines(H, p, EPS.year)}</div>`}</dl>
+      ${p.symbol.includes('/') ? '' : '<p class="mu small-print pg-penote">P/E is the price divided by a year of earnings per share, from the company\'s annual SEC filing. A high P/E means the market expects growth; it is not a buy or sell signal.</p>'}
       <label>Strategy<select name="key"><option value="">${UNASSIGNED}</option>${list.map(s => `<option value="${H.esc(s.key)}"${s.key === cur.key ? ' selected' : ''}>${H.esc(s.name)} (${H.esc(s.kind)})</option>`).join('')}</select></label>
       <p class="mu small-print">${cur.by === 'you' ? 'You moved this position here.' : cur.key ? 'Set by the strategy that opened it.' : 'Opened by hand or outside the app.'} A position belongs to one strategy at a time. Moving it changes only this view and its totals, not any order, and the move is saved in your activity log.</p>
       <p class="err" role="alert"></p>
       <div class="row" style="justify-content:flex-end;margin-top:10px"><button class="ghost" value="no" formnovalidate>Close</button><button type="button" data-move>Move</button></div></form>`;
     document.body.append(d);
+    if (p.epsInfo === undefined && !p.symbol.includes('/')) loadEps(H, [p.symbol]).then(m => { const box = H.$('.pg-pe', d); if (!box) return; if (m) addPe([p], m); else p.epsInfo = null; box.innerHTML = peLines(H, p, m?.year); });
     let moved = false;
     H.$('[data-move]', d).onclick = async () => {
       const key = H.$('[name=key]', d).value, err = H.$('.err', d);
@@ -152,6 +187,8 @@ export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account,
     }));
   } };
   draw();
+  // P/E for every row, after the list is on screen (one cached request); drawn again only when shown.
+  loadEps(H, rows.map(r => r.symbol)).then(m => { if (!m) return; addPe(rows, m); if (prefs.cols.includes('pe')) draw(); });
   const gear = H.$('#posGear', view);
   if (gear) gear.onclick = async () => {
     const next = await settingsDialog(H, prefs);

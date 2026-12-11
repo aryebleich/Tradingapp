@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-11 14:05",
-      "lastSha": "MB-07",
-      "next": "Breakout earnings and industry data",
+      "updated": "2026-12-11 17:58",
+      "lastSha": "POS-05",
+      "next": "P/E in position details",
       "reset": null
     },
     {
@@ -266,6 +266,15 @@
       }
     ],
     "done": [
+      {
+        "id": "POS-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-11 17:58",
+        "task": "Owner request: the P/E ratio in the position details. Done when Details shows the P/E from SEC earnings per share (a loss, a fund or no filing says so), it is an optional column, and phone cards stay in order with any columns."
+      },
       {
         "id": "MB-07",
         "state": "done",
@@ -1253,6 +1262,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-11 17:58",
+      "assistant": "Claude",
+      "task": "POS-05",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "P/E and earnings growth in Positions → Details and as an optional column (public/pages/posgroup.js, public/pages/posbox.js, GET /api/fundamentals/eps in src/market/fundamentals.js); phone cards placed by column name with the actions on one row (public/theme.css).",
+      "checks": "npm test, clean check, Chromium at 390 and 1280 px with the SEC stand-in, npm audit 0.",
+      "blockers": "none. The owner asked to skip the owner-only items for now.",
+      "next_action": "keep improving existing pages: run the speed and layout checks over the Trade and Orders pages and fix what they find."
+    },
+    {
       "at": "2026-12-11 14:05",
       "assistant": "Claude",
       "task": "MB-07",
@@ -1353,17 +1373,6 @@
       "checks": "npm test, clean-check, full e2e, Chromium pass over every moved page (same text as before, no errors)",
       "blockers": "none",
       "next_action": "HOME-02C: passive vs active paper comparison on #/wealth"
-    },
-    {
-      "at": "2026-12-10 18:15 UTC",
-      "assistant": "Claude",
-      "task": "PERF-02",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "taken over from Codex (idle). public/fonts/inter-latin.woff2 48→29 KB, inter-latin-ext.woff2 85→56 KB (weights 400–800, used features only, no hinting, same characters); scripts/font-subset.py; test/font-subset.test.js; PERFORMANCE.md",
-      "checks": "npm test, clean-check, Chromium render of 13 Latin scripts at 400–800 (same widths old vs new)",
-      "blockers": "none",
-      "next_action": "APP-01: lazy-load Home and settings out of app.js"
     }
   ]
 }

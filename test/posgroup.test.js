@@ -125,3 +125,16 @@ test('the Positions settings: cleaned the same way on the page and the server, k
   assert.match(box, /pr\.hideUnder > 0/); assert.match(box, /pb-compact/); assert.match(box, /still in the totals/);
   assert.match(fs.readFileSync('src/trading/posstrategy.js', 'utf8'), /r\.post\('\/prefs'/);
 });
+
+test('POS-05: the P/E in Details and as a column: price over annual earnings per share; a loss or a fund has none', async () => {
+  const { peOf, addPe, PREF_COLS } = await import('../public/pages/posgroup.js');
+  assert.deepEqual(peOf(200, { kind: 'stock', eps: 8 }), { pe: 25, note: '' });
+  assert.deepEqual(peOf(200, { kind: 'stock', eps: -1 }), { pe: null, note: 'loss' });
+  assert.deepEqual(peOf(400, { kind: 'etf' }), { pe: null, note: 'fund' });
+  assert.deepEqual(peOf(10, null), { pe: null, note: '-' });
+  const rows = addPe([{ symbol: 'AAA', price: 30 }, { symbol: 'SPY', price: 500 }, { symbol: 'ZZZ', price: 5 }], { eps: { AAA: { kind: 'stock', eps: 2.5 }, SPY: { kind: 'etf' } } });
+  assert.deepEqual(rows.map(r => [r.pe, r.peNote]), [[12, ''], [null, 'fund'], [null, '-']]);
+  // A column to choose in the settings, off by default so the list stays as it was.
+  assert.ok(PREF_COLS.some(c => c[0] === 'pe')); assert.equal(PREF_DEFAULTS.cols.includes('pe'), false);
+  assert.deepEqual(cleanPrefs({ cols: ['pe', 'value'] }).cols, ['value', 'pe']);
+});

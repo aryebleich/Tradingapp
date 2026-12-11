@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-11 14:05 | MB-07 | Breakout earnings and industry data | — |
+| Claude | — | idle | 2026-12-11 17:58 | POS-05 | P/E in position details | — |
 | Codex | INVEST-01 | ready | 2026-12-11 03:33 | 2e555ca | Claude or Grok: take INVEST-01 from ai/task-invest-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -78,6 +78,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| POS-05 | done | P1 | Claude | Claude | 2026-12-11 17:58 | Owner request: the P/E ratio in the position details. Done when Details shows the P/E from SEC earnings per share (a loss, a fund or no filing says so), it is an optional column, and phone cards stay in order with any columns. |
 | MB-07 | done | P3 | Claude | Claude | 2026-12-11 14:05 | Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the "skip stocks with earnings within N days" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them. |
 | PERF-03 | done | P1 | Claude | Claude | 2026-12-10 23:55 | Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget. |
 | MB-01 | done | P2 | Claude | Claude | 2026-12-10 20:12 | Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests. |
@@ -212,6 +213,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-11 17:58 · Claude · POS-05 · done
+
+- **Last SHA:** (this push)
+- **Changed:** P/E and earnings growth in Positions → Details and as an optional column (public/pages/posgroup.js, public/pages/posbox.js, GET /api/fundamentals/eps in src/market/fundamentals.js); phone cards placed by column name with the actions on one row (public/theme.css).
+- **Checks:** npm test, clean check, Chromium at 390 and 1280 px with the SEC stand-in, npm audit 0.
+- **Blockers:** none. The owner asked to skip the owner-only items for now.
+- **Next action:** keep improving existing pages: run the speed and layout checks over the Trade and Orders pages and fix what they find.
 
 ### 2026-12-11 14:05 · Claude · MB-07 · done
 

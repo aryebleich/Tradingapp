@@ -5,7 +5,7 @@
 // A row: { symbol, qty, avg, price, value, day, pl, side, kind }, where day is today's P&L in dollars (null when
 // unknown) and pl the total unrealized P&L.
 
-export const POS_SORTS = [['symbol', 'Symbol'], ['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['dayPct', 'Today %'], ['pl', 'Total P/L'], ['plPct', 'Total %']];
+export const POS_SORTS = [['symbol', 'Symbol'], ['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['pe', 'P/E'], ['day', 'Today'], ['dayPct', 'Today %'], ['pl', 'Total P/L'], ['plPct', 'Total %']];
 
 // Adds what every view needs: cost, the P&L percents and the weight (share of the holdings plus cash).
 export function enrich(rows, cash = 0) {
@@ -90,7 +90,7 @@ export function mountPositions(H, el, rows, opts = {}) {
   try { st = { ...st, ...JSON.parse(localStorage.getItem(key) || '{}'), q: '' }; } catch {}
   const save = () => { try { localStorage.setItem(key, JSON.stringify({ k: st.k, dir: st.dir, show: st.show })); } catch {} };
   const shows = [['all', 'All'], ['win', 'Winners'], ['lose', 'Losers'], ['upday', 'Up today'], ['downday', 'Down today']];
-  const cols = [['symbol', 'Symbol'], ['qty', 'Qty'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['day', 'Today'], ['pl', 'Total P/L']];
+  const cols = [['symbol', 'Symbol'], ['qty', 'Qty'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['pe', 'P/E'], ['day', 'Today'], ['pl', 'Total P/L']];
   el.innerHTML = `<div class="row pb-tools"${opts.tools === false ? ' hidden' : ''}>
       <input type="search" class="pb-q" placeholder="Find a symbol" aria-label="Find a symbol in your positions">
       <div class="chips" role="group" aria-label="Show">${shows.map(([k, t]) => `<button type="button" data-show="${k}" aria-pressed="${st.show === k}" class="${st.show === k ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -100,7 +100,8 @@ export function mountPositions(H, el, rows, opts = {}) {
     </div><div class="tablewrap"><table class="postable pb-table"></table></div><p class="mu small-print pb-count" aria-live="polite"></p>`;
   const table = H.$('.pb-table', el);
   // The Positions settings (posgroup.js): columns, row spacing, detail lines, small positions hidden.
-  const pr = opts.prefs || {}, vcols = cols.filter(([c]) => c === 'symbol' || !pr.cols || pr.cols.includes(c));
+  // P/E is shown only when chosen in the settings (it needs the SEC figures, loaded after the list).
+  const pr = opts.prefs || {}, vcols = cols.filter(([c]) => c === 'symbol' || (pr.cols ? pr.cols.includes(c) : c !== 'pe'));
   table.classList.toggle('pb-compact', pr.density === 'compact'); table.classList.toggle('pb-nosub', pr.sub === false);
   let showSmall = false;
   const draw = () => {
@@ -114,10 +115,11 @@ export function mountPositions(H, el, rows, opts = {}) {
       price: `<td class="num"${opts.priceAttr ? ' ' + opts.priceAttr : ''}>${H.money(p.price)}</td>`,
       value: `<td class="num">${H.money(p.value)}<small class="mu pos-sub">cost ${H.money(p.cost)}</small></td>`,
       weight: `<td class="num">${p.weight == null ? '-' : p.weight.toFixed(1) + '%'}<span class="pb-wbar" aria-hidden="true"><i style="width:${Math.min(100, p.weight || 0).toFixed(1)}%"></i></span></td>`,
+      pe: `<td class="num" title="Price divided by the last annual earnings per share">${p.pe == null ? `<span class="mu">${p.peNote || '-'}</span>` : p.pe.toFixed(1)}</td>`,
       day: `<td class="num ${H.cls(p.day)}">${p.day == null ? '-' : H.money(p.day)}${p.dayPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.dayPct, 2)}</small>`}</td>`,
       pl: `<td class="num ${H.cls(p.pl)}">${H.money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${H.pct(p.plPct, 2)}</small>`}</td>`,
     }[c]);
-    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}>${vcols.map(([c]) => cell(c, p)).join('')}${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
+    const body = list.map(p => `<tr data-sym="${H.esc(p.symbol)}"${opts.rowAttr ? ' ' + opts.rowAttr(p) : ''}>${vcols.map(([c]) => cell(c, p).replace('<td', `<td data-c="${c}"`)).join('')}${opts.actions ? `<td class="pb-act">${opts.actions(p)}</td>` : ''}</tr>`).join('');
     const span = vcols.length + (opts.actions ? 1 : 0);
     delete table.dataset.labeled;
     table.innerHTML = `<tr>${head}</tr>${body || `<tr><td colspan="${span}" class="mu">${rows.length ? 'No positions match. <button type="button" class="small ghost" data-clear>Show all</button>' : opts.empty || 'No positions yet. <a href="#/trade">Place a trade</a> and it shows up here.'}</td></tr>`}`;
