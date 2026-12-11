@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · About card: company figures from the company's own filings
+
+- When the all-company SEC frames file has no row for a stock, the About card on Trade and the profile page now read the company's own filings (companyfacts): revenue and growth, net income, earnings per share and growth, equity and shares. The P/E ratio, price-to-book, price-to-sales and net margin fill in instead of "Not available". The source is labelled "company filings".
+- Test: test/fundamentals-facts.test.js (against the stand-in SEC). Rollback: revert the commit.
+
 ## 2026-12-11 · Claude · Home on phones: compact Positions and Recent orders cards
 
 - Home's Positions and Recent orders cards on phones are two-column cards like the Positions page (symbol | value, price | today, weight | total P/L; symbol | status, side | quantity, time | price), instead of one label per line (seven lines a holding). With every position now listed on Home, the page at 390 px is about 760 px shorter with four holdings, and more with many.

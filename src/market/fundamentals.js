@@ -55,6 +55,21 @@ export function fundamentalsFromFrames(f, cik) {
     netIncome: f.ni[cik] ?? null, eps: f.eps[cik] ?? null, epsPrev: f.epsP[cik] ?? null, epsGrowth: f.eps[cik] != null && f.epsP[cik] > 0 ? r2((f.eps[cik] / f.epsP[cik] - 1) * 100, 1) : null,
     equity: f.eq[cik] ?? null, shares: f.sh[cik] ?? null };
 }
+// The same figures from one company's own filings (company facts), for a company the all-company file
+// lacks (a late filer, or that file is down). Annual 10-K values only.
+export async function fundamentalsFromFacts(cik) {
+  const [{ companyFacts }, { annualSeries }] = await Promise.all([import('./institutions.js'), import('./stock.js')]);
+  const f = (await companyFacts(String(cik).padStart(10, '0'))).facts;
+  const last2 = (names, unit) => { const x = annualSeries(f, names, unit); return [x.at(-1) ?? null, x.at(-2) ?? null]; };
+  const [rev, revP] = last2(['RevenueFromContractWithCustomerExcludingAssessedTax', 'Revenues', 'SalesRevenueNet'], 'USD');
+  const [ni] = last2(['NetIncomeLoss'], 'USD'), [eps, epsP] = last2(['EarningsPerShareDiluted', 'EarningsPerShareBasic'], 'USD/shares');
+  const [eq] = last2(['StockholdersEquity'], 'USD'), [sh] = last2(['WeightedAverageNumberOfDilutedSharesOutstanding', 'WeightedAverageNumberOfSharesOutstandingBasic'], 'shares');
+  const v = x => x?.value ?? null;
+  return { year: rev?.year ?? eps?.year ?? null, revenue: v(rev), revenuePrev: v(revP), revenueGrowth: v(rev) && v(revP) > 0 ? r2((v(rev) / v(revP) - 1) * 100, 1) : null,
+    netIncome: v(ni), eps: v(eps), epsPrev: v(epsP), epsGrowth: v(eps) != null && v(epsP) > 0 ? r2((v(eps) / v(epsP) - 1) * 100, 1) : null, equity: v(eq), shares: v(sh), source: 'company filings' };
+}
+const emptyFd = fd => !fd || (fd.revenue == null && fd.eps == null && fd.netIncome == null);
+
 // Ratios at a price.
 export function ratios(fd, price) {
   const marketCap = fd.shares && price ? fd.shares * price : null;
@@ -124,6 +139,7 @@ export async function profile(symbol, userId) {
     const cik = String(hit.cik).padStart(10, '0');
     company = await secCached(`sec:sub:${cik}`, 30 * DAY, async () => { const s = await get(`${secData()}/submissions/CIK${cik}.json`); return { name: s.name, industry: s.sicDescription, exchanges: s.exchanges, fiscalYearEnd: s.fiscalYearEnd, state: s.stateOfIncorporation, category: s.category, website: s.website || null }; }).catch(() => ({ name: hit.name }));
     fd = fundamentalsFromFrames(await frames().catch(() => ({ year: fiscalYear(), rev1: {}, rev2: {}, revP1: {}, revP2: {}, ni: {}, eps: {}, epsP: {}, eq: {}, sh: {} })), hit.cik);
+    if (emptyFd(fd)) { const own = await fundamentalsFromFacts(hit.cik).catch(() => null); if (!emptyFd(own)) fd = own; }
     rt = ratios(fd, px);
   }
   return { symbol, kind: hit ? 'stock' : 'unknown', name: company?.name || hit?.name || symbol, company, fundamentals: fd, ratios: rt, price: px, perf, blueChip: isBlueChip(symbol, rt?.capClass), style: style(fd, rt) };
