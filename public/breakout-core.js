@@ -19,8 +19,9 @@ export const GROUPS = [
     { k: 'minDollarVol', label: 'Minimum average daily dollar volume ($)', type: 'num', min: 0, max: 1e11, step: 1e6, d: 0 },
     { k: 'excludeEtfs', label: 'Leave out ETFs', type: 'bool', d: true },
     { k: 'marketCap', label: 'Market cap and float limits', type: 'num', needs: 'company share data', d: 0 },
-    { k: 'sectors', label: 'Sector and industry include or exclude', type: 'list', needs: 'sector data', d: [] },
-    { k: 'earningsDays', label: 'Skip stocks with earnings within N days', type: 'num', needs: 'an earnings calendar', d: 0 },
+    { k: 'sectorMode', label: 'Sector and industry filter', type: 'pick', options: [['off', 'Off'], ['include', 'Only these industries'], ['exclude', 'Leave out these industries']], d: 'off' },
+    { k: 'sectors', label: 'Industry words (from the SEC industry, comma separated)', type: 'words', d: [], placeholder: 'software, semiconductor' },
+    { k: 'earningsDays', label: 'Skip stocks with earnings within N days', type: 'num', min: 0, max: 30, step: 1, d: 0 },
   ] },
   { id: 'breakout', title: 'Breakout detection', fields: [
     { k: 'lookback', label: 'Lookback for the high (bars)', type: 'pick', options: [[5, '5'], [10, '10'], [20, '20'], [50, '50']], d: 20 },
@@ -59,6 +60,7 @@ export const GROUPS = [
     { k: 'scaleOutPct', label: 'Part taken off there (%, 0 = none)', type: 'num', min: 0, max: 90, step: 5, d: 0 },
     { k: 'timeStopBars', label: 'Time stop: bars without moving half an R', type: 'num', min: 0, max: 100, step: 1, d: 10 },
     { k: 'exitBelowLevel', label: 'Exit on a close back below the level', type: 'bool', d: true },
+    { k: 'exitBeforeEarnings', label: 'Sell at the close before an earnings report', type: 'bool', d: false },
     { k: 'exitVolCollapse', label: 'Exit when volume collapses while under water', type: 'bool', d: false },
     { k: 'flatEod', label: 'Flat by the end of the day', type: 'bool', needs: 'intraday bars (this version trades daily bars)', d: false },
   ] },
@@ -127,6 +129,7 @@ export function cleanSettings(x = {}) {
     if (f.type === 'num') { const n = +v; out[f.k] = Number.isFinite(n) && v !== '' && v != null ? Math.min(f.max, Math.max(f.min, n)) : f.d; }
     else if (f.type === 'bool') out[f.k] = v == null ? f.d : v === true || v === 'true' || v === 'on' || v === 1 || v === '1';
     else if (f.type === 'pick') { const o = f.options.find(([k]) => String(k) === String(v)); out[f.k] = o ? o[0] : f.d; }
+    else if (f.type === 'words') out[f.k] = [...new Set((Array.isArray(v) ? v : String(v || '').split(/[,;]+/)).map(w => String(w).toLowerCase().replace(/[^a-z0-9 &-]/g, ' ').replace(/\s+/g, ' ').trim()).filter(w => w.length >= 2 && w.length <= 40))].slice(0, 20);
     else if (f.type === 'list') out[f.k] = [...new Set((Array.isArray(v) ? v : String(v || '').split(/[\s,;]+/)).map(s => String(s).trim().toUpperCase()).filter(s => SYM.test(s)))].slice(0, 200);
   }
   if (out.maxPrice < out.minPrice) out.maxPrice = out.minPrice;
@@ -153,6 +156,26 @@ export function prepare(bars) {
 const avg = (xs, a, b) => { let s = 0, k = 0; for (let i = Math.max(0, a); i < b; i++) { s += xs[i]; k++; } return k ? s / k : null; };
 const hiOf = (bars, a, b, key = 'h') => { let m = -Infinity; for (let i = Math.max(0, a); i < b; i++) m = Math.max(m, bars[i][key]); return m; };
 export const smaClose = (bars, i, n) => (i + 1 >= n ? avg(bars.map(b => b.c), i + 1 - n, i + 1) : null);
+// Earnings dates (YYYY-MM-DD, sorted) for one symbol: is one within n calendar days from day t (t included)?
+export const addDays = (t, n) => new Date(Date.parse(t + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+export function earningsWithin(dates, t, n) {
+  if (!dates?.length) return null;
+  const end = addDays(t, n);
+  return dates.find(d => d >= t && d <= end) || null;
+}
+// Is there an earnings report before the next session's close? next = the next bar's day, or (on the last
+// bar) the next weekday.
+export function earningsNext(dates, t, next) {
+  if (!dates?.length) return null;
+  const d0 = new Date(t + 'T12:00:00Z').getUTCDay(), nx = next || addDays(t, d0 === 5 ? 3 : d0 === 6 ? 2 : 1);
+  return dates.find(d => d > t && d <= nx) || null;
+}
+// Industry filter on the SEC industry description (SIC); a symbol without one passes only when excluding.
+export function sectorOk(industry, s) {
+  if (s.sectorMode === 'off' || !s.sectors?.length) return true;
+  const hit = !!industry && s.sectors.some(w => industry.toLowerCase().includes(w));
+  return s.sectorMode === 'include' ? hit : !hit;
+}
 const roundAbove = x => { const step = x < 10 ? 1 : x < 50 ? 5 : x < 200 ? 10 : x < 1000 ? 50 : 100; return Math.ceil((x + 1e-9) / step) * step; };
 
 // Does bar i break out? Returns { ok, level, strength, relVol, reasons: { name: passed } } (pure).
@@ -183,6 +206,8 @@ export function evaluate(P, i, s, ctx = {}) {
   if (s.fOverhead) { const yh = hiOf(bars, i - 252, i); r.overhead = !(yh > b.c && (yh / b.c - 1) * 100 <= s.overheadPct); }
   if (s.fRelStrength && ctx.index) { const j = ctx.index.idx.get(b.t), k0 = i - 20; if (j != null && j >= 20 && k0 >= 0) r.relStrength = b.c / bars[k0].c > ctx.index.bars[j].c / ctx.index.bars[j - 20].c; }
   if ((s.fMarket || s.indexFilter) && ctx.regimeOk) r.market = ctx.regimeOk(b.t);
+  // No dates for this symbol: the check is left out (never faked); the scanner says so.
+  if (s.earningsDays > 0 && ctx.earnings?.length) r.earnings = !earningsWithin(ctx.earnings, b.t, s.earningsDays);
   const ok = Object.values(r).every(Boolean);
   return { ok, level, trigger: trig, strength, relVol, atr: atr[i], avgVol, close: b.c, reasons: r };
 }
@@ -225,7 +250,7 @@ export function sizeOf({ equity, cash, entry, stop, avgVol }, s) {
 // data: { SYMBOL: bars[] }, index: SPY bars. Signals on a bar's close, fills at the next bar's open
 // (plus slippage), stops, targets, trailing and time stops checked bar by bar. from/to: trades are
 // opened only on days in [from, to) (warm-up bars before from are used for the indicators).
-export function backtest(data, index, settings, { from = null, to = null, journal = false } = {}) {
+export function backtest(data, index, settings, { from = null, to = null, journal = false, events = null } = {}) {
   const s = cleanSettings(settings), slip = s.slipBps / 1e4;
   const Ps = Object.fromEntries(Object.entries(data).filter(([, b]) => b?.length > 30).map(([k, b]) => [k, prepare(b)]));
   const days = [...new Set(Object.values(Ps).flatMap(P => P.bars.map(b => b.t)))].sort();
@@ -278,6 +303,7 @@ export function backtest(data, index, settings, { from = null, to = null, journa
       if (s.exitBelowLevel && b.c < p.level && p.held > 1) { close(p, b.c, 'closed back below the level', t); continue; }
       if (s.exitVolCollapse && b.c < p.entry) { const av = avg(P.v, i - 20, i); if (av && b.v < av * 0.5) { close(p, b.c, 'volume collapsed', t); continue; } }
       if (s.timeStopBars > 0 && p.held >= s.timeStopBars && b.c < p.entry + 0.5 * p.risk) { close(p, b.c, 'time stop', t); continue; }
+      if (s.exitBeforeEarnings && events?.[p.symbol] && earningsNext(events[p.symbol], t, P.bars[i + 1]?.t)) { close(p, b.c, 'sold before earnings', t); continue; }
     }
     // 3. Mark to market.
     let held = 0; for (const p of open) { const P = Ps[p.symbol], i = P.idx.get(t); const px = i == null ? p.entry : P.bars[i].c; held += p.shares * px; }
@@ -298,7 +324,7 @@ export function backtest(data, index, settings, { from = null, to = null, journa
     for (const [sym, P] of Object.entries(Ps)) {
       if (open.some(p => p.symbol === sym)) continue;
       const i = P.idx.get(t); if (i == null) continue;
-      const e = evaluate(P, i, s, { index: idxP, regimeOk: regOk });
+      const e = evaluate(P, i, s, { index: idxP, regimeOk: regOk, earnings: events?.[sym] });
       if (e.ok) cands.push({ symbol: sym, ...e });
     }
     cands.sort((a, b) => b.strength * b.relVol - a.strength * a.relVol);
@@ -339,7 +365,7 @@ export function stats(trades, curve, s, exposureDays = 0, nDays = 0, maxDdIn = n
 // result found by tuning has to beat the untuned one clearly.
 export const GRID = { lookback: [10, 20, 50], relVol: [1.5, 2, 3] };
 export const PENALTY_R = 0.03;
-export function walkForward(data, index, settings) {
+export function walkForward(data, index, settings, events = null) {
   const s = cleanSettings(settings);
   const days = [...new Set(Object.values(data).flatMap(b => (b || []).map(x => x.t)))].sort();
   const windows = [];
@@ -349,12 +375,12 @@ export function walkForward(data, index, settings) {
     let best = null;
     for (const lb of GRID.lookback) for (const rv of GRID.relVol) {
       const tr = { ...s, lookback: lb, relVol: rv };
-      const r = backtest(data, index, tr, { from: w.trainFrom, to: w.from });
+      const r = backtest(data, index, tr, { from: w.trainFrom, to: w.from, events });
       const moved = (lb !== s.lookback) + (rv !== s.relVol);
       const score = r.stats.trades >= 5 ? r.stats.expectancyR - PENALTY_R * moved : -Infinity;
       if (!best || score > best.score) best = { score, lookback: lb, relVol: rv, train: r.stats };
     }
-    const test = backtest(data, index, { ...s, lookback: best.lookback, relVol: best.relVol }, { from: w.from, to: w.to });
+    const test = backtest(data, index, { ...s, lookback: best.lookback, relVol: best.relVol }, { from: w.from, to: w.to, events });
     const inWin = test.trades.filter(x => x.entryDay >= w.from && (!w.to || x.entryDay < w.to));
     oos.push(...inWin); chosen.push({ from: w.from, to: w.to, lookback: best.lookback, relVol: best.relVol, trainExpectancyR: best.train.expectancyR, testTrades: inWin.length, testExpectancyR: inWin.length ? +(inWin.reduce((a, x) => a + x.r, 0) / inWin.length).toFixed(3) : 0 });
   }
@@ -365,10 +391,10 @@ export function walkForward(data, index, settings) {
 }
 
 // ---------- fakeout filters, one at a time ----------
-export function filterImpact(data, index, settings) {
-  const s = cleanSettings(settings), base = backtest(data, index, s).stats;
+export function filterImpact(data, index, settings, events = null) {
+  const s = cleanSettings(settings), base = backtest(data, index, s, { events }).stats;
   return { base, rows: FILTERS.map(k => {
-    const r = backtest(data, index, { ...s, [k]: !s[k] }).stats;
+    const r = backtest(data, index, { ...s, [k]: !s[k] }, { events }).stats;
     // With the filter on vs off, whichever the member has now.
     const on = s[k] ? base : r, off = s[k] ? r : base;
     return { filter: k, label: FIELDS.find(f => f.k === k).label, enabled: s[k], on: pick(on), off: pick(off), helps: on.trades > 0 && on.expectancyR > off.expectancyR };
@@ -394,19 +420,19 @@ export function criteria(oos, s, paper = null) {
 export const drift = (live, test) => (test == null || live == null || !Number.isFinite(test) || test === 0 ? null : +(Math.abs(live - test) / Math.abs(test) * 100).toFixed(1));
 
 // Today's candidates (the scanner): ranked by strength x relative volume, with every check shown.
-export function scan(data, index, settings) {
+export function scan(data, index, settings, events = null) {
   const s = cleanSettings(settings), idxP = index ? prepare(index) : null;
   const Ps = Object.entries(data).filter(([, b]) => b?.length > 30).map(([k, b]) => [k, prepare(b)]);
   const regOk = regime(index, Ps.map(x => x[1]), s);
-  const rows = Ps.map(([sym, P]) => { const i = P.bars.length - 1; return { symbol: sym, day: P.bars[i].t, ...evaluate(P, i, s, { index: idxP, regimeOk: regOk, full: true }) }; });
+  const rows = Ps.map(([sym, P]) => { const i = P.bars.length - 1, t = P.bars[i].t, ev = events?.[sym]; return { symbol: sym, day: t, nextEarnings: ev ? earningsWithin(ev, t, 120) : null, ...evaluate(P, i, s, { index: idxP, regimeOk: regOk, full: true, earnings: ev }) }; });
   const score = r => (r.strength ?? -99) * (r.relVol ?? 0);
   return rows.sort((a, b) => (b.ok - a.ok) || score(b) - score(a));
 }
 
 // Everything the Backtest tab shows, in one call (runs in the server's CPU pool).
-export function study(data, index, settings, paper = null) {
+export function study(data, index, settings, paper = null, events = null) {
   const s = cleanSettings(settings);
-  const full = backtest(data, index, s, { journal: true });
-  const wf = walkForward(data, index, s), fi = filterImpact(data, index, s);
+  const full = backtest(data, index, s, { journal: true, events });
+  const wf = walkForward(data, index, s, events), fi = filterImpact(data, index, s, events);
   return { settings: s, full: { stats: full.stats, curve: full.curve, trades: full.trades.slice(-200), vetoes: full.vetoes.slice(-50), vetoCount: full.vetoes.length }, walkForward: wf, filters: fi, criteria: criteria(wf.stats, s, paper), symbols: Object.keys(data).length };
 }

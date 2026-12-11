@@ -61,3 +61,24 @@ test('paper only: the module has no live account path; the routes, schedule and 
   assert.match(fs.readFileSync('src/trading/posstrategy.js', 'utf8'), /breakout: 'Momentum breakout'/);
   assert.match(fs.readFileSync('src/core/cpu-modules.js', 'utf8'), /\['breakout', new URL\('\.\.\/\.\.\/public\/breakout-core\.js'/);
 });
+
+test('MB-07: earnings dates come from SEC filings and the calendar, an estimate is marked, nothing is invented', async () => {
+  const { loadEvents, needsEvents } = await import('../src/trading/breakout.js');
+  const B = await import('../public/breakout-core.js');
+  const s = B.cleanSettings({ earningsDays: 3, sectorMode: 'exclude', sectors: 'bank' });
+  assert.equal(needsEvents(B.cleanSettings({})), false);
+  assert.equal(await loadEvents(['AAA'], B.cleanSettings({})), null, 'no setting uses them: nothing is fetched');
+  const ciks = async () => ({ AAA: { cik: 1 }, BBB: { cik: 2 }, CCC: { cik: 3 } });
+  const subs = async cik => ({ 1: { sicDescription: 'Services-Prepackaged Software', filings: { recent: { filingDate: ['2026-08-01', '2026-05-01', 'bad'] } } },
+    2: { sicDescription: 'National Commercial Banks', filings: { recent: { filingDate: ['2026-10-20'] } } }, 3: { filings: { recent: { filingDate: [] } } } }[+cik]);
+  const off = { eventsEnabled: () => false };
+  const ev = await loadEvents(['AAA', 'BBB', 'CCC', 'DDD'], s, { ciks, submissions: subs, events: off, today: '2026-12-11' });
+  assert.deepEqual(ev.earnings.AAA.slice(0, 2), ['2026-05-01', '2026-08-01']);
+  assert.ok(ev.earnings.AAA.at(-1) >= '2026-12-11', 'the estimate is in the future'); assert.ok(ev.estimated.includes('AAA'));
+  assert.equal(ev.earnings.CCC, undefined); assert.equal(ev.earnings.DDD, undefined); assert.equal(ev.without, 2);
+  assert.equal(ev.industry.BBB, 'National Commercial Banks'); assert.match(ev.source, /estimated/);
+  // With the calendar: the announced date is used, not an estimate.
+  const on = { eventsEnabled: () => true, earningsCalendar: async () => [{ symbol: 'AAA', date: '2026-12-15' }] };
+  const ev2 = await loadEvents(['AAA'], s, { ciks, submissions: subs, events: on, today: '2026-12-11' });
+  assert.equal(ev2.earnings.AAA.at(-1), '2026-12-15'); assert.deepEqual(ev2.estimated, []); assert.match(ev2.source, /Finnhub/);
+});

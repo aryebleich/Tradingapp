@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| INVEST-01 | Codex | ready | ai/task-invest-01 | 2026-12-11 03:33 UTC | Claude or Grok: take INVEST-01 from ai/task-invest-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -42,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-10 23:55 | PERF-03 | Momentum breakout (owner request) | — |
+| Claude | — | idle | 2026-12-11 14:05 | MB-07 | Breakout earnings and industry data | — |
 | Codex | INVEST-01 | ready | 2026-12-11 03:33 | 2e555ca | Claude or Grok: take INVEST-01 from ai/task-invest-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -59,7 +60,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
-| MB-07 | ready | P3 | Claude | — | — | Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the "skip stocks with earnings within N days" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | OPS-02 | blocked | 30 | Claude | Claude | 2026-12-07 14:40 | The Turso recovery window (oracle-merge-scheduled.yml, every 6 hours since 2026-12-01). Checked 2026-12-07: every run stops at merge-turso because the old Turso database still refuses reads ("SQL read operations are forbidden ... upgrade your plan"); the live database on Oracle is fine (/healthz ok) and nothing is changed by a failed run. Waits for Turso to allow reads again (its monthly reset, or a plan change the owner decides on: OWN-03 note). The image build's missing src/runtime-check.js is fixed (FIX-09). Done when a run merges, verifies and cleans up. |
@@ -78,6 +78,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MB-07 | done | P3 | Claude | Claude | 2026-12-11 14:05 | Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the "skip stocks with earnings within N days" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them. |
 | PERF-03 | done | P1 | Claude | Claude | 2026-12-10 23:55 | Owner request: fast loading on every page, and the app never freezes. Measure first-load JS and long tasks on every route (e2e page gate plus a long-task probe). Split the next biggest modules, break up work that takes over 50 ms, and put time limits on slow fetches so a page never hangs. Done when every route's first paint and longest task are recorded in PERFORMANCE.md, with a test budget. Progress: measured (PERFORMANCE.md), #/ofi analysis in a worker (216 to 79 ms), time limits on every API call. Left: #/intel 86 ms, #/dashboard 54 ms, a CI budget. |
 | MB-01 | done | P2 | Claude | Claude | 2026-12-10 20:12 | Owner request (momentum breakout, Phase 1 and 5). A Momentum Breakout strategy type on paper. It has the settings from the owner's plan: universe and liquidity, breakout level and lookback, close-based or intraday trigger, buffer, relative volume, consecutive bars, ATR floor and cap, gap limit, trading window, entry type, retest, stops (fixed, ATR, below level, trailing), R targets, time stop, flat by end of day. Every value is a starting point to test, not a recommendation. Reuse S-05 and the strategies engine. Done when a scan ranks candidates and paper orders follow the rules, with tests. |
 | MB-02 | done | P2 | Claude | Claude | 2026-12-10 20:12 | Momentum breakout, Phase 3. A backtester with commissions, slippage (fills at the next bar's open, not the signal price) and short borrow costs. Walk-forward windows (train and test, rolled forward), a minimum trade count, and a fixed parameter search with a penalty for too many parameters. Done when out-of-sample results show expectancy, profit factor and max drawdown after costs, with tests. |
@@ -207,10 +208,18 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-10 23:37 UTC | Since 12-10 13:37: APP-01, HOME-02C, POS-03 positions by strategy, POS-04 positions settings, PERF-03 (OFI worker, request time limits, lighter menu, cached formatters, CI speed budget), MB-01 to MB-05 momentum breakout at #/breakout. Security review of the breakout push: nothing to fix; npm audit 0 | Take the first ready row by priority (MB-07 or INVEST-01 for Claude); MB-06 and MB-08 are for Codex |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-11 13:37 UTC | MB-07: earnings dates (SEC past, Finnhub upcoming or an estimate) and industries for momentum breakout: the earnings skip, the sell-before-earnings exit and the industry filter. INVEST-01 left for Grok (research first; its branch holds only the brief) | Take the first ready row by priority for Claude; MB-06 and MB-08 are for Codex, INVEST-01 for Grok |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-11 14:05 · Claude · MB-07 · done
+
+- **Last SHA:** (this push)
+- **Changed:** public/breakout-core.js (earningsWithin, earningsNext, sectorOk; the earnings check, the sell-before-earnings exit, events passed through backtest, walk-forward, filter impact, scan and study), src/trading/breakout.js (loadEvents, marketData: SEC 8-K 2.02 dates and SIC industry, the Finnhub calendar when its key is set, otherwise an estimate marked as one), public/pages/breakout.js (industry words, next earnings and industry in the scanner, the rules in words), tests.
+- **Checks:** npm test, clean check, Chromium on the Settings, Overview and Scanner tabs at 1280 and 390 px (no sideways scroll, no errors), npm audit 0.
+- **Blockers:** none. Chose MB-07 over INVEST-01: INVEST-01 is research first and suggested for Grok, and its branch holds only the brief.
+- **Next action:** take the next ready row for Claude; until then, MB-06 (Codex) reviews the breakout code, including this change.
 
 ### 2026-12-11 03:33 UTC · Codex · INVEST-01 · ready
 - **Last SHA:** 2e555ca

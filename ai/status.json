@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-10 23:55",
-      "lastSha": "PERF-03",
-      "next": "Momentum breakout (owner request)",
+      "updated": "2026-12-11 14:05",
+      "lastSha": "MB-07",
+      "next": "Breakout earnings and industry data",
       "reset": null
     },
     {
@@ -97,15 +97,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row."
-      },
-      {
-        "id": "MB-07",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the \"skip stocks with earnings within N days\" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them."
       },
       {
         "id": "MB-08",
@@ -275,6 +266,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MB-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-11 14:05",
+        "task": "Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the \"skip stocks with earnings within N days\" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them."
+      },
       {
         "id": "PERF-03",
         "state": "done",
@@ -1253,6 +1253,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-11 14:05",
+      "assistant": "Claude",
+      "task": "MB-07",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "public/breakout-core.js (earningsWithin, earningsNext, sectorOk; the earnings check, the sell-before-earnings exit, events passed through backtest, walk-forward, filter impact, scan and study), src/trading/breakout.js (loadEvents, marketData: SEC 8-K 2.02 dates and SIC industry, the Finnhub calendar when its key is set, otherwise an estimate marked as one), public/pages/breakout.js (industry words, next earnings and industry in the scanner, the rules in words), tests.",
+      "checks": "npm test, clean check, Chromium on the Settings, Overview and Scanner tabs at 1280 and 390 px (no sideways scroll, no errors), npm audit 0.",
+      "blockers": "none. Chose MB-07 over INVEST-01: INVEST-01 is research first and suggested for Grok, and its branch holds only the brief.",
+      "next_action": "take the next ready row for Claude; until then, MB-06 (Codex) reviews the breakout code, including this change."
+    },
+    {
       "at": "2026-12-11 03:33 UTC",
       "assistant": "Codex",
       "task": "INVEST-01",
@@ -1353,17 +1364,6 @@
       "checks": "npm test, clean-check, Chromium render of 13 Latin scripts at 400–800 (same widths old vs new)",
       "blockers": "none",
       "next_action": "APP-01: lazy-load Home and settings out of app.js"
-    },
-    {
-      "at": "2026-12-10 18:11 UTC",
-      "assistant": "Claude",
-      "task": "OPT-01",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "taken over from Codex (idle). src/trading/ivhistory.js (iv30, ivStats, realizedVol, record, deskIv, recordDaily); iv_history table; chain() returns iv; scheduler job after 3:45 PM; options desk IV strip; Yiddish; test/iv-rank.test.js; registry O-04 done",
-      "checks": "npm test, clean-check, Chromium 1280 and 390 (options desk, building-history state)",
-      "blockers": "none (rank and percentile appear once 20 days are recorded per symbol)",
-      "next_action": "HOME-02C: passive vs active paper comparison"
     }
   ]
 }

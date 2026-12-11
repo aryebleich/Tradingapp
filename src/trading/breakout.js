@@ -41,6 +41,61 @@ export async function loadData(userId, s, { maxSymbols = 100 } = {}) {
   return { data, index, missing };
 }
 
+// Earnings dates and industries (MB-07), only when a setting uses them. Past dates: the SEC filings of
+// earnings releases (8-K item 2.02), free and cached a day. Upcoming dates: the Finnhub calendar when its
+// key is set; otherwise about 91 days after the last report, marked as an estimate. Never invented when
+// a company has no reports: that symbol skips the earnings checks, and the scanner says so.
+export const needsEvents = s => s.earningsDays > 0 || s.exitBeforeEarnings || (s.sectorMode !== 'off' && s.sectors.length > 0);
+export async function loadEvents(syms, s, deps = {}) {
+  if (!needsEvents(s) || !syms.length) return null;
+  const ciks = await (deps.ciks || (() => import('../market/fundamentals.js').then(m => m.tickerCiks())))().catch(() => ({}));
+  const subs = deps.submissions || (async cik => (await import('../market/institutions.js')).companySubmissions(cik));
+  const earnings = {}, industry = {}, estimated = [];
+  for (let i = 0; i < syms.length; i += 8) {
+    await Promise.all(syms.slice(i, i + 8).map(async sym => {
+      const hit = ciks[sym.replace('.', '-')] || ciks[sym]; if (!hit) return;
+      try {
+        const sub = await subs(String(hit.cik).padStart(10, '0'));
+        if (sub?.sicDescription) industry[sym] = sub.sicDescription;
+        const d = [...new Set((sub?.filings?.recent?.filingDate || []).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x)))].sort();
+        if (d.length) earnings[sym] = d;
+      } catch {}
+    }));
+  }
+  let source = 'SEC earnings releases (past)';
+  const today = (deps.today || new Date().toISOString().slice(0, 10)), until = B.addDays(today, 120);
+  let upcoming = null;
+  try {
+    const ev = deps.events || await import('../market/events.js');
+    if (ev.eventsEnabled()) { upcoming = await ev.earningsCalendar(today, until, syms); source += ' and the Finnhub calendar (upcoming)'; }
+  } catch {}
+  for (const sym of Object.keys(earnings)) {
+    const ahead = (upcoming || []).filter(e => e.symbol === sym).map(e => e.date);
+    if (ahead.length) earnings[sym] = [...new Set([...earnings[sym], ...ahead])].sort();
+    else if (earnings[sym].at(-1) < today) {
+      // No announced date: estimate the next one a quarter after the last report (and the one after, if that has passed).
+      let next = B.addDays(earnings[sym].at(-1), 91); while (next < today) next = B.addDays(next, 91);
+      earnings[sym] = [...earnings[sym], next]; estimated.push(sym);
+    }
+  }
+  if (!upcoming) source += ', the next date estimated where none is announced';
+  return { earnings, industry, estimated, source, without: syms.filter(x => !earnings[x]).length };
+}
+// The universe after the industry filter (industries are fixed per company, so no look-ahead).
+const bySector = (data, events, s) => {
+  if (!events || s.sectorMode === 'off' || !s.sectors.length) return { data, dropped: 0 };
+  const out = {}; let dropped = 0;
+  for (const [k, v] of Object.entries(data)) if (B.sectorOk(events.industry[k], s)) out[k] = v; else dropped++;
+  return { data: out, dropped };
+};
+export async function marketData(userId, s, deps = {}) {
+  const { data, index, missing } = await (deps.loadData || loadData)(userId, s);
+  const events = await (deps.loadEvents || loadEvents)(Object.keys(data), s);
+  const f = bySector(data, events, s);
+  if (events) events.sectorDropped = f.dropped;
+  return { data: f.data, index, missing, events };
+}
+
 export async function journal(userId, kind, symbol, detail) {
   await run('INSERT INTO breakout_journal (user_id, at, kind, symbol, detail) VALUES (?,?,?,?,?)', userId, now(), kind, symbol || null, detail ? JSON.stringify(detail) : null);
 }
@@ -61,7 +116,7 @@ export async function runPaper(userId, deps = {}) {
   const { settings: s } = await settingsFor(userId);
   const { placeOrder, accountSummary } = await import('./brokers.js');
   const place = deps.placeOrder || placeOrder, summary = deps.summary || (() => accountSummary(userId, 'paper'));
-  const { data, index, missing } = await (deps.loadData || loadData)(userId, s);
+  const { data, index, missing, events } = await marketData(userId, s, deps);
   const today = deps.today || new Date().toISOString().slice(0, 10);
   const out = { exits: [], entries: [], vetoes: [], missing };
   const Ps = Object.fromEntries(Object.entries(data).map(([k, b]) => [k, B.prepare(b)]));
@@ -74,6 +129,7 @@ export async function runPaper(userId, deps = {}) {
     else if (t.target && b.h >= t.target) why = 'profit target';
     else if (s.exitBelowLevel && b.c < t.level && held > 1) why = 'closed back below the level';
     else if (s.timeStopBars > 0 && held >= s.timeStopBars && b.c < t.entry + 0.5 * risk) why = 'time stop';
+    else if (s.exitBeforeEarnings && B.earningsNext(events?.earnings?.[t.symbol], b.t)) why = 'sold before earnings';
     if (!why) {
       const hh = Math.max(t.hh || t.entry, b.c), a = P.atr[i] || risk;
       const trail = s.trail === 'atr' ? hh - s.trailAtr * a : s.trail === 'pct' ? hh * (1 - s.trailPct / 100) : s.trail === 'chandelier' ? Math.max(...P.bars.slice(-held - 1).map(x => x.h)) - s.trailAtr * a : -Infinity;
@@ -95,7 +151,7 @@ export async function runPaper(userId, deps = {}) {
   const weekHigh = (await one("SELECT MAX(equity) AS m FROM equity_history WHERE user_id = ? AND account = 'paper' AND day >= ?", userId, new Date(Date.parse(today) - 7 * DAY).toISOString().slice(0, 10)))?.m || acct.equity;
   const tradesToday = (await one("SELECT COUNT(*) AS n FROM breakout_trades WHERE user_id = ? AND entry_day = ?", userId, today))?.n || 0;
   const state = { equity: acct.equity, cash: acct.cash, open: openRows.map(r => ({ symbol: r.symbol })), tradesToday, dayStartEquity: dayStart, weekHighEquity: Math.max(weekHigh, acct.equity) };
-  const cands = B.scan(data, index, s).filter(r => r.ok && r.day === today && !openRows.some(o => o.symbol === r.symbol));
+  const cands = B.scan(data, index, s, events?.earnings).filter(r => r.ok && r.day === today && !openRows.some(o => o.symbol === r.symbol));
   for (const c of cands) {
     const entry = c.close, a = c.atr || entry * 0.02;
     const stop = s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(c.level * 0.998, entry - a * 0.25) : entry - s.stopAtr * a;
@@ -128,6 +184,9 @@ export async function runDaily(t, claimOnce) {
   return n;
 }
 
+// What the page shows about the dates: the source, the estimated ones and the industries of the rows shown.
+const eventsSummary = (ev, rows) => (ev ? { source: ev.source, without: ev.without, sectorDropped: ev.sectorDropped || 0, estimated: ev.estimated.filter(x => rows.some(r => r.symbol === x)), industry: Object.fromEntries(rows.filter(r => ev.industry[r.symbol]).map(r => [r.symbol, ev.industry[r.symbol]])) } : null);
+
 export const breakoutRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
@@ -144,17 +203,17 @@ export const breakoutRouter = (() => {
   }));
   r.post('/scan', limit('scan', 12, 60e3), wrap(async (req, res) => {
     const { settings } = await settingsFor(req.user.id), s = B.cleanSettings({ ...settings, ...(req.body?.settings || {}) });
-    const { data, index, missing } = await loadData(req.user.id, s);
+    const { data, index, missing, events } = await marketData(req.user.id, s);
     if (!Object.keys(data).length) return res.status(503).json({ error: 'Daily bars with volume are not available right now. Connect market data (Alpaca) to scan.' });
-    const rows = await cpu('breakout', 'scan', [data, index, s]);
-    res.json({ day: rows[0]?.day || null, rows: rows.slice(0, 60), count: rows.length, hits: rows.filter(x => x.ok).length, missing, index: !!index });
+    const rows = await cpu('breakout', 'scan', [data, index, s, events?.earnings || null]);
+    res.json({ day: rows[0]?.day || null, rows: rows.slice(0, 60), count: rows.length, hits: rows.filter(x => x.ok).length, missing, index: !!index, events: eventsSummary(events, rows.slice(0, 60)) });
   }));
   r.post('/study', limit('study', 6, 60e3), wrap(async (req, res) => {
     const { settings } = await settingsFor(req.user.id), s = B.cleanSettings({ ...settings, ...(req.body?.settings || {}) });
-    const [{ data, index, missing }, paper] = await Promise.all([loadData(req.user.id, s), paperRecord(req.user.id)]);
+    const [{ data, index, missing, events }, paper] = await Promise.all([marketData(req.user.id, s), paperRecord(req.user.id)]);
     if (Object.keys(data).length < 3) return res.status(503).json({ error: 'Not enough daily bars with volume to test. Connect market data (Alpaca) and try again.' });
-    const out = await cpu('breakout', 'study', [data, index, s, paper.stats.trades ? paper.stats : null]);
-    res.json({ ...out, missing, index: !!index });
+    const out = await cpu('breakout', 'study', [data, index, s, paper.stats.trades ? paper.stats : null, events?.earnings || null]);
+    res.json({ ...out, missing, index: !!index, events: eventsSummary(events, []) });
   }));
   r.post('/paper/run', limit('paper', 4, 60e3), wrap(async (req, res) => {
     const { settings } = await settingsFor(req.user.id);

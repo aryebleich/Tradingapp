@@ -17,9 +17,10 @@ const up = len => Array.from({ length: len }, (_, i) => { const c = 100 + i * 0.
 const base = { minAvgVol: 1e6, fRelStrength: false, fOverhead: false, indexFilter: false, fMarket: false, timeStopBars: 0, targetR: 0, years: 2, minTrades: 1 };
 
 test('settings: cleaned, clamped, defaults kept, needs-data and margin always off', () => {
-  const s = B.cleanSettings({ lookback: '50', relVol: 99, minPrice: 20, maxPrice: 10, margin: true, vixMax: 30, earningsDays: 5, symbols: 'aapl, msft;bad$ AAPL', universe: 'nope', retest: 'on' });
+  const s = B.cleanSettings({ lookback: '50', relVol: 99, minPrice: 20, maxPrice: 10, margin: true, vixMax: 30, marketCap: 5e9, earningsDays: 5, sectorMode: 'include', sectors: 'Software; SEMI-conductor!, x', symbols: 'aapl, msft;bad$ AAPL', universe: 'nope', retest: 'on' });
   assert.equal(s.lookback, 50); assert.equal(s.relVol, 10); assert.equal(s.maxPrice, 20);
-  assert.equal(s.margin, false); assert.equal(s.vixMax, 0); assert.equal(s.earningsDays, 0);
+  assert.equal(s.margin, false); assert.equal(s.vixMax, 0); assert.equal(s.marketCap, 0); assert.equal(s.earningsDays, 5);
+  assert.equal(s.sectorMode, 'include'); assert.deepEqual(s.sectors, ['software', 'semi-conductor']);
   assert.deepEqual(s.symbols, ['AAPL', 'MSFT']); assert.equal(s.universe, 'liquid'); assert.equal(s.retest, true);
   assert.deepEqual(B.cleanSettings({}), { ...B.DEFAULTS, symbols: [], sectors: [] });
   assert.ok(B.GROUPS.length >= 12 && B.FIELDS.length > 60);
@@ -116,4 +117,29 @@ test('the scanner ranks today\'s breakouts first, with their checks', () => {
   const rows = B.scan({ A: series({ n: 0 }), Z: series({ n: 0, vol: 1.6e6 }), Q: up(80) }, null, base);
   assert.equal(rows[0].symbol, 'A'); assert.equal(rows[0].ok, true);
   assert.equal(rows.find(r => r.symbol === 'Z').ok, false);
+});
+
+test('MB-07: earnings within N days are skipped, a position is sold before a report, and the industry filter', () => {
+  const bars = series(), P = B.prepare(bars), i = 60, t = bars[i].t, s = B.cleanSettings({ ...base, earningsDays: 5 });
+  assert.equal(B.earningsWithin([B.addDays(t, 3)], t, 5), B.addDays(t, 3));
+  assert.equal(B.earningsWithin([B.addDays(t, 9)], t, 5), null);
+  assert.equal(B.evaluate(P, i, s, { earnings: [B.addDays(t, 3)] }).reasons.earnings, false);
+  assert.equal(B.evaluate(P, i, s, { earnings: [B.addDays(t, 3)] }).ok, false);
+  assert.equal(B.evaluate(P, i, s, { earnings: [B.addDays(t, 20)] }).ok, true);
+  // No dates for a symbol: the check is left out, never assumed.
+  assert.equal('earnings' in B.evaluate(P, i, s, {}).reasons, false);
+  // In the backtest: the trade is skipped when a report is 3 days away, and taken when the dates are unknown.
+  assert.equal(B.backtest({ ABC: bars }, null, s, { events: { ABC: [B.addDays(t, 3)] } }).trades.length, 0);
+  assert.equal(B.backtest({ ABC: bars }, null, s).trades.length, 1);
+  // Sold at the close of the session before the report.
+  const rep = bars[70].t, sold = B.backtest({ ABC: bars }, null, { ...base, exitBeforeEarnings: true }, { events: { ABC: [rep] } }).trades[0];
+  assert.equal(sold.why, 'sold before earnings'); assert.equal(sold.exitDay, bars[69].t);
+  // The next session after a Friday is Monday.
+  assert.equal(B.earningsNext(['2024-03-11'], '2024-03-08'), '2024-03-11');
+  assert.equal(B.earningsNext(['2024-03-12'], '2024-03-08'), null);
+  // Industries: include or exclude by words in the SEC industry; no industry passes only when excluding.
+  const inc = B.cleanSettings({ sectorMode: 'include', sectors: 'software' }), exc = B.cleanSettings({ sectorMode: 'exclude', sectors: 'software' });
+  assert.equal(B.sectorOk('Services-Prepackaged Software', inc), true); assert.equal(B.sectorOk('Pharmaceutical Preparations', inc), false); assert.equal(B.sectorOk(null, inc), false);
+  assert.equal(B.sectorOk('Services-Prepackaged Software', exc), false); assert.equal(B.sectorOk(null, exc), true);
+  assert.equal(B.sectorOk('anything', B.cleanSettings({})), true);
 });

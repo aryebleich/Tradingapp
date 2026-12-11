@@ -10,7 +10,7 @@ const pct = (x, d = 1) => (x == null || !Number.isFinite(+x) ? '-' : `${(+x).toF
 const num = (x, d = 2) => (x == null || !Number.isFinite(+x) ? '-' : (+x).toFixed(d));
 const sgn = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
 const label = k => B.FIELDS.find(f => f.k === k)?.label || k;
-const CHECK = { price: 'Price range', liquidity: 'Liquidity', breakout: 'Breakout', volume: 'Volume', rsi: 'RSI', atr: 'ATR', closeAbove: 'Close above', gap: 'Gap', overhead: 'No overhead supply', relStrength: 'Beats SPY', market: 'Market trend', history: 'History' };
+const CHECK = { price: 'Price range', liquidity: 'Liquidity', breakout: 'Breakout', volume: 'Volume', rsi: 'RSI', atr: 'ATR', closeAbove: 'Close above', gap: 'Gap', overhead: 'No overhead supply', relStrength: 'Beats SPY', market: 'Market trend', history: 'History', earnings: 'No earnings soon' };
 
 // The rules in plain words, from the settings.
 export function rulesText(s) {
@@ -18,10 +18,10 @@ export function rulesText(s) {
   const stop = { atr: `${s.stopAtr} ATR below the entry`, pct: `${s.stopPct}% below the entry`, level: 'just below the breakout level' }[s.stopType];
   const trail = { none: 'no trailing stop', atr: `a trailing stop ${s.trailAtr} ATR under the highest close`, pct: `a trailing stop ${s.trailPct}% under the highest close`, chandelier: `a chandelier stop ${s.trailAtr} ATR under the highest high` }[s.trail];
   return [
-    `Look at ${s.universe === 'watchlist' && s.symbols.length ? `your ${s.symbols.length} symbols` : 'about 80 liquid US large caps'} priced $${s.minPrice} to $${s.maxPrice}, trading at least ${(s.minAvgVol / 1e6).toFixed(1)} million shares a day${s.excludeEtfs ? ', ETFs left out' : ''}.`,
+    `Look at ${s.universe === 'watchlist' && s.symbols.length ? `your ${s.symbols.length} symbols` : 'about 80 liquid US large caps'} priced $${s.minPrice} to $${s.maxPrice}, trading at least ${(s.minAvgVol / 1e6).toFixed(1)} million shares a day${s.excludeEtfs ? ', ETFs left out' : ''}${s.sectorMode !== 'off' && s.sectors.length ? `, ${s.sectorMode === 'include' ? 'only' : 'leaving out'} industries matching ${s.sectors.join(', ')}` : ''}${s.earningsDays > 0 ? `, skipping any with earnings in the next ${s.earningsDays} days` : ''}.`,
     `A breakout is ${s.trigger === 'close' || s.fClose ? 'a close' : 'a trade'} more than ${s.bufferPct}% above ${lvl}, on at least ${s.relVol}× the ${s.volLookback}-day average volume${s.volBars > 1 || s.fSustainedVol ? ` for ${Math.max(s.volBars, 2)} days in a row` : ''}.`,
     `Buy ${s.retest ? `after a retest within ${s.retestTolPct}% of the level that holds (up to ${s.retestBars} days), ` : ''}${{ open: "at the next day's open", limit: 'with a limit at the trigger level', chase: `with a limit at most ${s.maxChasePct}% above the level` }[s.entry]}, never at the signal price.`,
-    `Exit with a stop ${stop}, ${trail}${s.targetR ? `, a target at ${s.targetR} R` : ''}${s.scaleOutPct ? `, ${s.scaleOutPct}% taken off at ${s.scaleOutR} R` : ''}${s.exitBelowLevel ? ', on a close back below the level' : ''}${s.timeStopBars ? `, or after ${s.timeStopBars} days without half an R` : ''}.`,
+    `Exit with a stop ${stop}, ${trail}${s.targetR ? `, a target at ${s.targetR} R` : ''}${s.scaleOutPct ? `, ${s.scaleOutPct}% taken off at ${s.scaleOutR} R` : ''}${s.exitBelowLevel ? ', on a close back below the level' : ''}${s.exitBeforeEarnings ? ', at the close before an earnings report' : ''}${s.timeStopBars ? `, or after ${s.timeStopBars} days without half an R` : ''}.`,
     `Risk ${s.riskPct}% of equity per trade, at most ${s.maxPositions} positions and ${s.maxTradesDay} new trades a day; no new trades after a ${s.dailyLossPct}% day or a ${s.weeklyDdPct}% week. No margin.`,
   ];
 }
@@ -73,9 +73,9 @@ async function scan(el) {
     btn.disabled = true; out.innerHTML = '<div class="skel" role="status" aria-label="Scanning"><div class="h1"></div><div class="box"></div></div>';
     try {
       const r = await H.api('/breakout/scan', { body: {} });
-      out.innerHTML = `<p class="mu small-print">${r.hits} breakout${r.hits === 1 ? '' : 's'} among ${r.count} stocks on ${H.esc(r.day || '-')}.${r.missing.length ? ` No full daily bars for ${r.missing.length}: ${H.esc(r.missing.slice(0, 8).join(', '))}${r.missing.length > 8 ? '…' : ''}.` : ''}${r.index ? '' : ' SPY bars were not available, so the market filters could not run.'}</p>
-        <div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th class="num">Close</th><th class="num">Level</th><th class="num">Strength</th><th class="num">Rel. volume</th><th class="num">ATR</th><th>Checks</th></tr></thead><tbody>
-        ${r.rows.map(x => `<tr class="${x.ok ? 'mb-hit' : ''}"><td data-no-tr><b>${H.esc(x.symbol)}</b>${x.ok ? ' <span class="pill pos">Breakout</span>' : ''}</td><td class="num">${H.money(x.close)}</td><td class="num">${x.level ? H.money(x.level) : '-'}</td><td class="num ${sgn(x.strength)}">${pct(x.strength, 2)}</td><td class="num">${x.relVol ? num(x.relVol, 1) + '×' : '-'}</td><td class="num">${x.atr && x.close ? pct(x.atr / x.close * 100) : '-'}</td><td>${checksHtml(x)}</td></tr>`).join('')}</tbody></table></div>
+      out.innerHTML = `<p class="mu small-print">${r.hits} breakout${r.hits === 1 ? '' : 's'} among ${r.count} stocks on ${H.esc(r.day || '-')}.${r.missing.length ? ` No full daily bars for ${r.missing.length}: ${H.esc(r.missing.slice(0, 8).join(', '))}${r.missing.length > 8 ? '…' : ''}.` : ''}${r.index ? '' : ' SPY bars were not available, so the market filters could not run.'}${r.events ? ` Earnings dates: ${H.esc(r.events.source)}${r.events.without ? `; none found for ${r.events.without}, so the earnings checks skip them` : ''}.${r.events.sectorDropped ? ` ${r.events.sectorDropped} left out by the industry filter.` : ''}` : ''}</p>
+        <div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th class="num">Close</th><th class="num">Level</th><th class="num">Strength</th><th class="num">Rel. volume</th><th class="num">ATR</th><th>Next earnings</th><th>Checks</th></tr></thead><tbody>
+        ${r.rows.map(x => `<tr class="${x.ok ? 'mb-hit' : ''}"><td data-no-tr><b>${H.esc(x.symbol)}</b>${x.ok ? ' <span class="pill pos">Breakout</span>' : ''}</td><td class="num">${H.money(x.close)}</td><td class="num">${x.level ? H.money(x.level) : '-'}</td><td class="num ${sgn(x.strength)}">${pct(x.strength, 2)}</td><td class="num">${x.relVol ? num(x.relVol, 1) + '×' : '-'}</td><td class="num">${x.atr && x.close ? pct(x.atr / x.close * 100) : '-'}</td><td>${x.nextEarnings ? H.esc(x.nextEarnings) + (r.events?.estimated?.includes(x.symbol) ? ' <small class="mu" title="About 91 days after the last report; no announced date">est.</small>' : '') : '<span class="mu">-</span>'}${r.events?.industry?.[x.symbol] ? `<br><small class="mu">${H.esc(r.events.industry[x.symbol])}</small>` : ''}</td><td>${checksHtml(x)}</td></tr>`).join('')}</tbody></table></div>
         <p class="mu small-print">A breakout here is a candidate, not a recommendation: most breakouts fail. The paper run sizes and checks each one before any order.</p>`;
     } catch (e) { out.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
     btn.disabled = false;
@@ -147,7 +147,7 @@ function fieldHtml(f, v, locked) {
   const note = f.needs ? `<span class="pill mb-needs">Needs ${H.esc(f.needs)}</span>` : f.locked ? `<span class="mu small-print">${H.esc(f.locked)}</span>` : locked ? '<span class="mu small-print">Locked during the paper run</span>' : '';
   if (f.type === 'bool') return `<label class="mb-f mb-bool${dis ? ' off' : ''}" for="${id}"><input type="checkbox" id="${id}" name="${f.k}"${v ? ' checked' : ''}${dis ? ' disabled' : ''}><span>${H.esc(f.label)}</span>${note}</label>`;
   if (f.type === 'pick') return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><select id="${id}" name="${f.k}"${dis ? ' disabled' : ''}>${f.options.map(([k, t]) => `<option value="${H.esc(String(k))}"${String(k) === String(v) ? ' selected' : ''}>${H.esc(t)}</option>`).join('')}</select>${note}</label>`;
-  if (f.type === 'list') return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><input id="${id}" name="${f.k}" value="${H.esc((v || []).join(', '))}" autocomplete="off" spellcheck="false"${dis ? ' disabled' : ''} placeholder="AAPL, MSFT">${note}</label>`;
+  if (f.type === 'list' || f.type === 'words') return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><input id="${id}" name="${f.k}" value="${H.esc((v || []).join(', '))}" autocomplete="off" spellcheck="false"${dis ? ' disabled' : ''} placeholder="${H.esc(f.placeholder || 'AAPL, MSFT')}">${note}</label>`;
   return `<label class="mb-f${dis ? ' off' : ''}" for="${id}"><span>${H.esc(f.label)}</span><input type="number" id="${id}" name="${f.k}" value="${dis && f.needs ? '' : v}" min="${f.min ?? ''}" max="${f.max ?? ''}" step="${f.step ?? 'any'}" inputmode="decimal"${dis ? ' disabled' : ''}>${note}</label>`;
 }
 
@@ -158,7 +158,7 @@ function settings(el, d) {
     <div class="mb-save"><span class="mu small-print" id="mbSetMsg" role="status"></span><button type="button" class="ghost" id="mbDefaults">Defaults</button><button>Save settings</button></div></form>`;
   const f = H.$('#mbSet', el), msg = H.$('#mbSetMsg', el);
   f.oninput = () => { msg.textContent = 'Unsaved changes'; };
-  H.$('#mbDefaults', el).onclick = () => { for (const fl of B.FIELDS) { const i = f.elements[fl.k]; if (!i || i.disabled) continue; if (fl.type === 'bool') i.checked = !!fl.d; else if (fl.type === 'list') i.value = (fl.d || []).join(', '); else i.value = fl.d; } msg.textContent = 'Defaults filled in; not saved yet'; };
+  H.$('#mbDefaults', el).onclick = () => { for (const fl of B.FIELDS) { const i = f.elements[fl.k]; if (!i || i.disabled) continue; if (fl.type === 'bool') i.checked = !!fl.d; else if (fl.type === 'list' || fl.type === 'words') i.value = (fl.d || []).join(', '); else i.value = fl.d; } msg.textContent = 'Defaults filled in; not saved yet'; };
   f.onsubmit = async e => {
     e.preventDefault();
     const v = {}; for (const fl of B.FIELDS) { const i = f.elements[fl.k]; if (!i) continue; v[fl.k] = fl.type === 'bool' ? i.checked : i.value; }

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · MB-07 earnings dates and industries for momentum breakout
+
+- The "skip stocks with earnings within N days" setting now works. Past report dates come from the SEC filings of earnings releases (8-K item 2.02, free, cached a day). Upcoming dates come from the Finnhub calendar when its key is set; otherwise the next date is estimated a quarter after the last report and marked "est." in the scanner. A company with no reports skips the earnings check instead of getting an invented date, and the scanner counts them.
+- A new exit, "Sell at the close before an earnings report", in the backtest, the walk-forward, the filter table and the daily paper run.
+- The industry filter (only these industries, or leave these out) matches words against each company's SEC industry (SIC description); the universe is filtered before the test, since industries do not change with time.
+- The scanner shows each row's next earnings date and industry, and the source of the dates. The dates are only fetched when a setting uses them.
+- Security: the industry words are cleaned to letters, numbers, spaces, & and - (2 to 40 characters, at most 20); the new data is read-only and server-side; no new routes. Tests: test/breakout.test.js and test/breakout-paper.test.js (14).
+
 ## 2026-12-10 · Claude · PERF-03 done: lighter page changes and a CI speed budget
 
 - The side menu is no longer rebuilt on every page change: only its highlight moves and the page's group opens (public/app.js). App drawing time on a page change at 4x CPU: #/intel 97 to 69 ms, #/dashboard 129 to 38 ms.
