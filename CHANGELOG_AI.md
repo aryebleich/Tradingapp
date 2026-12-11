@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · Home on phones: compact Positions and Recent orders cards
+
+- Home's Positions and Recent orders cards on phones are two-column cards like the Positions page (symbol | value, price | today, weight | total P/L; symbol | status, side | quantity, time | price), instead of one label per line (seven lines a holding). With every position now listed on Home, the page at 390 px is about 760 px shorter with four holdings, and more with many.
+
 ## 2026-12-11 · Claude · every position shown, always
 
 - Owner request: always show all positions. The Home Positions card showed only the first 10 (with an "All N positions" link); it now lists every one. The Positions page already listed every position: checked with 32 paper and 30 Alpaca positions, at 390 and 1280 px, on the paper, Alpaca and all-accounts views (32, 30 and 32 rows, none hidden). Nothing in the app or the server caps the list at 25.
