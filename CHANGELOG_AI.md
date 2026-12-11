@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · INVEST-01 (part 1): ranking note and return estimates behind an Admin switch
+
+- Taken over from Codex (its branch held only the brief). docs/research/invest-01.md maps the 13 items of owner item 13 to what already exists (index funds, risk, long-term, IRA guide, allocation, diversification, model mixes, DCA and grid bots, AI picks) and ranks the gaps.
+- Built the first gap: return estimates for a fund mix (registry P-18). src/wealth/estimate.js, GET/POST /api/estimate (signed in, 30 a minute), shown under the model mix on #/robo. Long-run averages per asset class (Damodaran, NYU Stern, 1928-2024), 2,000 seeded monthly paths: low, middle and high end values, the same in today's dollars, the chance of ending below what was put in and a bad year. The method, assumptions, source and limits are shown with every result; it is always called an estimate, never a promise.
+- Off by default: the new legal gate "Return estimates" (L-INV1 in LEGAL_REVIEW.md, FINRA Rule 2214) in Admin → Security → Legal gates. With it off the API answers 403 and the page shows nothing extra.
+- Security: the route needs a session, validates every input (symbols by pattern, percentages 0-100, at most 30 funds, years 1-50, amounts capped), is rate-limited, and the page escapes every text it shows.
+- Tests: test/estimate.test.js (classes, ranges, same answer for the same question, validation, the gate). Checked #/robo at 390 and 1280 px with the gate on: no errors, no sideways scroll. Rollback: revert the commit (the gate is off anyway).
+
 ## 2026-12-11 · Claude · About card: company figures from the company's own filings
 
 - When the all-company SEC frames file has no row for a stock, the About card on Trade and the profile page now read the company's own filings (companyfacts): revenue and growth, net income, earnings per share and growth, equity and shares. The P/E ratio, price-to-book, price-to-sales and net margin fill in instead of "Not available". The source is labelled "company filings".

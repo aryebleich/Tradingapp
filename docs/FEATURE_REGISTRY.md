@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 304 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 305 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 304 features.
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 16 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 16 | 1 | 0 |
+| 6. Complete portfolio management | 16 | 2 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 11 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 304 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **161** | **101** | **42** |
+| **All** | **161** | **102** | **42** |
 
 ### The 20 biggest gaps
 
@@ -208,6 +208,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-15 | Investment scenario simulations | done | src/wealth/insights.js what-if, src/wealth/passive.js passive vs active (#/wealth?tab=passive), src/market/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/wealth/books.js, src/wealth/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
 | P-17 | Portfolio fundamentals vs the market | done | src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
+| P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate on #/robo, test/estimate.test.js | The member's own holdings as the mix; current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
 
 ## 7. Financial news and intelligence center
 

@@ -39,7 +39,7 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
   - members' own Daffy keys (GIVE-02, GET/POST/DELETE /api/wealth/daffy): signed-in members only; the key is checked with Daffy, stored AES-256-GCM encrypted in the member's settings, never returned (only its last 4 characters), used for GET calls only, and deleted on Disconnect. The Daffy cache is keyed by a hash of each key, so answers never cross members. Connecting is rate-limited (10 tries an hour per member) and audited.
   - overnight orders (NMS 23/5): an extended-hours Alpaca order is refused when the asset is not overnight_tradable or is overnight_halted, in both order paths; the nightly asset sync uses the platform's own keys and reads only.
   - the Senate eFD reader (I-03S) sends no account data; HTML from the Senate site is reduced to text before it is stored, and the page escapes every value.
-- Owner switches: the legal gates (LEGAL_REVIEW.md L-MP1 to L-MP4) stay off until the owner turns them on (no separate sign-off step since 2026-12-09). Turning one on asks for the owner's password and is recorded in the audit log.
+- Owner switches: the legal gates (LEGAL_REVIEW.md L-MP1 to L-MP4, L-DAFFY and L-INV1 return estimates) stay off until the owner turns them on (no separate sign-off step since 2026-12-09). Turning one on asks for the owner's password and is recorded in the audit log.
 - Secrets:
   - never printed, logged or committed;
   - checked only by their prefix and length.

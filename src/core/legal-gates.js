@@ -16,6 +16,8 @@ export const GATES = {
     what: 'Personalized advice, adviser portals and the performance fee on profits. Also needs registered-adviser mode.' },
   brokerPerTrade: { review: 'L-MP4', title: 'Brokerage pay per trade', rows: [],
     what: 'The partner commission on orders in brokerage accounts opened through Brightolio.' },
+  returnEstimates: { review: 'L-INV1', title: 'Return estimates', rows: ['P-18'],
+    what: "An estimate of what a fund mix could return over the years (low, middle and high), on Automated portfolios. A projection, so FINRA Rule 2214 applies: the method, the assumptions and their limits are shown with every result." },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };
