@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · every position shown, always
+
+- Owner request: always show all positions. The Home Positions card showed only the first 10 (with an "All N positions" link); it now lists every one. The Positions page already listed every position: checked with 32 paper and 30 Alpaca positions, at 390 and 1280 px, on the paper, Alpaca and all-accounts views (32, 30 and 32 rows, none hidden). Nothing in the app or the server caps the list at 25.
+
 ## 2026-12-11 · Claude · small fixes from the phone check
 
 - Orders: "Cancel all open" shows only when there is something to cancel (hidden on an empty Open tab and on Filled & closed); a red button with nothing behind it only invites a mistake.

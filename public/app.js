@@ -1658,7 +1658,8 @@ function positionsTable(rows, equity, sort) {
   const list = rows.map(p => ({ ...p, weight: equity ? Math.abs(p.value) / equity * 100 : null }));
   const k = sort.k, dir = sort.dir === 'asc' ? 1 : -1;
   list.sort((x, y) => (k === 'symbol' ? x.symbol.localeCompare(y.symbol) : (x[k] ?? -Infinity) - (y[k] ?? -Infinity)) * dir || y.value - x.value);
-  const shown = list.slice(0, 10), nc = c => (c === 'symbol' ? '' : ' class="num"');
+  // Every position, always (owner, 2026-12-11): the Home card no longer stops at the first 10.
+  const shown = list, nc = c => (c === 'symbol' ? '' : ' class="num"');
   const head = POS_COLS.map(([c, t]) => `<th${nc(c)} aria-sort="${c === k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${c === k ? ' on' : ''}" data-sort="${c}">${t}<span aria-hidden="true">${c === k ? (dir === 1 ? '▲' : '▼') : ''}</span></button></th>`).join('');
   const body = shown.map(p => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${esc(p.symbol)}</b></a><small class="mu pos-sub">${num(p.qty, 4)} · avg ${money(p.avg)}</small></td><td class="num">${money(p.price)}</td><td class="num">${money(p.value)}</td>
     <td class="num">${p.weight == null ? '-' : pct(p.weight, 1).replace(/^\+/, '')}</td><td class="num ${cls(p.day)}">${p.day == null ? '-' : money(p.day)}</td><td class="num ${cls(p.pl)}">${money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${pct(p.plPct, 2)}</small>`}</td></tr>`).join('');
