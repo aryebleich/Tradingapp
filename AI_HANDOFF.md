@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | Codex | active | ai/task-invest-01 | 2026-12-11 03:33 UTC | Claude or Grok: take INVEST-01 from ai/task-invest-01 |
+| INVEST-01 | Claude | active | main | 2026-12-11 19:30 | rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -209,10 +209,18 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-11 13:37 UTC | MB-07: earnings dates (SEC past, Finnhub upcoming or an estimate) and industries for momentum breakout: the earnings skip, the sell-before-earnings exit and the industry filter. INVEST-01 left for Grok (research first; its branch holds only the brief) | Take the first ready row by priority for Claude; MB-06 and MB-08 are for Codex, INVEST-01 for Grok |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-11 18:37 UTC | INVEST-01 taken over from Codex: ranking note (docs/research/invest-01.md) and return estimates behind the "Return estimates" gate (2734539); About card fallback to company filings (ef23f7b) | INVEST-01 rank 2: estimates for the member's own holdings |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-11 19:30 · Claude · INVEST-01 · active
+
+- **Last SHA:** 2734539
+- **Changed:** taken over from Codex. docs/research/invest-01.md maps the 13 items to what exists and ranks the gaps. Rank 1 built: return estimates for a fund mix (src/wealth/estimate.js, /api/estimate, shown on #/robo) behind the new legal gate "Return estimates" (L-INV1), off by default. Earlier in this run: the About card falls back to the company's own filings (ef23f7b).
+- **Checks:** npm test 983 pass, clean check, Chromium #/robo at 390 and 1280 px with the gate on (no errors, no sideways scroll). Security: session required, inputs validated, rate limit, escaped output.
+- **Blockers:** none. Chose INVEST-01 because it was the first unfinished task and Grok had not taken it in 15 hours.
+- **Next action:** rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate.
 
 ### 2026-12-11 17:58 · Claude · POS-05 · done
 

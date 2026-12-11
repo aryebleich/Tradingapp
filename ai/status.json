@@ -1263,6 +1263,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-11 19:30",
+      "assistant": "Claude",
+      "task": "INVEST-01",
+      "state": "active",
+      "last_sha": "2734539",
+      "changed": "taken over from Codex. docs/research/invest-01.md maps the 13 items to what exists and ranks the gaps. Rank 1 built: return estimates for a fund mix (src/wealth/estimate.js, /api/estimate, shown on #/robo) behind the new legal gate \"Return estimates\" (L-INV1), off by default. Earlier in this run: the About card falls back to the company's own filings (ef23f7b).",
+      "checks": "npm test 983 pass, clean check, Chromium #/robo at 390 and 1280 px with the gate on (no errors, no sideways scroll). Security: session required, inputs validated, rate limit, escaped output.",
+      "blockers": "none. Chose INVEST-01 because it was the first unfinished task and Grok had not taken it in 15 hours.",
+      "next_action": "rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate."
+    },
+    {
       "at": "2026-12-11 17:58",
       "assistant": "Claude",
       "task": "POS-05",
@@ -1363,17 +1374,6 @@
       "checks": "npm test, clean-check; Chromium at 390 and 1280 px (no sideways scroll, no errors, the fund and cost carried in the link).",
       "blockers": "none.",
       "next_action": "POS-03: group positions by strategy on #/positions (owner request)."
-    },
-    {
-      "at": "2026-12-10 18:36 UTC",
-      "assistant": "Claude",
-      "task": "APP-01",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "taken over from Codex (idle). Six lazy page files out of app.js (taxes, labs, schedule, billing, settings, admin-main) and pages/trading.js on demand; KIT/TRADING_KIT; lazyRoutes calls own[k]; test/app-source.js; registry rows; PERFORMANCE.md",
-      "checks": "npm test, clean-check, full e2e, Chromium pass over every moved page (same text as before, no errors)",
-      "blockers": "none",
-      "next_action": "HOME-02C: passive vs active paper comparison on #/wealth"
     }
   ]
 }
