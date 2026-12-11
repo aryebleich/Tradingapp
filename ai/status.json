@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "DEVICE-01",
-      "state": "active",
-      "updated": "2026-12-11 20:56",
-      "lastSha": "c1bc392",
-      "next": "Working on DEVICE-01 in GitHub Actions (run 48873978212).",
+      "state": "ready",
+      "updated": "2026-12-11 20:57",
+      "lastSha": "1d18f51",
+      "next": "Claude or Grok: take DEVICE-01 from ai/task-device-01",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-12-11 19:20",
         "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Next: estimates for the member's own holdings, then the AI fund picker."
-      },
-      {
-        "id": "DEVICE-01",
-        "state": "active",
-        "priority": 9,
-        "suggested": "Grok",
-        "claimedBy": "Codex",
-        "updated": "2026-12-11 20:56",
-        "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "DEVICE-01",
+        "state": "ready",
+        "priority": 9,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": "2026-12-11 20:57",
+        "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
+      },
       {
         "id": "RES-05",
         "state": "ready",
@@ -1263,6 +1263,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-11 20:57 UTC",
+      "assistant": "Codex",
+      "task": "DEVICE-01",
+      "state": "ready",
+      "last_sha": "1d18f51",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take DEVICE-01 from ai/task-device-01"
+    },
+    {
       "at": "2026-12-11 19:30",
       "assistant": "Claude",
       "task": "INVEST-01",
@@ -1363,17 +1374,6 @@
       "security": "",
       "blockers": "none.",
       "next_action": "PERF-03: measure first load and the longest task on every route, then split or break up what is over budget."
-    },
-    {
-      "at": "2026-12-10 19:20",
-      "assistant": "Claude",
-      "task": "HOME-02C",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "src/wealth/passive.js (pure passiveVsActive plus passiveReport); GET /api/wealth/passive; the \"Passive vs active\" tab on #/wealth. It compares the paper account with VOO, SPY, VTI or QQQ bought on the same first recorded day, after the fund's yearly fee and an estimated trading cost per trade (5 basis points by default, 0 to 100). Includes a curve, a cost breakdown, the note and Yiddish.",
-      "checks": "npm test, clean-check; Chromium at 390 and 1280 px (no sideways scroll, no errors, the fund and cost carried in the link).",
-      "blockers": "none.",
-      "next_action": "POS-03: group positions by strategy on #/positions (owner request)."
     }
   ]
 }
