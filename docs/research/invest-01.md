@@ -25,7 +25,7 @@ Claude, 2026-12-11. Taken over from Codex (its branch held only the brief). For 
 Ranked by value to a long-term investor against the work, with the legal weight in mind.
 
 1. **Return estimates (item 12)**: done in this run. src/wealth/estimate.js, POST /api/estimate, shown under the model mix on #/robo. Long-run averages per asset class (Damodaran, NYU Stern, 1928-2024), 2,000 seeded monthly paths, the 10th/50th/90th percentile end values, after inflation, the chance of ending below what was put in, and a bad year. The method, the assumptions and the limits are shown with every result (FINRA Rule 2214 for investment analysis tools). Switch: "Return estimates" (L-INV1), off.
-2. **Estimates for the member's own holdings**: the same engine with the account's positions as the mix (positions are already classed by symbol). Small; next.
+2. **Estimates for the member's own holdings**: done. The same card on #/riskview with the account's holdings and cash as the mix; holdings not in the fund table count as the whole stock market, with a note that single stocks, leveraged funds and crypto swing more (and how much of the account they are).
 3. **AI mutual-fund picker (item 11)**: rules rank the FUNDS table (cost first, then fit to the asked goal and overlap with what the member holds); the AI writes the plain-words why, with sources (AI-04). Behind a new switch, off.
 4. **Short-term bonds in the safer mixes (item 8)**: add VGSH to the Conservative and Moderately conservative mixes and a short explainer (yield, interest-rate risk, vs bills and a savings account). Changes model mixes members may already follow, so the old mixes stay for existing plans.
 5. **Value averaging and DCA into a mix (item 9)**: a new DCA mode in AI bots, paper first.

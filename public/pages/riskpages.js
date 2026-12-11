@@ -59,6 +59,16 @@ async function riskview(view, q) {
   slide.oninput = show; show();
   // Two late cards, each in its own slot at the end (fundamentals, then the risk checks), so no note moves while they load.
   const pfSlot = document.createElement('div'), rcSlot = document.createElement('div'); view.append(pfSlot, rcSlot);
+  // What these holdings could be worth in years (INVEST-01): only with the owner's "Return estimates" switch on.
+  if (!d.pretend) {
+    const mix = {}; for (const h of d.holdings) { const sym = String(h.symbol).replace(/[^A-Za-z0-9.]/g, '').slice(0, 10); if (/^[A-Za-z]/.test(sym) && h.value > 0) mix[sym] = (mix[sym] || 0) + h.value; }
+    if (d.cash > 0) mix.CASH = d.cash;
+    const risky = d.byKind.filter(k => /leveraged|crypto/i.test(k.name) && k.pct > 0).map(k => `${k.name}: ${pc(k.pct)} of this account.`).join(' ');
+    if (Object.keys(mix).length) {
+      const estSlot = document.createElement('div'); view.append(estSlot);
+      import('./estimate-ui.js').then(E => view.isConnected && E.showEstimate(H, estSlot, Object.fromEntries(Object.entries(mix).slice(0, 200)), { title: 'What these holdings could be worth: an estimate', intro: 'If you kept this mix (rebalanced) and added the same amount every month. Change the numbers to try other plans.', amount: Math.round(d.equity), risky })).catch(() => {});
+    }
+  }
   // Daily risk checks (AITOOLS-03, src/wealth/riskchecks.js): rules on this account, the member's limit, the alert switch.
   H.api('/portfolio-risk/checks?account=' + encodeURIComponent(account)).then(c => {
     if (!c?.checks || !view.isConnected || H.$('#rchecks', view)) return;

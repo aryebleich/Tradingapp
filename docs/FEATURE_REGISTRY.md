@@ -208,7 +208,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-15 | Investment scenario simulations | done | src/wealth/insights.js what-if, src/wealth/passive.js passive vs active (#/wealth?tab=passive), src/market/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/wealth/books.js, src/wealth/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
 | P-17 | Portfolio fundamentals vs the market | done | src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
-| P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate on #/robo, test/estimate.test.js | The member's own holdings as the mix; current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
+| P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate card (public/pages/estimate-ui.js) on #/robo for a model mix and on #/riskview for the account's own holdings, test/estimate.test.js | Current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
 
 ## 7. Financial news and intelligence center
 
@@ -716,6 +716,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | tradetools.js | J-05 |
 | posactions.js | T-20 |
 | posgroup.js | T-21 |
+| estimate-ui.js | P-18 |
 | tape.js | T-08 |
 | trading.js | T-08, T-09, T-18, T-20 |
 | trust-admin.js | SEC-10 |

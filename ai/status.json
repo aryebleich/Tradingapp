@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "INVEST-01",
       "state": "active",
-      "updated": "2026-12-11 19:20",
-      "lastSha": "INVEST-01 part 1",
-      "next": "Return estimates for the member's own holdings (docs/research/invest-01.md rank 2)",
+      "updated": "2026-12-11 23:55",
+      "lastSha": "INVEST-01 part 2",
+      "next": "The AI mutual-fund picker behind its own legal gate (docs/research/invest-01.md rank 3)",
       "reset": null
     },
     {
@@ -39,8 +39,8 @@
         "priority": 8,
         "suggested": "Grok",
         "claimedBy": "Claude",
-        "updated": "2026-12-11 19:20",
-        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Next: estimates for the member's own holdings, then the AI fund picker."
+        "updated": "2026-12-11 23:55",
+        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Next: the AI fund picker."
       }
     ],
     "paused": [],
@@ -1274,6 +1274,17 @@
       "next_action": "Claude or Grok: take DEVICE-01 from ai/task-device-01"
     },
     {
+      "at": "2026-12-11 23:55",
+      "assistant": "Claude",
+      "task": "INVEST-01",
+      "state": "active",
+      "last_sha": "(this push)",
+      "changed": "rank 2 of docs/research/invest-01.md: return estimates for the account's own holdings on #/riskview, behind the \"Return estimates\" gate (off). The card is shared (public/pages/estimate-ui.js); the estimate takes dollar values and up to 200 holdings, with a note when single stocks or unknown funds are counted as the market.",
+      "checks": "npm test, clean check, npm audit 0, Chromium #/riskview at 390 and 1280 px and #/robo with the gate on.",
+      "blockers": "none.",
+      "next_action": "rank 3: the AI mutual-fund picker behind its own legal gate (rules rank the FUNDS table in src/wealth/invest.js by cost, fit to the goal and overlap with holdings; the AI only explains, with sources)."
+    },
+    {
       "at": "2026-12-11 19:30",
       "assistant": "Claude",
       "task": "INVEST-01",
@@ -1362,18 +1373,6 @@
       "measured_for_perf_at_x_cpu_slowdown": "",
       "blockers": "none.",
       "next_action": "PERF-03: break up the 216 ms task on #/ofi and the 86 ms task on #/intel, and add request time limits so a page never hangs."
-    },
-    {
-      "at": "2026-12-10 20:05",
-      "assistant": "Claude",
-      "task": "POS-03",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "",
-      "checks": "npm test, clean-check, test/posgroup.test.js; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the move, the collapse and switching back all work).",
-      "security": "",
-      "blockers": "none.",
-      "next_action": "PERF-03: measure first load and the longest task on every route, then split or break up what is over budget."
     }
   ]
 }

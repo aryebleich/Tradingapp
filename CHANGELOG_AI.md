@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-11 · Claude · INVEST-01 (part 2): return estimates for the member's own holdings
+
+- #/riskview (Portfolio & risk) shows the same estimate card for the account's own holdings and cash, behind the same "Return estimates" switch (off). The card moved to public/pages/estimate-ui.js, shared with #/robo.
+- The estimate takes dollar values as well as percentages, and up to 200 holdings. Holdings not in the fund table count as the whole stock market, and the answer says how many, adding that single stocks, leveraged funds and crypto swing more (and the page names how much of the account they are).
+- Security: same route checks as part 1 (session, validation, rate limit, escaped output); symbols are cleaned on the page before sending. Pretend holdings ("What if I added…") get no estimate.
+- Tests: test/estimate.test.js (dollar values, the note). Chromium: #/riskview at 390 and 1280 px and #/robo with the gate on, no errors, no sideways scroll.
+
 ## 2026-12-11 · Claude · INVEST-01 (part 1): ranking note and return estimates behind an Admin switch
 
 - Taken over from Codex (its branch held only the brief). docs/research/invest-01.md maps the 13 items of owner item 13 to what already exists (index funds, risk, long-term, IRA guide, allocation, diversification, model mixes, DCA and grid bots, AI picks) and ranks the gaps.

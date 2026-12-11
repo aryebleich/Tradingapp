@@ -12,3 +12,7 @@ Rules: AGENTS.md. Work continues on main (the branch ai/task-invest-01 holds onl
 - docs/research/invest-01.md: what exists for each of the 13 items, and the gaps ranked.
 - Rank 1 built: return estimates (src/wealth/estimate.js, /api/estimate, on #/robo), behind the legal gate "Return estimates" (L-INV1), off.
 - Next: rank 2, estimates for the member's own holdings (the account's positions as the mix); then rank 3, the AI mutual-fund picker behind its own switch.
+
+### 2026-12-11 23:55 UTC · Claude
+- Rank 2 done: the estimate card on #/riskview for the account's own holdings (public/pages/estimate-ui.js shared with #/robo).
+- Next: rank 3, the AI mutual-fund picker behind its own legal gate (rules rank FUNDS by cost, fit and overlap; AI only explains).

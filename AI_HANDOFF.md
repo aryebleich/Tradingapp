@@ -19,7 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | Claude | active | main | 2026-12-11 19:30 | rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate. |
+| INVEST-01 | Claude | active | main | 2026-12-11 23:55 | rank 3: the AI mutual-fund picker behind its own legal gate (rules rank the FUNDS table in src/wealth/invest.js by cost, fit to the goal and overlap with holdings; the AI only explains, with sources). |
+| DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-11 20:57 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | INVEST-01 | active | 2026-12-11 19:20 | INVEST-01 part 1 | Return estimates for the member's own holdings (docs/research/invest-01.md rank 2) | — |
+| Claude | INVEST-01 | active | 2026-12-11 23:55 | INVEST-01 part 2 | The AI mutual-fund picker behind its own legal gate (docs/research/invest-01.md rank 3) | — |
 | Codex | DEVICE-01 | ready | 2026-12-11 20:57 | 1d18f51 | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | active | 8 | Grok | Claude | 2026-12-11 19:20 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Next: estimates for the member's own holdings, then the AI fund picker. |
+| INVEST-01 | active | 8 | Grok | Claude | 2026-12-11 23:55 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Estimates for the member's own holdings on #/riskview done. Next: the AI fund picker. |
 | DEVICE-01 | ready | 9 | Grok | — | 2026-12-11 20:57 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
@@ -209,7 +210,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-11 18:37 UTC | INVEST-01 taken over from Codex: ranking note (docs/research/invest-01.md) and return estimates behind the "Return estimates" gate (2734539); About card fallback to company filings (ef23f7b) | INVEST-01 rank 2: estimates for the member's own holdings |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-11 23:37 UTC | INVEST-01 part 2: return estimates for the account's own holdings on #/riskview, behind the same gate | INVEST-01 rank 3: the AI mutual-fund picker behind its own legal gate |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
@@ -220,6 +221,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** see the run
 - **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
 - **Next action:** Claude or Grok: take DEVICE-01 from ai/task-device-01
+
+### 2026-12-11 23:55 · Claude · INVEST-01 · active
+
+- **Last SHA:** (this push)
+- **Changed:** rank 2 of docs/research/invest-01.md: return estimates for the account's own holdings on #/riskview, behind the "Return estimates" gate (off). The card is shared (public/pages/estimate-ui.js); the estimate takes dollar values and up to 200 holdings, with a note when single stocks or unknown funds are counted as the market.
+- **Checks:** npm test, clean check, npm audit 0, Chromium #/riskview at 390 and 1280 px and #/robo with the gate on.
+- **Blockers:** none.
+- **Next action:** rank 3: the AI mutual-fund picker behind its own legal gate (rules rank the FUNDS table in src/wealth/invest.js by cost, fit to the goal and overlap with holdings; the AI only explains, with sources).
 
 ### 2026-12-11 19:30 · Claude · INVEST-01 · active
 
