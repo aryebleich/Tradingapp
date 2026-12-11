@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "INVEST-01",
-      "state": "active",
-      "updated": "2026-12-11 03:32",
-      "lastSha": "3299c20",
-      "next": "Working on INVEST-01 in GitHub Actions (run 48706522267).",
+      "state": "ready",
+      "updated": "2026-12-11 03:33",
+      "lastSha": "2e555ca",
+      "next": "Claude or Grok: take INVEST-01 from ai/task-invest-01",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "INVEST-01",
-        "state": "active",
-        "priority": 8,
-        "suggested": "Grok",
-        "claimedBy": "Codex",
-        "updated": "2026-12-11 03:32",
-        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "INVEST-01",
+        "state": "ready",
+        "priority": 8,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": "2026-12-11 03:33",
+        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default."
+      },
       {
         "id": "DEVICE-01",
         "state": "ready",
@@ -1254,6 +1253,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-11 03:33 UTC",
+      "assistant": "Codex",
+      "task": "INVEST-01",
+      "state": "ready",
+      "last_sha": "2e555ca",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take INVEST-01 from ai/task-invest-01"
+    },
+    {
       "at": "2026-12-10 23:55",
       "assistant": "Claude",
       "task": "PERF-03",
@@ -1354,17 +1364,6 @@
       "checks": "npm test, clean-check, Chromium 1280 and 390 (options desk, building-history state)",
       "blockers": "none (rank and percentile appear once 20 days are recorded per symbol)",
       "next_action": "HOME-02C: passive vs active paper comparison"
-    },
-    {
-      "at": "2026-12-10 18:02 UTC",
-      "assistant": "Claude",
-      "task": "TAPE-01",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "taken over from Codex (idle). public/pages/tape.js (Time & sales card under the ladder, left column so the sticky ticket never covers it); src/alpaca/data.js tape; GET /api/alpaca/data/tape; mock trades; theme.css; Yiddish; test/tape.test.js; registry T-08",
-      "checks": "npm test, clean-check, Chromium 1280 and 390 (AAPL and BTC/USD, size filters)",
-      "blockers": "none",
-      "next_action": "OPT-01: IV rank and percentile from stored IV history"
     }
   ]
 }
