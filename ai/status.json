@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "INVEST-01",
-      "state": "active",
-      "updated": "2026-12-12 11:10",
-      "lastSha": "47886f1",
-      "next": "Working on INVEST-01 in GitHub Actions (run 48967118738).",
+      "state": "ready",
+      "updated": "2026-12-12 11:11",
+      "lastSha": "c9987a3",
+      "next": "Claude or Grok: take INVEST-01 from ai/task-invest-01",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "INVEST-01",
-        "state": "active",
-        "priority": 8,
-        "suggested": "Grok",
-        "claimedBy": "Codex",
-        "updated": "2026-12-12 11:10",
-        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Next: the AI fund picker."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "INVEST-01",
+        "state": "ready",
+        "priority": 8,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": "2026-12-12 11:11",
+        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Next: the AI fund picker."
+      },
       {
         "id": "DEVICE-01",
         "state": "ready",
@@ -1263,6 +1262,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-12 11:11 UTC",
+      "assistant": "Codex",
+      "task": "INVEST-01",
+      "state": "ready",
+      "last_sha": "c9987a3",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take INVEST-01 from ai/task-invest-01"
+    },
+    {
       "at": "2026-12-11 20:57 UTC",
       "assistant": "Codex",
       "task": "DEVICE-01",
@@ -1360,19 +1370,6 @@
       "checks": "npm test, clean-check, test/no-freeze.test.js; Chromium #/ofi at 4x slowdown (the worker loads under the site's security policy, no errors).",
       "blockers": "none. The owner asked for Momentum Breakout next, so MB-01 is claimed.",
       "next_action": "PERF-03: profile #/intel (86 ms) and #/dashboard (54 ms) and split their work; add a CI browser budget."
-    },
-    {
-      "at": "2026-12-10 21:00",
-      "assistant": "Claude",
-      "task": "POS-04",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "",
-      "checks": "npm test, clean-check; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the settings survive a reload, and reset works).",
-      "security": "settings are cleaned by the same function on the page and the server (known columns only, the amount capped); writes are limited to 120 a minute.",
-      "measured_for_perf_at_x_cpu_slowdown": "",
-      "blockers": "none.",
-      "next_action": "PERF-03: break up the 216 ms task on #/ofi and the 86 ms task on #/intel, and add request time limits so a page never hangs."
     }
   ]
 }
