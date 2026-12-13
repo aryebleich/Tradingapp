@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | Claude | active | main | 2026-12-13 | rank 4: add VGSH (short-term Treasury) to the two safest model mixes on #/robo as a new mix version, so plans already set up keep their mix; add a short explainer. |
+| INVEST-01 | Claude | active | main | 2026-12-13 | rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two |
 | DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-11 20:57 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | INVEST-01 | active | 2026-12-13 | INVEST-01 part 3 | VGSH in the two safest model mixes (rank 4) | — |
+| Claude | INVEST-01 | active | 2026-12-13 | INVEST-01 part 4 | Value averaging and DCA into a model mix (rank 5) | — |
 | Codex | INVEST-01 | ready | 2026-12-12 11:11 | c9987a3 | Claude or Grok: take INVEST-01 from ai/task-invest-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -222,7 +222,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Changed:** rank 3 of docs/research/invest-01.md: the fund picker on #/lowcost (src/wealth/fundpicker.js, /api/fundpicker) behind the new legal gate "Fund picker" (L-INV2), off. Taken back from Codex's ready hand-back (its run made no change).
 - **Checks:** npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with the gate on.
 - **Blockers:** none.
-- **Next action:** rank 4: add VGSH (short-term Treasury) to the two safest model mixes on #/robo as a new mix version, so plans already set up keep their mix; add a short explainer.
+- **Next action:** rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two safest mixes) is done in the same run.
 
 ### 2026-12-13 · Claude · POS-06 · done
 

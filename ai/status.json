@@ -8,8 +8,8 @@
       "task": "INVEST-01",
       "state": "active",
       "updated": "2026-12-13",
-      "lastSha": "INVEST-01 part 3",
-      "next": "VGSH in the two safest model mixes (rank 4)",
+      "lastSha": "INVEST-01 part 4",
+      "next": "Value averaging and DCA into a model mix (rank 5)",
       "reset": null
     },
     {
@@ -1280,7 +1280,7 @@
       "changed": "rank 3 of docs/research/invest-01.md: the fund picker on #/lowcost (src/wealth/fundpicker.js, /api/fundpicker) behind the new legal gate \"Fund picker\" (L-INV2), off. Taken back from Codex's ready hand-back (its run made no change).",
       "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with the gate on.",
       "blockers": "none.",
-      "next_action": "rank 4: add VGSH (short-term Treasury) to the two safest model mixes on #/robo as a new mix version, so plans already set up keep their mix; add a short explainer."
+      "next_action": "rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two safest mixes) is done in the same run."
     },
     {
       "at": "2026-12-13",

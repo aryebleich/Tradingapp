@@ -20,3 +20,5 @@ Rules: AGENTS.md. Work continues on main (the branch ai/task-invest-01 holds onl
 ### 2026-12-13 · Claude
 - Rank 3 (rules part) done: the fund picker on #/lowcost behind the "Fund picker" gate (L-INV2).
 - Next: rank 4, a short-term bond fund (VGSH) in the two safest model mixes on #/robo, kept as a new mix version so existing plans are unchanged, with a short explainer.
+
+- Rank 4 done: VGSH in the two safest model mixes. Next: rank 5, value averaging and DCA into a whole model mix in AI bots (paper first).

@@ -57,13 +57,13 @@ async function profile(view, handle) {
 
 // ---------- robo-advisor ----------
 export const MODELS = {
-  1: { name: 'Conservative', mix: { VTI: 15, VXUS: 5, BND: 60, BNDX: 10, SGOV: 10 } },
-  2: { name: 'Moderately conservative', mix: { VTI: 28, VXUS: 12, BND: 45, BNDX: 10, SGOV: 5 } },
+  1: { name: 'Conservative', mix: { VTI: 15, VXUS: 5, BND: 40, VGSH: 20, BNDX: 10, SGOV: 10 } },
+  2: { name: 'Moderately conservative', mix: { VTI: 28, VXUS: 12, BND: 35, VGSH: 10, BNDX: 10, SGOV: 5 } },
   3: { name: 'Balanced', mix: { VTI: 42, VXUS: 18, BND: 32, BNDX: 8 } },
   4: { name: 'Growth', mix: { VTI: 56, VXUS: 24, BND: 16, BNDX: 4 } },
   5: { name: 'Aggressive growth', mix: { VTI: 66, VXUS: 29, BND: 5 } },
 };
-const NAMES = { VTI: 'US total stock market', VXUS: 'International stocks', BND: 'US bonds', BNDX: 'International bonds', SGOV: '0–3 month Treasury bills' };
+const NAMES = { VTI: 'US total stock market', VXUS: 'International stocks', BND: 'US bonds', BNDX: 'International bonds', VGSH: 'Short-term US Treasury bonds (1–3 years)', SGOV: '0–3 month Treasury bills' };
 const QS = [
   ['horizon', 'When will you need most of this money?', [['1', 'In under 3 years'], ['3', 'In 3 to 5 years'], ['4', 'In 6 to 10 years'], ['5', 'In more than 10 years']]],
   ['drop', 'Your investments fall 20% in a month. What do you do?', [['1', 'Sell everything'], ['2', 'Sell some'], ['4', 'Wait'], ['5', 'Buy more']]],
@@ -94,6 +94,7 @@ async function robo(view) {
       <p class="mu">Stocks ${Object.entries(m.mix).filter(([s]) => ['VTI', 'VXUS'].includes(s)).reduce((t, [, p]) => t + p, 0)}% · bonds and cash ${Object.entries(m.mix).filter(([s]) => !['VTI', 'VXUS'].includes(s)).reduce((t, [, p]) => t + p, 0)}%. Average fund cost about 0.05% a year.</p>
       <div class="row"><label>Account<select id="rAcct">${H.accountOptions(accts, H.state.account || 'paper', H.paid())}</select></label><label class="chk"><input type="checkbox" id="rTlh" checked> Harvest tax losses weekly (taxable accounts)</label></div>
       <button type="button" id="rGo">Set it up</button><div class="err"></div><p class="ok"></p>
+      ${m.mix.VGSH ? '<details class="small-print"><summary>Why short-term bonds?</summary><p class="mu">Bonds that mature in 1 to 3 years move much less when interest rates change than the longer bonds in a total bond fund, so this part of the mix swings less. They usually pay less than longer bonds over time, and more than Treasury bills only some of the time. They can still lose a little value in a year when rates rise fast. Plans you already set up keep their mix; this one applies to plans set up from now on.</p></details>' : ''}
       <p class="mu small-print">Set up as a plan in Rules across accounts: checked every quarter and whenever a fund drifts 5% from its share; you approve each rebalance before it trades. This is a general model portfolio, not personal advice.</p></div>`;
     import('./estimate-ui.js').then(E => E.showEstimate(H, H.$('#rEst', out) || out.appendChild(Object.assign(document.createElement('div'), { id: 'rEst' })), m.mix));
     const err = H.$('.err', out), ok = H.$('.ok', out);

@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · INVEST-01 (part 4): short-term bonds in the safer model mixes
+
+- Automated portfolios (#/robo): Conservative now holds 20% VGSH (short-term US Treasury bonds, 1-3 years; BND 60% → 40%), and Moderately conservative 10% (BND 45% → 35%), with a "Why short-term bonds?" note (smaller swings when rates move, usually lower pay, can still dip). Plans already set up keep their stored mix. The return estimate already counts VGSH as short-term bonds.
+- Checked at 390 and 1280 px: no errors, no sideways scroll. The mixes still add up to 100% (test/batch20b.test.js).
+
 ## 2026-12-13 · Claude · INVEST-01 (part 3): a fund picker behind an Admin switch
 
 - Low-cost index & mutual funds (#/lowcost) gets "Find funds for a goal": the member picks what the money is for (growth, the world, stocks and bonds in one fund, dividend income, steadier money), an amount, ETFs or mutual funds, and an account whose holdings to skip. Fixed rules pick up to three funds from the fund table: fit to the goal, a minimum the amount meets, lowest yearly cost first, index before active, and funds already held (or holding the same index as one held) moved down. Each pick lists its reasons; "Why the others ranked lower" names the reason for every fund left out. Nothing is bought; ETFs link to Trade.
