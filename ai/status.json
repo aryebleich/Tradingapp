@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "updated": "2026-12-11 23:55",
-      "lastSha": "INVEST-01 part 2",
-      "next": "The AI mutual-fund picker behind its own legal gate (docs/research/invest-01.md rank 3)",
+      "task": "POS-06",
+      "state": "done",
+      "updated": "2026-12-13",
+      "lastSha": "POS-06",
+      "next": "INVEST-01 rank 3: the AI mutual-fund picker",
       "reset": null
     },
     {
@@ -266,6 +266,15 @@
       }
     ],
     "done": [
+      {
+        "id": "POS-06",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's request: a Positions setting that divides the view into bonds vs stocks, then individual vs ETF, then sector. Done: Group by asset type in the gear (registry T-21), tested and checked at 390 and 1280 px."
+      },
       {
         "id": "POS-05",
         "state": "done",
@@ -1262,6 +1271,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-13",
+      "assistant": "Claude",
+      "task": "POS-06",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the owner's request: Positions settings → View → Group by asset type (stocks vs bonds, then individual vs ETFs and funds, then sector or fund category), on both Positions pages. src/market/assetclass.js, GET /api/posstrategy/classes, public/pages/posgroup.js (groupByAsset, mountAssets, the groupBy setting), theme.css.",
+      "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with ten mixed holdings.",
+      "blockers": "none.",
+      "next_action": "INVEST-01 rank 3 (the AI mutual-fund picker behind its own legal gate); Codex handed INVEST-01 back as ready, so it stays open for Claude."
+    },
+    {
       "at": "2026-12-12 11:11 UTC",
       "assistant": "Codex",
       "task": "INVEST-01",
@@ -1359,17 +1379,6 @@
       "checks": "npm test, clean check; Chromium at 1280 and 390 px on every tab: no sideways scroll, no errors; without volume bars the scan and the backtest say so clearly; saving the settings with the paper run on locks the criteria.",
       "blockers": "none. Live trading with small size stays off (behind the live-trading switch).",
       "next_action": "PERF-03 rest: cut the #/intel (86 ms) and #/dashboard (54 ms) long tasks at 4x CPU, then add a CI browser budget."
-    },
-    {
-      "at": "2026-12-10 21:30",
-      "assistant": "Claude",
-      "task": "PERF-03",
-      "state": "paused (part done)",
-      "last_sha": "(this push)",
-      "changed": "",
-      "checks": "npm test, clean-check, test/no-freeze.test.js; Chromium #/ofi at 4x slowdown (the worker loads under the site's security policy, no errors).",
-      "blockers": "none. The owner asked for Momentum Breakout next, so MB-01 is claimed.",
-      "next_action": "PERF-03: profile #/intel (86 ms) and #/dashboard (54 ms) and split their work; add a CI browser budget."
     }
   ]
 }

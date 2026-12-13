@@ -1928,6 +1928,17 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .pg-tot > span { display: flex; flex-direction: column; align-items: flex-end; font-weight: 600; }
 .pg-tot small { font-weight: 400; font-size: 11px; }
 .pg-body { padding: 0 8px 8px; }
+/* Group by asset type (POS-06): nested levels sit a little inside their parent; the mix bar on top. */
+.pg-sec .pg-sec { margin: 0 0 8px; background: transparent; }
+.pg-sec.pg-l2 > summary, .pg-sec.pg-l3 > summary { padding: 8px 10px; }
+.pg-sec.pg-l3 { border-style: dashed; }
+.pg-sec.pg-l1 > summary .pg-name b { font-size: 1.05em; }
+.pg-mix { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: var(--bd); margin: 4px 0 6px; }
+.pg-mix i { display: block; height: 100%; }
+.pg-mixkey { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0 0 10px; }
+.pg-mixkey span { display: inline-flex; align-items: center; gap: 6px; }
+.pg-mixkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
+.pg-mix-stocks { background: #2563eb; } .pg-mix-bonds { background: #0d9488; } .pg-mix-commodities { background: #ca8a04; } .pg-mix-crypto { background: #9333ea; } .pg-mix-other { background: #64748b; }
 .pg-check { margin: 4px 2px 0; }
 .pg-dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 8px 0 12px; font-variant-numeric: tabular-nums; }
 .pg-dl dt { color: var(--mu); } .pg-dl dd { margin: 0; text-align: right; }
@@ -1939,6 +1950,8 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
   .pg-tot { width: 100%; justify-content: space-between; margin-left: 0; }
   .pg-tot > span { align-items: flex-start; }
   .pg-body { padding: 0 4px 6px; }
+  .pg-sec .pg-sec > summary { padding: 8px; }
+  .pg-sec .pg-body { padding: 0 2px 4px; }
 }
 /* Positions settings (the gear): compact rows, detail lines off, the dialog. */
 .pb-table.pb-compact td, .pb-table.pb-compact th { padding-top: 4px; padding-bottom: 4px; }

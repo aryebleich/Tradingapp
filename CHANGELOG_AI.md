@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · POS-06: Positions grouped by asset type
+
+- The owner's request: a Positions setting that divides the view into bonds vs stocks, then individual vs ETF, then sector. The gear now offers three views: Combined, Group by asset type (new) and Group by strategy. Kept for each member with the other settings; old settings ("grouped") still work (cleanPrefs maps them to groupBy).
+- Levels: Stocks, Bonds, Commodities, Crypto (Other last, never dropped); inside each, individual holdings vs ETFs and funds; inside that, the sector, or for a fund its category (Treasury, short-term, total bond market, cash & T-bills, corporate, high-yield, municipal, inflation-protected, international; broad US market, technology, dividend, leveraged…). Each level shows its value, day change, P&L, count and share of the total, and every level adds up to the cent to the level above and the combined total. A stocks/bonds/commodities mix bar sits on top; Expand all and Collapse all work on every level.
+- Tried it myself with ten holdings (stocks, stock ETFs, three bond funds, gold): a level with only one group added a header and nothing else (Commodities → Commodity funds → Gold for one position), so such a level now folds into its parent's line. JPM first landed under funds (not in the stand-in SEC list), so the app's own S&P 500 sector table is checked before the SEC.
+- Server: src/market/assetclass.js (fund tables in the app, then the S&P 500 sector table, then the SEC company list and industry code; cached; at most 200 symbols, six SEC look-ups at a time) and GET /api/posstrategy/classes (signed in, 60 a minute, malformed symbols dropped). POST /posstrategy/view keeps working.
+- Tests: test/posasset.test.js (order, levels, exact sums, the setting, the classifier, the route). Chromium at 390 and 1280 px: no errors, no sideways scroll, the view kept after a reload, collapsed sections on a phone.
+
 ## 2026-12-11 · Claude · INVEST-01 (part 2): return estimates for the member's own holdings
 
 - #/riskview (Portfolio & risk) shows the same estimate card for the account's own holdings and cash, behind the same "Return estimates" switch (off). The card moved to public/pages/estimate-ui.js, shared with #/robo.

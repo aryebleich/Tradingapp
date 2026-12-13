@@ -103,11 +103,18 @@ export const posStrategyRouter = (() => {
     const [strategies, assign, prefs] = await Promise.all([catalogue(req.user.id), assignments(req.user.id, account, symbols), prefsFor(req.user.id)]);
     res.json({ grouped: prefs.grouped, prefs, strategies, assign });
   }));
+  // What each held symbol is (POS-06: the "Group by asset type" view): asset, single company or fund, sector.
+  r.get('/classes', wrap(async (req, res) => {
+    if (!rateLimit('posclasses:' + req.user.id, 60, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
+    const { classes } = await import('../market/assetclass.js');
+    res.set('Cache-Control', 'private, max-age=3600');
+    res.json({ classes: await classes(String(req.query.symbols || '').split(',').slice(0, 200)) });
+  }));
   // Writes: at most 120 a minute for each member.
   r.use((req, res, next) => (req.method !== 'POST' || rateLimit('posstrategy:' + req.user.id, 120, 60e3) ? next() : res.status(429).json({ error: 'Too many changes. Wait a minute and try again.' })));
   // The whole settings object (the gear); /view keeps working for the one switch.
   r.post('/prefs', wrap(async (req, res) => res.json(await setSetting(req.user.id, 'posPrefs', cleanPrefs(req.body || {})))));
-  r.post('/view', wrap(async (req, res) => res.json({ grouped: (await setSetting(req.user.id, 'posPrefs', { ...(await prefsFor(req.user.id)), grouped: !!req.body?.grouped })).grouped })));
+  r.post('/view', wrap(async (req, res) => res.json({ grouped: (await setSetting(req.user.id, 'posPrefs', cleanPrefs({ ...(await prefsFor(req.user.id)), groupBy: req.body?.grouped ? 'strategy' : 'none' }))).grouped })));
   r.post('/move', wrap(async (req, res) => res.json(await move(req.user.id, req.body || {}, req.ip))));
   return r;
 })();

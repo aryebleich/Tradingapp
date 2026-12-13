@@ -111,7 +111,7 @@ test('wiring: the gear, the grouped view, the detail view and the routes', () =>
 test('the Positions settings: cleaned the same way on the page and the server, kept per member', async () => {
   assert.deepEqual(cleanPrefs({}), { ...PREF_DEFAULTS, cols: [...PREF_DEFAULTS.cols] });
   const p = cleanPrefs({ grouped: 1, cols: ['pl', 'qty', 'bogus', '<x>'], density: 'tiny', sub: 0, hideUnder: '12.345', sections: 'weird' });
-  assert.deepEqual(p, { grouped: true, cols: ['qty', 'pl'], density: 'comfortable', sub: false, hideUnder: 12.35, sections: 'remember' });
+  assert.deepEqual(p, { grouped: true, groupBy: 'strategy', cols: ['qty', 'pl'], density: 'comfortable', sub: false, hideUnder: 12.35, sections: 'remember' });
   assert.deepEqual(cleanPrefs({ cols: [] }).cols, ['value']);
   assert.equal(cleanPrefs({ hideUnder: -5 }).hideUnder, 0); assert.equal(cleanPrefs({ hideUnder: 1e12 }).hideUnder, 1e6);
   assert.equal(cleanPrefs({ density: 'compact', sections: 'closed' }).density, 'compact');

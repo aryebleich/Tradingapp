@@ -51,16 +51,87 @@ export function mountGrouped(H, el, rows, opts) {
   H.$$('details.pg-sec', el).forEach(d => d.addEventListener('toggle', () => { const k = d.dataset.sec || '-'; d.open ? closed.delete(k) : closed.add(k); saveClosed(closed); }));
 }
 
+// Group by asset type (POS-06): stocks vs bonds (then commodities, crypto), then single companies vs funds,
+// then sector, or for a fund its category. classes: { SYMBOL: { asset, vehicle: 'single'|'fund', sector } }
+// from GET /api/posstrategy/classes. Pure; every level adds up exactly (whole cents) to the level above.
+export const ASSET_ORDER = ['Stocks', 'Bonds', 'Commodities', 'Crypto', 'Other'];
+const VEHICLE = { Stocks: ['Individual stocks', 'Stock ETFs & funds'], Bonds: ['Individual bonds', 'Bond ETFs & funds'], Commodities: ['Commodities', 'Commodity funds'], Crypto: ['Coins', 'Crypto funds'], Other: ['Single holdings', 'Funds'] };
+const sums = rows => ({ count: rows.length, ...combined(rows) });
+export function groupByAsset(rows, classes = {}) {
+  const tree = new Map();
+  for (const r of rows || []) {
+    const c = classes[String(r.symbol).toUpperCase()] || {};
+    const asset = ASSET_ORDER.includes(c.asset) ? c.asset : 'Other', veh = c.vehicle === 'fund' ? 1 : 0, sector = c.sector || 'Other';
+    if (!tree.has(asset)) tree.set(asset, new Map());
+    const v = tree.get(asset); if (!v.has(veh)) v.set(veh, new Map());
+    const sec = v.get(veh); if (!sec.has(sector)) sec.set(sector, []);
+    sec.get(sector).push(r);
+  }
+  const byValue = (a, b) => (a.name === 'Other') - (b.name === 'Other') || b.value - a.value || a.name.localeCompare(b.name);
+  return [...tree.entries()].sort((a, b) => ASSET_ORDER.indexOf(a[0]) - ASSET_ORDER.indexOf(b[0])).map(([asset, vs]) => {
+    const kids = [...vs.entries()].sort((a, b) => a[0] - b[0]).map(([veh, secs]) => {
+      const leaves = [...secs.entries()].map(([sector, rs]) => ({ key: `${asset}/${veh}/${sector}`, name: sector, rows: rs, ...sums(rs) })).sort(byValue);
+      const rs = leaves.flatMap(l => l.rows);
+      return { key: `${asset}/${veh}`, name: VEHICLE[asset][veh], rows: rs, children: leaves, ...sums(rs) };
+    });
+    const rs = kids.flatMap(k => k.rows);
+    return { key: asset, name: asset, rows: rs, children: kids, ...sums(rs) };
+  });
+}
+
+const CLASSES = new Map();
+export async function loadClasses(H, symbols) {
+  const need = [...new Set(symbols.map(s => String(s).toUpperCase()))].filter(s => !CLASSES.has(s));
+  for (let i = 0; i < need.length; i += 200) {
+    const d = await H.api('/posstrategy/classes?symbols=' + encodeURIComponent(need.slice(i, i + 200).join(','))).catch(() => null);
+    if (!d?.classes) return null;
+    for (const [k, v] of Object.entries(d.classes)) CLASSES.set(k, v);
+  }
+  return Object.fromEntries(symbols.map(s => [String(s).toUpperCase(), CLASSES.get(String(s).toUpperCase())]).filter(([, v]) => v));
+}
+
+// The nested view: one section per asset, inside it single companies vs funds, inside that each sector.
+export function mountAssets(H, el, rows, classes, opts) {
+  const tree = groupByAsset(rows, classes), all = combined(rows), closed = readClosed();
+  const share = v => (all.value ? ((v / all.value) * 100).toFixed(1) + '%' : '');
+  const isOpen = k => (opts.prefs?.sections === 'closed' ? false : opts.prefs?.sections === 'open' ? true : !closed.has('a:' + k));
+  const leaves = [];
+  // A level with only one group adds a header and no information, so it folds into its parent's line
+  // ("Bonds · all Bond ETFs & funds · Total bond market").
+  const sec = (n, depth) => {
+    let body = n; const path = [];
+    while (body.children?.length === 1) { body = body.children[0]; path.push(body.name); }
+    const leaf = !body.children, id = leaf ? `pgA${leaves.push(body) - 1}` : '';
+    return `<details class="pg-sec pg-l${depth}" data-sec="a:${H.esc(n.key)}"${isOpen(n.key) ? ' open' : ''}>
+      <summary><span class="pg-name"><b>${H.esc(n.name)}</b><span class="mu small-print">${path.length ? `${path.map(H.esc).join(' · ')} · ` : ''}${n.count} position${n.count === 1 ? '' : 's'} · ${share(n.value)} of the total</span></span>
+        <span class="pg-tot"><span><small class="mu">Value</small>${H.money(n.value)}</span><span class="${H.cls(n.day)}"><small class="mu">Today</small>${n.day == null ? '-' : H.money(n.day)}</span><span class="${H.cls(n.pl)}"><small class="mu">P&amp;L</small>${H.money(n.pl)}</span></span></summary>
+      <div class="pg-body"${id ? ` id="${id}"` : ''}>${leaf ? '' : body.children.map(c => sec(c, depth + 1)).join('')}</div></details>`;
+  };
+  const bar = tree.length ? `<div class="pg-mix" role="img" aria-label="${H.esc(tree.map(t => `${t.name} ${share(t.value)}`).join(', '))}">${tree.map(t => `<i class="pg-mix-${H.esc(t.name.toLowerCase())}" style="width:${all.value ? Math.max(0, (t.value / all.value) * 100).toFixed(2) : 0}%" title="${H.esc(t.name)} ${share(t.value)}"></i>`).join('')}</div>
+    <p class="pg-mixkey small-print">${tree.map(t => `<span><i class="pg-mix-${H.esc(t.name.toLowerCase())}" aria-hidden="true"></i>${H.esc(t.name)} <b>${share(t.value)}</b></span>`).join('')}</p>` : '';
+  el.innerHTML = tree.length ? `<div class="row pg-bar"><button type="button" class="small ghost" data-pg-all="1">Expand all</button><button type="button" class="small ghost" data-pg-all="0">Collapse all</button></div>${bar}
+    ${tree.map(t => sec(t, 1)).join('')}
+    <p class="mu small-print pg-check">All sections together: ${H.money(tree.reduce((a, t) => a + cents(t.value), 0) / 100)} in ${rows.length} positions, the same as the combined total. Grouped by what each holding is: the fund lists in the app, and the SEC's company list and industry code for single companies.</p>`
+    : `<p class="mu">${opts.empty || 'No open positions.'}</p>`;
+  leaves.forEach((n, i) => opts.mount(H, H.$('#pgA' + i, el), n.rows, { ...opts, tools: false, key: (opts.key || 'qp_pos_view') + ':asset' }));
+  H.$$('[data-pg-all]', el).forEach(b => (b.onclick = () => H.$$('details.pg-sec', el).forEach(d => (d.open = b.dataset.pgAll === '1'))));
+  H.$$('details.pg-sec', el).forEach(d => d.addEventListener('toggle', e => { if (e.target !== d) return; const k = d.dataset.sec; d.open ? closed.delete(k) : closed.add(k); saveClosed(closed); }));
+}
+
 // The Positions settings (the gear), the same on both Positions pages and in both views. Kept for each
 // member on the server (user setting posPrefs); cleanPrefs is used by the page and the server alike.
 export const PREF_COLS = [['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['pe', 'P/E ratio'], ['day', 'Today'], ['pl', 'Total P/L']];
-export const PREF_DEFAULTS = Object.freeze({ grouped: false, cols: PREF_COLS.map(c => c[0]).filter(c => c !== 'pe'), density: 'comfortable', sub: true, hideUnder: 0, sections: 'remember' });
+export const GROUP_BY = ['none', 'strategy', 'asset'];
+export const PREF_DEFAULTS = Object.freeze({ grouped: false, groupBy: 'none', cols: PREF_COLS.map(c => c[0]).filter(c => c !== 'pe'), density: 'comfortable', sub: true, hideUnder: 0, sections: 'remember' });
 export function cleanPrefs(p = {}) {
   const d = PREF_DEFAULTS, ok = new Set(PREF_COLS.map(c => c[0]));
   const cols = Array.isArray(p.cols) ? PREF_COLS.map(c => c[0]).filter(c => p.cols.includes(c)) : d.cols;
   const hu = +p.hideUnder;
+  // groupBy (POS-06) replaces the old on/off "grouped" (by strategy); grouped stays for older pages and the server.
+  const groupBy = GROUP_BY.includes(p.groupBy) ? p.groupBy : p.grouped ? 'strategy' : d.groupBy;
   return {
-    grouped: p.grouped == null ? d.grouped : !!p.grouped,
+    grouped: groupBy === 'strategy',
+    groupBy,
     // At least the value column stays, so a row always shows what it is worth.
     cols: cols.length ? cols.filter(c => ok.has(c)) : ['value'],
     density: p.density === 'compact' ? 'compact' : 'comfortable',
@@ -79,8 +150,9 @@ export function settingsDialog(H, prefs) {
     d.setAttribute('aria-labelledby', 'pgSetT');
     d.innerHTML = `<form method="dialog"><h2 id="pgSetT">Positions settings</h2>
       <fieldset><legend>View</legend>
-        <label class="switch-row"><input type="radio" name="grouped" value="0"${chk(!p.grouped)}> <span><b>Combined</b><br><span class="mu small-print">Every position in one list.</span></span></label>
-        <label class="switch-row"><input type="radio" name="grouped" value="1"${chk(p.grouped)}> <span><b>Group by strategy</b><br><span class="mu small-print">A section for each strategy with its own value, day change and P&amp;L, adding up to the combined total. Positions opened without a strategy go under Unassigned.</span></span></label>
+        <label class="switch-row"><input type="radio" name="groupBy" value="none"${chk(p.groupBy === 'none')}> <span><b>Combined</b><br><span class="mu small-print">Every position in one list.</span></span></label>
+        <label class="switch-row"><input type="radio" name="groupBy" value="asset"${chk(p.groupBy === 'asset')}> <span><b>Group by asset type</b><br><span class="mu small-print">Stocks vs bonds first, then single companies vs ETFs and funds, then each sector (or a fund's category, such as Treasury or short-term bonds). Each level shows its value, day change, P&amp;L and share of the total.</span></span></label>
+        <label class="switch-row"><input type="radio" name="groupBy" value="strategy"${chk(p.groupBy === 'strategy')}> <span><b>Group by strategy</b><br><span class="mu small-print">A section for each strategy with its own value, day change and P&amp;L, adding up to the combined total. Positions opened without a strategy go under Unassigned.</span></span></label>
         <label class="pg-inline">Sections start<select name="sections"><option value="remember"${p.sections === 'remember' ? ' selected' : ''}>as I left them</option><option value="open"${p.sections === 'open' ? ' selected' : ''}>open</option><option value="closed"${p.sections === 'closed' ? ' selected' : ''}>collapsed</option></select></label>
       </fieldset>
       <fieldset><legend>Columns</legend><div class="pg-cols">${PREF_COLS.map(([k, t]) => `<label class="pg-chk"><input type="checkbox" name="col" value="${k}"${chk(p.cols.includes(k))}> ${t}</label>`).join('')}</div>
@@ -96,7 +168,7 @@ export function settingsDialog(H, prefs) {
     d.onclose = () => {
       const v = d.returnValue;
       resolve(v === 'reset' ? cleanPrefs(PREF_DEFAULTS) : v === 'yes' ? cleanPrefs({
-        grouped: H.$('[name=grouped]:checked', d)?.value === '1', sections: H.$('[name=sections]', d).value,
+        groupBy: H.$('[name=groupBy]:checked', d)?.value || 'none', sections: H.$('[name=sections]', d).value,
         cols: H.$$('[name=col]:checked', d).map(x => x.value), density: H.$('[name=density]', d).value,
         sub: H.$('[name=sub]', d).checked, hideUnder: H.$('[name=hideUnder]', d).value,
       }) : null);
@@ -172,12 +244,19 @@ export function detailDialog(H, p, { grp, account, acctName }) {
 // the gear. grp: the /posstrategy answer (null when it failed: the combined list, as before).
 export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account, acctName, live }) {
   const g = grp || null;
-  let prefs = cleanPrefs(g?.prefs || {});
+  let prefs = cleanPrefs(g?.prefs || {}), classes = null;
   const draw = () => {
     const el = H.$('#posList', view); if (!el) return;
     const o = { ...opts, prefs };
-    if (prefs.grouped && g && rows.length) mountGrouped(H, el, rows, { ...o, tools: false, mount, grp: g, live });
-    else mount(H, el, rows, o);
+    if (prefs.groupBy === 'strategy' && g && rows.length) mountGrouped(H, el, rows, { ...o, tools: false, mount, grp: g, live });
+    else if (prefs.groupBy === 'asset' && rows.length) {
+      if (classes) mountAssets(H, el, rows, classes, { ...o, mount });
+      else {
+        if (!H.$('.pb-table', el)) mount(H, el, rows, o); // the combined list until the types arrive
+        const want = prefs;
+        loadClasses(H, rows.map(r => r.symbol)).then(c => { if (!c) return; classes = c; if (prefs === want && view.isConnected) draw(); });
+      }
+    } else mount(H, el, rows, o);
   };
   const opts = { ...mopts, bind: (el, list) => {
     mopts.bind?.(el, list);
@@ -193,7 +272,7 @@ export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account,
   if (gear) gear.onclick = async () => {
     const next = await settingsDialog(H, prefs);
     if (!next || JSON.stringify(next) === JSON.stringify(prefs)) return;
-    if (next.grouped && !g) alert('Strategies could not be loaded, so the list stays combined for now. Your settings are saved.');
+    if (next.groupBy === 'strategy' && !g) alert('Strategies could not be loaded, so the list stays combined for now. Your settings are saved.');
     prefs = next; if (g) g.prefs = next; draw();
     H.api('/posstrategy/prefs', { method: 'POST', body: next }).catch(e => alert(e.message));
   };
