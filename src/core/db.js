@@ -125,6 +125,23 @@ CREATE TABLE IF NOT EXISTS breakout_journal (
   at INTEGER NOT NULL, kind TEXT NOT NULL, symbol TEXT, detail TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_breakout_journal_user ON breakout_journal (user_id, id);
+-- Leveraged ETF Opening Momentum Breakout (LEV-01, src/trading/levorb.js): the day's engine state and orders
+-- (one row per member and New York day, so a restart never enters twice), the journal, and a cache of
+-- market data for the backtest (public bars, shared by every member).
+CREATE TABLE IF NOT EXISTS levorb_days (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL, account TEXT NOT NULL, state TEXT NOT NULL, orders TEXT, updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
+CREATE INDEX IF NOT EXISTS ix_levorb_days_day ON levorb_days (day);
+CREATE TABLE IF NOT EXISTS levorb_journal (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  day TEXT NOT NULL, account TEXT NOT NULL, etf TEXT, rvol15 REAL, score REAL, entry REAL, stop REAL, exit REAL,
+  exit_reason TEXT, r REAL, pnl REAL, shares REAL, why TEXT, at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_levorb_journal_user ON levorb_journal (user_id, id);
+CREATE TABLE IF NOT EXISTS levorb_cache (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL);
 -- The strategy a member moved a position to (POS-03, src/trading/posstrategy.js); '' = Unassigned.
 CREATE TABLE IF NOT EXISTS position_strategy (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
