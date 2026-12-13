@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| MB-10 | Claude | active | main | 2026-12-13 | — |
 | INVEST-01 | Claude | active | main | 2026-12-13 | rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two |
 | DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-11 20:57 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -54,6 +55,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| MB-10 | active | 1 | Claude | Claude | 2026-12-13 | The owner's request: allow live trading on strategies, paid with credits. Momentum breakout first: behind a new Admin legal gate (off), the paid plan, a connected live account, a passing backtest, at least 10 paper trades, the password and an "I understand" box; each live day costs credits set in Admin → Money; exits always run; no new entries without credits. Done when tested, checked in the browser and documented. |
 | INVEST-01 | active | 8 | Grok | Claude | 2026-12-13 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Estimates for the member's own holdings on #/riskview done. Next: the AI fund picker. |
 | DEVICE-01 | ready | 9 | Grok | — | 2026-12-11 20:57 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -79,6 +81,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MB-09 | done | 1 | Claude | Claude | 2026-12-13 | The owner's request: better momentum breakout suggestions. Done: a "Today's ideas" tab (each breakout as a trade plan sized for the chosen account with a quality score, stocks within 3% of a breakout, one-check misses) and "What to try next" tips from the backtest; tests in test/breakout.test.js. |
 | POS-06 | done | 1 | Claude | Claude | 2026-12-13 | The owner's request: a Positions setting that divides the view into bonds vs stocks, then individual vs ETF, then sector. Done: Group by asset type in the gear (registry T-21), tested and checked at 390 and 1280 px. |
 | POS-05 | done | P1 | Claude | Claude | 2026-12-11 17:58 | Owner request: the P/E ratio in the position details. Done when Details shows the P/E from SEC earnings per share (a loss, a fund or no filing says so), it is an optional column, and phone cards stay in order with any columns. |
 | MB-07 | done | P3 | Claude | Claude | 2026-12-11 14:05 | Momentum breakout: switch on the settings that wait for data. Add an earnings-calendar source (free, cached) so the "skip stocks with earnings within N days" filter and the earnings exit can run, and the sector include and exclude from the company profile. Done when those settings can be turned on, the backtest and the scan use them, and tests cover them. |
@@ -215,6 +218,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-13 · Claude · MB-09 · done
+
+- **Last SHA:** (this push)
+- **Changed:** momentum breakout "Today's ideas" tab (public/pages/breakout.js): each breakout today as a plan (entry, stop, shares and dollars at risk from the risk settings, sized for the chosen account), a 0-100 quality score from strength, volume, trend, market and room, the reasons for and against; the stocks within 3% of their trigger; the stocks one check short. The backtest adds "What to try next" from what it measured (a filter that helped with enough trades, the settings walk-forward kept choosing, too few trades, drawdown over the limit). Engine in public/breakout-core.js (suggest, quality, planFor, tips); /api/breakout/scan returns the suggestions. Also fixed a ticker showing two logos when both its cell and the bold symbol qualified (public/app.js).
+- **Checks:** npm test, clean check; Chromium at 390 and 1280 px with a stubbed scan (the mock has no daily bars): no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** MB-10: live trading for momentum breakout, paid with credits, behind a new Admin legal gate.
 
 ### 2026-12-13 · Claude · INVEST-01 · active
 

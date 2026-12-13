@@ -2069,3 +2069,17 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .fp-list { display: grid; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
 .fp-why { margin: 0; padding-left: 18px; color: var(--mu); } .fp-why li { margin: 2px 0; }
 .fp-pick { border: 1px solid var(--bd); border-radius: var(--r-sm, 10px); padding: 10px 12px; }
+/* Momentum breakout: today's ideas (MB-09). */
+.mb-acct { display: flex; align-items: center; gap: 6px; } .mb-acct select { width: auto; }
+.mb-ideas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.mb-idea { border: 1px solid var(--bd); border-radius: var(--r-sm, 10px); padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.mb-idea header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.mb-sym { font-size: 1.15em; }
+.mb-score { text-align: right; line-height: 1; } .mb-score b { font-size: 1.6em; font-variant-numeric: tabular-nums; }
+.mb-qparts { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; color: var(--mu); }
+.mb-qparts > span { display: flex; flex-direction: column; gap: 3px; }
+.mb-qp { display: block; height: 5px; border-radius: 99px; background: var(--bd); overflow: hidden; } .mb-qp i { display: block; height: 100%; background: var(--ac-fill); }
+.mb-plan { display: grid; grid-template-columns: auto 1fr; gap: 3px 12px; margin: 0; font-variant-numeric: tabular-nums; } .mb-plan dt { color: var(--mu); } .mb-plan dd { margin: 0; text-align: right; }
+.mb-good, .mb-care, .mb-tips { margin: 0; padding-left: 18px; } .mb-good li::marker { content: '✓ '; color: var(--gr); } .mb-care li::marker { content: '! '; color: var(--warn); }
+@media (max-width: 640px) { .mb-qparts { grid-template-columns: repeat(3, 1fr); } }
+

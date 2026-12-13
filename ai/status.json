@@ -34,6 +34,15 @@
   "queue": {
     "active": [
       {
+        "id": "MB-10",
+        "state": "active",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's request: allow live trading on strategies, paid with credits. Momentum breakout first: behind a new Admin legal gate (off), the paid plan, a connected live account, a passing backtest, at least 10 paper trades, the password and an \"I understand\" box; each live day costs credits set in Admin → Money; exits always run; no new entries without credits. Done when tested, checked in the browser and documented."
+      },
+      {
         "id": "INVEST-01",
         "state": "active",
         "priority": 8,
@@ -267,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MB-09",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's request: better momentum breakout suggestions. Done: a \"Today's ideas\" tab (each breakout as a trade plan sized for the chosen account with a quality score, stocks within 3% of a breakout, one-check misses) and \"What to try next\" tips from the backtest; tests in test/breakout.test.js."
+      },
       {
         "id": "POS-06",
         "state": "done",
@@ -1274,6 +1292,17 @@
     {
       "at": "2026-12-13",
       "assistant": "Claude",
+      "task": "MB-09",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "momentum breakout \"Today's ideas\" tab (public/pages/breakout.js): each breakout today as a plan (entry, stop, shares and dollars at risk from the risk settings, sized for the chosen account), a 0-100 quality score from strength, volume, trend, market and room, the reasons for and against; the stocks within 3% of their trigger; the stocks one check short. The backtest adds \"What to try next\" from what it measured (a filter that helped with enough trades, the settings walk-forward kept choosing, too few trades, drawdown over the limit). Engine in public/breakout-core.js (suggest, quality, planFor, tips); /api/breakout/scan returns the suggestions. Also fixed a ticker showing two logos when both its cell and the bold symbol qualified (public/app.js).",
+      "checks": "npm test, clean check; Chromium at 390 and 1280 px with a stubbed scan (the mock has no daily bars): no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "MB-10: live trading for momentum breakout, paid with credits, behind a new Admin legal gate."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
       "task": "INVEST-01",
       "state": "active",
       "last_sha": "(this push)",
@@ -1369,17 +1398,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take INVEST-01 from ai/task-invest-01"
-    },
-    {
-      "at": "2026-12-10 23:55",
-      "assistant": "Claude",
-      "task": "PERF-03",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the menu only moves its highlight on a page change instead of being rebuilt (public/app.js); money(), money0() and the trade tape's time build their formatters once; a speed budget in test/e2e/run.mjs (10 heavy pages, 4 s to draw, no task over 250 ms); PERFORMANCE.md.",
-      "checks": "npm test, clean check, npm run e2e (all passed, budget included), npm audit 0; menu highlight and groups checked in Chromium on four pages.",
-      "blockers": "none.",
-      "next_action": "MB-07: add a free, cached earnings-calendar source so the breakout settings \"skip stocks with earnings within N days\" and the earnings exit can be turned on."
     }
   ]
 }

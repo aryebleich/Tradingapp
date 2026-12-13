@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · MB-09: momentum breakout ideas
+
+- The owner's request: better suggestions. #/breakout gets a "Today's ideas" tab: each breakout on the latest bar as a trade plan (entry, stop, shares, cost, dollars and % of the account at risk, target when set), sized with the member's risk settings for the account they pick; a quality score 0-100 (strength 30, volume 30, trend 15, market 15, room 10) with bars, what is good and what to watch (chasing far above the level, earnings within 14 days, thin volume); the stocks within 3% under their trigger with the price to set an alert at; the stocks that failed exactly one check.
+- The score orders by how cleanly a setup meets the rules, and the page says so: not a probability of working.
+- The backtest adds "What to try next": a filter that raised expectancy by 0.05 R or more with at least 20 trades each way, settings the walk-forward picked in most windows, too few out-of-sample trades, drawdown over the limit. Only from what the test measured.
+- Fixed site-wide: a ticker showed two logos when both its table cell and the bold symbol inside it qualified (public/app.js).
+- Tests: test/breakout.test.js (suggestions, sizing never over the risk per trade, chase flag, watch distance, tips). Chromium at 390 and 1280 px: no errors, no sideways scroll.
+
 ## 2026-12-13 · Claude · INVEST-01 (part 4): short-term bonds in the safer model mixes
 
 - Automated portfolios (#/robo): Conservative now holds 20% VGSH (short-term US Treasury bonds, 1-3 years; BND 60% → 40%), and Moderately conservative 10% (BND 45% → 35%), with a "Why short-term bonds?" note (smaller swings when rates move, usually lower pay, can still dip). Plans already set up keep their stored mix. The return estimate already counts VGSH as short-term bonds.

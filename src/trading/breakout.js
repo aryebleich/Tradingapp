@@ -206,7 +206,12 @@ export const breakoutRouter = (() => {
     const { data, index, missing, events } = await marketData(req.user.id, s);
     if (!Object.keys(data).length) return res.status(503).json({ error: 'Daily bars with volume are not available right now. Connect market data (Alpaca) to scan.' });
     const rows = await cpu('breakout', 'scan', [data, index, s, events?.earnings || null]);
-    res.json({ day: rows[0]?.day || null, rows: rows.slice(0, 60), count: rows.length, hits: rows.filter(x => x.ok).length, missing, index: !!index, events: eventsSummary(events, rows.slice(0, 60)) });
+    // Suggestions (MB-09), each trade plan sized for the account picked (the paper account by default).
+    const { ACCOUNT_IDS, accountSummary } = await import('./brokers.js');
+    const account = ACCOUNT_IDS.includes(req.body?.account) ? req.body.account : 'paper';
+    const acct = await accountSummary(req.user.id, account).catch(() => null);
+    const suggestions = { ...B.suggest(rows, s, acct ? { equity: +acct.equity || 0, cash: +acct.cash || 0 } : null), account };
+    res.json({ day: rows[0]?.day || null, suggestions, rows: rows.slice(0, 60), count: rows.length, hits: rows.filter(x => x.ok).length, missing, index: !!index, events: eventsSummary(events, rows.slice(0, 60)) });
   }));
   r.post('/study', limit('study', 6, 60e3), wrap(async (req, res) => {
     const { settings } = await settingsFor(req.user.id), s = B.cleanSettings({ ...settings, ...(req.body?.settings || {}) });

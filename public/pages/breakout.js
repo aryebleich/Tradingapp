@@ -5,7 +5,7 @@ import * as B from '../breakout-core.js';
 let H;
 export function registerBreakout(routes, helpers) { H = helpers; routes.breakout = page; }
 
-const TABS = [['overview', 'Overview'], ['scan', 'Scanner'], ['test', 'Backtest'], ['paper', 'Paper trading'], ['settings', 'Settings'], ['journal', 'Journal']];
+const TABS = [['overview', 'Overview'], ['ideas', "Today's ideas"], ['scan', 'Scanner'], ['test', 'Backtest'], ['paper', 'Paper trading'], ['settings', 'Settings'], ['journal', 'Journal']];
 const pct = (x, d = 1) => (x == null || !Number.isFinite(+x) ? '-' : `${(+x).toFixed(d)}%`);
 const num = (x, d = 2) => (x == null || !Number.isFinite(+x) ? '-' : (+x).toFixed(d));
 const sgn = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
@@ -42,7 +42,7 @@ async function page(view, q) {
     <div id="mbBody"></div>
     <p class="mu small-print mb-note">${H.esc(d.note)}</p>`;
   const body = H.$('#mbBody', view);
-  await ({ overview, scan, test: study, paper, settings, journal }[tab])(body, d);
+  await ({ overview, ideas, scan, test: study, paper, settings, journal }[tab])(body, d);
 }
 
 function overview(el, d) {
@@ -62,6 +62,40 @@ function overview(el, d) {
     <div class="card"><h2>Before any real money</h2><p class="mu">The criteria below are set before testing and locked while paper trading runs. If the strategy fails them, revise it or drop it; don't loosen them.</p>
       <ul class="mb-crit">${[['Expectancy after costs, out of sample, above', `${s.cExpectancy} R`], ['Profit factor at least', s.cProfitFactor], ['Largest drawdown at most', `${s.cMaxDd}%`], ['Out-of-sample trades at least', s.minTrades], ['Paper within this distance of the backtest', `${s.cDrift}%`]].map(([a, b]) => `<li><span>${a}</span><b>${H.esc(String(b))}</b></li>`).join('')}</ul>
       <a href="#/breakout?tab=test"><button type="button">Run the backtest</button></a></div>`;
+}
+
+// Today's ideas (MB-09): the breakouts as trade plans sized for an account, ordered by how cleanly they
+// meet the rules; stocks close to a breakout with the price to watch; breakouts one check short.
+const CHK_NAME = k => CHECK[k] || k;
+async function ideas(el, d) {
+  const accts = await H.accounts().catch(() => []);
+  const acc = d.live?.on && d.live.account ? d.live.account : 'paper';
+  el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Today's ideas</h2><p class="mu small-print" style="margin:2px 0 0">Today's breakouts as ready trade plans, and the stocks closest to one. Sized with your risk settings.</p></div>
+      <label class="mb-acct">Size for<select id="mbIdAcct">${H.accountOptions(accts, acc)}</select></label><button type="button" id="mbIdGo">Find ideas</button></div><div id="mbIdOut"><p class="mu">Press Find ideas. It takes a few seconds.</p></div></div>`;
+  const out = H.$('#mbIdOut', el), btn = H.$('#mbIdGo', el);
+  const go = async () => {
+    btn.disabled = true; out.innerHTML = '<div class="skel" role="status" aria-label="Scanning"><div class="h1"></div><div class="box"></div></div>';
+    try {
+      const r = await H.api('/breakout/scan', { body: { account: H.$('#mbIdAcct', el).value } }), g = r.suggestions;
+      const bar = (k, v) => `<span class="mb-qp" title="${k}"><i style="width:${Math.round(v * 100)}%"></i></span>`;
+      const setup = x => `<article class="mb-idea"><header><div><b data-no-tr class="mb-sym">${H.esc(x.symbol)}</b> <span class="mu small-print">${H.money(x.close)} · level ${H.money(x.level)}</span></div>
+          <div class="mb-score" aria-label="Quality ${x.score} of 100"><b>${x.score}</b><small class="mu">/100</small></div></header>
+          <div class="mb-qparts small-print">${[['Strength', x.parts.strength], ['Volume', x.parts.volume], ['Trend', x.parts.trend], ['Market', x.parts.market], ['Room', x.parts.room]].map(([k, v]) => `<span>${k}${bar(k, v)}</span>`).join('')}</div>
+          <dl class="mb-plan"><dt>Entry</dt><dd>about ${H.money(x.plan.entry)} <small class="mu">(${H.esc(B.cleanSettings(d.settings).entry === 'open' ? 'next open' : 'limit')})</small></dd><dt>Stop</dt><dd>${H.money(x.plan.stop)} <small class="mu">−${x.plan.stopPct}%</small></dd>
+            <dt>Shares</dt><dd>${x.plan.shares || '-'}${x.plan.shares ? ` <small class="mu">${H.money(x.plan.cost)}</small>` : ''}</dd><dt>At risk</dt><dd>${x.plan.shares ? `${H.money(x.plan.riskUsd)} <small class="mu">${x.plan.riskPctOfEquity}% of the account</small>` : '-'}</dd>${x.plan.target ? `<dt>Target</dt><dd>${H.money(x.plan.target)}</dd>` : ''}</dl>
+          ${x.good.length ? `<ul class="mb-good small-print">${x.good.map(t => `<li>${H.esc(t)}</li>`).join('')}</ul>` : ''}${x.care.length ? `<ul class="mb-care small-print">${x.care.map(t => `<li>${H.esc(t)}</li>`).join('')}</ul>` : ''}
+          <a class="btn-link" href="#/trade?symbol=${encodeURIComponent(x.symbol)}">Open the ticket</a></article>`;
+      out.innerHTML = `<p class="mu small-print">${H.esc(g.day || '-')} · ${g.setups.length} breakout${g.setups.length === 1 ? '' : 's'} · ${g.sizedFor ? `sized for ${H.money(g.sizedFor.equity)} (${H.esc(g.account)})` : 'connect the account to size the plans'}</p>
+        <h3>Breakouts today</h3>${g.setups.length ? `<div class="mb-ideas">${g.setups.map(setup).join('')}</div>` : '<p class="mu">No stock broke out under your rules on the latest bar. That is normal on most days; the list below shows the closest.</p>'}
+        <h3>Close to a breakout</h3>${g.watch.length ? `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th class="num">Close</th><th class="num">Watch above</th><th class="num">Away</th><th class="num">Volume now</th><th>Needs</th></tr></thead><tbody>
+          ${g.watch.map(w => `<tr><td data-no-tr><b>${H.esc(w.symbol)}</b>${w.nextEarnings ? ` <small class="mu">earnings ${H.esc(w.nextEarnings)}</small>` : ''}</td><td class="num">${H.money(w.close)}</td><td class="num">${H.money(w.trigger)}</td><td class="num">${w.awayPct}%</td><td class="num">${w.relVol}×</td><td class="small-print">${H.esc(w.needs)}</td></tr>`).join('')}</tbody></table></div>
+          <p class="mu small-print">Set a price alert at the "watch above" price to hear when one breaks out (Alerts).</p>` : '<p class="mu">None within 3% of its breakout level.</p>'}
+        ${g.almost.length ? `<h3>One check short</h3><p class="small-print">${g.almost.map(a => `<span class="mb-chk no" data-no-tr>${H.esc(a.symbol)}: ${H.esc(CHK_NAME(a.failed))}</span>`).join(' ')}</p>` : ''}
+        <p class="mu small-print">${H.esc(g.note)}</p>`;
+    } catch (e) { out.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
+    btn.disabled = false;
+  };
+  btn.onclick = go; H.$('#mbIdAcct', el).onchange = go;
 }
 
 const checksHtml = r => `<span class="mb-checks">${Object.entries(r.reasons || {}).map(([k, ok]) => `<span class="mb-chk ${ok ? 'ok' : 'no'}" title="${H.esc(CHECK[k] || k)}: ${ok ? 'passed' : 'failed'}">${ok ? '✓' : '✕'} ${H.esc(CHECK[k] || k)}</span>`).join('')}</span>`;
@@ -105,6 +139,7 @@ async function study(el) {
     out.innerHTML = `<div class="card mb-verdict ${c.pass ? 'ok' : 'no'}"><h2 style="margin:0">${c.pass ? 'Passes the criteria you set, so far' : 'Does not pass the criteria you set'}</h2>
         <p class="mu small-print" style="margin:4px 0 10px">${c.pass ? 'A pass is a reason to paper trade, not to expect the same live. Past results are not a forecast.' : 'Revise the rules or drop the strategy; loosening the thresholds after seeing the results defeats the test.'}</p>
         <ul class="mb-crit">${c.rows.map(x => `<li class="${x.ok ? 'ok' : 'no'}"><span>${x.ok ? '✓' : '✕'} ${H.esc(x.label)}${x.note ? ` <small class="mu">(${H.esc(x.note)})</small>` : ''}</span><b>${x.value == null ? '-' : H.esc(String(x.value))}</b></li>`).join('')}</ul></div>
+      ${r.tips?.length ? `<div class="card"><h2>What to try next</h2><ul class="mb-tips">${r.tips.map(t => `<li>${H.esc(t.text)}</li>`).join('')}</ul><p class="mu small-print">From this test's own numbers. Change one thing at a time and test again; a change that only helps the whole history is likely luck.</p></div>` : ''}
       <div class="card"><h2>Out of sample (walk-forward)</h2><div class="stats mb-kpis">${kpi('Trades', o.trades, '', o.enough ? '' : `under the ${r.settings.minTrades} needed`)}${kpi('Expectancy', num(o.expectancyR) + ' R', sgn(o.expectancyR), H.money(o.expectancy) + ' a trade')}${kpi('Profit factor', num(o.profitFactor))}${kpi('Win rate', pct(o.winRate))}${kpi('Largest drawdown', pct(o.maxDrawdownPct), 'neg')}${kpi('Avg win / loss', `${num(o.avgWinR)} / ${num(o.avgLossR)} R`)}</div>
         ${curveSvg([{ name: 'Out-of-sample trades, compounded at the risk per trade', pts: r.walkForward.curve }])}</div>
       <div class="card"><h2>Whole history, the settings as they are</h2><p class="mu small-print">In sample: this includes the periods the walk-forward tuned on, so it flatters the rules. Judge by the out-of-sample numbers above.</p>

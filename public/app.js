@@ -1124,7 +1124,7 @@ function attachLogos(root) {
   const cands = root.querySelectorAll('a[href*="symbol="]:not([data-logo]), td > b:not([data-logo]), td > a:not([data-logo]), td[data-no-tr]:not([data-logo]), td > [data-no-tr]:not([data-logo]), [data-sym] > b:not([data-logo]), h2 > [data-no-tr]:not([data-logo]), .lb-sym:not([data-logo])');
   for (const el of cands) {
     el.dataset.logo = '1';
-    if (el.querySelector('img, svg, input, button') || el.closest('.chain, .optchain, .tlogo, svg, [data-nologo]')) continue;
+    if (el.querySelector('img, svg, input, button') || el.closest('.chain, .optchain, .tlogo, svg, [data-nologo]') || el.parentElement?.querySelector(':scope > .tlogo-btn')) continue;
     const t = el.textContent.trim();
     if (!TICK.test(t) || NOT_TICKERS.has(t)) continue;
     if (el.tagName === 'A') { const m = /symbol=([^&]+)/.exec(el.getAttribute('href') || ''); if (!m || decodeURIComponent(m[1]).toUpperCase() !== t) continue; }
