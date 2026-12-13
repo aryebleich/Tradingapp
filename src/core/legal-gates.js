@@ -19,7 +19,7 @@ export const GATES = {
   returnEstimates: { review: 'L-INV1', title: 'Return estimates', rows: ['P-18'],
     what: "An estimate of what a fund mix could return over the years (low, middle and high), on Automated portfolios. A projection, so FINRA Rule 2214 applies: the method, the assumptions and their limits are shown with every result." },
   liveStrategies: { review: 'L-LIVE1', title: 'Strategies trading real money', rows: ['MB-10'],
-    what: 'Lets a member run the momentum breakout strategy on their own connected brokerage account, after a passing backtest, at least 10 paper trades, the paid plan and their password. Each day it opens new trades costs credits; exits always run. Orders go through the same guardrails as every other order (kill switch, daily loss stop, limits).' },
+    what: 'Lets a member run the momentum breakout strategy on their own connected brokerage account, after they pick the account and size, tick "I understand" and confirm (no plan, backtest or paper-trade requirement since 2026-12-13). Each day it opens new trades costs credits; exits always run. Orders go through the same guardrails as every other order (kill switch, daily loss stop, limits).' },
   fundPicker: { review: 'L-INV2', title: 'Fund picker', rows: ['P-19'],
     what: 'Picks up to three funds for a goal and amount the member gives, by fixed rules (fit, minimum, cost, index first, what they already hold), on Low-cost index & mutual funds. Nothing is bought.' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],

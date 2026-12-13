@@ -1,15 +1,13 @@
 // Momentum Breakout on the server (MB-01 to MB-05): the member's settings, the daily scan, the study
 // (backtest, walk-forward, fakeout filters, criteria) in the CPU pool, and the runner. The runner trades
 // the paper account, and (MB-10) the member's own brokerage account once live is turned on: behind the
-// Admin legal gate "Strategies trading real money", the paid plan, a passing test of the same settings,
-// 10 paper trades, the password and a confirm. A day that opens new live trades costs credits; exits
-// always run. Every signal, order, veto and exit goes to the member's journal.
+// Admin legal gate "Strategies trading real money", the password and a confirm. A day that opens new live
+// trades costs credits; exits always run. Every signal, order, veto and exit goes to the member's journal.
 import express from 'express';
 import { all, one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit, confirmsIdentity } from '../core/auth.js';
 import { stepUpGuard } from '../core/security.js';
 import { legalGate } from '../core/legal-gates.js';
-import { isPaid } from './fees.js';
 import { config as creditConfig, balance as creditBalance, trySpend } from '../billing/credits.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { cpu } from '../core/cpu.js';
@@ -188,33 +186,27 @@ export async function runAccount(userId, account, deps = {}, opts = {}) {
 
 // ---------- live (MB-10) ----------
 export const LIVE_SCALES = [10, 25, 50, 100];
-export const MIN_PAPER_TRADES = 10;
 // The settings that decide trades; a live run only opens trades with the exact settings that passed the test.
 export const sigOf = s => JSON.stringify({ ...B.cleanSettings(s), paperOn: false });
 export async function liveFor(userId) { const v = await getSetting(userId, 'breakout_live', null); return v && typeof v === 'object' ? v : { on: false }; }
 const liveCost = () => creditConfig().costs.liveStrategy ?? 0;
-// What has to be true to turn live on, each with a plain reason. deps (tests): { accounts }.
+// What has to be true to turn live on, each with a plain reason: the site's gate and credits for a day.
+// The owner removed the paid-plan, connected-account, backtest and paper-trade requirements (2026-12-13);
+// an account still has to be picked to trade on. deps (tests): { accounts }.
 export async function liveChecks(user, deps = {}) {
-  const [{ settings }, test, paper, credits] = await Promise.all([settingsFor(user.id), getSetting(user.id, 'breakout_study', null), paperRecord(user.id), creditBalance(user)]);
+  const [test, credits] = await Promise.all([getSetting(user.id, 'breakout_study', null), creditBalance(user)]);
   const accounts = deps.accounts || ((await (await import('../ext/routes.js')).accountsFor(user.id)).filter(a => a.connected && a.id !== 'paper').map(a => ({ id: a.id, name: a.name, live: !!a.live })));
-  const fresh = test?.at > Date.now() - 30 * DAY, same = test?.sig === sigOf(settings), cost = liveCost();
+  const cost = liveCost();
   const checks = [
     { k: 'gate', ok: legalGate('liveStrategies'), label: 'Live strategies are turned on for the site', note: 'The site owner turns this on in Admin.' },
-    { k: 'plan', ok: isPaid(user), label: 'A paid plan', note: 'Real-money strategies are part of the paid plans.' },
-    { k: 'account', ok: accounts.length > 0, label: 'A connected brokerage account', note: 'Connect one under Accounts.' },
-    { k: 'test', ok: !!(fresh && same && test?.pass), label: 'A passing backtest of these exact settings in the last 30 days', note: !test ? 'Run the backtest.' : !fresh ? 'The last test is over 30 days old.' : !same ? 'The settings changed since the last test. Run it again.' : !test.pass ? 'The last test did not meet your success criteria.' : '' },
-    { k: 'paper', ok: paper.stats.trades >= MIN_PAPER_TRADES, label: `At least ${MIN_PAPER_TRADES} closed paper trades`, note: `${paper.stats.trades} so far.` },
     { k: 'credits', ok: credits.total >= cost, label: `Credits for a trading day (${cost})`, note: `You have ${credits.total}.` },
   ];
-  return { checks, ready: checks.every(c => c.ok), accounts, cost, credits: credits.total, test: test ? { at: test.at, pass: test.pass, same, fresh } : null };
+  return { checks, ready: checks.every(c => c.ok), accounts, cost, credits: credits.total, test: test ? { at: test.at, pass: test.pass } : null };
 }
-// Before the first new live entry of a run: the gate, the plan, the tested settings, then the day's credits (once a day).
+// Before the first new live entry of a run: the gate, then the day's credits (once a day).
 export function liveGuard(user, live, today) {
   return async () => {
     if (!legalGate('liveStrategies')) return { ok: false, why: 'Live strategies are turned off for the site. Open trades keep their exits.' };
-    if (!isPaid(user)) return { ok: false, why: 'Live strategies need a paid plan. Open trades keep their exits.' };
-    const { settings } = await settingsFor(user.id);
-    if (sigOf(settings) !== live.sig) return { ok: false, why: 'The settings changed since live was turned on. Run the backtest again and turn live on again.' };
     if (live.paidDay === today) return { ok: true };
     if (!(await trySpend(user, 'liveStrategy', { memo: `Momentum breakout live, ${today}` }))) return { ok: false, why: `Not enough credits for today (${liveCost()}). No new trades; open trades keep their exits. Buy credits under Plans & billing.` };
     await setSetting(user.id, 'breakout_live', { ...live, paidDay: today }); live.paidDay = today;
@@ -296,13 +288,13 @@ export const breakoutRouter = (() => {
   const bad = (msg, status = 400, extra = {}) => Object.assign(new Error(msg), { status, ...extra });
   r.get('/live', wrap(async (req, res) => {
     const [live, c, rec] = await Promise.all([liveFor(req.user.id), liveChecks(req.user), paperRecord(req.user.id, 'live')]);
-    res.json({ live: { on: !!live.on, account: live.account || null, scalePct: live.scalePct || 25, since: live.since || null, paidDay: live.paidDay || null }, ...c, scales: LIVE_SCALES, record: rec, minPaperTrades: MIN_PAPER_TRADES });
+    res.json({ live: { on: !!live.on, account: live.account || null, scalePct: live.scalePct || 25, since: live.since || null, paidDay: live.paidDay || null }, ...c, scales: LIVE_SCALES, record: rec });
   }));
   r.post('/live/on', stepUpGuard, limit('live', 6, 60e3), wrap(async (req, res) => {
     const b = req.body || {}, account = String(b.account || ''), scalePct = +b.scalePct;
     const c = await liveChecks(req.user), miss = c.checks.find(x => !x.ok);
-    if (miss) throw bad(`Not yet: ${miss.label.charAt(0).toLowerCase() + miss.label.slice(1)}. ${miss.note}`.trim(), miss.k === 'plan' ? 402 : 409, miss.k === 'plan' ? { upgrade: true, feature: 'Live strategies on your brokerage account' } : {});
-    if (!c.accounts.some(a => a.id === account)) throw bad('Pick one of your connected brokerage accounts.');
+    if (miss) throw bad(`Not yet: ${miss.label.charAt(0).toLowerCase() + miss.label.slice(1)}. ${miss.note}`.trim(), 409);
+    if (!c.accounts.some(a => a.id === account)) throw bad('Pick a brokerage account to trade on (connect one under Accounts).');
     if (!LIVE_SCALES.includes(scalePct)) throw bad('Pick a size.');
     const cur = await liveFor(req.user.id);
     if (cur.account && cur.account !== account && (await one("SELECT COUNT(*) AS n FROM breakout_trades WHERE user_id = ? AND account = ? AND status = 'open'", req.user.id, cur.account)).n) throw bad('Live trades are still open on the other account. Wait for them to close, or close them on Positions, before moving.', 409);

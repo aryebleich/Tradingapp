@@ -54,7 +54,7 @@ function overview(el, d) {
     ['Fakeout filters', 'Each filter measured on its own by expectancy after costs, not by win rate.', true],
     ['Risk module', 'Sizes every trade and can veto any order: positions, trades a day, loss limits, cash without margin.', true],
     ['Paper trading', s.paperOn ? `Running since ${d.lock?.since || 'today'}; run it for 2 to 3 months and compare with the backtest.` : 'Off. Turn it on in Settings once the backtest passes the criteria.', s.paperOn],
-    ['Live with small size', d.live?.on ? `On since ${d.live.since || 'today'} on ${d.live.account}, at ${d.live.scalePct}% of the paper risk per trade. Each day it opens trades costs credits; exits always run.` : 'Off. The Live tab lists what is needed: a passing backtest of these settings, 10 paper trades, a paid plan, your brokerage account and credits.', !!d.live?.on],
+    ['Live with small size', d.live?.on ? `On since ${d.live.since || 'today'} on ${d.live.account}, at ${d.live.scalePct}% of the paper risk per trade. Each day it opens trades costs credits; exits always run.` : 'Off. Turn it on in the Live tab: pick your brokerage account and a size; each day it opens trades costs credits.', !!d.live?.on],
   ];
   el.innerHTML = `<div class="grid mb-grid"><div class="card"><h2>The rules now</h2><ol class="mb-rules">${rulesText(s).map(t => `<li>${H.esc(t)}</li>`).join('')}</ol>
       <a href="#/breakout?tab=settings"><button type="button" class="small ghost">Change the settings</button></a></div>

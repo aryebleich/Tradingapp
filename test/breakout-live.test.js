@@ -21,29 +21,18 @@ async function member(email, plan = 'pro') {
   const id = Number((await run('INSERT INTO users (email, pass_hash, created_at, plan, plan_status) VALUES (?, ?, ?, ?, ?)', email, 'x', Date.now(), plan, 'active')).lastInsertRowid);
   return one('SELECT * FROM users WHERE id = ?', id);
 }
-async function tenPaperTrades(uid) {
-  for (let i = 0; i < 10; i++) await run("INSERT INTO breakout_trades (user_id, symbol, shares, entry, stop, init_stop, level, entry_day, status, opened_at, r, pnl) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", uid, 'P' + i, 1, 10, 9, 9, 9.5, day(i), 'closed', Date.now(), 0.5, 0.5);
-}
 
-test('MB-10: every check must pass before real money, each with a plain reason', async () => {
+test('MB-10: only the site gate and a day of credits are required; no plan, backtest or paper trades', async () => {
   const u = await member('live1@example.com', 'free');
   await saveSettings(u.id, SET);
   let c = await liveChecks(u, { accounts: [] });
-  assert.equal(c.ready, false);
-  assert.deepEqual(c.checks.filter(x => !x.ok).map(x => x.k), ['gate', 'plan', 'account', 'test', 'paper'], 'credits: the free plan has its monthly credits');
-  assert.match(c.checks.find(x => x.k === 'test').note, /Run the backtest/);
-  const p = await member('live2@example.com');
-  await saveSettings(p.id, SET); await tenPaperTrades(p.id);
+  assert.deepEqual(c.checks.map(x => x.k), ['gate', 'credits']);
+  assert.deepEqual(c.checks.filter(x => !x.ok).map(x => x.k), ['gate']);
   await setLegalGate({ email: 'owner' }, 'liveStrategies', true);
-  await setSetting(p.id, 'breakout_study', { at: Date.now(), pass: true, sig: sigOf((await settingsFor(p.id)).settings) });
-  c = await liveChecks(p, { accounts: [{ id: 'alpaca-live', name: 'Live' }] });
-  assert.equal(c.ready, true, JSON.stringify(c.checks.filter(x => !x.ok)));
-  // A changed setting needs a new test; an old or failed test does not count.
-  await saveSettings(p.id, { ...SET, lookback: 50 });
-  c = await liveChecks(p, { accounts: [{ id: 'alpaca-live', name: 'Live' }] });
-  assert.match(c.checks.find(x => x.k === 'test').note, /settings changed/);
-  await setSetting(p.id, 'breakout_study', { at: Date.now() - 31 * 864e5, pass: true, sig: sigOf((await settingsFor(p.id)).settings) });
-  assert.match((await liveChecks(p, { accounts: [] })).checks.find(x => x.k === 'test').note, /over 30 days/);
+  c = await liveChecks(u, { accounts: [{ id: 'alpaca-live', name: 'Live' }] });
+  assert.equal(c.ready, true, 'the free plan, no backtest and no paper trades');
+  await run('UPDATE credit_state SET monthly_left = 0, bought = 0 WHERE user_id = ?', u.id);
+  assert.deepEqual((await liveChecks(u, { accounts: [] })).checks.filter(x => !x.ok).map(x => x.k), ['credits']);
   await setLegalGate({ email: 'owner' }, 'liveStrategies', false);
 });
 
@@ -82,19 +71,17 @@ test('MB-10: a live day costs credits once, size is scaled down, and without cre
   await setLegalGate({ email: 'owner' }, 'liveStrategies', false);
 });
 
-test('MB-10: the gate off, a lapsed plan, changed settings or live off hold new trades; exits still run', async () => {
-  const u = await member('live4@example.com');
+test('MB-10: the gate off or live off hold new trades; a free plan or changed settings do not', async () => {
+  const u = await member('live4@example.com', 'free');
   await saveSettings(u.id, SET);
   const { settings } = await settingsFor(u.id);
   await setSetting(u.id, 'breakout_live', { on: true, account: 'alpaca-live', scalePct: 25, sig: sigOf(settings) });
   const go = () => runLive(u, { loadData: async () => ({ data: { AAA: series() }, index: null, missing: [] }), placeOrder: async () => ({ price: 52 }), summary, today: day(60) });
   assert.match((await go()).held, /turned off for the site/);
   await setLegalGate({ email: 'owner' }, 'liveStrategies', true);
-  const lapsed = { ...u, plan: 'free' };
-  assert.match((await runLive(lapsed, { loadData: async () => ({ data: { AAA: series() }, index: null, missing: [] }), placeOrder: async () => ({ price: 52 }), summary, today: day(60) })).held, /paid plan/);
   await saveSettings(u.id, { ...SET, lookback: 50 });
-  assert.match((await go()).held, /settings changed/);
+  const r = await go(); assert.equal(r.held, undefined); assert.equal(r.entries.length, 1);
   await setSetting(u.id, 'breakout_live', { ...(await liveFor(u.id)), on: false });
-  assert.match((await go()).held, /Live is off/);
+  assert.match((await runLive(u, { loadData: async () => ({ data: { BBB: series() }, index: null, missing: [] }), placeOrder: async () => ({ price: 52 }), summary, today: day(60) })).held, /Live is off/);
   await setLegalGate({ email: 'owner' }, 'liveStrategies', false);
 });

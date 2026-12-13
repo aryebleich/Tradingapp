@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · MB-10 follow-up and no email confirmation
+
+- The owner's request: live momentum breakout no longer requires a paid plan, a connected-account check, a passing backtest or 10 paper trades. The Live tab lists two checks: the site's Admin gate and credits for a day. A brokerage account is still picked to trade on, and the "I understand" box and the password stay. The run no longer holds new trades for a lapsed plan or changed settings; it still holds them when the gate or live is off or credits run out, and exits always run.
+- The owner's request: members are never asked to confirm their email address. Accounts without a password (Google or GitHub sign-in) no longer type their email in the security dialog, in Settings (turning off 2FA, deleting the account) or on any confirm; password accounts still enter their password, and the step-up check stays. The unused "Confirm your Brightolio email" mail and its resend route are gone; the #/verify page stays so an old link still opens. Google and GitHub linking keeps its protection against someone who registered the address first.
+- Tests: test/breakout-live.test.js and test/google-signals.test.js updated. Chromium at 390 and 1280 px; with the gate on, a free member with no backtest turned live on and off.
+
 ## 2026-12-13 · Claude · MB-10: momentum breakout with real money, paid with credits
 
 - The owner's request: allow live trading on strategies with credit usage. #/breakout gets a Live tab: a checklist of what must be true (the site's Admin gate, a paid plan, a connected brokerage account, a passing backtest of these exact settings in the last 30 days, 10 closed paper trades, credits for a day), each with what to do next; the account, the size (10, 25, 50 or 100% of the paper risk per trade, 25% to start), an "I understand" box and the password.

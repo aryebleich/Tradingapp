@@ -108,9 +108,8 @@ test('Google sign-up, sign-in, account linking and safety checks', async () => {
   me = (await owner.call('/auth/me')).body.user;
   assert.equal(me.google, true); assert.equal(me.hasPassword, false);
 
-  // A Google-only account confirms deletion with its email address.
-  assert.equal((await owner.call('/auth/delete', { confirm: 'nope@example.com' })).status, 401);
-  assert.equal((await owner.call('/auth/delete', { confirm: 'owner@example.com' })).status, 200);
+  // A Google-only account is not asked to type its email address (the owner removed it, 2026-12-13).
+  assert.equal((await owner.call('/auth/delete', {})).status, 200);
 });
 
 test('alert webhooks: orders, sizing, risk rules, plan limits and the log', async () => {

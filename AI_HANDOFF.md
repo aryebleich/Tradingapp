@@ -218,6 +218,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-13 · Claude · MB-10 follow-up · done
+
+- **Last SHA:** (this push)
+- **Changed:** at the owner's request, live momentum breakout needs only the Admin gate and a day of credits (no paid plan, account check, backtest or paper trades), and no member is asked to type or confirm their email address anywhere (src/core/auth.js confirmsIdentity, the security dialog in public/app.js, Settings). Password accounts still enter their password.
+- **Checks:** npm test, clean check; Chromium at 390 and 1280 px; gate on → live on and off for a member with no backtest.
+- **Blockers:** none.
+- **Next action:** INVEST-01 rank 5 (value averaging and DCA into a whole mix).
+
 ### 2026-12-13 · Claude · MB-10 · done
 
 - **Last SHA:** (this push)

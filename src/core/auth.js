@@ -138,10 +138,10 @@ export async function createUser({ email, password, ref, googleSub = null, verif
   await run('INSERT INTO fee_state (user_id, account, high_water, net_contrib) VALUES (?,?,?,?)', id, 'paper', 100000, 100000);
   return id;
 }
-// Sensitive actions re-check the password; accounts created with Google confirm with their email instead.
-export const confirmsIdentity = (u, body) => u.password_set === 0
-  ? String(body.confirm || '').trim().toLowerCase() === u.email
-  : verifySecret(String(body.password || ''), u.pass_hash);
+// Sensitive actions re-check the password. Accounts without one (Google or GitHub sign-in) are not asked
+// to type their email address (removed at the owner's request, 2026-12-13); the signed-in session and the
+// step-up check still apply.
+export const confirmsIdentity = (u, body) => u.password_set === 0 || verifySecret(String(body.password || ''), u.pass_hash);
 
 router.post('/register', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -352,18 +352,8 @@ export async function userByEmail(email) {
   return null;
 }
 
-async function sendVerification(userId, email) {
-  const token = randomToken();
-  await run('UPDATE users SET verify_hash = ? WHERE id = ?', sha256(token), userId);
-  return sendEmail(email, 'Confirm your Brightolio email',
-    `Welcome to Brightolio.\n\nConfirm your email address:\n${appUrl()}/app#/verify?token=${token}\n\nIf you did not sign up, ignore this message.`);
-}
-
-router.post('/verify/resend', requireUser, async (req, res) => {
-  if (!rateLimit('verify:' + req.user.id, 3, 3600e3)) return res.status(429).json({ error: 'Try again later' });
-  await sendVerification(req.user.id, req.user.email);
-  res.json({ ok: true, simulated: !emailEnabled() });
-});
+// Members are never asked to confirm their email address (the owner, 2026-12-13). /verify stays only so a
+// link sent before then still opens.
 router.post('/verify', async (req, res) => {
   const u = await one('SELECT id FROM users WHERE verify_hash = ?', sha256(String(req.body.token || '')));
   if (!u) return res.status(400).json({ error: 'This link is invalid or was already used' });
