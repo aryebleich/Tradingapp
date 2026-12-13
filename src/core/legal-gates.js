@@ -18,6 +18,8 @@ export const GATES = {
     what: 'The partner commission on orders in brokerage accounts opened through Brightolio.' },
   returnEstimates: { review: 'L-INV1', title: 'Return estimates', rows: ['P-18'],
     what: "An estimate of what a fund mix could return over the years (low, middle and high), on Automated portfolios. A projection, so FINRA Rule 2214 applies: the method, the assumptions and their limits are shown with every result." },
+  fundPicker: { review: 'L-INV2', title: 'Fund picker', rows: ['P-19'],
+    what: 'Picks up to three funds for a goal and amount the member gives, by fixed rules (fit, minimum, cost, index first, what they already hold), on Low-cost index & mutual funds. Nothing is bought.' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };

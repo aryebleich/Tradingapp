@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "POS-06",
-      "state": "done",
+      "task": "INVEST-01",
+      "state": "active",
       "updated": "2026-12-13",
-      "lastSha": "POS-06",
-      "next": "INVEST-01 rank 3: the AI mutual-fund picker",
+      "lastSha": "INVEST-01 part 3",
+      "next": "VGSH in the two safest model mixes (rank 4)",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "INVEST-01",
-        "state": "ready",
+        "state": "active",
         "priority": 8,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-12 11:11",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
         "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Next: the AI fund picker."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "DEVICE-01",
         "state": "ready",
@@ -1273,6 +1274,17 @@
     {
       "at": "2026-12-13",
       "assistant": "Claude",
+      "task": "INVEST-01",
+      "state": "active",
+      "last_sha": "(this push)",
+      "changed": "rank 3 of docs/research/invest-01.md: the fund picker on #/lowcost (src/wealth/fundpicker.js, /api/fundpicker) behind the new legal gate \"Fund picker\" (L-INV2), off. Taken back from Codex's ready hand-back (its run made no change).",
+      "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with the gate on.",
+      "blockers": "none.",
+      "next_action": "rank 4: add VGSH (short-term Treasury) to the two safest model mixes on #/robo as a new mix version, so plans already set up keep their mix; add a short explainer."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
       "task": "POS-06",
       "state": "done",
       "last_sha": "(this push)",
@@ -1368,17 +1380,6 @@
       "checks": "npm test, clean check, npm run e2e (all passed, budget included), npm audit 0; menu highlight and groups checked in Chromium on four pages.",
       "blockers": "none.",
       "next_action": "MB-07: add a free, cached earnings-calendar source so the breakout settings \"skip stocks with earnings within N days\" and the earnings exit can be turned on."
-    },
-    {
-      "at": "2026-12-10 20:12",
-      "assistant": "Claude",
-      "task": "MB-01 to MB-05",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "Momentum breakout at #/breakout (Strategies hub tab). public/breakout-core.js is the pure engine: universe, breakout and volume rules, next-open fills with commission and slippage, ATR/percent/level stops, trailing and chandelier stops, scale-out, target, time stop, walk-forward over a small grid with a penalty for moving settings, each fakeout filter measured on its own, the risk module's vetoes, the criteria and paper-versus-backtest drift. src/trading/breakout.js: settings (criteria locked while the paper run is on), scan, the study on the CPU pool, the daily paper run after 3:50 pm New York (paper account only), the journal; the tables breakout_trades and breakout_journal. The page has Overview, Scanner, Backtest, Paper trading, Settings and Journal tabs; settings that need data the app lacks (fundamentals, earnings dates, intraday) show switched off. Paper positions group under \"Momentum breakout\" on Positions.",
-      "checks": "npm test, clean check; Chromium at 1280 and 390 px on every tab: no sideways scroll, no errors; without volume bars the scan and the backtest say so clearly; saving the settings with the paper run on locks the criteria.",
-      "blockers": "none. Live trading with small size stays off (behind the live-trading switch).",
-      "next_action": "PERF-03 rest: cut the #/intel (86 ms) and #/dashboard (54 ms) long tasks at 4x CPU, then add a CI browser budget."
     }
   ]
 }

@@ -16,3 +16,7 @@ Rules: AGENTS.md. Work continues on main (the branch ai/task-invest-01 holds onl
 ### 2026-12-11 23:55 UTC · Claude
 - Rank 2 done: the estimate card on #/riskview for the account's own holdings (public/pages/estimate-ui.js shared with #/robo).
 - Next: rank 3, the AI mutual-fund picker behind its own legal gate (rules rank FUNDS by cost, fit and overlap; AI only explains).
+
+### 2026-12-13 · Claude
+- Rank 3 (rules part) done: the fund picker on #/lowcost behind the "Fund picker" gate (L-INV2).
+- Next: rank 4, a short-term bond fund (VGSH) in the two safest model mixes on #/robo, kept as a new mix version so existing plans are unchanged, with a short explainer.

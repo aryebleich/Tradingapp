@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · INVEST-01 (part 3): a fund picker behind an Admin switch
+
+- Low-cost index & mutual funds (#/lowcost) gets "Find funds for a goal": the member picks what the money is for (growth, the world, stocks and bonds in one fund, dividend income, steadier money), an amount, ETFs or mutual funds, and an account whose holdings to skip. Fixed rules pick up to three funds from the fund table: fit to the goal, a minimum the amount meets, lowest yearly cost first, index before active, and funds already held (or holding the same index as one held) moved down. Each pick lists its reasons; "Why the others ranked lower" names the reason for every fund left out. Nothing is bought; ETFs link to Trade.
+- Off by default: the new legal gate "Fund picker" (L-INV2 in LEGAL_REVIEW.md, registry P-19).
+- Tried it: holding VOO, "growth" picks whole-market funds instead of other S&P 500 funds; fixed a balanced fund landing in "steadier money", the double numbering and a run-on reasons line.
+- Security: signed in, 30 a minute, every input checked (goal from a list, amount 0 to $1bn, the kind from a list, the account name capped), escaped output.
+- Tests: test/fundpicker.test.js. Chromium at 390 and 1280 px with the gate on: no errors, no sideways scroll.
+
 ## 2026-12-13 · Claude · POS-06: Positions grouped by asset type
 
 - The owner's request: a Positions setting that divides the view into bonds vs stocks, then individual vs ETF, then sector. The gear now offers three views: Combined, Group by asset type (new) and Group by strategy. Kept for each member with the other settings; old settings ("grouped") still work (cleanPrefs maps them to groupBy).

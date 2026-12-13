@@ -2065,3 +2065,7 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
   table.stack.dash-pt td[data-c="value"], table.stack.dash-pt td[data-c="day"], table.stack.dash-pt td[data-c="pl"],
   table.stack.dash-ot td[data-c="status"], table.stack.dash-ot td[data-c="qty"], table.stack.dash-ot td[data-c="price"] { justify-content: flex-end; text-align: end; }
 }
+/* Fund picker (INVEST-01): the picks as a numbered list of cards. */
+.fp-list { display: grid; gap: 8px; margin: 8px 0; padding: 0; list-style: none; }
+.fp-why { margin: 0; padding-left: 18px; color: var(--mu); } .fp-why li { margin: 2px 0; }
+.fp-pick { border: 1px solid var(--bd); border-radius: var(--r-sm, 10px); padding: 10px 12px; }

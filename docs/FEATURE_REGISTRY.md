@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 305 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 306 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 305 features.
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 16 | 3 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 16 | 2 | 0 |
+| 6. Complete portfolio management | 16 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 11 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 305 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **161** | **102** | **42** |
+| **All** | **161** | **103** | **42** |
 
 ### The 20 biggest gaps
 
@@ -209,6 +209,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-16 | Tax reporting exports | done | src/wealth/books.js, src/wealth/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
 | P-17 | Portfolio fundamentals vs the market | done | src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
 | P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate card (public/pages/estimate-ui.js) on #/robo for a model mix and on #/riskview for the account's own holdings, test/estimate.test.js | Current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
+| P-19 | Fund picker for a goal | partial | src/wealth/fundpicker.js (rules over the fund table: fit to the goal, minimum, yearly cost, index first, overlap with holdings; the reasons for each pick and why the others ranked lower), POST /api/fundpicker, the picker card on #/lowcost, test/fundpicker.test.js | An AI paragraph that explains the picks in plain words (with AI-04 sources); more funds (short-term bond funds) | Portfolio | Free | legal | 3/2 |
 
 ## 7. Financial news and intelligence center
 
