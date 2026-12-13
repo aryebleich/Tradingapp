@@ -2098,3 +2098,19 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .mb-liveform label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4; }
 .mb-liveform label.check input { margin-top: 3px; flex: none; }
 .mb-liveform button { align-self: flex-start; }
+/* MB-11: the scanner's Buy button and the path to live */
+.mb-path ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mb-path li { display: flex; gap: 10px; align-items: flex-start; min-width: 0; }
+.mb-path li > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mb-path-n { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 13px; border: 1.5px solid var(--bd); color: var(--mu); }
+.mb-path-done .mb-path-n { background: var(--pos, #16a34a); border-color: transparent; color: #fff; }
+.mb-path-now .mb-path-n { background: var(--ac, #2563eb); border-color: transparent; color: #fff; }
+.mb-path-links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+@media (max-width: 760px) { .mb-path ol { grid-template-columns: minmax(0, 1fr); } }
+.mb-scanctl { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.mb-scanmsg { margin: 6px 0 10px; }
+.mb-scantable .mb-buy { white-space: nowrap; }
+.mb-scantable .mb-buy.real { background: var(--warn, #b45309); border-color: transparent; }
+.mb-scantable .mb-buy.done { opacity: .7; }
+.mb-buyplan { display: block; white-space: nowrap; margin-top: 2px; }
+@media (max-width: 760px) { .mb-table td:has(> .mb-checks) { flex-wrap: wrap; } .mb-table td > .mb-checks { width: 100%; min-width: 0; } }

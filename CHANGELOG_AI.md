@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · MB-11: Buy from the momentum breakout scanner, and the path to live
+
+- The owner's request: a better scanner with a button to buy a buy signal, designed to turn into live. The Scanner tab now opens with three steps: Scan, Buy a signal, Let it run by itself (the paper run, or Live with its status and a link). A "Buy on" picker chooses the paper account or a connected brokerage account (remembered on the device).
+- Every buy signal has a Buy button showing the shares, stop and dollars at risk from the member's risk settings; on a real account it is sized at the live share of the risk (25% unless changed on the Live tab). Paper asks a simple confirm; a real account opens the security dialog (password and "I understand").
+- The server never trusts the page: POST /api/breakout/buy runs the scan again for that symbol, refuses when there is no buy signal on the latest bar, a trade in it is already open, the size is 0 or the risk module vetoes it, and for a real account needs the Admin gate (L-LIVE1), a connected account and the day's credits (charged once a day, shared with the live run). The order goes through placeOrder's guardrails.
+- A hand-bought trade is managed like the run's own: the daily run after 3:50 pm New York now also handles paper trades while the paper run is off (exits only), and each real account that has open breakout trades (exits only unless live is on there).
+- The entry code is now shared by the run and the button (riskState, sized, enter in src/trading/breakout.js). Also fixed the check chips running off phone screens.
+- Tests: test/breakout-live.test.js (paper buy, duplicate, no signal, no bars, the gate, "I understand", credits, smaller live size, the daily run picking up hand-bought trades). Chromium at 390 and 1280 px with a stubbed scan: no errors, no sideways scroll.
+
 ## 2026-12-13 · Claude · MB-10 follow-up and no email confirmation
 
 - The owner's request: live momentum breakout no longer requires a paid plan, a connected-account check, a passing backtest or 10 paper trades. The Live tab lists two checks: the site's Admin gate and credits for a day. A brokerage account is still picked to trade on, and the "I understand" box and the password stay. The run no longer holds new trades for a lapsed plan or changed settings; it still holds them when the gate or live is off or credits run out, and exits always run.

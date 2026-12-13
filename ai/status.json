@@ -1292,6 +1292,17 @@
     {
       "at": "2026-12-13",
       "assistant": "Claude",
+      "task": "MB-11",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the momentum breakout Scanner: a Buy button on every buy signal (paper or a connected account; the server re-checks the signal and sizes it; real money behind the L-LIVE1 gate, the password and the day's credits), and a three-step path from scan to the paper run or Live. Hand-bought trades get their stops and exits from the daily run.",
+      "checks": "npm test, clean check; Chromium at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix); Codex reviews MB-09 to MB-11 under MB-06."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
       "task": "MB-10 follow-up",
       "state": "done",
       "last_sha": "(this push)",
@@ -1387,17 +1398,6 @@
       "checks": "npm test 983 pass, clean check, Chromium #/robo at 390 and 1280 px with the gate on (no errors, no sideways scroll). Security: session required, inputs validated, rate limit, escaped output.",
       "blockers": "none. Chose INVEST-01 because it was the first unfinished task and Grok had not taken it in 15 hours.",
       "next_action": "rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate."
-    },
-    {
-      "at": "2026-12-11 17:58",
-      "assistant": "Claude",
-      "task": "POS-05",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "P/E and earnings growth in Positions → Details and as an optional column (public/pages/posgroup.js, public/pages/posbox.js, GET /api/fundamentals/eps in src/market/fundamentals.js); phone cards placed by column name with the actions on one row (public/theme.css).",
-      "checks": "npm test, clean check, Chromium at 390 and 1280 px with the SEC stand-in, npm audit 0.",
-      "blockers": "none. The owner asked to skip the owner-only items for now.",
-      "next_action": "keep improving existing pages: run the speed and layout checks over the Trade and Orders pages and fix what they find."
     }
   ]
 }

@@ -100,20 +100,67 @@ async function ideas(el, d) {
 
 const checksHtml = r => `<span class="mb-livechecks">${Object.entries(r.reasons || {}).map(([k, ok]) => `<span class="mb-chk ${ok ? 'ok' : 'no'}" title="${H.esc(CHECK[k] || k)}: ${ok ? 'passed' : 'failed'}">${ok ? '✓' : '✕'} ${H.esc(CHECK[k] || k)}</span>`).join('')}</span>`;
 
-async function scan(el) {
-  el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Today's scan</h2><p class="mu small-print" style="margin:2px 0 0">Every stock in the universe against every rule, on the latest daily bar.</p></div><button type="button" id="mbScan">Scan now</button></div><div id="mbScanOut"><p class="mu">Press Scan now. It takes a few seconds.</p></div></div>`;
-  const out = H.$('#mbScanOut', el), btn = H.$('#mbScan', el);
-  btn.onclick = async () => {
+// The scanner (MB-11): every stock against every rule, a Buy button on each buy signal (sized by the risk
+// settings for the account picked; the server checks the signal again before any order), and the path from
+// a signal to a strategy that runs by itself: scan, buy by hand, then the paper run or live.
+async function scan(el, d) {
+  let L = null; try { L = await H.api('/breakout/live'); } catch { /* the scanner works without it */ }
+  const accts = [{ id: 'paper', name: 'Paper account', live: false }, ...(L?.accounts || [])];
+  let acc = 'paper'; try { const v = localStorage.getItem('qp_mb_buyon'); if (accts.some(a => a.id === v)) acc = v; } catch { /* private mode */ }
+  const liveOn = !!L?.live?.on, paperOn = !!d.settings.paperOn, gateOn = !!L?.checks?.find(c => c.k === 'gate')?.ok;
+  const step = (n, t, x, state, link) => `<li class="mb-path-${state}"><span class="mb-path-n" aria-hidden="true">${state === 'done' ? '✓' : n}</span><div><b>${t}</b><small class="mu">${x}</small>${link || ''}</div></li>`;
+  el.innerHTML = `<div class="card mb-path"><h2 class="sr-only">From a signal to live</h2><ol>
+      ${step(1, 'Scan', 'Find today’s breakouts against your rules.', 'done')}
+      ${step(2, 'Buy a signal', 'One button buys it with your stop and size. Paper first, or your own account.', 'now')}
+      ${step(3, 'Let it run by itself', liveOn ? `Live is on: new signals are bought on <b>${H.esc(L.live.account)}</b> after 3:50 pm New York, at ${L.live.scalePct}% size.` : paperOn ? 'The paper run buys every signal for you after 3:50 pm New York.' : 'The paper run buys every signal for you on paper; Live does it on your account.',
+        liveOn ? 'done' : 'next', liveOn ? '<a class="btn-link" href="#/breakout?tab=live">Live settings</a>' : `<span class="mb-path-links">${paperOn ? '' : '<a class="btn-link" href="#/breakout?tab=settings">Turn on the paper run</a>'}<a class="btn-link" href="#/breakout?tab=live">Go live${gateOn ? '' : ' (off for the site)'}</a></span>`)}
+    </ol></div>
+    <div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Today's scan</h2><p class="mu small-print" style="margin:2px 0 0">Every stock in the universe against every rule, on the latest daily bar.</p></div>
+      <div class="mb-scanctl"><label class="mb-acct">Buy on<select id="mbBuyOn">${accts.map(a => `<option value="${H.esc(a.id)}"${a.id === acc ? ' selected' : ''}>${H.esc(a.name)}${a.id === 'paper' ? '' : a.live ? ' (real money)' : ' (broker paper)'}</option>`).join('')}</select></label><button type="button" id="mbScan">Scan now</button></div></div>
+      <div id="mbScanMsg" role="status"></div><div id="mbScanOut"><p class="mu">Press Scan now. It takes a few seconds.</p></div></div>`;
+  const out = H.$('#mbScanOut', el), btn = H.$('#mbScan', el), sel = H.$('#mbBuyOn', el), msg = H.$('#mbScanMsg', el);
+  const say = (t, ok) => { msg.className = ok ? 'ok mb-scanmsg' : 'err mb-scanmsg'; msg.innerHTML = t; };
+  let last = null;
+  const go = async () => {
     btn.disabled = true; out.innerHTML = '<div class="skel" role="status" aria-label="Scanning"><div class="h1"></div><div class="box"></div></div>';
     try {
-      const r = await H.api('/breakout/scan', { body: {} });
-      out.innerHTML = `<p class="mu small-print">${r.hits} breakout${r.hits === 1 ? '' : 's'} among ${r.count} stocks on ${H.esc(r.day || '-')}.${r.missing.length ? ` No full daily bars for ${r.missing.length}: ${H.esc(r.missing.slice(0, 8).join(', '))}${r.missing.length > 8 ? '…' : ''}.` : ''}${r.index ? '' : ' SPY bars were not available, so the market filters could not run.'}${r.events ? ` Earnings dates: ${H.esc(r.events.source)}${r.events.without ? `; none found for ${r.events.without}, so the earnings checks skip them` : ''}.${r.events.sectorDropped ? ` ${r.events.sectorDropped} left out by the industry filter.` : ''}` : ''}</p>
-        <div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th class="num">Close</th><th class="num">Level</th><th class="num">Strength</th><th class="num">Rel. volume</th><th class="num">ATR</th><th>Next earnings</th><th>Checks</th></tr></thead><tbody>
-        ${r.rows.map(x => `<tr class="${x.ok ? 'mb-hit' : ''}"><td data-no-tr><b>${H.esc(x.symbol)}</b>${x.ok ? ' <span class="pill pos">Breakout</span>' : ''}</td><td class="num">${H.money(x.close)}</td><td class="num">${x.level ? H.money(x.level) : '-'}</td><td class="num ${sgn(x.strength)}">${pct(x.strength, 2)}</td><td class="num">${x.relVol ? num(x.relVol, 1) + '×' : '-'}</td><td class="num">${x.atr && x.close ? pct(x.atr / x.close * 100) : '-'}</td><td>${x.nextEarnings ? H.esc(x.nextEarnings) + (r.events?.estimated?.includes(x.symbol) ? ' <small class="mu" title="About 91 days after the last report; no announced date">est.</small>' : '') : '<span class="mu">-</span>'}${r.events?.industry?.[x.symbol] ? `<br><small class="mu">${H.esc(r.events.industry[x.symbol])}</small>` : ''}</td><td>${checksHtml(x)}</td></tr>`).join('')}</tbody></table></div>
-        <p class="mu small-print">A breakout here is a candidate, not a recommendation: most breakouts fail. The paper run sizes and checks each one before any order.</p>`;
+      const r = last = await H.api('/breakout/scan', { body: { account: sel.value } });
+      const plan = Object.fromEntries((r.suggestions?.setups || []).map(x => [x.symbol, x]));
+      const real = sel.value !== 'paper';
+      const buyCell = x => {
+        if (!x.ok) return '<span class="mu">-</span>';
+        const p = plan[x.symbol]?.plan;
+        if (!p?.shares) return `<span class="mu small-print" title="With your risk settings and this account the size comes to 0 shares">Too small</span>`;
+        return `<button type="button" class="small mb-buy${real ? ' real' : ''}" data-buy="${H.esc(x.symbol)}">Buy ${p.shares}</button><small class="mu mb-buyplan">stop ${H.money(p.stop)} · risk ${H.money(p.riskUsd)}</small>`;
+      };
+      out.innerHTML = `<p class="mu small-print">${r.hits} buy signal${r.hits === 1 ? '' : 's'} among ${r.count} stocks on ${H.esc(r.day || '-')}${r.suggestions?.scaled ? ` · sized at your live share of the risk (${r.suggestions.scaled}% a trade)` : ''}.${r.missing.length ? ` No full daily bars for ${r.missing.length}: ${H.esc(r.missing.slice(0, 8).join(', '))}${r.missing.length > 8 ? '…' : ''}.` : ''}${r.index ? '' : ' SPY bars were not available, so the market filters could not run.'}${r.events ? ` Earnings dates: ${H.esc(r.events.source)}${r.events.without ? `; none found for ${r.events.without}, so the earnings checks skip them` : ''}.${r.events.sectorDropped ? ` ${r.events.sectorDropped} left out by the industry filter.` : ''}` : ''}</p>
+        <div class="tablewrap"><table class="mb-table mb-scantable"><thead><tr><th>Symbol</th><th>Trade</th><th class="num">Close</th><th class="num">Level</th><th class="num">Strength</th><th class="num">Rel. volume</th><th class="num">ATR</th><th>Next earnings</th><th>Checks</th></tr></thead><tbody>
+        ${r.rows.map(x => `<tr class="${x.ok ? 'mb-hit' : ''}"><td data-no-tr><b>${H.esc(x.symbol)}</b>${x.ok ? ' <span class="pill pos">Buy signal</span>' : ''}</td><td>${buyCell(x)}</td><td class="num">${H.money(x.close)}</td><td class="num">${x.level ? H.money(x.level) : '-'}</td><td class="num ${sgn(x.strength)}">${pct(x.strength, 2)}</td><td class="num">${x.relVol ? num(x.relVol, 1) + '×' : '-'}</td><td class="num">${x.atr && x.close ? pct(x.atr / x.close * 100) : '-'}</td><td>${x.nextEarnings ? H.esc(x.nextEarnings) + (r.events?.estimated?.includes(x.symbol) ? ' <small class="mu" title="About 91 days after the last report; no announced date">est.</small>' : '') : '<span class="mu">-</span>'}${r.events?.industry?.[x.symbol] ? `<br><small class="mu">${H.esc(r.events.industry[x.symbol])}</small>` : ''}</td><td>${checksHtml(x)}</td></tr>`).join('')}</tbody></table></div>
+        <p class="mu small-print">A buy signal is a candidate, not a recommendation: most breakouts fail, and the stop is what limits the loss. Buy sends a market order; the stop, trailing stop and exits are then managed every trading day after 3:50 pm New York, and the position shows under "Momentum breakout" on Positions.</p>`;
     } catch (e) { out.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
     btn.disabled = false;
   };
+  btn.onclick = go;
+  sel.onchange = () => { try { localStorage.setItem('qp_mb_buyon', sel.value); } catch { /* private mode */ } if (last) go(); };
+  out.addEventListener('click', async e => {
+    const b = e.target.closest('[data-buy]'); if (!b) return;
+    const sym = b.dataset.buy, account = sel.value, real = account !== 'paper', p = (last?.suggestions?.setups || []).find(x => x.symbol === sym)?.plan;
+    const what = `${p?.shares || ''} ${sym} at about ${H.money(p?.entry)}, stop ${H.money(p?.stop)} (${H.money(p?.riskUsd)} at risk)`;
+    let body = { symbol: sym, account };
+    if (real) {
+      const name = H.esc(accts.find(a => a.id === account)?.name || account);
+      const isLive = !!accts.find(a => a.id === account)?.live;
+      const c = await H.secureConfirm({ title: isLive ? `Buy ${sym} with real money?` : `Buy ${sym} on ${accts.find(a => a.id === account)?.name || account} (the broker's paper account)?`, okText: `Buy ${sym}`, html: `<p>${H.esc(what)} on <b>${name}</b>, as a market order.</p><p class="mu small-print">The first real-money breakout trade of a day costs ${L?.cost ?? 5} credits. The stop and exits are then managed for you. Past signals do not predict this one.</p>` });
+      if (!c) return;
+      body = { ...body, understood: true, password: c.password, confirm: c.confirm };
+    } else if (!confirm(`Buy ${what} on the paper account?`)) return;
+    b.disabled = true; b.textContent = 'Buying…';
+    try {
+      const r = await H.api('/breakout/buy', { body });
+      b.textContent = 'Bought'; b.classList.add('done');
+      say(`Bought ${r.trade.shares} ${H.esc(r.trade.symbol)} at ${H.money(r.trade.price)} on ${H.esc(real ? (accts.find(a => a.id === account)?.name || account) : 'the paper account')}. Stop ${H.money(r.trade.stop)}. <a href="#/breakout?tab=${real ? 'live' : 'paper'}">See the trade</a>`, true);
+    } catch (err) { b.disabled = false; b.textContent = `Buy ${p?.shares || ''}`.trim(); say(H.esc(err.message)); }
+  });
 }
 
 // An SVG line of one or two equity curves.

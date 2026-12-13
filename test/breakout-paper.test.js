@@ -55,9 +55,11 @@ test('the success criteria are locked while paper trading is on, and unlocked wh
 test('the paper run stays on paper; real money only through the guarded live path; the routes, schedule and grouping are wired', () => {
   const src = fs.readFileSync('src/trading/breakout.js', 'utf8');
   assert.match(src, /export const runPaper = \(userId, deps = \{\}\) => runAccount\(userId, 'paper', deps\);/);
-  // runAccount is called with another account only from runLive, which always passes the live guard.
-  assert.deepEqual([...src.matchAll(/runAccount\(([^)]*)\)/g)].map(m => m[1]).filter(a => !/^userId, 'paper'|^userId, account,/.test(a)), ['user.id, live.account, { ...deps, today }, opts']);
-  assert.match(src, /canEnter: live\.on \? liveGuard\(user, live, today\) : async \(\) => \(\{ ok: false/);
+  // runAccount is called with another account only from runLive, where new entries need the live guard
+  // (the gate and the day's credits) or are held; the scanner's Buy needs the gate for real money.
+  assert.deepEqual([...src.matchAll(/runAccount\(([^)]*)\)/g)].map(m => m[1]).filter(a => !/^userId, 'paper'|^userId, account,|^id, 'paper'/.test(a)), ['user.id, acc, { ...deps, today }, opts']);
+  assert.match(src, /canEnter: auto \? liveGuard\(user, live, today\) : async \(\) => \(\{ ok: false/);
+  assert.match(src, /if \(real\) \{\n\s+if \(!legalGate\('liveStrategies'\)\) throw/);
   assert.doesNotMatch(src, /'alpaca'/);
   assert.match(fs.readFileSync('server.js', 'utf8'), /api\.use\('\/breakout'/);
   assert.match(fs.readFileSync('src/core/scheduler.js', 'utf8'), /m\.runDaily\(t, claimOnce\)/);

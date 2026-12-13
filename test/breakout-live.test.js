@@ -85,3 +85,37 @@ test('MB-10: the gate off or live off hold new trades; a free plan or changed se
   assert.match((await runLive(u, { loadData: async () => ({ data: { BBB: series() }, index: null, missing: [] }), placeOrder: async () => ({ price: 52 }), summary, today: day(60) })).held, /Live is off/);
   await setLegalGate({ email: 'owner' }, 'liveStrategies', false);
 });
+
+test('MB-11: Buy from the scanner: the server re-checks the signal, sizes it, and the run manages the exits', async () => {
+  const { buySignal, runDaily } = await import('../src/trading/breakout.js');
+  const u = await member('buy1@example.com', 'free');
+  await saveSettings(u.id, { ...SET, paperOn: false });
+  const orders = [], place = async (uid, account, o) => { orders.push({ account, ...o }); return { price: o.expectedPrice }; };
+  const data = { data: { AAA: series(), FLAT: series().slice(0, 60) }, index: null, missing: [] };
+  const deps = { loadData: async () => data, placeOrder: place, summary, today: day(60) };
+  const r = await buySignal(u, { symbol: 'aaa' }, deps);
+  assert.equal(r.account, 'paper'); assert.equal(orders[0].symbol, 'AAA'); assert.ok(r.trade.shares > 0 && r.trade.stop < r.trade.price);
+  await assert.rejects(buySignal(u, { symbol: 'AAA' }, deps), /already open/);
+  await assert.rejects(buySignal(u, { symbol: 'FLAT' }, deps), /no buy signal/);
+  await assert.rejects(buySignal(u, { symbol: 'NOPE' }, deps), /No daily bars/);
+  // Real money: the gate first, then a connected account, "I understand" and the day's credits.
+  const live = { ...deps, accounts: [{ id: 'alpaca', connected: true }] };
+  await assert.rejects(buySignal(u, { symbol: 'AAA', account: 'alpaca', understood: true }, live), /turned off for the site/);
+  await setLegalGate({ email: 'owner' }, 'liveStrategies', true);
+  try {
+    await assert.rejects(buySignal(u, { symbol: 'AAA', account: 'alpaca' }, live), /understand/);
+    const before = (await balance(u)).total;
+    const lr = await buySignal({ ...u, password_set: 0 }, { symbol: 'AAA', account: 'alpaca', understood: true }, live);
+    assert.equal(lr.account, 'alpaca'); assert.ok(lr.trade.shares < r.trade.shares, 'a quarter of the paper risk');
+    assert.equal((await balance(u)).total, before - 5);
+    await run('UPDATE credit_state SET monthly_left = 0, bought = 0 WHERE user_id = ?', u.id);
+    const u2 = await member('buy2@example.com', 'free'); await saveSettings(u2.id, SET);
+    await run('UPDATE credit_state SET monthly_left = 0, bought = 0 WHERE user_id = ?', u2.id).catch(() => {});
+    await balance(u2); await run('UPDATE credit_state SET monthly_left = 0, bought = 0 WHERE user_id = ?', u2.id);
+    await assert.rejects(buySignal({ ...u2, password_set: 0 }, { symbol: 'AAA', account: 'alpaca', understood: true }, { ...live, today: day(61) }), /Not enough credits/);
+  } finally { await setLegalGate({ email: 'owner' }, 'liveStrategies', false); }
+  // The daily run picks up the hand-bought paper trade although the paper run is off: exits only.
+  const keys = []; await runDaily(Date.now(), async k => { keys.push(k); return false; });
+  assert.ok(keys.includes(`breakout:${u.id}:${new Date().toISOString().slice(0, 10)}`));
+  assert.ok(keys.some(k => k.startsWith(`breakout-live:${u.id}:alpaca:`)));
+});

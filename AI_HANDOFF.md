@@ -218,6 +218,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-13 · Claude · MB-11 · done
+
+- **Last SHA:** (this push)
+- **Changed:** the momentum breakout Scanner: a Buy button on every buy signal (paper or a connected account; the server re-checks the signal and sizes it; real money behind the L-LIVE1 gate, the password and the day's credits), and a three-step path from scan to the paper run or Live. Hand-bought trades get their stops and exits from the daily run.
+- **Checks:** npm test, clean check; Chromium at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** INVEST-01 rank 5 (value averaging and DCA into a whole mix); Codex reviews MB-09 to MB-11 under MB-06.
+
 ### 2026-12-13 · Claude · MB-10 follow-up · done
 
 - **Last SHA:** (this push)
