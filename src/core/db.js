@@ -1267,6 +1267,8 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS ix_broker_events_event_id ON broker_events (event_id)',
   'CREATE INDEX IF NOT EXISTS ix_broker_accounts_status ON broker_accounts (status)',
   'CREATE INDEX IF NOT EXISTS ix_income_bots_last_run ON income_bots (last_run)',
+  // MB-10: momentum breakout trades on a real-money account; the paper ones stay 'paper'.
+  "ALTER TABLE breakout_trades ADD COLUMN account TEXT NOT NULL DEFAULT 'paper'",
 ];
 
 // Migrations run on every start. Re-running one that is already applied ("duplicate column",

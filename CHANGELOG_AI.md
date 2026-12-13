@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · MB-10: momentum breakout with real money, paid with credits
+
+- The owner's request: allow live trading on strategies with credit usage. #/breakout gets a Live tab: a checklist of what must be true (the site's Admin gate, a paid plan, a connected brokerage account, a passing backtest of these exact settings in the last 30 days, 10 closed paper trades, credits for a day), each with what to do next; the account, the size (10, 25, 50 or 100% of the paper risk per trade, 25% to start), an "I understand" box and the password.
+- Credits: a day the strategy opens new live trades costs `liveStrategy` credits (5 by default; the owner sets it in Admin → Money). Days with nothing to buy and every exit are free. Charged once a day, before the first live order.
+- Safety: no new trades when the gate is off, the plan lapsed, the settings changed since the test, live is off, or credits ran out, each written to the journal; open trades keep their stops and exits. Orders go through placeOrder's guardrails (kill switch, daily loss stop, limits). Turning live off keeps managing the open trades until they close.
+- New legal gate "Strategies trading real money" (L-LIVE1 in LEGAL_REVIEW.md, registry MB-10), off by default. breakout_trades.account keeps live trades apart from the paper record and the drift check.
+- Found while trying it: the checklist reused the scanner's `.mb-checks` class and the global `.ok` class and laid out sideways; win rate showed 0.0% with no trades; the refusal read "…turned on for the site: The site owner…". All fixed.
+- Tests: test/breakout-live.test.js (checks and their reasons, one charge per day, scaled size, exits without credits, every hold reason); the paper test now checks that only runLive trades another account, always through the guard. Chromium at 390 and 1280 px: no errors, no sideways scroll.
+
 ## 2026-12-13 · Claude · MB-09: momentum breakout ideas
 
 - The owner's request: better suggestions. #/breakout gets a "Today's ideas" tab: each breakout on the latest bar as a trade plan (entry, stop, shares, cost, dollars and % of the account at risk, target when set), sized with the member's risk settings for the account they pick; a quality score 0-100 (strength 30, volume 30, trend 15, market 15, room 10) with bars, what is good and what to watch (chasing far above the level, earnings within 14 days, thin volume); the stocks within 3% under their trigger with the price to set an alert at; the stocks that failed exactly one check.

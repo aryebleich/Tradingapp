@@ -1,10 +1,16 @@
 // Momentum Breakout on the server (MB-01 to MB-05): the member's settings, the daily scan, the study
-// (backtest, walk-forward, fakeout filters, criteria) in the CPU pool, and the paper runner. The
-// strategy trades the paper account only; there is no live path here. Every signal, order, veto and
-// exit goes to the member's journal.
+// (backtest, walk-forward, fakeout filters, criteria) in the CPU pool, and the runner. The runner trades
+// the paper account, and (MB-10) the member's own brokerage account once live is turned on: behind the
+// Admin legal gate "Strategies trading real money", the paid plan, a passing test of the same settings,
+// 10 paper trades, the password and a confirm. A day that opens new live trades costs credits; exits
+// always run. Every signal, order, veto and exit goes to the member's journal.
 import express from 'express';
 import { all, one, run, now, audit } from '../core/db.js';
-import { requireUser, rateLimit } from '../core/auth.js';
+import { requireUser, rateLimit, confirmsIdentity } from '../core/auth.js';
+import { stepUpGuard } from '../core/security.js';
+import { legalGate } from '../core/legal-gates.js';
+import { isPaid } from './fees.js';
+import { config as creditConfig, balance as creditBalance, trySpend } from '../billing/credits.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { cpu } from '../core/cpu.js';
 import * as B from '../../public/breakout-core.js';
@@ -101,8 +107,8 @@ export async function journal(userId, kind, symbol, detail) {
 }
 
 // The paper record: open and closed trades and their statistics (for the drift check).
-export async function paperRecord(userId) {
-  const rows = await all('SELECT * FROM breakout_trades WHERE user_id = ? ORDER BY id DESC LIMIT 500', userId);
+export async function paperRecord(userId, account = 'paper') {
+  const rows = await all(`SELECT * FROM breakout_trades WHERE user_id = ? AND account ${account === 'paper' ? "= 'paper'" : "<> 'paper'"} ORDER BY id DESC LIMIT 500`, userId);
   const closed = rows.filter(r => r.status === 'closed'), R = closed.map(r => r.r || 0);
   return {
     open: rows.filter(r => r.status === 'open'), closed: closed.slice(0, 100),
@@ -110,18 +116,22 @@ export async function paperRecord(userId) {
   };
 }
 
-// One paper run: manage the open trades on the latest bar, then enter today's breakouts that the risk
-// module allows. deps (tests): { loadData, placeOrder, summary, today }.
-export async function runPaper(userId, deps = {}) {
-  const { settings: s } = await settingsFor(userId);
+// One run on an account: manage the open trades on the latest bar, then enter today's breakouts that the
+// risk module allows. deps (tests): { loadData, placeOrder, summary, today }. opts (live): { scale, canEnter }:
+// scale shrinks the risk per trade; canEnter() is asked once before the first new entry and can hold them all.
+export const runPaper = (userId, deps = {}) => runAccount(userId, 'paper', deps);
+export async function runAccount(userId, account, deps = {}, opts = {}) {
+  const { settings: saved } = await settingsFor(userId);
+  const s = opts.scale ? { ...saved, riskPct: +(saved.riskPct * opts.scale).toFixed(3) } : saved;
   const { placeOrder, accountSummary } = await import('./brokers.js');
-  const place = deps.placeOrder || placeOrder, summary = deps.summary || (() => accountSummary(userId, 'paper'));
+  const place = deps.placeOrder || placeOrder, summary = deps.summary || (() => accountSummary(userId, account));
+  const tag = account === 'paper' ? {} : { account };
   const { data, index, missing, events } = await marketData(userId, s, deps);
   const today = deps.today || new Date().toISOString().slice(0, 10);
   const out = { exits: [], entries: [], vetoes: [], missing };
   const Ps = Object.fromEntries(Object.entries(data).map(([k, b]) => [k, B.prepare(b)]));
   // 1. Exits on the latest bar.
-  for (const t of await all("SELECT * FROM breakout_trades WHERE user_id = ? AND status = 'open'", userId)) {
+  for (const t of await all("SELECT * FROM breakout_trades WHERE user_id = ? AND account = ? AND status = 'open'", userId, account)) {
     const P = Ps[t.symbol]; if (!P) continue;
     const i = P.bars.length - 1, b = P.bars[i], held = P.bars.filter(x => x.t > t.entry_day).length, risk = t.entry - t.init_stop;
     let why = null;
@@ -137,49 +147,104 @@ export async function runPaper(userId, deps = {}) {
       continue;
     }
     try {
-      const r = await place(userId, 'paper', { symbol: t.symbol, side: 'sell', qty: t.shares }, SOURCE);
+      const r = await place(userId, account, { symbol: t.symbol, side: 'sell', qty: t.shares }, SOURCE);
       const px = +(r?.price ?? b.c), pnl = (px - t.entry) * t.shares, R = risk > 0 ? pnl / (risk * t.shares) : 0;
       await run("UPDATE breakout_trades SET status = 'closed', exit = ?, exit_day = ?, pnl = ?, r = ?, why = ? WHERE id = ?", px, today, +pnl.toFixed(2), +R.toFixed(3), why, t.id);
-      await journal(userId, 'exit', t.symbol, { why, price: px, r: +R.toFixed(3) });
+      await journal(userId, 'exit', t.symbol, { why, price: px, r: +R.toFixed(3), ...tag });
       out.exits.push({ symbol: t.symbol, why, r: +R.toFixed(3) });
-    } catch (e) { await journal(userId, 'error', t.symbol, { step: 'exit', error: e.message }); }
+    } catch (e) { await journal(userId, 'error', t.symbol, { step: 'exit', error: e.message, ...tag }); }
   }
   // 2. Entries: today's breakouts, ranked, through the risk module.
   const acct = await summary();
-  const openRows = await all("SELECT symbol, shares, entry FROM breakout_trades WHERE user_id = ? AND status = 'open'", userId);
-  const dayStart = (await one("SELECT equity FROM equity_history WHERE user_id = ? AND account = 'paper' AND day < ? ORDER BY day DESC LIMIT 1", userId, today))?.equity || acct.equity;
-  const weekHigh = (await one("SELECT MAX(equity) AS m FROM equity_history WHERE user_id = ? AND account = 'paper' AND day >= ?", userId, new Date(Date.parse(today) - 7 * DAY).toISOString().slice(0, 10)))?.m || acct.equity;
-  const tradesToday = (await one("SELECT COUNT(*) AS n FROM breakout_trades WHERE user_id = ? AND entry_day = ?", userId, today))?.n || 0;
+  const openRows = await all("SELECT symbol, shares, entry FROM breakout_trades WHERE user_id = ? AND account = ? AND status = 'open'", userId, account);
+  const dayStart = (await one('SELECT equity FROM equity_history WHERE user_id = ? AND account = ? AND day < ? ORDER BY day DESC LIMIT 1', userId, account, today))?.equity || acct.equity;
+  const weekHigh = (await one('SELECT MAX(equity) AS m FROM equity_history WHERE user_id = ? AND account = ? AND day >= ?', userId, account, new Date(Date.parse(today) - 7 * DAY).toISOString().slice(0, 10)))?.m || acct.equity;
+  const tradesToday = (await one('SELECT COUNT(*) AS n FROM breakout_trades WHERE user_id = ? AND account = ? AND entry_day = ?', userId, account, today))?.n || 0;
   const state = { equity: acct.equity, cash: acct.cash, open: openRows.map(r => ({ symbol: r.symbol })), tradesToday, dayStartEquity: dayStart, weekHighEquity: Math.max(weekHigh, acct.equity) };
   const cands = B.scan(data, index, s, events?.earnings).filter(r => r.ok && r.day === today && !openRows.some(o => o.symbol === r.symbol));
+  let allowed = null;
   for (const c of cands) {
     const entry = c.close, a = c.atr || entry * 0.02;
     const stop = s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(c.level * 0.998, entry - a * 0.25) : entry - s.stopAtr * a;
     const shares = B.sizeOf({ equity: state.equity, cash: state.cash, entry, stop, avgVol: c.avgVol }, s);
     const no = B.veto({ symbol: c.symbol, shares, price: entry }, state, s);
     await journal(userId, 'signal', c.symbol, { level: +c.level.toFixed(2), close: c.close, relVol: +c.relVol.toFixed(2), strength: +c.strength.toFixed(2), checks: c.reasons });
-    if (no.length) { await journal(userId, 'veto', c.symbol, { why: no }); out.vetoes.push({ symbol: c.symbol, why: no }); continue; }
+    if (no.length) { await journal(userId, 'veto', c.symbol, { why: no, ...tag }); out.vetoes.push({ symbol: c.symbol, why: no }); continue; }
+    // Live: asked once, before the first new entry (the plan, the gate, the tested settings, the day's credits).
+    if (opts.canEnter && allowed === null) { allowed = await opts.canEnter(); if (!allowed.ok) { await journal(userId, 'hold', null, { why: allowed.why, ...tag }); out.held = allowed.why; break; } }
     try {
-      const r = await place(userId, 'paper', { symbol: c.symbol, side: 'buy', qty: shares, expectedPrice: entry }, SOURCE);
+      const r = await place(userId, account, { symbol: c.symbol, side: 'buy', qty: shares, expectedPrice: entry }, SOURCE);
       const px = +(r?.price ?? entry), risk = px - stop;
-      await run('INSERT INTO breakout_trades (user_id, symbol, shares, entry, stop, init_stop, level, target, hh, entry_day, status, opened_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-        userId, c.symbol, shares, px, stop, stop, c.level, s.targetR > 0 ? px + s.targetR * risk : null, px, today, 'open', now());
-      await journal(userId, 'order', c.symbol, { side: 'buy', shares, price: px, stop: +stop.toFixed(2) });
+      await run('INSERT INTO breakout_trades (user_id, symbol, shares, entry, stop, init_stop, level, target, hh, entry_day, status, opened_at, account) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
+        userId, c.symbol, shares, px, stop, stop, c.level, s.targetR > 0 ? px + s.targetR * risk : null, px, today, 'open', now(), account);
+      await journal(userId, 'order', c.symbol, { side: 'buy', shares, price: px, stop: +stop.toFixed(2), ...tag });
       state.open.push({ symbol: c.symbol }); state.cash -= shares * px; state.tradesToday++;
       out.entries.push({ symbol: c.symbol, shares, price: px });
-    } catch (e) { await journal(userId, 'error', c.symbol, { step: 'entry', error: e.message }); }
+    } catch (e) { await journal(userId, 'error', c.symbol, { step: 'entry', error: e.message, ...tag }); }
   }
-  await journal(userId, 'run', null, { exits: out.exits.length, entries: out.entries.length, vetoes: out.vetoes.length, candidates: cands.length, missing: missing.length });
+  await journal(userId, 'run', null, { exits: out.exits.length, entries: out.entries.length, vetoes: out.vetoes.length, candidates: cands.length, missing: missing.length, ...tag });
   return out;
 }
 
-// The scheduler: after 3:50 pm New York on a trading day, once, for each member with paper trading on.
+// ---------- live (MB-10) ----------
+export const LIVE_SCALES = [10, 25, 50, 100];
+export const MIN_PAPER_TRADES = 10;
+// The settings that decide trades; a live run only opens trades with the exact settings that passed the test.
+export const sigOf = s => JSON.stringify({ ...B.cleanSettings(s), paperOn: false });
+export async function liveFor(userId) { const v = await getSetting(userId, 'breakout_live', null); return v && typeof v === 'object' ? v : { on: false }; }
+const liveCost = () => creditConfig().costs.liveStrategy ?? 0;
+// What has to be true to turn live on, each with a plain reason. deps (tests): { accounts }.
+export async function liveChecks(user, deps = {}) {
+  const [{ settings }, test, paper, credits] = await Promise.all([settingsFor(user.id), getSetting(user.id, 'breakout_study', null), paperRecord(user.id), creditBalance(user)]);
+  const accounts = deps.accounts || ((await (await import('../ext/routes.js')).accountsFor(user.id)).filter(a => a.connected && a.id !== 'paper').map(a => ({ id: a.id, name: a.name, live: !!a.live })));
+  const fresh = test?.at > Date.now() - 30 * DAY, same = test?.sig === sigOf(settings), cost = liveCost();
+  const checks = [
+    { k: 'gate', ok: legalGate('liveStrategies'), label: 'Live strategies are turned on for the site', note: 'The site owner turns this on in Admin.' },
+    { k: 'plan', ok: isPaid(user), label: 'A paid plan', note: 'Real-money strategies are part of the paid plans.' },
+    { k: 'account', ok: accounts.length > 0, label: 'A connected brokerage account', note: 'Connect one under Accounts.' },
+    { k: 'test', ok: !!(fresh && same && test?.pass), label: 'A passing backtest of these exact settings in the last 30 days', note: !test ? 'Run the backtest.' : !fresh ? 'The last test is over 30 days old.' : !same ? 'The settings changed since the last test. Run it again.' : !test.pass ? 'The last test did not meet your success criteria.' : '' },
+    { k: 'paper', ok: paper.stats.trades >= MIN_PAPER_TRADES, label: `At least ${MIN_PAPER_TRADES} closed paper trades`, note: `${paper.stats.trades} so far.` },
+    { k: 'credits', ok: credits.total >= cost, label: `Credits for a trading day (${cost})`, note: `You have ${credits.total}.` },
+  ];
+  return { checks, ready: checks.every(c => c.ok), accounts, cost, credits: credits.total, test: test ? { at: test.at, pass: test.pass, same, fresh } : null };
+}
+// Before the first new live entry of a run: the gate, the plan, the tested settings, then the day's credits (once a day).
+export function liveGuard(user, live, today) {
+  return async () => {
+    if (!legalGate('liveStrategies')) return { ok: false, why: 'Live strategies are turned off for the site. Open trades keep their exits.' };
+    if (!isPaid(user)) return { ok: false, why: 'Live strategies need a paid plan. Open trades keep their exits.' };
+    const { settings } = await settingsFor(user.id);
+    if (sigOf(settings) !== live.sig) return { ok: false, why: 'The settings changed since live was turned on. Run the backtest again and turn live on again.' };
+    if (live.paidDay === today) return { ok: true };
+    if (!(await trySpend(user, 'liveStrategy', { memo: `Momentum breakout live, ${today}` }))) return { ok: false, why: `Not enough credits for today (${liveCost()}). No new trades; open trades keep their exits. Buy credits under Plans & billing.` };
+    await setSetting(user.id, 'breakout_live', { ...live, paidDay: today }); live.paidDay = today;
+    return { ok: true };
+  };
+}
+// The live run: exits on every open live trade, then new entries only through liveGuard.
+export async function runLive(user, deps = {}) {
+  const live = await liveFor(user.id);
+  if (!live.account) return null;
+  const today = deps.today || new Date().toISOString().slice(0, 10);
+  const opts = { scale: (LIVE_SCALES.includes(live.scalePct) ? live.scalePct : 25) / 100, canEnter: live.on ? liveGuard(user, live, today) : async () => ({ ok: false, why: 'Live is off: open trades keep their exits, no new trades.' }) };
+  return runAccount(user.id, live.account, { ...deps, today }, opts);
+}
+
+// The scheduler: after 3:50 pm New York on a trading day, once, for each member with paper trading on,
+// and once for each member with live on or live trades still open.
 export async function runDaily(t, claimOnce) {
+  const day = new Date(t).toISOString().slice(0, 10);
   const users = (await all("SELECT user_id, v FROM user_settings WHERE k = 'breakout'")).filter(r => { try { return JSON.parse(r.v)?.settings?.paperOn; } catch { return false; } });
   let n = 0;
   for (const u of users) {
-    if (!(await claimOnce(`breakout:${u.user_id}:${new Date(t).toISOString().slice(0, 10)}`))) continue;
+    if (!(await claimOnce(`breakout:${u.user_id}:${day}`))) continue;
     try { await runPaper(u.user_id); n++; } catch (e) { await journal(u.user_id, 'error', null, { step: 'daily run', error: e.message }).catch(() => {}); }
+  }
+  const live = new Set([...(await all("SELECT user_id, v FROM user_settings WHERE k = 'breakout_live'")).filter(r => { try { return JSON.parse(r.v)?.on; } catch { return false; } }).map(r => r.user_id),
+    ...(await all("SELECT DISTINCT user_id FROM breakout_trades WHERE account <> 'paper' AND status = 'open'")).map(r => r.user_id)]);
+  for (const id of live) {
+    if (!(await claimOnce(`breakout-live:${id}:${day}`))) continue;
+    try { const user = await one('SELECT * FROM users WHERE id = ?', id); if (user) { await runLive(user); n++; } } catch (e) { await journal(id, 'error', null, { step: 'live run', error: e.message }).catch(() => {}); }
   }
   return n;
 }
@@ -193,8 +258,8 @@ export const breakoutRouter = (() => {
   const wrap = fn => (req, res) => fn(req, res).catch(e => res.status(e.status || 500).json({ error: e.status ? e.message : 'The breakout study could not run. Try again in a moment.' }));
   const limit = (name, max, ms) => (req, res, next) => (rateLimit(`breakout-${name}:${req.user.id}`, max, ms) ? next() : res.status(429).json({ error: 'Too many runs. Wait a minute and try again.' }));
   r.get('/', wrap(async (req, res) => {
-    const [{ settings, lock }, paper, log] = await Promise.all([settingsFor(req.user.id), paperRecord(req.user.id), all('SELECT at, kind, symbol, detail FROM breakout_journal WHERE user_id = ? ORDER BY id DESC LIMIT 80', req.user.id)]);
-    res.json({ settings, lock, paper, journal: log.map(x => ({ ...x, detail: x.detail ? JSON.parse(x.detail) : null })), note: B.NOTE });
+    const [{ settings, lock }, paper, log, live] = await Promise.all([settingsFor(req.user.id), paperRecord(req.user.id), all('SELECT at, kind, symbol, detail FROM breakout_journal WHERE user_id = ? ORDER BY id DESC LIMIT 80', req.user.id), liveFor(req.user.id)]);
+    res.json({ settings, lock, paper, live: { on: !!live.on, account: live.account || null, scalePct: live.scalePct || 25, since: live.since || null }, journal: log.map(x => ({ ...x, detail: x.detail ? JSON.parse(x.detail) : null })), note: B.NOTE });
   }));
   r.put('/settings', limit('save', 60, 60e3), wrap(async (req, res) => {
     const before = await settingsFor(req.user.id), saved = await saveSettings(req.user.id, req.body?.settings || {});
@@ -218,12 +283,43 @@ export const breakoutRouter = (() => {
     const [{ data, index, missing, events }, paper] = await Promise.all([marketData(req.user.id, s), paperRecord(req.user.id)]);
     if (Object.keys(data).length < 3) return res.status(503).json({ error: 'Not enough daily bars with volume to test. Connect market data (Alpaca) and try again.' });
     const out = await cpu('breakout', 'study', [data, index, s, paper.stats.trades ? paper.stats : null, events?.earnings || null]);
+    // Remembered for the live checks (MB-10): only what decides, and the settings it tested.
+    await setSetting(req.user.id, 'breakout_study', { at: Date.now(), pass: !!out.criteria?.pass, sig: sigOf(s), expectancyR: out.walkForward?.stats?.expectancyR ?? null, trades: out.walkForward?.stats?.trades ?? 0 });
     res.json({ ...out, missing, index: !!index, events: eventsSummary(events, []) });
   }));
   r.post('/paper/run', limit('paper', 4, 60e3), wrap(async (req, res) => {
     const { settings } = await settingsFor(req.user.id);
     if (!settings.paperOn) return res.status(400).json({ error: 'Turn on paper trading in the settings first.' });
     res.json(await runPaper(req.user.id));
+  }));
+  // Live (MB-10).
+  const bad = (msg, status = 400, extra = {}) => Object.assign(new Error(msg), { status, ...extra });
+  r.get('/live', wrap(async (req, res) => {
+    const [live, c, rec] = await Promise.all([liveFor(req.user.id), liveChecks(req.user), paperRecord(req.user.id, 'live')]);
+    res.json({ live: { on: !!live.on, account: live.account || null, scalePct: live.scalePct || 25, since: live.since || null, paidDay: live.paidDay || null }, ...c, scales: LIVE_SCALES, record: rec, minPaperTrades: MIN_PAPER_TRADES });
+  }));
+  r.post('/live/on', stepUpGuard, limit('live', 6, 60e3), wrap(async (req, res) => {
+    const b = req.body || {}, account = String(b.account || ''), scalePct = +b.scalePct;
+    const c = await liveChecks(req.user), miss = c.checks.find(x => !x.ok);
+    if (miss) throw bad(`Not yet: ${miss.label.charAt(0).toLowerCase() + miss.label.slice(1)}. ${miss.note}`.trim(), miss.k === 'plan' ? 402 : 409, miss.k === 'plan' ? { upgrade: true, feature: 'Live strategies on your brokerage account' } : {});
+    if (!c.accounts.some(a => a.id === account)) throw bad('Pick one of your connected brokerage accounts.');
+    if (!LIVE_SCALES.includes(scalePct)) throw bad('Pick a size.');
+    const cur = await liveFor(req.user.id);
+    if (cur.account && cur.account !== account && (await one("SELECT COUNT(*) AS n FROM breakout_trades WHERE user_id = ? AND account = ? AND status = 'open'", req.user.id, cur.account)).n) throw bad('Live trades are still open on the other account. Wait for them to close, or close them on Positions, before moving.', 409);
+    if (b.understood !== true) throw bad('Confirm that you understand this trades real money and can lose it.');
+    if (!confirmsIdentity(req.user, b)) throw bad('Enter your password to turn on real money.', 401);
+    const { settings } = await settingsFor(req.user.id);
+    await setSetting(req.user.id, 'breakout_live', { on: true, account, scalePct, since: new Date().toISOString().slice(0, 10), sig: sigOf(settings), paidDay: cur.paidDay || null });
+    await audit(req.user.id, 'breakout.live', { on: true, account, scalePct }, req.ip).catch(() => {});
+    await journal(req.user.id, 'live', null, { on: true, account, scalePct });
+    res.json({ ok: true });
+  }));
+  r.post('/live/off', limit('live', 6, 60e3), wrap(async (req, res) => {
+    const cur = await liveFor(req.user.id);
+    await setSetting(req.user.id, 'breakout_live', { ...cur, on: false });
+    await audit(req.user.id, 'breakout.live', { on: false }, req.ip).catch(() => {});
+    await journal(req.user.id, 'live', null, { on: false, account: cur.account || null });
+    res.json({ ok: true });
   }));
   return r;
 })();

@@ -5,7 +5,7 @@ import * as B from '../breakout-core.js';
 let H;
 export function registerBreakout(routes, helpers) { H = helpers; routes.breakout = page; }
 
-const TABS = [['overview', 'Overview'], ['ideas', "Today's ideas"], ['scan', 'Scanner'], ['test', 'Backtest'], ['paper', 'Paper trading'], ['settings', 'Settings'], ['journal', 'Journal']];
+const TABS = [['overview', 'Overview'], ['ideas', "Today's ideas"], ['scan', 'Scanner'], ['test', 'Backtest'], ['paper', 'Paper trading'], ['live', 'Live'], ['settings', 'Settings'], ['journal', 'Journal']];
 const pct = (x, d = 1) => (x == null || !Number.isFinite(+x) ? '-' : `${(+x).toFixed(d)}%`);
 const num = (x, d = 2) => (x == null || !Number.isFinite(+x) ? '-' : (+x).toFixed(d));
 const sgn = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
@@ -32,7 +32,7 @@ async function page(view, q) {
   const s = d.settings, open = d.paper.open.length;
   view.innerHTML = `<div class="mb-head"><div><p class="mb-eyebrow">Strategy · daily bars · long only</p><h1>Momentum breakout</h1>
       <p class="mu" style="margin:4px 0 0">Rules a computer can follow with no judgment calls, tested after costs and proved on paper first.</p></div>
-      <div class="mb-badges"><span class="pill">Paper only</span>${s.paperOn ? `<span class="pill pos" title="Runs every trading day after 3:50 pm New York">Paper run on${d.lock ? ` since ${H.esc(d.lock.since)}` : ''}</span>` : '<span class="pill">Paper run off</span>'}</div></div>
+      <div class="mb-badges">${d.live?.on ? `<span class="pill warn" title="Real money on your brokerage account">Live on ${H.esc(d.live.account)} · ${d.live.scalePct}% size</span>` : '<span class="pill">Paper only</span>'}${s.paperOn ? `<span class="pill pos" title="Runs every trading day after 3:50 pm New York">Paper run on${d.lock ? ` since ${H.esc(d.lock.since)}` : ''}</span>` : '<span class="pill">Paper run off</span>'}</div></div>
     <div class="mb-kpis">
       <div class="stat"><span>Open paper trades</span><b>${open}</b></div>
       <div class="stat"><span>Closed paper trades</span><b>${d.paper.stats.trades}</b></div>
@@ -42,7 +42,7 @@ async function page(view, q) {
     <div id="mbBody"></div>
     <p class="mu small-print mb-note">${H.esc(d.note)}</p>`;
   const body = H.$('#mbBody', view);
-  await ({ overview, ideas, scan, test: study, paper, settings, journal }[tab])(body, d);
+  await ({ overview, ideas, scan, test: study, paper, live, settings, journal }[tab])(body, d);
 }
 
 function overview(el, d) {
@@ -54,7 +54,7 @@ function overview(el, d) {
     ['Fakeout filters', 'Each filter measured on its own by expectancy after costs, not by win rate.', true],
     ['Risk module', 'Sizes every trade and can veto any order: positions, trades a day, loss limits, cash without margin.', true],
     ['Paper trading', s.paperOn ? `Running since ${d.lock?.since || 'today'}; run it for 2 to 3 months and compare with the backtest.` : 'Off. Turn it on in Settings once the backtest passes the criteria.', s.paperOn],
-    ['Live with small size', 'Not available for this strategy. Live trading stays behind its Admin switch, and only after paper matches the backtest.', false],
+    ['Live with small size', d.live?.on ? `On since ${d.live.since || 'today'} on ${d.live.account}, at ${d.live.scalePct}% of the paper risk per trade. Each day it opens trades costs credits; exits always run.` : 'Off. The Live tab lists what is needed: a passing backtest of these settings, 10 paper trades, a paid plan, your brokerage account and credits.', !!d.live?.on],
   ];
   el.innerHTML = `<div class="grid mb-grid"><div class="card"><h2>The rules now</h2><ol class="mb-rules">${rulesText(s).map(t => `<li>${H.esc(t)}</li>`).join('')}</ol>
       <a href="#/breakout?tab=settings"><button type="button" class="small ghost">Change the settings</button></a></div>
@@ -98,7 +98,7 @@ async function ideas(el, d) {
   btn.onclick = go; H.$('#mbIdAcct', el).onchange = go;
 }
 
-const checksHtml = r => `<span class="mb-checks">${Object.entries(r.reasons || {}).map(([k, ok]) => `<span class="mb-chk ${ok ? 'ok' : 'no'}" title="${H.esc(CHECK[k] || k)}: ${ok ? 'passed' : 'failed'}">${ok ? '✓' : '✕'} ${H.esc(CHECK[k] || k)}</span>`).join('')}</span>`;
+const checksHtml = r => `<span class="mb-livechecks">${Object.entries(r.reasons || {}).map(([k, ok]) => `<span class="mb-chk ${ok ? 'ok' : 'no'}" title="${H.esc(CHECK[k] || k)}: ${ok ? 'passed' : 'failed'}">${ok ? '✓' : '✕'} ${H.esc(CHECK[k] || k)}</span>`).join('')}</span>`;
 
 async function scan(el) {
   el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Today's scan</h2><p class="mu small-print" style="margin:2px 0 0">Every stock in the universe against every rule, on the latest daily bar.</p></div><button type="button" id="mbScan">Scan now</button></div><div id="mbScanOut"><p class="mu">Press Scan now. It takes a few seconds.</p></div></div>`;
@@ -174,6 +174,45 @@ async function paper(el, d) {
     try { const r = await H.api('/breakout/paper/run', { body: {}, timeoutMs: 180e3 }); m.className = 'ok'; m.textContent = `${r.entries.length} bought, ${r.exits.length} closed, ${r.vetoes.length} vetoed by the risk module.`; setTimeout(() => H.render(), 1500); }
     catch (e) { m.className = 'err'; m.textContent = e.message; }
     b.disabled = false;
+  };
+}
+
+// Live (MB-10): the member's own brokerage account, at a fraction of the paper risk per trade, after every
+// check passes. Each day it opens new trades costs credits (the price is set in Admin); exits always run.
+async function live(el, d) {
+  let L; try { L = await H.api('/breakout/live'); } catch (e) { el.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
+  const on = L.live.on, rec = L.record, st = rec.stats;
+  const checks = `<ul class="mb-livechecks">${L.checks.map(c => `<li class="${c.ok ? 'mb-ck-ok' : 'mb-ck-no'}"><span aria-hidden="true">${c.ok ? '✓' : '○'}</span><div><b>${H.esc(c.label)}</b>${c.ok || !c.note ? '' : `<small class="mu">${H.esc(c.note)}</small>`}</div><span class="sr-only">${c.ok ? 'done' : 'not yet'}</span></li>`).join('')}</ul>`;
+  el.innerHTML = `<div class="card"><div class="row mb-bar"><div><h2 style="margin:0">Live with real money</h2>
+      <p class="mu small-print" style="margin:2px 0 0">${on ? `On since ${H.esc(L.live.since || '-')} on <b>${H.esc(L.live.account)}</b> at ${L.live.scalePct}% of the paper risk per trade. It runs every trading day after 3:50 pm New York.` : 'Off. Every check below must pass first.'}</p></div>
+      ${on ? '<button type="button" class="ghost" id="mbLiveOff">Turn live off</button>' : ''}</div>
+      <div class="mb-livegrid"><div><h3>Before it can start</h3>${checks}</div>
+      <div><h3>What it costs</h3><p><b>${L.cost}</b> credit${L.cost === 1 ? '' : 's'} for each trading day it opens new trades. Days with nothing to buy, and every exit, are free. You have <b>${L.credits}</b>.</p>
+        <p class="mu small-print">Without enough credits it opens nothing new that day and says so in the journal; open trades keep their stops and exits. <a href="#/billing">Credits and plans</a></p>
+        ${on ? '' : `<form id="mbLiveForm" class="mb-liveform">
+          <label>Account<select name="account" ${L.accounts.length ? '' : 'disabled'}>${L.accounts.length ? L.accounts.map(a => `<option value="${H.esc(a.id)}"${a.id === L.live.account ? ' selected' : ''}>${H.esc(a.name)}${a.live ? ' (real money)' : ' (the broker\'s paper account)'}</option>`).join('') : '<option>Connect a brokerage account first</option>'}</select></label>
+          <label>Size<select name="scalePct">${L.scales.map(p => `<option value="${p}"${p === L.live.scalePct ? ' selected' : ''}>${p}% of the paper risk per trade${p === 25 ? ' (start here)' : ''}</option>`).join('')}</select></label>
+          <label class="check"><input type="checkbox" name="understood"> I understand this places real orders on my account, can lose money, and that a backtest or paper result does not predict live results.</label>
+          <button type="submit" ${L.ready ? '' : 'disabled'}>Turn on live</button>${L.ready ? '' : '<small class="mu">Available when every check passes.</small>'}</form>`}
+        <div id="mbLiveMsg" role="status"></div></div></div></div>
+    <div class="card"><h2>Live trades</h2><div class="stats mb-kpis">${kpi('Closed', st.trades)}${kpi('Win rate', st.trades ? pct(st.winRate) : '-')}${kpi('Expectancy', st.trades ? num(st.expectancyR) + ' R' : '-', sgn(st.expectancyR))}${kpi('P&amp;L', st.trades ? H.money(st.pnl) : '-', sgn(st.pnl))}</div>
+      ${rec.open.length || rec.closed.length ? `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Symbol</th><th>Account</th><th>Entry day</th><th class="num">Shares</th><th class="num">Entry</th><th class="num">Stop</th><th>Status</th><th class="num">R</th></tr></thead><tbody>
+        ${[...rec.open, ...rec.closed].map(t => `<tr><td data-no-tr><b>${H.esc(t.symbol)}</b></td><td>${H.esc(t.account)}</td><td>${H.esc(t.entry_day)}</td><td class="num">${t.shares}</td><td class="num">${H.money(t.entry)}</td><td class="num">${t.status === 'open' ? H.money(t.stop) : '-'}</td><td>${t.status === 'open' ? 'open' : H.esc(t.why || 'closed')}</td><td class="num ${sgn(t.r)}">${t.status === 'open' ? '-' : num(t.r)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mu">No live trades yet.</p>'}
+      <p class="mu small-print">Orders go through the same guardrails as every other order: the kill switch, the daily loss stop and your limits (Risk controls). Turning live off stops new trades; open ones keep their stops until they close, or sell them on Positions.</p></div>`;
+  const msg = (t, ok) => { const m = H.$('#mbLiveMsg', el); m.className = ok ? 'ok' : 'err'; m.textContent = t; };
+  const f = H.$('#mbLiveForm', el);
+  if (f) f.onsubmit = async e => {
+    e.preventDefault();
+    if (!f.understood.checked) return msg('Tick the box to confirm you understand the risk.');
+    const c = await H.secureConfirm({ title: 'Trade momentum breakout with real money?', okText: 'Turn on live', html: `<p>It will buy and sell on <b>${H.esc(f.account.value)}</b> at ${H.esc(f.scalePct.value)}% of your paper risk per trade, costing ${L.cost} credits on each day it opens trades.</p>` });
+    if (!c) return;
+    try { await H.api('/breakout/live/on', { body: { account: f.account.value, scalePct: +f.scalePct.value, understood: true, password: c.password, confirm: c.confirm } }); H.render(); }
+    catch (err) { msg(err.message); }
+  };
+  const off = H.$('#mbLiveOff', el);
+  if (off) off.onclick = async () => {
+    if (!confirm('Turn live off? No new trades; open live trades keep their stops until they close.')) return;
+    try { await H.api('/breakout/live/off', { body: {} }); H.render(); } catch (err) { msg(err.message); }
   };
 }
 

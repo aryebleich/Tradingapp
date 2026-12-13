@@ -2083,3 +2083,18 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .mb-good, .mb-care, .mb-tips { margin: 0; padding-left: 18px; } .mb-good li::marker { content: '✓ '; color: var(--gr); } .mb-care li::marker { content: '! '; color: var(--warn); }
 @media (max-width: 640px) { .mb-qparts { grid-template-columns: repeat(3, 1fr); } }
 
+/* MB-10: momentum breakout live tab */
+.mb-livegrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; margin-top: 8px; }
+.mb-livegrid h3 { margin: 4px 0 8px; font-size: 15px; }
+@media (max-width: 760px) { .mb-livegrid { grid-template-columns: minmax(0, 1fr); } }
+.mb-livechecks { list-style: none; padding: 0; margin: 0; }
+.mb-livechecks li { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid color-mix(in srgb, var(--bd) 60%, transparent); }
+.mb-livechecks li > span:first-child { flex: 0 0 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; border: 1.5px solid var(--bd); color: var(--mu); }
+.mb-livechecks li.mb-ck-ok > span:first-child { background: var(--pos, #16a34a); border-color: transparent; color: #fff; }
+.mb-livechecks li div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mb-livechecks li b { font-weight: 600; }
+.mb-liveform { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.mb-liveform label:not(.check) { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.mb-liveform label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; line-height: 1.4; }
+.mb-liveform label.check input { margin-top: 3px; flex: none; }
+.mb-liveform button { align-self: flex-start; }
