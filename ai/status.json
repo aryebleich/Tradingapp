@@ -268,6 +268,15 @@
     ],
     "done": [
       {
+        "id": "LEV-01",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's spec \"Leveraged ETF Opening Momentum Breakout\": long-only intraday on 9 bull/bear 3x index-fund pairs. Done: the pure engine (public/levorb-core.js: 9:15 events/VIX and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, OR breakout entry on 5-minute closes with marketable limits and a 2-minute cancel, OR stop, 1% risk, breakeven/scale/EMA-VWAP trail, 15:00 flatten and 15:05 check, breakers), the per-minute runner with broker reconcile and a protective stop at the broker, kill switch, live behind the password, the L-LIVE1 gate and credits, 15% drawdown back to paper, 2-year 1-minute backtest, #/levorb in the Strategies hub, 16 tests."
+      },
+      {
         "id": "MB-10",
         "state": "done",
         "priority": 1,
@@ -1292,6 +1301,17 @@
     {
       "at": "2026-12-13",
       "assistant": "Claude",
+      "task": "LEV-01",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the owner's \"Leveraged ETF Opening Momentum Breakout\" spec as #/levorb (Strategies hub): public/levorb-core.js (one config section with the spec's defaults, tick/applyFill shared by the backtest, paper and live), src/trading/levorb.js (Alpaca 15-minute and 1-minute bars, the Cboe VIX file, the day's state in levorb_days so restarts never enter twice, reconcile of partial fills and outside sells, stop at the broker, 15:00 flatten with retries, kill switch, journal, alerts, backtest job with a bar cache), scheduler every minute 9:15 to 15:15 on full trading days (half-days skipped), live on Alpaca accounts behind L-LIVE1 + password + credits.",
+      "checks": "npm test, clean check; test/levorb.test.js (engine) and test/levorb-server.test.js (whole days through a simulated broker: restart, partial fill, kill, FOMC, half-day, backtest); Chromium at 390 and 1280 px with stubbed day and backtest.",
+      "blockers": "none. The backtest needs Alpaca market data in production; the VIX file comes from cdn.cboe.com (half size when it can't be read).",
+      "next_action": "Codex reviews LEV-01 (src/trading/levorb.js reconcile and flatten paths first); then INVEST-01 rank 5."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
       "task": "MB-11",
       "state": "done",
       "last_sha": "(this push)",
@@ -1387,17 +1407,6 @@
       "checks": "npm test, clean check, npm audit 0, Chromium #/riskview at 390 and 1280 px and #/robo with the gate on.",
       "blockers": "none.",
       "next_action": "rank 3: the AI mutual-fund picker behind its own legal gate (rules rank the FUNDS table in src/wealth/invest.js by cost, fit to the goal and overlap with holdings; the AI only explains, with sources)."
-    },
-    {
-      "at": "2026-12-11 19:30",
-      "assistant": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "last_sha": "2734539",
-      "changed": "taken over from Codex. docs/research/invest-01.md maps the 13 items to what exists and ranks the gaps. Rank 1 built: return estimates for a fund mix (src/wealth/estimate.js, /api/estimate, shown on #/robo) behind the new legal gate \"Return estimates\" (L-INV1), off by default. Earlier in this run: the About card falls back to the company's own filings (ef23f7b).",
-      "checks": "npm test 983 pass, clean check, Chromium #/robo at 390 and 1280 px with the gate on (no errors, no sideways scroll). Security: session required, inputs validated, rate limit, escaped output.",
-      "blockers": "none. Chose INVEST-01 because it was the first unfinished task and Grok had not taken it in 15 hours.",
-      "next_action": "rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate."
     }
   ]
 }

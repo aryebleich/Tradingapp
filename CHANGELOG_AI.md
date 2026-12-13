@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-13 · Claude · LEV-01: Leveraged ETF opening momentum breakout
+
+- New strategy page #/levorb (Strategies hub): Overview (the rules in plain words from the settings, the 9 fund pairs), Today (status, candidates and scores, every decision with its reason, the kill switch), Backtest (2-5 years of 1-minute bars, stats, equity curve, by fund and by month), Settings (every parameter in one place), Live, Journal. The leveraged-ETF risk note sits at the top of every tab.
+- public/levorb-core.js: the pure engine shared by the backtest, paper and live runs. src/trading/levorb.js: data, broker reconcile (partial fills, late fills after a cancel, shares sold outside the strategy), the protective stop at the broker, marketable-limit exits that fall back to market after 2 minutes, the 15:00 flatten with retries and the 15:05 flat check, the kill switch, alerts, the journal, live behind L-LIVE1 + password + credits, a 15% drawdown switching live back to paper, and the backtest job with a shared bar cache (levorb_cache).
+- Built-in FOMC days (2024-2026) and estimated jobs-report Fridays; CPI dates are entered in Settings. Half-days are no-trade days.
+- Tests: test/levorb.test.js (10) and test/levorb-server.test.js (6).
+
 ## 2026-12-13 · Claude · MB-11: Buy from the momentum breakout scanner, and the path to live
 
 - The owner's request: a better scanner with a button to buy a buy signal, designed to turn into live. The Scanner tab now opens with three steps: Scan, Buy a signal, Let it run by itself (the paper run, or Live with its status and a link). A "Buy on" picker chooses the paper account or a connected brokerage account (remembered on the device).
