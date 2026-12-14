@@ -71,6 +71,15 @@ jobs:
       - name: Report
         run: |
           set -e
+          # ORACLE_STANDBY_HOST out of date (a recreated backup has a new IP): the running instance named brightolio-backup.
+          if [ -z "$B_ID" ]; then
+            B_ID=$(oci compute instance list --compartment-id "$TENANCY" --lifecycle-state RUNNING --display-name brightolio-backup --all --query 'data[0].id' --raw-output 2>/dev/null)
+            if [ -n "$B_ID" ] && [ "$B_ID" != null ] && [ "$B_ID" != "$M_ID" ]; then
+              HOST=$(oci compute instance list-vnics --instance-id "$B_ID" --query 'data[0]."public-ip"' --raw-output)
+              { echo "B_ID=$B_ID"; echo "COMP=$TENANCY"; echo "HOST=$HOST"; } >> "$GITHUB_ENV"; COMP=$TENANCY
+              echo "::warning::The backup is at $HOST; update the variable ORACLE_STANDBY_HOST."
+            else B_ID=""; fi
+          fi
           [ -n "$B_ID" ] || { echo "::error::No instance has the public IP $HOST (ORACLE_STANDBY_HOST)."; exit 1; }
           show() {
             I=$1; echo "== $2"
