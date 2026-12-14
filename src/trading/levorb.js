@@ -441,19 +441,36 @@ export async function runTicks(t, claimOnce) {
 // Before 9:15, on a closed day or after the close it shows the last full session (no buying).
 const lastSession = day => { let d = day; do d = addDays(d, -1); while (!isTradingDay(d) || halfDay(d)); return d; };
 // The list scan: one snapshot call for every fund, shared by every member for a minute.
-const SORTS = { volume: r => r.vol, dollar: r => r.dollarVol, change: r => Math.abs(r.changePct ?? 0), rvol: r => r.rvol ?? 0 };
-export async function allLeveraged(sort = 'volume', deps = {}) {
-  const by = SORTS[sort] ? sort : 'volume', D = await dataApi(deps);
-  const snaps = await cached('levall', 60e3, () => D.snapshots(L.LEV_ETFS.map(x => x.s)));
+const SORTS = { volume: r => r.vol, dollar: r => r.dollarVol, change: r => Math.abs(r.changePct ?? 0), rvol: r => r.pace ?? r.rvol ?? 0 };
+// Share of a regular session's volume that is usually done after a fraction x of the session: volume is
+// heaviest at the open, so the curve rises fast early (x^0.75 is a rough fit). Used only to label pace.
+export const sessionShare = x => (x <= 0 ? 0 : x >= 1 ? 1 : x ** 0.75);
+export async function allLeveraged(sort = 'volume', deps = {}, t = now()) {
+  const by = SORTS[sort] ? sort : 'volume', D = await dataApi(deps), syms = L.LEV_ETFS.map(x => x.s);
+  const n = nyTime(t), today = n.day, cache = deps.data ? (k, ms, fn) => fn() : cached;
+  const [snaps, avg] = await Promise.all([
+    cache('levall', 60e3, () => D.snapshots(syms)),
+    // The 20-session average daily volume, from daily bars of the last 6 weeks (kept 6 hours).
+    cache('levavg:' + today, 6 * 3600e3, async () => {
+      const b = await D.bars?.(syms, { timeframe: '1Day', start: new Date(t - 45 * 864e5).toISOString(), limit: 10000 }).catch(() => null), o = {};
+      for (const [k, list] of Object.entries(b || {})) { const v = (list || []).filter(x => String(x.t).slice(0, 10) < today).slice(-20).map(x => +x.v || 0); if (v.length >= 5) o[k] = v.reduce((a, x) => a + x, 0) / v.length; }
+      return o;
+    }).catch(() => ({})),
+  ]);
+  const regular = isTradingDay(today), m = n.minutes;
+  const frac = !regular ? 1 : m < 570 ? null : Math.min(1, (m - 570) / 390);
   const rows = [];
   for (const x of L.LEV_ETFS) {
     const s = snaps?.[x.s]; if (!s) continue;
+    const live = String(s.dailyBar?.t || '').slice(0, 10) === today;
     const price = +(s.latestTrade?.p ?? s.dailyBar?.c) || null, prev = +s.prevDailyBar?.c || null, vol = +s.dailyBar?.v || 0, pv = +s.prevDailyBar?.v || 0;
+    const av = avg?.[x.s] || null, share = live ? (frac == null ? null : sessionShare(Math.max(frac, 0.02))) : 1;
     rows.push({ symbol: x.s, u: x.u, lev: x.lev, price, changePct: price && prev ? +((price / prev - 1) * 100).toFixed(2) : null, vol, prevVol: pv,
-      dollarVol: price ? Math.round(vol * price) : 0, rvol: pv > 0 ? +(vol / pv).toFixed(2) : null });
+      dollarVol: price ? Math.round(vol * price) : 0, rvol: pv > 0 ? +(vol / pv).toFixed(2) : null,
+      avgVol: av ? Math.round(av) : null, pace: av && share ? +(vol / (av * share)).toFixed(2) : null });
   }
   rows.sort((a, b) => SORTS[by](b) - SORTS[by](a));
-  return { sort: by, at: Date.now(), rows, missing: L.LEV_ETFS.length - rows.length };
+  return { sort: by, at: Date.now(), rows, missing: L.LEV_ETFS.length - rows.length, session: frac == null ? 'pre' : frac >= 1 ? 'closed' : 'open' };
 }
 
 export async function scanNow(userId, t = now(), deps = {}, account = 'paper') {

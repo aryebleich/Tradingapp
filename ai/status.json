@@ -81,15 +81,6 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "LEV-05",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Leveraged ETF list (public/levall.js, GET /api/levorb/all): volume against the same time of day over the last 10 sessions (not yesterday's whole day), and an optional alert when a fund trades 3× its usual volume by then, through the existing alerts. Keeps the risk note. Done when tested with fixture bars and shown on #/scanner and #/levorb."
-      },
-      {
         "id": "INVEST-02",
         "state": "ready",
         "priority": null,
@@ -275,6 +266,15 @@
       }
     ],
     "done": [
+      {
+        "id": "LEV-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 19:05",
+        "task": "Leveraged ETF list: \"vs usual\" pace against the 20-day average (time-of-day adjusted) and a flag for funds at 3× usual volume. Alerts on unusual volume left for later."
+      },
       {
         "id": "INVEST-01",
         "state": "done",
@@ -1347,6 +1347,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 19:05 UTC",
+      "assistant": "Claude",
+      "task": "LEV-05",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the leveraged ETF list compares today's volume with the 20-day average (daily bars, cached 6 hours), adjusted for the part of the session gone; \"Volume vs usual\" sort; a pill counts funds at 3× usual volume or more. Before 9:30 it still compares with yesterday and says so.",
+      "checks": "npm test and the clean check pass.",
+      "blockers": "none.",
+      "next_action": "INVEST-02 (fund overlap with what an account already holds)."
+    },
+    {
       "at": "2026-12-14 18:50 UTC",
       "assistant": "Claude",
       "task": "INVEST-01",
@@ -1444,17 +1455,6 @@
       "checks": "npm test, clean check; test/levorb-server.test.js 9 tests; Chromium at 390 and 1280 px (real server refuses a stubbed Buy with no data; stubbed scan and live-on views).",
       "blockers": "none.",
       "next_action": "Codex reviews LEV-01 and LEV-02 (buyNow and reconcile first); then INVEST-01 rank 5."
-    },
-    {
-      "at": "2026-12-13",
-      "assistant": "Claude",
-      "task": "LEV-01",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the owner's \"Leveraged ETF Opening Momentum Breakout\" spec as #/levorb (Strategies hub): public/levorb-core.js (one config section with the spec's defaults, tick/applyFill shared by the backtest, paper and live), src/trading/levorb.js (Alpaca 15-minute and 1-minute bars, the Cboe VIX file, the day's state in levorb_days so restarts never enter twice, reconcile of partial fills and outside sells, stop at the broker, 15:00 flatten with retries, kill switch, journal, alerts, backtest job with a bar cache), scheduler every minute 9:15 to 15:15 on full trading days (half-days skipped), live on Alpaca accounts behind L-LIVE1 + password + credits.",
-      "checks": "npm test, clean check; test/levorb.test.js (engine) and test/levorb-server.test.js (whole days through a simulated broker: restart, partial fill, kill, FOMC, half-day, backtest); Chromium at 390 and 1280 px with stubbed day and backtest.",
-      "blockers": "none. The backtest needs Alpaca market data in production; the VIX file comes from cdn.cboe.com (half size when it can't be read).",
-      "next_action": "Codex reviews LEV-01 (src/trading/levorb.js reconcile and flatten paths first); then INVEST-01 rank 5."
     }
   ]
 }

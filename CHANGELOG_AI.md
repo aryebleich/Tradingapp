@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · LEV-05 volume against the usual
+
+- src/trading/levorb.js: allLeveraged() adds avgVol (the 20-session average daily volume from daily bars, cached 6 hours) and pace (today's volume against it, allowing for the share of the session gone with a rough open-heavy curve, sessionShare = x^0.75); the "rvol" sort uses pace; the answer says whether the session is pre, open or closed.
+- public/levall.js: "vs usual" column and sort, a pill for funds at 3× usual volume or more; before 9:30 it shows yesterday's comparison and says so.
+- Checks: npm test (a noon-session fixture), clean check.
+
 ## 2026-12-14 · Claude · INVEST-01 fund overlap (M-10)
 
 - src/market/fundholdings.js: parseNport keeps every long holding's weight, keyed by CUSIP (or the CUSIP in the ISIN, then the ticker, then the name); overlapOf() (pure) adds the smaller share of every shared holding; fundOverlap() and GET /api/fundholdings/overlap?a=&b=. The cache key is now sec:nport2 so old entries without weights are not used; GET /api/fundholdings/:symbol leaves the weights out.

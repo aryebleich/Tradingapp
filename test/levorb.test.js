@@ -173,6 +173,15 @@ test('all leveraged ETF pairs, ranking by volume, and the list scan', async () =
   const a = await allLeveraged('volume', { data: { snapshots: async syms => ({ TQQQ: snap(50, 48, 9e6, 6e6), SOXL: snap(30, 31, 2e7, 1e7), TNA: snap(45, 45, 1e6, 4e6), FAKE: snap(1, 1, 1, 1), sample: syms.length }) } });
   assert.deepEqual(a.rows.map(r => r.symbol), ['SOXL', 'TQQQ', 'TNA']); assert.equal(a.rows[0].rvol, 2); assert.equal(a.rows[1].changePct, 4.17);
   assert.ok(a.missing > 0); assert.equal(a.rows.find(r => r.symbol === 'TNA').lev, 3);
+  // Pace against the 20-day average, allowing for the part of the session gone (12:45 New York = half).
+  const { sessionShare } = await import('../src/trading/levorb.js');
+  const noon = Date.parse('2026-12-10T17:45:00Z'), day = '2026-12-10';
+  const daily = Array.from({ length: 25 }, (_, i) => ({ t: `2026-11-${String(i + 1).padStart(2, '0')}T05:00:00Z`, v: 1e6 }));
+  const live = (v) => ({ latestTrade: { p: 10 }, dailyBar: { t: day + 'T14:30:00Z', c: 10, v }, prevDailyBar: { c: 10, v: 1e6 } });
+  const p = await allLeveraged('rvol', { data: { snapshots: async () => ({ TNA: live(2e6), TZA: live(5e5) }), bars: async () => ({ TNA: daily, TZA: daily }) } }, noon);
+  assert.equal(p.session, 'open'); assert.equal(p.rows[0].symbol, 'TNA'); assert.equal(p.rows[0].avgVol, 1e6);
+  assert.equal(p.rows[0].pace, +(2e6 / (1e6 * sessionShare(0.5))).toFixed(2));
+  assert.ok(sessionShare(0.1) > 0.1 && sessionShare(1) === 1 && sessionShare(0) === 0);
 });
 
 test('leveraged list: side and leverage filters, row cap and the risk-free wording', async () => {

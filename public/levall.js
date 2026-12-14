@@ -2,7 +2,7 @@
 // (#/scanner) and the leveraged breakout's Scanner tab (#/levorb?tab=scan). Sorted on the server;
 // filtered by side and leverage here. Always shown with the daily-reset risk note.
 const SORT_KEY = 'qp_lev_allsort', FILT_KEY = 'qp_lev_allfilt';
-const SORTS = [['volume', 'Highest volume'], ['dollar', 'Highest dollar volume'], ['rvol', 'Volume vs yesterday'], ['change', 'Biggest move']];
+const SORTS = [['volume', 'Highest volume'], ['dollar', 'Highest dollar volume'], ['rvol', 'Volume vs usual'], ['change', 'Biggest move']];
 const SIDES = [['all', 'All'], ['bull', 'Bull'], ['bear', 'Bear']];
 const LEVS = [['all', 'Any'], ['3', '3x'], ['2', '2x']];
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* private mode */ } return null; };
@@ -21,15 +21,16 @@ export function rowsHtml(H, a, f = {}, max = 0) {
   const all = filterRows(a.rows, f), rows = max && !f.more ? all.slice(0, max) : all;
   if (!rows.length) return '<p class="mu">No fund matches these filters.</p>';
   const lead = all[0];
-  return `${a.sort === 'volume' && lead ? `<p class="small-print">Most traded now: <b data-no-tr>${H.esc(lead.symbol)}</b> (${lead.lev > 0 ? '' : '−'}${Math.abs(lead.lev)}x ${H.esc(lead.u)}), ${bigNum(lead.vol)} shares.</p>` : ''}
-  <div class="tablewrap"><table class="mb-table lev-all"><thead><tr><th>#</th><th>Fund</th><th class="num">Price</th><th class="num">Today</th><th class="num">Volume</th><th class="num">$ volume</th><th class="num">vs yesterday</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr>
+  const hot = all.filter(r => r.pace >= 3).length;
+  return `${hot ? `<p class="small-print"><span class="pill warn">${hot} trading at 3× usual volume or more</span></p>` : ''}${a.sort === 'volume' && lead ? `<p class="small-print">Most traded now: <b data-no-tr>${H.esc(lead.symbol)}</b> (${lead.lev > 0 ? '' : '−'}${Math.abs(lead.lev)}x ${H.esc(lead.u)}), ${bigNum(lead.vol)} shares.</p>` : ''}
+  <div class="tablewrap"><table class="mb-table lev-all"><thead><tr><th>#</th><th>Fund</th><th class="num">Price</th><th class="num">Today</th><th class="num">Volume</th><th class="num">$ volume</th><th class="num" title="Today's volume against the 20-day average, allowing for how much of the session has passed">vs usual</th><th></th></tr></thead><tbody>${rows.map((r, i) => `<tr>
     <td class="mu">${i + 1}</td>
     <td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}"><b data-no-tr>${H.esc(r.symbol)}</b></a><br><small class="mu">${r.lev > 0 ? 'Bull' : 'Bear'} ${Math.abs(r.lev)}x ${H.esc(r.u)}</small></td>
     <td class="num">${r.price ? num(r.price) : '—'}</td><td class="num ${sgn(r.changePct || 0)}">${r.changePct == null ? '—' : `${r.changePct > 0 ? '+' : ''}${num(r.changePct)}%`}</td>
-    <td class="num">${bigNum(r.vol)}</td><td class="num">$${bigNum(r.dollarVol)}</td><td class="num">${r.rvol == null ? '—' : num(r.rvol) + '×'}</td>
+    <td class="num">${bigNum(r.vol)}</td><td class="num">$${bigNum(r.dollarVol)}</td><td class="num${r.pace >= 2 ? ' pos' : ''}">${r.pace != null ? num(r.pace) + '×' : r.rvol == null ? '—' : num(r.rvol) + '× <small class="mu">vs yesterday</small>'}</td>
     <td><a href="#/trade?symbol=${encodeURIComponent(r.symbol)}"><button type="button" class="small ghost">Trade</button></a></td></tr>`).join('')}</tbody></table></div>
     ${rows.length < all.length ? `<button type="button" class="small ghost" data-lev-more>Show all ${all.length}</button>` : ''}
-    <p class="mu small-print">${all.length} of ${a.rows.length} funds · updated ${new Date(a.at).toLocaleTimeString()}${a.missing ? ` · ${a.missing} with no data` : ''} · refreshes every minute. Today's volume so far; before 9:30 New York time it is pre-market only, so "vs yesterday" starts low.</p>`;
+    <p class="mu small-print">${all.length} of ${a.rows.length} funds · updated ${new Date(a.at).toLocaleTimeString()}${a.missing ? ` · ${a.missing} with no data` : ''} · refreshes every minute. ${a.session === 'pre' ? 'Before 9:30 New York time: pre-market volume only, compared with yesterday\'s whole day.' : '"vs usual" is today\'s volume against the 20-day average, allowing for how much of the session has passed (an estimate; volume is heaviest at the open).'}</p>`;
 }
 
 // Draws the card into box. opts: { max: rows shown before "Show all", link: true adds the strategy link }.
