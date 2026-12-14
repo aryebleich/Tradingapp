@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · SEC-09: the backup server runs
+
+- The owner's backup instance refused its key, so it was recreated through Oracle's API (the owner's existing OCI_CONFIG / OCI_API_KEY secrets) by the new workflow oracle-backup-vm.yml: Ubuntu 24.04, 1 CPU / 6 GB (the smallest; enough for a copy that waits), the main server's SSH public key, the same subnet; the new one runs before the old one is removed. Oracle doesn't allow changing an instance's key after launch.
+- deploy/vm/backup-host.sh: oracle.yml (server: backup) and oracle-standby.yml find the backup's address and the key it accepts; when ORACLE_STANDBY_HOST is out of date they look the address up through Oracle's API and warn to update the variable.
+- Fixes found on a brand-new server: setup.sh now clones the app before writing the Caddy site (the site imports caddy-app.caddy, which wasn't there yet); oracle.yml keeps REPLICA=1 on a backup after setup.sh's starter settings (migrate.sh promote leaves data/.promoted so a promoted server isn't made a copy again).
+- Done: setup green, /healthz shows the backup with `replica`, first copy (136 tables, 4 users), status shows main and backup.
+
 ## 2026-12-14 · Claude · INVEST-01 / M-10: what a fund holds, from SEC N-PORT
 
 - src/market/fundholdings.js: a fund's latest public Form N-PORT report on EDGAR (fund ticker → series ID from the SEC's fund ticker file, the newest NPORT-P from the series' filing list, then its primary_doc.xml), summed up as the top 15 holdings with their share, the top-10 share, the split by kind (stocks, bonds, cash, other funds, derivatives) and by country, net assets and the report date. Kept for a week.

@@ -179,6 +179,12 @@ minutes, not a rebuild from backups.
 6. Recommended: the DNS record of app.brightolio.com with a short TTL (300 seconds), so a switch reaches
    visitors quickly. With a Cloudflare token (`CLOUDFLARE_API_TOKEN`, Zone DNS edit) the record moves by itself.
 
+**Made through Oracle's API instead (2026-12-14):** Actions → Oracle backup server VM: `inspect` reports
+both instances, their network and the account's ARM use; `recreate` (confirm `RECREATE`) launches a new
+backup (Ubuntu 24.04, 1 CPU / 6 GB, the main server's SSH key, same subnet) and removes the old one once
+the new one answers. It uses the secrets OCI_CONFIG and OCI_API_KEY. When the backup's IP changes, the
+workflows find it through Oracle's API (deploy/vm/backup-host.sh) until ORACLE_STANDBY_HOST is updated.
+
 **When the main server is down:** Actions → Oracle backup server → **failover**, confirm `FAILOVER`.
 The backup becomes the main server from its last copy (the run says how old). Then point
 app.brightolio.com at it: the run opens an issue with the exact A record. Until the record moves,

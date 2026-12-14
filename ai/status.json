@@ -274,7 +274,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-12-14",
-        "task": "The owner's request: a backup Oracle server. Done in code: a warm standby with a copy every 30 minutes, switch and failover (oracle-standby.yml), visitors turned away and no jobs on the copy, self-fencing. The VM itself is OWN-12."
+        "task": "The owner's request: a backup Oracle server. Done: a warm standby with a copy every 30 minutes, switch and failover (oracle-standby.yml), visitors turned away and no jobs on the copy, self-fencing. The backup VM runs (1 CPU / 6 GB, Ubuntu 24.04), first copy and status checked. Owner leftovers in OWN-12."
       },
       {
         "id": "LEV-03",
@@ -1321,7 +1321,7 @@
     },
     {
       "id": "OWN-12",
-      "task": "The backup server (SEC-09): (1) keep the main server at 2 CPUs / 12 GB so a second free server fits; (2) Oracle Cloud Shell: NAME=brightfolio-backup bash create.sh (MIGRATION_ORACLE.md, The backup server); (3) the variable ORACLE_STANDBY_HOST = its IP; (4) Actions → Oracle server setup → server: backup, full; then Claude can run the first sync. Optional: a short DNS TTL for app.brightolio.com, or a Cloudflare token so a failover moves the record by itself."
+      "task": "The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com."
     },
     {
       "id": "OWN-11",
@@ -1329,6 +1329,17 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-14 17:12 UTC",
+      "assistant": "Claude",
+      "task": "SEC-09",
+      "state": "done (the backup server runs)",
+      "last_sha": "(this push)",
+      "changed": "oracle-backup-vm.yml (inspect, recreate, remove-old through Oracle's API with OCI_CONFIG / OCI_API_KEY); deploy/vm/backup-host.sh (the workflows find the backup's address and the key it accepts, through Oracle's API when the variable is out of date); setup.sh clones the app before Caddy (a new server failed caddy validate); oracle.yml keeps REPLICA=1 on a backup after setup.sh's starter settings (promote leaves data/.promoted); a login refusal says which user and key the server accepts.",
+      "checks": "the backup instance recreated with Ubuntu 24.04, 1 CPU / 6 GB and the main server's key (Oracle can't change an instance's key); Oracle server setup (backup, full and settings) green; /healthz from the internet shows host oracle-2 with replica; oracle-standby sync copied the database (136 tables, 4 users) and status shows main and backup correctly. npm test and the clean check pass.",
+      "blockers": "none. Owner leftovers (OWN-12): the ORACLE_STANDBY_HOST variable, the unused ORACLE_STANDBY_SSH_KEY secret, and ARM usage above the free allowance (another project's instance).",
+      "next_action": "watch the next scheduled oracle-standby runs (:11 and :41); then INVEST-01 fund overlap on #/lowcost."
+    },
     {
       "at": "2026-12-14 13:43 UTC",
       "assistant": "Claude",
@@ -1427,17 +1438,6 @@
       "checks": "npm test, clean check; Chromium at 390 and 1280 px (the real \"off\" state as the owner, then a stubbed \"on\" state): no errors, no sideways scroll; turning on with the gate off is refused with the reason.",
       "blockers": "none. Turning the gate on is the owner's (Admin → Security → Legal gates).",
       "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix), or Codex reviews MB-09/MB-10 under MB-06."
-    },
-    {
-      "at": "2026-12-13",
-      "assistant": "Claude",
-      "task": "MB-09",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "momentum breakout \"Today's ideas\" tab (public/pages/breakout.js): each breakout today as a plan (entry, stop, shares and dollars at risk from the risk settings, sized for the chosen account), a 0-100 quality score from strength, volume, trend, market and room, the reasons for and against; the stocks within 3% of their trigger; the stocks one check short. The backtest adds \"What to try next\" from what it measured (a filter that helped with enough trades, the settings walk-forward kept choosing, too few trades, drawdown over the limit). Engine in public/breakout-core.js (suggest, quality, planFor, tips); /api/breakout/scan returns the suggestions. Also fixed a ticker showing two logos when both its cell and the bold symbol qualified (public/app.js).",
-      "checks": "npm test, clean check; Chromium at 390 and 1280 px with a stubbed scan (the mock has no daily bars): no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "MB-10: live trading for momentum breakout, paid with credits, behind a new Admin legal gate."
     }
   ]
 }
