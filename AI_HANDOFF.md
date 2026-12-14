@@ -58,7 +58,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
-| XRAY-01 | ready | P2 | Claude | — | — | Portfolio X-ray: look through every fund an account holds (from N-PORT weights) into the companies underneath, and add the stocks held directly, so a member sees their real exposure by company, sector and country, and where they double up. Information only. Done when tested with a fixture account holding two funds and a stock, and shown on #/lowcost or Portfolio. |
 | LEV-06 | ready | P2 | Claude | — | — | Unusual-volume alerts for leveraged ETFs: a member picks funds (or "any") and a level (2×, 3× usual volume, from LEV-05's pace) and gets an in-app alert through the existing alerts, at most once a day per fund, with the risk note. Done when tested with fixture snapshots and the alert appears once. |
 | WEB-02 | ready | P3 | Claude | — | — | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
@@ -80,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| XRAY-01 | done | P2 | Claude | Claude | 2026-12-14 20:35 | Portfolio X-ray on #/lowcost: the companies under every fund an account holds plus its own stocks, the doubles, kind and country. Sector needs a data source (later). |
 | INVEST-02 | done | P2 | Claude | Claude | 2026-12-14 20:10 | Fund overlap with what an account holds: Holdings on #/lowcost → "Against what you already own" (share of the fund already owned, overlap with the mix, the shared companies). |
 | LEV-05 | done | P2 | Claude | Claude | 2026-12-14 19:05 | Leveraged ETF list: "vs usual" pace against the 20-day average (time-of-day adjusted) and a flag for funds at 3× usual volume. Alerts on unusual volume left for later. |
 | INVEST-01 | done | 8 | Grok | Claude | 2026-12-13 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10). |
@@ -226,6 +226,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 20:35 UTC · Claude · XRAY-01 · done
+- **Last SHA:** (this push)
+- **Changed:** Portfolio X-ray card on #/lowcost (GET /api/fundholdings/xray?account=: the member's own accounts, up to 12 funds looked through from N-PORT, cached a week): largest exposures (direct and through funds), companies owned more than once, kind and country.
+- **Checks:** npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** LEV-06 unusual-volume alerts for leveraged ETFs.
 
 ### 2026-12-14 20:10 UTC · Claude · INVEST-02 · done
 - **Last SHA:** (this push)

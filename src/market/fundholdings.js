@@ -136,6 +136,50 @@ export async function fundVsAccount(userId, symbol, account) {
   return { symbol: d.symbol, account, reportDate: d.reportDate, ...overlapWithPositions(d.weights, sum.positions || []) };
 }
 
+// Portfolio X-ray (XRAY-01): look through each fund an account holds into the companies underneath and
+// add the stocks held directly. Pure. positions: [{ symbol, value }]; funds: { SYMBOL: { weights, kinds,
+// countries } } for the funds that could be read. A position that is neither a looked-through fund nor a
+// stock it can name stays as itself. Weights are shares of each fund; amounts are dollars.
+export function xrayOf(positions, funds, top = 25) {
+  const pos = positions.map(p => ({ s: String(p.symbol || '').toUpperCase(), v: Math.max(0, +p.value || 0) })).filter(p => p.s && p.v > 0);
+  const total = pos.reduce((t, p) => t + p.v, 0), co = new Map(), kinds = new Map(), countries = new Map();
+  const add = (m, k, v) => m.set(k, (m.get(k) || 0) + v);
+  let through = 0;
+  for (const p of pos) {
+    const f = funds[p.s];
+    if (!f) {
+      const k = 'T:' + p.s, o = co.get(k) || { ticker: p.s, name: p.s, direct: 0, via: 0, funds: new Set() };
+      o.direct += p.v; co.set(k, o); add(kinds, 'Stocks and other direct holdings', p.v); continue;
+    }
+    through += p.v;
+    for (const [key, pct, name, ticker] of f.weights) {
+      const k = ticker ? 'T:' + ticker : key, o = co.get(k) || { ticker: ticker || null, name, direct: 0, via: 0, funds: new Set() };
+      if (o.name === o.ticker && name) o.name = name;
+      o.via += p.v * pct / 100; o.funds.add(p.s); co.set(k, o);
+    }
+    for (const x of f.kinds || []) add(kinds, x.name, p.v * x.pct / 100);
+    for (const x of f.countries || []) add(countries, x.name, p.v * x.pct / 100);
+  }
+  const share = v => (total ? r2((v / total) * 100) : 0);
+  const rows = [...co.values()].map(o => ({ ticker: o.ticker, name: o.name, direct: r2(o.direct), via: r2(o.via), total: r2(o.direct + o.via), pct: share(o.direct + o.via), funds: [...o.funds] }))
+    .sort((a, b) => b.total - a.total);
+  const list = m => [...m].map(([name, v]) => ({ name, pct: share(v) })).filter(x => Math.abs(x.pct) >= 0.01).sort((a, b) => b.pct - a.pct);
+  return { total: r2(total), throughPct: share(through), companies: rows.length, top: rows.slice(0, top), top10Pct: r2(rows.slice(0, 10).reduce((t, r) => t + r.pct, 0)),
+    doubled: rows.filter(r => r.funds.length + (r.direct > 0 ? 1 : 0) > 1).slice(0, 15).map(r => ({ ticker: r.ticker, name: r.name, pct: r.pct, from: [...(r.direct > 0 ? ['you hold it directly'] : []), ...r.funds] })),
+    kinds: list(kinds), countries: list(countries) };
+}
+
+export async function accountXray(userId, account) {
+  const sum = await accountSummary(userId, account).catch(() => null);
+  if (!sum) throw Object.assign(new Error('Could not read that account.'), { status: 404 });
+  const positions = (sum.positions || []).map(p => ({ symbol: p.symbol, value: p.value })), funds = {}, skipped = [];
+  for (const s of [...new Set(positions.map(p => String(p.symbol).toUpperCase()).filter(s => FUNDS[s]))].slice(0, 12)) {
+    try { const d = await fundHoldings(s); if (d.weights) funds[s] = { weights: d.weights, kinds: d.kinds, countries: d.countries }; else skipped.push(s); }
+    catch { skipped.push(s); }
+  }
+  return { account, funds: Object.keys(funds), skipped, ...xrayOf(positions, funds) };
+}
+
 export const fundHoldingsRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
@@ -143,6 +187,13 @@ export const fundHoldingsRouter = (() => {
     if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
     try { res.json(await fundOverlap(req.query.a, req.query.b)); }
     catch (e) { res.status(e.status || 502).json({ error: e.status ? e.message : 'Could not load the holdings from the SEC right now.' }); }
+  });
+  r.get('/xray', async (req, res) => {
+    if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
+    const account = typeof req.query.account === 'string' ? req.query.account.slice(0, 64) : '';
+    if (!/^[\w:.-]+$/.test(account)) return res.status(400).json({ error: 'Pick an account.' });
+    try { res.json(await accountXray(req.user.id, account)); }
+    catch (e) { res.status(e.status || 502).json({ error: e.status ? e.message : 'Could not build the X-ray right now.' }); }
   });
   r.get('/vsaccount/:symbol', async (req, res) => {
     if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });

@@ -82,15 +82,6 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "XRAY-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Portfolio X-ray: look through every fund an account holds (from N-PORT weights) into the companies underneath, and add the stocks held directly, so a member sees their real exposure by company, sector and country, and where they double up. Information only. Done when tested with a fixture account holding two funds and a stock, and shown on #/lowcost or Portfolio."
-      },
-      {
         "id": "LEV-06",
         "state": "ready",
         "priority": null,
@@ -285,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "XRAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 20:35",
+        "task": "Portfolio X-ray on #/lowcost: the companies under every fund an account holds plus its own stocks, the doubles, kind and country. Sector needs a data source (later)."
+      },
       {
         "id": "INVEST-02",
         "state": "done",
@@ -1375,6 +1375,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 20:35 UTC",
+      "assistant": "Claude",
+      "task": "XRAY-01",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "Portfolio X-ray card on #/lowcost (GET /api/fundholdings/xray?account=: the member's own accounts, up to 12 funds looked through from N-PORT, cached a week): largest exposures (direct and through funds), companies owned more than once, kind and country.",
+      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "LEV-06 unusual-volume alerts for leveraged ETFs."
+    },
+    {
       "at": "2026-12-14 20:10 UTC",
       "assistant": "Claude",
       "task": "INVEST-02",
@@ -1473,17 +1484,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEVICE-01 from ai/task-device-01"
-    },
-    {
-      "at": "2026-12-14",
-      "assistant": "Claude",
-      "task": "SEC-09",
-      "state": "done (code; the VM is OWN-12)",
-      "last_sha": "(this push)",
-      "changed": "src/admin/replica.js (new), src/admin/hosting.js and main-address.js (REPLICA is a standby; fenced when the main address answers from another server), server.js (the gate, /healthz replica age, the main-address check before jobs start, no backups on the copy), deploy/vm/migrate.sh (snapshot-out/-in, promote, demote, register-backup), restore.sh (KEEP=0), oracle-create.sh (NAME, free allowance, other availability domain), deploy/vm/standby.sh and .github/workflows/oracle-standby.yml (new), oracle.yml (server: backup), the REPLICA key in Admin → Keys.",
-      "checks": "npm test 1023 pass, clean check, shellcheck on the scripts; a local server with REPLICA=1 answers /healthz and turns /app and the API away with 503.",
-      "blockers": "OWN-12 (the second VM and its IP).",
-      "next_action": "once ORACLE_STANDBY_HOST is set: run Oracle server setup (server: backup, full), then Oracle backup server → sync and status, and check Admin → Hosting lists oracle-2."
     }
   ]
 }

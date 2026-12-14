@@ -68,3 +68,20 @@ test('fund against an account: covered share, overlap with the mix, signed in an
   assert.equal((await c('/fundholdings/vsaccount/VTI?account=')).status, 400);
   assert.equal((await c('/fundholdings/vsaccount/AAPL?account=paper')).status, 404, 'only funds on the page');
 });
+
+test('portfolio X-ray: looks through funds, adds direct stocks, finds doubles; signed in only', async () => {
+  const funds = { VTI: { weights: [['C1', 10, 'Apple Inc', 'AAPL'], ['C2', 5, 'Microsoft', 'MSFT'], ['C9', 1, 'A bond', null]], kinds: [{ name: 'Stocks', pct: 99 }], countries: [{ name: 'United States', pct: 100 }] },
+    QQQ: { weights: [['C1', 12, 'Apple Inc', 'AAPL']], kinds: [{ name: 'Stocks', pct: 100 }], countries: [{ name: 'United States', pct: 100 }] } };
+  const x = F.xrayOf([{ symbol: 'VTI', value: 10000 }, { symbol: 'QQQ', value: 5000 }, { symbol: 'AAPL', value: 5000 }, { symbol: 'XYZ', value: 0 }], funds);
+  assert.equal(x.total, 20000); assert.equal(x.throughPct, 75);
+  const aapl = x.top[0];
+  assert.equal(aapl.ticker, 'AAPL'); assert.equal(aapl.direct, 5000); assert.equal(aapl.via, 1000 + 600); assert.equal(aapl.pct, 33);
+  assert.deepEqual(x.doubled[0].from, ['you hold it directly', 'VTI', 'QQQ']);
+  assert.ok(x.kinds.some(k => k.name === 'Stocks and other direct holdings' && k.pct === 25));
+  assert.equal(F.xrayOf([], {}).total, 0);
+  assert.equal((await srv.client()('/fundholdings/xray?account=paper')).status, 401);
+  const c = srv.client(); await c.signup('xray@example.com');
+  const r = await c('/fundholdings/xray?account=paper');
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.total, 0);
+  assert.equal((await c('/fundholdings/xray?account=bad%20name')).status, 400);
+});

@@ -72,6 +72,7 @@ async function lowcost(view, q) {
   ${list.map(f => `<tr><td><input type="checkbox" class="fcPick" value="${f.symbol}" aria-label="Compare ${f.symbol}"></td><td><a href="#/analyze?symbol=${f.symbol}"><b data-no-tr>${f.symbol}</b></a><br><small class="mu" data-no-tr>${H.esc(f.name)}</small></td><td>${H.esc(f.holds)}</td><td>${H.esc(f.kind)}<br><small class="mu">${H.esc(f.managed)}</small></td><td class="num">${f.cost}%</td><td class="num">$${n(f.per10k)}</td><td class="num">${f.min ? H.money(f.min) : 'None'}</td><td class="num">${H.money(f.cost30y)}</td><td><button type="button" class="small ghost fhGo" data-sym="${f.symbol}" aria-controls="fhOut">Holdings</button> ${f.kind === 'ETF' ? `<a href="#/trade?symbol=${f.symbol}"><button type="button" class="small ghost">Trade</button></a>` : `<a href="#/invest?tab=funds"><button type="button" class="small ghost">Practice</button></a>${f.closestEtf ? `<br><small class="mu">Here: <a href="#/trade?symbol=${f.closestEtf}" data-no-tr>${f.closestEtf}</a></small>` : ''}`}</td></tr>`).join('')}</table></div>
   <p class="mu small-print">Costs and minimums as published by each fund company in 2025; check the fund's own page before investing. Mutual funds are bought through the fund company or a brokerage that offers them (Alpaca does not); each has an ETF twin that trades like a stock. Dividends can be reinvested automatically in both.</p></div>${NOTE}`;
   fundPicker(view);
+  xrayCard(view);
   const picks = () => H.$$('.fcPick:checked', view).map(c => c.value), go = H.$('#fcGo', view);
   H.$$('.fcPick', view).forEach(c => (c.onchange = () => { const p = picks(); go.disabled = p.length < 2 || p.length > 4; }));
   H.$$('.fhGo', view).forEach(b => (b.onclick = () => fundHoldingsPanel(H.$('#fhOut', view), b.dataset.sym)));
@@ -120,6 +121,31 @@ function fundVsMine(el, symbol) {
       ${d.covered >= 50 ? 'Most of the fund is already in your account; it would add little that is new.' : d.covered >= 15 ? 'Part of the fund is already in your account.' : 'Most of the fund would be new to your account.'}</p>
       ${d.top.length ? `<div class="tablewrap"><table class="slim"><thead><tr><th>Company</th><th class="num">Your account</th><th class="num" data-no-tr>${H.esc(symbol)}</th></tr></thead><tbody>${d.top.map(h => `<tr><td><a href="#/analyze?symbol=${encodeURIComponent(h.ticker)}" data-no-tr>${H.esc(h.ticker)}</a> <span class="mu" data-no-tr>${H.esc(h.name)}</span></td><td class="num">${h.you}%</td><td class="num">${h.fund}%</td></tr>`).join('')}</tbody></table></div>` : ''}
       <p class="mu small-print">Matched by ticker against the fund's latest N-PORT report (${H.esc(d.reportDate || 'date unknown')}). Funds you hold count as their own ticker, not by what is inside them. Information, not advice.</p>`;
+  };
+}
+
+// Portfolio X-ray (XRAY-01): the companies under every fund an account holds, plus its own stocks.
+async function xrayCard(view) {
+  const accts = await H.accounts().catch(() => []);
+  if (!view.isConnected || H.$('#xrCard', view)) return;
+  const el = document.createElement('div'); el.className = 'card'; el.id = 'xrCard';
+  el.innerHTML = `<h2>Portfolio X-ray</h2><p class="mu">See through the funds an account holds into the companies underneath, added to the stocks you hold directly: your real exposure, and where you own the same company twice.</p>
+    <form class="row" id="xrF" style="gap:8px;align-items:flex-end"><label>Account<select name="account">${H.accountOptions(accts, H.state.account || 'paper')}</select></label><button>X-ray it</button></form><div id="xrOut" aria-live="polite"></div>`;
+  const anchor = H.$('#fcGo', view)?.closest('.card'); anchor ? anchor.before(el) : view.append(el);
+  const f = H.$('#xrF', el), out = H.$('#xrOut', el);
+  const tbl = list => `<div class="tablewrap"><table class="slim">${list.map(x => `<tr><td>${H.esc(x.name)}</td><td class="num">${x.pct}%</td></tr>`).join('')}</table></div>`;
+  f.onsubmit = async e => {
+    e.preventDefault(); out.innerHTML = '<p class="mu">Reading each fund\'s holdings from the SEC… the first time can take a little while.</p>';
+    const d = await H.api('/fundholdings/xray?account=' + encodeURIComponent(f.account.value)).catch(x => ({ error: x.message }));
+    if (!out.isConnected) return;
+    if (d.error) { out.innerHTML = `<p class="neg">${H.esc(d.error)}</p>`; return; }
+    if (!d.total) { out.innerHTML = '<p class="mu">This account holds nothing yet.</p>'; return; }
+    out.innerHTML = `<p>${H.money(d.total)} across <b>${d.companies.toLocaleString()}</b> companies and other holdings. ${d.funds.length ? `<b>${d.throughPct}%</b> of the account is in funds looked through (${d.funds.map(H.esc).join(', ')}).` : 'No fund from this page is in the account, so this is your own holdings.'} The 10 largest are <b>${d.top10Pct}%</b> of the account.${d.top10Pct > 50 ? ' That is concentrated.' : ''}</p>
+      ${d.skipped.length ? `<p class="mu small-print">Not looked through (no public holdings report found): ${d.skipped.map(H.esc).join(', ')}.</p>` : ''}
+      <div class="grid2"><div><h3>Largest exposures</h3><div class="tablewrap"><table class="slim"><thead><tr><th>Company</th><th class="num">Direct</th><th class="num">Through funds</th><th class="num">Share</th></tr></thead><tbody>${d.top.map(r => `<tr><td>${r.ticker ? `<a href="#/analyze?symbol=${encodeURIComponent(r.ticker)}" data-no-tr>${H.esc(r.ticker)}</a> ` : ''}<span class="mu" data-no-tr>${r.name !== r.ticker ? H.esc(r.name) : ''}</span></td><td class="num">${r.direct ? H.money(r.direct) : '—'}</td><td class="num">${r.via ? H.money(r.via) : '—'}</td><td class="num">${r.pct}%</td></tr>`).join('')}</tbody></table></div></div>
+      <div>${d.doubled.length ? `<h3>Owned more than once</h3><div class="tablewrap"><table class="slim">${d.doubled.map(r => `<tr><td><b data-no-tr>${H.esc(r.ticker || r.name)}</b> <small class="mu">${r.from.map(H.esc).join(' + ')}</small></td><td class="num">${r.pct}%</td></tr>`).join('')}</table></div>` : '<h3>Owned more than once</h3><p class="mu">Nothing: no company is held both directly and through a fund, or through two funds.</p>'}
+      <h3>By kind</h3>${tbl(d.kinds)}${d.countries.length ? `<h3>By country (inside funds)</h3>${tbl(d.countries)}` : ''}</div></div>
+      <p class="mu small-print">Fund holdings come from each fund's latest public N-PORT report to the SEC, a few months old; your own positions are current. Only the funds listed on this page can be looked through. Information, not advice.</p>`;
   };
 }
 

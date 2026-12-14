@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · XRAY-01 Portfolio X-ray
+
+- src/market/fundholdings.js: xrayOf() (pure: each fund position spread over its N-PORT holdings by weight, direct stocks added, merged by ticker; the share looked through, the 10 largest, companies owned more than once, kind and country), accountXray(), GET /api/fundholdings/xray?account= (signed in, own accounts, the name checked, rate limited, at most 12 funds).
+- public/pages/invest.js: the Portfolio X-ray card on #/lowcost.
+- Checks: npm test, clean check; Chromium at 1280 and 390 px with a stubbed answer.
+
 ## 2026-12-14 · Claude · INVEST-02 a fund against what you already own
 
 - src/market/fundholdings.js: overlapWithPositions() (pure: the share of the fund in companies the account owns, and the overlap with the account's mix by value, matched by ticker), fundVsAccount(), GET /api/fundholdings/vsaccount/:symbol?account= (signed in, the member's own accounts through accountSummary, the account name checked, rate limited).
