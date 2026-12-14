@@ -438,13 +438,13 @@ CADDY
     restart
     id=$(val HOST_ID); url=$(own_url) || { echo "Could not find this server's address." >&2; exit 1; }
     activate_as "${id:-oracle}" "$url"
-    rm -f "$DATA/replica.json"
+    rm -f "$DATA/replica.json"; : > "$DATA/.promoted"
     [ -n "${NO_DOCKER:-}" ] || bash "$0" caddy-site || echo "Caddy: run the step caddy-site again once the DNS record points here." >&2
     echo "Promoted: ${id:-oracle} is the main server now. Point the main address's DNS record at it."
     ;;
   demote)
     setv REPLICA 1; setv STANDBY 1; unsetv MAINTENANCE
-    : > "$DATA/.keep-next"
+    : > "$DATA/.keep-next"; rm -f "$DATA/.promoted"
     restart
     echo "Demoted: this server is the backup copy now (no jobs, no visitors)."
     ;;
