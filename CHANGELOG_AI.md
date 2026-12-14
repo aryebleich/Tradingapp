@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · INBOX-01 the in-app inbox (AL-15)
+
+- src/messaging/inbox.js (new): every message sent to a member's devices is saved first, push or no push (alerts, order receipts, new-key notices, reports); the latest 300 per member; links kept only inside the app; GET /api/inbox (filters, paging), /api/inbox/count, POST /api/inbox/read (some or all), only the member's own, 120 requests a minute.
+- src/messaging/webpush.js: pushToUser saves to the inbox (the "test this device" push does not).
+- public/pages/inbox.js (new): #/inbox with All, Unread, Alerts, Orders, Reports, mark read, older pages, help text; the bell with the unread count in the top bar (checked once a minute while the tab is visible); Inbox in the Account & help menu.
+- Checks: test/inbox.test.js (2), the page tests, npm audit (0); Chromium at 390 and 1280 px: no sideways scroll, the header fits, no errors.
+
 ## 2026-12-14 · Claude · FIX: a phone's "Desktop site" sent a signed-in member back to Google sign-in
 
 - Cause: Chrome on Android reloads a page's first address when "Desktop site" is switched (Back and a restored tab do the same). After a Google or GitHub sign-in that address is the used return address (/auth/google/callback?code=…), whose one-time state was already spent, so the server started the sign-in again.

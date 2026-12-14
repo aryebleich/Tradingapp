@@ -918,6 +918,17 @@ CREATE TABLE IF NOT EXISTS prices (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS prices_item ON prices(item, effective_at);
+CREATE TABLE IF NOT EXISTS inbox (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'alerts',
+  title TEXT NOT NULL DEFAULT 'Brightolio',
+  body TEXT NOT NULL,
+  link TEXT,
+  created_at INTEGER NOT NULL,
+  read_at INTEGER
+);
+CREATE INDEX IF NOT EXISTS inbox_user ON inbox(user_id, id);
 CREATE TABLE IF NOT EXISTS push_subs (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

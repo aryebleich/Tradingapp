@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "INBOX-01",
-      "state": "active",
-      "updated": "2026-12-14 23:40",
-      "lastSha": "75030d0",
-      "next": "In-app inbox behind the bell (scheduled check-in)",
+      "state": "done",
+      "updated": "2026-12-15 00:20",
+      "lastSha": "(this push)",
+      "next": "Next: WEB-02 (homepage part 2) or the first ready row",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "INBOX-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-14 23:40",
-        "task": "An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px."
-      }
-    ],
+    "active": [],
     "paused": [
       {
         "id": "DEVICE-01",
@@ -99,6 +89,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
+      },
+      {
+        "id": "INBOX-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15."
       },
       {
         "id": "MB-06",
@@ -277,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "INBOX-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 00:20",
+        "task": "An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px."
+      },
       {
         "id": "HEAT-01",
         "state": "done",
@@ -1412,6 +1420,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 00:20 UTC",
+      "assistant": "Claude",
+      "task": "INBOX-01",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "The in-app inbox (registry AL-15): every message sent to a member's devices is also kept in #/inbox (alerts, order receipts, new-key notices, reports), with the bell and unread count in the top bar, filters, mark read and older pages. Queued INBOX-02 (email-only messages in the inbox, mute per kind).",
+      "checks": "npm test and the clean check pass; test/inbox.test.js; Chromium at 390 and 1280 px clean. Security review: own rows only, in-app links only, escaped text, rate limit, npm audit 0.",
+      "blockers": "none.",
+      "next_action": "WEB-02: the homepage hero with real screenshots of the scanner and the order desk (English only)."
+    },
+    {
       "at": "2026-12-14 23:40 UTC",
       "assistant": "Claude",
       "task": "DEVICE-01",
@@ -1509,18 +1528,6 @@
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "WEB-01 part 2 (a sharper hero), then alerts when a leveraged ETF trades at unusual volume."
-    },
-    {
-      "at": "2026-12-14 19:40 UTC",
-      "assistant": "Claude",
-      "task": "WEB-01",
-      "state": "active (owner: \"make the website for the best trading app in the world\")",
-      "last_sha": "(this push)",
-      "changed": "the homepage (scripts/home.py → public/index.html and yi.html) gains a platform tour (#platform: 8 tiles for scanners, order desk, options and futures, AI assistant, Reality Check, fund research, guardrails, brokers, each opening its page, two with small illustrations marked as examples), a band of true numbers, and \"Built to be trusted, not to make you trade more\" (#pledge: no promised returns, paper first, no pressure tricks, prices in plain sight, your data). \"Platform\" in the top menu. All in Yiddish too. Every old sentence stays (the golden test).",
-      "device_paused": "the owner said to skip passkeys for now. The research note is on main (docs/research/device-01.md); the #/terminal prototype waits.",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px (English and Yiddish): no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "WEB-01 part 2: a sharper hero (a product screenshot of the scanner and the order desk) and a \"compare plans\" refresh; then INVEST-02."
     }
   ]
 }

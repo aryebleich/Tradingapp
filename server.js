@@ -960,6 +960,8 @@ api.use('/rates', ratesRouter);
 api.use('/diversify', diversifyRouter);
 // What a fund mix could return: an estimate behind the "Return estimates" legal gate (INVEST-01).
 api.use('/fundpicker', (req, res, next) => import('./src/wealth/fundpicker.js').then(m => m.fundPickerRouter(req, res, next), next));
+// The member's in-app inbox (INBOX-01): every alert and receipt, read or unread.
+api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
 // What a fund holds, from its latest SEC N-PORT report (M-10).
 api.use('/fundholdings', (req, res, next) => import('./src/market/fundholdings.js').then(m => m.fundHoldingsRouter(req, res, next), next));
 api.use('/estimate', (req, res, next) => import('./src/wealth/estimate.js').then(m => m.estimateRouter(req, res, next), next));
@@ -1437,7 +1439,7 @@ api.post('/push/unsubscribe', U, wrap(async (req, res) => {
 }));
 api.post('/push/test', U, wrap(async (req, res) => {
   const W = await import('./src/messaging/webpush.js');
-  res.json(await W.pushToUser(req.user.id, { title: 'Brightolio', body: 'Notifications work on this device.', url: '/app#/settings', kind: 'alerts' }));
+  res.json(await W.pushToUser(req.user.id, { title: 'Brightolio', body: 'Notifications work on this device.', url: '/app#/settings', kind: 'alerts', save: false }));
 }));
 // Event alerts (src/market/event-alerts.js): news and volume spikes on watched symbols; one tap turns one off.
 api.get('/event-alerts', U, wrap(async (req, res) => { const E = await import('./src/market/event-alerts.js'); res.json({ alerts: await E.listAlerts(req.user.id), kinds: E.KINDS }); }));

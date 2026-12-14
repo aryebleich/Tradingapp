@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| INBOX-01 | Claude | active | main | 2026-12-14 23:40 UTC | Build the inbox: store every push message per member, the bell with an unread count, a page to read and mark read. |
 | DEVICE-01 | Claude | paused | main | 2026-12-14 23:40 UTC | When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | INBOX-01 | active | 2026-12-14 23:40 | 75030d0 | In-app inbox behind the bell (scheduled check-in) | — |
+| Claude | INBOX-01 | done | 2026-12-15 00:20 | (this push) | Next: WEB-02 (homepage part 2) or the first ready row | — |
 | Codex | — | idle | 2026-12-14 23:40 | dd7e9ab | DEVICE-01 was taken over by Claude and is paused by the owner (skip passkeys) | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,13 +53,13 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| INBOX-01 | active | P2 | Claude | Claude | 2026-12-14 23:40 | An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px. |
 | DEVICE-01 | paused | 9 | Grok | Claude | 2026-12-14 23:40 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | WEB-02 | ready | P3 | Claude | — | — | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
+| INBOX-02 | ready | P3 | Codex | — | — | Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -80,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| INBOX-01 | done | P2 | Claude | Claude | 2026-12-15 00:20 | An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px. |
 | HEAT-01 | done | P3 | Claude | Claude | 2026-12-14 22:00 | Already built as the Market map on Market overview (UX-03, S-19); the Scanner page now links to it. Nothing else to build. |
 | DRIFT-01 | done | P2 | Claude | Claude | 2026-12-14 21:50 | Plans in Rules across accounts (and Automated portfolios) are checked for drift weekly between their scheduled months; the alert names what is over and under; trades still wait for approval. |
 | XRAY-02 | done | P2 | Claude | Claude | 2026-12-14 21:25 | Sectors in the Portfolio X-ray from SEC industry codes (approximate), the 50 largest exposures. |
@@ -227,10 +227,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-14 23:37 UTC | INBOX-01 active | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-14 23:37 UTC | INBOX-01 done; next WEB-02 | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 00:20 UTC · Claude · INBOX-01 · done
+- **Last SHA:** (this push)
+- **Changed:** The in-app inbox (registry AL-15): every message sent to a member's devices is also kept in #/inbox (alerts, order receipts, new-key notices, reports), with the bell and unread count in the top bar, filters, mark read and older pages. Queued INBOX-02 (email-only messages in the inbox, mute per kind).
+- **Checks:** npm test and the clean check pass; test/inbox.test.js; Chromium at 390 and 1280 px clean. Security review: own rows only, in-app links only, escaped text, rate limit, npm audit 0.
+- **Blockers:** none.
+- **Next action:** WEB-02: the homepage hero with real screenshots of the scanner and the order desk (English only).
 
 ### 2026-12-14 23:40 UTC · Claude · DEVICE-01 · paused
 - **Last SHA:** 26c8f27

@@ -523,7 +523,7 @@ const NAV = [
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
   ['Automate', [['strategies', 'Strategies'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
   ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs']]],
-  ['Account & help', [['accounts', 'Accounts'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['settings', 'Settings']]],
+  ['Account & help', [['accounts', 'Accounts'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
 ];
 // Merged pages: one menu entry, tabs across the pages that do the same job. The first tab is the
 // entry's own page (#/bots); the others live at #/<entry>/<tab> (#/bots/aibots), and their old
@@ -591,7 +591,7 @@ const R = {
   chart: ['chart', 'Chart'], scanner: ['scanner', 'Scanners'], analyze: ['analyze', 'Stock & fund analyzer'], research: ['research', 'Research & news'], calendar: ['calendar', 'Calendar & events'],
   aitools: ['ai/aitools', 'AI tools'], options: ['options', 'Options'], learn: ['learn', 'Learning center'], code: ['developers/code', 'Code lab'], developers: ['developers', 'Developer API'],
   agenthub: ['developers/agenthub', 'Agents & API'], wealth: ['wealth', 'Investing toolkit'], sp500: ['wealth/sp500', 'S&P 500 plan'], retirement: ['retirement', 'Retirement & IRAs'],
-  money: ['money', 'All my money'], spend: ['spend', 'Invest as you spend'], funding: ['funding', 'Plans & billing'], security: ['security', 'Security & protection'], settings: ['settings', 'Settings'],
+  money: ['money', 'All my money'], spend: ['spend', 'Invest as you spend'], funding: ['funding', 'Plans & billing'], security: ['security', 'Security & protection'], settings: ['settings', 'Settings'], inbox: ['inbox', 'Inbox'],
   pairs: ['pairs', 'Pairs & stat arb'], invest: ['invest', 'Futures, bonds & more'],
 };
 const RELATED = (() => {
@@ -717,7 +717,7 @@ const ICONS = {
   rules: '<path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 14l2 2 3-4"/>',
   start: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
   earn: '<path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/>',
-  android: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>',
+  android: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', inbox: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   values: '<path d="M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
 const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
@@ -811,6 +811,7 @@ async function render(opts) {
   // Signed in, the legal links live at the bottom of the menu: the page has no footer that could move.
   document.body.classList.toggle('signedin', !!ME); document.body.classList.toggle('signedout', !ME);
   $('#top').hidden = !ME; $('#nav').hidden = !ME; $('#tabs').hidden = !ME; $('#closeAllBtn').hidden = !ME;
+  $('#inboxBtn').hidden = !ME; if (ME && !PREFETCH) inboxCount();
   // Owner: switch between the full owner view and the view of each plan.
   const va = $('#viewAs'); va.hidden = ME?.role !== 'admin';
   if (!va.hidden) {
@@ -1248,6 +1249,19 @@ $('#closeAllBtn').onclick = async () => {
 const setCalm = on => { document.body.classList.toggle('calm', on); try { localStorage.setItem('qp_calm', on ? '1' : '0'); } catch {} };
 // Off unless the user turned it on (owner, 2026-12-04: live prices flash by default).
 setCalm((() => { try { return localStorage.getItem('qp_calm') === '1'; } catch { return false; } })());
+// INBOX-01: the bell in the top bar opens #/inbox and shows how many messages are unread. The count
+// is asked at most once a minute (and when a page opens), only while the tab is visible.
+async function inboxCount(force) {
+  if (!ME || (!force && Date.now() - (inboxCount.at || 0) < 60e3)) return;
+  inboxCount.at = Date.now();
+  const n = (await api('/inbox/count').catch(() => null))?.unread;
+  if (typeof n !== 'number') return;
+  const b = $('#inboxCount'); b.hidden = !n; b.textContent = n > 99 ? '99+' : String(n);
+  $('#inboxBtn').setAttribute('aria-label', n ? `Inbox, ${n} unread` : 'Inbox');
+}
+$('#inboxBtn').onclick = () => { location.hash = '#/inbox'; };
+addEventListener('qp:inbox', () => inboxCount(true));
+if (!PREFETCH) setInterval(() => { if (document.visibilityState === 'visible') inboxCount(); }, 60e3);
 $('#logout').onclick = async () => { keepClear(); await api('/auth/logout', { body: {} }); ME = null; location.href = '/'; };
 
 // Paper or live, chosen once in the side panel for every page. "Live" is the brokerage account
@@ -2083,6 +2097,7 @@ lazyRoutes(() => import('./pages/retirement.js'), 'registerRetirement', shared, 
 lazyRoutes(() => import('./pages/playbooks.js'), 'registerPlaybooks', shared, ["playbooks", "playbook", "developers"]);
 lazyRoutes(() => import('./pages/breakout.js'), 'registerBreakout', shared, ["breakout"]);
 lazyRoutes(() => import('./pages/levorb.js'), 'registerLevorb', shared, ["levorb"]);
+lazyRoutes(() => import('./pages/inbox.js'), 'registerInbox', { $, $$, esc, api }, ["inbox"]);
 // Settings → Developer API: personal API keys (the same card as the Developer API page).
 { const base = routes.settings; routes.settings = async (view, q) => {
   await base(view, q);

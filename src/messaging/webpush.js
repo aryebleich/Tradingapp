@@ -71,7 +71,9 @@ export async function devices(userId) {
 }
 
 // Sends one notification to every device of the member that opted in to this kind. Never throws.
-export async function pushToUser(userId, { title = 'Brightolio', body = '', url = '/app', kind = 'alerts' } = {}, { fetchImpl = fetch } = {}) {
+export async function pushToUser(userId, { title = 'Brightolio', body = '', url = '/app', kind = 'alerts', save = true } = {}, { fetchImpl = fetch } = {}) {
+  // INBOX-01: every message is kept in the member's in-app inbox first, push or no push.
+  if (save) await import('./inbox.js').then(I => I.saveMessage(userId, { title, body, url, kind })).catch(e => console.warn(JSON.stringify({ src: 'inbox', event: 'save_failed', reason: e.message, userId })));
   const subs = (await all('SELECT * FROM push_subs WHERE user_id = ?', userId).catch(() => [])).filter(s => String(s.kinds || '').split(',').includes(kind));
   if (!subs.length) return { sent: 0 };
   const keys = await vapidKeys(), payload = JSON.stringify({ title: String(title).slice(0, 80), body: String(body).slice(0, 300), url: /^\/[^/]/.test(url) ? url : '/app' });

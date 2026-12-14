@@ -2187,3 +2187,22 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .lev-step .mb-bool { flex-wrap: nowrap; align-items: flex-start; }
 .lev-step .mb-bool input { margin-top: 3px; }
 .lev-filt { gap: 8px; margin: 6px 0 2px; flex-wrap: wrap; }
+/* INBOX-01: the bell in the top bar and #/inbox */
+header#top .inboxbtn { position: relative; }
+header#top .inboxbtn .ibadge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #dc2626; color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; text-align: center; }
+.ibox-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.ibox-f { display: flex; flex-wrap: wrap; gap: 4px; }
+.ibox-f a { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line, #d1d5db); text-decoration: none; color: inherit; font-size: 14px; }
+.ibox-f a.on { background: var(--accent, #2563eb); border-color: var(--accent, #2563eb); color: #fff; }
+.ibox-list { list-style: none; margin: 0; padding: 0; }
+.ibox-i a { display: grid; grid-template-columns: 10px 1fr auto; gap: 10px; align-items: start; padding: 12px 4px; border-top: 1px solid var(--line, #e5e7eb); text-decoration: none; color: inherit; }
+.ibox-i:first-child a { border-top: 0; }
+.ibox-i a:hover { background: color-mix(in srgb, currentColor 5%, transparent); }
+.ibox-t { min-width: 0; overflow-wrap: anywhere; }
+.ibox-t > span:last-child { opacity: .85; }
+.ibox-i time { font-size: 12px; white-space: nowrap; }
+.ibox-dot { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; }
+.ibox-i.new .ibox-dot { background: var(--accent, #2563eb); }
+.ibox-i:not(.new) b { font-weight: 600; opacity: .8; }
+.ibox-empty { padding: 16px 4px; }
+#ibMore { margin-top: 8px; }

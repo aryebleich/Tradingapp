@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 310 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 311 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -30,12 +30,12 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 310 features.
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
-| 15. Advanced alerts and monitoring | 10 | 3 | 1 |
+| 15. Advanced alerts and monitoring | 11 | 3 | 1 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 14 | 8 | 1 |
-| **All** | **164** | **104** | **42** |
+| **All** | **165** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -384,6 +384,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AL-12 | Mobile push notifications | done | src/messaging/webpush.js (VAPID, RFC 8291), public/sw.js, Settings → Notifications (public/pages/push.js), src/messaging/notify-user.js | — | Apps | Free | — | 5/2 |
 | AL-13 | Webhook integrations | done | src/trading/signals.js | — | Developer Cloud | Free | — | 4/2 |
 | AL-14 | Automated daily reports | partial | src/wealth/brief.js weekly | A daily report option (J-10) | Portfolio | Pro | — | 3/2 |
+| AL-15 | In-app inbox | done | src/messaging/inbox.js (every message sent to a member's devices is saved first, push or no push: alerts, order receipts, new-key notices, reports; links inside the app only; the latest 300 kept; GET /api/inbox, /api/inbox/count, POST /api/inbox/read, only the member's own, rate limited), src/messaging/webpush.js pushToUser, public/pages/inbox.js (#/inbox: All, Unread, Alerts, Orders, Reports, mark read, older pages), the bell with the unread count in the top bar (public/app.js), test/inbox.test.js | Email-only messages (the weekly report email) also in the inbox | Scanner | Free | — | 4/1 |
 
 ## 16. Brightolio Enterprise
 
@@ -554,6 +555,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/backtest | AT-04 |
 | #/breakout | MB-01 |
 | #/levorb | LEV-01 |
+| #/inbox | AL-15 |
 | #/bots | AT-02 |
 | #/aibots | AT-01 |
 | #/agents | A-18 |
@@ -650,6 +652,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | admin-main.js | SEC-18 |
 | billing.js | SEC-17 |
 | labs.js | AT-02, AT-04, AT-12 |
+| inbox.js | AL-15 |
 | schedule.js | AT-15, AL-01, A-16, AP-01, SEC-17 |
 | settings.js | AP-12 |
 | taxes.js | P-11 |
