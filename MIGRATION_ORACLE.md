@@ -162,6 +162,15 @@ minutes, not a rebuild from backups.
    `curl -fsSL https://raw.githubusercontent.com/aryebleich/Tradingapp/main/deploy/vm/oracle-create.sh -o create.sh && NAME=brightfolio-backup bash create.sh`
    It uses the same SSH key as the main server, another availability domain when the region has one,
    and prints the new server's IP.
+   **Or without Cloud Shell**, in the Oracle console: Compute → Instances → Create instance. Name
+   `brightfolio-backup`; Placement: another availability domain than the main server, if there is one;
+   Image: Canonical Ubuntu 24.04 (not Minimal); Shape: Ampere, VM.Standard.A1.Flex, 2 OCPUs / 12 GB
+   (1 / 6 if that is all that is free); Networking: the existing `brightfolio-vcn` and its public subnet
+   (ports 22, 80 and 443 are already open there), with a public IPv4 address; SSH keys: "Generate a key
+   pair for me" and save the private key; boot volume as offered. Nothing else is needed on the server:
+   step 4 installs everything. Put the private key file's whole text in the repository secret
+   `ORACLE_STANDBY_SSH_KEY` (GitHub → Settings → Secrets and variables → Actions → Secrets). "Out of
+   capacity" means try another availability domain or later.
 3. GitHub → Settings → Secrets and variables → Actions → Variables: `ORACLE_STANDBY_HOST` = that IP.
 4. Actions → Oracle server setup → server: **backup**, step: full. It gets the site's settings
    (`ORACLE_ENV`), its own database file and `REPLICA=1`.
