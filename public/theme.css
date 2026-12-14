@@ -2186,3 +2186,4 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .lev-step h3 { text-transform: none; letter-spacing: 0; color: var(--tx); }
 .lev-step .mb-bool { flex-wrap: nowrap; align-items: flex-start; }
 .lev-step .mb-bool input { margin-top: 3px; }
+.lev-filt { gap: 8px; margin: 6px 0 2px; flex-wrap: wrap; }

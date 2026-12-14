@@ -1,5 +1,6 @@
 import { accountPlanSuffix, unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
+import { levAllCard } from '../levall.js';
 // Build & share: the 24/7 scanner, rule-based portfolios (backtest, deploy with scheduled
 // contributions, community), the signal fleet (channels, mirroring into many accounts) and the
 // strategy marketplace.
@@ -78,6 +79,7 @@ async function scanner(view) {
     <div class="seg wrap" id="psTab" role="group" aria-label="Scan presets">${PRESET_BTNS.map(([k, t]) => `<button type="button" data-ps="${k}">${t}</button>`).join('')}</div>
     <label class="inline small-print" style="margin-top:8px">List <select id="psUni">${Object.entries(meta.universes).filter(([k]) => k !== 'crypto').map(([k, u]) => `<option value="${k}" ${k === 'mega' ? 'selected' : ''}>${H.esc(u.name)} (${u.count})</option>`).join('')}</select></label><p class="mu small-print" style="margin:4px 0 0">Penny stocks use today's most active stocks instead of the list.</p>
     <div id="psOut" aria-live="polite"><p class="mu small-print">Pick a scan. Each one finds candidates and says why; none of them says what to buy.</p></div></div>
+  <div class="card" id="levAll"></div>
   <div class="card" id="gv"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Growth and value stocks</h2><div class="seg" id="gvTab"><button type="button" data-g="growth" class="on">Growth</button><button type="button" data-g="value">Value</button></div></div>
     <p class="mu" style="margin:6px 0 10px"><b>Growth</b>: sales and earnings rising fast (the market pays up for them). <b>Value</b>: priced low compared with earnings and assets (P/E and price-to-book). From each company's SEC filings and today's prices, across 130 large US companies.</p>
     <div id="gvOut"><button type="button" id="gvRun">Scan the market</button></div></div>
@@ -126,6 +128,7 @@ async function scanner(view) {
   const run = async e => { e.target.disabled = true; e.target.textContent = 'Scanning about 130 companies…'; try { gvData = await H.api('/fundamentals/screen'); gvDraw(); } catch (x) { H.$('#gvOut', view).innerHTML = `<p class="err">${H.esc(x.message)}</p>`; } };
   H.$('#gvRun', view).onclick = run;
   H.$$('#psTab button', view).forEach(b => (b.onclick = () => runPresetScan(view, b.dataset.ps)));
+  levAllCard(H.$('#levAll', view), H, { max: 15, link: true });
 
   const f = H.$('#scan', view), sf = H.$('#saveScan', view);
   f.universe.onchange = () => (H.$('#symsL', view).hidden = f.universe.value !== 'custom');

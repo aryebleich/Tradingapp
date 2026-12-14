@@ -223,6 +223,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-14 18:30 UTC · Claude · LEV-04 · done (the leveraged list on #/scanner too)
+- **Last SHA:** (this push)
+- **Changed:** public/levall.js shared card on #/scanner and #/levorb?tab=scan: bull/bear and 2x/3x filters, ranks, chart links, refresh every minute.
+- **Checks:** npm test and the clean check pass; Chromium at 1280 and 390 px on both pages: no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** INVEST-01 fund overlap on #/lowcost from the N-PORT holdings.
+
 ### 2026-12-14 18:05 UTC · Claude · LEV-04 · done (owner request: scan all leveraged ETFs by volume)
 - **Last SHA:** (this push)
 - **Changed:** #/levorb Scanner tab lists every leveraged and inverse ETF (about 70) sorted by highest volume, dollar volume, volume vs yesterday or move (GET /api/levorb/all, one Alpaca snapshot call cached 60 s), with the risk note; Settings → Selection: "Funds scanned" (core or all 22 pairs) and "Rank by" (gap x volume or highest pre-market dollar volume). NUGT/DUST and ERX/ERY are labelled 2x. Earlier today: TNA fractional sells (rounding, fractional day-order rules, cancel the open stop before selling everything).

@@ -174,3 +174,18 @@ test('all leveraged ETF pairs, ranking by volume, and the list scan', async () =
   assert.deepEqual(a.rows.map(r => r.symbol), ['SOXL', 'TQQQ', 'TNA']); assert.equal(a.rows[0].rvol, 2); assert.equal(a.rows[1].changePct, 4.17);
   assert.ok(a.missing > 0); assert.equal(a.rows.find(r => r.symbol === 'TNA').lev, 3);
 });
+
+test('leveraged list: side and leverage filters, row cap and the risk-free wording', async () => {
+  const { filterRows, rowsHtml } = await import('../public/levall.js');
+  const rows = [{ symbol: 'SOXL', u: 'SMH', lev: 3, vol: 5e7, dollarVol: 1e9, price: 30, changePct: 1, rvol: 1 },
+    { symbol: 'SQQQ', u: 'QQQ', lev: -3, vol: 4e7, dollarVol: 5e8, price: 12, changePct: -1, rvol: 1 },
+    { symbol: 'TSLT', u: 'TSLA', lev: 2, vol: 1e6, dollarVol: 2e7, price: 20, changePct: 2, rvol: null }];
+  assert.deepEqual(filterRows(rows, { side: 'bear' }).map(r => r.symbol), ['SQQQ']);
+  assert.deepEqual(filterRows(rows, { side: 'bull', lev: '2' }).map(r => r.symbol), ['TSLT']);
+  assert.equal(filterRows(rows, {}).length, 3);
+  const H = { esc: s => String(s) };
+  const html = rowsHtml(H, { sort: 'volume', at: 0, rows, missing: 0 }, {}, 2);
+  assert.match(html, /Show all 3/); assert.match(html, /Most traded now: <b data-no-tr>SOXL/);
+  assert.doesNotMatch(html, /TSLT/);
+  assert.match(rowsHtml(H, { sort: 'volume', at: 0, rows, missing: 0 }, { side: 'bear', lev: '2' }), /No fund matches/);
+});

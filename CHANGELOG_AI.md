@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · LEV-04 the leveraged list on the main Scanner page
+
+- Owner request: "Make the scanner list show on the main scanner page too".
+- public/levall.js (new, shared): the All leveraged ETFs card used by #/scanner (first 15 rows, Show all, a link to the strategy) and #/levorb?tab=scan. Adds Bull/Bear and Any/3x/2x filters (remembered), a rank column, a chart link per fund, "Most traded now", and a refresh every minute while the page is open and visible.
+- Checks: npm test, clean check; Chromium at 1280 and 390 px on both pages with a stubbed list: no errors, no sideways scroll; the Bear filter leaves 1 of 5 rows.
+
 ## 2026-12-14 · Claude · LEV-04 scan all leveraged ETFs by volume
 
 - Owner request: "Add to scanner to scan all leveraged ETFs and scan by highest volume".
