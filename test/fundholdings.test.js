@@ -37,3 +37,20 @@ test('route: signed in only, only funds on the page, holdings from the stand-in 
   const voo = await c('/fundholdings/VOO');
   assert.equal(voo.status, 404); assert.match(voo.body.error, /no fund series/);
 });
+
+test('overlap: the smaller share of each common holding, matched by id; share classes of one fund are the same', async () => {
+  const a = [['C1', 6, 'Apple', 'AAPL'], ['C2', 4, 'Microsoft', 'MSFT'], ['C3', 1, 'Small Co', null]];
+  const b = [['C1', 10, 'Apple Inc', 'AAPL'], ['C3', 0.5, 'Small Co', null], ['C9', 30, 'Bond', null]];
+  const o = F.overlapOf(a, b);
+  assert.equal(o.pct, 6.5); assert.equal(o.shared, 2); assert.equal(o.aCount, 3); assert.equal(o.bCount, 3);
+  assert.deepEqual(o.top[0], { name: 'Apple', ticker: 'AAPL', a: 6, b: 10, both: 6 });
+  assert.equal(F.overlapOf(a, []).pct, 0);
+  const w = F.parseNport(NPORT_XML).weights;
+  assert.equal(w.length, F.parseNport(NPORT_XML).count - 1, 'every long holding, the short derivative left out');
+  assert.equal(F.overlapOf(w, w).pct, Math.min(100, Math.round(w.reduce((t, x) => t + x[1], 0) * 10) / 10));
+  const c = srv.client(); await c.signup('fundoverlap@example.com');
+  const r = await c('/fundholdings/overlap?a=VTI&b=vtsax');
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.same, true); assert.ok(r.body.pct > 0);
+  assert.equal((await c('/fundholdings/overlap?a=VTI&b=VTI')).status, 400);
+  assert.equal((await c('/fundholdings/VTI')).body.weights, undefined, 'the holdings route stays small');
+});

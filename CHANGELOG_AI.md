@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · INVEST-01 fund overlap (M-10)
+
+- src/market/fundholdings.js: parseNport keeps every long holding's weight, keyed by CUSIP (or the CUSIP in the ISIN, then the ticker, then the name); overlapOf() (pure) adds the smaller share of every shared holding; fundOverlap() and GET /api/fundholdings/overlap?a=&b=. The cache key is now sec:nport2 so old entries without weights are not used; GET /api/fundholdings/:symbol leaves the weights out.
+- public/pages/invest.js: Compare on #/lowcost adds "How much they overlap" for every pair, with a plain-words level, the shared count and the largest shared holdings.
+- Checks: npm test, clean check; Chromium at 1280 and 390 px with a stubbed overlap: no errors, no sideways scroll.
+
 ## 2026-12-14 · Claude · LEV-04 the leveraged list on the main Scanner page
 
 - Owner request: "Make the scanner list show on the main scanner page too".

@@ -81,7 +81,8 @@ async function lowcost(view, q) {
       ${row('Name', f => H.esc(f.name))}${row('Holds', f => H.esc(f.holds))}${row('Type', f => `${H.esc(f.kind)}, ${H.esc(f.managed)}`)}${row('Yearly cost', f => `${f.cost}%${f.cost === low ? ' <span class="pill pos">lowest</span>' : ''}`)}
       ${row('Cost over 30 years on $100,000', f => H.money(f.cost30y))}${row('Minimum', f => (f.min ? H.money(f.min) : 'None'))}
       ${row('Trade it here', f => (f.kind === 'ETF' ? `<a href="#/trade?symbol=${f.symbol}">Yes, trade ${f.symbol}</a>` : f.closestEtf ? `No (mutual fund). Closest ETF: <a href="#/trade?symbol=${f.closestEtf}" data-no-tr>${f.closestEtf}</a> <span class="mu small-print">(${H.esc(f.closestHow)})</span>` : 'No (mutual fund)'))}</tbody></table></div>
-      <p class="mu small-print">Cost over 30 years: what the yearly fee takes from $100,000 growing 7% a year (an example, not a forecast).</p>`;
+      <p class="mu small-print">Cost over 30 years: what the yearly fee takes from $100,000 growing 7% a year (an example, not a forecast).</p><div id="fcOver" aria-live="polite"></div>`;
+    fundOverlapPanel(H.$('#fcOver', view), sel.map(f => f.symbol));
   };
 }
 
@@ -100,6 +101,18 @@ async function fundHoldingsPanel(el, symbol) {
     <div class="grid2"><div><h4>Largest holdings</h4><div class="tablewrap"><table class="slim">${d.top.map(h => `<tr><td>${h.ticker ? `<a href="#/analyze?symbol=${encodeURIComponent(h.ticker)}" data-no-tr>${H.esc(h.ticker)}</a> ` : ''}<span data-no-tr>${H.esc(h.name)}</span>${h.kind !== 'Stocks' ? ` <small class="mu">${H.esc(h.kind)}</small>` : ''}</td><td class="num">${h.pct}%</td></tr>`).join('')}</table></div></div>
     <div><h4>By kind</h4>${bar(d.kinds)}<h4>By country</h4>${bar(d.countries)}</div></div>
     <p class="mu small-print">From the fund's public Form N-PORT report to the SEC${d.source?.url ? ` (<a href="${H.esc(H.safeUrl(d.source.url))}" target="_blank" rel="noopener">the filing</a>)` : ''}. The SEC publishes these about 60 days after each quarter ends, so the holdings are a few months old. Shares can add to more or less than 100% because of cash, borrowing and derivatives.</p></div>`;
+}
+
+// How much the compared funds hold in common, pair by pair (GET /api/fundholdings/overlap).
+async function fundOverlapPanel(el, syms) {
+  const pairs = []; for (let i = 0; i < syms.length; i++) for (let j = i + 1; j < syms.length; j++) pairs.push([syms[i], syms[j]]);
+  el.innerHTML = `<h3>How much they overlap</h3><p class="mu">Loading what each fund holds from the SEC…</p>`;
+  const res = await Promise.all(pairs.map(([a, b]) => H.api(`/fundholdings/overlap?a=${encodeURIComponent(a)}&b=${encodeURIComponent(b)}`).catch(e => ({ a, b, error: e.message }))));
+  if (!el.isConnected) return;
+  const word = p => (p >= 70 ? 'mostly the same holdings' : p >= 30 ? 'a lot in common' : p >= 10 ? 'some in common' : 'little in common');
+  el.innerHTML = `<h3>How much they overlap</h3>${res.map(o => o.error ? `<p class="mu"><b data-no-tr>${H.esc(o.a)}</b> and <b data-no-tr>${H.esc(o.b)}</b>: ${H.esc(o.error)}</p>` : `<details class="fh-over"><summary><b data-no-tr>${o.a}</b> and <b data-no-tr>${o.b}</b>: <b>${o.pct}%</b> overlap, ${o.same ? 'the same fund (two share classes of one portfolio)' : word(o.pct)} <span class="mu small-print">· ${o.shared.toLocaleString()} shared holdings</span></summary>
+    ${o.top.length ? `<div class="tablewrap"><table class="slim"><thead><tr><th>Shared holding</th><th class="num" data-no-tr>${o.a}</th><th class="num" data-no-tr>${o.b}</th></tr></thead><tbody>${o.top.map(h => `<tr><td>${h.ticker ? `<a href="#/analyze?symbol=${encodeURIComponent(h.ticker)}" data-no-tr>${H.esc(h.ticker)}</a> ` : ''}<span data-no-tr>${H.esc(h.name)}</span></td><td class="num">${h.a}%</td><td class="num">${h.b}%</td></tr>`).join('')}</tbody></table></div>` : ''}</details>`).join('')}
+    <p class="mu small-print">Overlap adds up, for every holding both funds own, the smaller of its two shares: 100% means the same portfolio, 0% nothing in common. Holding two funds with high overlap adds little spread. From each fund's latest public N-PORT report, a few months old.</p>`;
 }
 
 // The fund picker (INVEST-01, src/wealth/fundpicker.js): only with the owner's "Fund picker" switch on.

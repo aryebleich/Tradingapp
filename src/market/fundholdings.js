@@ -35,7 +35,9 @@ export function parseNport(xml, top = 15) {
     const x = m[1], pct = +tag(x, 'pctVal');
     if (!Number.isFinite(pct)) continue;
     const ids = /<(?:\w+:)?identifiers>([\s\S]*?)<\/(?:\w+:)?identifiers>/i.exec(x)?.[1] || '';
+    const cusip = tag(x, 'cusip'), isin = attr(ids, 'isin');
     rows.push({ name: unxml(tag(x, 'name') || tag(x, 'title') || 'Unnamed'), title: unxml(tag(x, 'title') || ''), ticker: attr(ids, 'ticker'), pct, value: +tag(x, 'valUSD') || 0,
+      key: /^(?!0{9})[0-9A-Z]{9}$/i.test(cusip || '') ? cusip.toUpperCase() : /^[A-Z]{2}[0-9A-Z]{10}$/i.test(isin || '') ? isin.toUpperCase().slice(2, 11) : null,
       kind: kindOf(tag(x, 'assetCat'), tag(x, 'issuerCat')), country: tag(x, 'invCountry') });
   }
   if (!rows.length) throw Object.assign(new Error('No holdings in this report'), { status: 502 });
@@ -47,6 +49,9 @@ export function parseNport(xml, top = 15) {
     top: sorted.slice(0, top).map(r => ({ name: r.name, ticker: /^[A-Z.]{1,6}$/.test(r.ticker || '') ? r.ticker : null, pct: r2(r.pct), kind: r.kind })),
     top10Pct: r2(longs.slice(0, 10).reduce((a, r) => a + r.pct, 0)),
     kinds: split(r => r.kind), countries: split(r => (r.country === 'US' ? 'United States' : r.country ? 'Other countries' : 'Not stated')),
+    // Every long holding, for the overlap between two funds: [id, share %, name, ticker]. The id is the
+    // CUSIP (or the CUSIP inside the ISIN), else the ticker, else the name, so the same company matches.
+    weights: longs.map(r => [r.key || (/^[A-Z.]{1,6}$/.test(r.ticker || '') ? 'T:' + r.ticker : 'N:' + r.name.toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim()), r2(r.pct, 4), r.name, /^[A-Z.]{1,6}$/.test(r.ticker || '') ? r.ticker : null]),
   };
 }
 
@@ -73,7 +78,7 @@ const seriesMap = () => dbCached('sec:mf-tickers', 7 * 864e5, async () => {
 export async function fundHoldings(symbol) {
   symbol = String(symbol || '').toUpperCase();
   if (!FUNDS[symbol]) throw Object.assign(new Error('Holdings are shown only for the funds on this page.'), { status: 404 });
-  return dbCached('sec:nport:' + symbol, 7 * 864e5, async () => {
+  return dbCached('sec:nport2:' + symbol, 7 * 864e5, async () => {
     const series = (await seriesMap())[symbol];
     if (!series || !/^S\d{9}$/.test(series)) throw Object.assign(new Error('The SEC has no fund series for this ticker.'), { status: 404 });
     const atom = await fetchSec(`/cgi-bin/browse-edgar?action=getcompany&CIK=${series}&type=NPORT-P&dateb=&owner=include&count=10&output=atom`, 'text');
@@ -84,12 +89,38 @@ export async function fundHoldings(symbol) {
   });
 }
 
+// How much two funds hold in common: the sum over shared holdings of the smaller share (the usual
+// "weighted overlap", 0 to 100%). Pure.
+export function overlapOf(wa, wb, top = 10) {
+  const B = new Map(); for (const [k, p] of wb) B.set(k, (B.get(k) || 0) + p);
+  const A = new Map(); for (const [k, p, name, ticker] of wa) { const o = A.get(k); A.set(k, { k, name, ticker, a: (o?.a || 0) + p }); }
+  const shared = [];
+  for (const x of A.values()) if (B.has(x.k)) shared.push({ name: x.name, ticker: x.ticker, a: r2(x.a), b: r2(B.get(x.k)), both: Math.min(x.a, B.get(x.k)) });
+  shared.sort((x, y) => y.both - x.both);
+  return { pct: r2(Math.min(100, shared.reduce((t, x) => t + x.both, 0)), 1), shared: shared.length, aCount: A.size, bCount: B.size,
+    top: shared.slice(0, top).map(x => ({ name: x.name, ticker: x.ticker, a: x.a, b: x.b, both: r2(x.both) })) };
+}
+
+export async function fundOverlap(a, b) {
+  a = String(a || '').toUpperCase(); b = String(b || '').toUpperCase();
+  if (!a || !b || a === b) throw Object.assign(new Error('Pick two different funds.'), { status: 400 });
+  const [da, db] = await Promise.all([fundHoldings(a), fundHoldings(b)]);
+  if (!da.weights || !db.weights) throw Object.assign(new Error('Holdings for these funds are still loading. Try again in a minute.'), { status: 503 });
+  const same = !!da.seriesId && da.seriesId === db.seriesId;
+  return { a, b, same, reportDates: [da.reportDate, db.reportDate], ...overlapOf(da.weights, db.weights) };
+}
+
 export const fundHoldingsRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
+  r.get('/overlap', async (req, res) => {
+    if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
+    try { res.json(await fundOverlap(req.query.a, req.query.b)); }
+    catch (e) { res.status(e.status || 502).json({ error: e.status ? e.message : 'Could not load the holdings from the SEC right now.' }); }
+  });
   r.get('/:symbol', async (req, res) => {
     if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
-    try { res.json(await fundHoldings(req.params.symbol)); }
+    try { const { weights, ...d } = await fundHoldings(req.params.symbol); res.json(d); }
     catch (e) { res.status(e.status || 502).json({ error: e.status ? e.message : 'Could not load the holdings from the SEC right now.' }); }
   });
   return r;

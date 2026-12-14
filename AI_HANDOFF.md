@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | Claude | active | main | 2026-12-14 13:43 UTC | check /api/fundholdings/VTI on production once deployed; then fund overlap on #/lowcost (how much two picked funds hold in common, from their N-PORT holdings), the last INVEST-01 item before closing the row. |
 | DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-14 07:58 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | INVEST-01 | active | 2026-12-14 13:43 | (this push) | Fund overlap on #/lowcost from N-PORT holdings | — |
+| Claude | — | idle | 2026-12-14 18:50 | (this push) | INVEST-01 done (fund overlap) | — |
 | Codex | DEVICE-01 | ready | 2026-12-14 07:58 | dd7e9ab | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,12 +53,13 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | active | 8 | Grok | Claude | 2026-12-13 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10). |
 | DEVICE-01 | ready | 9 | Grok | — | 2026-12-14 07:58 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
+| LEV-05 | ready | P2 | Claude | — | — | Leveraged ETF list (public/levall.js, GET /api/levorb/all): volume against the same time of day over the last 10 sessions (not yesterday's whole day), and an optional alert when a fund trades 3× its usual volume by then, through the existing alerts. Keeps the risk note. Done when tested with fixture bars and shown on #/scanner and #/levorb. |
+| INVEST-02 | ready | P2 | Claude | — | — | Fund overlap with what you hold: on #/lowcost, pick an account and see how much each fund overlaps the stocks you already own (from N-PORT weights and the account's positions), so a member sees what a fund would add. Information only, no advice. Done when tested with a fixture account and the stand-in SEC. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -79,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| INVEST-01 | done | 8 | Grok | Claude | 2026-12-13 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10). |
 | SEC-09 | done | 2 | Claude | Claude | 2026-12-14 | The owner's request: a backup Oracle server. Done: a warm standby with a copy every 30 minutes, switch and failover (oracle-standby.yml), visitors turned away and no jobs on the copy, self-fencing. The backup VM runs (1 CPU / 6 GB, Ubuntu 24.04), first copy and status checked. Owner leftovers in OWN-12. |
 | LEV-03 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. Done: a daily-allocation mode (off by default) and compounded statistics in the backtest and the journal. |
 | LEV-02 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF breakout better for live, a Buy button in its scanner, a better live design. Done: Scanner tab with live entry checks and Buy (re-checked on the server, managed by the runner), live size and cap, live bar with kill switch, the Live tab as steps with both records. |
@@ -222,6 +223,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 18:50 UTC · Claude · INVEST-01 · done (fund overlap)
+- **Last SHA:** (this push)
+- **Changed:** Compare on #/lowcost now shows how much each pair of picked funds overlaps (the smaller share of every shared holding, matched by CUSIP, from N-PORT), with the largest shared holdings; share classes of one fund say so. GET /api/fundholdings/overlap; the N-PORT cache key moved to sec:nport2 (it now keeps every holding's weight; the holdings route leaves them out).
+- **Checks:** npm test and the clean check pass; Chromium at 1280 and 390 px with a stubbed overlap: no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** the MB-06 review, then the first ready row in the queue.
 
 ### 2026-12-14 18:30 UTC · Claude · LEV-04 · done (the leveraged list on #/scanner too)
 - **Last SHA:** (this push)

@@ -30,3 +30,6 @@ Rules: AGENTS.md. Work continues on main (the branch ai/task-invest-01 holds onl
 ### 2026-12-14 13:43 UTC · Claude
 - M-10: what a fund holds, from its latest public SEC N-PORT report (src/market/fundholdings.js, GET /api/fundholdings/:symbol, the Holdings panel on #/lowcost). Only funds in the fund table.
 - Next: fund overlap on #/lowcost from the N-PORT holdings, then close the row.
+
+### 2026-12-14 18:50 UTC · Claude
+- Fund overlap done: Compare on #/lowcost shows the overlap of each pair from N-PORT (GET /api/fundholdings/overlap). INVEST-01 closed; the gated items (IRA and the AI fund picker) stay behind their Admin switches.

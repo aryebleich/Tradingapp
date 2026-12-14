@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "updated": "2026-12-14 13:43",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-14 18:50",
       "lastSha": "(this push)",
-      "next": "Fund overlap on #/lowcost from N-PORT holdings",
+      "next": "INVEST-01 done (fund overlap)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "INVEST-01",
-        "state": "active",
-        "priority": 8,
-        "suggested": "Grok",
-        "claimedBy": "Claude",
-        "updated": "2026-12-13",
-        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10)."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -89,6 +79,24 @@
         "claimedBy": null,
         "updated": null,
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
+      },
+      {
+        "id": "LEV-05",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Leveraged ETF list (public/levall.js, GET /api/levorb/all): volume against the same time of day over the last 10 sessions (not yesterday's whole day), and an optional alert when a fund trades 3× its usual volume by then, through the existing alerts. Keeps the risk note. Done when tested with fixture bars and shown on #/scanner and #/levorb."
+      },
+      {
+        "id": "INVEST-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Fund overlap with what you hold: on #/lowcost, pick an account and see how much each fund overlaps the stocks you already own (from N-PORT weights and the account's positions), so a member sees what a fund would add. Information only, no advice. Done when tested with a fixture account and the stand-in SEC."
       },
       {
         "id": "MB-06",
@@ -267,6 +275,15 @@
       }
     ],
     "done": [
+      {
+        "id": "INVEST-01",
+        "state": "done",
+        "priority": 8,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10)."
+      },
       {
         "id": "SEC-09",
         "state": "done",
@@ -1330,6 +1347,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 18:50 UTC",
+      "assistant": "Claude",
+      "task": "INVEST-01",
+      "state": "done (fund overlap)",
+      "last_sha": "(this push)",
+      "changed": "Compare on #/lowcost now shows how much each pair of picked funds overlaps (the smaller share of every shared holding, matched by CUSIP, from N-PORT), with the largest shared holdings; share classes of one fund say so. GET /api/fundholdings/overlap; the N-PORT cache key moved to sec:nport2 (it now keeps every holding's weight; the holdings route leaves them out).",
+      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px with a stubbed overlap: no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "the MB-06 review, then the first ready row in the queue."
+    },
+    {
       "at": "2026-12-14 18:30 UTC",
       "assistant": "Claude",
       "task": "LEV-04",
@@ -1427,17 +1455,6 @@
       "checks": "npm test, clean check; test/levorb.test.js (engine) and test/levorb-server.test.js (whole days through a simulated broker: restart, partial fill, kill, FOMC, half-day, backtest); Chromium at 390 and 1280 px with stubbed day and backtest.",
       "blockers": "none. The backtest needs Alpaca market data in production; the VIX file comes from cdn.cboe.com (half size when it can't be read).",
       "next_action": "Codex reviews LEV-01 (src/trading/levorb.js reconcile and flatten paths first); then INVEST-01 rank 5."
-    },
-    {
-      "at": "2026-12-13",
-      "assistant": "Claude",
-      "task": "MB-11",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the momentum breakout Scanner: a Buy button on every buy signal (paper or a connected account; the server re-checks the signal and sizes it; real money behind the L-LIVE1 gate, the password and the day's credits), and a three-step path from scan to the paper run or Live. Hand-bought trades get their stops and exits from the daily run.",
-      "checks": "npm test, clean check; Chromium at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix); Codex reviews MB-09 to MB-11 under MB-06."
     }
   ]
 }
