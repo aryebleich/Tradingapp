@@ -18,7 +18,7 @@ on:
         description: 'inspect = report only; recreate = a new backup instance (Ubuntu 24.04, 1 CPU / 6 GB, the main key), then the old one removed'
         default: inspect
         type: choice
-        options: [inspect, recreate]
+        options: [inspect, recreate, remove-old]
       confirm:
         description: 'For recreate: type RECREATE (the backup instance is replaced; it holds only a copy)'
         required: false
@@ -133,9 +133,26 @@ jobs:
             sleep 15
           done
           [ -n "$ok" ] || { echo "::error::The new instance ($IP) does not accept the main key yet; the old one is kept. Run recreate again later."; exit 1; }
-          oci compute instance terminate --instance-id "$B_ID" --preserve-boot-volume false --force --wait-for-state TERMINATED --max-wait-seconds 1200 >/dev/null
+          oci compute instance terminate --instance-id "$B_ID" --preserve-boot-volume false --force --wait-for-state SUCCEEDED --max-wait-seconds 1200 >/dev/null
           echo "Removed the old instance ($HOST)"
           echo "::warning::The backup server is now at $IP. Update the variable ORACLE_STANDBY_HOST to $IP; until then the workflows find it through Oracle's API."
+      - name: Remove the old backup instance (only when a newer one with the same name runs and accepts the main key)
+        if: inputs.action == 'remove-old'
+        run: |
+          set -e
+          [ "${{ inputs.confirm }}" = RECREATE ] || { echo "::error::Type RECREATE in confirm."; exit 1; }
+          [ -n "$M_ID" ] && [ "$B_ID" = "$M_ID" ] && { echo "::error::The backup and main instance are the same. Nothing done."; exit 1; }
+          NAME=$(oci compute instance get --instance-id "$B_ID" --query 'data."display-name"' --raw-output)
+          newer=""
+          for I in $(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --display-name "$NAME" --all --query 'data[].id' --raw-output | tr -d '[]",'); do
+            [ "$I" = "$B_ID" ] && continue
+            IP=$(oci compute instance list-vnics --instance-id "$I" --query 'data[0]."public-ip"' --raw-output)
+            if ssh -i ~/.ssh/main -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=12 ubuntu@"$IP" true 2>/dev/null; then newer=$IP; break; fi
+          done
+          [ -n "$newer" ] || { echo "::error::No newer $NAME accepts the main key; the old one is kept."; exit 1; }
+          oci compute instance terminate --instance-id "$B_ID" --preserve-boot-volume false --force --wait-for-state SUCCEEDED --max-wait-seconds 1200 >/dev/null
+          echo "Removed the old instance ($HOST); the backup is $newer"
+          echo "::warning::Update the variable ORACLE_STANDBY_HOST to $newer."
       - name: Clean up
         if: always()
         run: rm -rf ~/.oci ~/.ssh/main
