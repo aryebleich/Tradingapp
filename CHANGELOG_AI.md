@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · INVEST-02 a fund against what you already own
+
+- src/market/fundholdings.js: overlapWithPositions() (pure: the share of the fund in companies the account owns, and the overlap with the account's mix by value, matched by ticker), fundVsAccount(), GET /api/fundholdings/vsaccount/:symbol?account= (signed in, the member's own accounts through accountSummary, the account name checked, rate limited).
+- public/pages/invest.js: the Holdings panel's "Against what you already own" with an account picker and the shared companies.
+- Owner: "Skip Yiddish for now on": new text is English only.
+- Checks: npm test, clean check; Chromium at 1280 and 390 px with stubbed answers.
+
 ## 2026-12-14 · Claude · WEB-01 the public website, part 1
 
 - Owner request: "make the website for the best trading app in the world" (and "skip passkeys for now": DEVICE-01 paused).

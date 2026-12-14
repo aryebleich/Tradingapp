@@ -10,6 +10,7 @@ import { requireUser, rateLimit } from '../core/auth.js';
 import { dbCached } from '../core/memo.js';
 import { secWww } from './institutions.js';
 import { FUNDS } from '../wealth/invest.js';
+import { accountSummary } from '../trading/brokers.js';
 
 const UA = () => ({ 'User-Agent': `Brightolio ${process.env.SEC_CONTACT || process.env.ADMIN_EMAIL || 'support@quantpocket.app'}`, Accept: 'application/json, application/atom+xml, text/xml, */*' });
 async function fetchSec(path, type, timeout = 20000) {
@@ -110,12 +111,44 @@ export async function fundOverlap(a, b) {
   return { a, b, same, reportDates: [da.reportDate, db.reportDate], ...overlapOf(da.weights, db.weights) };
 }
 
+// How much a fund overlaps what an account already holds (INVEST-02). Pure: positions are
+// [{ symbol, value }]; a stock is matched to the fund's holding by its ticker. "covered" is the share of
+// the fund in companies the account already owns; "overlap" adds the smaller of the two shares.
+export function overlapWithPositions(weights, positions, top = 10) {
+  const total = positions.reduce((t, p) => t + Math.max(0, +p.value || 0), 0);
+  const mine = new Map();
+  for (const p of positions) { const v = Math.max(0, +p.value || 0), s = String(p.symbol || '').toUpperCase(); if (v > 0 && s) mine.set(s, (mine.get(s) || 0) + v); }
+  const fund = new Map();
+  for (const [, pct, name, ticker] of weights) if (ticker) { const o = fund.get(ticker); fund.set(ticker, { name: o?.name || name, pct: (o?.pct || 0) + pct }); }
+  const shared = [];
+  for (const [t, v] of mine) if (fund.has(t)) { const f = fund.get(t), you = total ? (v / total) * 100 : 0; shared.push({ ticker: t, name: f.name, you: r2(you), fund: r2(f.pct), both: Math.min(you, f.pct) }); }
+  shared.sort((a, b) => b.both - a.both);
+  return { total: r2(total), held: mine.size, shared: shared.length,
+    covered: r2(Math.min(100, shared.reduce((t, x) => t + x.fund, 0)), 1), overlap: r2(Math.min(100, shared.reduce((t, x) => t + x.both, 0)), 1),
+    top: shared.slice(0, top).map(({ both, ...x }) => x) };
+}
+
+export async function fundVsAccount(userId, symbol, account) {
+  const d = await fundHoldings(symbol);
+  if (!d.weights) throw Object.assign(new Error('Holdings for this fund are still loading. Try again in a minute.'), { status: 503 });
+  const sum = await accountSummary(userId, account).catch(() => null);
+  if (!sum) throw Object.assign(new Error('Could not read that account.'), { status: 404 });
+  return { symbol: d.symbol, account, reportDate: d.reportDate, ...overlapWithPositions(d.weights, sum.positions || []) };
+}
+
 export const fundHoldingsRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
   r.get('/overlap', async (req, res) => {
     if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
     try { res.json(await fundOverlap(req.query.a, req.query.b)); }
+    catch (e) { res.status(e.status || 502).json({ error: e.status ? e.message : 'Could not load the holdings from the SEC right now.' }); }
+  });
+  r.get('/vsaccount/:symbol', async (req, res) => {
+    if (!rateLimit('fundholdings:' + req.user.id, 20, 60e3)) return res.status(429).json({ error: 'Too many requests. Wait a minute and try again.' });
+    const account = typeof req.query.account === 'string' ? req.query.account.slice(0, 64) : '';
+    if (!/^[\w:.-]+$/.test(account)) return res.status(400).json({ error: 'Pick an account.' });
+    try { res.json(await fundVsAccount(req.user.id, req.params.symbol, account)); }
     catch (e) { res.status(e.status || 502).json({ error: e.status ? e.message : 'Could not load the holdings from the SEC right now.' }); }
   });
   r.get('/:symbol', async (req, res) => {

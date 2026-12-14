@@ -82,13 +82,31 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "INVEST-02",
+        "id": "XRAY-01",
         "state": "ready",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": null,
         "updated": null,
-        "task": "Fund overlap with what you hold: on #/lowcost, pick an account and see how much each fund overlaps the stocks you already own (from N-PORT weights and the account's positions), so a member sees what a fund would add. Information only, no advice. Done when tested with a fixture account and the stand-in SEC."
+        "task": "Portfolio X-ray: look through every fund an account holds (from N-PORT weights) into the companies underneath, and add the stocks held directly, so a member sees their real exposure by company, sector and country, and where they double up. Information only. Done when tested with a fixture account holding two funds and a stock, and shown on #/lowcost or Portfolio."
+      },
+      {
+        "id": "LEV-06",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Unusual-volume alerts for leveraged ETFs: a member picks funds (or \"any\") and a level (2×, 3× usual volume, from LEV-05's pace) and gets an in-app alert through the existing alerts, at most once a day per fund, with the risk note. Done when tested with fixture snapshots and the alert appears once."
+      },
+      {
+        "id": "WEB-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
       },
       {
         "id": "MB-06",
@@ -267,6 +285,15 @@
       }
     ],
     "done": [
+      {
+        "id": "INVEST-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 20:10",
+        "task": "Fund overlap with what an account holds: Holdings on #/lowcost → \"Against what you already own\" (share of the fund already owned, overlap with the mix, the shared companies)."
+      },
       {
         "id": "LEV-05",
         "state": "done",
@@ -1348,6 +1375,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 20:10 UTC",
+      "assistant": "Claude",
+      "task": "INVEST-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "Holdings on #/lowcost has \"Against what you already own\": pick an account, see how much of the fund is in companies it already owns, the overlap with its mix and the shared companies (GET /api/fundholdings/vsaccount/:symbol, signed in, the member's own accounts, 20 a minute). From now on new text is English only (owner: skip Yiddish).",
+      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "WEB-01 part 2 (a sharper hero), then alerts when a leveraged ETF trades at unusual volume."
+    },
+    {
       "at": "2026-12-14 19:40 UTC",
       "assistant": "Claude",
       "task": "WEB-01",
@@ -1446,17 +1484,6 @@
       "checks": "npm test 1023 pass, clean check, shellcheck on the scripts; a local server with REPLICA=1 answers /healthz and turns /app and the API away with 503.",
       "blockers": "OWN-12 (the second VM and its IP).",
       "next_action": "once ORACLE_STANDBY_HOST is set: run Oracle server setup (server: backup, full), then Oracle backup server → sync and status, and check Admin → Hosting lists oracle-2."
-    },
-    {
-      "at": "2026-12-14",
-      "assistant": "Claude",
-      "task": "LEV-03",
-      "state": "done",
-      "last_sha": "(this push); INVEST-01 rank 5 in 4c79e7b.",
-      "changed": "public/levorb-core.js (allocMode 'daily', allocShares, dailyStop, dailyPick, compound), src/trading/levorb.js (daily scanner, live scale of the allocation, compoundFor, start_equity in the journal), src/core/db.js (migration), #/levorb settings, warning, backtest and journal compounding cards. INVEST-01 rank 5: value averaging and DCA into a model mix in AI bots (src/ai/aibots.js, public/model-mixes.js, #/aibots).",
-      "checks": "npm test, clean check; levorb tests 22/22, aitrade tests 8/8; Chromium at 390 and 1280 px (settings warning and save, overview rule, backtest and journal compounding, daily scanner; no errors, no sideways scroll).",
-      "blockers": "none.",
-      "next_action": "Codex reviews LEV-01 to LEV-03 (the daily-allocation entry in tick() and scanNow first) and INVEST-01 rank 5 (stepBot's mix path)."
     }
   ]
 }

@@ -95,12 +95,32 @@ async function fundHoldingsPanel(el, symbol) {
   if (d.error) { el.innerHTML = `<div class="card"><p class="neg">${H.esc(d.error)}</p></div>`; return; }
   const bar = list => `<div class="tablewrap"><table class="slim">${list.map(x => `<tr><td>${H.esc(x.name)}</td><td class="num">${x.pct}%</td></tr>`).join('')}</table></div>`;
   const big = x => (x >= 1e12 ? '$' + (x / 1e12).toFixed(2) + ' trillion' : x >= 1e9 ? '$' + (x / 1e9).toFixed(1) + ' billion' : x >= 1e6 ? '$' + (x / 1e6).toFixed(0) + ' million' : H.money(x));
+  const accts = await H.accounts().catch(() => []);
+  if (!el.isConnected) return;
   el.innerHTML = `<div class="card"><h3><span data-no-tr>${H.esc(symbol)}</span>: what it holds</h3>
     <p class="mu">${H.esc(d.fund || '')}${d.netAssets ? ` · net assets ${big(d.netAssets)}` : ''} · ${d.count.toLocaleString()} holdings · report dated ${H.esc(d.reportDate || 'unknown')}</p>
     <p>The 10 largest holdings are <b>${d.top10Pct}%</b> of the fund.${d.top10Pct > 50 ? ' That is concentrated: a few names move the whole fund.' : ''}</p>
     <div class="grid2"><div><h4>Largest holdings</h4><div class="tablewrap"><table class="slim">${d.top.map(h => `<tr><td>${h.ticker ? `<a href="#/analyze?symbol=${encodeURIComponent(h.ticker)}" data-no-tr>${H.esc(h.ticker)}</a> ` : ''}<span data-no-tr>${H.esc(h.name)}</span>${h.kind !== 'Stocks' ? ` <small class="mu">${H.esc(h.kind)}</small>` : ''}</td><td class="num">${h.pct}%</td></tr>`).join('')}</table></div></div>
     <div><h4>By kind</h4>${bar(d.kinds)}<h4>By country</h4>${bar(d.countries)}</div></div>
+    <div class="fh-mine"><h4>Against what you already own</h4><form class="row fhAcct" style="gap:8px;align-items:flex-end"><label>Account<select name="account">${H.accountOptions(accts, H.state.account || 'paper')}</select></label><button type="submit" class="small">Compare</button></form><div class="fhMineOut" aria-live="polite"></div></div>
     <p class="mu small-print">From the fund's public Form N-PORT report to the SEC${d.source?.url ? ` (<a href="${H.esc(H.safeUrl(d.source.url))}" target="_blank" rel="noopener">the filing</a>)` : ''}. The SEC publishes these about 60 days after each quarter ends, so the holdings are a few months old. Shares can add to more or less than 100% because of cash, borrowing and derivatives.</p></div>`;
+  fundVsMine(el, symbol);
+}
+
+function fundVsMine(el, symbol) {
+  const f = H.$('.fhAcct', el), out = H.$('.fhMineOut', el);
+  if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault(); out.innerHTML = '<p class="mu">Comparing…</p>';
+    const d = await H.api(`/fundholdings/vsaccount/${encodeURIComponent(symbol)}?account=${encodeURIComponent(f.account.value)}`).catch(x => ({ error: x.message }));
+    if (!out.isConnected) return;
+    if (d.error) { out.innerHTML = `<p class="neg">${H.esc(d.error)}</p>`; return; }
+    if (!d.held) { out.innerHTML = '<p class="mu">This account holds nothing yet, so the whole fund would be new to you.</p>'; return; }
+    out.innerHTML = `<p><b>${d.covered}%</b> of <span data-no-tr>${H.esc(symbol)}</span> is in companies this account already owns (${d.shared} of your ${d.held} holdings). Overlap with your mix: <b>${d.overlap}%</b>.
+      ${d.covered >= 50 ? 'Most of the fund is already in your account; it would add little that is new.' : d.covered >= 15 ? 'Part of the fund is already in your account.' : 'Most of the fund would be new to your account.'}</p>
+      ${d.top.length ? `<div class="tablewrap"><table class="slim"><thead><tr><th>Company</th><th class="num">Your account</th><th class="num" data-no-tr>${H.esc(symbol)}</th></tr></thead><tbody>${d.top.map(h => `<tr><td><a href="#/analyze?symbol=${encodeURIComponent(h.ticker)}" data-no-tr>${H.esc(h.ticker)}</a> <span class="mu" data-no-tr>${H.esc(h.name)}</span></td><td class="num">${h.you}%</td><td class="num">${h.fund}%</td></tr>`).join('')}</tbody></table></div>` : ''}
+      <p class="mu small-print">Matched by ticker against the fund's latest N-PORT report (${H.esc(d.reportDate || 'date unknown')}). Funds you hold count as their own ticker, not by what is inside them. Information, not advice.</p>`;
+  };
 }
 
 // How much the compared funds hold in common, pair by pair (GET /api/fundholdings/overlap).

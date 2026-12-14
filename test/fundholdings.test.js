@@ -54,3 +54,17 @@ test('overlap: the smaller share of each common holding, matched by id; share cl
   assert.equal((await c('/fundholdings/overlap?a=VTI&b=VTI')).status, 400);
   assert.equal((await c('/fundholdings/VTI')).body.weights, undefined, 'the holdings route stays small');
 });
+
+test('fund against an account: covered share, overlap with the mix, signed in and own accounts only', async () => {
+  const w = [['C1', 6, 'Apple', 'AAPL'], ['C2', 5, 'Microsoft', 'MSFT'], ['C3', 2, 'Coca-Cola', 'KO'], ['C4', 1, 'No ticker', null]];
+  const o = F.overlapWithPositions(w, [{ symbol: 'AAPL', value: 5000 }, { symbol: 'TSLA', value: 5000 }, { symbol: 'CASH', value: 0 }]);
+  assert.equal(o.held, 2); assert.equal(o.shared, 1); assert.equal(o.covered, 6); assert.equal(o.overlap, 6);
+  assert.deepEqual(o.top[0], { ticker: 'AAPL', name: 'Apple', you: 50, fund: 6 });
+  assert.equal(F.overlapWithPositions(w, []).held, 0);
+  assert.equal((await srv.client()('/fundholdings/vsaccount/VTI?account=paper')).status, 401);
+  const c = srv.client(); await c.signup('fundvsacct@example.com');
+  const r = await c('/fundholdings/vsaccount/VTI?account=paper');
+  assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.held, 0); assert.equal(r.body.symbol, 'VTI');
+  assert.equal((await c('/fundholdings/vsaccount/VTI?account=')).status, 400);
+  assert.equal((await c('/fundholdings/vsaccount/AAPL?account=paper')).status, 404, 'only funds on the page');
+});
