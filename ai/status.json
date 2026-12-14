@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "DEVICE-01",
+      "task": "WEB-01",
       "state": "active",
-      "updated": "2026-12-14 18:45",
+      "updated": "2026-12-14 19:40",
       "lastSha": "(this push)",
-      "next": "Trading terminal research note and paper prototype (taken over from Codex)",
+      "next": "The public website: platform tour, proof band, promise (owner request)",
       "reset": null
     },
     {
@@ -1348,6 +1348,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 19:40 UTC",
+      "assistant": "Claude",
+      "task": "WEB-01",
+      "state": "active (owner: \"make the website for the best trading app in the world\")",
+      "last_sha": "(this push)",
+      "changed": "the homepage (scripts/home.py → public/index.html and yi.html) gains a platform tour (#platform: 8 tiles for scanners, order desk, options and futures, AI assistant, Reality Check, fund research, guardrails, brokers, each opening its page, two with small illustrations marked as examples), a band of true numbers, and \"Built to be trusted, not to make you trade more\" (#pledge: no promised returns, paper first, no pressure tricks, prices in plain sight, your data). \"Platform\" in the top menu. All in Yiddish too. Every old sentence stays (the golden test).",
+      "device_paused": "the owner said to skip passkeys for now. The research note is on main (docs/research/device-01.md); the #/terminal prototype waits.",
+      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px (English and Yiddish): no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "WEB-01 part 2: a sharper hero (a product screenshot of the scanner and the order desk) and a \"compare plans\" refresh; then INVEST-02."
+    },
+    {
       "at": "2026-12-14 19:05 UTC",
       "assistant": "Claude",
       "task": "LEV-05",
@@ -1445,17 +1457,6 @@
       "checks": "npm test, clean check; levorb tests 22/22, aitrade tests 8/8; Chromium at 390 and 1280 px (settings warning and save, overview rule, backtest and journal compounding, daily scanner; no errors, no sideways scroll).",
       "blockers": "none.",
       "next_action": "Codex reviews LEV-01 to LEV-03 (the daily-allocation entry in tick() and scanNow first) and INVEST-01 rank 5 (stepBot's mix path)."
-    },
-    {
-      "at": "2026-12-14",
-      "assistant": "Claude",
-      "task": "LEV-02",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "#/levorb Scanner tab (timeline, candidate cards with entry checks and a sized plan, Buy on paper or Alpaca), POST /api/levorb/buy and GET /api/levorb/scan and /live in src/trading/levorb.js (scanNow, buyNow, liveStatus), live size 10-100% and a position cap, the live bar and the Live tab as steps; credits now charged by account.",
-      "checks": "npm test, clean check; test/levorb-server.test.js 9 tests; Chromium at 390 and 1280 px (real server refuses a stubbed Buy with no data; stubbed scan and live-on views).",
-      "blockers": "none.",
-      "next_action": "Codex reviews LEV-01 and LEV-02 (buyNow and reconcile first); then INVEST-01 rank 5."
     }
   ]
 }

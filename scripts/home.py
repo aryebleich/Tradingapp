@@ -19,7 +19,7 @@ def T(s):
 def layout(title, desc, body, lang='en', home='index.html', banner=''):
     LANG['cur'] = lang
     rtl = lang == 'yi'
-    nav = ''.join(f'<a href="{home}#{a}">{T(t)}</a>' for a, t in [('how', 'How it works'), ('strategies', 'Strategies'), ('sp500', 'S&amp;P 500'), ('trust', 'Security'), ('pricing', 'Pricing'), ('faq', 'FAQ')])
+    nav = ''.join(f'<a href="{home}#{a}">{T(t)}</a>' for a, t in [('platform', 'Platform'), ('how', 'How it works'), ('strategies', 'Strategies'), ('sp500', 'S&amp;P 500'), ('trust', 'Security'), ('pricing', 'Pricing'), ('faq', 'FAQ')])
     return f'''<!doctype html>
 <html lang="{lang}" dir="{'rtl' if rtl else 'ltr'}" class="lv2">
 <head>
@@ -264,6 +264,35 @@ FAQ_ACCOUNT = [
  ('Can I cancel any time?', 'Yes. Cancel from <b>Manage billing</b> in the app; you keep access until the end of the period you paid for. You can also export or delete all your data from Settings.'),
 ]
 
+# The platform tour on the homepage (owner, 2026-12-14: "the website for the best trading app in the world").
+# Only what the app does today; each tile opens that page. (icon, kicker, title, text, app route)
+PLATFORM = [
+ ('radar', 'Scanners', 'Scan the whole market in seconds', 'Growth and value, dividends, new leaders, pre-market movers and the most-traded funds by volume. Each result says why it matched.', '#/scanner'),
+ ('chart', 'Order desk', 'See the cost before you click', 'Bid and ask, the price source and its speed, the expected slippage and fees. Then market, limit, stop, bracket and trailing orders.', '#/trade'),
+ ('layers', 'Options and futures', 'Options, spreads and futures', 'Option chains with the Greeks, multi-leg orders and option income bots, and futures on the paper account.', '#/options'),
+ ('msg', 'AI assistant', 'An assistant that knows your account', 'Ask in plain words about your positions, a price or a company filing. It explains; every order still needs your approval.', '#/ai'),
+ ('pulse', 'Reality Check', 'Live results against the backtest, every day', 'A strategy that drifts from its backtest is flagged and cut back automatically, before it costs you more.', '#/strategies'),
+ ('globe', 'Fund research', 'See inside every fund', 'What a fund holds, from its filings with the SEC, and how much two funds overlap before you buy both.', '#/lowcost'),
+ ('shield', 'Guardrails', 'Risk rules on every order', 'Limits per ticker, a daily loss stop, a kill switch and a one-tap account lock, checked before anything goes out.', '#/risk'),
+ ('plug', 'Your broker', 'Your money stays at your broker', 'Alpaca, Schwab, tastytrade, Tradier and TradeStation. Brightolio sends the orders; it never holds your cash.', '#/brokers'),
+]
+PROOF = [('5', 'brokers to connect'), ('7', 'ready-made strategies'), ('$100,000', 'paper account to practise'), ('2', 'languages: English and Yiddish'), ('$0', 'to start, no card')]
+PLEDGE = [
+ ('eye', 'No promised returns', 'Every backtest and projection is marked as hypothetical, with its limits next to it.'),
+ ('layers', 'Paper first', 'Every account starts on paper. Real money only when you connect your own broker and choose to.'),
+ ('bolt', 'No pressure tricks', 'No countdowns, no fake scarcity and no streaks that push you to trade more.'),
+ ('list', 'Prices in plain sight', 'One price that stays the same when it renews, and you cancel in the app, without a call.'),
+ ('lock', 'Your data stays yours', 'We do not sell personal information. Download or delete everything from Settings at any time.'),
+]
+
+def bento_art(n):
+    if n == 0:
+        rows = [('NVDA', 'New leader', 92), ('KO', 'Dividend', 71), ('AAPL', 'Value', 58)]
+        return '<span class="art scanart" aria-hidden="true">' + ''.join(f'<i><em dir="ltr">{s}</em><small>{T(w)}</small><u style="--w:{p}%"></u></i>' for s, w, p in rows) + f'<small class="ex">{T("Example values")}</small></span>'
+    if n == 1:
+        return f'<span class="art deskart" aria-hidden="true" dir="ltr"><i><small>{T("Bid")}</small><em class="pos">189.42</em></i><i><small>{T("Ask")}</small><em class="neg">189.44</em></i><i><small>{T("Spread")}</small><em>0.02</em></i><small class="ex">{T("Example values")}</small></span>'
+    return ''
+
 def checks(items):
     return '<ul class="checks">' + ''.join(f'<li>{T(x)}</li>' for x in items) + '</ul>'
 def tab(key, label, first):
@@ -326,6 +355,14 @@ def index(lang='en'):
     <div class="tw tw-trade"><span class="kicker">{T('For trading')}</span><h3>{T('A professional trading desk')}</h3><ul>{''.join(f'<li>{T(x)}</li>' for x in ['Live order desk: price source and speed, bid and ask, costs and slippage before you send', 'Market, limit, stop and stop-limit orders, explained with a picture', 'Charts with bull and bear market signals and company size', 'Scanners for growth and value stocks, and statistical arbitrage across the market', 'Bots, alerts and rules that trade while you work', 'Practise with $100,000 in paper money, futures included'])}</ul><a class="btn" data-app="#/register" href="app">{T('Start trading free')} &rarr;</a></div>
     <div class="tw tw-invest"><span class="kicker">{T('For investing')}</span><h3>{T('Wealth that builds itself')}</h3><ul>{''.join(f'<li>{T(x)}</li>' for x in ['An S&amp;P 500 plan that invests every month on its own', 'Index funds and ETFs compared by what they cost you each year', 'Bonds, Treasury bills and savings, with today\'s rates where you live', 'One mix for all your accounts, rebalanced with one tap', 'Your whole net worth: banks, crypto and private investments', 'Tax-saving autopilot and a plain-English weekly money brief'])}</ul><a class="btn" data-app="#/register" href="app">{T('Start investing free')} &rarr;</a></div>
   </div>
+</div></section>
+
+<section class="platform" id="platform"><div class="wrap">
+  <span class="kicker">{T('The platform')}</span>
+  <h2 class="sec">{T('Everything a professional desk has. Explained in plain words.')}</h2>
+  <p class="sub">{T('Research, trade, automate and invest from one account. Every tool opens with a short guide, and every number says where it comes from.')}</p>
+  <div class="bento">{''.join(f'<a class="bt{" big" if n < 2 else " wide" if n > 5 else ""}" data-app="{r}" href="app"><span class="ic">{ic(i, 20)}</span><span class="bk">{T(k)}</span><b>{T(t)}</b><span class="bd">{T(d)}</span>{bento_art(n)}<span class="go">{T("Open")} &rarr;</span></a>' for n, (i, k, t, d, r) in enumerate(PLATFORM))}</div>
+  <ul class="proof">{''.join(f'<li><b dir="ltr">{v}</b><span>{T(l)}</span></li>' for v, l in PROOF)}</ul>
 </div></section>
 
 <section id="start"><div class="wrap">
@@ -473,6 +510,12 @@ def index(lang='en'):
       <div class="stats" id="demoStats"></div>
     </div>
   </div>
+</div></section>
+
+<section class="pledge" id="pledge"><div class="wrap">
+  <h2 class="sec center">{T('Built to be trusted, not to make you trade more.')}</h2>
+  <p class="sub center">{T('Our promise to every member, on every plan.')}</p>
+  <div class="pl-grid">{''.join(f'<div class="pl"><span class="ic">{ic(i, 18)}</span><b>{T(t)}</b><p>{T(d)}</p></div>' for i, t, d in PLEDGE)}</div>
 </div></section>
 
 <section class="alt" id="pricing"><div class="wrap">

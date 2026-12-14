@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | DEVICE-01 | active | 2026-12-14 18:45 | (this push) | Trading terminal research note and paper prototype (taken over from Codex) | — |
+| Claude | WEB-01 | active | 2026-12-14 19:40 | (this push) | The public website: platform tour, proof band, promise (owner request) | — |
 | Codex | DEVICE-01 | ready | 2026-12-14 07:58 | dd7e9ab | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -223,6 +223,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 19:40 UTC · Claude · WEB-01 · active (owner: "make the website for the best trading app in the world")
+- **Last SHA:** (this push)
+- **Changed:** the homepage (scripts/home.py → public/index.html and yi.html) gains a platform tour (#platform: 8 tiles for scanners, order desk, options and futures, AI assistant, Reality Check, fund research, guardrails, brokers, each opening its page, two with small illustrations marked as examples), a band of true numbers, and "Built to be trusted, not to make you trade more" (#pledge: no promised returns, paper first, no pressure tricks, prices in plain sight, your data). "Platform" in the top menu. All in Yiddish too. Every old sentence stays (the golden test).
+- **DEVICE-01 paused:** the owner said to skip passkeys for now. The research note is on main (docs/research/device-01.md); the #/terminal prototype waits.
+- **Checks:** npm test and the clean check pass; Chromium at 1280 and 390 px (English and Yiddish): no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** WEB-01 part 2: a sharper hero (a product screenshot of the scanner and the order desk) and a "compare plans" refresh; then INVEST-02.
 
 ### 2026-12-14 19:05 UTC · Claude · LEV-05 · done
 - **Last SHA:** (this push)

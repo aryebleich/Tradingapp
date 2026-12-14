@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · WEB-01 the public website, part 1
+
+- Owner request: "make the website for the best trading app in the world" (and "skip passkeys for now": DEVICE-01 paused).
+- scripts/home.py: PLATFORM (8 tiles, each opening its app page; the scanner and order desk tiles show small illustrations marked "Example values"), PROOF (5 brokers, 7 strategies, $100,000 paper, 2 languages, $0 to start) and PLEDGE (no promised returns, paper first, no pressure tricks, prices in plain sight, we do not sell personal information). "Platform" added to the menu. scripts/yi_home.py: the Yiddish for every new string.
+- public/site.css: the bento grid, proof band and promise cards, with phone and tablet layouts and reduced motion.
+- Checks: npm test (the golden homepage sentences all kept), clean check; Chromium at 1280 and 390 px in English and Yiddish.
+
 ## 2026-12-14 · Claude · DEVICE-01 research (taken over from Codex)
 
 - docs/research/device-01.md: the trading terminal's hardware and compliance plan. Fingerprint approval of each order through passkeys (no biometric data leaves the device). Four ways to fund the cash from a card, with the broker's own transfers first and never Brightolio holding the money. The kiosk shell (Device Owner and Lock Task Mode, patches, attestation), background AI on the server, the device certifications, and the prototype's scope.

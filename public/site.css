@@ -629,3 +629,38 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 .honest { max-width: 820px; margin: 22px auto 0; padding: 18px 22px; border: 1px solid var(--bd); border-radius: 14px; background: var(--card); font-size: 14.5px; line-height: 1.5; }
 .honest p { margin: 0 0 8px; }
 .honest p:last-child { margin: 0; }
+
+/* The platform tour (homepage): a bento grid of what the app does, the proof band and the promise. */
+.platform .sec { max-width: 760px; }
+.bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.bt { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 22px; border-radius: 18px; background: var(--card); border: 1px solid var(--bd); color: var(--tx); text-decoration: none; box-shadow: var(--shadow-sm); transition: transform .2s, box-shadow .2s, border-color .2s; min-width: 0; }
+.bt:hover, .bt:focus-visible { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--ac) 45%, var(--bd)); }
+.bt.big, .bt.wide { grid-column: span 2; } .bt.big { background: linear-gradient(160deg, color-mix(in srgb, var(--ac) 8%, var(--card)), var(--card) 55%); }
+.bt .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--grad, var(--ac)); color: #fff; margin-bottom: 6px; }
+.bt .bk { font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ac); }
+.bt b { font-size: 18px; letter-spacing: -0.01em; line-height: 1.25; }
+.bt .bd { color: var(--mu); font-size: 14.5px; }
+.bt .go { margin-top: auto; padding-top: 10px; font-weight: 600; font-size: 14px; color: var(--ac); }
+.art { display: grid; gap: 8px; margin-top: 12px; padding: 14px; border-radius: 12px; background: var(--bg2); border: 1px solid var(--bd); }
+.scanart i { display: grid; grid-template-columns: 56px 1fr 40%; align-items: center; gap: 10px; font-style: normal; }
+.scanart em, .deskart em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scanart small { color: var(--mu); font-size: 12.5px; }
+.scanart u { display: block; height: 8px; border-radius: 99px; background: linear-gradient(90deg, var(--ac) var(--w), color-mix(in srgb, var(--ac) 12%, transparent) var(--w)); }
+.deskart { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.deskart i { display: grid; gap: 2px; font-style: normal; }
+.deskart small { color: var(--mu); font-size: 12px; }
+.deskart em { font-size: 20px; }
+.deskart em.pos { color: var(--gr-ink, var(--gr)); } .deskart em.neg { color: var(--rd-ink, var(--rd)); }
+.art .ex { grid-column: 1 / -1; color: var(--mu); font-size: 11.5px; }
+.proof { list-style: none; padding: 0; margin: 30px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.proof li { padding: 16px 18px; border-radius: 14px; border: 1px solid var(--bd); background: var(--card); display: grid; gap: 2px; }
+.proof b { font-size: 26px; letter-spacing: -0.02em; background: var(--grad, var(--ac)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.proof span { color: var(--mu); font-size: 14px; }
+.pledge .pl-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 26px; }
+.pl { padding: 20px; border-radius: 16px; border: 1px solid var(--bd); background: var(--card); }
+.pl .ic { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--ac); background: color-mix(in srgb, var(--ac) 12%, transparent); margin-bottom: 10px; }
+.pl b { display: block; margin-bottom: 4px; }
+.pl p { margin: 0; color: var(--mu); font-size: 14.5px; }
+@media (max-width: 1000px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bt.wide { grid-column: auto; } .proof { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pledge .pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { .bento { grid-template-columns: minmax(0, 1fr); } .bt.big, .bt.wide { grid-column: auto; } .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof li:last-child { grid-column: 1 / -1; } .pledge .pl-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .bt, .bt:hover { transition: none; transform: none; } }
