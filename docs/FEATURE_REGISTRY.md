@@ -159,7 +159,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AT-07 | Automated stop-loss management | done | src/trading/engine.js stopLoss, src/trading/risk.js | — | AutoTrade | Free | — | 5/2 |
 | AT-08 | Trailing stops | done | src/trading/engine.js trailingStop, src/trading/paperorders.js | — | AutoTrade | Free | — | 4/2 |
 | AT-09 | Automatic position sizing | done | src/tradetools/math.js, src/trading/pairslive.js sizing, #/tradetools | — | AutoTrade | Pro | — | 4/2 |
-| AT-10 | Portfolio rebalancing | done | src/trading/rules.js, src/trading/playbooks.js, #/rules | — | Portfolio | Pro | — | 4/2 |
+| AT-10 | Portfolio rebalancing | done | src/trading/rules.js (DRIFT-01: plans are also checked for drift once a week between their scheduled months, and the alert names what is over and under), src/trading/playbooks.js, #/rules | — | Portfolio | Pro | — | 4/2 |
 | AT-11 | Webhook-triggered strategies | done | src/trading/signals.js, #/signals | — | AutoTrade | Free | — | 4/2 |
 | AT-12 | Python strategy support | partial | src/trading/code.js (Python in the browser), src/trading/quantconnect.js, #/code, #/quantconnect | Python strategies that run on the server's paper engine on a schedule | AutoTrade | Ultimate | — | 3/4 |
 | AT-13 | Custom scripting language | done | public/script.js, src/trading/scripts.js | — | AutoTrade | Pro | — | 4/3 |

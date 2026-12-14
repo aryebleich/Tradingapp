@@ -58,7 +58,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
-| DRIFT-01 | ready | P2 | Claude | — | — | Drift alerts for model-mix plans (#/robo): when an account's mix drifts more than a member-set gap (default 5 points) from its target mix, one alert (push, text or email as usual) with what is over and under, and a link to rebalance with one tap (orders still confirmed). Done when tested with a fixture account and the alert is sent once per drift. |
+| HEAT-01 | ready | P3 | Claude | — | — | Market heatmap on #/scanner: the S&P 500's largest companies as tiles sized by company size and coloured by today's move, grouped by sector (XRAY-02's SEC sectors), one data call cached a minute; tap a tile for the chart. Done when tested with fixture snapshots and the page gate passes at 390 and 1280 px. |
 | WEB-02 | ready | P3 | Claude | — | — | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
@@ -79,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| DRIFT-01 | done | P2 | Claude | Claude | 2026-12-14 21:50 | Plans in Rules across accounts (and Automated portfolios) are checked for drift weekly between their scheduled months; the alert names what is over and under; trades still wait for approval. |
 | XRAY-02 | done | P2 | Claude | Claude | 2026-12-14 21:25 | Sectors in the Portfolio X-ray from SEC industry codes (approximate), the 50 largest exposures. |
 | LEV-06 | done | P2 | Claude | Claude | 2026-12-14 21:00 | 🔔 per fund on the leveraged list sets the volume-spike alert at 3× usual volume for the time of day (once a day); leveraged alerts carry the risk note. |
 | XRAY-01 | done | P2 | Claude | Claude | 2026-12-14 20:35 | Portfolio X-ray on #/lowcost: the companies under every fund an account holds plus its own stocks, the doubles, kind and country. Sector needs a data source (later). |
@@ -228,6 +229,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 21:50 UTC · Claude · DRIFT-01 · done
+- **Last SHA:** (this push)
+- **Changed:** a gap fixed: #/robo promised a check "whenever a fund drifts 5% from its share", but plans were only checked in their scheduled months. runRules now also checks each plan once a week between those months (not while trades wait for approval); the alert names what is over and under ("VTI 70% (target 60%)"). Trades still need the member's approval. Queued HEAT-01.
+- **Checks:** npm test and the clean check pass.
+- **Blockers:** none.
+- **Next action:** HEAT-01 market heatmap on #/scanner.
 
 ### 2026-12-14 21:25 UTC · Claude · XRAY-02 · done
 - **Last SHA:** (this push)

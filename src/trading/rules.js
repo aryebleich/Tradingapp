@@ -96,13 +96,23 @@ async function prices(userId, rule) {
 }
 export async function preview(rule) { return planRebalance(rule, await summariesFor(rule.userId, rule.accounts), await prices(rule.userId, rule)); }
 
+// What is over and under its share, in plain words, for the alert (DRIFT-01). Pure.
+export function driftNote(p, driftPct = 5) {
+  const off = p.rows.map(r => ({ ...r, d: r.currentPct - r.targetPct })).filter(r => Math.abs(r.d) >= Math.min(driftPct, 1)).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 3);
+  return off.map(r => `${r.symbol} ${r.currentPct.toFixed(0)}% (target ${r.targetPct.toFixed(0)}%)`).join(', ');
+}
+// Between its scheduled months a plan is still checked for drift once a week (DRIFT-01), as the
+// Automated portfolios page promises: "checked every quarter and whenever a fund drifts 5% from its share".
+export const driftCheckDue = (rule, t) => !rule.pending && (!rule.lastRun || t - rule.lastRun >= 7 * 864e5);
+
 // Saves the trades for approval and tells the user; they expire after 5 days.
 export async function prepare(rule, { force = false } = {}) {
   const p = await preview(rule);
   if (!p.needed && !force) { await run('UPDATE rules SET last_run = ? WHERE id = ?', now(), rule.id); return { ...p, prepared: false }; }
   if (!p.orders.length) return { ...p, prepared: false };
   await run('UPDATE rules SET pending = ?, last_run = ? WHERE id = ?', JSON.stringify({ at: now(), orders: p.orders, drift: p.drift }), now(), rule.id);
-  await notifyUser(rule.userId, `"${rule.name}" has drifted ${p.drift} points from its mix. ${p.orders.length} trades are ready across your accounts; approve them in the app (Rules across accounts).`).catch(() => {});
+  const note = driftNote(p, rule.options.driftPct);
+  await notifyUser(rule.userId, `"${rule.name}" has drifted ${p.drift} points from its mix${note ? ` (${note})` : ''}. ${p.orders.length} trades are ready across your accounts; approve them in the app (Rules across accounts).`).catch(() => {});
   return { ...p, prepared: true };
 }
 export async function approve(rule, userId) {
@@ -126,9 +136,10 @@ export async function runRules(t = now()) {
   const month = +n.day.slice(5, 7);
   let done = 0;
   for (const r of (await all("SELECT * FROM rules WHERE active = 1 AND schedule != 'manual'")).map(parse)) {
-    const every = SCHEDULES[r.schedule]; if (!every || (month - 1) % every !== 0) continue;
-    if (r.lastRun && nyTime(r.lastRun).day.slice(0, 7) === n.day.slice(0, 7)) continue; // once in its month
+    const every = SCHEDULES[r.schedule]; if (!every) continue;
     if (r.pending) continue;
+    if ((month - 1) % every !== 0) { if (driftCheckDue(r, t)) { await prepare(r).catch(e => console.warn('rule drift', r.id, e.message)); done++; } continue; }
+    if (r.lastRun && nyTime(r.lastRun).day.slice(0, 7) === n.day.slice(0, 7)) continue; // once in its month
     await prepare(r).catch(e => console.warn('rule', r.id, e.message)); done++;
   }
   return done;

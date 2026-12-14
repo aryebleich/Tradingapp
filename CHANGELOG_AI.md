@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · DRIFT-01 weekly drift checks for rebalancing plans
+
+- src/trading/rules.js: driftCheckDue() (once a week, not while trades wait) and driftNote() (what is over and under); runRules checks plans between their scheduled months too, as #/robo promised; the alert text names the funds off target. Approval is still required for every trade.
+- Checks: npm test (batch12: the note and the weekly rule), clean check.
+
 ## 2026-12-14 · Claude · XRAY-02 sectors in the Portfolio X-ray
 
 - src/market/fundholdings.js: sectorOf() (SIC code to 11 broad sectors, approximate), sectorBreakdown() (pure), sicFor() (ticker to CIK from the SEC ticker file, then each company's submissions, 5 at a time, cached a month); the X-ray adds sectors for its 50 largest exposures.

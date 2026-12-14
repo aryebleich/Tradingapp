@@ -275,3 +275,16 @@ test('Yiddish on the phone line: numbers in Yiddish order, clips played, missing
     c = await post('/twilio/voice'); assert.match(c.t, /<Play>/, 'the next call starts in Yiddish');
   } finally { s.close(); }
 });
+
+test('DRIFT-01: drift is checked weekly between scheduled months, and the alert says what is off', async () => {
+  const { driftNote, driftCheckDue } = await import('../src/trading/rules.js');
+  const p = planRebalance({ targets: [{ symbol: 'VTI', pct: 60 }, { symbol: 'BND', pct: 40 }], accounts: ['a'], options: { driftPct: 5, cashPct: 0, minTrade: 25, wholeShares: false, buyOnly: false, skipGains: false, sellOthers: false } },
+    { a: { cash: 0, positions: [{ symbol: 'VTI', value: 7000, price: 100 }, { symbol: 'BND', value: 3000, price: 70 }] } });
+  assert.equal(p.needed, true);
+  assert.equal(driftNote(p, 5), 'VTI 70% (target 60%), BND 30% (target 40%)');
+  const t = Date.parse('2026-12-14T16:00:00Z');
+  assert.equal(driftCheckDue({ pending: null, lastRun: null }, t), true);
+  assert.equal(driftCheckDue({ pending: null, lastRun: t - 3 * 864e5 }, t), false, 'once a week');
+  assert.equal(driftCheckDue({ pending: null, lastRun: t - 8 * 864e5 }, t), true);
+  assert.equal(driftCheckDue({ pending: { at: t }, lastRun: null }, t), false, 'not while trades wait for approval');
+});

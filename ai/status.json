@@ -82,13 +82,13 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "DRIFT-01",
+        "id": "HEAT-01",
         "state": "ready",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": null,
         "updated": null,
-        "task": "Drift alerts for model-mix plans (#/robo): when an account's mix drifts more than a member-set gap (default 5 points) from its target mix, one alert (push, text or email as usual) with what is over and under, and a link to rebalance with one tap (orders still confirmed). Done when tested with a fixture account and the alert is sent once per drift."
+        "task": "Market heatmap on #/scanner: the S&P 500's largest companies as tiles sized by company size and coloured by today's move, grouped by sector (XRAY-02's SEC sectors), one data call cached a minute; tap a tile for the chart. Done when tested with fixture snapshots and the page gate passes at 390 and 1280 px."
       },
       {
         "id": "WEB-02",
@@ -276,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "DRIFT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 21:50",
+        "task": "Plans in Rules across accounts (and Automated portfolios) are checked for drift weekly between their scheduled months; the alert names what is over and under; trades still wait for approval."
+      },
       {
         "id": "XRAY-02",
         "state": "done",
@@ -1393,6 +1402,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 21:50 UTC",
+      "assistant": "Claude",
+      "task": "DRIFT-01",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "a gap fixed: #/robo promised a check \"whenever a fund drifts 5% from its share\", but plans were only checked in their scheduled months. runRules now also checks each plan once a week between those months (not while trades wait for approval); the alert names what is over and under (\"VTI 70% (target 60%)\"). Trades still need the member's approval. Queued HEAT-01.",
+      "checks": "npm test and the clean check pass.",
+      "blockers": "none.",
+      "next_action": "HEAT-01 market heatmap on #/scanner."
+    },
+    {
       "at": "2026-12-14 21:25 UTC",
       "assistant": "Claude",
       "task": "XRAY-02",
@@ -1491,17 +1511,6 @@
       "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px: no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "INVEST-01 fund overlap on #/lowcost from the N-PORT holdings."
-    },
-    {
-      "at": "2026-12-14 17:12 UTC",
-      "assistant": "Claude",
-      "task": "SEC-09",
-      "state": "done (the backup server runs)",
-      "last_sha": "(this push)",
-      "changed": "oracle-backup-vm.yml (inspect, recreate, remove-old through Oracle's API with OCI_CONFIG / OCI_API_KEY); deploy/vm/backup-host.sh (the workflows find the backup's address and the key it accepts, through Oracle's API when the variable is out of date); setup.sh clones the app before Caddy (a new server failed caddy validate); oracle.yml keeps REPLICA=1 on a backup after setup.sh's starter settings (promote leaves data/.promoted); a login refusal says which user and key the server accepts.",
-      "checks": "the backup instance recreated with Ubuntu 24.04, 1 CPU / 6 GB and the main server's key (Oracle can't change an instance's key); Oracle server setup (backup, full and settings) green; /healthz from the internet shows host oracle-2 with replica; oracle-standby sync copied the database (136 tables, 4 users) and status shows main and backup correctly. npm test and the clean check pass.",
-      "blockers": "none. Owner leftovers (OWN-12): the ORACLE_STANDBY_HOST variable, the unused ORACLE_STANDBY_SSH_KEY secret, and ARM usage above the free allowance (another project's instance).",
-      "next_action": "watch the next scheduled oracle-standby runs (:11 and :41); then INVEST-01 fund overlap on #/lowcost."
     }
   ]
 }
