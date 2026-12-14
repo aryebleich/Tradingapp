@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'inspect = report only; fix = open ports and reinstall the backup with Ubuntu 24.04 and the main key'
+        description: 'inspect = report only; fix = open ports, resize to 1 CPU / 6 GB, reinstall with Ubuntu 24.04 and the main key'
         default: inspect
         type: choice
         options: [inspect, fix]
@@ -109,6 +109,15 @@ jobs:
             else echo "Ports already open on $SL"; fi
             break
           done
+      - name: Resize the backup to 1 CPU and 6 GB (the smallest; enough for a waiting copy)
+        if: inputs.action == 'fix'
+        run: |
+          set -e
+          cur=$(oci compute instance get --instance-id "$B_ID" --query 'data."shape-config".ocpus' --raw-output)
+          if [ "${cur%%.*}" -gt 1 ]; then
+            oci compute instance update --instance-id "$B_ID" --shape-config '{"ocpus":1,"memoryInGBs":6}' --force --wait-for-state RUNNING --max-wait-seconds 1200 >/dev/null
+            echo "Resized from $cur CPUs to 1 CPU / 6 GB"
+          else echo "Already $cur CPU"; fi
       - name: Reinstall the backup with Ubuntu 24.04 and the main server's key
         if: inputs.action == 'fix'
         run: |
