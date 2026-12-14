@@ -62,8 +62,8 @@ jobs:
           for C in "$TENANCY" $(oci iam compartment list --compartment-id "$TENANCY" --compartment-id-in-subtree true --all --query 'data[?"lifecycle-state"==`ACTIVE`].id' --raw-output 2>/dev/null | tr -d '[]",'); do
             for I in $(oci compute instance list --compartment-id "$C" --all --query 'data[?"lifecycle-state"!=`TERMINATED`].id' --raw-output 2>/dev/null | tr -d '[]",'); do
               for ip in $(oci compute instance list-vnics --instance-id "$I" --query 'data[]."public-ip"' --raw-output 2>/dev/null | tr -d '[]",'); do
-                [ "$ip" = "$HOST" ] && { echo "B_ID=$I" >> "$GITHUB_ENV"; echo "COMP=$C" >> "$GITHUB_ENV"; }
-                [ "$ip" = "$MAIN" ] && echo "M_ID=$I" >> "$GITHUB_ENV"
+                if [ "$ip" = "$HOST" ]; then echo "B_ID=$I" >> "$GITHUB_ENV"; echo "COMP=$C" >> "$GITHUB_ENV"; fi
+                if [ "$ip" = "$MAIN" ]; then echo "M_ID=$I" >> "$GITHUB_ENV"; fi
               done
             done
           done
@@ -84,7 +84,7 @@ jobs:
             done
           }
           show "$B_ID" "Backup ($HOST)"
-          [ -n "$M_ID" ] && show "$M_ID" "Main ($MAIN)" || echo "::warning::The main server's instance was not found in this account."
+          if [ -n "$M_ID" ]; then show "$M_ID" "Main ($MAIN)"; else echo "::warning::The main server's instance was not found in this account."; fi
           USED=$(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --all --query "sum(data[?shape=='VM.Standard.A1.Flex'].\"shape-config\".ocpus)" --raw-output)
           echo "Always Free ARM CPUs in use: ${USED:-0} of 4"
       - name: Open ports 22, 80 and 443 on the backup's subnet
