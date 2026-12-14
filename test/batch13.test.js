@@ -80,6 +80,15 @@ test('trading desk: session with holidays and early closes, costs, holdings and 
   const tf = { position: async () => ({ qty: '0.1735668', qty_available: '0.1735668', current_price: '40' }) }, b = { side: 'sell', symbol: 'TNA', qty: '0.173567' };
   await sellCheck(tf, b); assert.equal(b.qty, '0.1735668');
   await assert.rejects(sellCheck(tf, { side: 'sell', symbol: 'TNA', qty: '0.2' }), /up to 0\.173566 TNA/);
+  // The whole position held by an open stop-loss: the stop is canceled, then the shares are sold.
+  let avail = 0; const canceled = [];
+  const th = { position: async () => ({ qty: '0.173567013', qty_available: String(avail), current_price: '45' }),
+    orders: async q => (q.status === 'open' ? [{ id: 'stop1', symbol: 'TNA', side: 'sell' }, { id: 'x', symbol: 'TQQQ', side: 'sell' }] : []),
+    cancelOrder: async id => { canceled.push(id); avail = 0.173567013; } };
+  const bh = { side: 'sell', symbol: 'TNA', qty: '0.173567013' };
+  assert.equal((await sellCheck(th, bh)).canceled, 1); assert.deepEqual(canceled, ['stop1']); assert.equal(bh.qty, '0.173567013');
+  avail = 0; canceled.length = 0;
+  await assert.rejects(sellCheck(th, { side: 'sell', symbol: 'TNA', qty: '0.1' }), /selling all 0\.173567013 cancels/); assert.equal(canceled.length, 0, 'a partial sell cancels nothing');
   assert.equal((await sellCheck(t, { side: 'sell', symbol: 'MSFT', qty: '1' }, { allowShort: true })).held, 0);
   await assert.rejects(sellCheck(t, { side: 'sell', symbol: 'AAPL', notional: '1500' }), /up to 7/);
   assert.equal(await sellCheck(t, { side: 'buy', symbol: 'MSFT', qty: '1' }), null);

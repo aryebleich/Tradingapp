@@ -118,6 +118,21 @@ export const isCryptoSymbol = s => /^[A-Z0-9]{2,10}\/[A-Z]{3,4}$/.test(s);
 // sell orders. Selling more (or something not held) would quietly open a short position, so it is
 // refused unless the user explicitly chose to sell short (which needs a margin account with at
 // least $2,000, FINRA rule 4210).
+// Cancels the open sell orders for a symbol (a stop-loss, an old limit) so the whole position can be
+// sold, then waits until Alpaca reports the shares free (a moment after the cancel).
+export async function freeForSale(t, symbol, qty, held = 0) {
+  const open = await t.orders({ status: 'open', symbols: symbol, side: 'sell', nested: false }).catch(() => []);
+  const mine = (Array.isArray(open) ? open : []).filter(o => o.symbol === symbol && o.side === 'sell');
+  for (const o of mine) await t.cancelOrder(o.id).catch(e => { if (!/422|not cancelable|already/i.test(e.message || '')) throw e; });
+  let free = held;
+  for (let i = 0; i < 10 && free < qty - 1e-9; i++) {
+    await new Promise(r => setTimeout(r, i ? 500 : 250));
+    const p = await t.position(symbol).catch(() => null);
+    free = p ? +(p.qty_available ?? p.qty) : 0;
+  }
+  if (free >= qty - 1e-9) return { free, canceled: mine.length };
+  throw Object.assign(new Error(`${mine.length ? `Canceled ${mine.length} open sell order${mine.length === 1 ? '' : 's'} for ${symbol}, but` : 'Open orders still hold'} the shares are not free yet. Try again in a few seconds.`), { status: 409 });
+}
 export async function sellCheck(t, body, { allowShort = false } = {}) {
   if (body.side !== 'sell' || !body.symbol || body.order_class === 'mleg' || body.legs) return null;
   if (/^[A-Z]{1,6}\d{6}[CP]\d{8}$/.test(body.symbol)) return null; // options: the broker checks contracts
@@ -130,7 +145,15 @@ export async function sellCheck(t, body, { allowShort = false } = {}) {
   if (qty <= 0) throw Object.assign(new Error(`You do not own any ${body.symbol} in this account${qty < 0 ? ' (you are already short)' : ''}, so there is nothing to sell. Selling it anyway would open a short position, which needs a margin account with at least $2,000; tick "Sell short" if that is what you want.`), { status: 409, notHeld: true });
   // A fractional amount shown rounded (0.1735668 shown as 0.173567): selling the shown amount sells exactly what is held.
   if (body.qty && held > 0 && want > held + 1e-9 && want - held < 1e-6) { body.qty = String(held); return { held, qty }; }
-  if (want > held + 1e-9) throw Object.assign(new Error(`You can sell up to ${Math.floor(held * 1e6 + 1e-9) / 1e6} ${body.symbol}${held < qty ? ` (you own ${qty}; ${+(qty - held).toFixed(6)} are set aside for open sell orders)` : ''}. Lower the quantity or use "Sell all".`), { status: 409, tooMany: true, held });
+  // Selling the whole position while open sell orders (a strategy's stop-loss, an old limit) hold the
+  // shares: those orders are canceled first, since there is nothing left for them to protect. Alpaca
+  // reports the shares free a moment after the cancel. A partial sell keeps the orders and says why.
+  if (want > held + 1e-9 && qty > 0 && want >= qty - 1e-6 && want <= qty + 1e-6) {
+    const { free, canceled } = await freeForSale(t, body.symbol, qty, held);
+    if (body.qty) body.qty = String(qty);
+    return { held: free, qty, canceled };
+  }
+  if (want > held + 1e-9) throw Object.assign(new Error(`You can sell up to ${Math.floor(held * 1e6 + 1e-9) / 1e6} ${body.symbol}${held < qty ? ` (you own ${qty}; ${+(qty - held).toFixed(6)} are set aside for open sell orders; selling all ${qty} cancels those orders first)` : ''}. Lower the quantity or use "Sell all".`), { status: 409, tooMany: true, held });
   return { held, qty };
 }
 

@@ -6,7 +6,7 @@ import { one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import * as B from '../alpaca/broker.js';
 import * as D from '../alpaca/data.js';
-import { buildOrder, buildReplace, sellCheck } from '../alpaca/trading.js';
+import { buildOrder, buildReplace, sellCheck, freeForSale } from '../alpaca/trading.js';
 import { connections, tradingFor, requireTrading, saveCred, oauthEnabled, oauthStartUrl, extraAlpaca, requireTradingFor } from '../alpaca/connections.js';
 import { sseHandler, streamEnabled } from '../alpaca/stream.js';
 import { syncAlpacaFills, accountSummary, riskDeps } from '../trading/brokers.js';
@@ -257,7 +257,14 @@ router.delete('/positions/:symbol', async (req, res) => {
   const q = {};
   if (req.query.qty) { if (!(+req.query.qty > 0)) throw bad('Quantity must be positive'); q.qty = String(+req.query.qty); }
   else if (req.query.percentage) { const p = +req.query.percentage; if (!(p > 0 && p <= 100)) throw bad('Percentage must be 1-100'); q.percentage = String(p); }
-  const o = await t.closePosition(symParam(req.params.symbol).replace('/', ''), q);
+  const sym = symParam(req.params.symbol).replace('/', '');
+  // Closing the whole position: open sell orders for it (a stop-loss) are canceled first, or Alpaca
+  // refuses with "insufficient qty available".
+  if (!q.qty && (!q.percentage || +q.percentage === 100)) {
+    const p = await t.position(sym).catch(() => null), have = p ? +p.qty : 0, avail = p ? +(p.qty_available ?? p.qty) : 0;
+    if (have > 0 && avail < have - 1e-9) await freeForSale(t, sym, have, avail);
+  }
+  const o = await t.closePosition(sym, q);
   await audit(req.user.id, 'position_closed', { symbol: req.params.symbol, ...q }, req.ip);
   res.json(o);
 });
