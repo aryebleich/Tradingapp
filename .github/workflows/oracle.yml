@@ -55,13 +55,29 @@ jobs:
       - name: Connect
         env:
           KEY: ${{ inputs.server == 'backup' && secrets.ORACLE_STANDBY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
+          OTHER_KEY: ${{ inputs.server == 'backup' && secrets.ORACLE_SSH_KEY || secrets.ORACLE_STANDBY_SSH_KEY }}
         run: |
+          # When the login is refused, say why: which user (ubuntu, or opc on an Oracle Linux image) and which
+          # key (this server's, or the other server's) the server accepts. Only key fingerprints are printed.
+          explain() {
+            printf '%s\n' "$OTHER_KEY" | tr -d '\r' > ~/.ssh/other && chmod 600 ~/.ssh/other
+            echo "The key in the secret has fingerprint $(ssh-keygen -lf ~/.ssh/oracle | awk '{print $2}')"
+            for u in ubuntu opc; do for k in oracle other; do
+              [ -s ~/.ssh/$k ] && ssh-keygen -y -f ~/.ssh/$k >/dev/null 2>&1 || continue
+              if ssh -i ~/.ssh/$k -o BatchMode=yes -o ConnectTimeout=20 -o IdentitiesOnly=yes $u@"$HOST" true 2>/dev/null; then
+                [ $u = opc ] && echo "::error::The server accepts the user opc: it runs Oracle Linux. Brightolio needs Ubuntu 24.04. Recreate the instance with the image Canonical Ubuntu 24.04."
+                [ $k = other ] && echo "::error::The server accepts the OTHER server's key (${{ inputs.server == 'backup' && 'ORACLE_SSH_KEY' || 'ORACLE_STANDBY_SSH_KEY' }}), not the one in this server's secret. Put the right private key in the secret, or delete the wrong secret."
+                return 0; fi
+            done; done
+            echo "::error::Neither user (ubuntu, opc) logs in with either key. The private key in the secret does not belong to this instance: paste the private key file you saved when you created it (the whole file, BEGIN to END lines)."
+            rm -f ~/.ssh/other
+          }
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/oracle && chmod 600 ~/.ssh/oracle
           ssh-keygen -y -f ~/.ssh/oracle >/dev/null || { echo "::error::ORACLE_SSH_KEY is not a valid private key. Paste the whole file, including the BEGIN and END lines."; exit 1; }
           for _ in 1 2 3; do ssh-keyscan -T 15 -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null && break; sleep 5; done
           ssh -i ~/.ssh/oracle -o BatchMode=yes -o ConnectTimeout=20 ubuntu@"$HOST" 'echo "Connected to $(hostname) (Ubuntu $(lsb_release -rs 2>/dev/null))"' \
-            || { echo "::error::Could not log in as ubuntu@$HOST. Check the IP, that port 22 is open in the subnet's security list, and that the key belongs to this server."; exit 1; }
+            || { echo "::error::Could not log in as ubuntu@$HOST. Check the IP, that port 22 is open in the subnet's security list, and that the key belongs to this server."; explain; rm -f ~/.ssh/other; exit 1; }
       - name: Are ports 80 and 443 open?
         run: |
           for p in 80 443; do
