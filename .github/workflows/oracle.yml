@@ -69,6 +69,10 @@ jobs:
                 [ $k = other ] && echo "::error::The server accepts the OTHER server's key (${{ inputs.server == 'backup' && 'ORACLE_SSH_KEY' || 'ORACLE_STANDBY_SSH_KEY' }}), not the one in this server's secret. Put the right private key in the secret, or delete the wrong secret."
                 return 0; fi
             done; done
+            if [ "${{ inputs.server }}" = backup ] && ssh-keygen -y -f ~/.ssh/other >/dev/null 2>&1; then
+              echo "To give the backup server the main server's key instead, paste this PUBLIC key (safe to share) in the instance's SSH keys box (\"Paste public keys\") when you create it, and delete the secret ORACLE_STANDBY_SSH_KEY:"
+              ssh-keygen -y -f ~/.ssh/other
+            fi
             echo "::error::Neither user (ubuntu, opc) logs in with either key. The private key in the secret does not belong to this instance: paste the private key file you saved when you created it (the whole file, BEGIN to END lines)."
             rm -f ~/.ssh/other
           }
