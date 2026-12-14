@@ -58,3 +58,13 @@ test('the job: outside the session no volume alert is sent', async () => {
   assert.equal(await E.runEventAlerts(at(18), { D, send: async (u, m) => sent.push(m) }), 0);
   assert.equal(sent.length, 0);
 });
+
+test('LEV-06: a volume spike on a leveraged fund carries its risk note', async () => {
+  const c = srv.client(); const u = await c.signup('levalert@example.com');
+  assert.equal((await c('/event-alerts', { symbol: 'TQQQ', kind: 'volume', factor: 3 })).status, 200);
+  await run('UPDATE event_alerts SET created_at = ? WHERE user_id = ?', at(8), u.id);
+  const D = { dataEnabled: () => true, news: async () => [], snapshots: async () => ({ TQQQ: { dailyBar: { v: 3_000_000 } } }),
+    bars: async () => ({ TQQQ: Array.from({ length: 20 }, (_, i) => ({ t: `2026-10-${String(i + 1).padStart(2, '0')}T04:00:00Z`, v: 2_000_000 })) }) };
+  const sent = []; await E.runEventAlerts(at(12, 45), { D, send: async (userId, msg) => { if (userId === u.id) sent.push(msg); } });
+  assert.equal(sent.length, 1); assert.match(sent[0], /TQQQ volume spike.*Leveraged fund: it resets daily.*never a safe holding/);
+});

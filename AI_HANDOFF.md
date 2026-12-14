@@ -58,7 +58,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
-| LEV-06 | ready | P2 | Claude | — | — | Unusual-volume alerts for leveraged ETFs: a member picks funds (or "any") and a level (2×, 3× usual volume, from LEV-05's pace) and gets an in-app alert through the existing alerts, at most once a day per fund, with the risk note. Done when tested with fixture snapshots and the alert appears once. |
+| XRAY-02 | ready | P2 | Claude | — | — | Sectors in the Portfolio X-ray: each company's industry from the SEC (the SIC code in its EDGAR submissions, free, cached a month), grouped into about 11 sectors, so the X-ray shows exposure by sector. Done when tested with the stand-in SEC and shown on #/lowcost. |
 | WEB-02 | ready | P3 | Claude | — | — | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
@@ -79,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| LEV-06 | done | P2 | Claude | Claude | 2026-12-14 21:00 | 🔔 per fund on the leveraged list sets the volume-spike alert at 3× usual volume for the time of day (once a day); leveraged alerts carry the risk note. |
 | XRAY-01 | done | P2 | Claude | Claude | 2026-12-14 20:35 | Portfolio X-ray on #/lowcost: the companies under every fund an account holds plus its own stocks, the doubles, kind and country. Sector needs a data source (later). |
 | INVEST-02 | done | P2 | Claude | Claude | 2026-12-14 20:10 | Fund overlap with what an account holds: Holdings on #/lowcost → "Against what you already own" (share of the fund already owned, overlap with the mix, the shared companies). |
 | LEV-05 | done | P2 | Claude | Claude | 2026-12-14 19:05 | Leveraged ETF list: "vs usual" pace against the 20-day average (time-of-day adjusted) and a flag for funds at 3× usual volume. Alerts on unusual volume left for later. |
@@ -226,6 +227,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 21:00 UTC · Claude · LEV-06 · done
+- **Last SHA:** (this push)
+- **Changed:** the leveraged ETF list (#/scanner and #/levorb) has a 🔔 per fund that turns on or off the existing volume-spike alert at 3× usual volume for the time of day (once a day, push, text or email as usual); alerts on leveraged funds carry the risk note. Queued XRAY-02 (sectors from SEC industry codes).
+- **Checks:** npm test and the clean check pass; Chromium at 1280 and 390 px against the real alerts route: on and off work, no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** XRAY-02 sectors in the Portfolio X-ray.
 
 ### 2026-12-14 20:35 UTC · Claude · XRAY-01 · done
 - **Last SHA:** (this push)

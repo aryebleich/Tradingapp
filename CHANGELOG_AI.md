@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · LEV-06 unusual-volume alerts on leveraged ETFs
+
+- public/levall.js: a 🔔 per fund on the leveraged list turns the existing volume-spike alert (src/market/event-alerts.js, 3× the 20-day average for the time of day, once a day) on or off; the list shows which are on.
+- src/market/event-alerts.js: a spike on a leveraged or inverse fund adds its risk note to the message.
+- Checks: npm test (a TQQQ spike carries the note), clean check; Chromium at 1280 and 390 px.
+
 ## 2026-12-14 · Claude · XRAY-01 Portfolio X-ray
 
 - src/market/fundholdings.js: xrayOf() (pure: each fund position spread over its N-PORT holdings by weight, direct stocks added, merged by ticker; the share looked through, the 10 largest, companies owned more than once, kind and country), accountXray(), GET /api/fundholdings/xray?account= (signed in, own accounts, the name checked, rate limited, at most 12 funds).

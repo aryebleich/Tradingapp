@@ -9,6 +9,11 @@
 // text on paid plans with a verified phone, otherwise email). One tap turns an alert off (active = 0),
 // and nothing is sent for an alert that is off. Information, not advice.
 import { all, run, one, now } from '../core/db.js';
+import { LEV_ETFS } from '../../public/levorb-core.js';
+
+// Leveraged and inverse funds always carry their risk note (LEV-06).
+const LEVERAGED = new Set(LEV_ETFS.map(x => x.s));
+export const LEV_NOTE = ' Leveraged fund: it resets daily and can lose value fast over several days; high risk, never a safe holding.';
 
 export const KINDS = { news: 'News about it', volume: 'Volume spike', insider: 'Insider buy or sale (Form 4)', congress: 'Trade by a member of Congress' };
 const MAX_PER_USER = 25;
@@ -73,7 +78,7 @@ export async function runEventAlerts(t = Date.now(), { D, send } = {}) {
       const ratio = isSpike(+snaps[r.symbol]?.dailyBar?.v || 0, avg, share, r.factor || 3);
       if (!ratio) continue;
       if (!(await run('UPDATE event_alerts SET last_key = ?, last_sent_at = ? WHERE id = ? AND active = 1 AND COALESCE(last_key, \'\') != ?', day, t, r.id, day)).changes) continue;
-      await send(r.user_id, `${r.symbol} volume spike: about ${ratio}x its usual volume for this time of day. Volume alone says nothing about direction. Information, not advice.`).catch(() => {});
+      await send(r.user_id, `${r.symbol} volume spike: about ${ratio}x its usual volume for this time of day. Volume alone says nothing about direction.${LEVERAGED.has(r.symbol) ? LEV_NOTE : ''} Information, not advice.`).catch(() => {});
       sent++;
     }
   }
