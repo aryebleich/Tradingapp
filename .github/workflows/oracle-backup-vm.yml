@@ -87,6 +87,12 @@ jobs:
           if [ -n "$M_ID" ]; then show "$M_ID" "Main ($MAIN)"; else echo "::warning::The main server's instance was not found in this account."; fi
           USED=$(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --all --query "sum(data[?shape=='VM.Standard.A1.Flex'].\"shape-config\".ocpus)" --raw-output)
           echo "Always Free ARM CPUs in use: ${USED:-0} of 4"
+          echo "== Every instance in the account (Always Free: 4 ARM CPUs and 24 GB in all, 2 AMD micro)"
+          for C in "$TENANCY" $(oci iam compartment list --compartment-id "$TENANCY" --compartment-id-in-subtree true --all --query 'data[?"lifecycle-state"==`ACTIVE`].id' --raw-output 2>/dev/null | tr -d '[]",'); do
+            oci compute instance list --compartment-id "$C" --all --query 'data[?"lifecycle-state"!=`TERMINATED`].["display-name","lifecycle-state",shape,"shape-config".ocpus,"shape-config"."memory-in-gbs","time-created"]' --output table 2>/dev/null || true
+          done
+          echo "Account type: $(oci iam tenancy get --tenancy-id "$TENANCY" --query 'data.name' --raw-output 2>/dev/null) (upgrade state below, if readable)"
+          oci osub-subscription subscription list --compartment-id "$TENANCY" 2>/dev/null | jq -r '.data[]? | "\(."service-name") \(.status)"' 2>/dev/null | head -5 || true
       - name: Open ports 22, 80 and 443 on the backup's subnet
         if: inputs.action == 'fix'
         run: |
