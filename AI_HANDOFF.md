@@ -19,7 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEVICE-01 | Codex | active | ai/task-device-01 | 2026-12-14 07:58 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
+| INBOX-01 | Claude | active | main | 2026-12-14 23:40 UTC | Build the inbox: store every push message per member, the bell with an unread count, a page to read and mark read. |
+| DEVICE-01 | Claude | paused | main | 2026-12-14 23:40 UTC | When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,8 +44,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | WEB-01 | active | 2026-12-14 19:40 | (this push) | The public website: platform tour, proof band, promise (owner request) | — |
-| Codex | DEVICE-01 | ready | 2026-12-14 07:58 | dd7e9ab | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
+| Claude | INBOX-01 | active | 2026-12-14 23:40 | 75030d0 | In-app inbox behind the bell (scheduled check-in) | — |
+| Codex | — | idle | 2026-12-14 23:40 | dd7e9ab | DEVICE-01 was taken over by Claude and is paused by the owner (skip passkeys) | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,13 +54,13 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEVICE-01 | active | 9 | Grok | Claude | 2026-12-14 18:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
+| INBOX-01 | active | P2 | Claude | Claude | 2026-12-14 23:40 | An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px. |
+| DEVICE-01 | paused | 9 | Grok | Claude | 2026-12-14 23:40 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | WEB-02 | ready | P3 | Claude | — | — | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
-| INBOX-01 | ready | P2 | Claude | — | — | An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -226,10 +227,24 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-14 13:37 UTC | INVEST-01: fund holdings from SEC N-PORT on #/lowcost (M-10) | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-14 23:37 UTC | INBOX-01 active | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 23:40 UTC · Claude · DEVICE-01 · paused
+- **Last SHA:** 26c8f27
+- **Changed:** Board fix only: the research note docs/research/device-01.md and the legal gate L-DEV1 (off) are in. The owner said to skip passkeys for now, so the #/terminal paper prototype waits.
+- **Checks:** none needed (board only).
+- **Blockers:** the owner's go-ahead on passkeys.
+- **Next action:** When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md.
+
+### 2026-12-14 23:40 UTC · Claude · INBOX-01 · active
+- **Last SHA:** 75030d0
+- **Changed:** Claimed INBOX-01 (scheduled check-in). Codex and Grok had no new commits.
+- **Checks:** board only.
+- **Blockers:** none.
+- **Next action:** Build the inbox: store every push message per member, the bell with an unread count, a page to read and mark read.
 
 ### 2026-12-14 22:45 UTC · Claude · FIX-DESKTOP · done (owner report)
 - **Last SHA:** (this push)

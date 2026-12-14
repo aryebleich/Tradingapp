@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "WEB-01",
+      "task": "INBOX-01",
       "state": "active",
-      "updated": "2026-12-14 19:40",
-      "lastSha": "(this push)",
-      "next": "The public website: platform tour, proof band, promise (owner request)",
+      "updated": "2026-12-14 23:40",
+      "lastSha": "75030d0",
+      "next": "In-app inbox behind the bell (scheduled check-in)",
       "reset": null
     },
     {
       "name": "Codex",
-      "task": "DEVICE-01",
-      "state": "ready",
-      "updated": "2026-12-14 07:58",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-14 23:40",
       "lastSha": "dd7e9ab",
-      "next": "Claude or Grok: take DEVICE-01 from ai/task-device-01",
+      "next": "DEVICE-01 was taken over by Claude and is paused by the owner (skip passkeys)",
       "reset": null
     },
     {
@@ -34,16 +34,26 @@
   "queue": {
     "active": [
       {
-        "id": "DEVICE-01",
+        "id": "INBOX-01",
         "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 23:40",
+        "task": "An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px."
+      }
+    ],
+    "paused": [
+      {
+        "id": "DEVICE-01",
+        "state": "paused",
         "priority": 9,
         "suggested": "Grok",
         "claimedBy": "Claude",
-        "updated": "2026-12-14 18:45",
+        "updated": "2026-12-14 23:40",
         "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
       }
     ],
-    "paused": [],
     "ready": [
       {
         "id": "RES-05",
@@ -89,15 +99,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
-      },
-      {
-        "id": "INBOX-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px."
       },
       {
         "id": "MB-06",
@@ -1411,6 +1412,28 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 23:40 UTC",
+      "assistant": "Claude",
+      "task": "DEVICE-01",
+      "state": "paused",
+      "last_sha": "26c8f27",
+      "changed": "Board fix only: the research note docs/research/device-01.md and the legal gate L-DEV1 (off) are in. The owner said to skip passkeys for now, so the #/terminal paper prototype waits.",
+      "checks": "none needed (board only).",
+      "blockers": "the owner's go-ahead on passkeys.",
+      "next_action": "When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md."
+    },
+    {
+      "at": "2026-12-14 23:40 UTC",
+      "assistant": "Claude",
+      "task": "INBOX-01",
+      "state": "active",
+      "last_sha": "75030d0",
+      "changed": "Claimed INBOX-01 (scheduled check-in). Codex and Grok had no new commits.",
+      "checks": "board only.",
+      "blockers": "none.",
+      "next_action": "Build the inbox: store every push message per member, the bell with an unread count, a page to read and mark read."
+    },
+    {
       "at": "2026-12-14 22:45 UTC",
       "assistant": "Claude",
       "task": "FIX-DESKTOP",
@@ -1498,28 +1521,6 @@
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px (English and Yiddish): no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "WEB-01 part 2: a sharper hero (a product screenshot of the scanner and the order desk) and a \"compare plans\" refresh; then INVEST-02."
-    },
-    {
-      "at": "2026-12-14 19:05 UTC",
-      "assistant": "Claude",
-      "task": "LEV-05",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the leveraged ETF list compares today's volume with the 20-day average (daily bars, cached 6 hours), adjusted for the part of the session gone; \"Volume vs usual\" sort; a pill counts funds at 3× usual volume or more. Before 9:30 it still compares with yesterday and says so.",
-      "checks": "npm test and the clean check pass.",
-      "blockers": "none.",
-      "next_action": "INVEST-02 (fund overlap with what an account already holds)."
-    },
-    {
-      "at": "2026-12-14 18:50 UTC",
-      "assistant": "Claude",
-      "task": "INVEST-01",
-      "state": "done (fund overlap)",
-      "last_sha": "(this push)",
-      "changed": "Compare on #/lowcost now shows how much each pair of picked funds overlaps (the smaller share of every shared holding, matched by CUSIP, from N-PORT), with the largest shared holdings; share classes of one fund say so. GET /api/fundholdings/overlap; the N-PORT cache key moved to sec:nport2 (it now keeps every holding's weight; the holdings route leaves them out).",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px with a stubbed overlap: no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "the MB-06 review, then the first ready row in the queue."
     }
   ]
 }
