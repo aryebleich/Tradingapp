@@ -102,6 +102,13 @@ CADDY
 }
 
 IPV4=""; case "$DOMAIN" in *.sslip.io) IPV4="$(echo "${DOMAIN%.sslip.io}" | tr - .)";; esac
+# The app's code first: the site file imports how Caddy reaches the app (deploy/vm/caddy-app.caddy), so a
+# new server has it before Caddy checks the settings (update.sh keeps it current afterwards).
+id brightfolio >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin brightfolio
+usermod -aG docker brightfolio
+mkdir -p "$APP" && chown brightfolio:brightfolio "$APP"
+[ -d "$APP/src/.git" ] || sudo -u brightfolio git clone --depth 1 "https://github.com/$REPO.git" "$APP/src"
+[ -f /etc/caddy/brightolio-app.caddy ] || cp "$APP/src/deploy/vm/caddy-app.caddy" /etc/caddy/brightolio-app.caddy
 caddy_site "$APP_DOMAIN" "$DOMAIN" "$IPV4" > /etc/caddy/Caddyfile
 # Check the settings first, then (re)start; a start that fails shows Caddy's own reason.
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
@@ -109,10 +116,6 @@ systemctl enable caddy
 if ! systemctl restart caddy; then journalctl -u caddy --no-pager -n 25; echo "Caddy did not start (reason above)." >&2; exit 1; fi
 
 echo "== The app"
-id brightfolio >/dev/null 2>&1 || useradd --system --create-home --shell /usr/sbin/nologin brightfolio
-usermod -aG docker brightfolio
-mkdir -p "$APP" && chown brightfolio:brightfolio "$APP"
-[ -d "$APP/src/.git" ] || sudo -u brightfolio git clone --depth 1 "https://github.com/$REPO.git" "$APP/src"
 if [ ! -f "$APP/.env" ]; then
   cat >"$APP/.env" <<EOF
 # Brightolio settings for this server. Copy your keys here (Admin → Keys → Download .env helps).
