@@ -18,7 +18,7 @@ on:
         description: 'inspect = report only; recreate = a new backup instance (Ubuntu 24.04, 1 CPU / 6 GB, the main key), then the old one removed'
         default: inspect
         type: choice
-        options: [inspect, costs, recreate, remove-old]
+        options: [inspect, costs, fit-free, recreate, remove-old]
       confirm:
         description: 'For recreate: type RECREATE (the backup instance is replaced; it holds only a copy)'
         required: false
@@ -187,6 +187,27 @@ jobs:
             oci bv boot-volume list --compartment-id "$COMP" --availability-domain "$AD" --all 2>/dev/null | jq -r '.data[]? | select(."lifecycle-state"!="TERMINATED") | "boot \(."display-name") \(."size-in-gbs") GB"'
           done
           oci bv volume list --compartment-id "$COMP" --all 2>/dev/null | jq -r '.data[]? | select(."lifecycle-state"!="TERMINATED") | "block \(."display-name") \(."size-in-gbs") GB"'
+      - name: Fit the Always Free allowance (other ARM instances to 1 CPU / 6 GB when they use under 3 GB)
+        if: inputs.action == 'fit-free'
+        run: |
+          set -e
+          [ "${{ inputs.confirm }}" = FREE ] || { echo "::error::Type FREE in confirm (other instances restart once)."; exit 1; }
+          s7=$(date -u -d '-7 days' +%Y-%m-%dT%H:%M:%SZ); now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for I in $(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --all --query "data[?shape=='VM.Standard.A1.Flex'].id" --raw-output | tr -d '[]",'); do
+            [ "$I" = "$M_ID" ] || [ "$I" = "$B_ID" ] && continue
+            oci compute instance get --instance-id "$I" > /tmp/o.json
+            n=$(jq -r '.data."display-name"' /tmp/o.json); c=$(jq -r '.data."shape-config".ocpus' /tmp/o.json); g=$(jq -r '.data."shape-config"."memory-in-gbs"' /tmp/o.json)
+            pct=$(oci monitoring metric-data summarize-metrics-data --compartment-id "$COMP" --namespace oci_computeagent --start-time "$s7" --end-time "$now" \
+                  --query-text "MemoryUtilization[1h]{resourceId = \"$I\"}.mean()" | jq -r '[.data[0]."aggregated-datapoints"[]?.value] | max // empty')
+            [ -n "$pct" ] || { echo "$n: no memory figures; left as it is"; continue; }
+            used=$(echo "$pct $g" | awk '{printf "%.1f", $1*$2/100}')
+            if awk -v u="$used" 'BEGIN{exit !(u < 3)}' && [ "${c%%.*}" -gt 1 ]; then
+              oci compute instance update --instance-id "$I" --shape-config '{"ocpus":1,"memoryInGBs":6}' --force --wait-for-state RUNNING --max-wait-seconds 1200 >/dev/null
+              echo "$n: $c CPU / $g GB → 1 CPU / 6 GB (it used at most $used GB in 7 days)"
+            else echo "$n: left at $c CPU / $g GB (used at most $used GB)"; fi
+          done
+          T=$(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --all --query "data[?shape=='VM.Standard.A1.Flex'].\"shape-config\"" | jq -r '"\(map(.ocpus)|add) CPUs / \(map(."memory-in-gbs")|add) GB"')
+          echo "ARM in use now: $T (free: 4 CPUs / 24 GB)"
       - name: Clean up
         if: always()
         run: rm -rf ~/.oci ~/.ssh/main
