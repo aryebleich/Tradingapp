@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "LEV-03",
-      "state": "active",
+      "task": null,
+      "state": "idle",
       "updated": "2026-12-14",
-      "lastSha": "INVEST-01 rank 5",
-      "next": "Leveraged ETF breakout: daily allocation with compounding",
+      "lastSha": "LEV-03",
+      "next": "Codex reviews LEV-01 to LEV-03",
       "reset": null
     },
     {
@@ -33,15 +33,6 @@
   ],
   "queue": {
     "active": [
-      {
-        "id": "LEV-03",
-        "state": "active",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-14",
-        "task": "The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. A new 'daily allocation' mode next to the risk-based one (off by default), paper first."
-      },
       {
         "id": "INVEST-01",
         "state": "active",
@@ -276,6 +267,15 @@
       }
     ],
     "done": [
+      {
+        "id": "LEV-03",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14",
+        "task": "The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. Done: a daily-allocation mode (off by default) and compounded statistics in the backtest and the journal."
+      },
       {
         "id": "LEV-02",
         "state": "done",
@@ -1319,6 +1319,17 @@
     {
       "at": "2026-12-14",
       "assistant": "Claude",
+      "task": "LEV-03",
+      "state": "done",
+      "last_sha": "(this push); INVEST-01 rank 5 in 4c79e7b.",
+      "changed": "public/levorb-core.js (allocMode 'daily', allocShares, dailyStop, dailyPick, compound), src/trading/levorb.js (daily scanner, live scale of the allocation, compoundFor, start_equity in the journal), src/core/db.js (migration), #/levorb settings, warning, backtest and journal compounding cards. INVEST-01 rank 5: value averaging and DCA into a model mix in AI bots (src/ai/aibots.js, public/model-mixes.js, #/aibots).",
+      "checks": "npm test, clean check; levorb tests 22/22, aitrade tests 8/8; Chromium at 390 and 1280 px (settings warning and save, overview rule, backtest and journal compounding, daily scanner; no errors, no sideways scroll).",
+      "blockers": "none.",
+      "next_action": "Codex reviews LEV-01 to LEV-03 (the daily-allocation entry in tick() and scanNow first) and INVEST-01 rank 5 (stepBot's mix path)."
+    },
+    {
+      "at": "2026-12-14",
+      "assistant": "Claude",
       "task": "LEV-02",
       "state": "done",
       "last_sha": "(this push)",
@@ -1414,17 +1425,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take INVEST-01 from ai/task-invest-01"
-    },
-    {
-      "at": "2026-12-11 20:57 UTC",
-      "assistant": "Codex",
-      "task": "DEVICE-01",
-      "state": "ready",
-      "last_sha": "1d18f51",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take DEVICE-01 from ai/task-device-01"
     }
   ]
 }

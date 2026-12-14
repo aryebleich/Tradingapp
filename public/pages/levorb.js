@@ -20,7 +20,8 @@ export function rulesText(c) {
   return [
     `At ${t2(T.premarket)}: skip the day on ${Object.entries(c.eventRule).filter(([, v]) => v === 'skip').map(([k]) => k).join(', ') || 'no'} days; half size on ${Object.entries(c.eventRule).filter(([, v]) => v === 'half').map(([k]) => k).join(', ') || 'no'} days and when the VIX closed above ${c.vixHalf}. Rank the ${c.universe.length} index funds by |gap from the prior close| × pre-market volume against its ${c.avgDays}-day average; keep the top ${c.topN}. A gap up picks the 3x bull fund, a gap down the 3x bear fund.`,
     `At ${t2(T.select)}: score = RVOL (the first 15 minutes' volume against its ${c.avgDays}-day average) × |gap%| × 1 when the price is above VWAP and the 15-minute bar closed green (else 0). RVOL below ${c.rvolMin} scores 0. Trade only the best one; no score, no trade.`,
-    `${t2(T.entryStart)} to ${t2(T.entryEnd)}: buy when a 5-minute bar closes above the opening-range high (${t2(T.open)}-${t2(T.select)}) on ${c.barVolMult}× the day's average 5-minute volume and above VWAP. A limit ${c.limitSlipPct}% above the signal, never a market order, cancelled after ${c.cancelAfterMin} minutes. ${c.maxReentries} re-entr${c.maxReentries === 1 ? 'y' : 'ies'} at most, none after ${t2(T.noNewAfter)}.`,
+    ...(c.allocMode === 'daily' ? [`Daily allocation is on: every trading day ${c.allocPct}% of yesterday's ending equity goes into the day's pick at ${t2(T.entryStart)}, right after the opening range, even with no breakout. When no fund passes the ${t2(T.select)} check, the strongest move is taken. FOMC days invest at half size instead of skipping. A limit ${c.limitSlipPct}% above the price, tried again until ${t2(T.entryEnd)} if unfilled; one buy a day. Gains and losses compound from day to day. The stop, the management and the ${t2(T.flatten)} flatten below still apply.`] : []),
+    `${t2(T.entryStart)} to ${t2(T.entryEnd)}: ${c.allocMode === 'daily' ? '(risk mode only) ' : ''}buy when a 5-minute bar closes above the opening-range high (${t2(T.open)}-${t2(T.select)}) on ${c.barVolMult}× the day's average 5-minute volume and above VWAP. A limit ${c.limitSlipPct}% above the signal, never a market order, cancelled after ${c.cancelAfterMin} minutes. ${c.maxReentries} re-entr${c.maxReentries === 1 ? 'y' : 'ies'} at most, none after ${t2(T.noNewAfter)}.`,
     `Stop at the middle of the opening range, or its low when that is within ${c.stopNearPct}% of the entry. Shares = equity × ${c.riskPct}% ÷ (entry − stop), at most ${c.cashCapPct}% of cash${c.margin ? ' (margin on)' : ', no margin'}.`,
     `The stop goes to the broker right after the fill. At +${c.beAtR}R it moves to breakeven; at +${c.scaleAtR}R ${Math.round(c.scaleFrac * 100)}% is sold; after +${c.beAtR}R a 5-minute close below the higher of the ${c.emaLen}-period EMA and VWAP sells the rest.`,
     `At ${t2(T.flatten)} every order is cancelled and everything is sold; at ${t2(T.verifyFlat)} it checks it is flat and alerts you if not. Never overnight. Half-days are no-trade days.`,
@@ -122,18 +123,19 @@ function scanView(s, realAcct) {
   const head = `<div class="lev-scanstatus">
       <span class="pill${s.open ? ' ok' : ''}">${s.open ? 'Market open' : s.today ? 'Outside the trading window' : `Last session · ${H.esc(s.day)}`}</span>
       <span class="pill">VIX ${s.vix == null ? 'n/a' : num(s.vix, 1)}</span>
+      ${s.daily ? `<span class="pill warn">Daily allocation · ${s.daily.allocPct}% of yesterday's equity</span>` : ''}
       ${f.mult < 1 ? `<span class="pill warn" title="${H.esc(f.reasons.join('; '))}">Half size</span>` : ''}
       ${s.account !== 'paper' ? `<span class="pill warn">Real money · ${s.scalePct}% size${s.capUsd ? ` · max ${H.money(s.capUsd)}` : ''}</span>` : ''}
       ${s.acct ? `<span class="pill">Cash ${H.money(s.acct.cash)}</span>` : ''}
       ${s.run?.pos ? `<span class="pill ok">In ${H.esc(s.run.pos.symbol)}: ${s.run.pos.qty} at ${num(s.run.pos.entry)}, stop ${num(s.run.pos.stop)}</span>` : ''}</div>
-    ${s.why ? `<p class="mu">${H.esc(s.why)}</p>` : ''}${f.reasons.length ? `<p class="mu small-print">${H.esc(f.reasons.join(' · '))}</p>` : ''}`;
+    ${s.why ? `<p class="mu">${H.esc(s.why)}</p>` : ''}${s.pickWhy ? `<p class="mu">${H.esc(s.pickWhy)}</p>` : ''}${f.reasons.length ? `<p class="mu small-print">${H.esc(f.reasons.join(' · '))}</p>` : ''}`;
   if (!s.cands.length) return `<div class="card">${head}${s.ranked?.length ? rankedTable(s.ranked) : ''}</div>`;
   const chip = (ok, t) => `<span class="lev-chk ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'} ${t}</span>`;
   return `<div class="card">${head}</div><div class="lev-cands">${s.cands.map(c => `<article class="card lev-cand${c.best ? ' best' : ''}${c.canBuy ? ' go' : ''}">
       <header><div><h2>${H.esc(c.etf)}</h2><span class="mu small-print">${c.side === 'bull' ? '3x bull' : '3x bear'} on ${H.esc(c.u)}</span></div>${c.best ? '<span class="pill ok">Rules\' pick</span>' : c.score > 0 ? '<span class="pill">Passes</span>' : ''}</header>
       <dl class="lev-metrics"><div><dt>Gap</dt><dd class="${sgn(c.gapPct)}">${pct(c.gapPct, 2)}</dd></div><div><dt>Pre-market volume</dt><dd>${num(c.volRatio)}×</dd></div><div><dt>RVOL15</dt><dd>${num(c.rvol15)}</dd></div><div><dt>Score</dt><dd>${num(c.score)}</dd></div></dl>
       ${c.checks ? `<div class="lev-chks">${chip(c.checks.aboveOr, `Above ${num(c.or.h)}`)}${chip(c.checks.volume, 'Volume')}${chip(c.checks.aboveVwap, `Above VWAP ${num(c.vwap)}`)}</div>` : ''}
-      ${c.plan ? `<dl class="lev-plan"><div><dt>Limit</dt><dd>${H.money(c.plan.limit)}</dd></div><div><dt>Stop</dt><dd>${H.money(c.plan.stop)}</dd></div><div><dt>Shares</dt><dd>${c.plan.shares}</dd></div><div><dt>Risk</dt><dd>${H.money(c.plan.riskUsd)}</dd></div></dl>` : ''}
+      ${c.plan ? `<dl class="lev-plan"><div><dt>Limit</dt><dd>${H.money(c.plan.limit)}</dd></div><div><dt>Stop</dt><dd>${H.money(c.plan.stop)}</dd></div><div><dt>Shares</dt><dd>${c.plan.shares}</dd></div><div><dt>${c.plan.alloc ? 'Cost' : 'Risk'}</dt><dd>${H.money(c.plan.alloc ? c.plan.costUsd : c.plan.riskUsd)}</dd></div></dl>` : ''}
       ${c.canBuy ? `<button type="button" class="lev-buy${realAcct?.live ? ' danger' : ''}" data-buy="${H.esc(c.etf)}">Buy ${c.plan.shares} ${H.esc(c.etf)}${realAcct?.live ? ' · real money' : ''}</button>` : `<p class="mu small-print lev-why">${H.esc(c.why || '')}</p>`}
     </article>`).join('')}</div>`;
 }
@@ -181,6 +183,20 @@ async function test(el, d) {
   };
   await show().catch(e => { msg.className = 'err small-print'; msg.textContent = e.message; });
 }
+// Compounding: each day's P&L on the equity it started with, chained.
+function compoundCard(c, title, note = '') {
+  if (!c) return '';
+  const p2 = x => (x == null ? '-' : `${x > 0 ? '+' : ''}${(+x).toFixed(2)}%`);
+  const st = (k, v, cls = '') => `<div class="stat"><span>${k}</span><b class="${cls}">${v}</b></div>`;
+  return `<div class="card"><h2>${H.esc(title)}</h2><div class="mb-kpis">
+      ${st('Compounded return', p2(c.totalPct), sgn(c.totalPct))}${st('Simple sum of days', p2(c.simplePct), sgn(c.simplePct))}${st('Effect of compounding', p2(c.compoundingPct), sgn(c.compoundingPct))}
+      ${st('Average day', p2(c.avgDailyPct), sgn(c.avgDailyPct))}${st('Geometric average day', p2(c.geoDailyPct), sgn(c.geoDailyPct))}${c.annualPct == null ? '' : st('Annual rate of this record', p2(c.annualPct), sgn(c.annualPct))}
+      ${st('Best day', `${p2(c.best.pct)} <small class="mu">${H.esc(c.best.day)}</small>`, sgn(c.best.pct))}${st('Worst day', `${p2(c.worst.pct)} <small class="mu">${H.esc(c.worst.day)}</small>`, sgn(c.worst.pct))}
+      ${st('Days', `${c.days} <small class="mu">${c.tradedDays} traded</small>`)}${st('Equity', `${H.money(c.startEquity)} → ${H.money(c.endEquity)}`, sgn(c.endEquity - c.startEquity))}</div>
+    ${c.months.length > 1 ? `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Month</th><th>Compounded</th></tr></thead><tbody>${c.months.slice(-24).reverse().map(m => `<tr><td>${H.esc(m.month)}</td><td class="${sgn(m.pct)}">${p2(m.pct)}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    <p class="mu small-print">Each day's P&amp;L divided by the equity it started with, chained: (1 + day 1) × (1 + day 2) × … − 1. A loss compounds just like a gain: −50% needs +100% to get back. ${note}Past and hypothetical results don't promise future returns.</p></div>`;
+}
+
 function results(r) {
   const s = r.stats, tbl = (rows, k) => `<div class="tablewrap"><table class="mb-table"><thead><tr><th>${k}</th><th>Trades</th><th>Win rate</th><th>Expectancy</th><th>P&amp;L</th></tr></thead><tbody>${rows.map(x => `<tr><td>${H.esc(x.key)}</td><td>${x.trades}</td><td>${pct(x.winRate)}</td><td class="${sgn(x.expectancyR)}">${num(x.expectancyR)} R</td><td class="${sgn(x.pnl)}">${H.money(x.pnl)}</td></tr>`).join('')}</tbody></table></div>`;
   const noTrade = r.journal.filter(j => !j.trades).length;
@@ -188,12 +204,14 @@ function results(r) {
     <div class="mb-kpis"><div class="stat"><span>Trades</span><b>${s.trades}</b></div><div class="stat"><span>Win rate</span><b>${pct(s.winRate)}</b></div><div class="stat"><span>Average win</span><b>${num(s.avgWinR)} R</b></div><div class="stat"><span>Average loss</span><b>${num(s.avgLossR)} R</b></div>
       <div class="stat"><span>Expectancy</span><b class="${sgn(s.expectancyR)}">${num(s.expectancyR, 3)} R</b></div><div class="stat"><span>Profit factor</span><b>${s.profitFactor == null ? '-' : num(s.profitFactor)}</b></div><div class="stat"><span>Max drawdown</span><b>${pct(s.maxDrawdownPct)}</b></div><div class="stat"><span>P&amp;L</span><b class="${sgn(s.pnl)}">${H.money(s.pnl)}</b></div></div>
     ${curve(s.curve, r.startEquity)}</div>
+    ${compoundCard(r.compound, r.config?.allocMode === 'daily' ? `Compounding: ${r.config.allocPct}% of yesterday's equity every day` : 'Compounding, day by day', 'A backtest. ')}
     <div class="grid mb-grid"><div class="card"><h2>By fund</h2>${tbl(r.byEtf, 'Fund')}</div><div class="card"><h2>By month</h2>${tbl(r.byMonth, 'Month')}</div></div>
     <div class="card"><h2>Trades</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th>Day</th><th>Fund</th><th>Entry</th><th>Stop</th><th>Exit</th><th>Why</th><th>R</th><th>P&amp;L</th></tr></thead><tbody>${r.trades.slice(-100).reverse().map(t => `<tr><td>${H.esc(t.day)}</td><td>${H.esc(t.symbol)}</td><td>${num(t.entry)}</td><td>${num(t.stop)}</td><td>${num(t.exit)}</td><td>${H.esc(t.reason)}</td><td class="${sgn(t.R)}">${num(t.R)}</td><td class="${sgn(t.pnl)}">${H.money(t.pnl)}</td></tr>`).join('')}</tbody></table></div></div>`;
 }
 
 // The settings, grouped. Times are New York exchange times.
 const GROUPS = [
+  ['How much goes in', [['allocMode', 'Each day', [['risk', 'Only on a breakout, sized by risk'], ['daily', "Always: yesterday's money into the pick"]]], ['allocPct', "Daily: % of yesterday's equity", 1]]],
   ['Times (New York)', [['t.premarket', 'Pre-market check', 'time'], ['t.select', 'Pick the fund', 'time'], ['t.entryEnd', 'First entry by', 'time'], ['t.noNewAfter', 'No new entries after', 'time'], ['t.flatten', 'Flatten everything', 'time'], ['t.verifyFlat', 'Check flat', 'time']]],
   ['Selection', [['topN', 'Candidates kept', 1], ['avgDays', 'Average over days', 1], ['rvolMin', 'Minimum RVOL15', 0.1]]],
   ['Entry', [['barVolMult', '5-min volume × average', 0.1], ['limitSlipPct', 'Limit above signal %', 0.01], ['cancelAfterMin', 'Cancel unfilled after (min)', 1], ['maxReentries', 'Re-entries', 1]]],
@@ -210,18 +228,19 @@ function settings(el, d) {
     const v = val(k), id = `lev_${k.replace('.', '_')}`;
     if (kind === 'bool') return `<label class="mb-f mb-bool"><input type="checkbox" name="${k}" id="${id}"${v ? ' checked' : ''}><span>${H.esc(lab)}</span></label>`;
     if (kind === 'time') return `<label class="mb-f" for="${id}"><span>${H.esc(lab)}</span><input type="time" name="${k}" id="${id}" value="${t2(v)}"></label>`;
-    if (Array.isArray(kind)) return `<label class="mb-f" for="${id}"><span>${H.esc(lab)}</span><select name="${k}" id="${id}">${kind.map(o => `<option${o === v ? ' selected' : ''}>${o}</option>`).join('')}</select></label>`;
+    if (Array.isArray(kind)) return `<label class="mb-f" for="${id}"><span>${H.esc(lab)}</span><select name="${k}" id="${id}">${kind.map(o => { const [ov, ol] = Array.isArray(o) ? o : [o, o]; return `<option value="${ov}"${ov === v ? ' selected' : ''}>${H.esc(ol)}</option>`; }).join('')}</select></label>`;
     return `<label class="mb-f" for="${id}"><span>${H.esc(lab)}</span><input type="number" step="${kind}" name="${k}" id="${id}" value="${+v}"></label>`;
   };
   el.innerHTML = `<form id="levSet" class="mb-set" novalidate>
     <div class="card"><label class="mb-f mb-bool"><input type="checkbox" name="enabled"${c.enabled ? ' checked' : ''}><span>Run it every trading day (${c.mode === 'live' && c.liveConfirmed ? `live on ${H.esc(c.account)}` : 'paper account'})</span></label>
-      <p class="mu small-print">Every value is a starting point to test, not a recommendation. Live has its own tab.</p></div>
+      <p class="mu small-print">Every value is a starting point to test, not a recommendation. Live has its own tab.</p>
+      <p class="lev-warn" id="levAllocWarn"${c.allocMode === 'daily' ? '' : ' hidden'}><b>Daily allocation is very high risk.</b> It puts up to <span id="levAllocPct">${c.allocPct}</span>% of the account into one 3x leveraged ETF every trading day, also on days without a breakout. These funds can move 10% or more in a day, and a loss compounds just like a gain. The stop limits the loss, not a gap past it. Never safe; test it on paper first.</p></div>
     <div class="mb-groups">${GROUPS.map(([g, fs], i) => `<details class="card mb-group"${i < 4 ? ' open' : ''}><summary><h2>${H.esc(g)}</h2></summary><div class="mb-fields">${fs.map(field).join('')}</div></details>`).join('')}
       <details class="card mb-group"><summary><h2>Event days</h2></summary><p class="mu small-print">One per line: date and type (FOMC, CPI or NFP), for example <code>2026-12-10 CPI</code>. CPI dates are not built in.</p>
         <textarea name="events" rows="6" spellcheck="false">${H.esc(c.events.map(e => `${e.date} ${e.type}`).join('\n'))}</textarea></details></div>
     <div class="mb-save"><span class="mu small-print" id="levSetMsg" role="status"></span><button type="button" class="ghost" id="levDefaults">Defaults</button><button>Save settings</button></div></form>`;
   const f = H.$('#levSet', el), msg = H.$('#levSetMsg', el);
-  f.oninput = () => { msg.className = 'mu small-print'; msg.textContent = 'Unsaved changes'; };
+  f.oninput = () => { msg.className = 'mu small-print'; msg.textContent = 'Unsaved changes'; H.$('#levAllocWarn', el).hidden = f.elements.allocMode.value !== 'daily'; H.$('#levAllocPct', el).textContent = f.elements.allocPct.value; };
   const read = () => {
     const v = { t: {}, eventRule: {} };
     for (const i of f.elements) {
@@ -240,6 +259,7 @@ function settings(el, d) {
   f.onsubmit = async e => {
     e.preventDefault();
     const v = read();
+    if (v.allocMode === 'daily' && c.allocMode !== 'daily' && !confirm(`Switch to daily allocation? Every trading day up to ${v.allocPct}% of the account goes into one 3x leveraged ETF, even without a breakout. This is very high risk.`)) return;
     if (v.enabled && !c.enabled && !confirm('Turn it on? From 9:15 New York time on each trading day it decides and places orders on your paper account (or live, if you turned that on).')) return;
     try { await H.api('/levorb/config', { method: 'PUT', body: { config: v } }); msg.className = 'ok small-print'; msg.textContent = 'Saved.'; setTimeout(() => H.render(), 600); }
     catch (x) { msg.className = 'err small-print'; msg.textContent = x.message; }
@@ -285,5 +305,6 @@ async function liveTab(el, d) {
 function journal(el, d) {
   const s = d.stats;
   el.innerHTML = `<div class="card"><h2>Journal</h2><p class="mu small-print">One row per trade, and one per day without a trade with the reason. ${s.trades ? `Profit factor ${s.profitFactor == null ? '-' : num(s.profitFactor)}, average win ${num(s.avgWinR)} R, average loss ${num(s.avgLossR)} R, max drawdown ${pct(s.maxDrawdownPct)}.` : ''}</p>
+    </div>${compoundCard(d.compound?.paper, 'Compounding on paper')}${compoundCard(d.compound?.live, 'Compounding with real money')}<div class="card">
     ${d.journal.length ? `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Day</th><th>Account</th><th>Fund</th><th>RVOL15</th><th>Score</th><th>Entry</th><th>Stop</th><th>Exit</th><th>Why</th><th>R</th><th>P&amp;L</th></tr></thead><tbody>${d.journal.map(j => `<tr><td>${H.esc(j.day)}</td><td>${H.esc(j.account)}</td><td>${H.esc(j.etf || '-')}</td><td>${num(j.rvol15)}</td><td>${num(j.score)}</td><td>${num(j.entry)}</td><td>${num(j.stop)}</td><td>${num(j.exit)}</td><td>${H.esc(j.exit_reason || j.why || '')}</td><td class="${sgn(j.r)}">${num(j.r)}</td><td class="${sgn(j.pnl)}">${j.pnl == null ? '-' : H.money(j.pnl)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="mu">Nothing yet.</p>'}</div>`;
 }

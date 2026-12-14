@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { run, one, all } from '../src/core/db.js';
 import { setSetting, getSetting } from '../src/core/settings.js';
 import { nyAt, addDays } from '../src/core/time.js';
-import { tickUser, kill, configFor, withEvents, firstFriday, nyMinute, summarize15, preRows, open15Rows, buildDays, startBacktest, scanNow, buyNow, liveStatus } from '../src/trading/levorb.js';
+import { tickUser, kill, configFor, withEvents, firstFriday, nyMinute, summarize15, preRows, open15Rows, buildDays, startBacktest, scanNow, buyNow, liveStatus, compoundFor } from '../src/trading/levorb.js';
 import { setLegalGate } from '../src/core/legal-gates.js';
 import { grant, balance } from '../src/billing/credits.js';
 import * as L from '../public/levorb-core.js';
@@ -244,4 +244,35 @@ test('LEV-01 Buy button with real money: the gate, the password, credits; live s
     // Today now runs on that account: a paper buy is refused.
     await assert.rejects(buyNow(user, { etf: 'TQQQ' }, deps), /already runs on|Already in a trade/);
   } finally { await setLegalGate({ email: 'owner' }, 'liveStrategies', false); }
+});
+
+test('LEV-03 server: daily allocation buys the pick with yesterday\'s equity, the journal compounds, the scanner shows it', async () => {
+  const uid = await member('lev10@example.com'), sim = simBroker();
+  await setSetting(uid, 'levorb', { enabled: true, allocMode: 'daily', allocPct: 90, dailyLossPct: 20 });
+  const deps = { broker: sim.broker, data: fakeData(), vix: new Map([['2026-12-09', 18]]), notify };
+  await runDay(uid, sim, deps);
+  const S = JSON.parse((await one('SELECT state FROM levorb_days WHERE user_id = ? AND day = ?', uid, DAY)).state);
+  const buy = sim.placed.find(o => o.side === 'buy');
+  assert.equal(buy.m, 585, 'bought right after the opening range, no breakout needed');
+  assert.ok(buy.qty * buy.limit_price > 85000 && buy.qty * buy.limit_price < 91000, `${buy.qty} x ${buy.limit_price}`);
+  assert.equal(sim.placed.filter(o => o.side === 'buy').length, 1, 'one allocation a day');
+  assert.ok(S.log.some(l => /Daily allocation: buy \d+ TQQQ/.test(l.msg)));
+  assert.equal(S.pos, null); assert.equal(sim.held, 0, 'flat by 15:00');
+  const j = await all('SELECT * FROM levorb_journal WHERE user_id = ?', uid);
+  assert.ok(j.length >= 1 && j.every(x => x.start_equity === 100000));
+  const c = await compoundFor(uid);
+  assert.equal(c.live, null); assert.equal(c.paper.days, 1);
+  assert.ok(Math.abs(c.paper.totalPct - j.reduce((a, x) => a + x.pnl, 0) / 1000) < 0.01);
+  // The scanner, for another member in daily mode: only the pick, sized by the allocation.
+  const u2 = await member('lev11@example.com'), s2 = simBroker(); s2.m = 590;
+  await setSetting(u2, 'levorb', { allocMode: 'daily', allocPct: 50 });
+  const s = await scanNow(u2, nyAt(DAY, 590), { broker: s2.broker, data: fakeData(), vix: new Map([['2026-12-09', 18]]) });
+  const t = s.cands.find(x => x.etf === 'TQQQ');
+  assert.deepEqual(s.daily, { allocPct: 50 });
+  assert.equal(t.canBuy, true, t.why); assert.equal(t.plan.alloc, true);
+  assert.ok(t.plan.costUsd > 45000 && t.plan.costUsd <= 50000, `${t.plan.costUsd}`);
+  // Real money: the live size (25% by default) scales the allocation too, and the dollar cap holds.
+  await setSetting(u2, 'levorb', { allocMode: 'daily', allocPct: 100, liveScalePct: 25, liveCapUsd: 0 });
+  const lv = (await scanNow(u2, nyAt(DAY, 590), { broker: s2.broker, data: fakeData(), vix: new Map([['2026-12-09', 18]]) }, 'alpaca')).cands.find(x => x.etf === 'TQQQ');
+  assert.ok(lv.plan.costUsd > 22000 && lv.plan.costUsd <= 25000, `${lv.plan.costUsd}`);
 });

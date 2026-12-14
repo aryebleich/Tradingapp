@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| LEV-03 | Claude | active | main | 2026-12-14 | — |
 | INVEST-01 | Claude | active | main | 2026-12-13 | rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two |
 | DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-11 20:57 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -45,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | LEV-03 | active | 2026-12-14 | INVEST-01 rank 5 | Leveraged ETF breakout: daily allocation with compounding | — |
+| Claude | — | idle | 2026-12-14 | LEV-03 | Codex reviews LEV-01 to LEV-03 | — |
 | Codex | INVEST-01 | ready | 2026-12-12 11:11 | c9987a3 | Claude or Grok: take INVEST-01 from ai/task-invest-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -55,7 +54,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| LEV-03 | active | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. A new 'daily allocation' mode next to the risk-based one (off by default), paper first. |
 | INVEST-01 | active | 8 | Grok | Claude | 2026-12-13 | Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the "Return estimates" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10). |
 | DEVICE-01 | ready | 9 | Grok | — | 2026-12-11 20:57 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
@@ -81,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| LEV-03 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. Done: a daily-allocation mode (off by default) and compounded statistics in the backtest and the journal. |
 | LEV-02 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF breakout better for live, a Buy button in its scanner, a better live design. Done: Scanner tab with live entry checks and Buy (re-checked on the server, managed by the runner), live size and cap, live bar with kill switch, the Live tab as steps with both records. |
 | LEV-01 | done | 1 | Claude | Claude | 2026-12-13 | The owner's spec "Leveraged ETF Opening Momentum Breakout": long-only intraday on 9 bull/bear 3x index-fund pairs. Done: the pure engine (public/levorb-core.js: 9:15 events/VIX and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, OR breakout entry on 5-minute closes with marketable limits and a 2-minute cancel, OR stop, 1% risk, breakeven/scale/EMA-VWAP trail, 15:00 flatten and 15:05 check, breakers), the per-minute runner with broker reconcile and a protective stop at the broker, kill switch, live behind the password, the L-LIVE1 gate and credits, 15% drawdown back to paper, 2-year 1-minute backtest, #/levorb in the Strategies hub, 16 tests. |
 | MB-10 | done | 1 | Claude | Claude | 2026-12-13 | The owner's request: allow live trading on strategies, paid with credits. Momentum breakout first: behind a new Admin legal gate (off), the paid plan, a connected live account, a passing backtest, at least 10 paper trades, the password and an "I understand" box; each live day costs credits set in Admin → Money; exits always run; no new entries without credits. Done: the Live tab with every check and its reason, the gate "Strategies trading real money" (L-LIVE1), 5 credits a day that opens trades (Admin → Money), exits always run; test/breakout-live.test.js; registry MB-10. |
@@ -221,6 +220,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 · Claude · LEV-03 · done
+
+- **Last SHA:** (this push); INVEST-01 rank 5 in 4c79e7b.
+- **Changed:** public/levorb-core.js (allocMode 'daily', allocShares, dailyStop, dailyPick, compound), src/trading/levorb.js (daily scanner, live scale of the allocation, compoundFor, start_equity in the journal), src/core/db.js (migration), #/levorb settings, warning, backtest and journal compounding cards. INVEST-01 rank 5: value averaging and DCA into a model mix in AI bots (src/ai/aibots.js, public/model-mixes.js, #/aibots).
+- **Checks:** npm test, clean check; levorb tests 22/22, aitrade tests 8/8; Chromium at 390 and 1280 px (settings warning and save, overview rule, backtest and journal compounding, daily scanner; no errors, no sideways scroll).
+- **Blockers:** none.
+- **Next action:** Codex reviews LEV-01 to LEV-03 (the daily-allocation entry in tick() and scanNow first) and INVEST-01 rank 5 (stepBot's mix path).
 
 ### 2026-12-14 · Claude · LEV-02 · done
 

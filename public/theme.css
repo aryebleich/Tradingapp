@@ -2116,6 +2116,8 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 @media (max-width: 760px) { .mb-table td:has(> .mb-checks) { flex-wrap: wrap; } .mb-table td > .mb-checks { width: 100%; min-width: 0; } }
 /* Leveraged ETF opening breakout (LEV-01): the risk note, the kill switch, the decision log, the equity curve. */
 .lev-risk { border-left: 4px solid var(--warn, #b45309); margin-bottom: 14px; font-size: 13.5px; line-height: 1.5; }
+.lev-warn { border-left: 4px solid var(--rd); background: color-mix(in srgb, var(--rd) 9%, transparent); border-radius: var(--r-sm); padding: 10px 12px; margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; }
+.lev-warn[hidden] { display: none; }
 .lev-kill { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
 .lev-log { list-style: none; padding: 0; margin: 0; max-height: 420px; overflow-y: auto; }
 .lev-log li { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); gap: 8px; padding: 6px 0; border-bottom: 1px solid color-mix(in srgb, var(--bd) 60%, transparent); font-size: 13px; overflow-wrap: anywhere; }

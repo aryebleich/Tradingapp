@@ -39,6 +39,9 @@ export const CONFIG = {
   events: [], // [{ date: 'YYYY-MM-DD', type: 'FOMC' | 'CPI' | 'NFP' }]
   eventRule: { FOMC: 'skip', CPI: 'half', NFP: 'half' },
   commissionPerShare: 0, commissionMin: 0, slipPct: 0.05, // backtest costs, per side
+  // 'risk' (default): trade only on a breakout, sized by riskPct. 'daily': every trading day put allocPct% of
+  // yesterday's ending equity into the day's one fund, so gains and losses compound day to day.
+  allocMode: 'risk', allocPct: 100,
 };
 export const EVENT_TYPES = ['FOMC', 'CPI', 'NFP'];
 export const NOTE = 'A rules-based intraday strategy on leveraged and inverse ETFs. These funds are high risk, aim for a multiple of a single day\'s move and reset daily; positions are closed by 3:00 pm and never held overnight. A backtest is hypothetical and does not promise future results. Most opening breakouts fail; the stop limits the loss, not the gap past it. Not investment advice.';
@@ -67,6 +70,7 @@ export function cleanConfig(c = {}) {
     events: (Array.isArray(c.events) ? c.events : []).filter(e => /^\d{4}-\d{2}-\d{2}$/.test(e?.date) && EVENT_TYPES.includes(e?.type)).map(e => ({ date: e.date, type: e.type })).slice(0, 500),
     eventRule: Object.fromEntries(EVENT_TYPES.map(k => [k, ['skip', 'half', 'full'].includes(c.eventRule?.[k]) ? c.eventRule[k] : d.eventRule[k]])),
     commissionPerShare: num(c.commissionPerShare, 0, 1, d.commissionPerShare), commissionMin: num(c.commissionMin, 0, 50, d.commissionMin), slipPct: num(c.slipPct, 0, 2, d.slipPct),
+    allocMode: c.allocMode === 'daily' ? 'daily' : 'risk', allocPct: num(c.allocPct, 1, 100, d.allocPct),
   };
   if (!out.universe.length) out.universe = d.universe;
   const T = out.t; T.select = Math.max(T.select, T.open + 1); T.entryStart = Math.max(T.entryStart, T.select); T.entryEnd = Math.max(T.entryEnd, T.entryStart);
@@ -165,6 +169,47 @@ export function sharesFor({ equity, cash, buyingPower }, entry, stop, cfg, mult 
   const room = (cfg.margin ? (buyingPower ?? cash * 2) : cash) * cfg.cashCapPct / 100;
   return Math.max(0, Math.min(byRisk, Math.floor(Math.max(0, room) / entry)));
 }
+// ---------- daily allocation (allocMode 'daily') ----------
+// Shares: allocPct% of yesterday's ending equity (the day's start), times the day's size rules, capped by cash.
+export function allocShares({ startEquity, equity, cash, buyingPower }, entry, cfg, mult = 1) {
+  const base = startEquity > 0 ? startEquity : equity;
+  if (!(entry > 0) || !(base > 0)) return 0;
+  const room = (cfg.margin ? (buyingPower ?? cash * 2) : cash) * cfg.cashCapPct / 100;
+  return Math.max(0, Math.floor(Math.min(base * cfg.allocPct / 100 * mult, Math.max(0, room)) / entry));
+}
+// The stop: the usual one; else the range low when below the price; else stopNearPct (at least 1%) under it.
+export function dailyStop(entry, or, cfg) {
+  const s = or ? stopFor(entry, or, cfg) : null;
+  if (s != null) return s;
+  return or && or.l < entry ? or.l : entry * (1 - Math.max(1, cfg.stopNearPct) / 100);
+}
+// A fund is always picked: the best score; else the strongest RVOL15 x gap; else the top of the 9:15 ranking.
+export function dailyPick(sel, cands) {
+  if (sel.pick) return { pick: sel.pick, why: '' };
+  const k = x => (x.rvol15 ?? 0) * Math.abs(x.gapPct || 0);
+  const by = [...(sel.scored || [])].sort((a, b) => k(b) - k(a))[0] || cands?.[0];
+  return by ? { pick: { ...by, score: by.score || 0 }, why: `No fund passed the opening check; the daily allocation takes ${by.etf}, the strongest move` } : { pick: null, why: sel.why };
+}
+// Compounding: each day's return on the money it started with, chained day after day.
+// days: [{ day, startEq, pnl }] (a day without a trade counts as 0%).
+export function compound(days, startEquity = 100000) {
+  const rows = (days || []).filter(d => d.startEq > 0).map(d => ({ day: d.day, r: (d.pnl || 0) / d.startEq }));
+  const n = rows.length;
+  if (!n) return null;
+  let g = 1, sum = 0, best = rows[0], worst = rows[0];
+  const months = {}, pct = v => +(v * 100).toFixed(3);
+  for (const x of rows) {
+    g *= 1 + x.r; sum += x.r;
+    if (x.r > best.r) best = x;
+    if (x.r < worst.r) worst = x;
+    months[x.day.slice(0, 7)] = (months[x.day.slice(0, 7)] ?? 1) * (1 + x.r);
+  }
+  return { days: n, tradedDays: rows.filter(x => x.r !== 0).length, totalPct: pct(g - 1), simplePct: pct(sum), compoundingPct: pct(g - 1 - sum),
+    avgDailyPct: pct(sum / n), geoDailyPct: pct(g > 0 ? Math.pow(g, 1 / n) - 1 : -1), annualPct: n >= 120 && g > 0 ? pct(Math.pow(g, 252 / n) - 1) : null,
+    best: { day: best.day, pct: pct(best.r) }, worst: { day: worst.day, pct: pct(worst.r) }, startEquity, endEquity: +(startEquity * g).toFixed(2),
+    months: Object.entries(months).map(([month, v]) => ({ month, pct: pct(v - 1) })) };
+}
+
 // The risk multiplier from the drawdown since the account's peak, and whether live must stop.
 export function drawdownRule(equity, peak, cfg) {
   const dd = peak > 0 ? (1 - equity / peak) * 100 : 0;
@@ -207,9 +252,11 @@ export function tick(state, mk, cfgIn) {
   if (S.phase === 'wait' && m >= T.premarket) {
     const f = dayFilter(mk.day, cfg, mk.vix);
     f.reasons.forEach(r => say(S, m, 'filter', r));
-    if (f.skip) { S.phase = 'done'; say(S, m, 'notrade', f.reasons[0]); return { state: S, actions: A }; }
+    if (f.skip && cfg.allocMode === 'daily') { f.mult = 0.5; say(S, m, 'filter', 'Daily allocation: invests anyway, at half size'); }
+    else if (f.skip) { S.phase = 'done'; say(S, m, 'notrade', f.reasons[0]); return { state: S, actions: A }; }
     if (!mk.pre?.length) { say(S, m, 'wait', 'Waiting for pre-market data'); return { state: S, actions: A }; }
     const r = rankPremarket(mk.pre, cfg);
+    if (cfg.allocMode === 'daily' && !r.top.length && r.all.length) r.top = r.all.slice(0, cfg.topN); // a fund every day
     S.mult = f.mult; S.cands = r.top; S.phase = 'ranked';
     say(S, m, 'premarket', r.top.length ? `Candidates: ${r.top.map(x => `${x.u} gap ${x.gapPct > 0 ? '+' : ''}${x.gapPct.toFixed(2)}% x vol ${x.volRatio.toFixed(2)} -> ${x.etf}`).join('; ')}` : 'No underlying gapped with pre-market volume', { all: r.all, skipped: r.skipped });
     if (!r.top.length) { S.phase = 'done'; say(S, m, 'notrade', 'No pre-market candidates'); return { state: S, actions: A }; }
@@ -218,10 +265,11 @@ export function tick(state, mk, cfgIn) {
   if (S.phase === 'ranked' && m >= T.select) {
     if (!mk.open15) { say(S, m, 'wait', 'Waiting for the opening 15 minutes'); return { state: S, actions: A }; }
     const s = selectEtf(S.cands, mk.open15, cfg);
+    if (cfg.allocMode === 'daily' && !s.pick) { const d = dailyPick(s, S.cands); if (d.pick) { s.pick = d.pick; say(S, m, 'select', d.why); } }
     S.scored = s.scored.map(x => ({ etf: x.etf, u: x.u, gapPct: x.gapPct, rvol15: x.rvol15, agree: x.agree, score: x.score, why: x.why }));
     if (!s.pick) { S.phase = 'done'; say(S, m, 'notrade', s.why); return { state: S, actions: A }; }
     S.sel = { etf: s.pick.etf, u: s.pick.u, gapPct: s.pick.gapPct, rvol15: s.pick.rvol15, score: s.pick.score }; S.phase = 'selected';
-    say(S, m, 'select', `Selected ${s.pick.etf} (score ${s.pick.score.toFixed(2)}, RVOL15 ${s.pick.rvol15.toFixed(2)}, gap ${s.pick.gapPct.toFixed(2)}%)`);
+    say(S, m, 'select', `Selected ${s.pick.etf} (score ${s.pick.score.toFixed(2)}, RVOL15 ${s.pick.rvol15 == null ? '-' : s.pick.rvol15.toFixed(2)}, gap ${s.pick.gapPct.toFixed(2)}%)`);
   }
   if (!S.sel || S.phase === 'done') return { state: S, actions: A };
   const bars = (mk.bars || []).filter(b => b.m < m);
@@ -249,6 +297,20 @@ export function tick(state, mk, cfgIn) {
   }
   // A new entry: in the window, under the re-entry limit, no losses-in-a-row stop, nothing pending.
   if (S.halted || S.pending || S.pos) return { state: S, actions: A };
+  // Daily allocation: one buy a day of the picked fund at the price after the opening range (tried again
+  // until entryEnd when an order goes unfilled), then the same stop, management and 15:00 flatten.
+  if (cfg.allocMode === 'daily') {
+    if (S.entries > 0 || m < T.entryStart || m > T.entryEnd || !last1) return { state: S, actions: A };
+    const entry = last1.c, stop = dailyStop(entry, S.or, cfg), dd = drawdownRule(ac.equity, ac.peakEquity, cfg), mult = S.mult * dd.mult;
+    const qty = allocShares(ac, entry, cfg, mult), base = ac.startEquity > 0 ? ac.startEquity : ac.equity;
+    if (!(qty > 0)) { if (!S.zeroSaid) { S.zeroSaid = true; say(S, m, 'skip', 'Daily allocation: the size comes to 0 shares'); } return { state: S, actions: A }; }
+    S.tries = (S.tries || 0) + 1;
+    const limit = +(entry * (1 + cfg.limitSlipPct / 100)).toFixed(2), ref = `${mk.day}-${S.sel.etf}-d${S.tries}`;
+    S.pending = { symbol: S.sel.etf, qty, limit, stop, at: m, ref, signal: entry };
+    act({ type: 'buy', symbol: S.sel.etf, qty, limit, stop: +stop.toFixed(2), ref, reason: `Daily allocation: ${cfg.allocPct}% of $${(base || 0).toFixed(0)} into ${S.sel.etf}` });
+    say(S, m, 'entry', `Daily allocation: buy ${qty} ${S.sel.etf} limit ${limit} (${cfg.allocPct}% of yesterday's $${(base || 0).toFixed(0)}${mult < 1 ? `, size x${mult}` : ''}, stop ${stop.toFixed(2)})`, { ddPct: dd.ddPct });
+    return { state: S, actions: A };
+  }
   const limitTime = S.entries === 0 ? T.entryEnd : T.noNewAfter;
   if (m < T.entryStart || m > limitTime || S.entries > cfg.maxReentries) return { state: S, actions: A };
   const b5s = fiveMin(bars, T.open, m), b5 = b5s[b5s.length - 1];
@@ -350,8 +412,8 @@ export function backtest(days, cfgIn, { startEquity = 100000 } = {}) {
     if (S.pos) { const lastB = bars(S.sel?.etf).at(-1); if (lastB) S = applyFill(S, { kind: 'flatten', qty: S.pos.qty, price: lastB.c * (1 - slip), m: T.flatten, fee: fee(S.pos.qty) }, cfg); }
     for (const t of S.trades) { trades.push(t); equity += t.pnl; }
     peak = Math.max(peak, equity);
-    journal.push({ day: d.day, etf: S.sel?.etf || null, rvol15: S.sel?.rvol15 ?? null, score: S.sel?.score ?? null, trades: S.trades.length, pnl: +S.trades.reduce((a, t) => a + t.pnl, 0).toFixed(2), why: S.trades.length ? '' : (S.log.filter(l => l.kind === 'notrade').at(-1)?.msg || (S.sel ? 'No entry signal' : '')) });
+    journal.push({ day: d.day, startEq: +startEq.toFixed(2), etf: S.sel?.etf || null, rvol15: S.sel?.rvol15 ?? null, score: S.sel?.score ?? null, trades: S.trades.length, pnl: +S.trades.reduce((a, t) => a + t.pnl, 0).toFixed(2), why: S.trades.length ? '' : (S.log.filter(l => l.kind === 'notrade').at(-1)?.msg || (S.sel ? 'No entry signal' : '')) });
   }
   const s = stats(trades, startEquity);
-  return { stats: s, trades: trades.slice(-500), byEtf: groupBy(trades, t => t.symbol), byMonth: groupBy(trades, t => t.day.slice(0, 7)), journal: journal.slice(-400), days: days.length, config: cfg };
+  return { stats: s, compound: compound(journal, startEquity), trades: trades.slice(-500), byEtf: groupBy(trades, t => t.symbol), byMonth: groupBy(trades, t => t.day.slice(0, 7)), journal: journal.slice(-400), days: days.length, config: cfg };
 }

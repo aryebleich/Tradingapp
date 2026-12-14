@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · LEV-03: leveraged ETF breakout, daily allocation with compounding
+
+- New mode on #/levorb → Settings → How much goes in: "Always: yesterday's money into the pick" (allocMode 'daily', off by default; the risk-based breakout stays the default). Every trading day one 3x fund is picked: the best score, or when none passes the 9:45 check the strongest RVOL15 × gap move, or the top of the 9:15 ranking. allocPct% (default 100) of yesterday's ending equity goes in right after the opening range with a marketable limit, tried again until the first-entry deadline if unfilled; one buy a day. FOMC days invest at half size instead of skipping; the VIX and drawdown halving, the stop, breakeven, scale-out, trail, daily-loss breaker and the 15:00 flatten all still apply.
+- Compounding: L.compound() chains each day's P&L on that day's starting equity: compounded total, the simple sum, the effect of compounding, average and geometric average day, best and worst day, months, and an annual rate only for records of 120 days or more. Shown in the Backtest results and the Journal (paper and real money apart; levorb_journal has a new start_equity column).
+- Scanner: in daily mode only the pick can be bought, sized by the allocation, with the cost shown. Real money scales the allocation by the live size (25% by default) and keeps the dollar cap.
+- A red warning and a confirm when switching to daily allocation: very high risk, never safe, test on paper first; no projections.
+- Tests: test/levorb.test.js (+2: the mode, sizing, stops, fallback pick, FOMC half size, compounding maths) and test/levorb-server.test.js (+1: a daily paper day, the journal's compounding, the scanner, the live scale).
+
 ## 2026-12-14 · Claude · INVEST-01 rank 5: value averaging and DCA into a whole model mix
 
 - AI bots → DCA: a Method (fixed amount, or value averaging) and Buy into (the symbol, or model mix 1 to 5 from #/robo). Value averaging buys the gap between what the holding is worth and a target path (the amount times the number of periods, plus an optional growth rate a year), at most 3× the amount unless set; when ahead it buys nothing, or sells the excess if chosen. Buying a mix sends new money to the funds furthest below their share first, so buying also rebalances.

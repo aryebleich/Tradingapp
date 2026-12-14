@@ -122,3 +122,39 @@ test('LEV-01: statistics: win rate, average win and loss in R, expectancy, profi
   const c = L.cleanConfig({ riskPct: 99, t: { flatten: '16:30' }, universe: [{ u: 'qqq', bull: 'TQQQ', bear: 'SQQQ' }, { u: '<x>' }] });
   assert.equal(c.riskPct, 5); assert.equal(c.t.flatten, 990); assert.equal(c.universe.length, 1); assert.equal(c.mode, 'paper', 'paper by default');
 });
+
+test('LEV-03: daily allocation: a fund every day, yesterday\'s equity put in, even when no fund passes the check', () => {
+  const d = L.cleanConfig({ allocMode: 'daily', allocPct: 80, dailyLossPct: 20 });
+  assert.equal(d.allocMode, 'daily'); assert.equal(d.allocPct, 80);
+  assert.equal(L.cleanConfig({ allocMode: 'x' }).allocMode, 'risk');
+  assert.equal(L.allocShares({ startEquity: 10000, equity: 9000, cash: 9000 }, 50, d), 160); // 80% of yesterday's 10,000
+  assert.equal(L.allocShares({ startEquity: 10000, equity: 9000, cash: 7000 }, 50, d), 140); // capped by cash
+  assert.equal(L.allocShares({ startEquity: 10000, equity: 10000, cash: 10000 }, 50, d, 0.5), 80);
+  assert.equal(L.dailyStop(100, { h: 101, l: 99 }, d), 99);
+  assert.equal(L.dailyStop(98, { h: 101, l: 99 }, d), 98 * 0.97); // under the range: stopNearPct below the price
+  // A flat opening (no fund passes RVOL15): risk mode sits out, daily mode still buys the strongest move.
+  const weak = { TQQQ: { ...open15.TQQQ, v: 1000 }, SPXU: open15.SPXU, SOXL: { ...open15.SOXL, v: 1000 } };
+  const run = c => L.backtest([{ day: '2026-03-02', pre, open15: weak, vix: 15, bars: { TQQQ: day(), SPXU: day(), SOXL: day() } }], c);
+  assert.equal(run({}).stats.trades, 0);
+  const r = run({ allocMode: 'daily', dailyLossPct: 20 });
+  assert.equal(r.stats.trades >= 1, true, JSON.stringify(r.journal));
+  assert.ok(r.trades[0].shares * r.trades[0].entry > 90000, 'about all of the 100,000 start');
+  assert.equal(r.journal[0].startEq, 100000);
+  // An FOMC day: risk mode skips it; daily mode invests at half size.
+  const fomc = L.backtest([{ day: '2026-03-02', pre, open15, vix: 15, bars: { TQQQ: day() } }], { allocMode: 'daily', dailyLossPct: 20, events: [{ date: '2026-03-02', type: 'FOMC' }] });
+  assert.ok(fomc.trades[0].shares * fomc.trades[0].entry < 51000 && fomc.trades[0].shares > 0);
+});
+
+test('LEV-03: compounding: daily returns chained on each day\'s start, against the simple sum', () => {
+  const c = L.compound([{ day: '2026-01-02', startEq: 1000, pnl: 100 }, { day: '2026-01-05', startEq: 1100, pnl: 110 }, { day: '2026-02-02', startEq: 1210, pnl: -121 }], 1000);
+  assert.equal(c.totalPct, 8.9); // 1.1 x 1.1 x 0.9 - 1
+  assert.equal(c.simplePct, 10);
+  assert.equal(c.compoundingPct, -1.1);
+  assert.equal(c.endEquity, 1089);
+  assert.equal(c.best.pct, 10); assert.equal(c.worst.pct, -10); assert.equal(c.annualPct, null); // too few days to annualize
+  assert.deepEqual(c.months, [{ month: '2026-01', pct: 21 }, { month: '2026-02', pct: -10 }]);
+  assert.equal(L.compound([]), null);
+  // The backtest compounds through the journal.
+  const r = bt({ allocMode: 'daily', dailyLossPct: 20 });
+  assert.ok(Math.abs(r.compound.endEquity - r.stats.endEquity) < 0.02, `${r.compound.endEquity} vs ${r.stats.endEquity}`);
+});
