@@ -222,6 +222,8 @@ export const riskDeps = userId => ({ summarize: accountSummary, price: s => last
 // Short selling and borrowing need margin switched on for the account (and approved by the brokerage).
 const marginOn = async (userId, account) => (await import('./shortdesk.js')).marginOn(userId, account);
 const needMargin = () => Object.assign(new Error("Short selling needs margin. Switch on margin for this account in Trading tools, Margin center (a brokerage account also needs the brokerage's approval)."), { status: 409, margin: true });
+// A push receipt for every real-money order (src/messaging/receipts.js); never blocks or fails the order.
+const receipt = (userId, o) => { if (o.account !== 'paper') import('../messaging/receipts.js').then(R => R.orderReceipt(userId, o)).catch(() => {}); };
 export async function placeOrder(userId, account, order, source = 'manual') {
   const symbol = String(order.symbol || '').trim().toUpperCase();
   const side = order.side === 'sell' ? 'sell' : 'buy';
@@ -249,11 +251,13 @@ export async function placeOrder(userId, account, order, source = 'manual') {
     const outage = e.breakerOpen || isOutage(e);
     await auditAppend(userId, 'order', { event: outage ? 'deferred' : 'rejected', orderRef: ref, venue: account, symbol, side, reason: e.message.slice(0, 200), at: now() });
     if (outage && AUTOMATED(source) && !order._fromQueue) return enqueue(userId, account, { ...order, symbol, side }, source, e.message);
+    receipt(userId, { account, symbol, side, qty: q, notional: n, source, error: e.message });
     throw e;
   }
   const value = n || (q * (r.price || quote.ask || quote.last || 0));
   await logOrder(userId, account, { symbol, side, value }, source);
   const filled = r.status === 'filled' && r.price > 0;
+  receipt(userId, { account, symbol, side, qty: r.qty || q, notional: n, price: r.price, status: r.status, source });
   await auditAppend(userId, 'order', { event: filled ? 'filled' : 'accepted', orderRef: ref, brokerOrderId: r.id ? String(r.id) : null, venue: account, symbol, side, qty: r.qty || q || null, price: r.price || null, status: r.status, improvementBps: filled ? improvementBps(side, quote, r.price) : null, at: now() });
   return { ...r, ...(chk?.notes?.length ? { notes: chk.notes } : {}) };
 }

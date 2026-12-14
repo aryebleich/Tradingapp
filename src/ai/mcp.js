@@ -42,6 +42,7 @@ tokensRouter.post('/', async (req, res) => {
   const token = TOKEN_PREFIX + randomToken(24), name = String(req.body?.name || 'AI assistant').slice(0, 40);
   await run('INSERT INTO api_tokens (user_id, token_hash, name, hint, created_at, scopes, allowance) VALUES (?,?,?,?,?,?,?)', req.user.id, sha256(token), name, token.slice(-4), now(), JSON.stringify(scopes), allowance ? JSON.stringify(allowance) : null);
   await audit(req.user.id, 'api_token_created', { name, scopes, allowance }, req.ip);
+  import('../messaging/receipts.js').then(R => R.tokenNotice(req.user.id, { kind: 'agent', name })).catch(() => {});
   res.json({ token, name, scopes, allowance }); // shown once
 });
 // TREND-03: change one agent's allowance (an empty body clears it).

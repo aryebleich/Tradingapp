@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · SEC-20 security receipts; HEAT-01 closed as a duplicate
+
+- src/messaging/receipts.js (new): push receipts for every real-money order (sent, filled, rejected; the broker and the source in plain words; "Not you? Open the app and lock your account") and for every new API key or AI-agent token. Wired into placeOrder (fire and forget, never blocks an order), POST /api/keys and the agent token route. From docs/research/tech-trends.md §6 (broker incidents in 2026).
+- HEAT-01: the Market map (UX-03) already exists on Market overview; the Scanner banner links to it.
+- Checks: npm test (test/receipts.test.js), clean check.
+
 ## 2026-12-14 · Claude · DRIFT-01 weekly drift checks for rebalancing plans
 
 - src/trading/rules.js: driftCheckDue() (once a week, not while trades wait) and driftNote() (what is over and under); runRules checks plans between their scheduled months too, as #/robo promised; the alert text names the funds off target. Approval is still required for every trade.

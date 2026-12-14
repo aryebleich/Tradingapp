@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 309 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 310 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 309 features.
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **163** | **104** | **42** |
+| 19. Security and infrastructure | 14 | 8 | 1 |
+| **All** | **164** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -468,6 +468,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-17 | Subscription and billing management | done | src/trading/fees.js, public/credit-cost.js (credit cost before each AI action) and the renewal, cancel, software-not-a-broker and small-account lines on #/funding and the homepage (PRICE-02), src/billing/prices.js (Admin → Prices, #/admin-prices), src/billing/stripe-client.js, #/funding (Stripe test mode), src/admin/measures.js (Admin → Analytics → Business: conversion, AI-credit attach, churn, surprise-charge messages; MEAS-01) | Live billing waits for the owner; every price is entered by the owner | Security | Free | — | 5/2 |
 | SEC-18 | Customer support administration | done | Admin → Support inbox (#/admin-support) | — | Security | Free | — | 4/1 |
 | SEC-19 | Owner requests to the AI team (Ask AI) | done | src/ai/ai-requests.js, src/ai/ai-requests-file.js, Admin → AI team → Ask AI (#/admin-agents), ai/requests.md, .github/workflows/ai-requests.yml | — | Security | Free | — | 4/2 |
+| SEC-20 | Security receipts for real-money orders and new keys | done | src/messaging/receipts.js (a push for every real-money order sent, filled or rejected, with who sent it and "Not you? lock your account"; a push for every new API key or AI-agent token; never the token itself; the paper account sends nothing), src/trading/brokers.js placeOrder, src/core/apiv1.js, src/ai/mcp.js, test/receipts.test.js | An in-app inbox of receipts; email once the owner turns real emails on | Security | Free | — | 4/1 |
 
 ## Data sources and their terms
 

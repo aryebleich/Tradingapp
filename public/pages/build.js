@@ -74,7 +74,7 @@ async function scanner(view) {
   const [meta, saved, accts] = await Promise.all([H.api('/scanners/meta'), H.api('/scanners'), H.accounts()]);
   setTimeout(() => extendedCard(view).catch(() => {}), 0);
   view.innerHTML = `<div class="pagehead"><h1>Scanner</h1><p class="mu">Check a list of stocks or crypto against your rules and candlestick patterns. Saved scanners run around the clock: stocks during market hours, crypto any time, and alert you or buy.</p></div>
-    <div class="banner">New: <a href="#/leaders"><b>New leaders</b></a>: stocks whose relative strength just jumped into the top fifth, at or near a 52-week high.</div>
+    <div class="banner">New: <a href="#/leaders"><b>New leaders</b></a>: stocks whose relative strength just jumped into the top fifth, at or near a 52-week high. See the whole market at a glance on the <a href="#/markets"><b>Market map</b></a>.</div>
   <div class="card" id="presets"><h2>One-tap scans</h2>
     <div class="seg wrap" id="psTab" role="group" aria-label="Scan presets">${PRESET_BTNS.map(([k, t]) => `<button type="button" data-ps="${k}">${t}</button>`).join('')}</div>
     <label class="inline small-print" style="margin-top:8px">List <select id="psUni">${Object.entries(meta.universes).filter(([k]) => k !== 'crypto').map(([k, u]) => `<option value="${k}" ${k === 'mega' ? 'selected' : ''}>${H.esc(u.name)} (${u.count})</option>`).join('')}</select></label><p class="mu small-print" style="margin:4px 0 0">Penny stocks use today's most active stocks instead of the list.</p>

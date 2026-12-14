@@ -36,6 +36,7 @@ keysRouter.post('/', wrap(async (req, res) => {
   const token = PREFIX + randomToken(24);
   await run("INSERT INTO api_tokens (user_id, token_hash, name, hint, created_at, kind, scopes, rate_per_min) VALUES (?,?,?,?,?, 'api', ?, ?)", req.user.id, sha256(token), name, token.slice(-4), now(), JSON.stringify(scopes), rate);
   await audit(req.user.id, 'api_key_created', { name, scopes, rate }, req.ip);
+  import('../messaging/receipts.js').then(R => R.tokenNotice(req.user.id, { kind: 'api', name })).catch(() => {});
   res.json({ token, name, scopes, ratePerMin: rate, note: 'Copy it now: it is shown only once and stored only as a hash.' });
 }));
 keysRouter.delete('/:id', wrap(async (req, res) => {

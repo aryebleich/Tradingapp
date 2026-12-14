@@ -82,15 +82,6 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "HEAT-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Market heatmap on #/scanner: the S&P 500's largest companies as tiles sized by company size and coloured by today's move, grouped by sector (XRAY-02's SEC sectors), one data call cached a minute; tap a tile for the chart. Done when tested with fixture snapshots and the page gate passes at 390 and 1280 px."
-      },
-      {
         "id": "WEB-02",
         "state": "ready",
         "priority": null,
@@ -98,6 +89,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
+      },
+      {
+        "id": "INBOX-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "An in-app inbox (the bell in the top bar): every alert, receipt and plan notice the member was sent, newest first, with read and unread, so nothing depends on push or email being on. Done when tested and shown at 390 and 1280 px."
       },
       {
         "id": "MB-06",
@@ -276,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "HEAT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 22:00",
+        "task": "Already built as the Market map on Market overview (UX-03, S-19); the Scanner page now links to it. Nothing else to build."
+      },
       {
         "id": "DRIFT-01",
         "state": "done",
@@ -1402,6 +1411,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 22:20 UTC",
+      "assistant": "Claude",
+      "task": "SEC-20",
+      "state": "done (security receipts)",
+      "last_sha": "(this push)",
+      "changed": "SEC-20: a push for every real-money order (sent, filled or rejected: what, which broker, who sent it, \"Not you? lock your account\") and for every new API key or AI-agent token (never the token); push only, no credits or email; the paper account sends nothing. The \"Order fills and rejections\" push choice existed but nothing used it. HEAT-01 closed: the Market map on Market overview already does it; the Scanner page links to it. Queued INBOX-01.",
+      "checks": "npm test and the clean check pass. Security review: no secret in any message, the receipt can never block or fail an order (fire and forget), only the member's own devices.",
+      "blockers": "none.",
+      "next_action": "INBOX-01 the in-app inbox."
+    },
+    {
       "at": "2026-12-14 21:50 UTC",
       "assistant": "Claude",
       "task": "DRIFT-01",
@@ -1498,17 +1518,6 @@
       "last_sha": "(this push)",
       "changed": "public/levall.js shared card on #/scanner and #/levorb?tab=scan: bull/bear and 2x/3x filters, ranks, chart links, refresh every minute.",
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px on both pages: no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "INVEST-01 fund overlap on #/lowcost from the N-PORT holdings."
-    },
-    {
-      "at": "2026-12-14 18:05 UTC",
-      "assistant": "Claude",
-      "task": "LEV-04",
-      "state": "done (owner request: scan all leveraged ETFs by volume)",
-      "last_sha": "(this push)",
-      "changed": "#/levorb Scanner tab lists every leveraged and inverse ETF (about 70) sorted by highest volume, dollar volume, volume vs yesterday or move (GET /api/levorb/all, one Alpaca snapshot call cached 60 s), with the risk note; Settings → Selection: \"Funds scanned\" (core or all 22 pairs) and \"Rank by\" (gap x volume or highest pre-market dollar volume). NUGT/DUST and ERX/ERY are labelled 2x. Earlier today: TNA fractional sells (rounding, fractional day-order rules, cancel the open stop before selling everything).",
-      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px: no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "INVEST-01 fund overlap on #/lowcost from the N-PORT holdings."
     }

@@ -90,7 +90,7 @@ No mainstream new order type for stocks appeared in the sources this round; the 
 **What this means for Brightolio** (checked against docs/SECURITY_REQUIREMENTS.md):
 - Strong sign-in is not enough if the server side can be spoofed: real-money orders and money moves already need a fresh step-up, and admin changes need the admin step-up and are audited. Keep it that way; never let a back-office path skip the step-up.
 - Broker keys are stored encrypted on the server and never sent to the browser, so a stolen desktop session cannot copy them.
-- Gap worth noting (not queued yet): an email or push note to the member for every real-money order and every new agent token, so an unexpected trade is seen in minutes. Real emails stay off until the owner turns them on (OWN), so this would start as an in-app notice.
+- Built as SEC-20 (push receipts, 2026-12-14): an email or push note to the member for every real-money order and every new agent token, so an unexpected trade is seen in minutes. Real emails stay off until the owner turns them on (OWN), so this would start as an in-app notice.
 
 ## 7. Build next (RES-07 decision)
 
