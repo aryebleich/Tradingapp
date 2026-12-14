@@ -76,6 +76,10 @@ test('trading desk: session with holidays and early closes, costs, holdings and 
   await assert.rejects(sellCheck(t, { side: 'sell', symbol: 'MSFT', qty: '1' }), /do not own any MSFT/);
   await assert.rejects(sellCheck(t, { side: 'sell', symbol: 'AAPL', qty: '8' }), /up to 7 AAPL.*set aside/);
   assert.equal((await sellCheck(t, { side: 'sell', symbol: 'AAPL', qty: '7' })).held, 7);
+  // A fraction shown rounded up (0.1735668 shown as 0.173567) sells exactly what is held.
+  const tf = { position: async () => ({ qty: '0.1735668', qty_available: '0.1735668', current_price: '40' }) }, b = { side: 'sell', symbol: 'TNA', qty: '0.173567' };
+  await sellCheck(tf, b); assert.equal(b.qty, '0.1735668');
+  await assert.rejects(sellCheck(tf, { side: 'sell', symbol: 'TNA', qty: '0.2' }), /up to 0\.173566 TNA/);
   assert.equal((await sellCheck(t, { side: 'sell', symbol: 'MSFT', qty: '1' }, { allowShort: true })).held, 0);
   await assert.rejects(sellCheck(t, { side: 'sell', symbol: 'AAPL', notional: '1500' }), /up to 7/);
   assert.equal(await sellCheck(t, { side: 'buy', symbol: 'MSFT', qty: '1' }), null);

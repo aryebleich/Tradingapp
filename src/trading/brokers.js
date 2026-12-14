@@ -345,7 +345,8 @@ export function auctionOf(order, account) {
 }
 async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   // Stop, trailing-stop and bracket orders are read by advancedOf; limitOf reads plain limit orders.
-  const adv = advancedOf(order), lim = adv ? null : limitOf(order), auction = auctionOf(order, account);
+  const adv = advancedOf(order), auction = auctionOf(order, account);
+  let lim = adv ? null : limitOf(order);
   if (adv && auction) throw bad400('Auction orders are market orders');
   const expected = +order.expectedPrice > 0 ? +order.expectedPrice : null, signalAt = +order.signalAt || (expected ? now() : null);
   const intent = (brokerId, acct) => (expected || source !== 'web') && brokerId
@@ -370,6 +371,15 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   }
   if (isAlpaca(account)) {
     const t = await requireTradingFor(userId, account);
+    // Fractional shares on Alpaca: day orders in regular hours only, and no bracket or trailing-stop orders.
+    // A good-till-canceled order for a fraction becomes a day order; the others get a plain reason.
+    if (q > 0 && Math.abs(q - Math.round(q)) > 1e-9) {
+      const whole = Math.floor(q), alt = whole >= 1 ? `, or ${whole} whole share${whole === 1 ? '' : 's'} now` : '';
+      if (lim?.extended) throw bad400(`${q} ${symbol} includes a fraction of a share, and fractions trade only in regular market hours (9:30 a.m. to 4 p.m. New York time). Place it then${alt}.`);
+      if (adv && (adv.bracket || adv.type === 'trailing_stop')) throw bad400(`Bracket and trailing-stop orders need whole shares, and ${q} ${symbol} includes a fraction. Use a market, limit or stop order for it.`);
+      if (lim && lim.tif !== 'day') lim = { ...lim, tif: 'day' };
+      if (adv) adv.tif = 'day';
+    }
     // Alpaca takes dollar amounts only on market orders: a limit order for dollars is sent as shares
     // (whole shares in extended hours, where fractional orders are not accepted).
     const limQty = lim && !(q > 0) ? (lim.extended ? Math.floor(n / lim.price) : +(n / lim.price).toFixed(6)) : 0;

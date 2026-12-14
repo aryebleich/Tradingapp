@@ -128,7 +128,9 @@ export async function sellCheck(t, body, { allowShort = false } = {}) {
   const want = body.qty ? +body.qty : body.notional && px ? +body.notional / px : 0;
   if (allowShort) return { held, qty };
   if (qty <= 0) throw Object.assign(new Error(`You do not own any ${body.symbol} in this account${qty < 0 ? ' (you are already short)' : ''}, so there is nothing to sell. Selling it anyway would open a short position, which needs a margin account with at least $2,000; tick "Sell short" if that is what you want.`), { status: 409, notHeld: true });
-  if (want > held + 1e-9) throw Object.assign(new Error(`You can sell up to ${+held.toFixed(6)} ${body.symbol}${held < qty ? ` (you own ${qty}; ${+(qty - held).toFixed(6)} are set aside for open sell orders)` : ''}. Lower the quantity or use "Sell all".`), { status: 409, tooMany: true, held });
+  // A fractional amount shown rounded (0.1735668 shown as 0.173567): selling the shown amount sells exactly what is held.
+  if (body.qty && held > 0 && want > held + 1e-9 && want - held < 1e-6) { body.qty = String(held); return { held, qty }; }
+  if (want > held + 1e-9) throw Object.assign(new Error(`You can sell up to ${Math.floor(held * 1e6 + 1e-9) / 1e6} ${body.symbol}${held < qty ? ` (you own ${qty}; ${+(qty - held).toFixed(6)} are set aside for open sell orders)` : ''}. Lower the quantity or use "Sell all".`), { status: 409, tooMany: true, held });
   return { held, qty };
 }
 
