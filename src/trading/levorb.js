@@ -440,6 +440,22 @@ export async function runTicks(t, claimOnce) {
 // the latest completed 5-minute bar, VWAP, the entry checks and a trade plan sized for the account picked.
 // Before 9:15, on a closed day or after the close it shows the last full session (no buying).
 const lastSession = day => { let d = day; do d = addDays(d, -1); while (!isTradingDay(d) || halfDay(d)); return d; };
+// The list scan: one snapshot call for every fund, shared by every member for a minute.
+const SORTS = { volume: r => r.vol, dollar: r => r.dollarVol, change: r => Math.abs(r.changePct ?? 0), rvol: r => r.rvol ?? 0 };
+export async function allLeveraged(sort = 'volume', deps = {}) {
+  const by = SORTS[sort] ? sort : 'volume', D = await dataApi(deps);
+  const snaps = await cached('levall', 60e3, () => D.snapshots(L.LEV_ETFS.map(x => x.s)));
+  const rows = [];
+  for (const x of L.LEV_ETFS) {
+    const s = snaps?.[x.s]; if (!s) continue;
+    const price = +(s.latestTrade?.p ?? s.dailyBar?.c) || null, prev = +s.prevDailyBar?.c || null, vol = +s.dailyBar?.v || 0, pv = +s.prevDailyBar?.v || 0;
+    rows.push({ symbol: x.s, u: x.u, lev: x.lev, price, changePct: price && prev ? +((price / prev - 1) * 100).toFixed(2) : null, vol, prevVol: pv,
+      dollarVol: price ? Math.round(vol * price) : 0, rvol: pv > 0 ? +(vol / pv).toFixed(2) : null });
+  }
+  rows.sort((a, b) => SORTS[by](b) - SORTS[by](a));
+  return { sort: by, at: Date.now(), rows, missing: L.LEV_ETFS.length - rows.length };
+}
+
 export async function scanNow(userId, t = now(), deps = {}, account = 'paper') {
   const conf = await configFor(userId), n = nyTime(t), base = conf.cfg;
   let day = n.day, m = n.minutes;
@@ -676,6 +692,8 @@ export const levorbRouter = (() => {
     if (before.cfg.enabled !== out.cfg.enabled) await audit(req.user.id, 'levorb.enabled', { on: out.cfg.enabled }, req.ip).catch(() => {});
     res.json({ config: out.cfg, autoEvents: out.autoEvents, startEquity: out.startEquity });
   }));
+  // Every leveraged and inverse fund (LEV_ETFS) with today's price, change and volume, sorted.
+  r.get('/all', limit('scanall', 30, 60e3), wrap(async (req, res) => res.json(await allLeveraged(String(req.query.sort || 'volume')))));
   r.get('/scan', limit('scan', 30, 60e3), wrap(async (req, res) => {
     const account = String(req.query.account || 'paper');
     if (account !== 'paper' && !/^alpaca/.test(account)) throw bad('Pick the paper account or an Alpaca account.');

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · LEV-04 scan all leveraged ETFs by volume
+
+- Owner request: "Add to scanner to scan all leveraged ETFs and scan by highest volume".
+- public/levorb-core.js: UNIVERSE_ALL (22 underlying/bull/bear pairs, each with its leverage; NUGT/DUST and ERX/ERY are now labelled 2x) and LEV_ETFS (about 70 funds); config universeSet (core/all) and rankBy (gap/volume); the ranking keeps dollar volume and leverage.
+- src/trading/levorb.js: allLeveraged() from one snapshots call, cached 60 s; GET /api/levorb/all?sort=volume|dollar|rvol|change (30 a minute).
+- public/pages/levorb.js: Scanner tab card "All leveraged ETFs" with a sort menu (remembered), a risk note and a Trade link per fund; Settings → Selection gains "Funds scanned" and "Rank by"; the overview names the set and the ranking.
+- Checks: npm test, clean check; Chromium at 390 and 1280 px with a stubbed list: no errors, no sideways scroll; saving "All pairs + highest volume" shows "All 22 pairs ... Ranked by the highest pre-market dollar volume".
+
 ## 2026-12-14 · Claude · SEC-09: the backup server runs
 
 - The owner's backup instance refused its key, so it was recreated through Oracle's API (the owner's existing OCI_CONFIG / OCI_API_KEY secrets) by the new workflow oracle-backup-vm.yml: Ubuntu 24.04, 1 CPU / 6 GB (the smallest; enough for a copy that waits), the main server's SSH public key, the same subnet; the new one runs before the old one is removed. Oracle doesn't allow changing an instance's key after launch.

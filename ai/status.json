@@ -1330,6 +1330,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 18:05 UTC",
+      "assistant": "Claude",
+      "task": "LEV-04",
+      "state": "done (owner request: scan all leveraged ETFs by volume)",
+      "last_sha": "(this push)",
+      "changed": "#/levorb Scanner tab lists every leveraged and inverse ETF (about 70) sorted by highest volume, dollar volume, volume vs yesterday or move (GET /api/levorb/all, one Alpaca snapshot call cached 60 s), with the risk note; Settings → Selection: \"Funds scanned\" (core or all 22 pairs) and \"Rank by\" (gap x volume or highest pre-market dollar volume). NUGT/DUST and ERX/ERY are labelled 2x. Earlier today: TNA fractional sells (rounding, fractional day-order rules, cancel the open stop before selling everything).",
+      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px: no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "INVEST-01 fund overlap on #/lowcost from the N-PORT holdings."
+    },
+    {
       "at": "2026-12-14 17:12 UTC",
       "assistant": "Claude",
       "task": "SEC-09",
@@ -1427,17 +1438,6 @@
       "checks": "npm test, clean check; Chromium at 390 and 1280 px; gate on → live on and off for a member with no backtest.",
       "blockers": "none.",
       "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix)."
-    },
-    {
-      "at": "2026-12-13",
-      "assistant": "Claude",
-      "task": "MB-10",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "momentum breakout can trade the member's own brokerage account (src/trading/breakout.js runLive/runAccount, the Live tab). Turning it on needs the new legal gate \"Strategies trading real money\" (L-LIVE1, off), a paid plan, a connected account, a passing backtest of the exact settings in the last 30 days, 10 closed paper trades, credits, the \"I understand\" box, the password and the step-up check. Size is 10/25/50/100% of the paper risk per trade (25% default). Each day it opens new trades costs credits (liveStrategy, 5 by default, set in Admin → Money); without credits, a lapsed plan, the gate off or changed settings it opens nothing and writes why in the journal; exits always run. breakout_trades has an account column (paper rows unchanged), so the paper record and drift check stay paper-only.",
-      "checks": "npm test, clean check; Chromium at 390 and 1280 px (the real \"off\" state as the owner, then a stubbed \"on\" state): no errors, no sideways scroll; turning on with the gate off is refused with the reason.",
-      "blockers": "none. Turning the gate on is the owner's (Admin → Security → Legal gates).",
-      "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix), or Codex reviews MB-09/MB-10 under MB-06."
     }
   ]
 }

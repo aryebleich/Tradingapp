@@ -158,3 +158,19 @@ test('LEV-03: compounding: daily returns chained on each day\'s start, against t
   const r = bt({ allocMode: 'daily', dailyLossPct: 20 });
   assert.ok(Math.abs(r.compound.endEquity - r.stats.endEquity) < 0.02, `${r.compound.endEquity} vs ${r.stats.endEquity}`);
 });
+
+test('all leveraged ETF pairs, ranking by volume, and the list scan', async () => {
+  const all = L.cleanConfig({ universeSet: 'all' });
+  assert.equal(all.universe.length, L.UNIVERSE_ALL.length); assert.ok(all.universe.some(p => p.bull === 'TSLT' && p.lev === 2));
+  assert.equal(L.cleanConfig({ ...all, universeSet: 'core' }).universe.length, 9, 'back to the nine core pairs');
+  assert.equal(L.cleanConfig({}).universe.find(p => p.bull === 'NUGT').lev, 2);
+  const rows = [{ u: 'QQQ', prevClose: 100, last: 103, vol: 1000, avgVol: 100 }, { u: 'SPY', prevClose: 100, last: 100.5, vol: 900000, avgVol: 900000 }];
+  assert.equal(L.rankPremarket(rows, L.cleanConfig({})).top[0].u, 'QQQ', 'gap x volume ratio');
+  const v = L.rankPremarket(rows, L.cleanConfig({ rankBy: 'volume' }));
+  assert.equal(v.top[0].u, 'SPY', 'highest pre-market dollar volume'); assert.equal(v.top[0].lev, 3);
+  const { allLeveraged } = await import('../src/trading/levorb.js');
+  const snap = (p, pc, v, pv) => ({ latestTrade: { p }, dailyBar: { c: p, v }, prevDailyBar: { c: pc, v: pv } });
+  const a = await allLeveraged('volume', { data: { snapshots: async syms => ({ TQQQ: snap(50, 48, 9e6, 6e6), SOXL: snap(30, 31, 2e7, 1e7), TNA: snap(45, 45, 1e6, 4e6), FAKE: snap(1, 1, 1, 1), sample: syms.length }) } });
+  assert.deepEqual(a.rows.map(r => r.symbol), ['SOXL', 'TQQQ', 'TNA']); assert.equal(a.rows[0].rvol, 2); assert.equal(a.rows[1].changePct, 4.17);
+  assert.ok(a.missing > 0); assert.equal(a.rows.find(r => r.symbol === 'TNA').lev, 3);
+});

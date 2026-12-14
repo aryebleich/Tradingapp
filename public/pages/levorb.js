@@ -56,8 +56,8 @@ function overview(el, d) {
   const c = d.config;
   el.innerHTML = `<div class="grid mb-grid"><div class="card"><h2>The rules now</h2><ol class="mb-rules">${rulesText(c).map(t => `<li>${H.esc(t)}</li>`).join('')}</ol>
       <a href="#/levorb?tab=settings"><button type="button" class="small ghost">Change the settings</button></a></div>
-    <div class="card"><h2>The funds</h2><p class="mu small-print">Each index with its 3x bull and 3x bear fund. Only buys: a gap down buys the bear fund.</p>
-      <div class="tablewrap"><table class="mb-table"><thead><tr><th>Index</th><th>Bull (3x)</th><th>Bear (−3x)</th></tr></thead><tbody>${c.universe.map(p => `<tr><td>${H.esc(p.u)}</td><td>${H.esc(p.bull)}</td><td>${H.esc(p.bear)}</td></tr>`).join('')}</tbody></table></div>
+    <div class="card"><h2>The funds</h2><p class="mu small-print">${c.universeSet === 'all' ? `All ${c.universe.length} pairs` : 'The nine core pairs'} (Settings → Selection): each underlying with its bull and bear fund. Only buys: a gap down buys the bear fund. Ranked by ${c.rankBy === 'volume' ? 'the highest pre-market dollar volume' : 'gap × pre-market volume'}.</p>
+      <div class="tablewrap"><table class="mb-table"><thead><tr><th>Underlying</th><th>Bull</th><th>Bear</th><th>Leverage</th></tr></thead><tbody>${c.universe.map(p => `<tr><td>${H.esc(p.u)}</td><td>${H.esc(p.bull)}</td><td>${H.esc(p.bear)}</td><td>${p.lev || 3}x</td></tr>`).join('')}</tbody></table></div>
       <h2 style="margin-top:16px">Before you turn it on</h2>
       <ol class="mb-rules"><li>Run the backtest (2 years of 1-minute bars) and read the losing months, not only the total.</li><li>Turn it on in Settings: it trades your paper account every minute from 9:15.</li><li>Live on an Alpaca account only after weeks of paper that look like the backtest.</li></ol></div></div>`;
 }
@@ -86,7 +86,9 @@ async function scan(el, d) {
   let acc = 'paper'; try { const v = localStorage.getItem(BUYON); if (accts.some(a => a.id === v)) acc = v; } catch { /* private mode */ }
   el.innerHTML = `<div class="card lev-scanhead"><div class="lev-scanctl"><label class="mb-f">Buy on<select id="levBuyOn">${accts.map(a => `<option value="${H.esc(a.id)}"${a.id === acc ? ' selected' : ''}>${H.esc(a.name)}${a.id === 'paper' ? '' : a.live ? ' · real money' : " · broker's paper"}</option>`).join('')}</select></label>
       <button type="button" class="ghost" id="levScanGo">Refresh</button><span class="mu small-print" id="levScanAt"></span></div><div id="levTl"></div></div>
-    <p class="small-print" id="levScanMsg" role="status"></p><div id="levScanOut"><p class="mu">Checking the rules…</p></div>`;
+    <p class="small-print" id="levScanMsg" role="status"></p><div id="levScanOut"><p class="mu">Checking the rules…</p></div>
+    <div class="card" id="levAll"><div class="lev-scanctl"><h2>All leveraged ETFs</h2><label class="mb-f">Sort by<select id="levAllSort"><option value="volume">Highest volume</option><option value="dollar">Highest dollar volume</option><option value="rvol">Volume vs yesterday</option><option value="change">Biggest move</option></select></label></div>
+      <p class="mu small-print">Every leveraged and inverse fund the app knows, with today's volume. Leveraged funds reset daily: over several days they can lose money even when the index ends higher. High risk; never a safe holding.</p><div id="levAllOut"><p class="mu">Loading…</p></div></div>`;
   const out = H.$('#levScanOut', el), msg = H.$('#levScanMsg', el), sel = H.$('#levBuyOn', el);
   const say = (cls, t) => { msg.className = cls + ' small-print'; msg.textContent = t; };
   const load = async () => {
@@ -104,7 +106,7 @@ async function scan(el, d) {
     let body = { etf, account: a.id };
     if (real) {
       const k = await H.secureConfirm({ title: a.live ? `Buy ${etf} with real money?` : `Buy ${etf} on the broker's paper account?`, okText: `Buy ${p.shares} ${etf}`,
-        html: `<p>${H.esc(what)} on <b>${H.esc(a.name)}</b>.</p><p class="small-print"><b>${etf} is a 3x leveraged fund.</b> It can move three times the index in minutes, and a stop can fill well below its price on a fast drop. It is sold by 3:00 pm at the latest.</p><p class="mu small-print">The first real-money trade of a day costs ${d.live.cost} credits. Past signals do not predict this one.</p>` });
+        html: `<p>${H.esc(what)} on <b>${H.esc(a.name)}</b>.</p><p class="small-print"><b>${etf} is a ${c.lev || 3}x leveraged fund.</b> It can move ${c.lev || 3} times the index in minutes, and a stop can fill well below its price on a fast drop. It is sold by 3:00 pm at the latest.</p><p class="mu small-print">The first real-money trade of a day costs ${d.live.cost} credits. Past signals do not predict this one.</p>` });
       if (!k) return; body = { ...body, understood: true, password: k.password, confirm: k.confirm };
     } else if (!confirm(`${what} on the paper account?`)) return;
     say('mu', 'Placing the order…');
@@ -115,7 +117,15 @@ async function scan(el, d) {
     } catch (e) { say('err', e.message); }
   };
   sel.onchange = () => { try { localStorage.setItem(BUYON, sel.value); } catch { /* private mode */ } load(); };
-  H.$('#levScanGo', el).onclick = load;
+  H.$('#levScanGo', el).onclick = () => { load(); loadAll(); };
+  const sortSel = H.$('#levAllSort', el), allOut = H.$('#levAllOut', el);
+  try { const v = localStorage.getItem('qp_lev_allsort'); if (v) sortSel.value = v; } catch { /* private mode */ }
+  const loadAll = async () => {
+    let a; try { a = await H.api('/levorb/all?sort=' + encodeURIComponent(sortSel.value)); } catch (e) { allOut.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; return; }
+    allOut.innerHTML = allTable(a);
+  };
+  sortSel.onchange = () => { try { localStorage.setItem('qp_lev_allsort', sortSel.value); } catch { /* private mode */ } loadAll(); };
+  loadAll();
   await load();
 }
 function scanView(s, realAcct) {
@@ -132,12 +142,23 @@ function scanView(s, realAcct) {
   if (!s.cands.length) return `<div class="card">${head}${s.ranked?.length ? rankedTable(s.ranked) : ''}</div>`;
   const chip = (ok, t) => `<span class="lev-chk ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'} ${t}</span>`;
   return `<div class="card">${head}</div><div class="lev-cands">${s.cands.map(c => `<article class="card lev-cand${c.best ? ' best' : ''}${c.canBuy ? ' go' : ''}">
-      <header><div><h2>${H.esc(c.etf)}</h2><span class="mu small-print">${c.side === 'bull' ? '3x bull' : '3x bear'} on ${H.esc(c.u)}</span></div>${c.best ? '<span class="pill ok">Rules\' pick</span>' : c.score > 0 ? '<span class="pill">Passes</span>' : ''}</header>
+      <header><div><h2>${H.esc(c.etf)}</h2><span class="mu small-print">${c.lev || 3}x ${c.side === 'bull' ? 'bull' : 'bear'} on ${H.esc(c.u)}</span></div>${c.best ? '<span class="pill ok">Rules\' pick</span>' : c.score > 0 ? '<span class="pill">Passes</span>' : ''}</header>
       <dl class="lev-metrics"><div><dt>Gap</dt><dd class="${sgn(c.gapPct)}">${pct(c.gapPct, 2)}</dd></div><div><dt>Pre-market volume</dt><dd>${num(c.volRatio)}×</dd></div><div><dt>RVOL15</dt><dd>${num(c.rvol15)}</dd></div><div><dt>Score</dt><dd>${num(c.score)}</dd></div></dl>
       ${c.checks ? `<div class="lev-chks">${chip(c.checks.aboveOr, `Above ${num(c.or.h)}`)}${chip(c.checks.volume, 'Volume')}${chip(c.checks.aboveVwap, `Above VWAP ${num(c.vwap)}`)}</div>` : ''}
       ${c.plan ? `<dl class="lev-plan"><div><dt>Limit</dt><dd>${H.money(c.plan.limit)}</dd></div><div><dt>Stop</dt><dd>${H.money(c.plan.stop)}</dd></div><div><dt>Shares</dt><dd>${c.plan.shares}</dd></div><div><dt>${c.plan.alloc ? 'Cost' : 'Risk'}</dt><dd>${H.money(c.plan.alloc ? c.plan.costUsd : c.plan.riskUsd)}</dd></div></dl>` : ''}
       ${c.canBuy ? `<button type="button" class="lev-buy${realAcct?.live ? ' danger' : ''}" data-buy="${H.esc(c.etf)}">Buy ${c.plan.shares} ${H.esc(c.etf)}${realAcct?.live ? ' · real money' : ''}</button>` : `<p class="mu small-print lev-why">${H.esc(c.why || '')}</p>`}
     </article>`).join('')}</div>`;
+}
+// The list scan: every leveraged and inverse fund, sorted on the server.
+const big = v => (v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(0) + 'K' : String(Math.round(v || 0)));
+function allTable(a) {
+  if (!a.rows.length) return '<p class="mu">No market data for these funds right now.</p>';
+  return `<div class="tablewrap"><table class="mb-table lev-all"><thead><tr><th>Fund</th><th class="num">Price</th><th class="num">Today</th><th class="num">Volume</th><th class="num">$ volume</th><th class="num">vs yesterday</th><th></th></tr></thead><tbody>${a.rows.map(r => `<tr>
+    <td><b data-no-tr>${H.esc(r.symbol)}</b><br><small class="mu">${r.lev > 0 ? '' : '−'}${Math.abs(r.lev)}x ${H.esc(r.u)}</small></td>
+    <td class="num">${r.price ? num(r.price) : '—'}</td><td class="num ${sgn(r.changePct || 0)}">${r.changePct == null ? '—' : pct(r.changePct, 2)}</td>
+    <td class="num">${big(r.vol)}</td><td class="num">$${big(r.dollarVol)}</td><td class="num">${r.rvol == null ? '—' : num(r.rvol) + '×'}</td>
+    <td><a href="#/trade?symbol=${encodeURIComponent(r.symbol)}"><button type="button" class="small ghost">Trade</button></a></td></tr>`).join('')}</tbody></table></div>
+    <p class="mu small-print">${a.rows.length} funds · updated ${new Date(a.at).toLocaleTimeString()}${a.missing ? ` · ${a.missing} with no data` : ''}. Today's volume so far; before 9:30 it is pre-market only.</p>`;
 }
 const rankedTable = rows => `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Index</th><th>Gap</th><th>Volume</th><th>Fund</th></tr></thead><tbody>${rows.map(x => `<tr><td>${H.esc(x.u)}</td><td class="${sgn(x.gapPct)}">${pct(x.gapPct, 2)}</td><td>${num(x.volRatio)}×</td><td>${H.esc(x.etf)}</td></tr>`).join('')}</tbody></table></div>`;
 
@@ -213,7 +234,7 @@ function results(r) {
 const GROUPS = [
   ['How much goes in', [['allocMode', 'Each day', [['risk', 'Only on a breakout, sized by risk'], ['daily', "Always: yesterday's money into the pick"]]], ['allocPct', "Daily: % of yesterday's equity", 1]]],
   ['Times (New York)', [['t.premarket', 'Pre-market check', 'time'], ['t.select', 'Pick the fund', 'time'], ['t.entryEnd', 'First entry by', 'time'], ['t.noNewAfter', 'No new entries after', 'time'], ['t.flatten', 'Flatten everything', 'time'], ['t.verifyFlat', 'Check flat', 'time']]],
-  ['Selection', [['topN', 'Candidates kept', 1], ['avgDays', 'Average over days', 1], ['rvolMin', 'Minimum RVOL15', 0.1]]],
+  ['Selection', [['universeSet', 'Funds scanned', [['core', 'The nine core pairs'], ['all', 'All leveraged ETF pairs']]], ['rankBy', 'Rank by', [['gap', 'Gap × pre-market volume'], ['volume', 'Highest pre-market volume']]], ['topN', 'Candidates kept', 1], ['avgDays', 'Average over days', 1], ['rvolMin', 'Minimum RVOL15', 0.1]]],
   ['Entry', [['barVolMult', '5-min volume × average', 0.1], ['limitSlipPct', 'Limit above signal %', 0.01], ['cancelAfterMin', 'Cancel unfilled after (min)', 1], ['maxReentries', 'Re-entries', 1]]],
   ['Stop and size', [['stopNearPct', 'Use the OR low within %', 0.1], ['riskPct', 'Risk per trade %', 0.05], ['cashCapPct', 'At most % of cash', 1], ['margin', 'Use margin', 'bool']]],
   ['Management', [['beAtR', 'Breakeven at R', 0.25], ['scaleAtR', 'Sell part at R', 0.25], ['scaleFrac', 'Part sold (0-0.9)', 0.05], ['emaLen', 'Trailing EMA length', 1]]],

@@ -17,10 +17,27 @@
 //   breakers: -2% on the day or 2 losses in a row stop the day; a 10% drawdown halves the risk; 15%
 //         switches live to paper. Leveraged and inverse ETFs are high risk and reset daily.
 
+// Each pair: the underlying, its bull fund, its bear fund and their daily leverage (NUGT/DUST and ERX/ERY
+// have been 2x since 2020).
 export const UNIVERSE = [
   ['QQQ', 'TQQQ', 'SQQQ'], ['SPY', 'UPRO', 'SPXU'], ['SMH', 'SOXL', 'SOXS'], ['IWM', 'TNA', 'TZA'], ['XLK', 'TECL', 'TECS'],
-  ['XLF', 'FAS', 'FAZ'], ['XBI', 'LABU', 'LABD'], ['GDX', 'NUGT', 'DUST'], ['XLE', 'ERX', 'ERY'],
-].map(([u, bull, bear]) => ({ u, bull, bear }));
+  ['XLF', 'FAS', 'FAZ'], ['XBI', 'LABU', 'LABD'], ['GDX', 'NUGT', 'DUST', 2], ['XLE', 'ERX', 'ERY', 2],
+].map(([u, bull, bear, lev = 3]) => ({ u, bull, bear, lev }));
+// Every pair with a bull and a bear fund ("All leveraged ETFs" in the settings): the core nine, more
+// indexes, sectors, bonds, countries and commodities, and the 2x single-stock funds.
+export const UNIVERSE_ALL = [...UNIVERSE, ...[
+  ['DIA', 'UDOW', 'SDOW'], ['TLT', 'TMF', 'TMV'], ['EEM', 'EDC', 'EDZ'], ['FXI', 'YINN', 'YANG'], ['IYR', 'DRN', 'DRV'],
+  ['GDXJ', 'JNUG', 'JDST', 2], ['XOP', 'GUSH', 'DRIP', 2], ['GLD', 'UGL', 'GLL', 2], ['SLV', 'AGQ', 'ZSL', 2], ['USO', 'UCO', 'SCO', 2],
+  ['TSLA', 'TSLT', 'TSLZ', 2], ['NVDA', 'NVDX', 'NVDQ', 2], ['MSTR', 'MSTU', 'MSTZ', 2],
+].map(([u, bull, bear, lev = 3]) => ({ u, bull, bear, lev }))];
+// Every leveraged or inverse fund the scanner's list checks: both sides of every pair, and funds without a
+// pair here. lev is the daily multiple (negative for inverse funds).
+export const LEV_ETFS = [
+  ...UNIVERSE_ALL.flatMap(p => [{ s: p.bull, u: p.u, lev: p.lev }, { s: p.bear, u: p.u, lev: -p.lev }]),
+  ...[['SPXL', 'SPY', 3], ['SPXS', 'SPY', -3], ['SSO', 'SPY', 2], ['SDS', 'SPY', -2], ['QLD', 'QQQ', 2], ['QID', 'QQQ', -2], ['SH', 'SPY', -1], ['PSQ', 'QQQ', -1],
+    ['UTSL', 'XLU', 3], ['RETL', 'XRT', 3], ['DPST', 'KRE', 3], ['CURE', 'XLV', 3], ['DFEN', 'ITA', 3], ['NAIL', 'ITB', 3], ['UVXY', 'VIX futures', 1.5], ['BITX', 'Bitcoin', 2]]
+    .map(([s, u, lev]) => ({ s, u, lev })),
+];
 
 // Every parameter, with the defaults of the strategy document. Times are exchange minutes after midnight.
 export const CONFIG = {
@@ -29,6 +46,8 @@ export const CONFIG = {
   enabled: false,
   account: 'paper',
   universe: UNIVERSE,
+  universeSet: 'core', // 'core' = the nine pairs above; 'all' = every pair in UNIVERSE_ALL
+  rankBy: 'gap', // 'gap' = |gap%| x pre-market volume ratio; 'volume' = the highest pre-market dollar volume
   t: { premarket: 555, select: 585, entryStart: 585, entryEnd: 690, noNewAfter: 810, flatten: 900, verifyFlat: 905, open: 570 },
   topN: 3, avgDays: 20, rvolMin: 1.5, barVolMult: 1.5,
   limitSlipPct: 0.1, cancelAfterMin: 2, maxReentries: 1,
@@ -57,7 +76,8 @@ export function cleanConfig(c = {}) {
   const out = {
     mode: c.mode === 'live' ? 'live' : 'paper', liveConfirmed: c.liveConfirmed === true, enabled: c.enabled === true,
     account: typeof c.account === 'string' && /^[a-z0-9_-]{1,40}$/i.test(c.account) ? c.account : 'paper',
-    universe: (Array.isArray(c.universe) ? c.universe : d.universe).map(x => ({ u: sym(x?.u), bull: sym(x?.bull), bear: sym(x?.bear) })).filter(x => x.u && x.bull && x.bear).slice(0, 30),
+    universeSet: c.universeSet === 'all' ? 'all' : 'core', rankBy: c.rankBy === 'volume' ? 'volume' : 'gap',
+    universe: (c.universeSet === 'all' ? UNIVERSE_ALL : Array.isArray(c.universe) && !(c.universe.length === UNIVERSE_ALL.length && c.universe.every((x, i) => x?.bull === UNIVERSE_ALL[i].bull)) ? c.universe : d.universe).map(x => ({ u: sym(x?.u), bull: sym(x?.bull), bear: sym(x?.bear), lev: [1, 1.5, 2, 3].includes(+x?.lev) ? +x.lev : (UNIVERSE_ALL.find(p => p.bull === sym(x?.bull))?.lev || 3) })).filter(x => x.u && x.bull && x.bear).slice(0, 40),
     t: Object.fromEntries(Object.entries(d.t).map(([k, v]) => [k, minOf(t[k], v)])),
     topN: Math.round(num(c.topN, 1, 10, d.topN)), avgDays: Math.round(num(c.avgDays, 5, 60, d.avgDays)),
     rvolMin: num(c.rvolMin, 0, 20, d.rvolMin), barVolMult: num(c.barVolMult, 0, 20, d.barVolMult),
@@ -93,7 +113,8 @@ export function dayFilter(day, cfg, vix) {
   return { skip: false, mult, reasons };
 }
 
-// 09:15: rows [{ u, prevClose, last, vol, avgVol }] -> the top N by |gap%| x pre-market volume ratio, each
+// 09:15: rows [{ u, prevClose, last, vol, avgVol }] -> the top N by |gap%| x pre-market volume ratio (or,
+// with rankBy 'volume', by the highest pre-market dollar volume), each
 // with the ETF to buy (bull on a gap up, bear on a gap down). Missing data leaves the underlying out, with why.
 export function rankPremarket(rows, cfg) {
   const out = [], skipped = [];
@@ -103,7 +124,9 @@ export function rankPremarket(rows, cfg) {
     const gapPct = (x.last - x.prevClose) / x.prevClose * 100;
     if (gapPct === 0) { skipped.push({ u: x.u, why: 'no gap' }); continue; }
     const volRatio = x.avgVol > 0 ? (x.vol || 0) / x.avgVol : 0;
-    out.push({ u: x.u, etf: gapPct > 0 ? pair.bull : pair.bear, side: gapPct > 0 ? 'bull' : 'bear', gapPct: +gapPct.toFixed(3), volRatio: +volRatio.toFixed(3), rank: +(Math.abs(gapPct) * volRatio).toFixed(4) });
+    const dollarVol = (x.vol || 0) * x.last;
+    out.push({ u: x.u, etf: gapPct > 0 ? pair.bull : pair.bear, side: gapPct > 0 ? 'bull' : 'bear', lev: pair.lev || 3, gapPct: +gapPct.toFixed(3), volRatio: +volRatio.toFixed(3), dollarVol: Math.round(dollarVol),
+      rank: cfg.rankBy === 'volume' ? Math.round(dollarVol) : +(Math.abs(gapPct) * volRatio).toFixed(4) });
   }
   out.sort((a, b) => b.rank - a.rank || Math.abs(b.gapPct) - Math.abs(a.gapPct));
   return { top: out.slice(0, cfg.topN).filter(x => x.rank > 0), all: out, skipped };

@@ -223,6 +223,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-14 18:05 UTC · Claude · LEV-04 · done (owner request: scan all leveraged ETFs by volume)
+- **Last SHA:** (this push)
+- **Changed:** #/levorb Scanner tab lists every leveraged and inverse ETF (about 70) sorted by highest volume, dollar volume, volume vs yesterday or move (GET /api/levorb/all, one Alpaca snapshot call cached 60 s), with the risk note; Settings → Selection: "Funds scanned" (core or all 22 pairs) and "Rank by" (gap x volume or highest pre-market dollar volume). NUGT/DUST and ERX/ERY are labelled 2x. Earlier today: TNA fractional sells (rounding, fractional day-order rules, cancel the open stop before selling everything).
+- **Checks:** npm test and the clean check pass; Chromium at 390 and 1280 px: no errors, no sideways scroll.
+- **Blockers:** none.
+- **Next action:** INVEST-01 fund overlap on #/lowcost from the N-PORT holdings.
+
 ### 2026-12-14 17:12 UTC · Claude · SEC-09 · done (the backup server runs)
 - **Last SHA:** (this push)
 - **Changed:** oracle-backup-vm.yml (inspect, recreate, remove-old through Oracle's API with OCI_CONFIG / OCI_API_KEY); deploy/vm/backup-host.sh (the workflows find the backup's address and the key it accepts, through Oracle's API when the variable is out of date); setup.sh clones the app before Caddy (a new server failed `caddy validate`); oracle.yml keeps REPLICA=1 on a backup after setup.sh's starter settings (promote leaves data/.promoted); a login refusal says which user and key the server accepts.
