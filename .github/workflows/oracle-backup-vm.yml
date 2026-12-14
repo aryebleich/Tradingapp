@@ -18,7 +18,7 @@ on:
         description: 'inspect = report only; recreate = a new backup instance (Ubuntu 24.04, 1 CPU / 6 GB, the main key), then the old one removed'
         default: inspect
         type: choice
-        options: [inspect, recreate, remove-old]
+        options: [inspect, costs, recreate, remove-old]
       confirm:
         description: 'For recreate: type RECREATE (the backup instance is replaced; it holds only a copy)'
         required: false
@@ -153,6 +153,31 @@ jobs:
           oci compute instance terminate --instance-id "$B_ID" --preserve-boot-volume false --force --wait-for-state SUCCEEDED --max-wait-seconds 1200 >/dev/null
           echo "Removed the old instance ($HOST); the backup is $newer"
           echo "::warning::Update the variable ORACLE_STANDBY_HOST to $newer."
+      - name: Costs and use (what Oracle charges this month, CPU and memory per instance, disks)
+        if: inputs.action == 'costs'
+        run: |
+          start=$(date -u +%Y-%m-01T00:00:00Z); end=$(date -u -d tomorrow +%Y-%m-%dT00:00:00Z)
+          echo "== Charges since $start (Oracle's usage API; 0 means nothing billed)"
+          oci usage-api usage-summary request-summarized-usages --tenant-id "$TENANCY" --time-usage-started "$start" --time-usage-ended "$end" \
+            --granularity MONTHLY --query-type COST --group-by '["service"]' 2>&1 | jq -r '.data.items[]? | "\(.service): \(.["computed-amount"] // 0) \(.currency // "")"' | sort | head -20 || echo "(usage API not readable)"
+          echo "== Compute limits (A1 = the ARM allowance)"
+          for n in standard-a1-core-count standard-a1-memory-count; do
+            oci limits value list --compartment-id "$TENANCY" --service-name compute --name "$n" --all 2>/dev/null | jq -r --arg n "$n" '.data[]? | "\($n) \(."availability-domain" // "") limit=\(.value)"'
+          done
+          echo "== Each instance: CPU and memory use over the last 7 days (max of hourly means)"
+          s7=$(date -u -d '-7 days' +%Y-%m-%dT%H:%M:%SZ); now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for I in $(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --all --query 'data[].id' --raw-output | tr -d '[]",'); do
+            n=$(oci compute instance get --instance-id "$I" --query 'data."display-name"' --raw-output)
+            sc=$(oci compute instance get --instance-id "$I" --query 'data."shape-config".{c:ocpus,m:"memory-in-gbs"}' | jq -r '"\(.c) CPU / \(.m) GB"')
+            m() { oci monitoring metric-data summarize-metrics-data --compartment-id "$COMP" --namespace oci_computeagent --start-time "$s7" --end-time "$now" \
+                  --query-text "$1[1h]{resourceId = \"$I\"}.mean()" 2>/dev/null | jq -r '[.data[0]."aggregated-datapoints"[]?.value] | if length == 0 then "n/a" else "max \(max*10|round/10)% avg \(add/length*10|round/10)%" end'; }
+            echo "$n ($sc): CPU $(m CpuUtilization); memory $(m MemoryUtilization)"
+          done
+          echo "== Boot and block volumes (200 GB in all are free)"
+          for AD in $(oci iam availability-domain list --compartment-id "$TENANCY" --query 'data[].name' --raw-output | tr -d '[]",'); do
+            oci bv boot-volume list --compartment-id "$COMP" --availability-domain "$AD" --all 2>/dev/null | jq -r '.data[]? | select(."lifecycle-state"!="TERMINATED") | "boot \(."display-name") \(."size-in-gbs") GB"'
+          done
+          oci bv volume list --compartment-id "$COMP" --all 2>/dev/null | jq -r '.data[]? | select(."lifecycle-state"!="TERMINATED") | "block \(."display-name") \(."size-in-gbs") GB"'
       - name: Clean up
         if: always()
         run: rm -rf ~/.oci ~/.ssh/main
