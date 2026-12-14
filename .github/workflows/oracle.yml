@@ -37,9 +37,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      HOST: ${{ inputs.server == 'backup' && vars.ORACLE_STANDBY_HOST || vars.ORACLE_HOST }}
+      HOST_VAR: ${{ inputs.server == 'backup' && vars.ORACLE_STANDBY_HOST || vars.ORACLE_HOST }}
       HOSTID: ${{ inputs.server == 'backup' && 'oracle-2' || 'oracle' }}
     steps:
+      - name: Server address
+        run: echo "HOST=$HOST_VAR" >> "$GITHUB_ENV"
       - name: Check the secrets are there
         env:
           KEY: ${{ inputs.server == 'backup' && secrets.ORACLE_STANDBY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
@@ -52,6 +54,24 @@ jobs:
           D="${{ inputs.domain }}"; D="${D#https://}"; D="${D%%/*}"
           if [ -n "$D" ]; then echo "$D" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' || { echo "::error::'$D' is not a domain name"; exit 1; }; else D="$(echo "$HOST" | tr . -).sslip.io"; fi
           echo "DOMAIN=$D" >> "$GITHUB_ENV"; echo "Domain: $D"
+      - uses: actions/checkout@v5
+        if: inputs.server == 'backup'
+      - name: Find the backup server
+        if: inputs.server == 'backup'
+        env:
+          KEY_STANDBY: ${{ secrets.ORACLE_STANDBY_SSH_KEY }}
+          KEY_MAIN: ${{ secrets.ORACLE_SSH_KEY }}
+          OCI_CONFIG: ${{ secrets.OCI_CONFIG }}
+          OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
+          A: ${{ vars.ORACLE_HOST }}
+          B: ${{ vars.ORACLE_STANDBY_HOST }}
+        run: |
+          # The address and key the backup accepts (deploy/vm/backup-host.sh): its own key or the main
+          # server's, and its current IP from Oracle's API when the variable is out of date.
+          if H=$(OUT_KEY=$HOME/.ssh/oracle bash deploy/vm/backup-host.sh); then
+            echo "HOST=$H" >> "$GITHUB_ENV"; echo "Backup server: $H"
+            [ "${{ inputs.domain }}" != "" ] || echo "DOMAIN=$(echo "$H" | tr . -).sslip.io" >> "$GITHUB_ENV"
+          fi
       - name: Connect
         env:
           KEY: ${{ inputs.server == 'backup' && secrets.ORACLE_STANDBY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
@@ -77,7 +97,7 @@ jobs:
             rm -f ~/.ssh/other
           }
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
-          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/oracle && chmod 600 ~/.ssh/oracle
+          [ -s ~/.ssh/oracle ] || { printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/oracle && chmod 600 ~/.ssh/oracle; }
           ssh-keygen -y -f ~/.ssh/oracle >/dev/null || { echo "::error::ORACLE_SSH_KEY is not a valid private key. Paste the whole file, including the BEGIN and END lines."; exit 1; }
           for _ in 1 2 3; do ssh-keyscan -T 15 -H "$HOST" >> ~/.ssh/known_hosts 2>/dev/null && break; sleep 5; done
           ssh -i ~/.ssh/oracle -o BatchMode=yes -o ConnectTimeout=20 ubuntu@"$HOST" 'echo "Connected to $(hostname) (Ubuntu $(lsb_release -rs 2>/dev/null))"' \

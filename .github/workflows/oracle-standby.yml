@@ -37,13 +37,14 @@ jobs:
     timeout-minutes: 30
     env:
       A: ${{ vars.ORACLE_HOST }}
-      B: ${{ vars.ORACLE_STANDBY_HOST }}
+      B_VAR: ${{ vars.ORACLE_STANDBY_HOST }}
       ACTION: ${{ inputs.action || 'sync' }}
     steps:
       - name: Is there a backup server?
         id: has
         run: |
-          if [ -n "$B" ] && [ -n "$A" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "B=$B_VAR" >> "$GITHUB_ENV"
+          if [ -n "$B_VAR" ] && [ -n "$A" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; exit 0; fi
           if [ "${{ github.event_name }}" = schedule ]; then echo "No backup server yet (the variable ORACLE_STANDBY_HOST is not set): nothing to copy."; exit 0; fi
           echo "::error::Set the variables ORACLE_HOST and ORACLE_STANDBY_HOST (MIGRATION_ORACLE.md, The backup server)."; exit 1
       - uses: actions/checkout@v5
@@ -58,6 +59,17 @@ jobs:
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY_A" | tr -d '\r' > ~/.ssh/oracle-a; printf '%s\n' "$KEY_B" | tr -d '\r' > ~/.ssh/oracle-b
           chmod 600 ~/.ssh/oracle-a ~/.ssh/oracle-b
+      - name: Find the backup server
+        if: steps.has.outputs.yes
+        env:
+          KEY_STANDBY: ${{ secrets.ORACLE_STANDBY_SSH_KEY }}
+          KEY_MAIN: ${{ secrets.ORACLE_SSH_KEY }}
+          OCI_CONFIG: ${{ secrets.OCI_CONFIG }}
+          OCI_API_KEY: ${{ secrets.OCI_API_KEY }}
+        run: |
+          # The address and key the backup accepts (deploy/vm/backup-host.sh); when it answers nowhere, the
+          # next step reports it as down, as before.
+          if H=$(OUT_KEY=$HOME/.ssh/oracle-b bash deploy/vm/backup-host.sh); then echo "B=$H" >> "$GITHUB_ENV"; echo "Backup server: $H"; else echo "::warning::The backup server does not answer SSH."; fi
       - name: Backup server ${{ inputs.action || 'sync' }}
         if: steps.has.outputs.yes
         env:

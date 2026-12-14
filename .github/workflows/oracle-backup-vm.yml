@@ -3,10 +3,11 @@ name: Oracle backup server VM
 # use the console or Cloud Shell. Run by hand.
 #   inspect  report only: the backup instance (by ORACLE_STANDBY_HOST), its image, shape, network and
 #            open ports, the main server's, and the free Always Free ARM allowance
-#   fix      open TCP 22, 80 and 443 on the backup's subnet (existing rules kept), then reinstall its
-#            boot disk with Ubuntu 24.04 and the main server's SSH public key. The instance, its public IP
-#            and its network stay; only the backup's own disk is replaced (it holds no data yet: the
-#            backup is filled from the main server by oracle-standby.yml). Never touches ORACLE_HOST.
+#   recreate open TCP 22, 80 and 443 on the backup's subnet (existing rules kept), launch a new backup
+#            instance (same name and subnet, Ubuntu 24.04, 1 CPU / 6 GB, the main server's SSH public key:
+#            Oracle can't change an instance's key after launch), then remove the old one. It holds only a
+#            copy (oracle-standby.yml refills it). Never touches ORACLE_HOST. The new IP is printed;
+#            deploy/vm/backup-host.sh finds it through Oracle's API until ORACLE_STANDBY_HOST is updated.
 # Needs the secrets OCI_CONFIG (the API key's "Configuration file preview") and OCI_API_KEY (its private
 # key), ORACLE_SSH_KEY, and the variables ORACLE_HOST and ORACLE_STANDBY_HOST. Secrets are never printed;
 # only the public key is used on the instance.
@@ -14,12 +15,12 @@ on:
   workflow_dispatch:
     inputs:
       action:
-        description: 'inspect = report only; fix = open ports, resize to 1 CPU / 6 GB, reinstall with Ubuntu 24.04 and the main key'
+        description: 'inspect = report only; recreate = a new backup instance (Ubuntu 24.04, 1 CPU / 6 GB, the main key), then the old one removed'
         default: inspect
         type: choice
-        options: [inspect, fix]
+        options: [inspect, recreate]
       confirm:
-        description: 'For fix: type REINSTALL (the backup server disk is replaced)'
+        description: 'For recreate: type RECREATE (the backup instance is replaced; it holds only a copy)'
         required: false
         default: ''
 permissions:
@@ -94,10 +95,10 @@ jobs:
           echo "Account type: $(oci iam tenancy get --tenancy-id "$TENANCY" --query 'data.name' --raw-output 2>/dev/null) (upgrade state below, if readable)"
           oci osub-subscription subscription list --compartment-id "$TENANCY" 2>/dev/null | jq -r '.data[]? | "\(."service-name") \(.status)"' 2>/dev/null | head -5 || true
       - name: Open ports 22, 80 and 443 on the backup's subnet
-        if: inputs.action == 'fix'
+        if: inputs.action == 'recreate'
         run: |
           set -e
-          [ "${{ inputs.confirm }}" = REINSTALL ] || { echo "::error::Type REINSTALL in confirm to run fix."; exit 1; }
+          [ "${{ inputs.confirm }}" = RECREATE ] || { echo "::error::Type RECREATE in confirm."; exit 1; }
           S=$(oci compute instance list-vnics --instance-id "$B_ID" --query 'data[0]."subnet-id"' --raw-output)
           for SL in $(oci network subnet get --subnet-id "$S" --query 'data."security-list-ids"' --raw-output | tr -d '[]",'); do
             cur=$(oci network security-list get --security-list-id "$SL" --query 'data."ingress-security-rules"')
@@ -109,32 +110,32 @@ jobs:
             else echo "Ports already open on $SL"; fi
             break
           done
-      - name: Resize the backup to 1 CPU and 6 GB (the smallest; enough for a waiting copy)
-        if: inputs.action == 'fix'
+      - name: Recreate the backup with Ubuntu 24.04 and the main server's key (1 CPU / 6 GB)
+        if: inputs.action == 'recreate'
         run: |
           set -e
-          cur=$(oci compute instance get --instance-id "$B_ID" --query 'data."shape-config".ocpus' --raw-output)
-          if [ "${cur%%.*}" -gt 1 ]; then
-            oci compute instance update --instance-id "$B_ID" --shape-config '{"ocpus":1,"memoryInGBs":6}' --force --wait-for-state RUNNING --max-wait-seconds 1200 >/dev/null
-            echo "Resized from $cur CPUs to 1 CPU / 6 GB"
-          else echo "Already $cur CPU"; fi
-      - name: Reinstall the backup with Ubuntu 24.04 and the main server's key
-        if: inputs.action == 'fix'
-        run: |
-          set -e
-          SHAPE=$(oci compute instance get --instance-id "$B_ID" --query 'data.shape' --raw-output)
-          IMG=$(oci compute image list --compartment-id "$COMP" --operating-system "Canonical Ubuntu" --operating-system-version "24.04" --shape "$SHAPE" --sort-by TIMECREATED --sort-order DESC --all --query 'data[?!contains("display-name", `Minimal`)] | [0].id' --raw-output)
-          [ -n "$IMG" ] && [ "$IMG" != null ] || { echo "::error::No Ubuntu 24.04 image for the shape $SHAPE."; exit 1; }
-          echo "Image: $(oci compute image get --image-id "$IMG" --query 'data."display-name"' --raw-output)"
-          META=$(jq -nc --arg k "$(cat ~/.ssh/main.pub)" '{ssh_authorized_keys: $k}')
-          SRC=$(jq -nc --arg i "$IMG" '{sourceType:"image", imageId:$i, isPreserveBootVolumeEnabled:false}')
-          oci compute instance update --instance-id "$B_ID" --metadata "$META" --update-source-details "$SRC" --force --wait-for-state RUNNING --max-wait-seconds 1500 >/dev/null
-          echo "Reinstalled. Waiting for SSH..."
-          for i in $(seq 1 40); do
-            if ssh -i ~/.ssh/main -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 ubuntu@"$HOST" 'echo "Connected to $(hostname), Ubuntu $(lsb_release -rs)"' 2>/dev/null; then exit 0; fi
+          [ -n "$M_ID" ] && [ "$B_ID" = "$M_ID" ] && { echo "::error::The backup and main instance are the same. Nothing done."; exit 1; }
+          oci compute instance get --instance-id "$B_ID" > /tmp/b.json
+          NAME=$(jq -r '.data."display-name"' /tmp/b.json); AD=$(jq -r '.data."availability-domain"' /tmp/b.json)
+          SUBNET=$(oci compute instance list-vnics --instance-id "$B_ID" --query 'data[0]."subnet-id"' --raw-output)
+          IMG=$(oci compute image list --compartment-id "$COMP" --operating-system "Canonical Ubuntu" --operating-system-version "24.04" --shape VM.Standard.A1.Flex --sort-by TIMECREATED --sort-order DESC --all --query 'data[?!contains("display-name", `Minimal`)] | [0].id' --raw-output)
+          [ -n "$IMG" ] && [ "$IMG" != null ] || { echo "::error::No Ubuntu 24.04 ARM image."; exit 1; }
+          echo "Launching a new $NAME (Ubuntu 24.04, 1 CPU / 6 GB) in the same subnet; the old one is removed only after the new one runs"
+          oci compute instance launch --compartment-id "$COMP" --availability-domain "$AD" --display-name "$NAME" --shape VM.Standard.A1.Flex \
+            --shape-config '{"ocpus":1,"memoryInGBs":6}' --image-id "$IMG" --subnet-id "$SUBNET" --assign-public-ip true \
+            --ssh-authorized-keys-file ~/.ssh/main.pub --wait-for-state RUNNING --max-wait-seconds 1500 > /tmp/n.json
+          N_ID=$(jq -r .data.id /tmp/n.json)
+          IP=$(oci compute instance list-vnics --instance-id "$N_ID" --query 'data[0]."public-ip"' --raw-output)
+          echo "New backup instance runs at $IP"
+          ok=""
+          for _ in $(seq 1 40); do
+            if ssh -i ~/.ssh/main -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=10 ubuntu@"$IP" 'echo "Connected to $(hostname), Ubuntu $(lsb_release -rs)"' 2>/dev/null; then ok=1; break; fi
             sleep 15
           done
-          echo "::error::The instance is running but SSH with the main key does not answer yet. Run inspect, or Oracle server setup (server: backup, step: check) in a few minutes."; exit 1
+          [ -n "$ok" ] || { echo "::error::The new instance ($IP) does not accept the main key yet; the old one is kept. Run recreate again later."; exit 1; }
+          oci compute instance terminate --instance-id "$B_ID" --preserve-boot-volume false --force --wait-for-state TERMINATED --max-wait-seconds 1200 >/dev/null
+          echo "Removed the old instance ($HOST)"
+          echo "::warning::The backup server is now at $IP. Update the variable ORACLE_STANDBY_HOST to $IP; until then the workflows find it through Oracle's API."
       - name: Clean up
         if: always()
         run: rm -rf ~/.oci ~/.ssh/main
