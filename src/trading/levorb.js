@@ -26,14 +26,20 @@ const H = 3600e3;
 // Saved as the engine's config plus autoEvents (built-in FOMC days and estimated jobs-report Fridays).
 export async function configFor(userId) {
   const raw = (await getSetting(userId, 'levorb', null)) || {};
-  return { cfg: L.cleanConfig(raw), autoEvents: raw.autoEvents !== false, startEquity: +raw.startEquity > 0 ? +raw.startEquity : 100000 };
+  return { cfg: L.cleanConfig(raw), autoEvents: raw.autoEvents !== false, startEquity: +raw.startEquity > 0 ? +raw.startEquity : 100000,
+    liveScalePct: LIVE_SCALES.includes(+raw.liveScalePct) ? +raw.liveScalePct : 25, liveCapUsd: Math.max(0, Math.min(1e7, +raw.liveCapUsd || 0)) };
 }
+// Real money trades smaller: a share of the paper risk per trade (25% unless picked), and an optional cap
+// on the dollars in one position.
+export const LIVE_SCALES = [10, 25, 50, 100];
+export const sizedFor = (cfg, conf, account) => (account === 'paper' ? cfg : { ...cfg, riskPct: +(cfg.riskPct * conf.liveScalePct / 100).toFixed(4) });
+export const cashFor = (acct, conf, account) => { const cash = +acct?.cash || 0; return account !== 'paper' && conf.liveCapUsd > 0 ? Math.min(cash, conf.liveCapUsd) : cash; };
 // The page saves everything except the live switch, which has its own confirmed route.
 export async function saveConfig(userId, input = {}) {
   const cur = (await getSetting(userId, 'levorb', null)) || {};
   const next = L.cleanConfig({ ...input, mode: cur.mode, liveConfirmed: cur.liveConfirmed, account: cur.account });
   const startEquity = Math.min(1e8, Math.max(1000, +input.startEquity || +cur.startEquity || 100000));
-  await setSetting(userId, 'levorb', { ...next, autoEvents: input.autoEvents !== false, startEquity });
+  await setSetting(userId, 'levorb', { ...next, autoEvents: input.autoEvents !== false, startEquity, liveScalePct: cur.liveScalePct, liveCapUsd: cur.liveCapUsd });
   return configFor(userId);
 }
 async function patchConfig(userId, patch) {
@@ -113,31 +119,38 @@ const memo = new Map();
 async function cached(key, ms, fn) { const c = memo.get(key); if (c && Date.now() - c.at < ms) return c.v; const v = await fn(); if (memo.size > 300) memo.clear(); memo.set(key, { at: Date.now(), v }); return v; }
 const dataApi = async deps => deps.data || import('../alpaca/data.js');
 
-// What the engine needs this minute. The pre-market and opening data are shared by every member (cached).
+// The 9:15 rows and the VIX for a day (the latest trade only on today's date). Shared by every member (cached).
+const backOf = (day, cfg) => nyAt(addDays(day, -Math.ceil(cfg.avgDays * 1.6) - 7), 240);
+async function preFor(day, m, cfg, deps, today = true) {
+  const D = await dataApi(deps), us = cfg.universe.map(p => p.u);
+  const [b15, b1d, lat, vix] = await cached(`pre:${day}:${us.join(',')}:${today ? Math.floor(m / 2) : 'x'}`, 90e3, () => Promise.all([
+    D.bars(us, { timeframe: '15Min', start: iso(backOf(day, cfg)), end: iso(nyAt(day, cfg.t.premarket)), limit: 10000 }),
+    D.bars(us, { timeframe: '1Day', start: iso(nyAt(addDays(day, -12), 0)), end: iso(nyAt(day, 0)), limit: 100 }),
+    today && D.latest ? D.latest(us).catch(() => ({})) : {},
+    vixHistory(deps),
+  ]));
+  const latest = Object.fromEntries(Object.entries(lat || {}).map(([s, x]) => [s, +x?.trade?.p || null]).filter(([, p]) => p > 0));
+  const rows = preRows(day, summarize15(b15, cfg), dailyCloses(b1d), cfg, latest);
+  return { pre: rows.some(r => r.prevClose > 0 && r.last > 0) ? rows : null, vix: vixBefore(vix, day) };
+}
+async function open15For(day, etfs, cfg, deps) {
+  const D = await dataApi(deps);
+  const b15 = await cached(`o15:${day}:${etfs.join(',')}`, 50e3, () => D.bars(etfs, { timeframe: '15Min', start: iso(backOf(day, cfg)), end: iso(nyAt(day, cfg.t.select)), limit: 10000 }));
+  return open15Rows(day, summarize15(b15, cfg), etfs, cfg);
+}
+async function min1For(sym, day, m, cfg, deps) {
+  const D = await dataApi(deps);
+  return cached(`m1:${sym}:${day}:${m}`, 50e3, async () => compact((await D.bars([sym], { timeframe: '1Min', start: iso(nyAt(day, cfg.t.open)), end: iso(nyAt(day, m)), limit: 10000 }))[sym]));
+}
+
+// What the engine needs this minute.
 export async function marketFor(S, day, m, cfg, deps = {}) {
-  const D = await dataApi(deps), mk = { day, m, pre: null, open15: null, bars: [], vix: null };
-  const back = nyAt(addDays(day, -Math.ceil(cfg.avgDays * 1.6) - 7), 240);
-  if (S.phase === 'wait' && m >= cfg.t.premarket) {
-    const us = cfg.universe.map(p => p.u);
-    const [b15, b1d, lat, vix] = await cached(`pre:${day}:${us.join(',')}:${Math.floor(m / 2)}`, 90e3, () => Promise.all([
-      D.bars(us, { timeframe: '15Min', start: iso(back), end: iso(nyAt(day, cfg.t.premarket)), limit: 10000 }),
-      D.bars(us, { timeframe: '1Day', start: iso(nyAt(addDays(day, -12), 0)), end: iso(nyAt(day, 0)), limit: 100 }),
-      D.latest ? D.latest(us).catch(() => ({})) : {},
-      vixHistory(deps),
-    ]));
-    const latest = Object.fromEntries(Object.entries(lat || {}).map(([s, x]) => [s, +x?.trade?.p || null]).filter(([, p]) => p > 0));
-    const rows = preRows(day, summarize15(b15, cfg), dailyCloses(b1d), cfg, latest);
-    mk.pre = rows.some(r => r.prevClose > 0 && r.last > 0) ? rows : null;
-    mk.vix = vixBefore(vix, day);
-  }
-  if (S.phase === 'ranked' && m >= cfg.t.select && S.cands?.length) {
-    const etfs = S.cands.map(c => c.etf);
-    const b15 = await cached(`o15:${day}:${etfs.join(',')}`, 50e3, () => D.bars(etfs, { timeframe: '15Min', start: iso(back), end: iso(nyAt(day, cfg.t.select)), limit: 10000 }));
-    mk.open15 = open15Rows(day, summarize15(b15, cfg), etfs, cfg);
-  }
+  const mk = { day, m, pre: null, open15: null, bars: [], vix: null };
+  if (S.phase === 'wait' && m >= cfg.t.premarket) Object.assign(mk, await preFor(day, m, cfg, deps));
+  if (S.phase === 'ranked' && m >= cfg.t.select && S.cands?.length) mk.open15 = await open15For(day, S.cands.map(c => c.etf), cfg, deps);
   // On the selection minute the engine picks the ETF from the same data, so its bars are loaded now too.
   const sym = S.sel?.etf || (mk.open15 && S.cands ? L.selectEtf(S.cands, mk.open15, cfg).pick?.etf : null);
-  if (sym) mk.bars = await cached(`m1:${sym}:${day}:${m}`, 50e3, async () => compact((await D.bars([sym], { timeframe: '1Min', start: iso(nyAt(day, cfg.t.open)), end: iso(nyAt(day, m)), limit: 10000 }))[sym]));
+  if (sym) mk.bars = await min1For(sym, day, m, cfg, deps);
   return mk;
 }
 
@@ -269,7 +282,7 @@ async function execute(userId, account, actions, S, O, bk, m, cfg, ctx, deps) {
   for (const a of actions) {
     try {
       if (a.type === 'buy') {
-        if (bk.real && ctx.canEnter) { const ok = await ctx.canEnter(); if (!ok.ok) { S.pending = null; S.halted = ok.why; say(S, m, 'hold', ok.why); continue; } }
+        if (account !== 'paper' && ctx.canEnter) { const ok = await ctx.canEnter(); if (!ok.ok) { S.pending = null; S.halted = ok.why; say(S, m, 'hold', ok.why); continue; } }
         O.base = await bk.held(a.symbol).catch(() => 0);
         const r = await bk.place({ symbol: a.symbol, side: 'buy', type: 'limit', limit_price: a.limit, qty: a.qty, time_in_force: 'day', expectedPrice: a.limit });
         O.entry = { id: r.id, symbol: a.symbol, qty: a.qty, limit: a.limit, stop: a.stop, at: m, ref: a.ref, applied: 0 };
@@ -321,10 +334,18 @@ function accountFor(cfg) {
   return { account: cfg.account };
 }
 const liveCost = () => creditConfig().costs.liveStrategy ?? 0;
+// Before a real-money entry: the site's gate, then the day's credits (once a day, shared by the run and the Buy button).
+const canEnterLive = (user, O, day) => async () => {
+  if (!legalGate('liveStrategies')) return { ok: false, why: 'Real-money strategies were turned off for the site' };
+  if (O.paidDay === day || !liveCost()) return { ok: true };
+  if (!(await trySpend(user, 'liveStrategy', { memo: `Leveraged ETF breakout live, ${day}` }))) return { ok: false, why: `Not enough credits for a live day (${liveCost()})` };
+  O.paidDay = day; return { ok: true };
+};
 
 // One minute of one member's day. deps (tests): { broker, data, vix, notify, user }.
 export async function tickUser(userId, t = now(), deps = {}) {
-  const { day, minutes: m } = nyTime(t), conf = await configFor(userId), cfg = withEvents(conf.cfg, conf.autoEvents, addDays(day, -1), day);
+  const { day, minutes: m } = nyTime(t), conf = await configFor(userId);
+  let cfg = withEvents(conf.cfg, conf.autoEvents, addDays(day, -1), day);
   let row = await loadDay(userId, day), fresh = false;
   if (row && row.S.verified && row.O.closed && !row.S.pos) return { state: row.S };
   if (!row) {
@@ -336,6 +357,7 @@ export async function tickUser(userId, t = now(), deps = {}) {
     row = { account: pick.account, S, O: {} };
   }
   const { account } = row; let { S, O } = row;
+  cfg = sizedFor(cfg, conf, account);
   const before = S.trades.length; // trades closed from here on (in reconcile or by an action) go to the journal
   if (S.phase === 'done' && !S.pos && !S.pending && (S.verified || !S.trades.length) && m < cfg.t.flatten && !O.entry) { if (fresh) await saveDay(userId, day, account, S, O); return { state: S }; }
   const bk = brokerFor(userId, account, deps), ctx = {};
@@ -361,16 +383,8 @@ export async function tickUser(userId, t = now(), deps = {}) {
   for (const s of O.sells || []) if (!s.market && !s.done && m - s.at >= cfg.cancelAfterMin) { await bk.cancel(s.id).catch(() => {}); s.done = true; say(S, m, 'manage', `${s.kind} sell not filled in ${cfg.cancelAfterMin} minutes: selling at market`); await marketOut(S, O, bk, m, cfg, s.kind, ctx).catch(e => say(S, m, 'error', e.message)); }
   O.sells = (O.sells || []).filter(s => !s.done);
   if (ctx.entered && S.pos) await alert(userId, `bought ${S.pos.qty} ${S.pos.symbol} at ${S.pos.entry.toFixed(2)}, stop ${S.pos.stop.toFixed(2)}`, deps);
-  mk.acct = { equity: +acct.equity, cash: +acct.cash, buyingPower: +acct.buyingPower || undefined, startEquity: O.startEquity, peakEquity: peak };
-  if (account !== 'paper') {
-    const user = deps.user || await one('SELECT * FROM users WHERE id = ?', userId);
-    ctx.canEnter = async () => {
-      if (!legalGate('liveStrategies')) return { ok: false, why: 'Real-money strategies were turned off for the site' };
-      if (O.paidDay === day || !liveCost()) return { ok: true };
-      if (!(await trySpend(user, 'liveStrategy', { memo: `Leveraged ETF breakout live, ${day}` }))) return { ok: false, why: `Not enough credits for a live day (${liveCost()})` };
-      O.paidDay = day; return { ok: true };
-    };
-  }
+  mk.acct = { equity: +acct.equity, cash: cashFor(acct, conf, account), buyingPower: +acct.buyingPower || undefined, startEquity: O.startEquity, peakEquity: peak };
+  if (account !== 'paper') ctx.canEnter = canEnterLive(deps.user || await one('SELECT * FROM users WHERE id = ?', userId), O, day);
   const r = L.tick(S, mk, cfg); S = r.state;
   await execute(userId, account, r.actions, S, O, bk, m, cfg, ctx, deps);
   // After 15:00, a failed flatten is retried every minute until 15:10.
@@ -405,6 +419,115 @@ export async function runTicks(t, claimOnce) {
     try { await tickUser(id, t); n++; } catch (e) { console.error('levorb', id, e.message); }
   }
   return n;
+}
+
+// ---------- the scanner and the Buy button ----------
+// The rules applied right now: the 9:15 ranking, the 9:45 scores, and for each scored fund the opening range,
+// the latest completed 5-minute bar, VWAP, the entry checks and a trade plan sized for the account picked.
+// Before 9:15, on a closed day or after the close it shows the last full session (no buying).
+const lastSession = day => { let d = day; do d = addDays(d, -1); while (!isTradingDay(d) || halfDay(d)); return d; };
+export async function scanNow(userId, t = now(), deps = {}, account = 'paper') {
+  const conf = await configFor(userId), n = nyTime(t), base = conf.cfg;
+  let day = n.day, m = n.minutes;
+  const fullToday = isTradingDay(day) && !halfDay(day);
+  const open = fullToday && m >= base.t.premarket && m < base.t.flatten;
+  if (!fullToday || m < base.t.premarket) { day = lastSession(day); m = base.t.flatten; }
+  else m = Math.min(m, base.t.flatten);
+  const today = day === n.day, cfg = sizedFor(withEvents(base, conf.autoEvents, addDays(day, -1), day), conf, account);
+  const T = cfg.t, out = { day, today, open, m, nowM: n.minutes, account, scalePct: account === 'paper' ? 100 : conf.liveScalePct, capUsd: account === 'paper' ? 0 : conf.liveCapUsd,
+    times: T, cands: [], pick: null, stage: m < T.select ? 'ranked' : 'scored' };
+  const { pre, vix } = await preFor(day, m, cfg, deps, today);
+  const f = L.dayFilter(day, cfg, vix); out.vix = vix; out.filter = f;
+  if (!pre) { out.why = 'No pre-market data yet.'; return out; }
+  const r = L.rankPremarket(pre, cfg); out.ranked = r.all.slice(0, 9);
+  if (f.skip) { out.why = f.reasons[0]; return out; }
+  if (!r.top.length) { out.why = 'No index gapped with pre-market volume.'; return out; }
+  const bk = brokerFor(userId, account, deps), acct = await bk.summary().catch(() => null);
+  out.acct = acct ? { equity: +acct.equity, cash: +acct.cash } : null;
+  const sizing = { equity: +acct?.equity || conf.startEquity, cash: acct ? cashFor(acct, conf, account) : conf.startEquity };
+  const row = today ? await loadDay(userId, day) : null, S = row?.S;
+  out.run = row ? { account: row.account, phase: S.phase, sel: S.sel?.etf || null, pos: S.pos ? { symbol: S.pos.symbol, qty: S.pos.qty, entry: S.pos.entry, stop: S.pos.stop } : null, pending: !!S.pending, halted: S.halted, entries: S.entries } : null;
+  const dd = L.drawdownRule(sizing.equity, Math.max(+(await getSetting(userId, `levorb_peak_${account}`, 0)) || 0, sizing.equity), cfg);
+  if (m < T.select) { out.cands = r.top.map(x => ({ ...x, why: `Scored at ${L.hhmm(T.select)}` })); out.why = `Scores come at ${L.hhmm(T.select)}, after the first 15 minutes.`; return out; }
+  const o15 = await open15For(day, r.top.map(x => x.etf), cfg, deps), sel = L.selectEtf(r.top, o15, cfg);
+  out.pick = sel.pick?.etf || null; if (!sel.pick) out.why = sel.why;
+  for (const c of sel.scored) {
+    const row1 = { u: c.u, etf: c.etf, side: c.side, gapPct: c.gapPct, volRatio: c.volRatio, rvol15: c.rvol15, agree: c.agree, score: c.score, scoreWhy: c.why, best: c.etf === out.pick };
+    out.cands.push(row1);
+    if (!(c.score > 0)) { row1.why = c.why || 'Score 0'; continue; }
+    const bars = (await min1For(c.etf, day, m, cfg, deps)).filter(b => b.m < m), or = L.openingRange(bars, cfg);
+    if (!or) { row1.why = 'No opening bars yet'; continue; }
+    const b5s = L.fiveMin(bars, T.open, m), b5 = b5s.at(-1), vwap = L.vwapAt(bars, T.open, m);
+    row1.or = or; row1.last = bars.at(-1)?.c ?? null; row1.vwap = vwap;
+    if (!b5 || b5.m + 5 <= T.entryStart) { row1.why = 'Waiting for the first 5-minute bar after the pick'; continue; }
+    const sig = L.entrySignal(b5, b5s.slice(0, -1), or, L.vwapAt(bars, T.open, b5.m + 5), cfg);
+    const entry = b5.c, stop = L.stopFor(entry, or, cfg);
+    row1.bar = { m: b5.m, c: b5.c, v: b5.v, avgV: sig.avgVol }; row1.checks = sig.checks; row1.signal = sig.ok;
+    if (stop != null) {
+      const shares = L.sharesFor(sizing, entry, stop, cfg, f.mult * dd.mult);
+      row1.plan = { entry, limit: +(entry * (1 + cfg.limitSlipPct / 100)).toFixed(2), stop: +stop.toFixed(2), shares, riskUsd: +(shares * (entry - stop)).toFixed(2), costUsd: +(shares * entry).toFixed(2), mult: f.mult * dd.mult };
+    }
+    // Whether the Buy button may place it now, and why not.
+    const no = !today || !open ? 'The market is not in the trading window now' : m < T.entryStart ? `Entries start at ${L.hhmm(T.entryStart)}`
+      : m > T.noNewAfter ? `No new entries after ${L.hhmm(T.noNewAfter)}` : !sig.ok ? `No signal on the ${L.hhmm(b5.m)} bar: ${[!sig.checks.aboveOr && 'not above the range high', !sig.checks.volume && 'volume too low', !sig.checks.aboveVwap && 'below VWAP'].filter(Boolean).join(', ')}`
+      : stop == null ? 'No valid stop below the price' : !(row1.plan?.shares > 0) ? 'The size comes to 0 shares' : row && row.account !== account ? `Today already runs on ${row.account === 'paper' ? 'the paper account' : row.account}`
+      : S?.pos || S?.pending ? 'Already in a trade today' : S?.halted && S.halted !== 'Turned off' ? `Stopped for today: ${S.halted}` : (S?.entries || 0) > cfg.maxReentries ? 'No entries left today' : null;
+    row1.canBuy = !no; if (no) row1.why = no;
+  }
+  return out;
+}
+
+// The Buy button: the scan runs again here, so the signal, price, stop and size never come from the page. The
+// order goes through the same path as the run's (a marketable limit, the stop at the broker after the fill),
+// and the runner then manages it to the exit and the 15:00 flatten, even with the daily run turned off.
+export async function buyNow(user, b = {}, deps = {}) {
+  const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
+  const etf = String(b.etf || '').toUpperCase(), account = String(b.account || 'paper'), real = account !== 'paper';
+  if (real) {
+    if (!/^alpaca/.test(account)) throw bad('Real-money buys here use an Alpaca account (the stop sits at the broker).');
+    if (!legalGate('liveStrategies')) throw bad('Real-money strategies are turned off for the site. The site owner turns them on in Admin.', 409);
+    const accts = deps.accounts || await (await import('../ext/routes.js')).accountsFor(user.id);
+    if (!accts.some(a => a.id === account && a.connected)) throw bad('That account is not connected.');
+    if (b.understood !== true) throw bad('Confirm that you understand this trades a 3x leveraged ETF with real money and can lose it.');
+    if (!confirmsIdentity(user, b)) throw bad('Enter your password to trade real money.', 401);
+  }
+  const t = deps.t || now(), snap = await scanNow(user.id, t, deps, account), c = snap.cands.find(x => x.etf === etf);
+  if (!c) throw bad(`${etf || 'That fund'} is not a candidate today.`, 409);
+  if (!c.canBuy) throw bad(c.why || 'No buy signal right now.', 409);
+  const { day } = snap, m = snap.nowM, conf = await configFor(user.id), cfg = sizedFor(withEvents(conf.cfg, conf.autoEvents, addDays(day, -1), day), conf, account);
+  const row = (await loadDay(user.id, day)) || { account, S: L.newDay(day), O: {} }, { O } = row, S = row.S;
+  if (row.account !== account) throw bad(`Today already runs on ${row.account}.`, 409);
+  if (!S.sel || S.sel.etf !== etf) { if (S.sel) say(S, m, 'select', `Buy button: switched from ${S.sel.etf} to ${etf}`); S.sel = { etf, u: c.u, gapPct: c.gapPct, rvol15: c.rvol15, score: c.score }; }
+  S.mult = c.plan.mult; S.or = c.or; S.phase = 'selected'; // so the engine manages it (breakeven, scale-out, trail) S.last5 = c.bar.m;
+  const p = c.plan, ref = `${day}-${etf}-${S.entries + 1}-button`;
+  S.pending = { symbol: etf, qty: p.shares, limit: p.limit, stop: p.stop, at: m, ref, signal: p.entry };
+  say(S, m, 'entry', `Buy button: buy ${p.shares} ${etf} limit ${p.limit} (signal ${p.entry.toFixed(2)}, stop ${p.stop.toFixed(2)})`);
+  const bk = brokerFor(user.id, account, deps), ctx = real ? { canEnter: canEnterLive(user, O, day) } : {};
+  if (O.startEquity == null && snap.acct) O.startEquity = snap.acct.equity;
+  await execute(user.id, account, [{ type: 'buy', symbol: etf, qty: p.shares, limit: p.limit, stop: p.stop, ref, reason: 'Buy button' }], S, O, bk, m, cfg, ctx, deps);
+  if (!S.pending && !S.pos) { await saveDay(user.id, day, account, S, O); throw bad(S.log.at(-1)?.msg || 'The order was not placed.', 409); }
+  // A marketable limit usually fills at once: book it and put the stop at the broker now, not next minute.
+  Object.assign(S, await reconcile(S, O, bk, m, cfg, ctx));
+  if (S.pos) await protect(S, O, bk, m).catch(e => say(S, m, 'error', `Protective stop failed: ${e.message}`));
+  await saveDay(user.id, day, account, S, O);
+  if (S.pos) await alert(user.id, `bought ${S.pos.qty} ${etf} at ${S.pos.entry.toFixed(2)}, stop ${S.pos.stop.toFixed(2)} (Buy button)`, deps);
+  return { ok: true, account, etf, shares: p.shares, limit: p.limit, stop: p.stop, filled: !!S.pos, price: S.pos?.entry ?? null };
+}
+
+// What the Live tab shows: the gate, the accounts, credits, the size, the account's money and both records.
+export async function liveStatus(user, deps = {}) {
+  const conf = await configFor(user.id), c = conf.cfg, { day } = nyTime(deps.t || now());
+  const accounts = deps.accounts || (await (await import('../ext/routes.js')).accountsFor(user.id)).filter(a => /^alpaca/.test(a.id) && a.connected).map(a => ({ id: a.id, name: a.name, live: !!a.live }));
+  const pickAcc = accounts.find(a => a.id === c.account)?.id || accounts[0]?.id || null;
+  const acct = pickAcc ? await brokerFor(user.id, pickAcc, deps).summary().catch(() => null) : null;
+  const rows = await all('SELECT account, r, pnl, day FROM levorb_journal WHERE user_id = ? AND r IS NOT NULL ORDER BY id', user.id);
+  const rec = which => L.stats(rows.filter(x => (which === 'paper') === (x.account === 'paper')).map(x => ({ day: x.day, R: x.r, pnl: x.pnl })), conf.startEquity);
+  const credits = await creditBalance(user).catch(() => ({ total: 0 })), row = await loadDay(user.id, day);
+  return { on: c.mode === 'live' && c.liveConfirmed, account: c.account, gate: legalGate('liveStrategies'), accounts, pick: pickAcc,
+    acct: acct ? { equity: +acct.equity, cash: +acct.cash } : null, cost: liveCost(), credits: credits.total, paidToday: row?.O?.paidDay === day,
+    scalePct: conf.liveScalePct, scales: LIVE_SCALES, capUsd: conf.liveCapUsd, riskPct: c.riskPct, ddDisablePct: c.ddDisablePct,
+    today: row ? { account: row.account, phase: row.S.phase, halted: row.S.halted, pos: row.S.pos ? { symbol: row.S.pos.symbol, qty: row.S.pos.qty, entry: row.S.pos.entry, stop: row.S.pos.stop } : null, trades: row.S.trades.length } : null,
+    record: { paper: { ...rec('paper'), curve: undefined }, live: { ...rec('live'), curve: undefined } } };
 }
 
 // The kill switch: cancel every order, flatten, turn the strategy off (and live back to paper).
@@ -515,7 +638,7 @@ export const levorbRouter = (() => {
     const trades = journal.filter(j => j.r != null).map(j => ({ day: j.day, symbol: j.etf, R: j.r, pnl: j.pnl })).reverse();
     res.json({ config: conf.cfg, autoEvents: conf.autoEvents, startEquity: conf.startEquity, defaults: L.CONFIG, eventTypes: L.EVENT_TYPES, note: L.NOTE, riskNote: RISK_NOTE,
       today: { day, halfDay: halfDay(day), tradingDay: isTradingDay(day), account: row?.account || null, state: row ? { phase: row.S.phase, cands: row.S.cands, scored: row.S.scored || null, sel: row.S.sel, or: row.S.or, mult: row.S.mult, pos: row.S.pos, pending: row.S.pending, trades: row.S.trades, halted: row.S.halted, log: row.S.log.slice(-120) } : null },
-      live: { mode: conf.cfg.mode, confirmed: conf.cfg.liveConfirmed, account: conf.cfg.account, gate: legalGate('liveStrategies'), cost: liveCost() },
+      live: { mode: conf.cfg.mode, confirmed: conf.cfg.liveConfirmed, account: conf.cfg.account, gate: legalGate('liveStrategies'), cost: liveCost(), scalePct: conf.liveScalePct, capUsd: conf.liveCapUsd },
       journal, stats: L.stats(trades, conf.startEquity) });
   }));
   r.put('/config', limit('save', 60, 60e3), wrap(async (req, res) => {
@@ -523,8 +646,21 @@ export const levorbRouter = (() => {
     if (before.cfg.enabled !== out.cfg.enabled) await audit(req.user.id, 'levorb.enabled', { on: out.cfg.enabled }, req.ip).catch(() => {});
     res.json({ config: out.cfg, autoEvents: out.autoEvents, startEquity: out.startEquity });
   }));
+  r.get('/scan', limit('scan', 30, 60e3), wrap(async (req, res) => {
+    const account = String(req.query.account || 'paper');
+    if (account !== 'paper' && !/^alpaca/.test(account)) throw bad('Pick the paper account or an Alpaca account.');
+    res.json(await scanNow(req.user.id, now(), {}, account));
+  }));
+  r.post('/buy', stepUpGuard, limit('buy', 10, 60e3), wrap(async (req, res) => {
+    const out = await buyNow(req.user, req.body || {});
+    if (out.account !== 'paper') await audit(req.user.id, 'levorb.buy', { etf: out.etf, account: out.account, shares: out.shares }, req.ip).catch(() => {});
+    res.json(out);
+  }));
+  r.get('/live', wrap(async (req, res) => res.json(await liveStatus(req.user))));
   r.post('/live/on', stepUpGuard, limit('live', 6, 60e3), wrap(async (req, res) => {
     const b = req.body || {}, account = String(b.account || '');
+    const scalePct = b.scalePct == null ? 25 : +b.scalePct, capUsd = Math.max(0, +b.capUsd || 0);
+    if (!LIVE_SCALES.includes(scalePct)) throw bad('Pick a size.');
     if (!legalGate('liveStrategies')) throw bad('Real-money strategies are turned off for the site. The site owner turns them on in Admin.', 409);
     const accts = await (await import('../ext/routes.js')).accountsFor(req.user.id);
     if (!/^alpaca/.test(account) || !accts.some(a => a.id === account && a.connected)) throw bad('Pick a connected Alpaca account (the strategy needs a stop order at the broker).');
@@ -532,8 +668,8 @@ export const levorbRouter = (() => {
     if (credits.total < liveCost()) throw bad(`You need ${liveCost()} credits for a live trading day; you have ${credits.total}.`, 402);
     if (b.understood !== true) throw bad('Confirm that you understand this trades leveraged ETFs with real money and can lose it.');
     if (!confirmsIdentity(req.user, b)) throw bad('Enter your password to turn on real money.', 401);
-    await patchConfig(req.user.id, { mode: 'live', liveConfirmed: true, account });
-    await audit(req.user.id, 'levorb.live', { on: true, account }, req.ip).catch(() => {});
+    await patchConfig(req.user.id, { mode: 'live', liveConfirmed: true, account, liveScalePct: scalePct, liveCapUsd: Math.min(1e7, capUsd) });
+    await audit(req.user.id, 'levorb.live', { on: true, account, scalePct, capUsd }, req.ip).catch(() => {});
     res.json({ ok: true, note: 'Live starts with the next trading day that has not begun yet.' });
   }));
   r.post('/live/off', limit('live', 6, 60e3), wrap(async (req, res) => {

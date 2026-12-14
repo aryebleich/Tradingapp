@@ -79,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| LEV-02 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF breakout better for live, a Buy button in its scanner, a better live design. Done: Scanner tab with live entry checks and Buy (re-checked on the server, managed by the runner), live size and cap, live bar with kill switch, the Live tab as steps with both records. |
 | LEV-01 | done | 1 | Claude | Claude | 2026-12-13 | The owner's spec "Leveraged ETF Opening Momentum Breakout": long-only intraday on 9 bull/bear 3x index-fund pairs. Done: the pure engine (public/levorb-core.js: 9:15 events/VIX and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, OR breakout entry on 5-minute closes with marketable limits and a 2-minute cancel, OR stop, 1% risk, breakeven/scale/EMA-VWAP trail, 15:00 flatten and 15:05 check, breakers), the per-minute runner with broker reconcile and a protective stop at the broker, kill switch, live behind the password, the L-LIVE1 gate and credits, 15% drawdown back to paper, 2-year 1-minute backtest, #/levorb in the Strategies hub, 16 tests. |
 | MB-10 | done | 1 | Claude | Claude | 2026-12-13 | The owner's request: allow live trading on strategies, paid with credits. Momentum breakout first: behind a new Admin legal gate (off), the paid plan, a connected live account, a passing backtest, at least 10 paper trades, the password and an "I understand" box; each live day costs credits set in Admin → Money; exits always run; no new entries without credits. Done: the Live tab with every check and its reason, the gate "Strategies trading real money" (L-LIVE1), 5 credits a day that opens trades (Admin → Money), exits always run; test/breakout-live.test.js; registry MB-10. |
 | MB-09 | done | 1 | Claude | Claude | 2026-12-13 | The owner's request: better momentum breakout suggestions. Done: a "Today's ideas" tab (each breakout as a trade plan sized for the chosen account with a quality score, stocks within 3% of a breakout, one-check misses) and "What to try next" tips from the backtest; tests in test/breakout.test.js. |
@@ -218,6 +219,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 · Claude · LEV-02 · done
+
+- **Last SHA:** (this push)
+- **Changed:** #/levorb Scanner tab (timeline, candidate cards with entry checks and a sized plan, Buy on paper or Alpaca), POST /api/levorb/buy and GET /api/levorb/scan and /live in src/trading/levorb.js (scanNow, buyNow, liveStatus), live size 10-100% and a position cap, the live bar and the Live tab as steps; credits now charged by account.
+- **Checks:** npm test, clean check; test/levorb-server.test.js 9 tests; Chromium at 390 and 1280 px (real server refuses a stubbed Buy with no data; stubbed scan and live-on views).
+- **Blockers:** none.
+- **Next action:** Codex reviews LEV-01 and LEV-02 (buyNow and reconcile first); then INVEST-01 rank 5.
 
 ### 2026-12-13 · Claude · LEV-01 · done
 

@@ -7,7 +7,9 @@ import assert from 'node:assert/strict';
 import { run, one, all } from '../src/core/db.js';
 import { setSetting, getSetting } from '../src/core/settings.js';
 import { nyAt, addDays } from '../src/core/time.js';
-import { tickUser, kill, configFor, withEvents, firstFriday, nyMinute, summarize15, preRows, open15Rows, buildDays, startBacktest } from '../src/trading/levorb.js';
+import { tickUser, kill, configFor, withEvents, firstFriday, nyMinute, summarize15, preRows, open15Rows, buildDays, startBacktest, scanNow, buyNow, liveStatus } from '../src/trading/levorb.js';
+import { setLegalGate } from '../src/core/legal-gates.js';
+import { grant, balance } from '../src/billing/credits.js';
 import * as L from '../public/levorb-core.js';
 
 const DAY = '2026-12-10';
@@ -184,4 +186,62 @@ test('LEV-01 server: the backtest builds its days from the same data and runs th
   await startBacktest(uid, { years: 2 }, { data: fakeData(), vix: new Map(), wait: true });
   const bt = await getSetting(uid, 'levorb_bt', null);
   assert.ok(bt && bt.stats && Array.isArray(bt.byMonth), JSON.stringify(bt).slice(0, 200));
+});
+
+// ---------- the scanner and the Buy button ----------
+test('LEV-01 scanner: the rules right now, a sized plan, and why a Buy is or is not allowed', async () => {
+  const uid = await member('lev7@example.com'), sim = simBroker(); sim.m = 596;
+  const deps = { broker: sim.broker, data: fakeData(), vix: new Map([['2026-12-09', 18]]) };
+  const s = await scanNow(uid, nyAt(DAY, 596), deps);
+  assert.equal(s.today, true); assert.equal(s.open, true); assert.equal(s.pick, 'TQQQ');
+  const c = s.cands.find(x => x.etf === 'TQQQ');
+  assert.equal(c.signal, true); assert.equal(c.canBuy, true, c.why);
+  assert.deepEqual(c.checks, { aboveOr: true, volume: true, aboveVwap: true });
+  assert.equal(c.plan.stop, 100); assert.equal(c.plan.shares, 400); assert.ok(c.plan.limit > c.plan.entry, 'a marketable limit above the signal');
+  // Before 9:45: ranked only, no scores, no buying.
+  const early = await scanNow(uid, nyAt(DAY, 575), deps);
+  assert.equal(early.stage, 'ranked'); assert.ok(early.cands.every(x => !x.canBuy)); assert.match(early.why, /Scores come at 09:45/);
+  // Before 9:15: the last full session, read-only.
+  const prior = await scanNow(uid, nyAt(DAY, 500), deps);
+  assert.equal(prior.today, false); assert.equal(prior.open, false); assert.equal(prior.day, '2026-12-09');
+  // Live sizing: a quarter of the risk by default, and the dollar cap.
+  await setSetting(uid, 'levorb', { liveScalePct: 25, liveCapUsd: 10000 });
+  const live = await scanNow(uid, nyAt(DAY, 596), deps, 'alpaca'), lc = live.cands.find(x => x.etf === 'TQQQ');
+  assert.equal(live.scalePct, 25); assert.ok(lc.plan.costUsd <= 10000 + 1e-6, 'the cap holds'); assert.ok(lc.plan.shares < 400);
+});
+
+test('LEV-01 Buy button: re-checked on the server, stop at the broker at once, then managed to the exit', async () => {
+  const u = await member('lev8@example.com'), user = await one('SELECT * FROM users WHERE id = ?', u), sim = simBroker(); sim.m = 596;
+  const deps = { broker: sim.broker, data: fakeData(), vix: new Map([['2026-12-09', 18]]), notify, t: nyAt(DAY, 596) };
+  await assert.rejects(buyNow(user, { etf: 'SOXL' }, deps), /not a candidate|Score|RVOL|VWAP|score/i);
+  const r = await buyNow(user, { etf: 'TQQQ' }, deps);
+  assert.equal(r.filled, true); assert.equal(r.shares, 400);
+  assert.ok(sim.placed.some(o => o.type === 'stop' && o.stop_price === 100), 'the protective stop right away');
+  await assert.rejects(buyNow(user, { etf: 'TQQQ' }, deps), /Already in a trade/);
+  // The daily run is off for this member, yet the runner manages the bought trade to its exit and flattens.
+  await runDay(u, sim, deps, 597, 912);
+  const S = JSON.parse((await one('SELECT state FROM levorb_days WHERE user_id = ?', u)).state);
+  assert.equal(S.pos, null); assert.equal(sim.held, 0); assert.equal(S.trades.length, 1);
+  assert.ok(!sim.placed.some(o => o.side === 'buy' && o.m > 596), 'no automatic re-entry with the run off');
+  assert.equal((await all('SELECT * FROM levorb_journal WHERE user_id = ? AND r IS NOT NULL', u)).length, 1);
+});
+
+test('LEV-01 Buy button with real money: the gate, the password, credits; live status', async () => {
+  const id = Number((await run('INSERT INTO users (email, pass_hash, password_set, created_at) VALUES (?, ?, 0, ?)', 'lev9@example.com', 'x', Date.now())).lastInsertRowid);
+  const user = await one('SELECT * FROM users WHERE id = ?', id), sim = simBroker(); sim.m = 596;
+  const deps = { broker: sim.broker, data: fakeData(), vix: new Map([['2026-12-09', 18]]), notify, t: nyAt(DAY, 596), accounts: [{ id: 'alpaca', name: 'Alpaca', connected: true, live: true }], user };
+  await assert.rejects(buyNow(user, { etf: 'TQQQ', account: 'alpaca', understood: true }, deps), /turned off for the site/);
+  await setLegalGate({ email: 'owner' }, 'liveStrategies', true);
+  try {
+    await assert.rejects(buyNow(user, { etf: 'TQQQ', account: 'alpaca' }, deps), /understand/);
+    await grant(id, 50, 'purchase', 'test');
+    const before = (await balance(user)).total;
+    const r = await buyNow(user, { etf: 'TQQQ', account: 'alpaca', understood: true }, deps);
+    assert.equal(r.account, 'alpaca'); assert.equal(r.shares, 100, 'a quarter of the paper risk');
+    assert.equal((await balance(user)).total, before - 5, 'one live day of credits');
+    const st = await liveStatus(user, deps);
+    assert.equal(st.gate, true); assert.equal(st.scalePct, 25); assert.equal(st.paidToday, true); assert.equal(st.today.account, 'alpaca'); assert.equal(st.today.pos.qty, 100);
+    // Today now runs on that account: a paper buy is refused.
+    await assert.rejects(buyNow(user, { etf: 'TQQQ' }, deps), /already runs on|Already in a trade/);
+  } finally { await setLegalGate({ email: 'owner' }, 'liveStrategies', false); }
 });

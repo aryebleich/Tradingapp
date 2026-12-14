@@ -268,6 +268,15 @@
     ],
     "done": [
       {
+        "id": "LEV-02",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14",
+        "task": "The owner's request: the leveraged ETF breakout better for live, a Buy button in its scanner, a better live design. Done: Scanner tab with live entry checks and Buy (re-checked on the server, managed by the runner), live size and cap, live bar with kill switch, the Live tab as steps with both records."
+      },
+      {
         "id": "LEV-01",
         "state": "done",
         "priority": 1,
@@ -1299,6 +1308,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14",
+      "assistant": "Claude",
+      "task": "LEV-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "#/levorb Scanner tab (timeline, candidate cards with entry checks and a sized plan, Buy on paper or Alpaca), POST /api/levorb/buy and GET /api/levorb/scan and /live in src/trading/levorb.js (scanNow, buyNow, liveStatus), live size 10-100% and a position cap, the live bar and the Live tab as steps; credits now charged by account.",
+      "checks": "npm test, clean check; test/levorb-server.test.js 9 tests; Chromium at 390 and 1280 px (real server refuses a stubbed Buy with no data; stubbed scan and live-on views).",
+      "blockers": "none.",
+      "next_action": "Codex reviews LEV-01 and LEV-02 (buyNow and reconcile first); then INVEST-01 rank 5."
+    },
+    {
       "at": "2026-12-13",
       "assistant": "Claude",
       "task": "LEV-01",
@@ -1396,17 +1416,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEVICE-01 from ai/task-device-01"
-    },
-    {
-      "at": "2026-12-11 23:55",
-      "assistant": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "last_sha": "(this push)",
-      "changed": "rank 2 of docs/research/invest-01.md: return estimates for the account's own holdings on #/riskview, behind the \"Return estimates\" gate (off). The card is shared (public/pages/estimate-ui.js); the estimate takes dollar values and up to 200 holdings, with a note when single stocks or unknown funds are counted as the market.",
-      "checks": "npm test, clean check, npm audit 0, Chromium #/riskview at 390 and 1280 px and #/robo with the gate on.",
-      "blockers": "none.",
-      "next_action": "rank 3: the AI mutual-fund picker behind its own legal gate (rules rank the FUNDS table in src/wealth/invest.js by cost, fit to the goal and overlap with holdings; the AI only explains, with sources)."
     }
   ]
 }

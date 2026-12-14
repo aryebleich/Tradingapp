@@ -6,11 +6,12 @@ import * as L from '../levorb-core.js';
 let H;
 export function registerLevorb(routes, helpers) { H = helpers; routes.levorb = page; }
 
-const TABS = [['overview', 'Overview'], ['today', 'Today'], ['test', 'Backtest'], ['settings', 'Settings'], ['live', 'Live'], ['journal', 'Journal']];
+const TABS = [['overview', 'Overview'], ['scan', 'Scanner'], ['today', 'Today'], ['test', 'Backtest'], ['settings', 'Settings'], ['live', 'Live'], ['journal', 'Journal']];
 const num = (x, d = 2) => (x == null || !Number.isFinite(+x) ? '-' : (+x).toFixed(d));
 const pct = (x, d = 1) => (x == null || !Number.isFinite(+x) ? '-' : `${(+x).toFixed(d)}%`);
 const sgn = x => (x > 0 ? 'pos' : x < 0 ? 'neg' : '');
 const t2 = m => L.hhmm(m);
+const accName = id => (id === 'alpaca' ? 'Alpaca' : /^alpaca/.test(id || '') ? `Alpaca · ${id.slice(7) || id}` : id);
 let poll = null;
 
 // The rules in plain words, from the member's settings.
@@ -34,7 +35,8 @@ async function page(view, q) {
   const c = d.config, st = d.stats, live = c.mode === 'live' && c.liveConfirmed;
   view.innerHTML = `<div class="mb-head"><div><p class="mb-eyebrow">Strategy · intraday · long only · 3x ETFs</p><h1>Leveraged ETF opening breakout</h1>
       <p class="mu" style="margin:4px 0 0">One trade a day at most, on the index fund that gapped hardest, sold by 3:00 pm.</p></div>
-      <div class="mb-badges">${live ? `<span class="pill warn" title="Real money">Live on ${H.esc(c.account)}</span>` : '<span class="pill">Paper</span>'}${c.enabled ? '<span class="pill ok">Running</span>' : '<span class="pill">Off</span>'}</div></div>
+      <div class="mb-badges">${live ? `<span class="pill warn" title="Real money">Live on ${H.esc(accName(c.account))}</span>` : '<span class="pill">Paper</span>'}${c.enabled ? '<span class="pill ok">Running</span>' : '<span class="pill">Off</span>'}</div></div>
+    ${live ? `<div class="lev-livebar" role="status"><span class="lev-dot" aria-hidden="true"></span><span><b>Live</b> · real money on ${H.esc(accName(c.account))} · ${d.live.scalePct}% of the paper risk${d.live.capUsd ? ` · at most ${H.money(d.live.capUsd)} a position` : ''}</span><button type="button" class="small danger" id="levBarKill">Kill switch</button></div>` : ''}
     <div class="card lev-risk" role="note"><b>High risk.</b> ${H.esc(d.riskNote)}</div>
     <div class="mb-kpis">
       <div class="stat"><span>Trades</span><b>${st.trades}</b></div>
@@ -45,7 +47,8 @@ async function page(view, q) {
     <div id="levBody"></div>
     <p class="mu small-print mb-note">${H.esc(d.note)}</p>`;
   const body = H.$('#levBody', view);
-  await ({ overview, today, test, settings, live: liveTab, journal }[tab])(body, d);
+  const bk = H.$('#levBarKill', view); if (bk) bk.onclick = () => killSwitch(H.$('#levBody', view));
+  await ({ overview, scan, today, test, settings, live: liveTab, journal }[tab])(body, d);
 }
 
 function overview(el, d) {
@@ -57,6 +60,84 @@ function overview(el, d) {
       <h2 style="margin-top:16px">Before you turn it on</h2>
       <ol class="mb-rules"><li>Run the backtest (2 years of 1-minute bars) and read the losing months, not only the total.</li><li>Turn it on in Settings: it trades your paper account every minute from 9:15.</li><li>Live on an Alpaca account only after weeks of paper that look like the backtest.</li></ol></div></div>`;
 }
+
+async function killSwitch(el) {
+  if (!confirm('Use the kill switch? Every order is cancelled, the position is sold at market and the strategy is turned off (live goes back to paper).')) return;
+  const m = H.$('#levKillMsg', el) || H.$('#levScanMsg', el) || H.$('#levLiveMsg', el);
+  const say = (cls, t) => { if (m) { m.className = cls + ' small-print'; m.textContent = t; } else alert(t); };
+  try { const r = await H.api('/levorb/kill', { body: {} }); say('ok', r.flat ? 'Done: flat and off.' : 'Sell sent; check Positions.'); setTimeout(() => H.render(), 900); }
+  catch (e) { say('err', e.message); }
+}
+
+// ---------- the scanner ----------
+// The day as a line from 9:00 to 15:15 with the rule times and a marker for now.
+function timeline(s) {
+  const T = s.times, a = 540, b = 915, at = m => `${Math.max(0, Math.min(100, (m - a) / (b - a) * 100)).toFixed(2)}%`;
+  const marks = [[T.premarket, 'Rank'], [T.select, 'Pick'], [T.entryEnd, 'First entry by'], [T.noNewAfter, 'Last entry'], [T.flatten, 'Flat']];
+  const win = `left:${at(T.entryStart)};width:calc(${at(T.noNewAfter)} - ${at(T.entryStart)})`;
+  return `<div class="lev-tl" aria-label="Today's schedule, New York time"><div class="lev-tl-bar"><span class="lev-tl-win" style="${win}"></span>${s.today && s.nowM >= a && s.nowM <= b ? `<span class="lev-tl-now" style="left:${at(s.nowM)}" title="Now ${t2(s.nowM)}"></span>` : ''}</div>
+    <ol class="lev-tl-marks">${marks.map(([m, l]) => `<li style="left:${at(m)}"><b>${t2(m)}</b><span>${l}</span></li>`).join('')}</ol></div>`;
+}
+const BUYON = 'qp_lev_buyon';
+async function scan(el, d) {
+  const accts = (await H.accounts().catch(() => [])).filter(a => a.id === 'paper' || (/^alpaca/.test(a.id) && a.connected));
+  if (!accts.some(a => a.id === 'paper')) accts.unshift({ id: 'paper', name: 'Paper account' });
+  let acc = 'paper'; try { const v = localStorage.getItem(BUYON); if (accts.some(a => a.id === v)) acc = v; } catch { /* private mode */ }
+  el.innerHTML = `<div class="card lev-scanhead"><div class="lev-scanctl"><label class="mb-f">Buy on<select id="levBuyOn">${accts.map(a => `<option value="${H.esc(a.id)}"${a.id === acc ? ' selected' : ''}>${H.esc(a.name)}${a.id === 'paper' ? '' : a.live ? ' · real money' : " · broker's paper"}</option>`).join('')}</select></label>
+      <button type="button" class="ghost" id="levScanGo">Refresh</button><span class="mu small-print" id="levScanAt"></span></div><div id="levTl"></div></div>
+    <p class="small-print" id="levScanMsg" role="status"></p><div id="levScanOut"><p class="mu">Checking the rules…</p></div>`;
+  const out = H.$('#levScanOut', el), msg = H.$('#levScanMsg', el), sel = H.$('#levBuyOn', el);
+  const say = (cls, t) => { msg.className = cls + ' small-print'; msg.textContent = t; };
+  const load = async () => {
+    if (poll) { clearTimeout(poll); poll = null; }
+    let s; try { s = await H.api('/levorb/scan?account=' + encodeURIComponent(sel.value)); } catch (e) { out.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
+    H.$('#levTl', el).innerHTML = timeline(s);
+    H.$('#levScanAt', el).textContent = s.open ? `Updated ${new Date().toLocaleTimeString()} · every 30 s` : '';
+    out.innerHTML = scanView(s, sel.value !== 'paper' && accts.find(a => a.id === sel.value));
+    out.querySelectorAll('[data-buy]').forEach(b => { b.onclick = () => buy(b.dataset.buy, s, accts.find(a => a.id === sel.value)); });
+    if (s.open) poll = setTimeout(() => { if (/tab=scan/.test(location.hash)) load(); }, 30000);
+  };
+  const buy = async (etf, s, a) => {
+    const c = s.cands.find(x => x.etf === etf), p = c.plan, real = a.id !== 'paper';
+    const what = `Buy ${p.shares} ${etf} with a limit of ${H.money(p.limit)} (cost about ${H.money(p.costUsd)}), protective stop ${H.money(p.stop)} at the broker, risking about ${H.money(p.riskUsd)}`;
+    let body = { etf, account: a.id };
+    if (real) {
+      const k = await H.secureConfirm({ title: a.live ? `Buy ${etf} with real money?` : `Buy ${etf} on the broker's paper account?`, okText: `Buy ${p.shares} ${etf}`,
+        html: `<p>${H.esc(what)} on <b>${H.esc(a.name)}</b>.</p><p class="small-print"><b>${etf} is a 3x leveraged fund.</b> It can move three times the index in minutes, and a stop can fill well below its price on a fast drop. It is sold by 3:00 pm at the latest.</p><p class="mu small-print">The first real-money trade of a day costs ${d.live.cost} credits. Past signals do not predict this one.</p>` });
+      if (!k) return; body = { ...body, understood: true, password: k.password, confirm: k.confirm };
+    } else if (!confirm(`${what} on the paper account?`)) return;
+    say('mu', 'Placing the order…');
+    try {
+      const r = await H.api('/levorb/buy', { body });
+      say('ok', r.filled ? `Bought ${r.shares} ${r.etf} at ${num(r.price)}; stop ${num(r.stop)} is at the broker. It is managed until it is sold (Today shows each step).` : `Buy order for ${r.shares} ${r.etf} at ${num(r.limit)} sent; cancelled if not filled in 2 minutes.`);
+      await load();
+    } catch (e) { say('err', e.message); }
+  };
+  sel.onchange = () => { try { localStorage.setItem(BUYON, sel.value); } catch { /* private mode */ } load(); };
+  H.$('#levScanGo', el).onclick = load;
+  await load();
+}
+function scanView(s, realAcct) {
+  const f = s.filter || { reasons: [], mult: 1 };
+  const head = `<div class="lev-scanstatus">
+      <span class="pill${s.open ? ' ok' : ''}">${s.open ? 'Market open' : s.today ? 'Outside the trading window' : `Last session · ${H.esc(s.day)}`}</span>
+      <span class="pill">VIX ${s.vix == null ? 'n/a' : num(s.vix, 1)}</span>
+      ${f.mult < 1 ? `<span class="pill warn" title="${H.esc(f.reasons.join('; '))}">Half size</span>` : ''}
+      ${s.account !== 'paper' ? `<span class="pill warn">Real money · ${s.scalePct}% size${s.capUsd ? ` · max ${H.money(s.capUsd)}` : ''}</span>` : ''}
+      ${s.acct ? `<span class="pill">Cash ${H.money(s.acct.cash)}</span>` : ''}
+      ${s.run?.pos ? `<span class="pill ok">In ${H.esc(s.run.pos.symbol)}: ${s.run.pos.qty} at ${num(s.run.pos.entry)}, stop ${num(s.run.pos.stop)}</span>` : ''}</div>
+    ${s.why ? `<p class="mu">${H.esc(s.why)}</p>` : ''}${f.reasons.length ? `<p class="mu small-print">${H.esc(f.reasons.join(' · '))}</p>` : ''}`;
+  if (!s.cands.length) return `<div class="card">${head}${s.ranked?.length ? rankedTable(s.ranked) : ''}</div>`;
+  const chip = (ok, t) => `<span class="lev-chk ${ok ? 'ok' : 'no'}">${ok ? '✓' : '✕'} ${t}</span>`;
+  return `<div class="card">${head}</div><div class="lev-cands">${s.cands.map(c => `<article class="card lev-cand${c.best ? ' best' : ''}${c.canBuy ? ' go' : ''}">
+      <header><div><h2>${H.esc(c.etf)}</h2><span class="mu small-print">${c.side === 'bull' ? '3x bull' : '3x bear'} on ${H.esc(c.u)}</span></div>${c.best ? '<span class="pill ok">Rules\' pick</span>' : c.score > 0 ? '<span class="pill">Passes</span>' : ''}</header>
+      <dl class="lev-metrics"><div><dt>Gap</dt><dd class="${sgn(c.gapPct)}">${pct(c.gapPct, 2)}</dd></div><div><dt>Pre-market volume</dt><dd>${num(c.volRatio)}×</dd></div><div><dt>RVOL15</dt><dd>${num(c.rvol15)}</dd></div><div><dt>Score</dt><dd>${num(c.score)}</dd></div></dl>
+      ${c.checks ? `<div class="lev-chks">${chip(c.checks.aboveOr, `Above ${num(c.or.h)}`)}${chip(c.checks.volume, 'Volume')}${chip(c.checks.aboveVwap, `Above VWAP ${num(c.vwap)}`)}</div>` : ''}
+      ${c.plan ? `<dl class="lev-plan"><div><dt>Limit</dt><dd>${H.money(c.plan.limit)}</dd></div><div><dt>Stop</dt><dd>${H.money(c.plan.stop)}</dd></div><div><dt>Shares</dt><dd>${c.plan.shares}</dd></div><div><dt>Risk</dt><dd>${H.money(c.plan.riskUsd)}</dd></div></dl>` : ''}
+      ${c.canBuy ? `<button type="button" class="lev-buy${realAcct?.live ? ' danger' : ''}" data-buy="${H.esc(c.etf)}">Buy ${c.plan.shares} ${H.esc(c.etf)}${realAcct?.live ? ' · real money' : ''}</button>` : `<p class="mu small-print lev-why">${H.esc(c.why || '')}</p>`}
+    </article>`).join('')}</div>`;
+}
+const rankedTable = rows => `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Index</th><th>Gap</th><th>Volume</th><th>Fund</th></tr></thead><tbody>${rows.map(x => `<tr><td>${H.esc(x.u)}</td><td class="${sgn(x.gapPct)}">${pct(x.gapPct, 2)}</td><td>${num(x.volRatio)}×</td><td>${H.esc(x.etf)}</td></tr>`).join('')}</tbody></table></div>`;
 
 const phaseText = { wait: 'Waiting for 9:15', ranked: 'Ranked; waiting for the opening 15 minutes', selected: 'Watching for the breakout', done: 'Done for the day' };
 function today(el, d) {
@@ -72,12 +153,7 @@ function today(el, d) {
       <p class="small-print" id="levKillMsg" role="status"></p></div>
     <div class="card"><h2>Candidates</h2>${S?.cands?.length ? `<div class="tablewrap"><table class="mb-table"><thead><tr><th>Index</th><th>Gap</th><th>Volume</th><th>Fund</th>${S.scored ? '<th>RVOL15</th><th>Score</th>' : ''}</tr></thead><tbody>${S.cands.map(x => { const s = S.scored?.find(y => y.etf === x.etf); return `<tr${S.sel?.etf === x.etf ? ' class="mb-hit"' : ''}><td>${H.esc(x.u)}</td><td class="${sgn(x.gapPct)}">${pct(x.gapPct, 2)}</td><td>${num(x.volRatio)}×</td><td>${H.esc(x.etf)}</td>${S.scored ? `<td>${num(s?.rvol15)}</td><td title="${H.esc(s?.why || '')}">${num(s?.score)}</td>` : ''}</tr>`; }).join('')}</tbody></table></div>` : '<p class="mu">Listed at 9:15.</p>'}
       <h2 style="margin-top:16px">Decisions</h2>${S?.log?.length ? `<ul class="lev-log">${S.log.slice().reverse().map(l => `<li class="k-${H.esc(l.kind)}"><time>${t2(l.m)}</time><span>${H.esc(l.msg)}</span></li>`).join('')}</ul>` : '<p class="mu">Each decision appears here with its reason.</p>'}</div></div>`;
-  H.$('#levKill', el).onclick = async () => {
-    if (!confirm('Use the kill switch? Every order is cancelled, the position is sold at market and the strategy is turned off.')) return;
-    const m = H.$('#levKillMsg', el);
-    try { const r = await H.api('/levorb/kill', { body: {} }); m.className = 'ok small-print'; m.textContent = r.flat ? 'Done: flat and off.' : 'Sell sent; check Positions.'; setTimeout(() => H.render(), 900); }
-    catch (e) { m.className = 'err small-print'; m.textContent = e.message; }
-  };
+  H.$('#levKill', el).onclick = () => killSwitch(el);
   if (T.tradingDay && S && S.phase !== 'done') poll = setTimeout(() => { if (location.hash.startsWith('#/levorb') && /tab=today/.test(location.hash)) H.render(); }, 30000);
 }
 
@@ -171,29 +247,39 @@ function settings(el, d) {
 }
 
 async function liveTab(el, d) {
-  const L2 = d.live, on = L2.mode === 'live' && L2.confirmed;
-  const accts = (await H.accounts().catch(() => [])).filter(a => /^alpaca/.test(a.id) && a.connected);
-  el.innerHTML = `<div class="grid mb-grid"><div class="card"><h2>Live</h2>
-      ${on ? `<p>Live is <b>on</b> for <b>${H.esc(L2.account)}</b>. A trading day that has not started yet runs there; today's day keeps the account it started on.</p><button type="button" class="ghost" id="levLiveOff">Back to paper</button>`
-    : `<ul class="mb-livechecks"><li class="${L2.gate ? 'mb-ck-ok' : ''}">${L2.gate ? '✓ Real-money strategies are turned on for the site' : '· Real-money strategies are turned off for the site (the site owner turns them on in Admin)'}</li>
-        <li class="${accts.length ? 'mb-ck-ok' : ''}">${accts.length ? '✓' : '·'} A connected Alpaca account (it needs a stop order at the broker)</li>
-        <li>· ${L2.cost} credits for each live day that opens a trade (exits are free)</li></ul>
-      ${accts.length && L2.gate ? `<form id="levLiveForm" class="mb-liveform"><label class="mb-f">Account<select name="account">${accts.map(a => `<option value="${H.esc(a.id)}">${H.esc(a.name)}${a.live ? ' (real money)' : " (the broker's paper)"}</option>`).join('')}</select></label>
-        <label class="mb-f mb-bool"><input type="checkbox" name="understood"><span>I understand this trades 3x leveraged and inverse ETFs with real money, that I can lose more in a day than a normal fund would, and that a stop can fill far below its price.</span></label>
-        <button>Turn on live</button></form>` : ''}`}
-      <p class="small-print" id="levLiveMsg" role="status"></p></div>
-    <div class="card"><h2>What stays on</h2><ul class="mb-rules"><li>Paper is the default. Live needs this switch, your password and the site's switch.</li><li>The protective stop sits at the broker, so it works even if this site is down.</li><li>The kill switch on the Today tab cancels, sells and turns it off.</li><li>A ${d.config.ddDisablePct}% drawdown from the peak switches live back to paper and alerts you.</li></ul></div></div>`;
+  let L2; try { L2 = await H.api('/levorb/live'); } catch (e) { el.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
+  const on = L2.on, eq = L2.acct?.equity || 0, riskAt = sc => (eq ? H.money(eq * L2.riskPct / 100 * sc / 100) : `${num(L2.riskPct * sc / 100)}%`);
+  const step = (n, ok, title, body) => `<li class="lev-step ${ok ? 'done' : ''}"><span class="lev-stepn" aria-hidden="true">${ok ? '✓' : n}</span><div><h3>${title}</h3>${body}</div></li>`;
+  const rec = (k, x) => `<tr><th scope="row">${k}</th><td>${x.trades}</td><td>${x.trades ? pct(x.winRate) : '-'}</td><td class="${sgn(x.expectancyR)}">${x.trades ? num(x.expectancyR) + ' R' : '-'}</td><td class="${sgn(x.pnl)}">${x.trades ? H.money(x.pnl) : '-'}</td></tr>`;
+  el.innerHTML = `<div class="card lev-hero ${on ? 'on' : ''}"><span class="lev-dot${on ? '' : ' off'}" aria-hidden="true"></span><div>
+      <h2>${on ? `Live on ${H.esc(L2.accounts.find(a => a.id === L2.account)?.name || L2.account)}` : 'Live is off: you are on paper'}</h2>
+      <p class="mu">${on ? `Each trading day that has not started runs there at ${L2.scalePct}% of the paper risk (${riskAt(L2.scalePct)} a trade)${L2.capUsd ? `, at most ${H.money(L2.capUsd)} a position` : ''}. ${L2.paidToday ? 'Today is paid.' : `${L2.cost} credits on a day it buys.`}` : 'Paper is the default. Real money takes the steps below, your password and the site\'s switch.'}</p>
+      ${L2.today ? `<p class="small-print">Today: ${H.esc(L2.today.account === 'paper' ? 'paper' : accName(L2.today.account))} · ${L2.today.pos ? `in ${L2.today.pos.qty} ${H.esc(L2.today.pos.symbol)} at ${num(L2.today.pos.entry)}, stop ${num(L2.today.pos.stop)}` : L2.today.halted ? `stopped: ${H.esc(L2.today.halted)}` : `${L2.today.trades} trade(s)`}</p>` : ''}</div>
+      ${on ? '<div class="lev-heroact"><button type="button" class="ghost" id="levLiveOff">Back to paper</button><button type="button" class="danger" id="levLiveKill">Kill switch</button></div>' : ''}</div>
+    <div class="grid mb-grid"><form class="card" id="levLiveForm" novalidate><h2>${on ? 'Change live' : 'Turn on live'}</h2><ol class="lev-steps">
+      ${step(1, L2.gate, 'The site allows real money', L2.gate ? '<p class="mu small-print">On.</p>' : '<p class="mu small-print">Off. The site owner turns it on in Admin; until then everything runs on paper.</p>')}
+      ${step(2, !!L2.accounts.length, 'An Alpaca account', L2.accounts.length ? `<label class="mb-f"><span class="sr-only">Account</span><select name="account">${L2.accounts.map(a => `<option value="${H.esc(a.id)}"${a.id === L2.pick ? ' selected' : ''}>${H.esc(a.name)}${a.live ? ' · real money' : " · broker's paper"}</option>`).join('')}</select></label>${L2.acct ? `<p class="mu small-print">Equity ${H.money(L2.acct.equity)} · cash ${H.money(L2.acct.cash)}</p>` : ''}` : '<p class="mu small-print">Connect one under Accounts. The stop order has to sit at the broker.</p>')}
+      ${step(3, true, 'Size', `<div class="lev-sizes" role="radiogroup" aria-label="Size">${L2.scales.map(sc => `<label class="lev-size"><input type="radio" name="scalePct" value="${sc}"${sc === L2.scalePct ? ' checked' : ''}><b>${sc}%</b><span>${riskAt(sc)} a trade</span></label>`).join('')}</div>
+        <label class="mb-f">At most this much in one position (0 = no cap)<input type="number" name="capUsd" min="0" step="100" value="${L2.capUsd || 0}"></label>`)}
+      ${step(4, L2.credits >= L2.cost, 'Credits', `<p class="mu small-print">${L2.cost} credits on each live day that buys (exits are free). You have ${L2.credits}.</p>`)}
+      ${step(5, on, 'Confirm', `<label class="mb-f mb-bool"><input type="checkbox" name="understood"><span>I understand this trades 3x leveraged and inverse ETFs with real money, that I can lose more in a day than a normal fund would, and that a stop can fill far below its price.</span></label>`)}
+      </ol><button${L2.gate && L2.accounts.length ? '' : ' disabled'}>${on ? 'Save live settings' : 'Turn on live'}</button><p class="small-print" id="levLiveMsg" role="status"></p></form>
+    <div class="card"><h2>Paper and live, side by side</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th></th><th>Trades</th><th>Win rate</th><th>Expectancy</th><th>P&amp;L</th></tr></thead><tbody>${rec('Paper', L2.record.paper)}${rec('Live', L2.record.live)}</tbody></table></div>
+      <p class="mu small-print">Live fills are usually a little worse than paper on fast opens. If live trails paper by a lot, go back to paper.</p>
+      <h2 style="margin-top:16px">Safety that stays on</h2><ul class="mb-rules"><li>The protective stop sits at the broker, so it works even if this site is down.</li><li>Everything is sold by ${t2(d.config.t.flatten)}; at ${t2(d.config.t.verifyFlat)} you are alerted if anything is still open.</li><li>−${d.config.dailyLossPct}% on the day or ${d.config.maxConsecLosses} losses in a row stop the day.</li><li>A ${L2.ddDisablePct}% drawdown from the peak switches live back to paper and alerts you.</li></ul></div></div>`;
   const msg = t => { const m = H.$('#levLiveMsg', el); m.className = 'err small-print'; m.textContent = t; };
   const f = H.$('#levLiveForm', el);
-  if (f) f.onsubmit = async e => {
+  f.onsubmit = async e => {
     e.preventDefault();
     if (!f.understood.checked) return msg('Tick the box to confirm you understand the risk.');
-    const c = await H.secureConfirm({ title: 'Trade the leveraged ETF breakout with real money?', okText: 'Turn on live', html: `<p>It will buy and sell 3x ETFs on <b>${H.esc(f.account.value)}</b> from the next trading day, costing ${L2.cost} credits on each day it opens a trade.</p>` });
+    const sc = +(f.querySelector('[name=scalePct]:checked')?.value || 25), cap = +f.capUsd.value || 0;
+    const c = await H.secureConfirm({ title: 'Trade the leveraged ETF breakout with real money?', okText: on ? 'Save' : 'Turn on live', html: `<p>It will buy and sell 3x ETFs on <b>${H.esc(f.account.selectedOptions[0]?.textContent || f.account.value)}</b> from the next trading day, at ${sc}% of the paper risk (${riskAt(sc)} a trade)${cap ? `, at most ${H.money(cap)} a position` : ''}, costing ${L2.cost} credits on each day it buys.</p>` });
     if (!c) return;
-    try { await H.api('/levorb/live/on', { body: { account: f.account.value, understood: true, password: c.password, confirm: c.confirm } }); H.render(); } catch (err) { msg(err.message); }
+    try { await H.api('/levorb/live/on', { body: { account: f.account.value, scalePct: sc, capUsd: cap, understood: true, password: c.password, confirm: c.confirm } }); H.render(); } catch (err) { msg(err.message); }
   };
   const off = H.$('#levLiveOff', el);
   if (off) off.onclick = async () => { try { await H.api('/levorb/live/off', { body: {} }); H.render(); } catch (err) { msg(err.message); } };
+  const k = H.$('#levLiveKill', el); if (k) k.onclick = () => killSwitch(el);
 }
 
 function journal(el, d) {

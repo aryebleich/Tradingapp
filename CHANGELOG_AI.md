@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · LEV-02: leveraged ETF breakout scanner with Buy, and live trading made clearer
+
+- New Scanner tab on #/levorb: today's schedule as a timeline with a marker for now, each scored fund as a card (gap, pre-market volume, RVOL15, score, the three entry checks on the latest 5-minute bar, a plan with limit, stop, shares and risk) and a Buy button when every check passes inside the entry window. "Buy on" picks the paper account or a connected Alpaca account. Before 9:15 or on a closed day it shows the last session, read-only.
+- POST /api/levorb/buy runs the scan again on the server (scanNow), so the signal, price, stop and size never come from the page; real money needs the L-LIVE1 gate, the password and the day's credits. The stop goes to the broker at once and the runner manages the trade to its exit and the 15:00 flatten, even with the daily run off.
+- Live: a size of 10, 25 (default), 50 or 100% of the paper risk and an optional dollar cap per position; a red live bar with its own kill switch at the top of every tab; the Live tab as five steps, with the account's money, risk per trade at each size, credits, and paper and live records side by side (GET /api/levorb/live).
+- Fix: the live day's credits were charged only when the broker object said it was real; now by the account.
+- Tests: 3 more in test/levorb-server.test.js (scanner, paper Buy managed to the exit, real-money Buy with gate, credits and size).
+
 ## 2026-12-13 · Claude · LEV-01: Leveraged ETF opening momentum breakout
 
 - New strategy page #/levorb (Strategies hub): Overview (the rules in plain words from the settings, the 9 fund pairs), Today (status, candidates and scores, every decision with its reason, the kill switch), Backtest (2-5 years of 1-minute bars, stats, equity curve, by fund and by month), Settings (every parameter in one place), Live, Journal. The leveraged-ETF risk note sits at the top of every tab.

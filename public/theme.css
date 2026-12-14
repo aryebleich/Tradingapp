@@ -2123,3 +2123,64 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .lev-log li.k-breaker span, .lev-log li.k-error span { color: var(--rd); }
 .lev-log li.k-entry span, .lev-log li.k-filled span { font-weight: 600; }
 .lev-curve { width: 100%; height: 140px; color: var(--ac); margin-top: 8px; }
+/* LEV-01 scanner and live: the day's timeline, candidate cards with the Buy button, the live bar and steps. */
+.lev-livebar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--rd) 45%, var(--bd)); background: color-mix(in srgb, var(--rd) 8%, var(--card)); font-size: 13.5px; }
+.lev-livebar > span:nth-child(2) { flex: 1 1 200px; min-width: 0; }
+.lev-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--rd); box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd) 55%, transparent); animation: levPulse 1.8s ease-out infinite; }
+.lev-dot.off { background: var(--mu); animation: none; }
+@keyframes levPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--rd) 55%, transparent); } 70% { box-shadow: 0 0 0 9px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .lev-dot { animation: none; } }
+.lev-scanhead { margin-bottom: 10px; }
+.lev-scanctl { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.lev-scanctl .mb-f { flex: 1 1 220px; max-width: 360px; }
+.lev-tl { position: relative; margin: 18px 4px 34px; }
+.lev-tl-bar { position: relative; height: 8px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--bd); }
+.lev-tl-win { position: absolute; top: 0; bottom: 0; border-radius: 999px; background: color-mix(in srgb, var(--ac) 35%, transparent); }
+.lev-tl-now { position: absolute; top: -6px; width: 3px; height: 18px; margin-left: -1px; border-radius: 2px; background: var(--rd); }
+.lev-tl-marks { list-style: none; margin: 0; padding: 0; }
+.lev-tl-marks li { position: absolute; top: 12px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; font-size: 11px; line-height: 1.2; white-space: nowrap; }
+.lev-tl-marks li span { color: var(--mu); }
+.lev-tl-marks li:first-child { transform: none; align-items: flex-start; }
+.lev-tl-marks li:last-child { transform: translateX(-100%); align-items: flex-end; }
+.lev-scanstatus { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+.lev-cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; margin-top: 12px; }
+.lev-cand { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+.lev-cand.best { border-color: var(--ac); box-shadow: 0 0 0 1px var(--ac) inset; }
+.lev-cand header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.lev-cand h2 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+.lev-metrics, .lev-plan { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; margin: 0; }
+.lev-metrics div, .lev-plan div { display: flex; justify-content: space-between; gap: 6px; font-size: 13px; }
+.lev-metrics dt, .lev-plan dt { color: var(--mu); }
+.lev-metrics dd, .lev-plan dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lev-plan { padding: 8px 10px; border-radius: 10px; background: var(--bg2); }
+.lev-chks { display: flex; gap: 6px; flex-wrap: wrap; }
+.lev-chk { font-size: 12px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--bd); }
+.lev-chk.ok { color: var(--gr); border-color: color-mix(in srgb, var(--gr) 45%, var(--bd)); }
+.lev-chk.no { color: var(--mu); }
+.lev-buy { width: 100%; margin-top: auto; }
+.lev-why { margin: auto 0 0; }
+.lev-hero { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 14px; }
+.lev-hero > div:nth-child(2) { flex: 1 1 260px; min-width: 0; }
+.lev-hero h2 { margin: 0 0 4px; }
+.lev-hero .lev-dot { margin-top: 8px; }
+.lev-hero.on { border-color: color-mix(in srgb, var(--rd) 45%, var(--bd)); }
+.lev-heroact { display: flex; gap: 8px; flex-wrap: wrap; }
+.lev-steps { list-style: none; padding: 0; margin: 0 0 12px; }
+.lev-step { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid color-mix(in srgb, var(--bd) 60%, transparent); }
+.lev-step > div { flex: 1; min-width: 0; }
+.lev-step h3 { margin: 2px 0 6px; font-size: 14.5px; }
+.lev-stepn { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--bg2); border: 1px solid var(--bd); }
+.lev-step.done .lev-stepn { background: var(--acs); color: var(--ac); border-color: var(--ac); }
+.lev-sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+.lev-size { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1px solid var(--bd); border-radius: 10px; cursor: pointer; font-size: 12px; text-align: center; }
+.lev-size input { position: absolute; opacity: 0; pointer-events: none; }
+.lev-size b { font-size: 16px; }
+.lev-size span { color: var(--mu); }
+.lev-size:has(input:checked) { border-color: var(--ac); background: var(--acs); }
+.lev-size:has(input:focus-visible) { outline: 2px solid var(--ac); outline-offset: 2px; }
+@media (max-width: 480px) { .lev-sizes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lev-tl-marks li:nth-child(3) span, .lev-tl-marks li:nth-child(4) span { display: none; } }
+.lev-tl-marks li:nth-child(2) { top: auto; bottom: 14px; flex-direction: column-reverse; }
+.lev-tl { margin-top: 40px; }
+.lev-step h3 { text-transform: none; letter-spacing: 0; color: var(--tx); }
+.lev-step .mb-bool { flex-wrap: nowrap; align-items: flex-start; }
+.lev-step .mb-bool input { margin-top: 3px; }
