@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-14",
-      "lastSha": "LEV-03",
-      "next": "Codex reviews LEV-01 to LEV-03",
+      "task": "INVEST-01",
+      "state": "active",
+      "updated": "2026-12-14 13:43",
+      "lastSha": "(this push)",
+      "next": "Fund overlap on #/lowcost from N-PORT holdings",
       "reset": null
     },
     {
@@ -1330,6 +1330,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 13:43 UTC",
+      "assistant": "Claude",
+      "task": "INVEST-01",
+      "state": "active",
+      "last_sha": "(this push)",
+      "changed": "M-10 fund holdings from SEC N-PORT: src/market/fundholdings.js, GET /api/fundholdings/:symbol, the Holdings panel on #/lowcost, test/fundholdings.test.js, the mock SEC. Rank 5 (value averaging, DCA into a mix) was done earlier today.",
+      "checks": "npm test, clean check, Chromium at 390 and 1280 px with the stand-in SEC. Not yet run against the real EDGAR (the sandbox can't reach sec.gov); the first real look-up shows whether the series filing list answers as expected.",
+      "blockers": "none.",
+      "next_action": "check /api/fundholdings/VTI on production once deployed; then fund overlap on #/lowcost (how much two picked funds hold in common, from their N-PORT holdings), the last INVEST-01 item before closing the row."
+    },
+    {
       "at": "2026-12-14 07:58 UTC",
       "assistant": "Codex",
       "task": "DEVICE-01",
@@ -1427,17 +1438,6 @@
       "checks": "npm test, clean check; Chromium at 390 and 1280 px with a stubbed scan (the mock has no daily bars): no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "MB-10: live trading for momentum breakout, paid with credits, behind a new Admin legal gate."
-    },
-    {
-      "at": "2026-12-13",
-      "assistant": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "last_sha": "(this push)",
-      "changed": "rank 3 of docs/research/invest-01.md: the fund picker on #/lowcost (src/wealth/fundpicker.js, /api/fundpicker) behind the new legal gate \"Fund picker\" (L-INV2), off. Taken back from Codex's ready hand-back (its run made no change).",
-      "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with the gate on.",
-      "blockers": "none.",
-      "next_action": "rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two safest mixes) is done in the same run."
     }
   ]
 }

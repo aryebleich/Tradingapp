@@ -1,0 +1,39 @@
+// M-10 (INVEST-01): what a fund holds, from its latest SEC N-PORT report, with a stand-in EDGAR.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { serve } from './client.js';
+import { startSecMock, NPORT_XML, NPORT_ATOM } from './mock-sec.js';
+
+const F = await import('../src/market/fundholdings.js');
+let srv, sec;
+before(async () => { sec = await startSecMock(); process.env.SEC_DATA_URL = sec.url; process.env.SEC_WWW_URL = sec.url; srv = await serve(); });
+after(() => { srv?.close(); sec?.close(); delete process.env.SEC_DATA_URL; delete process.env.SEC_WWW_URL; });
+
+test('parseNport: top holdings by share, the top-10 share, kinds and countries, names unescaped', () => {
+  const d = F.parseNport(NPORT_XML, 5);
+  assert.equal(d.fund, 'Vanguard Total Stock Market Index Fund'); assert.equal(d.reportDate, '2025-09-30'); assert.equal(d.netAssets, 1.85e12);
+  assert.equal(d.count, 27);
+  assert.deepEqual(d.top.map(h => h.ticker), ['NVDA', 'AAPL', 'MSFT', null, null]);
+  assert.equal(d.top[0].pct, 6.4); assert.equal(d.top10Pct, 6.4 + 6.1 + 5.9 + 3.9 * 7);
+  assert.equal(d.kinds[0].name, 'Stocks'); assert.ok(d.kinds.some(k => k.name === 'Other funds' && k.pct === 1.2)); assert.ok(d.kinds.some(k => k.name === 'Derivatives' && k.pct === -0.1));
+  assert.ok(d.countries.some(c => c.name === 'Other countries' && c.pct === 0.3));
+  assert.ok(F.parseNport(NPORT_XML, 30).top.some(h => h.name === 'AT&T Inc'));
+  assert.throws(() => F.parseNport('<edgarSubmission/>'), /No holdings/);
+});
+
+test('latestFilingPath: the newest NPORT-P, only an EDGAR archive path', () => {
+  assert.equal(F.latestFilingPath(NPORT_ATOM), '/Archives/edgar/data/36405/000003640525000123/');
+  assert.equal(F.latestFilingPath('<entry><filing-type>NPORT-P/A</filing-type><filing-href>https://www.sec.gov/Archives/edgar/data/1/000000000125000001/x-index.htm</filing-href></entry>'), null);
+  assert.equal(F.latestFilingPath('<entry><filing-type>NPORT-P</filing-type><filing-href>https://evil.example/../../etc/passwd</filing-href></entry>'), null);
+});
+
+test('route: signed in only, only funds on the page, holdings from the stand-in SEC', async () => {
+  assert.equal((await srv.client()('/fundholdings/VTI')).status, 401);
+  const c = srv.client(); await c.signup('fundholdings@example.com');
+  const r = await c('/fundholdings/vtsax');
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.equal(r.body.symbol, 'VTSAX'); assert.equal(r.body.top[0].ticker, 'NVDA'); assert.equal(r.body.source.url, null, 'no link to a stand-in host');
+  assert.equal((await c('/fundholdings/AAPL')).status, 404, 'not a fund on the page');
+  const voo = await c('/fundholdings/VOO');
+  assert.equal(voo.status, 404); assert.match(voo.body.error, /no fund series/);
+});

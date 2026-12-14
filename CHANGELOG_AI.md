@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · INVEST-01 / M-10: what a fund holds, from SEC N-PORT
+
+- src/market/fundholdings.js: a fund's latest public Form N-PORT report on EDGAR (fund ticker → series ID from the SEC's fund ticker file, the newest NPORT-P from the series' filing list, then its primary_doc.xml), summed up as the top 15 holdings with their share, the top-10 share, the split by kind (stocks, bonds, cash, other funds, derivatives) and by country, net assets and the report date. Kept for a week.
+- GET /api/fundholdings/:symbol: signed in, 20 a minute, and only for the funds in the fund table, so nobody can make the server fetch other filings; only an EDGAR archive path from the filing list is followed.
+- #/lowcost: a Holdings button on each fund opens the panel. It says the report is a few months old (the SEC publishes the quarter's last month about 60 days later).
+- test/mock-sec.js serves a stand-in fund ticker file, filing list and N-PORT report; test/fundholdings.test.js (3 tests). Checked in Chromium at 390 and 1280 px: no errors, no sideways scroll.
+
 ## 2026-12-14 · Claude · SEC-09: a backup Oracle server (warm standby)
 
 - A second Oracle Always Free VM can hold a copy of the site: `deploy/vm/oracle-create.sh` with `NAME=brightfolio-backup` (same key, another availability domain, sized to what is left of the free allowance), Oracle server setup → server: backup (its own database file, `REPLICA=1`).

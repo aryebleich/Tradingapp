@@ -24,6 +24,14 @@ export const COMPANIES = {
   NVDA: { cik: 1045810, sic: '3674', sicDescription: 'Semiconductors', ...company('NVIDIA Corp', { rev0: 11, g: 0.55, m: 0.4, eps0: 0.15, div0: 0.016, shares: 24.5e9, debt: 8, equity0: 17 }) },
   KO: { cik: 21344, sic: '2080', sicDescription: 'Beverages', ...company('Coca-Cola Co', { rev0: 33, g: 0.05, m: 0.22, eps0: 1.8, div0: 1.64, shares: 4.3e9, debt: 38, equity0: 19 }) },
 };
+const sec = (name, ticker, pct, asset = 'EC', issuer = 'CORP', country = 'US') => `<invstOrSec><name>${name}</name><title>${name}</title><identifiers>${ticker ? `<ticker value="${ticker}"/>` : '<isin value="X"/>'}</identifiers><valUSD>${pct * 1e9}</valUSD><pctVal>${pct}</pctVal><assetCat>${asset}</assetCat><issuerCat>${issuer}</issuerCat><invCountry>${country}</invCountry></invstOrSec>`;
+export const NPORT_XML = `<?xml version="1.0"?><edgarSubmission xmlns="http://www.sec.gov/edgar/nport"><formData><genInfo><regName>VANGUARD INDEX FUNDS</regName><seriesName>Vanguard Total Stock Market Index Fund</seriesName><seriesId>S000002848</seriesId><repPdDate>2025-09-30</repPdDate></genInfo>
+<fundInfo><totAssets>1900000000000</totAssets><netAssets>1850000000000</netAssets></fundInfo><invstOrSecs>${[
+  sec('Apple Inc', 'AAPL', 6.1), sec('Microsoft Corp', 'MSFT', 5.9), sec('NVIDIA Corp', 'NVDA', 6.4), sec('AT&amp;T Inc', 'T', 0.4), sec('Shopify Inc', 'SHOP', 0.3, 'EC', 'CORP', 'CA'),
+  sec('Vanguard Market Liquidity Fund', null, 1.2, 'STIV', 'RF'), sec('S&amp;P 500 future', null, -0.1, 'DFE', 'CORP'), ...Array.from({ length: 20 }, (_, i) => sec('Small Co ' + i, null, 3.9)),
+].join('')}</invstOrSecs></formData></edgarSubmission>`;
+export const NPORT_ATOM = `<feed><entry><content type="text/xml"><accession-number>0000036405-25-000123</accession-number><filing-href>https://www.sec.gov/Archives/edgar/data/36405/000003640525000123/0000036405-25-000123-index.htm</filing-href><filing-type>NPORT-P</filing-type></content></entry>
+<entry><content type="text/xml"><filing-href>https://www.sec.gov/Archives/edgar/data/36405/000003640525000001/0000036405-25-000001-index.htm</filing-href><filing-type>NPORT-P</filing-type></content></entry></feed>`;
 const pad = c => String(c).padStart(10, '0');
 export function startSecMock() {
   const server = http.createServer((req, res) => {
@@ -39,6 +47,10 @@ export function startSecMock() {
     // Frames: only the shares outstanding (each company's market value on the market map, UX-03); other frames are not kept.
     if (u.pathname.startsWith('/api/xbrl/frames/us-gaap/WeightedAverageNumberOfDilutedSharesOutstanding/')) return send(200, { data: Object.values(COMPANIES).map(c => ({ cik: c.cik, val: c.facts['us-gaap'].WeightedAverageNumberOfDilutedSharesOutstanding.units.shares.at(-1).val })) });
     if (u.pathname.startsWith('/api/xbrl/frames/')) return send(404, {});
+    // Fund holdings (M-10): the fund ticker file, the N-PORT filing list (Atom) and one N-PORT report.
+    if (u.pathname === '/files/company_tickers_mf.json') return send(200, { fields: ['cik', 'seriesId', 'classId', 'symbol'], data: [[36405, 'S000002848', 'C000007806', 'VTI'], [36405, 'S000002848', 'C000007807', 'VTSAX']] });
+    if (u.pathname === '/cgi-bin/browse-edgar') { res.writeHead(200, { 'Content-Type': 'application/atom+xml' }); return res.end(u.searchParams.get('CIK') === 'S000002848' ? NPORT_ATOM : '<feed></feed>'); }
+    if (u.pathname === '/Archives/edgar/data/36405/000003640525000123/primary_doc.xml') { res.writeHead(200, { 'Content-Type': 'text/xml' }); return res.end(NPORT_XML); }
     send(404, { message: 'not found ' + u.pathname });
   });
   return new Promise(r => server.listen(0, '127.0.0.1', () => r({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })));

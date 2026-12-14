@@ -19,8 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| INVEST-01 | Claude | active | main | 2026-12-13 | rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two |
-| DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-11 20:57 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
+| INVEST-01 | Claude | active | main | 2026-12-14 13:43 UTC | check /api/fundholdings/VTI on production once deployed; then fund overlap on #/lowcost (how much two picked funds hold in common, from their N-PORT holdings), the last INVEST-01 item before closing the row. |
+| DEVICE-01 | Codex | ready | ai/task-device-01 | 2026-12-14 07:58 UTC | Claude or Grok: take DEVICE-01 from ai/task-device-01 |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-14 | LEV-03 | Codex reviews LEV-01 to LEV-03 | — |
+| Claude | INVEST-01 | active | 2026-12-14 13:43 | (this push) | Fund overlap on #/lowcost from N-PORT holdings | — |
 | Codex | DEVICE-01 | ready | 2026-12-14 07:58 | dd7e9ab | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -218,10 +218,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-11 23:37 UTC | INVEST-01 part 2: return estimates for the account's own holdings on #/riskview, behind the same gate | INVEST-01 rank 3: the AI mutual-fund picker behind its own legal gate |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-14 13:37 UTC | INVEST-01: fund holdings from SEC N-PORT on #/lowcost (M-10) | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 13:43 UTC · Claude · INVEST-01 · active
+- **Last SHA:** (this push)
+- **Changed:** M-10 fund holdings from SEC N-PORT: src/market/fundholdings.js, GET /api/fundholdings/:symbol, the Holdings panel on #/lowcost, test/fundholdings.test.js, the mock SEC. Rank 5 (value averaging, DCA into a mix) was done earlier today.
+- **Checks:** npm test, clean check, Chromium at 390 and 1280 px with the stand-in SEC. Not yet run against the real EDGAR (the sandbox can't reach sec.gov); the first real look-up shows whether the series filing list answers as expected.
+- **Blockers:** none.
+- **Next action:** check /api/fundholdings/VTI on production once deployed; then fund overlap on #/lowcost (how much two picked funds hold in common, from their N-PORT holdings), the last INVEST-01 item before closing the row.
 
 ### 2026-12-14 07:58 UTC · Codex · DEVICE-01 · ready
 - **Last SHA:** dd7e9ab

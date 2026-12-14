@@ -21,7 +21,7 @@ KA=${KA:-$HOME/.ssh/oracle-a}; KB=${KB:-$HOME/.ssh/oracle-b}
 
 id_of() { if [ "$1" = "$A" ]; then echo oracle; else echo oracle-2; fi; }
 key_of() { if [ "$1" = "$A" ]; then echo "$KA"; else echo "$KB"; fi; }
-url_of() { echo "https://$(echo "$1" | tr . -).sslip.io"; }
+url_of() { echo "https://$(echo "$1" | tr . -).sslip.io"; }  # a server's own direct address
 OPTS=(-o BatchMode=yes -o ConnectTimeout=20 -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=15 -o ServerAliveCountMax=8)
 sshx() { local h=$1; shift; ssh -i "$(key_of "$h")" "${OPTS[@]}" ubuntu@"$h" "$@"; }
 # A migrate.sh step on a server, with the scripts from this commit (copied to /tmp by prep).
