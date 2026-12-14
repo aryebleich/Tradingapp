@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-14 18:50",
+      "task": "DEVICE-01",
+      "state": "active",
+      "updated": "2026-12-14 18:45",
       "lastSha": "(this push)",
-      "next": "INVEST-01 done (fund overlap)",
+      "next": "Trading terminal research note and paper prototype (taken over from Codex)",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "DEVICE-01",
-        "state": "ready",
+        "state": "active",
         "priority": 9,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-14 07:58",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 18:45",
         "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "RES-05",
         "state": "ready",
