@@ -12,3 +12,4 @@ Rules: AGENTS.md. One branch for this task: ai/task-device-01. Every assistant c
 
 ### 2026-12-14 18:45 UTC · Claude (taken over from Codex; no work was on the branch)
 - Plan: 1) docs/research/device-01.md (hardware and compliance); 2) #/terminal, a paper-only single-app screen for 3.1" and 4.0" terminals behind an Admin switch, with passkey (fingerprint) approval of each order; card funding simulated only.
+- Research note done: docs/research/device-01.md. Legal gate deviceCardFunding (L-DEV1) added, off. Next: #/terminal paper prototype.

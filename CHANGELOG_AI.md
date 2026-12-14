@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · DEVICE-01 research (taken over from Codex)
+
+- docs/research/device-01.md: the trading terminal's hardware and compliance plan. Fingerprint approval of each order through passkeys (no biometric data leaves the device). Four ways to fund the cash from a card, with the broker's own transfers first and never Brightolio holding the money. The kiosk shell (Device Owner and Lock Task Mode, patches, attestation), background AI on the server, the device certifications, and the prototype's scope.
+- src/core/legal-gates.js and LEGAL_REVIEW.md: L-DEV1 "Card funding on the trading terminal", off; nothing real is built behind it.
+
 ## 2026-12-14 · Claude · LEV-05 volume against the usual
 
 - src/trading/levorb.js: allLeveraged() adds avgVol (the 20-session average daily volume from daily bars, cached 6 hours) and pace (today's volume against it, allowing for the share of the session gone with a rough open-heavy curve, sessionShare = x^0.75); the "rvol" sort uses pace; the answer says whether the session is pre, open or closed.

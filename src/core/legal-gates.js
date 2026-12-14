@@ -22,6 +22,8 @@ export const GATES = {
     what: 'Lets a member run the momentum breakout strategy on their own connected brokerage account, after they pick the account and size, tick "I understand" and confirm (no plan, backtest or paper-trade requirement since 2026-12-13). Each day it opens new trades costs credits; exits always run. Orders go through the same guardrails as every other order (kill switch, daily loss stop, limits). Also covers buying one scanner signal by hand on a real account (MB-11).' },
   fundPicker: { review: 'L-INV2', title: 'Fund picker', rows: ['P-19'],
     what: 'Picks up to three funds for a goal and amount the member gives, by fixed rules (fit, minimum, cost, index first, what they already hold), on Low-cost index & mutual funds. Nothing is bought.' },
+  deviceCardFunding: { review: 'L-DEV1', title: 'Card funding on the trading terminal', rows: [],
+    what: 'Tapping or inserting a debit card on the Brightolio terminal to add cash to a brokerage account. Not built: only a paper simulation exists. Needs a broker or bank partner with a certified reader, and a legal review of money transmission, card-network rules and Reg E (docs/research/device-01.md).' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };
