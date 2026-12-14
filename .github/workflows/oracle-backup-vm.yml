@@ -1,0 +1,125 @@
+name: Oracle backup server VM
+# Fixes the backup server's Oracle instance through Oracle's API (SEC-09), so the owner doesn't have to
+# use the console or Cloud Shell. Run by hand.
+#   inspect  report only: the backup instance (by ORACLE_STANDBY_HOST), its image, shape, network and
+#            open ports, the main server's, and the free Always Free ARM allowance
+#   fix      open TCP 22, 80 and 443 on the backup's subnet (existing rules kept), then reinstall its
+#            boot disk with Ubuntu 24.04 and the main server's SSH public key. The instance, its public IP
+#            and its network stay; only the backup's own disk is replaced (it holds no data yet: the
+#            backup is filled from the main server by oracle-standby.yml). Never touches ORACLE_HOST.
+# Needs the secrets OCI_CONFIG (the API key's "Configuration file preview") and OCI_API_KEY (its private
+# key), ORACLE_SSH_KEY, and the variables ORACLE_HOST and ORACLE_STANDBY_HOST. Secrets are never printed;
+# only the public key is used on the instance.
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'inspect = report only; fix = open ports and reinstall the backup with Ubuntu 24.04 and the main key'
+        default: inspect
+        type: choice
+        options: [inspect, fix]
+      confirm:
+        description: 'For fix: type REINSTALL (the backup server disk is replaced)'
+        required: false
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: oracle-setup-backup
+  cancel-in-progress: false
+jobs:
+  vm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      MAIN: ${{ vars.ORACLE_HOST }}
+      HOST: ${{ vars.ORACLE_STANDBY_HOST }}
+    steps:
+      - name: Oracle API access
+        env:
+          CFG: ${{ secrets.OCI_CONFIG }}
+          KEY: ${{ secrets.OCI_API_KEY }}
+          SSHKEY: ${{ secrets.ORACLE_SSH_KEY }}
+        run: |
+          [ -n "$CFG" ] && [ -n "$KEY" ] || { echo "::error::The OCI_CONFIG and OCI_API_KEY secrets are missing (Oracle: Profile → My profile → API keys → Add API key)."; exit 1; }
+          [ -n "$HOST" ] && [ -n "$MAIN" ] || { echo "::error::Set the variables ORACLE_HOST and ORACLE_STANDBY_HOST."; exit 1; }
+          [ "$HOST" != "$MAIN" ] || { echo "::error::ORACLE_STANDBY_HOST is the main server's IP. Nothing done."; exit 1; }
+          mkdir -p ~/.oci ~/.ssh && chmod 700 ~/.oci ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.oci/key.pem && chmod 600 ~/.oci/key.pem
+          printf '%s\n' "$CFG" | tr -d '\r' | grep -v '^key_file' > ~/.oci/config
+          grep -q '^\[DEFAULT\]' ~/.oci/config || sed -i '1i [DEFAULT]' ~/.oci/config
+          echo "key_file=$HOME/.oci/key.pem" >> ~/.oci/config && chmod 600 ~/.oci/config
+          for k in user fingerprint tenancy region; do grep -q "^$k=" ~/.oci/config || { echo "::error::OCI_CONFIG has no '$k=' line."; exit 1; }; done
+          printf '%s\n' "$SSHKEY" | tr -d '\r' > ~/.ssh/main && chmod 600 ~/.ssh/main
+          ssh-keygen -y -f ~/.ssh/main > ~/.ssh/main.pub || { echo "::error::ORACLE_SSH_KEY is not a valid private key."; exit 1; }
+          pip install -q oci-cli >/dev/null 2>&1; oci --version
+          echo "TENANCY=$(grep '^tenancy=' ~/.oci/config | cut -d= -f2)" >> "$GITHUB_ENV"
+          echo "Region: $(grep '^region=' ~/.oci/config | cut -d= -f2)"
+      - name: Find both servers
+        run: |
+          set -e
+          oci iam region-subscription list --query 'data[0]."region-name"' --raw-output >/dev/null || { echo "::error::Oracle refused the API key (OCI_CONFIG / OCI_API_KEY). Add a new API key in Oracle and update both secrets."; exit 1; }
+          for C in "$TENANCY" $(oci iam compartment list --compartment-id "$TENANCY" --compartment-id-in-subtree true --all --query 'data[?"lifecycle-state"==`ACTIVE`].id' --raw-output 2>/dev/null | tr -d '[]",'); do
+            for I in $(oci compute instance list --compartment-id "$C" --all --query 'data[?"lifecycle-state"!=`TERMINATED`].id' --raw-output 2>/dev/null | tr -d '[]",'); do
+              for ip in $(oci compute instance list-vnics --instance-id "$I" --query 'data[]."public-ip"' --raw-output 2>/dev/null | tr -d '[]",'); do
+                [ "$ip" = "$HOST" ] && { echo "B_ID=$I" >> "$GITHUB_ENV"; echo "COMP=$C" >> "$GITHUB_ENV"; }
+                [ "$ip" = "$MAIN" ] && echo "M_ID=$I" >> "$GITHUB_ENV"
+              done
+            done
+          done
+      - name: Report
+        run: |
+          set -e
+          [ -n "$B_ID" ] || { echo "::error::No instance has the public IP $HOST (ORACLE_STANDBY_HOST)."; exit 1; }
+          show() {
+            I=$1; echo "== $2"
+            oci compute instance get --instance-id "$I" --query 'data.{name:"display-name",state:"lifecycle-state",shape:shape,ocpus:"shape-config".ocpus,memoryGB:"shape-config"."memory-in-gbs",ad:"availability-domain",image:"source-details"."image-id"}' | tee /tmp/i.json
+            IMG=$(jq -r .image /tmp/i.json); oci compute image get --image-id "$IMG" --query 'data.{os:"operating-system",version:"operating-system-version",name:"display-name"}' 2>/dev/null || echo "image: (not readable)"
+            V=$(oci compute instance list-vnics --instance-id "$I" --query 'data[0]')
+            S=$(echo "$V" | jq -r '."subnet-id"'); echo "NSGs: $(echo "$V" | jq -c '."nsg-ids"')"
+            oci network subnet get --subnet-id "$S" --query 'data.{subnet:"display-name",vcn:"vcn-id",public:"prohibit-public-ip-on-vnic"}'
+            for SL in $(oci network subnet get --subnet-id "$S" --query 'data."security-list-ids"' --raw-output | tr -d '[]",'); do
+              echo "security list $(oci network security-list get --security-list-id "$SL" --query 'data."display-name"' --raw-output): TCP ports open to 0.0.0.0/0:"
+              oci network security-list get --security-list-id "$SL" --query 'data."ingress-security-rules"' | jq -c '[.[] | select(.source=="0.0.0.0/0" and (.protocol=="6" or .protocol=="all")) | (.["tcp-options"]["destination-port-range"] // {min:"all",max:"all"}) | "\(.min)-\(.max)"]'
+            done
+          }
+          show "$B_ID" "Backup ($HOST)"
+          [ -n "$M_ID" ] && show "$M_ID" "Main ($MAIN)" || echo "::warning::The main server's instance was not found in this account."
+          USED=$(oci compute instance list --compartment-id "$COMP" --lifecycle-state RUNNING --all --query "sum(data[?shape=='VM.Standard.A1.Flex'].\"shape-config\".ocpus)" --raw-output)
+          echo "Always Free ARM CPUs in use: ${USED:-0} of 4"
+      - name: Open ports 22, 80 and 443 on the backup's subnet
+        if: inputs.action == 'fix'
+        run: |
+          set -e
+          [ "${{ inputs.confirm }}" = REINSTALL ] || { echo "::error::Type REINSTALL in confirm to run fix."; exit 1; }
+          S=$(oci compute instance list-vnics --instance-id "$B_ID" --query 'data[0]."subnet-id"' --raw-output)
+          for SL in $(oci network subnet get --subnet-id "$S" --query 'data."security-list-ids"' --raw-output | tr -d '[]",'); do
+            cur=$(oci network security-list get --security-list-id "$SL" --query 'data."ingress-security-rules"')
+            new=$(echo "$cur" | jq -c '
+              def has(port): any(.[]; .source == "0.0.0.0/0" and (.protocol == "all" or (.protocol == "6" and (((.["tcp-options"] // {})["destination-port-range"]) as $r | $r == null or (($r.min // 0) <= port and ($r.max // 0) >= port)))));
+              . as $r | reduce (22, 80, 443) as $p ($r; if has($p) then . else . + [{"protocol":"6","source":"0.0.0.0/0","is-stateless":false,"tcp-options":{"destination-port-range":{"min":$p,"max":$p}}}] end)')
+            if [ "$new" != "$(echo "$cur" | jq -c .)" ]; then
+              oci network security-list update --security-list-id "$SL" --ingress-security-rules "$new" --force >/dev/null && echo "Opened 22/80/443 on $SL"
+            else echo "Ports already open on $SL"; fi
+            break
+          done
+      - name: Reinstall the backup with Ubuntu 24.04 and the main server's key
+        if: inputs.action == 'fix'
+        run: |
+          set -e
+          SHAPE=$(oci compute instance get --instance-id "$B_ID" --query 'data.shape' --raw-output)
+          IMG=$(oci compute image list --compartment-id "$COMP" --operating-system "Canonical Ubuntu" --operating-system-version "24.04" --shape "$SHAPE" --sort-by TIMECREATED --sort-order DESC --all --query 'data[?!contains("display-name", `Minimal`)] | [0].id' --raw-output)
+          [ -n "$IMG" ] && [ "$IMG" != null ] || { echo "::error::No Ubuntu 24.04 image for the shape $SHAPE."; exit 1; }
+          echo "Image: $(oci compute image get --image-id "$IMG" --query 'data."display-name"' --raw-output)"
+          META=$(jq -nc --arg k "$(cat ~/.ssh/main.pub)" '{ssh_authorized_keys: $k}')
+          SRC=$(jq -nc --arg i "$IMG" '{sourceType:"image", imageId:$i, isPreserveBootVolumeEnabled:false}')
+          oci compute instance update --instance-id "$B_ID" --metadata "$META" --update-source-details "$SRC" --force --wait-for-state RUNNING --max-wait-seconds 1500 >/dev/null
+          echo "Reinstalled. Waiting for SSH..."
+          for i in $(seq 1 40); do
+            if ssh -i ~/.ssh/main -o BatchMode=yes -o StrictHostKeyChecking=no -o ConnectTimeout=10 ubuntu@"$HOST" 'echo "Connected to $(hostname), Ubuntu $(lsb_release -rs)"' 2>/dev/null; then exit 0; fi
+            sleep 15
+          done
+          echo "::error::The instance is running but SSH with the main key does not answer yet. Run inspect, or Oracle server setup (server: backup, step: check) in a few minutes."; exit 1
+      - name: Clean up
+        if: always()
+        run: rm -rf ~/.oci ~/.ssh/main
