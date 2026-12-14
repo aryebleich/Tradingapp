@@ -13,7 +13,8 @@
 //   keep warm the active server calls its own public address every 9 minutes, so a free host
 //             that sleeps idle apps never makes the next visitor wait for it to wake up.
 import express from 'express';
-import { mainAddressReaches, mainAddressWarning } from './main-address.js';
+import { mainAddressReaches, mainAddressWarning, mainAddressHost } from './main-address.js';
+import { replica } from './replica.js';
 import { requireUser, requireAdmin, confirmsIdentity } from '../core/auth.js';
 import { audit, now, one } from '../core/db.js';
 import { siteGet, siteSet } from './site.js';
@@ -48,13 +49,17 @@ export const hostingConfig = () => cfg();
 // STANDBY=1 (in the environment, or set at run time by the migration workflow) is final: this
 // server never runs jobs, whatever its database says (a copy that is not the live one would act
 // on stale data).
-export const standby = () => process.env.STANDBY === '1';
+// The backup server (REPLICA=1, src/admin/replica.js) is always a standby.
+export const standby = () => process.env.STANDBY === '1' || replica();
 export function isActiveHost() {
   if (standby()) return false;
   const production = process.env.NODE_ENV === 'production';
   // In production a server must say who it is: one without HOST_ID (a stray copy, a test box) never
   // runs jobs, so nothing (an order, an alert, a fee) can run twice.
   if (production && !process.env.HOST_ID) return false;
+  // The main address is answered by another server (a failover moved the site): never run jobs here.
+  const mh = mainAddressHost();
+  if (production && mh && mh !== thisHost()) return false;
   const c = cfg();
   // Nothing chosen in Admin → Hosting: in production the Oracle server is the active one; in
   // development the one process runs everything.

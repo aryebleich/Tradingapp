@@ -5,7 +5,11 @@ name: Oracle server setup
 #   secret   ORACLE_SSH_KEY  the server's private key file, whole (-----BEGIN ... END ... KEY-----)
 #   secret   ORACLE_ENV      the site's settings: Admin → Keys → Download .env, whole file
 #   variable ORACLE_HOST     the server's public IP (e.g. 129.146.12.34)
-# Secrets are never printed. The server gets HOST_ID=oracle; PUBLIC_URL stays as in ORACLE_ENV.
+#   variable ORACLE_STANDBY_HOST  the backup server's IP (server: backup); its key is ORACLE_STANDBY_SSH_KEY
+#                            when set, else ORACLE_SSH_KEY (oracle-create.sh uses the same key for both)
+# Secrets are never printed. The main server gets HOST_ID=oracle, the backup HOST_ID=oracle-2; PUBLIC_URL
+# stays as in ORACLE_ENV. A backup server set up the first time gets its own database file and REPLICA=1
+# (a copy only: no visitors, no jobs; oracle-standby.yml fills it). Later runs keep its role.
 on:
   workflow_dispatch:
     inputs:
@@ -18,24 +22,30 @@ on:
         description: 'Your own domain for this server (e.g. app.brightfolio.com); empty = <ip>.sslip.io'
         required: false
         default: ''
+      server:
+        description: 'main = ORACLE_HOST; backup = ORACLE_STANDBY_HOST (the backup server)'
+        default: main
+        type: choice
+        options: [main, backup]
 permissions:
   contents: read
 concurrency:
-  group: oracle-setup
+  group: oracle-setup-${{ inputs.server || 'main' }}
   cancel-in-progress: false
 jobs:
   setup:
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
-      HOST: ${{ vars.ORACLE_HOST }}
+      HOST: ${{ inputs.server == 'backup' && vars.ORACLE_STANDBY_HOST || vars.ORACLE_HOST }}
+      HOSTID: ${{ inputs.server == 'backup' && 'oracle-2' || 'oracle' }}
     steps:
       - name: Check the secrets are there
         env:
-          KEY: ${{ secrets.ORACLE_SSH_KEY }}
+          KEY: ${{ inputs.server == 'backup' && secrets.ORACLE_STANDBY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
           ENVF: ${{ secrets.ORACLE_ENV }}
         run: |
-          [ -n "$HOST" ] || { echo "::error::Add the ORACLE_HOST repository variable (the server's public IP)."; exit 1; }
+          [ -n "$HOST" ] || { echo "::error::Add the ${{ inputs.server == 'backup' && 'ORACLE_STANDBY_HOST' || 'ORACLE_HOST' }} repository variable (the server's public IP)."; exit 1; }
           echo "$HOST" | grep -Eq '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' || { echo "::error::ORACLE_HOST must be the IPv4 address, e.g. 129.146.12.34"; exit 1; }
           [ -n "$KEY" ] || { echo "::error::Add the ORACLE_SSH_KEY secret (the private key file)."; exit 1; }
           if [ "${{ inputs.step }}" != "check" ]; then [ -n "$ENVF" ] || { echo "::error::Add the ORACLE_ENV secret (Admin → Keys → Download .env)."; exit 1; }; fi
@@ -44,7 +54,7 @@ jobs:
           echo "DOMAIN=$D" >> "$GITHUB_ENV"; echo "Domain: $D"
       - name: Connect
         env:
-          KEY: ${{ secrets.ORACLE_SSH_KEY }}
+          KEY: ${{ inputs.server == 'backup' && secrets.ORACLE_STANDBY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
         run: |
           mkdir -p ~/.ssh && chmod 700 ~/.ssh
           printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/oracle && chmod 600 ~/.ssh/oracle
@@ -90,7 +100,12 @@ jobs:
         run: |
           umask 077
           printf '%s\n' "$ENVF" | tr -d '\r' | grep -Ev '^(NODE_ENV|PORT|HOST_ID|HOSTNAME)=' > /tmp/app.env
-          { echo "NODE_ENV=production"; echo "PORT=3000"; echo "HOST_ID=oracle"; } >> /tmp/app.env
+          { echo "NODE_ENV=production"; echo "PORT=3000"; echo "HOST_ID=$HOSTID"; } >> /tmp/app.env
+          # The backup server, the first time: its own database file and REPLICA=1 (a copy only).
+          if [ "${{ inputs.server }}" = backup ]; then
+            sed -i -E "s/^(DATABASE_URL|DATABASE_AUTH_TOKEN)=/#TURSO# \1=/; /^(DB_FILE|PERSISTENT_DISK|REPLICA|STANDBY)=/d" /tmp/app.env
+            { echo "DB_FILE=/app/data/quantpocket.db"; echo "PERSISTENT_DISK=1"; echo "REPLICA=1"; echo "STANDBY=1"; } >> /tmp/app.env
+          fi
           # With an own domain, the site's public address is that domain.
           if [ -n "${{ inputs.domain }}" ]; then sed -i '/^PUBLIC_URL=/d' /tmp/app.env; fi
           grep -q '^PUBLIC_URL=' /tmp/app.env || echo "PUBLIC_URL=https://$DOMAIN" >> /tmp/app.env
@@ -100,7 +115,7 @@ jobs:
           # After the database move (PERSISTENT_DISK=1 on the server), the server keeps its own database
           # file: the Turso lines stay commented out (#TURSO#) and DB_FILE, PERSISTENT_DISK, MAINTENANCE
           # and STANDBY are carried over from the server's current settings.
-          ssh -i ~/.ssh/oracle ubuntu@"$HOST" 'E=/opt/brightfolio/.env; if sudo grep -q "^PERSISTENT_DISK=1" "$E" 2>/dev/null; then sed -i -E "s/^(DATABASE_URL|DATABASE_AUTH_TOKEN)=/#TURSO# \1=/; /^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|TURSO_MERGE_PENDING|PUBLIC_URL)=/d" /tmp/app.env; sudo grep -E "^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|TURSO_MERGE_PENDING|PUBLIC_URL)=" "$E" >> /tmp/app.env; echo "Kept the database move: own database file"; fi; sudo install -m 600 -o brightfolio -g brightfolio /tmp/app.env "$E" && rm -f /tmp/app.env && echo "Settings saved (/opt/brightfolio/.env, readable by the app only)"'
+          ssh -i ~/.ssh/oracle ubuntu@"$HOST" 'E=/opt/brightfolio/.env; if sudo grep -q "^PERSISTENT_DISK=1" "$E" 2>/dev/null; then sed -i -E "s/^(DATABASE_URL|DATABASE_AUTH_TOKEN)=/#TURSO# \1=/; /^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|REPLICA|TURSO_MERGE_PENDING|PUBLIC_URL)=/d" /tmp/app.env; sudo grep -E "^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|REPLICA|TURSO_MERGE_PENDING|PUBLIC_URL)=" "$E" >> /tmp/app.env; echo "Kept the database move: own database file"; fi; sudo install -m 600 -o brightfolio -g brightfolio /tmp/app.env "$E" && rm -f /tmp/app.env && echo "Settings saved (/opt/brightfolio/.env, readable by the app only)"'
           rm -f /tmp/app.env
       - name: Start the app
         if: inputs.step != 'check'

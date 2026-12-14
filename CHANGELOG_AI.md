@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · SEC-09: a backup Oracle server (warm standby)
+
+- A second Oracle Always Free VM can hold a copy of the site: `deploy/vm/oracle-create.sh` with `NAME=brightfolio-backup` (same key, another availability domain, sized to what is left of the free allowance), Oracle server setup → server: backup (its own database file, `REPLICA=1`).
+- `.github/workflows/oracle-standby.yml` + `deploy/vm/standby.sh`: every 30 minutes an encrypted, checked copy of the main database goes to the backup (`migrate.sh snapshot-out` → `snapshot-in`); status; a planned **switch** with no data lost; a **failover** when the main server is down, with an issue naming the DNS change.
+- The app: `REPLICA=1` turns visitors away with a page pointing at the site (health and workflow calls still answer, `/healthz` shows the copy's age) and runs no jobs or backups (`src/admin/replica.js`). A server that sees the main address answered by another server runs no jobs, so an old main server coming back after a failover stops by itself.
+- `migrate.sh` adds snapshot-out, snapshot-in, promote, demote, register-backup; `activate` uses the server's HOST_ID; restore.sh KEEP=0 removes the kept file after a good swap.
+- Tests: test/standby.test.js (the gate, the fencing rule, a full copy main → backup with a wrong key refused and a demote). Not yet run against real servers: the second VM is an owner step (MIGRATION_ORACLE.md, The backup server).
+
 ## 2026-12-14 · Claude · LEV-03: leveraged ETF breakout, daily allocation with compounding
 
 - New mode on #/levorb → Settings → How much goes in: "Always: yesterday's money into the pick" (allocMode 'daily', off by default; the risk-based breakout stays the default). Every trading day one 3x fund is picked: the best score, or when none passes the 9:45 check the strongest RVOL15 × gap move, or the top of the 9:15 ranking. allocPct% (default 100) of yesterday's ending equity goes in right after the opening range with a marketable limit, tried again until the first-entry deadline if unfilled; one buy a day. FOMC days invest at half size instead of skipping; the VIX and drawdown halving, the stop, breakeven, scale-out, trail, daily-loss breaker and the 15:00 flatten all still apply.

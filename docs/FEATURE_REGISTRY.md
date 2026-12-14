@@ -457,7 +457,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-06 | DDoS protection | partial | rate limits, load shedding (src/core/reliability.js), the optional Cloudflare edge (edge/) | The edge switched on for the main address | Security | Free | — | 4/2 |
 | SEC-07 | Automated backups | done | src/admin/backup.js | — | Security | Free | — | 5/1 |
 | SEC-08 | Disaster recovery | partial | restore workflow (MIGRATION_ORACLE.md) | A tested restore drill on a schedule | Security | Free | — | 4/2 |
-| SEC-09 | High-availability infrastructure | partial | one Oracle VM, cluster per CPU (src/core/bus.js) | A second server and failover | Security | Free | — | 3/4 |
+| SEC-09 | High-availability infrastructure | partial | one Oracle VM, cluster per CPU (src/core/bus.js); the backup server: a second Always Free VM with a copy every 30 minutes, visitors turned away and no jobs while it is a copy, switch and failover in one workflow, self-fencing by the main address (src/admin/replica.js, deploy/vm/standby.sh, deploy/vm/migrate.sh, .github/workflows/oracle-standby.yml) | The second VM itself (owner, MIGRATION_ORACLE.md), automatic DNS on failover (Cloudflare token), copies more often than every 30 minutes | Security | Free | — | 3/4 |
 | SEC-10 | Real-time system monitoring | done | src/admin/trust.js status, /healthz, the deep check | — | Security | Free | — | 4/1 |
 | SEC-11 | Market data validation | partial | stale checks and source labels (src/trading/desk.js, src/market/datasources.js) | Cross-checks between sources with an alert on a bad print | Security | Free | — | 4/2 |
 | SEC-12 | Duplicate order prevention | done | idempotency keys, the order queue claim (src/trading/orderqueue.js) | — | Security | Free | — | 5/1 |

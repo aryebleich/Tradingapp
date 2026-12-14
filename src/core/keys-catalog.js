@@ -89,7 +89,7 @@ const K = [
   ['CLOUDFLARE_ACCOUNT_ID', 'Hosting and backups', 'Cloudflare account ID.', 'optional', null], ['CLOUDFLARE_KV_ID', 'Hosting and backups', 'Cloudflare KV namespace for the edge.', 'optional', null],
   ['CLOUDFLARE_ZONE_ID', 'Hosting and backups', 'Cloudflare zone ID of the domain.', 'optional', null], ['SITE_DOMAIN', 'Hosting and backups', 'The marketing site\'s domain.', 'optional', null],
   ['METRICS_TOKEN', 'Hosting and backups', 'Protects /metrics.', 'optional', null], ['PUBLIC_ORIGINS', 'Hosting and backups', 'Other addresses allowed to call the API.', 'optional', null],
-  ['STANDBY', 'Hosting and backups', 'This server is the standby, not the active one.', 'optional', null], ['MAINTENANCE', 'Hosting and backups', 'Maintenance mode (held across restarts).', 'optional', null],
+  ['STANDBY', 'Hosting and backups', 'This server is the standby, not the active one.', 'optional', null], ['REPLICA', 'Hosting and backups', 'This server is the backup copy (no visitors, no jobs); set by the backup-server workflow.', 'optional', null], ['MAINTENANCE', 'Hosting and backups', 'Maintenance mode (held across restarts).', 'optional', null],
   // GitHub
   ['GITHUB_TOKEN', 'GitHub', 'GitHub: the README, the AI coding agents and the AI work queue in Admin (a fine-grained token for this repository).', 'optional', 'https://github.com/settings/personal-access-tokens', v => ({ url: 'https://api.github.com/user', headers: { authorization: `Bearer ${v}`, 'user-agent': 'brightolio-admin', accept: 'application/vnd.github+json' } })],
   ['GITHUB_REPO', 'GitHub', 'The repository (owner/name).', 'optional', null],

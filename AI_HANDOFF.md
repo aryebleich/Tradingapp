@@ -79,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SEC-09 | done | 2 | Claude | Claude | 2026-12-14 | The owner's request: a backup Oracle server. Done in code: a warm standby with a copy every 30 minutes, switch and failover (oracle-standby.yml), visitors turned away and no jobs on the copy, self-fencing. The VM itself is OWN-12. |
 | LEV-03 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. Done: a daily-allocation mode (off by default) and compounded statistics in the backtest and the journal. |
 | LEV-02 | done | 1 | Claude | Claude | 2026-12-14 | The owner's request: the leveraged ETF breakout better for live, a Buy button in its scanner, a better live design. Done: Scanner tab with live entry checks and Buy (re-checked on the server, managed by the runner), live size and cap, live bar with kill switch, the Live tab as steps with both records. |
 | LEV-01 | done | 1 | Claude | Claude | 2026-12-13 | The owner's spec "Leveraged ETF Opening Momentum Breakout": long-only intraday on 9 bull/bear 3x index-fund pairs. Done: the pure engine (public/levorb-core.js: 9:15 events/VIX and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, OR breakout entry on 5-minute closes with marketable limits and a 2-minute cancel, OR stop, 1% risk, breakeven/scale/EMA-VWAP trail, 15:00 flatten and 15:05 check, breakers), the per-minute runner with broker reconcile and a protective stop at the broker, kill switch, live behind the password, the L-LIVE1 gate and credits, 15% drawdown back to paper, 2-year 1-minute backtest, #/levorb in the Strategies hub, 16 tests. |
@@ -208,6 +209,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-08 | GitHub → Settings → Actions → General → Workflow permissions: choose "Read and write permissions" and tick "Allow GitHub Actions to create and approve pull requests". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request). |
 | OWN-09 | Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form. |
 | OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
+| OWN-12 | The backup server (SEC-09): (1) keep the main server at 2 CPUs / 12 GB so a second free server fits; (2) Oracle Cloud Shell: `NAME=brightfolio-backup bash create.sh` (MIGRATION_ORACLE.md, The backup server); (3) the variable ORACLE_STANDBY_HOST = its IP; (4) Actions → Oracle server setup → server: backup, full; then Claude can run the first sync. Optional: a short DNS TTL for app.brightolio.com, or a Cloudflare token so a failover moves the record by itself. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 
 ## Scheduled runs
@@ -220,6 +222,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-14 · Claude · SEC-09 · done (code; the VM is OWN-12)
+
+- **Last SHA:** (this push)
+- **Changed:** src/admin/replica.js (new), src/admin/hosting.js and main-address.js (REPLICA is a standby; fenced when the main address answers from another server), server.js (the gate, /healthz replica age, the main-address check before jobs start, no backups on the copy), deploy/vm/migrate.sh (snapshot-out/-in, promote, demote, register-backup), restore.sh (KEEP=0), oracle-create.sh (NAME, free allowance, other availability domain), deploy/vm/standby.sh and .github/workflows/oracle-standby.yml (new), oracle.yml (server: backup), the REPLICA key in Admin → Keys.
+- **Checks:** npm test 1023 pass, clean check, shellcheck on the scripts; a local server with REPLICA=1 answers /healthz and turns /app and the API away with 503.
+- **Blockers:** OWN-12 (the second VM and its IP).
+- **Next action:** once ORACLE_STANDBY_HOST is set: run Oracle server setup (server: backup, full), then Oracle backup server → sync and status, and check Admin → Hosting lists oracle-2.
 
 ### 2026-12-14 · Claude · LEV-03 · done
 

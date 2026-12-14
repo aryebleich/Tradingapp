@@ -7,16 +7,35 @@
 # tries every availability domain, first 2 CPUs / 12 GB, then 1 CPU / 6 GB (both Always Free),
 # every 60 seconds until one works. The server then installs Brightolio by itself (setup.sh).
 # The SSH key stays in this Cloud Shell (~/.ssh/brightfolio); nothing here costs money.
+# The backup server (MIGRATION_ORACLE.md "The backup server"): the same command with NAME set,
+#   curl -fsSL https://raw.githubusercontent.com/aryebleich/Tradingapp/main/deploy/vm/oracle-create.sh -o create.sh && NAME=brightfolio-backup bash create.sh
+# makes a second server with the same SSH key, in another availability domain when the region has one,
+# sized to what is left of the Always Free allowance (4 ARM CPUs and 24 GB in all).
 set -uo pipefail
+NAME="${NAME:-brightfolio}"
+case "$NAME" in *[!a-z0-9-]*|'') echo "NAME may use a-z, 0-9 and - only"; exit 1;; esac
 C="${OCI_TENANCY:?Run this in Oracle Cloud Shell}"
 REPO="aryebleich/Tradingapp"
 say() { printf '\n== %s\n' "$*"; }
 q() { oci "$@" 2>/dev/null; }
 
 say "Region: ${OCI_REGION:-?}"
-if [ -n "$(q compute instance list --compartment-id "$C" --lifecycle-state RUNNING --display-name brightfolio --query 'data[0].id' --raw-output)" ]; then
-  echo "A server named brightfolio is already running. Nothing to do."; exit 0
+if [ -n "$(q compute instance list --compartment-id "$C" --lifecycle-state RUNNING --display-name "$NAME" --query 'data[0].id' --raw-output)" ]; then
+  echo "A server named $NAME is already running. Nothing to do."; exit 0
 fi
+# What is left of the Always Free ARM allowance (4 CPUs, 24 GB) after the servers already running.
+USED=$(q compute instance list --compartment-id "$C" --lifecycle-state RUNNING --query "sum(data[?shape=='VM.Standard.A1.Flex'].\"shape-config\".ocpus)" --raw-output); USED=${USED%%.*}; USED=${USED:-0}
+FREE=$((4 - USED))
+SIZES=()
+[ "$FREE" -ge 2 ] && SIZES+=('{"ocpus":2,"memoryInGBs":12}')
+[ "$FREE" -ge 1 ] && SIZES+=('{"ocpus":1,"memoryInGBs":6}')
+if [ "${#SIZES[@]}" -eq 0 ]; then
+  echo "Your running servers already use all 4 free ARM CPUs, so a second free server does not fit."
+  echo "Make the main server smaller (2 CPUs / 12 GB) in the Oracle console, or keep the hourly backups only."; exit 1
+fi
+echo "Free ARM CPUs left: $FREE"
+# The availability domain of a running brightfolio server: a backup goes into another one when there is one.
+MAIN_AD=$(q compute instance list --compartment-id "$C" --lifecycle-state RUNNING --display-name brightfolio --query 'data[0]."availability-domain"' --raw-output)
 
 say "SSH key"
 [ -f ~/.ssh/brightfolio ] || { mkdir -p ~/.ssh && ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/brightfolio && echo "Made ~/.ssh/brightfolio (keep it; it opens your server)"; }
@@ -50,13 +69,17 @@ curl -fsSL https://raw.githubusercontent.com/$REPO/main/deploy/vm/setup.sh | bas
 EOF
 
 ADS=$(oci iam availability-domain list --compartment-id "$C" --query 'data[].name' --raw-output | tr -d '[]",')
+if [ "$NAME" != brightfolio ] && [ -n "$MAIN_AD" ] && [ "$MAIN_AD" != null ]; then
+  OTHER=$(for a in $ADS; do [ "$a" != "$MAIN_AD" ] && echo "$a"; done)
+  [ -n "$OTHER" ] && ADS="$OTHER $MAIN_AD" && echo "Trying the other availability domains first (the main server is in ${MAIN_AD##*:})"
+fi
 say "Asking for a free ARM server (retrying every 60 seconds while Oracle is out of capacity; keep this tab open)"
 n=0
 while true; do
   n=$((n+1))
-  for SIZE in '{"ocpus":2,"memoryInGBs":12}' '{"ocpus":1,"memoryInGBs":6}'; do
+  for SIZE in "${SIZES[@]}"; do
     for AD in $ADS; do
-      OUT=$(oci compute instance launch --compartment-id "$C" --availability-domain "$AD" --display-name brightfolio \
+      OUT=$(oci compute instance launch --compartment-id "$C" --availability-domain "$AD" --display-name "$NAME" \
         --shape VM.Standard.A1.Flex --shape-config "$SIZE" --image-id "$IMG" --subnet-id "$SUBNET" --assign-public-ip true \
         --ssh-authorized-keys-file ~/.ssh/brightfolio.pub --user-data-file ~/brightfolio-init.sh --wait-for-state RUNNING 2>&1)
       if echo "$OUT" | grep -q '"lifecycle-state": "RUNNING"'; then
@@ -66,6 +89,7 @@ while true; do
         echo "Public IP: $IP"
         echo "In about 10 minutes: https://$(echo "$IP" | tr . -).sslip.io/healthz"
         echo "Connect later from this Cloud Shell with:  ssh -i ~/.ssh/brightfolio ubuntu@$IP"
+        [ "$NAME" != brightfolio ] && echo "Next: GitHub → Settings → Secrets and variables → Actions → Variables → New: ORACLE_STANDBY_HOST = $IP, then Actions → Oracle server setup → server: backup → Run."
         exit 0
       fi
       if echo "$OUT" | grep -qiE 'out of (host )?capacity|InternalError|TooManyRequests'; then

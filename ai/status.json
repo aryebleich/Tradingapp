@@ -268,6 +268,15 @@
     ],
     "done": [
       {
+        "id": "SEC-09",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14",
+        "task": "The owner's request: a backup Oracle server. Done in code: a warm standby with a copy every 30 minutes, switch and failover (oracle-standby.yml), visitors turned away and no jobs on the copy, self-fencing. The VM itself is OWN-12."
+      },
+      {
         "id": "LEV-03",
         "state": "done",
         "priority": 1,
@@ -1311,11 +1320,26 @@
       "task": "Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged."
     },
     {
+      "id": "OWN-12",
+      "task": "The backup server (SEC-09): (1) keep the main server at 2 CPUs / 12 GB so a second free server fits; (2) Oracle Cloud Shell: NAME=brightfolio-backup bash create.sh (MIGRATION_ORACLE.md, The backup server); (3) the variable ORACLE_STANDBY_HOST = its IP; (4) Actions → Oracle server setup → server: backup, full; then Claude can run the first sync. Optional: a short DNS TTL for app.brightolio.com, or a Cloudflare token so a failover moves the record by itself."
+    },
+    {
       "id": "OWN-11",
       "task": "AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-14",
+      "assistant": "Claude",
+      "task": "SEC-09",
+      "state": "done (code; the VM is OWN-12)",
+      "last_sha": "(this push)",
+      "changed": "src/admin/replica.js (new), src/admin/hosting.js and main-address.js (REPLICA is a standby; fenced when the main address answers from another server), server.js (the gate, /healthz replica age, the main-address check before jobs start, no backups on the copy), deploy/vm/migrate.sh (snapshot-out/-in, promote, demote, register-backup), restore.sh (KEEP=0), oracle-create.sh (NAME, free allowance, other availability domain), deploy/vm/standby.sh and .github/workflows/oracle-standby.yml (new), oracle.yml (server: backup), the REPLICA key in Admin → Keys.",
+      "checks": "npm test 1023 pass, clean check, shellcheck on the scripts; a local server with REPLICA=1 answers /healthz and turns /app and the API away with 503.",
+      "blockers": "OWN-12 (the second VM and its IP).",
+      "next_action": "once ORACLE_STANDBY_HOST is set: run Oracle server setup (server: backup, full), then Oracle backup server → sync and status, and check Admin → Hosting lists oracle-2."
+    },
     {
       "at": "2026-12-14",
       "assistant": "Claude",
@@ -1414,17 +1438,6 @@
       "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with ten mixed holdings.",
       "blockers": "none.",
       "next_action": "INVEST-01 rank 3 (the AI mutual-fund picker behind its own legal gate); Codex handed INVEST-01 back as ready, so it stays open for Claude."
-    },
-    {
-      "at": "2026-12-12 11:11 UTC",
-      "assistant": "Codex",
-      "task": "INVEST-01",
-      "state": "ready",
-      "last_sha": "c9987a3",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take INVEST-01 from ai/task-invest-01"
     }
   ]
 }
