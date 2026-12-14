@@ -36,10 +36,23 @@
 #   set-env          KEY=value lines on standard input replace those keys in .env, then restart
 #   backup           one backup now
 #   restore <file>   put a backup from data/backups back (deploy/vm/restore.sh)
+# The backup server (.github/workflows/oracle-standby.yml; MIGRATION_ORACLE.md "The backup server"):
+#   snapshot-out [final]  on the main server: a consistent copy of the live database, checked, gzip'd
+#                    and encrypted with ENCRYPTION_KEY, to standard output (messages on standard error).
+#                    Refused on the backup server, except "final" during a planned switch
+#   snapshot-in      on the backup server (REPLICA=1 only): reads that copy, decrypts and checks it,
+#                    swaps it in (restore.sh) and notes when in data/replica.json
+#   promote          on the backup server: it becomes the main server (REPLICA and STANDBY removed,
+#                    active in its own database under its HOST_ID, Caddy set up for the main address)
+#   demote           on a main server: it becomes the backup copy (REPLICA=1, STANDBY=1: no jobs, no
+#                    visitors); its database is kept once more by the next snapshot-in, then replaced
+#   register-backup <id> <url>  on the main server: the backup server listed in Admin → Hosting
 set -euo pipefail
 APP=${APP:-/opt/brightfolio}
 ENVF=$APP/.env
 DATA=$APP/data
+DB=${DB:-$DATA/quantpocket.db}
+RESTORE=${RESTORE:-$APP/src/deploy/vm/restore.sh}
 step=${1:-status}
 
 val() { grep -m1 "^$1=" "$ENVF" 2>/dev/null | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' || true; }
@@ -52,7 +65,16 @@ call() { # call METHOD PATH [JSON] : the app on this server, with its own CRON_S
 }
 healthy() { for _ in $(seq 1 45); do curl -fs http://127.0.0.1:3000/healthz >/dev/null && return 0; sleep 2; done; echo "The app does not answer /healthz" >&2; return 1; }
 restart() { [ -n "${NO_DOCKER:-}" ] && return 0; (cd "$APP" && docker compose up -d --force-recreate app >/dev/null 2>&1); healthy; }
-timer() { systemctl "$1" brightfolio-update.timer 2>/dev/null || true; }
+timer() { [ -n "${NO_DOCKER:-}" ] && return 0; systemctl "$1" brightfolio-update.timer 2>/dev/null || true; }
+# A command as the app's user (uid 1000), so no database file ever changes owner.
+as_app() { if [ -n "${NO_DOCKER:-}" ]; then "$@"; else setpriv --reuid=1000 --regid=1000 --clear-groups "$@"; fi; }
+enc_key() { local k; k=$(val ENCRYPTION_KEY); [ -n "$k" ] || { echo "ENCRYPTION_KEY is not in $ENVF" >&2; return 1; }; printf '%s' "$k"; }
+own_url() { local ip; ip=${OWN_IP:-$(curl -4fsS --max-time 10 https://api.ipify.org 2>/dev/null || true)}; echo "$ip" | grep -Eq '^[0-9]{1,3}(\.[0-9]{1,3}){3}$' || return 1; echo "https://$(echo "$ip" | tr . -).sslip.io"; }
+# Register this server in its own database and make it the active one, under its HOST_ID.
+activate_as() { local id=$1 url=$2
+  call POST /internal/hosting "{\"servers\":[{\"id\":\"$id\",\"kind\":\"oracle-vm\",\"name\":\"Oracle Cloud ($id)\",\"url\":\"$url\"}],\"active\":\"$id\"}"; echo
+  call POST /internal/hosting/activate "{\"id\":\"$id\"}"; echo
+}
 # >>> merge-only
 old_val() { grep -m1 "^#TURSO# $1=" "$ENVF" 2>/dev/null | sed -e "s/^#TURSO# $1=//" -e 's/^"//' -e 's/"$//' || true; }
 in_app() { # in_app <command...> : a one-off container of the app image, with the data volume
@@ -370,8 +392,66 @@ CADDY
   report) cat "$DATA/pull-report.json" ;; # merge-only
   activate)
     url=${2:?the https address of this server}
-    call POST /internal/hosting "{\"servers\":[{\"id\":\"oracle\",\"kind\":\"oracle-vm\",\"name\":\"Oracle Cloud\",\"url\":\"$url\"}],\"active\":\"oracle\"}"; echo
-    call POST /internal/hosting/activate '{"id":"oracle"}'; echo
+    id=$(val HOST_ID); activate_as "${id:-oracle}" "$url"
+    ;;
+  snapshot-out)
+    if [ "$(val REPLICA)" = 1 ] && [ "${2:-}" != final ]; then echo "This is the backup server: copies go from the main server to it, never back." >&2; exit 1; fi
+    key=$(enc_key)
+    [ -f "$DB" ] || { echo "No database at $DB" >&2; exit 1; }
+    t="$DATA/.snapshot-$$.db"; rm -f "$t"
+    trap 'rm -f "$t" "$t-wal" "$t-shm"' EXIT
+    as_app sqlite3 "$DB" "VACUUM INTO '$t'" >&2
+    ok=$(sqlite3 -readonly "$t" 'PRAGMA integrity_check;' 2>&1 | head -1)
+    [ "$ok" = ok ] || { echo "The copy failed its integrity check ($ok)." >&2; exit 1; }
+    echo "Copy made: $(stat -c %s "$t") bytes, $(sqlite3 -readonly "$t" "SELECT COUNT(*) FROM sqlite_master WHERE type='table';") tables." >&2
+    gzip -c "$t" | K="$key" openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:K
+    ;;
+  snapshot-in)
+    [ "$(val REPLICA)" = 1 ] || { echo "Refused: this is not the backup server (no REPLICA=1), so its database is never replaced by a copy." >&2; exit 1; }
+    key=$(enc_key)
+    in="$DATA/.incoming.db"; rm -f "$in"
+    trap 'rm -f "$in"' EXIT
+    if ! K="$key" openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:K | gunzip > "$in"; then
+      echo "Could not read the copy: cut off, or the two servers have different ENCRYPTION_KEYs. Nothing changed." >&2; exit 1
+    fi
+    ok=$(sqlite3 -readonly "$in" 'PRAGMA integrity_check;' 2>&1 | head -1)
+    [ "$ok" = ok ] || { echo "The copy failed its integrity check ($ok). Nothing changed." >&2; exit 1; }
+    tables=$(sqlite3 -readonly "$in" "SELECT COUNT(*) FROM sqlite_master WHERE type='table';")
+    users=$(sqlite3 -readonly "$in" 'SELECT COUNT(*) FROM users;' 2>/dev/null || echo 0)
+    [ "${users:-0}" -gt 0 ] || { echo "The copy has no users. Nothing changed." >&2; exit 1; }
+    bytes=$(stat -c %s "$in")
+    # Right after a demote, the server's own last database is kept once (quantpocket.db.before-restore-*).
+    keep=0; [ -f "$DATA/.keep-next" ] && keep=1
+    [ -n "${NO_DOCKER:-}" ] || chown 1000:1000 "$in"
+    timer stop
+    rc=0; DB="$DB" KEEP=$keep bash "$RESTORE" "$in" || rc=$?
+    timer start
+    [ "$rc" = 0 ] || { echo "The swap failed; the server kept its previous copy." >&2; exit 1; }
+    rm -f "$DATA/.keep-next"
+    printf '{"copiedAt":"%s","bytes":%s,"tables":%s,"users":%s}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$bytes" "$tables" "$users" > "$DATA/replica.json"
+    [ -n "${NO_DOCKER:-}" ] || chown 1000:1000 "$DATA/replica.json"
+    echo "Copy swapped in: $bytes bytes, $tables tables, $users users."
+    ;;
+  promote)
+    [ "$(val REPLICA)" = 1 ] || { echo "This server is already a main server (no REPLICA=1); nothing to do." >&2; exit 1; }
+    unsetv REPLICA; unsetv STANDBY; unsetv MAINTENANCE
+    restart
+    id=$(val HOST_ID); url=$(own_url) || { echo "Could not find this server's address." >&2; exit 1; }
+    activate_as "${id:-oracle}" "$url"
+    rm -f "$DATA/replica.json"
+    [ -n "${NO_DOCKER:-}" ] || bash "$0" caddy-site || echo "Caddy: run the step caddy-site again once the DNS record points here." >&2
+    echo "Promoted: ${id:-oracle} is the main server now. Point the main address's DNS record at it."
+    ;;
+  demote)
+    setv REPLICA 1; setv STANDBY 1; unsetv MAINTENANCE
+    : > "$DATA/.keep-next"
+    restart
+    echo "Demoted: this server is the backup copy now (no jobs, no visitors)."
+    ;;
+  register-backup)
+    id=${2:?the HOST_ID of the backup server}; url=${3:?its https address}
+    [[ "$id" =~ ^[a-z0-9-]{2,30}$ ]] && [[ "$url" =~ ^https://[a-z0-9.-]+$ ]] || { echo "Bad id or address" >&2; exit 1; }
+    call POST /internal/hosting "{\"servers\":[{\"id\":\"$id\",\"kind\":\"oracle-vm\",\"name\":\"Oracle Cloud ($id)\",\"url\":\"$url\"}]}"; echo
     ;;
   maintenance-off)
     maint_off; echo "Maintenance off."
@@ -398,7 +478,9 @@ CADDY
     echo "--- health"; curl -sS --max-time 10 http://127.0.0.1:3000/healthz || true; echo
     grep -q '^TURSO_MERGE_PENDING=1' "$ENVF" && echo "The data from before November 22 is still to be merged (oracle-merge-scheduled.yml)." # merge-only
     echo "--- address: PUBLIC_URL=$(val PUBLIC_URL)"
-    echo "--- database settings"; for k in DATABASE_URL DB_FILE PERSISTENT_DISK MAINTENANCE STANDBY; do if grep -q "^$k=" "$ENVF"; then echo "$k: set"; else echo "$k: -"; fi; done
+    echo "--- role: $([ "$(val REPLICA)" = 1 ] && echo "backup server (REPLICA=1)" || echo main) · HOST_ID=$(val HOST_ID)"
+    [ -f "$DATA/replica.json" ] && echo "--- last copy: $(cat "$DATA/replica.json")"
+    echo "--- database settings"; for k in DATABASE_URL DB_FILE PERSISTENT_DISK MAINTENANCE STANDBY REPLICA; do if grep -q "^$k=" "$ENVF"; then echo "$k: set"; else echo "$k: -"; fi; done
     echo "--- data"; find "$DATA" -maxdepth 1 -type f -printf '%s %f\n' | sort -k2
     echo "--- backups"; find "$DATA/backups" -maxdepth 1 -name '*.db' -printf '%T@ %f\n' 2>/dev/null | sort -rn | head -5 | cut -d' ' -f2; head -30 "$DATA/backups/status.json" 2>/dev/null || true
     echo "--- host actions"; tail -5 "$DATA/host-actions.log" 2>/dev/null || true

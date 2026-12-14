@@ -143,6 +143,44 @@ December 2." is shown to signed-in people while `TURSO_MERGE_PENDING=1`, and dis
   values never logged).
 - Order when both are set: the Admin value wins; removing it in Admin falls back to the `.env` value.
 
+## The backup server (SEC-09, 2026-12-14)
+
+A second Oracle Always Free VM keeps a **warm copy** of the site, so an outage of the main server costs
+minutes, not a rebuild from backups.
+
+| | |
+|---|---|
+| Servers | `ORACLE_HOST` (HOST_ID `oracle`) and `ORACLE_STANDBY_HOST` (HOST_ID `oracle-2`). Which one is the main server is read from the servers: the backup copy has `REPLICA=1` in its .env. After a switch the variables stay as they are |
+| The copy | `.github/workflows/oracle-standby.yml` every 30 minutes (:11 and :41): `migrate.sh snapshot-out` on the main server (`VACUUM INTO` as the app's user, `integrity_check`, gzip, AES-256 with the servers' shared `ENCRYPTION_KEY`) piped over SSH to `snapshot-in` on the backup (decrypted, checked, at least one user, swapped in by restore.sh, noted in `data/replica.json`). Only encrypted bytes pass through GitHub. A failed copy fails the run (GitHub emails the owner) and the backup keeps its last good copy |
+| The backup copy | `REPLICA=1`: every visitor gets a 503 page pointing at https://app.brightolio.com (an order or sign-up on a copy would be lost); `/healthz` (with `replica.copiedAt`), `/readyz` and `/internal/*` still answer. It runs no jobs and makes no backups of its own. Its update timer deploys `main` like the main server, so it always runs the same code |
+| One server runs jobs | A server whose check of the main address (every 5 minutes, and before jobs start) is answered by the **other** server runs no jobs (`src/admin/hosting.js`). So an old main server that comes back after a failover stops by itself; the next sync makes it the backup copy and keeps its own database once (`quantpocket.db.before-restore-*`) |
+| Data at risk | up to ~30 minutes (one copy interval, more if GitHub delays the schedule) on a failover; none on a planned switch |
+
+**Set it up (owner, once):**
+1. The main server must leave room in the Always Free allowance (4 ARM CPUs, 24 GB in all): 2 CPUs / 12 GB each.
+2. Oracle Cloud Shell (the `>_` button):
+   `curl -fsSL https://raw.githubusercontent.com/aryebleich/Tradingapp/main/deploy/vm/oracle-create.sh -o create.sh && NAME=brightfolio-backup bash create.sh`
+   It uses the same SSH key as the main server, another availability domain when the region has one,
+   and prints the new server's IP.
+3. GitHub → Settings → Secrets and variables → Actions → Variables: `ORACLE_STANDBY_HOST` = that IP.
+4. Actions → Oracle server setup → server: **backup**, step: full. It gets the site's settings
+   (`ORACLE_ENV`), its own database file and `REPLICA=1`.
+5. Actions → Oracle backup server → **sync**, then **status**. From then on it copies every 30 minutes,
+   and Admin → Hosting lists the backup server with its health.
+6. Recommended: the DNS record of app.brightolio.com with a short TTL (300 seconds), so a switch reaches
+   visitors quickly. With a Cloudflare token (`CLOUDFLARE_API_TOKEN`, Zone DNS edit) the record moves by itself.
+
+**When the main server is down:** Actions → Oracle backup server → **failover**, confirm `FAILOVER`.
+The backup becomes the main server from its last copy (the run says how old). Then point
+app.brightolio.com at it: the run opens an issue with the exact A record. Until the record moves,
+visitors still reach the old address and the new main server runs no jobs.
+
+**Planned (maintenance on the main server, moving machines):** **switch**, confirm `SWITCH`. The main
+server is demoted (no visitors, no jobs), a final copy goes over, the backup is promoted; nothing is lost.
+The site is away until the DNS record points at the new main server, so lower the TTL first.
+
+**By hand on a server:** `sudo bash /opt/brightfolio/src/deploy/vm/migrate.sh status | promote | demote`.
+
 ## Rebuild the server from a backup
 
 If the VM is lost: make a new Always Free VM (Ubuntu 24.04, ARM; ports 22, 80, 443 open), put its

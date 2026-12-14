@@ -4,6 +4,104 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · SEC-09: a backup Oracle server (warm standby)
+
+- A second Oracle Always Free VM can hold a copy of the site: `deploy/vm/oracle-create.sh` with `NAME=brightfolio-backup` (same key, another availability domain, sized to what is left of the free allowance), Oracle server setup → server: backup (its own database file, `REPLICA=1`).
+- `.github/workflows/oracle-standby.yml` + `deploy/vm/standby.sh`: every 30 minutes an encrypted, checked copy of the main database goes to the backup (`migrate.sh snapshot-out` → `snapshot-in`); status; a planned **switch** with no data lost; a **failover** when the main server is down, with an issue naming the DNS change.
+- The app: `REPLICA=1` turns visitors away with a page pointing at the site (health and workflow calls still answer, `/healthz` shows the copy's age) and runs no jobs or backups (`src/admin/replica.js`). A server that sees the main address answered by another server runs no jobs, so an old main server coming back after a failover stops by itself.
+- `migrate.sh` adds snapshot-out, snapshot-in, promote, demote, register-backup; `activate` uses the server's HOST_ID; restore.sh KEEP=0 removes the kept file after a good swap.
+- Tests: test/standby.test.js (the gate, the fencing rule, a full copy main → backup with a wrong key refused and a demote). Not yet run against real servers: the second VM is an owner step (MIGRATION_ORACLE.md, The backup server).
+
+## 2026-12-14 · Claude · LEV-03: leveraged ETF breakout, daily allocation with compounding
+
+- New mode on #/levorb → Settings → How much goes in: "Always: yesterday's money into the pick" (allocMode 'daily', off by default; the risk-based breakout stays the default). Every trading day one 3x fund is picked: the best score, or when none passes the 9:45 check the strongest RVOL15 × gap move, or the top of the 9:15 ranking. allocPct% (default 100) of yesterday's ending equity goes in right after the opening range with a marketable limit, tried again until the first-entry deadline if unfilled; one buy a day. FOMC days invest at half size instead of skipping; the VIX and drawdown halving, the stop, breakeven, scale-out, trail, daily-loss breaker and the 15:00 flatten all still apply.
+- Compounding: L.compound() chains each day's P&L on that day's starting equity: compounded total, the simple sum, the effect of compounding, average and geometric average day, best and worst day, months, and an annual rate only for records of 120 days or more. Shown in the Backtest results and the Journal (paper and real money apart; levorb_journal has a new start_equity column).
+- Scanner: in daily mode only the pick can be bought, sized by the allocation, with the cost shown. Real money scales the allocation by the live size (25% by default) and keeps the dollar cap.
+- A red warning and a confirm when switching to daily allocation: very high risk, never safe, test on paper first; no projections.
+- Tests: test/levorb.test.js (+2: the mode, sizing, stops, fallback pick, FOMC half size, compounding maths) and test/levorb-server.test.js (+1: a daily paper day, the journal's compounding, the scanner, the live scale).
+
+## 2026-12-14 · Claude · INVEST-01 rank 5: value averaging and DCA into a whole model mix
+
+- AI bots → DCA: a Method (fixed amount, or value averaging) and Buy into (the symbol, or model mix 1 to 5 from #/robo). Value averaging buys the gap between what the holding is worth and a target path (the amount times the number of periods, plus an optional growth rate a year), at most 3× the amount unless set; when ahead it buys nothing, or sells the excess if chosen. Buying a mix sends new money to the funds furthest below their share first, so buying also rebalances.
+- The backtest runs both methods on the same prices and shows them side by side (money put in, taken out, worth now, return on money put in, buy sizes). Paper by default.
+- The model mixes moved to public/model-mixes.js, shared by #/robo and the server. Fix: text settings in the bot form (such as the method) no longer turn into NaN.
+- Tests: test/aitrade.test.js adds the value-averaging maths, the mix split, the comparison backtest and a mix bot buying every fund.
+
+## 2026-12-14 · Claude · LEV-02: leveraged ETF breakout scanner with Buy, and live trading made clearer
+
+- New Scanner tab on #/levorb: today's schedule as a timeline with a marker for now, each scored fund as a card (gap, pre-market volume, RVOL15, score, the three entry checks on the latest 5-minute bar, a plan with limit, stop, shares and risk) and a Buy button when every check passes inside the entry window. "Buy on" picks the paper account or a connected Alpaca account. Before 9:15 or on a closed day it shows the last session, read-only.
+- POST /api/levorb/buy runs the scan again on the server (scanNow), so the signal, price, stop and size never come from the page; real money needs the L-LIVE1 gate, the password and the day's credits. The stop goes to the broker at once and the runner manages the trade to its exit and the 15:00 flatten, even with the daily run off.
+- Live: a size of 10, 25 (default), 50 or 100% of the paper risk and an optional dollar cap per position; a red live bar with its own kill switch at the top of every tab; the Live tab as five steps, with the account's money, risk per trade at each size, credits, and paper and live records side by side (GET /api/levorb/live).
+- Fix: the live day's credits were charged only when the broker object said it was real; now by the account.
+- Tests: 3 more in test/levorb-server.test.js (scanner, paper Buy managed to the exit, real-money Buy with gate, credits and size).
+
+## 2026-12-13 · Claude · LEV-01: Leveraged ETF opening momentum breakout
+
+- New strategy page #/levorb (Strategies hub): Overview (the rules in plain words from the settings, the 9 fund pairs), Today (status, candidates and scores, every decision with its reason, the kill switch), Backtest (2-5 years of 1-minute bars, stats, equity curve, by fund and by month), Settings (every parameter in one place), Live, Journal. The leveraged-ETF risk note sits at the top of every tab.
+- public/levorb-core.js: the pure engine shared by the backtest, paper and live runs. src/trading/levorb.js: data, broker reconcile (partial fills, late fills after a cancel, shares sold outside the strategy), the protective stop at the broker, marketable-limit exits that fall back to market after 2 minutes, the 15:00 flatten with retries and the 15:05 flat check, the kill switch, alerts, the journal, live behind L-LIVE1 + password + credits, a 15% drawdown switching live back to paper, and the backtest job with a shared bar cache (levorb_cache).
+- Built-in FOMC days (2024-2026) and estimated jobs-report Fridays; CPI dates are entered in Settings. Half-days are no-trade days.
+- Tests: test/levorb.test.js (10) and test/levorb-server.test.js (6).
+
+## 2026-12-13 · Claude · MB-11: Buy from the momentum breakout scanner, and the path to live
+
+- The owner's request: a better scanner with a button to buy a buy signal, designed to turn into live. The Scanner tab now opens with three steps: Scan, Buy a signal, Let it run by itself (the paper run, or Live with its status and a link). A "Buy on" picker chooses the paper account or a connected brokerage account (remembered on the device).
+- Every buy signal has a Buy button showing the shares, stop and dollars at risk from the member's risk settings; on a real account it is sized at the live share of the risk (25% unless changed on the Live tab). Paper asks a simple confirm; a real account opens the security dialog (password and "I understand").
+- The server never trusts the page: POST /api/breakout/buy runs the scan again for that symbol, refuses when there is no buy signal on the latest bar, a trade in it is already open, the size is 0 or the risk module vetoes it, and for a real account needs the Admin gate (L-LIVE1), a connected account and the day's credits (charged once a day, shared with the live run). The order goes through placeOrder's guardrails.
+- A hand-bought trade is managed like the run's own: the daily run after 3:50 pm New York now also handles paper trades while the paper run is off (exits only), and each real account that has open breakout trades (exits only unless live is on there).
+- The entry code is now shared by the run and the button (riskState, sized, enter in src/trading/breakout.js). Also fixed the check chips running off phone screens.
+- Tests: test/breakout-live.test.js (paper buy, duplicate, no signal, no bars, the gate, "I understand", credits, smaller live size, the daily run picking up hand-bought trades). Chromium at 390 and 1280 px with a stubbed scan: no errors, no sideways scroll.
+
+## 2026-12-13 · Claude · MB-10 follow-up and no email confirmation
+
+- The owner's request: live momentum breakout no longer requires a paid plan, a connected-account check, a passing backtest or 10 paper trades. The Live tab lists two checks: the site's Admin gate and credits for a day. A brokerage account is still picked to trade on, and the "I understand" box and the password stay. The run no longer holds new trades for a lapsed plan or changed settings; it still holds them when the gate or live is off or credits run out, and exits always run.
+- The owner's request: members are never asked to confirm their email address. Accounts without a password (Google or GitHub sign-in) no longer type their email in the security dialog, in Settings (turning off 2FA, deleting the account) or on any confirm; password accounts still enter their password, and the step-up check stays. The unused "Confirm your Brightolio email" mail and its resend route are gone; the #/verify page stays so an old link still opens. Google and GitHub linking keeps its protection against someone who registered the address first.
+- Tests: test/breakout-live.test.js and test/google-signals.test.js updated. Chromium at 390 and 1280 px; with the gate on, a free member with no backtest turned live on and off.
+
+## 2026-12-13 · Claude · MB-10: momentum breakout with real money, paid with credits
+
+- The owner's request: allow live trading on strategies with credit usage. #/breakout gets a Live tab: a checklist of what must be true (the site's Admin gate, a paid plan, a connected brokerage account, a passing backtest of these exact settings in the last 30 days, 10 closed paper trades, credits for a day), each with what to do next; the account, the size (10, 25, 50 or 100% of the paper risk per trade, 25% to start), an "I understand" box and the password.
+- Credits: a day the strategy opens new live trades costs `liveStrategy` credits (5 by default; the owner sets it in Admin → Money). Days with nothing to buy and every exit are free. Charged once a day, before the first live order.
+- Safety: no new trades when the gate is off, the plan lapsed, the settings changed since the test, live is off, or credits ran out, each written to the journal; open trades keep their stops and exits. Orders go through placeOrder's guardrails (kill switch, daily loss stop, limits). Turning live off keeps managing the open trades until they close.
+- New legal gate "Strategies trading real money" (L-LIVE1 in LEGAL_REVIEW.md, registry MB-10), off by default. breakout_trades.account keeps live trades apart from the paper record and the drift check.
+- Found while trying it: the checklist reused the scanner's `.mb-checks` class and the global `.ok` class and laid out sideways; win rate showed 0.0% with no trades; the refusal read "…turned on for the site: The site owner…". All fixed.
+- Tests: test/breakout-live.test.js (checks and their reasons, one charge per day, scaled size, exits without credits, every hold reason); the paper test now checks that only runLive trades another account, always through the guard. Chromium at 390 and 1280 px: no errors, no sideways scroll.
+
+## 2026-12-13 · Claude · MB-09: momentum breakout ideas
+
+- The owner's request: better suggestions. #/breakout gets a "Today's ideas" tab: each breakout on the latest bar as a trade plan (entry, stop, shares, cost, dollars and % of the account at risk, target when set), sized with the member's risk settings for the account they pick; a quality score 0-100 (strength 30, volume 30, trend 15, market 15, room 10) with bars, what is good and what to watch (chasing far above the level, earnings within 14 days, thin volume); the stocks within 3% under their trigger with the price to set an alert at; the stocks that failed exactly one check.
+- The score orders by how cleanly a setup meets the rules, and the page says so: not a probability of working.
+- The backtest adds "What to try next": a filter that raised expectancy by 0.05 R or more with at least 20 trades each way, settings the walk-forward picked in most windows, too few out-of-sample trades, drawdown over the limit. Only from what the test measured.
+- Fixed site-wide: a ticker showed two logos when both its table cell and the bold symbol inside it qualified (public/app.js).
+- Tests: test/breakout.test.js (suggestions, sizing never over the risk per trade, chase flag, watch distance, tips). Chromium at 390 and 1280 px: no errors, no sideways scroll.
+
+## 2026-12-13 · Claude · INVEST-01 (part 4): short-term bonds in the safer model mixes
+
+- Automated portfolios (#/robo): Conservative now holds 20% VGSH (short-term US Treasury bonds, 1-3 years; BND 60% → 40%), and Moderately conservative 10% (BND 45% → 35%), with a "Why short-term bonds?" note (smaller swings when rates move, usually lower pay, can still dip). Plans already set up keep their stored mix. The return estimate already counts VGSH as short-term bonds.
+- Checked at 390 and 1280 px: no errors, no sideways scroll. The mixes still add up to 100% (test/batch20b.test.js).
+
+## 2026-12-13 · Claude · INVEST-01 (part 3): a fund picker behind an Admin switch
+
+- Low-cost index & mutual funds (#/lowcost) gets "Find funds for a goal": the member picks what the money is for (growth, the world, stocks and bonds in one fund, dividend income, steadier money), an amount, ETFs or mutual funds, and an account whose holdings to skip. Fixed rules pick up to three funds from the fund table: fit to the goal, a minimum the amount meets, lowest yearly cost first, index before active, and funds already held (or holding the same index as one held) moved down. Each pick lists its reasons; "Why the others ranked lower" names the reason for every fund left out. Nothing is bought; ETFs link to Trade.
+- Off by default: the new legal gate "Fund picker" (L-INV2 in LEGAL_REVIEW.md, registry P-19).
+- Tried it: holding VOO, "growth" picks whole-market funds instead of other S&P 500 funds; fixed a balanced fund landing in "steadier money", the double numbering and a run-on reasons line.
+- Security: signed in, 30 a minute, every input checked (goal from a list, amount 0 to $1bn, the kind from a list, the account name capped), escaped output.
+- Tests: test/fundpicker.test.js. Chromium at 390 and 1280 px with the gate on: no errors, no sideways scroll.
+
+## 2026-12-13 · Claude · POS-06: Positions grouped by asset type
+
+- The owner's request: a Positions setting that divides the view into bonds vs stocks, then individual vs ETF, then sector. The gear now offers three views: Combined, Group by asset type (new) and Group by strategy. Kept for each member with the other settings; old settings ("grouped") still work (cleanPrefs maps them to groupBy).
+- Levels: Stocks, Bonds, Commodities, Crypto (Other last, never dropped); inside each, individual holdings vs ETFs and funds; inside that, the sector, or for a fund its category (Treasury, short-term, total bond market, cash & T-bills, corporate, high-yield, municipal, inflation-protected, international; broad US market, technology, dividend, leveraged…). Each level shows its value, day change, P&L, count and share of the total, and every level adds up to the cent to the level above and the combined total. A stocks/bonds/commodities mix bar sits on top; Expand all and Collapse all work on every level.
+- Tried it myself with ten holdings (stocks, stock ETFs, three bond funds, gold): a level with only one group added a header and nothing else (Commodities → Commodity funds → Gold for one position), so such a level now folds into its parent's line. JPM first landed under funds (not in the stand-in SEC list), so the app's own S&P 500 sector table is checked before the SEC.
+- Server: src/market/assetclass.js (fund tables in the app, then the S&P 500 sector table, then the SEC company list and industry code; cached; at most 200 symbols, six SEC look-ups at a time) and GET /api/posstrategy/classes (signed in, 60 a minute, malformed symbols dropped). POST /posstrategy/view keeps working.
+- Tests: test/posasset.test.js (order, levels, exact sums, the setting, the classifier, the route). Chromium at 390 and 1280 px: no errors, no sideways scroll, the view kept after a reload, collapsed sections on a phone.
+
+## 2026-12-11 · Claude · INVEST-01 (part 2): return estimates for the member's own holdings
+
+- #/riskview (Portfolio & risk) shows the same estimate card for the account's own holdings and cash, behind the same "Return estimates" switch (off). The card moved to public/pages/estimate-ui.js, shared with #/robo.
+- The estimate takes dollar values as well as percentages, and up to 200 holdings. Holdings not in the fund table count as the whole stock market, and the answer says how many, adding that single stocks, leveraged funds and crypto swing more (and the page names how much of the account they are).
+- Security: same route checks as part 1 (session, validation, rate limit, escaped output); symbols are cleaned on the page before sending. Pretend holdings ("What if I added…") get no estimate.
+- Tests: test/estimate.test.js (dollar values, the note). Chromium: #/riskview at 390 and 1280 px and #/robo with the gate on, no errors, no sideways scroll.
+
 ## 2026-12-11 · Claude · INVEST-01 (part 1): ranking note and return estimates behind an Admin switch
 
 - Taken over from Codex (its branch held only the brief). docs/research/invest-01.md maps the 13 items of owner item 13 to what already exists (index funds, risk, long-term, IRA guide, allocation, diversification, model mixes, DCA and grid bots, AI picks) and ranks the gaps.

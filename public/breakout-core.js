@@ -434,5 +434,81 @@ export function study(data, index, settings, paper = null, events = null) {
   const s = cleanSettings(settings);
   const full = backtest(data, index, s, { journal: true, events });
   const wf = walkForward(data, index, s, events), fi = filterImpact(data, index, s, events);
-  return { settings: s, full: { stats: full.stats, curve: full.curve, trades: full.trades.slice(-200), vetoes: full.vetoes.slice(-50), vetoCount: full.vetoes.length }, walkForward: wf, filters: fi, criteria: criteria(wf.stats, s, paper), symbols: Object.keys(data).length };
+  const res = { settings: s, full: { stats: full.stats, curve: full.curve, trades: full.trades.slice(-200), vetoes: full.vetoes.slice(-50), vetoCount: full.vetoes.length }, walkForward: wf, filters: fi, criteria: criteria(wf.stats, s, paper), symbols: Object.keys(data).length };
+  res.tips = tips(res);
+  return res;
+}
+
+// ---------- suggestions (MB-09): today's setups as plans, near-breakouts to watch, tips from a study ----------
+// rows: scan() output; acct: { equity, cash } of the account the plan is sized for. Pure. Never a promise:
+// a score orders today's candidates by how cleanly they meet the rules, not by how likely they are to work.
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+export function quality(r, s) {
+  const st = r.strength ?? 0, rv = r.relVol ?? 0, atrPct = r.atr && r.close ? r.atr / r.close * 100 : null;
+  const parts = {
+    // 0.5% to 3% above the level is clean; much more is a chase.
+    strength: st <= 0 ? 0 : st <= 3 ? clamp(st / 3, 0, 1) : clamp(1 - (st - 3) / 6, 0, 1),
+    volume: clamp((rv - 1) / 2.5, 0, 1),
+    trend: r.reasons?.relStrength === false ? 0 : r.reasons?.relStrength ? 1 : 0.5,
+    market: r.reasons?.market === false ? 0 : 1,
+    room: atrPct == null ? 0.5 : atrPct < 1 ? 0.4 : atrPct <= 5 ? 1 : clamp(1 - (atrPct - 5) / 5, 0, 1),
+  };
+  const w = { strength: 30, volume: 30, trend: 15, market: 15, room: 10 };
+  for (const k of Object.keys(parts)) parts[k] = +parts[k].toFixed(2);
+  return { score: Math.round(Object.entries(w).reduce((a, [k, x]) => a + x * parts[k], 0)), parts };
+}
+export function planFor(r, s, acct) {
+  const entry = r.close, a = r.atr || entry * 0.02;
+  const stop = s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(r.level * 0.998, entry - a * 0.25) : entry - s.stopAtr * a;
+  const shares = acct?.equity > 0 ? sizeOf({ equity: acct.equity, cash: acct.cash ?? acct.equity, entry, stop, avgVol: r.avgVol }, s) : 0;
+  const risk = entry - stop;
+  return { entry: +entry.toFixed(2), stop: +stop.toFixed(2), stopPct: +((1 - stop / entry) * 100).toFixed(2), shares, cost: +(shares * entry).toFixed(2), riskUsd: +(shares * risk).toFixed(2),
+    riskPctOfEquity: acct?.equity > 0 ? +(shares * risk / acct.equity * 100).toFixed(2) : null, target: s.targetR > 0 ? +(entry + s.targetR * risk).toFixed(2) : null };
+}
+export function suggest(rows, settings, acct = null, events = null) {
+  const s = cleanSettings(settings), today = rows[0]?.day;
+  const setups = rows.filter(r => r.ok).map(r => {
+    const q = quality(r, s), good = [], care = [];
+    if (r.relVol >= 2) good.push(`${r.relVol.toFixed(1)}× normal volume`); else care.push(`volume only ${(r.relVol || 0).toFixed(1)}× normal: weaker breakouts fail more often`);
+    if (r.strength > 6) care.push(`already ${r.strength.toFixed(1)}% above the level: buying here is chasing, and the stop is far`);
+    else good.push(`${r.strength.toFixed(1)}% above the ${H$(r.level)} level`);
+    if (r.reasons?.relStrength) good.push('stronger than SPY over 20 days'); else if (r.reasons?.relStrength === false) care.push('weaker than SPY over 20 days');
+    const eDays = r.nextEarnings && r.day ? Math.round((Date.parse(r.nextEarnings) - Date.parse(r.day)) / 864e5) : null;
+    if (eDays != null && eDays >= 0 && eDays <= 14) care.push(`earnings in ${eDays} day${eDays === 1 ? '' : 's'} (${r.nextEarnings}): a report can gap through the stop`);
+    const atrPct = r.atr && r.close ? r.atr / r.close * 100 : null;
+    if (atrPct != null && atrPct > 5) care.push(`moves ${atrPct.toFixed(1)}% on a usual day: size is small for the risk`);
+    return { symbol: r.symbol, score: q.score, parts: q.parts, level: +r.level.toFixed(2), close: r.close, strength: +r.strength.toFixed(2), relVol: +(r.relVol || 0).toFixed(2), plan: planFor(r, s, acct), good, care };
+  }).sort((a, b) => b.score - a.score);
+  // Close to a breakout: under the trigger by at most 3%, every other price and liquidity check passing.
+  const watch = rows.filter(r => !r.ok && r.trigger && r.close < r.trigger && (r.trigger / r.close - 1) * 100 <= 3 && r.reasons?.price !== false && r.reasons?.liquidity !== false && r.reasons?.history !== false)
+    .map(r => ({ symbol: r.symbol, close: r.close, trigger: +r.trigger.toFixed(2), awayPct: +((r.trigger / r.close - 1) * 100).toFixed(2), relVol: +(r.relVol || 0).toFixed(2), needs: `a ${s.trigger === 'close' || s.fClose ? 'close' : 'trade'} above ${H$(r.trigger)} on at least ${s.relVol}× volume`, nextEarnings: r.nextEarnings || null }))
+    .sort((a, b) => a.awayPct - b.awayPct).slice(0, 12);
+  // Breakouts that failed one check only: the check is named, so the member sees how close it was.
+  const almost = rows.filter(r => !r.ok && r.reasons && Object.values(r.reasons).filter(v => v === false).length === 1 && r.reasons.breakout)
+    .map(r => ({ symbol: r.symbol, failed: Object.entries(r.reasons).find(([, v]) => v === false)[0], close: r.close, relVol: +(r.relVol || 0).toFixed(2), strength: +(r.strength || 0).toFixed(2) })).slice(0, 10);
+  return { day: today, setups, watch, almost, sizedFor: acct?.equity > 0 ? { equity: acct.equity, cash: acct.cash } : null,
+    note: 'Ordered by how cleanly each one meets your rules today, not by how likely it is to work. Most breakouts fail; the stop limits the loss, not the gap past it.' };
+}
+const H$ = x => '$' + (+x).toFixed(2);
+
+// What to try next, from a study: only changes the study measured, each with its numbers. Pure.
+export function tips(r) {
+  const out = [], s = r.settings || {}, oos = r.walkForward?.stats || {};
+  for (const f of r.filters?.rows || []) {
+    const on = f.on, off = f.off;
+    if (on.trades < 20 || off.trades < 20) continue;
+    const gain = +(on.expectancyR - off.expectancyR).toFixed(3);
+    if (!f.enabled && gain >= 0.05) out.push({ kind: 'filter', key: f.filter, text: `Turn on "${f.label}": expectancy ${off.expectancyR} → ${on.expectancyR} R over ${on.trades} trades (whole history).` });
+    if (f.enabled && gain <= -0.05) out.push({ kind: 'filter', key: f.filter, text: `"${f.label}" lowered expectancy here (${off.expectancyR} R without it vs ${on.expectancyR} R with it): consider turning it off and testing again.` });
+  }
+  const ws = r.walkForward?.windows || [];
+  if (ws.length >= 3) {
+    const mode = k => { const c = {}; ws.forEach(w => { c[w[k]] = (c[w[k]] || 0) + 1; }); return Object.entries(c).sort((a, b) => b[1] - a[1])[0]; };
+    const [lb, nlb] = mode('lookback'), [rv, nrv] = mode('relVol');
+    if (+lb !== s.lookback && nlb / ws.length >= 0.6) out.push({ kind: 'setting', key: 'lookback', text: `The walk-forward picked a ${lb}-day lookback in ${nlb} of ${ws.length} windows; you use ${s.lookback}.` });
+    if (+rv !== s.relVol && nrv / ws.length >= 0.6) out.push({ kind: 'setting', key: 'relVol', text: `The walk-forward picked ${rv}× volume in ${nrv} of ${ws.length} windows; you use ${s.relVol}×.` });
+  }
+  if ((oos.trades || 0) < (s.minTrades || 0)) out.push({ kind: 'data', text: `Only ${oos.trades || 0} out-of-sample trades: add years or symbols before trusting the numbers.` });
+  if (oos.maxDrawdownPct != null && Math.abs(oos.maxDrawdownPct) > (s.cMaxDd || 99)) out.push({ kind: 'risk', key: 'riskPct', text: `The drawdown (${Math.abs(oos.maxDrawdownPct)}%) is over your ${s.cMaxDd}% limit: a lower risk per trade than ${s.riskPct}% shrinks it about in proportion.` });
+  return out.slice(0, 6);
 }

@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "updated": "2026-12-11 19:20",
-      "lastSha": "INVEST-01 part 1",
-      "next": "Return estimates for the member's own holdings (docs/research/invest-01.md rank 2)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-14",
+      "lastSha": "LEV-03",
+      "next": "Codex reviews LEV-01 to LEV-03",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "DEVICE-01",
       "state": "active",
-      "updated": "2026-12-11 20:56",
-      "lastSha": "c1bc392",
-      "next": "Working on DEVICE-01 in GitHub Actions (run 48873978212).",
+      "updated": "2026-12-14 07:58",
+      "lastSha": "6464577",
+      "next": "Working on DEVICE-01 in GitHub Actions (run 49239730311).",
       "reset": null
     },
     {
@@ -39,8 +39,8 @@
         "priority": 8,
         "suggested": "Grok",
         "claimedBy": "Claude",
-        "updated": "2026-12-11 19:20",
-        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Next: estimates for the member's own holdings, then the AI fund picker."
+        "updated": "2026-12-13",
+        "task": "Owner item 13. Research first (docs/research/), then each behind an Admin switch: index mutual funds, risk management, long-term investing, IRA accounts (needs-legal-review), asset allocation, diversification, blended portfolios, short-term bonds, better dollar-cost averaging, AI stock picking, an AI mutual-fund picker, an AI estimate of a member's expected return (labelled an estimate, never a guarantee), and an automatic buy-low, sell-high paper strategy. Done when the research note ranks them and each built one is behind its Admin switch, off by default. Progress (Claude): docs/research/invest-01.md ranks the gaps; return estimates built behind the \"Return estimates\" gate (P-18). Estimates for the member's own holdings on #/riskview done. Ranks 3-5 done (fund picker, VGSH, value averaging and DCA into a model mix, 2026-12-14). Next: fund pages from SEC N-PORT (M-10)."
       },
       {
         "id": "DEVICE-01",
@@ -48,7 +48,7 @@
         "priority": 9,
         "suggested": "Grok",
         "claimedBy": "Codex",
-        "updated": "2026-12-11 20:56",
+        "updated": "2026-12-14 07:58",
         "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
       }
     ],
@@ -267,6 +267,69 @@
       }
     ],
     "done": [
+      {
+        "id": "SEC-09",
+        "state": "done",
+        "priority": 2,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14",
+        "task": "The owner's request: a backup Oracle server. Done in code: a warm standby with a copy every 30 minutes, switch and failover (oracle-standby.yml), visitors turned away and no jobs on the copy, self-fencing. The VM itself is OWN-12."
+      },
+      {
+        "id": "LEV-03",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14",
+        "task": "The owner's request: the leveraged ETF opening breakout must pick one leveraged ETF every day and put yesterday's ending money into it, with compound-return statistics. Done: a daily-allocation mode (off by default) and compounded statistics in the backtest and the journal."
+      },
+      {
+        "id": "LEV-02",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14",
+        "task": "The owner's request: the leveraged ETF breakout better for live, a Buy button in its scanner, a better live design. Done: Scanner tab with live entry checks and Buy (re-checked on the server, managed by the runner), live size and cap, live bar with kill switch, the Live tab as steps with both records."
+      },
+      {
+        "id": "LEV-01",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's spec \"Leveraged ETF Opening Momentum Breakout\": long-only intraday on 9 bull/bear 3x index-fund pairs. Done: the pure engine (public/levorb-core.js: 9:15 events/VIX and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, OR breakout entry on 5-minute closes with marketable limits and a 2-minute cancel, OR stop, 1% risk, breakeven/scale/EMA-VWAP trail, 15:00 flatten and 15:05 check, breakers), the per-minute runner with broker reconcile and a protective stop at the broker, kill switch, live behind the password, the L-LIVE1 gate and credits, 15% drawdown back to paper, 2-year 1-minute backtest, #/levorb in the Strategies hub, 16 tests."
+      },
+      {
+        "id": "MB-10",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's request: allow live trading on strategies, paid with credits. Momentum breakout first: behind a new Admin legal gate (off), the paid plan, a connected live account, a passing backtest, at least 10 paper trades, the password and an \"I understand\" box; each live day costs credits set in Admin → Money; exits always run; no new entries without credits. Done: the Live tab with every check and its reason, the gate \"Strategies trading real money\" (L-LIVE1), 5 credits a day that opens trades (Admin → Money), exits always run; test/breakout-live.test.js; registry MB-10."
+      },
+      {
+        "id": "MB-09",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's request: better momentum breakout suggestions. Done: a \"Today's ideas\" tab (each breakout as a trade plan sized for the chosen account with a quality score, stocks within 3% of a breakout, one-check misses) and \"What to try next\" tips from the backtest; tests in test/breakout.test.js."
+      },
+      {
+        "id": "POS-06",
+        "state": "done",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-13",
+        "task": "The owner's request: a Positions setting that divides the view into bonds vs stocks, then individual vs ETF, then sector. Done: Group by asset type in the gear (registry T-21), tested and checked at 390 and 1280 px."
+      },
       {
         "id": "POS-05",
         "state": "done",
@@ -1257,123 +1320,124 @@
       "task": "Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged."
     },
     {
+      "id": "OWN-12",
+      "task": "The backup server (SEC-09): (1) keep the main server at 2 CPUs / 12 GB so a second free server fits; (2) Oracle Cloud Shell: NAME=brightfolio-backup bash create.sh (MIGRATION_ORACLE.md, The backup server); (3) the variable ORACLE_STANDBY_HOST = its IP; (4) Actions → Oracle server setup → server: backup, full; then Claude can run the first sync. Optional: a short DNS TTL for app.brightolio.com, or a Cloudflare token so a failover moves the record by itself."
+    },
+    {
       "id": "OWN-11",
       "task": "AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task."
     }
   ],
   "handoffs": [
     {
-      "at": "2026-12-11 19:30",
+      "at": "2026-12-14",
+      "assistant": "Claude",
+      "task": "SEC-09",
+      "state": "done (code; the VM is OWN-12)",
+      "last_sha": "(this push)",
+      "changed": "src/admin/replica.js (new), src/admin/hosting.js and main-address.js (REPLICA is a standby; fenced when the main address answers from another server), server.js (the gate, /healthz replica age, the main-address check before jobs start, no backups on the copy), deploy/vm/migrate.sh (snapshot-out/-in, promote, demote, register-backup), restore.sh (KEEP=0), oracle-create.sh (NAME, free allowance, other availability domain), deploy/vm/standby.sh and .github/workflows/oracle-standby.yml (new), oracle.yml (server: backup), the REPLICA key in Admin → Keys.",
+      "checks": "npm test 1023 pass, clean check, shellcheck on the scripts; a local server with REPLICA=1 answers /healthz and turns /app and the API away with 503.",
+      "blockers": "OWN-12 (the second VM and its IP).",
+      "next_action": "once ORACLE_STANDBY_HOST is set: run Oracle server setup (server: backup, full), then Oracle backup server → sync and status, and check Admin → Hosting lists oracle-2."
+    },
+    {
+      "at": "2026-12-14",
+      "assistant": "Claude",
+      "task": "LEV-03",
+      "state": "done",
+      "last_sha": "(this push); INVEST-01 rank 5 in 4c79e7b.",
+      "changed": "public/levorb-core.js (allocMode 'daily', allocShares, dailyStop, dailyPick, compound), src/trading/levorb.js (daily scanner, live scale of the allocation, compoundFor, start_equity in the journal), src/core/db.js (migration), #/levorb settings, warning, backtest and journal compounding cards. INVEST-01 rank 5: value averaging and DCA into a model mix in AI bots (src/ai/aibots.js, public/model-mixes.js, #/aibots).",
+      "checks": "npm test, clean check; levorb tests 22/22, aitrade tests 8/8; Chromium at 390 and 1280 px (settings warning and save, overview rule, backtest and journal compounding, daily scanner; no errors, no sideways scroll).",
+      "blockers": "none.",
+      "next_action": "Codex reviews LEV-01 to LEV-03 (the daily-allocation entry in tick() and scanNow first) and INVEST-01 rank 5 (stepBot's mix path)."
+    },
+    {
+      "at": "2026-12-14",
+      "assistant": "Claude",
+      "task": "LEV-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "#/levorb Scanner tab (timeline, candidate cards with entry checks and a sized plan, Buy on paper or Alpaca), POST /api/levorb/buy and GET /api/levorb/scan and /live in src/trading/levorb.js (scanNow, buyNow, liveStatus), live size 10-100% and a position cap, the live bar and the Live tab as steps; credits now charged by account.",
+      "checks": "npm test, clean check; test/levorb-server.test.js 9 tests; Chromium at 390 and 1280 px (real server refuses a stubbed Buy with no data; stubbed scan and live-on views).",
+      "blockers": "none.",
+      "next_action": "Codex reviews LEV-01 and LEV-02 (buyNow and reconcile first); then INVEST-01 rank 5."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
+      "task": "LEV-01",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the owner's \"Leveraged ETF Opening Momentum Breakout\" spec as #/levorb (Strategies hub): public/levorb-core.js (one config section with the spec's defaults, tick/applyFill shared by the backtest, paper and live), src/trading/levorb.js (Alpaca 15-minute and 1-minute bars, the Cboe VIX file, the day's state in levorb_days so restarts never enter twice, reconcile of partial fills and outside sells, stop at the broker, 15:00 flatten with retries, kill switch, journal, alerts, backtest job with a bar cache), scheduler every minute 9:15 to 15:15 on full trading days (half-days skipped), live on Alpaca accounts behind L-LIVE1 + password + credits.",
+      "checks": "npm test, clean check; test/levorb.test.js (engine) and test/levorb-server.test.js (whole days through a simulated broker: restart, partial fill, kill, FOMC, half-day, backtest); Chromium at 390 and 1280 px with stubbed day and backtest.",
+      "blockers": "none. The backtest needs Alpaca market data in production; the VIX file comes from cdn.cboe.com (half size when it can't be read).",
+      "next_action": "Codex reviews LEV-01 (src/trading/levorb.js reconcile and flatten paths first); then INVEST-01 rank 5."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
+      "task": "MB-11",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the momentum breakout Scanner: a Buy button on every buy signal (paper or a connected account; the server re-checks the signal and sizes it; real money behind the L-LIVE1 gate, the password and the day's credits), and a three-step path from scan to the paper run or Live. Hand-bought trades get their stops and exits from the daily run.",
+      "checks": "npm test, clean check; Chromium at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix); Codex reviews MB-09 to MB-11 under MB-06."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
+      "task": "MB-10 follow-up",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "at the owner's request, live momentum breakout needs only the Admin gate and a day of credits (no paid plan, account check, backtest or paper trades), and no member is asked to type or confirm their email address anywhere (src/core/auth.js confirmsIdentity, the security dialog in public/app.js, Settings). Password accounts still enter their password.",
+      "checks": "npm test, clean check; Chromium at 390 and 1280 px; gate on → live on and off for a member with no backtest.",
+      "blockers": "none.",
+      "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix)."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
+      "task": "MB-10",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "momentum breakout can trade the member's own brokerage account (src/trading/breakout.js runLive/runAccount, the Live tab). Turning it on needs the new legal gate \"Strategies trading real money\" (L-LIVE1, off), a paid plan, a connected account, a passing backtest of the exact settings in the last 30 days, 10 closed paper trades, credits, the \"I understand\" box, the password and the step-up check. Size is 10/25/50/100% of the paper risk per trade (25% default). Each day it opens new trades costs credits (liveStrategy, 5 by default, set in Admin → Money); without credits, a lapsed plan, the gate off or changed settings it opens nothing and writes why in the journal; exits always run. breakout_trades has an account column (paper rows unchanged), so the paper record and drift check stay paper-only.",
+      "checks": "npm test, clean check; Chromium at 390 and 1280 px (the real \"off\" state as the owner, then a stubbed \"on\" state): no errors, no sideways scroll; turning on with the gate off is refused with the reason.",
+      "blockers": "none. Turning the gate on is the owner's (Admin → Security → Legal gates).",
+      "next_action": "INVEST-01 rank 5 (value averaging and DCA into a whole mix), or Codex reviews MB-09/MB-10 under MB-06."
+    },
+    {
+      "at": "2026-12-13",
+      "assistant": "Claude",
+      "task": "MB-09",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "momentum breakout \"Today's ideas\" tab (public/pages/breakout.js): each breakout today as a plan (entry, stop, shares and dollars at risk from the risk settings, sized for the chosen account), a 0-100 quality score from strength, volume, trend, market and room, the reasons for and against; the stocks within 3% of their trigger; the stocks one check short. The backtest adds \"What to try next\" from what it measured (a filter that helped with enough trades, the settings walk-forward kept choosing, too few trades, drawdown over the limit). Engine in public/breakout-core.js (suggest, quality, planFor, tips); /api/breakout/scan returns the suggestions. Also fixed a ticker showing two logos when both its cell and the bold symbol qualified (public/app.js).",
+      "checks": "npm test, clean check; Chromium at 390 and 1280 px with a stubbed scan (the mock has no daily bars): no errors, no sideways scroll.",
+      "blockers": "none.",
+      "next_action": "MB-10: live trading for momentum breakout, paid with credits, behind a new Admin legal gate."
+    },
+    {
+      "at": "2026-12-13",
       "assistant": "Claude",
       "task": "INVEST-01",
       "state": "active",
-      "last_sha": "2734539",
-      "changed": "taken over from Codex. docs/research/invest-01.md maps the 13 items to what exists and ranks the gaps. Rank 1 built: return estimates for a fund mix (src/wealth/estimate.js, /api/estimate, shown on #/robo) behind the new legal gate \"Return estimates\" (L-INV1), off by default. Earlier in this run: the About card falls back to the company's own filings (ef23f7b).",
-      "checks": "npm test 983 pass, clean check, Chromium #/robo at 390 and 1280 px with the gate on (no errors, no sideways scroll). Security: session required, inputs validated, rate limit, escaped output.",
-      "blockers": "none. Chose INVEST-01 because it was the first unfinished task and Grok had not taken it in 15 hours.",
-      "next_action": "rank 2 in docs/research/invest-01.md: return estimates for the member's own holdings (the account's positions as the mix) on #/riskview, behind the same gate."
-    },
-    {
-      "at": "2026-12-11 17:58",
-      "assistant": "Claude",
-      "task": "POS-05",
-      "state": "done",
       "last_sha": "(this push)",
-      "changed": "P/E and earnings growth in Positions → Details and as an optional column (public/pages/posgroup.js, public/pages/posbox.js, GET /api/fundamentals/eps in src/market/fundamentals.js); phone cards placed by column name with the actions on one row (public/theme.css).",
-      "checks": "npm test, clean check, Chromium at 390 and 1280 px with the SEC stand-in, npm audit 0.",
-      "blockers": "none. The owner asked to skip the owner-only items for now.",
-      "next_action": "keep improving existing pages: run the speed and layout checks over the Trade and Orders pages and fix what they find."
-    },
-    {
-      "at": "2026-12-11 14:05",
-      "assistant": "Claude",
-      "task": "MB-07",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "public/breakout-core.js (earningsWithin, earningsNext, sectorOk; the earnings check, the sell-before-earnings exit, events passed through backtest, walk-forward, filter impact, scan and study), src/trading/breakout.js (loadEvents, marketData: SEC 8-K 2.02 dates and SIC industry, the Finnhub calendar when its key is set, otherwise an estimate marked as one), public/pages/breakout.js (industry words, next earnings and industry in the scanner, the rules in words), tests.",
-      "checks": "npm test, clean check, Chromium on the Settings, Overview and Scanner tabs at 1280 and 390 px (no sideways scroll, no errors), npm audit 0.",
-      "blockers": "none. Chose MB-07 over INVEST-01: INVEST-01 is research first and suggested for Grok, and its branch holds only the brief.",
-      "next_action": "take the next ready row for Claude; until then, MB-06 (Codex) reviews the breakout code, including this change."
-    },
-    {
-      "at": "2026-12-11 03:33 UTC",
-      "assistant": "Codex",
-      "task": "INVEST-01",
-      "state": "ready",
-      "last_sha": "2e555ca",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take INVEST-01 from ai/task-invest-01"
-    },
-    {
-      "at": "2026-12-10 23:55",
-      "assistant": "Claude",
-      "task": "PERF-03",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the menu only moves its highlight on a page change instead of being rebuilt (public/app.js); money(), money0() and the trade tape's time build their formatters once; a speed budget in test/e2e/run.mjs (10 heavy pages, 4 s to draw, no task over 250 ms); PERFORMANCE.md.",
-      "checks": "npm test, clean check, npm run e2e (all passed, budget included), npm audit 0; menu highlight and groups checked in Chromium on four pages.",
+      "changed": "rank 3 of docs/research/invest-01.md: the fund picker on #/lowcost (src/wealth/fundpicker.js, /api/fundpicker) behind the new legal gate \"Fund picker\" (L-INV2), off. Taken back from Codex's ready hand-back (its run made no change).",
+      "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with the gate on.",
       "blockers": "none.",
-      "next_action": "MB-07: add a free, cached earnings-calendar source so the breakout settings \"skip stocks with earnings within N days\" and the earnings exit can be turned on."
+      "next_action": "rank 5 of docs/research/invest-01.md: value averaging (buy more when behind a target path, less when ahead) and DCA into a whole model mix, as new modes in AI bots (src/ai/aibots.js), paper first. Rank 4 (VGSH in the two safest mixes) is done in the same run."
     },
     {
-      "at": "2026-12-10 20:12",
+      "at": "2026-12-13",
       "assistant": "Claude",
-      "task": "MB-01 to MB-05",
+      "task": "POS-06",
       "state": "done",
       "last_sha": "(this push)",
-      "changed": "Momentum breakout at #/breakout (Strategies hub tab). public/breakout-core.js is the pure engine: universe, breakout and volume rules, next-open fills with commission and slippage, ATR/percent/level stops, trailing and chandelier stops, scale-out, target, time stop, walk-forward over a small grid with a penalty for moving settings, each fakeout filter measured on its own, the risk module's vetoes, the criteria and paper-versus-backtest drift. src/trading/breakout.js: settings (criteria locked while the paper run is on), scan, the study on the CPU pool, the daily paper run after 3:50 pm New York (paper account only), the journal; the tables breakout_trades and breakout_journal. The page has Overview, Scanner, Backtest, Paper trading, Settings and Journal tabs; settings that need data the app lacks (fundamentals, earnings dates, intraday) show switched off. Paper positions group under \"Momentum breakout\" on Positions.",
-      "checks": "npm test, clean check; Chromium at 1280 and 390 px on every tab: no sideways scroll, no errors; without volume bars the scan and the backtest say so clearly; saving the settings with the paper run on locks the criteria.",
-      "blockers": "none. Live trading with small size stays off (behind the live-trading switch).",
-      "next_action": "PERF-03 rest: cut the #/intel (86 ms) and #/dashboard (54 ms) long tasks at 4x CPU, then add a CI browser budget."
-    },
-    {
-      "at": "2026-12-10 21:30",
-      "assistant": "Claude",
-      "task": "PERF-03",
-      "state": "paused (part done)",
-      "last_sha": "(this push)",
-      "changed": "",
-      "checks": "npm test, clean-check, test/no-freeze.test.js; Chromium #/ofi at 4x slowdown (the worker loads under the site's security policy, no errors).",
-      "blockers": "none. The owner asked for Momentum Breakout next, so MB-01 is claimed.",
-      "next_action": "PERF-03: profile #/intel (86 ms) and #/dashboard (54 ms) and split their work; add a CI browser budget."
-    },
-    {
-      "at": "2026-12-10 21:00",
-      "assistant": "Claude",
-      "task": "POS-04",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "",
-      "checks": "npm test, clean-check; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the settings survive a reload, and reset works).",
-      "security": "settings are cleaned by the same function on the page and the server (known columns only, the amount capped); writes are limited to 120 a minute.",
-      "measured_for_perf_at_x_cpu_slowdown": "",
+      "changed": "the owner's request: Positions settings → View → Group by asset type (stocks vs bonds, then individual vs ETFs and funds, then sector or fund category), on both Positions pages. src/market/assetclass.js, GET /api/posstrategy/classes, public/pages/posgroup.js (groupByAsset, mountAssets, the groupBy setting), theme.css.",
+      "checks": "npm test, clean check, npm audit 0, Chromium at 390 and 1280 px with ten mixed holdings.",
       "blockers": "none.",
-      "next_action": "PERF-03: break up the 216 ms task on #/ofi and the 86 ms task on #/intel, and add request time limits so a page never hangs."
-    },
-    {
-      "at": "2026-12-10 20:05",
-      "assistant": "Claude",
-      "task": "POS-03",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "",
-      "checks": "npm test, clean-check, test/posgroup.test.js; Chromium on the paper and Alpaca pages at 390 and 1280 px (no sideways scroll, no errors; the move, the collapse and switching back all work).",
-      "security": "",
-      "blockers": "none.",
-      "next_action": "PERF-03: measure first load and the longest task on every route, then split or break up what is over budget."
-    },
-    {
-      "at": "2026-12-10 19:20",
-      "assistant": "Claude",
-      "task": "HOME-02C",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "src/wealth/passive.js (pure passiveVsActive plus passiveReport); GET /api/wealth/passive; the \"Passive vs active\" tab on #/wealth. It compares the paper account with VOO, SPY, VTI or QQQ bought on the same first recorded day, after the fund's yearly fee and an estimated trading cost per trade (5 basis points by default, 0 to 100). Includes a curve, a cost breakdown, the note and Yiddish.",
-      "checks": "npm test, clean-check; Chromium at 390 and 1280 px (no sideways scroll, no errors, the fund and cost carried in the link).",
-      "blockers": "none.",
-      "next_action": "POS-03: group positions by strategy on #/positions (owner request)."
+      "next_action": "INVEST-01 rank 3 (the AI mutual-fund picker behind its own legal gate); Codex handed INVEST-01 back as ready, so it stays open for Claude."
     }
   ]
 }

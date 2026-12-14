@@ -1,6 +1,6 @@
 // Brightolio web server: JSON API + static single-page app.
 import { rankTasks } from './src/admin/setup-tasks.js';
-import { setMainAddressReaches } from './src/admin/main-address.js';
+import { setMainAddressReaches, setMainAddressHost } from './src/admin/main-address.js';
 import './src/core/fetch-timeout.js'; // a time limit on every outside call (PERFORMANCE.md)
 import * as SEO from './src/admin/seo.js';
 import { agentsRouter } from './src/ai/agents.js';
@@ -9,6 +9,7 @@ import { portfolioRiskRouter } from './src/wealth/portfoliorisk.js';
 import { adminUsersRouter } from './src/admin/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/wealth/retirement.js';
 import { hostingRouter, isActiveHost, startKeepWarm, startHostingSync, thisHost } from './src/admin/hosting.js';
+import { replica, replicaGate, replicaInfo } from './src/admin/replica.js';
 import { plainResearchRouter } from './src/market/plainresearch.js';
 import express from 'express';
 import compression from 'compression';
@@ -189,15 +190,23 @@ app.use((req, res, next) => {
 // Is this request's edge secret the right one? A forwarder asks before it passes the main address here
 // (a forwarder in front of this server, such as the Cloudflare edge); the answer is only yes or no.
 const BOOT_ID = crypto.randomBytes(8).toString('hex');
-app.get('/internal/edge-check', (req, res) => res.json({ trusted: req.viaEdge === true, host: req.viaEdge ? req.headers.host : null, boot: BOOT_ID }));
+app.get('/internal/edge-check', (req, res) => res.json({ trusted: req.viaEdge === true, host: req.viaEdge ? req.headers.host : null, boot: BOOT_ID, hostId: thisHost() }));
 // The one-address redirect below is on only while PUBLIC_URL really reaches this app (its edge-check
 // answers with this process's id): if the main address pointed anywhere else, redirecting there could
 // send visitors round in a loop. Checked at start and every 5 minutes.
 let mainReachesUs = false;
 const publishReaches = () => setMainAddressReaches(mainReachesUs);
 const checkMain = async () => {
-  try { const u = new URL(process.env.PUBLIC_URL); if (u.protocol !== 'https:') return (mainReachesUs = false); const r = await fetch(u.origin + '/internal/edge-check', { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Brightolio-self-check' } }); mainReachesUs = r.ok && (await r.json()).boot === BOOT_ID; }
-  catch { mainReachesUs = false; }
+  // Also notes which server answered (hostId): another server answering means the site moved away
+  // from this one (a failover), and then this server runs no jobs (hosting.js isActiveHost). When no
+  // answer can be read, the last known answer stands.
+  try {
+    const u = new URL(process.env.PUBLIC_URL); if (u.protocol !== 'https:') return (mainReachesUs = false);
+    const r = await fetch(u.origin + '/internal/edge-check', { signal: AbortSignal.timeout(20000), headers: { 'user-agent': 'Brightolio-self-check' } });
+    const j = r.ok ? await r.json().catch(() => ({})) : {};
+    mainReachesUs = r.ok && j.boot === BOOT_ID;
+    if (r.ok) setMainAddressHost(j.hostId || null);
+  } catch { mainReachesUs = false; }
   publishReaches();
   return mainReachesUs;
 };
@@ -223,6 +232,9 @@ app.use((req, res, next) => {
   res.redirect(301, process.env.PUBLIC_URL.replace(/\/+$/, '') + req.originalUrl);
 });
 app.disable('x-powered-by');
+// The backup server (REPLICA=1) answers health checks and the workflows only; every visitor is pointed
+// at the site (src/admin/replica.js).
+app.use(replicaGate);
 // Server-Sent Events must not be buffered by compression.
 app.use(compression({ filter: (req, res) => !String(req.headers.accept).includes('text/event-stream') && compression.filter(req, res) }));
 
@@ -271,7 +283,7 @@ const hostId = () => process.env.HOST_ID || (process.env.NODE_ENV === 'productio
 app.get('/healthz', (req, res) => {
   const d = dbHealth();
   // host: which server answered (its HOST_ID, not a secret), so outside checks can see the site is served by Oracle.
-  res.json({ ok: true, host: hostId(), time: new Date().toISOString(), database: { kind: dbKind(), ok: d.ok, lastOkAt: d.okAt, lastErrorAt: d.errAt } });
+  res.json({ ok: true, host: hostId(), time: new Date().toISOString(), database: { kind: dbKind(), ok: d.ok, lastOkAt: d.okAt, lastErrorAt: d.errAt }, ...(replica() ? { replica: replicaInfo() || { copiedAt: null } } : {}) });
 });
 // /healthz says the server process answers; it runs no query (a check that reads spends database
 // reads, and a restart would not fix a database outage). The database part is what the app's own
@@ -933,6 +945,7 @@ api.use('/combined', combinedRouter);
 api.use('/equalize', equalizeRouter);
 // Momentum Breakout (MB-01 to MB-05): paper only.
 api.use('/breakout', (req, res, next) => import('./src/trading/breakout.js').then(m => m.breakoutRouter(req, res, next), next));
+api.use('/levorb', (req, res, next) => import('./src/trading/levorb.js').then(m => m.levorbRouter(req, res, next), next));
 // Positions grouped by strategy (POS-03).
 api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
@@ -946,6 +959,7 @@ api.use('/stock', stockRouter);
 api.use('/rates', ratesRouter);
 api.use('/diversify', diversifyRouter);
 // What a fund mix could return: an estimate behind the "Return estimates" legal gate (INVEST-01).
+api.use('/fundpicker', (req, res, next) => import('./src/wealth/fundpicker.js').then(m => m.fundPickerRouter(req, res, next), next));
 api.use('/estimate', (req, res, next) => import('./src/wealth/estimate.js').then(m => m.estimateRouter(req, res, next), next));
 api.use('/newspicks', newspicksRouter);
 api.use('/intraday', intradayRouter);
@@ -1894,10 +1908,12 @@ if (isMain) {
   let timer = null, stopKyc = null, stopStockCardWarmup = null;
   if (isLeader()) {
   startHostingSync();
-  checkMain().then(ok => console.log('One address (' + (process.env.PUBLIC_URL || '-') + '):', ok ? 'reaches this server, other addresses redirect there' : 'does not reach this server yet, no redirect')); setInterval(checkMain, 5 * 60e3).unref();
+  // Checked before the jobs start, so a server coming back after a failover sees at once that the site
+  // moved to the other server and runs nothing (at most 20 seconds).
+  await checkMain().then(ok => console.log('One address (' + (process.env.PUBLIC_URL || '-') + '):', ok ? 'reaches this server, other addresses redirect there' : 'does not reach this server yet, no redirect')); setInterval(checkMain, 5 * 60e3).unref();
   timer = startScheduler(isActiveHost);
   stopStockCardWarmup = startStockCardWarmup(isActiveHost);
-  (await import('./src/admin/backup.js')).startBackups();
+  if (!replica()) (await import('./src/admin/backup.js')).startBackups(); // the backup server's copy is replaced every 30 minutes
   startKeepWarm();
   stopKyc = startKycEvents();
   // Each deploy brings the private README's generated overview up to date (a few seconds after start).

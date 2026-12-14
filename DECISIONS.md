@@ -664,3 +664,10 @@ Risk accepted: an order placed while the database is being copied could miss the
 - It holds still while pointed at, focused or just tapped, and redraws only when its rows change, so a row never moves under a click.
 - Placed at the end of the Trade pages so no disclosure moves down (the page gate's 100 px rule); pinning it beside the ticket is a later option.
 
+## SEC-09 · the backup Oracle server (2026-12-14, Claude, owner request)
+- A warm standby, not two servers serving at once: SQLite has one writer, and two live copies would split orders and accounts. The backup holds a copy and is promoted only by a person (switch or failover); no automatic failover, because a network blip would otherwise move the site and lose up to 30 minutes of data.
+- The copy goes every 30 minutes through GitHub Actions (both SSH keys are already there; nothing new on the servers), encrypted on the main server with the shared ENCRYPTION_KEY, so GitHub only carries encrypted bytes.
+- Roles live on the servers (REPLICA=1), not in GitHub variables: after a switch nothing has to be renamed, and a copy can only go into a server marked as the copy (snapshot-in refuses otherwise).
+- The copy turns every visitor away (503 with a link) instead of serving stale pages: an order placed on a copy that is about to be overwritten would be lost or sent twice.
+- Only the server the main address reaches runs jobs once a failover has happened: a server that sees the main address answered by the other server stops its jobs, so an old main server coming back never runs a bot twice.
+- The DNS record moves by hand (an issue says which), or by itself once a Cloudflare token is added: no DNS key exists today.

@@ -71,6 +71,7 @@ async function lowcost(view, q) {
   <div class="card"><p class="row" style="align-items:center;gap:8px"><button type="button" class="small" id="fcGo" disabled>Compare selected</button><span class="mu small-print">Tick 2 to 4 funds.</span></p><div id="fcOut"></div><div class="tablewrap"><table><tr><th><span class="sr-only">Compare</span></th><th>Fund</th><th>Holds</th><th>Type</th><th class="num">Yearly cost</th><th class="num">Per $10,000</th><th class="num">Minimum</th><th class="num" title="On $100,000 growing 7% a year for 30 years">Cost over 30 years</th><th></th></tr>
   ${list.map(f => `<tr><td><input type="checkbox" class="fcPick" value="${f.symbol}" aria-label="Compare ${f.symbol}"></td><td><a href="#/analyze?symbol=${f.symbol}"><b data-no-tr>${f.symbol}</b></a><br><small class="mu" data-no-tr>${H.esc(f.name)}</small></td><td>${H.esc(f.holds)}</td><td>${H.esc(f.kind)}<br><small class="mu">${H.esc(f.managed)}</small></td><td class="num">${f.cost}%</td><td class="num">$${n(f.per10k)}</td><td class="num">${f.min ? H.money(f.min) : 'None'}</td><td class="num">${H.money(f.cost30y)}</td><td>${f.kind === 'ETF' ? `<a href="#/trade?symbol=${f.symbol}"><button type="button" class="small ghost">Trade</button></a>` : `<a href="#/invest?tab=funds"><button type="button" class="small ghost">Practice</button></a>${f.closestEtf ? `<br><small class="mu">Here: <a href="#/trade?symbol=${f.closestEtf}" data-no-tr>${f.closestEtf}</a></small>` : ''}`}</td></tr>`).join('')}</table></div>
   <p class="mu small-print">Costs and minimums as published by each fund company in 2025; check the fund's own page before investing. Mutual funds are bought through the fund company or a brokerage that offers them (Alpaca does not); each has an ETF twin that trades like a stock. Dividends can be reinvested automatically in both.</p></div>${NOTE}`;
+  fundPicker(view);
   const picks = () => H.$$('.fcPick:checked', view).map(c => c.value), go = H.$('#fcGo', view);
   H.$$('.fcPick', view).forEach(c => (c.onchange = () => { const p = picks(); go.disabled = p.length < 2 || p.length > 4; }));
   go.onclick = () => {
@@ -80,6 +81,35 @@ async function lowcost(view, q) {
       ${row('Cost over 30 years on $100,000', f => H.money(f.cost30y))}${row('Minimum', f => (f.min ? H.money(f.min) : 'None'))}
       ${row('Trade it here', f => (f.kind === 'ETF' ? `<a href="#/trade?symbol=${f.symbol}">Yes, trade ${f.symbol}</a>` : f.closestEtf ? `No (mutual fund). Closest ETF: <a href="#/trade?symbol=${f.closestEtf}" data-no-tr>${f.closestEtf}</a> <span class="mu small-print">(${H.esc(f.closestHow)})</span>` : 'No (mutual fund)'))}</tbody></table></div>
       <p class="mu small-print">Cost over 30 years: what the yearly fee takes from $100,000 growing 7% a year (an example, not a forecast).</p>`;
+  };
+}
+
+// The fund picker (INVEST-01, src/wealth/fundpicker.js): only with the owner's "Fund picker" switch on.
+async function fundPicker(view) {
+  const info = await H.api('/fundpicker').catch(() => null);
+  if (!info?.on || !view.isConnected || H.$('#fpCard', view)) return;
+  const accts = await H.accounts().catch(() => []);
+  const el = document.createElement('div'); el.className = 'card'; el.id = 'fpCard';
+  el.innerHTML = `<h2>Find funds for a goal</h2><p class="mu">Say what the money is for. Fixed rules pick up to three funds from this list and say why. Nothing is bought.</p>
+    <form id="fpF" class="row" style="gap:10px;align-items:end;flex-wrap:wrap">
+      <label>The money is for<select name="goal">${info.goals.map(g => `<option value="${g.id}">${H.esc(g.name)}</option>`).join('')}</select></label>
+      <label>Amount<input name="amount" type="number" min="0" step="100" value="1000" inputmode="decimal"></label>
+      <label>I want<select name="prefer"><option value="any">ETFs or mutual funds</option><option value="etf">ETFs (can buy here)</option><option value="mutual">Mutual funds</option></select></label>
+      <label>Skip what I hold in<select name="account"><option value="">(don't check)</option>${H.accountOptions(accts, H.state.account || 'paper')}</select></label>
+      <button>Pick funds</button></form><div id="fpOut" aria-live="polite"></div>`;
+  const anchor = H.$('.card', view); anchor ? anchor.before(el) : view.append(el);
+  const f = H.$('#fpF', el), out = H.$('#fpOut', el);
+  f.onsubmit = async e => {
+    e.preventDefault(); out.innerHTML = '<p class="mu">Picking…</p>';
+    try {
+      const v = H.form(f), d = await H.api('/fundpicker', { body: { goal: v.goal, amount: +v.amount || 0, prefer: v.prefer, account: v.account } });
+      const card = (p, i) => `<li class="fp-pick"><div class="row" style="gap:8px;align-items:baseline;flex-wrap:wrap"><span class="pill">${i + 1}</span><a href="#/analyze?symbol=${encodeURIComponent(p.symbol)}"><b data-no-tr>${H.esc(p.symbol)}</b></a><span class="mu" data-no-tr>${H.esc(p.name)}</span><span style="flex:1"></span>${p.kind === 'ETF' ? `<a class="btn-link" href="#/trade?symbol=${encodeURIComponent(p.symbol)}">Trade ${H.esc(p.symbol)}</a>` : ''}</div>
+        <p class="small-print" style="margin:4px 0 2px">Holds ${H.esc(p.holds.charAt(0).toLowerCase() + p.holds.slice(1))}.</p><ul class="fp-why small-print">${p.why.map(w => `<li>${H.esc(w.charAt(0).toUpperCase() + w.slice(1))}</li>`).join('')}</ul></li>`;
+      out.innerHTML = `<h3>${H.esc(d.goalName)}</h3><p class="mu small-print">${H.esc(d.about)}</p>
+        ${d.picks.length ? `<ol class="fp-list">${d.picks.map(card).join('')}</ol>` : '<p>No fund in this list fits all of that. Try a larger amount, or either kind of fund.</p>'}
+        ${d.others.length ? `<details><summary>Why the others ranked lower (${d.others.length})</summary><ul class="mu small-print">${d.others.map(o => `<li><b data-no-tr>${H.esc(o.symbol)}</b>: ${o.against.map(H.esc).join('; ')}</li>`).join('')}</ul></details>` : ''}
+        <p class="mu small-print"><b>How these are picked:</b> ${H.esc(d.rules)} ${H.esc(d.limits)}</p>`;
+    } catch (err) { out.innerHTML = `<p class="err">${H.esc(err.message)}</p>`; }
   };
 }
 

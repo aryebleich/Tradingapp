@@ -1,0 +1,69 @@
+name: Oracle backup server
+# The backup server: a second Oracle Always Free VM with a copy of the site (deploy/vm/standby.sh,
+# deploy/vm/migrate.sh, src/admin/replica.js; MIGRATION_ORACLE.md "The backup server").
+#   sync      every 30 minutes: an encrypted, checked copy of the main server's database to the backup
+#   status    both servers: role, health, the last copy, where app.brightolio.com points
+#   switch    planned (type SWITCH): main stops, a final copy, the backup becomes main. No data lost
+#   failover  the main server is down (type FAILOVER): the backup becomes main from its last copy
+# After switch or failover, app.brightolio.com must point at the new main server (an issue says which
+# record; automatic with Cloudflare DNS). Which server is main is read from the servers, so the
+# variables stay as they are.
+# Needs the variables ORACLE_HOST and ORACLE_STANDBY_HOST and the secret ORACLE_SSH_KEY (and
+# ORACLE_STANDBY_SSH_KEY when the backup has its own key). Until ORACLE_STANDBY_HOST is set, the
+# scheduled run does nothing.
+on:
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'status, sync, switch (planned) or failover (the main server is down)'
+        default: status
+        type: choice
+        options: [status, sync, switch, failover]
+      confirm:
+        description: 'Type SWITCH or FAILOVER to confirm those two actions'
+        required: false
+        default: ''
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: oracle-standby
+  cancel-in-progress: false
+jobs:
+  standby:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      A: ${{ vars.ORACLE_HOST }}
+      B: ${{ vars.ORACLE_STANDBY_HOST }}
+      ACTION: ${{ inputs.action || 'sync' }}
+    steps:
+      - name: Is there a backup server?
+        id: has
+        run: |
+          if [ -n "$B" ] && [ -n "$A" ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if [ "${{ github.event_name }}" = schedule ]; then echo "No backup server yet (the variable ORACLE_STANDBY_HOST is not set): nothing to copy."; exit 0; fi
+          echo "::error::Set the variables ORACLE_HOST and ORACLE_STANDBY_HOST (MIGRATION_ORACLE.md, The backup server)."; exit 1
+      - uses: actions/checkout@v5
+        if: steps.has.outputs.yes
+      - name: Keys
+        if: steps.has.outputs.yes
+        env:
+          KEY_A: ${{ secrets.ORACLE_SSH_KEY }}
+          KEY_B: ${{ secrets.ORACLE_STANDBY_SSH_KEY || secrets.ORACLE_SSH_KEY }}
+        run: |
+          [ -n "$KEY_A" ] || { echo "::error::Add the ORACLE_SSH_KEY secret."; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$KEY_A" | tr -d '\r' > ~/.ssh/oracle-a; printf '%s\n' "$KEY_B" | tr -d '\r' > ~/.ssh/oracle-b
+          chmod 600 ~/.ssh/oracle-a ~/.ssh/oracle-b
+      - name: Backup server ${{ inputs.action || 'sync' }}
+        if: steps.has.outputs.yes
+        env:
+          CONFIRM: ${{ inputs.confirm }}
+          GH_TOKEN: ${{ github.token }}
+        run: bash deploy/vm/standby.sh "$ACTION"
+      - name: Clean up the keys
+        if: always()
+        run: rm -f ~/.ssh/oracle-a ~/.ssh/oracle-b

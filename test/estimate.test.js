@@ -14,9 +14,11 @@ test('estimate: funds map to asset classes; unknown symbols count as stocks and 
   assert.deepEqual(Object.keys(weights).sort(), ['bonds', 'cash', 'shortBonds', 'stocks']);
   assert.equal(Math.round(weights.stocks * 100), 60);
   assert.deepEqual(E.classMix({ ABCD: 50, VTI: 50 }).guessed, ['ABCD']);
-  assert.throws(() => E.classMix({}), /1 to 30/);
+  assert.throws(() => E.classMix({}), /1 to 200/);
   assert.throws(() => E.classMix({ '<b>': 10 }), /not a fund symbol/);
-  assert.throws(() => E.classMix({ VTI: 150 }), /between 0 and 100/);
+  assert.throws(() => E.classMix({ VTI: -5 }), /between 0 and/);
+  assert.equal(Math.round(E.classMix({ VTI: 6000, SGOV: 4000 }).weights.stocks * 100), 60, 'dollar values work too');
+  assert.match(E.estimate({ mix: { AAPL: 100 }, paths: 100 }).note, /swings far more/);
   assert.throws(() => E.classMix({ VTI: 0 }), /add up to 0/);
 });
 

@@ -143,3 +143,33 @@ test('MB-07: earnings within N days are skipped, a position is sold before a rep
   assert.equal(B.sectorOk('Services-Prepackaged Software', exc), false); assert.equal(B.sectorOk(null, exc), true);
   assert.equal(B.sectorOk('anything', B.cleanSettings({})), true);
 });
+
+test('MB-09: suggestions: plans sized by the risk settings, the cleanest first, near-breakouts and one-check misses', () => {
+  const rows = B.scan({ A: series({ n: 0 }), Z: series({ n: 0, vol: 1.6e6 }), Q: up(80) }, null, base);
+  const g = B.suggest(rows, base, { equity: 100000, cash: 100000 });
+  assert.deepEqual(g.setups.map(x => x.symbol), ['A']);
+  const a = g.setups[0];
+  assert.ok(a.score >= 0 && a.score <= 100);
+  assert.ok(a.plan.stop < a.plan.entry && a.plan.shares > 0);
+  assert.ok(a.plan.riskPctOfEquity <= B.cleanSettings(base).riskPct + 0.01, 'never more than the risk per trade');
+  assert.ok(a.plan.cost <= 100000);
+  assert.ok(g.almost.some(x => x.symbol === 'Z' && x.failed === 'volume'), 'Z broke out on too little volume');
+  assert.match(g.note, /not by how likely/);
+  // Unsized without an account; a chase is flagged.
+  assert.equal(B.suggest(rows, base).setups[0].plan.shares, 0);
+  const far = B.suggest([{ ...rows[0], strength: 9 }], base, { equity: 1e5, cash: 1e5 }).setups[0];
+  assert.ok(far.care.some(t => /chasing/.test(t))); assert.ok(far.score < a.score);
+  // Near a breakout: under the trigger by 3% or less.
+  const near = { symbol: 'N', day: rows[0].day, ok: false, level: 100, trigger: 100.5, close: 99, relVol: 1.2, reasons: { price: true, liquidity: true, breakout: false } };
+  assert.equal(B.suggest([near], base).watch[0].awayPct, 1.52);
+  assert.equal(B.suggest([{ ...near, close: 90 }], base).watch.length, 0);
+});
+
+test('MB-09: tips come only from what the study measured', () => {
+  const r = { settings: B.cleanSettings({ ...base, lookback: 20, relVol: 2, minTrades: 50 }), walkForward: { stats: { trades: 10, maxDrawdownPct: -5 }, windows: [{ lookback: 50, relVol: 2 }, { lookback: 50, relVol: 2 }, { lookback: 50, relVol: 3 }] },
+    filters: { rows: [{ filter: 'fGap', label: 'Skip big gaps', enabled: false, on: { trades: 40, expectancyR: 0.3 }, off: { trades: 50, expectancyR: 0.1 } }, { filter: 'fClose', label: 'Close above', enabled: false, on: { trades: 5, expectancyR: 2 }, off: { trades: 50, expectancyR: 0.1 } }] } };
+  const t = B.tips(r).map(x => x.text).join('\n');
+  assert.match(t, /Skip big gaps/); assert.doesNotMatch(t, /Close above/, 'too few trades to say');
+  assert.match(t, /50-day lookback in 3 of 3/); assert.doesNotMatch(t, /× volume in/, '2 of 3 is not enough... relVol 2 is already used');
+  assert.match(t, /Only 10 out-of-sample trades/);
+});

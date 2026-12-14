@@ -8,4 +8,6 @@ export const CPU_MODULES = new Map([
   ['baskets-math', new URL('../trading/baskets-math.js', import.meta.url).href],
   // Momentum Breakout (MB-01 to MB-05): the backtests, walk-forward and filter study.
   ['breakout', new URL('../../public/breakout-core.js', import.meta.url).href],
+  // Leveraged ETF Opening Momentum Breakout (LEV-01): the backtest on 1-minute bars.
+  ['levorb', new URL('../../public/levorb-core.js', import.meta.url).href],
 ]);

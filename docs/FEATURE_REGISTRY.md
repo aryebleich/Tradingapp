@@ -12,16 +12,16 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 305 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 309 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 13 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
-| 4. Automated trading ecosystem | 16 | 3 | 0 |
+| 4. Automated trading ecosystem | 18 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 16 | 2 | 0 |
+| 6. Complete portfolio management | 16 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 11 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 305 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 13 | 8 | 1 |
-| **All** | **161** | **102** | **42** |
+| **All** | **163** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -89,7 +89,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
 | T-20 | Positions toolbar: Add cash evenly and Trim all positions | done | public/pages/posactions.js, public/pages/trading.js (toolbar next to Equalize positions), src/trading/equalize.js planSpread, POST /api/equalize/spread/preview and /run (POS-02: a percentage or a dollar amount, cash only and never margin, trades under $1.00 skipped and listed, holdings to include, whole shares, leveraged ETFs flagged with their risk note, password to place) | — | Terminal | Free | — | 4/2 |
-| T-21 | Positions grouped by strategy | done | public/pages/posgroup.js, src/trading/posstrategy.js, public/pages/trading.js and simple.js (a gear on both Positions pages), GET /api/posstrategy, POST /api/posstrategy/view and /move (POS-03: one section per strategy with its paper or live status, value, day change and P&L, adding up to the combined total; Unassigned; moved from Details and audited; the choice kept for each member; sections collapse on phones). POS-04: the gear holds every Positions setting in both views: combined or grouped, how sections start, the columns shown, row spacing, the detail lines, hiding positions under a dollar amount (still in the totals), and a reset. They are kept for each member (POST /api/posstrategy/prefs).; POS-05: the P/E ratio and earnings growth in Details and as an optional column (src/market/fundamentals.js GET /fundamentals/eps), and phone cards placed by column name with the actions on one row | — | Terminal | Free | — | 4/2 |
+| T-21 | Positions grouped by strategy | done | public/pages/posgroup.js, src/trading/posstrategy.js, public/pages/trading.js and simple.js (a gear on both Positions pages), GET /api/posstrategy, POST /api/posstrategy/view and /move (POS-03: one section per strategy with its paper or live status, value, day change and P&L, adding up to the combined total; Unassigned; moved from Details and audited; the choice kept for each member; sections collapse on phones). POS-04: the gear holds every Positions setting in both views: combined or grouped, how sections start, the columns shown, row spacing, the detail lines, hiding positions under a dollar amount (still in the totals), and a reset. They are kept for each member (POST /api/posstrategy/prefs).; POS-05: the P/E ratio and earnings growth in Details and as an optional column (src/market/fundamentals.js GET /fundamentals/eps), and phone cards placed by column name with the actions on one row; POS-06: a third view, Group by asset type (stocks vs bonds, then single companies vs ETFs and funds, then sector or a fund's category; a level with one group folds into its parent; a stocks/bonds mix bar; src/market/assetclass.js, GET /api/posstrategy/classes, test/posasset.test.js) | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -146,11 +146,14 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AT-01 | No-code trading bot builder | done | src/ai/aibots.js, src/trading/playbooks.js, #/aibots, #/playbooks | — | AutoTrade | Free | — | 5/3 |
+| AT-01 | No-code trading bot builder (DCA, value averaging and DCA into a model mix, grid, scalping, plain-English rules) | done | src/ai/aibots.js, public/model-mixes.js, src/trading/playbooks.js, #/aibots, #/playbooks | — | AutoTrade | Free | — | 5/3 |
 | AT-02 | Algorithmic trading | done | src/trading/engine.js, src/core/scheduler.js, #/bots | — | AutoTrade | Pro | — | 5/3 |
 | AT-03 | Automated entry and exit rules | done | src/trading/engine.js rule language | — | AutoTrade | Free | — | 5/2 |
 | AT-04 | Strategy backtesting | done | src/trading/engine.js, src/rotation/engine.js, #/backtest | — | AutoTrade | Free | — | 5/2 |
-| MB-01 | Momentum breakout trading (scanner, backtester, walk-forward, fakeout filters, risk module, paper run, journal) | done | public/breakout-core.js (pure engine: universe, breakout rules, next-open fills with costs, stops, trailing, scale-out, time stop, walk-forward, filter impact, criteria, drift), src/trading/breakout.js (settings, scan, study on the CPU pool, daily paper run after 3:50 pm New York), public/pages/breakout.js (#/breakout in the Strategies hub), test/breakout.test.js, test/breakout-paper.test.js | Paper only; live trading with small size waits for the live-trading Admin switch and paper matching the backtest; earnings dates (SEC 8-K item 2.02 for past reports, the Finnhub calendar for upcoming ones when its key is set, otherwise an estimate marked as such) power the earnings skip and the sell-before-earnings exit, and the SEC industry the industry filter (MB-07); settings that need share counts, intraday data or the VIX still show switched off | AutoTrade | Free | — | 4/4 |
+| MB-01 | Momentum breakout trading (scanner, backtester, walk-forward, fakeout filters, risk module, paper run, journal) | done | public/breakout-core.js (pure engine: universe, breakout rules, next-open fills with costs, stops, trailing, scale-out, time stop, walk-forward, filter impact, criteria, drift), src/trading/breakout.js (settings, scan, study on the CPU pool, daily paper run after 3:50 pm New York), public/pages/breakout.js (#/breakout in the Strategies hub), test/breakout.test.js, test/breakout-paper.test.js | Paper only; live trading with small size waits for the live-trading Admin switch and paper matching the backtest; earnings dates (SEC 8-K item 2.02 for past reports, the Finnhub calendar for upcoming ones when its key is set, otherwise an estimate marked as such) power the earnings skip and the sell-before-earnings exit, and the SEC industry the industry filter (MB-07); settings that need share counts, intraday data or the VIX still show switched off; "Today's ideas" turns the scan into sized trade plans with a quality score, near-breakouts and one-check misses, and the backtest suggests what to try next (MB-09) | AutoTrade | Free | — | 4/4 |
+| MB-10 | Momentum breakout with real money, paid with credits | partial | src/trading/breakout.js (liveChecks, liveGuard, runLive, runAccount; GET /api/breakout/live, POST /live/on with the password and step-up, POST /live/off; breakout_trades.account), the Live tab in public/pages/breakout.js, the credit cost liveStrategy in src/billing/credits.js, test/breakout-live.test.js | Other strategies (pairs already has its own live switch; bots next); a live-versus-backtest drift alert that pauses new trades by itself. Since 2026-12-13 only the Admin gate and a day of credits are required (no plan, backtest or paper trades) | AutoTrade | Pro | legal | 4/3 |
+| MB-11 | Momentum breakout scanner: Buy a signal, and the path to live | done | src/trading/breakout.js (buySignal: the scan runs again on the server, the same sizing, risk vetoes and trade record as the run; POST /api/breakout/buy; the daily run manages hand-bought trades' exits on paper and real accounts), the Scanner tab in public/pages/breakout.js, test/breakout-live.test.js | A limit order at the level instead of a market order; buying several signals at once | AutoTrade | Free | legal | 4/2 |
+| LEV-01 | Leveraged ETF opening momentum breakout (intraday, long only, 3x index funds) | done | public/levorb-core.js (pure engine: 9:15 event/VIX filters and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, opening-range entry on 5-minute closes with marketable limits, OR stop, 1% risk sizing, breakeven/scale-out/EMA-VWAP trail, 15:00 flatten and 15:05 check, daily-loss/loss-streak/drawdown breakers, backtest with slippage and commissions), src/trading/levorb.js (data from Alpaca 15-minute and 1-minute bars and the Cboe VIX file, per-minute runner from the scheduler with the day's state in levorb_days, broker reconcile of partial fills and outside sells, protective stop at the broker, kill switch, live behind the password, the Admin gate and credits, 15% drawdown back to paper, journal, backtest job with a bar cache; LEV-02: the Scanner tab with each candidate's live entry checks, a sized plan and a Buy button re-checked on the server (POST /api/levorb/buy) and then managed by the runner, live size 10-100% of the paper risk with a dollar cap per position, GET /api/levorb/live with paper and live records side by side; LEV-03: a daily-allocation mode (Settings → How much goes in, off by default) that picks one fund every trading day, falling back to the strongest move, and puts allocPct% of yesterday's ending equity into it after the opening range, with the same stop, management and 15:00 flatten; compounded statistics (chained daily returns, simple sum, effect of compounding, geometric day, best and worst day, months) in the backtest and the journal, from levorb_journal.start_equity; real money scales the allocation by the live size), #/levorb, test/levorb.test.js, test/levorb-server.test.js | CPI dates built in; an hourly reconcile of positions closed by the broker outside market hours | AutoTrade | Free | legal | 4/3 |
 | AT-05 | Historical market simulation | partial | the backtests (daily and intraday bars) | A tick or minute replay with fills, queue and slippage (with T-17) | AutoTrade | Ultimate | — | 3/4 |
 | AT-06 | Forward testing | done | paper deployment, walk-forward (src/trading/engine.js), #/strategies | — | AutoTrade | Free | — | 4/2 |
 | AT-07 | Automated stop-loss management | done | src/trading/engine.js stopLoss, src/trading/risk.js | — | AutoTrade | Free | — | 5/2 |
@@ -208,7 +211,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-15 | Investment scenario simulations | done | src/wealth/insights.js what-if, src/wealth/passive.js passive vs active (#/wealth?tab=passive), src/market/sp500.js, #/sp500 | — | Portfolio | Free | — | 3/2 |
 | P-16 | Tax reporting exports | done | src/wealth/books.js, src/wealth/statement.js, #/books | — | Portfolio | Elite | — | 4/2 |
 | P-17 | Portfolio fundamentals vs the market | done | src/market/portfolio-fundamentals.js, /api/portfolio/fundamentals, #/riskview (Your holdings as businesses): weighted P/E through earnings yield, earnings and revenue growth, net margin, losses, sector mix, beside the 125 largest US companies | Dividend yield; exact S&P 500 weights need a license (OWN-06) | Portfolio | Free | — | 4/2 |
-| P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate on #/robo, test/estimate.test.js | The member's own holdings as the mix; current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
+| P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate card (public/pages/estimate-ui.js) on #/robo for a model mix and on #/riskview for the account's own holdings, test/estimate.test.js | Current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
+| P-19 | Fund picker for a goal | partial | src/wealth/fundpicker.js (rules over the fund table: fit to the goal, minimum, yearly cost, index first, overlap with holdings; the reasons for each pick and why the others ranked lower), POST /api/fundpicker, the picker card on #/lowcost, test/fundpicker.test.js | An AI paragraph that explains the picks in plain words (with AI-04 sources); more funds (short-term bond funds) | Portfolio | Free | legal | 3/2 |
 
 ## 7. Financial news and intelligence center
 
@@ -453,7 +457,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-06 | DDoS protection | partial | rate limits, load shedding (src/core/reliability.js), the optional Cloudflare edge (edge/) | The edge switched on for the main address | Security | Free | — | 4/2 |
 | SEC-07 | Automated backups | done | src/admin/backup.js | — | Security | Free | — | 5/1 |
 | SEC-08 | Disaster recovery | partial | restore workflow (MIGRATION_ORACLE.md) | A tested restore drill on a schedule | Security | Free | — | 4/2 |
-| SEC-09 | High-availability infrastructure | partial | one Oracle VM, cluster per CPU (src/core/bus.js) | A second server and failover | Security | Free | — | 3/4 |
+| SEC-09 | High-availability infrastructure | partial | one Oracle VM, cluster per CPU (src/core/bus.js); the backup server: a second Always Free VM with a copy every 30 minutes, visitors turned away and no jobs while it is a copy, switch and failover in one workflow, self-fencing by the main address (src/admin/replica.js, deploy/vm/standby.sh, deploy/vm/migrate.sh, .github/workflows/oracle-standby.yml) | The second VM itself (owner, MIGRATION_ORACLE.md), automatic DNS on failover (Cloudflare token), copies more often than every 30 minutes | Security | Free | — | 3/4 |
 | SEC-10 | Real-time system monitoring | done | src/admin/trust.js status, /healthz, the deep check | — | Security | Free | — | 4/1 |
 | SEC-11 | Market data validation | partial | stale checks and source labels (src/trading/desk.js, src/market/datasources.js) | Cross-checks between sources with an alert on a bad print | Security | Free | — | 4/2 |
 | SEC-12 | Duplicate order prevention | done | idempotency keys, the order queue claim (src/trading/orderqueue.js) | — | Security | Free | — | 5/1 |
@@ -548,6 +552,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/playbook | AT-01 |
 | #/backtest | AT-04 |
 | #/breakout | MB-01 |
+| #/levorb | LEV-01 |
 | #/bots | AT-02 |
 | #/aibots | AT-01 |
 | #/agents | A-18 |
@@ -694,6 +699,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | pairs.js | AT-02 |
 | playbooks.js | AT-01 |
 | breakout.js | MB-01 |
+| levorb.js | LEV-01 |
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |
@@ -716,6 +722,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | tradetools.js | J-05 |
 | posactions.js | T-20 |
 | posgroup.js | T-21 |
+| estimate-ui.js | P-18 |
 | tape.js | T-08 |
 | trading.js | T-08, T-09, T-18, T-20 |
 | trust-admin.js | SEC-10 |

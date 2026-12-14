@@ -540,7 +540,7 @@ const HUBS = {
   wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
   invest: ['Futures, bonds & more', [['invest', 'Futures, funds & savings'], ['alpaca-tools', 'Bonds, rates & crypto'], ['tokenized', 'Tokenized securities']]],
-  strategies: ['Strategies', [['strategies', 'Strategy library'], ['playbooks', 'Playbooks'], ['backtest', 'Backtest'], ['breakout', 'Momentum breakout']]],
+  strategies: ['Strategies', [['strategies', 'Strategy library'], ['playbooks', 'Playbooks'], ['backtest', 'Backtest'], ['breakout', 'Momentum breakout'], ['levorb', 'Leveraged ETF breakout']]],
   bots: ['Bots', [['bots', 'My bots'], ['aibots', 'AI bots'], ['agents', 'Forecasts & AI agents'], ['intraday', 'AI intraday']]],
   signals: ['Alerts & signals', [['signals', 'Alerts to trades'], ['aisignals', 'AI signals'], ['fleet', 'Signal fleet'], ['newspicks', 'AI morning picks']]],
   pairs: ['Pairs & stat arb', [['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['livepairs', 'Live ratio'], ['ofi', 'Order flow (OFI) lab']]],
@@ -581,7 +581,7 @@ function hubTabs(page) {
 // never links to itself). The strategy and Playbook pages also link their own backtest, bot and
 // Marketplace listing at the top (relatedHtml from the page files).
 const R = {
-  strategies: ['strategies', 'Strategy library'], playbooks: ['strategies/playbooks', 'Playbooks'], backtest: ['strategies/backtest', 'Backtest'], breakout: ['strategies/breakout', 'Momentum breakout'], bots: ['bots', 'My bots'],
+  strategies: ['strategies', 'Strategy library'], playbooks: ['strategies/playbooks', 'Playbooks'], backtest: ['strategies/backtest', 'Backtest'], breakout: ['strategies/breakout', 'Momentum breakout'], levorb: ['strategies/levorb', 'Leveraged ETF breakout'], bots: ['bots', 'My bots'],
   aibots: ['bots/aibots', 'AI bots'], agents: ['bots/agents', 'Forecasts & AI agents'], schedule: ['schedule', 'Scheduled trades'], signals: ['signals', 'Alerts to trades'],
   aisignals: ['signals/aisignals', 'AI signals'], fleet: ['signals/fleet', 'Signal fleet'], risk: ['riskview/risk', 'Risk controls'], riskview: ['riskview', 'Portfolio & risk'],
   margin: ['riskview/margin', 'Margin center'], short: ['short', 'Short selling'], mStrat: ['marketplace/sharedstrategies', 'Shared strategies'], mBots: ['marketplace/aimarket', 'AI strategy marketplace'],
@@ -597,7 +597,7 @@ const R = {
 const RELATED = (() => {
   const g = (keys, list) => Object.fromEntries(keys.map(k => [k, list]));
   return {
-    ...g(['strategies', 'playbooks', 'backtest', 'breakout'], ['strategies', 'playbooks', 'backtest', 'breakout', 'bots', 'mStrat', 'risk']),
+    ...g(['strategies', 'playbooks', 'backtest', 'breakout', 'levorb'], ['strategies', 'playbooks', 'backtest', 'breakout', 'levorb', 'bots', 'mStrat', 'risk']),
     ...g(['bots', 'aibots', 'agents'], ['bots', 'aibots', 'strategies', 'backtest', 'mBots', 'risk', 'schedule']),
     ...g(['signals', 'aisignals', 'fleet'], ['signals', 'aisignals', 'fleet', 'mChan', 'traders', 'risk']),
     ...g(['pairs', 'statarb'], ['backtest', 'bots', 'code', 'risk']),
@@ -1124,7 +1124,7 @@ function attachLogos(root) {
   const cands = root.querySelectorAll('a[href*="symbol="]:not([data-logo]), td > b:not([data-logo]), td > a:not([data-logo]), td[data-no-tr]:not([data-logo]), td > [data-no-tr]:not([data-logo]), [data-sym] > b:not([data-logo]), h2 > [data-no-tr]:not([data-logo]), .lb-sym:not([data-logo])');
   for (const el of cands) {
     el.dataset.logo = '1';
-    if (el.querySelector('img, svg, input, button') || el.closest('.chain, .optchain, .tlogo, svg, [data-nologo]')) continue;
+    if (el.querySelector('img, svg, input, button') || el.closest('.chain, .optchain, .tlogo, svg, [data-nologo]') || el.parentElement?.querySelector(':scope > .tlogo-btn')) continue;
     const t = el.textContent.trim();
     if (!TICK.test(t) || NOT_TICKERS.has(t)) continue;
     if (el.tagName === 'A') { const m = /symbol=([^&]+)/.exec(el.getAttribute('href') || ''); if (!m || decodeURIComponent(m[1]).toUpperCase() !== t) continue; }
@@ -1476,7 +1476,7 @@ function secureConfirm({ title, html = '', word = null, okText = 'Confirm', clas
     const d = document.createElement('dialog'); d.className = 'secure' + (className ? ' ' + className : '');
     const pw = ME?.hasPassword !== false;
     d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${html}
-      ${pw ? '<label>Your password<input type="password" name="password" autocomplete="current-password" required></label>' : `<label>Type your email address<input type="email" name="confirm" autocomplete="off" required dir="ltr"></label>`}
+      ${pw ? '<label>Your password<input type="password" name="password" autocomplete="current-password" required></label>' : ''}
       ${word ? `<label>Type <b>${esc(word)}</b> to confirm<input name="typed" autocomplete="off" required pattern="${esc(word)}|${esc(word.toLowerCase())}"></label>` : ''}
       <label class="check"><input type="checkbox" name="ok" required> I understand what this changes</label>
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes">${esc(okText)}</button></div></form>`;
@@ -2082,6 +2082,7 @@ lazyRoutes(() => import('./pages/riskpages.js'), 'registerRiskPages', shared, ["
 lazyRoutes(() => import('./pages/retirement.js'), 'registerRetirement', shared, ["retirement"]);
 lazyRoutes(() => import('./pages/playbooks.js'), 'registerPlaybooks', shared, ["playbooks", "playbook", "developers"]);
 lazyRoutes(() => import('./pages/breakout.js'), 'registerBreakout', shared, ["breakout"]);
+lazyRoutes(() => import('./pages/levorb.js'), 'registerLevorb', shared, ["levorb"]);
 // Settings → Developer API: personal API keys (the same card as the Developer API page).
 { const base = routes.settings; routes.settings = async (view, q) => {
   await base(view, q);

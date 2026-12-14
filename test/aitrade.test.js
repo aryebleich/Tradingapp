@@ -131,6 +131,32 @@ test('plain English becomes rules; backtests for rules, DCA and grids', () => {
   assert.throws(() => BOT.checkConfig('grid', { lower: 10, upper: 10, qtyPerLevel: 1 }), /highest price/);
 });
 
+test('value averaging and DCA into a model mix (INVEST-01)', () => {
+  const cfg = BOT.checkConfig('dca', { method: 'value', amountUsd: 100, everyDays: 30, vaSell: 'yes' });
+  assert.equal(cfg.method, 'value'); assert.equal(cfg.vaSell, true);
+  assert.equal(BOT.vaTarget(cfg, 3), 300);
+  assert.equal(BOT.vaAmount(cfg, 3, 250), 50); // behind the target: buy the gap
+  assert.equal(BOT.vaAmount(cfg, 3, 0), 300); // capped at 3x the amount
+  assert.equal(BOT.vaAmount(cfg, 3, 380), -80); // ahead, with selling on
+  assert.equal(BOT.vaAmount({ ...cfg, vaSell: false }, 3, 380), 0);
+  assert.ok(Math.abs(BOT.vaTarget({ ...cfg, vaGrowthPct: 12 }, 2) - (100 * (1 + 0.12 * 30 / 365) + 100)) < 1e-9);
+  // New money goes to the under-weight fund first, so buying also rebalances.
+  const sp = BOT.splitBuy({ A: 50, B: 50 }, { A: 300, B: 100 }, 100);
+  assert.equal(sp.A, 0); assert.equal(sp.B, 100);
+  const sell = BOT.splitBuy({ A: 50, B: 50 }, { A: 300, B: 100 }, -50);
+  assert.equal(sell.A, -50); assert.ok(sell.B === 0);
+  assert.throws(() => BOT.checkConfig('dca', { amountUsd: 10, mix: 9 }), /Model mix/);
+  // Backtest on a falling then recovering price: value averaging buys more low, so its return on money put in is higher.
+  const v = Array.from({ length: 300 }, (_, i) => 100 - 40 * Math.sin(Math.PI * i / 299));
+  const f = BOT.backtestDcaPlus({ amountUsd: 100, everyDays: 10, method: 'fixed' }, { X: v }, 'X');
+  const va = BOT.backtestDcaPlus({ amountUsd: 100, everyDays: 10, method: 'value' }, { X: v }, 'X');
+  assert.equal(f.periods, 30); assert.equal(f.invested, 3000);
+  assert.ok(va.totalReturn > f.totalReturn, `${va.totalReturn} > ${f.totalReturn}`);
+  assert.ok(va.largestBuy > va.smallestBuy && va.curve.length > 0);
+  // A whole mix: every fund gets bought.
+  const m = BOT.backtestDcaPlus({ amountUsd: 100, everyDays: 5, mix: 1, method: 'fixed' }, Object.fromEntries(Object.keys(BOT.mixOf({ mix: 1 })).map(x => [x, Array(50).fill(10)])), 'MIX1');
+  assert.ok(Math.abs(m.value - m.invested) < 0.01 && m.buys >= 10);
+});
 test('AI bots: plan limits, running DCA, grid, scalping and rule bots, marketplace', async () => {
   const c = s.client(), u = await c.signup('bots@example.com');
   // Plain-English builds a day: 3 on Starter.
@@ -141,6 +167,11 @@ test('AI bots: plan limits, running DCA, grid, scalping and rule bots, marketpla
   assert.equal((await c('/aibots', { kind: 'dca', symbol: 'SPY', account: 'alpaca', config: { amountUsd: 50 } })).status, 402); // real accounts: Pro
   const a = (await c('/aibots', { kind: 'dca', symbol: 'BTC/USD', config: { amountUsd: 50, everyDays: 1 }, everyMin: 1 })).body;
   assert.equal(a.every_min, AP.AI_PLAN.free.botEveryMin); // never more often than the plan
+  // Value averaging into a model mix: a comparison backtest, then a bot that buys every fund of the mix.
+  const vb = (await c('/aibots/backtest', { kind: 'dca', symbol: 'SPY', years: 1, config: { amountUsd: 100, everyDays: 30, method: 'value', mix: 2 } })).body;
+  assert.ok(vb.compare?.fixed && vb.compare?.value && vb.method === 'value', JSON.stringify(vb).slice(0, 200));
+  const mb = (await c('/aibots', { kind: 'dca', symbol: 'SPY', config: { amountUsd: 100, everyDays: 7, method: 'value', mix: 2 } })).body;
+  assert.equal(mb.symbol, 'MIX2');
   const b2 = (await c('/aibots', { kind: 'grid', symbol: 'ETH/USD', config: { lower: 90, upper: 110, levels: 5, qtyPerLevel: 1 } })).body;
   assert.equal((await c('/aibots/' + a.id, { active: true }, 'PUT')).status, 200);
   assert.equal((await c('/aibots/' + b2.id, { active: true }, 'PUT')).status, 402); // one at a time on Starter
@@ -152,6 +183,12 @@ test('AI bots: plan limits, running DCA, grid, scalping and rule bots, marketpla
   const row = async id => one('SELECT * FROM ai_bots WHERE id = ?', id);
   assert.match(await BOT.stepBot(await row(a.id), deps, SESSION), /bought \$50/);
   assert.equal(await BOT.stepBot(await row(a.id), deps, SESSION + 3600e3), 'no trade'); // not due yet
+  { const before = orders.length; assert.match(await BOT.stepBot(await row(mb.id), deps, SESSION), /bought .*target \$100/);
+    const fresh = orders.slice(before), mix = BOT.mixOf({ mix: 2 });
+    assert.deepEqual(fresh.map(o => o.symbol).sort(), Object.keys(mix).filter(x => mix[x] > 0).sort());
+    assert.ok(Math.abs(fresh.reduce((a, o) => a + o.notional, 0) - 100) < 0.05);
+    // Next period, at the same price: worth 100 against a target of 200, so it buys 100 again.
+    assert.match(await BOT.stepBot(await row(mb.id), deps, SESSION + 7 * 864e5), /target \$200, worth \$100/); }
   assert.match(await BOT.stepBot(await row(b2.id), deps, SESSION), /grid started/);
   px = 94; assert.match(await BOT.stepBot(await row(b2.id), deps, SESSION), /bought 2 levels/); // 100 → 94 crosses 100 and 95
   // Each lot sells one level above where it was bought: the 95 lot at 100, the 100 lot at 105.

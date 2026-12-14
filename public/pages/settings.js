@@ -33,8 +33,8 @@ export function registerSettings(own, kit) {
   // ---------- settings ----------
   own.settings = async view => {
     const [integ, sessions, log] = await Promise.all([api('/integrations'), api('/auth/sessions'), api('/auth/audit')]);
-    // Accounts created with Google have no password until they add one; they confirm with their email.
-    const pw = h.me().hasPassword, confirmLabel = what => pw ? `Password to ${what}` : `Type your email to ${what}`, confirmType = pw ? 'password' : 'email';
+    // Accounts created with Google have no password until they add one; they are not asked to type anything.
+    const pw = h.me().hasPassword, confirmField = (what, id) => pw ? `<label>Password to ${what}<input type="password" id="${id}" autocomplete="current-password"></label>` : '';
     view.innerHTML = `<h1>Settings</h1>
     <div class="grid masonry">
       <div class="card" id="helpCard"><h2>Help for beginners</h2><label class="chk"><input type="checkbox" id="helpT" ${helpOn() ? 'checked' : ''}> Show help for beginners</label><p class="mu small-print">Switch it off to hide the beginner extras at once: the hint on the "i", the "?" next to words, the Get started page and the welcome cards on Home. The "i" next to each page title always stays, so help is one tap away.</p></div>
@@ -65,7 +65,7 @@ export function registerSettings(own, kit) {
         <label>User id<input name="userId" autocomplete="off"></label><label>API token<input name="token" type="password" autocomplete="off"></label>
         <button>${integ.quantconnect.connected ? 'Replace' : 'Connect QuantConnect'}</button> ${integ.quantconnect.connected ? '<button type="button" class="ghost" data-dis="quantconnect">Disconnect</button>' : ''}<div class="err"></div></form>
       <div class="card" id="mfa"><h2>Two-factor authentication</h2>
-        ${h.me().totpEnabled ? `<p class="pos">Enabled</p><label>${confirmLabel('disable')}<input type="${confirmType}" id="mfapw"></label><button class="danger" id="mfaoff">Disable 2FA</button><div class="err"></div>`
+        ${h.me().totpEnabled ? `<p class="pos">Enabled</p>${confirmField('disable', 'mfapw')}<button class="danger" id="mfaoff">Disable 2FA</button><div class="err"></div>`
           : `<p class="mu">Protect your account with an authenticator app (Google Authenticator, 1Password, Authy).</p><button id="mfaset">Set up 2FA</button><div class="err"></div><div id="mfabox"></div>`}</div>
       <form class="card" id="ph"><h2>Phone for SMS & hotline</h2>
         <p class="mu">${h.me().phone ? esc(h.me().phone) + (h.me().phoneVerified ? ' · verified' : ' · not verified') : 'Not set'}</p>
@@ -80,7 +80,7 @@ export function registerSettings(own, kit) {
     </div>
     <div class="card"><h2>Your data</h2><p class="mu">Download everything we store about you, or permanently delete your account.</p>
       <a href="/api/auth/export"><button type="button" class="ghost">Download my data</button></a>
-      <label>${confirmLabel('delete your account')}<input type="${confirmType}" id="delpw" autocomplete="${pw ? 'current-password' : 'off'}"></label><button class="danger" id="delacct">Delete my account</button><div class="err"></div></div>
+      ${confirmField('delete your account', 'delpw')}<button class="danger" id="delacct">Delete my account</button><div class="err"></div></div>
     <div class="card tablewrap"><h2>Active sessions</h2><table><tr><th>IP address</th><th>Device</th><th>Signed in</th><th></th></tr>${sessions.map(s => `<tr><td data-no-fig>${esc(s.ip)}</td><td data-no-tr>${esc(s.ua.slice(0, 60))}</td><td>${date(s.createdAt)}</td><td>${s.current ? '<span class="pill">this device</span>' : `<button class="small ghost" data-s="${s.id}">Sign out</button>`}</td></tr>`).join('')}</table><div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small ghost" id="signoutAll">Sign out on all devices</button><span class="mu small-print">Scheduled orders, alerts and automations keep running on Brightolio's servers after you sign out.</span></div></div>
     <div class="card tablewrap"><h2>Security log</h2><table><tr><th>When</th><th>Event</th><th>IP address</th></tr>${log.map(l => `<tr><td>${date(l.at)}</td><td>${esc(EVENT_LABELS[l.event] || l.event.replace(/_/g, ' '))}</td><td data-no-fig>${esc(l.ip || '')}</td></tr>`).join('')}</table></div>`;
     $('#langSel', view).onchange = async e => { if (e.target.value !== currentLang()) { await setLang(e.target.value); render(); } };
@@ -92,7 +92,7 @@ export function registerSettings(own, kit) {
         <label>Code from the app<input id="mfacode" inputmode="numeric" maxlength="6"></label><button id="mfaon">Turn on 2FA</button><div class="err"></div>`;
       act($('#mfaon', view), async () => { const r = await api('/auth/totp/enable', { body: { code: $('#mfacode', view).value } }); if (r.recoveryCodes) showRecoveryCodes(r.recoveryCodes); await refreshMe(); render(); });
     });
-    if ($('#mfaoff', view)) act($('#mfaoff', view), async () => { const v = $('#mfapw', view).value; await api('/auth/totp/disable', { body: { password: v, confirm: v } }); await refreshMe(); render(); });
+    if ($('#mfaoff', view)) act($('#mfaoff', view), async () => { const v = $('#mfapw', view)?.value || ''; await api('/auth/totp/disable', { body: { password: v, confirm: v } }); await refreshMe(); render(); });
     const ph = $('#ph', view);
     act($('button', ph), async () => { const r = await api('/phone', { body: { phone: ph.phone.value } }); await refreshMe(); return r.devCode ? `SMS is off on this server - your dev code is ${r.devCode}` : 'Code sent'; }, $$('.err', ph)[0]);
     act($('#phv', view), async () => { await api('/phone/verify', { body: { code: ph.code.value } }); await refreshMe(); return 'Phone verified'; }, $$('.err', ph)[0]);
@@ -103,7 +103,7 @@ export function registerSettings(own, kit) {
     const soa = $('#signoutAll', view); if (soa) soa.onclick = async () => { if (!confirm('Sign out on every device, this one included? Your scheduled orders keep running.')) return; await api('/auth/sessions/signout-all', { body: {} }).catch(() => {}); location.hash = '#/login'; location.reload(); };
     act($('#delacct', view), async () => {
       if (!confirm('Delete your account and all data permanently? This cannot be undone. Your Alpaca account is not affected.')) return;
-      const v = $('#delpw', view).value; await api('/auth/delete', { body: { password: v, confirm: v } }); location.href = '/';
+      const v = $('#delpw', view)?.value || ''; await api('/auth/delete', { body: { password: v, confirm: v } }); location.href = '/';
     });
     if ($('#calmT', view)) $('#calmT', view).onchange = e => setCalm(e.target.checked);
     $$('[data-theme-pick]', view).forEach(b => (b.onclick = () => { setTheme(b.dataset.themePick); $$('[data-theme-pick]', view).forEach(x => { const on = x.dataset.themePick === h.theme(); x.classList.toggle('on', on); x.setAttribute('aria-checked', on); }); }));

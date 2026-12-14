@@ -38,15 +38,16 @@ const KNOWN = new Set([...BONDS, ...SHORT, ...CASH, 'VTI', 'VXUS', 'VOO', 'IVV',
 const bad = m => Object.assign(new Error(m), { status: 400 });
 const num = (v, lo, hi, what) => { const x = Number(v); if (!Number.isFinite(x) || x < lo || x > hi) throw bad(`${what} must be between ${lo} and ${hi}`); return x; };
 
-// { VTI: 60, BND: 40 } → class weights that add to 1, plus the symbols counted as stocks without being known.
+// { VTI: 60, BND: 40 } (percentages, or dollar values such as an account's holdings) → class weights that
+// add to 1, plus the symbols counted as stocks without being in the table.
 export function classMix(mix) {
   if (!mix || typeof mix !== 'object' || Array.isArray(mix)) throw bad('Give the mix as fund symbols and percentages');
   const entries = Object.entries(mix);
-  if (!entries.length || entries.length > 30) throw bad('Give 1 to 30 funds');
+  if (!entries.length || entries.length > 200) throw bad('Give 1 to 200 holdings');
   const w = {}, guessed = []; let total = 0;
   for (const [sym, pct] of entries) {
     if (!/^[A-Za-z][A-Za-z0-9.]{0,9}$/.test(sym)) throw bad(`"${String(sym).slice(0, 12)}" is not a fund symbol`);
-    const p = num(pct, 0, 100, `The share of ${sym.toUpperCase()}`);
+    const p = num(pct, 0, 1e12, `The share of ${sym.toUpperCase()}`);
     if (!p) continue;
     const c = classOf(sym); w[c] = (w[c] || 0) + p; total += p;
     if (!KNOWN.has(sym.toUpperCase())) guessed.push(sym.toUpperCase());
@@ -93,7 +94,8 @@ export function estimate({ mix, amount = 10000, monthly = 0, years = 20, paths =
   return {
     estimate: true,
     mix: Object.fromEntries(Object.entries(weights).map(([k, x]) => [k, r1(x * 100)])),
-    guessed, years: yrs, amount: start, monthly: add, putIn: r0(put),
+    guessed, years: yrs,
+    note: guessed.length ? `${guessed.length} holding${guessed.length === 1 ? '' : 's'} not in the fund table ${guessed.length === 1 ? 'is' : 'are'} counted as the whole stock market. A single stock, a leveraged fund or crypto swings far more than that, so the real range is wider.` : '', amount: start, monthly: add, putIn: r0(put),
     yearly: { typical: r1(yearly * 100), average: r1(mean * 100), spread: r1(sd * 100), badYear: r1(badYear * 100) },
     end: { low: r0(pctile(ends, 0.1)), middle: r0(pctile(ends, 0.5)), high: r0(pctile(ends, 0.9)) },
     endAfterInflation: { low: r0(real(pctile(ends, 0.1))), middle: r0(real(pctile(ends, 0.5))), high: r0(real(pctile(ends, 0.9))) },
