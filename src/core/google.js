@@ -4,7 +4,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { one, run, now, audit } from './db.js';
 import { hashSecret, randomToken, safeEqual, hmac } from './crypto.js';
-import { createSession, createUser, rateLimit } from './auth.js';
+import { createSession, createUser, rateLimit, sessionMiddleware } from './auth.js';
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const AUTH_URL = () => process.env.GOOGLE_AUTH_URL || 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -87,9 +87,13 @@ router.get('/', (req, res) => {
   res.redirect(`${AUTH_URL()}?${p}`);
 });
 
-router.get('/callback', async (req, res) => {
+router.get('/callback', sessionMiddleware, async (req, res) => {
   const state = String(req.query.state || ''), saved = readState(state);
   stateCookie(res, '', 0);
+  // This address opened again in a browser that is already signed in: Chrome's "Desktop site" on a
+  // phone reloads the page's first address (this one, from before the move to /app), and so do Back
+  // and a restored tab. The sign-in already happened, so it goes to the app, never back to Google.
+  if (!safeEqual(cookie(req, STATE_COOKIE), state) && (req.user || req.pending)) return res.redirect(req.user ? '/app#/dashboard' : '/app#/mfa');
   if (req.query.error) return fail(res, req.query.error === 'access_denied' ? 'Google sign-in was cancelled.' : 'Google sign-in failed. Please try again.');
   // A sign-in that ran out (or lost its cookie) starts again by itself once; Google remembers the
   // account, so this is one quick hop instead of an error.

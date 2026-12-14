@@ -76,6 +76,11 @@ test('Google sign-up, sign-in, account linking and safety checks', async () => {
   const c2 = client();
   assert.equal(await googleSignIn(c2, { sub: 'g-1', email: 'gina@example.com' }), '/app#/dashboard');
   assert.equal((await c2.call('/auth/me')).body.user.email, 'gina@example.com');
+  // The phone's "Desktop site" (and Back, or a restored tab) reloads the used return address: an
+  // already signed-in browser goes to the app, never back to Google.
+  const again = await c2.get('/auth/google/callback?state=used-state&code=good-code');
+  assert.equal(again.headers.get('location'), '/app#/dashboard');
+  assert.equal((await c2.call('/auth/me')).body.user.email, 'gina@example.com', 'still signed in');
 
   // Rejections: replayed state, missing state cookie, wrong audience, unverified email, bad code.
   const c3 = client();

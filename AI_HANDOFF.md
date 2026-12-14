@@ -231,6 +231,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-14 22:45 UTC · Claude · FIX-DESKTOP · done (owner report)
+- **Last SHA:** (this push)
+- **Changed:** The owner reported that switching a phone browser to "Desktop site" fell into Google sign-in. Chrome reloads the page's first address, which after a Google or GitHub sign-in is the spent return address; it now sends a signed-in browser to the app. The signed-out checks are unchanged.
+- **Checks:** npm test and the clean check pass; test/google-signals.test.js covers the reload.
+- **Blockers:** none.
+- **Next action:** INBOX-01 the in-app inbox.
+
 ### 2026-12-14 22:20 UTC · Claude · SEC-20 · done (security receipts)
 - **Last SHA:** (this push)
 - **Changed:** SEC-20: a push for every real-money order (sent, filled or rejected: what, which broker, who sent it, "Not you? lock your account") and for every new API key or AI-agent token (never the token); push only, no credits or email; the paper account sends nothing. The "Order fills and rejections" push choice existed but nothing used it. HEAT-01 closed: the Market map on Market overview already does it; the Scanner page links to it. Queued INBOX-01.

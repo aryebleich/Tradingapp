@@ -1411,6 +1411,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 22:45 UTC",
+      "assistant": "Claude",
+      "task": "FIX-DESKTOP",
+      "state": "done (owner report)",
+      "last_sha": "(this push)",
+      "changed": "The owner reported that switching a phone browser to \"Desktop site\" fell into Google sign-in. Chrome reloads the page's first address, which after a Google or GitHub sign-in is the spent return address; it now sends a signed-in browser to the app. The signed-out checks are unchanged.",
+      "checks": "npm test and the clean check pass; test/google-signals.test.js covers the reload.",
+      "blockers": "none.",
+      "next_action": "INBOX-01 the in-app inbox."
+    },
+    {
       "at": "2026-12-14 22:20 UTC",
       "assistant": "Claude",
       "task": "SEC-20",
@@ -1509,17 +1520,6 @@
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px with a stubbed overlap: no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "the MB-06 review, then the first ready row in the queue."
-    },
-    {
-      "at": "2026-12-14 18:30 UTC",
-      "assistant": "Claude",
-      "task": "LEV-04",
-      "state": "done (the leveraged list on #/scanner too)",
-      "last_sha": "(this push)",
-      "changed": "public/levall.js shared card on #/scanner and #/levorb?tab=scan: bull/bear and 2x/3x filters, ranks, chart links, refresh every minute.",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px on both pages: no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "INVEST-01 fund overlap on #/lowcost from the N-PORT holdings."
     }
   ]
 }

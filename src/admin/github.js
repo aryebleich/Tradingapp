@@ -4,7 +4,7 @@
 import express from 'express';
 import { one, run, audit } from '../core/db.js';
 import { hashSecret, randomToken, safeEqual } from '../core/crypto.js';
-import { createSession, createUser, rateLimit } from '../core/auth.js';
+import { createSession, createUser, rateLimit, sessionMiddleware } from '../core/auth.js';
 import { makeState, readState } from '../core/google.js';
 
 export const githubEnabled = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
@@ -72,9 +72,11 @@ router.get('/', (req, res) => {
   res.redirect(`${WEB()}/login/oauth/authorize?${p}`);
 });
 
-router.get('/callback', async (req, res) => {
+router.get('/callback', sessionMiddleware, async (req, res) => {
   const state = String(req.query.state || ''), saved = readState(state);
   stateCookie(res, '', 0);
+  // Opened again after the sign-in (a phone's "Desktop site", Back, a restored tab): straight to the app.
+  if (!safeEqual(cookie(req, STATE_COOKIE), state) && (req.user || req.pending)) return res.redirect(req.user ? '/app#/dashboard' : '/app#/mfa');
   if (req.query.error) return fail(res, req.query.error === 'access_denied' ? 'GitHub sign-in was cancelled.' : 'GitHub sign-in failed. Please try again.');
   if (!saved || !safeEqual(cookie(req, STATE_COOKIE), state)) return fail(res, 'This GitHub sign-in expired. Please try again.');
   try {

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · FIX: a phone's "Desktop site" sent a signed-in member back to Google sign-in
+
+- Cause: Chrome on Android reloads a page's first address when "Desktop site" is switched (Back and a restored tab do the same). After a Google or GitHub sign-in that address is the used return address (/auth/google/callback?code=…), whose one-time state was already spent, so the server started the sign-in again.
+- Fix (src/core/google.js, src/admin/github.js): the return address now reads the session; an already signed-in browser opening a spent return address goes to the app (#/dashboard, or #/mfa while the second step is pending). A signed-out browser is checked exactly as before, and a real new sign-in (to switch accounts) still completes.
+- Test: test/google-signals.test.js (a reload after sign-in lands on the app and stays signed in).
+
 ## 2026-12-14 · Claude · SEC-20 security receipts; HEAT-01 closed as a duplicate
 
 - src/messaging/receipts.js (new): push receipts for every real-money order (sent, filled, rejected; the broker and the source in plain words; "Not you? Open the app and lock your account") and for every new API key or AI-agent token. Wired into placeOrder (fire and forget, never blocks an order), POST /api/keys and the agent token route. From docs/research/tech-trends.md §6 (broker incidents in 2026).
