@@ -1,5 +1,6 @@
 // AI bots: automated strategies without code, on any connected account.
-//   - DCA: buy a set dollar amount on a schedule, with optional extra buys on dips;
+//   - DCA: buy a set dollar amount on a schedule, with optional extra buys on dips; or value averaging
+//     (buy more when behind a target path, less when ahead); into one symbol or a whole model mix (INVEST-01);
 //   - Grid: buy each step down and sell each step up between a low and a high price;
 //   - Scalping: buy a quick drop below the recent average, sell at a small profit or stop;
 //   - Plain English: the user writes the rules ("Buy when 14-day RSI crosses below 30 and volume
@@ -13,6 +14,7 @@ import { requireUser } from '../core/auth.js';
 import { aiLimits, upgrade, useQuota } from './aiplans.js';
 import { rsiSeries, smaSeries } from '../rotation/indicators.js';
 import { session } from '../trading/desk.js';
+import { MODELS } from '../../public/model-mixes.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const KINDS = { dca: 'Dollar-cost averaging', grid: 'Grid', scalp: 'Scalping', rule: 'Plain-English rules' };
@@ -171,6 +173,66 @@ export function backtestDca(cfg, c) {
   }
   return { invested: +spent.toFixed(2), value: +(units * c.at(-1)).toFixed(2), totalReturn: +((units * c.at(-1) / spent - 1) * 100).toFixed(2), avgCost: +(spent / units).toFixed(2), buys, curve: sample(curve.map(x => +x.toFixed(2))) };
 }
+// ---------- value averaging and DCA into a model mix (INVEST-01 rank 5) ----------
+// Value averaging: the holding should be worth a target that grows by the amount each period (plus an
+// optional expected growth rate). Each period it buys the gap to the target, at most vaMaxUsd (3x the amount
+// by default); when ahead it buys nothing, or sells the excess if vaSell is on.
+export function vaTarget(cfg, k) {
+  const r = (cfg.vaGrowthPct || 0) / 100 * cfg.everyDays / 365; let v = 0;
+  for (let j = 0; j < k; j++) v = v * (1 + r) + cfg.amountUsd;
+  return v;
+}
+export function vaAmount(cfg, k, value) {
+  const want = vaTarget(cfg, k) - value, max = cfg.vaMaxUsd || cfg.amountUsd * 3;
+  return want > 0 ? Math.min(want, max) : cfg.vaSell ? Math.max(want, -max) : 0;
+}
+// Dollars split across a mix (weights in percent). A buy goes first to the funds furthest below their share,
+// so new money also rebalances; a sale comes first from the funds furthest above it.
+export function splitBuy(weights, values, usd) {
+  const syms = Object.keys(weights), W = syms.reduce((a, x) => a + weights[x], 0), total = syms.reduce((a, x) => a + (values[x] || 0), 0) + usd;
+  const gap = x => weights[x] / W * total - (values[x] || 0), out = {};
+  if (usd >= 0) {
+    const need = syms.map(x => Math.max(0, gap(x))), sum = need.reduce((a, b) => a + b, 0);
+    syms.forEach((x, i) => { out[x] = sum > 0 ? usd * need[i] / sum : usd * weights[x] / W; });
+  } else {
+    const over = syms.map(x => Math.max(0, -gap(x))), sum = over.reduce((a, b) => a + b, 0), held = syms.reduce((a, x) => a + (values[x] || 0), 0);
+    syms.forEach((x, i) => { out[x] = sum > 0 ? usd * over[i] / sum : held > 0 ? usd * (values[x] || 0) / held : 0; });
+  }
+  return out;
+}
+export const mixOf = cfg => (cfg.mix ? MODELS[cfg.mix]?.mix || null : null);
+// One period: what to buy (positive) or sell (negative) of each symbol, given what is held now.
+export function dcaStep(cfg, k, units, px, symbol) {
+  const mix = mixOf(cfg) || { [symbol]: 100 }, values = Object.fromEntries(Object.keys(mix).map(x => [x, (units[x] || 0) * px[x]]));
+  const value = Object.values(values).reduce((a, b) => a + b, 0);
+  const usd = cfg.method === 'value' ? vaAmount(cfg, k, value) : cfg.amountUsd;
+  return { usd, value, target: cfg.method === 'value' ? vaTarget(cfg, k) : null, split: Math.abs(usd) >= 1 ? splitBuy(mix, values, usd) : {} };
+}
+// The backtest on aligned daily closes { symbol: closes[] }: a buy every everyDays trading days.
+export function backtestDcaPlus(cfg, series, symbol) {
+  const syms = Object.keys(series), n = Math.min(...syms.map(x => series[x].length)), every = Math.max(1, Math.round(cfg.everyDays || 7));
+  const units = {}, curve = [], amounts = []; let k = 0, invested = 0, withdrawn = 0, buys = 0, sells = 0;
+  for (let i = 0; i < n; i++) {
+    const px = Object.fromEntries(syms.map(x => [x, series[x][series[x].length - n + i]]));
+    if (i % every === 0) {
+      const st = dcaStep(cfg, ++k, units, px, symbol);
+      for (const [x, d] of Object.entries(st.split)) {
+        if (Math.abs(d) < 1) continue;
+        const q = d > 0 ? d / px[x] : Math.max(-(units[x] || 0), d / px[x]);
+        units[x] = (units[x] || 0) + q;
+        if (q > 0) { invested += q * px[x]; buys++; } else if (q < 0) { withdrawn -= q * px[x]; sells++; }
+      }
+      amounts.push(+st.usd.toFixed(2));
+    }
+    const v = syms.reduce((a, x) => a + (units[x] || 0) * px[x], 0);
+    curve.push(invested > 0 ? (v + withdrawn) / invested * 100 : 100);
+  }
+  const value = syms.reduce((a, x) => a + (units[x] || 0) * series[x].at(-1), 0), gain = value + withdrawn - invested;
+  const pos = amounts.filter(a => a > 0);
+  return { method: cfg.method || 'fixed', periods: k, invested: +invested.toFixed(2), withdrawn: +withdrawn.toFixed(2), value: +value.toFixed(2), gain: +gain.toFixed(2), totalReturn: invested ? +(gain / invested * 100).toFixed(2) : 0,
+    buys, sells, smallestBuy: pos.length ? Math.min(...pos) : 0, largestBuy: pos.length ? Math.max(...pos) : 0, skipped: amounts.filter(a => a === 0).length, curve: sample(curve.map(x => +x.toFixed(2))) };
+}
+
 export function gridLevels(cfg) { const step = (cfg.upper - cfg.lower) / (cfg.levels - 1); return Array.from({ length: cfg.levels }, (_, i) => +(cfg.lower + i * step).toFixed(4)); }
 export const levelOf = (cfg, p) => Math.max(-1, Math.min(cfg.levels, Math.floor((p - cfg.lower) / ((cfg.upper - cfg.lower) / (cfg.levels - 1)))));
 // One grid step at price p. Each level bought is sold one level higher; a level is bought again
@@ -197,7 +259,9 @@ export function backtestGrid(cfg, c) {
 
 // ---------- config checks per kind ----------
 export function checkConfig(kind, cfg = {}) {
-  if (kind === 'dca') return { amountUsd: n(cfg.amountUsd, 1, 1e6, 'Amount'), everyDays: n(cfg.everyDays ?? 7, 1, 365, 'Days between buys'), dipPct: cfg.dipPct ? n(cfg.dipPct, 1, 90, 'Dip %') : null, dipExtraUsd: cfg.dipExtraUsd ? n(cfg.dipExtraUsd, 1, 1e6, 'Extra on dips') : null };
+  if (kind === 'dca') return { method: cfg.method === 'value' ? 'value' : 'fixed', mix: cfg.mix ? Math.round(n(cfg.mix, 1, 5, 'Model mix')) : null,
+    vaGrowthPct: cfg.vaGrowthPct ? n(cfg.vaGrowthPct, 0, 30, 'Target growth %') : 0, vaMaxUsd: cfg.vaMaxUsd ? n(cfg.vaMaxUsd, 1, 1e7, 'Most in one buy') : null, vaSell: cfg.vaSell === true || cfg.vaSell === 1 || cfg.vaSell === 'yes',
+    amountUsd: n(cfg.amountUsd, 1, 1e6, 'Amount'), everyDays: n(cfg.everyDays ?? 7, 1, 365, 'Days between buys'), dipPct: cfg.dipPct ? n(cfg.dipPct, 1, 90, 'Dip %') : null, dipExtraUsd: cfg.dipExtraUsd ? n(cfg.dipExtraUsd, 1, 1e6, 'Extra on dips') : null };
   if (kind === 'grid') {
     const lower = n(cfg.lower, 0.0001, 1e7, 'Lowest price'), upper = n(cfg.upper, 0.0001, 1e7, 'Highest price');
     if (upper <= lower * 1.005) throw bad('The highest price must be above the lowest');
@@ -225,6 +289,12 @@ async function priceHistory(symbol, userId, years = 3) {
   return { closes: b.closes, dates: b.dates, vol };
 }
 const crypto = s => s.includes('/');
+// Daily closes of several symbols on their common dates, oldest first.
+async function alignedCloses(symbols, userId, years) {
+  const h = await Promise.all(symbols.map(x => priceHistory(x, userId, years)));
+  const common = h.map(x => new Set(x.dates)).reduce((a, b) => new Set([...a].filter(d => b.has(d))));
+  return Object.fromEntries(symbols.map((x, i) => [x, h[i].dates.map((d, j) => (common.has(d) ? h[i].closes[j] : null)).filter(v => v != null)]));
+}
 const S = b => { try { return JSON.parse(b.state || '{}'); } catch { return {}; } };
 
 export async function stepBot(b, deps, t = now()) {
@@ -233,10 +303,34 @@ export async function stepBot(b, deps, t = now()) {
   const lim = aiLimits(user);
   if (b.account !== 'paper' && !lim.botsLive) return 'paused: AI bots on real accounts need the Pro plan';
   if (!crypto(b.symbol) && !session(t).open) return 'waiting for the market to open';
-  const price = await deps.lastPrice(b.symbol, b.user_id);
+  const plus = b.kind === 'dca' && (cfg.mix || cfg.method === 'value'), price = plus ? null : await deps.lastPrice(b.symbol, b.user_id);
   const order = async (side, o) => { const r = await deps.placeOrder(b.user_id, b.account, { symbol: b.symbol, side, ...o }, 'aibot'); return r; };
   let note = 'no trade';
-  if (b.kind === 'dca') {
+  if (plus) {
+    // Value averaging and/or a whole model mix: each period the gap to the target (or the set amount),
+    // split across the mix so the new money also rebalances it.
+    const due = !st.lastBuy || t - st.lastBuy >= cfg.everyDays * 864e5 - 60e3;
+    if (due) {
+      const syms = Object.keys(mixOf(cfg) || { [b.symbol]: 1 }), px = {};
+      for (const x of syms) px[x] = await deps.lastPrice(x, b.user_id);
+      st.u ||= {};
+      const k = (st.k || 0) + 1, r = dcaStep(cfg, k, st.u, px, b.symbol), done = [];
+      for (const [x, d] of Object.entries(r.split)) {
+        if (Math.abs(d) < 1) continue;
+        if (d > 0) {
+          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'buy', notional: +d.toFixed(2) }, 'aibot');
+          st.u[x] = (st.u[x] || 0) + d / px[x]; st.spent = (st.spent || 0) + d; done.push(`$${d.toFixed(0)} ${x}`);
+        } else {
+          const q = +Math.min(st.u[x] || 0, -d / px[x]).toFixed(4); if (q <= 0) continue;
+          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'sell', qty: q }, 'aibot');
+          st.u[x] -= q; st.spent = (st.spent || 0) - q * px[x]; done.push(`${q} ${x}`);
+        }
+      }
+      Object.assign(st, { k, lastBuy: t, target: r.target, lastValue: r.value });
+      note = done.length ? `${r.usd >= 0 ? 'bought' : 'sold'} ${done.join(', ')}${r.target != null ? ` (target $${r.target.toFixed(0)}, worth $${r.value.toFixed(0)} before)` : ''}`
+        : r.target != null ? `on or above the target ($${r.value.toFixed(0)} against $${r.target.toFixed(0)}): no buy this time` : 'no trade';
+    }
+  } else if (b.kind === 'dca') {
     const due = !st.lastBuy || t - st.lastBuy >= cfg.everyDays * 864e5 - 60e3;
     const avg = st.units ? st.spent / st.units : null, dip = cfg.dipPct && avg && price <= avg * (1 - cfg.dipPct / 100) && (!st.lastDip || t - st.lastDip > 3 * 864e5);
     if (due || dip) {
@@ -329,16 +423,23 @@ export const aiBotsRouter = (() => {
     const years = Math.min(lim.backtestYears, Math.max(1, +req.body?.years || 5));
     const h = await priceHistory(symbol, req.user.id, years), c = h.closes;
     if (kind === 'rule') return res.json({ symbol, years, ...backtestRule(checkConfig('rule', req.body.config), c, h.dates, h.vol), volume: !!h.vol });
-    if (kind === 'dca') return res.json({ symbol, years, ...backtestDca(checkConfig('dca', req.body.config), c) });
+    if (kind === 'dca') {
+      const cfg = checkConfig('dca', req.body.config);
+      if (!cfg.mix && cfg.method === 'fixed') return res.json({ symbol, years, ...backtestDca(cfg, c) });
+      // Value averaging or a mix: both methods on the same prices, so they can be compared.
+      const series = cfg.mix ? await alignedCloses(Object.keys(mixOf(cfg)), req.user.id, years) : { [symbol]: c };
+      const fixed = backtestDcaPlus({ ...cfg, method: 'fixed' }, series, symbol), value = backtestDcaPlus({ ...cfg, method: 'value' }, series, symbol);
+      return res.json({ symbol: cfg.mix ? MODELS[cfg.mix].name : symbol, years, ...(cfg.method === 'value' ? value : fixed), compare: { fixed, value } });
+    }
     if (kind === 'grid') return res.json({ symbol, years, ...backtestGrid(checkConfig('grid', req.body.config), c.slice(-252)), note: 'Last 12 months of daily closes; a live grid also trades moves within the day.' });
     throw bad('Scalping needs intraday prices: try it on the practice account instead');
   });
   r.post('/', async (req, res) => {
     const b = req.body || {}, kind = b.kind, lim = aiLimits(req.user);
     if (!KINDS[kind]) throw bad('Pick a bot type');
-    const symbol = sym(b.symbol), account = String(b.account || 'paper');
+    const account = String(b.account || 'paper');
     if (account !== 'paper' && !lim.botsLive) throw upgrade('AI bots on real accounts', p => p.botsLive);
-    const config = checkConfig(kind, b.config);
+    const config = checkConfig(kind, b.config), symbol = kind === 'dca' && config.mix ? `MIX${config.mix}` : sym(b.symbol);
     const every = Math.max(lim.botEveryMin, kind === 'rule' ? 1380 : Math.round(+b.everyMin || (kind === 'dca' ? 1380 : kind === 'grid' ? 15 : 5)));
     const r2 = await run('INSERT INTO ai_bots (user_id, kind, name, account, symbol, config, every_min, created_at) VALUES (?,?,?,?,?,?,?,?)', req.user.id, kind, String(b.name || `${KINDS[kind]} · ${symbol}`).slice(0, 60), account, symbol, JSON.stringify(config), every, now());
     await audit(req.user.id, 'aibot_created', { kind, symbol, account }, req.ip);

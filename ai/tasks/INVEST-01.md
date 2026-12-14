@@ -22,3 +22,7 @@ Rules: AGENTS.md. Work continues on main (the branch ai/task-invest-01 holds onl
 - Next: rank 4, a short-term bond fund (VGSH) in the two safest model mixes on #/robo, kept as a new mix version so existing plans are unchanged, with a short explainer.
 
 - Rank 4 done: VGSH in the two safest model mixes. Next: rank 5, value averaging and DCA into a whole model mix in AI bots (paper first).
+
+### 2026-12-14 · Claude
+- Rank 5 done: AI bots → DCA has a Method (fixed amount or value averaging) and Buy into (the symbol or model mix 1 to 5, shared from public/model-mixes.js). Value averaging buys the gap to a target path (amount × periods, plus an optional growth rate), at most 3× the amount by default; when ahead it buys nothing or sells the excess. Mix buys go to the under-weight funds first. The backtest shows fixed and value averaging side by side. Paper by default; real accounts follow the existing Pro rule for AI bots. Not behind a new switch: it extends the existing DCA bot and makes no return claims.
+- Next: the remaining unbuilt rows of docs/research/invest-01.md (fund pages from SEC N-PORT, M-10).

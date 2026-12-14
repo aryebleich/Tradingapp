@@ -146,7 +146,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AT-01 | No-code trading bot builder | done | src/ai/aibots.js, src/trading/playbooks.js, #/aibots, #/playbooks | — | AutoTrade | Free | — | 5/3 |
+| AT-01 | No-code trading bot builder (DCA, value averaging and DCA into a model mix, grid, scalping, plain-English rules) | done | src/ai/aibots.js, public/model-mixes.js, src/trading/playbooks.js, #/aibots, #/playbooks | — | AutoTrade | Free | — | 5/3 |
 | AT-02 | Algorithmic trading | done | src/trading/engine.js, src/core/scheduler.js, #/bots | — | AutoTrade | Pro | — | 5/3 |
 | AT-03 | Automated entry and exit rules | done | src/trading/engine.js rule language | — | AutoTrade | Free | — | 5/2 |
 | AT-04 | Strategy backtesting | done | src/trading/engine.js, src/rotation/engine.js, #/backtest | — | AutoTrade | Free | — | 5/2 |

@@ -14,7 +14,7 @@ Claude, 2026-12-11. Taken over from Codex (its branch held only the brief). For 
 | 6 | Diversification | #/diversify: a score and up to three suggestions with a before/after preview | — |
 | 7 | Blended portfolios | #/robo: five questions → five model mixes of index funds, set up as a rebalancing plan you approve | Short-term bonds are not in the mixes (item 8) |
 | 8 | Short-term bonds | SGOV (Treasury bills) in the two safest mixes; bonds and rates on #/alpaca-tools | A short-term bond fund (VGSH or BSV) in the safer mixes, and a short-term bond explainer |
-| 9 | Better dollar-cost averaging | AI bots → DCA: a set amount on a schedule, extra buys on dips, a backtest | Value averaging (buy more when behind a target path, less when ahead), and DCA into a whole model mix instead of one symbol |
+| 9 | Better dollar-cost averaging | AI bots → DCA: a set amount on a schedule, extra buys on dips, a backtest. **Built** (2026-12-14): value averaging (buy the gap to a target path, capped; buy nothing or sell the excess when ahead) and DCA into a whole model mix, where new money goes to the under-weight funds first; the backtest compares both methods on the same prices | — |
 | 10 | AI stock picking | AI morning picks, AI tools, AI long/short portfolios (#/aifunds), with sources and confidence (AI-04) | — |
 | 11 | AI mutual-fund picker | — | Missing. Rank funds that fit a goal by cost, what they hold and overlap with the member's holdings (rules decide; AI only explains). Behind a switch |
 | 12 | AI estimate of expected return | — | **Built now** (P-18): an estimate for a fund mix, labelled an estimate, behind the "Return estimates" switch |

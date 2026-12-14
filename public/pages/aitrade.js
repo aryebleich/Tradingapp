@@ -14,6 +14,7 @@ const head = (t, p) => `<div class="pagehead"><div><h1>${t}</h1><p class="mu" st
 const NOTE = '<p class="mu small-print">Automated and AI-driven trading can lose money quickly. Past results and backtests do not promise future returns. Brightolio is software, not an investment adviser.</p>';
 const SCOPE_LABEL = { read: 'read', paper: 'practice orders', live: 'real money' };
 const when = t => (t ? new Date(t).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '-');
+import { MODELS } from '../model-mixes.js';
 const pc = v => (v == null ? '-' : `<b class="${H.cls(v)}">${v > 0 ? '+' : ''}${(+v).toFixed(2)}%</b>`);
 const planLine = (lim, items) => `<p class="mu small-print">Your plan (${H.esc(lim.label)}): ${items.join(' · ')}. <a href="#/funding">Compare plans</a></p>`;
 const STATUS = { placed: 'pos', approved: 'pos', pending: 'warn', blocked: 'neg', rejected: '', failed: 'neg' };
@@ -81,13 +82,18 @@ async function agenthub(view) {
 
 // ---------- AI bots ----------
 const KIND_HELP = {
-  dca: 'Buys a set dollar amount on a schedule; optional extra buys when the price is well below your average cost.',
+  dca: 'Buys on a schedule: a set dollar amount (DCA), or value averaging (more when behind a target path, less or nothing when ahead). Into one symbol or a whole model mix, rebalancing it as it buys.',
   grid: 'Places a ladder of levels between a low and a high price: buys each step down and sells each step up. Works best when prices move sideways.',
   scalp: 'Watches short moves: buys a quick drop below the recent average and sells a small gain or cuts at a stop. Needs frequent checks (Pro and up).',
   rule: 'Write the rules in plain English. They are turned into a strategy you can backtest, then run as a bot.',
 };
+// Fixed DCA against value averaging on the same prices (INVEST-01).
+const vaCompare = b => {
+  const row = (t, x) => `<tr><th>${t}</th><td>${H.money(x.invested)}</td><td>${H.money(x.withdrawn)}</td><td>${H.money(x.value)}</td><td>${H.money(x.gain)}</td><td>${pc(x.totalReturn)}</td><td>${x.buys}${x.sells ? ` / ${x.sells} sells` : ''}</td><td>${H.money(x.smallestBuy)} to ${H.money(x.largestBuy)}</td></tr>`;
+  return `<p><b>${H.esc(b.symbol)}</b>, ${b.periods} periods over ${b.years} years</p><div class="tablewrap"><table class="slim"><thead><tr><th></th><th>Put in</th><th>Taken out</th><th>Worth now</th><th>Gain</th><th>Return on money put in</th><th>Buys</th><th>Buy size</th></tr></thead><tbody>${row('Fixed amount', b.compare.fixed)}${row('Value averaging', b.compare.value)}</tbody></table></div><p class="mu small-print">Value averaging puts in different amounts each period, so compare the return on money put in, not the end value. A backtest, not a forecast.</p>`;
+};
 const fields = {
-  dca: c => `<div class="row"><label>Dollars each time<input name="amountUsd" type="number" min="1" step="any" value="${c.amountUsd ?? 100}"></label><label>Every (days)<input name="everyDays" type="number" min="1" value="${c.everyDays ?? 7}"></label><label>Extra buy when below my average by (%)<input name="dipPct" type="number" min="0" step="any" value="${c.dipPct ?? ''}"></label><label>Extra dollars<input name="dipExtraUsd" type="number" min="0" step="any" value="${c.dipExtraUsd ?? ''}"></label></div>`,
+  dca: c => `<div class="row"><label>Method<select name="method"><option value="fixed"${c.method === 'value' ? '' : ' selected'}>Fixed amount (DCA)</option><option value="value"${c.method === 'value' ? ' selected' : ''}>Value averaging</option></select></label><label>Buy into<select name="mix"><option value="">The symbol above</option>${Object.entries(MODELS).map(([k, m]) => `<option value="${k}"${+c.mix === +k ? ' selected' : ''}>Model mix ${k}: ${H.esc(m.name)}</option>`).join('')}</select></label></div><div class="row"><label>Dollars each time<input name="amountUsd" type="number" min="1" step="any" value="${c.amountUsd ?? 100}"></label><label>Every (days)<input name="everyDays" type="number" min="1" value="${c.everyDays ?? 7}"></label><label>Extra buy when below my average by (%)<input name="dipPct" type="number" min="0" step="any" value="${c.dipPct ?? ''}"></label><label>Extra dollars<input name="dipExtraUsd" type="number" min="0" step="any" value="${c.dipExtraUsd ?? ''}"></label></div><div class="row" data-va><label>Target growth (% a year, optional)<input name="vaGrowthPct" type="number" min="0" max="30" step="any" value="${c.vaGrowthPct ?? ''}"></label><label>Most in one buy ($, default 3x)<input name="vaMaxUsd" type="number" min="1" step="any" value="${c.vaMaxUsd ?? ''}"></label><label>When ahead of the target<select name="vaSell"><option value="no">Buy nothing</option><option value="yes"${c.vaSell ? ' selected' : ''}>Sell the excess</option></select></label></div><p class="mu small-print">Value averaging: the holding should be worth the amount times the number of periods (plus the growth you set). Each period it buys the gap, so it buys more after falls and less after rises. Extra dip buys apply to a single symbol with a fixed amount. Past results don't predict future returns.</p>`,
   grid: c => `<div class="row"><label>Lowest price<input name="lower" type="number" step="any" value="${c.lower ?? ''}" required></label><label>Highest price<input name="upper" type="number" step="any" value="${c.upper ?? ''}" required></label><label>Levels<input name="levels" type="number" min="3" max="100" value="${c.levels ?? 10}"></label><label>Quantity per level<input name="qtyPerLevel" type="number" step="any" value="${c.qtyPerLevel ?? 1}"></label></div>`,
   scalp: c => `<div class="row"><label>Dollars per trade<input name="amountUsd" type="number" min="1" step="any" value="${c.amountUsd ?? 200}"></label><label>Buy when below the average by (%)<input name="dropPct" type="number" step="any" value="${c.dropPct ?? 0.5}"></label><label>Take profit (%)<input name="takePct" type="number" step="any" value="${c.takePct ?? 0.6}"></label><label>Stop (%)<input name="stopPct" type="number" step="any" value="${c.stopPct ?? 0.8}"></label><label>Average of the last checks<input name="window" type="number" min="5" max="240" value="${c.window ?? 20}"></label></div>`,
 };
@@ -100,7 +106,7 @@ async function aibots(view, q) {
     planLine(lim, [`${lim.bots} bot${lim.bots === 1 ? '' : 's'} at once (${d.active} running)`, `checks ${lim.botEveryMin >= 1440 ? 'once a day' : `every ${lim.botEveryMin} min`}`, lim.botsLive ? 'real accounts' : 'practice account', `${lim.nlBuilds} plain-English builds a day`, lim.marketplaceCopy ? 'marketplace copy' : 'marketplace browsing']) + NOTE;
   const body = H.$('#botBody', view);
   const create = async (kind, f, extra = {}) => {
-    const v = H.form(f), config = kind === 'rule' ? extra.config : Object.fromEntries(Object.entries(v).filter(([k]) => !['name', 'symbol', 'account', 'everyMin', 'kind'].includes(k)).map(([k, x]) => [k, x === '' ? null : +x]));
+    const v = H.form(f), config = kind === 'rule' ? extra.config : Object.fromEntries(Object.entries(v).filter(([k]) => !['name', 'symbol', 'account', 'everyMin', 'kind'].includes(k)).map(([k, x]) => [k, x === '' ? null : isNaN(+x) ? x : +x]));
     const b = await H.api('/aibots', { body: { kind, name: v.name, symbol: v.symbol || extra.symbol, account: v.account, everyMin: +v.everyMin || undefined, config } });
     return b;
   };
@@ -141,9 +147,9 @@ async function aibots(view, q) {
       f.kind.value = t.kind; f.symbol.value = t.symbol; f.name.value = t.name; draw(t.kind, c); f.scrollIntoView({ behavior: 'smooth' });
     }));
     H.act(H.$('#nbBt', f), async () => {
-      const v = H.form(f), config = Object.fromEntries(Object.entries(v).filter(([k]) => !['name', 'symbol', 'account', 'everyMin', 'kind'].includes(k)).map(([k, x]) => [k, x === '' ? null : +x]));
+      const v = H.form(f), config = Object.fromEntries(Object.entries(v).filter(([k]) => !['name', 'symbol', 'account', 'everyMin', 'kind'].includes(k)).map(([k, x]) => [k, x === '' ? null : isNaN(+x) ? x : +x]));
       const b = await H.api('/aibots/backtest', { body: { kind: v.kind, symbol: v.symbol, years: 5, config } });
-      H.$('#nbRes', f).innerHTML = v.kind === 'dca' ? `<div class="stats"><div class="stat"><span>Invested</span><b>${H.money(b.invested)}</b></div><div class="stat"><span>Worth now</span><b>${H.money(b.value)}</b></div><div class="stat"><span>Return</span><b>${pc(b.totalReturn)}</b></div><div class="stat"><span>Average cost</span><b>${H.money(b.avgCost)}</b></div><div class="stat"><span>Buys</span><b>${b.buys}</b></div></div>`
+      H.$('#nbRes', f).innerHTML = v.kind === 'dca' && b.compare ? vaCompare(b) : v.kind === 'dca' ? `<div class="stats"><div class="stat"><span>Invested</span><b>${H.money(b.invested)}</b></div><div class="stat"><span>Worth now</span><b>${H.money(b.value)}</b></div><div class="stat"><span>Return</span><b>${pc(b.totalReturn)}</b></div><div class="stat"><span>Average cost</span><b>${H.money(b.avgCost)}</b></div><div class="stat"><span>Buys</span><b>${b.buys}</b></div></div>`
         : `<div class="stats"><div class="stat"><span>Grid buys</span><b>${b.buys}</b></div><div class="stat"><span>Grid sells</span><b>${b.sells}</b></div><div class="stat"><span>Profit from the grid</span><b>${H.money(b.gridProfit)}</b></div><div class="stat"><span>Still held</span><b>${H.num(b.openQty, 4)}</b></div></div><p class="mu small-print">${H.esc(b.note || '')}</p>`;
       return '';
     });

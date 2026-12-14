@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · INVEST-01 rank 5: value averaging and DCA into a whole model mix
+
+- AI bots → DCA: a Method (fixed amount, or value averaging) and Buy into (the symbol, or model mix 1 to 5 from #/robo). Value averaging buys the gap between what the holding is worth and a target path (the amount times the number of periods, plus an optional growth rate a year), at most 3× the amount unless set; when ahead it buys nothing, or sells the excess if chosen. Buying a mix sends new money to the funds furthest below their share first, so buying also rebalances.
+- The backtest runs both methods on the same prices and shows them side by side (money put in, taken out, worth now, return on money put in, buy sizes). Paper by default.
+- The model mixes moved to public/model-mixes.js, shared by #/robo and the server. Fix: text settings in the bot form (such as the method) no longer turn into NaN.
+- Tests: test/aitrade.test.js adds the value-averaging maths, the mix split, the comparison backtest and a mix bot buying every fund.
+
 ## 2026-12-14 · Claude · LEV-02: leveraged ETF breakout scanner with Buy, and live trading made clearer
 
 - New Scanner tab on #/levorb: today's schedule as a timeline with a marker for now, each scored fund as a card (gap, pre-market volume, RVOL15, score, the three entry checks on the latest 5-minute bar, a plan with limit, stop, shares and risk) and a Buy button when every check passes inside the entry window. "Buy on" picks the paper account or a connected Alpaca account. Before 9:15 or on a closed day it shows the last session, read-only.
