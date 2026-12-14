@@ -8,7 +8,7 @@
 import express from 'express';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { dbCached } from '../core/memo.js';
-import { secWww } from './institutions.js';
+import { secWww, secCached, companySubmissions, get as secGet } from './institutions.js';
 import { FUNDS } from '../wealth/invest.js';
 import { accountSummary } from '../trading/brokers.js';
 
@@ -169,6 +169,64 @@ export function xrayOf(positions, funds, top = 25) {
     kinds: list(kinds), countries: list(countries) };
 }
 
+// A company's broad sector from its SEC industry code (SIC), close to the usual 11 sectors. Approximate:
+// SIC is older and coarser than the sector lists funds use (search and social media file as "computer
+// services", so they land in Technology). Pure.
+export function sectorOf(sic) {
+  const n = +sic; if (!Number.isFinite(n) || n <= 0) return null;
+  const d2 = Math.floor(n / 100), d3 = Math.floor(n / 10);
+  if (d2 <= 9) return 'Consumer Staples';
+  if (d2 === 13 || d2 === 12 || d2 === 29) return 'Energy';
+  if (d2 >= 10 && d2 <= 14) return 'Materials';
+  if (d2 >= 15 && d2 <= 17) return 'Industrials';
+  if (d2 === 20 || d2 === 21) return 'Consumer Staples';
+  if (d2 === 22 || d2 === 23 || d2 === 25 || d2 === 31 || d2 === 39) return 'Consumer Discretionary';
+  if (d2 === 27) return 'Communication Services';
+  if (d2 === 28) return d3 === 283 ? 'Health Care' : d3 === 284 ? 'Consumer Staples' : 'Materials';
+  if (d2 === 24 || d2 === 26 || d2 === 30 || d2 === 32 || d2 === 33) return 'Materials';
+  if (d2 === 34) return 'Industrials';
+  if (d2 === 35) return d3 === 357 ? 'Information Technology' : 'Industrials';
+  if (d2 === 36) return d3 === 366 || d3 === 367 ? 'Information Technology' : d3 === 363 || d3 === 365 ? 'Consumer Discretionary' : 'Industrials';
+  if (d2 === 37) return d3 === 371 || d3 === 375 ? 'Consumer Discretionary' : 'Industrials';
+  if (d2 === 38) return d3 === 384 || n === 3851 ? 'Health Care' : 'Information Technology';
+  if (d2 >= 40 && d2 <= 47) return 'Industrials';
+  if (d2 === 48) return 'Communication Services';
+  if (d2 === 49) return 'Utilities';
+  if (d2 === 50 || d2 === 51) return d3 === 512 ? 'Health Care' : d3 === 514 ? 'Consumer Staples' : 'Industrials';
+  if (d2 === 54 || n === 5912 || n === 5331 || n === 5399) return 'Consumer Staples';
+  if (d2 >= 52 && d2 <= 59) return 'Consumer Discretionary';
+  if (n === 6798 || d2 === 65) return 'Real Estate';
+  if (d2 >= 60 && d2 <= 67) return 'Financials';
+  if (d3 === 737) return 'Information Technology';
+  if (d2 === 78 || d2 === 79) return 'Communication Services';
+  if (d2 === 70 || d2 === 82 || d2 === 72) return 'Consumer Discretionary';
+  if (d2 === 80) return 'Health Care';
+  if (d2 >= 73 && d2 <= 89) return 'Industrials';
+  return null;
+}
+// Sector shares from X-ray rows (ticker, pct) and each ticker's SIC; rows without one stay "Not classified".
+export function sectorBreakdown(rows, sicBy) {
+  const m = new Map(); let classified = 0;
+  for (const r of rows) {
+    const s = r.ticker ? sectorOf(sicBy[r.ticker]) : null;
+    if (s) classified += r.pct;
+    m.set(s || 'Not classified', (m.get(s || 'Not classified') || 0) + r.pct);
+  }
+  return { classifiedPct: r2(classified, 1), sectors: [...m].map(([name, pct]) => ({ name, pct: r2(pct) })).filter(x => x.pct >= 0.01).sort((a, b) => (a.name === 'Not classified') - (b.name === 'Not classified') || b.pct - a.pct) };
+}
+async function sicFor(tickers) {
+  const map = await secCached('sec:cik', 7 * 864e5, async () => {
+    const d = await secGet(`${secWww()}/files/company_tickers.json`), m = {};
+    for (const r of Object.values(d)) m[r.ticker] = String(r.cik_str).padStart(10, '0');
+    return m;
+  }).catch(() => ({}));
+  const out = {}, list = tickers.filter(t => map[t.replace('.', '-')]);
+  for (let i = 0; i < list.length; i += 5) {
+    await Promise.all(list.slice(i, i + 5).map(async t => { const s = await companySubmissions(map[t.replace('.', '-')], 30 * 864e5).catch(() => null); if (s?.sic) out[t] = s.sic; }));
+  }
+  return out;
+}
+
 export async function accountXray(userId, account) {
   const sum = await accountSummary(userId, account).catch(() => null);
   if (!sum) throw Object.assign(new Error('Could not read that account.'), { status: 404 });
@@ -177,7 +235,12 @@ export async function accountXray(userId, account) {
     try { const d = await fundHoldings(s); if (d.weights) funds[s] = { weights: d.weights, kinds: d.kinds, countries: d.countries }; else skipped.push(s); }
     catch { skipped.push(s); }
   }
-  return { account, funds: Object.keys(funds), skipped, ...xrayOf(positions, funds) };
+  const x = xrayOf(positions, funds, 50);
+  // Sectors for the 50 largest exposures (each company's SEC industry code, cached a month).
+  const sic = x.top.length ? await sicFor(x.top.filter(r => r.ticker).map(r => r.ticker)) : {};
+  const sec = sectorBreakdown(x.top, sic), rest = r2(100 - x.top.reduce((t, r) => t + r.pct, 0));
+  if (rest > 0.01) { const nc = sec.sectors.find(s => s.name === 'Not classified'); if (nc) nc.pct = r2(nc.pct + rest); else sec.sectors.push({ name: 'Not classified', pct: rest }); }
+  return { account, funds: Object.keys(funds), skipped, ...x, top: x.top.slice(0, 25), sectors: sec.sectors, sectorsPct: sec.classifiedPct };
 }
 
 export const fundHoldingsRouter = (() => {

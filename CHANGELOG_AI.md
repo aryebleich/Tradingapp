@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-14 · Claude · XRAY-02 sectors in the Portfolio X-ray
+
+- src/market/fundholdings.js: sectorOf() (SIC code to 11 broad sectors, approximate), sectorBreakdown() (pure), sicFor() (ticker to CIK from the SEC ticker file, then each company's submissions, 5 at a time, cached a month); the X-ray adds sectors for its 50 largest exposures.
+- public/pages/invest.js: "By sector" in the X-ray, with the share it covers and "approximate".
+- Checks: npm test, clean check; Chromium at 1280 and 390 px.
+
 ## 2026-12-14 · Claude · LEV-06 unusual-volume alerts on leveraged ETFs
 
 - public/levall.js: a 🔔 per fund on the leveraged list turns the existing volume-spike alert (src/market/event-alerts.js, 3× the 20-day average for the time of day, once a day) on or off; the list shows which are on.

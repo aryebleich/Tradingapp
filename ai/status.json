@@ -82,13 +82,13 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "XRAY-02",
+        "id": "DRIFT-01",
         "state": "ready",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": null,
         "updated": null,
-        "task": "Sectors in the Portfolio X-ray: each company's industry from the SEC (the SIC code in its EDGAR submissions, free, cached a month), grouped into about 11 sectors, so the X-ray shows exposure by sector. Done when tested with the stand-in SEC and shown on #/lowcost."
+        "task": "Drift alerts for model-mix plans (#/robo): when an account's mix drifts more than a member-set gap (default 5 points) from its target mix, one alert (push, text or email as usual) with what is over and under, and a link to rebalance with one tap (orders still confirmed). Done when tested with a fixture account and the alert is sent once per drift."
       },
       {
         "id": "WEB-02",
@@ -276,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "XRAY-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-14 21:25",
+        "task": "Sectors in the Portfolio X-ray from SEC industry codes (approximate), the 50 largest exposures."
+      },
       {
         "id": "LEV-06",
         "state": "done",
@@ -1384,6 +1393,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-14 21:25 UTC",
+      "assistant": "Claude",
+      "task": "XRAY-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "the Portfolio X-ray shows sectors: the 50 largest exposures' SEC industry codes (SIC) mapped to 11 broad sectors, approximate and labelled so, the rest \"Not classified\"; lookups 5 at a time, cached a month. Queued DRIFT-01.",
+      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px.",
+      "blockers": "none.",
+      "next_action": "DRIFT-01 drift alerts for model-mix plans."
+    },
+    {
       "at": "2026-12-14 21:00 UTC",
       "assistant": "Claude",
       "task": "LEV-06",
@@ -1482,17 +1502,6 @@
       "checks": "the backup instance recreated with Ubuntu 24.04, 1 CPU / 6 GB and the main server's key (Oracle can't change an instance's key); Oracle server setup (backup, full and settings) green; /healthz from the internet shows host oracle-2 with replica; oracle-standby sync copied the database (136 tables, 4 users) and status shows main and backup correctly. npm test and the clean check pass.",
       "blockers": "none. Owner leftovers (OWN-12): the ORACLE_STANDBY_HOST variable, the unused ORACLE_STANDBY_SSH_KEY secret, and ARM usage above the free allowance (another project's instance).",
       "next_action": "watch the next scheduled oracle-standby runs (:11 and :41); then INVEST-01 fund overlap on #/lowcost."
-    },
-    {
-      "at": "2026-12-14 13:43 UTC",
-      "assistant": "Claude",
-      "task": "INVEST-01",
-      "state": "active",
-      "last_sha": "(this push)",
-      "changed": "M-10 fund holdings from SEC N-PORT: src/market/fundholdings.js, GET /api/fundholdings/:symbol, the Holdings panel on #/lowcost, test/fundholdings.test.js, the mock SEC. Rank 5 (value averaging, DCA into a mix) was done earlier today.",
-      "checks": "npm test, clean check, Chromium at 390 and 1280 px with the stand-in SEC. Not yet run against the real EDGAR (the sandbox can't reach sec.gov); the first real look-up shows whether the series filing list answers as expected.",
-      "blockers": "none.",
-      "next_action": "check /api/fundholdings/VTI on production once deployed; then fund overlap on #/lowcost (how much two picked funds hold in common, from their N-PORT holdings), the last INVEST-01 item before closing the row."
     }
   ]
 }

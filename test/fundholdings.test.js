@@ -85,3 +85,14 @@ test('portfolio X-ray: looks through funds, adds direct stocks, finds doubles; s
   assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.total, 0);
   assert.equal((await c('/fundholdings/xray?account=bad%20name')).status, 400);
 });
+
+test('sectors: SEC industry codes to broad sectors, the rest not classified', async () => {
+  assert.equal(F.sectorOf('3571'), 'Information Technology'); assert.equal(F.sectorOf('3674'), 'Information Technology');
+  assert.equal(F.sectorOf('2834'), 'Health Care'); assert.equal(F.sectorOf('2080'), 'Consumer Staples'); assert.equal(F.sectorOf('6798'), 'Real Estate');
+  assert.equal(F.sectorOf('6022'), 'Financials'); assert.equal(F.sectorOf('4911'), 'Utilities'); assert.equal(F.sectorOf('1311'), 'Energy');
+  assert.equal(F.sectorOf('3711'), 'Consumer Discretionary'); assert.equal(F.sectorOf('4813'), 'Communication Services'); assert.equal(F.sectorOf(''), null);
+  const b = F.sectorBreakdown([{ ticker: 'AAPL', pct: 30 }, { ticker: 'KO', pct: 10 }, { ticker: 'ZZZ', pct: 5 }, { ticker: null, pct: 5 }], { AAPL: '3571', KO: '2080' });
+  assert.equal(b.classifiedPct, 40);
+  assert.deepEqual(b.sectors.map(s => s.name), ['Information Technology', 'Consumer Staples', 'Not classified']);
+  assert.equal(b.sectors.at(-1).pct, 10);
+});
