@@ -5,7 +5,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public')
 UPDATED = 'November 3, 2026'
 
-from home import layout, index
+from home import layout, index, PLATFORM, PLATFORM_IDS
 
 def doc(title, desc, content, dated=True):
     return layout(f'{title} | Brightolio', desc, f'<article class="doc"><h1>{title}</h1>' + (f'<p class="mu">Last updated {UPDATED}</p>' if dated else '') + f'{content}</article>')
@@ -169,6 +169,59 @@ INSURANCE = '''
 <script type="module" src="trust-page.js"></script>
 '''
 
+# WEB-02: one short section per homepage platform tile (PLATFORM, same order): what it does, a
+# screenshot where there is one, the risk line, and a way to try it on the paper account.
+SHOTS = {'scanners': ('shot-scanner.webp', 'The scanner listing leveraged ETFs by volume, with the risk note'),
+         'order-desk': ('shot-trade.webp', 'The order desk: a limit order for 10 AAPL shares on the paper account')}
+DETAILS = {
+ 'scanners': (['One-tap scans: unusual volume, 52-week highs, range breakouts, momentum and penny stocks.',
+               'New leaders, growth at a reasonable price, dividends and a momentum ranking, each with the reason a stock matched.',
+               'Every leveraged ETF the app knows, sorted by volume, with its volume against the usual for the time of day and an alert at 3&times; normal.',
+               'Saved scanners run around the clock (stocks in market hours, crypto any time) and alert you, or place the order you set.'],
+              'A scan finds candidates; it never says what to buy. Leveraged and inverse ETFs are high risk: they reset daily and can lose value fast, so they are never a safe holding.'),
+ 'order-desk': (['Where each price comes from and how fresh it is, before you click.',
+                 'Market, limit, stop and stop-limit orders, each explained with a small picture of where it fills.',
+                 'Shares or dollars, quick 25%, 50% and 75% sizes, and how long the order stays open.',
+                 'A receipt on your phone and in your inbox for every real-money order, saying who sent it.'],
+                'New accounts start on the $100,000 paper account. Real money needs your own connected broker and your confirmation.'),
+ 'options': (['Option chains with the Greeks, and orders with several legs, such as spreads.',
+              'Option income bots you can test on paper first.',
+              'Futures on the paper account, to practise before risking money.'],
+             'Options and futures can lose money quickly; a bought option can lose its whole price. Practise on paper first.'),
+ 'ai': (['Ask in plain words about your positions, a price, a chart or a company filing.',
+         'Answers say how sure they are and what they were based on.',
+         'The assistant explains and prepares; every order still needs your approval.'],
+        'AI answers can be wrong and are not investment advice.'),
+ 'reality-check': (['Each running strategy is compared with its own backtest every day.',
+                    'A strategy that drifts too far is flagged and its size is cut back automatically.',
+                    'Rebalancing plans are checked for drift weekly between their scheduled dates.'],
+                   'Backtests are hypothetical: they show what a set of rules would have done, never what it will do.'),
+ 'funds': (['What a fund holds, from its latest report to the SEC: top holdings, kinds and countries.',
+            'How much two funds overlap before you buy both.',
+            'A Portfolio X-ray: the companies under every fund you own, by sector, kind and country.'],
+           'Holdings come from public filings and can be a few months old.'),
+ 'guardrails': (['Limits per ticker and per order, and a daily loss stop that pauses trading.',
+                 'A kill switch and a one-tap account lock.',
+                 'An inbox that keeps every alert and receipt, even with notifications off.'],
+                'Guardrails reduce mistakes; they cannot remove market risk.'),
+ 'brokers': (['Connect Alpaca, Schwab, tastytrade, Tradier or TradeStation, or open a commission-free account.',
+              'Brightolio sends the orders; your cash and shares stay at your broker.',
+              'Live trading stays off until you turn it on; the paper account is always there.'],
+             'Brightolio is software: it sends your orders to your broker and gives no personal investment advice. Your broker holds and protects your account.'),
+}
+def feature_section(n):
+    icon, kicker, title, desc, route = PLATFORM[n]; fid = PLATFORM_IDS[n]
+    pts, risk = DETAILS[fid]
+    shot = SHOTS.get(fid)
+    img = f'<figure class="feat-shot"><img src="{shot[0]}" width="1600" height="1000" alt="{shot[1]}" loading="lazy" decoding="async"><figcaption>Illustrative paper-trading account</figcaption></figure>' if shot else ''
+    return (f'<section class="feat" id="{fid}"><span class="kicker">{kicker}</span><h2>{title}</h2><p class="lead">{desc}</p>'
+            f'<ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul>{img}<p class="mu feat-risk">{risk}</p>'
+            f'<p><a class="btn" data-app="{route}" href="app">Try it on the paper account &rarr;</a></p></section>')
+FEATURES = ('<p class="lead">Eight parts of one platform. Every one of them works on the free $100,000 paper account, so you can try it before any real money is involved.</p>'
+  + '<nav class="feat-nav" aria-label="On this page">' + ''.join(f'<a href="#{PLATFORM_IDS[n]}">{PLATFORM[n][1]}</a>' for n in range(len(PLATFORM))) + '</nav>'
+  + ''.join(feature_section(n) for n in range(len(PLATFORM)))
+  + '<p class="mu" style="margin-top:32px">Before trading with real money, read the <a href="risk.html">risk disclosure</a>.</p>')
+
 files = {
  'index.html': index('en'),
  'yi.html': index('yi').replace('&rarr;', '&larr;'),
@@ -178,6 +231,7 @@ files = {
  'contact.html': doc('Contact & support', 'Get in touch with Brightolio support.', CONTACT),
  'status.html': doc('System status', 'Live status of the Brightolio website, trading connection, bots and messages.', STATUS, dated=False),
  'security.html': doc('Security', 'How Brightolio protects your account and data, and its audit status.', SECURITY),
+ 'features.html': doc('The platform', 'What Brightolio does: scanners, the order desk, options, the AI assistant, Reality Check, fund research, guardrails and your broker.', FEATURES, dated=False),
  'insurance.html': doc('Insurance and protection', 'How your money and investments are protected: SIPC, FDIC and more.', INSURANCE),
  '404.html': NOTFOUND,
 }

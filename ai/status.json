@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "WEB-02",
-      "state": "active",
-      "updated": "2026-12-15 00:40",
-      "lastSha": "20c48f5",
-      "next": "Homepage part 2: hero screens (owner: continue)",
+      "state": "done",
+      "updated": "2026-12-15 03:20",
+      "lastSha": "(this push)",
+      "next": "Next: INBOX-02 or WEB-03",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "WEB-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-15 00:40",
-        "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
-      }
-    ],
+    "active": [],
     "paused": [
       {
         "id": "DEVICE-01",
@@ -99,6 +89,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15."
+      },
+      {
+        "id": "WEB-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Homepage part 3: a short guided product tour video or animated walkthrough (paper account, captions, marked illustrative, pausable), and the features page linked from the footer of every public page. English only. Done when the page gate passes at 390 and 1280 px."
       },
       {
         "id": "MB-06",
@@ -277,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "WEB-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 03:20",
+        "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
+      },
       {
         "id": "INBOX-01",
         "state": "done",
@@ -1421,6 +1429,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 03:20 UTC",
+      "assistant": "Claude",
+      "task": "WEB-02",
+      "state": "done",
+      "last_sha": "(this push)",
+      "changed": "features.html (/features) with a section per homepage platform tile; tiles open their section. Queued WEB-03.",
+      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "INBOX-02 (email-only messages into the inbox, mute per kind), suggested for Codex; otherwise Claude takes it."
+    },
+    {
       "at": "2026-12-15 02:55 UTC",
       "assistant": "Claude",
       "task": "WEB-02",
@@ -1518,17 +1537,6 @@
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px.",
       "blockers": "none.",
       "next_action": "DRIFT-01 drift alerts for model-mix plans."
-    },
-    {
-      "at": "2026-12-14 21:00 UTC",
-      "assistant": "Claude",
-      "task": "LEV-06",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the leveraged ETF list (#/scanner and #/levorb) has a 🔔 per fund that turns on or off the existing volume-spike alert at 3× usual volume for the time of day (once a day, push, text or email as usual); alerts on leveraged funds carry the risk note. Queued XRAY-02 (sectors from SEC industry codes).",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px against the real alerts route: on and off work, no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "XRAY-02 sectors in the Portfolio X-ray."
     }
   ]
 }

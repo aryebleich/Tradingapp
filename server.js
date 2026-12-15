@@ -1876,7 +1876,7 @@ app.get('/app', async (req, res) => {
 { const A = await import('./src/admin/analytics.js'); app.use(A.webMiddleware); A.start(); }
 app.get(['/', '/index.html', '/pricing'], page('index.html'));
 app.get(['/yi', '/yi.html'], page('yi.html'));
-for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
+for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
 // Code and pages revalidate on every load (cheap 304s via ETag) so a deploy reaches users at once;
 // images rarely change and are cached for a week.
 app.use(express.static(pub, {

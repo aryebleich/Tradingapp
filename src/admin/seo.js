@@ -25,6 +25,7 @@ export const PAGES = [
   { key: 'status', path: '/status', file: 'status.html', lang: 'en', name: 'Status', priority: 0.4 },
   { key: 'security', path: '/security', file: 'security.html', lang: 'en', name: 'Security', priority: 0.6 },
   { key: 'insurance', path: '/insurance', file: 'insurance.html', lang: 'en', name: 'Insurance', priority: 0.5 },
+  { key: 'features', path: '/features', file: 'features.html', lang: 'en', name: 'The platform', priority: 0.8 },
   { key: 'contact', path: '/contact', file: 'contact.html', lang: 'en', name: 'Contact', priority: 0.5 },
   { key: 'terms', path: '/terms', file: 'terms.html', lang: 'en', name: 'Terms', priority: 0.3 },
   { key: 'privacy', path: '/privacy', file: 'privacy.html', lang: 'en', name: 'Privacy', priority: 0.3 },

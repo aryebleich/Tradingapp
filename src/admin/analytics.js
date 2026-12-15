@@ -36,7 +36,7 @@ let timer = null;
 export function start() { if (!timer) { timer = setInterval(() => flush().catch(() => {}), 30000); timer.unref?.(); } }
 
 // Public pages: one view per page load; the visitor once a day; the site they came from.
-const PUBLIC = new Set(['/', '/yi', '/terms', '/privacy', '/risk', '/security', '/contact', '/insurance', '/status', '/app']);
+const PUBLIC = new Set(['/', '/yi', '/terms', '/privacy', '/risk', '/security', '/contact', '/insurance', '/features', '/status', '/app']);
 export function webMiddleware(req, res, next) {
   if (req.method === 'GET' && PUBLIC.has(req.path) && !/bot|crawl|spider|preview|monitor|uptime/i.test(req.get('user-agent') || '')) {
     count('web', req.path);

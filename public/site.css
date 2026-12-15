@@ -674,3 +674,14 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 .shot-tabs button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
 @media (max-width: 640px) { .shot-tabs button { min-height: 44px; } }
 .shot [hidden] { display: none !important; }
+
+/* WEB-02: features.html, one section per homepage platform tile */
+.doc .feat { padding-top: 28px; margin-top: 28px; border-top: 1px solid rgba(127, 127, 127, .25); scroll-margin-top: 80px; }
+.doc .feat .kicker { display: inline-block; }
+.doc .feat h2 { margin-top: 4px; }
+.doc .feat-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 8px; }
+.doc .feat-nav a { padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(127, 127, 127, .35); text-decoration: none; font-size: 14px; }
+.doc .feat-shot { margin: 16px 0; }
+.doc .feat-shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(127, 127, 127, .3); }
+.doc .feat-shot figcaption { font-size: 12px; opacity: .7; margin-top: 6px; }
+.doc .feat-risk { font-size: 14px; }

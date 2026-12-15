@@ -40,7 +40,7 @@ test('every sentence of the old homepage is still on the new one (English and Yi
 });
 
 test('every page carries the layout layer; the old homepage copies and the flag system are gone', async () => {
-  for (const f of ['index.html', 'yi.html', 'terms.html', 'privacy.html', 'risk.html', 'contact.html', 'status.html', 'security.html', 'insurance.html', 'app.html', '404.html']) {
+  for (const f of ['index.html', 'yi.html', 'terms.html', 'privacy.html', 'risk.html', 'contact.html', 'status.html', 'security.html', 'insurance.html', 'features.html', 'app.html', '404.html']) {
     const h = read(f);
     assert.match(h, /<html[^>]*class="lv2"/, f); assert.match(h, /layout\.css/, f); assert.match(h, /layout\.js/, f);
   }

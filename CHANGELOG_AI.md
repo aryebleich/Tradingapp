@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · WEB-02 part 2: the platform page (features.html)
+
+- features.html (/features): one section for each homepage platform tile (scanners, order desk, options and futures, AI assistant, Reality Check, fund research, guardrails, your broker): what it does, the two paper-account screenshots where they fit, the risk line for that part, and "Try it on the paper account". Each homepage tile now opens its section ("Learn more"). English only.
+- Wired like the other static pages: server.js route, the sitemap (src/admin/seo.js), page-view counting (src/admin/analytics.js), the Pages build (.github/workflows/pages.yml) and test/homepage.test.js.
+- Checks: npm test; Chromium at 390 and 1280 px: 8 sections, a tile opens its section, no sideways scroll, one h1, no errors.
+
 ## 2026-12-15 · Claude · WEB-02 part 1: the homepage hero shows three screens
 
 - The hero now has tabs: Portfolio (the live illustration, as before), Scanner and Order desk. The two new screens are real screenshots of the app on a member's paper account (public/shot-scanner.webp, public/shot-trade.webp, about 60 KB each, loaded only when needed), marked "Illustrative paper-trading account". The scanner screen adds the leveraged-ETF risk note under it. Arrow keys move between the tabs; without a script only the first screen shows. The LIVE tag and Pause show only on the live portfolio.

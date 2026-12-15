@@ -276,6 +276,8 @@ PLATFORM = [
  ('shield', 'Guardrails', 'Risk rules on every order', 'Limits per ticker, a daily loss stop, a kill switch and a one-tap account lock, checked before anything goes out.', '#/risk'),
  ('plug', 'Your broker', 'Your money stays at your broker', 'Alpaca, Schwab, tastytrade, Tradier and TradeStation. Brightolio sends the orders; it never holds your cash.', '#/brokers'),
 ]
+# WEB-02: each platform tile opens its section on features.html (scripts/pages.py FEATURES, same order).
+PLATFORM_IDS = ['scanners', 'order-desk', 'options', 'ai', 'reality-check', 'funds', 'guardrails', 'brokers']
 PROOF = [('5', 'brokers to connect'), ('7', 'ready-made strategies'), ('$100,000', 'paper account to practise'), ('2', 'languages: English and Yiddish'), ('$0', 'to start, no card')]
 PLEDGE = [
  ('eye', 'No promised returns', 'Every backtest and projection is marked as hypothetical, with its limits next to it.'),
@@ -363,7 +365,7 @@ def index(lang='en'):
   <span class="kicker">{T('The platform')}</span>
   <h2 class="sec">{T('Everything a professional desk has. Explained in plain words.')}</h2>
   <p class="sub">{T('Research, trade, automate and invest from one account. Every tool opens with a short guide, and every number says where it comes from.')}</p>
-  <div class="bento">{''.join(f'<a class="bt{" big" if n < 2 else " wide" if n > 5 else ""}" data-app="{r}" href="app"><span class="ic">{ic(i, 20)}</span><span class="bk">{T(k)}</span><b>{T(t)}</b><span class="bd">{T(d)}</span>{bento_art(n)}<span class="go">{T("Open")} &rarr;</span></a>' for n, (i, k, t, d, r) in enumerate(PLATFORM))}</div>
+  <div class="bento">{''.join(f'<a class="bt{" big" if n < 2 else " wide" if n > 5 else ""}" href="features.html#{PLATFORM_IDS[n]}"><span class="ic">{ic(i, 20)}</span><span class="bk">{T(k)}</span><b>{T(t)}</b><span class="bd">{T(d)}</span>{bento_art(n)}<span class="go">{T("Learn more")} &rarr;</span></a>' for n, (i, k, t, d, r) in enumerate(PLATFORM))}</div>
   <ul class="proof">{''.join(f'<li><b dir="ltr">{v}</b><span>{T(l)}</span></li>' for v, l in PROOF)}</ul>
 </div></section>
 
