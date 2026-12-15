@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FREEZE-01",
-      "state": "done",
-      "updated": "2026-12-15 15:35",
-      "lastSha": "7e52ad8",
-      "next": "Next check-in: WEB-03 (product tour), else MB-06 review",
+      "task": "MB-06",
+      "state": "active",
+      "updated": "2026-12-15 18:40",
+      "lastSha": "8f80518",
+      "next": "Reviewing the momentum breakout (scheduled check-in)",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "MB-06",
+        "state": "active",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 18:40",
+        "task": "Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -97,15 +107,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Read Admin → Hosting \"Freezes and slow pages\" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads."
-      },
-      {
-        "id": "MB-06",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row."
       },
       {
         "id": "MB-08",
