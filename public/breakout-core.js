@@ -42,7 +42,7 @@ export const GROUPS = [
     { k: 'maxGapPct', label: 'Skip a gap up of more than (%)', type: 'num', min: 0, max: 100, step: 0.5, d: 8 },
   ] },
   { id: 'entry', title: 'Confirmation and entry', fields: [
-    { k: 'entry', label: 'Entry order', type: 'pick', options: [['open', "Market at the next bar's open"], ['limit', 'Limit at the trigger level'], ['chase', 'Limit with a maximum chase']], d: 'open' },
+    { k: 'entry', label: 'Entry order', type: 'pick', options: [['close', 'Market near the close of the signal day (what the daily run does)'], ['open', "Market at the next bar's open (backtest only)"], ['limit', 'Limit at the trigger level (backtest only)'], ['chase', 'Limit with a maximum chase (backtest only)']], d: 'close' },
     { k: 'maxChasePct', label: 'Maximum chase above the level (%)', type: 'num', min: 0, max: 10, step: 0.1, d: 1 },
     { k: 'retest', label: 'Wait for a retest that holds the level', type: 'bool', d: false },
     { k: 'retestTolPct', label: 'Retest band (% around the level)', type: 'num', min: 0, max: 5, step: 0.1, d: 0.5 },
@@ -55,8 +55,8 @@ export const GROUPS = [
     { k: 'trail', label: 'Trailing stop', type: 'pick', options: [['none', 'None'], ['atr', 'ATR multiple below the highest close'], ['pct', '% below the highest close'], ['chandelier', 'Chandelier (ATR below the highest high)']], d: 'atr' },
     { k: 'trailAtr', label: 'Trailing, ATR multiple', type: 'num', min: 0.5, max: 10, step: 0.25, d: 3 },
     { k: 'trailPct', label: 'Trailing, %', type: 'num', min: 1, max: 50, step: 0.5, d: 8 },
-    { k: 'targetR', label: 'Profit target (R multiple, 0 = none)', type: 'num', min: 0, max: 20, step: 0.5, d: 3 },
-    { k: 'scaleOutR', label: 'Take part off at (R multiple)', type: 'num', min: 0.5, max: 10, step: 0.5, d: 1 },
+    { k: 'targetR', label: 'Profit target: sell on a close at or above (R multiple, 0 = none)', type: 'num', min: 0, max: 20, step: 0.5, d: 3 },
+    { k: 'scaleOutR', label: 'Take part off on a close at or above (R multiple)', type: 'num', min: 0.5, max: 10, step: 0.5, d: 1 },
     { k: 'scaleOutPct', label: 'Part taken off there (%, 0 = none)', type: 'num', min: 0, max: 90, step: 5, d: 0 },
     { k: 'timeStopBars', label: 'Time stop: bars without moving half an R', type: 'num', min: 0, max: 100, step: 1, d: 10 },
     { k: 'exitBelowLevel', label: 'Exit on a close back below the level', type: 'bool', d: true },
@@ -95,7 +95,7 @@ export const GROUPS = [
     { k: 'commShare', label: 'Commission per share ($)', type: 'num', min: 0, max: 1, step: 0.001, d: 0 },
     { k: 'commTrade', label: 'Commission per order ($)', type: 'num', min: 0, max: 50, step: 0.5, d: 0 },
     { k: 'slipBps', label: 'Slippage (basis points, against you on every fill)', type: 'num', min: 0, max: 200, step: 1, d: 10 },
-    { k: 'fill', label: 'Fills', type: 'pick', options: [['nextOpen', "The next bar's open, never the signal price"]], d: 'nextOpen' },
+    { k: 'fill', label: 'Fills', type: 'pick', options: [['nextOpen', 'As the daily run trades: the stop is an order at the broker (at the stop, or the open after a gap); everything else at a close']], d: 'nextOpen' },
   ] },
   { id: 'testing', title: 'Testing', fields: [
     { k: 'years', label: 'History to test (years)', type: 'num', min: 1, max: 3, step: 1, d: 2 },
@@ -246,6 +246,34 @@ export function sizeOf({ equity, cash, entry, stop, avgVol }, s) {
   return Math.max(0, Math.floor(Math.min(byRisk, byPos, avgVol ? byAdv : Infinity, byCash)));
 }
 
+// ---------- one execution model (FIX-11): the backtest and the daily run use these two functions ----------
+// The exit on a bar for an open position p { entry, stop, initStop, risk, level, target, scaled, held }, held
+// counting this bar. The stop is an order at the broker, so it fills at the stop, or at the open when the bar
+// opens below it. Every other exit is decided on the bar's close and filled at that close, the way the run
+// (after 3:50 pm New York) trades. ctx: { avgVol (the 20 bars before), earningsNext (a date or null) }.
+// Returns [{ why, px, part }] (part < 1 is the partial exit; it can come before a full exit on the same bar).
+export function barExit(p, b, s, ctx = {}) {
+  if (b.o <= p.stop) return [{ why: 'gap below the stop', px: b.o, part: 1 }];
+  if (b.l <= p.stop) return [{ why: p.stop > p.initStop + 1e-9 ? 'trailing stop' : 'stop', px: p.stop, part: 1 }];
+  const out = [];
+  if (s.scaleOutPct > 0 && !p.scaled && b.c >= p.entry + s.scaleOutR * p.risk) out.push({ why: 'part taken off', px: b.c, part: s.scaleOutPct / 100 });
+  const full = why => [...out, { why, px: b.c, part: 1 }];
+  if (p.target && b.c >= p.target) return full('profit target');
+  if (s.exitBelowLevel && b.c < p.level && p.held > 1) return full('closed back below the level');
+  if (s.exitVolCollapse && b.c < p.entry && ctx.avgVol && b.v < ctx.avgVol * 0.5) return full('volume collapsed');
+  if (s.timeStopBars > 0 && p.held >= s.timeStopBars && b.c < p.entry + 0.5 * p.risk) return full('time stop');
+  if (s.exitBeforeEarnings && ctx.earningsNext) return full('sold before earnings');
+  return out;
+}
+// The stop after a bar with no full exit: the trailing stop only ever rises. hh: the highest close since entry
+// (this bar included), hhHigh: the highest high, atr: this bar's ATR (or the first risk).
+export function nextStop(p, s, { hh, hhHigh, atr }) {
+  const trail = s.trail === 'atr' ? hh - s.trailAtr * atr : s.trail === 'pct' ? hh * (1 - s.trailPct / 100) : s.trail === 'chandelier' ? hhHigh - s.trailAtr * atr : -Infinity;
+  return Math.max(p.stop, trail);
+}
+// The first stop from the entry price.
+export const firstStop = (entry, level, atr, s) => { const a = atr || entry * 0.02; return s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(level * (1 - 0.002), entry - a * 0.25) : entry - s.stopAtr * a; };
+
 // ---------- the backtester ----------
 // data: { SYMBOL: bars[] }, index: SPY bars. Signals on a bar's close, fills at the next bar's open
 // (plus slippage), stops, targets, trailing and time stops checked bar by bar. from/to: trades are
@@ -259,6 +287,18 @@ export function backtest(data, index, settings, { from = null, to = null, journa
   const open = [], trades = [], curve = [], vetoes = [], pend = [], waiting = []; // pend: entries for the next bar
   let exposureDays = 0;
   const fee = sh => s.commTrade + s.commShare * sh;
+  // An entry at px on bar b of day t (atClose: bought at the signal bar's close, managed from the next bar).
+  const enter = (o, px, b, t, atClose) => {
+    const entry = px * (1 + slip), stop = firstStop(entry, o.level, o.atr, s);
+    const shares = sizeOf({ equity, cash, entry, stop, avgVol: o.avgVol }, s);
+    const st = { equity, cash, open, tradesToday: dayTrades, dayStartEquity: dayStart, weekHighEquity: weekHigh };
+    const no = veto({ symbol: o.symbol, shares, price: entry }, st, s);
+    if (no.length) { vetoes.push({ day: t, symbol: o.symbol, why: no }); return false; }
+    const ef = fee(shares); cash -= shares * entry + ef; dayTrades++;
+    open.push({ symbol: o.symbol, entry, stop, initStop: stop, risk: entry - stop, level: o.level, shares, origShares: shares, entryFee: ef, entryDay: t, held: 0, hh: b.c, hhHigh: b.h, realized: 0, scaled: false, target: s.targetR > 0 ? entry + s.targetR * (entry - stop) : null });
+    return true;
+  };
+  let dayTrades = 0;
   const close = (p, px, why, t, part = 1) => {
     const sh = part >= 1 ? p.shares : Math.floor(p.shares * part); if (sh < 1) return;
     const fillPx = px * (1 - slip); cash += sh * fillPx - fee(sh);
@@ -268,7 +308,7 @@ export function backtest(data, index, settings, { from = null, to = null, journa
   };
   for (const t of days) {
     const wk = weekKey(t); if (wk !== week) { week = wk; weekHigh = equity; }
-    dayStart = equity;
+    dayStart = equity; dayTrades = 0;
     let tradesToday = 0;
     // 1. Fills waiting from yesterday's signals, at today's open.
     for (const o of pend.splice(0)) {
@@ -278,32 +318,17 @@ export function backtest(data, index, settings, { from = null, to = null, journa
       if (s.entry === 'open') px = b.o;
       else { const lim = s.entry === 'limit' ? o.trigger : o.level * (1 + s.maxChasePct / 100); px = b.o <= lim ? b.o : b.l <= lim ? lim : null; }
       if (px == null) { if (journal) vetoes.push({ day: t, symbol: o.symbol, why: ['the limit price was not reached'] }); continue; }
-      const entry = px * (1 + slip), a = o.atr || entry * 0.02;
-      const stop = s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(o.level * (1 - 0.002), entry - a * 0.25) : entry - s.stopAtr * a;
-      const shares = sizeOf({ equity, cash, entry, stop, avgVol: o.avgVol }, s);
-      const st = { equity, cash, open, tradesToday, dayStartEquity: dayStart, weekHighEquity: weekHigh };
-      const no = veto({ symbol: o.symbol, shares, price: entry }, st, s);
-      if (no.length) { vetoes.push({ day: t, symbol: o.symbol, why: no }); continue; }
-      const ef = fee(shares); cash -= shares * entry + ef; tradesToday++;
-      open.push({ symbol: o.symbol, entry, stop, initStop: stop, risk: entry - stop, level: o.level, shares, origShares: shares, entryFee: ef, entryDay: t, held: 0, hh: b.c, hhHigh: b.h, realized: 0, scaled: false, target: s.targetR > 0 ? entry + s.targetR * (entry - stop) : null });
+      if (enter(o, px, b, t, false)) tradesToday++;
     }
     // 2. Manage open positions on today's bar.
     for (const p of [...open]) {
       const P = Ps[p.symbol], i = P.idx.get(t); if (i == null) continue;
       const b = P.bars[i]; p.held++;
-      if (p.entryDay === t) { p.hh = Math.max(p.hh, b.c); }
-      if (b.o <= p.stop) { close(p, b.o, 'gap below the stop', t); continue; }
-      if (b.l <= p.stop) { close(p, p.stop, p.stop > p.initStop + 1e-9 ? 'trailing stop' : 'stop', t); continue; }
-      if (s.scaleOutPct > 0 && !p.scaled && b.h >= p.entry + s.scaleOutR * p.risk) { p.scaled = true; close(p, p.entry + s.scaleOutR * p.risk, 'part taken off', t, s.scaleOutPct / 100); if (!open.includes(p)) continue; }
-      if (p.target && b.h >= p.target) { close(p, Math.max(p.target, b.o), 'profit target', t); continue; }
+      const acts = barExit(p, b, s, { avgVol: avg(P.v, i - 20, i), earningsNext: s.exitBeforeEarnings && events?.[p.symbol] ? earningsNext(events[p.symbol], t, P.bars[i + 1]?.t) : null });
+      for (const x of acts) { if (x.part < 1) p.scaled = true; close(p, x.px, x.why, t, x.part); }
+      if (!open.includes(p)) continue;
       p.hh = Math.max(p.hh, b.c); p.hhHigh = Math.max(p.hhHigh, b.h);
-      const a = P.atr[i] || p.risk;
-      const trail = s.trail === 'atr' ? p.hh - s.trailAtr * a : s.trail === 'pct' ? p.hh * (1 - s.trailPct / 100) : s.trail === 'chandelier' ? p.hhHigh - s.trailAtr * a : -Infinity;
-      if (trail > p.stop) p.stop = trail;
-      if (s.exitBelowLevel && b.c < p.level && p.held > 1) { close(p, b.c, 'closed back below the level', t); continue; }
-      if (s.exitVolCollapse && b.c < p.entry) { const av = avg(P.v, i - 20, i); if (av && b.v < av * 0.5) { close(p, b.c, 'volume collapsed', t); continue; } }
-      if (s.timeStopBars > 0 && p.held >= s.timeStopBars && b.c < p.entry + 0.5 * p.risk) { close(p, b.c, 'time stop', t); continue; }
-      if (s.exitBeforeEarnings && events?.[p.symbol] && earningsNext(events[p.symbol], t, P.bars[i + 1]?.t)) { close(p, b.c, 'sold before earnings', t); continue; }
+      p.stop = nextStop(p, s, { hh: p.hh, hhHigh: p.hhHigh, atr: P.atr[i] || p.risk });
     }
     // 3. Mark to market.
     let held = 0; for (const p of open) { const P = Ps[p.symbol], i = P.idx.get(t); const px = i == null ? p.entry : P.bars[i].c; held += p.shares * px; }
@@ -315,7 +340,7 @@ export function backtest(data, index, settings, { from = null, to = null, journa
       if (w.since === t) continue;
       const P = Ps[w.symbol], i = P.idx.get(t); if (i == null) continue;
       const b = P.bars[i], band = w.level * (1 + s.retestTolPct / 100);
-      if (b.l <= band && b.c > w.level && !open.some(p => p.symbol === w.symbol)) { waiting.splice(waiting.indexOf(w), 1); pend.push(w); }
+      if (b.l <= band && b.c > w.level && !open.some(p => p.symbol === w.symbol)) { waiting.splice(waiting.indexOf(w), 1); if (s.entry === 'close') enter(w, b.c, b, t, true); else pend.push(w); }
       else if (--w.left <= 0) waiting.splice(waiting.indexOf(w), 1);
     }
     // 4. Today's signals, for tomorrow's open (only inside the test window).
@@ -329,6 +354,7 @@ export function backtest(data, index, settings, { from = null, to = null, journa
     }
     cands.sort((a, b) => b.strength * b.relVol - a.strength * a.relVol);
     if (s.retest) for (const c of cands) { if (!waiting.some(w => w.symbol === c.symbol)) waiting.push({ ...c, left: s.retestBars, since: t }); }
+    else if (s.entry === 'close') { for (const c of cands) { const P = Ps[c.symbol], b = P.bars[P.idx.get(t)]; enter(c, b.c, b, t, true); } }
     else pend.push(...cands.slice(0, Math.max(0, s.maxPositions - open.length)));
   }
   // Anything still open is closed at the last close, so the numbers are complete.
@@ -462,8 +488,7 @@ export function quality(r, s) {
   return { score: Math.round(Object.entries(w).reduce((a, [k, x]) => a + x * parts[k], 0)), parts };
 }
 export function planFor(r, s, acct) {
-  const entry = r.close, a = r.atr || entry * 0.02;
-  const stop = s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(r.level * 0.998, entry - a * 0.25) : entry - s.stopAtr * a;
+  const entry = r.close, stop = firstStop(entry, r.level, r.atr, s);
   const shares = acct?.equity > 0 ? sizeOf({ equity: acct.equity, cash: acct.cash ?? acct.equity, entry, stop, avgVol: r.avgVol }, s) : 0;
   const risk = entry - stop;
   return { entry: +entry.toFixed(2), stop: +stop.toFixed(2), stopPct: +((1 - stop / entry) * 100).toFixed(2), shares, cost: +(shares * entry).toFixed(2), riskUsd: +(shares * risk).toFixed(2),

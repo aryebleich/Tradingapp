@@ -14,7 +14,7 @@ function series({ flat = 60, after = k => 52 + k * 0.6, n = 40, gap = 0, vol = 3
   return bars;
 }
 const up = len => Array.from({ length: len }, (_, i) => { const c = 100 + i * 0.2; return { t: day(i), o: c, h: c + 0.3, l: c - 0.3, c, v: 5e7 }; });
-const base = { minAvgVol: 1e6, fRelStrength: false, fOverhead: false, indexFilter: false, fMarket: false, timeStopBars: 0, targetR: 0, years: 2, minTrades: 1 };
+const base = { entry: 'open', minAvgVol: 1e6, fRelStrength: false, fOverhead: false, indexFilter: false, fMarket: false, timeStopBars: 0, targetR: 0, years: 2, minTrades: 1 };
 
 test('settings: cleaned, clamped, defaults kept, needs-data and margin always off', () => {
   const s = B.cleanSettings({ lookback: '50', relVol: 99, minPrice: 20, maxPrice: 10, margin: true, vixMax: 30, marketCap: 5e9, earningsDays: 5, sectorMode: 'include', sectors: 'Software; SEMI-conductor!, x', symbols: 'aapl, msft;bad$ AAPL', universe: 'nope', retest: 'on' });
@@ -183,4 +183,25 @@ test('MB-09: tips come only from what the study measured', () => {
   assert.match(t, /Skip big gaps/); assert.doesNotMatch(t, /Close above/, 'too few trades to say');
   assert.match(t, /50-day lookback in 3 of 3/); assert.doesNotMatch(t, /× volume in/, '2 of 3 is not enough... relVol 2 is already used');
   assert.match(t, /Only 10 out-of-sample trades/);
+});
+
+// FIX-11: one execution model. The stop is a broker order; every other exit is decided on a close and filled there.
+test('execution model: stop orders, exits on a close, close entries managed from the next bar', () => {
+  const s = B.cleanSettings({ ...base, entry: 'close', scaleOutPct: 50, scaleOutR: 1, targetR: 3 });
+  assert.equal(B.cleanSettings({}).entry, 'close', 'the default is what the daily run does');
+  const p = { entry: 100, stop: 95, initStop: 95, risk: 5, level: 98, target: 115, scaled: false, held: 2 };
+  assert.deepEqual(B.barExit(p, { o: 94, h: 96, l: 93, c: 95.5, v: 1 }, s), [{ why: 'gap below the stop', px: 94, part: 1 }]);
+  assert.deepEqual(B.barExit(p, { o: 99, h: 101, l: 94.5, c: 100, v: 1 }, s), [{ why: 'stop', px: 95, part: 1 }]);
+  assert.equal(B.barExit({ ...p, stop: 97 }, { o: 99, h: 101, l: 96, c: 100, v: 1 }, s)[0].why, 'trailing stop');
+  // A high above the target is not enough: the close decides, and the fill is that close.
+  assert.deepEqual(B.barExit(p, { o: 108, h: 116, l: 107, c: 109, v: 1 }, s), [{ why: 'part taken off', px: 109, part: 0.5 }]);
+  assert.deepEqual(B.barExit({ ...p, scaled: true }, { o: 112, h: 117, l: 111, c: 116, v: 1 }, s), [{ why: 'profit target', px: 116, part: 1 }]);
+  assert.deepEqual(B.barExit({ ...p, scaled: true }, { o: 99, h: 99.5, l: 96, c: 97, v: 1 }, s), [{ why: 'closed back below the level', px: 97, part: 1 }]);
+  assert.equal(B.nextStop(p, { ...s, trail: 'pct', trailPct: 10 }, { hh: 120, hhHigh: 121, atr: 2 }), 108);
+  assert.equal(B.nextStop({ ...p, stop: 110 }, { ...s, trail: 'pct', trailPct: 10 }, { hh: 115, hhHigh: 116, atr: 2 }), 110, 'never lowered');
+  // In the backtest a close entry buys at the signal bar's close and is first managed on the next bar.
+  const data = { ABC: series() }, r = B.backtest(data, null, { ...base, entry: 'close' });
+  assert.equal(r.trades.length, 1);
+  assert.equal(r.trades[0].entryDay, data.ABC[60].t);
+  assert.ok(Math.abs(r.trades[0].entry - data.ABC[60].c * (1 + 10 / 1e4)) < 1e-3, 'entry = the signal close + 10 bp');
 });
