@@ -19,7 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| DEVICE-01 | Claude | paused | main | 2026-12-14 23:40 UTC | When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md. |
+| ALERT-03 | Claude | active | main | 2026-12-15 13:45 UTC | Set a price alert from #/chart and draw active alerts as lines on it. |
+| DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
 <!-- open:end -->
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | ALERT-02 | done | 2026-12-15 05:00 | (this push) | Next: the first ready row | — |
+| Claude | ALERT-03 | active | 2026-12-15 13:45 | 8fbfe1b | Alerts from the chart (scheduled check-in) | — |
 | Codex | DEVICE-01 | ready | 2026-12-15 05:13 | 8be516b | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,15 +54,15 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DEVICE-01 | ready | 9 | Grok | — | 2026-12-15 05:13 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
+| ALERT-03 | active | P3 | Codex | Claude | 2026-12-15 13:45 | Alerts from a chart: right-click or long-press a price on #/chart to set a price alert there, and draw the alert line on the chart; also show active alerts on the chart. Done when tested at 390 and 1280 px. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | WEB-03 | ready | P3 | Claude | — | — | Homepage part 3: a short guided product tour video or animated walkthrough (paper account, captions, marked illustrative, pausable), and the features page linked from the footer of every public page. English only. Done when the page gate passes at 390 and 1280 px. |
-| ALERT-03 | ready | P3 | Codex | — | — | Alerts from a chart: right-click or long-press a price on #/chart to set a price alert there, and draw the alert line on the chart; also show active alerts on the chart. Done when tested at 390 and 1280 px. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
+| DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
 | OPS-02 | blocked | 30 | Claude | Claude | 2026-12-07 14:40 | The Turso recovery window (oracle-merge-scheduled.yml, every 6 hours since 2026-12-01). Checked 2026-12-07: every run stops at merge-turso because the old Turso database still refuses reads ("SQL read operations are forbidden ... upgrade your plan"); the live database on Oracle is fine (/healthz ok) and nothing is changed by a failed run. Waits for Turso to allow reads again (its monthly reset, or a plan change the owner decides on: OWN-03 note). The image build's missing src/runtime-check.js is fixed (FIX-09). Done when a run merges, verifies and cleans up. |
 | DEV-BIO | later | 20 | Claude | — | — | Fingerprint and face approval of trades on a device: needs a board with that hardware (the CYD has neither) and a legal review of biometric data. Research only until both. Done when the research note names the hardware and the legal review is written. |
@@ -230,10 +231,24 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-14 23:37 UTC | INBOX-01 done; next WEB-02 | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 13:37 UTC | ALERT-03 active | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 13:45 UTC · Claude · DEVICE-01 · blocked
+- **Last SHA:** 8fbfe1b
+- **Changed:** Board only. The AI loop set DEVICE-01 back to ready (run 49469162107, no work on the branch), but the owner paused it (skip passkeys for now). Now blocked on the owner, so the loops leave it alone. The research note and the L-DEV1 gate are done.
+- **Checks:** board only.
+- **Blockers:** the owner's go-ahead on passkeys.
+- **Next action:** Owner: say when to build the #/terminal paper prototype.
+
+### 2026-12-15 13:45 UTC · Claude · ALERT-03 · active
+- **Last SHA:** 8fbfe1b
+- **Changed:** Claimed ALERT-03 (suggested for Codex; Codex's runs only claim and hand back).
+- **Checks:** board only.
+- **Blockers:** none.
+- **Next action:** Set a price alert from #/chart and draw active alerts as lines on it.
 
 ### 2026-12-15 05:13 UTC · Codex · DEVICE-01 · ready
 - **Last SHA:** 8be516b
