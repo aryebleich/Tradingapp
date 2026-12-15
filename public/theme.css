@@ -424,6 +424,10 @@ td.jn { min-width: 220px; } td.jn input { margin: 2px 0; padding: 6px 8px; }
 .chartgrid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .chartgrid.l2, .chartgrid.l4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cpanel { margin: 0; padding: 10px; min-width: 0; direction: ltr; }
+.calert { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
+.calert[hidden] { display: none; }
+.calert label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
+.calert input { width: 7.5em; margin: 0; }
 .cpanel.active { border-color: color-mix(in srgb, var(--ac) 55%, var(--bd)); }
 .chead { display: flex; gap: 10px; align-items: center; margin-bottom: 6px; min-width: 0; }
 .chead .csym { width: 110px; margin: 0; padding: 6px 10px; font-weight: 700; }

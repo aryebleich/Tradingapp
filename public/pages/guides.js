@@ -27,7 +27,7 @@ const G = {
     ['Pick a template, such as a covered call (earn income on shares you own).', 'Look at the payoff chart: above the line is profit, below is loss.', 'Change the strike or date and watch the break-even price move.'],
     'The chart is a what-if, not a forecast. Losses on some strategies can be large; the lab shows the maximum loss where there is one.'],
   chart: ['Reading a chart', 'Each bar or candle shows a period: where the price opened, its high, its low and where it closed.',
-    ['Choose the time range at the top (one day, a month, a year...).', 'Add an indicator such as a moving average: the average price over the last days, which smooths out the noise.', 'Volume under the chart shows how many shares changed hands.'],
+    ['Choose the time range at the top (one day, a month, a year...).', 'Add an indicator such as a moving average: the average price over the last days, which smooths out the noise.', 'Volume under the chart shows how many shares changed hands.', 'To be told when the price gets somewhere, right-click or long-press that price (or pick the 🔔 tool): your alert shows as a dashed line.'],
     'Patterns on a chart describe the past. They do not guarantee where the price goes next.'],
   scanner: ['The scanner', 'Searches the market for stocks that match rules you choose, such as "up more than 3% today" or "price above its 50-day average".',
     ['Start from a ready-made scan.', 'Open a result to see its chart and details before doing anything.', 'Save a scan to get an alert when a new stock matches.'],

@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "ALERT-03",
-      "state": "active",
-      "updated": "2026-12-15 13:45",
-      "lastSha": "8fbfe1b",
-      "next": "Alerts from the chart (scheduled check-in)",
+      "state": "done",
+      "updated": "2026-12-15 14:25",
+      "lastSha": "538a873",
+      "next": "Next check-in: WEB-03 (product tour), else MB-06 review",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "ALERT-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-15 13:45",
-        "task": "Alerts from a chart: right-click or long-press a price on #/chart to set a price alert there, and draw the alert line on the chart; also show active alerts on the chart. Done when tested at 390 and 1280 px."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -89,6 +79,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Homepage part 3: a short guided product tour video or animated walkthrough (paper account, captions, marked illustrative, pausable), and the features page linked from the footer of every public page. English only. Done when the page gate passes at 390 and 1280 px."
+      },
+      {
+        "id": "ALERT-04",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
       },
       {
         "id": "MB-06",
@@ -276,6 +275,15 @@
       }
     ],
     "done": [
+      {
+        "id": "ALERT-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 14:25",
+        "task": "Alerts from a chart: right-click, long-press or the 🔔 tool at a price on #/chart sets a one-time price alert there; active alerts are drawn as dashed lines, click one to delete it. Tested at 390 and 1280 px."
+      },
       {
         "id": "ALERT-02",
         "state": "done",
@@ -1451,6 +1459,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 14:25 UTC",
+      "assistant": "Claude",
+      "task": "ALERT-03",
+      "state": "done",
+      "last_sha": "538a873 (the code is in the commit after it)",
+      "changed": "#/chart sets price alerts: the 🔔 tool, or right-click or long-press at a price with any tool, opens a bar under the chart (\"Alert me when SPY rises to $106.75\", editable); it posts a one-time price alert. Active alerts show as dashed lines; clicking one offers Delete. public/chart.js, public/chartsync.js (pure helpers), theme.css, the chart guide, registry AL-01 and T-04.",
+      "checks": "full suite and clean check; test/chartsync.test.js +2; Chromium at 1280 and 390 px (set by right-click, set with the tool, delete from the line, long-press, no sideways scroll, no page errors).",
+      "blockers": "none. Security: no new route; uses the member's own /api/alerts with the same validation and limits.",
+      "next_action": "ALERT-04 (drag an alert line to move it) for Codex; Claude's next check-in takes WEB-03."
+    },
+    {
       "at": "2026-12-15 13:45 UTC",
       "assistant": "Claude",
       "task": "DEVICE-01",
@@ -1548,17 +1567,6 @@
       "checks": "npm test and the clean check pass; test/inbox.test.js; Chromium at 390 and 1280 px clean. Security review: own rows only, in-app links only, escaped text, rate limit, npm audit 0.",
       "blockers": "none.",
       "next_action": "WEB-02: the homepage hero with real screenshots of the scanner and the order desk (English only)."
-    },
-    {
-      "at": "2026-12-14 23:40 UTC",
-      "assistant": "Claude",
-      "task": "DEVICE-01",
-      "state": "paused",
-      "last_sha": "26c8f27",
-      "changed": "Board fix only: the research note docs/research/device-01.md and the legal gate L-DEV1 (off) are in. The owner said to skip passkeys for now, so the #/terminal paper prototype waits.",
-      "checks": "none needed (board only).",
-      "blockers": "the owner's go-ahead on passkeys.",
-      "next_action": "When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md."
     }
   ]
 }

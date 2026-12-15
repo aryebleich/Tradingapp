@@ -113,7 +113,7 @@ async function chartPage(view, q) {
   view.innerHTML = `<div class="charttop">
       ${popout ? '' : '<h1 style="margin:0">Chart</h1>'}
       <div class="seg" id="tf">${Object.keys(TFS).map(t => `<button type="button" data-tf="${t}" class="${t === cfg.tf ? 'on' : ''}">${{ '5Min': '5m', '15Min': '15m', '1Hour': '1h', '1Day': '1D', '1Week': '1W' }[t]}</button>`).join('')}</div>
-      <div class="seg" id="tools" title="Drawing tools">${[['none', '↖', 'Pointer'], ['trend', '╱', 'Trend line'], ['hline', '―', 'Horizontal line'], ['rect', '▭', 'Box'], ['fib', 'Fib', 'Fib (Fibonacci retracement)'], ['trade', '$', 'Click to trade'], ['erase', '⌫', 'Erase drawing']].map(([k, s, t]) => `<button type="button" data-tool="${k}" title="${t}" aria-label="${t}" class="${k === 'none' ? 'on' : ''}">${s}</button>`).join('')}</div>
+      <div class="seg" id="tools" title="Drawing tools">${[['none', '↖', 'Pointer'], ['trend', '╱', 'Trend line'], ['hline', '―', 'Horizontal line'], ['rect', '▭', 'Box'], ['fib', 'Fib', 'Fib (Fibonacci retracement)'], ['trade', '$', 'Click to trade'], ['alert', '🔔', 'Price alert: click a price (or right-click or long-press with any tool)'], ['erase', '⌫', 'Erase drawing']].map(([k, s, t]) => `<button type="button" data-tool="${k}" title="${t}" aria-label="${t}" class="${k === 'none' ? 'on' : ''}">${s}</button>`).join('')}</div>
       ${cfg.layout > 1 ? `<div class="seg" id="links" role="group" aria-label="Link the charts">${[['symbol', '🔗 Symbol', 'One symbol in every chart'], ['tf', 'Timeframe', 'One timeframe for every chart (off: each chart its own; the buttons set the active chart)'], ['crosshair', 'Crosshair', 'Show the time under the pointer in every chart']].map(([k, t, tt]) => `<button type="button" data-link="${k}" title="${tt}" aria-pressed="${cfg.link[k]}" class="${cfg.link[k] ? 'on' : ''}">${t}</button>`).join('')}</div>` : ''}
       <div class="seg" id="lay" title="Layout">${[1, 2, 4].map(n => `<button type="button" data-l="${n}" class="${n === cfg.layout ? 'on' : ''}" ${n > maxLayout ? 'data-locked="1" title="More charts per layout come with a higher plan"' : ''}>${n === 1 ? '▢' : n === 2 ? '▥' : '▦'}</button>`).join('')}</div>
       <button type="button" class="ghost small" id="indBtn" title="Add any of ${INDICATORS.length} indicators">ƒ Indicators (${INDICATORS.length})</button>
@@ -139,7 +139,7 @@ async function chartPage(view, q) {
   const save = () => keep('qp_chart', { tf: cfg.tf, tfs: cfg.tfs, link: cfg.link, layout: cfg.layout, symbols: cfg.symbols, ind: cfg.ind, studies: cfg.studies });
   const grid = H.$('#grid', view);
   for (let i = 0; i < cfg.layout; i++) {
-    const el = document.createElement('div'); el.className = 'card cpanel'; el.innerHTML = `<div class="chead"><input class="csym" value="${H.esc(cfg.symbols[i] || 'SPY')}" aria-label="Symbol" data-no-tr><span class="ptf mu small-print" data-no-tr></span><span class="ohlc mu" data-no-tr></span><span class="capbadge"></span><span class="regbadge"></span></div><div class="cwrap"><canvas></canvas></div><div class="cnote mu small-print"></div>`;
+    const el = document.createElement('div'); el.className = 'card cpanel'; el.innerHTML = `<div class="chead"><input class="csym" value="${H.esc(cfg.symbols[i] || 'SPY')}" aria-label="Symbol" data-no-tr><span class="ptf mu small-print" data-no-tr></span><span class="ohlc mu" data-no-tr></span><span class="capbadge"></span><span class="regbadge"></span></div><div class="cwrap"><canvas></canvas></div><div class="calert" role="group" aria-label="Price alert" hidden></div><div class="cnote mu small-print"></div>`;
     grid.append(el);
     const p = new Panel(el, i, cfg, () => tool, () => setActive(i));
     panels.push(p);
@@ -299,6 +299,34 @@ async function chartPage(view, q) {
     dom(); timer = setInterval(dom, 3000);
   }
   panels.forEach(p => (p.onPrice = price => { setActive(p.i); side(price); }));
+  // ALERT-03: set or remove a price alert from the chart. The scheduler and the live stream send it.
+  panels.forEach(p => (p.onAlert = (price, near) => {
+    setActive(p.i);
+    const box = H.$('.calert', p.el), sym = p.sym, last = p.bars.at(-1)?.c;
+    const close = () => { box.hidden = true; box.innerHTML = ''; };
+    box.hidden = false;
+    if (!H.me()) { box.innerHTML = '<span>Sign in to set price alerts.</span> <button type="button" class="ghost" data-x>Close</button>'; H.$('[data-x]', box).onclick = close; return; }
+    if (near) {
+      box.innerHTML = `<span>Your alert: ${H.esc(sym)} ${near.op} ${fmt(near.price)}.</span> <button type="button" data-del>Delete alert</button> <button type="button" class="ghost" data-x>Cancel</button>`;
+      H.$('[data-x]', box).onclick = close;
+      H.$('[data-del]', box).onclick = async () => { try { await H.api(`/alerts/${near.id}`, { method: 'DELETE' }); close(); p.loadAlerts(); } catch (e) { box.insertAdjacentHTML('beforeend', ` <span class="err">${H.esc(e.message)}</span>`); } };
+      return;
+    }
+    const opText = v => (last == null ? 'reaches' : CS.alertOp(v, last) === 'above' ? 'rises to' : 'falls to');
+    box.innerHTML = `<label>Alert me when ${H.esc(sym)} <span data-op>${opText(price)}</span> $<input type="number" step="any" min="0" inputmode="decimal" value="${price}" aria-label="Alert price"></label> <button type="button" data-set>Set alert</button> <button type="button" class="ghost" data-x>Cancel</button> <span class="mu small-print">One alert, to your inbox; it then turns off. More kinds in <a href="#/schedule">Alerts</a>.</span>`;
+    const inp = H.$('input', box);
+    inp.oninput = () => (H.$('[data-op]', box).textContent = opText(+inp.value));
+    H.$('[data-x]', box).onclick = close;
+    H.$('[data-set]', box).onclick = async () => {
+      const v = +inp.value;
+      try {
+        await H.api('/alerts', { method: 'POST', body: { symbol: sym, kind: 'price', op: CS.alertOp(v, last ?? v), price: v } });
+        box.innerHTML = `<span>Alert set: ${H.esc(sym)} ${CS.alertOp(v, last ?? v)} ${fmt(v)}. It comes to your <a href="#/inbox">inbox</a>.</span> <button type="button" class="ghost" data-x>Close</button>`;
+        H.$('[data-x]', box).onclick = close; p.loadAlerts();
+      } catch (e) { H.$('.err', box)?.remove(); box.insertAdjacentHTML('beforeend', ` <span class="err">${H.esc(e.message)}</span>`); }
+    };
+    inp.focus();
+  }));
   side();
 }
 
@@ -311,7 +339,8 @@ class Panel {
     cv.addEventListener('pointerdown', e => this.down(e));
     cv.addEventListener('pointermove', e => this.move(e));
     cv.addEventListener('pointerup', e => this.up(e));
-    cv.addEventListener('pointerleave', () => { this.mouse = null; this.draw(); this.onCross?.(null); });
+    cv.addEventListener('contextmenu', e => { e.preventDefault(); this.alertAt(e); });
+    cv.addEventListener('pointerleave', () => { clearTimeout(this.lp); this.mouse = null; this.draw(); this.onCross?.(null); });
     this.cursor();
   }
   get sym() { return this.cfg.symbols[this.i] || 'SPY'; }
@@ -374,8 +403,23 @@ class Panel {
       note.innerHTML = fr + ' ' + H.esc(!d.ohlc ? (d.synthetic ? 'Simulated daily prices: connect a market-data source for real candles and volume.' : 'Daily closes only: connect a market-data source for full candles and volume.') : 'Scroll to zoom, drag to pan.');
       this.drawings = CS.cleanDrawings(load(key, []));
       this.syncDrawings(key);
+      this.loadAlerts();
     } catch (e) { note.textContent = e.message; }
     this.draw();
+  }
+  // ALERT-03: the member's active price alerts for this symbol, drawn as dashed lines.
+  async loadAlerts() {
+    if (!H.me()) { this.alerts = []; return; }
+    const sym = this.sym;
+    try { const l = await H.api('/alerts'); if (sym === this.sym) { this.alerts = CS.chartAlerts(l, sym); this.draw(); } } catch { /* the chart works without them */ }
+  }
+  // A right-click, a long-press or the alert tool: offer an alert at that price, or the alert under it.
+  alertAt(e) {
+    if (!this.bars.length || Date.now() - (this.lastAlert || 0) < 800) return;
+    const m = this.pt(e), G = this.geom();
+    if (m.y > G.priceH) return;
+    this.lastAlert = Date.now(); this.drag = null; this.cursor();
+    this.onAlert?.(CS.alertPrice(G.P(m.y)), CS.nearAlert(this.alerts, m.y, G.Y));
   }
   // Drawings live on the account (CHART-01); this device keeps a copy so a pane opens drawn at once.
   async syncDrawings(key) {
@@ -503,6 +547,7 @@ class Panel {
     }
     // drawings
     for (const d of [...(this.drawings || []), ...(this.temp ? [this.temp] : [])]) drawShape(g, G, d, b, C);
+    for (const a of this.alerts || []) drawAlert(g, G, a);
     g.restore();
     // last price tag
     const last = b.at(-1).c, ly = G.Y(last);
@@ -535,6 +580,8 @@ class Panel {
     const m = this.pt(e), G = this.geom(), tool = this.tool();
     if (m.y > G.priceH) return;
     const at = { t: this.bars[Math.max(0, Math.min(this.bars.length - 1, G.I(m.x)))].t, p: G.P(m.y) };
+    if (e.pointerType === 'touch') { clearTimeout(this.lp); this.lpAt = m; this.lp = setTimeout(() => { this.temp = null; this.alertAt(e); }, 650); }
+    if (tool === 'alert') { this.alertAt(e); return; }
     if (tool === 'none') { this.drag = { x: m.x, end: this.view.end }; this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = 'grabbing'; return; }
     if (tool === 'trade') { this.onPrice?.(at.p); return; }
     if (tool === 'erase') { const k = this.hit(m, G); if (k >= 0) { this.drawings.splice(k, 1); this.saveDrawings(); this.draw(); } return; }
@@ -543,12 +590,14 @@ class Panel {
   }
   move(e) {
     const m = this.pt(e); this.mouse = m;
+    if (this.lpAt && Math.hypot(m.x - this.lpAt.x, m.y - this.lpAt.y) > 8) { clearTimeout(this.lp); this.lpAt = null; }
     if (this.bars.length && this.onCross) { const G = this.geom(), i = Math.max(G.from, Math.min(G.to - 1, G.I(m.x))); this.onCross(this.bars[i]?.t ?? null); }
     if (this.drag) { const G = this.geom(); this.view.end = Math.max(Math.min(this.view.n, this.bars.length), Math.min(this.bars.length, Math.round(this.drag.end - (m.x - this.drag.x) / G.bw))); }
     else if (this.temp) { const G = this.geom(); this.temp.b = { t: this.bars[Math.max(0, Math.min(this.bars.length - 1, G.I(m.x)))].t, p: G.P(m.y) }; }
     this.draw();
   }
   up() {
+    clearTimeout(this.lp); this.lpAt = null;
     if (this.drag) { this.drag = null; this.cursor(); }
     if (this.temp) { if (this.temp.a.t !== this.temp.b.t || Math.abs(this.temp.a.p - this.temp.b.p) > 1e-9) { this.drawings.push(this.temp); this.saveDrawings(); } this.temp = null; this.draw(); }
   }
@@ -601,6 +650,12 @@ function drawOiLines(g, G, lines, C) {
   g.setLineDash([]); g.restore();
 }
 const idx = (bars, t) => { let lo = 0, hi = bars.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (bars[m].t < t) lo = m + 1; else hi = m; } return lo; };
+function drawAlert(g, G, a) {
+  const y = G.Y(a.price); if (y < 0 || y > G.priceH) return;
+  g.save(); g.strokeStyle = '#d97706'; g.fillStyle = '#d97706'; g.lineWidth = 1.2; g.setLineDash([6, 4]);
+  g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(G.w - G.axis, y); g.stroke(); g.setLineDash([]);
+  g.textAlign = 'right'; g.fillText(`🔔 ${a.op} ${fmt(a.price)}`, G.w - G.axis - 4, y - 4); g.restore();
+}
 function drawShape(g, G, d, bars, C) {
   g.strokeStyle = C('--ac'); g.lineWidth = 1.5; g.fillStyle = C('--ac');
   if (d.type === 'hline') { const y = G.Y(d.a.p); g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(G.w - G.axis, y); g.stroke(); g.textAlign = 'left'; g.fillText(fmt(d.a.p), G.axisL + 4, y - 4); return; }

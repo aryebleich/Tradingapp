@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · ALERT-03 alerts from the chart
+
+- public/chart.js: a 🔔 price-alert tool, and right-click or long-press (650 ms, touch) at a price with any tool, open a small bar under the chart: "Alert me when SPY rises to $106.75" (rises or falls is set from the last price; the price can be edited), Set alert or Cancel. It posts to POST /api/alerts as a one-time price alert (the same checks as #/schedule: parseAlert, at most 200 active).
+- The member's active price alerts for the symbol are drawn as dashed amber lines labelled "🔔 above 106.74"; clicking or right-clicking near one offers Delete alert. Signed out, the bar asks to sign in.
+- public/chartsync.js: alertOp, chartAlerts, nearAlert, alertPrice (pure, tested). theme.css: .calert. Chart guide line added.
+- Security: no new route; the chart uses the existing per-member /api/alerts (own alerts only, rate limits and validation unchanged). Prices shown through fmt and H.esc.
+- Checks: test/chartsync.test.js (+2), full suite; Chromium at 1280 and 390 px: set by right-click, set with the tool (falls to), delete by clicking the line, long-press opens the bar, no sideways scroll, no page errors.
+
 ## 2026-12-15 · Claude · ALERT-02 smarter price alerts
 
 - src/market/price-alerts.js (new): alerts on a price, a percent move from yesterday's close or today's open, or a cross of the 20, 50 or 200-day average (from daily bars); one-time (then off) or repeating with a quiet period (15 minutes to a week); the claim is one UPDATE, so the tick and the 5-minute check never send one twice. src/core/scheduler.js runAlerts and src/market/streams.js checkTick use it. Alerts columns: kind, repeat, quiet_min, last_fired_at, fire_count.

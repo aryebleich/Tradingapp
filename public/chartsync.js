@@ -87,3 +87,17 @@ export function pickDrawings(server, local) {
   if (s.length) return { drawings: s, upload: false };
   return { drawings: l, upload: l.length > 0 };
 }
+
+// ALERT-03: price alerts drawn on the chart and set from it.
+// The side of an alert set at a price: above the last price waits for a rise, below for a fall.
+export const alertOp = (price, last) => (+price >= +last ? 'above' : 'below');
+// The member's active price alerts for one symbol, as lines to draw.
+export function chartAlerts(list, sym) {
+  return (Array.isArray(list) ? list : [])
+    .filter(a => a && a.symbol === sym && (a.kind || 'price') === 'price' && +a.active === 1 && Number.isFinite(+a.price) && +a.price > 0)
+    .map(a => ({ id: a.id, op: a.op === 'below' ? 'below' : 'above', price: +a.price }));
+}
+// The alert line within px pixels of a point, if any (Y turns a price into a pixel row).
+export const nearAlert = (alerts, y, Y, px = 8) => (alerts || []).find(a => Math.abs(Y(a.price) - y) <= px) || null;
+// A clicked price, rounded to cents (4 significant digits under $1).
+export const alertPrice = p => (+p >= 1 ? Math.round(+p * 100) / 100 : +(+p).toPrecision(4));

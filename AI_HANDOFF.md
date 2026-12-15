@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| ALERT-03 | Claude | active | main | 2026-12-15 13:45 UTC | Set a price alert from #/chart and draw active alerts as lines on it. |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | ALERT-03 | active | 2026-12-15 13:45 | 8fbfe1b | Alerts from the chart (scheduled check-in) | — |
+| Claude | ALERT-03 | done | 2026-12-15 14:25 | 538a873 | Next check-in: WEB-03 (product tour), else MB-06 review | — |
 | Codex | DEVICE-01 | ready | 2026-12-15 05:13 | 8be516b | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,12 +53,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| ALERT-03 | active | P3 | Codex | Claude | 2026-12-15 13:45 | Alerts from a chart: right-click or long-press a price on #/chart to set a price alert there, and draw the alert line on the chart; also show active alerts on the chart. Done when tested at 390 and 1280 px. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | WEB-03 | ready | P3 | Claude | — | — | Homepage part 3: a short guided product tour video or animated walkthrough (paper account, captions, marked illustrative, pausable), and the features page linked from the footer of every public page. English only. Done when the page gate passes at 390 and 1280 px. |
+| ALERT-04 | ready | P3 | Codex | — | — | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
@@ -80,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| ALERT-03 | done | P3 | Codex | Claude | 2026-12-15 14:25 | Alerts from a chart: right-click, long-press or the 🔔 tool at a price on #/chart sets a one-time price alert there; active alerts are drawn as dashed lines, click one to delete it. Tested at 390 and 1280 px. |
 | ALERT-02 | done | P2 | Claude | Claude | 2026-12-15 05:00 | Smarter price alerts: alerts on percent moves from the open or the previous close, on crossing a moving average, and a quiet period so one alert does not repeat; each alert shows when it last fired, and every alert lands in the inbox. Done when tested and shown on the Alerts page at 390 and 1280 px. |
 | INBOX-02 | done | P3 | Codex | Claude | 2026-12-15 04:10 | Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15. |
 | WEB-02 | done | P3 | Claude | Claude | 2026-12-15 03:20 | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
@@ -231,10 +231,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 13:37 UTC | ALERT-03 active | INVEST-01: fund overlap from N-PORT holdings, then close the row; else MB-06 review |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 13:37 UTC | ALERT-03 done | WEB-03 product tour; else MB-06 review |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 14:25 UTC · Claude · ALERT-03 · done
+- **Last SHA:** 538a873 (the code is in the commit after it)
+- **Changed:** #/chart sets price alerts: the 🔔 tool, or right-click or long-press at a price with any tool, opens a bar under the chart ("Alert me when SPY rises to $106.75", editable); it posts a one-time price alert. Active alerts show as dashed lines; clicking one offers Delete. public/chart.js, public/chartsync.js (pure helpers), theme.css, the chart guide, registry AL-01 and T-04.
+- **Checks:** full suite and clean check; test/chartsync.test.js +2; Chromium at 1280 and 390 px (set by right-click, set with the tool, delete from the line, long-press, no sideways scroll, no page errors).
+- **Blockers:** none. Security: no new route; uses the member's own /api/alerts with the same validation and limits.
+- **Next action:** ALERT-04 (drag an alert line to move it) for Codex; Claude's next check-in takes WEB-03.
 
 ### 2026-12-15 13:45 UTC · Claude · DEVICE-01 · blocked
 - **Last SHA:** 8fbfe1b

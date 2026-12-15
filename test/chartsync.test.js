@@ -107,3 +107,28 @@ test('saved per user, symbol and timeframe; another user never sees them; an emp
   await assert.rejects(DR.saveDrawings(u2, 'NEW', '1Day', line), e => e.status === 409);
   await DR.saveDrawings(u2, 'S1', '1Day', line); // an existing chart can still change
 });
+
+// ALERT-03: price alerts set from the chart and drawn on it.
+test('chart alerts: side, filter, hit and rounding', () => {
+  assert.equal(CS.alertOp(110, 100), 'above');
+  assert.equal(CS.alertOp(90, 100), 'below');
+  const list = [
+    { id: 1, symbol: 'AAPL', kind: 'price', op: 'above', price: 200, active: 1 },
+    { id: 2, symbol: 'AAPL', kind: 'pct_close', op: 'above', price: 3, active: 1 },
+    { id: 3, symbol: 'AAPL', kind: null, op: 'below', price: 150, active: 1 },
+    { id: 4, symbol: 'AAPL', kind: 'price', op: 'below', price: 140, active: 0 },
+    { id: 5, symbol: 'MSFT', kind: 'price', op: 'above', price: 500, active: 1 }
+  ];
+  assert.deepEqual(CS.chartAlerts(list, 'AAPL'), [{ id: 1, op: 'above', price: 200 }, { id: 3, op: 'below', price: 150 }]);
+  assert.deepEqual(CS.chartAlerts(null, 'AAPL'), []);
+  const Y = p => 1000 - p * 2; // 200 → 600, 150 → 700
+  assert.equal(CS.nearAlert(CS.chartAlerts(list, 'AAPL'), 605, Y).id, 1);
+  assert.equal(CS.nearAlert(CS.chartAlerts(list, 'AAPL'), 650, Y), null);
+  assert.equal(CS.alertPrice(123.4567), 123.46);
+  assert.equal(CS.alertPrice(0.0123456), 0.01235);
+});
+
+test('chart: the alert tool, right-click and long-press are wired', () => {
+  const src = fs.readFileSync(new URL('../public/chart.js', import.meta.url), 'utf8');
+  for (const s of ["data-tool=\"${k}\"", "['alert', '🔔'", "addEventListener('contextmenu'", 'this.loadAlerts()', "H.api('/alerts', { method: 'POST'", 'drawAlert(g, G, a)']) assert.ok(src.includes(s), s);
+});
