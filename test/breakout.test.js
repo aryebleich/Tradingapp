@@ -101,6 +101,17 @@ test('walk-forward: tuned on each training window, judged only on the next test 
   assert.equal(wf.stats.trades, wf.trades.length);
 });
 
+// FIX-MB06A: the training runs see only the bars before their test window.
+test('walk-forward: training never sees the test window', () => {
+  const data = {}; for (let k = 0; k < 4; k++) { const b = []; for (let i = 0; i < 400; i++) { const w = Math.floor(i / 40), c = 50 + w * 2 + ((i % 40) > 30 ? (i % 40 - 30) * 0.9 : Math.sin(i + k)); b.push({ t: day(i), o: c - 0.1, h: c + 0.3, l: c - 0.3, c, v: (i % 40) > 30 ? 6e6 : 1.5e6 }); } data['S' + k] = b; }
+  const wf = B.walkForward(data, up(400), { ...base, wfTrain: 120, wfTest: 60 });
+  const trained = wf.windows.filter(w => w.trainLastExit);
+  assert.ok(trained.length >= 4 && wf.trades.length > 0, 'the windows have training and test trades');
+  for (const w of trained) assert.ok(w.trainLastExit < w.from, `${w.trainLastExit} before ${w.from}`);
+  const cut = B.barsBefore({ A: [{ t: '2024-01-01' }, { t: '2024-02-01' }] }, '2024-02-01');
+  assert.deepEqual(cut.A.map(x => x.t), ['2024-01-01']);
+});
+
 test('fakeout filters are measured one at a time; the criteria pass or fail on fixed thresholds', () => {
   const fi = B.filterImpact({ A: series(), F: series({ after: k => (k < 2 ? 52 : 50) }) }, null, base);
   assert.equal(fi.rows.length, B.FILTERS.length);

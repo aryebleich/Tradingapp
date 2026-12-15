@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "MB-06",
-      "state": "active",
-      "updated": "2026-12-15 18:40",
-      "lastSha": "8f80518",
-      "next": "Reviewing the momentum breakout (scheduled check-in)",
+      "state": "done",
+      "updated": "2026-12-15 19:25",
+      "lastSha": "c793051",
+      "next": "Next: FIX-11 (one execution model for the breakout runner and backtest)",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MB-06",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-15 18:40",
-        "task": "Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "FIX-11",
+        "state": "ready",
+        "priority": 1,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Momentum breakout (MB-06 review): the runner and the backtest fill differently. The runner buys at the 3:50 pm price of the signal day and sells a stop hit during the day at the 3:50 pm price, with no partial exit and no volume-collapse exit; the backtest buys at the next open, sells at the stop price, takes part off and exits on collapsing volume. So the paper drift check compares two different strategies. One execution model for both: either a stop order at the broker after each entry (paper first) with the backtest unchanged, or the backtest moved to the runner's timing; plus scale-out and the volume exit in the runner. Done when a test runs the same bars through both and gets the same trades."
+      },
       {
         "id": "RES-05",
         "state": "ready",
@@ -285,6 +284,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MB-06",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 19:25",
+        "task": "Reviewed (the hand-off of 2026-12-15 19:25 UTC). Fixed now: the walk-forward training saw the test window (FIX-MB06A); a study or scan could loosen the locked criteria (FIX-MB06B). Queued: FIX-11 (the runner and the backtest fill differently)."
+      },
       {
         "id": "LEV-07",
         "state": "done",
@@ -1487,6 +1495,16 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 19:25 UTC",
+      "assistant": "Claude",
+      "task": "MB-06",
+      "state": "done",
+      "last_sha": "c793051 (the fixes are in the commit after it)",
+      "checks": "full suite and clean check; test/breakout.test.js +1, test/breakout-paper.test.js +1.",
+      "blockers": "none.",
+      "next_action": "FIX-11: one execution model for the breakout runner and backtest (a broker stop order after each paper entry first)."
+    },
+    {
       "at": "2026-12-15 15:35 UTC",
       "assistant": "Claude",
       "task": "FREEZE-01",
@@ -1584,17 +1602,6 @@
       "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "Part 2: short feature pages for the platform tiles (what it does, a screenshot, the risk line, Start free), linked from each tile."
-    },
-    {
-      "at": "2026-12-15 00:40 UTC",
-      "assistant": "Claude",
-      "task": "WEB-02",
-      "state": "active",
-      "last_sha": "20c48f5",
-      "changed": "Claimed WEB-02 (owner: continue).",
-      "checks": "board only.",
-      "blockers": "none.",
-      "next_action": "Hero tabs Portfolio · Scanner · Order desk with paper-account screenshots, then short feature pages for the platform tiles."
     }
   ]
 }

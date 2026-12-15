@@ -52,6 +52,18 @@ test('the success criteria are locked while paper trading is on, and unlocked wh
   assert.equal((await settingsFor(uid)).settings.margin, false);
 });
 
+// FIX-MB06B: a scan or study sent with looser criteria still uses the locked ones while paper is on.
+test('a study or scan cannot loosen the locked criteria', async () => {
+  const { settingsWith } = await import('../src/trading/breakout.js');
+  const uid = Number((await run('INSERT INTO users (email, pass_hash, created_at) VALUES (?, ?, ?)', 'mb6b@example.com', 'x', Date.now())).lastInsertRowid);
+  await saveSettings(uid, { paperOn: true, cProfitFactor: 1.5, cMaxDd: 15, minTrades: 200 });
+  const s = await settingsWith(uid, { cProfitFactor: 1, cMaxDd: 80, minTrades: 10, lookback: 50 });
+  assert.deepEqual([s.cProfitFactor, s.cMaxDd, s.minTrades, s.lookback], [1.5, 15, 200, 50], 'criteria locked, other settings can be tried');
+  await saveSettings(uid, { paperOn: false });
+  assert.equal((await settingsWith(uid, { cProfitFactor: 1 })).cProfitFactor, 1, 'free again once paper is off');
+  assert.equal((await settingsWith(uid, 'junk')).lookback, 20);
+});
+
 test('the paper run stays on paper; real money only through the guarded live path; the routes, schedule and grouping are wired', () => {
   const src = fs.readFileSync('src/trading/breakout.js', 'utf8');
   assert.match(src, /export const runPaper = \(userId, deps = \{\}\) => runAccount\(userId, 'paper', deps\);/);

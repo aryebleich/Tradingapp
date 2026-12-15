@@ -20,6 +20,13 @@ export async function settingsFor(userId) {
   const raw = await getSetting(userId, 'breakout', null);
   return { settings: B.cleanSettings(raw?.settings || {}), lock: raw?.lock || null };
 }
+// Settings for one scan or study: the saved ones with the page's changes, but while the paper run is on the
+// locked criteria always win (FIX-MB06B: a study sent with looser criteria used to report a pass).
+export async function settingsWith(userId, changes) {
+  const { settings, lock } = await settingsFor(userId), s = B.cleanSettings({ ...settings, ...(changes && typeof changes === 'object' ? changes : {}) });
+  if (lock?.criteria) for (const [k, v] of Object.entries(lock.criteria)) if (k in s) s[k] = v;
+  return s;
+}
 // The criteria are locked while the paper run is on, so they cannot be loosened after seeing results.
 export async function saveSettings(userId, input) {
   const cur = await settingsFor(userId);
@@ -314,7 +321,7 @@ export const breakoutRouter = (() => {
     res.json(saved);
   }));
   r.post('/scan', limit('scan', 12, 60e3), wrap(async (req, res) => {
-    const { settings } = await settingsFor(req.user.id), s = B.cleanSettings({ ...settings, ...(req.body?.settings || {}) });
+    const s = await settingsWith(req.user.id, req.body?.settings);
     const { data, index, missing, events } = await marketData(req.user.id, s);
     if (!Object.keys(data).length) return res.status(503).json({ error: 'Daily bars with volume are not available right now. Connect market data (Alpaca) to scan.' });
     const rows = await cpu('breakout', 'scan', [data, index, s, events?.earnings || null]);
@@ -327,7 +334,7 @@ export const breakoutRouter = (() => {
     res.json({ day: rows[0]?.day || null, suggestions, rows: rows.slice(0, 60), count: rows.length, hits: rows.filter(x => x.ok).length, missing, index: !!index, events: eventsSummary(events, rows.slice(0, 60)) });
   }));
   r.post('/study', limit('study', 6, 60e3), wrap(async (req, res) => {
-    const { settings } = await settingsFor(req.user.id), s = B.cleanSettings({ ...settings, ...(req.body?.settings || {}) });
+    const s = await settingsWith(req.user.id, req.body?.settings);
     const [{ data, index, missing, events }, paper] = await Promise.all([marketData(req.user.id, s), paperRecord(req.user.id)]);
     if (Object.keys(data).length < 3) return res.status(503).json({ error: 'Not enough daily bars with volume to test. Connect market data (Alpaca) and try again.' });
     const out = await cpu('breakout', 'study', [data, index, s, paper.stats.trades ? paper.stats : null, events?.earnings || null]);

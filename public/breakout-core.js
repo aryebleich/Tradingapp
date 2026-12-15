@@ -365,6 +365,9 @@ export function stats(trades, curve, s, exposureDays = 0, nDays = 0, maxDdIn = n
 // result found by tuning has to beat the untuned one clearly.
 export const GRID = { lookback: [10, 20, 50], relVol: [1.5, 2, 3] };
 export const PENALTY_R = 0.03;
+// The bars before a day: a training run must not see the test window (FIX-MB06A: a trade opened near the end
+// of the training window used to be managed, and scored, on the test window's bars).
+export const barsBefore = (data, end) => Object.fromEntries(Object.entries(data).map(([k, b]) => [k, (b || []).filter(x => x.t < end)]));
 export function walkForward(data, index, settings, events = null) {
   const s = cleanSettings(settings);
   const days = [...new Set(Object.values(data).flatMap(b => (b || []).map(x => x.t)))].sort();
@@ -373,16 +376,17 @@ export function walkForward(data, index, settings, events = null) {
   const oos = [], chosen = [];
   for (const w of windows) {
     let best = null;
+    const tData = barsBefore(data, w.from), tIndex = index ? index.filter(x => x.t < w.from) : null;
     for (const lb of GRID.lookback) for (const rv of GRID.relVol) {
       const tr = { ...s, lookback: lb, relVol: rv };
-      const r = backtest(data, index, tr, { from: w.trainFrom, to: w.from, events });
+      const r = backtest(tData, tIndex, tr, { from: w.trainFrom, to: w.from, events });
       const moved = (lb !== s.lookback) + (rv !== s.relVol);
       const score = r.stats.trades >= 5 ? r.stats.expectancyR - PENALTY_R * moved : -Infinity;
-      if (!best || score > best.score) best = { score, lookback: lb, relVol: rv, train: r.stats };
+      if (!best || score > best.score) best = { score, lookback: lb, relVol: rv, train: r.stats, lastExit: r.trades.reduce((m, x) => (x.exitDay > m ? x.exitDay : m), '') };
     }
     const test = backtest(data, index, { ...s, lookback: best.lookback, relVol: best.relVol }, { from: w.from, to: w.to, events });
     const inWin = test.trades.filter(x => x.entryDay >= w.from && (!w.to || x.entryDay < w.to));
-    oos.push(...inWin); chosen.push({ from: w.from, to: w.to, lookback: best.lookback, relVol: best.relVol, trainExpectancyR: best.train.expectancyR, testTrades: inWin.length, testExpectancyR: inWin.length ? +(inWin.reduce((a, x) => a + x.r, 0) / inWin.length).toFixed(3) : 0 });
+    oos.push(...inWin); chosen.push({ from: w.from, to: w.to, lookback: best.lookback, relVol: best.relVol, trainExpectancyR: best.train.expectancyR, trainLastExit: best.lastExit || null, testTrades: inWin.length, testExpectancyR: inWin.length ? +(inWin.reduce((a, x) => a + x.r, 0) / inWin.length).toFixed(3) : 0 });
   }
   // The out-of-sample equity: the test trades compounded in order of exit, at the risk per trade.
   let eq = s.startEquity; const curve = [{ t: windows[0]?.from || days[0], equity: eq }];

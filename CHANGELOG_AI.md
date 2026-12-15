@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · MB-06 review of the momentum breakout (2 fixes, FIX-11 queued)
+
+- The review of the five points is in the AI_HANDOFF.md hand-off of 2026-12-15 19:25 UTC.
+- FIX-MB06A (public/breakout-core.js): the walk-forward training runs see only the bars before their test window (barsBefore); before, a trade opened late in a training window was scored on the test window's bars. Each window reports trainLastExit.
+- FIX-MB06B (src/trading/breakout.js): settingsWith() keeps the locked criteria on /scan and /study while the paper run is on; before, the request could loosen them and the study could report a pass.
+- Queued FIX-11: the runner buys at the signal day's 3:50 pm price and sells stops at 3:50 pm with no partial or volume exit, while the backtest buys at the next open and sells at the stop; one execution model for both.
+- Checks: test/breakout.test.js +1 (with trades in every window; the older walk-forward test had none), test/breakout-paper.test.js +1, full suite.
+
 ## 2026-12-15 · Claude · LEV-07 underlying ETFs in the leveraged scanner, FREEZE-01 freeze guard
 
 - The owner's request: "a drop-down to the scanner's all leveraged ETFs to scan also the underlying ETFs, very professional", and "make sure the site never freezes".
