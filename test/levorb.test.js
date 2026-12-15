@@ -198,3 +198,28 @@ test('leveraged list: side and leverage filters, row cap and the risk-free wordi
   assert.doesNotMatch(html, /TSLT/);
   assert.match(rowsHtml(H, { sort: 'volume', at: 0, rows, missing: 0 }, { side: 'bear', lev: '2' }), /No fund matches/);
 });
+
+// LEV-07: the underlying ETFs view (the funds' underlyings, their funds, the leveraged flow) and vs target.
+test('leveraged list: underlyings, flow and vs target', async () => {
+  const { allLeveraged } = await import('../src/trading/levorb.js');
+  const L = await import('../public/levorb-core.js');
+  assert.ok(L.UNDERLYINGS.includes('QQQ') && L.UNDERLYINGS.includes('TSLA') && !L.UNDERLYINGS.includes('Bitcoin'));
+  const snap = (p, pc, v) => ({ latestTrade: { p }, dailyBar: { c: p, v }, prevDailyBar: { c: pc, v } });
+  let asked = [];
+  const a = await allLeveraged('volume', { data: { snapshots: async syms => { asked = syms; return { QQQ: snap(101, 100, 5e7), TQQQ: snap(103.1, 100, 6e7), SQQQ: snap(97, 100, 4e7), TSLA: snap(200, 200, 1e8) }; } } });
+  assert.ok(asked.includes('QQQ') && asked.includes('TQQQ') && new Set(asked).size === asked.length, 'one call, no repeats');
+  const t = a.rows.find(r => r.symbol === 'TQQQ');
+  assert.equal(t.uChange, 1); assert.equal(t.target, 3); assert.equal(t.gap, 0.1);
+  const q = a.unders.find(u => u.symbol === 'QQQ');
+  assert.equal(q.name, 'Nasdaq-100'); assert.equal(q.type, 'etf'); assert.deepEqual(q.funds.map(x => x.symbol), ['TQQQ', 'SQQQ']);
+  assert.equal(q.bullShare, +((103.1 * 6e7) / (103.1 * 6e7 + 97 * 4e7)).toFixed(3));
+  assert.equal(a.unders.find(u => u.symbol === 'TSLA').type, 'stock');
+  const { underHtml, groupedHtml, filterUnders, rowsHtml } = await import('../public/levall.js');
+  const H = { esc: s => String(s) };
+  assert.deepEqual(filterUnders(a.unders, { side: 'bear' }).find(u => u.symbol === 'QQQ').funds.map(x => x.symbol), ['SQQQ']);
+  assert.ok(!filterUnders(a.unders, {}).some(u => u.symbol === 'TSLA'), 'an underlying with no fund data is left out');
+  const uh = underHtml(H, a, {});
+  assert.match(uh, /Nasdaq-100/); assert.match(uh, /lev-chip bull/); assert.match(uh, /% bull/); assert.match(uh, /not a forecast/);
+  assert.match(groupedHtml(H, a, {}), /lev-head[\s\S]*QQQ[\s\S]*lev-sub[\s\S]*TQQQ/);
+  assert.match(rowsHtml(H, a, {}), /\+0\.10 pts/);
+});

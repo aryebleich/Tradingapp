@@ -373,8 +373,15 @@ async function codingAgentsPage(view) {
 
 // Admin → Hosting: the servers the site runs on, live health and speed, deploys, switching the
 // active server, keep-warm, and the free Cloudflare edge in front.
+// FREEZE-01: what members' browsers reported (public/freeze-guard.js, src/core/client-perf.js).
+function freezeCard(cp) {
+  const s = v => (v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms');
+  return `<h3>Freezes and slow pages</h3><p class="mu small-print" style="margin-top:0">From members' browsers since ${new Date(cp.since).toLocaleString()} (this server's memory): a page "stuck" was still loading after 8 seconds; a "freeze" is a moment the screen could not react. Event-loop delay now: ${cp.lag?.lagP90Ms ?? '—'} ms (p90).</p>
+    ${cp.pages.length ? `<div class="tablewrap"><table><tr><th>Page</th><th class="num">Stuck</th><th class="num">Slow loads</th><th class="num">Freezes</th><th class="num">Over 1 s</th><th class="num">Worst</th></tr>${cp.pages.slice(0, 15).map(p => `<tr><td><a href="#/${H.esc(p.route)}" data-no-tr>${H.esc(p.route)}</a></td><td class="num${p.stuck ? ' neg' : ''}">${p.stuck}</td><td class="num">${p.slow}${p.worstLoad ? ` <small class="mu">(${s(p.worstLoad)})</small>` : ''}</td><td class="num">${p.tasks}</td><td class="num${p.over1s ? ' neg' : ''}">${p.over1s}</td><td class="num">${p.worstTask ? s(p.worstTask) : '—'}</td></tr>`).join('')}</table></div>` : '<p class="mu">Nothing reported: no page was stuck and no freeze over 200 ms.</p>'}
+    ${cp.server?.length ? `<p class="mu small-print">Slowest API routes on this server (p95): ${cp.server.slice(0, 6).map(r => `<span data-no-tr>${H.esc(r.route)}</span> ${s(r.p95 || 0)}`).join(' · ')}</p>` : ''}`;
+}
 async function hostingPage(view) {
-  const [d, m] = await Promise.all([H.api('/admin/hosting'), H.api('/admin/server/metrics').catch(() => null)]);
+  const [d, m, cp] = await Promise.all([H.api('/admin/hosting'), H.api('/admin/server/metrics').catch(() => null), H.api('/client-perf/admin').catch(() => null)]);
   const health = h => !h ? '' : h.up ? `<span class="pill pos">Up</span> <b>${h.ms} ms</b>${h.cold ? ' <span class="pill warn">was asleep</span>' : ''}${h.commit ? ` · version <code>${H.esc(h.commit)}</code>` : ''}${h.routingOk === false ? ' <span class="pill neg">paper/live check failed</span>' : ''}` : `<span class="pill neg">Down</span> <span class="mu">${H.esc(h.error || String(h.status || ''))}</span>`;
   const kindOpts = sel => Object.entries(d.kinds).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${H.esc(v.name)}</option>`).join('');
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-hosting')}
@@ -385,6 +392,7 @@ async function hostingPage(view) {
       <td><div class="row" style="gap:6px;flex-wrap:wrap">${d.active === s.id ? '' : `<button class="small" data-switch="${H.esc(s.id)}">Make active</button>`}${s.hook ? `<button class="small ghost" data-deploy="${H.esc(s.id)}">Deploy now</button>` : ''}<button class="small ghost" data-edit="${H.esc(s.id)}">Edit</button>${d.active === s.id ? '' : `<button class="small ghost" data-rm="${H.esc(s.id)}">Remove</button>`}</div></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No servers yet. Add the one you use now (the Oracle server: id <b>oracle</b> and its own address).</td></tr>'}</table></div>
     <div class="err" id="hErr"></div><div id="hOut"></div>
     ${m ? serverCard(m) : ''}
+    ${cp ? freezeCard(cp) : ''}
     <label class="chk"><input type="checkbox" id="warm" ${d.keepWarm ? 'checked' : ''}> Keep the active server awake (it calls itself every 9 minutes, so a free host never makes the next visitor wait while it wakes up)</label></div>
   <form class="card" id="srv"><h2>Add or edit a server</h2>
     <div class="row"><label>Id <span class="mu">(= HOST_ID on that server)</span><input name="id" placeholder="oracle" required data-no-tr></label><label>Kind<select name="kind">${kindOpts('oracle-vm')}</select></label><label>Name<input name="name" placeholder="Oracle Cloud"></label></div>

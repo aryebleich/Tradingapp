@@ -961,6 +961,7 @@ api.use('/diversify', diversifyRouter);
 // What a fund mix could return: an estimate behind the "Return estimates" legal gate (INVEST-01).
 api.use('/fundpicker', (req, res, next) => import('./src/wealth/fundpicker.js').then(m => m.fundPickerRouter(req, res, next), next));
 // The member's in-app inbox (INBOX-01): every alert and receipt, read or unread.
+api.use('/client-perf', (req, res, next) => import('./src/core/client-perf.js').then(m => m.clientPerfRouter(req, res, next), next));
 api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
 // What a fund holds, from its latest SEC N-PORT report (M-10).
 api.use('/fundholdings', (req, res, next) => import('./src/market/fundholdings.js').then(m => m.fundHoldingsRouter(req, res, next), next));

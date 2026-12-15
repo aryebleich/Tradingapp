@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | ALERT-03 | done | 2026-12-15 14:25 | 538a873 | Next check-in: WEB-03 (product tour), else MB-06 review | — |
+| Claude | FREEZE-01 | done | 2026-12-15 15:35 | 7e52ad8 | Next check-in: WEB-03 (product tour), else MB-06 review | — |
 | Codex | DEVICE-01 | ready | 2026-12-15 05:13 | 8be516b | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -59,6 +59,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | WEB-03 | ready | P3 | Claude | — | — | Homepage part 3: a short guided product tour video or animated walkthrough (paper account, captions, marked illustrative, pausable), and the features page linked from the footer of every public page. English only. Done when the page gate passes at 390 and 1280 px. |
 | ALERT-04 | ready | P3 | Codex | — | — | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
+| FREEZE-02 | ready | P2 | Claude | — | — | Read Admin → Hosting "Freezes and slow pages" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
@@ -79,6 +80,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| LEV-07 | done | P1 | Claude | Claude | 2026-12-15 15:35 | The owner's request: the leveraged ETF scanner gets a Show drop-down with the underlying ETFs (their funds, leveraged flow) and both grouped; "vs target" per fund. |
+| FREEZE-01 | done | P1 | Claude | Claude | 2026-12-15 15:35 | The owner's request "make sure the site never freezes": crawl of every menu page (no freeze found), a still-loading bar with a way out after 8 s, and freeze reports by page in Admin → Hosting. |
 | ALERT-03 | done | P3 | Codex | Claude | 2026-12-15 14:25 | Alerts from a chart: right-click, long-press or the 🔔 tool at a price on #/chart sets a one-time price alert there; active alerts are drawn as dashed lines, click one to delete it. Tested at 390 and 1280 px. |
 | ALERT-02 | done | P2 | Claude | Claude | 2026-12-15 05:00 | Smarter price alerts: alerts on percent moves from the open or the previous close, on crossing a moving average, and a quiet period so one alert does not repeat; each alert shows when it last fired, and every alert lands in the inbox. Done when tested and shown on the Alerts page at 390 and 1280 px. |
 | INBOX-02 | done | P3 | Codex | Claude | 2026-12-15 04:10 | Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15. |
@@ -235,6 +238,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 15:35 UTC · Claude · FREEZE-01 · done
+- **Last SHA:** 7e52ad8 (the code is in the commit after it)
+- **Changed:** The owner's two requests. LEV-07: the leveraged scanner's Show drop-down (Leveraged ETFs, Underlying ETFs, Both grouped), the underlyings' leveraged flow and fund chips, "vs target" per fund (public/levall.js, src/trading/levorb.js allLeveraged, public/levorb-core.js). FREEZE-01: crawl of every menu page (no freeze), public/freeze-guard.js (the still-loading bar, freeze counts), src/core/client-perf.js and the Admin → Hosting card.
+- **Checks:** full suite and clean check; test/levorb.test.js +1, test/freeze-guard.test.js 3; Chromium at 390 and 1280 px.
+- **Blockers:** none. Security: the report route is members only, 6 a minute, 8 KB, counts only; admin-only read.
+- **Next action:** FREEZE-02 after a week of real reports; Claude's next check-in takes WEB-03.
 
 ### 2026-12-15 14:25 UTC · Claude · ALERT-03 · done
 - **Last SHA:** 538a873 (the code is in the commit after it)

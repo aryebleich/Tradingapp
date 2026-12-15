@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · LEV-07 underlying ETFs in the leveraged scanner, FREEZE-01 freeze guard
+
+- The owner's request: "a drop-down to the scanner's all leveraged ETFs to scan also the underlying ETFs, very professional", and "make sure the site never freezes".
+- LEV-07: public/levall.js gets a Show drop-down (remembered): Leveraged ETFs, Underlying ETFs, or Both grouped by underlying. The underlying view lists QQQ, SPY, SMH... (and TSLA, NVDA, MSTR marked stock) with price, move, volume, dollar volume, vs usual, the "leveraged flow" bar (bull against bear dollars in its funds today; not a forecast) and its funds as chips. Each fund gets "vs target": its move against its leverage times the underlying's move (in points; a gap of 1 point or more is marked). Side and leverage filters apply to the funds in every view. Server: allLeveraged fetches the funds and their underlyings in one snapshot call (cached a minute, shared); public/levorb-core.js UNDER_NAMES, SINGLE_STOCKS, UNDERLYINGS.
+- FREEZE-01: a crawl of all 76 menu pages at 390 px with the CPU slowed 4× found no freeze (the worst task 240 ms, Admin → SEO; every page drawn in under 0.7 s). Guards added: public/freeze-guard.js (a page still loading after 8 s shows "This page is taking longer than usual. The menu still works." with Try again, Reload and Dashboard; long tasks and slow loads counted by page and sent every 5 minutes or when the tab hides), src/core/client-perf.js (POST /api/client-perf; Admin → Hosting "Freezes and slow pages" next to the slowest API routes), so a freeze on a real phone shows its page and cause.
+- Security: the report route is members only, rate limited (6 a minute), size capped (8 KB), keeps counts only; admin-only read. SECURITY_REQUIREMENTS.md updated.
+- Checks: test/levorb.test.js (+1), test/freeze-guard.test.js (3); Chromium at 390 and 1280 px: all three scanner views, no sideways scroll; the bar after 8 s with every API call held, Dashboard leaves it, the report reaches Admin → Hosting; no page errors.
+
 ## 2026-12-15 · Claude · ALERT-03 alerts from the chart
 
 - public/chart.js: a 🔔 price-alert tool, and right-click or long-press (650 ms, touch) at a price with any tool, open a small bar under the chart: "Alert me when SPY rises to $106.75" (rises or falls is set from the last price; the price can be edited), Set alert or Cancel. It posts to POST /api/alerts as a one-time price alert (the same checks as #/schedule: parseAlert, at most 200 active).

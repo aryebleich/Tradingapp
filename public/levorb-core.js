@@ -39,6 +39,18 @@ export const LEV_ETFS = [
     .map(([s, u, lev]) => ({ s, u, lev })),
 ];
 
+// The funds' underlyings that trade as a symbol (not 'VIX futures' or 'Bitcoin'), for the scanner's
+// "Underlying ETFs" view: what each one tracks, and which are single stocks rather than ETFs.
+export const UNDER_NAMES = {
+  QQQ: 'Nasdaq-100', SPY: 'S&P 500', SMH: 'Semiconductors', IWM: 'Russell 2000', XLK: 'Technology', XLF: 'Financials',
+  XBI: 'Biotech', GDX: 'Gold miners', XLE: 'Energy', DIA: 'Dow Jones 30', TLT: '20+ year Treasuries', EEM: 'Emerging markets',
+  FXI: 'China large caps', IYR: 'Real estate', GDXJ: 'Junior gold miners', XOP: 'Oil and gas producers', GLD: 'Gold',
+  SLV: 'Silver', USO: 'Crude oil', XLU: 'Utilities', XRT: 'Retail', KRE: 'Regional banks', XLV: 'Health care',
+  ITA: 'Aerospace and defense', ITB: 'Home builders', TSLA: 'Tesla (stock)', NVDA: 'NVIDIA (stock)', MSTR: 'MicroStrategy (stock)',
+};
+export const SINGLE_STOCKS = new Set(['TSLA', 'NVDA', 'MSTR']);
+export const UNDERLYINGS = [...new Set(LEV_ETFS.map(x => x.u))].filter(u => /^[A-Z][A-Z.]{0,5}$/.test(u));
+
 // Every parameter, with the defaults of the strategy document. Times are exchange minutes after midnight.
 export const CONFIG = {
   mode: 'paper', // 'paper' or 'live' (live also needs liveConfirmed and the site's Admin gate); the backtest is its own tool

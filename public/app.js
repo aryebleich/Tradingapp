@@ -8,6 +8,7 @@ import { accountPlanSuffix, unlockLabel } from './paid-controls.js';
 //   sw.js              keeps files on the device so repeat visits open at once
 // Brightolio single-page client. Hash routes, no framework.
 import { withShedRetry, SHED_TEXT, fetchWithin } from './shed-retry.js';
+import { guardRender, startFreezeGuard } from './freeze-guard.js';
 import { chartStates, RICH_STATES, richStates, blendedColors } from './chartstates.js';
 import { registerBrokers } from './pages/brokers.js';
 import { registerProtect, getPasskey } from './pages/protect.js';
@@ -804,6 +805,7 @@ async function render(opts) {
   else {
     view.innerHTML = SKELETON;
     $('#view').replaceChildren(view);
+    if (!PREFETCH) guardRender(view, { retry: () => render() });
     // A new page starts at the top instead of keeping the previous page's scroll position.
     scrollTo(0, 0);
   }
@@ -897,6 +899,7 @@ async function render(opts) {
   finally { if (PREFETCH) parent.postMessage({ qpRendered: route }, location.origin); }
 }
 window.addEventListener('hashchange', () => render());
+if (!PREFETCH) startFreezeGuard({ signedIn: () => !!ME });
 // In-page jumps in "Related" rows (data-go="#bt"): scroll to that part of the page without changing the address.
 // A jump to a form (the trade ticket from Get started) also puts the cursor in its first field.
 addEventListener('click', e => { const b = e.target.closest?.('#view [data-go]'); if (!b) return; e.preventDefault(); const t = $(b.dataset.go, b.closest('#view')); if (!t) return; t.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (t.matches('form')) t.querySelector('input:not([type=hidden]), select')?.focus({ preventScroll: true }); });

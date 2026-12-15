@@ -446,12 +446,14 @@ const SORTS = { volume: r => r.vol, dollar: r => r.dollarVol, change: r => Math.
 // heaviest at the open, so the curve rises fast early (x^0.75 is a rough fit). Used only to label pace.
 export const sessionShare = x => (x <= 0 ? 0 : x >= 1 ? 1 : x ** 0.75);
 export async function allLeveraged(sort = 'volume', deps = {}, t = now()) {
-  const by = SORTS[sort] ? sort : 'volume', D = await dataApi(deps), syms = L.LEV_ETFS.map(x => x.s);
+  const by = SORTS[sort] ? sort : 'volume', D = await dataApi(deps), funds = L.LEV_ETFS.map(x => x.s);
+  // One snapshot call for the funds and the ETFs (or stocks) they track, shared by every member for a minute.
+  const syms = [...funds, ...L.UNDERLYINGS.filter(u => !funds.includes(u))];
   const n = nyTime(t), today = n.day, cache = deps.data ? (k, ms, fn) => fn() : cached;
   const [snaps, avg] = await Promise.all([
-    cache('levall', 60e3, () => D.snapshots(syms)),
+    cache('levall2', 60e3, () => D.snapshots(syms)),
     // The 20-session average daily volume, from daily bars of the last 6 weeks (kept 6 hours).
-    cache('levavg:' + today, 6 * 3600e3, async () => {
+    cache('levavg2:' + today, 6 * 3600e3, async () => {
       const b = await D.bars?.(syms, { timeframe: '1Day', start: new Date(t - 45 * 864e5).toISOString(), limit: 10000 }).catch(() => null), o = {};
       for (const [k, list] of Object.entries(b || {})) { const v = (list || []).filter(x => String(x.t).slice(0, 10) < today).slice(-20).map(x => +x.v || 0); if (v.length >= 5) o[k] = v.reduce((a, x) => a + x, 0) / v.length; }
       return o;
@@ -459,18 +461,38 @@ export async function allLeveraged(sort = 'volume', deps = {}, t = now()) {
   ]);
   const regular = isTradingDay(today), m = n.minutes;
   const frac = !regular ? 1 : m < 570 ? null : Math.min(1, (m - 570) / 390);
-  const rows = [];
-  for (const x of L.LEV_ETFS) {
-    const s = snaps?.[x.s]; if (!s) continue;
+  const stats = sym => {
+    const s = snaps?.[sym]; if (!s || typeof s !== 'object') return null;
     const live = String(s.dailyBar?.t || '').slice(0, 10) === today;
     const price = +(s.latestTrade?.p ?? s.dailyBar?.c) || null, prev = +s.prevDailyBar?.c || null, vol = +s.dailyBar?.v || 0, pv = +s.prevDailyBar?.v || 0;
-    const av = avg?.[x.s] || null, share = live ? (frac == null ? null : sessionShare(Math.max(frac, 0.02))) : 1;
-    rows.push({ symbol: x.s, u: x.u, lev: x.lev, price, changePct: price && prev ? +((price / prev - 1) * 100).toFixed(2) : null, vol, prevVol: pv,
+    const av = avg?.[sym] || null, share = live ? (frac == null ? null : sessionShare(Math.max(frac, 0.02))) : 1;
+    return { price, changePct: price && prev ? +((price / prev - 1) * 100).toFixed(2) : null, vol, prevVol: pv,
       dollarVol: price ? Math.round(vol * price) : 0, rvol: pv > 0 ? +(vol / pv).toFixed(2) : null,
-      avgVol: av ? Math.round(av) : null, pace: av && share ? +(vol / (av * share)).toFixed(2) : null });
+      avgVol: av ? Math.round(av) : null, pace: av && share ? +(vol / (av * share)).toFixed(2) : null };
+  };
+  const under = new Map(L.UNDERLYINGS.map(u => [u, stats(u)]));
+  const rows = [];
+  for (const x of L.LEV_ETFS) {
+    const st = stats(x.s); if (!st) continue;
+    // vs target: today's move against the leverage times the underlying's move (a rough daily tracking check;
+    // fees, swaps and the time of the last trade make small gaps normal).
+    const uc = under.get(x.u)?.changePct ?? null, target = uc == null ? null : +(x.lev * uc).toFixed(2);
+    rows.push({ symbol: x.s, u: x.u, lev: x.lev, ...st, uChange: uc, target, gap: target == null || st.changePct == null ? null : +(st.changePct - target).toFixed(2) });
   }
   rows.sort((a, b) => SORTS[by](b) - SORTS[by](a));
-  return { sort: by, at: Date.now(), rows, missing: L.LEV_ETFS.length - rows.length, session: frac == null ? 'pre' : frac >= 1 ? 'closed' : 'open' };
+  // The underlyings, each with its funds and where the leveraged money went today (bull against bear dollars).
+  const unders = [];
+  for (const [u, st] of under) {
+    if (!st) continue;
+    const fs = rows.filter(r => r.u === u).sort((a, b) => b.lev - a.lev);
+    const bull = fs.filter(r => r.lev > 0).reduce((a, r) => a + r.dollarVol, 0), bear = fs.filter(r => r.lev < 0).reduce((a, r) => a + r.dollarVol, 0);
+    unders.push({ symbol: u, name: L.UNDER_NAMES[u] || '', type: L.SINGLE_STOCKS.has(u) ? 'stock' : 'etf', ...st,
+      funds: fs.map(r => ({ symbol: r.symbol, lev: r.lev, changePct: r.changePct, dollarVol: r.dollarVol, gap: r.gap })),
+      levDollar: bull + bear, bullShare: bull + bear > 0 ? +(bull / (bull + bear)).toFixed(3) : null });
+  }
+  unders.sort((a, b) => SORTS[by](b) - SORTS[by](a));
+  return { sort: by, at: Date.now(), rows, missing: L.LEV_ETFS.length - rows.length, unders, underMissing: L.UNDERLYINGS.length - unders.length,
+    session: frac == null ? 'pre' : frac >= 1 ? 'closed' : 'open' };
 }
 
 export async function scanNow(userId, t = now(), deps = {}, account = 'paper') {

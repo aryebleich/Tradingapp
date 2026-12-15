@@ -5,10 +5,10 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ALERT-03",
+      "task": "FREEZE-01",
       "state": "done",
-      "updated": "2026-12-15 14:25",
-      "lastSha": "538a873",
+      "updated": "2026-12-15 15:35",
+      "lastSha": "7e52ad8",
       "next": "Next check-in: WEB-03 (product tour), else MB-06 review",
       "reset": null
     },
@@ -88,6 +88,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
+      },
+      {
+        "id": "FREEZE-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Read Admin → Hosting \"Freezes and slow pages\" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads."
       },
       {
         "id": "MB-06",
@@ -275,6 +284,24 @@
       }
     ],
     "done": [
+      {
+        "id": "LEV-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 15:35",
+        "task": "The owner's request: the leveraged ETF scanner gets a Show drop-down with the underlying ETFs (their funds, leveraged flow) and both grouped; \"vs target\" per fund."
+      },
+      {
+        "id": "FREEZE-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 15:35",
+        "task": "The owner's request \"make sure the site never freezes\": crawl of every menu page (no freeze found), a still-loading bar with a way out after 8 s, and freeze reports by page in Admin → Hosting."
+      },
       {
         "id": "ALERT-03",
         "state": "done",
@@ -1459,6 +1486,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 15:35 UTC",
+      "assistant": "Claude",
+      "task": "FREEZE-01",
+      "state": "done",
+      "last_sha": "7e52ad8 (the code is in the commit after it)",
+      "changed": "The owner's two requests. LEV-07: the leveraged scanner's Show drop-down (Leveraged ETFs, Underlying ETFs, Both grouped), the underlyings' leveraged flow and fund chips, \"vs target\" per fund (public/levall.js, src/trading/levorb.js allLeveraged, public/levorb-core.js). FREEZE-01: crawl of every menu page (no freeze), public/freeze-guard.js (the still-loading bar, freeze counts), src/core/client-perf.js and the Admin → Hosting card.",
+      "checks": "full suite and clean check; test/levorb.test.js +1, test/freeze-guard.test.js 3; Chromium at 390 and 1280 px.",
+      "blockers": "none. Security: the report route is members only, 6 a minute, 8 KB, counts only; admin-only read.",
+      "next_action": "FREEZE-02 after a week of real reports; Claude's next check-in takes WEB-03."
+    },
+    {
       "at": "2026-12-15 14:25 UTC",
       "assistant": "Claude",
       "task": "ALERT-03",
@@ -1556,17 +1594,6 @@
       "checks": "board only.",
       "blockers": "none.",
       "next_action": "Hero tabs Portfolio · Scanner · Order desk with paper-account screenshots, then short feature pages for the platform tiles."
-    },
-    {
-      "at": "2026-12-15 00:20 UTC",
-      "assistant": "Claude",
-      "task": "INBOX-01",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "The in-app inbox (registry AL-15): every message sent to a member's devices is also kept in #/inbox (alerts, order receipts, new-key notices, reports), with the bell and unread count in the top bar, filters, mark read and older pages. Queued INBOX-02 (email-only messages in the inbox, mute per kind).",
-      "checks": "npm test and the clean check pass; test/inbox.test.js; Chromium at 390 and 1280 px clean. Security review: own rows only, in-app links only, escaped text, rate limit, npm audit 0.",
-      "blockers": "none.",
-      "next_action": "WEB-02: the homepage hero with real screenshots of the scanner and the order desk (English only)."
     }
   ]
 }

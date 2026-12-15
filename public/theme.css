@@ -424,6 +424,7 @@ td.jn { min-width: 220px; } td.jn input { margin: 2px 0; padding: 6px 8px; }
 .chartgrid { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); }
 @media (min-width: 900px) { .chartgrid.l2, .chartgrid.l4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .cpanel { margin: 0; padding: 10px; min-width: 0; direction: ltr; }
+.slowbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--warn) 45%, var(--bd)); border-radius: 10px; background: color-mix(in srgb, var(--warn) 8%, var(--card)); }
 .calert { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .calert[hidden] { display: none; }
 .calert label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 0; }
@@ -2191,6 +2192,19 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .lev-step .mb-bool { flex-wrap: nowrap; align-items: flex-start; }
 .lev-step .mb-bool input { margin-top: 3px; }
 .lev-filt { gap: 8px; margin: 6px 0 2px; flex-wrap: wrap; }
+/* Underlying ETFs view of the leveraged list: fund chips, the bull/bear flow bar, grouped rows. */
+.lev-chips { min-width: 260px; max-width: 420px; white-space: normal; }
+.lev-chip { display: inline-flex; gap: 4px; align-items: baseline; padding: 2px 7px; margin: 2px 4px 2px 0; border-radius: 999px; border: 1px solid var(--bd); font-size: 12px; white-space: nowrap; text-decoration: none; color: var(--tx); }
+.lev-chip.bull { border-color: color-mix(in srgb, var(--gr) 45%, var(--bd)); }
+.lev-chip.bear { border-color: color-mix(in srgb, var(--rd) 45%, var(--bd)); }
+.lev-chip:hover { background: color-mix(in srgb, var(--ac) 8%, transparent); }
+.lev-flow { min-width: 120px; }
+.lev-flow small { display: block; color: var(--mu); white-space: nowrap; }
+.lev-flowbar { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--rd) 55%, transparent); overflow: hidden; margin: 3px 0; }
+.lev-flowbar i { display: block; height: 100%; background: var(--gr); }
+.lev-group tr.lev-head td { background: color-mix(in srgb, var(--ac) 6%, transparent); border-top: 1px solid var(--bd); }
+.lev-group tr.lev-sub td:nth-child(2) { padding-left: 18px; }
+td.warn-t { color: var(--warn-ink); }
 /* INBOX-01: the bell in the top bar and #/inbox */
 header#top .inboxbtn { position: relative; }
 header#top .inboxbtn .ibadge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #dc2626; color: #fff; font-size: 10px; line-height: 16px; font-weight: 700; text-align: center; }
