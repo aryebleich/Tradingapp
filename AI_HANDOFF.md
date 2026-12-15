@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| WEB-02 | Claude | active | main | 2026-12-15 00:40 UTC | Hero tabs Portfolio · Scanner · Order desk with paper-account screenshots, then short feature pages for the platform tiles. |
 | DEVICE-01 | Claude | paused | main | 2026-12-14 23:40 UTC | When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | INBOX-01 | done | 2026-12-15 00:20 | (this push) | Next: WEB-02 (homepage part 2) or the first ready row | — |
+| Claude | WEB-02 | active | 2026-12-15 00:40 | 20c48f5 | Homepage part 2: hero screens (owner: continue) | — |
 | Codex | — | idle | 2026-12-14 23:40 | dd7e9ab | DEVICE-01 was taken over by Claude and is paused by the owner (skip passkeys) | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,12 +54,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| WEB-02 | active | P3 | Claude | Claude | 2026-12-15 00:40 | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
 | DEVICE-01 | paused | 9 | Grok | Claude | 2026-12-14 23:40 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
-| WEB-02 | ready | P3 | Claude | — | — | Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px. |
 | INBOX-02 | ready | P3 | Codex | — | — | Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15. |
 | MB-06 | ready | P2 | Codex | — | — | Review the momentum breakout push (public/breakout-core.js, src/trading/breakout.js, public/pages/breakout.js): fill prices, stop order inside a bar, the walk-forward only seeing training days, the paper run touching only the paper account, the criteria lock. Done when the review is written in the hand-off and each real problem is a FIX row. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
@@ -231,6 +232,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 00:40 UTC · Claude · WEB-02 · active
+- **Last SHA:** 20c48f5
+- **Changed:** Claimed WEB-02 (owner: continue).
+- **Checks:** board only.
+- **Blockers:** none.
+- **Next action:** Hero tabs Portfolio · Scanner · Order desk with paper-account screenshots, then short feature pages for the platform tiles.
 
 ### 2026-12-15 00:20 UTC · Claude · INBOX-01 · done
 - **Last SHA:** (this push)

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "INBOX-01",
-      "state": "done",
-      "updated": "2026-12-15 00:20",
-      "lastSha": "(this push)",
-      "next": "Next: WEB-02 (homepage part 2) or the first ready row",
+      "task": "WEB-02",
+      "state": "active",
+      "updated": "2026-12-15 00:40",
+      "lastSha": "20c48f5",
+      "next": "Homepage part 2: hero screens (owner: continue)",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "WEB-02",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 00:40",
+        "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
+      }
+    ],
     "paused": [
       {
         "id": "DEVICE-01",
@@ -80,15 +90,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
-      },
-      {
-        "id": "WEB-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Homepage part 2: a sharper hero with real screenshots of the scanner and the order desk (paper account, marked illustrative), and the platform tiles linked to short feature pages. English only. Done when the page gate passes at 390 and 1280 px."
       },
       {
         "id": "INBOX-02",
@@ -1420,6 +1421,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 00:40 UTC",
+      "assistant": "Claude",
+      "task": "WEB-02",
+      "state": "active",
+      "last_sha": "20c48f5",
+      "changed": "Claimed WEB-02 (owner: continue).",
+      "checks": "board only.",
+      "blockers": "none.",
+      "next_action": "Hero tabs Portfolio · Scanner · Order desk with paper-account screenshots, then short feature pages for the platform tiles."
+    },
+    {
       "at": "2026-12-15 00:20 UTC",
       "assistant": "Claude",
       "task": "INBOX-01",
@@ -1517,17 +1529,6 @@
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "LEV-06 unusual-volume alerts for leveraged ETFs."
-    },
-    {
-      "at": "2026-12-14 20:10 UTC",
-      "assistant": "Claude",
-      "task": "INVEST-02",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "Holdings on #/lowcost has \"Against what you already own\": pick an account, see how much of the fund is in companies it already owns, the overlap with its mix and the shared companies (GET /api/fundholdings/vsaccount/:symbol, signed in, the member's own accounts, 20 a minute). From now on new text is English only (owner: skip Yiddish).",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "WEB-01 part 2 (a sharper hero), then alerts when a leveraged ETF trades at unusual volume."
     }
   ]
 }
