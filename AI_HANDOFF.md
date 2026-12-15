@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| FIX-11 | Claude | active | main | 2026-12-15 23:45 | — |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MB-06 | done | 2026-12-15 19:25 | c793051 | Next: FIX-11 (one execution model for the breakout runner and backtest) | — |
+| Claude | FIX-11 | active | 2026-12-15 23:45 | 11a602b | One execution model for the breakout runner and backtest (scheduled check-in) | — |
 | Codex | DEVICE-01 | ready | 2026-12-15 05:13 | 8be516b | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FIX-11 | ready | 1 | Claude | — | — | Momentum breakout (MB-06 review): the runner and the backtest fill differently. The runner buys at the 3:50 pm price of the signal day and sells a stop hit during the day at the 3:50 pm price, with no partial exit and no volume-collapse exit; the backtest buys at the next open, sells at the stop price, takes part off and exits on collapsing volume. So the paper drift check compares two different strategies. One execution model for both: either a stop order at the broker after each entry (paper first) with the backtest unchanged, or the backtest moved to the runner's timing; plus scale-out and the volume exit in the runner. Done when a test runs the same bars through both and gets the same trades. |
+| FIX-11 | active | 1 | Claude | Claude | 2026-12-15 23:45 | Momentum breakout (MB-06 review): the runner and the backtest fill differently. The runner buys at the 3:50 pm price of the signal day and sells a stop hit during the day at the 3:50 pm price, with no partial exit and no volume-collapse exit; the backtest buys at the next open, sells at the stop price, takes part off and exits on collapsing volume. So the paper drift check compares two different strategies. One execution model for both: either a stop order at the broker after each entry (paper first) with the backtest unchanged, or the backtest moved to the runner's timing; plus scale-out and the volume exit in the runner. Done when a test runs the same bars through both and gets the same trades. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -235,7 +236,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 18:37 UTC | MB-06 done (2 fixes, FIX-11 queued) | FIX-11 one execution model for the breakout; else WEB-03 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 23:37 UTC | FIX-11 active | FIX-11 one execution model for the breakout; else WEB-03 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs

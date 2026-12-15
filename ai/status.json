@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MB-06",
-      "state": "done",
-      "updated": "2026-12-15 19:25",
-      "lastSha": "c793051",
-      "next": "Next: FIX-11 (one execution model for the breakout runner and backtest)",
+      "task": "FIX-11",
+      "state": "active",
+      "updated": "2026-12-15 23:45",
+      "lastSha": "11a602b",
+      "next": "One execution model for the breakout runner and backtest (scheduled check-in)",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "FIX-11",
-        "state": "ready",
+        "state": "active",
         "priority": 1,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 23:45",
         "task": "Momentum breakout (MB-06 review): the runner and the backtest fill differently. The runner buys at the 3:50 pm price of the signal day and sells a stop hit during the day at the 3:50 pm price, with no partial exit and no volume-collapse exit; the backtest buys at the next open, sells at the stop price, takes part off and exits on collapsing volume. So the paper drift check compares two different strategies. One execution model for both: either a stop order at the broker after each entry (paper first) with the backtest unchanged, or the backtest moved to the runner's timing; plus scale-out and the volume exit in the runner. Done when a test runs the same bars through both and gets the same trades."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "RES-05",
         "state": "ready",
