@@ -36,6 +36,10 @@ test('trial emails: only with the opt-in, once per stage, and the opt-out stops 
   await run("UPDATE users SET plan = 'pro', plan_status = 'trialing', plan_renews = ?, plan_interval = 'month' WHERE id = ?", NOW + 2 * DAY, u.id);
   const sent = []; const send = async (to, subject, body) => sent.push({ to, subject, body });
   assert.equal(await T.trialEmails(NOW, { send }), 0, 'off by default');
+  // INBOX-02: the in-app reminder reaches every trialing member, once per stage, with how to cancel.
+  const box = async () => (await c('/inbox?kind=account')).body.messages;
+  assert.equal((await box()).length, 1); assert.match((await box())[0].body, /to cancel, open Plans & billing/); assert.equal((await box())[0].link, '#/funding');
+  await T.trialEmails(NOW + 60e3, { send }); assert.equal((await box()).length, 1, 'once per stage in the inbox too');
   assert.equal((await c('/billing/trial-emails', { on: true }, 'PUT')).status, 200);
   assert.equal(await T.trialEmails(NOW, { send }), 1);
   assert.equal(sent[0].to, 'trial-mail@example.com'); assert.match(sent[0].body, /Cancel: .*#\/funding/); assert.match(sent[0].body, /Turn them off on Plans & billing/);

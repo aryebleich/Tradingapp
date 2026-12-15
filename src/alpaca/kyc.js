@@ -14,6 +14,8 @@ export const kycBus = new EventEmitter();
 kycBus.setMaxListeners(0);
 
 async function notifyUser(userId, msg) {
+  // INBOX-02: the in-app inbox (and push, where turned on) gets every brokerage application step too.
+  await import('../messaging/webpush.js').then(W => W.pushToUser(userId, { title: 'Brokerage application', body: msg, url: '/app#/open-account', kind: 'account' })).catch(() => {});
   const u = await one('SELECT email, phone, phone_verified FROM users WHERE id = ?', userId);
   if (u?.phone && u.phone_verified) await sendSms(u.phone, msg).catch(e => console.warn('sms', e.message));
   else if (u?.email) await sendEmail(u.email, 'Brightolio: ' + msg.slice(0, 60), msg).catch(e => console.warn('email', e.message));

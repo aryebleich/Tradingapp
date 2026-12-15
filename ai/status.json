@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "WEB-02",
+      "task": "INBOX-02",
       "state": "done",
-      "updated": "2026-12-15 03:20",
+      "updated": "2026-12-15 04:10",
       "lastSha": "(this push)",
-      "next": "Next: INBOX-02 or WEB-03",
+      "next": "Next: ALERT-02 smarter price alerts",
       "reset": null
     },
     {
@@ -82,15 +82,6 @@
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
-        "id": "INBOX-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15."
-      },
-      {
         "id": "WEB-03",
         "state": "ready",
         "priority": null,
@@ -98,6 +89,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Homepage part 3: a short guided product tour video or animated walkthrough (paper account, captions, marked illustrative, pausable), and the features page linked from the footer of every public page. English only. Done when the page gate passes at 390 and 1280 px."
+      },
+      {
+        "id": "ALERT-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Smarter price alerts: alerts on percent moves from the open or the previous close, on crossing a moving average, and a quiet period so one alert does not repeat; each alert shows when it last fired, and every alert lands in the inbox. Done when tested and shown on the Alerts page at 390 and 1280 px."
       },
       {
         "id": "MB-06",
@@ -276,6 +276,15 @@
       }
     ],
     "done": [
+      {
+        "id": "INBOX-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 04:10",
+        "task": "Inbox part 2: messages that today go only by email (the weekly report, plan and billing notices, the brokerage application steps) also land in the inbox, and Settings lets a member mute a kind in the inbox and on push separately. Done when tested and each message kind is listed in the registry row AL-15."
+      },
       {
         "id": "WEB-02",
         "state": "done",
@@ -1429,6 +1438,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 04:10 UTC",
+      "assistant": "Claude",
+      "task": "INBOX-02",
+      "state": "done (taken from Codex's suggestion; Codex idle)",
+      "last_sha": "(this push)",
+      "changed": "Email- and text-only messages now also reach the inbox and push (brief, books, brokerage steps, failed payment, trial reminder for every trialing member, Reality Check, scheduled trades); an \"account\" kind; #/inbox lets a member mute alerts, reports or account notices, never order receipts. Queued ALERT-02.",
+      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px. Security: prefs only for the signed-in member, kinds checked against a list, rate limited.",
+      "blockers": "none.",
+      "next_action": "ALERT-02: percent-move and moving-average price alerts with a quiet period."
+    },
+    {
       "at": "2026-12-15 03:20 UTC",
       "assistant": "Claude",
       "task": "WEB-02",
@@ -1526,17 +1546,6 @@
       "checks": "npm test and the clean check pass.",
       "blockers": "none.",
       "next_action": "HEAT-01 market heatmap on #/scanner."
-    },
-    {
-      "at": "2026-12-14 21:25 UTC",
-      "assistant": "Claude",
-      "task": "XRAY-02",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "the Portfolio X-ray shows sectors: the 50 largest exposures' SEC industry codes (SIC) mapped to 11 broad sectors, approximate and labelled so, the rest \"Not classified\"; lookups 5 at a time, cached a month. Queued DRIFT-01.",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px.",
-      "blockers": "none.",
-      "next_action": "DRIFT-01 drift alerts for model-mix plans."
     }
   ]
 }

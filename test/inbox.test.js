@@ -35,6 +35,18 @@ test('a push is saved even with no device; read, unread, filters and only the me
   assert.equal((await srv.client()('/inbox')).status, 401, 'signed out: nothing');
 });
 
+test('INBOX-02: account notices, muting a kind, and order receipts that can never be muted', async () => {
+  const c = srv.client(), u = await c.signup('inbox-c@example.com'), I = await import('../src/messaging/inbox.js');
+  assert.deepEqual((await c('/inbox/prefs')).body, { mute: [], mutable: ['alerts', 'reports', 'account'] });
+  assert.deepEqual((await c('/inbox/prefs', { mute: ['reports', 'orders', 'nonsense', 'reports'] }, 'PUT')).body.mute, ['reports']);
+  await I.saveMessage(u.id, { body: 'Weekly brief', kind: 'reports' });
+  await I.saveMessage(u.id, { body: 'Trial ends soon', kind: 'account' });
+  await I.saveMessage(u.id, { body: 'BUY 1 VTI: filled', kind: 'orders' });
+  assert.deepEqual((await c('/inbox')).body.messages.map(m => `${m.kind}:${m.body}`), ['orders:BUY 1 VTI: filled', 'account:Trial ends soon']);
+  assert.deepEqual((await c('/inbox?kind=account')).body.messages.map(m => m.kind), ['account']);
+  assert.equal((await srv.client()('/inbox/prefs', { mute: [] }, 'PUT')).status, 401);
+});
+
 test('paging, the size limits and the 300 kept per member', async () => {
   const I = await import('../src/messaging/inbox.js');
   for (let i = 0; i < 35; i++) await I.saveMessage(ub.id, { body: 'm' + i, title: 'x'.repeat(200) });

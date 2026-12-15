@@ -294,6 +294,7 @@ export async function recordDaily(t = now()) {
 }
 
 async function notifyUser(userId, msg) {
+  await import('../messaging/webpush.js').then(W => W.pushToUser(userId, { title: 'Reality Check', body: msg, url: '/app#/strategies', kind: 'alerts' })).catch(() => {});
   const u = await one('SELECT email, phone, phone_verified FROM users WHERE id = ?', userId);
   if (u?.phone && u.phone_verified) await sendSms(u.phone, msg).catch(e => console.warn('sms', e.message));
   else if (u?.email) await sendEmail(u.email, 'Brightolio Reality Check', msg).catch(e => console.warn('email', e.message));

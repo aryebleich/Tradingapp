@@ -31,7 +31,15 @@ export async function trialEmails(t = Date.now(), { send } = {}) {
   let sent = 0;
   for (const u of await all("SELECT id, email, plan, plan_status, plan_renews, plan_interval FROM users WHERE plan_status = 'trialing' AND plan_renews IS NOT NULL")) {
     const n = trialNotice(u, t);
-    if (!n || !u.email || (await getSetting(u.id, 'trialEmails', false)) !== true) continue;
+    if (!n) continue;
+    // INBOX-02: every trialing member sees the reminder in the app inbox (once per stage), with how
+    // to cancel; the email still goes only to members who asked for it.
+    const ik = `trialInbox:${u.plan_renews}:${n.stage}`;
+    if (!(await getSetting(u.id, ik, false))) {
+      await setSetting(u.id, ik, true);
+      await import('../messaging/webpush.js').then(W => W.pushToUser(u.id, { title: `Your ${n.plan} trial ends ${n.stage === '1day' ? 'tomorrow' : 'soon'}`, body: `${n.text} To keep it you don't need to do anything; to cancel, open Plans & billing.`, url: '/app#/funding', kind: 'account' })).catch(() => {});
+    }
+    if (!u.email || (await getSetting(u.id, 'trialEmails', false)) !== true) continue;
     const key = `trialEmail:${u.plan_renews}:${n.stage}`;
     if (await getSetting(u.id, key, false)) continue;
     await setSetting(u.id, key, true); // claimed first, so a second server never sends it twice

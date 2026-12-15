@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · INBOX-02 everything reaches the inbox; choose what it keeps
+
+- What went only by email or text now also lands in the inbox (and on devices with push): the weekly brief and monthly books (src/wealth/brief.js, books.js), brokerage application steps (src/alpaca/kyc.js), a failed plan payment (src/billing/stripe-events.js), Reality Check (src/rotation/runner.js) and scheduled-trade results (src/core/scheduler.js). A new "account" kind for billing, trial and brokerage notices (push: devices that take alerts).
+- Trial reminders (src/billing/trial-notice.js): every trialing member gets the in-app reminder once per stage with how to cancel; the email still needs the opt-in.
+- #/inbox: an Account filter and "Choose what the inbox keeps" (GET/PUT /api/inbox/prefs): alerts, reports and account notices can be muted; order receipts never.
+- Checks: test/inbox.test.js (3), test/trial-notice.test.js; Chromium at 390 and 1280 px.
+
 ## 2026-12-15 · Claude · WEB-02 part 2: the platform page (features.html)
 
 - features.html (/features): one section for each homepage platform tile (scanners, order desk, options and futures, AI assistant, Reality Check, fund research, guardrails, your broker): what it does, the two paper-account screenshots where they fit, the risk line for that part, and "Try it on the paper account". Each homepage tile now opens its section ("Learn more"). English only.

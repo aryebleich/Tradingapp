@@ -2206,3 +2206,5 @@ header#top .inboxbtn .ibadge { position: absolute; top: 2px; right: 2px; min-wid
 .ibox-i:not(.new) b { font-weight: 600; opacity: .8; }
 .ibox-empty { padding: 16px 4px; }
 #ibMore { margin-top: 8px; }
+.ibox-kind { display: flex; gap: 10px; align-items: center; margin: 10px 0; font-size: 15px; color: inherit; }
+.ibox-kind input[type=checkbox] { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }

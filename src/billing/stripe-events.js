@@ -144,6 +144,7 @@ export async function handleExtra(ev, deps = {}) {
       // subscription ends (customer.subscription.updated / deleted), as before.
       await run("UPDATE users SET plan_status = 'past_due' WHERE id = ? AND plan_status IN ('active', 'trialing')", u.id);
       await audit(u.id, 'plan_payment_failed', { attempt: o.attempt_count || null });
+      await import('../messaging/webpush.js').then(W => W.pushToUser(u.id, { title: 'Payment problem', body: 'We could not charge your card for your Brightolio plan. Update your payment method in Plans & billing; Stripe will try again automatically.', url: '/app#/funding', kind: 'account' })).catch(() => {});
       if (deps.emailUser) await deps.emailUser(u.email, 'We could not charge your card', 'We could not charge your card for your Brightolio plan. Please update your payment method in Funding > Manage billing. Stripe will try the payment again automatically.').catch(() => {});
       return 'past_due';
     }
