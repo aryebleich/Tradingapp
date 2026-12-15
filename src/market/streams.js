@@ -123,12 +123,15 @@ export async function checkTick(symbol, price, notify) {
   if (!(await import('../admin/hosting.js')).isActiveHost()) return;
   if (!(price > 0)) return 0;
   let n = 0;
-  for (const a of (await alertSymbols()).filter(x => x.symbol === symbol && x.active)) {
-    if (!((a.op === 'above' && price >= a.price) || (a.op === 'below' && price <= a.price))) continue;
-    const { run } = await import('../core/db.js');
-    if (!(await run('UPDATE alerts SET active = 0 WHERE id = ? AND active = 1', a.id)).changes) continue;
-    a.active = 0; n++;
-    await notify(a.user_id, `Alert: ${symbol} is ${(+price).toFixed(2)} (${a.op} ${a.price}), live price`).catch(() => {});
+  // Plain price alerts fire on the tick; percent-move and moving-average alerts need daily bars and
+  // are checked every 5 minutes by the scheduler (src/market/price-alerts.js).
+  const P = await import('./price-alerts.js');
+  for (const a of (await alertSymbols()).filter(x => x.symbol === symbol && x.active && (x.kind || 'price') === 'price' && !P.quiet(x))) {
+    const msg = P.evaluate(a, { px: +price }); if (!msg) continue;
+    if (!(await P.claim(a))) continue;
+    if (a.repeat) a.last_fired_at = Date.now(); else a.active = 0;
+    n++;
+    await notify(a.user_id, `Alert: ${msg}, live price${a.repeat ? '' : '. This alert is now off.'}`).catch(() => {});
   }
   return n;
 }

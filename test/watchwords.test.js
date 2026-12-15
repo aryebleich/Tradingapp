@@ -42,5 +42,7 @@ test('the page saves through the existing alert and scanner endpoints, alerts on
   assert.match(pg, /import \* as WW from '\.\.\/watchwords\.js';/); assert.match(pg, /Understood as:/);
   assert.match(pg, /H\.api\('\/scanners', \{ body: \{ name: .*everyMin: 60, action: 'alert' \} \}\)/); assert.match(pg, /It only alerts, it never trades\./);
   assert.doesNotMatch(fs.readFileSync('public/watchwords.js', 'utf8'), /\/orders|placeOrder|action: 'buy'/);
-  assert.match(fs.readFileSync('server.js', 'utf8'), /Bad alert: a symbol, above or below, and a price/);
+  // The alert route checks its input through parseAlert (ALERT-02, test/price-alerts.test.js).
+  assert.match(fs.readFileSync('server.js', 'utf8'), /price-alerts\.js'\)\)\.parseAlert\(req\.body/);
+  assert.match(fs.readFileSync('src/market/price-alerts.js', 'utf8'), /Enter a ticker, for example AAPL\./);
 });

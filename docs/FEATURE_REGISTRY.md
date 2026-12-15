@@ -370,7 +370,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AL-01 | Price alerts | done | src/core/scheduler.js, src/market/streams.js (on the tick), #/schedule | — | Scanner | Free | — | 5/1 |
+| AL-01 | Price alerts | done | src/market/price-alerts.js (ALERT-02: a price, a percent move from yesterday's close or today's open, or a cross of the 20, 50 or 200-day average; once, or repeating with a quiet period of 15 minutes to a week; last sent and how many times; turn a sent alert on again; at most 200 active per member; each one claimed by one UPDATE so it is never sent twice), src/core/scheduler.js (every 5 minutes in market hours), src/market/streams.js (price alerts on the tick), POST/PUT/DELETE /api/alerts, #/schedule, test/price-alerts.test.js | — | Scanner | Free | — | 5/1 |
 | AL-02 | Volume alerts | done | src/market/event-alerts.js volume-spike alerts against the 20-day average for the same time of day | — | Scanner | Pro | — | 3/2 |
 | AL-03 | Technical indicator alerts | done | src/market/scanner.js rules, src/trading/scripts.js alerts | — | Scanner | Pro | — | 4/2 |
 | AL-04 | Options activity alerts | missing | — | Alerts on unusual flow for watched symbols (S-08 data) | Scanner | Elite | licensed | 3/3 |

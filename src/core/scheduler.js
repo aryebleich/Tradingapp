@@ -205,16 +205,10 @@ export async function runBots(t = now()) {
   return ran;
 }
 
-export async function runAlerts() {
-  const alerts = await all('SELECT * FROM alerts WHERE active = 1');
-  for (const a of alerts) {
-    const px = await lastPrice(a.symbol, a.user_id).catch(() => null);
-    if (px == null) continue;
-    if ((a.op === 'above' && px >= a.price) || (a.op === 'below' && px <= a.price)) {
-      if (!(await run('UPDATE alerts SET active = 0 WHERE id = ? AND active = 1', a.id)).changes) continue;
-      await notify(a.user_id, `Alert: ${a.symbol} is ${px.toFixed(2)} (${a.op} ${a.price})`);
-    }
-  }
+// Price, percent-move and moving-average alerts (src/market/price-alerts.js, ALERT-02).
+export async function runAlerts(t = now()) {
+  const P = await import('../market/price-alerts.js'), { dailyBars } = await import('../trading/scripts.js');
+  return P.runPriceAlerts({ lastPrice, dailyBars, notify: (u, m) => notify(u, m), t });
 }
 
 export async function snapshotAll() {

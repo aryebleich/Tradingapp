@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · ALERT-02 smarter price alerts
+
+- src/market/price-alerts.js (new): alerts on a price, a percent move from yesterday's close or today's open, or a cross of the 20, 50 or 200-day average (from daily bars); one-time (then off) or repeating with a quiet period (15 minutes to a week); the claim is one UPDATE, so the tick and the 5-minute check never send one twice. src/core/scheduler.js runAlerts and src/market/streams.js checkTick use it. Alerts columns: kind, repeat, quiet_min, last_fired_at, fire_count.
+- server.js: POST /api/alerts validates through parseAlert (plain messages; at most 200 active alerts); PUT /api/alerts/:id turns an alert on or off (own alerts only).
+- #/schedule: the Price alerts card picks what to watch, shows each alert in plain words, its state, when it last went out, and "Turn on again". It no longer says "sent by SMS": alerts reach the inbox, push, then text or email.
+- Checks: test/price-alerts.test.js (3), batch17; Chromium at 390 and 1280 px.
+
 ## 2026-12-15 · Claude · INBOX-02 everything reaches the inbox; choose what it keeps
 
 - What went only by email or text now also lands in the inbox (and on devices with push): the weekly brief and monthly books (src/wealth/brief.js, books.js), brokerage application steps (src/alpaca/kyc.js), a failed plan payment (src/billing/stripe-events.js), Reality Check (src/rotation/runner.js) and scheduled-trade results (src/core/scheduler.js). A new "account" kind for billing, trial and brokerage notices (push: devices that take alerts).

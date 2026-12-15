@@ -3,6 +3,14 @@
 // these pages opens (lazyRoutes in app.js). `h` is the app's page kit: ME, CFG and the theme are read
 // through it (they change while the app runs), the rest are the app's own helpers.
 let h, routes, $, $$, accountOptions, accounts, act, api, esc, form, isPaid, money, num, render, reviewAndSchedule, unlockLabel, whenHtml, wireWhen;
+// ALERT-02: an alert in plain words.
+const alertText = a => {
+  const k = a.kind || 'price', S = `<b>${esc(a.symbol)}</b>`;
+  if (k === 'price') return `${S} ${a.op} ${money(a.price)}`;
+  if (k === 'sma') return `${S} crosses ${a.op} its ${+a.price}-day average`;
+  return `${S} ${a.op === 'above' ? 'up' : 'down'} ${+a.price}% from ${k === 'pct_close' ? "yesterday's close" : "today's open"}`;
+};
+const quietText = m => (m >= 10080 ? '1 week' : m >= 1440 ? `${Math.round(m / 1440)} day${m >= 2880 ? 's' : ''}` : m >= 60 ? `${Math.round(m / 60)} h` : `${m} min`);
 export function setup(kit) {
   if (h) return;
   h = kit; routes = kit.routes;
@@ -63,9 +71,16 @@ export function registerSchedule(own, kit) {
         <td>${runsHtml(o)}</td>
         <td class="nowrap">${o.active ? `<button class="small ghost" data-e="${o.id}">Edit</button> <button class="small ghost" data-p="${o.id}" data-v="${o.paused ? 0 : 1}">${o.paused ? 'Resume' : 'Pause'}</button> <button class="small ghost" data-c="${o.id}">Cancel</button>` : ''}</td></tr>`).join('')}
     </table></div>
-    <form class="card" id="al"><h2>Price alerts (sent by SMS)</h2>
-      <div class="row"><label>Symbol<input name="symbol" value="AAPL"></label><label>When price is<select name="op"><option>above</option><option>below</option></select></label><label>Price<input name="price" type="number" step="any"></label><button>Add alert</button></div>
-      <table>${alerts.map(a => `<tr class="${a.active ? '' : 'mu'}"><td>${esc(a.symbol)} ${a.op} ${money(a.price)}</td><td>${a.active ? 'watching' : 'triggered'}</td><td><button class="small ghost" data-a="${a.id}">Remove</button></td></tr>`).join('')}</table></form>`;
+    <form class="card" id="al"><h2>Price alerts</h2>
+      <p class="mu" style="margin-top:0">A price, a percent move from yesterday's close or today's open, or a cross of a moving average. Alerts arrive in your <a href="#/inbox">inbox</a>, as a push on devices that turned it on, and by text or email.</p>
+      <div class="row al-row"><label>Symbol<input name="symbol" value="AAPL" autocapitalize="characters"></label>
+        <label>Watch<select name="kind" id="alKind"><option value="price">Price</option><option value="pct_close">Move from yesterday's close</option><option value="pct_open">Move from today's open</option><option value="sma">Moving average</option></select></label>
+        <label><span id="alOpL">When price is</span><select name="op" id="alOp"><option value="above">above</option><option value="below">below</option></select></label>
+        <label><span id="alValL">Price</span><input name="price" id="alVal" type="number" step="any" min="0"><select id="alDays" hidden><option>20</option><option selected>50</option><option>200</option></select></label>
+        <label class="ibox-kind"><input type="checkbox" name="repeat" id="alRep"> Repeat</label>
+        <label id="alQuietL" hidden>Then wait<select name="quiet_min"><option value="15">15 minutes</option><option value="60">1 hour</option><option value="1440" selected>1 day</option><option value="10080">1 week</option></select></label>
+        <button>Add alert</button></div><div class="err" role="alert" id="alErr"></div>
+      ${alerts.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="Price alerts"><table class="slim"><thead><tr><th>Alert</th><th>State</th><th>Last sent</th><th></th></tr></thead><tbody>${alerts.map(a => `<tr class="${a.active ? '' : 'mu'}"><td>${alertText(a)}</td><td>${a.active ? (a.repeat ? `repeats, then waits ${quietText(a.quiet_min)}` : 'watching') : 'sent, now off'}</td><td>${a.last_fired_at ? new Date(a.last_fired_at).toLocaleString() : '—'}${a.fire_count > 1 ? ` (${a.fire_count}×)` : ''}</td><td class="row" style="gap:6px;flex-wrap:nowrap">${a.active ? '' : `<button class="small" data-aon="${a.id}">Turn on again</button>`}<button class="small ghost" data-a="${a.id}">Remove</button></td></tr>`).join('')}</tbody></table></div>` : '<p class="mu">No price alerts yet.</p>'}</form>`;
     const sf = $('#sch', view);
     const order = () => { const f = form(sf); return { account: f.account, side: f.side, symbol: f.symbol.trim().toUpperCase(), qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: f.orderType, limitPrice: +f.limitPrice || undefined, extended: !!sf.extended.checked, stopPrice: +f.stopPrice || undefined, trailPercent: +f.trailPercent || undefined, trailPrice: +f.trailPrice || undefined, ...(sf.bracket.checked ? { bracket: true, takeProfit: +f.takeProfit || undefined, stopLoss: +f.stopLoss || undefined, stopLossLimit: +f.stopLossLimit || undefined } : {}), ...(f.condOp ? { condition: { op: f.condOp, price: +f.condPrice } } : {}) }; };
     const W = wireWhen(sf, { api, order });
@@ -107,7 +122,23 @@ export function registerSchedule(own, kit) {
     });
     $$('[data-e]', view).forEach(b => (b.onclick = () => edit(rows.find(o => o.id === +b.dataset.e))));
     $$('[data-p]', view).forEach(b => (b.onclick = async () => { await api(`/schedule/${b.dataset.p}/pause`, { body: { paused: b.dataset.v === '1' } }); render(); }));
-    act($('button', $('#al', view)), async () => { await api('/alerts', { body: form($('#al', view)) }); render(); });
+    // ALERT-02: the form follows what the alert watches (a price, a percent, or a 20/50/200-day average).
+    const al = $('#al', view), kindSel = $('#alKind', al), days = $('#alDays', al), val = $('#alVal', al);
+    const fit = () => {
+      const k = kindSel.value, ops = k === 'price' ? ['above', 'below'] : k === 'sma' ? ['crosses above', 'crosses below'] : ['up by', 'down by'];
+      $('#alOpL', al).textContent = k === 'price' ? 'When price is' : k === 'sma' ? 'When price' : 'When it is';
+      [...$('#alOp', al).options].forEach((o, i) => (o.textContent = ops[i]));
+      $('#alValL', al).textContent = k === 'price' ? 'Price' : k === 'sma' ? 'Average (days)' : 'Percent';
+      val.hidden = k === 'sma'; days.hidden = k !== 'sma'; val.step = k === 'price' ? 'any' : '0.1'; val.placeholder = k === 'price' ? '' : '3';
+    };
+    kindSel.onchange = fit; fit();
+    $('#alRep', al).onchange = e => { $('#alQuietL', al).hidden = !e.target.checked; };
+    act($('.al-row > button', al), async () => {
+      $('#alErr', al).textContent = '';
+      const body = form(al); if (body.kind === 'sma') body.price = days.value;
+      try { await api('/alerts', { body }); render(); } catch (err) { $('#alErr', al).textContent = err.message; }
+    });
+    $$('[data-aon]', view).forEach(b => (b.onclick = async e => { e.preventDefault(); await api('/alerts/' + b.dataset.aon, { method: 'PUT', body: { active: true } }); render(); }));
     $$('[data-c]', view).forEach(b => (b.onclick = async () => { await api('/schedule/' + b.dataset.c, { method: 'DELETE' }); render(); }));
     $$('[data-a]', view).forEach(b => (b.onclick = async e => { e.preventDefault(); await api('/alerts/' + b.dataset.a, { method: 'DELETE' }); render(); }));
     // News and volume alerts (src/market/event-alerts.js, ALERT-01), at the end of the page so nothing above moves.
