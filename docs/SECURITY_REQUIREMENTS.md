@@ -42,6 +42,7 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
 - Messages to members (SEC-20, AL-15):
   - every real-money order and every new API key or AI-agent token sends a receipt; a token is never in a message;
   - the in-app inbox returns only the member's own messages, keeps links inside the app (#/...), escapes all text, and is rate limited (120 a minute).
+- Strategy stop orders (FIX-11): the momentum breakout places its resting stop orders on the paper account only; the runner reads and cancels them by order id and user id together, so it never touches another member's orders.
 - Freeze reports (SEC-21): POST /api/client-perf takes counts and times by page only (no text, no user or address kept), from signed-in members, 6 a minute, at most 8 KB; only an admin can read them.
 - Owner switches: the legal gates (LEGAL_REVIEW.md L-MP1 to L-MP4, L-DAFFY, L-INV1 return estimates, L-INV2 fund picker and L-LIVE1 strategies trading real money, L-DEV1 card funding on the trading terminal) stay off until the owner turns them on (no separate sign-off step since 2026-12-09). Turning one on asks for the owner's password and is recorded in the audit log.
 - Secrets:

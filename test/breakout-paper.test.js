@@ -99,3 +99,54 @@ test('MB-07: earnings dates come from SEC filings and the calendar, an estimate 
   const ev2 = await loadEvents(['AAA'], s, { ciks, submissions: subs, events: on, today: '2026-12-11' });
   assert.equal(ev2.earnings.AAA.at(-1), '2026-12-15'); assert.deepEqual(ev2.estimated, []); assert.match(ev2.source, /Finnhub/);
 });
+
+// FIX-11: the runner and the backtest are one execution model. The same bars, run day by day through the
+// runner (a stop order resting at the broker, sold at the run's price otherwise) give the backtest's trades.
+test('FIX-11: the daily runner, run day by day, makes the same trades as the backtest on the same bars', async () => {
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const data = {};
+  for (const sym of ['AAA', 'BBB', 'CCC', 'DDD', 'EEE']) {
+    const bars = []; let c = 40 + rnd() * 20;
+    for (let i = 0; i < 260; i++) {
+      const pop = i > 40 && i % 37 === (sym.charCodeAt(0) % 7) * 3, drift = pop ? 0.045 : (rnd() - 0.49) * 0.03;
+      const o = c * (1 + (rnd() - 0.5) * 0.01); c = c * (1 + drift);
+      const h = Math.max(o, c) * (1 + rnd() * 0.012), l = Math.min(o, c) * (1 - rnd() * 0.012);
+      bars.push({ t: day(i), o, h, l, c, v: (pop ? 4 : 0.8 + rnd() * 0.6) * 2e6 });
+    }
+    data[sym] = bars;
+  }
+  const cfg = { paperOn: true, entry: 'close', slipBps: 0, commTrade: 0, commShare: 0, lookback: 20, relVol: 1.5, minAvgVol: 1e6, fRelStrength: false, fOverhead: false, indexFilter: false, fMarket: false,
+    maxPositions: 50, fTradesDay: false, scaleOutPct: 50, scaleOutR: 1, targetR: 3, trail: 'atr', trailAtr: 2.5, timeStopBars: 12, exitVolCollapse: true, earningsDays: 0, exitBeforeEarnings: false, riskPct: 0.5, maxPosPct: 10 };
+  const uid = Number((await run('INSERT INTO users (email, pass_hash, created_at) VALUES (?, ?, ?)', 'fix11@example.com', 'x', Date.now())).lastInsertRowid);
+  await saveSettings(uid, cfg);
+  const { settings: s } = await settingsFor(uid);
+  const bt = (await import('../public/breakout-core.js')).backtest(data, null, { ...s, startEquity: 1e9 });
+  // The broker: market orders fill at the run's price (the day's close); a stop order fills during a later
+  // day at the stop, or at the open after a gap below it.
+  let d = 0; const bar = sym => data[sym][d];
+  const orders = new Map(); let nid = 1;
+  const check = o => { if (o.status === 'open' && day(d) > o.day) { const b = bar(o.symbol); if (b.l <= o.stop) Object.assign(o, { status: 'filled', price: Math.min(b.o, o.stop) }); } return o; };
+  const stops = {
+    place: async (u, symbol, qty, stop) => { orders.set(nid, { symbol, qty, stop, day: day(d), status: 'open' }); return nid++; },
+    status: async (u, id) => check(orders.get(id)),
+    cancel: async (u, id) => { const o = check(orders.get(id)); if (o.status !== 'open') return false; o.status = 'cancelled'; return true; },
+  };
+  const deps = { stops, summary: async () => ({ equity: 1e9, cash: 1e9 }), loadEvents: async () => null, placeOrder: async (u, a, o) => ({ price: bar(o.symbol).c }) };
+  for (d = 40; d < 260; d++) {
+    const cut = Object.fromEntries(Object.entries(data).map(([k, b]) => [k, b.slice(0, d + 1)]));
+    await runPaper(uid, { ...deps, loadData: async () => ({ data: cut, index: null, missing: [] }), today: day(d) });
+  }
+  const rows = await all('SELECT * FROM breakout_trades WHERE user_id = ? ORDER BY entry_day, symbol', uid);
+  const key = x => `${x.symbol} ${x.entryDay ?? x.entry_day} ${x.exitDay ?? x.exit_day ?? 'open'} ${x.why ?? ''}`;
+  const runner = rows.map(key), back = bt.trades.filter(x => x.why !== 'end of the test').map(key);
+  const stillOpen = bt.trades.filter(x => x.why === 'end of the test').map(x => `${x.symbol} ${x.entryDay} open `);
+  assert.ok(back.length >= 5, `enough trades to compare (${back.length})`);
+  assert.ok(new Set(bt.trades.map(x => x.why)).size >= 3, 'several kinds of exit: ' + [...new Set(bt.trades.map(x => x.why))]);
+  assert.deepEqual(runner.sort(), [...back, ...stillOpen].sort());
+  // The same prices, and R within rounding (the part taken off is a whole number of shares).
+  for (const t of bt.trades.filter(x => x.why !== 'end of the test')) {
+    const r = rows.find(x => x.symbol === t.symbol && x.entry_day === t.entryDay);
+    assert.ok(Math.abs(r.entry - t.entry) < 1e-3 && Math.abs(r.exit - t.exit) < 1e-3, `${key(t)}: ${r.entry}/${r.exit} vs ${t.entry}/${t.exit}`);
+    assert.ok(Math.abs(r.r - t.r) < 0.02, `${key(t)}: R ${r.r} vs ${t.r}`);
+  }
+});

@@ -130,34 +130,18 @@ export async function runAccount(userId, account, deps = {}, opts = {}) {
   const s = opts.scale ? { ...saved, riskPct: +(saved.riskPct * opts.scale).toFixed(3) } : saved;
   const { placeOrder, accountSummary } = await import('./brokers.js');
   const place = deps.placeOrder || placeOrder, summary = deps.summary || (() => accountSummary(userId, account));
-  const tag = account === 'paper' ? {} : { account };
+  const tag = account === 'paper' ? {} : { account }, stops = stopsFor(account, deps);
   const { data, index, missing, events } = await marketData(userId, s, deps);
   const today = deps.today || new Date().toISOString().slice(0, 10);
   const out = { exits: [], entries: [], vetoes: [], missing };
   const Ps = Object.fromEntries(Object.entries(data).map(([k, b]) => [k, B.prepare(b)]));
-  // 1. Exits on the latest bar.
+  // 1. Exits: the same rules as the backtest (B.barExit, B.nextStop). On paper a stop order rests at the
+  // broker after each entry, so a stop fills when the price gets there (or at the open after a gap), as the
+  // backtest assumes; the 3:50 pm run then only sells on a close-based rule. Without a stop order (a real
+  // account, or a stop order that was cancelled) the stop is checked on the day's bar and sold at the run.
   for (const t of await all("SELECT * FROM breakout_trades WHERE user_id = ? AND account = ? AND status = 'open'", userId, account)) {
-    const P = Ps[t.symbol]; if (!P) continue;
-    const i = P.bars.length - 1, b = P.bars[i], held = P.bars.filter(x => x.t > t.entry_day).length, risk = t.entry - t.init_stop;
-    let why = null;
-    if (b.l <= t.stop) why = t.stop > t.init_stop + 1e-9 ? 'trailing stop' : 'stop';
-    else if (t.target && b.h >= t.target) why = 'profit target';
-    else if (s.exitBelowLevel && b.c < t.level && held > 1) why = 'closed back below the level';
-    else if (s.timeStopBars > 0 && held >= s.timeStopBars && b.c < t.entry + 0.5 * risk) why = 'time stop';
-    else if (s.exitBeforeEarnings && B.earningsNext(events?.earnings?.[t.symbol], b.t)) why = 'sold before earnings';
-    if (!why) {
-      const hh = Math.max(t.hh || t.entry, b.c), a = P.atr[i] || risk;
-      const trail = s.trail === 'atr' ? hh - s.trailAtr * a : s.trail === 'pct' ? hh * (1 - s.trailPct / 100) : s.trail === 'chandelier' ? Math.max(...P.bars.slice(-held - 1).map(x => x.h)) - s.trailAtr * a : -Infinity;
-      await run('UPDATE breakout_trades SET hh = ?, stop = ? WHERE id = ?', hh, Math.max(t.stop, trail), t.id);
-      continue;
-    }
-    try {
-      const r = await place(userId, account, { symbol: t.symbol, side: 'sell', qty: t.shares }, SOURCE);
-      const px = +(r?.price ?? b.c), pnl = (px - t.entry) * t.shares, R = risk > 0 ? pnl / (risk * t.shares) : 0;
-      await run("UPDATE breakout_trades SET status = 'closed', exit = ?, exit_day = ?, pnl = ?, r = ?, why = ? WHERE id = ?", px, today, +pnl.toFixed(2), +R.toFixed(3), why, t.id);
-      await journal(userId, 'exit', t.symbol, { why, price: px, r: +R.toFixed(3), ...tag });
-      out.exits.push({ symbol: t.symbol, why, r: +R.toFixed(3) });
-    } catch (e) { await journal(userId, 'error', t.symbol, { step: 'exit', error: e.message, ...tag }); }
+    try { await manage(userId, account, t, Ps[t.symbol], s, { place, stops, today, events, tag, out }); }
+    catch (e) { await journal(userId, 'error', t.symbol, { step: 'exit', error: e.message, ...tag }); }
   }
   // 2. Entries: today's breakouts, ranked, through the risk module.
   const state = await riskState(userId, account, await summary(), today);
@@ -169,7 +153,7 @@ export async function runAccount(userId, account, deps = {}, opts = {}) {
     if (no.length) { await journal(userId, 'veto', c.symbol, { why: no, ...tag }); out.vetoes.push({ symbol: c.symbol, why: no }); continue; }
     // Live: asked once, before the first new entry (the gate, the day's credits). A quiet hold is not journaled.
     if (opts.canEnter && allowed === null) { allowed = await opts.canEnter(); if (!allowed.ok) { if (!allowed.quiet) await journal(userId, 'hold', null, { why: allowed.why, ...tag }); out.held = allowed.why; break; } }
-    try { out.entries.push(await enter(userId, account, c, s, state, { place, today, tag })); }
+    try { out.entries.push(await enter(userId, account, c, s, state, { place, stops, today, tag })); }
     catch (e) { await journal(userId, 'error', c.symbol, { step: 'entry', error: e.message, ...tag }); }
   }
   await journal(userId, 'run', null, { exits: out.exits.length, entries: out.entries.length, vetoes: out.vetoes.length, candidates: cands.length, missing: missing.length, ...tag });
@@ -186,20 +170,91 @@ async function riskState(userId, account, acct, today) {
 }
 // Entry at the signal close, the stop from the settings, the size from the risk per trade (as planFor shows it).
 const sized = (c, s, state) => {
-  const entry = c.close, a = c.atr || entry * 0.02;
-  const stop = s.stopType === 'pct' ? entry * (1 - s.stopPct / 100) : s.stopType === 'level' ? Math.min(c.level * 0.998, entry - a * 0.25) : entry - s.stopAtr * a;
+  const entry = c.close, stop = B.firstStop(entry, c.level, c.atr, s);
   return { entry, stop, shares: B.sizeOf({ equity: state.equity, cash: state.cash, entry, stop, avgVol: c.avgVol }, s) };
 };
-// One entry: the order (through placeOrder's guardrails), the trade the runner manages, the journal.
-async function enter(userId, account, c, s, state, { place, today, tag = {}, by = 'run' }) {
-  const { shares, stop, entry } = sized(c, s, state);
+// One entry: the order (through placeOrder's guardrails), the trade the runner manages, the stop order, the journal.
+// The stop comes from the fill price (as the backtest does); the highest close and high start at the signal bar.
+async function enter(userId, account, c, s, state, { place, stops = null, today, tag = {}, by = 'run' }) {
+  const { shares, entry } = sized(c, s, state);
   const r = await place(userId, account, { symbol: c.symbol, side: 'buy', qty: shares, expectedPrice: entry }, SOURCE);
-  const px = +(r?.price ?? entry), risk = px - stop;
-  await run('INSERT INTO breakout_trades (user_id, symbol, shares, entry, stop, init_stop, level, target, hh, entry_day, status, opened_at, account) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)',
-    userId, c.symbol, shares, px, stop, stop, c.level, s.targetR > 0 ? px + s.targetR * risk : null, px, today, 'open', now(), account);
+  const px = +(r?.price ?? entry), stop = B.firstStop(px, c.level, c.atr, s), risk = px - stop;
+  const id = Number((await run('INSERT INTO breakout_trades (user_id, symbol, shares, orig_shares, entry, stop, init_stop, level, target, hh, hh_high, entry_day, status, opened_at, account) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
+    userId, c.symbol, shares, shares, px, stop, stop, c.level, s.targetR > 0 ? px + s.targetR * risk : null, c.close, c.high ?? c.close, today, 'open', now(), account)).lastInsertRowid);
   await journal(userId, 'order', c.symbol, { side: 'buy', shares, price: px, stop: +stop.toFixed(2), ...tag, ...(by === 'run' ? {} : { by }) });
+  if (stops) await placeStop(userId, stops, { id, symbol: c.symbol }, shares, stop, tag);
   state.open.push({ symbol: c.symbol }); state.cash -= shares * px; state.tradesToday++;
   return { symbol: c.symbol, shares, price: px, stop: +stop.toFixed(2) };
+}
+
+// ---------- stop orders at the broker (FIX-11) ----------
+// stops: { place(userId, symbol, qty, stop) -> order id, status(userId, id) -> { status, price }, cancel(userId, id) -> bool }.
+// Paper uses resting paper stop orders (GTC). A real account has none yet: its stop is checked at the daily run.
+// deps.stops (tests) replaces it; a run with an injected placeOrder and no deps.stops has none (same broker for both).
+export const paperStops = {
+  async place(userId, symbol, qty, stop) {
+    const P = await import('./paperorders.js');
+    return (await P.place(userId, { symbol, side: 'sell', qty, type: 'stop', stop_price: +stop.toFixed(2), time_in_force: 'gtc' })).id;
+  },
+  async status(userId, id) {
+    const o = await one('SELECT status, fill_price FROM paper_orders WHERE id = ? AND user_id = ?', id, userId);
+    return o ? { status: o.status, price: o.fill_price } : { status: 'gone' };
+  },
+  async cancel(userId, id) { return (await run("UPDATE paper_orders SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'open'", id, userId)).changes > 0; },
+};
+const stopsFor = (account, deps) => (deps.stops !== undefined ? deps.stops : account === 'paper' && !deps.placeOrder ? paperStops : null);
+async function placeStop(userId, stops, t, qty, stop, tag) {
+  try { const id = await stops.place(userId, t.symbol, qty, stop); await run('UPDATE breakout_trades SET stop_order = ? WHERE id = ?', id ?? null, t.id); return id; }
+  catch (e) { await run('UPDATE breakout_trades SET stop_order = NULL WHERE id = ?', t.id); await journal(userId, 'error', t.symbol, { step: 'stop order', error: e.message, ...tag }); return null; }
+}
+// A filled stop's reason, from its fill price.
+const stopWhy = (t, px) => (px < t.stop - 1e-9 ? 'gap below the stop' : t.stop > t.init_stop + 1e-9 ? 'trailing stop' : 'stop');
+// Closes the trade: R over the whole trade (what part exits already took plus this sale).
+async function finish(userId, t, px, qty, why, { today, tag, out, by }) {
+  const risk = t.entry - t.init_stop, orig = t.orig_shares || t.shares, pnl = (t.realized || 0) + (px - t.entry) * qty, R = risk > 0 ? pnl / (risk * orig) : 0;
+  await run("UPDATE breakout_trades SET status = 'closed', shares = ?, exit = ?, exit_day = ?, pnl = ?, r = ?, why = ?, stop_order = NULL WHERE id = ?", orig, px, today, +pnl.toFixed(2), +R.toFixed(3), why, t.id);
+  await journal(userId, 'exit', t.symbol, { why, price: px, r: +R.toFixed(3), ...tag, ...(by ? { by } : {}) });
+  out.exits.push({ symbol: t.symbol, why, r: +R.toFixed(3) });
+}
+// One open trade on the latest bar.
+async function manage(userId, account, t, P, s, { place, stops, today, events, tag, out }) {
+  let order = stops ? t.stop_order : null;
+  // A stop order that filled closes the trade at its fill; one being filled right now waits for the next run.
+  const filled = async () => {
+    const st = await stops.status(userId, order);
+    if (st.status === 'filled') { await finish(userId, t, +st.price, t.shares, stopWhy(t, +st.price), { today, tag, out, by: 'stop order' }); return true; }
+    if (st.status === 'filling') return true;
+    if (st.status !== 'open') order = null; // cancelled, expired or rejected: placed again below
+    return false;
+  };
+  if (order && await filled()) return;
+  if (!P) return;
+  const i = P.bars.length - 1, b = P.bars[i];
+  if (b.t <= t.entry_day) { if (stops && !order) await placeStop(userId, stops, t, t.shares, t.stop, tag); return; } // managed from the next bar
+  const held = P.bars.filter(x => x.t > t.entry_day).length, risk = t.entry - t.init_stop;
+  const p = { entry: t.entry, stop: order ? -Infinity : t.stop, initStop: t.init_stop, risk, level: t.level, target: t.target, held, scaled: !!t.scaled };
+  const vs = P.v.slice(Math.max(0, i - 20), i), ctx = { avgVol: vs.length ? vs.reduce((a, x) => a + x, 0) / vs.length : null, earningsNext: s.exitBeforeEarnings ? B.earningsNext(events?.earnings?.[t.symbol], b.t) : null };
+  const acts = B.barExit(p, b, s, ctx);
+  // Before selling, the stop order comes off (so the shares are free); if it filled meanwhile, that is the exit.
+  const unhook = async () => { if (!order) return false; if (await stops.cancel(userId, order)) { order = null; return false; } return filled(); };
+  let left = t.shares, scaled = !!t.scaled;
+  for (const x of acts) {
+    if (x.part < 1) scaled = true;
+    const qty = x.part >= 1 ? left : Math.floor(left * x.part); if (qty < 1) continue;
+    if (await unhook()) return;
+    const r = await place(userId, account, { symbol: t.symbol, side: 'sell', qty }, SOURCE);
+    const px = +(r?.price ?? b.c);
+    if (qty >= left) { await finish(userId, t, px, qty, x.why, { today, tag, out }); return; }
+    left -= qty; t.realized = (t.realized || 0) + (px - t.entry) * qty;
+    await journal(userId, 'exit', t.symbol, { why: x.why, price: px, shares: qty, left, part: true, ...tag });
+  }
+  const hh = Math.max(t.hh ?? t.entry, b.c), hhHigh = Math.max(t.hh_high ?? t.hh ?? t.entry, b.h);
+  const stop = B.nextStop({ stop: t.stop }, s, { hh, hhHigh, atr: P.atr[i] || risk });
+  await run('UPDATE breakout_trades SET shares = ?, realized = ?, scaled = ?, hh = ?, hh_high = ?, stop = ? WHERE id = ?', left, t.realized || 0, scaled ? 1 : 0, hh, hhHigh, stop, t.id);
+  if (!stops) return;
+  // The resting stop follows the trailing stop and the shares still held.
+  if (order && (stop > t.stop + 1e-9 || left !== t.shares) && await unhook()) return;
+  if (!order) { t.stop = stop; await placeStop(userId, stops, t, left, stop, tag); }
 }
 // The live size: a share of the paper risk per trade (25% unless the member picked another on the Live tab).
 export const liveScaled = (s, live) => ({ ...s, riskPct: +(s.riskPct * (LIVE_SCALES.includes(live?.scalePct) ? live.scalePct : 25) / 100).toFixed(3) });
@@ -299,7 +354,7 @@ export async function buySignal(user, b = {}, deps = {}) {
   const no = B.veto({ symbol, shares, price: entry }, state, s);
   if (no.length) { await journal(user.id, 'veto', symbol, { why: no, by: 'scanner', ...tag }); throw bad(`The risk module said no: ${no.join('; ')}`, 409, { vetoes: no }); }
   if (real) { const paid = await payLiveDay(user, live, deps.today || new Date().toISOString().slice(0, 10)); if (!paid.ok) throw bad(paid.why, 402, { credits: true }); }
-  const trade = await enter(user.id, account, c, s, state, { place: deps.placeOrder || brokers.placeOrder, today: c.day, tag, by: 'scanner' });
+  const trade = await enter(user.id, account, c, s, state, { place: deps.placeOrder || brokers.placeOrder, stops: stopsFor(account, deps), today: c.day, tag, by: 'scanner' });
   return { ok: true, trade, account };
 }
 

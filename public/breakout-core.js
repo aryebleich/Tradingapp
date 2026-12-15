@@ -209,7 +209,7 @@ export function evaluate(P, i, s, ctx = {}) {
   // No dates for this symbol: the check is left out (never faked); the scanner says so.
   if (s.earningsDays > 0 && ctx.earnings?.length) r.earnings = !earningsWithin(ctx.earnings, b.t, s.earningsDays);
   const ok = Object.values(r).every(Boolean);
-  return { ok, level, trigger: trig, strength, relVol, atr: atr[i], avgVol, close: b.c, reasons: r };
+  return { ok, level, trigger: trig, strength, relVol, atr: atr[i], avgVol, close: b.c, high: b.h, reasons: r };
 }
 
 // The SPY trend and breadth test for a day.

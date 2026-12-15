@@ -1305,6 +1305,12 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS ix_income_bots_last_run ON income_bots (last_run)',
   // MB-10: momentum breakout trades on a real-money account; the paper ones stay 'paper'.
   "ALTER TABLE breakout_trades ADD COLUMN account TEXT NOT NULL DEFAULT 'paper'",
+  // FIX-11: the runner keeps a stop order at the broker and can take part of a trade off.
+  'ALTER TABLE breakout_trades ADD COLUMN stop_order INTEGER',
+  'ALTER TABLE breakout_trades ADD COLUMN scaled INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE breakout_trades ADD COLUMN realized REAL NOT NULL DEFAULT 0',
+  'ALTER TABLE breakout_trades ADD COLUMN orig_shares REAL',
+  'ALTER TABLE breakout_trades ADD COLUMN hh_high REAL',
 ];
 
 // Migrations run on every start. Re-running one that is already applied ("duplicate column",

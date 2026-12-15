@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FIX-11",
-      "state": "active",
-      "updated": "2026-12-15 23:45",
-      "lastSha": "11a602b",
-      "next": "One execution model for the breakout runner and backtest (scheduled check-in)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-15 23:55",
+      "lastSha": "dbae1cb",
+      "next": "FIX-11 done (scheduled check-in); next WEB-03",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FIX-11",
-        "state": "active",
-        "priority": 1,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-15 23:45",
-        "task": "Momentum breakout (MB-06 review): the runner and the backtest fill differently. The runner buys at the 3:50 pm price of the signal day and sells a stop hit during the day at the 3:50 pm price, with no partial exit and no volume-collapse exit; the backtest buys at the next open, sells at the stop price, takes part off and exits on collapsing volume. So the paper drift check compares two different strategies. One execution model for both: either a stop order at the broker after each entry (paper first) with the backtest unchanged, or the backtest moved to the runner's timing; plus scale-out and the volume exit in the runner. Done when a test runs the same bars through both and gets the same trades."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -285,6 +275,15 @@
       }
     ],
     "done": [
+      {
+        "id": "FIX-11",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-15 23:55",
+        "task": "One execution model for the breakout runner and the backtest: B.barExit, B.nextStop and B.firstStop in public/breakout-core.js drive both; the default entry is at the signal day's close (what the run does); the target and the partial exit fill on a close; on paper a GTC stop order rests at the broker after each entry and follows the trailing stop; the runner now takes part off and exits on collapsing volume. A test runs 220 days of the same bars through both and gets the same 18 trades (prices equal, R within 0.02)."
+      },
       {
         "id": "MB-06",
         "state": "done",
@@ -1496,6 +1495,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 23:55 UTC",
+      "assistant": "Claude",
+      "task": "FIX-11",
+      "state": "done",
+      "last_sha": "see git log (the FIX-11 part 2 commit after dbae1cb).",
+      "changed": "part 1 (dbae1cb) put one execution model in public/breakout-core.js (barExit, nextStop, firstStop; the 'close' entry is the default; target and part exit fill on a close). Part 2: src/trading/breakout.js runs exits through manage(): a filled paper stop order closes the trade at its fill (a gap below the stop is named), otherwise barExit on the day's bar (part exits sell a whole number of shares and re-place the stop for the rest; a full exit cancels the stop order first, and if it filled meanwhile that is the exit), then nextStop and the resting stop follows it. Entries (the daily run and the scanner's Buy) take the stop from the fill price and place a GTC paper stop order. Real accounts have no broker stop yet: their stop is checked at the run (as before). New columns on breakout_trades: stop_order, scaled, realized, orig_shares, hh_high. evaluate() returns the bar's high.",
+      "checks": "npm test (0 fail), clean check, the new same-bars test (18 trades, 6 kinds of exit, identical), npm audit 0.",
+      "security_review": "stop status and cancel are scoped by user_id; stop orders only on the paper account; no new route; nothing printed. Note: a member can cancel the stop order on the Orders page; the next run places it again and meanwhile the stop is checked at the run.",
+      "blockers": "none. Notes: the retest entry is backtest-only (the runner enters on the signal day); a broker stop on real accounts waits for the live order work.",
+      "next_action": "WEB-03 (homepage part 3); Codex reviews FIX-11."
+    },
+    {
       "at": "2026-12-15 19:25 UTC",
       "assistant": "Claude",
       "task": "MB-06",
@@ -1592,17 +1603,6 @@
       "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "INBOX-02 (email-only messages into the inbox, mute per kind), suggested for Codex; otherwise Claude takes it."
-    },
-    {
-      "at": "2026-12-15 02:55 UTC",
-      "assistant": "Claude",
-      "task": "WEB-02",
-      "state": "active (part 1 pushed)",
-      "last_sha": "(this push)",
-      "changed": "Hero tabs Portfolio · Scanner · Order desk; the two new screens are paper-account screenshots marked illustrative, the scanner one with the leveraged risk note. pages.yml copies the images.",
-      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "Part 2: short feature pages for the platform tiles (what it does, a screenshot, the risk line, Start free), linked from each tile."
     }
   ]
 }

@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FIX-11 | Claude | active | main | 2026-12-15 23:45 | — |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | FIX-11 | active | 2026-12-15 23:45 | 11a602b | One execution model for the breakout runner and backtest (scheduled check-in) | — |
+| Claude | — | idle | 2026-12-15 23:55 | dbae1cb | FIX-11 done (scheduled check-in); next WEB-03 | — |
 | Codex | DEVICE-01 | ready | 2026-12-15 05:13 | 8be516b | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +53,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FIX-11 | active | 1 | Claude | Claude | 2026-12-15 23:45 | Momentum breakout (MB-06 review): the runner and the backtest fill differently. The runner buys at the 3:50 pm price of the signal day and sells a stop hit during the day at the 3:50 pm price, with no partial exit and no volume-collapse exit; the backtest buys at the next open, sells at the stop price, takes part off and exits on collapsing volume. So the paper drift check compares two different strategies. One execution model for both: either a stop order at the broker after each entry (paper first) with the backtest unchanged, or the backtest moved to the runner's timing; plus scale-out and the volume exit in the runner. Done when a test runs the same bars through both and gets the same trades. |
 | RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -81,6 +79,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| FIX-11 | done | P1 | Claude | Claude | 2026-12-15 23:55 | One execution model for the breakout runner and the backtest: B.barExit, B.nextStop and B.firstStop in public/breakout-core.js drive both; the default entry is at the signal day's close (what the run does); the target and the partial exit fill on a close; on paper a GTC stop order rests at the broker after each entry and follows the trailing stop; the runner now takes part off and exits on collapsing volume. A test runs 220 days of the same bars through both and gets the same 18 trades (prices equal, R within 0.02). |
 | MB-06 | done | P2 | Codex | Claude | 2026-12-15 19:25 | Reviewed (the hand-off of 2026-12-15 19:25 UTC). Fixed now: the walk-forward training saw the test window (FIX-MB06A); a study or scan could loosen the locked criteria (FIX-MB06B). Queued: FIX-11 (the runner and the backtest fill differently). |
 | LEV-07 | done | P1 | Claude | Claude | 2026-12-15 15:35 | The owner's request: the leveraged ETF scanner gets a Show drop-down with the underlying ETFs (their funds, leveraged flow) and both grouped; "vs target" per fund. |
 | FREEZE-01 | done | P1 | Claude | Claude | 2026-12-15 15:35 | The owner's request "make sure the site never freezes": crawl of every menu page (no freeze found), a still-loading bar with a way out after 8 s, and freeze reports by page in Admin → Hosting. |
@@ -236,10 +235,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 23:37 UTC | FIX-11 active | FIX-11 one execution model for the breakout; else WEB-03 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-15 23:37 UTC | FIX-11 done | WEB-03 (homepage part 3); FIX-11 one execution model for the breakout; else WEB-03 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 23:55 UTC · Claude · FIX-11 · done
+
+- **Last SHA:** see `git log` (the FIX-11 part 2 commit after dbae1cb).
+- **Changed:** part 1 (dbae1cb) put one execution model in public/breakout-core.js (barExit, nextStop, firstStop; the 'close' entry is the default; target and part exit fill on a close). Part 2: src/trading/breakout.js runs exits through manage(): a filled paper stop order closes the trade at its fill (a gap below the stop is named), otherwise barExit on the day's bar (part exits sell a whole number of shares and re-place the stop for the rest; a full exit cancels the stop order first, and if it filled meanwhile that is the exit), then nextStop and the resting stop follows it. Entries (the daily run and the scanner's Buy) take the stop from the fill price and place a GTC paper stop order. Real accounts have no broker stop yet: their stop is checked at the run (as before). New columns on breakout_trades: stop_order, scaled, realized, orig_shares, hh_high. evaluate() returns the bar's high.
+- **Checks:** npm test (0 fail), clean check, the new same-bars test (18 trades, 6 kinds of exit, identical), npm audit 0.
+- **Security review:** stop status and cancel are scoped by user_id; stop orders only on the paper account; no new route; nothing printed. Note: a member can cancel the stop order on the Orders page; the next run places it again and meanwhile the stop is checked at the run.
+- **Blockers:** none. Notes: the retest entry is backtest-only (the runner enters on the signal day); a broker stop on real accounts waits for the live order work.
+- **Next action:** WEB-03 (homepage part 3); Codex reviews FIX-11.
 
 ### 2026-12-15 19:25 UTC · Claude · MB-06 · done
 - **Last SHA:** c793051 (the fixes are in the commit after it)

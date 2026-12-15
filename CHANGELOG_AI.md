@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · FIX-11 one execution model for the breakout runner and backtest
+
+- public/breakout-core.js: barExit (the stop, a gap below it, then the close-based exits: part off, target, back below the level, volume collapse, time stop, earnings), nextStop and firstStop are shared by the backtest and the runner. The default entry is the signal day's close; the next-open and limit entries are marked backtest only.
+- src/trading/breakout.js: on paper a GTC stop order rests after each entry and follows the trailing stop; a filled stop closes the trade at its fill price. The runner now takes part off and exits on collapsing volume. Real accounts keep the stop checked at the run.
+- src/core/db.js: breakout_trades gains stop_order, scaled, realized, orig_shares and hh_high (migrations).
+- test/breakout-paper.test.js: 220 days of the same bars through the runner day by day and through the backtest give the same 18 trades. Rollback: revert the two FIX-11 commits (the new columns are unused then).
+
 ## 2026-12-15 · Claude · MB-06 review of the momentum breakout (2 fixes, FIX-11 queued)
 
 - The review of the five points is in the AI_HANDOFF.md hand-off of 2026-12-15 19:25 UTC.
