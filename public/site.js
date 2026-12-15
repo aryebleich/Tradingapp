@@ -225,6 +225,27 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
     <div class="ld-stats"><div><span>${L.eq}</span><b data-k="eq"></b></div><div><span>${L.day}</span><b data-k="day" class="up"></b></div><div><span>${L.tot}</span><b data-k="tot" class="up"></b></div></div>
     <canvas></canvas><div class="ld-pos"><span class="ld-h">${L.pos}</span>${POS.map(([s]) => `<div data-s="${s}"><b dir="ltr">${s}</b><span data-p dir="ltr"></span><span data-c dir="ltr"></span></div>`).join('')}</div>`;
   still.after(box); still.hidden = true; fig.querySelector('.livetag').hidden = calm;
+  // WEB-02: tabs under the hero switch between the live portfolio and two screenshots of the
+  // paper account (the scanner and the order desk). Without a script only the first screen shows.
+  const tabs = fig.querySelector('.shot-tabs');
+  if (tabs) {
+    tabs.hidden = false;
+    const show = n => {
+      box.hidden = n !== 0;
+      // The LIVE tag and its Pause button belong to the live portfolio only; the screenshots are still.
+      fig.querySelectorAll('.livetag, .ld-pause').forEach(el => { el.style.visibility = n === 0 ? '' : 'hidden'; });
+      fig.querySelectorAll('.shot-alt').forEach(im => { im.hidden = im.dataset.shot !== String(n); });
+      fig.querySelectorAll('.shot-note').forEach(el => { el.hidden = el.dataset.shot !== String(n); });
+      tabs.querySelectorAll('[role=tab]').forEach(b => { const on = b.dataset.shot === String(n); b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+    };
+    tabs.addEventListener('click', e => { const b = e.target.closest('[role=tab]'); if (b) show(Number(b.dataset.shot)); });
+    tabs.addEventListener('keydown', e => {
+      const list = [...tabs.querySelectorAll('[role=tab]')], i = list.indexOf(document.activeElement);
+      const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d === undefined || i < 0) return;
+      e.preventDefault(); const n = (i + d + list.length) % list.length; list[n].focus(); show(n);
+    });
+    show(0);
+  }
   const cv = box.querySelector('canvas'), g = cv.getContext('2d');
   const start = 100000, N = 140, pts = [];
   let v = start * 1.085, t = 0;

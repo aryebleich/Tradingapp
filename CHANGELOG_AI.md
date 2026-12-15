@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-15 · Claude · WEB-02 part 1: the homepage hero shows three screens
+
+- The hero now has tabs: Portfolio (the live illustration, as before), Scanner and Order desk. The two new screens are real screenshots of the app on a member's paper account (public/shot-scanner.webp, public/shot-trade.webp, about 60 KB each, loaded only when needed), marked "Illustrative paper-trading account". The scanner screen adds the leveraged-ETF risk note under it. Arrow keys move between the tabs; without a script only the first screen shows. The LIVE tag and Pause show only on the live portfolio.
+- scripts/home.py, public/site.js, public/site.css; .github/workflows/pages.yml copies the two images to the Pages build (test/pages.test.js checks it). English only (Yiddish falls back to English, as the owner asked).
+- Checks: Chromium at 390 and 1280 px against the app server: clicks and arrow keys switch screens, no sideways scroll, no errors from this change.
+
 ## 2026-12-14 · Claude · INBOX-01 the in-app inbox (AL-15)
 
 - src/messaging/inbox.js (new): every message sent to a member's devices is saved first, push or no push (alerts, order receipts, new-key notices, reports); the latest 300 per member; links kept only inside the app; GET /api/inbox (filters, paging), /api/inbox/count, POST /api/inbox/read (some or all), only the member's own, 120 requests a minute.

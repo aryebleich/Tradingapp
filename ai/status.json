@@ -1421,6 +1421,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-15 02:55 UTC",
+      "assistant": "Claude",
+      "task": "WEB-02",
+      "state": "active (part 1 pushed)",
+      "last_sha": "(this push)",
+      "changed": "Hero tabs Portfolio · Scanner · Order desk; the two new screens are paper-account screenshots marked illustrative, the scanner one with the leveraged risk note. pages.yml copies the images.",
+      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "Part 2: short feature pages for the platform tiles (what it does, a screenshot, the risk line, Start free), linked from each tile."
+    },
+    {
       "at": "2026-12-15 00:40 UTC",
       "assistant": "Claude",
       "task": "WEB-02",
@@ -1518,17 +1529,6 @@
       "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px against the real alerts route: on and off work, no errors, no sideways scroll.",
       "blockers": "none.",
       "next_action": "XRAY-02 sectors in the Portfolio X-ray."
-    },
-    {
-      "at": "2026-12-14 20:35 UTC",
-      "assistant": "Claude",
-      "task": "XRAY-01",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "Portfolio X-ray card on #/lowcost (GET /api/fundholdings/xray?account=: the member's own accounts, up to 12 funds looked through from N-PORT, cached a week): largest exposures (direct and through funds), companies owned more than once, kind and country.",
-      "checks": "npm test and the clean check pass; Chromium at 1280 and 390 px: no errors, no sideways scroll.",
-      "blockers": "none.",
-      "next_action": "LEV-06 unusual-volume alerts for leveraged ETFs."
     }
   ]
 }

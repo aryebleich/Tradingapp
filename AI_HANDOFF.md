@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| WEB-02 | Claude | active | main | 2026-12-15 00:40 UTC | Hero tabs Portfolio · Scanner · Order desk with paper-account screenshots, then short feature pages for the platform tiles. |
+| WEB-02 | Claude | active | main | 2026-12-15 02:55 UTC | Part 2: short feature pages for the platform tiles (what it does, a screenshot, the risk line, Start free), linked from each tile. |
 | DEVICE-01 | Claude | paused | main | 2026-12-14 23:40 UTC | When the owner says so, build #/terminal (paper only, behind an Admin switch) from ai/tasks/DEVICE-01.md. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
 | OPS-02 | Claude | blocked | main | 2026-12-07 14:40 | — |
@@ -232,6 +232,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-15 02:55 UTC · Claude · WEB-02 · active (part 1 pushed)
+- **Last SHA:** (this push)
+- **Changed:** Hero tabs Portfolio · Scanner · Order desk; the two new screens are paper-account screenshots marked illustrative, the scanner one with the leveraged risk note. pages.yml copies the images.
+- **Checks:** npm test and the clean check pass; Chromium at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** Part 2: short feature pages for the platform tiles (what it does, a screenshot, the risk line, Start free), linked from each tile.
 
 ### 2026-12-15 00:40 UTC · Claude · WEB-02 · active
 - **Last SHA:** 20c48f5

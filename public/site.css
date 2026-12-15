@@ -664,3 +664,13 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 @media (max-width: 1000px) { .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bt.wide { grid-column: auto; } .proof { grid-template-columns: repeat(3, minmax(0, 1fr)); } .pledge .pl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 620px) { .bento { grid-template-columns: minmax(0, 1fr); } .bt.big, .bt.wide { grid-column: auto; } .proof { grid-template-columns: repeat(2, minmax(0, 1fr)); } .proof li:last-child { grid-column: 1 / -1; } .pledge .pl-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { .bt, .bt:hover { transition: none; transform: none; } }
+
+/* WEB-02: the hero's screens (live portfolio, scanner, order desk) */
+.shot .shot-alt { border-top: 0; }
+.shot-tabs { display: flex; gap: 6px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+.shot-tabs button { font: 600 13px/1 Inter, system-ui, sans-serif; color: #cbd5e1; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; padding: 9px 16px; min-height: 36px; cursor: pointer; }
+.shot-tabs button:hover { background: rgba(255, 255, 255, .12); }
+.shot-tabs button[aria-selected="true"] { color: #fff; background: linear-gradient(90deg, #3b82f6, #8b5cf6); border-color: transparent; }
+.shot-tabs button:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+@media (max-width: 640px) { .shot-tabs button { min-height: 44px; } }
+.shot [hidden] { display: none !important; }
