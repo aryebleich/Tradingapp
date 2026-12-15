@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-14 23:40",
-      "lastSha": "dd7e9ab",
-      "next": "DEVICE-01 was taken over by Claude and is paused by the owner (skip passkeys)",
+      "task": "DEVICE-01",
+      "state": "active",
+      "updated": "2026-12-15 05:13",
+      "lastSha": "b4451c6",
+      "next": "Working on DEVICE-01 in GitHub Actions (run 49469162107).",
       "reset": null
     },
     {
@@ -32,18 +32,18 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [
+    "active": [
       {
         "id": "DEVICE-01",
-        "state": "paused",
+        "state": "active",
         "priority": 9,
         "suggested": "Grok",
-        "claimedBy": "Claude",
-        "updated": "2026-12-14 23:40",
+        "claimedBy": "Codex",
+        "updated": "2026-12-15 05:13",
         "task": "Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in."
       }
     ],
+    "paused": [],
     "ready": [
       {
         "id": "RES-05",
