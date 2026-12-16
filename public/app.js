@@ -116,17 +116,17 @@ function maintenanceBanner(on) {
   b.textContent = 'Server work is in progress; trading continues as normal.';
   document.body.prepend(b);
 }
-// Notices for the signed-in user (the move to the new server, paused automations): one banner each,
-// with a close button. "moved" is hidden on this device; a saved notice is cleared on the server.
+// Notices for the signed-in user (paused automations): one banner each, with a close button that
+// clears the saved notice on the server.
 function noticeBanners() {
-  const list = (ME?.notices || []).filter(n => { try { return !(n.id === 'moved' && localStorage.getItem('qp_notice_moved') === '1'); } catch { return true; } });
+  const list = ME?.notices || [];
   document.querySelectorAll('.notice-banner').forEach(b => { if (!list.some(n => 'notice-' + n.id === b.id)) b.remove(); });
   for (const n of list) {
     if (document.getElementById('notice-' + n.id)) continue;
     const b = document.createElement('div'); b.id = 'notice-' + n.id; b.className = 'maint-banner notice-banner'; b.setAttribute('role', 'status');
     const t = document.createElement('span'); t.textContent = n.text;
     const x = document.createElement('button'); x.type = 'button'; x.className = 'small ghost'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
-    x.onclick = () => { b.remove(); if (n.id === 'moved') { try { localStorage.setItem('qp_notice_moved', '1'); } catch {} } else api('/auth/notice', { method: 'DELETE' }).catch(() => {}); ME.notices = (ME.notices || []).filter(y => y.id !== n.id); };
+    x.onclick = () => { b.remove(); api('/auth/notice', { method: 'DELETE' }).catch(() => {}); ME.notices = (ME.notices || []).filter(y => y.id !== n.id); };
     b.append(t, x); document.body.prepend(b);
   }
   mfaBanner();

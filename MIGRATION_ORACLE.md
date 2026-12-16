@@ -2,10 +2,10 @@
 
 On 2026-11-22 the Turso database (organization thecompountproject) went over the free quota and
 Turso blocked the whole account: every SQL read and every replica sync is refused
-("403: SQL read operations are forbidden") until the monthly reset on December 1, 2026. That took
-the site down. Brightolio now runs entirely on the Oracle Cloud Always Free server, with its own
-database file. The data from before November 22 comes back by itself after the reset (below), and
-then nothing is left on Turso.
+("403: SQL read operations are forbidden"). That took the site down. Brightolio now runs entirely on
+the Oracle Cloud Always Free server, with its own database file. Turso never allowed reads again
+(the scheduled merge failed on every run from December 1 to 16), and on 2026-12-16 the owner chose to
+go on with the Oracle database only: everything for Turso was removed from the code (below).
 
 No money was spent: no Turso overages, no plan upgrade, nothing on Oracle beyond Always Free.
 
@@ -20,7 +20,7 @@ No money was spent: no Turso overages, no plan upgrade, nothing on Oracle beyond
 | Keys | `/opt/brightfolio/.env` (mode 600), written from the `ORACLE_ENV` secret by `oracle.yml`; changed with `oracle-migrate.yml` step `set-env` |
 | Deploys | the VM's `brightfolio-update` timer: every 2 minutes it builds the newest `main` and switches only when `/healthz` answers. `deploy.yml` then checks paper/live routing and the database on it; `post-deploy.yml` smoke-tests and, on two failures in a row, goes back to the previous image |
 | Render | left (2026-11-25). app.brightolio.com points straight at Oracle; no Render file is left in the repo. Still for the owner: remove the custom domain and suspend the service in the Render dashboard. |
-| Turso | blocked until 2026-12-01; holds the data from before November 22 until the scheduled merge has copied it, then it is deleted |
+| Turso | no longer used (2026-12-16). The data from before November 22 stays there, unreadable, and was never copied over |
 | `APP_URL` variable | still the old Render address until the owner sets it to https://app.brightolio.com (the workflow token cannot change repository variables); every workflow uses https://app.brightolio.com unless `APP_URL` is a brightolio.com address, and the server's own address only for direct checks |
 
 ## The main address: app.brightolio.com
@@ -44,77 +44,28 @@ including the time Render passed the address on, is in docs/archive/MIGRATION_OR
 | 8 | oracle-migrate verify | [45213418154](https://github.com/aryebleich/Tradingapp/actions/runs/45213418154) | **OK**: `/healthz/full` ok, file database, schema complete, active, maintenance off, a paper trade (buy and sell 1 SPY) filled |
 | 9 | render-redirect | [45213426249](https://github.com/aryebleich/Tradingapp/actions/runs/45213426249) | Render deployed the redirect: `/app?from=render`, `/`, `/terms`, `/api/auth/me` → 301 to the same path on Oracle |
 
-## The merge (automatic, from December 1)
+## Turso: dropped (2026-12-16)
 
-`.github/workflows/oracle-merge-scheduled.yml` runs every 6 hours from **2026-12-01 00:30 UTC**
-(00:30, 06:30, 12:30, 18:30). It is skipped before then and once `TURSO_MERGE_PENDING` is gone
-from the server, so after one success nothing runs again. Each run:
+The plan was to copy the data from before November 22 back once Turso's monthly reset allowed reads
+again (`oracle-merge-scheduled.yml`, every 6 hours from 2026-12-01). Turso refused every read on
+every run ("SQL read operations are forbidden ... do you need to upgrade your plan?"), so nothing
+was ever copied. On 2026-12-16 the owner chose the Oracle database only, and the Turso code went:
 
-1. **merge-turso** (`deploy/vm/migrate.sh`): maintenance on (trading paused, orders refused) →
-   the old database copied once into `data/pull.db` by replica sync only, `integrity_check` →
-   a **rehearsal** of the whole merge on a copy while the site stays up (a failure here touches
-   nothing) → the app stopped for the few seconds of the real merge, an **exact copy** of the live
-   file kept (`quantpocket.db.before-merge-<time>`, checked by SHA-256) → the merge
-   (`scripts/turso-merge.mjs`, which itself works on a copy and replaces the live file only when every
-   check passed) → the app started, `/internal/verify` → maintenance off. Any failure: the exact copy
-   goes back, `TURSO_MERGE_PENDING` stays set, maintenance goes off, and the next run tries again.
-2. **verify**: health, schema, credentials, a paper trade.
-3. **final copy**, then **delete the old database**, **remove the old settings**, **remove the
-   merge-only code** (below), and the workflow turns itself off.
-4. On a failure: **one** GitHub issue ("Oracle: bringing back the data from before November 22
-   failed"); later failures add a comment to it.
+- the scheduled merge workflow, the merge steps in `oracle-migrate.yml` and `deploy/vm/migrate.sh`
+  (pull, merge-turso, final-copy, clean-old-settings, finalize, old-db-host, report), the merge,
+  sync-copy and final-copy scripts and their tests;
+- the `TURSO_MERGE_PENDING` flag, the "We moved to a new server" banner and the merge banner in
+  Admin → Database;
+- `oracle.yml settings` now drops any `DATABASE_URL` and `DATABASE_AUTH_TOKEN` line instead of
+  keeping it commented out as `#TURSO#`.
 
-What the merge does with the data:
+Nothing was deleted at Turso itself: the old database and the account are as they were, and the data
+from before November 22 is still there, out of reach. Optional for the owner: remove
+`DATABASE_URL` and `DATABASE_AUTH_TOKEN` from the `ORACLE_ENV` secret (they are dropped anyway). The
+server's `.env` still has the inert `#TURSO#` comment lines and `TURSO_MERGE_PENDING=1`, which nothing
+reads any more; the next `oracle.yml settings` run removes them.
 
-- **Ids.** Old rows keep their ids (all below 10,000,000); rows made since November 23 are above it.
-  An old id at or above 10,000,000 stops the merge. A live table without the raised counter (made by
-  a later migration) has its clashing rows moved up by 10,000,000, with every foreign key that
-  points at them. `foreign_key_check` must show nothing the old data did not already have.
-- **One account per person.** Same email (any case), else the same phone, Google or GitHub id: the
-  old account keeps its id and history; the new account's rows move to it (on a clash the old row
-  stays, except settings, where the newer one wins); the newer password, two-factor and sign-in links
-  are kept; the new account row is removed; each merge is in the audit log (`account_merged`). After
-  it, no email has two accounts. A referral number or code that two different people happen to share
-  moves on the new account.
-- **Automations come back paused**: bots, AI funds, alerts, agents, baskets, channel follows,
-  equalize, family plans, income bots, live and pair bots, rules, scanners, scheduled orders, scripts,
-  signal hooks, strategies, Playbooks (`mode = 'manual'`), open signal and news trades, and the order
-  queue. What each was before is kept in the `merge_paused` table. Scheduled times that passed during
-  the gap are marked "missed, not run (server move)" and are never run late. Each affected person
-  gets one notice **in the app only** (no email or text): "Your automations are paused after our
-  move. Review and turn them back on." Paper and live accounts stay as they were; the merge sends no
-  order.
-- **Not copied**: sessions, app handoffs, reset and verification links, phone codes, caches and job
-  slots (everyone signs in again); the old `maintenance` and `hosting` site settings (the live ones
-  stay). Stored broker keys are copied as they are (the same `ENCRYPTION_KEY`), and at least one must
-  decrypt or the merge stops.
-- **Counts**: per table old, new, copied and merged (old + new = merged, minus account merges and
-  dropped duplicates of a merged account); `integrity_check`; then the report goes to
-  `data/pull-report.json` and the run's summary.
-
-The banner "We moved to a new server. Your account history from before November 22 will be back by
-December 2." is shown to signed-in people while `TURSO_MERGE_PENDING=1`, and disappears with it.
-
-## After the merge: nothing left on Turso
-
-- **Final copy** (before anything is deleted): `pull.db`, encrypted (gzip + AES-256-GCM with
-  `BACKUP_KEY` or `ENCRYPTION_KEY`), checked by decrypting it again, at
-  `/opt/brightfolio/data/final/old-db-final-<date>.db.gz.enc` (details in `final-copy.json` next to
-  it), and in Object Storage under `final/` when `OCI_BACKUP_PAR_URL` is set. Kept **90 days**, then
-  deleted by the hourly backup job. `pull.db` itself is removed.
-- **The Turso database**: with a `TURSO_API_TOKEN` secret the workflow lists the organization's
-  databases, deletes only the one whose host name is the server's old `DATABASE_URL`, after revoking
-  its tokens, then revokes the API token (`brightolio-migrate`, or the `TURSO_API_TOKEN_NAME`
-  variable). Without the secret it opens **one** issue with the three dashboard steps.
-- **Settings**: the commented `#TURSO#` lines are removed from `/opt/brightfolio/.env`.
-  `DATABASE_URL` and `DATABASE_AUTH_TOKEN` must also go from the **`ORACLE_ENV` secret** (only the
-  owner can edit it); until then `oracle.yml settings` writes them back commented out, unused.
-- **Code**: `scripts/old-db-cleanup.sh` removes everything marked `merge-only` (the sync copy, the
-  merge, the final copy, their tests, the merge steps in `migrate.sh`, the banner and the pending
-  flag) in one commit; tested before it was committed (the suite passes after it). Not removable by
-  the workflow (its token may not edit workflow files): `oracle-merge-scheduled.yml` (turned off by
-  then) and the merge step names in `oracle-migrate.yml`, which do nothing once the merge has run;
-  delete them by hand whenever convenient.
+`@libsql/client` stays: it is the SQLite driver for the database file, not Turso.
 
 ## Restore a backup
 

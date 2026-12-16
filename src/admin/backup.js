@@ -12,7 +12,7 @@ import crypto from 'node:crypto';
 import { createClient } from '@libsql/client';
 import { db, dbFile, persistentDisk } from '../core/db.js';
 
-export const KEEP_HOURLY = 48, KEEP_DAILY = 30, FINAL_DAYS = 90;
+export const KEEP_HOURLY = 48, KEEP_DAILY = 30;
 export const backupDir = (file = dbFile) => (file ? path.join(path.dirname(file), 'backups') : null);
 const stamp = (t = new Date()) => t.toISOString().replace(/[-:]/g, '').slice(0, 11); // 20261123T05
 const statusFile = dir => path.join(dir, 'status.json');
@@ -63,9 +63,6 @@ export async function backupNow({ kind = 'hourly', client = db, file = dbFile, t
   }
 }
 export function prune(dir, now = Date.now()) {
-  // The final copy of the old database (scripts/final-copy.mjs) is kept 90 days.
-  const final = path.join(path.dirname(dir), 'final');
-  if (fs.existsSync(final)) for (const f of fs.readdirSync(final)) { const p = path.join(final, f); if (now - fs.statSync(p).mtimeMs > FINAL_DAYS * 864e5) fs.rmSync(p, { force: true }); }
   const all = listBackups(dir);
   for (const [kind, keep] of [['hourly', KEEP_HOURLY], ['daily', KEEP_DAILY], ['manual', 10]]) for (const f of all.filter(x => x.kind === kind).slice(keep)) fs.rmSync(path.join(dir, f.name), { force: true });
 }

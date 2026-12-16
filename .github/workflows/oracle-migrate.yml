@@ -1,17 +1,12 @@
 name: Oracle database move
 # The database on the Oracle server, one step at a time (Actions → Oracle database move → Run
-# workflow); the server side is deploy/vm/migrate.sh. Also called by oracle-merge-scheduled.yml.
+# workflow); the server side is deploy/vm/migrate.sh.
 #   status           health, settings (names only), files, backups
 #   aichat-diagnose  the admin AI chat's recent failures and each AI provider probed (key shapes only)
 #   caddy-site       Caddy serves APP_DOMAIN; the server's own name and bare IP send visitors there (checked, rolled back if refused)
 #   address-diagnose  which address the site has and why visitors land elsewhere (read only; names, not secrets)
 #   maintenance-on / maintenance-off
 #   fresh-db         start on a new database (ids from 10,000,000) when the old one cannot be read
-#   pull             copy the old database to the server by sync only (a check; merge-turso does it too)
-#   merge-turso      bring the old data in (maintenance, pull, rehearsal, merge, verify; any failure
-#                    puts the live database back exactly as it was)
-#   final-copy       after the merge: the final encrypted copy (90 days);  clean-old-settings  the
-#                    old database settings removed from .env;  finalize  both
 #   verify           health, schema, rows, credentials, a paper trade, the order guard
 #   activate         make this server the active one
 #   point-domain     the main address (input settings, default app.brightolio.com) → this server, through Cloudflare
@@ -21,22 +16,13 @@ name: Oracle database move
 # Needs the variable ORACLE_HOST and the secret ORACLE_SSH_KEY. No secret value is ever printed:
 # the server-side script reads its own CRON_SECRET from its .env.
 on:
-  workflow_call:
-    inputs:
-      step:
-        type: string
-        required: true
-    outputs:
-      report:
-        description: 'The pull and merge report (JSON, no secrets)'
-        value: ${{ jobs.move.outputs.report }}
   workflow_dispatch:
     inputs:
       step:
         description: 'Which step'
         type: choice
         default: status
-        options: [status, caddy-site, address-diagnose, aichat-diagnose, diagnose-load, deploy-now, repair, maintenance-on, maintenance-off, fresh-db, pull, merge-turso, final-copy, clean-old-settings, finalize, verify, activate, point-domain, set-env, backup, restore]
+        options: [status, caddy-site, address-diagnose, aichat-diagnose, diagnose-load, deploy-now, repair, maintenance-on, maintenance-off, fresh-db, verify, activate, point-domain, set-env, backup, restore]
       settings:
         description: 'set-env only: KEY=value pairs separated by ";" (masked in the log). KEY= removes a key.'
         required: false
@@ -59,8 +45,6 @@ jobs:
     concurrency:
       group: oracle-server
       cancel-in-progress: false
-    outputs:
-      report: ${{ steps.report.outputs.report }}
     env:
       HOST: ${{ vars.ORACLE_HOST }}
       STEP: ${{ inputs.step }}
@@ -127,15 +111,6 @@ jobs:
       - name: Start the server on a new database file
         if: env.STEP == 'fresh-db'
         run: ~/vm fresh-db
-      - name: Copy the old database to the server (sync only)
-        if: env.STEP == 'pull'
-        run: ~/vm pull
-      - name: Bring the old data in
-        if: env.STEP == 'merge-turso'
-        run: ~/vm merge-turso
-      - name: After the merge (final copy, old settings removed)
-        if: contains(fromJSON('["final-copy","clean-old-settings","finalize"]'), env.STEP)
-        run: ~/vm "$STEP"
       - name: Make this the active server
         if: env.STEP == 'activate'
         run: ~/vm activate "$VM_URL" | jq -c . || true
@@ -167,11 +142,11 @@ jobs:
           ~/vm restore "$NAME"
 
       - name: Verify (health, schema, credentials, a paper trade, the order guard)
-        if: contains(fromJSON('["verify","fresh-db","merge-turso","maintenance-off","restore"]'), env.STEP)
+        if: contains(fromJSON('["verify","fresh-db","maintenance-off","restore"]'), env.STEP)
         run: |
           echo "--- /healthz/full"; curl -sS --max-time 30 "$VM_URL/healthz/full" | jq -c '{ok, database, problems}' || true
           ~/vm verify > verify.json || true
-          jq -c '{ok, host, active, standby, maintenance: .maintenance.on, mergePending, database: {kind: .database.kind, bytes: .database.bytes, tables: .database.tables}, schema, credentials, users, problems}' verify.json
+          jq -c '{ok, host, active, standby, maintenance: .maintenance.on, database: {kind: .database.kind, bytes: .database.bytes, tables: .database.tables}, schema, credentials, users, problems}' verify.json
           ok=true
           [ "$(jq -r .ok verify.json)" = true ] || { echo "::error::verify: $(jq -c .problems verify.json)"; ok=false; }
           [ "$(jq -r .active verify.json)" = true ] || echo "::warning::this server is not the active one (step activate)"
@@ -183,15 +158,6 @@ jobs:
           $ok || { echo "::error::Verify failed."; exit 1; }
           echo "Verify OK."
 
-      - name: Report
-        id: report
-        if: always()
-        run: |
-          r=$(~/vm report 2>/dev/null | head -c 60000 || true)
-          if [ -n "$r" ] && echo "$r" | jq -e . >/dev/null 2>&1; then
-            echo "report=$(echo "$r" | jq -c .)" >> "$GITHUB_OUTPUT"
-            { echo "### Report"; echo '```json'; echo "$r" | jq .; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-          fi
       - name: Status
         if: always()
         run: |

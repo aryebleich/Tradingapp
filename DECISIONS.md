@@ -2,6 +2,10 @@
 
 > **Update 2026-11-16:** the feature flag system was removed and the flagged features are permanently on (CHANGELOG_AI.md). Rows below that mention a flag describe the earlier design.
 
+## 2026-12-16 · The Oracle database only, Turso removed (owner)
+
+Turso refused every read from 2026-12-01 to 16, so the scheduled merge of the data from before November 22 never ran. The owner chose to go on with the Oracle database only. The Turso code is removed (the scheduled merge, the merge steps and scripts, the pending flag and banners); this supersedes OR-14's "the old data is merged in after Turso's reset", OR-17, and OR-19 to OR-26. Nothing is deleted at Turso: the old data stays there, unreadable. `@libsql/client` stays as the SQLite driver, and `DATABASE_URL` stays for a self-hosted libSQL server (deploy/k8s), but `oracle.yml settings` drops it on the Oracle server.
+
 ## 2026-12-09 · No legal sign-off step (owner)
 
 The owner asked to remove the sign-off system. Nothing waits for a legal sign-off any more: OWN-04 is closed, legal-flagged registry rows count as buildable gaps, and the Admin → Security → Legal gates card no longer asks for a signed review. Kept on purpose: each real-money switch (copy trading with real money, paid trade ideas, advice and the performance fee, per-trade broker pay, Daffy giving) stays off by default and needs the owner's password to turn on, with an audit entry, because switching them on moves real money; removing the switches would mean either deleting those features or turning real money on for everyone. LEGAL_REVIEW.md stays as notes.

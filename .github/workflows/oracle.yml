@@ -143,21 +143,22 @@ jobs:
           { echo "NODE_ENV=production"; echo "PORT=3000"; echo "HOST_ID=$HOSTID"; } >> /tmp/app.env
           # The backup server, the first time: its own database file and REPLICA=1 (a copy only).
           if [ "${{ inputs.server }}" = backup ]; then
-            sed -i -E "s/^(DATABASE_URL|DATABASE_AUTH_TOKEN)=/#TURSO# \1=/; /^(DB_FILE|PERSISTENT_DISK|REPLICA|STANDBY)=/d" /tmp/app.env
+            sed -i -E "/^(DATABASE_URL|DATABASE_AUTH_TOKEN|DB_FILE|PERSISTENT_DISK|REPLICA|STANDBY)=/d" /tmp/app.env
             { echo "DB_FILE=/app/data/quantpocket.db"; echo "PERSISTENT_DISK=1"; echo "REPLICA=1"; echo "STANDBY=1"; } >> /tmp/app.env
           fi
           # With an own domain, the site's public address is that domain.
           if [ -n "${{ inputs.domain }}" ]; then sed -i '/^PUBLIC_URL=/d' /tmp/app.env; fi
           grep -q '^PUBLIC_URL=' /tmp/app.env || echo "PUBLIC_URL=https://$DOMAIN" >> /tmp/app.env
           echo "Public address: $(grep '^PUBLIC_URL=' /tmp/app.env | cut -d= -f2)"
-          for k in DATABASE_URL DATABASE_AUTH_TOKEN ENCRYPTION_KEY; do grep -q "^$k=." /tmp/app.env && echo "$k: present" || echo "::warning::$k is missing from ORACLE_ENV"; done
+          grep -q "^ENCRYPTION_KEY=." /tmp/app.env && echo "ENCRYPTION_KEY: present" || echo "::warning::ENCRYPTION_KEY is missing from ORACLE_ENV"
           scp -q -i ~/.ssh/oracle /tmp/app.env ubuntu@"$HOST":/tmp/app.env
-          # After the database move (PERSISTENT_DISK=1 on the server), the server keeps its own database
-          # file: the Turso lines stay commented out (#TURSO#) and DB_FILE, PERSISTENT_DISK, MAINTENANCE
-          # and STANDBY are carried over from the server's current settings.
+          # The Oracle server keeps its own database file (PERSISTENT_DISK=1): any DATABASE_URL or
+          # DATABASE_AUTH_TOKEN line in ORACLE_ENV is dropped (the old hosted database is gone for good),
+          # and DB_FILE, PERSISTENT_DISK, MAINTENANCE and STANDBY are carried over from the server's
+          # current settings.
           # A backup server stays a copy (REPLICA=1) unless it was promoted (migrate.sh promote leaves
           # data/.promoted), also when setup.sh's starter settings had no REPLICA line.
-          ssh -i ~/.ssh/oracle ubuntu@"$HOST" 'E=/opt/brightfolio/.env; if sudo grep -q "^PERSISTENT_DISK=1" "$E" 2>/dev/null; then sed -i -E "s/^(DATABASE_URL|DATABASE_AUTH_TOKEN)=/#TURSO# \1=/; /^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|REPLICA|TURSO_MERGE_PENDING|PUBLIC_URL)=/d" /tmp/app.env; sudo grep -E "^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|REPLICA|TURSO_MERGE_PENDING|PUBLIC_URL)=" "$E" >> /tmp/app.env; echo "Kept the database move: own database file"; fi; if [ "'"${{ inputs.server }}"'" = backup ] && ! grep -q "^REPLICA=" /tmp/app.env && [ ! -f /opt/brightfolio/data/.promoted ]; then echo REPLICA=1 >> /tmp/app.env; grep -q "^STANDBY=" /tmp/app.env || echo STANDBY=1 >> /tmp/app.env; echo "Backup server: a copy only (REPLICA=1)"; fi; sudo install -m 600 -o brightfolio -g brightfolio /tmp/app.env "$E" && rm -f /tmp/app.env && echo "Settings saved (/opt/brightfolio/.env, readable by the app only)"'
+          ssh -i ~/.ssh/oracle ubuntu@"$HOST" 'E=/opt/brightfolio/.env; if sudo grep -q "^PERSISTENT_DISK=1" "$E" 2>/dev/null; then sed -i -E "/^(DATABASE_URL|DATABASE_AUTH_TOKEN|DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|REPLICA|PUBLIC_URL)=/d" /tmp/app.env; sudo grep -E "^(DB_FILE|PERSISTENT_DISK|MAINTENANCE|STANDBY|REPLICA|PUBLIC_URL)=" "$E" >> /tmp/app.env; echo "Kept the database move: own database file"; fi; if [ "'"${{ inputs.server }}"'" = backup ] && ! grep -q "^REPLICA=" /tmp/app.env && [ ! -f /opt/brightfolio/data/.promoted ]; then echo REPLICA=1 >> /tmp/app.env; grep -q "^STANDBY=" /tmp/app.env || echo STANDBY=1 >> /tmp/app.env; echo "Backup server: a copy only (REPLICA=1)"; fi; sudo install -m 600 -o brightfolio -g brightfolio /tmp/app.env "$E" && rm -f /tmp/app.env && echo "Settings saved (/opt/brightfolio/.env, readable by the app only)"'
           rm -f /tmp/app.env
       - name: Start the app
         if: inputs.step != 'check'

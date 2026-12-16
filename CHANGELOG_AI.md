@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-16 · Claude · FIX-CHECKS-2 Turso removed: the Oracle database only
+
+- Oracle merge (scheduled) failed on every run since 2026-12-01: Turso answered every read with "SQL read operations are forbidden ... do you need to upgrade your plan?", so the data from before November 22 was never copied. The owner chose the Oracle database only.
+- Removed: .github/workflows/oracle-merge-scheduled.yml; the pull, merge-turso, final-copy, clean-old-settings, finalize, old-db-host and report steps (oracle-migrate.yml, deploy/vm/migrate.sh); scripts/turso-pull.mjs, turso-merge.mjs, final-copy.mjs, old-db-cleanup.sh; test/merge.test.js and test/old-db.test.js; TURSO_MERGE_PENDING (the moved banner in /auth/me and app.js, the Admin → Database merge banner, mergePending in /internal/verify and the database status); the 90-day final-copy pruning in src/admin/backup.js.
+- oracle.yml settings: DATABASE_URL and DATABASE_AUTH_TOKEN are dropped on the Oracle server instead of kept commented out as #TURSO#, and their absence is no longer a warning.
+- Docs: MIGRATION_ORACLE.md "Turso: dropped", DECISIONS.md, OPS-02 closed and OWN-03 trimmed in AI_HANDOFF.md.
+- Nothing deleted at Turso itself. @libsql/client stays (the SQLite driver).
+- Checks: CI and e2e.yml on the branch before main. Rollback: revert this commit (the merge never ran, so no data depends on it).
+
 ## 2026-12-16 · Claude · FIX-CHECKS the end-to-end and deep checks green again (two phone layout bugs, one lost redraw)
 
 - Run app (end-to-end) had failed on every push since 2026-12-13, and Deep check with it (it runs the same e2e). Three causes (two layout, one lost redraw), no test changed.
