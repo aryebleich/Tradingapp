@@ -1311,6 +1311,11 @@ const MIGRATIONS = [
   'ALTER TABLE breakout_trades ADD COLUMN realized REAL NOT NULL DEFAULT 0',
   'ALTER TABLE breakout_trades ADD COLUMN orig_shares REAL',
   'ALTER TABLE breakout_trades ADD COLUMN hh_high REAL',
+  // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
+  // only adds the switch when it is missing, so the owner's later choice is never overwritten.
+  `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)
+    ON CONFLICT(k) DO UPDATE SET v = json_set(CASE WHEN json_valid(site_settings.v) THEN site_settings.v ELSE '{}' END, '$.memberDeposits', json('{"on":false}')), updated_at = excluded.updated_at
+    WHERE json_extract(CASE WHEN json_valid(site_settings.v) THEN site_settings.v ELSE '{}' END, '$.memberDeposits') IS NULL`,
 ];
 
 // Migrations run on every start. Re-running one that is already applied ("duplicate column",

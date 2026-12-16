@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-16 · Claude · DEP-01 an owner-only switch for member deposits, off by default
+
+- Members could pay real money into a Brightolio balance (card or bank through Stripe, Helcim, Square or Authorize.net, with the owner's service fee) and nothing could switch that off. Now it runs only behind the new **Member deposits with real money** switch in Admin → Security → Legal gates (src/core/legal-gates.js `memberDeposits`, review item L-DEP1 in LEGAL_REVIEW.md).
+- Off by default. Off: GET /api/funding/methods offers no method (`depositsOn: false`) and #/funding shows "Deposits to Brightolio are turned off right now" in place of the form; POST /api/funding/deposit refuses every real deposit with 403 and `depositsOff: true` before anything is written; the Authorize.net payment page of a deposit started earlier redirects back to #/funding. Paper deposits keep working. Payments a member already made (Helcim confirm, Stripe, Square and Authorize.net webhooks) are still credited, since the money was taken.
+- Owner only: an admin who is not the owner gets 403 ("Only the owner can change this switch"); the owner still needs the password step-up, and each change goes to the audit log. Admin shows an "Owner only" pill on the switch.
+- src/core/db.js: a start-up migration writes `memberDeposits: { on: false }` into the legalGates setting only when it is missing, so the owner's later choice is never overwritten.
+- Tests: test/deposits-switch.test.js (default off, migration, every method refused, paper still works, payment page blocked, owner-only with step-up and audit); test/features.test.js and test/batch5.test.js turn the switch on before their deposit checks. test/client.js exposes the session cookie for plain page fetches.
+- Stripe stays in test mode; nothing real-money was turned on. Rollback: revert this commit (deposits then work again whenever payment keys are set).
+
 ## 2026-12-16 · Claude · FIX-CHECKS-2 Turso removed: the Oracle database only
 
 - Oracle merge (scheduled) failed on every run since 2026-12-01: Turso answered every read with "SQL read operations are forbidden ... do you need to upgrade your plan?", so the data from before November 22 was never copied. The owner chose the Oracle database only.

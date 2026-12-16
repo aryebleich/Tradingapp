@@ -10,6 +10,7 @@ export async function serve() {
       const set = r.headers.get('set-cookie'); if (set) cookie = set.split(';')[0];
       return { status: r.status, body: await r.json().catch(() => null) };
     };
+    call.cookie = () => cookie; // for a plain fetch of a page that needs the session
     call.signup = email => call('/auth/register', { email, password: 'Str0ngPassword' }).then(r => r.body.user);
     return call;
   };

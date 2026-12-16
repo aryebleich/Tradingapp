@@ -96,7 +96,7 @@ export function registerBilling(own, kit) {
           <div class="methods">${pay.methods.map((m, i) => `<label class="method"><input type="radio" name="method" value="${m.id}" ${i ? '' : 'checked'}><span><b>${esc(m.name)}</b> <span class="mu">via ${esc(m.via)}</span><br><span class="mu" style="font-size:13px">${esc(m.note)}</span></span></label>`).join('')}</div>
           <p class="mu" id="feeLine" style="font-size:13px"></p>
           <input type="hidden" name="account" value="${esc(accts.find(a => a.connected && a.id !== 'paper')?.id || 'alpaca')}">
-          <button>Continue to payment</button><div class="err"></div>` : '<p class="mu">Card and bank deposits are not set up on this server yet. You can fund your brokerage account by bank transfer on the <a href="#/account">Alpaca account</a> page.</p>'}</form>
+          <button>Continue to payment</button><div class="err"></div>` : pay.depositsOn === false ? '<p class="mu" id="depOff">Deposits to Brightolio are turned off right now. You can fund your brokerage account directly on the <a href="#/account">Brokerage account</a> page.</p>' : '<p class="mu">Card and bank deposits are not set up on this server yet. You can fund your brokerage account by bank transfer on the <a href="#/account">Alpaca account</a> page.</p>'}</form>
         ${fees.adviser ? `<div class="card"><h2>Performance fee</h2><p>Your rate: <b>${fees.rate * 100}%</b> of new profit. You only pay when an account is above its previous peak, after deposits and withdrawals.</p>
           ${fees.accounts.map(a => `<p class="mu">${esc(a.account)}: high-water mark ${money(a.high_water)}</p>`).join('')}</div>` : ''}
       </div>

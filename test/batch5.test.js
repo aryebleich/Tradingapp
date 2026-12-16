@@ -193,6 +193,7 @@ test('card deposits through Square and Authorize.net count only after a signed w
   const s = await serve();
   try {
     const c = s.client(); const me = await c.signup('cards@example.com');
+    await (await import('../src/admin/site.js')).siteSet('legalGates', { memberDeposits: { on: true } }); // DEP-01: the owner's switch
     const methods = (await c('/funding/methods')).body.methods.map(m => m.id);
     assert.ok(methods.includes('square') && methods.includes('authorizenet'));
     const sq = await c('/funding/deposit', { amount: 100, method: 'square', account: 'alpaca' });

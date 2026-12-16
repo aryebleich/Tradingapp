@@ -211,6 +211,7 @@ test('deposits: owner service fee, Helcim checkout verified by hash', async () =
   assert.equal(PAY.serviceFee(100), 1.5);
   const call = client();
   await call('/auth/register', { email: 'pay@example.com', password: 'Payment1234x' });
+  await (await import('../src/admin/site.js')).siteSet('legalGates', { memberDeposits: { on: true } }); // DEP-01: the owner's switch
   const m = (await call('/funding/methods')).body;
   assert.ok(m.methods.find(x => x.id === 'helcim')); assert.equal(m.fee.percent, 1);
   const r = (await call('/funding/deposit', { amount: 100, method: 'helcim', account: 'alpaca' })).body;

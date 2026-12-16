@@ -597,7 +597,7 @@ async function security(view) {
   if (lg) {
     view.insertAdjacentHTML('beforeend', `<div class="card" id="legalGates"><h2>Legal gates</h2>
       <p class="mu" style="margin-top:0">Switches for parts of Brightolio that move real money or sell trade ideas. Each one is <b>off</b> until you turn it on here; no separate sign-off is needed. Turning one on or off asks for your password and is written to the log below. With a switch off, paper trading, paper copies, copies you approve trade by trade, free sharing and every member's own orders keep working.</p>
-      <ul class="plain">${lg.gates.map(g => `<li style="margin-bottom:10px"><label class="chk"><input type="checkbox" data-gate="${H.esc(g.id)}" ${g.on ? 'checked' : ''}> <b>${H.esc(g.title)}</b> <span class="pill ${g.on ? 'warn' : ''}">${g.on ? 'On' : 'Off'}</span></label>
+      <ul class="plain">${lg.gates.map(g => `<li style="margin-bottom:10px"><label class="chk"><input type="checkbox" data-gate="${H.esc(g.id)}" ${g.on ? 'checked' : ''}> <b>${H.esc(g.title)}</b> <span class="pill ${g.on ? 'warn' : ''}">${g.on ? 'On' : 'Off'}</span>${g.ownerOnly ? ' <span class="pill">Owner only</span>' : ''}</label>
         <div class="mu small-print" data-no-fig>${H.esc(g.what)} Review item ${H.esc(g.review)}${g.rows.length ? `; registry rows ${H.esc(g.rows.join(', '))}` : ''}.${g.changedAt ? ` Last changed ${H.esc(when(g.changedAt))}.` : ''}</div></li>`).join('')}</ul>
       ${lg.adviser ? '' : '<p class="mu small-print">Copy trading and the performance fee also need registered-adviser mode (Admin → Upgrades → Business mode), which is off.</p>'}
       <div class="err" role="alert"></div></div>`);

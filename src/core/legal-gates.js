@@ -5,7 +5,7 @@
 // to the audit log (server.js).
 // What stays open with every gate off: paper trading and paper copies, copies the member approves trade
 // by trade, free sharing of strategies, and every member's own orders on their own broker.
-import { siteGet, siteSet, adviserMode } from '../admin/site.js';
+import { siteGet, siteSet, adviserMode, isOwner } from '../admin/site.js';
 
 export const GATES = {
   copyTrading: { review: 'L-MP1', title: 'Copy trading with real money', rows: ['SO-11'],
@@ -24,6 +24,8 @@ export const GATES = {
     what: 'Picks up to three funds for a goal and amount the member gives, by fixed rules (fit, minimum, cost, index first, what they already hold), on Low-cost index & mutual funds. Nothing is bought.' },
   deviceCardFunding: { review: 'L-DEV1', title: 'Card funding on the trading terminal', rows: [],
     what: 'Tapping or inserting a debit card on the Brightolio terminal to add cash to a brokerage account. Not built: only a paper simulation exists. Needs a broker or bank partner with a certified reader, and a legal review of money transmission, card-network rules and Reg E (docs/research/device-01.md).' },
+  memberDeposits: { review: 'L-DEP1', title: 'Member deposits with real money', rows: [], ownerOnly: true,
+    what: "Members paying real money into Brightolio by card or bank (Stripe, Helcim, Square, Authorize.net) on #/funding, with the owner's service fee on top. Off: the deposit form is hidden and the server refuses every new deposit; paper deposits still work, and a payment a member already made before the switch went off is still credited. Only the owner can turn it on." },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };
@@ -36,6 +38,9 @@ export const legalGate = id => Object.hasOwn(GATES, id) && stored()[id]?.on === 
 export const realCopyAllowed = () => adviserMode() && legalGate('copyTrading');
 export const performanceFeeAllowed = () => adviserMode() && legalGate('adviceAndCut');
 export const brokerCommissionAllowed = () => legalGate('brokerPerTrade');
+// DEP-01: new real-money deposits start only with this on (server.js checks it on every deposit path).
+export const depositsAllowed = () => legalGate('memberDeposits');
+export const DEPOSITS_OFF = 'Deposits to Brightolio are turned off right now. You can still fund your brokerage account directly on the Brokerage account page.';
 
 export function legalGates() {
   const s = stored();
@@ -46,6 +51,7 @@ export function legalGates() {
 export async function setLegalGate(admin, id, on) {
   if (!Object.hasOwn(GATES, id)) throw Object.assign(new Error('Unknown legal gate'), { status: 400 });
   if (typeof on !== 'boolean') throw Object.assign(new Error('Say on or off'), { status: 400 });
+  if (GATES[id].ownerOnly && !isOwner((await import('./auth.js')).canonicalEmail(admin?.email || ''))) throw Object.assign(new Error('Only the owner can change this switch'), { status: 403 });
   const s = { ...stored(), [id]: { on, at: Date.now(), by: admin?.email || null } };
   await siteSet('legalGates', s);
   return legalGates().find(g => g.id === id);

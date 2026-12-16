@@ -1550,6 +1550,9 @@ api.post('/funding/deposit', U, wrap(async (req, res) => {
     await run('INSERT INTO ledger (user_id, kind, amount, status, memo, at) VALUES (?,?,?,?,?,?)', req.user.id, 'deposit', amount, 'simulated', 'Paper deposit', now());
     return res.json({ ok: true, simulated: true });
   }
+  // Real deposits start only while the owner's switch is on (Admin → Security → Legal gates → Member deposits; DEP-01).
+  const G = await import('./src/core/legal-gates.js');
+  if (!G.depositsAllowed()) return res.status(403).json({ error: G.DEPOSITS_OFF, depositsOff: true });
   // Real deposits: the cheapest enabled method unless the user picked one; the owner's service fee is added on top.
   const avail = PAY.methods();
   if (!avail.length) throw new Error('Deposits are not configured yet (Stripe, Helcim, Square or Authorize.net keys in Admin → Keys)');
@@ -1579,12 +1582,19 @@ api.post('/funding/deposit', U, wrap(async (req, res) => {
 api.get('/funding/authorizenet/:id', U, wrap(async (req, res) => {
   const sess = await one("SELECT p.secret, p.total, l.user_id, l.status FROM payment_sessions p JOIN ledger l ON l.id = p.ledger_id WHERE p.ledger_id = ? AND p.provider = 'authorizenet'", +req.params.id);
   if (!sess || sess.user_id !== req.user.id || sess.status !== 'pending') return res.redirect('/app#/funding');
+  // The switch went off after the deposit was started: no payment page (DEP-01).
+  if (!(await import('./src/core/legal-gates.js')).depositsAllowed()) return res.redirect('/app#/funding');
   res.type('html').send(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Secure payment</title><link rel="stylesheet" href="/theme.css"></head>
 <body style="display:grid;place-items:center;min-height:100vh;margin:0;padding:16px"><form class="card" method="post" action="${PAY.anetPayUrl()}" style="max-width:420px;text-align:center"><h2>Pay $${sess.total.toFixed(2)}</h2>
 <p class="mu">You will enter your card on Authorize.net's secure page.</p><input type="hidden" name="token" value="${N.xml(sess.secret)}"><button>Continue to secure payment</button> <a href="/app#/funding">Cancel</a></form></body></html>`);
 }));
-api.get('/funding/methods', U, (req, res) => res.json({ methods: PAY.methods(), fee: PAY.feeTerms() }));
-// HelcimPay.js result, checked against the secret token Helcim gave this session.
+// With the deposits switch off, no method is offered and the page hides the deposit form (DEP-01).
+api.get('/funding/methods', U, wrap(async (req, res) => {
+  const on = (await import('./src/core/legal-gates.js')).depositsAllowed();
+  res.json({ methods: on ? PAY.methods() : [], fee: PAY.feeTerms(), depositsOn: on });
+}));
+// HelcimPay.js result, checked against the secret token Helcim gave this session. It is still accepted
+// with the deposits switch off: the member has already paid, so the deposit is credited.
 api.post('/funding/helcim/confirm', U, wrap(async (req, res) => {
   const id = +req.body.ledgerId, sess = await one('SELECT p.*, l.user_id, l.status FROM payment_sessions p JOIN ledger l ON l.id = p.ledger_id WHERE p.ledger_id = ?', id);
   if (!sess || sess.user_id !== req.user.id) throw new Error('Payment not found');
