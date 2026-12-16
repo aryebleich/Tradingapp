@@ -79,7 +79,7 @@ async function invoices(el, s) {
     if (!c && v.cname) await B('/contacts', { body: { name: v.cname, email: v.cemail } }).catch(() => {});
     const r = await B('/invoices', { body });
     H.$('#invOut', f).innerHTML = `<p class="ok">Invoice ${H.esc(r.number)} for ${money(r.total)} created. Customer link: <a href="${H.esc(r.link)}" target="_blank" rel="noopener" data-no-tr>${H.esc(r.link)}</a></p>`;
-    setTimeout(H.render, 2500); return '';
+    H.render.soon(2500); return '';
   });
   const err = H.$('#invErr', el);
   H.$$('[data-pay]', el).forEach(b => (b.onclick = async () => { const a = prompt('Amount received', b.dataset.bal); if (!a) return; try { await B(`/invoices/${b.dataset.pay}/payment`, { body: { amount: +a } }); H.render(); } catch (e) { err.textContent = e.message; } }));
@@ -106,9 +106,9 @@ async function books(el) {
   const sum = () => { const n = sel => H.$$(sel, t).reduce((s, i) => s + (+i.value || 0), 0), d = n('[name=dr]'), c = n('[name=cr]'); H.$('#jeSum', f).innerHTML = `Debits ${money(d)} · Credits ${money(c)} ${Math.abs(d - c) < 0.005 && d ? '<span class="pill pos">balanced</span>' : '<span class="pill warn">not balanced</span>'}`; };
   t.addEventListener('input', sum); sum();
   H.$('#jeAdd', f).onclick = () => t.insertAdjacentHTML('beforeend', `<tr><td><select name="acc">${opts}</select></td><td><input name="dr" type="number" step="0.01" min="0" style="width:9em"></td><td><input name="cr" type="number" step="0.01" min="0" style="width:9em"></td></tr>`);
-  H.act(H.$('button:not([type])', f), async () => { const v = H.form(f); await B('/entries', { body: { date: v.date, memo: v.memo, tags: String(v.tags || '').split(','), lines: H.$$('tr', t).slice(1).map(tr => ({ account: tr.querySelector('[name=acc]').value, debit: tr.querySelector('[name=dr]').value, credit: tr.querySelector('[name=cr]').value })) } }); setTimeout(H.render, 600); return 'Posted'; });
+  H.act(H.$('button:not([type])', f), async () => { const v = H.form(f); await B('/entries', { body: { date: v.date, memo: v.memo, tags: String(v.tags || '').split(','), lines: H.$$('tr', t).slice(1).map(tr => ({ account: tr.querySelector('[name=acc]').value, debit: tr.querySelector('[name=dr]').value, credit: tr.querySelector('[name=cr]').value })) } }); H.render.soon(600); return 'Posted'; });
   H.$$('[data-del]', el).forEach(b => (b.onclick = async () => { if (!confirm('Delete this entry?')) return; await B('/entries/' + b.dataset.del, { method: 'DELETE' }); H.render(); }));
-  const na = H.$('#newAcc', el); H.act(H.$('button', na), async () => { await B('/accounts', { body: H.form(na) }); setTimeout(H.render, 500); return 'Added'; });
+  const na = H.$('#newAcc', el); H.act(H.$('button', na), async () => { await B('/accounts', { body: H.form(na) }); H.render.soon(500); return 'Added'; });
 }
 
 // ---------- bank lines and receipts ----------
@@ -127,7 +127,7 @@ async function bank(el) {
     ${lines.slice(0, 300).map(l => `<tr><td>${H.esc(l.date)}</td><td>${H.esc(l.description)}${l.receipt ? ' <span class="pill">receipt</span>' : ''}</td><td class="num ${H.cls(l.amount)}">${money(l.amount)}</td><td>${l.status === 'open' ? `<select data-cat="${l.id}"><option value="">Pick…</option>${opts(l.suggested)}</select>` : H.esc(l.suggested || '')}</td><td>${pill(l.status)}</td><td>${l.status === 'open' ? `<button class="small" data-post="${l.id}">Post</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="mu">No bank lines yet.</td></tr>'}</table></div><div class="err" id="bankErr"></div></div>
   <div class="card"><h2>Receipts</h2><div class="tablewrap"><table class="slim"><tr><th>Date</th><th>Vendor</th><th class="num">Total</th><th>Matched</th><th></th></tr>${receipts.map(r => `<tr><td>${H.esc(r.date)}</td><td>${H.esc(r.vendor)}${r.read ? ' <span class="pill">read by AI</span>' : ''}</td><td class="num">${money(r.total)}</td><td>${r.bank ? '<span class="pill pos">bank line</span>' : '<span class="mu">-</span>'}</td><td>${r.hasImage ? `<a href="/api/biz/receipts/${r.id}/image" target="_blank" rel="noopener">Photo</a>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No receipts yet.</td></tr>'}</table></div></div>`;
   const imp = H.$('#imp', el);
-  H.act(H.$('button', imp), async () => { const file = imp.file.files[0]; if (!file) throw new Error('Pick the CSV file'); const r = await B('/bank/import', { body: { csv: await file.text() } }); setTimeout(H.render, 1200); return `${r.added} added, ${r.matched} matched to the books${r.skipped ? `, ${r.skipped} already here` : ''}`; });
+  H.act(H.$('button', imp), async () => { const file = imp.file.files[0]; if (!file) throw new Error('Pick the CSV file'); const r = await B('/bank/import', { body: { csv: await file.text() } }); H.render.soon(1200); return `${r.added} added, ${r.matched} matched to the books${r.skipped ? `, ${r.skipped} already here` : ''}`; });
   const rc = H.$('#rcp', el);
   H.act(H.$('button', rc), async () => {
     const file = rc.photo.files[0], v = H.form(rc);
@@ -135,11 +135,11 @@ async function bank(el) {
     if (!image && !v.total) throw new Error('Add a photo or type the total');
     const r = await B('/receipts', { body: { image, vendor: v.vendor || undefined, total: v.total || undefined, date: v.date || undefined } });
     H.$('#rcpOut', rc).innerHTML = `<p class="ok">${H.esc(r.vendor || 'Receipt')} ${money(r.total)} on ${H.esc(r.date)}${r.aiRead ? ' (read by AI)' : ''}${r.matchedBank ? ` · matched to "${H.esc(r.matchedBank.description)}"` : ' · no bank line of that amount yet'}</p>`;
-    setTimeout(H.render, 2500); return '';
+    H.render.soon(2500); return '';
   });
   const err = H.$('#bankErr', el);
   H.$$('[data-post]', el).forEach(b => (b.onclick = async () => { const sel = H.$(`[data-cat="${b.dataset.post}"]`, el); try { await B(`/bank/${b.dataset.post}/post`, { body: { account: sel?.value } }); H.render(); } catch (e) { err.textContent = e.message; } }));
-  if (H.$('#postAll', el)) H.$('#postAll', el).onclick = async () => { try { const r = await B('/bank/post-suggested', { body: {} }); err.innerHTML = `<span class="ok">${r.posted} posted</span>`; setTimeout(H.render, 800); } catch (e) { err.textContent = e.message; } };
+  if (H.$('#postAll', el)) H.$('#postAll', el).onclick = async () => { try { const r = await B('/bank/post-suggested', { body: {} }); err.innerHTML = `<span class="ok">${r.posted} posted</span>`; H.render.soon(800); } catch (e) { err.textContent = e.message; } };
 }
 // Photos are made smaller (about 1600 px) before upload.
 function shrink(file) {
@@ -159,7 +159,7 @@ async function inventory(el) {
   <div class="card"><h2>Stock</h2><div class="tablewrap"><table><tr><th>Product</th><th>SKU</th><th class="num">In stock</th><th class="num">Avg cost</th><th class="num">Value</th><th class="num">Price</th><th></th></tr>
     ${items.map(i => `<tr><td><b>${H.esc(i.name)}</b>${i.variant ? ` <span class="mu">${H.esc(i.variant)}</span>` : ''}${i.reorder ? ' <span class="pill neg">reorder</span>' : ''}</td><td data-no-tr>${H.esc(i.sku || '')}</td><td class="num">${i.qty}</td><td class="num">${money(i.avgCost)}</td><td class="num">${money(i.value)}</td><td class="num">${money(i.price)}</td>
       <td class="nowrap"><button class="small" data-recv="${i.id}">Stock in</button> <button class="small ghost" data-count="${i.id}" data-qty="${i.qty}">Count</button></td></tr>`).join('') || '<tr><td colspan="7" class="mu">No products yet. Products sold on an invoice come out of stock, and their cost goes to cost of goods sold.</td></tr>'}</table></div><div class="err" id="invtErr"></div></div>`;
-  const f = H.$('#newItem', el); H.act(H.$('button', f), async () => { await B('/items', { body: H.form(f) }); setTimeout(H.render, 500); return 'Added'; });
+  const f = H.$('#newItem', el); H.act(H.$('button', f), async () => { await B('/items', { body: H.form(f) }); H.render.soon(500); return 'Added'; });
   const err = H.$('#invtErr', el);
   H.$$('[data-recv]', el).forEach(b => (b.onclick = async () => { const q = prompt('How many came in?'); if (!q) return; const c = prompt('Cost of each'); if (c == null) return; try { await B(`/items/${b.dataset.recv}/receive`, { body: { qty: +q, unitCost: +c, onAccount: confirm('Bought on account (pay later)? OK = on account, Cancel = paid now') } }); H.render(); } catch (e) { err.textContent = e.message; } }));
   H.$$('[data-count]', el).forEach(b => (b.onclick = async () => { const q = prompt('Counted quantity', b.dataset.qty); if (q == null) return; try { await B(`/items/${b.dataset.count}/count`, { body: { qty: +q } }); H.render(); } catch (e) { err.textContent = e.message; } }));
@@ -181,7 +181,7 @@ async function payroll(el) {
     <button>Add employee</button><div class="err"></div></form>
   <div class="card"><h2>Pay runs</h2><div class="tablewrap"><table class="slim"><tr><th>Pay date</th><th>Period</th><th class="num">Gross</th><th class="num">Net</th><th class="num">Employer taxes</th><th></th></tr>${runs.map(r => `<tr><td>${H.esc(r.payDate)}</td><td>${H.esc(r.period || '')}</td><td class="num">${money(r.totals.gross)}</td><td class="num">${money(r.totals.net)}</td><td class="num">${money(r.totals.employer)}</td><td class="nowrap"><a href="/api/biz/payruns/${r.id}/ach"><button type="button" class="small ghost">Direct-deposit file</button></a> ${r.stubs.map(st => `<a href="/api/biz/payruns/${r.id}/stub/${st.employee}.pdf"><button type="button" class="small ghost">Stub: ${H.esc(st.name)}</button></a>`).join(' ')}</td></tr>`).join('') || '<tr><td colspan="6" class="mu">No pay runs yet.</td></tr>'}</table></div></div>
   <div class="card"><h2>W-2 totals ${w2.year}</h2><div class="tablewrap"><table class="slim"><tr><th>Employee</th><th class="num">Wages (box 1)</th><th class="num">Federal withheld (2)</th><th class="num">SS wages (3)</th><th class="num">SS tax (4)</th><th class="num">Medicare tax (6)</th><th class="num">State tax (17)</th></tr>${w2.employees.map(e => `<tr><td>${H.esc(e.name)}</td><td class="num">${money(e.wages)}</td><td class="num">${money(e.federalWithheld)}</td><td class="num">${money(e.ssWages)}</td><td class="num">${money(e.ssTax)}</td><td class="num">${money(e.medicareTax)}</td><td class="num">${money(e.stateTax)}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">No payroll recorded this year.</td></tr>'}</table></div><p class="mu small-print">For filing W-2s (SSA Business Services Online) and your year-end forms.</p></div>`;
-  const ne = H.$('#newEmp', el); H.act(H.$('button:not([type])', ne), async () => { await B('/employees', { body: H.form(ne) }); setTimeout(H.render, 500); return 'Added'; });
+  const ne = H.$('#newEmp', el); H.act(H.$('button:not([type])', ne), async () => { await B('/employees', { body: H.form(ne) }); H.render.soon(500); return 'Added'; });
   const run = H.$('#run', el); if (!H.$('#pvRun', run)) return;
   const body = () => { const v = H.form(run); return { payDate: v.payDate, period: v.period, hours: Object.fromEntries(H.$$('tr[data-emp]', run).map(tr => [tr.dataset.emp, { hours: tr.querySelector('[name=hours]')?.value, overtime: tr.querySelector('[name=overtime]')?.value, bonus: tr.querySelector('[name=bonus]')?.value }])) }; };
   const show = r => `<div class="tablewrap"><table class="slim"><tr><th>Employee</th><th class="num">Gross</th><th class="num">Federal</th><th class="num">Soc. Sec.</th><th class="num">Medicare</th><th class="num">State</th><th class="num">Net pay</th><th class="num">Employer taxes</th></tr>${r.stubs.map(s => `<tr><td>${H.esc(s.name)}</td><td class="num">${money(s.gross)}</td><td class="num">${money(s.federal)}</td><td class="num">${money(s.ss)}</td><td class="num">${money(s.medicare)}</td><td class="num">${money(s.state)}</td><td class="num"><b>${money(s.net)}</b></td><td class="num">${money(s.employer.total)}</td></tr>`).join('')}<tr><td><b>Total</b></td><td class="num"><b>${money(r.totals.gross)}</b></td><td colspan="4"></td><td class="num"><b>${money(r.totals.net)}</b></td><td class="num"><b>${money(r.totals.employer)}</b></td></tr></table></div>`;

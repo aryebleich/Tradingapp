@@ -109,7 +109,7 @@ export function registerBilling(own, kit) {
       $$('[data-plan]', view).forEach(b => act(b, async () => { location.href = subscribed() ? (await api('/billing/portal', { body: {} })).url : (await api('/billing/checkout', { body: { plan: b.dataset.plan, interval: yearly ? 'year' : 'month' } })).url; }, $('#planErr', view)));
       $$('[data-pack]', view).forEach(b => act(b, async () => { location.href = (await api('/credits/buy', { body: { pack: b.dataset.pack } })).url; }, $('#credErr', view)));
       if ($('#portal', view)) act($('#portal', view), async () => { location.href = (await api('/billing/portal', { body: {} })).url; }, $('#planErr', view));
-      act($('button', $('#dep', view)), async () => { await api('/funding/deposit', { body: form($('#dep', view)) }); setTimeout(render, 500); return 'Paper money added.'; });
+      act($('button', $('#dep', view)), async () => { await api('/funding/deposit', { body: form($('#dep', view)) }); render.soon(500); return 'Paper money added.'; });
       const rd = $('#realDep', view);
       if (rd && pay.methods.length) {
         const feeOf = a => +(a * (pay.fee.percent || 0) / 100 + (pay.fee.percent || pay.fee.fixed ? pay.fee.fixed || 0 : 0)).toFixed(2);
@@ -118,7 +118,7 @@ export function registerBilling(own, kit) {
         act($('button', rd), async () => {
           const r = await api('/funding/deposit', { body: form(rd) });
           if (r.url) { location.href = r.url; return 'Opening secure checkout…'; }
-          if (r.helcim) { await helcimPay(r.helcim.checkoutToken, r.ledgerId); setTimeout(render, 800); return 'Payment received. Thank you!'; }
+          if (r.helcim) { await helcimPay(r.helcim.checkoutToken, r.ledgerId); render.soon(800); return 'Payment received. Thank you!'; }
         });
       }
     };

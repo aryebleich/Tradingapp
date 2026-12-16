@@ -11,7 +11,7 @@ async function dataPage(view) {
   const [d, f, sv, st] = await Promise.all([H.api('/admin/site/data'), H.api('/admin/site/fees'), H.api('/admin/site/savings'), H.api('/admin/streams').catch(() => null)]);
   let order = [...d.order];
   const prov = id => d.providers.find(p => p.id === id);
-  const wireStream = () => { const sf = H.$('#streamForm', view); if (sf) H.act(H.$('button', sf), async () => { await H.api('/admin/streams', { method: 'PUT', body: { provider: sf.provider.value } }); setTimeout(H.render, 600); return 'Saved'; }); };
+  const wireStream = () => { const sf = H.$('#streamForm', view); if (sf) H.act(H.$('button', sf), async () => { await H.api('/admin/streams', { method: 'PUT', body: { provider: sf.provider.value } }); H.render.soon(600); return 'Saved'; }); };
   const draw = () => {
     const streamCard = st ? `<form class="card" id="streamForm"><h2>Live stream (WebSocket)</h2>
       <p class="mu" style="margin-top:0">Prices pushed the moment they trade, to every open page and to price alerts, instead of asking again and again. One connection for the whole server.</p>
@@ -82,13 +82,13 @@ async function commsPage(view, q) {
     box.hidden = false;
     box.innerHTML = `<textarea rows="4" placeholder="Your reply"></textarea><div class="row" style="gap:6px"><button type="button" class="small ghost" data-ai>AI draft</button><select data-via>${/@/.test(m.party) ? '<option value="email">Email</option>' : '<option value="sms">Text</option>'}</select><button type="button" class="small" data-send>Send</button></div><div class="err"></div>`;
     H.act(box.querySelector('[data-ai]'), async () => { const r = await H.api(`/admin/comms/${m.id}/draft`, { body: {} }); box.querySelector('textarea').value = r.reply; return r.needsHuman ? 'The AI thinks you should look at this one yourself.' : ''; }, box.querySelector('.err'));
-    H.act(box.querySelector('[data-send]'), async () => { await H.api(`/admin/comms/${m.id}/reply`, { body: { body: box.querySelector('textarea').value, via: box.querySelector('[data-via]').value } }); setTimeout(H.render, 600); return 'Sent'; }, box.querySelector('.err'));
+    H.act(box.querySelector('[data-send]'), async () => { await H.api(`/admin/comms/${m.id}/reply`, { body: { body: box.querySelector('textarea').value, via: box.querySelector('[data-via]').value } }); H.render.soon(600); return 'Sent'; }, box.querySelector('.err'));
   }));
   const nm = H.$('#newMsg', view); H.act(H.$('button', nm), async () => { await H.api('/admin/comms/send', { body: H.form(nm) }); nm.reset(); return 'Sent'; });
   const ta = H.$('#ta', view);
-  H.act(H.$('button', ta), async () => { const v = H.form(ta); await H.api('/admin/comms/apply', { method: 'PUT', body: { enabled: !!v.enabled, aiRead: !!v.aiRead, aiAnyProvider: !!v.aiAnyProvider } }); setTimeout(H.render, 500); return 'Saved'; });
+  H.act(H.$('button', ta), async () => { const v = H.form(ta); await H.api('/admin/comms/apply', { method: 'PUT', body: { enabled: !!v.enabled, aiRead: !!v.aiRead, aiAnyProvider: !!v.aiAnyProvider } }); H.render.soon(500); return 'Saved'; });
   const cs = H.$('#cs', view);
-  H.act(H.$('button', cs), async () => { await H.api('/admin/comms/settings', { method: 'PUT', body: H.form(cs) }); setTimeout(H.render, 500); return 'Saved'; });
+  H.act(H.$('button', cs), async () => { await H.api('/admin/comms/settings', { method: 'PUT', body: H.form(cs) }); H.render.soon(500); return 'Saved'; });
   H.act(H.$('#newTok', view), async () => { if (!confirm('Make a new incoming-email address? The old one stops working.')) return ''; await H.api('/admin/comms/settings', { method: 'PUT', body: { newToken: true } }); H.render(); return ''; });
 }
 
@@ -181,7 +181,7 @@ async function seoPage(view) {
   H.act(H.$('button', site), async () => {
     const v = H.form(site);
     await H.api('/admin/seo', { method: 'PUT', body: { search: !!v.search, aiSearch: !!v.aiSearch, llmsOn: !!v.llmsOn, llms: v.llms, google: v.google, bing: v.bing, yandex: v.yandex, twitter: v.twitter, orgName: v.orgName, sameAs: v.sameAs, faq: !!v.faq } });
-    setTimeout(H.render, 500); return 'Saved';
+    H.render.soon(500); return 'Saved';
   });
   // Live counters and the search-result preview.
   H.$$('.seopage', view).forEach(box => {
@@ -198,9 +198,9 @@ async function seoPage(view) {
   });
   H.act(H.$('#savePages', view), async () => {
     const pages = Object.fromEntries(H.$$('.seopage', view).map(box => [box.dataset.key, { title: H.$('[data-f=title]', box).value, description: H.$('[data-f=description]', box).value, noindex: H.$('[data-f=noindex]', box).checked }]));
-    await H.api('/admin/seo', { method: 'PUT', body: { pages } }); setTimeout(H.render, 500); return 'Saved. The pages now show these.';
+    await H.api('/admin/seo', { method: 'PUT', body: { pages } }); H.render.soon(500); return 'Saved. The pages now show these.';
   });
-  H.act(H.$('#ping', view), async () => { const r = await H.api('/admin/seo/indexnow', { body: {} }); setTimeout(H.render, 800); return `Announced ${r.sent} pages.`; });
+  H.act(H.$('#ping', view), async () => { const r = await H.api('/admin/seo/indexnow', { body: {} }); H.render.soon(800); return `Announced ${r.sent} pages.`; });
   await questionsCard(view);
 }
 // Open questions from the website audit: the owner records the answer and status for each one.
@@ -357,9 +357,9 @@ async function codingAgentsPage(view) {
   if (!d.configured) return;
   const f = H.$('#agTask', view);
   f.kind.onchange = () => { H.$('#agRunPick', view).hidden = f.kind.value !== 'debug'; };
-  H.act(H.$('button', f), async () => { const v = H.form(f); await H.api('/admin/agents/task', { body: { task: v.task, kind: v.kind, runId: v.kind === 'debug' ? v.runId : '' } }); f.task.value = ''; setTimeout(H.render, 3000); return 'Started. It shows under Recent agent runs in a few seconds.'; });
-  H.act(H.$('#runCi', view), async () => { await H.api('/admin/agents/tests', { body: { which: 'ci' } }); setTimeout(H.render, 3000); return 'Tests started'; });
-  H.act(H.$('#runE2e', view), async () => { await H.api('/admin/agents/tests', { body: { which: 'e2e' } }); setTimeout(H.render, 3000); return 'End-to-end check started'; });
+  H.act(H.$('button', f), async () => { const v = H.form(f); await H.api('/admin/agents/task', { body: { task: v.task, kind: v.kind, runId: v.kind === 'debug' ? v.runId : '' } }); f.task.value = ''; H.render.soon(3000); return 'Started. It shows under Recent agent runs in a few seconds.'; });
+  H.act(H.$('#runCi', view), async () => { await H.api('/admin/agents/tests', { body: { which: 'ci' } }); H.render.soon(3000); return 'Tests started'; });
+  H.act(H.$('#runE2e', view), async () => { await H.api('/admin/agents/tests', { body: { which: 'e2e' } }); H.render.soon(3000); return 'End-to-end check started'; });
   const out = H.$('#agOut', view);
   H.$$('[data-log]', view).forEach(b => H.act(b, async () => { const l = await H.api(`/admin/agents/runs/${b.dataset.log}/log`); out.innerHTML = l.map(j => `<h3>${H.esc(j.job)} ${j.steps.length ? `<span class="mu">· failed at ${H.esc(j.steps.join(', '))}</span>` : ''}</h3><pre class="logbox" data-no-tr>${H.esc(j.log)}</pre>`).join(''); out.scrollIntoView({ behavior: 'smooth' }); return ''; }));
   H.$$('[data-explain]', view).forEach(b => H.act(b, async () => {
@@ -367,8 +367,8 @@ async function codingAgentsPage(view) {
     out.innerHTML = `<div class="card explain"><h3>${H.esc(e.summary)}</h3><p><b>Likely cause:</b> ${H.esc(e.cause)}</p><p><b>Where to look:</b> ${H.esc(e.where)}</p><p><b>How to fix:</b> ${H.esc(e.fix)}</p>${e.flaky ? '<p class="banner">This looks like a network or runner problem: try Re-run first.</p>' : ''}</div>`;
     out.scrollIntoView({ behavior: 'smooth' }); return '';
   }));
-  H.$$('[data-fix]', view).forEach(b => H.act(b, async () => { if (!confirm('Start the agent to find and fix this failure? It opens a pull request for you to review.')) return ''; await H.api('/admin/agents/task', { body: { kind: 'debug', runId: b.dataset.fix, task: 'Find the root cause of this failed run and fix it, with a test that would have caught it.' } }); setTimeout(H.render, 3000); return 'Agent started'; }));
-  H.$$('[data-rerun]', view).forEach(b => H.act(b, async () => { await H.api(`/admin/agents/runs/${b.dataset.rerun}/rerun`, { body: {} }); setTimeout(H.render, 3000); return 'Re-running'; }));
+  H.$$('[data-fix]', view).forEach(b => H.act(b, async () => { if (!confirm('Start the agent to find and fix this failure? It opens a pull request for you to review.')) return ''; await H.api('/admin/agents/task', { body: { kind: 'debug', runId: b.dataset.fix, task: 'Find the root cause of this failed run and fix it, with a test that would have caught it.' } }); H.render.soon(3000); return 'Agent started'; }));
+  H.$$('[data-rerun]', view).forEach(b => H.act(b, async () => { await H.api(`/admin/agents/runs/${b.dataset.rerun}/rerun`, { body: {} }); H.render.soon(3000); return 'Re-running'; }));
 }
 
 // Admin → Hosting: the servers the site runs on, live health and speed, deploys, switching the
@@ -430,7 +430,7 @@ async function hostingPage(view) {
     const s = d.servers.find(x => x.id === b.dataset.switch);
     const c = await H.secureConfirm({ title: `Make ${s.name} the active server?`, html: `<p>Visitors are sent to ${H.esc(s.url)} and it takes over bots, scheduled trades and alerts. The other servers keep serving pages as backups.</p>`, okText: 'Switch' });
     if (!c) return;
-    try { const r = await H.api('/admin/hosting/switch', { body: { id: s.id, password: c.password, confirm: c.confirm } }); err.textContent = ''; out.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; setTimeout(H.render, 2500); }
+    try { const r = await H.api('/admin/hosting/switch', { body: { id: s.id, password: c.password, confirm: c.confirm } }); err.textContent = ''; out.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; H.render.soon(2500); }
     catch (x) { err.textContent = x.message; }
   }));
   H.$('#edgeForm', view).onsubmit = async e => {
@@ -439,7 +439,7 @@ async function hostingPage(view) {
     const c = await H.secureConfirm({ title: 'Put the edge in front of your servers?', html: `<p>Visitors to ${H.esc(domain || 'the workers.dev address')} will go through the Cloudflare edge to the active server. You can update it again at any time.</p>`, okText: 'Set up' });
     if (!c) return;
     ee.textContent = ''; eo.innerHTML = '<p class="mu">Setting up… (up to a minute)</p>';
-    try { const r = await H.api('/admin/hosting/edge', { body: { domain, password: c.password, confirm: c.confirm } }); eo.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; setTimeout(H.render, 4000); }
+    try { const r = await H.api('/admin/hosting/edge', { body: { domain, password: c.password, confirm: c.confirm } }); eo.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; H.render.soon(4000); }
     catch (x) { eo.innerHTML = ''; ee.textContent = x.message; }
   };
   H.$$('[data-vm]', view).forEach(b => H.act(b, async () => { const k = b.dataset.vm; if (!confirm(k === 'deploy' ? 'Build and start the newest version on this server now?' : 'Restart the app on this server? It is away for about 20 seconds.')) return ''; return (await H.adminUnlocked('/admin/server/' + k, { body: {} })).message; }, out));
@@ -497,7 +497,7 @@ async function databasePage(view) {
     ${k.warnings.length ? `<ul class="plain">${k.warnings.map(w => `<li><span class="pill ${w.level === 'error' ? 'neg' : 'warn'}">${w.level === 'error' ? 'Required' : 'Check'}</span> ${H.esc(w.text)}</li>`).join('')}</ul>` : '<p><span class="pill pos">All required keys are set</span></p>'}
     <details><summary>Every key</summary>${k.groups.map(g => `<h3>${H.esc(g.name)}</h3><p data-no-tr>${g.keys.map(x => `<span class="pill ${x.set ? 'pos' : x.required ? 'neg' : ''}">${H.esc(x.name)} ${x.set ? '✓' : '·'}</span>`).join(' ')}</p>`).join('')}</details></div>`;
   const out = H.$('#dbOut', view), err = H.$('#dbErr', view);
-  if (H.$('#bkNow', view)) H.act(H.$('#bkNow', view), async () => { const r = await H.adminUnlocked('/admin/server/backup', { body: {} }); setTimeout(H.render, 1200); return `Backed up: ${r.file} (${gb(r.bytes)})`; }, out);
+  if (H.$('#bkNow', view)) H.act(H.$('#bkNow', view), async () => { const r = await H.adminUnlocked('/admin/server/backup', { body: {} }); H.render.soon(1200); return `Backed up: ${r.file} (${gb(r.bytes)})`; }, out);
   H.$$('[data-dl]', view).forEach(btn => (btn.onclick = async () => {
     err.textContent = '';
     try {

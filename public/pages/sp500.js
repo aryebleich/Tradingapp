@@ -72,6 +72,6 @@ async function sp500(view) {
   });
   H.$('button', pf).click();
   const af = H.$('#auto', view);
-  H.act(H.$('button', af), async () => { const r = await H.api('/sp500/plan', { body: H.form(af) }); setTimeout(H.render, 1200); return `Started. First buy ${new Date(r.nextRun).toLocaleDateString()}.`; });
+  H.act(H.$('button', af), async () => { const r = await H.api('/sp500/plan', { body: H.form(af) }); H.render.soon(1200); return `Started. First buy ${new Date(r.nextRun).toLocaleDateString()}.`; });
   H.$$('[data-stop]', view).forEach(b => (b.onclick = async () => { await H.api('/schedule/' + b.dataset.stop, { method: 'DELETE' }); H.render(); }));
 }

@@ -24,7 +24,7 @@ async function page(view, q) {
   H.$$('[data-trade],[data-close]', view).forEach(b => H.act(b, async () => {
     const root = b.dataset.trade || b.dataset.close, n = +b.dataset.n;
     if (!confirm(`${b.dataset.close ? 'Close' : n > 0 ? 'Buy' : 'Sell'} ${Math.abs(n)} ${root} on paper?`)) return '';
-    const r = await H.api('/instruments/futures/trade', { body: { root, contracts: n } }); setTimeout(H.render, 500);
+    const r = await H.api('/instruments/futures/trade', { body: { root, contracts: n } }); H.render.soon(500);
     return `${root} at ${r.price}${r.realized ? `, realized ${H.money(r.realized)}` : ''}`;
   }));
 }

@@ -84,7 +84,7 @@ export function registerSettings(own, kit) {
     <div class="card tablewrap"><h2>Active sessions</h2><table><tr><th>IP address</th><th>Device</th><th>Signed in</th><th></th></tr>${sessions.map(s => `<tr><td data-no-fig>${esc(s.ip)}</td><td data-no-tr>${esc(s.ua.slice(0, 60))}</td><td>${date(s.createdAt)}</td><td>${s.current ? '<span class="pill">this device</span>' : `<button class="small ghost" data-s="${s.id}">Sign out</button>`}</td></tr>`).join('')}</table><div class="row" style="margin-top:10px;gap:8px;align-items:center"><button class="small ghost" id="signoutAll">Sign out on all devices</button><span class="mu small-print">Scheduled orders, alerts and automations keep running on Brightolio's servers after you sign out.</span></div></div>
     <div class="card tablewrap"><h2>Security log</h2><table><tr><th>When</th><th>Event</th><th>IP address</th></tr>${log.map(l => `<tr><td>${date(l.at)}</td><td>${esc(EVENT_LABELS[l.event] || l.event.replace(/_/g, ' '))}</td><td data-no-fig>${esc(l.ip || '')}</td></tr>`).join('')}</table></div>`;
     $('#langSel', view).onchange = async e => { if (e.target.value !== currentLang()) { await setLang(e.target.value); render(); } };
-    act($('button', $('#qcf', view)), async () => { await api('/integrations/quantconnect', { body: form($('#qcf', view)) }); setTimeout(render, 800); return 'Connected'; });
+    act($('button', $('#qcf', view)), async () => { await api('/integrations/quantconnect', { body: form($('#qcf', view)) }); render.soon(800); return 'Connected'; });
     $$('[data-dis]', view).forEach(b => (b.onclick = async () => { await api('/integrations/' + b.dataset.dis, { method: 'DELETE' }); render(); }));
     if ($('#mfaset', view)) act($('#mfaset', view), async () => {
       const r = await api('/auth/totp/setup', { body: {} });
@@ -98,7 +98,7 @@ export function registerSettings(own, kit) {
     act($('#phv', view), async () => { await api('/phone/verify', { body: { code: ph.code.value } }); await refreshMe(); return 'Phone verified'; }, $$('.err', ph)[0]);
     act($('#pinb', view), async () => { await api('/pin', { body: { password: ph.pinpw.value, pin: ph.pin.value } }); await refreshMe(); return 'PIN saved'; }, $$('.err', ph)[1]);
     taxSettings($('#taxs', view));
-    act($('button', $('#pw', view)), async () => { await api('/auth/password', { body: form($('#pw', view)) }); if (!pw) { await refreshMe(); setTimeout(render, 1200); } return pw ? 'Password changed' : 'Password saved'; });
+    act($('button', $('#pw', view)), async () => { await api('/auth/password', { body: form($('#pw', view)) }); if (!pw) { await refreshMe(); render.soon(1200); } return pw ? 'Password changed' : 'Password saved'; });
     $$('[data-s]', view).forEach(b => (b.onclick = async () => { await api('/auth/sessions/' + b.dataset.s, { method: 'DELETE' }); render(); }));
     const soa = $('#signoutAll', view); if (soa) soa.onclick = async () => { if (!confirm('Sign out on every device, this one included? Your scheduled orders keep running.')) return; await api('/auth/sessions/signout-all', { body: {} }).catch(() => {}); location.hash = '#/login'; location.reload(); };
     act($('#delacct', view), async () => {

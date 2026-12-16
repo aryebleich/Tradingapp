@@ -55,7 +55,7 @@ async function library(view) {
   <p class="mu" style="font-size:12px">Backtests are hypothetical and leveraged ETFs can lose most of their value quickly. Results shown are not a promise of future returns.</p>`;
   H.$$('[data-use]', view).forEach(b => H.act(b, async () => { const name = H.$(`[data-name="${b.dataset.use}"]`, view)?.value; const s = await H.api('/library', { body: { blueprintId: b.dataset.use, name } }); location.hash = '#/strategy?id=' + s.id; return ''; }));
   H.$$('[data-copy]', view).forEach(b => H.act(b, async () => { const s = await H.api(`/library/community/${b.dataset.copy}/copy`, { body: {} }); location.hash = '#/strategy?id=' + s.id; return ''; }));
-  if (H.$('#applySplit', view)) H.act(H.$('#applySplit', view), async () => { await H.api('/library/split/apply', { body: { items: mine.split } }); setTimeout(H.render, 800); return 'Allocations updated'; });
+  if (H.$('#applySplit', view)) H.act(H.$('#applySplit', view), async () => { await H.api('/library/split/apply', { body: { items: mine.split } }); H.render.soon(800); return 'Allocations updated'; });
 }
 const rcPill = r => { const [t, c] = RC[r.status] || [r.status, '']; return `<span class="pill ${c}">${t}</span>${r.days ? ` <span class="mu" style="font-size:12px">${r.days}d · ${pc(r.cumReturn)}</span>` : ''}`; };
 
@@ -147,7 +147,7 @@ async function detail(view, q) {
     H.act(H.$('#exec', o), async () => {
       if (!confirm(`Place ${act.length} order(s) in your ${accName(s.account)}?${s.account !== 'paper' ? ' These are real orders.' : ''}`)) return '';
       const r = await H.api(`/library/${id}/execute`, { body: { overrides } });
-      setTimeout(H.render, 1500);
+      H.render.soon(1500);
       return r.summary;
     });
   }
@@ -208,7 +208,7 @@ async function detail(view, q) {
       H.$$('[data-list]', card).forEach(t => { spec.lists[t.dataset.list] = t.value.split(/[\s,]+/).map(x => x.trim().toUpperCase()).filter(Boolean); });
       const b = H.$('[data-btc]', card); if (b) spec.params.btc = b.value.trim().toUpperCase();
     };
-    H.act(H.$('#saveTk', card), async () => { read(); await H.api('/library/' + id, { method: 'PUT', body: { spec } }); setTimeout(H.render, 400); return 'Tickers saved'; });
+    H.act(H.$('#saveTk', card), async () => { read(); await H.api('/library/' + id, { method: 'PUT', body: { spec } }); H.render.soon(400); return 'Tickers saved'; });
     H.$('#exTk', card).onclick = () => {
       H.$$('[data-slot]', card).forEach(i => { if (!i.value) i.value = spec.slots[i.dataset.slot].example || ''; });
       H.$$('[data-list]', card).forEach(t => { if (!t.value) t.value = (spec.examples?.[t.dataset.list] || []).join(', '); });
@@ -312,7 +312,7 @@ async function detail(view, q) {
   }
   rulesHtml(); wireTickers();
   H.act(H.$('#preview', view), async () => { await refresh(true); H.$('#walk', view).scrollIntoView({ behavior: 'smooth' }); return 'Preview updated above'; });
-  H.act(H.$('#saveRules', view), async () => { await H.api('/library/' + id, { method: 'PUT', body: { spec } }); setTimeout(H.render, 500); return 'Rules saved'; });
+  H.act(H.$('#saveRules', view), async () => { await H.api('/library/' + id, { method: 'PUT', body: { spec } }); H.render.soon(500); return 'Rules saved'; });
   H.act(H.$('#btDraft', view), async () => { await runBacktest(true); H.$('#bt', view).scrollIntoView({ behavior: 'smooth' }); return 'Backtest below'; });
   if (H.$('#resetRules', view)) H.act(H.$('#resetRules', view), async () => { if (!confirm('Replace your rules with the original library rules?')) return ''; await H.api(`/library/${id}/reset`, { body: {} }); H.render(); return ''; });
   H.act(H.$('#applyJson', view), async () => { spec = JSON.parse(H.$('#json', view).value); rulesHtml(); await refresh(true); return 'Applied (not saved yet)'; });
@@ -370,7 +370,7 @@ async function detail(view, q) {
     const ask = approve => async () => {
       if (approve && !confirm(`Place ${s.state.pending.orders.length} order(s) in your ${accName(s.account)} now?`)) return '';
       const r = await H.api('/library/' + id + '/approve', { body: { approve } });
-      setTimeout(H.render, 1200);
+      H.render.soon(1200);
       return approve ? r.summary : 'Skipped for today';
     };
     H.act(H.$('#approveGo', view), ask(true)); H.act(H.$('#approveSkip', view), ask(false));

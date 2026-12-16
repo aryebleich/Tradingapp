@@ -165,7 +165,7 @@ export function registerLabs(own, kit) {
     <div class="card"><h2>Your projects</h2><div class="tablewrap"><table><tr><th>Name</th><th>Language</th><th>Modified</th><th></th></tr>
       ${projects.map(p => `<tr data-id="${p.id}"><td>${esc(p.name)}</td><td>${esc(p.language)}</td><td>${esc(p.modified)}</td><td><button class="small" data-do="run">Backtest</button> <button class="small ghost" data-do="list">Results</button></td></tr>`).join('')}
     </table></div><div class="err" id="qcErr"></div></div><div id="qcOut"></div>`;
-    act($('button', $('#newp', view)), async () => { const r = await api('/qc/projects', { body: form($('#newp', view)) }); setTimeout(render, 800); return 'Created project ' + r.id; });
+    act($('button', $('#newp', view)), async () => { const r = await api('/qc/projects', { body: form($('#newp', view)) }); render.soon(800); return 'Created project ' + r.id; });
     const out = $('#qcOut', view);
     const show = async (pid, bid) => {
       const b = await api(`/qc/projects/${pid}/backtests/${bid}`);

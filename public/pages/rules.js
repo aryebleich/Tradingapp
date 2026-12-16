@@ -59,7 +59,7 @@ async function page(view, q) {
   H.$$('[data-approve]', view).forEach(b => H.act(b, async () => {
     if (!confirm('Place all these trades now?')) return '';
     const r = await H.api(`/rules/${b.dataset.approve}/approve`, { body: {} });
-    setTimeout(H.render, 1500);
+    H.render.soon(1500);
     return `${r.results.filter(x => x.ok).length} of ${r.results.length} trades placed${r.results.some(x => !x.ok) ? ': ' + r.results.filter(x => !x.ok).map(x => `${x.symbol} ${x.error}`).join('; ') : ''}`;
   }));
   H.$$('[data-skip]', view).forEach(b => H.act(b, async () => { await H.api(`/rules/${b.dataset.skip}/skip`, { body: {} }); H.render(); return ''; }));

@@ -66,7 +66,7 @@ async function agenthub(view) {
     const v = H.form(f), accounts = {};
     for (const [k, m] of Object.entries(v)) if (k.startsWith('mode:')) accounts[k.slice(5)] = m;
     await H.api('/agent/boundaries', { method: 'PUT', body: { accounts, maxOrderUsd: +v.maxOrderUsd, maxDailyUsd: +v.maxDailyUsd, maxOrdersPerDay: +v.maxOrdersPerDay, symbols: v.symbols, blocked: v.blocked, allowShort: !!v.allowShort, extendedHours: !!v.extendedHours } });
-    setTimeout(H.render, 600); return 'Saved';
+    H.render.soon(600); return 'Saved';
   });
   H.act(H.$('#newTok', view), async () => {
     const scopes = H.$$('#tokScopes input:checked', view).map(i => i.value);
@@ -74,9 +74,9 @@ async function agenthub(view) {
     H.$('#tokOut', view).innerHTML = `<p class="banner">Copy it now; it is shown only once: <code data-no-tr>${H.esc(r.token)}</code></p>`; return '';
   });
   H.$$('[data-revoke]', view).forEach(b => H.act(b, async () => { await H.api('/tokens/' + b.dataset.revoke, { method: 'DELETE' }); H.render(); }));
-  H.act(H.$('#agStopBtn', view), async () => { await H.api('/agent/stop', { body: { paused: !b.paused } }); setTimeout(H.render, 400); return b.paused ? 'Resumed' : 'Stopped'; });
-  H.$$('form[data-allow]', view).forEach(f => H.act(H.$('button', f), async () => { await H.api(`/tokens/${f.dataset.allow}/allowance`, { method: 'PUT', body: allowOf(f) }); setTimeout(H.render, 600); return 'Saved'; }));
-  H.$$('[data-ok]', view).forEach(b => H.act(b, async () => { const r = await H.api(`/agent/orders/${b.dataset.ok}/approve`, { body: {} }); setTimeout(H.render, 800); return r.status === 'placed' ? 'Placed' : r.reason || r.status; }));
+  H.act(H.$('#agStopBtn', view), async () => { await H.api('/agent/stop', { body: { paused: !b.paused } }); H.render.soon(400); return b.paused ? 'Resumed' : 'Stopped'; });
+  H.$$('form[data-allow]', view).forEach(f => H.act(H.$('button', f), async () => { await H.api(`/tokens/${f.dataset.allow}/allowance`, { method: 'PUT', body: allowOf(f) }); H.render.soon(600); return 'Saved'; }));
+  H.$$('[data-ok]', view).forEach(b => H.act(b, async () => { const r = await H.api(`/agent/orders/${b.dataset.ok}/approve`, { body: {} }); H.render.soon(800); return r.status === 'placed' ? 'Placed' : r.reason || r.status; }));
   H.$$('[data-no]', view).forEach(b => H.act(b, async () => { await H.api(`/agent/orders/${b.dataset.no}/reject`, { body: {} }); H.render(); }));
 }
 

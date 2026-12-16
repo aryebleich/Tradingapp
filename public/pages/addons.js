@@ -23,7 +23,7 @@ async function settingsCard(view) {
     const v = H.form(box);
     await H.api('/addons', { method: 'PUT', body: { addons: Object.fromEntries(Object.keys(d.labels).map(k => [k, v[k]])), phoneLang: v.phoneLang } });
     // The menu and pages follow at once, without opening the site again.
-    await H.refreshMe(); setTimeout(() => H.render(), 600); return 'Saved';
+    await H.refreshMe(); H.render.soon(600); return 'Saved';
   });
 }
 
@@ -91,7 +91,7 @@ async function taxpilot(view, q) {
   if (H.$('#prep', view)) H.act(H.$('#prep', view), async () => { await H.api('/taxpilot/prepare', { body: {} }); H.render(); return ''; });
   if (H.$('#approve', view)) H.act(H.$('#approve', view), async () => {
     if (!confirm('Sell these holdings now to book the losses?')) return '';
-    const r = await H.api('/taxpilot/approve', { body: {} }); setTimeout(H.render, 1500);
+    const r = await H.api('/taxpilot/approve', { body: {} }); H.render.soon(1500);
     return `${r.results.filter(x => x.ok).length} of ${r.results.length} orders placed${r.results.some(x => !x.ok) ? ': ' + r.results.filter(x => !x.ok).map(x => `${x.symbol} ${x.error}`).join('; ') : ''}`;
   });
   if (H.$('#skip', view)) H.act(H.$('#skip', view), async () => { await H.api('/taxpilot/skip', { body: {} }); H.render(); return ''; });

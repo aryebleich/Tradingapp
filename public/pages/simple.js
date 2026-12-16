@@ -55,7 +55,7 @@ export async function positions(view, q, H) {
       const qty = +b.dataset.qty, sym = b.dataset.close, short = qty < 0;
       if (!confirm(`${a.live ? 'LIVE ORDER WITH REAL MONEY\n' : ''}${short ? 'Buy back' : 'Sell'} ${Math.abs(qty)} ${sym} at the market price?`)) return;
       b.disabled = true;
-      try { await H.api('/orders', { body: { account, symbol: sym, side: short ? 'buy' : 'sell', qty: Math.abs(qty) } }); setTimeout(H.render, 800); }
+      try { await H.api('/orders', { body: { account, symbol: sym, side: short ? 'buy' : 'sell', qty: Math.abs(qty) } }); H.render.soon(800); }
       catch (e) { b.disabled = false; H.$('#posErr', view).textContent = e.message; }
     }));
   };

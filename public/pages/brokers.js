@@ -30,7 +30,7 @@ async function brokers(view, q) {
   <p class="mu" style="font-size:12px">Keys and tokens are encrypted before they are stored, and you can disconnect at any time (also revoke access at the broker). Orders on these brokerages are whole shares only. Live accounts trade real money.</p>`;
   for (const card of H.$$('[data-b]', view)) {
     const id = card.dataset.b, f = H.$('form', card);
-    if (f) H.act(H.$('button', f), async () => { const r = await H.api(`/brokerages/${id}/connect`, { body: H.form(f) }); setTimeout(H.render, 900); return `Connected (${r.live ? 'live' : 'test'} account)`; });
+    if (f) H.act(H.$('button', f), async () => { const r = await H.api(`/brokerages/${id}/connect`, { body: H.form(f) }); H.render.soon(900); return `Connected (${r.live ? 'live' : 'test'} account)`; });
     if (H.$('[data-oauth]', card)) H.act(H.$('[data-oauth]', card), async () => { location.href = (await H.api(`/brokerages/${id}/start`, { body: { sim: !!H.$('[data-sim]', card)?.checked } })).url; return 'Opening sign-in…'; });
     if (H.$('[data-dis]', card)) {
       H.act(H.$('[data-dis]', card), async () => { if (!confirm('Disconnect this brokerage? Strategies and alerts using it will stop sending orders there.')) return ''; await H.api(`/brokerages/${id}`, { method: 'DELETE' }); H.render(); return ''; });

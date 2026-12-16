@@ -67,7 +67,7 @@ async function killSwitch(el) {
   if (!confirm('Use the kill switch? Every order is cancelled, the position is sold at market and the strategy is turned off (live goes back to paper).')) return;
   const m = H.$('#levKillMsg', el) || H.$('#levScanMsg', el) || H.$('#levLiveMsg', el);
   const say = (cls, t) => { if (m) { m.className = cls + ' small-print'; m.textContent = t; } else alert(t); };
-  try { const r = await H.api('/levorb/kill', { body: {} }); say('ok', r.flat ? 'Done: flat and off.' : 'Sell sent; check Positions.'); setTimeout(() => H.render(), 900); }
+  try { const r = await H.api('/levorb/kill', { body: {} }); say('ok', r.flat ? 'Done: flat and off.' : 'Sell sent; check Positions.'); H.render.soon(900); }
   catch (e) { say('err', e.message); }
 }
 
@@ -264,7 +264,7 @@ function settings(el, d) {
     const v = read();
     if (v.allocMode === 'daily' && c.allocMode !== 'daily' && !confirm(`Switch to daily allocation? Every trading day up to ${v.allocPct}% of the account goes into one 3x leveraged ETF, even without a breakout. This is very high risk.`)) return;
     if (v.enabled && !c.enabled && !confirm('Turn it on? From 9:15 New York time on each trading day it decides and places orders on your paper account (or live, if you turned that on).')) return;
-    try { await H.api('/levorb/config', { method: 'PUT', body: { config: v } }); msg.className = 'ok small-print'; msg.textContent = 'Saved.'; setTimeout(() => H.render(), 600); }
+    try { await H.api('/levorb/config', { method: 'PUT', body: { config: v } }); msg.className = 'ok small-print'; msg.textContent = 'Saved.'; H.render.soon(600); }
     catch (x) { msg.className = 'err small-print'; msg.textContent = x.message; }
   };
 }

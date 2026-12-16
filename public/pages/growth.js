@@ -75,7 +75,7 @@ PAGES.newspicks = async view => {
     f.live.onchange = () => { H.$('.pw', f).hidden = !f.live.checked || s.live; };
     H.act(H.$('button', f), async () => { const v = H.form(f); const r = await H.api('/newspicks/settings', { method: 'PUT', body: v }); H.render(); return r.settings.account !== v.account ? 'Saved on the practice account (real money is off)' : 'Saved'; }, H.$('.err', f));
   }
-  if (H.$('#npApprove', out)) H.act(H.$('#npApprove', out), async () => { const r = await H.api('/newspicks/approve', { body: {} }); setTimeout(H.render, 800); return `${r.results.filter(x => x.ok).length} of ${r.results.length} placed`; }, H.$('#npErr', out));
+  if (H.$('#npApprove', out)) H.act(H.$('#npApprove', out), async () => { const r = await H.api('/newspicks/approve', { body: {} }); H.render.soon(800); return `${r.results.filter(x => x.ok).length} of ${r.results.length} placed`; }, H.$('#npErr', out));
 };
 
 // ---------- AI intraday trading ----------

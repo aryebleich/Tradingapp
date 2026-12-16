@@ -899,6 +899,11 @@ async function render(opts) {
   finally { if (PREFETCH) parent.postMessage({ qpRendered: route }, location.origin); }
 }
 window.addEventListener('hashchange', () => render());
+// A redraw a page asks for a moment after a save (render.soon(800)): it happens only if that page is
+// still the one showing. Before, the timer redrew whatever page the user had moved to, and threw away
+// what they were typing there (the end-to-end check lost a question sent on #/ai half a second after
+// saving a strategy's rules).
+render.soon = ms => { const at = location.hash; setTimeout(() => { if (location.hash === at) render(); }, ms); };
 if (!PREFETCH) startFreezeGuard({ signedIn: () => !!ME });
 // In-page jumps in "Related" rows (data-go="#bt"): scroll to that part of the page without changing the address.
 // A jump to a form (the trade ticket from Get started) also puts the cursor in its first field.
@@ -1898,7 +1903,7 @@ function wireQuickTicket(t, view, a) {
     // Limit orders go to every brokerage; stop orders only where they are supported here.
     else if (!['market', 'limit'].includes(st.type) && state.account !== 'paper') throw new Error('Stop orders on this account: use the brokerage\'s own app for now. Market and limit orders work here.');
     else r = await api('/orders', { body: { ...f, account: state.account } });
-    setTimeout(render, 900);
+    render.soon(900);
     return `${r.side || f.side} ${r.symbol || f.symbol}: ${r.status}${r.price ? ' @ ' + money(r.price) : r.fillPrice ? ' @ ' + money(r.fillPrice) : ''}`;
   });
   act($('#quote', t), async () => { await refresh(); return st.last ? `${form(t).symbol.toUpperCase()} ${money(st.last)}` : ''; });

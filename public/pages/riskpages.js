@@ -80,7 +80,7 @@ async function riskview(view, q) {
       <p class="mu small-print">${H.esc(c.note)} The message is off until you turn it on.</p>`;
     rcSlot.replaceWith(el);
     const f = H.$('#rcf', el);
-    H.act(H.$('button', f), async () => { await H.api('/portfolio-risk/checks/settings', { method: 'PUT', body: { limitPct: +f.limitPct.value, alert: f.alert.checked } }); setTimeout(H.render, 300); return 'Saved'; }, H.$('.ok', f));
+    H.act(H.$('button', f), async () => { await H.api('/portfolio-risk/checks/settings', { method: 'PUT', body: { limitPct: +f.limitPct.value, alert: f.alert.checked } }); H.render.soon(300); return 'Saved'; }, H.$('.ok', f));
   }).catch(() => {});
   // Portfolio fundamentals (VAL-02).
   H.api('/portfolio/fundamentals?account=' + encodeURIComponent(account)).then(f => {

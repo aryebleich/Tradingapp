@@ -121,7 +121,7 @@ async function moneyExtras(view) {
     const v = H.form(mf);
     const milestones = ms.map((_, i) => ({ at: +v['mAt' + i], bonus: +v['mBonus' + i] })).filter(x => x.at > 0 && x.bonus > 0);
     await H.api('/admin/site/money', { method: 'PUT', body: { depositFeePercent: +v.depositFeePercent, depositFeeFixed: +v.depositFeeFixed, depositFeeCap: +v.depositFeeCap, referralCredit: +v.referralCredit, friendTrialBonusDays: +v.friendTrialBonusDays, milestones, commissionType: v.commissionType, commissionValue: +v.commissionValue } });
-    setTimeout(H.render, 900);
+    H.render.soon(900);
     return 'Saved.';
   });
   creditsCard(view);
@@ -177,7 +177,7 @@ async function upgrades(view, q) {
     const ok = await H.secureConfirm({ title, html, word: 'UPGRADE', okText: 'Upgrade' });
     if (!ok) return '';
     const r = await H.api('/admin/site/upgrades', { body: { ...payload, ...ok } });
-    setTimeout(H.render, 900);
+    H.render.soon(900);
     return `Done. The site is now ${r.version}.`;
   };
   if (tab === 'mode') {
@@ -264,11 +264,11 @@ async function keys(view) {
   H.$('#kq', view).oninput = find; H.$('#kmiss', view).onchange = find;
   const byName = n => d.groups.flatMap(g => g.keys).find(k => k.name === n);
   const go = (sel, fn) => H.$$(sel, view).forEach(b => H.act(b, () => fn(byName(b.closest('tr').dataset.k), b)));
-  go('[data-set]', async k => { const v = await keyDialog(k); if (!v) return ''; await H.adminUnlocked('/admin/keys/' + k.name, { method: 'PUT', body: { value: v, rotate: k.source === 'admin' } }); setTimeout(H.render, 600); return `Saved ${k.name}.`; });
-  go('[data-test]', async k => { const r = await H.adminUnlocked(`/admin/keys/${k.name}/test`, { body: {} }); setTimeout(H.render, 1200); if (r.ok === false) throw new Error(r.message); return r.message; });
+  go('[data-set]', async k => { const v = await keyDialog(k); if (!v) return ''; await H.adminUnlocked('/admin/keys/' + k.name, { method: 'PUT', body: { value: v, rotate: k.source === 'admin' } }); H.render.soon(600); return `Saved ${k.name}.`; });
+  go('[data-test]', async k => { const r = await H.adminUnlocked(`/admin/keys/${k.name}/test`, { body: {} }); H.render.soon(1200); if (r.ok === false) throw new Error(r.message); return r.message; });
   go('[data-copy]', async k => (await H.adminUnlocked(`/admin/keys/${k.name}/copy-env`, { body: {} })).message);
   go('[data-del]', async k => { if (!confirm(`Remove ${k.name} from Admin?${k.alsoInEnv ? ' The server .env value applies again.' : ' The feature that uses it stops working.'}`)) return ''; await H.adminUnlocked('/admin/keys/' + k.name, { method: 'DELETE' }); H.render(); return ''; });
-  H.act(H.$('#addKey button', view), async () => { const f = H.form(H.$('#addKey', view)), n = f.key.trim().toUpperCase(); if (!n || !f.value) throw new Error('Enter a name and a value'); await H.adminUnlocked('/admin/keys/' + n, { method: 'PUT', body: { value: f.value } }); setTimeout(H.render, 600); return `Saved ${n}.`; });
+  H.act(H.$('#addKey button', view), async () => { const f = H.form(H.$('#addKey', view)), n = f.key.trim().toUpperCase(); if (!n || !f.value) throw new Error('Enter a name and a value'); await H.adminUnlocked('/admin/keys/' + n, { method: 'PUT', body: { value: f.value } }); H.render.soon(600); return `Saved ${n}.`; });
 }
 
 // Phone line (IVR): settings, what callers hear, the Twilio links and the call log.
@@ -310,7 +310,7 @@ Trade
   const f = H.$('#ivrf', view);
   H.act(H.$('button', f), async () => {
     await H.api('/admin/site/phone', { method: 'PUT', body: { enabled: f.enabled.checked, allowSignup: f.allowSignup.checked, freePaper: f.freePaper.checked, greeting: f.greeting.value, tickers: f.tickers.value, maxQty: f.maxQty.value, voice: f.voice.value } });
-    setTimeout(H.render, 600); return 'Saved';
+    H.render.soon(600); return 'Saved';
   });
   yiddishVoice(H.$('#yiv', view), H, s).catch(e => { H.$('#yiv', view).innerHTML = `<p class="err">${H.esc(e.message)}</p>`; });
 }
@@ -479,10 +479,10 @@ async function privateReadme(view, q) {
     if (!r.ok) { err.textContent = (await r.json().catch(() => ({}))).error || 'Could not make the PDF'; return; }
     const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob()); a.download = 'Brightolio private README.pdf'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   };
-  if (H.$('#rmImport', view)) H.act(H.$('#rmImport', view), async () => { await H.api('/admin/site/readme/import', { body: {} }); setTimeout(H.render, 600); return 'Loaded'; });
+  if (H.$('#rmImport', view)) H.act(H.$('#rmImport', view), async () => { await H.api('/admin/site/readme/import', { body: {} }); H.render.soon(600); return 'Loaded'; });
   if (H.$('#rmDriveSave', view)) H.act(H.$('#rmDriveSave', view), async () => {
     const r = await H.api('/admin/site/readme/drive', { body: {} });
-    setTimeout(H.render, 1500); return `Saved to Drive (${r.pages} pages).`;
+    H.render.soon(1500); return `Saved to Drive (${r.pages} pages).`;
   });
   if (H.$('#rmDriveOff', view)) H.$('#rmDriveOff', view).onclick = async () => { if (confirm('Disconnect Google Drive?')) { await H.api('/admin/site/drive/disconnect', { body: {} }); H.render(); } };
 }

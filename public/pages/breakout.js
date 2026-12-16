@@ -218,7 +218,7 @@ async function paper(el, d) {
   const b = H.$('#mbPaperRun', el);
   if (b) b.onclick = async () => {
     b.disabled = true; const m = H.$('#mbPaperMsg', el); m.textContent = 'Running…';
-    try { const r = await H.api('/breakout/paper/run', { body: {}, timeoutMs: 180e3 }); m.className = 'ok'; m.textContent = `${r.entries.length} bought, ${r.exits.length} closed, ${r.vetoes.length} vetoed by the risk module.`; setTimeout(() => H.render(), 1500); }
+    try { const r = await H.api('/breakout/paper/run', { body: {}, timeoutMs: 180e3 }); m.className = 'ok'; m.textContent = `${r.entries.length} bought, ${r.exits.length} closed, ${r.vetoes.length} vetoed by the risk module.`; H.render.soon(1500); }
     catch (e) { m.className = 'err'; m.textContent = e.message; }
     b.disabled = false;
   };
@@ -284,7 +284,7 @@ function settings(el, d) {
     e.preventDefault();
     const v = {}; for (const fl of B.FIELDS) { const i = f.elements[fl.k]; if (!i) continue; v[fl.k] = fl.type === 'bool' ? i.checked : i.value; }
     if (v.paperOn && !s.paperOn && !confirm('Turn on the daily paper run? It places orders on your paper account only, and the success criteria stay locked until you turn it off.')) return;
-    try { await H.api('/breakout/settings', { method: 'PUT', body: { settings: v } }); msg.className = 'ok small-print'; msg.textContent = 'Saved.'; setTimeout(() => H.render(), 600); }
+    try { await H.api('/breakout/settings', { method: 'PUT', body: { settings: v } }); msg.className = 'ok small-print'; msg.textContent = 'Saved.'; H.render.soon(600); }
     catch (x) { msg.className = 'err small-print'; msg.textContent = x.message; }
   };
 }

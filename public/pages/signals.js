@@ -96,7 +96,7 @@ async function signals(view, q) {
       const msg = prompt('Test message (this places a real order in the chosen accounts; paper is play money):', '{"ticker":"AAPL","action":"buy","quantity":1}');
       if (msg == null) return '';
       const r = await H.api(`/signals/hooks/${id}/test`, { body: { message: msg } });
-      setTimeout(H.render, 1500);
+      H.render.soon(1500);
       return r.status === 'ok' ? 'Done: order placed' : r.error || (r.results || []).map(x => x.error).filter(Boolean).join('; ') || r.status;
     });
     H.act(H.$('[data-rotate]', card), async () => {

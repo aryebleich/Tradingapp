@@ -74,7 +74,7 @@ async function pairs(view, q) {
     drawZ(H.$('#zc', view), r.zHistory, r.params.entryZ, r.params.exitZ);
     H.drawChart(H.$('#pc', view), r.backtest.neutral.curve, { base: 10000, compare: r.backtest.longOnly.curve });
     const bf = H.$('#botf', view);
-    H.act(H.$('button', bf), async () => { await H.api('/pairs/bots', { body: { ...body(), ...H.form(bf) } }); setTimeout(H.render, 800); return 'Pair bot started'; });
+    H.act(H.$('button', bf), async () => { await H.api('/pairs/bots', { body: { ...body(), ...H.form(bf) } }); H.render.soon(800); return 'Pair bot started'; });
     return '';
   });
   H.act(H.$('#scan', view), async () => {
@@ -88,7 +88,7 @@ async function pairs(view, q) {
   H.$$('[data-bot]', view).forEach(tr => {
     const id = tr.dataset.bot;
     H.$('[data-act]', tr).onchange = async e => { await H.api(`/pairs/bots/${id}/active`, { body: { active: e.target.checked } }); };
-    H.act(H.$('[data-run]', tr), async () => { const r = await H.api(`/pairs/bots/${id}/run`, { body: {} }); setTimeout(H.render, 1500); return r.summary; });
+    H.act(H.$('[data-run]', tr), async () => { const r = await H.api(`/pairs/bots/${id}/run`, { body: {} }); H.render.soon(1500); return r.summary; });
     H.act(H.$('[data-del]', tr), async () => { if (!confirm('Delete this pair bot? Open positions stay in your account.')) return ''; await H.api(`/pairs/bots/${id}`, { method: 'DELETE' }); H.render(); return ''; });
   });
   if (q.get('a')) H.$('button', f).click();

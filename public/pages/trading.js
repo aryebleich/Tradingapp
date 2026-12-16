@@ -155,7 +155,7 @@ async function account(view, q) {
   H.$$('#connPick button', view).forEach(b => (b.onclick = async () => { await A('/connection', { body: { type: b.dataset.t } }); H.updateBadge(true); H.render(); }));
   if (H.$('#oauthGo', view)) H.act(H.$('#oauthGo', view), async () => { location.href = (await A('/oauth/start')).url; });
   if (H.$('#oauthOff', view)) H.act(H.$('#oauthOff', view), async () => { await A('/oauth', { method: 'DELETE' }); H.updateBadge(true); H.render(); });
-  H.act(H.$('#keysForm button', view), async () => { const r = await A('/keys', { body: H.form(H.$('#keysForm', view)) }); H.updateBadge(true); setTimeout(H.render, 900); return 'Connected. Equity ' + usd(r.equity); });
+  H.act(H.$('#keysForm button', view), async () => { const r = await A('/keys', { body: H.form(H.$('#keysForm', view)) }); H.updateBadge(true); H.render.soon(900); return 'Connected. Equity ' + usd(r.equity); });
 
   const box = H.$('#brokerBox', view);
   if (!s.broker.enabled) box.innerHTML = '';
@@ -804,7 +804,7 @@ async function positions(view) {
       if (!f) return;
       const q2 = [f.mode === 'qty' ? 'qty=' + f.amount : f.mode === 'percentage' ? 'percentage=' + f.amount : '', qs].filter(Boolean).join('&');
       try { await A('/positions/' + encodeURIComponent(b.dataset.close) + (q2 ? '?' + q2 : ''), { method: 'DELETE' }); } catch (e) { return alert(e.message); }
-      setTimeout(H.render, 1200);
+      H.render.soon(1200);
     }));
     H.$$('[data-later]', view).forEach(b => (b.onclick = async () => {
       const msg = await closeLater(H.api, { account: H.state?.account || 'alpaca', symbol: b.dataset.later, qty: +b.dataset.qty, live: !!H.$('.pill.warn', document.getElementById('top')) });
@@ -825,7 +825,7 @@ async function positions(view) {
   M0.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account: acct, acctName, live: !!alp.find(a => a.id === acct)?.live });
   if (H.$('#closeAll', view)) H.$('#closeAll', view).onclick = async () => {
     if (!(await confirmBox('Close ALL positions?', '<p>Market orders will be sent to close every position, and open orders will be cancelled.</p>', 'Close everything', true))) return;
-    await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); setTimeout(H.render, 1500);
+    await A('/positions' + (qs ? '?' + qs : ''), { method: 'DELETE' }); H.render.soon(1500);
   };
   // The toolbar: one panel open at a time under the header; its button shows as pressed.
   const tools = ['#sprBuy', '#sprSell', '#eqPos'].map(s => H.$(s, view)).filter(Boolean);
@@ -838,7 +838,7 @@ async function positions(view) {
       const box = H.$('#eqPosBox', view);
       if (b.getAttribute('aria-pressed') === 'true') { box.innerHTML = ''; return press(null); }
       press(b);
-      (await import('./posactions.js')).openSpread(H, box, { side, acct, name: acctName, done: () => setTimeout(H.render, 4000) });
+      (await import('./posactions.js')).openSpread(H, box, { side, acct, name: acctName, done: () => H.render.soon(4000) });
       box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
   }
@@ -860,7 +860,7 @@ async function positions(view) {
       const v = H.form(f), btn = H.$('button', f); btn.disabled = true;
       try {
         const m = await import('./combined.js');
-        if (await m.equalizePositions(H, acct, H.$('#eqPosOut', f), { cashPct: v.cashPct, minTrade: v.minTrade, wholeShares: !!v.wholeShares })) setTimeout(H.render, 4000);
+        if (await m.equalizePositions(H, acct, H.$('#eqPosOut', f), { cashPct: v.cashPct, minTrade: v.minTrade, wholeShares: !!v.wholeShares })) H.render.soon(4000);
       } finally { btn.disabled = false; }
     };
   };

@@ -66,13 +66,13 @@ async function combined(view, q) {
   // An account's type decides how it is added up: a master is never added together with its sub accounts.
   H.$$('[data-role]', view).forEach(sel => (sel.onchange = async () => { try { await H.api('/combined/role', { method: 'PUT', body: { id: sel.dataset.role, role: sel.value } }); H.render(); } catch (e) { H.$('#accErr', view).textContent = e.message; } }));
   const add = H.$('#addAcc', view);
-  H.act(H.$('button', add), async () => { const r = await H.api('/alpaca/accounts', { body: H.form(add) }); setTimeout(H.render, 800); return `Added ${r.accountNumber ? '…' + String(r.accountNumber).slice(-4) : r.id}`; });
+  H.act(H.$('button', add), async () => { const r = await H.api('/alpaca/accounts', { body: H.form(add) }); H.render.soon(800); return `Added ${r.accountNumber ? '…' + String(r.accountNumber).slice(-4) : r.id}`; });
   // Groups
   const gf = H.$('#grpCard', view);
   H.act(H.$('button:not([type])', gf) || H.$('button', gf), async () => {
     const body = { name: gf.name.value, accounts: H.$$('[name=acc]:checked', gf).map(c => c.value) };
     if (gf.id.value) await H.api('/combined/groups/' + gf.id.value, { method: 'PUT', body }); else await H.api('/combined/groups', { body });
-    setTimeout(H.render, 500); return 'Saved';
+    H.render.soon(500); return 'Saved';
   });
   H.$$('[data-gedit]', view).forEach(b => (b.onclick = () => { const g = d.groups.find(x => String(x.id) === b.dataset.gedit); gf.id.value = g.id; gf.name.value = g.name; H.$$('[name=acc]', gf).forEach(c => (c.checked = g.accounts.includes(c.value))); gf.name.focus(); }));
   H.$$('[data-gdel]', view).forEach(b => (b.onclick = async () => { if (!confirm('Delete this group? The accounts stay as they are.')) return; await H.api('/combined/groups/' + b.dataset.gdel, { method: 'DELETE' }); if (v === 'g:' + b.dataset.gdel) location.hash = '#/accounts'; else H.render(); }));
@@ -145,7 +145,7 @@ function wireEqualize(view, s) {
     const p = { ...s.pending, weights: [], accounts: s.available.map(a => ({ id: a.id, label: a.label, rows: [] })) };
     const c = await H.secureConfirm({ title: `Approve ${s.pending.orders.length} trades?`, html: planHtml(p), okText: 'Approve' });
     if (!c) return;
-    try { out.innerHTML = results(await H.api('/equalize/approve', { body: { password: c.password, confirm: c.confirm } })); setTimeout(H.render, 3000); } catch (e) { err.textContent = e.message; }
+    try { out.innerHTML = results(await H.api('/equalize/approve', { body: { password: c.password, confirm: c.confirm } })); H.render.soon(3000); } catch (e) { err.textContent = e.message; }
   };
   if (H.$('#eqDrop', f)) H.$('#eqDrop', f).onclick = async () => { await H.api('/equalize/pending', { method: 'DELETE' }); H.render(); };
 }

@@ -346,10 +346,10 @@ async function aifunds(view) {
     <button>Create</button><div class="err"></div><p class="mu small-print">Shorts need margin switched on for the account (Short selling or Margin center; a real account also needs the brokerage's approval); without it an inverse S&P 500 fund (SH) or puts are the hedge. Rules-based: past behavior does not predict results, and shorts can lose more than they make.</p></form>${NOTE}`;
   const f = H.$('#nf', view);
   H.$$('[name=style]', f).forEach(r => (r.onchange = () => H.$$('.mode', f).forEach(m => m.classList.toggle('on', m.contains(r) ? r.checked : false))));
-  H.act(H.$('button', f), async () => { const v = Object.fromEntries(new FormData(f)); const r = await H.api('/aifunds', { body: { ...v, risk: +v.risk, capital: +v.capital || 0 } }); await H.api(`/aifunds/${r.id}/run`, { body: {} }).catch(() => {}); setTimeout(H.render, 300); return 'Created'; });
+  H.act(H.$('button', f), async () => { const v = Object.fromEntries(new FormData(f)); const r = await H.api('/aifunds', { body: { ...v, risk: +v.risk, capital: +v.capital || 0 } }); await H.api(`/aifunds/${r.id}/run`, { body: {} }).catch(() => {}); H.render.soon(300); return 'Created'; });
   const msg = (b, t) => { const c = b.closest('.card'); H.$('.ok', c).textContent = t; };
-  H.$$('[data-run]', view).forEach(b => H.act(b, async () => { const r = await H.api(`/aifunds/${b.dataset.run}/run`, { body: {} }); setTimeout(H.render, 800); return r.pending ? `${r.pending.length} trades ready for your approval` : `${(r.placed || []).filter(x => x.ok).length} trades placed`; }, b.closest('.card').querySelector('.ok')));
-  H.$$('[data-approve]', view).forEach(b => H.act(b, async () => { if (!confirm('Place these trades in the real account?')) return ''; const r = await H.api(`/aifunds/${b.dataset.approve}/approve`, { body: {} }); setTimeout(H.render, 800); return `${r.placed.filter(x => x.ok).length} of ${r.placed.length} placed`; }, b.closest('.card').querySelector('.ok')));
+  H.$$('[data-run]', view).forEach(b => H.act(b, async () => { const r = await H.api(`/aifunds/${b.dataset.run}/run`, { body: {} }); H.render.soon(800); return r.pending ? `${r.pending.length} trades ready for your approval` : `${(r.placed || []).filter(x => x.ok).length} trades placed`; }, b.closest('.card').querySelector('.ok')));
+  H.$$('[data-approve]', view).forEach(b => H.act(b, async () => { if (!confirm('Place these trades in the real account?')) return ''; const r = await H.api(`/aifunds/${b.dataset.approve}/approve`, { body: {} }); H.render.soon(800); return `${r.placed.filter(x => x.ok).length} of ${r.placed.length} placed`; }, b.closest('.card').querySelector('.ok')));
   H.$$('[data-hedge]', view).forEach(sel => (sel.onchange = async () => { await H.api('/aifunds/' + sel.dataset.hedge, { method: 'PUT', body: { hedge: sel.value } }); await H.api(`/aifunds/${sel.dataset.hedge}/run`, { body: {} }).catch(() => {}); H.render(); }));
   H.$$('[data-maxw]', view).forEach(sel => (sel.onchange = async () => { await H.api('/aifunds/' + sel.dataset.maxw, { method: 'PUT', body: { maxWeight: +sel.value } }); H.render(); }));
   H.$('#btGo', f).onclick = async () => {
@@ -359,5 +359,5 @@ async function aifunds(view) {
     } catch (e) { o.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
   };
   H.$$('[data-pause]', view).forEach(b => (b.onclick = async () => { await H.api('/aifunds/' + b.dataset.pause, { method: 'PUT', body: { active: b.dataset.on !== 'true' } }); H.render(); }));
-  H.$$('[data-del]', view).forEach(b => (b.onclick = async () => { if (!confirm('Remove this portfolio? Its positions stay in the account.')) return; const r = await H.api('/aifunds/' + b.dataset.del, { method: 'DELETE' }); msg(b, r.note); setTimeout(H.render, 900); }));
+  H.$$('[data-del]', view).forEach(b => (b.onclick = async () => { if (!confirm('Remove this portfolio? Its positions stay in the account.')) return; const r = await H.api('/aifunds/' + b.dataset.del, { method: 'DELETE' }); msg(b, r.note); H.render.soon(900); }));
 }

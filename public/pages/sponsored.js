@@ -27,7 +27,7 @@ async function page(view) {
   const set = H.$('#spSet', view);
   H.act(H.$('button', set), async () => { const v = H.form(set); await H.api('/sponsored/admin/settings', { method: 'PUT', body: { on: v.on, perDay: +v.perDay, gapMinutes: +v.gapMinutes } }); return 'Saved'; }, H.$('.ok', set));
   const f = H.$('#spNew', view);
-  H.act(H.$('button', f), async () => { const v = H.form(f), r = await H.api('/sponsored/admin', { body: { ...v, id: v.id || undefined, paid: +v.paid, weight: +v.weight } }); setTimeout(H.render, 900); return `Saved: ${r.company} (${r.exchange})`; }, H.$('.ok', f));
+  H.act(H.$('button', f), async () => { const v = H.form(f), r = await H.api('/sponsored/admin', { body: { ...v, id: v.id || undefined, paid: +v.paid, weight: +v.weight } }); H.render.soon(900); return `Saved: ${r.company} (${r.exchange})`; }, H.$('.ok', f));
   const byId = id => d.ads.find(a => a.id === +id);
   H.$$('[data-edit]', view).forEach(b => (b.onclick = () => { const a = byId(b.dataset.edit); for (const k of ['id', 'symbol', 'headline', 'body', 'url', 'starts', 'ends', 'weight', 'sponsor', 'paid', 'disclosure']) if (f[k]) f[k].value = a[k] ?? ''; f.scrollIntoView({ behavior: 'smooth' }); }));
   H.$$('[data-pause]', view).forEach(b => (b.onclick = async () => { const a = byId(b.dataset.pause); await H.api('/sponsored/admin', { body: { ...a, active: !a.active } }); H.render(); }));
