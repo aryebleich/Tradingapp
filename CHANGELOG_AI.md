@@ -11,6 +11,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - oracle.yml settings: DATABASE_URL and DATABASE_AUTH_TOKEN are dropped on the Oracle server instead of kept commented out as #TURSO#, and their absence is no longer a warning.
 - Docs: MIGRATION_ORACLE.md "Turso: dropped", DECISIONS.md, OPS-02 closed and OWN-03 trimmed in AI_HANDOFF.md.
 - Nothing deleted at Turso itself. @libsql/client stays (the SQLite driver).
+- .github/workflows/web-ci.yml: CI failed on main after this push (the branch passed) because "Syntax check of changed files" ended on a deleted file (test/old-db.test.js) and `[ -f "$f" ] && …` returned false. Deleted files are left out of the list, and the loop is `[ ! -f "$f" ] || node --check "$f"`, which also fails on a syntax error anywhere in the list, not only on the last file.
 - Checks: CI and e2e.yml on the branch before main. Rollback: revert this commit (the merge never ran, so no data depends on it).
 
 ## 2026-12-16 · Claude · FIX-CHECKS the end-to-end and deep checks green again (two phone layout bugs, one lost redraw)

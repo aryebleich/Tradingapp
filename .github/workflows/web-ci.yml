@@ -28,10 +28,11 @@ jobs:
         run: |
           base="$BEFORE"; git cat-file -e "$base^{commit}" 2>/dev/null || base=""
           echo "base=$base" >> "$GITHUB_OUTPUT"
-          if [ -n "$base" ]; then git diff --name-only "$base"...HEAD -- '*.js' '*.mjs' > changed-js.txt || true; else git ls-files '*.js' '*.mjs' > changed-js.txt; fi
+          if [ -n "$base" ]; then git diff --name-only --diff-filter=d "$base"...HEAD -- '*.js' '*.mjs' > changed-js.txt || true; else git ls-files '*.js' '*.mjs' > changed-js.txt; fi
           echo "tests=$(node scripts/ci-select.mjs "$base" HEAD)" >> "$GITHUB_OUTPUT"
       - name: Syntax check of changed files
-        run: while read -r f; do [ -f "$f" ] && node --check "$f"; done < changed-js.txt
+        # A deleted file is skipped (it used to end the loop with "false" when it came last).
+        run: while read -r f; do [ ! -f "$f" ] || node --check "$f"; done < changed-js.txt
       - name: Tests for the change
         env:
           TESTS: ${{ steps.changed.outputs.tests }}
