@@ -65,11 +65,11 @@ test('deposits switch: only the owner turns it on (password step-up, audited); t
   assert.equal(on.status, 200, JSON.stringify(on.body)); assert.equal(on.body.gate.on, true); assert.equal(G.depositsAllowed(), true);
   assert.equal((await one("SELECT COUNT(*) n FROM audit_log WHERE event = 'legal_gate_changed' AND user_id = ?", o.id)).n, 1);
 
-  // Past the switch: with no payment keys on this server, the next check answers "not configured".
+  // Past the switch: with no payment keys on this server, the next check refuses it (400, not the switch's 403).
   const c = srv.client(); await c.signup('dep-on@example.com');
   assert.equal((await c('/funding/methods')).body.depositsOn, true);
   const r = await c('/funding/deposit', { amount: 100, account: 'alpaca' });
-  assert.notEqual(r.status, 403); assert.match(r.body.error, /not configured/);
+  assert.equal(r.status, 400); assert.notEqual(r.body.depositsOff, true);
 
   await owner('/admin/security/legal-gates/memberDeposits', { on: false }, 'PUT');
   assert.equal(G.depositsAllowed(), false);
