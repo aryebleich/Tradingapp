@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-15 23:55 | dbae1cb | FIX-11 done (scheduled check-in); next WEB-03 | — |
-| Codex | DEVICE-01 | ready | 2026-12-15 05:13 | 8be516b | Claude or Grok: take DEVICE-01 from ai/task-device-01 | — |
+| Codex | RES-05 | active | 2026-12-16 01:15 | e8d9d92 | Working on RES-05 in GitHub Actions (run 49691099605). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| RES-05 | ready | 9 | Grok | — | — | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
+| RES-05 | active | 9 | Grok | Codex | 2026-12-16 01:15 | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |

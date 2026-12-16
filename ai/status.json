@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "DEVICE-01",
-      "state": "ready",
-      "updated": "2026-12-15 05:13",
-      "lastSha": "8be516b",
-      "next": "Claude or Grok: take DEVICE-01 from ai/task-device-01",
+      "task": "RES-05",
+      "state": "active",
+      "updated": "2026-12-16 01:15",
+      "lastSha": "e8d9d92",
+      "next": "Working on RES-05 in GitHub Actions (run 49691099605).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "RES-05",
-        "state": "ready",
+        "state": "active",
         "priority": 9,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-16 01:15",
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "BRK-01",
         "state": "ready",
