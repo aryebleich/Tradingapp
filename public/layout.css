@@ -334,6 +334,18 @@ html.lv2 .notice-banner, .notice-banner { display: flex; gap: 10px; align-items:
   html.lv2 header#top .viewas:not(.on) { display: none; }
   html.lv2 header#top #connBadge:not(.warn) { display: none; } /* "LIVE" (real money) always stays in view */
   html.lv2 header#top #connBadge.warn { flex-shrink: 0; max-width: none; }
+  /* the account chip never shrinks below a 44 px tap target (mobile gate) */
+  html.lv2 header#top .hdrpnl { min-width: 44px; }
+}
+/* narrow phones (up to 400 px): since the inbox bell (INBOX-01) the header had no room left, and the account
+   chip was squeezed to 33 px on a 360 px phone, its total running under the search button. The trading-mode
+   button keeps its word and dot but drops the arrow (as the chip does at 520 px), and the logo leaves the
+   header: the Portfolio tab at the bottom opens the same page. Both stay on wider screens. */
+@media (max-width: 520px) {
+  header#top .modebtn > svg, html.lv2 header#top .modebtn > svg { display: none; }
+}
+@media (max-width: 400px) {
+  header#top .brand, html.lv2 header#top .brand { display: none; }
 }
 /* touch screens: a checkbox or radio row is a 44 px target (the label is tappable), the box itself 20 px */
 @media (pointer: coarse) {

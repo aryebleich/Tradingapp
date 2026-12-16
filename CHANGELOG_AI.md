@@ -4,7 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
-## 2026-12-15 · Claude · FIX-11 one execution model for the breakout runner and backtest
+## 2026-12-16 · Claude · FIX-CHECKS the end-to-end and deep checks green again (two phone layout bugs)
+
+- Run app (end-to-end) had failed on every push since 2026-12-13, and Deep check with it (it runs the same e2e). Two causes, both layout, no test changed.
+- public/theme.css: #/funding was 468 px wide on 320 and 390 px phones since MB-10 (6c0e7fe): the new credits line "A day a strategy opens new trades with real money (exits are free)" sat in a table cell that never wraps. The names in "What credits pay for" now wrap.
+- public/layout.css: the mobile suite failed on every page at 360 px since INBOX-01 (20c48f5): the bell left no room in the header, and the account chip was squeezed to 33 px (under the 44 px tap target), its total running under the search button. Up to 520 px the trading-mode button drops its arrow (it keeps its word and dot); up to 400 px the logo leaves the header (the Portfolio tab opens the same page). The chip never shrinks under 44 px on phones.
+- Checks: e2e.yml (e2e and mobile jobs) and CI on the branch before main. Rollback: revert this commit. one execution model for the breakout runner and backtest
 
 - public/breakout-core.js: barExit (the stop, a gap below it, then the close-based exits: part off, target, back below the level, volume collapse, time stop, earnings), nextStop and firstStop are shared by the backtest and the runner. The default entry is the signal day's close; the next-open and limit entries are marked backtest only.
 - src/trading/breakout.js: on paper a GTC stop order rests after each entry and follows the trailing stop; a filled stop closes the trade at its fill price. The runner now takes part off and exits on collapsing volume. Real accounts keep the stop checked at the run.
