@@ -1,0 +1,7 @@
+# RES-05
+
+Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md.
+
+Rules: AGENTS.md. One branch for this task: ai/task-res-05. Every assistant continues from here and adds to Progress.
+
+## Progress
