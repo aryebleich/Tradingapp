@@ -93,3 +93,12 @@ test('task 3: merging: best bid and ask across feeds, the newest trade; crossed 
   const t = mergeTrades([{ p: 100.3, t: '2026-12-09T03:00:01Z' }, { p: 100.25, t: '2026-12-09T03:00:04Z' }, null], ['sip', 'boats']);
   assert.deepEqual([t.p, t.feed], [100.25, 'sip+boats']);
 });
+
+test('ON-23: extended-hours and overnight orders must be limit orders with DAY or GTC (the API did not change on 2026-12-06)', async () => {
+  const { buildOrder } = await import('../src/alpaca/trading.js');
+  const ok = buildOrder({ symbol: 'AAPL', qty: 1, side: 'buy', type: 'limit', limit_price: 150, time_in_force: 'gtc', extended_hours: true });
+  assert.equal(ok.extended_hours, true);
+  assert.equal(buildOrder({ symbol: 'AAPL', qty: 1, side: 'buy', type: 'limit', limit_price: 150, time_in_force: 'day', extended_hours: true }).time_in_force, 'day');
+  assert.throws(() => buildOrder({ symbol: 'AAPL', qty: 1, side: 'buy', type: 'market', time_in_force: 'day', extended_hours: true }), /limit order/);
+  assert.throws(() => buildOrder({ symbol: 'AAPL', qty: 1, side: 'buy', type: 'limit', limit_price: 150, time_in_force: 'ioc', extended_hours: true }), /DAY or GTC/);
+});

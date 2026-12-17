@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · ON-23 overnight session review
+
+- Owner request: reviewed the order and data code against Alpaca's note on the exchanges' 23/5 overnight session (since 2026-12-06). Already built: limit DAY/GTC extended-hours orders, overnight_tradable / overnight_halted with a 7:55 PM ET sync, the 8–9 PM ET ATS-only hour, and SIP merged with the ATS feed overnight (ALPACA_OVERNIGHT_FEED=sip). Added a test for the limit/DAY/GTC rule.
+
 ## 2026-12-17 · Claude · ACH-02 bank linking and transfers (Broker API)
 
 - Owner request: checked the brokerage bank links and transfers against Alpaca's Broker API reference and added what was missing: Plaid Link → Alpaca processor token (POST /api/alpaca/broker/ach/plaid-token and /plaid), an Idempotency-Key on every transfer (one per form, the same on a retry, new when the form changes), Alpaca's 403/409/422 and name-mismatch refusals in plain words, and transfer statuses with their reasons on #/broker.

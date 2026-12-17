@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | ON-23 | active | 2026-12-17 21:35 | 3d95742 | ACH-02 done; ON-23 overnight review (owner request) | — |
+| Claude | — | idle | 2026-12-17 21:50 | af24294 | ACH-02 and ON-23 done; next DATA-01 | — |
 | Codex | RES-05 | ready | 2026-12-16 01:16 | a2619f2 | Claude or Grok: take RES-05 from ai/task-res-05 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -83,6 +83,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
+| ON-23 | done | P2 | Claude | Claude | 2026-12-17 21:50 | Owner request (chat, Alpaca overnight prompt): reviewed the order code for the NMS 23/5 overnight session (exchanges since 2026-12-06). Already in place from TREND-04: limit with DAY/GTC and extended_hours, overnight_tradable / overnight_halted with the 7:55 PM ET sync, the 8–9 PM ET ATS-only note, the SIP + ATS overnight feed option (ALPACA_OVERNIGHT_FEED=sip). Added the missing test of the limit/DAY/GTC rule. |
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
@@ -248,6 +249,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-17 21:50 UTC · Claude · ON-23 · done
+
+- **Last SHA:** see `git log` (after af24294).
+- **Changed:** test/overnight-nms.test.js: the extended-hours rule (limit, DAY or GTC) now has a test. Nothing else needed: every point of Alpaca's 2026-12-06 overnight note was already built (src/alpaca/trading.js, src/market/overnight.js, src/alpaca/data.js stockFeeds/mergeQuotes, the ATS-only note in src/routes/alpaca.js).
+- **Checks:** npm test (0 fail), clean check.
+- **Blockers:** none. Owner: overnight trading must be turned on for the Alpaca account (Alpaca support); ALPACA_OVERNIGHT_FEED=sip only with the Algo Trader Plus data plan.
+- **Next action:** DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default.
 
 ### 2026-12-17 21:35 UTC · Claude · ACH-02 · done
 

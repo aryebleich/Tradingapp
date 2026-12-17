@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ON-23",
-      "state": "active",
-      "updated": "2026-12-17 21:35",
-      "lastSha": "3d95742",
-      "next": "ACH-02 done; ON-23 overnight review (owner request)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-17 21:50",
+      "lastSha": "af24294",
+      "next": "ACH-02 and ON-23 done; next DATA-01",
       "reset": null
     },
     {
@@ -310,6 +310,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "ON-23",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 21:50",
+        "task": "Owner request (chat, Alpaca overnight prompt): reviewed the order code for the NMS 23/5 overnight session (exchanges since 2026-12-06). Already in place from TREND-04: limit with DAY/GTC and extended_hours, overnight_tradable / overnight_halted with the 7:55 PM ET sync, the 8–9 PM ET ATS-only note, the SIP + ATS overnight feed option (ALPACA_OVERNIGHT_FEED=sip). Added the missing test of the limit/DAY/GTC rule."
       },
       {
         "id": "ACH-02",
@@ -1576,6 +1585,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 21:50 UTC",
+      "assistant": "Claude",
+      "task": "ON-23",
+      "state": "done",
+      "last_sha": "see git log (after af24294).",
+      "changed": "test/overnight-nms.test.js: the extended-hours rule (limit, DAY or GTC) now has a test. Nothing else needed: every point of Alpaca's 2026-12-06 overnight note was already built (src/alpaca/trading.js, src/market/overnight.js, src/alpaca/data.js stockFeeds/mergeQuotes, the ATS-only note in src/routes/alpaca.js).",
+      "checks": "npm test (0 fail), clean check.",
+      "blockers": "none. Owner: overnight trading must be turned on for the Alpaca account (Alpaca support); ALPACA_OVERNIGHT_FEED=sip only with the Algo Trader Plus data plan.",
+      "next_action": "DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default."
+    },
+    {
       "at": "2026-12-17 21:35 UTC",
       "assistant": "Claude",
       "task": "ACH-02",
@@ -1678,18 +1698,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take RES-05 from ai/task-res-05"
-    },
-    {
-      "at": "2026-12-15 23:55 UTC",
-      "assistant": "Claude",
-      "task": "FIX-11",
-      "state": "done",
-      "last_sha": "see git log (the FIX-11 part 2 commit after dbae1cb).",
-      "changed": "part 1 (dbae1cb) put one execution model in public/breakout-core.js (barExit, nextStop, firstStop; the 'close' entry is the default; target and part exit fill on a close). Part 2: src/trading/breakout.js runs exits through manage(): a filled paper stop order closes the trade at its fill (a gap below the stop is named), otherwise barExit on the day's bar (part exits sell a whole number of shares and re-place the stop for the rest; a full exit cancels the stop order first, and if it filled meanwhile that is the exit), then nextStop and the resting stop follows it. Entries (the daily run and the scanner's Buy) take the stop from the fill price and place a GTC paper stop order. Real accounts have no broker stop yet: their stop is checked at the run (as before). New columns on breakout_trades: stop_order, scaled, realized, orig_shares, hh_high. evaluate() returns the bar's high.",
-      "checks": "npm test (0 fail), clean check, the new same-bars test (18 trades, 6 kinds of exit, identical), npm audit 0.",
-      "security_review": "stop status and cancel are scoped by user_id; stop orders only on the paper account; no new route; nothing printed. Note: a member can cancel the stop order on the Orders page; the next run places it again and meanwhile the stop is checked at the run.",
-      "blockers": "none. Notes: the retest entry is backtest-only (the runner enters on the signal day); a broker stop on real accounts waits for the live order work.",
-      "next_action": "WEB-03 (homepage part 3); Codex reviews FIX-11."
     }
   ]
 }
