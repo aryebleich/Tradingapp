@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-17 21:50 | af24294 | ACH-02 and ON-23 done; next DATA-01 | — |
-| Codex | GROW-03 | active | 2026-12-17 21:15 | 771e025 | Working on GROW-03 in GitHub Actions (run 50159390792). | — |
+| Codex | GROW-03 | ready | 2026-12-17 21:16 | 6b05031 | Claude or Grok: take GROW-03 from ai/task-grow-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| GROW-03 | active | P2 | Codex | Codex | 2026-12-17 21:15 | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
+| GROW-03 | ready | P2 | Codex | — | 2026-12-17 21:16 | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
 | GROW-04 | ready | P2 | Grok | — | — | Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows. |
 | GROW-05 | ready | P2 | Claude | — | — | Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages. |
 | DATA-01 | ready | P2 | Claude | — | — | From RES-05 (docs/research/data-licensing.md): before any exchange data agreement, the product needs a non-professional attestation from each member who sees licensed real-time data and a monthly count of who saw which feed (the usage report). Built behind an Admin switch, off until the owner signs a data agreement (OWN-06). Done when the attestation and the monthly count exist with tests and the switch is off by default. |
@@ -249,6 +249,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-17 21:16 UTC · Codex · GROW-03 · ready
+- **Last SHA:** 6b05031
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take GROW-03 from ai/task-grow-03
 
 ### 2026-12-17 21:50 UTC · Claude · ON-23 · done
 

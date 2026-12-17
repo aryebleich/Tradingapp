@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "GROW-03",
-      "state": "active",
-      "updated": "2026-12-17 21:15",
-      "lastSha": "771e025",
-      "next": "Working on GROW-03 in GitHub Actions (run 50159390792).",
+      "state": "ready",
+      "updated": "2026-12-17 21:16",
+      "lastSha": "6b05031",
+      "next": "Claude or Grok: take GROW-03 from ai/task-grow-03",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Codex",
-        "updated": "2026-12-17 21:15",
-        "task": "Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "GROW-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-17 21:16",
+        "task": "Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share."
+      },
       {
         "id": "GROW-04",
         "state": "ready",
@@ -1586,6 +1585,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 21:16 UTC",
+      "assistant": "Codex",
+      "task": "GROW-03",
+      "state": "ready",
+      "last_sha": "6b05031",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take GROW-03 from ai/task-grow-03"
+    },
+    {
       "at": "2026-12-17 21:50 UTC",
       "assistant": "Claude",
       "task": "ON-23",
@@ -1688,17 +1698,6 @@
       "checks": "CI and e2e.yml on the branch before main",
       "blockers": "none",
       "next_action": "none. Optional for the owner: remove DATABASE_URL and DATABASE_AUTH_TOKEN from the ORACLE_ENV secret"
-    },
-    {
-      "at": "2026-12-16 01:16 UTC",
-      "assistant": "Codex",
-      "task": "RES-05",
-      "state": "ready",
-      "last_sha": "a2619f2",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take RES-05 from ai/task-res-05"
     }
   ]
 }
