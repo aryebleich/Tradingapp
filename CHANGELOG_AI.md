@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · GROW-01 the growth plan in Admin (owner request)
+
+- docs/research/billion-plan.md: the owner's six steps (ready to take money, first 100 paying members, about $1M a year, licensing and partners, $10M–$100M a year, a billion-dollar value), each with what the site measures, what only the owner can do and what the assistants build.
+- src/admin/billion-plan.js + the card on Admin → Money: the current step and progress from paying members, monthly revenue × 12, the referred share of new members (90 days) and the deposits, Stripe-live, text-line and live-strategies switches; ticks for the owner-only items; the value as a 3×–10× revenue range, marked as an estimate. Admin only; turns nothing on.
+- Queued GROW-02 to GROW-05. Tests: test/billion-plan.test.js.
+
 ## 2026-12-17 · Claude · FIX-TEXT01 why the Telnyx text line does not work yet (owner request)
 
 - Checked the live site: /api/config shows the text line off (textLine empty), so the line ignores texts until all of these are set: SMS_FROM_NUMBER, TELNYX_API_KEY, TELNYX_PUBLIC_KEY and the switch in Admin → Calls, texts & email. The code path (webhook, signature, routing, reply) is unchanged and its tests pass.

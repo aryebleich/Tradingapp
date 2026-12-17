@@ -62,7 +62,28 @@ async function stripeCard(view) {
   };
   await draw();
 }
+// The growth plan (GROW-01, docs/research/billion-plan.md): six steps, measured from the site's own numbers.
+async function planCard(view) {
+  const box = document.createElement('div'); box.className = 'card'; box.id = 'growPlan';
+  const top = view.querySelector('.pagehead') || view.firstElementChild;
+  if (top) top.after(box); else view.prepend(box);
+  const money = v => (v >= 1e9 ? `$${(v / 1e9).toFixed(1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(1)}M` : H.money(v));
+  const draw = p => {
+    box.innerHTML = `<div class="dash-ch"><h2>The growth plan</h2><span class="pill">Step ${p.current} of 6</span></div>
+      <p class="mu small-print" style="margin-top:0">From ready to take money to a billion-dollar value, measured from the site's own numbers. Ticks are for what only you can do. Nothing here turns a switch on.</p>
+      <ol class="plain" style="display:grid;gap:10px;padding:0;margin:0;list-style:none">${p.stages.map(s => `<li class="card" style="margin:0;${s.id === p.current ? 'border-color:var(--accent,#2563eb)' : ''}">
+        <div class="row" style="justify-content:space-between;gap:8px;flex-wrap:wrap"><b>${s.id}. ${H.esc(s.title)}</b><span class="pill ${s.done ? 'pos' : s.id === p.current ? '' : 'mu'}">${s.done ? 'Done' : s.progress + '%'}</span></div>
+        <p class="mu small-print" style="margin:4px 0">${H.esc(s.goal)}</p>
+        <div style="height:6px;border-radius:3px;background:var(--line,#e5e7eb);overflow:hidden" role="img" aria-label="${s.progress}% done"><i style="display:block;height:100%;width:${s.progress}%;background:var(--accent,#2563eb)"></i></div>
+        ${s.metric ? `<p class="small-print" style="margin:6px 0 0">${H.esc(s.metric.label)}: <b>${s.metric.money ? money(s.metric.now) : s.metric.now.toLocaleString('en-US')}</b> of ${s.metric.money ? money(s.metric.goal) : s.metric.goal.toLocaleString('en-US')}</p>` : ''}
+        ${(s.checks || []).map(c => `<div class="small-print" style="margin-top:4px">${/Tick it here/.test(c.how) ? `<label class="chk"><input type="checkbox" data-plan="${H.esc(Object.entries(p.manual || {}).find(([, v]) => v === c.label)?.[0] || '')}" ${c.ok ? 'checked' : ''}> ${H.esc(c.label)}</label>` : `${c.ok ? '✓' : '○'} ${H.esc(c.label)} <span class="mu">· ${H.esc(c.how)}</span>`}</div>`).join('')}</li>`).join('')}</ol>
+      <p class="mu small-print">Yearly revenue now ${money(p.value.arr)}. At the 3× to 10× revenue that growing finance apps are often valued at, that is roughly ${money(p.value.low)} to ${money(p.value.high)}: an estimate, not a price anyone has offered. $1M a year is about ${p.membersFor1M.toLocaleString('en-US')} members at $20 a month. The plan: docs/research/billion-plan.md.</p>`;
+    box.querySelectorAll('[data-plan]').forEach(c => (c.onchange = async () => { c.disabled = true; try { draw(await H.api('/admin/plan-progress', { method: 'PUT', body: { key: c.dataset.plan, done: c.checked } })); } catch (e) { c.checked = !c.checked; c.disabled = false; alert(e.message); } }));
+  };
+  try { draw(await H.api('/admin/plan-progress')); } catch (e) { box.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
+}
 async function moneyExtras(view) {
+  await planCard(view);
   await stripeCard(view);
   const [mode, sum, money, ria] = await Promise.all([H.api('/admin/site/mode'), H.api('/admin/summary'), H.api('/admin/site/money'), H.api('/admin/site/ria')]);
   const f = sum.funnel, m = money.settings, st = money.stats, doneSteps = ria.steps.filter(x => x.done).length;

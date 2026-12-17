@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 314 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 315 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 314 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
-| 16. Brightolio Enterprise | 0 | 13 | 5 |
+| 16. Brightolio Enterprise | 1 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **168** | **104** | **42** |
+| **All** | **169** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -410,6 +410,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-16 | Dedicated infrastructure | missing | — | A separate server per firm (deploy/ scripts per tenant) | Enterprise | Institutional | — | 1/5 |
 | E-17 | Single sign-on | partial | Google and GitHub sign-in (src/core/google.js, src/admin/github.js) | SAML and OpenID Connect per firm | Enterprise | Institutional | — | 3/3 |
 | E-18 | Institutional audit trails | partial | audit_log (src/core/db.js), Admin → Security log | Exportable, tamper-evident audit per firm | Enterprise | Institutional | — | 3/3 |
+| E-19 | The growth plan in Admin (GROW-01) | done | src/admin/billion-plan.js (six steps from ready to take money to a billion-dollar value, measured from paying members, monthly revenue × 12, the referred share of new members, the deposits, Stripe-live, text-line and live-strategies switches; owner ticks for the lawyer's review, broker agreement, device review, funding, team, new markets; a 3×–10× revenue range marked as an estimate; GET/PUT /api/admin/plan-progress, admin only; turns nothing on), the card on #/admin-money (public/pages/owner.js), docs/research/billion-plan.md, test/billion-plan.test.js | — | Enterprise | Free | — | 4/2 |
 
 ## 17. Brightolio Developer Cloud
 

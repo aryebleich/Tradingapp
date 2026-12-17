@@ -898,6 +898,8 @@ api.put('/admin/security/legal-gates/:id', async (req, res) => {
 api.get('/admin/dbstats', (req, res) => res.json(dbStats(Math.min(100, +req.query.limit || 30))));
 api.post('/admin/dbstats/reset', (req, res) => { resetDbStats(); res.json({ ok: true }); });
 api.use('/admin/trust', trustAdminRouter);
+// The owner's growth plan (GROW-01): where Brightolio is on its six steps, from the site's own numbers.
+api.use('/admin/plan-progress', (req, res, next) => import('./src/admin/billion-plan.js').then(m => m.planRouter(req, res, next), next));
 api.use('/luach', luachRouter);
 api.use('/desk', deskRouter);
 api.use('/fundamentals', fundamentalsRouter);

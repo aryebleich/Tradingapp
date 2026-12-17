@@ -9,7 +9,7 @@
       "state": "idle",
       "updated": "2026-12-17 14:00",
       "lastSha": "e8d9d92",
-      "next": "DIV-01 done (owner request); next WEB-03",
+      "next": "GROW-01 done (owner request); next GROW-02",
       "reset": null
     },
     {
@@ -43,6 +43,42 @@
         "claimedBy": null,
         "updated": "2026-12-16 01:16",
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "GROW-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Growth plan step 2 (docs/research/billion-plan.md): from a first text to the line (TEXT-01) or a first visit to a paid plan. Measure the steps (visit, sign-up, first paper trade, trial, paid) in Admin → Analytics and fix the biggest drop. No dark patterns; prices from Admin → Prices. Done when Admin → Analytics shows the five steps with their rates and one fix for the biggest drop is pushed."
+      },
+      {
+        "id": "GROW-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share."
+      },
+      {
+        "id": "GROW-04",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows."
+      },
+      {
+        "id": "GROW-05",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages."
       },
       {
         "id": "BRK-01",
@@ -283,6 +319,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "GROW-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 16:10",
+        "task": "Owner request (chat): the growth plan to a billion-dollar value. docs/research/billion-plan.md and the card on Admin → Money (src/admin/billion-plan.js): six steps measured from the site's numbers, owner ticks, an estimated value range. Queued GROW-02 to GROW-05."
       },
       {
         "id": "DIV-01",
@@ -1513,6 +1558,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 16:10 UTC",
+      "assistant": "Claude",
+      "task": "GROW-01",
+      "state": "done",
+      "last_sha": "see git log (the GROW-01 commit); FIX-TEXT01 is e3b8b2d.",
+      "changed": "owner request in chat: the plan to a billion-dollar company. docs/research/billion-plan.md (the six steps, what the site measures, what only the owner can do, what the assistants build); src/admin/billion-plan.js and the \"The growth plan\" card at the top of Admin → Money (step now, progress per step from paying members, revenue, the referred share and the switches; ticks for the owner-only items; a 3×–10× value range marked as an estimate). Nothing turns a switch on. Queued GROW-02 (funnel to paid), GROW-03 (referrals), GROW-04 (research, Grok), GROW-05 (lawyer review packet).",
+      "checks": "npm test (0 fail), clean check, test/billion-plan.test.js, the card at 390 and 1280 px (no sideways scroll, a tick saves), npm audit.",
+      "security_review": "GET/PUT /api/admin/plan-progress are admin only (session + admin role, CSRF on PUT); PUT takes only the listed keys; no member data leaves the server, only counts.",
+      "blockers": "steps 1 and 4 are the owner's (switches, lawyer, broker agreement). FIX-TEXT01: the live site shows the text line off; the Telnyx keys are now in Admin → Keys and the card names what is missing.",
+      "next_action": "GROW-02: measure visit → sign-up → paper trade → trial → paid in Admin → Analytics and fix the biggest drop."
+    },
+    {
       "at": "2026-12-17 14:00 UTC",
       "assistant": "Claude",
       "task": "DIV-01",
@@ -1611,17 +1668,6 @@
       "checks": "full suite and clean check; test/chartsync.test.js +2; Chromium at 1280 and 390 px (set by right-click, set with the tool, delete from the line, long-press, no sideways scroll, no page errors).",
       "blockers": "none. Security: no new route; uses the member's own /api/alerts with the same validation and limits.",
       "next_action": "ALERT-04 (drag an alert line to move it) for Codex; Claude's next check-in takes WEB-03."
-    },
-    {
-      "at": "2026-12-15 13:45 UTC",
-      "assistant": "Claude",
-      "task": "DEVICE-01",
-      "state": "blocked",
-      "last_sha": "8fbfe1b",
-      "changed": "Board only. The AI loop set DEVICE-01 back to ready (run 49469162107, no work on the branch), but the owner paused it (skip passkeys for now). Now blocked on the owner, so the loops leave it alone. The research note and the L-DEV1 gate are done.",
-      "checks": "board only.",
-      "blockers": "the owner's go-ahead on passkeys.",
-      "next_action": "Owner: say when to build the #/terminal paper prototype."
     }
   ]
 }
