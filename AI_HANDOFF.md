@@ -240,6 +240,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-17 01:55 UTC · Claude · SEC-NODE · done
+- **Last SHA:** see the branch claude/node-floor-1217
+- **Changed:** the Node.js security floor raised to 22.24.0, 24.24.0 and 26.15.0 (security/node-floor.json, package.json and package-lock.json engines). The Security check of 2026-12-15 (issue #111) failed at its own test step, so it never committed the raise.
+- **Checks:** CI on the branch
+- **Blockers:** none (the owner said to push it, 2026-12-17)
+- **Next action:** close issue #111 once the deploy is green
+
 ### 2026-12-16 16:30 UTC · Claude · FIX-CHECKS-2 · done
 - **Last SHA:** see the branch claude/remove-turso
 - **Changed:** Turso removed from the code (owner, 2026-12-16: the Oracle database only). oracle-merge-scheduled.yml deleted; the merge steps out of oracle-migrate.yml and deploy/vm/migrate.sh; the merge, sync-copy and final-copy scripts and their tests deleted (scripts/old-db-cleanup.sh, then the script itself); TURSO_MERGE_PENDING, the moved banner and the Admin → Database merge banner gone; oracle.yml settings drops DATABASE_URL and DATABASE_AUTH_TOKEN. Nothing deleted at Turso.

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · SEC-NODE the Node.js security floor raised to the 2026-12-07 releases
+
+- The weekly Security check of 2026-12-15 (issue #111) found the Node.js security releases of 2026-12-07 (22.24.0, 24.24.0, 26.15.0) and raised the floor, but its own `npm test` failed on a stale board (the AI board test, fixed later the same day), so the raise was never committed. The guard has been a week behind since.
+- security/node-floor.json: 22.24.0, 24.24.0, 26.15.0; package.json and package-lock.json engines to match (scripts/security-check.mjs --update, reading nodejs.org/dist/index.json).
+- Safe to deploy: Docker Hub's node:22-slim was rebuilt on 2026-12-09 with 22.24.0, and the server builds with --pull, so the Dockerfile's floor check and the start-up check pass; CI uses the newest Node.js 22.
+- Checks: CI on the branch claude/node-floor-1217. Rollback: revert this commit.
 ## 2026-12-16 · Claude · DEP-01 an owner-only switch for member deposits, off by default
 
 - Members could pay real money into a Brightolio balance (card or bank through Stripe, Helcim, Square or Authorize.net, with the owner's service fee) and nothing could switch that off. Now it runs only behind the new **Member deposits with real money** switch in Admin → Security → Legal gates (src/core/legal-gates.js `memberDeposits`, review item L-DEP1 in LEGAL_REVIEW.md).
