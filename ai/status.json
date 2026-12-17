@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-17 14:00",
-      "lastSha": "e8d9d92",
-      "next": "GROW-01 done (owner request); next GROW-02",
+      "task": "RES-05",
+      "state": "active",
+      "updated": "2026-12-17 18:45",
+      "lastSha": "3dde3de",
+      "next": "RES-05 data licensing scan (taken over from Codex; scheduled check-in)",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "RES-05",
-        "state": "ready",
+        "state": "active",
         "priority": 9,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-16 01:16",
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 18:45",
         "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-02",
         "state": "ready",

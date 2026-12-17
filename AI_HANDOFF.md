@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| RES-05 | Codex | ready | ai/task-res-05 | 2026-12-16 01:16 UTC | Claude or Grok: take RES-05 from ai/task-res-05 |
+| RES-05 | Codex | active | ai/task-res-05 | 2026-12-16 01:16 UTC | Claude or Grok: take RES-05 from ai/task-res-05 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-17 14:00 | e8d9d92 | GROW-01 done (owner request); next GROW-02 | — |
+| Claude | RES-05 | active | 2026-12-17 18:45 | 3dde3de | RES-05 data licensing scan (taken over from Codex; scheduled check-in) | — |
 | Codex | RES-05 | ready | 2026-12-16 01:16 | a2619f2 | Claude or Grok: take RES-05 from ai/task-res-05 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| RES-05 | ready | 9 | Grok | — | 2026-12-16 01:16 | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
+| RES-05 | active | 9 | Grok | Claude | 2026-12-17 18:45 | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | GROW-02 | ready | P1 | Claude | — | — | Growth plan step 2 (docs/research/billion-plan.md): from a first text to the line (TEXT-01) or a first visit to a paid plan. Measure the steps (visit, sign-up, first paper trade, trial, paid) in Admin → Analytics and fix the biggest drop. No dark patterns; prices from Admin → Prices. Done when Admin → Analytics shows the five steps with their rates and one fix for the biggest drop is pushed. |
 | GROW-03 | ready | P2 | Codex | — | — | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
 | GROW-04 | ready | P2 | Grok | — | — | Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows. |
