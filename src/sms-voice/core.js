@@ -337,5 +337,21 @@ export async function assignNumber({ number, userId, voiceMode = 'ivr', greeting
   } catch (e) { if (/UNIQUE/i.test(String(e.message))) throw bad('That user already has a number.', 409, 'user_has_number'); throw e; }
   return one('SELECT number, user_id AS userId, voice_mode AS voiceMode, greeting FROM comms_numbers WHERE number = ?', number);
 }
+// SMS_FROM_NUMBER (Admin → Keys): the owner's own Telnyx number. It is given to the owner by itself the first
+// time they open the app or Admin, unless that number already belongs to someone or the owner already has one.
+export function fromNumber(env = process.env) {
+  const t = String(env.SMS_FROM_NUMBER || '').trim(), d = t.replace(/\D/g, '');
+  const n = t.startsWith('+') ? '+' + d : d.length === 10 ? '+1' + d : d.length === 11 && d[0] === '1' ? '+' + d : '';
+  return isE164(n) ? n : null;
+}
+export async function claimFromNumber(user, isOwnerUser) {
+  const n = fromNumber();
+  if (!n || !user?.id || !isOwnerUser) return null;
+  if (await one('SELECT 1 AS x FROM comms_numbers WHERE number = ? OR user_id = ?', n, user.id)) return null;
+  try { await run('INSERT INTO comms_numbers (number, user_id, voice_mode, greeting, created_at) VALUES (?,?,?,NULL,?)', n, user.id, 'ivr', clock.now()); }
+  catch { return null; } // taken at the same moment by another worker
+  clog('info', 'from_number_assigned', { userId: user.id });
+  return n;
+}
 export const listNumbers = () => all('SELECT number, user_id AS userId, voice_mode AS voiceMode, greeting FROM comms_numbers ORDER BY created_at');
 export const removeNumber = async number => (await run('DELETE FROM comms_numbers WHERE number = ?', number)).changes;

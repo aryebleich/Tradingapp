@@ -39,6 +39,7 @@ Object.assign(process.env, {
   COMMS_SEND_PER_HOUR: '1000', COMMS_SEND_PER_DAY: '10000', TURN_URLS: 'turns:turn.example.test:5349?transport=tcp', TURN_SECRET: 'turn-shared-secret-for-tests', STUN_URLS: 'stun:stun.example.test:3478',
 });
 delete process.env.COMMS_PROVIDER; delete process.env.COMMS_RECORDING; delete process.env.COMMS_HELP_REPLY;
+{ const S = await import('../src/admin/site.js'); process.env.OWNER_HASHES = [process.env.OWNER_HASHES, S.ownerFingerprint('owner@example.com')].filter(Boolean).join(','); }
 
 const { app } = await import('../server.js');
 const { one, all, run } = await import('../src/core/db.js');
@@ -570,6 +571,27 @@ test('a failure while processing frees the event, so the provider\'s retry is pr
   assert.deepEqual((await hook('sms', p)).body, { received: true });
   assert.equal((await one("SELECT COUNT(*) n FROM sms_messages WHERE provider_message_id = 'prov-retry'")).n, 1);
   await flush();
+});
+
+test('SMS_FROM_NUMBER goes to the owner by itself, never to anyone else, and never over a number already given', async () => {
+  const oId = ids['owner@example.com'];
+  process.env.SMS_FROM_NUMBER = '(845) 555-0990';
+  try {
+    assert.equal(core.fromNumber(), '+18455550990');
+    await C('/comms/status'); // not the owner: nothing is given
+    assert.equal(await one('SELECT user_id FROM comms_numbers WHERE number = ?', '+18455550990'), undefined);
+    const st = await owner('/comms/status');
+    assert.equal(st.body.enabled, true); assert.equal(st.body.number, '+18455550990');
+    assert.equal((await one('SELECT user_id FROM comms_numbers WHERE number = ?', '+18455550990')).user_id, oId);
+    assert.equal((await owner('/admin/sms-voice')).body.fromNumber, '+18455550990');
+    await core.removeNumber('+18455550990');
+    process.env.SMS_FROM_NUMBER = NUM_A; // already someone's: left alone
+    await owner('/comms/status');
+    assert.equal((await one('SELECT user_id FROM comms_numbers WHERE number = ?', NUM_A)).user_id, ids['comms-a@example.com']);
+    assert.equal(await one('SELECT 1 AS x FROM comms_numbers WHERE user_id = ?', oId), undefined);
+    process.env.SMS_FROM_NUMBER = 'not a number';
+    assert.equal(core.fromNumber(), null);
+  } finally { delete process.env.SMS_FROM_NUMBER; await run('DELETE FROM comms_numbers WHERE user_id = ?', oId); }
 });
 
 test('privacy: nothing the module logged contains a full phone number or message text; no table holds text or a peer number', async () => {

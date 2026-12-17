@@ -104,11 +104,12 @@ function telnyxCard(tx) {
   return `<form class="card" id="txNum"><h2>Texting numbers (Telnyx)</h2>
     <p>${ok(tx.configured, 'Keys set', 'Keys missing')} ${ok(tx.messagingProfile, 'Messaging profile set', 'No messaging profile')} <span class="mu">Provider: ${H.esc(tx.provider || 'none')}</span></p>
     ${tx.configured ? '' : '<p class="banner">Add TELNYX_API_KEY and TELNYX_PUBLIC_KEY in <a href="#/admin-keys">Keys</a>. Without the public key every Telnyx webhook is refused.</p>'}
+    ${tx.fromNumber ? `<p class="mu small-print">SMS_FROM_NUMBER (<span data-no-tr dir="ltr">${H.esc(tx.fromNumber)}</span>) goes to the owner by itself the first time the owner opens the app.</p>` : ''}
     ${tx.messagingProfile ? '' : '<p class="banner">Add TELNYX_MESSAGING_PROFILE_ID in <a href="#/admin-keys">Keys</a> so replies can be sent.</p>'}
     <p class="mu small-print">In Telnyx, set the messaging profile's webhook to <code data-no-tr>${H.esc(hook('sms'))}</code> (calls: <code data-no-tr>${H.esc(hook('voice'))}</code>) and register 10DLC; carriers filter unregistered texts.</p>
     <div class="tablewrap"><table><tr><th>Number</th><th>User</th><th>Calls</th><th></th></tr>
       ${tx.numbers.map(n => `<tr><td data-no-tr dir="ltr">${H.esc(n.number)}</td><td>#${n.userId}${n.userId === me.id ? ' (you)' : ''}</td><td>${n.voiceMode === 'softphone' ? 'Browser phone' : 'Greeting'}</td><td><button type="button" class="small ghost" data-txdel="${H.esc(n.number)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No number assigned yet: the message drawer is hidden for everyone.</td></tr>'}</table></div>
-    <div class="row"><label>Number<input name="number" placeholder="+18455551234" dir="ltr" required></label><label>User id<input name="userId" type="number" min="1" value="${me.id || ''}" required></label>
+    <div class="row"><label>Number<input name="number" placeholder="+18455551234" value="${H.esc(tx.fromNumber || '')}" dir="ltr" required></label><label>User id<input name="userId" type="number" min="1" value="${me.id || ''}" required></label>
       <label>Calls<select name="voiceMode"><option value="ivr">Greeting</option><option value="softphone">Browser phone</option></select></label></div>
     <button>Assign number</button><div class="err"></div></form>`;
 }

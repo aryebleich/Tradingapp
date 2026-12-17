@@ -5,7 +5,8 @@
 //   commsAdminRouter          under /api/admin/sms-voice: assign phone numbers to users
 // Everything answers 404 for a user who has not been given a number.
 import express from 'express';
-import { rateLimit, requireUser } from '../core/auth.js';
+import { rateLimit, requireUser, canonicalEmail } from '../core/auth.js';
+import { isOwner } from '../admin/site.js';
 import * as core from './core.js';
 import * as sse from './sse.js';
 import { getAdapter } from './adapter.js';
@@ -46,6 +47,8 @@ const fail = (res, e) => {
   res.status(e.status || 500).json({ error: e.status ? e.message : 'Something went wrong', ...(e.code ? { code: e.code } : {}), ...(e.extra || {}) });
 };
 const route = fn => (req, res) => Promise.resolve(fn(req, res)).catch(e => fail(res, e));
+const ownerUser = u => !!u?.email && isOwner(canonicalEmail(u.email));
+const claim = u => core.claimFromNumber(u, ownerUser(u)).catch(() => null);
 // 404 unless the module is on for this user; 429 past a generous per-user ceiling.
 const gate = async (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: 'Not signed in' });
@@ -56,6 +59,7 @@ const gate = async (req, res, next) => {
 
 // Always answers for a signed-in user, so the app can ask once after sign-in without a 404 in the console.
 commsRouter.get('/status', requireUser, route(async (req, res) => {
+  await claim(req.user);
   if (!(await core.userOn(req.user))) return res.json({ enabled: false });
   let configured = false; try { configured = getAdapter().configured(); } catch {}
   const row = await (await import('../core/db.js')).one('SELECT number, voice_mode FROM comms_numbers WHERE user_id = ?', req.user.id);
@@ -85,8 +89,9 @@ commsRouter.post('/webrtc/login', gate, route(async (req, res) => {
 // ---------- admin ----------
 export const commsAdminRouter = express.Router(); // mounted under /api/admin, which already requires an admin
 commsAdminRouter.get('/', route(async (req, res) => {
+  await claim(req.user);
   let provider = null, configured = false; try { const a = getAdapter(); provider = a.name; configured = a.configured(); } catch {}
-  res.json({ provider, configured, messagingProfile: !!String(process.env.TELNYX_MESSAGING_PROFILE_ID || '').trim(), numbers: await core.listNumbers(), settings: (({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }) => ({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }))(core.cfg()) });
+  res.json({ provider, configured, messagingProfile: !!String(process.env.TELNYX_MESSAGING_PROFILE_ID || '').trim(), fromNumber: core.fromNumber(), numbers: await core.listNumbers(), settings: (({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }) => ({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }))(core.cfg()) });
 }));
 commsAdminRouter.put('/numbers', route(async (req, res) => res.json(await core.assignNumber(req.body || {}))));
 commsAdminRouter.delete('/numbers/:number', route(async (req, res) => res.json({ removed: await core.removeNumber(String(req.params.number)) })));

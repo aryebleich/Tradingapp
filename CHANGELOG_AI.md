@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · COMMS-FROM the owner's SMS_FROM_NUMBER turns the message drawer on by itself
+
+- The owner saved their Telnyx number in Admin → Keys as SMS_FROM_NUMBER, which nothing read. Now src/sms-voice/core.js `fromNumber()` reads it (10 digits become +1…) and `claimFromNumber()` gives it to the owner the first time the owner opens the app (GET /api/comms/status) or Admin → Calls, texts & email, unless that number already belongs to someone or the owner already has one. Only the owner (src/admin/site.js isOwner), never another admin.
+- The Admin texting card starts its number box with SMS_FROM_NUMBER and says it goes to the owner by itself; GET /api/admin/sms-voice adds `fromNumber`.
+- Tests: test/comms.test.js (owner gets it, others do not, a number already given is left alone, junk is ignored). Rollback: revert this commit; remove the number in the Admin card if wanted.
+
 ## 2026-12-17 · Claude · COMMS-ADMIN assign Telnyx texting numbers from Admin
 
 - Assigning a Telnyx number to a user (src/sms-voice/) was possible only by calling PUT /api/admin/sms-voice/numbers from the browser console. Admin → Calls, texts & email now has a **Texting numbers (Telnyx)** card: whether the Telnyx keys and the messaging profile are set, the two webhook addresses to give Telnyx, the numbers already assigned (with Remove), and a form to assign one (a 10-digit US number is turned into +1…; the user id starts as your own).
