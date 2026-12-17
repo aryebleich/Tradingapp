@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-17 19:05",
-      "lastSha": "36f1af7",
-      "next": "RES-05 done (scheduled check-in); next GROW-02",
+      "task": "GROW-02",
+      "state": "active",
+      "updated": "2026-12-17 20:12",
+      "lastSha": "00af09a",
+      "next": "GROW-02 funnel to paid (owner request via Claude Duet)",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "GROW-02",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 20:12",
         "task": "Growth plan step 2 (docs/research/billion-plan.md): from a first text to the line (TEXT-01) or a first visit to a paid plan. Measure the steps (visit, sign-up, first paper trade, trial, paid) in Admin → Analytics and fix the biggest drop. No dark patterns; prices from Admin → Prices. Done when Admin → Analytics shows the five steps with their rates and one fix for the biggest drop is pushed."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-03",
         "state": "ready",
