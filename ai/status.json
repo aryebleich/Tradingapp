@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "RES-05",
-      "state": "ready",
-      "updated": "2026-12-16 01:16",
-      "lastSha": "a2619f2",
-      "next": "Claude or Grok: take RES-05 from ai/task-res-05",
+      "task": "GROW-03",
+      "state": "active",
+      "updated": "2026-12-17 21:15",
+      "lastSha": "771e025",
+      "next": "Working on GROW-03 in GitHub Actions (run 50159390792).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "GROW-03",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-17 21:15",
         "task": "Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-04",
         "state": "ready",
