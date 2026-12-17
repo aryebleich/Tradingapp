@@ -157,3 +157,17 @@ test('privacy: nothing logged holds a full phone number or a message', () => {
   const out = logs.filter(l => l.includes('"src":"comms"')).join('\n');
   for (const bad of [MEMBER, STRANGER_NO, '5551110001', '5551110002', 'WATCH AAPL', 'Hello drawer']) assert.ok(!out.includes(bad), `a log line contains ${bad}`);
 });
+
+// FIX-TEXT01: Admin → Calls, texts & email names what still keeps the line off.
+test('the line says which key or switch is missing', async () => {
+  const TL = await import('../src/messaging/textline.js');
+  const keep = { a: process.env.TELNYX_API_KEY, p: process.env.TELNYX_PUBLIC_KEY, n: process.env.SMS_FROM_NUMBER };
+  try {
+    delete process.env.TELNYX_PUBLIC_KEY; process.env.TELNYX_API_KEY = 'KEYtest'; process.env.SMS_FROM_NUMBER = '+18455550100';
+    assert.ok(TL.missing().includes('TELNYX_PUBLIC_KEY'));
+    assert.ok(!TL.missing().includes('SMS_FROM_NUMBER'));
+    assert.equal(TL.status().on, false);
+  } finally {
+    for (const [k, v] of [['TELNYX_API_KEY', keep.a], ['TELNYX_PUBLIC_KEY', keep.p], ['SMS_FROM_NUMBER', keep.n]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+  }
+});

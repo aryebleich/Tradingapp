@@ -46,7 +46,14 @@ export async function saveSettings({ enabled } = {}) {
 const adapter = () => { try { const a = getAdapter(); return a.configured() ? a : null; } catch { return null; } };
 export const lineOn = () => settings().enabled && !!lineNumber() && !!adapter();
 export const liveByText = () => legalGate('liveByText');
-export const status = () => ({ ...settings(), number: lineNumber(), ready: !!adapter(), on: lineOn(), liveByText: liveByText() });
+// What still stops the line, in the order to fix it (Admin → Calls, texts & email shows the list).
+export const missing = () => [
+  ...(lineNumber() ? [] : ['SMS_FROM_NUMBER']),
+  ...(process.env.TELNYX_API_KEY ? [] : ['TELNYX_API_KEY']),
+  ...(process.env.TELNYX_PUBLIC_KEY ? [] : ['TELNYX_PUBLIC_KEY']),
+  ...(settings().enabled ? [] : ['the switch below']),
+];
+export const status = () => ({ ...settings(), number: lineNumber(), ready: !!adapter(), on: lineOn(), liveByText: liveByText(), missing: missing() });
 export const isLineNumber = to => lineOn() && to === lineNumber();
 
 // ---------- opt-out list (keyed hash of the number only) ----------

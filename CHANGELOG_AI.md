@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · FIX-TEXT01 why the Telnyx text line does not work yet (owner request)
+
+- Checked the live site: /api/config shows the text line off (textLine empty), so the line ignores texts until all of these are set: SMS_FROM_NUMBER, TELNYX_API_KEY, TELNYX_PUBLIC_KEY and the switch in Admin → Calls, texts & email. The code path (webhook, signature, routing, reply) is unchanged and its tests pass.
+- src/core/keys-catalog.js: Admin → Keys now lists TELNYX_API_KEY (with a real test: the account balance), TELNYX_PUBLIC_KEY, TELNYX_MESSAGING_PROFILE_ID, SMS_FROM_NUMBER and TELNYX_CREDENTIAL_CONNECTION_ID under "Email and SMS", with where to get each. Before, none was listed, so they were easy to miss.
+- src/messaging/textline.js missing() and the Members' text line card: it names exactly what keeps the line off, instead of a greyed-out button.
+
 ## 2026-12-17 · Claude · DIV-01 dividends received from Alpaca (owner request)
 
 - src/wealth/divtrack.js: GET /v2/account/activities/DIV and /DIVNRA, paged with page_token = the last activity's id; saved by id (no duplicates) with symbol, net_amount, qty, per_share_amount, date, the subtype (CDIV, SDIV, ROC) and status; a changed status (executed, correct, canceled) or amount updates the row. The first sync reads the whole history, later ones the last 120 days. 429 and passing 5xx answers wait 1, 2, 4 ... 30 s (5 tries; 3 for Refresh now). Logged as counts, never keys.

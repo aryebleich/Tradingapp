@@ -74,6 +74,12 @@ const K = [
   ['EMAIL_FROM', 'Email and SMS', 'The sender of the app\'s emails ("Brightolio <hi@…>").', 'optional', null],
   ['TWILIO_ACCOUNT_SID', 'Email and SMS', 'Twilio: SMS alerts and the phone line (the account SID).', 'optional', 'https://console.twilio.com/', (v, get) => ({ url: `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(v)}.json`, headers: { authorization: 'Basic ' + Buffer.from(`${v}:${get('TWILIO_AUTH_TOKEN')}`).toString('base64') } })],
   ['TWILIO_AUTH_TOKEN', 'Email and SMS', 'Twilio auth token (also checks that phone-line requests really come from Twilio).', 'optional', 'https://console.twilio.com/', (v, get) => get('TWILIO_ACCOUNT_SID') ? ({ url: `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(get('TWILIO_ACCOUNT_SID'))}.json`, headers: { authorization: 'Basic ' + Buffer.from(`${get('TWILIO_ACCOUNT_SID')}:${v}`).toString('base64') } }) : null],
+  // Telnyx (src/sms-voice/telnyx.js): texting, calls and the members' text line (docs/COMMS_SETUP.md).
+  ['TELNYX_API_KEY', 'Email and SMS', 'Telnyx: sends texts, places calls and runs the members\' text line (a v2 API key, starts with KEY).', 'optional', 'https://portal.telnyx.com/#/api-keys', v => ({ url: 'https://api.telnyx.com/v2/balance', headers: bearer(v) })],
+  ['TELNYX_PUBLIC_KEY', 'Email and SMS', 'Telnyx public key (Portal → Keys & Credentials → Public Key). Checks that texts and calls really come from Telnyx; without it every incoming text is refused.', 'optional', 'https://portal.telnyx.com/#/api-keys/public-key', null],
+  ['TELNYX_MESSAGING_PROFILE_ID', 'Email and SMS', 'The Telnyx messaging profile your numbers belong to (its webhook URL must be https://app.brightolio.com/api/comms/webhooks/sms).', 'optional', 'https://portal.telnyx.com/#/messaging', null],
+  ['SMS_FROM_NUMBER', 'Email and SMS', 'Brightolio\'s own Telnyx number for the members\' text line (like +18455551234).', 'optional', null],
+  ['TELNYX_CREDENTIAL_CONNECTION_ID', 'Email and SMS', 'Telnyx credential connection for the in-app softphone (calls).', 'optional', 'https://portal.telnyx.com/#/voice/connections', null],
   ['TWILIO_FROM', 'Email and SMS', 'The Twilio phone number messages come from.', 'optional', null],
   ['ADMIN_EMAIL', 'Email and SMS', 'Who is admin (and gets the admin notifications).', 'recommended', null],
   ['ADMIN_PHONE', 'Email and SMS', 'The admin\'s phone for urgent alerts.', 'optional', null],
