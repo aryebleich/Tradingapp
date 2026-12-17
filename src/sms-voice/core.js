@@ -135,7 +135,11 @@ export async function ingestSms(ev, adapter = getAdapter()) {
 async function receiveSms(ev, adapter) {
   const at = clock.now(), peer = ev.from, to = ev.to;
   if (!isE164(to) || !isE164(peer) || !ev.messageId) return { outcome: 'invalid', after: [] };
+  // The members' text line (SMS_FROM_NUMBER, once the owner turned it on): stock commands by text for members;
+  // everyone else still reaches the drawer that owns the number.
+  const TL = await import('../messaging/textline.js');
   const num = await one('SELECT user_id, number FROM comms_numbers WHERE number = ?', to);
+  if (TL.isLineNumber(to)) { const r = await TL.receiveLineSms(ev, adapter, { drawer: !!num }); if (r.outcome !== 'to_drawer') return r; }
   if (!num) { clog('info', 'sms_unrouted', { provider: adapter.name }); return { outcome: 'unrouted', after: [] }; }
   const userId = num.user_id, key = threadKey(userId, peer), kw = keywordOf(ev.text), c = cfg();
   const pending = kw === 'stop' ? null : encrypt({ t: String(ev.text).slice(0, 1600), p: peer, at: ev.occurredAt }); // a STOP is acted on, not kept

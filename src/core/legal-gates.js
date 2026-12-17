@@ -26,6 +26,8 @@ export const GATES = {
     what: 'Tapping or inserting a debit card on the Brightolio terminal to add cash to a brokerage account. Not built: only a paper simulation exists. Needs a broker or bank partner with a certified reader, and a legal review of money transmission, card-network rules and Reg E (docs/research/device-01.md).' },
   memberDeposits: { review: 'L-DEP1', title: 'Member deposits with real money', rows: [], ownerOnly: true,
     what: "Members paying real money into Brightolio by card or bank (Stripe, Helcim, Square, Authorize.net) on #/funding, with the owner's service fee on top. Off: the deposit form is hidden and the server refuses every new deposit; paper deposits still work, and a payment a member already made before the switch went off is still credited. Only the owner can turn it on." },
+  liveByText: { review: 'L-TXT1', title: 'Real-money orders by text', rows: ['TEXT-01'],
+    what: "Lets a member place orders on their own connected brokerage account by texting Brightolio's Telnyx number (BUY 5 AAPL LIVE 1234, with their PIN). Off: every order by text goes to the practice (paper) account, and look-ups, watchlists, alerts and balances still work." },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };

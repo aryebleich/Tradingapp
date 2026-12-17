@@ -25,6 +25,7 @@ Where a step says "(verify)" it is the part most likely to have moved.
 | `COMMS_RECORDING` | calls | `off` (default) or `announce`; do not enable before legal review |
 | `COMMS_HELP_TEXT`, `COMMS_HELP_REPLY` | HELP keyword | `COMMS_HELP_REPLY=off` if the provider already answers HELP / STOP itself (otherwise people get two replies) |
 | `ASTERISK_ARI_URL`, `ASTERISK_ARI_USER`, `ASTERISK_ARI_PASSWORD` | asterisk only | private-network address, TLS, password of 16+ characters |
+| `SMS_FROM_NUMBER` | members' text line | Brightolio's own Telnyx number (any format; read as E.164). Members who text it get the stock texting line (src/messaging/textline.js); texts from anyone else still go to the owner's message drawer, which COMMS-FROM gives this number. Off until an admin presses **Turn the text line on** in Admin → Calls, texts & email. Orders by text stay on paper unless the legal gate liveByText is on. With `COMMS_HELP_REPLY=off` the line records STOP and START without its own confirmation text |
 | `ENCRYPTION_KEY` | all | already required in production; it also encrypts the 72-hour delivery buffer |
 
 Secrets go only in the server .env or Admin → Keys, never in the repository or in chat.

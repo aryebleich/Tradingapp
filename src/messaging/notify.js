@@ -7,8 +7,13 @@ const env = k => process.env[k];
 export const twilioEnabled = () => !!(env('TWILIO_ACCOUNT_SID') && env('TWILIO_AUTH_TOKEN') && env('TWILIO_FROM'));
 export const stripeEnabled = () => !!env('STRIPE_SECRET_KEY');
 
+// Without Twilio, texts go out from the Telnyx text line once the owner turned it on (src/messaging/textline.js).
 export async function sendSms(to, body) {
-  if (!twilioEnabled()) { console.log(`[sms disabled] to ${to}: ${body}`); return { simulated: true }; }
+  if (!twilioEnabled()) {
+    const TL = await import('./textline.js');
+    if (TL.lineOn()) return TL.sendLineSms(to, body);
+    console.log(`[sms disabled] to ${to}: ${body}`); return { simulated: true };
+  }
   const sid = env('TWILIO_ACCOUNT_SID');
   const r = await fetch(`${(env('TWILIO_API_URL') || 'https://api.twilio.com').replace(/\/$/, '')}/2010-04-01/Accounts/${sid}/Messages.json`, {
     method: 'POST',

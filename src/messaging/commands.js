@@ -6,7 +6,10 @@ import { nextRunAfter } from '../core/scheduler.js';
 import { isPaid } from '../trading/fees.js';
 import { performance, earnings, chartText, earningsText } from '../market/events.js';
 
-export const HELP = `Brightolio by text (every plan):
+// The command list. On the Telnyx text line (src/messaging/textline.js) orders go to the practice
+// account unless the owner turned on real-money orders by text (Admin → Security → Legal gates).
+export function helpText({ live = true, line = false } = {}) {
+  return `Brightolio by text (every plan):
 AAPL - price   AAPL CHART - 1 week, month, year
 AAPL EARNINGS - next date   AAPL NEWS - headlines
 AAPL INFO - what the company does, size, P/E
@@ -15,9 +18,12 @@ ALERT AAPL 250 - text me when AAPL crosses $250 · ALERTS
 BAL · POS - practice account   PLAN - what your plan includes
 MY CODE - your referral code
 Trading (PIN at the end): BUY 5 AAPL 1234 · SELL 5 AAPL 1234 · BUY $100 AAPL 1234
-(add LIVE for Alpaca, or SCHWAB, TRADIER, TASTYTRADE, TRADESTATION)
+${live ? '(add LIVE for Alpaca, or SCHWAB, TRADIER, TASTYTRADE, TRADESTATION)' : '(orders by text use your practice account)'}
 Pro and up: DCA $50 SPY WEEKLY 1234 · ORDERS · CANCEL 7 1234 · BOTS · PAUSE 1234
-and questions in your own words ("how is my account doing?")`;
+and questions in your own words ("how is my account doing?")${line ? '\nInfo only, not advice. Msg & data rates may apply. Reply STOP to opt out.' : ''}`;
+}
+export const HELP = helpText();
+export const LIVE_OFF = 'Orders by text use your practice account for now. Send the same order without LIVE or the broker name to place it on paper, or trade your real account in the app.';
 
 const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twenty: 20, fifty: 50, hundred: 100 };
 const NAMES = { apple: 'AAPL', microsoft: 'MSFT', tesla: 'TSLA', amazon: 'AMZN', google: 'GOOGL', nvidia: 'NVDA', meta: 'META', 's&p': 'SPY', spy: 'SPY', qqq: 'QQQ' };
@@ -36,7 +42,7 @@ export function normalize(text) {
 }
 
 // pinVerified lets the voice hotline (which checks the PIN up front) skip the trailing PIN.
-export async function handleCommand(user, text, { pinVerified = false } = {}) {
+export async function handleCommand(user, text, { pinVerified = false, liveAllowed = true, line = false } = {}) {
   const t = normalize(text).split(' ');
   const cmd = t[0];
   const word = t.find(x => ACCOUNT_WORDS[x]);
@@ -56,7 +62,7 @@ export async function handleCommand(user, text, { pinVerified = false } = {}) {
   if (look) return lookup(user, look.sym, look.what);
 
   switch (cmd) {
-    case 'HELP': case 'MENU': case '?': return HELP;
+    case 'HELP': case 'MENU': case '?': return helpText({ live: liveAllowed, line });
     case 'BAL': case 'BALANCE': {
       const s = await accountSummary(user.id, account);
       return `${ACCOUNT_NAMES[account]}: equity ${money(s.equity)}, cash ${money(s.cash)}`;
@@ -70,6 +76,7 @@ export async function handleCommand(user, text, { pinVerified = false } = {}) {
       return `${args[1]} ${money(await lastPrice(args[1], user.id))}`;
     }
     case 'BUY': case 'SELL': {
+      if (account !== 'paper' && !liveAllowed) return LIVE_OFF;
       if (!pinOk()) return needPin;
       const [, amt, sym] = args;
       if (!amt || !sym) return 'Usage: BUY 5 AAPL 1234 or BUY $100 AAPL 1234';
@@ -78,6 +85,7 @@ export async function handleCommand(user, text, { pinVerified = false } = {}) {
       return `${r.side.toUpperCase()} ${r.symbol}: ${r.status}${r.price ? ' @ ' + money(r.price) : ''} (${r.broker})`;
     }
     case 'DCA': {
+      if (account !== 'paper' && !liveAllowed) return LIVE_OFF;
       if (!pinOk()) return needPin;
       const [, amt, sym, freq = 'WEEKLY'] = args;
       const repeat = { DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly' }[freq] || 'weekly';

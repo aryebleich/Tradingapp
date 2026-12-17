@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · TEXT-01 stock texting on Brightolio's Telnyx number
+
+- The Telnyx number saved in Admin → Keys as SMS_FROM_NUMBER (COMMS-FROM gives it to the owner's message drawer) can now also be the members' text line: once the owner turns the line on, texts to it arrive on the signed Telnyx webhook and get the same commands as the Twilio hotline (quotes, CHART, NEWS, EARNINGS, WATCH/LIST, ALERT/ALERTS, BAL, POS, ORDERS, BUY/SELL with the SMS PIN, DCA, BOTS, PAUSE), on Brightolio data and the Admin → Prices sources.
+- Only members whose verified phone matches get answers; anyone else gets one pointer to Settings → Phone (at most 3 an hour), or, when the number is also the owner's message drawer (COMMS-FROM), their texts go to that drawer as before. STOP and START are honored (the opt-out list stores a hash of the number, never the number); HELP is free and says "Info only, not advice".
+- Orders by text go to the paper account. A LIVE or broker order gets a reply saying so, unless the owner turns on the new legal gate "Real-money orders by text" (liveByText, LEGAL_REVIEW.md L-TXT1, off by default).
+- Off by default: the owner turns it on in Admin → Calls, texts & email ("Turn the text line on", audited). When Twilio is not set up, site texts (price alerts) also go out from the line, skipping opted-out numbers.
+- The Twilio hotline's member reply moved from server.js to src/messaging/member-text.js unchanged, so both numbers share it. Rate limits: 60 texts an hour per member on the line, 600 for the whole line.
+- Tests: test/textline.test.js. Checks: CI on the branch claude/text-line. Rollback: revert this commit (the line stops answering; nothing else changes).
+
 ## 2026-12-17 · Claude · COMMS-FROM the owner's SMS_FROM_NUMBER turns the message drawer on by itself
 
 - The owner saved their Telnyx number in Admin → Keys as SMS_FROM_NUMBER, which nothing read. Now src/sms-voice/core.js `fromNumber()` reads it (10 digits become +1…) and `claimFromNumber()` gives it to the owner the first time the owner opens the app (GET /api/comms/status) or Admin → Calls, texts & email, unless that number already belongs to someone or the owner already has one. Only the owner (src/admin/site.js isOwner), never another admin.

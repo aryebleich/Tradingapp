@@ -91,7 +91,15 @@ export const commsAdminRouter = express.Router(); // mounted under /api/admin, w
 commsAdminRouter.get('/', route(async (req, res) => {
   await claim(req.user);
   let provider = null, configured = false; try { const a = getAdapter(); provider = a.name; configured = a.configured(); } catch {}
-  res.json({ provider, configured, messagingProfile: !!String(process.env.TELNYX_MESSAGING_PROFILE_ID || '').trim(), fromNumber: core.fromNumber(), numbers: await core.listNumbers(), settings: (({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }) => ({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }))(core.cfg()) });
+  const TL = await import('../messaging/textline.js');
+  res.json({ provider, configured, messagingProfile: !!String(process.env.TELNYX_MESSAGING_PROFILE_ID || '').trim(), fromNumber: core.fromNumber(), numbers: await core.listNumbers(), line: TL.status(), settings: (({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }) => ({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }))(core.cfg()) });
 }));
 commsAdminRouter.put('/numbers', route(async (req, res) => res.json(await core.assignNumber(req.body || {}))));
+// The members' text line (src/messaging/textline.js): on or off. Real texts start once it is on.
+commsAdminRouter.put('/line', route(async (req, res) => {
+  const TL = await import('../messaging/textline.js'), { audit } = await import('../core/db.js');
+  const s = await TL.saveSettings({ enabled: req.body?.enabled });
+  await audit(req.user.id, 'text_line_settings', { enabled: s.enabled }, req.ip);
+  res.json(s);
+}));
 commsAdminRouter.delete('/numbers/:number', route(async (req, res) => res.json({ removed: await core.removeNumber(String(req.params.number)) })));

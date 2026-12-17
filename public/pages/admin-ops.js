@@ -107,14 +107,27 @@ function telnyxCard(tx) {
     ${tx.fromNumber ? `<p class="mu small-print">SMS_FROM_NUMBER (<span data-no-tr dir="ltr">${H.esc(tx.fromNumber)}</span>) goes to the owner by itself the first time the owner opens the app.</p>` : ''}
     ${tx.messagingProfile ? '' : '<p class="banner">Add TELNYX_MESSAGING_PROFILE_ID in <a href="#/admin-keys">Keys</a> so replies can be sent.</p>'}
     <p class="mu small-print">In Telnyx, set the messaging profile's webhook to <code data-no-tr>${H.esc(hook('sms'))}</code> (calls: <code data-no-tr>${H.esc(hook('voice'))}</code>) and register 10DLC; carriers filter unregistered texts.</p>
+    ${lineBlock(tx)}
     <div class="tablewrap"><table><tr><th>Number</th><th>User</th><th>Calls</th><th></th></tr>
       ${tx.numbers.map(n => `<tr><td data-no-tr dir="ltr">${H.esc(n.number)}</td><td>#${n.userId}${n.userId === me.id ? ' (you)' : ''}</td><td>${n.voiceMode === 'softphone' ? 'Browser phone' : 'Greeting'}</td><td><button type="button" class="small ghost" data-txdel="${H.esc(n.number)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No number assigned yet: the message drawer is hidden for everyone.</td></tr>'}</table></div>
     <div class="row"><label>Number<input name="number" placeholder="+18455551234" value="${H.esc(tx.fromNumber || '')}" dir="ltr" required></label><label>User id<input name="userId" type="number" min="1" value="${me.id || ''}" required></label>
       <label>Calls<select name="voiceMode"><option value="ivr">Greeting</option><option value="softphone">Browser phone</option></select></label></div>
     <button>Assign number</button><div class="err"></div></form>`;
 }
+// The members' text line (src/messaging/textline.js): stock commands by text to SMS_FROM_NUMBER.
+function lineBlock(tx) {
+  const l = tx.line; if (!l) return '';
+  const drawer = l.number && tx.numbers.some(n => n.number === l.number);
+  return `<div class="card" style="margin:10px 0"><h3 style="margin-top:0">Members' text line</h3>
+    <p>${l.number ? `<b data-no-tr dir="ltr">${H.esc(l.number)}</b>` : '<span class="pill warn">SMS_FROM_NUMBER missing</span>'} <span class="pill ${l.on ? 'pos' : 'warn'}">${l.on ? 'On' : 'Off'}</span> <span class="mu">Orders by text: ${l.liveByText ? 'real accounts allowed (legal gate on)' : 'practice account only'}</span></p>
+    <p class="mu small-print">Members text this number from their verified phone (Settings → Phone) for prices, charts, news, watchlist, price alerts, balances and practice orders; one credit per reply. STOP, START and HELP are handled. Without Twilio, sign-in codes and price alerts go out from this number too. Real texts start once it is on; carriers filter them until 10DLC is approved.${l.number ? '' : ' Add SMS_FROM_NUMBER in <a href="#/admin-keys">Keys</a> (like +18455551234).'}</p>
+    ${drawer ? '<p class="banner">This number is also a user\'s message drawer below. While the text line is on, members who text it get the stock commands, and texts from everyone else still go to that drawer.</p>' : ''}
+    <button type="button" class="small${l.on ? ' ghost' : ''}" data-line="${l.enabled ? 'off' : 'on'}" ${!l.enabled && (!l.number || !l.ready) ? 'disabled' : ''}>${l.enabled ? 'Turn the text line off' : 'Turn the text line on'}</button> <span class="err"></span></div>`;
+}
 function wireTelnyx(view, tx) {
   const f = H.$('#txNum', view); if (!f) return;
+  const lb = H.$('[data-line]', f);
+  if (lb) H.act(lb, async () => { const on = lb.dataset.line === 'on'; if (on && !confirm('Turn on the text line? Members who text this number get real replies (one credit each), and site texts go out from it when Twilio is not set up.')) return ''; await H.api('/admin/sms-voice/line', { method: 'PUT', body: { enabled: on } }); H.render.soon(400); return on ? 'On' : 'Off'; }, lb.nextElementSibling);
   H.act(H.$('button:not([type=button])', f), async () => { await H.api('/admin/sms-voice/numbers', { method: 'PUT', body: { number: e164(f.number.value), userId: +f.userId.value, voiceMode: f.voiceMode.value } }); H.render.soon(600); return 'Assigned'; });
   H.$$('[data-txdel]', f).forEach(b => H.act(b, async () => { if (!confirm(`Remove ${b.dataset.txdel}? That user's message drawer goes away.`)) return ''; await H.api('/admin/sms-voice/numbers/' + encodeURIComponent(b.dataset.txdel), { method: 'DELETE' }); H.render(); return ''; }));
 }

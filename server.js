@@ -38,8 +38,9 @@ import { queueStats, userQueue } from './src/trading/orderqueue.js';
 import { booksFor, booksCsv } from './src/wealth/books.js';
 import { taxSummary, harvestCandidates, form8949Csv, scheduleD, scheduleDCsv, markToMarket } from './src/wealth/tax.js';
 import { buildStrategy } from './src/ai/ai.js';
-import { handleCommand, userByPhone, normalize, HELP, KNOWN, CHAT_WORDS, FREE_COMMANDS } from './src/messaging/commands.js';
-import { aiEnabled, interpret, toCommand } from './src/ai/assistant.js';
+import { userByPhone, HELP, helpText } from './src/messaging/commands.js';
+import { memberReply, smsReply } from './src/messaging/member-text.js';
+import { aiEnabled } from './src/ai/assistant.js';
 import { startScheduler, assessAllFees, runDueJobs, snapshotAll, nextRunOf, recordRun } from './src/core/scheduler.js';
 import { nyAt, nyTime } from './src/core/time.js';
 import { planWhen } from './src/trading/schedule-plan.js';
@@ -643,33 +644,10 @@ app.post('/twilio/sms', async (req, res) => {
       else if (!/@/.test(text) && !/^(help|start|stop)$/i.test(text) && text.length > 3) await import('./src/messaging/comms.js').then(C => C.record({ channel: 'sms', party: normalizePhone(req.body.From), body: text + '  [sent the sign-up welcome]' })).catch(() => {});
     }
   }
-  // Starter (free): look-ups, watchlist, alerts, plan and their own trades by text; questions in
-  // their own words, recurring buys and bots are Pro and up.
-  else if (!isPaid(user) && !FREE_COMMANDS.includes(normalize(String(req.body.Body || '')).split(' ')[0]) && !isLookup(String(req.body.Body || ''))) reply = 'Questions in your own words, recurring buys and bots by text are part of Brightolio Pro. On your plan: any ticker (AAPL), AAPL CHART, AAPL INFO, WATCH AAPL, ALERT AAPL 250, BAL, PLAN. Text HELP for all.';
-  else if (!auth.rateLimit('sms:' + user.id, 30, 3600e3)) reply = 'Too many messages, try again later.';
-  else if (!(await CR.trySpend(user, 'sms', { memo: 'reply' }))) reply = 'You are out of credits for text replies. Buy a credit pack in the app under Plans & billing.';
-  else {
-    try { reply = await smsReply(user, String(req.body.Body || '')); } catch (e) { reply = 'Error: ' + e.message; }
-    await audit(user.id, 'sms_command', { cmd: String(req.body.Body).split(/\s+/)[0] }, req.body.From);
-  }
+  // A member: the commands, plan check and credits (src/messaging/member-text.js, shared with the Telnyx text line).
+  else reply = await memberReply(user, String(req.body.Body || ''), { from: req.body.From });
   twiml(res, `<Message>${N.xml(reply)}</Message>`);
 });
-
-// A stock look-up ("AAPL", "AAPL CHART", "CHART AAPL", "AAPL INFO"), answered without the AI.
-const isLookup = body => (/^\s*[A-Za-z][A-Za-z0-9.]{0,5}\s*$/.test(body) && !CHAT_WORDS.has(body.trim().toUpperCase()))
-  || /^\s*[A-Za-z][A-Za-z0-9.]{0,5}\s+(chart|earnings|news|price|quote|info)\s*$/i.test(body) || /^\s*(chart|earnings|news|info)\s+[A-Za-z][A-Za-z0-9.]{0,5}\s*$/i.test(body);
-// Commands first; anything else goes to the AI assistant, which turns it into a command or answers.
-// A trade the AI understood still needs the PIN, so the reply tells the user exactly what to send.
-async function smsReply(user, body) {
-  // Stock look-ups ("AAPL", "AAPL CHART", "TSLA EARNINGS") are answered directly, without the AI.
-  const lookup = isLookup(body);
-  if (lookup || KNOWN.includes(normalize(body).split(' ')[0]) || !aiEnabled()) return handleCommand(user, body);
-  const r = await interpret(user, body), cmd = toCommand(r);
-  if (!cmd) return (r.reply || HELP).slice(0, 600);
-  const last = body.trim().split(/\s+/).pop(), pin = /^\d{4,8}$/.test(last) ? last : null;
-  const out = await handleCommand(user, pin ? `${cmd} ${pin}` : cmd);
-  return /needs your PIN/.test(out) ? `To do that, reply: ${cmd} <your PIN>` : out;
-}
 
 // The phone line's menus (IVR), account opening by phone and its Admin settings: src/messaging/hotline.js.
 registerHotline(app, { twilioOk, twiml });
@@ -1053,7 +1031,7 @@ const publicPlans = () => Object.fromEntries(Object.entries(PLANS).map(([k, { pe
 api.get('/config', async (req, res) => res.json({
   // Performance-fee rates are private: only admins receive them (Admin → Upgrades, Money & fees).
   plans: req.user?.role === 'admin' ? PLANS : publicPlans(), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
-  marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
+  marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: process.env.ANDROID_PLAY_URL || (process.env.ANDROID_PLAY === '1' ? 'https://play.google.com/store/apps/details?id=com.brightfolio.app' : null),
 }));
@@ -1424,7 +1402,11 @@ api.post('/pin', U, needPlan('Trading by text and phone'), wrap(async (req, res)
   res.json({ ok: true });
 }));
 api.post('/command', U, wrap(async (req, res) => res.json({ reply: await smsReply(req.user, String(req.body.text || '')) })));
-api.get('/command/help', U, async (req, res) => res.json({ help: HELP }));
+// Without the Twilio number, the help shown is the text line's (practice orders unless the owner's gate is on).
+api.get('/command/help', U, async (req, res) => {
+  const TL = await import('./src/messaging/textline.js');
+  res.json({ help: !N.twilioEnabled() && TL.lineOn() ? helpText({ live: TL.liveByText(), line: true }) : HELP });
+});
 
 // Push notifications on this device (src/messaging/webpush.js; Settings → Notifications). Opt-in, free, per device.
 api.get('/push', U, wrap(async (req, res) => {

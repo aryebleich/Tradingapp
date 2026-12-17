@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 312 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 313 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -30,12 +30,12 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 312 features.
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
-| 15. Advanced alerts and monitoring | 11 | 3 | 1 |
+| 15. Advanced alerts and monitoring | 12 | 3 | 1 |
 | 16. Brightolio Enterprise | 0 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **166** | **104** | **42** |
+| **All** | **167** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -381,6 +381,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AL-09 | AI-generated event alerts | partial | src/ai/aisignals.js | Alerts with the AI's reason and confidence (A-18) | AI | Elite | — | 3/3 |
 | AL-10 | Email notifications | done | src/messaging/notify-user.js | — | Scanner | Free | — | 4/1 |
 | AL-11 | SMS notifications | done | src/messaging/notify-user.js (paid plans with a verified phone) | — | Scanner | Pro | — | 3/1 |
+| TEXT-01 | Stock texting on Brightolio's own number (Telnyx) | done | src/messaging/textline.js (the number in Admin → Keys as SMS_FROM_NUMBER; Telnyx webhook POST /api/comms/webhooks/sms routes texts to that number here, src/sms-voice/core.js), src/messaging/member-text.js (the same commands as the Twilio hotline: quotes, CHART, NEWS, EARNINGS, WATCH/LIST, ALERT/ALERTS, BAL, POS, ORDERS, paper BUY/SELL with the SMS PIN, DCA, BOTS, PAUSE), Admin → Calls, texts & email "Turn the text line on" (PUT /api/admin/sms-voice/line, audited, off by default), #/schedule Text commands shows the number; members only on a verified phone (texts from anyone else still go to the owner's message drawer when COMMS-FROM gave it the number), STOP/START/HELP (opt-out list stores a hash only), rate limits per member and for the line, site texts (alerts) go out from the line when Twilio is off; orders by text stay on paper unless the Admin legal gate liveByText (L-TXT1) is on | Telnyx 10DLC registration before carriers deliver reliably | Scanner | Pro | legal | 4/2 |
 | AL-12 | Mobile push notifications | done | src/messaging/webpush.js (VAPID, RFC 8291), public/sw.js, Settings → Notifications (public/pages/push.js), src/messaging/notify-user.js | — | Apps | Free | — | 5/2 |
 | AL-13 | Webhook integrations | done | src/trading/signals.js | — | Developer Cloud | Free | — | 4/2 |
 | AL-14 | Automated daily reports | partial | src/wealth/brief.js weekly | A daily report option (J-10) | Portfolio | Pro | — | 3/2 |

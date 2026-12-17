@@ -1,0 +1,92 @@
+// The text line (TEXT-01): members text stock commands to Brightolio's Telnyx number, SMS_FROM_NUMBER
+// (saved in Admin → Keys), and get the answer back by text. Off until the owner turns it on in
+// Admin → Calls, texts & email → Texting numbers.
+//
+// Who can use it: a member whose verified phone (Settings → Phone) is the sender. Texting the line is
+// their opt-in; STOP (and the other CTIA words) opts them out, START back in, HELP is free and says how
+// to stop. Anyone else gets one short pointer to Settings → Phone (at most 3 an hour per number), unless the
+// number is also someone's message drawer (the owner's, COMMS-FROM): then their texts go to that drawer as before.
+// Orders by text stay on the practice (paper) account unless the owner turned on the legal gate
+// "Real-money orders by text" (liveByText, Admin → Security → Legal gates; off by default).
+// The same commands as the Twilio number (src/messaging/commands.js, member-text.js), one credit per reply.
+// With the line on and no Twilio keys, the site's other texts (sign-in and phone codes, price alerts)
+// go out from this number too (src/messaging/notify.js), never to a number that sent STOP.
+//
+// Privacy as in src/sms-voice: no message text and no phone number is stored or logged here; the
+// opt-out list keeps only a keyed hash of the number.
+import { one, run, now } from '../core/db.js';
+import { hmac } from '../core/crypto.js';
+import { rateLimit } from '../core/auth.js';
+import { siteGet, siteSet, normalizePhone } from '../admin/site.js';
+import { legalGate } from '../core/legal-gates.js';
+import { isE164 } from '../sms-voice/phone.js';
+import { getAdapter } from '../sms-voice/adapter.js';
+import { keywordOf, clog } from '../sms-voice/core.js';
+import '../sms-voice/index.js'; // registers the adapters
+import { userByPhone, helpText } from './commands.js';
+import { memberReply } from './member-text.js';
+
+export const LINE_PER_HOUR = 600; // every text in or out of the line, so a flood cannot run up the bill
+// COMMS_HELP_REPLY=off (docs/COMMS_SETUP.md): the provider already confirms STOP and START itself, so the line
+// records the choice without a second reply. HELP still answers, because it carries the member commands.
+const providerAnswers = () => process.env.COMMS_HELP_REPLY === 'off';
+
+export const STRANGER = "This is Brightolio's texting line for members. To use it, add this phone in the Brightolio app under Settings → Phone, then text HELP. Info only, not advice. Msg & data rates may apply. Reply STOP to opt out.";
+export const STOPPED = 'You will get no more texts from Brightolio on this number. Reply START to turn them back on.';
+export const STARTED = 'Texts from Brightolio are back on. Text HELP for the commands. Reply STOP to opt out.';
+
+// ---------- settings ----------
+export const lineNumber = () => { const n = normalizePhone(process.env.SMS_FROM_NUMBER || ''); return isE164(n) ? n : null; };
+export const settings = () => ({ enabled: siteGet('textLine', { enabled: false })?.enabled === true });
+export async function saveSettings({ enabled } = {}) {
+  if (typeof enabled !== 'boolean') throw Object.assign(new Error('Say on or off'), { status: 400 });
+  await siteSet('textLine', { enabled });
+  return status();
+}
+const adapter = () => { try { const a = getAdapter(); return a.configured() ? a : null; } catch { return null; } };
+export const lineOn = () => settings().enabled && !!lineNumber() && !!adapter();
+export const liveByText = () => legalGate('liveByText');
+export const status = () => ({ ...settings(), number: lineNumber(), ready: !!adapter(), on: lineOn(), liveByText: liveByText() });
+export const isLineNumber = to => lineOn() && to === lineNumber();
+
+// ---------- opt-out list (keyed hash of the number only) ----------
+const phoneKey = phone => hmac(`textline:${normalizePhone(phone)}`);
+export const optedOut = async phone => !!(await one('SELECT 1 AS x FROM sms_line_optout WHERE phone_key = ?', phoneKey(phone)));
+async function setOptOut(phone, out) {
+  if (out) await run('INSERT INTO sms_line_optout (phone_key, at) VALUES (?,?) ON CONFLICT(phone_key) DO UPDATE SET at = excluded.at', phoneKey(phone), now());
+  else await run('DELETE FROM sms_line_optout WHERE phone_key = ?', phoneKey(phone));
+}
+
+// ---------- an inbound text on the line (called by src/sms-voice/core.js after the event was claimed) ----------
+// Returns { outcome, userId?, after }: the reply is worked out and sent once Telnyx has its 200.
+export async function receiveLineSms(ev, a = getAdapter(), { drawer = false } = {}) {
+  const peer = ev.from, from = ev.to, kw = keywordOf(ev.text);
+  const say = text => async () => { await a.sendSms({ from, to: peer, text: String(text).slice(0, 1500) }); };
+  if (!isE164(peer)) return { outcome: 'invalid', after: [] };
+  const user = await userByPhone(peer);
+  // Not a member, and the number is also someone's message drawer (COMMS-FROM gives SMS_FROM_NUMBER to the
+  // owner): the text goes to that drawer exactly as before the line was on, STOP and HELP included.
+  if (!user && drawer) return { outcome: 'to_drawer', after: [] };
+  if (!rateLimit('textline:all', LINE_PER_HOUR, 3600e3)) { clog('warn', 'line_busy', { provider: a.name }); return { outcome: 'line_busy', after: [] }; }
+  if (kw === 'stop') { await setOptOut(peer, true); clog('info', 'line_opt_out', { provider: a.name }); return { outcome: 'opt_out', after: providerAnswers() ? [] : [say(STOPPED)] }; }
+  if (kw === 'start') { await setOptOut(peer, false); return { outcome: 'opt_in', after: providerAnswers() ? [] : [say(STARTED)] }; }
+  if (await optedOut(peer)) return { outcome: 'opted_out', after: [] }; // after STOP, silence until START
+  if (!user) {
+    if (!rateLimit(`textline:stranger:${phoneKey(peer)}`, 3, 3600e3)) return { outcome: 'not_member', after: [] };
+    return { outcome: 'not_member', after: [say(STRANGER)] };
+  }
+  if (!rateLimit(`textline:member:${user.id}`, 60, 3600e3)) return { outcome: 'rate_limited', userId: user.id, after: [] };
+  const live = liveByText();
+  if (kw === 'help') return { outcome: 'help', userId: user.id, after: [say(helpText({ live, line: true }))] }; // HELP is free
+  return { outcome: 'command', userId: user.id, after: [async () => say(await memberReply(user, String(ev.text || ''), { liveAllowed: live, line: true }))()] };
+}
+
+// ---------- the site's own texts from the line (notify.js, when there is no Twilio) ----------
+export async function sendLineSms(to, body) {
+  const p = normalizePhone(to), a = adapter(), from = lineNumber();
+  if (!lineOn() || !a || !isE164(p)) return { skipped: true };
+  if (await optedOut(p)) return { skipped: true, optedOut: true };
+  if (!rateLimit('textline:all', LINE_PER_HOUR, 3600e3)) throw new Error('The texting line is busy. Please try again later.');
+  const sent = await a.sendSms({ from, to: p, text: String(body).slice(0, 1500) });
+  return { sid: sent.messageId, status: sent.status, via: 'text_line' };
+}
