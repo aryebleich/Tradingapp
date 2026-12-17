@@ -33,7 +33,7 @@ export class AlpacaError extends Error {
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function request(base, path, { auth, method = 'GET', query, body, timeout = 15000 } = {}) {
+export async function request(base, path, { auth, method = 'GET', query, body, timeout = 15000, headers: extra } = {}) {
   const url = base + path + qs(query);
   if (typeof auth === 'function') auth = await auth(); // e.g. an OAuth token fetched on demand
   for (let attempt = 0; ; attempt++) {
@@ -41,7 +41,7 @@ export async function request(base, path, { auth, method = 'GET', query, body, t
     try {
       r = await fetch(url, {
         method,
-        headers: { ...authHeaders(auth), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        headers: { ...authHeaders(auth), Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}), ...(extra || {}) },
         body: body ? JSON.stringify(body) : undefined,
         signal: AbortSignal.timeout(timeout),
       });

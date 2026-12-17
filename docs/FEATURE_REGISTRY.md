@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 316 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 317 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 316 features.
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 18 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 17 | 3 | 0 |
+| 6. Complete portfolio management | 18 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 11 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 316 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **170** | **104** | **42** |
+| **All** | **171** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -214,6 +214,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-18 | Return estimates for a fund mix | partial | src/wealth/estimate.js (long-run averages per asset class, 2,000 seeded monthly paths: low, middle and high end values, after inflation, the chance of ending below what was put in, a bad year), POST /api/estimate, the estimate card (public/pages/estimate-ui.js) on #/robo for a model mix and on #/riskview for the account's own holdings, test/estimate.test.js | Current bond yields as a second set of assumptions | Portfolio | Free | legal | 3/2 |
 | P-19 | Fund picker for a goal | partial | src/wealth/fundpicker.js (rules over the fund table: fit to the goal, minimum, yearly cost, index first, overlap with holdings; the reasons for each pick and why the others ranked lower), POST /api/fundpicker, the picker card on #/lowcost, test/fundpicker.test.js | An AI paragraph that explains the picks in plain words (with AI-04 sources); more funds (short-term bond funds) | Portfolio | Free | legal | 3/2 |
 | P-20 | Dividends received (from Alpaca) | done | src/wealth/divtrack.js (DIV-01: GET /v2/account/activities/DIV and /DIVNRA paged by page_token = the last id, saved by id in dividend_activities so re-runs add nothing, status changes (executed, correct, canceled) updated in place; DIVNRA linked to its dividend by parent_id, else by symbol and day; daily job 'dividends' plus a sync a minute after start; rate limits waited out 1-30 s; optional live stream GET /v2beta1/events/activities for the site keys (ALPACA_ACTIVITY_STREAM=1) with reconnects; GET /api/divtrack, POST /api/divtrack/refresh 4 a minute, the member's own account only, the site account for admins), public/pages/divreceived.js (#/wealth/divreceived: the table, totals by year and month, Refresh now), test/divtrack.test.js | — | Portfolio | Free | — | 4/2 |
+| P-21 | Bank linking, deposits and withdrawals for brokerage accounts (ACH-02) | done | src/routes/alpaca.js /broker/ach (typed numbers, or Plaid Link → Alpaca processor token; the Plaid item's token kept encrypted and removed with the bank), /broker/transfers (ACH in and out with an Idempotency-Key per transfer, Alpaca's 403/409/422 and name-mismatch refusals in plain words, frozen withdrawals when the account is locked), src/alpaca/broker.js idemKey/bankError, the Bank accounts and Transfers cards on #/broker (public/pages/trading.js: statuses and reasons), test/ach-plaid.test.js, test/alpaca.test.js | — | Portfolio | Free | — | 4/2 |
 
 ## 7. Financial news and intelligence center
 

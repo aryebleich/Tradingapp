@@ -346,16 +346,33 @@ async function openAccount(view) {
   if (s.broker.account) await renderBrokerAccount(box); else renderOnboarding(box, me);
 }
 
+// Plaid Link in the browser (ACH-02): loaded only when the member clicks.
+async function plaidLink(token) {
+  if (!window.Plaid) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdn.plaid.com/link/v2/stable/link-initialize.js'; sc.onload = ok; sc.onerror = () => no(new Error('Could not load Plaid')); document.head.append(sc); });
+  return new Promise((ok, no) => window.Plaid.create({
+    token, onSuccess: (pt, meta) => ok({ publicToken: pt, accountId: meta?.accounts?.[0]?.id || meta?.account_id }),
+    onExit: err => (err ? no(new Error(err.display_message || err.error_message || 'Linking stopped')) : ok(null)),
+  }).open());
+}
+const TR_STATUS = { QUEUED: 'Queued', PENDING: 'Pending', APPROVAL_PENDING: 'Waiting for approval', SENT_TO_CLEARING: 'Sent to the bank', APPROVED: 'Approved', COMPLETE: 'Complete', REJECTED: 'Rejected', CANCELED: 'Canceled', RETURNED: 'Returned by the bank' };
 async function renderBanking(achBox, trBox) {
-  const [rels, trs] = await Promise.all([A('/broker/ach'), A('/broker/transfers')]);
+  const [rels, trs, st] = await Promise.all([A('/broker/ach'), A('/broker/transfers'), A('/status').catch(() => ({}))]);
+  const plaidOn = !!st?.broker?.plaid, newKey = () => (crypto.randomUUID?.() || String(Date.now()) + Math.random().toString(36).slice(2)).slice(0, 36);
+  let key = newKey(); // one per transfer: the same on a retry, a new one when the form changes
   achBox.innerHTML = `<h2>Bank accounts (ACH)</h2>
     ${rels.map(r => `<div class="row" style="justify-content:space-between"><span>${H.esc(r.nickname || r.bank_account_type)} ${H.esc(r.bank_account_number || '')} <span class="pill">${H.esc(r.status)}</span></span><button class="small ghost" data-del="${H.esc(r.id)}">Remove</button></div>`).join('') || '<p class="mu">No bank linked yet.</p>'}
-    <details ${rels.length ? '' : 'open'}><summary>Link a bank account</summary><form id="achForm">
+    ${plaidOn ? `<p><button type="button" id="achPlaid">Link a bank with Plaid</button><span class="err"></span></p><p class="mu small-print" style="margin-top:0">Sign in to your bank in Plaid's window; Brightolio never sees your bank password. The name on the bank account must match your brokerage account.</p>` : ''}
+    <details ${rels.length || plaidOn ? '' : 'open'}><summary>${plaidOn ? 'Or enter the bank numbers' : 'Link a bank account'}</summary><form id="achForm">
       <label>Account holder name<input name="ownerName" required autocomplete="name"></label>
       <div class="row"><label>Routing number<input name="routingNumber" required inputmode="numeric" pattern="\\d{9}"></label><label>Account number<input name="accountNumber" required inputmode="numeric"></label></div>
       <div class="row"><label>Type<select name="accountType"><option>CHECKING</option><option>SAVINGS</option></select></label><label>Nickname<input name="nickname" placeholder="My checking"></label></div>
       <button>Link bank</button><div class="err"></div><p class="mu" style="font-size:12px">Sandbox accepts test numbers, e.g. routing 121000358.</p></form></details>`;
   H.act(H.$('#achForm button', achBox), async () => { await A('/broker/ach', { body: H.form(H.$('#achForm', achBox)) }); H.render(); });
+  if (H.$('#achPlaid', achBox)) H.act(H.$('#achPlaid', achBox), async () => {
+    const { linkToken } = await A('/broker/ach/plaid-token', { body: {} }), pick = await plaidLink(linkToken);
+    if (!pick) return '';
+    await A('/broker/ach/plaid', { body: pick }); H.render(); return 'Linked';
+  }, H.$('#achPlaid', achBox).nextElementSibling);
   H.$$('[data-del]', achBox).forEach(b => (b.onclick = async () => { if (await confirmBox('Remove bank account?', '<p>Pending transfers may be cancelled.</p>', 'Remove', true)) { await A('/broker/ach/' + b.dataset.del, { method: 'DELETE' }); H.render(); } }));
   const approved = rels.filter(r => r.status === 'APPROVED');
   trBox.innerHTML = `<h2>Transfers</h2>
@@ -363,11 +380,12 @@ async function renderBanking(achBox, trBox) {
       <label>Bank<select name="relationshipId">${approved.map(r => `<option value="${H.esc(r.id)}">${H.esc(r.nickname || r.bank_account_type)} ${H.esc(r.bank_account_number || '')}</option>`).join('')}</select></label><label>Amount (USD)<input name="amount" type="number" min="1" max="50000" step="0.01" required></label></div>
       <button>Submit transfer</button><div class="err"></div></form>` : '<p class="mu">Link and approve a bank account first.</p>'}
     <div class="tablewrap"><table><tr><th>Date</th><th>Direction</th><th class="num">Amount</th><th>Status</th><th></th></tr>
-    ${trs.map(t => `<tr><td>${H.date(t.created_at)}</td><td>${t.direction === 'INCOMING' ? 'Deposit' : 'Withdrawal'}</td><td class="num">${usd(+t.amount)}</td><td>${H.esc(t.status)}</td><td>${['QUEUED', 'PENDING', 'SENT_TO_CLEARING', 'APPROVAL_PENDING'].includes(t.status) ? `<button class="small ghost" data-cx="${H.esc(t.id)}">Cancel</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No transfers yet</td></tr>'}</table></div>`;
+    ${trs.map(t => `<tr><td>${H.date(t.created_at)}</td><td>${t.direction === 'INCOMING' ? 'Deposit' : 'Withdrawal'}</td><td class="num">${usd(+t.amount)}</td><td>${H.esc(TR_STATUS[t.status] || t.status)}${t.reason ? `<br><small class="mu">${H.esc(t.reason)}</small>` : ''}</td><td>${['QUEUED', 'PENDING', 'SENT_TO_CLEARING', 'APPROVAL_PENDING'].includes(t.status) ? `<button class="small ghost" data-cx="${H.esc(t.id)}">Cancel</button>` : ''}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No transfers yet</td></tr>'}</table></div>`;
+  H.$('#trForm', trBox)?.addEventListener('input', () => { key = newKey(); });
   if (H.$('#trForm', trBox)) H.act(H.$('#trForm button', trBox), async () => {
     const f = H.form(H.$('#trForm', trBox));
     if (!(await confirmBox('Confirm transfer', `<p>${f.direction === 'INCOMING' ? 'Deposit' : 'Withdraw'} <b>${usd(+f.amount)}</b>?</p>`))) return;
-    await A('/broker/transfers', { body: f }); H.render();
+    await A('/broker/transfers', { body: { ...f, idempotencyKey: key } }); H.render();
   });
   H.$$('[data-cx]', trBox).forEach(b => (b.onclick = async () => { await A('/broker/transfers/' + b.dataset.cx, { method: 'DELETE' }); H.render(); }));
 }

@@ -12,7 +12,8 @@ import { sseHandler, streamEnabled } from '../alpaca/stream.js';
 import { syncAlpacaFills, accountSummary, riskDeps } from '../trading/brokers.js';
 import { breaker, chaos } from '../core/reliability.js';
 import { quoteAt, auditAppend } from '../trading/execution.js';
-import { getSetting } from '../core/settings.js';
+import { getSetting, setSetting } from '../core/settings.js';
+import { encrypt, tryDecrypt } from '../core/crypto.js';
 import crypto from 'node:crypto';
 import { checkOrder, logOrder } from '../trading/risk.js';
 import { isPaid } from '../trading/fees.js';
@@ -37,7 +38,7 @@ router.get('/status', async (req, res) => {
   res.json({
     active: t ? { type: t.type, live: t.live } : null,
     available: Object.keys(all),
-    broker: { enabled: B.brokerEnabled(), account: b ? { id: b.account_id, number: b.account_number, status: b.status, cryptoStatus: b.crypto_status, step: B.kycStep(b.status), updatedAt: b.updated_at } : null },
+    broker: { enabled: B.brokerEnabled(), plaid: !!(process.env.PLAID_CLIENT_ID && process.env.PLAID_SECRET), account: b ? { id: b.account_id, number: b.account_number, status: b.status, cryptoStatus: b.crypto_status, step: B.kycStep(b.status), updatedAt: b.updated_at } : null },
     oauth: { enabled: oauthEnabled(), connected: !!all.oauth },
     keys: { connected: !!all.keys, live: !!all.keys?.live },
     data: D.dataEnabled(), stream: streamEnabled(),
@@ -150,19 +151,57 @@ router.post('/broker/ach', async (req, res) => {
   const r = await B.createAch(await brokerId(req), {
     account_owner_name: String(f.ownerName || '').trim() || req.user.email, bank_account_type: f.accountType === 'SAVINGS' ? 'SAVINGS' : 'CHECKING',
     bank_account_number: String(f.accountNumber), bank_routing_number: String(f.routingNumber), nickname: f.nickname || undefined,
-  });
+  }).catch(e => { throw B.bankError(e, 'bank'); });
   await audit(req.user.id, 'ach_linked', { last4: String(f.accountNumber).slice(-4) }, req.ip);
   res.json(r);
 });
-router.delete('/broker/ach/:id', async (req, res) => { await B.deleteAch(await brokerId(req), req.params.id); res.json({ ok: true }); });
+// ACH-02: link a bank through Plaid instead of typing numbers. Plaid Link (in the browser) gives a public token;
+// the server swaps it for an access token, asks Plaid for an Alpaca processor token for the chosen account,
+// and hands only that to Alpaca. The Plaid access token is not kept: the link lives at Alpaca.
+router.post('/broker/ach/plaid-token', async (req, res) => {
+  const { plaid, plaidEnabled } = await import('../wealth/roundup.js');
+  if (!plaidEnabled()) throw Object.assign(new Error('Linking through Plaid is not set up on this server yet (PLAID_CLIENT_ID / PLAID_SECRET). Enter the bank numbers instead.'), { status: 503 });
+  await brokerId(req);
+  if (!rateLimit('achplaid:' + req.user.id, 10, 60 * 60e3)) throw Object.assign(new Error('Too many tries; wait a while.'), { status: 429 });
+  const d = await plaid('/link/token/create', { user: { client_user_id: String(req.user.id) }, client_name: 'Brightolio', products: ['auth'], country_codes: ['US'], language: 'en' });
+  res.json({ linkToken: d.link_token });
+});
+router.post('/broker/ach/plaid', async (req, res) => {
+  const { plaid, plaidEnabled } = await import('../wealth/roundup.js');
+  if (!plaidEnabled()) throw Object.assign(new Error('Linking through Plaid is not set up on this server yet.'), { status: 503 });
+  const id = await brokerId(req), pt = String(req.body?.publicToken || ''), acc = String(req.body?.accountId || '');
+  if (!/^[A-Za-z0-9-]{10,200}$/.test(pt) || !/^[A-Za-z0-9_-]{4,100}$/.test(acc)) throw bad('Pick a bank account in the Plaid window');
+  const { access_token } = await plaid('/item/public_token/exchange', { public_token: pt });
+  let r;
+  try {
+    const processor = (await plaid('/processor/token/create', { access_token, account_id: acc, processor: 'alpaca' })).processor_token;
+    r = await B.createAch(id, { processor_token: processor }).catch(e => { throw B.bankError(e, 'bank'); });
+  } catch (e) { await plaid('/item/remove', { access_token }).catch(() => {}); throw e; }
+  // Alpaca keeps using the processor token, so the Plaid item stays; its access token is kept encrypted so that
+  // removing the bank here also removes it at Plaid.
+  if (r?.id) { const links = (await getSetting(req.user.id, 'achPlaid')) || {}; links[r.id] = encrypt({ token: access_token }); await setSetting(req.user.id, 'achPlaid', links); }
+  await audit(req.user.id, 'ach_linked', { via: 'plaid', status: r?.status }, req.ip);
+  res.json(r);
+});
+router.delete('/broker/ach/:id', async (req, res) => {
+  await B.deleteAch(await brokerId(req), req.params.id);
+  const links = (await getSetting(req.user.id, 'achPlaid')) || {}, saved = links[req.params.id];
+  if (saved) {
+    const { plaid, plaidEnabled } = await import('../wealth/roundup.js'), token = tryDecrypt(saved, 'bank link')?.token;
+    if (token && plaidEnabled()) await plaid('/item/remove', { access_token: token }).catch(() => {});
+    delete links[req.params.id]; await setSetting(req.user.id, 'achPlaid', links);
+  }
+  res.json({ ok: true });
+});
 router.get('/broker/transfers', async (req, res) => res.json(await B.listTransfers(await brokerId(req), { limit: 50 })));
 router.post('/broker/transfers', async (req, res) => {
   const amount = +req.body.amount, direction = req.body.direction === 'OUTGOING' ? 'OUTGOING' : 'INCOMING';
   if (!(amount >= 1 && amount <= 50000)) throw bad('Transfers are $1 - $50,000');
   if (!req.body.relationshipId) throw bad('Pick a linked bank account');
   if (direction === 'OUTGOING' && (await getSetting(req.user.id, 'lock'))?.on) throw bad('Your account is locked: withdrawals are frozen. Unlock it under Security.', 423);
-  const r = await B.createTransfer(await brokerId(req), { transfer_type: 'ach', relationship_id: req.body.relationshipId, amount: amount.toFixed(2), direction, timing: 'immediate' });
-  await audit(req.user.id, 'transfer', { amount, direction }, req.ip);
+  const r = await B.createTransfer(await brokerId(req), { transfer_type: 'ach', relationship_id: String(req.body.relationshipId), amount: amount.toFixed(2), direction, timing: 'immediate' }, req.body.idempotencyKey)
+    .catch(e => { throw B.bankError(e, 'transfer'); });
+  await audit(req.user.id, 'transfer', { amount, direction, status: r?.status }, req.ip);
   res.json(r);
 });
 router.delete('/broker/transfers/:id', async (req, res) => { await B.cancelTransfer(await brokerId(req), req.params.id); res.json({ ok: true }); });

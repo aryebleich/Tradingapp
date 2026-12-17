@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · ACH-02 bank linking and transfers (Broker API)
+
+- Owner request: checked the brokerage bank links and transfers against Alpaca's Broker API reference and added what was missing: Plaid Link → Alpaca processor token (POST /api/alpaca/broker/ach/plaid-token and /plaid), an Idempotency-Key on every transfer (one per form, the same on a retry, new when the form changes), Alpaca's 403/409/422 and name-mismatch refusals in plain words, and transfer statuses with their reasons on #/broker.
+- The Plaid item stays (Alpaca keeps using the processor token); its access token is stored encrypted and removed at Plaid when the member removes the bank.
+- Tests: test/ach-plaid.test.js; test/alpaca.test.js checks the header reaches Alpaca.
+
 ## 2026-12-17 · Claude · GROW-02 funnel to paid
 
 - Admin → Analytics → Funnel (src/admin/funnel.js, GET /api/a/funnel): the members who signed up in the period through visit, sign-up, first paper trade, free trial and paid; each rate is the share of the step before; the in-app step with the lowest rate is named with one honest fix. Visits are daily-unique, so the sign-up rate is a floor and not ranked.

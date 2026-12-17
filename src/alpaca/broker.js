@@ -3,6 +3,7 @@
 // the broker credentials. Auth is HTTP Basic with BROKER_API_KEY:BROKER_API_SECRET, or, when
 // BROKER_CLIENT_ID / BROKER_CLIENT_SECRET are set, a bearer token from Alpaca's authx endpoint
 // (OAuth client-credentials grant), cached until shortly before it expires.
+import crypto from 'node:crypto';
 import { URLS, request } from './http.js';
 
 const env = k => process.env[k];
@@ -51,7 +52,22 @@ export const createAch = (id, body) => call(`/accounts/${encodeURIComponent(id)}
 export const deleteAch = (id, achId) => call(`/accounts/${encodeURIComponent(id)}/ach_relationships/${encodeURIComponent(achId)}`, { method: 'DELETE' });
 
 export const listTransfers = (id, query) => call(`/accounts/${encodeURIComponent(id)}/transfers`, { query });
-export const createTransfer = (id, body) => call(`/accounts/${encodeURIComponent(id)}/transfers`, { method: 'POST', body });
+// ACH-02: every new transfer carries an Idempotency-Key (at most 36 characters), so a retry or a double tap
+// can never move the money twice. The browser makes one key per form; the server makes one when none came.
+export const idemKey = k => (/^[A-Za-z0-9-]{8,36}$/.test(String(k || '')) ? String(k) : crypto.randomUUID());
+export const createTransfer = (id, body, key) => call(`/accounts/${encodeURIComponent(id)}/transfers`, { method: 'POST', body, headers: { 'Idempotency-Key': idemKey(key) } });
+// Alpaca's refusals for banks and transfers, in plain words (the original message stays after it).
+export function bankError(e, what = 'transfer') {
+  const m = String(e?.message || ''), s = e?.status;
+  let text = null;
+  if (/name/i.test(m) && /match/i.test(m)) text = 'The name on the bank account must match the name on your brokerage account.';
+  else if (/entity|business account/i.test(m)) text = 'Bank accounts held by a business or trust cannot be linked; use a personal account in your own name.';
+  else if (s === 409) text = what === 'bank' ? 'This brokerage account already has a linked bank. Remove it before linking another.' : 'This transfer conflicts with one already in progress.';
+  else if (s === 403) text = what === 'bank' ? 'Alpaca does not allow linking a bank to this account right now.' : 'Deposits or withdrawals are not allowed for this account right now. Check the account status, or contact support.';
+  else if (s === 422) text = what === 'bank' ? 'Alpaca could not accept these bank details.' : 'Alpaca could not accept this transfer (for example, the amount is below the minimum or more than is available).';
+  if (!text) return e;
+  return Object.assign(new Error(m && !text.includes(m) ? `${text} (${m.replace(/^Alpaca refused the request \(\d+\): /, '')})` : text), { status: s === 403 || s === 409 || s === 422 ? s : 400 });
+}
 export const cancelTransfer = (id, tId) => call(`/accounts/${encodeURIComponent(id)}/transfers/${encodeURIComponent(tId)}`, { method: 'DELETE' });
 
 // Identity documents (passport, driver's license...) sent base64-encoded. Alpaca asks for them

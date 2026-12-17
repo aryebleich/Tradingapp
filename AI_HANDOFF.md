@@ -43,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-17 20:55 | 4642860 | GROW-02 done; next ACH-02 and ON-23 (owner request) | — |
+| Claude | ON-23 | active | 2026-12-17 21:35 | 3d95742 | ACH-02 done; ON-23 overnight review (owner request) | — |
 | Codex | RES-05 | ready | 2026-12-16 01:16 | a2619f2 | Claude or Grok: take RES-05 from ai/task-res-05 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -83,6 +83,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
+| ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
 | GROW-01 | done | P1 | Claude | Claude | 2026-12-17 16:10 | Owner request (chat): the growth plan to a billion-dollar value. docs/research/billion-plan.md and the card on Admin → Money (src/admin/billion-plan.js): six steps measured from the site's numbers, owner ticks, an estimated value range. Queued GROW-02 to GROW-05. |
@@ -247,6 +248,15 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-17 21:35 UTC · Claude · ACH-02 · done
+
+- **Last SHA:** see `git log` (after 3d95742).
+- **Changed:** src/alpaca/http.js (extra headers); src/alpaca/broker.js (idemKey, bankError, createTransfer sends Idempotency-Key); src/routes/alpaca.js (POST /broker/ach/plaid-token and /broker/ach/plaid, Plaid item removed with the bank, friendly errors on links and transfers, status shows whether Plaid is set up); public/pages/trading.js (Link with Plaid, one key per transfer form, status names and reasons). Registry P-21.
+- **Checks:** npm test (0 fail), clean check; test/ach-plaid.test.js (2), test/alpaca.test.js now checks the header on the wire.
+- **Security review:** Broker and Plaid keys stay on the server; the browser gets only a Plaid link token; the Plaid access token is stored encrypted (AES via core/crypto) per member and removed with the bank; inputs are pattern-checked; link tokens are rate-limited (10 an hour). The bank links and transfers were not behind a switch before and still are not: they move money in the member's own Alpaca account, and sandbox or live follows BROKER_BASE_URL.
+- **Blockers:** none. Owner: PLAID_CLIENT_ID / PLAID_SECRET with the Auth product, and Plaid's Alpaca integration turned on, for the Plaid button.
+- **Next action:** ON-23: review the order code for the 23/5 overnight session (exchanges from Dec 6, 2026): limit with day/gtc and extended hours, overnight_tradable / overnight_halted, the 8–9 PM ET ATS-only hour.
 
 ### 2026-12-17 20:55 UTC · Claude · GROW-02 · done
 

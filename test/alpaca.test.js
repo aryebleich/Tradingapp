@@ -108,7 +108,11 @@ test('broker account: open, KYC to ACTIVE, ACH, transfers, then trade through th
   assert.equal((await call('/alpaca/broker/ach')).body.length, 1);
   const tr = (await call('/alpaca/broker/transfers', { relationshipId: achRel.id, amount: 1000 })).body;
   assert.deepEqual([tr.direction, tr.amount, tr.timing, tr.transfer_type], ['INCOMING', '1000.00', 'immediate', 'ach']);
-  assert.equal((await call('/alpaca/broker/transfers')).body.length, 1);
+  // ACH-02: every transfer carries an Idempotency-Key (the browser's when valid, else a fresh UUID).
+  assert.match(lastReq(r => r.method === 'POST' && /\/transfers$/.test(r.path)).headers['idempotency-key'], /^[0-9a-f-]{36}$/);
+  await call('/alpaca/broker/transfers', { relationshipId: achRel.id, amount: 5, idempotencyKey: 'abc12345-retry-same-key' });
+  assert.equal(lastReq(r => r.method === 'POST' && /\/transfers$/.test(r.path)).headers['idempotency-key'], 'abc12345-retry-same-key');
+  assert.equal((await call('/alpaca/broker/transfers')).body.length, 2);
   assert.equal((await call('/alpaca/broker/transfers/' + tr.id, null, 'DELETE')).status, 200);
 
   // Orders route through /v1/trading/accounts/{id}/orders with Basic auth.
