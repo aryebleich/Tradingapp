@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · SMS-CONSENT texting consent wording for Telnyx 10DLC review
+
+- Settings → Phone now says, next to Send code, what texts a member agrees to (codes, their alerts, replies), that there are no marketing texts, frequency varies, msg & data rates, HELP and STOP, with links to Terms and Privacy. 10DLC reviewers check the opt-in point for this.
+- Terms of Service: new section 12 "Text messages (SMS)" (program, frequency, rates, HELP/STOP/START, carriers not liable, consent not a condition of purchase, info not advice); Telnyx named among providers.
+- Privacy Policy: Telnyx named among messaging providers; mobile numbers and text consent are not sold or shared with third parties for their marketing.
+- No code paths changed. Rollback: revert this commit.
+
 ## 2026-12-17 · Claude · TEXT-01 stock texting on Brightolio's Telnyx number
 
 - The Telnyx number saved in Admin → Keys as SMS_FROM_NUMBER (COMMS-FROM gives it to the owner's message drawer) can now also be the members' text line: once the owner turns the line on, texts to it arrive on the signed Telnyx webhook and get the same commands as the Twilio hotline (quotes, CHART, NEWS, EARNINGS, WATCH/LIST, ALERT/ALERTS, BAL, POS, ORDERS, BUY/SELL with the SMS PIN, DCA, BOTS, PAUSE), on Brightolio data and the Admin → Prices sources.
