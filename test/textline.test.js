@@ -103,7 +103,7 @@ test('paper only: an order for a real account by text is refused unless the owne
   const r = await text(MEMBER, 'BUY 5 AAPL LIVE 1234');
   assert.equal(r.length, 1); assert.match(r[0].text, /practice account/);
   const s = await text(MEMBER, 'BUY $100 AAPL SCHWAB 1234'); assert.match(s[0].text, /practice account/);
-  const d = await text(MEMBER, 'DCA $50 SPY WEEKLY LIVE 1234'); assert.match(d[0].text, /practice account|part of Pro/);
+  const d = await text(MEMBER, 'DCA $50 SPY WEEKLY LIVE 1234'); assert.match(d[0].text, /practice account|Brightolio Pro/);
   assert.equal((await one("SELECT COUNT(*) n FROM orders WHERE user_id = ?", memberId).catch(() => ({ n: 0 }))).n, 0, 'no order was placed');
   await siteSet('legalGates', { liveByText: { on: true, at: Date.now(), by: 'test' } });
   const g = await text(MEMBER, 'BUY 5 AAPL LIVE 1234');
