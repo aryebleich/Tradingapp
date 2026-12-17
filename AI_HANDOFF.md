@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| GROW-02 | Claude | active | main | 2026-12-17 20:12 | — |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | GROW-02 | active | 2026-12-17 20:12 | 00af09a | GROW-02 funnel to paid (owner request via Claude Duet) | — |
+| Claude | — | idle | 2026-12-17 20:55 | 4642860 | GROW-02 done; next ACH-02 and ON-23 (owner request) | — |
 | Codex | RES-05 | ready | 2026-12-16 01:16 | a2619f2 | Claude or Grok: take RES-05 from ai/task-res-05 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +53,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| GROW-02 | active | P1 | Claude | Claude | 2026-12-17 20:12 | Growth plan step 2 (docs/research/billion-plan.md): from a first text to the line (TEXT-01) or a first visit to a paid plan. Measure the steps (visit, sign-up, first paper trade, trial, paid) in Admin → Analytics and fix the biggest drop. No dark patterns; prices from Admin → Prices. Done when Admin → Analytics shows the five steps with their rates and one fix for the biggest drop is pushed. |
 | GROW-03 | ready | P2 | Codex | — | — | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
 | GROW-04 | ready | P2 | Grok | — | — | Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows. |
 | GROW-05 | ready | P2 | Claude | — | — | Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages. |
@@ -85,6 +83,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
+| GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
 | GROW-01 | done | P1 | Claude | Claude | 2026-12-17 16:10 | Owner request (chat): the growth plan to a billion-dollar value. docs/research/billion-plan.md and the card on Admin → Money (src/admin/billion-plan.js): six steps measured from the site's numbers, owner ticks, an estimated value range. Queued GROW-02 to GROW-05. |
 | DIV-01 | done | P1 | Claude | Claude | 2026-12-17 14:00 | Owner request (chat, 2026-12-17): dividends received from Alpaca. src/wealth/divtrack.js syncs GET /v2/account/activities/DIV and /DIVNRA (page_token = the last id, saved by id, status changes updated, 429 backoff) daily and a minute after start; DIVNRA linked to its dividend; optional live stream /v2beta1/events/activities (ALPACA_ACTIVITY_STREAM=1, reconnects); #/wealth/divreceived: table, totals by year and month, Refresh now. |
@@ -248,6 +247,15 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-17 20:55 UTC · Claude · GROW-02 · done
+
+- **Last SHA:** see `git log` (the GROW-02 commit after 4642860, the claim).
+- **Changed:** src/admin/funnel.js and GET /api/a/funnel (admin only); the Funnel tab of Admin → Analytics; a trial card on Portfolio after the first practice trade (free members who haven't used the trial; hidden without Stripe or a Pro price; "Not now" hides it for good). Registry E-20.
+- **Checks:** npm test (0 fail), clean check; test/funnel.test.js (4); browser at 390 and 1280: Funnel tab and the card, no sideways scroll, no console errors, "Not now" keeps it hidden after a reload.
+- **Security review:** the funnel route is admin only and reads counts only; the card shows only public plan data (no performance-fee rates).
+- **Blockers:** none. Only the live numbers show which step really drops most; the card fixes the trial step, which the empty test database pointed to.
+- **Next action:** ACH-02 (owner request): check the Broker API bank linking, deposits and withdrawals against Alpaca's reference and add what is missing, behind the deposits switch.
 
 ### 2026-12-17 19:05 UTC · Claude · RES-05 · done
 

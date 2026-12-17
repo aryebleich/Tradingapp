@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "GROW-02",
-      "state": "active",
-      "updated": "2026-12-17 20:12",
-      "lastSha": "00af09a",
-      "next": "GROW-02 funnel to paid (owner request via Claude Duet)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-17 20:55",
+      "lastSha": "4642860",
+      "next": "GROW-02 done; next ACH-02 and ON-23 (owner request)",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-17 20:12",
-        "task": "Growth plan step 2 (docs/research/billion-plan.md): from a first text to the line (TEXT-01) or a first visit to a paid plan. Measure the steps (visit, sign-up, first paper trade, trial, paid) in Admin → Analytics and fix the biggest drop. No dark patterns; prices from Admin → Prices. Done when Admin → Analytics shows the five steps with their rates and one fix for the biggest drop is pushed."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -320,6 +310,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "GROW-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 20:55",
+        "task": "Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names."
       },
       {
         "id": "RES-05",
@@ -1568,6 +1567,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 20:55 UTC",
+      "assistant": "Claude",
+      "task": "GROW-02",
+      "state": "done",
+      "last_sha": "see git log (the GROW-02 commit after 4642860, the claim).",
+      "changed": "src/admin/funnel.js and GET /api/a/funnel (admin only); the Funnel tab of Admin → Analytics; a trial card on Portfolio after the first practice trade (free members who haven't used the trial; hidden without Stripe or a Pro price; \"Not now\" hides it for good). Registry E-20.",
+      "checks": "npm test (0 fail), clean check; test/funnel.test.js (4); browser at 390 and 1280: Funnel tab and the card, no sideways scroll, no console errors, \"Not now\" keeps it hidden after a reload.",
+      "security_review": "the funnel route is admin only and reads counts only; the card shows only public plan data (no performance-fee rates).",
+      "blockers": "none. Only the live numbers show which step really drops most; the card fixes the trial step, which the empty test database pointed to.",
+      "next_action": "ACH-02 (owner request): check the Broker API bank linking, deposits and withdrawals against Alpaca's reference and add what is missing, behind the deposits switch."
+    },
+    {
       "at": "2026-12-17 19:05 UTC",
       "assistant": "Claude",
       "task": "RES-05",
@@ -1668,17 +1679,6 @@
       "checks": "full suite and clean check; test/breakout.test.js +1, test/breakout-paper.test.js +1.",
       "blockers": "none.",
       "next_action": "FIX-11: one execution model for the breakout runner and backtest (a broker stop order after each paper entry first)."
-    },
-    {
-      "at": "2026-12-15 15:35 UTC",
-      "assistant": "Claude",
-      "task": "FREEZE-01",
-      "state": "done",
-      "last_sha": "7e52ad8 (the code is in the commit after it)",
-      "changed": "The owner's two requests. LEV-07: the leveraged scanner's Show drop-down (Leveraged ETFs, Underlying ETFs, Both grouped), the underlyings' leveraged flow and fund chips, \"vs target\" per fund (public/levall.js, src/trading/levorb.js allLeveraged, public/levorb-core.js). FREEZE-01: crawl of every menu page (no freeze), public/freeze-guard.js (the still-loading bar, freeze counts), src/core/client-perf.js and the Admin → Hosting card.",
-      "checks": "full suite and clean check; test/levorb.test.js +1, test/freeze-guard.test.js 3; Chromium at 390 and 1280 px.",
-      "blockers": "none. Security: the report route is members only, 6 a minute, 8 KB, counts only; admin-only read.",
-      "next_action": "FREEZE-02 after a week of real reports; Claude's next check-in takes WEB-03."
     }
   ]
 }

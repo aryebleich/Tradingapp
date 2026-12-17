@@ -1688,6 +1688,17 @@ function positionsTable(rows, equity, sort) {
   return `<div class="tablewrap"><table class="postable dash-pt"><tr>${head}</tr>${body || `<tr><td colspan="${POS_COLS.length}"><div class="empty"><b>No positions yet.</b><a href="#/dashboard" data-go="#ticket">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table></div>
     ${list.length > shown.length ? `<p class="mu small-print" style="margin:8px 0 0"><a href="#/positions">All ${list.length} positions →</a></p>` : ''}`;
 }
+// GROW-02: after the first practice trade, one quiet card about the free trial, for free members who have not
+// used it. The price comes from Admin → Prices; no countdown, shown until "Not now" (then never again here).
+function trialAfterFirstTrade(src) {
+  let hidden = false; try { hidden = !!localStorage.getItem('qp_trialcard_hidden'); } catch {}
+  const p = CFG?.plans?.pro;
+  if (hidden || !src.paper || !src.positions.length || !ME || ME.plan !== 'free' || ME.trialUsed || !CFG?.stripe || !(p?.monthly > 0)) return '';
+  const days = CFG.trialDays || 14;
+  return `<div class="card dash-trial" id="trialCard"><h2>Your first practice trade is in</h2>
+    <p class="mu" style="margin-top:0">${esc(p.name)} adds: ${esc((p.features || []).filter(f => !/^Everything in/.test(f)).slice(0, 2).join('; ') || 'more tools')}. It is ${money0(p.monthly, p.currency)}/month after a ${days}-day free trial; cancel anytime from Manage billing. Your paper account stays free either way.</p>
+    <div class="row"><a href="#/funding"><button type="button">Compare plans</button></a><button type="button" class="ghost" id="trialLater">Not now</button></div></div>`;
+}
 routes.dashboard = async (view, q) => {
   await accounts();
   const src = state.account === 'alpaca' ? await homeAlpaca(view) : await homeBasic();
@@ -1701,6 +1712,7 @@ routes.dashboard = async (view, q) => {
   const steps = [[src.positions.length > 0 || state.account !== 'paper', 'Place your first paper trade', '#/dashboard', '#ticket'], [!!localStorage.getItem('qp_seen_strategies'), 'Try a ready-made strategy', '#/strategies'],
     [!!sessionStorage.getItem('qp_strategy'), 'Backtest a strategy', '#/strategies/backtest'], [ME.totpEnabled, 'Turn on two-factor login', '#/settings'], [ME.phoneVerified && ME.hasPin, 'Add your phone and PIN for SMS', '#/settings']];
   const hidden = P.onboardHidden || !!localStorage.getItem('qp_onboard_done');
+  const trialCard = trialAfterFirstTrade(src);
   const done = steps.filter(x => x[0]).length, todo = !fresh && steps.length - done > 1 && !hidden;
   const action = approvals || src.alerts.length ? `<div class="banner dash-action" role="status"><b class="da-h">Action needed</b>${approvals}${src.alerts.join('')}</div>` : '';
   const sort = (() => { try { return JSON.parse(localStorage.getItem('qp_home_sort')) || { k: 'value', dir: 'desc' }; } catch { return { k: 'value', dir: 'desc' }; } })();
@@ -1727,6 +1739,7 @@ routes.dashboard = async (view, q) => {
       <div class="card dash-positions"><div class="dash-ch"><h2>Positions <span class="pill count" aria-label="${src.positions.length} open positions">${src.positions.length}</span></h2><a href="#/positions">All positions →</a></div><div id="posBox">${positionsTable(src.positions, n.equity, sort)}</div>
         ${src.positions.length ? OD.priceLine(src.priceInfo) : ''}
         ${src.paper && src.positions.length && !localStorage.getItem('qp_seen_strategies') ? '<p class="empty dash-next"><b>Next step: try a ready-made strategy</b><a href="#/strategies">Open the strategy library</a></p>' : ''}</div>
+      ${trialCard}
       <div class="card dash-orders"><div class="dash-ch"><h2>Recent orders</h2><a href="#/orders">All orders →</a></div><div class="tablewrap" id="orders"><div class="skel" role="status" aria-label="Loading"><div></div><div></div><div></div><div class="w60"></div></div></div></div>
     </div>
     <div class="dash-col">
@@ -1745,6 +1758,7 @@ routes.dashboard = async (view, q) => {
   homeClock(view); // the one clock, in the title row
   const sw = $('#homeAcct', view);
   if (sw) sw.onchange = () => { const v = sw.value; if (v.startsWith('view:')) { location.hash = '#/accounts' + (v.length > 5 ? '?view=' + encodeURIComponent(v.slice(5)) : ''); return; } setAccount(v); };
+  if ($('#trialLater', view)) $('#trialLater', view).onclick = () => { try { localStorage.setItem('qp_trialcard_hidden', '1'); } catch {} $('#trialCard', view)?.remove(); };
   if ($('#hideOnboard', view)) $('#hideOnboard', view).onclick = async e => {
     e.preventDefault(); e.stopPropagation(); try { localStorage.setItem('qp_onboard_done', '1'); } catch {}
     $('#onboard', view)?.remove();

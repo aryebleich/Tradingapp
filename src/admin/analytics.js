@@ -117,6 +117,12 @@ export const analyticsRouter = (() => {
     if (/^[a-z0-9_]{1,30}$/.test(k)) count('cta', k);
     res.status(204).end();
   });
+  // Admin → Analytics → Funnel (GROW-02, src/admin/funnel.js): visit → sign-up → paper trade → trial → paid.
+  r.get('/funnel', wrap(async (req, res) => {
+    if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
+    const days = [7, 30, 90, 365].includes(+req.query.days) ? +req.query.days : 30;
+    res.json(await (await import('./funnel.js')).funnelReport(days));
+  }));
   r.get('/admin', wrap(async (req, res) => {
     if (req.user?.role !== 'admin') return res.status(403).json({ error: 'Admin only' });
     res.json(await report(Math.min(365, Math.max(7, +req.query.days || 30))));

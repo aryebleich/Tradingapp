@@ -1,7 +1,7 @@
 // Admin → Analytics: overview, website, sections of the app, phone line, texts, profit and loss,
 // and (its own tab) system health.
 let H;
-export const ANALYTICS_TABS = [['overview', 'Overview'], ['web', 'Website & traffic'], ['sections', 'Section usage'], ['voice', 'Phone line'], ['sms', 'Text messages'], ['pnl', 'P&L'], ['business', 'Business'], ['health', 'System health']];
+export const ANALYTICS_TABS = [['overview', 'Overview'], ['web', 'Website & traffic'], ['sections', 'Section usage'], ['voice', 'Phone line'], ['sms', 'Text messages'], ['pnl', 'P&L'], ['business', 'Business'], ['funnel', 'Funnel'], ['health', 'System health']];
 export const analyticsNav = (tab, days = 30) => `<div class="chips antabs">${ANALYTICS_TABS.map(([k, n]) => `<a href="${k === 'health' ? '#/admin-system' : `#/admin-analytics?tab=${k}&days=${days}`}"><button type="button" class="${k === tab ? 'on' : ''}">${n}</button></a>`).join('')}</div>`;
 export function registerAnalyticsAdmin(routes, helpers) { H = helpers; routes['admin-analytics'] = page; }
 
@@ -22,6 +22,7 @@ async function page(view, q) {
     <label class="inline">Period <select id="andays">${[7, 30, 90, 365].map(d => `<option value="${d}" ${d === days ? 'selected' : ''}>Last ${d} days</option>`).join('')}</select></label></div>${analyticsNav(tab, days)}<div id="ano"><p class="mu card">Loading…</p></div>`;
   H.$('#andays', view).onchange = e => (location.hash = `#/admin-analytics?tab=${tab}&days=${e.target.value}`);
   if (tab === 'business') { await business(H.$('#ano', view), days); return; }
+  if (tab === 'funnel') { await funnel(H.$('#ano', view), days); return; }
   let d; try { d = await H.api('/a/admin?days=' + days); } catch (x) { H.$('#ano', view).innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
   const o = H.$('#ano', view), O = d.overview;
   if (tab === 'overview') {
@@ -60,4 +61,14 @@ async function business(o, days) {
       ${st('Surprise-charge messages', S.per100 == null ? '-' : S.per100 + ' per 100', `${n0(S.tickets)} of ${n0(S.messages)} support messages mention an unexpected charge`)}
     </div>
     <p class="mu small-print">From this server's own tables for the last ${days} days. Churn counts only paid changes (Stripe), not plans you grant in Admin. Plan changes are recorded from ${H.esc(m.recordedSince)}${m.planHistoryFrom ? ` (first one ${H.esc(new Date(m.planHistoryFrom).toLocaleDateString())})` : ', none yet'}, so churn before that is unknown. The surprise-charge count matches words like "charged", "refund" or "didn't expect": a signal to read those messages in Admin → Support, not a verdict.</p></div>`;
+}
+// Funnel (GROW-02, src/admin/funnel.js): the members who signed up in the period, step by step, and the drop to fix first.
+async function funnel(o, days) {
+  let f; try { f = await H.api('/a/funnel?days=' + days); } catch (x) { o.innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
+  const pc = v => (v == null ? '-' : v + '%'), top = Math.max(1, f.steps[1].n), worst = f.biggestDrop?.key;
+  const rows = f.steps.map((s, i) => `<div class="bar${s.key === worst ? ' worst' : ''}"><span>${H.esc(s.name)}</span><i style="width:${i ? Math.min(100, Math.max(1, s.n / top * 100)).toFixed(1) : 100}%"></i><b>${n0(s.n)}${i ? ` · ${pc(s.rate)}` : ''}</b></div>`).join('');
+  o.innerHTML = `<div class="card"><h3>From a first visit to a paid plan</h3>
+    <div class="funnel wide">${rows}</div>
+    ${f.biggestDrop ? `<div class="banner" role="status"><b>Fix first: ${H.esc(f.biggestDrop.name)}</b> (${pc(f.biggestDrop.rate)} of the step before). ${H.esc(f.biggestDrop.fix)}</div>` : '<p class="mu">Not enough sign-ups in this period to find the biggest drop.</p>'}
+    <p class="mu small-print">Members who signed up in the last ${days} days, followed through each step; each rate is the share of the step before it. Visits count one visitor per address and browser a day, so the sign-up rate (${pc(f.visitRate)}) is a floor and is not ranked. A member can start a trial without a practice trade, so a rate can pass 100%. Paying means on a paid plan now, past the trial. From this server's own tables; no outside tracker.</p></div>`;
 }

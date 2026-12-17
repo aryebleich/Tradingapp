@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · GROW-02 funnel to paid
+
+- Admin → Analytics → Funnel (src/admin/funnel.js, GET /api/a/funnel): the members who signed up in the period through visit, sign-up, first paper trade, free trial and paid; each rate is the share of the step before; the in-app step with the lowest rate is named with one honest fix. Visits are daily-unique, so the sign-up rate is a floor and not ranked.
+- The fix for the trial step: after the first practice trade, Portfolio shows one card with what Pro adds, its monthly price from Admin → Prices, the free trial and how to cancel. Shown only to free members who have not used the trial, only with Stripe and a price set; "Not now" hides it for good. No countdown or scarcity.
+- test/funnel.test.js (4 tests); browser check at 390 and 1280.
+
 ## 2026-12-17 · Claude · RES-05 market data licensing scan (taken over from Codex)
 
 - docs/research/data-licensing.md: the cost and terms of showing real-time data to paying members: Alpaca (free real-time IEX and delayed SIP for Broker API users), consolidated SIP under the new CT Plan schedule (about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), Nasdaq TotalView ($15), OPRA ($1.25), and options-flow vendors (developer plans forbid redistribution; a commercial license is needed). Sources dated 2026-12-17; filing figures marked.
