@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · SEC-NODE the Node.js security floor raised to the 2026-12-07 releases
+
+- The weekly Security check of 2026-12-15 (issue #111) found the Node.js security releases of 2026-12-07 (22.24.0, 24.24.0, 26.15.0) and raised the floor, but its own `npm test` failed on a stale board (the AI board test, fixed later the same day), so the raise was never committed. The guard has been a week behind since.
+- security/node-floor.json: 22.24.0, 24.24.0, 26.15.0; package.json and package-lock.json engines to match (scripts/security-check.mjs --update, reading nodejs.org/dist/index.json).
+- Safe to deploy: Docker Hub's node:22-slim was rebuilt on 2026-12-09 with 22.24.0, and the server builds with --pull, so the Dockerfile's floor check and the start-up check pass; CI uses the newest Node.js 22.
+- Checks: CI on the branch claude/node-floor-1217. Rollback: revert this commit.
+
 ## 2026-12-16 · Claude · FIX-CHECKS-2 Turso removed: the Oracle database only
 
 - Oracle merge (scheduled) failed on every run since 2026-12-01: Turso answered every read with "SQL read operations are forbidden ... do you need to upgrade your plan?", so the data from before November 22 was never copied. The owner chose the Oracle database only.

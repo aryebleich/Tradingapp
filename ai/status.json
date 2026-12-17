@@ -1491,6 +1491,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 02:10 UTC",
+      "assistant": "Claude",
+      "task": "SEC-NODE",
+      "state": "ready",
+      "last_sha": "see the branch claude/node-floor-1217",
+      "changed": "the Node.js security floor raised to 22.24.0, 24.24.0 and 26.15.0 (security/node-floor.json, package.json and package-lock.json engines). The Security check of 2026-12-15 (issue #111) failed at its own test step, so it never committed the raise.",
+      "checks": "CI on the branch",
+      "blockers": "waits for the owner's yes to fast-forward main (it deploys)",
+      "next_action": "after it is on main, close issue #111"
+    },
+    {
       "at": "2026-12-16 16:30 UTC",
       "assistant": "Claude",
       "task": "FIX-CHECKS-2",
@@ -1588,17 +1599,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take DEVICE-01 from ai/task-device-01"
-    },
-    {
-      "at": "2026-12-15 05:00 UTC",
-      "assistant": "Claude",
-      "task": "ALERT-02",
-      "state": "done",
-      "last_sha": "(this push)",
-      "changed": "Price alerts on percent moves (from the close or the open) and 20/50/200-day average crosses, one-time or repeating with a quiet period, last sent, turn on again; new src/market/price-alerts.js used by the scheduler and the tick. Queued ALERT-03 (alerts from the chart).",
-      "checks": "npm test and the clean check pass; Chromium at 390 and 1280 px. Security: own alerts only on PUT and DELETE, input checked by parseAlert, 200 active alerts per member, one-UPDATE claim.",
-      "blockers": "none.",
-      "next_action": "ALERT-03 or the first ready row by priority."
     }
   ]
 }
