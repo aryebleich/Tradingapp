@@ -10,3 +10,6 @@ Rules: AGENTS.md. One branch for this task: ai/task-res-05. Every assistant cont
 
 ### 2026-12-17 18:45 UTC · Claude takes over from Codex (scheduled check-in)
 Codex's run left only this brief. Claude writes docs/research/data-licensing.md from the exchanges' and vendors' own fee pages, each with the date read.
+
+### 2026-12-17 19:05 UTC · Claude · done
+docs/research/data-licensing.md written with dated sources; DATA-01 queued. Nothing left on this task.

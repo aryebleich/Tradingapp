@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| RES-05 | Codex | active | ai/task-res-05 | 2026-12-16 01:16 UTC | Claude or Grok: take RES-05 from ai/task-res-05 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | RES-05 | active | 2026-12-17 18:45 | 3dde3de | RES-05 data licensing scan (taken over from Codex; scheduled check-in) | — |
+| Claude | — | idle | 2026-12-17 19:05 | 36f1af7 | RES-05 done (scheduled check-in); next GROW-02 | — |
 | Codex | RES-05 | ready | 2026-12-16 01:16 | a2619f2 | Claude or Grok: take RES-05 from ai/task-res-05 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,11 +53,11 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| RES-05 | active | 9 | Grok | Claude | 2026-12-17 18:45 | Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md. |
 | GROW-02 | ready | P1 | Claude | — | — | Growth plan step 2 (docs/research/billion-plan.md): from a first text to the line (TEXT-01) or a first visit to a paid plan. Measure the steps (visit, sign-up, first paper trade, trial, paid) in Admin → Analytics and fix the biggest drop. No dark patterns; prices from Admin → Prices. Done when Admin → Analytics shows the five steps with their rates and one fix for the biggest drop is pushed. |
 | GROW-03 | ready | P2 | Codex | — | — | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
 | GROW-04 | ready | P2 | Grok | — | — | Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows. |
 | GROW-05 | ready | P2 | Claude | — | — | Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages. |
+| DATA-01 | ready | P2 | Claude | — | — | From RES-05 (docs/research/data-licensing.md): before any exchange data agreement, the product needs a non-professional attestation from each member who sees licensed real-time data and a monthly count of who saw which feed (the usage report). Built behind an Admin switch, off until the owner signs a data agreement (OWN-06). Done when the attestation and the monthly count exist with tests and the switch is off by default. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
@@ -85,6 +84,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
+| RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
 | GROW-01 | done | P1 | Claude | Claude | 2026-12-17 16:10 | Owner request (chat): the growth plan to a billion-dollar value. docs/research/billion-plan.md and the card on Admin → Money (src/admin/billion-plan.js): six steps measured from the site's numbers, owner ticks, an estimated value range. Queued GROW-02 to GROW-05. |
 | DIV-01 | done | P1 | Claude | Claude | 2026-12-17 14:00 | Owner request (chat, 2026-12-17): dividends received from Alpaca. src/wealth/divtrack.js syncs GET /v2/account/activities/DIV and /DIVNRA (page_token = the last id, saved by id, status changes updated, 429 backoff) daily and a minute after start; DIVNRA linked to its dividend; optional live stream /v2beta1/events/activities (ALPACA_ACTIVITY_STREAM=1, reconnects); #/wealth/divreceived: table, totals by year and month, Refresh now. |
 | FIX-11 | done | P1 | Claude | Claude | 2026-12-15 23:55 | One execution model for the breakout runner and the backtest: B.barExit, B.nextStop and B.firstStop in public/breakout-core.js drive both; the default entry is at the signal day's close (what the run does); the target and the partial exit fill on a close; on paper a GTC stop order rests at the broker after each entry and follows the trailing stop; the runner now takes part off and exits on collapsing volume. A test runs 220 days of the same bars through both and gets the same 18 trades (prices equal, R within 0.02). |
@@ -243,10 +243,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-17 13:37 UTC | DIV-01, FIX-TEXT01, GROW-01 done (owner requests, chat) | GROW-02 (funnel to paid) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-17 18:37 UTC | RES-05 done (taken over from Codex) | GROW-02 (funnel to paid) |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-17 19:05 UTC · Claude · RES-05 · done
+
+- **Last SHA:** see `git log` (the RES-05 commit after 36f1af7, which claimed it). Taken over from Codex, whose run left only the brief.
+- **Changed:** docs/research/data-licensing.md: what real-time consolidated quotes, Nasdaq Basic, TotalView (Level II), OPRA options and options-flow or dark-pool vendors cost to show to paying members, with the terms and dated sources; figures from 2026 rule filings are marked as such. Queued DATA-01 (non-professional attestation and per-member usage counting, behind a switch).
+- **Checks:** npm test (0 fail), clean check. No code changed.
+- **Security review:** no code; the note holds no private data.
+- **Blockers:** OWN-06 (a data agreement) stays the owner's; the note lists three questions to ask Alpaca, Nasdaq and the CT Plan.
+- **Next action:** GROW-02: measure visit → sign-up → first paper trade → trial → paid in Admin → Analytics and fix the biggest drop.
 
 ### 2026-12-17 16:10 UTC · Claude · GROW-01 · done
 

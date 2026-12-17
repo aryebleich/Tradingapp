@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "RES-05",
-      "state": "active",
-      "updated": "2026-12-17 18:45",
-      "lastSha": "3dde3de",
-      "next": "RES-05 data licensing scan (taken over from Codex; scheduled check-in)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-17 19:05",
+      "lastSha": "36f1af7",
+      "next": "RES-05 done (scheduled check-in); next GROW-02",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "RES-05",
-        "state": "active",
-        "priority": 9,
-        "suggested": "Grok",
-        "claimedBy": "Claude",
-        "updated": "2026-12-17 18:45",
-        "task": "Data licensing scan for OWN-06 (registry flag licensed): what consolidated real-time quotes, Level II, OPRA options and options-flow or dark-pool vendor data cost to show to paying users, and the terms. Done when docs/research/data-licensing.md lists each option with dated sources. See docs/FEATURE_REGISTRY.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -80,6 +70,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages."
+      },
+      {
+        "id": "DATA-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From RES-05 (docs/research/data-licensing.md): before any exchange data agreement, the product needs a non-professional attestation from each member who sees licensed real-time data and a monthly count of who saw which feed (the usage report). Built behind an Admin switch, off until the owner signs a data agreement (OWN-06). Done when the attestation and the monthly count exist with tests and the switch is off by default."
       },
       {
         "id": "BRK-01",
@@ -320,6 +319,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "RES-05",
+        "state": "done",
+        "priority": 9,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 19:05",
+        "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
       },
       {
         "id": "GROW-01",
@@ -1559,6 +1567,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 19:05 UTC",
+      "assistant": "Claude",
+      "task": "RES-05",
+      "state": "done",
+      "last_sha": "see git log (the RES-05 commit after 36f1af7, which claimed it). Taken over from Codex, whose run left only the brief.",
+      "changed": "docs/research/data-licensing.md: what real-time consolidated quotes, Nasdaq Basic, TotalView (Level II), OPRA options and options-flow or dark-pool vendors cost to show to paying members, with the terms and dated sources; figures from 2026 rule filings are marked as such. Queued DATA-01 (non-professional attestation and per-member usage counting, behind a switch).",
+      "checks": "npm test (0 fail), clean check. No code changed.",
+      "security_review": "no code; the note holds no private data.",
+      "blockers": "OWN-06 (a data agreement) stays the owner's; the note lists three questions to ask Alpaca, Nasdaq and the CT Plan.",
+      "next_action": "GROW-02: measure visit → sign-up → first paper trade → trial → paid in Admin → Analytics and fix the biggest drop."
+    },
+    {
       "at": "2026-12-17 16:10 UTC",
       "assistant": "Claude",
       "task": "GROW-01",
@@ -1658,17 +1678,6 @@
       "checks": "full suite and clean check; test/levorb.test.js +1, test/freeze-guard.test.js 3; Chromium at 390 and 1280 px.",
       "blockers": "none. Security: the report route is members only, 6 a minute, 8 KB, counts only; admin-only read.",
       "next_action": "FREEZE-02 after a week of real reports; Claude's next check-in takes WEB-03."
-    },
-    {
-      "at": "2026-12-15 14:25 UTC",
-      "assistant": "Claude",
-      "task": "ALERT-03",
-      "state": "done",
-      "last_sha": "538a873 (the code is in the commit after it)",
-      "changed": "#/chart sets price alerts: the 🔔 tool, or right-click or long-press at a price with any tool, opens a bar under the chart (\"Alert me when SPY rises to $106.75\", editable); it posts a one-time price alert. Active alerts show as dashed lines; clicking one offers Delete. public/chart.js, public/chartsync.js (pure helpers), theme.css, the chart guide, registry AL-01 and T-04.",
-      "checks": "full suite and clean check; test/chartsync.test.js +2; Chromium at 1280 and 390 px (set by right-click, set with the tool, delete from the line, long-press, no sideways scroll, no page errors).",
-      "blockers": "none. Security: no new route; uses the member's own /api/alerts with the same validation and limits.",
-      "next_action": "ALERT-04 (drag an alert line to move it) for Codex; Claude's next check-in takes WEB-03."
     }
   ]
 }

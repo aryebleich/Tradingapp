@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · RES-05 market data licensing scan (taken over from Codex)
+
+- docs/research/data-licensing.md: the cost and terms of showing real-time data to paying members: Alpaca (free real-time IEX and delayed SIP for Broker API users), consolidated SIP under the new CT Plan schedule (about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), Nasdaq TotalView ($15), OPRA ($1.25), and options-flow vendors (developer plans forbid redistribution; a commercial license is needed). Sources dated 2026-12-17; filing figures marked.
+- Queued DATA-01: non-professional attestation and monthly usage counts, behind a switch, before any data agreement.
+
 ## 2026-12-17 · Claude · GROW-01 the growth plan in Admin (owner request)
 
 - docs/research/billion-plan.md: the owner's six steps (ready to take money, first 100 paying members, about $1M a year, licensing and partners, $10M–$100M a year, a billion-dollar value), each with what the site measures, what only the owner can do and what the assistants build.
