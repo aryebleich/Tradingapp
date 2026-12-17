@@ -119,6 +119,8 @@ export const JOBS = [
   ['drip', 360, () => runDrip()],
   // The dividend scanner's market-wide list, once a day (FEAT-01).
   ['divscan', 1440, async t => (await import('../market/divscan.js')).runDivScan(t)],
+  // Dividends received (DIV-01): every connected Alpaca account's DIV and DIVNRA activities, once a day.
+  ['dividends', 1440, async () => (await import('../wealth/divtrack.js')).syncAll()],
   // Opt-in reminder to rebalance, on January 15 and July 15.
   ['rebalremind', 1440, t => rebalanceReminders(t)],
   // Last month's books by email (opt-in), on the 1st.

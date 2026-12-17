@@ -84,6 +84,12 @@ export class Trading {
     return this.acct('/account/activities', { query });
   }
 
+  // One activity type, paged: GET /v2/account/activities/{type}?page_token=<last id> (DIV-01).
+  activitiesOf(type, query) {
+    if (this.type === 'broker') return this.global(`/accounts/activities/${enc(type)}`, { query: { account_id: this.conn.accountId, ...query } });
+    return this.acct(`/account/activities/${enc(type)}`, { query });
+  }
+
   watchlists() { return this.acct('/watchlists'); }
   watchlist(id) { return this.acct(`/watchlists/${enc(id)}`); }
   createWatchlist(name, symbols = []) { return this.acct('/watchlists', { method: 'POST', body: { name, symbols } }); }

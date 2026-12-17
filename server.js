@@ -939,6 +939,8 @@ api.use('/diversify', diversifyRouter);
 api.use('/fundpicker', (req, res, next) => import('./src/wealth/fundpicker.js').then(m => m.fundPickerRouter(req, res, next), next));
 // The member's in-app inbox (INBOX-01): every alert and receipt, read or unread.
 api.use('/client-perf', (req, res, next) => import('./src/core/client-perf.js').then(m => m.clientPerfRouter(req, res, next), next));
+// Dividends received from Alpaca (DIV-01): the table, the totals and "Refresh now".
+api.use('/divtrack', (req, res, next) => import('./src/wealth/divtrack.js').then(m => m.divtrackRouter(req, res, next), next));
 api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
 // What a fund holds, from its latest SEC N-PORT report (M-10).
 api.use('/fundholdings', (req, res, next) => import('./src/market/fundholdings.js').then(m => m.fundHoldingsRouter(req, res, next), next));
@@ -1903,7 +1905,7 @@ if (isMain) {
   // Background work runs in exactly one process: the leader (src/core/bus.js, cluster.js). Helpers only
   // answer requests, so no job, backup or stream ever runs twice.
   const { isLeader } = await import('./src/core/bus.js');
-  let timer = null, stopKyc = null, stopStockCardWarmup = null;
+  let timer = null, stopKyc = null, stopStockCardWarmup = null, stopDivStream = null;
   if (isLeader()) {
   startHostingSync();
   // Checked before the jobs start, so a server coming back after a failover sees at once that the site
@@ -1914,10 +1916,13 @@ if (isMain) {
   if (!replica()) (await import('./src/admin/backup.js')).startBackups(); // the backup server's copy is replaced every 30 minutes
   startKeepWarm();
   stopKyc = startKycEvents();
+  // Dividends (DIV-01): one sync a minute after start, and the optional live activity stream.
+  setTimeout(() => { if (isActiveHost()) import('./src/wealth/divtrack.js').then(m => m.syncAll({ via: 'startup' })).catch(e => console.warn('[dividends] startup sync', e.message)); }, 60e3).unref();
+  import('./src/wealth/divtrack.js').then(m => { stopDivStream = m.startActivityStream({ active: isActiveHost }); }).catch(() => {});
   // Each deploy brings the private README's generated overview up to date (a few seconds after start).
   setTimeout(() => import('./src/admin/admin-site.js').then(m => m.refreshReadme()).catch(() => {}), 5000).unref();
   } else { checkMain().catch(() => {}); }
-  const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
+  const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopDivStream?.(); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 }

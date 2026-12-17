@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · DIV-01 dividends received from Alpaca (owner request)
+
+- src/wealth/divtrack.js: GET /v2/account/activities/DIV and /DIVNRA, paged with page_token = the last activity's id; saved by id (no duplicates) with symbol, net_amount, qty, per_share_amount, date, the subtype (CDIV, SDIV, ROC) and status; a changed status (executed, correct, canceled) or amount updates the row. The first sync reads the whole history, later ones the last 120 days. 429 and passing 5xx answers wait 1, 2, 4 ... 30 s (5 tries; 3 for Refresh now). Logged as counts, never keys.
+- DIVNRA withholding is linked to its dividend (details.parent_id, else the same symbol and day); net = amount - tax; canceled dividends are shown crossed out and left out of the totals.
+- Runs daily (job 'dividends') and a minute after start; optional live stream GET /v2beta1/events/activities for the site keys (ALPACA_ACTIVITY_STREAM=1), saving DIV and DIVNRA at once and reconnecting 1 s to 60 s, with a catch-up sync after a reconnect.
+- #/wealth/divreceived: the table (date, symbol, type, shares, per share, amount, tax withheld, net), totals by year and month, a year filter and Refresh now. Tests: test/divtrack.test.js. Rollback: revert the commit (the two tables stay, unused).
+
 ## 2026-12-17 · Claude · TEXT-01 stock texting on Brightolio's Telnyx number
 
 - The Telnyx number saved in Admin → Keys as SMS_FROM_NUMBER (COMMS-FROM gives it to the owner's message drawer) can now also be the members' text line: once the owner turns the line on, texts to it arrive on the signed Telnyx webhook and get the same commands as the Twilio hotline (quotes, CHART, NEWS, EARNINGS, WATCH/LIST, ALERT/ALERTS, BAL, POS, ORDERS, BUY/SELL with the SMS PIN, DCA, BOTS, PAUSE), on Brightolio data and the Admin → Prices sources.

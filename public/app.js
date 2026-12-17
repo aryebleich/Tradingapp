@@ -538,7 +538,7 @@ const HUBS = {
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
   chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
   text: ['Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]],
-  wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income']]],
+  wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income'], ['divreceived', 'Dividends received']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
   invest: ['Futures, bonds & more', [['invest', 'Futures, funds & savings'], ['alpaca-tools', 'Bonds, rates & crypto'], ['tokenized', 'Tokenized securities']]],
   strategies: ['Strategies', [['strategies', 'Strategy library'], ['playbooks', 'Playbooks'], ['backtest', 'Backtest'], ['breakout', 'Momentum breakout'], ['levorb', 'Leveraged ETF breakout']]],
@@ -2139,6 +2139,7 @@ lazyRoutes(() => import('./pages/aitrade.js'), 'registerAiTrade', shared, ["agen
 lazyRoutes(() => import('./pages/invest.js'), 'registerInvest', shared, ["analyze", "lowcost", "earnings", "leaders", "short", "margin", "aifunds"]);
 lazyRoutes(() => import('./pages/stock.js'), 'registerStock', shared, ["compare", "valuescan", "rates"]);
 lazyRoutes(() => import('./pages/divscan.js'), 'registerDivscan', shared, ["divscan"]);
+lazyRoutes(() => import('./pages/divreceived.js'), 'registerDivreceived', shared, ["divreceived"]);
 lazyRoutes(() => import('./pages/regime.js'), 'registerRegime', shared, ["regime"]);
 lazyRoutes(() => import('./pages/momentum.js'), 'registerMomentum', shared, ["momentum"]);
 lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["congress"]);

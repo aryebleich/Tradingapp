@@ -960,6 +960,18 @@ CREATE TABLE IF NOT EXISTS api_tokens (
   created_at INTEGER NOT NULL,
   last_used_at INTEGER
 );
+-- Dividends received (DIV-01, src/wealth/divtrack.js): Alpaca DIV and DIVNRA activities by their id.
+-- source: 'u:<user id>' or 'site' (the environment keys; user_id empty).
+CREATE TABLE IF NOT EXISTS dividend_activities (
+  source TEXT NOT NULL, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, id TEXT NOT NULL, kind TEXT NOT NULL,
+  symbol TEXT, net_amount REAL, qty REAL, per_share_amount REAL, date TEXT, sub_type TEXT, status TEXT, parent_id TEXT,
+  updated_at INTEGER NOT NULL, PRIMARY KEY (source, id)
+);
+CREATE INDEX IF NOT EXISTS ix_dividend_activities_day ON dividend_activities (source, date);
+CREATE TABLE IF NOT EXISTS dividend_sync (
+  source TEXT PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, at INTEGER, ok INTEGER,
+  added INTEGER, changed INTEGER, error TEXT, via TEXT
+);
 CREATE TABLE IF NOT EXISTS drip_log (
   id INTEGER PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

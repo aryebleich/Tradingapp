@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-15 23:55",
-      "lastSha": "dbae1cb",
-      "next": "FIX-11 done (scheduled check-in); next WEB-03",
+      "updated": "2026-12-17 14:00",
+      "lastSha": "e8d9d92",
+      "next": "DIV-01 done (owner request); next WEB-03",
       "reset": null
     },
     {
@@ -283,6 +283,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "DIV-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-17 14:00",
+        "task": "Owner request (chat, 2026-12-17): dividends received from Alpaca. src/wealth/divtrack.js syncs GET /v2/account/activities/DIV and /DIVNRA (page_token = the last id, saved by id, status changes updated, 429 backoff) daily and a minute after start; DIVNRA linked to its dividend; optional live stream /v2beta1/events/activities (ALPACA_ACTIVITY_STREAM=1, reconnects); #/wealth/divreceived: table, totals by year and month, Refresh now."
       },
       {
         "id": "FIX-11",
@@ -1504,6 +1513,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-17 14:00 UTC",
+      "assistant": "Claude",
+      "task": "DIV-01",
+      "state": "done",
+      "last_sha": "see git log (the DIV-01 commit).",
+      "changed": "owner request in chat (dividend tracking from the Alpaca Trading API). New src/wealth/divtrack.js (sync, backoff, DIVNRA linking, totals, the optional SSE stream, GET /api/divtrack and POST /api/divtrack/refresh), public/pages/divreceived.js (#/wealth/divreceived, a tab of the Investing toolkit), Trading.activitiesOf in src/alpaca/trading.js, tables dividend_activities and dividend_sync in src/core/db.js, the daily job 'dividends' in src/core/jobs.js, the start-up sync and the stream in server.js, ALPACA_ACTIVITY_STREAM in .env.example, a guide, a link from Dividends & income. Choices made: every member with a connected Alpaca account gets their own dividends (their keys stay encrypted on the server); the site's environment keys are a second account shown to admins only; the stream runs only for the site keys (one connection, not one per member) and is off until ALPACA_ACTIVITY_STREAM=1; the guide is English only (owner: skip Yiddish).",
+      "checks": "npm test (0 fail), clean check, test/divtrack.test.js (6), the page at 390 and 1280 px (no sideways scroll, no console errors, year filter, a failed refresh shows \"Last try failed\"), npm audit.",
+      "security_review": "keys never leave the server or reach a log; both routes need a session, a member sees only their own account (403 otherwise), the site account is admin only; refresh 4 a minute; the page escapes every value from Alpaca.",
+      "blockers": "none. Optional for the owner: ALPACA_ACTIVITY_STREAM=1 turns on the live stream (documented in .env.example).",
+      "next_action": "WEB-03 (homepage part 3); Codex reviews DIV-01."
+    },
+    {
       "at": "2026-12-17 03:06 UTC",
       "assistant": "Claude",
       "task": "TEXT-01",
@@ -1601,17 +1622,6 @@
       "checks": "board only.",
       "blockers": "the owner's go-ahead on passkeys.",
       "next_action": "Owner: say when to build the #/terminal paper prototype."
-    },
-    {
-      "at": "2026-12-15 13:45 UTC",
-      "assistant": "Claude",
-      "task": "ALERT-03",
-      "state": "active",
-      "last_sha": "8fbfe1b",
-      "changed": "Claimed ALERT-03 (suggested for Codex; Codex's runs only claim and hand back).",
-      "checks": "board only.",
-      "blockers": "none.",
-      "next_action": "Set a price alert from #/chart and draw active alerts as lines on it."
     }
   ]
 }
