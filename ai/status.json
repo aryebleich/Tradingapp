@@ -116,7 +116,7 @@
         "suggested": "Claude",
         "claimedBy": "Claude",
         "updated": "2026-12-17 03:06",
-        "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Built on the branch claude/text-line. Done when the owner says yes, it is merged to main, deployed green, and the owner turns the line on."
+        "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on."
       },
       {
         "id": "DEVICE-01",
@@ -1441,7 +1441,7 @@
   "blockers": [
     {
       "id": "TEXT-01",
-      "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Built on the branch claude/text-line. Done when the owner says yes, it is merged to main, deployed green, and the owner turns the line on."
+      "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on."
     },
     {
       "id": "DEVICE-01",
@@ -1511,8 +1511,8 @@
       "last_sha": "see the branch claude/text-line",
       "changed": "src/messaging/textline.js (new): texts to SMS_FROM_NUMBER, arriving on the Telnyx webhook, go to the members' text line instead of a user's message drawer; src/messaging/member-text.js (new): the Twilio hotline's member reply (plan check, rate limit, credits, audit) moved out of server.js so both numbers share it; src/messaging/commands.js: helpText and LIVE_OFF, live orders refused when liveAllowed is false; legal gate liveByText (L-TXT1, off); table sms_line_optout (hashes only); notify.js sends site texts from the line when Twilio is off; Admin → Calls, texts & email has the on/off switch (PUT /api/admin/sms-voice/line, audited); #/schedule shows the number. The Twilio hotline is unchanged.",
       "checks": "test/textline.test.js; CI on the branch claude/text-line",
-      "blockers": "the owner's yes to merge to main (it deploys); Telnyx 10DLC registration before carriers deliver reliably",
-      "next_action": "Owner: say yes to merge claude/text-line; then turn the text line on in Admin → Calls, texts & email"
+      "blockers": "Telnyx 10DLC registration before carriers deliver reliably (the owner said put it live, 2026-12-17)",
+      "next_action": "Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green"
     },
     {
       "at": "2026-12-17 01:55 UTC",
