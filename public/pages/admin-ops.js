@@ -49,7 +49,7 @@ async function dataPage(view) {
 const CH = { sms: 'Text', email: 'Email', call: 'Call', voicemail: 'Voicemail', form: 'Contact form' };
 async function commsPage(view, q) {
   const ch = q.get('channel') || '', status = q.get('status') || 'open';
-  const d = await H.api(`/admin/comms?${ch ? 'channel=' + ch + '&' : ''}status=${status}`), s = d.settings;
+  const [d, tx] = await Promise.all([H.api(`/admin/comms?${ch ? 'channel=' + ch + '&' : ''}status=${status}`), H.api('/admin/sms-voice').catch(() => null)]), s = d.settings;
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-comms')}
   <div class="card"><div class="row" style="justify-content:space-between;align-items:center;flex-wrap:wrap"><h2 style="margin:0">Calls, texts & email</h2>
     <div class="chips">${[['', 'All'], ...Object.entries(CH)].map(([k, t]) => `<a href="#/admin-comms?channel=${k}&status=${status}"><button type="button" class="${k === ch ? 'on' : ''}">${t}${k && (d.counts[k] || 0) ? ` (${d.counts[k]})` : ''}</button></a>`).join('')}
@@ -58,6 +58,7 @@ async function commsPage(view, q) {
     <div class="inbox">${d.items.map(m => `<div class="msg ${m.direction}" data-id="${m.id}"><div class="row" style="justify-content:space-between"><span><span class="pill">${CH[m.channel] || m.channel}${m.direction === 'out' ? ' sent' : ''}</span> <b data-no-tr>${H.esc(m.name || '')} ${H.esc(m.party)}</b></span><span class="mu">${H.date(m.at)}</span></div>
       ${m.subject ? `<div><b>${H.esc(m.subject)}</b></div>` : ''}<div class="mbody" style="white-space:pre-wrap">${H.esc(m.body)}</div>${m.media ? `<audio controls preload="none" src="${H.esc(m.media)}.mp3"></audio>` : ''}
       ${m.direction === 'in' ? `<div class="row" style="gap:6px;margin-top:6px">${m.status === 'open' ? `<button class="small" data-reply="${m.id}">Reply</button><button class="small ghost" data-done="${m.id}">Done</button>` : '<span class="mu">Answered</span>'}${/^\+\d+$/.test(m.party) ? ` <a href="tel:${H.esc(m.party)}"><button class="small ghost" type="button">Call back</button></a>` : ''}</div><div class="replybox" hidden></div>` : ''}</div>`).join('') || '<p class="mu">Nothing waiting. 🎉</p>'}</div></div>
+  ${telnyxCard(tx)}
   <form class="card" id="newMsg"><h2>New message</h2><div class="row"><label>To (phone or email)<input name="to" required></label><label>Subject (email)<input name="subject"></label></div><label>Message<textarea name="body" rows="3" required></textarea></label><button>Send</button><div class="err"></div></form>
   <form class="card" id="ta"><h2>Apply by text</h2>
     <p class="mu" style="margin-top:0">Anyone who texts your number and is not a customer yet gets the brokerage application by text (photo of the ID and Social Security card, the missing details, a check of what we have, then the agreement); customers without a brokerage account start it by texting APPLY. Texting TALK reaches this inbox instead. ${d.apply.open ? `<b>${d.apply.open}</b> in progress.` : ''}</p>
@@ -84,12 +85,37 @@ async function commsPage(view, q) {
     H.act(box.querySelector('[data-ai]'), async () => { const r = await H.api(`/admin/comms/${m.id}/draft`, { body: {} }); box.querySelector('textarea').value = r.reply; return r.needsHuman ? 'The AI thinks you should look at this one yourself.' : ''; }, box.querySelector('.err'));
     H.act(box.querySelector('[data-send]'), async () => { await H.api(`/admin/comms/${m.id}/reply`, { body: { body: box.querySelector('textarea').value, via: box.querySelector('[data-via]').value } }); H.render.soon(600); return 'Sent'; }, box.querySelector('.err'));
   }));
+  wireTelnyx(view, tx);
   const nm = H.$('#newMsg', view); H.act(H.$('button', nm), async () => { await H.api('/admin/comms/send', { body: H.form(nm) }); nm.reset(); return 'Sent'; });
   const ta = H.$('#ta', view);
   H.act(H.$('button', ta), async () => { const v = H.form(ta); await H.api('/admin/comms/apply', { method: 'PUT', body: { enabled: !!v.enabled, aiRead: !!v.aiRead, aiAnyProvider: !!v.aiAnyProvider } }); H.render.soon(500); return 'Saved'; });
   const cs = H.$('#cs', view);
   H.act(H.$('button', cs), async () => { await H.api('/admin/comms/settings', { method: 'PUT', body: H.form(cs) }); H.render.soon(500); return 'Saved'; });
   H.act(H.$('#newTok', view), async () => { if (!confirm('Make a new incoming-email address? The old one stops working.')) return ''; await H.api('/admin/comms/settings', { method: 'PUT', body: { newToken: true } }); H.render(); return ''; });
+}
+
+// Texting numbers (Telnyx, src/sms-voice/): which number belongs to which user. A user gets the
+// message drawer (bottom right of the app) once a number is assigned to them; nothing else changes.
+const e164 = v => { const t = String(v || '').trim(), dg = t.replace(/\D/g, ''); return t.startsWith('+') ? '+' + dg : dg.length === 10 ? '+1' + dg : dg.length === 11 && dg[0] === '1' ? '+' + dg : t; };
+function telnyxCard(tx) {
+  if (!tx) return '';
+  const me = H.me() || {}, hook = k => `${location.origin}/api/comms/webhooks/${k}`;
+  const ok = (on, yes, no) => `<span class="pill ${on ? 'pos' : 'warn'}">${on ? yes : no}</span>`;
+  return `<form class="card" id="txNum"><h2>Texting numbers (Telnyx)</h2>
+    <p>${ok(tx.configured, 'Keys set', 'Keys missing')} ${ok(tx.messagingProfile, 'Messaging profile set', 'No messaging profile')} <span class="mu">Provider: ${H.esc(tx.provider || 'none')}</span></p>
+    ${tx.configured ? '' : '<p class="banner">Add TELNYX_API_KEY and TELNYX_PUBLIC_KEY in <a href="#/admin-keys">Keys</a>. Without the public key every Telnyx webhook is refused.</p>'}
+    ${tx.messagingProfile ? '' : '<p class="banner">Add TELNYX_MESSAGING_PROFILE_ID in <a href="#/admin-keys">Keys</a> so replies can be sent.</p>'}
+    <p class="mu small-print">In Telnyx, set the messaging profile's webhook to <code data-no-tr>${H.esc(hook('sms'))}</code> (calls: <code data-no-tr>${H.esc(hook('voice'))}</code>) and register 10DLC; carriers filter unregistered texts.</p>
+    <div class="tablewrap"><table><tr><th>Number</th><th>User</th><th>Calls</th><th></th></tr>
+      ${tx.numbers.map(n => `<tr><td data-no-tr dir="ltr">${H.esc(n.number)}</td><td>#${n.userId}${n.userId === me.id ? ' (you)' : ''}</td><td>${n.voiceMode === 'softphone' ? 'Browser phone' : 'Greeting'}</td><td><button type="button" class="small ghost" data-txdel="${H.esc(n.number)}">Remove</button></td></tr>`).join('') || '<tr><td colspan="4" class="mu">No number assigned yet: the message drawer is hidden for everyone.</td></tr>'}</table></div>
+    <div class="row"><label>Number<input name="number" placeholder="+18455551234" dir="ltr" required></label><label>User id<input name="userId" type="number" min="1" value="${me.id || ''}" required></label>
+      <label>Calls<select name="voiceMode"><option value="ivr">Greeting</option><option value="softphone">Browser phone</option></select></label></div>
+    <button>Assign number</button><div class="err"></div></form>`;
+}
+function wireTelnyx(view, tx) {
+  const f = H.$('#txNum', view); if (!f) return;
+  H.act(H.$('button:not([type=button])', f), async () => { await H.api('/admin/sms-voice/numbers', { method: 'PUT', body: { number: e164(f.number.value), userId: +f.userId.value, voiceMode: f.voiceMode.value } }); H.render.soon(600); return 'Assigned'; });
+  H.$$('[data-txdel]', f).forEach(b => H.act(b, async () => { if (!confirm(`Remove ${b.dataset.txdel}? That user's message drawer goes away.`)) return ''; await H.api('/admin/sms-voice/numbers/' + encodeURIComponent(b.dataset.txdel), { method: 'DELETE' }); H.render(); return ''; }));
 }
 
 // ---------- Admin → Original strategies ----------

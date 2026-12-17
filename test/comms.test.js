@@ -534,7 +534,7 @@ test('admin: only an admin assigns numbers; bad numbers, unknown users, a second
   assert.ok([401, 403].includes((await A('/admin/sms-voice')).status));
   assert.ok([401, 403].includes((await A('/admin/sms-voice/numbers', { number: '+18455550777', userId: 1 }, 'PUT')).status));
   const list = await owner('/admin/sms-voice'); assert.equal(list.status, 200, JSON.stringify(list.body));
-  assert.equal(list.body.provider, 'telnyx'); assert.equal(list.body.on, undefined, 'there is no site-wide switch'); assert.equal(list.body.numbers.length, 3); assert.equal(list.body.settings.recording, 'off');
+  assert.equal(list.body.provider, 'telnyx'); assert.equal(list.body.on, undefined, 'there is no site-wide switch'); assert.equal(list.body.numbers.length, 3); assert.equal(list.body.settings.recording, 'off'); assert.equal(typeof list.body.messagingProfile, 'boolean');
   const cId = ids['comms-c@example.com'];
   assert.equal((await owner('/admin/sms-voice/numbers', { number: '8455550777', userId: cId }, 'PUT')).body.code, 'bad_number');
   assert.equal((await owner('/admin/sms-voice/numbers', { number: '+18455550777', userId: 999999 }, 'PUT')).status, 404);

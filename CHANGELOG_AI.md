@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-17 · Claude · COMMS-ADMIN assign Telnyx texting numbers from Admin
+
+- Assigning a Telnyx number to a user (src/sms-voice/) was possible only by calling PUT /api/admin/sms-voice/numbers from the browser console. Admin → Calls, texts & email now has a **Texting numbers (Telnyx)** card: whether the Telnyx keys and the messaging profile are set, the two webhook addresses to give Telnyx, the numbers already assigned (with Remove), and a form to assign one (a 10-digit US number is turned into +1…; the user id starts as your own).
+- GET /api/admin/sms-voice also says `messagingProfile: true|false` (whether TELNYX_MESSAGING_PROFILE_ID is set; never the value).
+- Tests: test/comms.test.js checks the new field. Rollback: revert this commit (numbers already assigned stay).
+
 ## 2026-12-17 · Claude · SEC-NODE the Node.js security floor raised to the 2026-12-07 releases
 
 - The weekly Security check of 2026-12-15 (issue #111) found the Node.js security releases of 2026-12-07 (22.24.0, 24.24.0, 26.15.0) and raised the floor, but its own `npm test` failed on a stale board (the AI board test, fixed later the same day), so the raise was never committed. The guard has been a week behind since.

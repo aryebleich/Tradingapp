@@ -86,7 +86,7 @@ commsRouter.post('/webrtc/login', gate, route(async (req, res) => {
 export const commsAdminRouter = express.Router(); // mounted under /api/admin, which already requires an admin
 commsAdminRouter.get('/', route(async (req, res) => {
   let provider = null, configured = false; try { const a = getAdapter(); provider = a.name; configured = a.configured(); } catch {}
-  res.json({ provider, configured, numbers: await core.listNumbers(), settings: (({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }) => ({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }))(core.cfg()) });
+  res.json({ provider, configured, messagingProfile: !!String(process.env.TELNYX_MESSAGING_PROFILE_ID || '').trim(), numbers: await core.listNumbers(), settings: (({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }) => ({ quietStart, quietEnd, quietTz, recording, sendPerHour, sendPerDay, retentionDays }))(core.cfg()) });
 }));
 commsAdminRouter.put('/numbers', route(async (req, res) => res.json(await core.assignNumber(req.body || {}))));
 commsAdminRouter.delete('/numbers/:number', route(async (req, res) => res.json({ removed: await core.removeNumber(String(req.params.number)) })));
