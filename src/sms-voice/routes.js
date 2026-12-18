@@ -102,4 +102,12 @@ commsAdminRouter.put('/line', route(async (req, res) => {
   await audit(req.user.id, 'text_line_settings', { enabled: s.enabled }, req.ip);
   res.json(s);
 }));
+// FIX-TEXT02: a test text from the line to the admin's own verified phone, with Telnyx's delivery result.
+commsAdminRouter.post('/line/test', route(async (req, res) => {
+  const { rateLimit } = await import('../core/auth.js'), { audit } = await import('../core/db.js');
+  if (!rateLimit('linetest:' + req.user.id, 5, 3600e3)) return res.status(429).json({ error: 'Five test texts an hour; try again later.' });
+  const TL = await import('../messaging/textline.js'), r = await TL.testText(req.user);
+  await audit(req.user.id, 'text_line_test', { ok: r.ok, step: r.step, status: r.status || null, code: r.code || null }, req.ip);
+  res.json(r);
+}));
 commsAdminRouter.delete('/numbers/:number', route(async (req, res) => res.json({ removed: await core.removeNumber(String(req.params.number)) })));

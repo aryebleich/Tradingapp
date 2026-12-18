@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-18 15:05",
-      "lastSha": "416aafd",
-      "next": "DATA-01 done; next GROW-05",
+      "updated": "2026-12-18 16:05",
+      "lastSha": "99c5154",
+      "next": "FIX-TEXT02 done; next GROW-05",
       "reset": null
     },
     {
@@ -292,6 +292,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "FIX-TEXT02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 16:05",
+        "task": "Owner report (chat): keys saved, texts from the phone reach the website, but no texts reach the phone. Cause: the live site shows the text line off, so texts to the number go to the message drawer and nothing replies. Added Admin → Calls, texts & email → \"Send a test text to my phone\": from the line to the admin's verified phone, with Telnyx's delivery status, error code and what to do (10DLC, STOP)."
       },
       {
         "id": "DATA-01",
@@ -1585,6 +1594,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 16:05 UTC",
+      "assistant": "Claude",
+      "task": "FIX-TEXT02",
+      "state": "done",
+      "last_sha": "see git log (after 99c5154).",
+      "changed": "src/messaging/textline.js testText and DELIVERY_HINTS; src/sms-voice/telnyx.js messageStatus and Telnyx's error detail on refusals (adapter.js ProviderError.detail); POST /api/admin/sms-voice/line/test (admin, 5 an hour, audited); the button and result on the Members' text line card (public/pages/admin-ops.js); test/textline.test.js.",
+      "checks": "npm test (0 fail), clean check; card at 390 and 1280.",
+      "security_review": "admin only (the /api/admin mount), rate-limited, sends only to the admin's own verified phone (no number from the request), no phone number or text logged (the audit keeps the status and code only).",
+      "blockers": "owner: turn the line on (Admin → Calls, texts & email), verify the phone in Settings → Phone, then press the test button; a 40010 result means the 10DLC campaign isn't approved yet.",
+      "next_action": "GROW-05: a lawyer review packet in Admin."
+    },
+    {
       "at": "2026-12-18 15:05 UTC",
       "assistant": "Claude",
       "task": "DATA-01",
@@ -1688,18 +1709,6 @@
       "security_review": "GET/PUT /api/admin/plan-progress are admin only (session + admin role, CSRF on PUT); PUT takes only the listed keys; no member data leaves the server, only counts.",
       "blockers": "steps 1 and 4 are the owner's (switches, lawyer, broker agreement). FIX-TEXT01: the live site shows the text line off; the Telnyx keys are now in Admin → Keys and the card names what is missing.",
       "next_action": "GROW-02: measure visit → sign-up → paper trade → trial → paid in Admin → Analytics and fix the biggest drop."
-    },
-    {
-      "at": "2026-12-17 14:00 UTC",
-      "assistant": "Claude",
-      "task": "DIV-01",
-      "state": "done",
-      "last_sha": "see git log (the DIV-01 commit).",
-      "changed": "owner request in chat (dividend tracking from the Alpaca Trading API). New src/wealth/divtrack.js (sync, backoff, DIVNRA linking, totals, the optional SSE stream, GET /api/divtrack and POST /api/divtrack/refresh), public/pages/divreceived.js (#/wealth/divreceived, a tab of the Investing toolkit), Trading.activitiesOf in src/alpaca/trading.js, tables dividend_activities and dividend_sync in src/core/db.js, the daily job 'dividends' in src/core/jobs.js, the start-up sync and the stream in server.js, ALPACA_ACTIVITY_STREAM in .env.example, a guide, a link from Dividends & income. Choices made: every member with a connected Alpaca account gets their own dividends (their keys stay encrypted on the server); the site's environment keys are a second account shown to admins only; the stream runs only for the site keys (one connection, not one per member) and is off until ALPACA_ACTIVITY_STREAM=1; the guide is English only (owner: skip Yiddish).",
-      "checks": "npm test (0 fail), clean check, test/divtrack.test.js (6), the page at 390 and 1280 px (no sideways scroll, no console errors, year filter, a failed refresh shows \"Last try failed\"), npm audit.",
-      "security_review": "keys never leave the server or reach a log; both routes need a session, a member sees only their own account (403 otherwise), the site account is admin only; refresh 4 a minute; the page escapes every value from Alpaca.",
-      "blockers": "none. Optional for the owner: ALPACA_ACTIVITY_STREAM=1 turns on the live stream (documented in .env.example).",
-      "next_action": "WEB-03 (homepage part 3); Codex reviews DIV-01."
     }
   ]
 }

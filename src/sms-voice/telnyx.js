@@ -37,7 +37,7 @@ export function createTelnyx(env = process.env) {
     if (!r.ok) {
       const d = await r.json().catch(() => ({}));
       const e0 = d.errors?.[0] || {};
-      throw new ProviderError('The messaging provider refused the request', { status: r.status, code: str(e0.code) || null, retryable: r.status === 429 || r.status >= 500 });
+      throw new ProviderError('The messaging provider refused the request', { status: r.status, code: str(e0.code) || null, retryable: r.status === 429 || r.status >= 500, detail: str(e0.detail || e0.title).slice(0, 300) || null });
     }
     return text ? r.text() : r.json().catch(() => ({}));
   }
@@ -96,6 +96,13 @@ export function createTelnyx(env = process.env) {
       const id = d?.data?.id;
       if (!id) throw new ProviderError('The messaging provider gave no message id', { status: 502, code: 'no_id' });
       return { messageId: str(id), status: SMS_STATUS[d.data.to?.[0]?.status] || 'queued' };
+    },
+
+    // One sent message's delivery result (the Admin test text): the status and the carrier's errors, if any.
+    async messageStatus(id) {
+      if (!/^[\w-]{8,100}$/.test(String(id))) throw new ProviderError('Bad message id', { status: 400, code: 'bad_id' });
+      const d = (await api('GET', `/messages/${encodeURIComponent(id)}`))?.data || {};
+      return { status: str(d.to?.[0]?.status) || 'unknown', errors: (Array.isArray(d.errors) ? d.errors : []).map(e => ({ code: str(e.code), title: str(e.title).slice(0, 200), detail: str(e.detail).slice(0, 300) })) };
     },
 
     async voiceCommand(callId, action, params = {}) {

@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-18 15:05 | 416aafd | DATA-01 done; next GROW-05 | — |
+| Claude | — | idle | 2026-12-18 16:05 | 99c5154 | FIX-TEXT02 done; next GROW-05 | — |
 | Codex | GROW-04 | ready | 2026-12-18 13:55 | e1abfaa | Claude or Grok: take GROW-04 from ai/task-grow-04 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -82,6 +82,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
+| FIX-TEXT02 | done | P1 | Claude | Claude | 2026-12-18 16:05 | Owner report (chat): keys saved, texts from the phone reach the website, but no texts reach the phone. Cause: the live site shows the text line off, so texts to the number go to the message drawer and nothing replies. Added Admin → Calls, texts & email → "Send a test text to my phone": from the line to the admin's verified phone, with Telnyx's delivery status, error code and what to do (10DLC, STOP). |
 | DATA-01 | done | P2 | Claude | Claude | 2026-12-18 15:05 | From RES-05. src/market/datalicense.js behind the legal gate dataLicensing (L-DATA1, off): with a licensed feed (SIP) in use, members answer the exchanges' five non-professional questions and sign before real-time prices (a dialog after a 428; "Not now" waits 10 minutes); professionals refused; each member's use counted per month and feed; Admin → Market data shows the counts and a CSV. Off: nothing changes. |
 | GROW-03 | done | P2 | Codex | Claude | 2026-12-18 14:10 | Taken over from Codex (its branch held only the brief). Invite & earn already showed the link, joins and credit, and the growth card already read the referred share. Added: the offer says no reward when Admin sets the credit to $0 (it said "Get $0"), prices formatted, and the referred share of sign-ups in Admin → Analytics → Funnel. Registry E-21. |
 | ON-23 | done | P2 | Claude | Claude | 2026-12-17 21:50 | Owner request (chat, Alpaca overnight prompt): reviewed the order code for the NMS 23/5 overnight session (exchanges since 2026-12-06). Already in place from TREND-04: limit with DAY/GTC and extended_hours, overnight_tradable / overnight_halted with the 7:55 PM ET sync, the 8–9 PM ET ATS-only note, the SIP + ATS overnight feed option (ALPACA_OVERNIGHT_FEED=sip). Added the missing test of the limit/DAY/GTC rule. |
@@ -250,6 +251,15 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-18 16:05 UTC · Claude · FIX-TEXT02 · done
+
+- **Last SHA:** see `git log` (after 99c5154).
+- **Changed:** src/messaging/textline.js testText and DELIVERY_HINTS; src/sms-voice/telnyx.js messageStatus and Telnyx's error detail on refusals (adapter.js ProviderError.detail); POST /api/admin/sms-voice/line/test (admin, 5 an hour, audited); the button and result on the Members' text line card (public/pages/admin-ops.js); test/textline.test.js.
+- **Checks:** npm test (0 fail), clean check; card at 390 and 1280.
+- **Security review:** admin only (the /api/admin mount), rate-limited, sends only to the admin's own verified phone (no number from the request), no phone number or text logged (the audit keeps the status and code only).
+- **Blockers:** owner: turn the line on (Admin → Calls, texts & email), verify the phone in Settings → Phone, then press the test button; a 40010 result means the 10DLC campaign isn't approved yet.
+- **Next action:** GROW-05: a lawyer review packet in Admin.
 
 ### 2026-12-18 15:05 UTC · Claude · DATA-01 · done
 

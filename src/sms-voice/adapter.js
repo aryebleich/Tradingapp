@@ -30,7 +30,7 @@ export const VOICE_ACTIONS = ['answer', 'speak', 'transfer', 'hangup', 'record_s
 const METHODS = ['configured', 'verifyWebhook', 'parseSmsEvent', 'parseVoiceEvent', 'sendSms', 'voiceCommand', 'createWebRtcLogin', 'sipTarget'];
 
 export class ProviderError extends Error {
-  constructor(message, { status = 502, code = null, retryable = false } = {}) { super(message); this.name = 'ProviderError'; Object.assign(this, { status, code, retryable }); }
+  constructor(message, { status = 502, code = null, retryable = false, detail = null } = {}) { super(message); this.name = 'ProviderError'; Object.assign(this, { status, code, retryable, detail }); }
 }
 export class NotImplementedError extends Error {
   constructor(what) { super(`${what} is not implemented by this provider adapter`); this.name = 'NotImplementedError'; this.status = 501; }

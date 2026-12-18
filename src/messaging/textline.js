@@ -97,3 +97,35 @@ export async function sendLineSms(to, body) {
   const sent = await a.sendSms({ from, to: p, text: String(body).slice(0, 1500) });
   return { sid: sent.messageId, status: sent.status, via: 'text_line' };
 }
+
+// ---------- Admin: a test text to the owner's own verified phone (FIX-TEXT02) ----------
+// Sends from the line's number even while the switch is off, then reads Telnyx's delivery result, so the owner
+// sees why texts don't arrive (for example a 10DLC registration that isn't approved yet). Only to the admin's own
+// verified phone (Settings → Phone): it can never text anyone else.
+export const DELIVERY_HINTS = {
+  40010: 'US carriers block texts from this number until its 10DLC campaign is approved. In Telnyx: Messaging → Compliance (10DLC), register the brand and campaign, and assign this number to the campaign.',
+  40300: 'This phone texted STOP to the number. Text START to it, then try again.',
+};
+const FINAL = ['delivered', 'delivery_failed', 'sending_failed', 'delivery_unconfirmed'];
+export async function testText(user, { a = adapter(), wait = ms => new Promise(r => setTimeout(r, ms)), tries = 5 } = {}) {
+  const from = lineNumber();
+  if (!from) return { ok: false, step: 'number', text: 'SMS_FROM_NUMBER is missing or not a full number like +15551234567 (Admin → Keys).' };
+  if (!a) return { ok: false, step: 'keys', text: 'TELNYX_API_KEY and TELNYX_PUBLIC_KEY are needed (Admin → Keys).' };
+  const u = await one('SELECT phone, phone_verified FROM users WHERE id = ?', user.id);
+  const to = normalizePhone(u?.phone || '');
+  if (!u?.phone_verified || !isE164(to)) return { ok: false, step: 'phone', text: 'Your own phone is not verified yet. Add it in Settings → Phone first: the line also only answers members whose phone is verified there.' };
+  let sent;
+  try { sent = await a.sendSms({ from, to, text: 'Brightolio test text: the texting line can reach this phone. Reply STOP to opt out.' }); }
+  catch (e) { return { ok: false, step: 'send', code: e.code || null, text: `Telnyx refused to send${e.code ? ` (code ${e.code})` : ''}${e.detail ? `: ${e.detail}` : '.'}`, hint: DELIVERY_HINTS[e.code] || null }; }
+  let st = { status: sent.status, errors: [] };
+  for (let i = 0; i < tries && typeof a.messageStatus === 'function'; i++) {
+    await wait(2500);
+    try { st = await a.messageStatus(sent.messageId); } catch { break; }
+    if (FINAL.includes(st.status)) break;
+  }
+  const err = st.errors?.[0];
+  const ok = st.status === 'delivered' || st.status === 'sent' || st.status === 'delivery_unconfirmed';
+  return { ok, step: 'delivery', status: st.status, code: err?.code || null,
+    text: ok ? `Telnyx reports "${st.status}". If it doesn't arrive within a minute, the carrier dropped it (often 10DLC).` : err ? `Telnyx reports "${st.status}", code ${err.code}: ${err.detail || err.title}` : `Telnyx reports "${st.status}" (not delivered yet).`,
+    hint: err ? DELIVERY_HINTS[err.code] || null : null, lineOn: lineOn() };
+}

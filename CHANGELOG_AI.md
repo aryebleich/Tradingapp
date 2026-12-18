@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-18 · Claude · FIX-TEXT02 texts don't reach the owner's phone
+
+- Owner report: with the keys saved, texts from the phone reach the website but nothing comes back. The live site reports the text line off, so texts to the number go to the message drawer (the website) and nothing replies; replies also need the sender's phone verified in Settings → Phone.
+- Admin → Calls, texts & email → Members' text line: "Send a test text to my phone" sends from the line to the admin's verified phone (even while the line is off) and shows Telnyx's delivery status, its error code and words, and what to do for the common ones (10DLC not approved, STOP). POST /api/admin/sms-voice/line/test, five an hour.
+- test/textline.test.js covers the phone check, delivered, a 40010 carrier block and a refused send.
+
 ## 2026-12-18 · Claude · DATA-01 licensed data attestation and usage count
 
 - src/market/datalicense.js, behind the new legal gate "Licensed real-time market data" (dataLicensing, L-DATA1), off by default. With it on and a licensed feed in use (SIP), a member's first market data request returns 428 and the app asks the exchanges' five non-professional questions with a typed-name signature; one "yes" is a professional user, who is refused with a clear message. Non-professional use is counted per member, month and feed (written once a minute).

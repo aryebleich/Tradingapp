@@ -171,3 +171,23 @@ test('the line says which key or switch is missing', async () => {
     for (const [k, v] of [['TELNYX_API_KEY', keep.a], ['TELNYX_PUBLIC_KEY', keep.p], ['SMS_FROM_NUMBER', keep.n]]) { if (v === undefined) delete process.env[k]; else process.env[k] = v; }
   }
 });
+
+test('FIX-TEXT02: the Admin test text goes only to the admin\'s verified phone and reports Telnyx\'s delivery result', async () => {
+  const TL = await import('../src/messaging/textline.js');
+  const id = Number((await run("INSERT INTO users (email, pass_hash, created_at) VALUES ('linetest@example.com', 'x', ?)", Date.now())).lastInsertRowid);
+  const fake = (result, errors = [], fail = null) => ({ sends: [], async sendSms(m) { if (fail) throw fail; this.sends.push(m); return { messageId: 'msg-12345678', status: 'queued' }; }, async messageStatus() { return { status: result, errors }; } });
+  const opts = a => ({ a, wait: async () => {}, tries: 2 });
+  // No verified phone: nothing is sent.
+  let a = fake('delivered'); let r = await TL.testText({ id }, opts(a));
+  assert.equal(r.step, 'phone'); assert.equal(a.sends.length, 0);
+  await run('UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?', '+15557770001', id);
+  // Delivered: sent from the line to that phone.
+  a = fake('delivered'); r = await TL.testText({ id }, opts(a));
+  assert.equal(r.ok, true); assert.deepEqual([a.sends[0].from, a.sends[0].to], ['+18455550999', '+15557770001']);
+  // The carrier blocks an unregistered 10DLC number: the code, Telnyx's words and what to do.
+  a = fake('delivery_failed', [{ code: '40010', title: 'Not 10DLC registered', detail: 'Number not registered with a campaign' }]); r = await TL.testText({ id }, opts(a));
+  assert.equal(r.ok, false); assert.equal(r.code, '40010'); assert.match(r.text, /40010/); assert.match(r.hint, /10DLC/);
+  // Telnyx refuses the send itself.
+  a = fake('delivered', [], Object.assign(new Error('refused'), { code: '10009', detail: 'Authentication failed' })); r = await TL.testText({ id }, opts(a));
+  assert.equal(r.step, 'send'); assert.match(r.text, /Authentication failed/);
+});
