@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "GROW-05",
-      "state": "active",
-      "updated": "2026-12-18 18:45",
-      "lastSha": "ddc8cbf",
-      "next": "GROW-05 lawyer review packet (scheduled check-in)",
-      "reset": null
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-18 18:44",
+      "lastSha": "GROW-05",
+      "next": "GROW-05 done (scheduled check-in)",
+      "reset": "WEB-03 next"
     },
     {
       "name": "Codex",
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-05",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-18 18:45",
-        "task": "Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -356,6 +346,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "GROW-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 18:44",
+        "task": "Growth plan step 1: Admin → Security → Review packet for the owner's lawyer (switches and states, legal gates, LEGAL_REVIEW.md items, disclosures); prints on 6 Letter pages."
       },
       {
         "id": "GROW-01",
@@ -1595,6 +1594,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 18:44 UTC",
+      "assistant": "Claude",
+      "task": "GROW-05",
+      "state": "done",
+      "last_sha": "see git log (GROW-05 commit after 772518e)",
+      "changed": "src/admin/legal-packet.js (GET /api/admin/legal-packet, admin only: JSON or a printable page with no script), the Review packet card in Admin → Security (public/pages/owner.js), the mount in server.js, test/legal-packet.test.js, registry E-22, a security line. The packet lists every switch and its state, the legal gates, the open LEGAL_REVIEW.md items and the disclosures; it changes nothing.",
+      "checks": "npm test, clean check; browser at 390 and 1280 px (no sideways scroll, no console errors); the page prints on 6 Letter pages.",
+      "blockers": "none. Owner later: share the packet with the lawyer.",
+      "next_action": "WEB-03."
+    },
+    {
       "at": "2026-12-18 16:05 UTC",
       "assistant": "Claude",
       "task": "FIX-TEXT02",
@@ -1698,18 +1708,6 @@
       "security_review": "no code; the note holds no private data.",
       "blockers": "OWN-06 (a data agreement) stays the owner's; the note lists three questions to ask Alpaca, Nasdaq and the CT Plan.",
       "next_action": "GROW-02: measure visit → sign-up → first paper trade → trial → paid in Admin → Analytics and fix the biggest drop."
-    },
-    {
-      "at": "2026-12-17 16:10 UTC",
-      "assistant": "Claude",
-      "task": "GROW-01",
-      "state": "done",
-      "last_sha": "see git log (the GROW-01 commit); FIX-TEXT01 is e3b8b2d.",
-      "changed": "owner request in chat: the plan to a billion-dollar company. docs/research/billion-plan.md (the six steps, what the site measures, what only the owner can do, what the assistants build); src/admin/billion-plan.js and the \"The growth plan\" card at the top of Admin → Money (step now, progress per step from paying members, revenue, the referred share and the switches; ticks for the owner-only items; a 3×–10× value range marked as an estimate). Nothing turns a switch on. Queued GROW-02 (funnel to paid), GROW-03 (referrals), GROW-04 (research, Grok), GROW-05 (lawyer review packet).",
-      "checks": "npm test (0 fail), clean check, test/billion-plan.test.js, the card at 390 and 1280 px (no sideways scroll, a tick saves), npm audit.",
-      "security_review": "GET/PUT /api/admin/plan-progress are admin only (session + admin role, CSRF on PUT); PUT takes only the listed keys; no member data leaves the server, only counts.",
-      "blockers": "steps 1 and 4 are the owner's (switches, lawyer, broker agreement). FIX-TEXT01: the live site shows the text line off; the Telnyx keys are now in Admin → Keys and the card names what is missing.",
-      "next_action": "GROW-02: measure visit → sign-up → paper trade → trial → paid in Admin → Analytics and fix the biggest drop."
     }
   ]
 }

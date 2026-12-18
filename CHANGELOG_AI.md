@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-18 · Claude · GROW-05 lawyer review packet
+
+- Admin → Security → Review packet: one read-only page with every switch and its state, what each legal gate covers, the open questions in LEGAL_REVIEW.md and the disclosures visitors see, to print or save as a PDF for the owner's lawyer.
+- GET /api/admin/legal-packet (admin only, no-store; `?format=html` is an escaped page with no script).
+- Tests: test/legal-packet.test.js. Registry E-22.
+
+---
+
 ## 2026-12-18 · Claude · FIX-TEXT02 texts don't reach the owner's phone
 
 - Owner report: with the keys saved, texts from the phone reach the website but nothing comes back. The live site reports the text line off, so texts to the number go to the message drawer (the website) and nothing replies; replies also need the sender's phone verified in Settings → Phone.

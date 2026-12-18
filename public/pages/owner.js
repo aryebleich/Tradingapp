@@ -616,6 +616,11 @@ async function security(view) {
   // Legal gates: switches for the parts that move real money or sell trade ideas; off until the owner turns one on (no sign-off step since 2026-12-09).
   const lg = await H.api('/admin/security/legal-gates').catch(() => null);
   if (lg) {
+    // GROW-05: everything a lawyer needs in one printable page, read live from the app.
+    view.insertAdjacentHTML('beforeend', `<div class="card" id="legalPacket"><h2>Review packet for your lawyer</h2>
+      <p class="mu" style="margin-top:0">One page with every switch and its state today, what each legal gate covers, the open questions from the legal review notes, and the disclosures visitors see. Print it or save it as a PDF to share. It changes nothing.</p>
+      <div class="row"><a class="btn" href="/api/admin/legal-packet?format=html" target="_blank" rel="noopener">Open the packet</a><button type="button" class="ghost" id="packetPrint">Print it</button></div></div>`);
+    H.$('#packetPrint', view).onclick = () => { const w = window.open('/api/admin/legal-packet?format=html', '_blank'); if (w) w.addEventListener('load', () => w.print(), { once: true }); };
     view.insertAdjacentHTML('beforeend', `<div class="card" id="legalGates"><h2>Legal gates</h2>
       <p class="mu" style="margin-top:0">Switches for parts of Brightolio that move real money or sell trade ideas. Each one is <b>off</b> until you turn it on here; no separate sign-off is needed. Turning one on or off asks for your password and is written to the log below. With a switch off, paper trading, paper copies, copies you approve trade by trade, free sharing and every member's own orders keep working.</p>
       <ul class="plain">${lg.gates.map(g => `<li style="margin-bottom:10px"><label class="chk"><input type="checkbox" data-gate="${H.esc(g.id)}" ${g.on ? 'checked' : ''}> <b>${H.esc(g.title)}</b> <span class="pill ${g.on ? 'warn' : ''}">${g.on ? 'On' : 'Off'}</span>${g.ownerOnly ? ' <span class="pill">Owner only</span>' : ''}</label>

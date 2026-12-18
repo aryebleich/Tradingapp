@@ -943,6 +943,8 @@ api.use('/fundpicker', (req, res, next) => import('./src/wealth/fundpicker.js').
 api.use('/client-perf', (req, res, next) => import('./src/core/client-perf.js').then(m => m.clientPerfRouter(req, res, next), next));
 // Dividends received from Alpaca (DIV-01): the table, the totals and "Refresh now".
 api.use('/divtrack', (req, res, next) => import('./src/wealth/divtrack.js').then(m => m.divtrackRouter(req, res, next), next));
+// GROW-05: the review packet for the owner's lawyer (src/admin/legal-packet.js), admin only.
+api.use('/admin/legal-packet', (req, res, next) => import('./src/admin/legal-packet.js').then(m => m.legalPacketRouter(req, res, next), next));
 // DATA-01: the non-professional attestation and the monthly usage report (src/market/datalicense.js).
 api.use('/datalicense', (req, res, next) => import('./src/market/datalicense.js').then(m => m.dataLicenseRouter(req, res, next), next));
 api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
