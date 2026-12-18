@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-18 23:42",
-      "lastSha": "GROW-04",
-      "next": "GROW-04 done (taken over from Codex; scheduled check-in)",
-      "reset": "SEO-02 next"
+      "task": "SEO-02",
+      "state": "active",
+      "updated": "2026-12-18 23:44",
+      "lastSha": null,
+      "next": "SEO-02 public ticker pages (scheduled check-in)",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "SEO-02",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 23:44",
         "task": "From GROW-04: public ticker pages /stock/<TICKER>, server-rendered and indexable, from the free and delayed data the site has (profile, SEC fundamentals, dividends, the leveraged ETF risk note), a \"Try it on paper\" link, listed in the sitemap; no licensed real-time data. Done when the pages pass the page gate at 390 and 1280 px and are in sitemap.xml."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-07",
         "state": "ready",

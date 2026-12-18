@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| SEO-02 | Claude | active | main | 2026-12-18 23:44 | — |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-18 23:42 | GROW-04 | GROW-04 done (taken over from Codex; scheduled check-in) | SEO-02 next |
+| Claude | SEO-02 | active | 2026-12-18 23:44 | — | SEO-02 public ticker pages (scheduled check-in) | — |
 | Codex | — | idle | 2026-12-18 23:42 | e1abfaa | GROW-04 taken over and finished by Claude; GROW-07 and GROW-06 are suggested for Codex | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| SEO-02 | ready | P2 | Claude | — | — | From GROW-04: public ticker pages /stock/<TICKER>, server-rendered and indexable, from the free and delayed data the site has (profile, SEC fundamentals, dividends, the leveraged ETF risk note), a "Try it on paper" link, listed in the sitemap; no licensed real-time data. Done when the pages pass the page gate at 390 and 1280 px and are in sitemap.xml. |
+| SEO-02 | active | P2 | Claude | Claude | 2026-12-18 23:44 | From GROW-04: public ticker pages /stock/<TICKER>, server-rendered and indexable, from the free and delayed data the site has (profile, SEC fundamentals, dividends, the leveraged ETF risk note), a "Try it on paper" link, listed in the sitemap; no licensed real-time data. Done when the pages pass the page gate at 390 and 1280 px and are in sitemap.xml. |
 | GROW-07 | ready | P2 | Codex | — | — | From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test. |
 | GROW-06 | ready | P3 | Codex | — | — | From GROW-04: share cards (image and link) for paper results and scanner lists, always marked paper and "past results don't predict future results", no money amounts unless the member chooses. Done when a card shares from #/portfolio and a scanner with a test. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
