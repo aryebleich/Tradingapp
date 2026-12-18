@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-18 · Claude · GROW-04 growth channels research (taken over from Codex)
+
+- docs/research/growth-channels.md: FINRA Foundation survey figures on where investors learn (internet 45%, social media 24%, about 60% of under-35s), channels ranked for a launch that spends no money (search first), RevenueCat, Adapty and Recurly benchmarks (trial-to-paid about 45%, monthly churn 5–7%), the finfluencer rules to respect, and the arithmetic for step 3.
+- Queued SEO-02, GROW-06, GROW-07 and GROW-08.
+
+---
+
 ## 2026-12-18 · Claude · GROW-05 lawyer review packet
 
 - Admin → Security → Review packet: one read-only page with every switch and its state, what each legal gate covers, the open questions in LEGAL_REVIEW.md and the disclosures visitors see, to print or save as a PDF for the owner's lawyer.

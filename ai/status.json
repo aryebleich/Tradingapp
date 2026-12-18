@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "GROW-04",
-      "state": "active",
+      "task": null,
+      "state": "idle",
       "updated": "2026-12-18 23:42",
-      "lastSha": null,
-      "next": "GROW-04 research note (taken over from Codex; scheduled check-in)",
-      "reset": null
+      "lastSha": "GROW-04",
+      "next": "GROW-04 done (taken over from Codex; scheduled check-in)",
+      "reset": "SEO-02 next"
     },
     {
       "name": "Codex",
-      "task": "GROW-04",
-      "state": "ready",
-      "updated": "2026-12-18 13:55",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-18 23:42",
       "lastSha": "e1abfaa",
-      "next": "Claude or Grok: take GROW-04 from ai/task-grow-04",
+      "next": "GROW-04 taken over and finished by Claude; GROW-07 and GROW-06 are suggested for Codex",
       "reset": null
     },
     {
@@ -32,19 +32,45 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-04",
-        "state": "active",
-        "priority": null,
-        "suggested": "Grok",
-        "claimedBy": "Claude",
-        "updated": "2026-12-18 23:42",
-        "task": "Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "SEO-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From GROW-04: public ticker pages /stock/<TICKER>, server-rendered and indexable, from the free and delayed data the site has (profile, SEC fundamentals, dividends, the leveraged ETF risk note), a \"Try it on paper\" link, listed in the sitemap; no licensed real-time data. Done when the pages pass the page gate at 390 and 1280 px and are in sitemap.xml."
+      },
+      {
+        "id": "GROW-07",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test."
+      },
+      {
+        "id": "GROW-06",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From GROW-04: share cards (image and link) for paper results and scanner lists, always marked paper and \"past results don't predict future results\", no money amounts unless the member chooses. Done when a card shares from #/portfolio and a scanner with a test."
+      },
+      {
+        "id": "GROW-08",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist."
+      },
       {
         "id": "BRK-01",
         "state": "ready",
@@ -347,6 +373,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "GROW-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 23:42",
+        "task": "Taken over from Codex. docs/research/growth-channels.md: channels ranked (search, referrals, creators, newsletters, communities), trial-to-paid about 45% and 5–7% monthly churn benchmarks with sources; queued SEO-02, GROW-06, GROW-07, GROW-08."
       },
       {
         "id": "GROW-05",
@@ -1595,6 +1630,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 23:42 UTC",
+      "assistant": "Claude",
+      "task": "GROW-04",
+      "state": "done",
+      "last_sha": "see git log (the GROW-04 commit after 3f53a1e). Taken over from Codex (ai/task-grow-04 held only the brief).",
+      "changed": "docs/research/growth-channels.md (where retail investors learn, channels ranked for a no-spend launch, trial-to-paid and churn benchmarks with dated sources, what step 3 needs in sign-ups); queued SEO-02, GROW-06, GROW-07, GROW-08; ai/tasks/GROW-04.md progress.",
+      "checks": "npm test, clean check. Research only, no code.",
+      "blockers": "none. Owner later: any paid creator deal needs the lawyer first.",
+      "next_action": "SEO-02: public ticker pages /stock/<TICKER> in the sitemap."
+    },
+    {
       "at": "2026-12-18 18:44 UTC",
       "assistant": "Claude",
       "task": "GROW-05",
@@ -1697,18 +1743,6 @@
       "security_review": "the funnel route is admin only and reads counts only; the card shows only public plan data (no performance-fee rates).",
       "blockers": "none. Only the live numbers show which step really drops most; the card fixes the trial step, which the empty test database pointed to.",
       "next_action": "ACH-02 (owner request): check the Broker API bank linking, deposits and withdrawals against Alpaca's reference and add what is missing, behind the deposits switch."
-    },
-    {
-      "at": "2026-12-17 19:05 UTC",
-      "assistant": "Claude",
-      "task": "RES-05",
-      "state": "done",
-      "last_sha": "see git log (the RES-05 commit after 36f1af7, which claimed it). Taken over from Codex, whose run left only the brief.",
-      "changed": "docs/research/data-licensing.md: what real-time consolidated quotes, Nasdaq Basic, TotalView (Level II), OPRA options and options-flow or dark-pool vendors cost to show to paying members, with the terms and dated sources; figures from 2026 rule filings are marked as such. Queued DATA-01 (non-professional attestation and per-member usage counting, behind a switch).",
-      "checks": "npm test (0 fail), clean check. No code changed.",
-      "security_review": "no code; the note holds no private data.",
-      "blockers": "OWN-06 (a data agreement) stays the owner's; the note lists three questions to ask Alpaca, Nasdaq and the CT Plan.",
-      "next_action": "GROW-02: measure visit → sign-up → first paper trade → trial → paid in Admin → Analytics and fix the biggest drop."
     }
   ]
 }
