@@ -28,6 +28,8 @@ export const GATES = {
     what: "Members paying real money into Brightolio by card or bank (Stripe, Helcim, Square, Authorize.net) on #/funding, with the owner's service fee on top. Off: the deposit form is hidden and the server refuses every new deposit; paper deposits still work, and a payment a member already made before the switch went off is still credited. Only the owner can turn it on." },
   liveByText: { review: 'L-TXT1', title: 'Real-money orders by text', rows: ['TEXT-01'],
     what: "Lets a member place orders on their own connected brokerage account by texting Brightolio's Telnyx number (BUY 5 AAPL LIVE 1234, with their PIN). Off: every order by text goes to the practice (paper) account, and look-ups, watchlists, alerts and balances still work." },
+  dataLicensing: { review: 'L-DATA1', title: 'Licensed real-time market data', rows: ['DATA-01'],
+    what: 'When a licensed real-time feed (consolidated SIP prices) is in use, members answer the exchanges\' non-professional questions and sign before they see it, and each member\'s use is counted per month and feed for the usage report (Admin → Market data). Off: no questions and no counting; the free IEX feed and 15-minute delayed prices never need them. Turn on only with a signed data agreement (OWN-06).' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };

@@ -2232,3 +2232,7 @@ header#top .inboxbtn .ibadge { position: absolute; top: 2px; right: 2px; min-wid
 #ibMore { margin-top: 8px; }
 .ibox-kind { display: flex; gap: 10px; align-items: center; margin: 10px 0; font-size: 15px; color: inherit; }
 .ibox-kind input[type=checkbox] { width: 20px; height: 20px; min-height: 0; flex: none; margin: 0; }
+/* DATA-01: the exchanges' questions before licensed real-time prices (public/data-attest.js). */
+dialog.data-attest { max-height: 92vh; overflow: auto; }
+.data-attest fieldset { border: 0; padding: 0; margin: 0 0 12px; }
+.data-attest legend { font-weight: 600; margin-bottom: 4px; padding: 0; }

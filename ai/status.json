@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-18 14:10",
-      "lastSha": "f9f48e1",
-      "next": "GROW-03 done; next DATA-01",
+      "updated": "2026-12-18 15:05",
+      "lastSha": "416aafd",
+      "next": "DATA-01 done; next GROW-05",
       "reset": null
     },
     {
@@ -52,15 +52,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages."
-      },
-      {
-        "id": "DATA-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "From RES-05 (docs/research/data-licensing.md): before any exchange data agreement, the product needs a non-professional attestation from each member who sees licensed real-time data and a monthly count of who saw which feed (the usage report). Built behind an Admin switch, off until the owner signs a data agreement (OWN-06). Done when the attestation and the monthly count exist with tests and the switch is off by default."
       },
       {
         "id": "BRK-01",
@@ -301,6 +292,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "DATA-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 15:05",
+        "task": "From RES-05. src/market/datalicense.js behind the legal gate dataLicensing (L-DATA1, off): with a licensed feed (SIP) in use, members answer the exchanges' five non-professional questions and sign before real-time prices (a dialog after a 428; \"Not now\" waits 10 minutes); professionals refused; each member's use counted per month and feed; Admin → Market data shows the counts and a CSV. Off: nothing changes."
       },
       {
         "id": "GROW-03",
@@ -1585,6 +1585,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 15:05 UTC",
+      "assistant": "Claude",
+      "task": "DATA-01",
+      "state": "done",
+      "last_sha": "see git log (after 416aafd).",
+      "changed": "src/market/datalicense.js (questions, classify, attestation cache, usage count flushed each minute, report and CSV, /api/datalicense routes); src/routes/alpaca.js (every member data route awaits the check); src/core/db.js (data_attestations, data_usage); src/core/legal-gates.js and LEGAL_REVIEW.md (gate dataLicensing, L-DATA1, off); server.js (mount, the attest flag in errors, a flush on shutdown); public/app.js (the dialog after a 428, then the request once more); public/data-attest.js (dialog, admin card); public/pages/admin-ops.js (card on #/admin-data); theme.css. Registry DATA-01 (legal).",
+      "checks": "npm test (0 fail), clean check, npm audit 0; test/datalicense.test.js (4); browser at 390 and 1280 with the gate on and SIP: the dialog, \"Not now\", signing, the admin card; no sideways scroll. Found and fixed in the check: \"Not now\" matched the first \"No\" answer.",
+      "security_review": "routes need a session, the report is admin only and lists account numbers only, the attestation is rate-limited and validated, no keys involved. docs/SECURITY_REQUIREMENTS.md updated (also ACH-02).",
+      "blockers": "none. The gate stays off until the owner signs a data agreement (OWN-06). The live stream (SSE) is not counted yet; it uses the same feed setting.",
+      "next_action": "GROW-05: a lawyer review packet in Admin (balances, deposits, live trading, texting, the switches, disclosures, the LEGAL_REVIEW.md items) to print or share."
+    },
+    {
       "at": "2026-12-18 13:55 UTC",
       "assistant": "Codex",
       "task": "GROW-04",
@@ -1688,17 +1700,6 @@
       "security_review": "keys never leave the server or reach a log; both routes need a session, a member sees only their own account (403 otherwise), the site account is admin only; refresh 4 a minute; the page escapes every value from Alpaca.",
       "blockers": "none. Optional for the owner: ALPACA_ACTIVITY_STREAM=1 turns on the live stream (documented in .env.example).",
       "next_action": "WEB-03 (homepage part 3); Codex reviews DIV-01."
-    },
-    {
-      "at": "2026-12-17 03:06 UTC",
-      "assistant": "Claude",
-      "task": "TEXT-01",
-      "state": "blocked",
-      "last_sha": "see the branch claude/text-line",
-      "changed": "src/messaging/textline.js (new): texts to SMS_FROM_NUMBER, arriving on the Telnyx webhook, go to the members' text line instead of a user's message drawer; src/messaging/member-text.js (new): the Twilio hotline's member reply (plan check, rate limit, credits, audit) moved out of server.js so both numbers share it; src/messaging/commands.js: helpText and LIVE_OFF, live orders refused when liveAllowed is false; legal gate liveByText (L-TXT1, off); table sms_line_optout (hashes only); notify.js sends site texts from the line when Twilio is off; Admin → Calls, texts & email has the on/off switch (PUT /api/admin/sms-voice/line, audited); #/schedule shows the number. The Twilio hotline is unchanged.",
-      "checks": "test/textline.test.js; CI on the branch claude/text-line",
-      "blockers": "Telnyx 10DLC registration before carriers deliver reliably (the owner said put it live, 2026-12-17)",
-      "next_action": "Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green"
     }
   ]
 }

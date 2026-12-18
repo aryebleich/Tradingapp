@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 318 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 319 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 318 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 7 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
-| 16. Brightolio Enterprise | 3 | 13 | 5 |
+| 16. Brightolio Enterprise | 4 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **172** | **104** | **42** |
+| **All** | **173** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -414,6 +414,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-19 | The growth plan in Admin (GROW-01) | done | src/admin/billion-plan.js (six steps from ready to take money to a billion-dollar value, measured from paying members, monthly revenue × 12, the referred share of new members, the deposits, Stripe-live, text-line and live-strategies switches; owner ticks for the lawyer's review, broker agreement, device review, funding, team, new markets; a 3×–10× revenue range marked as an estimate; GET/PUT /api/admin/plan-progress, admin only; turns nothing on), the card on #/admin-money (public/pages/owner.js), docs/research/billion-plan.md, test/billion-plan.test.js | — | Enterprise | Free | — | 4/2 |
 | E-20 | Funnel to paid (GROW-02) | done | src/admin/funnel.js (the members who signed up in the period followed through visit → sign-up → first paper trade → free trial → paid, each rate of the step before, the in-app step with the lowest rate named with an honest fix; GET /api/a/funnel, admin only), the Funnel tab of #/admin-analytics (public/pages/analytics-admin.js), the trial card on #/dashboard after the first practice trade for free members who have not used the trial (price from Admin → Prices, hidden without Stripe or a price, "Not now" hides it for good; public/app.js), test/funnel.test.js | — | Enterprise | Free | — | 4/2 |
 | E-21 | Referrals: Invite & earn (GROW-03) | done | #/referrals (public/pages/schedule.js: the member's invite link, friends who joined and subscribed, credit earned, bonus milestones; the offer names only what Admin → Money settings give, no reward line when the credit is $0), GET /api/referrals (server.js), the referral credit on a friend's first paid plan (Stripe credit when Stripe is on), the referred share in Admin → Analytics → Funnel (src/admin/funnel.js) and on the growth-plan card (src/admin/billion-plan.js), test/api.test.js, test/funnel.test.js | — | Social | Free | — | 4/2 |
+| DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
 

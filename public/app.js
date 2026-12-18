@@ -185,6 +185,8 @@ async function apiCall(path, opts = {}, retried) {
   if (d.needsLesson && confirm(d.error + ' Open the lesson now?')) location.hash = '#/learn';
   // Step-up: the session must confirm it is the account holder before trading or moving money.
   if (d.stepUp && !retried && await stepUpBox()) return apiCall(path, opts, true);
+  // DATA-01: licensed real-time prices need the exchanges' non-professional questions first; then the request runs again.
+  if (r.status === 428 && d.attest && !retried && await (await import('./data-attest.js')).attestDialog(api)) return apiCall(path, opts, true);
   if (r.status === 503 && d.shed) throw Object.assign(new Error(SHED_TEXT), { status: 503, shed: true });
   if (!r.ok) throw Object.assign(new Error(d.error || (r.status >= 500 ? 'The server is busy, please try again.' : r.statusText)), { status: r.status, addonOff: d.addonOff });
   return d;

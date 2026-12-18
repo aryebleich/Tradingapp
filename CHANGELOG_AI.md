@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-18 · Claude · DATA-01 licensed data attestation and usage count
+
+- src/market/datalicense.js, behind the new legal gate "Licensed real-time market data" (dataLicensing, L-DATA1), off by default. With it on and a licensed feed in use (SIP), a member's first market data request returns 428 and the app asks the exchanges' five non-professional questions with a typed-name signature; one "yes" is a professional user, who is refused with a clear message. Non-professional use is counted per member, month and feed (written once a minute).
+- Admin → Market data: the switch state, the licensed feed in use, attestation counts, members and requests per feed for a month, and a CSV usage report (account numbers, no emails).
+- "Not now" waits 10 minutes before asking again. The free IEX feed and delayed prices never ask.
+- test/datalicense.test.js; browser check at 390 and 1280. docs/SECURITY_REQUIREMENTS.md: DATA-01 and ACH-02 lines.
+
 ## 2026-12-18 · Claude · GROW-03 referrals (taken over from Codex)
 
 - Invite & earn (#/referrals) already showed the invite link, friends who joined and subscribed, and the credit; the growth-plan card already read the referred share. Fixed the offer: with the referral credit set to $0 in Admin → Money it said "Get $0 for each one"; now it names only the rewards Admin gives. Amounts use the app's money format.

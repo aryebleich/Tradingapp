@@ -34,8 +34,9 @@ async function dataPage(view) {
       <button>Save fees</button><div class="err"></div></form>
     <form class="card" id="sav"><h2>Savings offers (Futures, funds & savings → Savings)</h2><p class="mu">Banks with high-yield savings you want to show. Leave empty to show general guidance only. Rates change often; keep them current.</p>
       <div id="savRows">${[...sv.offers, {}, {}].slice(0, Math.max(3, sv.offers.length + 1)).map(o => `<div class="row savrow"><label>Bank<input data-k="bank" value="${H.esc(o.bank || '')}"></label><label>APY %<input data-k="apy" type="number" step="0.01" value="${o.apy ?? ''}"></label><label style="flex:2">Note<input data-k="note" value="${H.esc(o.note || '')}"></label><label style="flex:2">Link (https)<input data-k="url" value="${H.esc(o.url || '')}"></label></div>`).join('')}</div>
-      <button>Save offers</button><div class="err"></div></form>`;
+      <button>Save offers</button><div class="err"></div></form><div id="dataLicBox"></div>`;
     wireStream();
+    import('../data-attest.js').then(m => m.adminCard(H.$('#dataLicBox', view), H)).catch(() => {}); // DATA-01
     H.$$('[data-up]', view).forEach(b => (b.onclick = () => { const i = +b.dataset.up; [order[i - 1], order[i]] = [order[i], order[i - 1]]; draw(); }));
     H.$$('[data-down]', view).forEach(b => (b.onclick = () => { const i = +b.dataset.down; [order[i + 1], order[i]] = [order[i], order[i + 1]]; draw(); }));
     H.act(H.$('#saveData', view), async () => { const off = H.$$('[data-on]', view).filter(c => !c.checked).map(c => c.dataset.on); Object.assign(d, await H.api('/admin/site/data', { method: 'PUT', body: { mode: H.$('#mode', view).value, order, off } })); order = [...d.order]; draw(); return 'Saved'; });

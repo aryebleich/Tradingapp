@@ -968,6 +968,16 @@ CREATE TABLE IF NOT EXISTS dividend_activities (
   updated_at INTEGER NOT NULL, PRIMARY KEY (source, id)
 );
 CREATE INDEX IF NOT EXISTS ix_dividend_activities_day ON dividend_activities (source, date);
+-- DATA-01 (src/market/datalicense.js): the exchanges' non-professional attestation, and the monthly usage count.
+CREATE TABLE IF NOT EXISTS data_attestations (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, answers TEXT NOT NULL, name TEXT NOT NULL, version TEXT NOT NULL, at INTEGER NOT NULL
+);
+CREATE TABLE IF NOT EXISTS data_usage (
+  month TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, feed TEXT NOT NULL,
+  n INTEGER NOT NULL DEFAULT 0, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL,
+  PRIMARY KEY (month, user_id, feed)
+);
 CREATE TABLE IF NOT EXISTS dividend_sync (
   source TEXT PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, at INTEGER, ok INTEGER,
   added INTEGER, changed INTEGER, error TEXT, via TEXT

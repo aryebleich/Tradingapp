@@ -943,6 +943,8 @@ api.use('/fundpicker', (req, res, next) => import('./src/wealth/fundpicker.js').
 api.use('/client-perf', (req, res, next) => import('./src/core/client-perf.js').then(m => m.clientPerfRouter(req, res, next), next));
 // Dividends received from Alpaca (DIV-01): the table, the totals and "Refresh now".
 api.use('/divtrack', (req, res, next) => import('./src/wealth/divtrack.js').then(m => m.divtrackRouter(req, res, next), next));
+// DATA-01: the non-professional attestation and the monthly usage report (src/market/datalicense.js).
+api.use('/datalicense', (req, res, next) => import('./src/market/datalicense.js').then(m => m.dataLicenseRouter(req, res, next), next));
 api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
 // What a fund holds, from its latest SEC N-PORT report (M-10).
 api.use('/fundholdings', (req, res, next) => import('./src/market/fundholdings.js').then(m => m.fundHoldingsRouter(req, res, next), next));
@@ -1754,7 +1756,7 @@ api.use((err, req, res, _next) => {
   if (err.name === 'StripeError') logStripe(err.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: err.stripeStatus, type: err.type, code: err.code, declineCode: err.declineCode, requestId: err.requestId });
   else if (!err.status || (err.status >= 500 && err.status !== 503)) console.error(`[${req.id}] ${req.method} ${req.path}`, err);
   else if (err.status === 503) console.warn(`[${req.id}] 503 ${req.method} ${req.path}: ${err.message}`);
-  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}) });
+  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}) });
 });
 // The developer API (personal API keys, no cookies, so no CSRF header): before the session API.
 app.use('/api/v1', v1Router({ accountsFor, accountSummary }));
@@ -1924,7 +1926,7 @@ if (isMain) {
   // Each deploy brings the private README's generated overview up to date (a few seconds after start).
   setTimeout(() => import('./src/admin/admin-site.js').then(m => m.refreshReadme()).catch(() => {}), 5000).unref();
   } else { checkMain().catch(() => {}); }
-  const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopDivStream?.(); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
+  const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopDivStream?.(); import('./src/market/datalicense.js').then(m => m.flush()).catch(() => {}); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 }

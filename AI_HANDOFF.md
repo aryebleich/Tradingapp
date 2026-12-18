@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| GROW-04 | Codex | ready | ai/task-grow-04 | 2026-12-18 13:55 UTC | Claude or Grok: take GROW-04 from ai/task-grow-04 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-18 14:10 | f9f48e1 | GROW-03 done; next DATA-01 | — |
+| Claude | — | idle | 2026-12-18 15:05 | 416aafd | DATA-01 done; next GROW-05 | — |
 | Codex | GROW-04 | ready | 2026-12-18 13:55 | e1abfaa | Claude or Grok: take GROW-04 from ai/task-grow-04 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -55,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | --- | --- | --- | --- | --- | --- | --- |
 | GROW-04 | ready | P2 | Grok | — | 2026-12-18 13:55 | Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows. |
 | GROW-05 | ready | P2 | Claude | — | — | Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages. |
-| DATA-01 | ready | P2 | Claude | — | — | From RES-05 (docs/research/data-licensing.md): before any exchange data agreement, the product needs a non-professional attestation from each member who sees licensed real-time data and a monthly count of who saw which feed (the usage report). Built behind an Admin switch, off until the owner signs a data agreement (OWN-06). Done when the attestation and the monthly count exist with tests and the switch is off by default. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
@@ -82,6 +82,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
+| DATA-01 | done | P2 | Claude | Claude | 2026-12-18 15:05 | From RES-05. src/market/datalicense.js behind the legal gate dataLicensing (L-DATA1, off): with a licensed feed (SIP) in use, members answer the exchanges' five non-professional questions and sign before real-time prices (a dialog after a 428; "Not now" waits 10 minutes); professionals refused; each member's use counted per month and feed; Admin → Market data shows the counts and a CSV. Off: nothing changes. |
 | GROW-03 | done | P2 | Codex | Claude | 2026-12-18 14:10 | Taken over from Codex (its branch held only the brief). Invite & earn already showed the link, joins and credit, and the growth card already read the referred share. Added: the offer says no reward when Admin sets the credit to $0 (it said "Get $0"), prices formatted, and the referred share of sign-ups in Admin → Analytics → Funnel. Registry E-21. |
 | ON-23 | done | P2 | Claude | Claude | 2026-12-17 21:50 | Owner request (chat, Alpaca overnight prompt): reviewed the order code for the NMS 23/5 overnight session (exchanges since 2026-12-06). Already in place from TREND-04: limit with DAY/GTC and extended_hours, overnight_tradable / overnight_halted with the 7:55 PM ET sync, the 8–9 PM ET ATS-only note, the SIP + ATS overnight feed option (ALPACA_OVERNIGHT_FEED=sip). Added the missing test of the limit/DAY/GTC rule. |
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
@@ -245,10 +246,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-18 13:37 UTC | GROW-03 done (taken over from Codex) | DATA-01 (data attestation and usage count) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-18 13:37 UTC | GROW-03 done (taken over from Codex), DATA-01 done | GROW-05 (lawyer review packet) |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-18 15:05 UTC · Claude · DATA-01 · done
+
+- **Last SHA:** see `git log` (after 416aafd).
+- **Changed:** src/market/datalicense.js (questions, classify, attestation cache, usage count flushed each minute, report and CSV, /api/datalicense routes); src/routes/alpaca.js (every member data route awaits the check); src/core/db.js (data_attestations, data_usage); src/core/legal-gates.js and LEGAL_REVIEW.md (gate dataLicensing, L-DATA1, off); server.js (mount, the attest flag in errors, a flush on shutdown); public/app.js (the dialog after a 428, then the request once more); public/data-attest.js (dialog, admin card); public/pages/admin-ops.js (card on #/admin-data); theme.css. Registry DATA-01 (legal).
+- **Checks:** npm test (0 fail), clean check, npm audit 0; test/datalicense.test.js (4); browser at 390 and 1280 with the gate on and SIP: the dialog, "Not now", signing, the admin card; no sideways scroll. Found and fixed in the check: "Not now" matched the first "No" answer.
+- **Security review:** routes need a session, the report is admin only and lists account numbers only, the attestation is rate-limited and validated, no keys involved. docs/SECURITY_REQUIREMENTS.md updated (also ACH-02).
+- **Blockers:** none. The gate stays off until the owner signs a data agreement (OWN-06). The live stream (SSE) is not counted yet; it uses the same feed setting.
+- **Next action:** GROW-05: a lawyer review packet in Admin (balances, deposits, live trading, texting, the switches, disclosures, the LEGAL_REVIEW.md items) to print or share.
 
 ### 2026-12-18 13:55 UTC · Codex · GROW-04 · ready
 - **Last SHA:** e1abfaa

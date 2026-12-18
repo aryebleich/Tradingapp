@@ -356,7 +356,7 @@ const assetCache = {};
 // record, cached for an hour per account type and symbol; unknown when the broker doesn't say.
 const ovnCache = new Map();
 router.get('/assets/:symbol/overnight', async (req, res) => {
-  dataLimit(req);
+  await dataLimit(req);
   const sym = symParam(req.params.symbol);
   if (sym.includes('/')) return res.json({ ...overnightInfo(null, sym), source: 'not-a-stock', note: OVERNIGHT_NOTE });
   const t = await T(req), key = t.type + ':' + sym, hit = ovnCache.get(key);
@@ -374,10 +374,14 @@ router.get('/announcements', async (req, res) => {
 });
 
 // ---------- market data ----------
-const dataLimit = (req) => { if (!rateLimit('data:' + req.user.id, 240, 60e3)) throw Object.assign(new Error('Too many market data requests'), { status: 429 }); };
-router.get('/data/bars', async (req, res) => { dataLimit(req); res.json(await D.bars(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit })); });
+// DATA-01: with the dataLicensing gate on and a licensed feed in use, the attestation comes first and the use is counted.
+const dataLimit = async req => {
+  if (!rateLimit('data:' + req.user.id, 240, 60e3)) throw Object.assign(new Error('Too many market data requests'), { status: 429 });
+  await (await import('../market/datalicense.js')).checkData(req.user);
+};
+router.get('/data/bars', async (req, res) => { await dataLimit(req); res.json(await D.bars(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit })); });
 router.get('/data/orderbook', async (req, res) => {
-  dataLimit(req);
+  await dataLimit(req);
   const sym = symParam(req.query.symbol);
   if (!sym.includes('/')) return res.json({ symbol: sym, depth: false, quote: (await D.latest(sym))[sym]?.quote || null });
   // No book for this pair right now (unknown pair, or the data source is down): an empty book, not an error,
@@ -387,22 +391,22 @@ router.get('/data/orderbook', async (req, res) => {
 });
 // Time and sales (TAPE-01, public/pages/tape.js): the latest trades, newest first. No data right now: an empty tape.
 router.get('/data/tape', async (req, res) => {
-  dataLimit(req);
+  await dataLimit(req);
   const sym = symParam(req.query.symbol);
   res.json(await D.tape(sym, { limit: req.query.limit }).catch(e => ({ symbol: sym, trades: [], error: e.status === 503 ? e.message : 'The trades could not be loaded right now.' })));
 });
-router.get('/data/fixed-income', async (req, res) => { dataLimit(req); res.json(await D.fixedIncome(req.query.isins)); });
-router.get('/data/crypto-venues', async (req, res) => { dataLimit(req); res.json(await D.cryptoQuotes(req.query.symbols)); });
-router.get('/data/latest', async (req, res) => { dataLimit(req); res.json(await D.latest(req.query.symbols)); });
-router.get('/data/snapshots', async (req, res) => { dataLimit(req); res.json(await D.snapshots(req.query.symbols)); });
-router.get('/data/most-actives', async (req, res) => { dataLimit(req); res.json(await D.mostActives(req.query.by, req.query.top)); });
-router.get('/data/movers', async (req, res) => { dataLimit(req); res.json(await D.movers(req.query.market, req.query.top)); });
-router.get('/data/news', async (req, res) => { dataLimit(req); res.json(await D.news({ symbols: req.query.symbols, limit: req.query.limit })); });
+router.get('/data/fixed-income', async (req, res) => { await dataLimit(req); res.json(await D.fixedIncome(req.query.isins)); });
+router.get('/data/crypto-venues', async (req, res) => { await dataLimit(req); res.json(await D.cryptoQuotes(req.query.symbols)); });
+router.get('/data/latest', async (req, res) => { await dataLimit(req); res.json(await D.latest(req.query.symbols)); });
+router.get('/data/snapshots', async (req, res) => { await dataLimit(req); res.json(await D.snapshots(req.query.symbols)); });
+router.get('/data/most-actives', async (req, res) => { await dataLimit(req); res.json(await D.mostActives(req.query.by, req.query.top)); });
+router.get('/data/movers', async (req, res) => { await dataLimit(req); res.json(await D.movers(req.query.market, req.query.top)); });
+router.get('/data/news', async (req, res) => { await dataLimit(req); res.json(await D.news({ symbols: req.query.symbols, limit: req.query.limit })); });
 router.get('/data/options/:underlying', async (req, res) => {
-  dataLimit(req);
+  await dataLimit(req);
   res.json(await D.optionChain(symParam(req.params.underlying), { expiration: req.query.expiration, type: ['call', 'put'].includes(req.query.type) ? req.query.type : undefined, strikeMin: req.query.strikeMin, strikeMax: req.query.strikeMax }));
 });
-router.get('/data/corporate-actions', async (req, res) => { dataLimit(req); res.json(await D.corporateActions({ symbols: req.query.symbols, start: req.query.start, end: req.query.end })); });
+router.get('/data/corporate-actions', async (req, res) => { await dataLimit(req); res.json(await D.corporateActions({ symbols: req.query.symbols, start: req.query.start, end: req.query.end })); });
 router.get('/stream', sseHandler);
 
 // Lets users keep their own API keys as before (stored encrypted).
