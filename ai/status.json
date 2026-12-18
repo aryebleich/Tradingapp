@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-18 18:44",
-      "lastSha": "GROW-05",
-      "next": "GROW-05 done (scheduled check-in)",
-      "reset": "WEB-03 next"
+      "task": "GROW-04",
+      "state": "active",
+      "updated": "2026-12-18 23:42",
+      "lastSha": null,
+      "next": "GROW-04 research note (taken over from Codex; scheduled check-in)",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "GROW-04",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Grok",
-        "claimedBy": null,
-        "updated": "2026-12-18 13:55",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 23:42",
         "task": "Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "BRK-01",
         "state": "ready",
