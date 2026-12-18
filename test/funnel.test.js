@@ -29,7 +29,8 @@ test('funnel: from the database, the members who signed up in the period', async
   const T = Date.now() + 1e6, before_ = await funnelReport(30, T);
   const mk = async (email, plan, status, trialUsed) => Number((await run("INSERT INTO users (email, pass_hash, plan, plan_status, trial_used, created_at) VALUES (?, 'x', ?, ?, ?, ?)", email, plan, status, trialUsed, Date.now())).lastInsertRowid);
   const a = await mk('fun-a@example.test', 'free', null, 0), b = await mk('fun-b@example.test', 'pro', 'trialing', 1), c = await mk('fun-c@example.test', 'pro', 'active', 1);
-  await mk('fun-d@example.test', 'free', null, 1); // tried and went back to free
+  const dId = await mk('fun-d@example.test', 'free', null, 1); // tried and went back to free
+  await run('UPDATE users SET referred_by = ? WHERE id = ?', a, dId); // came through a's invite link
   for (const id of [a, b]) await run("INSERT INTO fills (user_id, account, symbol, side, qty, price, source, at) VALUES (?, 'paper', 'SPY', 'buy', 1, 500, 'test', ?)", id, Date.now());
   await run("INSERT INTO fills (user_id, account, symbol, side, qty, price, source, at) VALUES (?, 'alpaca', 'SPY', 'buy', 1, 500, 'test', ?)", c, Date.now());
   const f = await funnelReport(30, T), d = k => f.steps.find(s => s.key === k).n - before_.steps.find(s => s.key === k).n;
@@ -37,4 +38,5 @@ test('funnel: from the database, the members who signed up in the period', async
   assert.equal(d('trade'), 2, 'only paper fills count');
   assert.equal(d('trial'), 3, 'trial used, or on a paid plan now');
   assert.equal(d('paid'), 1, 'still in the trial is not paying');
+  assert.equal(f.referred.n - before_.referred.n, 1, 'GROW-03: sign-ups through an invite link');
 });

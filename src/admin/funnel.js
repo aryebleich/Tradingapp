@@ -43,5 +43,7 @@ export async function funnelReport(days = 30, t = Date.now()) {
     trial: await n("SELECT COUNT(*) n FROM users WHERE created_at >= ? AND (trial_used = 1 OR (plan <> 'free' AND COALESCE(plan_status, 'active') IN ('active', 'trialing', 'past_due')))", since),
     paid: await n("SELECT COUNT(*) n FROM users WHERE created_at >= ? AND plan <> 'free' AND COALESCE(plan_status, 'active') IN ('active', 'past_due')", since),
   };
-  return { days, since: sinceDay, ...steps(counts) };
+  // GROW-03: how many of the period's sign-ups came through a member's invite link.
+  const referred = await n('SELECT COUNT(*) n FROM users WHERE created_at >= ? AND referred_by IS NOT NULL', since);
+  return { days, since: sinceDay, ...steps(counts), referred: { n: referred, pct: pct(referred, counts.signup) } };
 }

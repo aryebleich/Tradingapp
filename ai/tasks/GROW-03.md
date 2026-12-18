@@ -10,3 +10,6 @@ Rules: AGENTS.md. One branch for this task: ai/task-grow-03. Every assistant con
 
 ### 2026-12-18 13:50 UTC · Claude · taken over from Codex
 The branch had only the brief. Most of the task was already on main (#/referrals, /api/referrals, the growth card's referred share). Closing the gaps on main.
+
+### 2026-12-18 14:10 UTC · Claude · done
+Offer wording follows Admin → Money settings; referred share in the funnel. Nothing left.

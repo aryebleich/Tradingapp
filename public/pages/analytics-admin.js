@@ -70,5 +70,6 @@ async function funnel(o, days) {
   o.innerHTML = `<div class="card"><h3>From a first visit to a paid plan</h3>
     <div class="funnel wide">${rows}</div>
     ${f.biggestDrop ? `<div class="banner" role="status"><b>Fix first: ${H.esc(f.biggestDrop.name)}</b> (${pc(f.biggestDrop.rate)} of the step before). ${H.esc(f.biggestDrop.fix)}</div>` : '<p class="mu">Not enough sign-ups in this period to find the biggest drop.</p>'}
+    ${f.referred ? `<p>${n0(f.referred.n)} of the ${n0(f.steps[1].n)} sign-ups came through a member's invite link${f.referred.pct == null ? '' : ` (${pc(f.referred.pct)})`}. The growth plan's step 3 asks for a third (Admin → Money).</p>` : ''}
     <p class="mu small-print">Members who signed up in the last ${days} days, followed through each step; each rate is the share of the step before it. Visits count one visitor per address and browser a day, so the sign-up rate (${pc(f.visitRate)}) is a floor and is not ranked. A member can start a trial without a practice trade, so a rate can pass 100%. Paying means on a paid plan now, past the trial. From this server's own tables; no outside tracker.</p></div>`;
 }

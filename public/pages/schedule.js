@@ -205,18 +205,22 @@ export function registerSchedule(own, kit) {
       <p class="mu small-print">On iPhone: open Brightolio in Safari, tap Share, then Add to Home Screen.</p></div>`;
   };
   // ---------- invite & earn ----------
+  // GROW-03: the offer says only what Admin → Money settings give: no reward line when the credit is $0,
+  // no free-trial line when there is no trial.
+  const refHeadline = r => [r.friendDays > 0 ? `Give your friends ${r.friendDays} days free.` : 'Share Brightolio with your friends.', r.reward > 0 ? `Get ${money(r.reward)} for each one who subscribes.` : ''].filter(Boolean).join(' ');
+  const refBody = r => ['Share your link.', r.friendDays > 0 ? `Friends who sign up with it get a ${r.friendDays}-day free trial.` : '', r.reward > 0 ? `When one starts a paid plan, ${money(r.reward)} is credited to your account and taken off your next bill.` : ''].filter(Boolean).join(' ');
   own.referrals = async view => {
     const r = await api('/referrals');
     view.innerHTML = `<h1>Invite & earn</h1>
-    <div class="card" style="background:var(--grad);color:#fff;border:0"><h2 style="color:#fff;font-size:20px">Give your friends ${r.friendDays} days free. Get $${r.reward} for each one who subscribes.</h2>
-      <p style="margin:0;opacity:.9">Share your link. Friends who sign up with it get a ${r.friendDays}-day free trial. When one starts a paid plan, $${r.reward} is credited to your account and taken off your next bill.</p></div>
+    <div class="card" style="background:var(--grad);color:#fff;border:0"><h2 style="color:#fff;font-size:20px">${refHeadline(r)}</h2>
+      <p style="margin:0;opacity:.9">${refBody(r)}</p></div>
     <div class="card"><h2>Your invite link</h2><div class="refbox"><input id="reflink" readonly value="${esc(r.link)}" aria-label="Your invite link"><button id="copy">Copy</button>${navigator.share ? '<button class="ghost" id="share">Share</button>' : ''}</div><div class="err"></div></div>
     <div class="card"><div class="stats">
       <div class="stat"><span>Friends who joined</span><b>${r.invited}</b></div>
       <div class="stat"><span>Friends who subscribed</span><b>${r.paying}</b></div>
       <div class="stat"><span>Credit earned</span><b class="pos">${money(r.credit)}</b></div></div></div>
-    ${r.milestones?.length ? `<div class="card"><h2>Bonus milestones</h2>${r.next ? `<p class="mu">${r.next.at - r.paying} more subscribed ${r.next.at - r.paying === 1 ? 'friend' : 'friends'} to your next bonus of <b>$${r.next.bonus}</b>.</p><div class="ob-bar"><i style="width:${Math.round(r.paying / r.next.at * 100)}%"></i></div>` : '<p class="mu">You reached every bonus. Thank you!</p>'}
-      <div class="milestones">${r.milestones.map(m => `<div class="milestone ${r.paying >= m.at ? 'done' : ''}"><b>${m.at}</b><span>friends</span><em>+$${m.bonus}</em></div>`).join('')}</div></div>` : ''}`;
+    ${r.milestones?.length ? `<div class="card"><h2>Bonus milestones</h2>${r.next ? `<p class="mu">${r.next.at - r.paying} more subscribed ${r.next.at - r.paying === 1 ? 'friend' : 'friends'} to your next bonus of <b>${money(r.next.bonus)}</b>.</p><div class="ob-bar"><i style="width:${Math.round(r.paying / r.next.at * 100)}%"></i></div>` : '<p class="mu">You reached every bonus. Thank you!</p>'}
+      <div class="milestones">${r.milestones.map(m => `<div class="milestone ${r.paying >= m.at ? 'done' : ''}"><b>${m.at}</b><span>friends</span><em>+${money(m.bonus)}</em></div>`).join('')}</div></div>` : ''}`;
     act($('#copy', view), async () => { await navigator.clipboard.writeText(r.link).catch(() => { $('#reflink', view).select(); document.execCommand('copy'); }); return 'Link copied'; });
     if ($('#share', view)) $('#share', view).onclick = () => navigator.share({ title: 'Brightolio', text: 'Backtest and automate your trading ideas with Brightolio:', url: r.link }).catch(() => {});
   };

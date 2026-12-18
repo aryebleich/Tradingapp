@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-18 · Claude · GROW-03 referrals (taken over from Codex)
+
+- Invite & earn (#/referrals) already showed the invite link, friends who joined and subscribed, and the credit; the growth-plan card already read the referred share. Fixed the offer: with the referral credit set to $0 in Admin → Money it said "Get $0 for each one"; now it names only the rewards Admin gives. Amounts use the app's money format.
+- Admin → Analytics → Funnel shows how many of the period's sign-ups came through an invite link, next to step 3 of the growth plan.
+- Browser check at 390 and 1280; test/funnel.test.js covers the referred count.
+
 ## 2026-12-17 · Claude · ON-23 overnight session review
 
 - Owner request: reviewed the order and data code against Alpaca's note on the exchanges' 23/5 overnight session (since 2026-12-06). Already built: limit DAY/GTC extended-hours orders, overnight_tradable / overnight_halted with a 7:55 PM ET sync, the 8–9 PM ET ATS-only hour, and SIP merged with the ATS feed overnight (ALPACA_OVERNIGHT_FEED=sip). Added a test for the limit/DAY/GTC rule.

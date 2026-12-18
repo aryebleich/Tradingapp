@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "GROW-03",
-      "state": "active",
-      "updated": "2026-12-18 13:50",
-      "lastSha": "36321c6",
-      "next": "GROW-03 referrals (taken over from Codex; scheduled check-in)",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-18 14:10",
+      "lastSha": "f9f48e1",
+      "next": "GROW-03 done; next DATA-01",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-18 13:50",
-        "task": "Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -311,6 +301,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-16 16:30",
         "task": "Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md \"Turso: dropped\")."
+      },
+      {
+        "id": "GROW-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 14:10",
+        "task": "Taken over from Codex (its branch held only the brief). Invite & earn already showed the link, joins and credit, and the growth card already read the referred share. Added: the offer says no reward when Admin sets the credit to $0 (it said \"Get $0\"), prices formatted, and the referred share of sign-ups in Admin → Analytics → Funnel. Registry E-21."
       },
       {
         "id": "ON-23",
@@ -1586,6 +1585,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 14:10 UTC",
+      "assistant": "Claude",
+      "task": "GROW-03",
+      "state": "done",
+      "last_sha": "see git log (after f9f48e1, the claim). Taken over from Codex; ai/task-grow-03 held only the brief, so the work is on main.",
+      "changed": "public/pages/schedule.js (the Invite & earn offer drops the reward line when the credit is $0 and the trial line when there is none; amounts through money()); src/admin/funnel.js and the Funnel tab (how many sign-ups came through an invite link); test/funnel.test.js. Registry E-21.",
+      "checks": "npm test (0 fail), clean check; browser at 390 and 1280: #/referrals with the default and a $0 credit, the funnel line; no sideways scroll, no console errors.",
+      "security_review": "no new route; the funnel read stays admin only; the page escapes nothing new from members (numbers and settings only).",
+      "blockers": "none. Note: this container had Node 22.23.5, below the SEC-NODE floor; the run used Node 22.24.0 from nodejs.org (checksum checked).",
+      "next_action": "DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default."
+    },
+    {
       "at": "2026-12-17 21:16 UTC",
       "assistant": "Codex",
       "task": "GROW-03",
@@ -1688,17 +1699,6 @@
       "checks": "CI on the branch",
       "blockers": "none (the owner said to push it, 2026-12-17)",
       "next_action": "close issue #111 once the deploy is green"
-    },
-    {
-      "at": "2026-12-16 16:30 UTC",
-      "assistant": "Claude",
-      "task": "FIX-CHECKS-2",
-      "state": "done",
-      "last_sha": "see the branch claude/remove-turso",
-      "changed": "Turso removed from the code (owner, 2026-12-16: the Oracle database only). oracle-merge-scheduled.yml deleted; the merge steps out of oracle-migrate.yml and deploy/vm/migrate.sh; the merge, sync-copy and final-copy scripts and their tests deleted (scripts/old-db-cleanup.sh, then the script itself); TURSO_MERGE_PENDING, the moved banner and the Admin → Database merge banner gone; oracle.yml settings drops DATABASE_URL and DATABASE_AUTH_TOKEN. Nothing deleted at Turso.",
-      "checks": "CI and e2e.yml on the branch before main",
-      "blockers": "none",
-      "next_action": "none. Optional for the owner: remove DATABASE_URL and DATABASE_AUTH_TOKEN from the ORACLE_ENV secret"
     }
   ]
 }
