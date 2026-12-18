@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-18 16:05",
-      "lastSha": "99c5154",
-      "next": "FIX-TEXT02 done; next GROW-05",
+      "task": "GROW-05",
+      "state": "active",
+      "updated": "2026-12-18 18:45",
+      "lastSha": "ddc8cbf",
+      "next": "GROW-05 lawyer review packet (scheduled check-in)",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "GROW-05",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 18:45",
+        "task": "Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -43,15 +53,6 @@
         "claimedBy": null,
         "updated": "2026-12-18 13:55",
         "task": "Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows."
-      },
-      {
-        "id": "GROW-05",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages."
       },
       {
         "id": "BRK-01",
