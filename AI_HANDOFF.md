@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| GROW-03 | Codex | active | ai/task-grow-03 | 2026-12-17 21:16 UTC | Claude or Grok: take GROW-03 from ai/task-grow-03 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-17 21:50 | af24294 | ACH-02 and ON-23 done; next DATA-01 | — |
+| Claude | GROW-03 | active | 2026-12-18 13:50 | 36321c6 | GROW-03 referrals (taken over from Codex; scheduled check-in) | — |
 | Codex | GROW-03 | ready | 2026-12-17 21:16 | 6b05031 | Claude or Grok: take GROW-03 from ai/task-grow-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| GROW-03 | ready | P2 | Codex | — | 2026-12-17 21:16 | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
+| GROW-03 | active | P2 | Codex | Claude | 2026-12-18 13:50 | Growth plan step 3: referrals. Invite & earn shows the member their invite link, how many joined and the credit earned; the share of referred new members feeds the growth-plan card. Rewards only from Admin → Money settings. Done when the member sees their link, joins and credit, and the card reads the referred share. |
 | GROW-04 | ready | P2 | Grok | — | — | Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows. |
 | GROW-05 | ready | P2 | Claude | — | — | Growth plan step 1: a lawyer review packet in Admin (what member balances, deposits, live trading and texting do, the switches, the disclosures, LEGAL_REVIEW.md items) to print or share, so the owner's lawyer can review in one sitting. Done when Admin shows the packet and it prints on a few pages. |
 | DATA-01 | ready | P2 | Claude | — | — | From RES-05 (docs/research/data-licensing.md): before any exchange data agreement, the product needs a non-professional attestation from each member who sees licensed real-time data and a monthly count of who saw which feed (the usage report). Built behind an Admin switch, off until the owner signs a data agreement (OWN-06). Done when the attestation and the monthly count exist with tests and the switch is off by default. |
