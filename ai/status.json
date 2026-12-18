@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "SEO-02",
-      "state": "active",
-      "updated": "2026-12-18 23:44",
-      "lastSha": null,
-      "next": "SEO-02 public ticker pages (scheduled check-in)",
-      "reset": null
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-18 23:53",
+      "lastSha": "SEO-02",
+      "next": "GROW-04 and SEO-02 done (scheduled check-in)",
+      "reset": "WEB-03 next"
     },
     {
       "name": "Codex",
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "SEO-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-18 23:44",
-        "task": "From GROW-04: public ticker pages /stock/<TICKER>, server-rendered and indexable, from the free and delayed data the site has (profile, SEC fundamentals, dividends, the leveraged ETF risk note), a \"Try it on paper\" link, listed in the sitemap; no licensed real-time data. Done when the pages pass the page gate at 390 and 1280 px and are in sitemap.xml."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -374,6 +364,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "SEO-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-18 23:53",
+        "task": "/stocks and /stock/<TICKER>: public, indexable company and fund pages from SEC filings and the editorial profiles (no prices), the leveraged ETF risk note, a \"Try it on paper\" link, in sitemap.xml; Admin → SEO can hide them."
       },
       {
         "id": "GROW-04",
@@ -1631,6 +1630,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 23:53 UTC",
+      "assistant": "Claude",
+      "task": "SEO-02",
+      "state": "done",
+      "last_sha": "see git log (the SEO-02 commit after bf3bca9).",
+      "changed": "src/market/stockpage.js (public /stocks and /stock/<TICKER>), the routes in server.js, the sitemap and the Admin → SEO \"Company profiles\" entry in src/admin/seo.js, styles in public/site.css (version strings updated by scripts/pages.py), test/stockpage.test.js, registry E-23, a security line.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px on /stocks, NVDA, TQQQ, SPY, MOS (no sideways scroll, no console errors).",
+      "blockers": "none. Decision: no prices on public pages (licensing, OWN-06); only a fixed ticker list gets a page. The static GitHub Pages copy can't link to /stocks (no server there), so the homepage footer doesn't link it yet; the sitemap and the pages' own header do. Owner later: submit the sitemap in Google Search Console (Admin → SEO).",
+      "next_action": "WEB-03 (product tour and the features page in every public footer)."
+    },
+    {
       "at": "2026-12-18 23:42 UTC",
       "assistant": "Claude",
       "task": "GROW-04",
@@ -1732,18 +1742,6 @@
       "security_review": "Broker and Plaid keys stay on the server; the browser gets only a Plaid link token; the Plaid access token is stored encrypted (AES via core/crypto) per member and removed with the bank; inputs are pattern-checked; link tokens are rate-limited (10 an hour). The bank links and transfers were not behind a switch before and still are not: they move money in the member's own Alpaca account, and sandbox or live follows BROKER_BASE_URL.",
       "blockers": "none. Owner: PLAID_CLIENT_ID / PLAID_SECRET with the Auth product, and Plaid's Alpaca integration turned on, for the Plaid button.",
       "next_action": "ON-23: review the order code for the 23/5 overnight session (exchanges from Dec 6, 2026): limit with day/gtc and extended hours, overnight_tradable / overnight_halted, the 8–9 PM ET ATS-only hour."
-    },
-    {
-      "at": "2026-12-17 20:55 UTC",
-      "assistant": "Claude",
-      "task": "GROW-02",
-      "state": "done",
-      "last_sha": "see git log (the GROW-02 commit after 4642860, the claim).",
-      "changed": "src/admin/funnel.js and GET /api/a/funnel (admin only); the Funnel tab of Admin → Analytics; a trial card on Portfolio after the first practice trade (free members who haven't used the trial; hidden without Stripe or a Pro price; \"Not now\" hides it for good). Registry E-20.",
-      "checks": "npm test (0 fail), clean check; test/funnel.test.js (4); browser at 390 and 1280: Funnel tab and the card, no sideways scroll, no console errors, \"Not now\" keeps it hidden after a reload.",
-      "security_review": "the funnel route is admin only and reads counts only; the card shows only public plan data (no performance-fee rates).",
-      "blockers": "none. Only the live numbers show which step really drops most; the card fixes the trial step, which the empty test database pointed to.",
-      "next_action": "ACH-02 (owner request): check the Broker API bank linking, deposits and withdrawals against Alpaca's reference and add what is missing, behind the deposits switch."
     }
   ]
 }

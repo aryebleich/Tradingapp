@@ -685,3 +685,16 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 .doc .feat-shot img { display: block; width: 100%; height: auto; border-radius: 12px; border: 1px solid rgba(127, 127, 127, .3); }
 .doc .feat-shot figcaption { font-size: 12px; opacity: .7; margin-top: 6px; }
 .doc .feat-risk { font-size: 14px; }
+/* Public ticker pages (SEO-02, src/market/stockpage.js) */
+.stockpage .crumbs { font-size: 14px; opacity: .75; margin: 0 0 10px; }
+.stockpage .tick { font-size: .55em; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid rgba(127, 127, 127, .4); vertical-align: middle; white-space: nowrap; }
+.stockpage .risknote { margin: 18px 0; padding: 12px 14px; border-radius: 10px; border: 1px solid #d97706; background: rgba(217, 119, 6, .1); font-size: 15px; line-height: 1.5; }
+.stockpage table.facts { width: 100%; border-collapse: collapse; font-size: 15px; }
+.stockpage table.facts th, .stockpage table.facts td { text-align: left; padding: 9px 8px; border-bottom: 1px solid rgba(127, 127, 127, .25); vertical-align: top; }
+.stockpage table.facts th { font-weight: 500; width: 55%; }
+.stockpage .src { font-size: 13px; opacity: .75; }
+.stockpage .cta { margin: 34px 0 20px; padding: 18px 20px; border-radius: 14px; border: 1px solid rgba(127, 127, 127, .3); }
+.stockpage .cta h2 { margin-top: 0; }
+.stockpage ul.tickers { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 16px; }
+.stockpage ul.tickers a { display: block; padding: 6px 0; text-decoration: none; overflow-wrap: anywhere; }
+@media (max-width: 600px) { .stockpage h1 { font-size: 30px; } .stockpage table.facts th { width: 50%; } }

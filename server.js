@@ -1879,6 +1879,9 @@ app.get('/app', async (req, res) => {
 app.get(['/', '/index.html', '/pricing'], page('index.html'));
 app.get(['/yi', '/yi.html'], page('yi.html'));
 for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
+// Public ticker pages (SEO-02): /stocks and /stock/<TICKER> for a fixed list of tickers, from public filings only.
+{ const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {} });
+  app.get('/stocks', h.index); app.get('/stock/:sym', (req, res, next) => h.stock(req, res, next).catch(next)); }
 // Code and pages revalidate on every load (cheap 304s via ETag) so a deploy reaches users at once;
 // images rarely change and are cached for a week.
 app.use(express.static(pub, {

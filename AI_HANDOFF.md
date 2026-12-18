@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| SEO-02 | Claude | active | main | 2026-12-18 23:44 | — |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | SEO-02 | active | 2026-12-18 23:44 | — | SEO-02 public ticker pages (scheduled check-in) | — |
+| Claude | — | idle | 2026-12-18 23:53 | SEO-02 | GROW-04 and SEO-02 done (scheduled check-in) | WEB-03 next |
 | Codex | — | idle | 2026-12-18 23:42 | e1abfaa | GROW-04 taken over and finished by Claude; GROW-07 and GROW-06 are suggested for Codex | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +53,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| SEO-02 | active | P2 | Claude | Claude | 2026-12-18 23:44 | From GROW-04: public ticker pages /stock/<TICKER>, server-rendered and indexable, from the free and delayed data the site has (profile, SEC fundamentals, dividends, the leveraged ETF risk note), a "Try it on paper" link, listed in the sitemap; no licensed real-time data. Done when the pages pass the page gate at 390 and 1280 px and are in sitemap.xml. |
 | GROW-07 | ready | P2 | Codex | — | — | From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test. |
 | GROW-06 | ready | P3 | Codex | — | — | From GROW-04: share cards (image and link) for paper results and scanner lists, always marked paper and "past results don't predict future results", no money amounts unless the member chooses. Done when a card shares from #/portfolio and a scanner with a test. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
@@ -91,6 +89,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| SEO-02 | done | P2 | Claude | Claude | 2026-12-18 23:53 | /stocks and /stock/<TICKER>: public, indexable company and fund pages from SEC filings and the editorial profiles (no prices), the leveraged ETF risk note, a "Try it on paper" link, in sitemap.xml; Admin → SEO can hide them. |
 | GROW-04 | done | P2 | Grok | Claude | 2026-12-18 23:42 | Taken over from Codex. docs/research/growth-channels.md: channels ranked (search, referrals, creators, newsletters, communities), trial-to-paid about 45% and 5–7% monthly churn benchmarks with sources; queued SEO-02, GROW-06, GROW-07, GROW-08. |
 | GROW-05 | done | P2 | Claude | Claude | 2026-12-18 18:44 | Growth plan step 1: Admin → Security → Review packet for the owner's lawyer (switches and states, legal gates, LEGAL_REVIEW.md items, disclosures); prints on 6 Letter pages. |
 | GROW-01 | done | P1 | Claude | Claude | 2026-12-17 16:10 | Owner request (chat): the growth plan to a billion-dollar value. docs/research/billion-plan.md and the card on Admin → Money (src/admin/billion-plan.js): six steps measured from the site's numbers, owner ticks, an estimated value range. Queued GROW-02 to GROW-05. |
@@ -251,10 +250,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-18 23:37 UTC | GROW-04 done (taken over from Codex) | SEO-02 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-18 23:37 UTC | GROW-04 done (taken over from Codex), SEO-02 done | WEB-03 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-18 23:53 UTC · Claude · SEO-02 · done
+- **Last SHA:** see `git log` (the SEO-02 commit after bf3bca9).
+- **Changed:** src/market/stockpage.js (public /stocks and /stock/<TICKER>), the routes in server.js, the sitemap and the Admin → SEO "Company profiles" entry in src/admin/seo.js, styles in public/site.css (version strings updated by scripts/pages.py), test/stockpage.test.js, registry E-23, a security line.
+- **Checks:** npm test, clean check; page gate at 390 and 1280 px on /stocks, NVDA, TQQQ, SPY, MOS (no sideways scroll, no console errors).
+- **Blockers:** none. Decision: no prices on public pages (licensing, OWN-06); only a fixed ticker list gets a page. The static GitHub Pages copy can't link to /stocks (no server there), so the homepage footer doesn't link it yet; the sitemap and the pages' own header do. Owner later: submit the sitemap in Google Search Console (Admin → SEO).
+- **Next action:** WEB-03 (product tour and the features page in every public footer).
 
 ### 2026-12-18 23:42 UTC · Claude · GROW-04 · done
 - **Last SHA:** see `git log` (the GROW-04 commit after 3f53a1e). Taken over from Codex (ai/task-grow-04 held only the brief).

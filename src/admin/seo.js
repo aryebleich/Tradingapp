@@ -31,6 +31,9 @@ export const PAGES = [
   { key: 'privacy', path: '/privacy', file: 'privacy.html', lang: 'en', name: 'Privacy', priority: 0.3 },
   { key: 'risk', path: '/risk', file: 'risk.html', lang: 'en', name: 'Risk Disclosure', priority: 0.3 },
 ];
+// The public ticker pages (SEO-02, src/market/stockpage.js) are made from code, not a file: the owner can retitle
+// the /stocks index and hide all of them from search engines here.
+export const STOCK_PAGES = { key: 'stocks', path: '/stocks', name: 'Company profiles (/stocks and every /stock/<TICKER> page)', priority: 0.7 };
 export const DEFAULTS = { pages: {}, google: '', bing: '', yandex: '', twitter: '', sameAs: [], orgName: 'Brightolio', faq: true, indexnowKey: '', lastPing: null };
 export const settings = () => ({ ...DEFAULTS, ...(siteGet('seo', {}) || {}) });
 export const base = () => (process.env.PUBLIC_URL || '').replace(/\/$/, '');
@@ -39,7 +42,7 @@ const strip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+
 
 export async function saveSettings(b = {}) {
   const cur = settings(), out = { ...cur, pages: { ...cur.pages } };
-  if (b.pages) for (const p of PAGES) if (b.pages[p.key]) {
+  if (b.pages) for (const p of [...PAGES, STOCK_PAGES]) if (b.pages[p.key]) {
     const v = b.pages[p.key];
     out.pages[p.key] = { title: String(v.title || '').replace(/\s+/g, ' ').trim().slice(0, 120), description: String(v.description || '').replace(/\s+/g, ' ').trim().slice(0, 320), noindex: !!v.noindex };
   }
@@ -113,6 +116,11 @@ export async function sitemap(b = base(), s = settings()) {
     const alts = p.alt || p.key === 'index' ? `<xhtml:link rel="alternate" hreflang="en" href="${b}/"/><xhtml:link rel="alternate" hreflang="yi" href="${b}/yi"/><xhtml:link rel="alternate" hreflang="x-default" href="${b}/"/>` : '';
     rows.push(`<url><loc>${b}${p.path}</loc>${st ? `<lastmod>${st.mtime.toISOString().slice(0, 10)}</lastmod>` : ''}<priority>${p.priority.toFixed(1)}</priority>${alts}</url>`);
   }
+  // The public ticker pages (SEO-02), unless the owner hid them (Admin → SEO, key "stocks").
+  if (!s.pages.stocks?.noindex) {
+    const { TICKERS, pathFor } = await import('../market/stockpage.js');
+    rows.push(`<url><loc>${b}/stocks</loc><priority>0.7</priority></url>`, ...TICKERS.map(t => `<url><loc>${b}${pathFor(t)}</loc><priority>0.6</priority></url>`));
+  }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">${rows.join('')}</urlset>\n`;
 }
 // llms.txt: a short, accurate description and the pages that matter, for AI tools.
@@ -173,7 +181,7 @@ export function seoAdminRouter({ onChange } = {}) {
   r.use(requireUser, requireAdmin);
   r.get('/', async (req, res) => {
     const AI = await import('../ai/aiaccess.js'), ai = AI.settings();
-    res.json({ settings: { ...settings(), indexnowKey: await indexnowKey() }, base: base(), pages: PAGES, audit: await auditSite(settings(), ai), ai: { search: ai.search, aiSearch: ai.aiSearch !== false, llmsOn: ai.llmsOn, llms: ai.llms } });
+    res.json({ settings: { ...settings(), indexnowKey: await indexnowKey() }, base: base(), pages: [...PAGES, STOCK_PAGES], audit: await auditSite(settings(), ai), ai: { search: ai.search, aiSearch: ai.aiSearch !== false, llmsOn: ai.llmsOn, llms: ai.llms } });
   });
   r.put('/', async (req, res) => {
     const b = req.body || {}, out = await saveSettings(b);

@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-18 · Claude · SEO-02 public company and fund pages
+
+- /stocks and /stock/<TICKER>: server-rendered pages for search, built from Brightolio's editorial profiles, SEC filings (revenue, net income, EPS, growth, equity), the fund table and the dividend history. No prices or licensed data. Leveraged ETFs carry the full risk note.
+- Listed in sitemap.xml; Admin → SEO "Company profiles" can retitle the index or hide every ticker page (noindex).
+- Security: fixed ticker list (anything else is a 404), everything escaped, the SEC wait capped at 4 seconds, pages cached.
+- Tests: test/stockpage.test.js. Registry E-23.
+
+---
+
 ## 2026-12-18 · Claude · GROW-04 growth channels research (taken over from Codex)
 
 - docs/research/growth-channels.md: FINRA Foundation survey figures on where investors learn (internet 45%, social media 24%, about 60% of under-35s), channels ranked for a launch that spends no money (search first), RevenueCat, Adapty and Recurly benchmarks (trial-to-paid about 45%, monthly churn 5–7%), the finfluencer rules to respect, and the arithmetic for step 3.
