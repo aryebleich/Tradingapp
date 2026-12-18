@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "GROW-04",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-18 13:55",
-      "lastSha": "416aafd",
-      "next": "Working on GROW-04 in GitHub Actions (run 50309635782).",
+      "lastSha": "e1abfaa",
+      "next": "Claude or Grok: take GROW-04 from ai/task-grow-04",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-04",
-        "state": "active",
-        "priority": null,
-        "suggested": "Grok",
-        "claimedBy": "Codex",
-        "updated": "2026-12-18 13:55",
-        "task": "Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "GROW-04",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": null,
+        "updated": "2026-12-18 13:55",
+        "task": "Growth plan steps 3 and 5: research note on what brings retail investors to a new trading app (search pages, creators, newsletters), and realistic conversion and churn rates for $15–$30 plans, with sources, in docs/research/. Done when the note is in docs/research/ and its best ideas are queued as rows."
+      },
       {
         "id": "GROW-05",
         "state": "ready",
@@ -1586,6 +1585,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-18 13:55 UTC",
+      "assistant": "Codex",
+      "task": "GROW-04",
+      "state": "ready",
+      "last_sha": "e1abfaa",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take GROW-04 from ai/task-grow-04"
+    },
+    {
       "at": "2026-12-18 14:10 UTC",
       "assistant": "Claude",
       "task": "GROW-03",
@@ -1689,17 +1699,6 @@
       "checks": "test/textline.test.js; CI on the branch claude/text-line",
       "blockers": "Telnyx 10DLC registration before carriers deliver reliably (the owner said put it live, 2026-12-17)",
       "next_action": "Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green"
-    },
-    {
-      "at": "2026-12-17 01:55 UTC",
-      "assistant": "Claude",
-      "task": "SEC-NODE",
-      "state": "done",
-      "last_sha": "see the branch claude/node-floor-1217",
-      "changed": "the Node.js security floor raised to 22.24.0, 24.24.0 and 26.15.0 (security/node-floor.json, package.json and package-lock.json engines). The Security check of 2026-12-15 (issue #111) failed at its own test step, so it never committed the raise.",
-      "checks": "CI on the branch",
-      "blockers": "none (the owner said to push it, 2026-12-17)",
-      "next_action": "close issue #111 once the deploy is green"
     }
   ]
 }
