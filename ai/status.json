@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-18 23:42",
-      "lastSha": "e1abfaa",
-      "next": "GROW-04 taken over and finished by Claude; GROW-07 and GROW-06 are suggested for Codex",
+      "task": "GROW-07",
+      "state": "active",
+      "updated": "2026-12-19 02:14",
+      "lastSha": "1744000",
+      "next": "Working on GROW-07 in GitHub Actions (run 50430333242).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "GROW-07",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Codex",
+        "updated": "2026-12-19 02:14",
         "task": "From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-06",
         "state": "ready",

@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-18 23:53 | SEO-02 | GROW-04 and SEO-02 done (scheduled check-in) | WEB-03 next |
-| Codex | — | idle | 2026-12-18 23:42 | e1abfaa | GROW-04 taken over and finished by Claude; GROW-07 and GROW-06 are suggested for Codex | — |
+| Codex | GROW-07 | active | 2026-12-19 02:14 | 1744000 | Working on GROW-07 in GitHub Actions (run 50430333242). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| GROW-07 | ready | P2 | Codex | — | — | From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test. |
+| GROW-07 | active | P2 | Codex | Codex | 2026-12-19 02:14 | From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test. |
 | GROW-06 | ready | P3 | Codex | — | — | From GROW-04: share cards (image and link) for paper results and scanner lists, always marked paper and "past results don't predict future results", no money amounts unless the member chooses. Done when a card shares from #/portfolio and a scanner with a test. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
