@@ -26,6 +26,9 @@ export const SOURCE = 'levtrio';
 export const BUY_AT = 9 * 60 + 35, SELL_AT = 15 * 60 + 30, LAST_BUY = 15 * 60 + 20;
 export const TRAIL_PCT = 7, PICKS = 3;
 export const MIN_DOLLAR_VOL = 2e6;
+// Finished paper days needed before a real account can be turned on (LEV-09).
+export const PAPER_DAYS = 20;
+export const paperDays = async userId => (await all("SELECT state FROM levtrio_days WHERE user_id = ? ORDER BY day DESC LIMIT 400", userId)).filter(r => { try { const x = JSON.parse(r.state); return x.account === 'paper' && x.phase === 'closed' && x.positions.length > 0; } catch { return false; } }).length;
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const r2 = x => +(+x).toFixed(2);
 
@@ -104,9 +107,13 @@ async function buyPicks(S, D, t, n, cash, why) {
     const qty = Math.floor(each / p.price);
     if (qty < 1) { say(S, t, `${p.symbol}: $${each} buys less than one share at $${p.price}; skipped.`); continue; }
     try {
-      await D.place({ symbol: p.symbol, side: 'buy', qty, type: 'market', timeInForce: 'day' });
+      const o = await D.place({ symbol: p.symbol, side: 'buy', qty, type: 'market', timeInForce: 'day' });
+      // The broker's fill when it reports one at once (the paper account always does); otherwise the quote, until
+      // readFills() books the real shares and price on the next minute (LEV-09).
+      const filled = o?.status === 'filled' && +o.price > 0, entry = filled ? +o.price : p.price;
       // The scheduled close at 15:30 and the trailing stop belong to the position from now on.
-      S.positions.push({ symbol: p.symbol, u: p.u, lev: p.lev, qty, entry: p.price, peak: p.price, stop: r2(p.price * (1 - S.trailPct / 100)), boughtAt: t, status: 'open', stopActive: true, closeScheduled: true, why: p.why, score: p.score });
+      S.positions.push({ symbol: p.symbol, u: p.u, lev: p.lev, qty: filled && +o.qty > 0 ? +o.qty : qty, entry, peak: entry, stop: r2(entry * (1 - S.trailPct / 100)), boughtAt: t, status: 'open', stopActive: true, closeScheduled: true, why: p.why, score: p.score,
+        pending: !filled, orderId: o?.id ? String(o.id) : null });
       say(S, t, `${why}: bought ${qty} ${p.symbol} at about $${p.price} (${p.why}). Trailing stop ${S.trailPct}% at $${r2(p.price * (1 - S.trailPct / 100))}; scheduled close 15:30.`);
       bought++;
     } catch (e) { say(S, t, `${p.symbol}: the buy failed (${e.message}).`); }
@@ -114,11 +121,31 @@ async function buyPicks(S, D, t, n, cash, why) {
   return bought;
 }
 
+// Reads the account's positions for each buy still pending: the shares held and their average price become the
+// position's. A buy with nothing held after 5 minutes is marked unfilled (its order may have been rejected).
+export async function readFills(S, D, t) {
+  const sum = await D.summary().catch(() => null); if (!sum) return;
+  for (const pos of S.positions.filter(p => p.status === 'open' && p.pending)) {
+    const h = (sum.positions || []).find(x => x.symbol === pos.symbol);
+    if (h && +h.qty > 0) {
+      pos.qty = +h.qty; if (+h.avgPrice > 0) pos.entry = r2(+h.avgPrice);
+      pos.peak = Math.max(pos.peak || 0, pos.entry); pos.stop = r2(pos.peak * (1 - S.trailPct / 100)); pos.pending = false;
+      say(S, t, `${pos.symbol}: the broker filled ${pos.qty} shares at $${pos.entry}.`);
+    } else if (t - pos.boughtAt > 5 * 60e3) {
+      pos.status = 'unfilled'; pos.pending = false; pos.stopActive = false; pos.closeScheduled = false;
+      say(S, t, `${pos.symbol}: no shares after 5 minutes; the buy did not fill. Check Orders.`);
+      await D.notify(`the ${pos.symbol} buy did not fill. Check Orders.`);
+    }
+  }
+}
+
 async function sell(S, D, pos, t, reason) {
-  const sum = await D.summary().catch(() => null), qty = sum ? heldQty(sum, pos.symbol) || pos.qty : pos.qty;
-  if (qty > 0) await D.place({ symbol: pos.symbol, side: 'sell', qty, type: 'market', timeInForce: 'day' });
-  const px = await D.price(pos.symbol).catch(() => null);
-  pos.status = reason === 'stop' ? 'stopped' : 'closed'; pos.exit = px; pos.exitAt = t;
+  // Never sell more than is held (a sale of shares the account doesn't have would open a short).
+  const sum = await D.summary().catch(() => null), qty = sum ? Math.min(heldQty(sum, pos.symbol), pos.qty) : pos.pending ? 0 : pos.qty;
+  const o = qty > 0 ? await D.place({ symbol: pos.symbol, side: 'sell', qty, type: 'market', timeInForce: 'day' }) : null;
+  // The broker's fill price when it reports one; otherwise the last price, marked as an estimate.
+  const filled = o?.status === 'filled' && +o.price > 0, px = filled ? +o.price : await D.price(pos.symbol).catch(() => null);
+  pos.status = reason === 'stop' ? 'stopped' : 'closed'; pos.exit = px; pos.exitAt = t; pos.exitEstimated = !filled;
   pos.pnl = px ? r2((px - pos.entry) * pos.qty) : null;
   return px;
 }
@@ -141,10 +168,13 @@ export async function step(userId, t = Date.now(), { kind = 'tick', deps = {} } 
     if (n) await D.notify(`bought ${open().map(p => p.symbol).join(', ')} on the ${S.account === 'paper' ? 'practice' : 'real'} account. ${RISK_NOTE}`);
   }
 
+  // 1b. Buys the broker hadn't filled yet: book the shares and the average price it reports (LEV-09).
+  if (S.phase === 'bought' && open().some(p => p.pending)) await readFills(S, D, t);
+
   // 2. Each open position: the trailing stop, unless the scheduled close comes first.
   if (S.phase === 'bought' && kind !== 'close' && m < SELL_AT) {
     for (const pos of open()) {
-      if (!pos.stopActive) continue;
+      if (!pos.stopActive || pos.pending) continue;
       const px = await D.price(pos.symbol).catch(() => null); if (!px) continue;
       const tr = trail(pos, px, S.trailPct); pos.peak = tr.peak; pos.stop = tr.stop; pos.last = px;
       if (!tr.hit) continue;
@@ -198,7 +228,8 @@ export const levTrioRouter = (() => {
   r.get('/', limit('get', 60, 60e3), wrap(async (req, res) => {
     const c = await configFor(req.user.id), day = nyTime().day, S = await loadDay(req.user.id, day);
     const past = (await all('SELECT day, state FROM levtrio_days WHERE user_id = ? AND day < ? ORDER BY day DESC LIMIT 20', req.user.id, day)).map(x => { const s = JSON.parse(x.state); return { day: x.day, account: s.account, picks: s.positions.map(p => ({ symbol: p.symbol, status: p.status, pnl: p.pnl ?? null })), pnl: r2(s.positions.reduce((a, p) => a + (p.pnl || 0), 0)) }; });
-    res.json({ config: c, account: accountFor(c), gate: legalGate('liveStrategies'), today: S, past, rules: { buyAt: '9:35', sellAt: '15:30', lastBuy: '15:20', trailPct: c.trailPct, picks: PICKS }, risk: RISK_NOTE });
+    const accounts = legalGate('liveStrategies') ? (await (await import('../ext/routes.js')).accountsFor(req.user.id).catch(() => [])).filter(a => a.connected && a.id !== 'paper').map(a => ({ id: a.id, name: a.name, live: !!a.live })) : [];
+    res.json({ config: c, account: accountFor(c), gate: legalGate('liveStrategies'), accounts, paperDays: await paperDays(req.user.id), paperNeeded: PAPER_DAYS, today: S, past, rules: { buyAt: '9:35', sellAt: '15:30', lastBuy: '15:20', trailPct: c.trailPct, picks: PICKS }, risk: RISK_NOTE });
   }));
   r.get('/preview', limit('preview', 20, 60e3), wrap(async (req, res) => {
     const day = nyTime().day, S = await loadDay(req.user.id, day), D = depsFor(req.user.id, 'paper');
@@ -216,6 +247,8 @@ export const levTrioRouter = (() => {
   r.post('/live', stepUpGuard, limit('live', 6, 60e3), wrap(async (req, res) => {
     if (!legalGate('liveStrategies')) throw bad('Real-money strategies are turned off for the site. The site owner turns them on in Admin.', 409);
     if (!confirmsIdentity(req.user, req.body || {})) throw bad('Enter your password to trade real money.', 401);
+    const done = await paperDays(req.user.id);
+    if (done < PAPER_DAYS) throw bad(`Run it on paper first: ${done} of ${PAPER_DAYS} finished paper days.`, 409);
     const account = String(req.body?.account || '');
     const mine = (await (await import('../ext/routes.js')).accountsFor(req.user.id)).filter(a => a.connected && a.id !== 'paper').map(a => a.id);
     if (!account || account === 'paper' || !mine.includes(account)) throw bad('Pick one of your connected real accounts');

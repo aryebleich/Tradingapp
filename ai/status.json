@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "LEV-09",
-      "state": "active",
-      "updated": "2026-12-20 18:43",
-      "lastSha": null,
-      "next": "LEV-09 real-account picker and fill read-back (owner request)",
-      "reset": null
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-20 18:48",
+      "lastSha": "LEV-09",
+      "next": "LEV-08 and LEV-09 done (owner request)",
+      "reset": "WEB-03 next"
     },
     {
       "name": "Codex",
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "LEV-09",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-20 18:43",
-        "task": "From LEV-08: on #/levtrio, a real-account picker with the password (POST /api/levtrio/live exists), fills read back from the broker for exact quantities and prices, and a paper record of 20+ days shown before real money is offered. Done when the page offers it behind the liveStrategies gate with a test."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -374,6 +364,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "LEV-09",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:48",
+        "task": "#/levtrio: the broker's fills booked (pending buys, unfilled after 5 minutes, sales capped at shares held, fill prices on sells), and the real-account picker with the password after 20 finished paper days, behind liveStrategies."
       },
       {
         "id": "LEV-08",
@@ -1667,6 +1666,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 18:48 UTC",
+      "assistant": "Claude",
+      "task": "LEV-09",
+      "state": "done",
+      "last_sha": "see git log (the LEV-09 commit after 501909a).",
+      "changed": "src/trading/levtrio.js (readFills, fill prices from placeOrder, sales capped at shares held, PAPER_DAYS = 20 and paperDays, accounts and paper progress in GET, the paper-days check in POST /live), public/pages/levtrio.js (Real money card with progress, account picker, risk box and password; pending and estimated labels), theme.css, tests in test/levtrio.test.js, registry LEV-08, security line.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px. The Real money card shows only with the liveStrategies gate on (off here), so it was checked by tests, not in the browser.",
+      "blockers": "none. Owner later: liveStrategies stays off until the lawyer review.",
+      "next_action": "WEB-03."
+    },
+    {
       "at": "2026-12-20 18:34 UTC",
       "assistant": "Claude",
       "task": "LEV-08",
@@ -1766,17 +1776,6 @@
       "security_review": "routes need a session, the report is admin only and lists account numbers only, the attestation is rate-limited and validated, no keys involved. docs/SECURITY_REQUIREMENTS.md updated (also ACH-02).",
       "blockers": "none. The gate stays off until the owner signs a data agreement (OWN-06). The live stream (SSE) is not counted yet; it uses the same feed setting.",
       "next_action": "GROW-05: a lawyer review packet in Admin (balances, deposits, live trading, texting, the switches, disclosures, the LEGAL_REVIEW.md items) to print or share."
-    },
-    {
-      "at": "2026-12-18 13:55 UTC",
-      "assistant": "Codex",
-      "task": "GROW-04",
-      "state": "ready",
-      "last_sha": "e1abfaa",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-04 from ai/task-grow-04"
     }
   ]
 }

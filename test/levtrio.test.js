@@ -123,3 +123,48 @@ test('routes: sign-in, settings validated, real money needs the site gate, a run
   // Close with nothing open.
   assert.equal((await call('/levtrio/close', {})).status, 409);
 });
+
+// ---------- LEV-09: fills read back from the broker, never selling more than is held, 20 paper days ----------
+test('readFills: a pending buy takes the broker\'s shares and average price; nothing after 5 minutes is unfilled', async () => {
+  const S = { trailPct: 7, log: [], positions: [
+    { symbol: 'AAA', qty: 10, entry: 50, peak: 50, stop: 46.5, boughtAt: 0, status: 'open', pending: true, stopActive: true, closeScheduled: true },
+    { symbol: 'BBB', qty: 5, entry: 20, peak: 20, stop: 18.6, boughtAt: 0, status: 'open', pending: true, stopActive: true, closeScheduled: true }] };
+  const D = { summary: async () => ({ positions: [{ symbol: 'AAA', qty: 9, avgPrice: 50.4 }] }), notify: async () => {} };
+  await T3.readFills(S, D, 60e3);
+  assert.equal(S.positions[0].qty, 9); assert.equal(S.positions[0].entry, 50.4); assert.equal(S.positions[0].pending, false);
+  assert.equal(S.positions[0].stop, 46.87);
+  assert.equal(S.positions[1].pending, true); // still waiting
+  await T3.readFills(S, D, 6 * 60e3);
+  assert.equal(S.positions[1].status, 'unfilled');
+  assert.equal(S.positions[1].stopActive, false);
+  assert.match(S.log.map(x => x.msg).join(' '), /did not fill/);
+});
+
+test('the close never sells more than the account holds, and uses the broker\'s fill price', async () => {
+  const DAY = '2026-12-17', at = (h, m) => nyAt(DAY, h * 60 + m), W = fakeWorld();
+  const place = W.deps.place;
+  W.deps.place = async o => ({ ...(await place(o)), status: 'filled', price: W.prices.get(o.symbol) + (o.side === 'sell' ? -0.05 : 0.05), qty: o.qty });
+  let S = await T3.step(uid, at(9, 35), { deps: W.deps });
+  assert.ok(S.positions.every(p => !p.pending && p.entry === 50.05));
+  // Someone sells part of one position outside the strategy: the close sells only what is left.
+  const sym = S.positions[0].symbol, before = W.orders.length;
+  await place({ symbol: sym, side: 'sell', qty: 3 });
+  S = await T3.step(uid, at(15, 30), { deps: W.deps });
+  const sells = W.orders.slice(before + 1).filter(o => o.side === 'sell');
+  const mine = sells.find(o => o.symbol === sym), pos = S.positions.find(p => p.symbol === sym);
+  assert.equal(mine.qty, pos.qty - 3);
+  assert.equal(pos.exit, 49.95); assert.equal(pos.exitEstimated, false);
+});
+
+test('a real account needs 20 finished paper days, even with the site gate on', async () => {
+  const { setLegalGate } = await import('../src/core/legal-gates.js');
+  await setLegalGate({ email: 'owner' }, 'liveStrategies', true);
+  try {
+    const r = await call('/levtrio');
+    assert.equal(r.body.paperNeeded, 20);
+    assert.ok(r.body.paperDays >= 2 && r.body.paperDays < 20);
+    const res = await call('/levtrio/live', { account: 'alpaca', password: 'Str0ngPassword1' });
+    assert.equal(res.status, 409);
+    assert.match(res.body.error, /of 20 finished paper days/);
+  } finally { await setLegalGate({ email: 'owner' }, 'liveStrategies', false); }
+});

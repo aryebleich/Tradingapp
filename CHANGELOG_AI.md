@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · LEV-09 leveraged ETF trio: real fills and the real-account picker
+
+- The broker's fills are booked: a buy the broker fills at once keeps its fill price; otherwise the next minute reads the shares held and their average price, and a buy with nothing held after 5 minutes is marked "Did not fill". Stops wait for the fill. Sales use the broker's fill price (else the last price, marked as an estimate) and never sell more than the account holds.
+- A Real money card on #/levtrio (only when the site allows real-money strategies): progress to 20 finished paper days, then a connected account, a risk box and the password.
+
+---
+
 ## 2026-12-20 · Claude · LEV-08 leveraged ETF trio (owner request)
 
 - #/levtrio: each trading day three leveraged ETFs (up on the day, above VWAP, liquid, tracking their index; scored by dollar volume, the move and volume pace; one per index) are bought at 9:35 AM and sold at 3:30 PM New York time. A 7% trailing stop (5% or 10% optional) is checked by Brightolio every minute; a stop cancels that position's close, sells it, bans the fund for the day and buys a different one with all the cash (none after 3:20 PM). At 3:30 PM each stop is cancelled first, then the position is closed. Pick and buy now, Close all now, a preview of today's picks, today's log and past days.

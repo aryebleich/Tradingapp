@@ -4,7 +4,7 @@
 let H;
 export function registerLevTrio(routes, helpers) { H = helpers; Object.assign(routes, { levtrio }); }
 
-const STATUS = { open: ['Open', ''], stopped: ['Stopped out', 'neg'], closed: ['Closed 15:30', ''] };
+const STATUS = { open: ['Open', ''], stopped: ['Stopped out', 'neg'], closed: ['Closed 15:30', ''], unfilled: ['Did not fill', 'neg'] };
 
 async function levtrio(view) {
   const esc = H.esc, money = v => (v == null ? '—' : H.money ? H.money(v) : `$${(+v).toFixed(2)}`);
@@ -13,7 +13,7 @@ async function levtrio(view) {
   let d; try { d = await H.api('/levtrio'); } catch (e) { H.$('#ltOut', view).innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
   const out = H.$('#ltOut', view); if (!out) return;
   const c = d.config, S = d.today, ru = d.rules;
-  const posRow = p => { const [w, tone] = STATUS[p.status] || [p.status, '']; return `<tr><td data-no-tr><b>${esc(p.symbol)}</b> <small class="mu">${p.lev}×</small></td><td>${p.qty}</td><td>${money(p.entry)}</td><td>${p.status === 'open' ? `${money(p.last ?? p.entry)}` : money(p.exit)}</td><td>${p.status === 'open' ? `${money(p.stop)} <small class="mu">(high ${money(p.peak)})</small>` : '—'}</td><td class="${tone}">${w}${p.pnl != null ? ` · ${p.pnl >= 0 ? '+' : '−'}${money(Math.abs(p.pnl))}` : ''}</td></tr>`; };
+  const posRow = p => { const [w, tone] = STATUS[p.status] || [p.status, '']; return `<tr><td data-no-tr><b>${esc(p.symbol)}</b> <small class="mu">${p.lev}×</small></td><td>${p.qty}</td><td>${money(p.entry)}${p.pending ? ' <small class="mu">(waiting for the fill)</small>' : ''}</td><td>${p.status === 'open' ? `${money(p.last ?? p.entry)}` : `${money(p.exit)}${p.exitEstimated ? ' <small class="mu">(est.)</small>' : ''}`}</td><td>${p.status === 'open' ? `${money(p.stop)} <small class="mu">(high ${money(p.peak)})</small>` : '—'}</td><td class="${tone}">${w}${p.pnl != null ? ` · ${p.pnl >= 0 ? '+' : '−'}${money(Math.abs(p.pnl))}` : ''}</td></tr>`; };
   out.innerHTML = `<div class="banner warn lt-risk" role="note"><b>High risk.</b> ${esc(d.risk)}</div>
   <section class="card"><h2>How it works</h2>
     <ol class="lt-rules">
@@ -33,6 +33,14 @@ async function levtrio(view) {
     </form>
     ${d.account !== 'paper' ? '<p><button type="button" id="ltPaper" class="ghost small">Switch back to paper</button></p>' : ''}
   </section>
+  ${d.gate && d.account === 'paper' ? `<section class="card"><h2>Real money</h2>
+    <p>Real accounts open after ${d.paperNeeded} finished paper days, so you see how the rules behave first. <b>${d.paperDays} of ${d.paperNeeded}</b> done.</p>
+    <div class="lt-progress" role="progressbar" aria-valuemin="0" aria-valuemax="${d.paperNeeded}" aria-valuenow="${Math.min(d.paperDays, d.paperNeeded)}"><span style="width:${Math.min(100, Math.round(d.paperDays / d.paperNeeded * 100))}%"></span></div>
+    ${d.paperDays >= d.paperNeeded ? (d.accounts.length ? `<form id="ltLive" class="grid2" style="gap:10px;margin-top:10px">
+      <label>Account<select name="account">${d.accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}${a.live ? '' : ' (broker paper)'}</option>`).join('')}</select></label>
+      <label class="chk2" style="grid-column:1/-1"><input type="checkbox" name="understood"> I understand leveraged ETFs can lose a lot in one day, a gap can sell below the stop, and real money is at risk.</label>
+      <div><button>Use this account</button> <span id="ltLiveMsg" class="err" role="status"></span></div></form>` : '<p class="mu">Connect a brokerage account under Accounts first.</p>') : ''}
+  </section>` : ''}
   <section class="card"><h2>Today</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button type="button" id="ltRun" ${S && S.phase !== 'idle' ? 'disabled' : ''}>Pick and buy now</button>
@@ -57,6 +65,15 @@ async function levtrio(view) {
   }; };
   act('#ltRun', '/levtrio/run', `Buy three leveraged ETFs now on the ${d.account === 'paper' ? 'paper' : 'REAL-MONEY'} account? They close at 3:30 PM or at their trailing stop.`);
   act('#ltClose', '/levtrio/close', 'Close every position from today\'s run now?');
+  const lf = H.$('#ltLive', view);
+  if (lf) lf.onsubmit = async e => {
+    e.preventDefault(); const m = H.$('#ltLiveMsg', view);
+    if (!lf.understood.checked) { m.textContent = 'Tick the box to confirm you understand the risk.'; return; }
+    const name = lf.account.selectedOptions[0]?.textContent || lf.account.value;
+    const c = await H.secureConfirm({ title: 'Run the trio with real money?', okText: 'Use real money', html: `<p>From the next trading day it buys three leveraged ETFs on <b>${esc(name)}</b> at 9:35 AM with all the cash and sells them by 3:30 PM. You can switch back to paper at any time.</p>` });
+    if (!c) return;
+    try { await H.api('/levtrio/live', { body: { account: lf.account.value, password: c.password, confirm: c.confirm } }); levtrio(view); } catch (err) { m.textContent = err.message; }
+  };
   const pb = H.$('#ltPaper', view); if (pb) pb.onclick = async () => { await H.api('/levtrio', { method: 'PUT', body: { account: 'paper' } }); levtrio(view); };
   H.$('#ltPrev', view).onclick = async () => {
     const o = H.$('#ltPrevOut', view); o.innerHTML = '<p class="mu">Scoring the leveraged ETFs…</p>';

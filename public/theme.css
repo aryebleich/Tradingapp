@@ -2271,3 +2271,5 @@ dialog.data-attest { max-height: 92vh; overflow: auto; }
 .lt-rules { padding-left: 20px; } .lt-rules li { margin: 0 0 6px; }
 .lt-table { width: 100%; } .lt-table td, .lt-table th { white-space: nowrap; }
 .lt-log, .lt-prev { padding-left: 18px; font-size: 14px; } .lt-log li, .lt-prev li { margin: 4px 0; }
+.lt-progress { height: 10px; border-radius: 999px; background: rgba(127, 127, 127, .2); overflow: hidden; }
+.lt-progress span { display: block; height: 100%; background: var(--ac-fill); border-radius: inherit; }
