@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The app icon's mark (public/icon-512.png redrawn as a vector): three bars, a rising line and a star,
+     inside the adaptive icon's 66 dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="0.129" android:scaleY="0.129" android:translateX="21" android:translateY="23">
+        <path android:fillColor="#73FFFFFF"
+            android:pathData="M112,320h48a16,16 0,0 1,16 16v63a16,16 0,0 1,-16 16h-48a16,16 0,0 1,-16 -16v-63a16,16 0,0 1,16 -16z" />
+        <path android:fillColor="#73FFFFFF"
+            android:pathData="M232,264h48a16,16 0,0 1,16 16v119a16,16 0,0 1,-16 16h-48a16,16 0,0 1,-16 -16v-119a16,16 0,0 1,16 -16z" />
+        <path android:fillColor="#73FFFFFF"
+            android:pathData="M352,216h48a16,16 0,0 1,16 16v167a16,16 0,0 1,-16 16h-48a16,16 0,0 1,-16 -16v-167a16,16 0,0 1,16 -16z" />
+        <path android:strokeColor="#FFFFFFFF" android:strokeWidth="30"
+            android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M88,282L200,214L266,240L372,150" />
+        <path android:fillColor="#FFFFE14D"
+            android:pathData="M404,56Q414,102 460,112Q414,122 404,168Q394,122 348,112Q394,102 404,56z" />
+    </group>
+</vector>

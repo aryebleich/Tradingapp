@@ -25,7 +25,10 @@ class ApiException(message: String, val status: Int) : Exception(message)
 
 /** The Brightolio API over HTTPS. The session token is kept encrypted with a key in the Android Keystore. */
 object Api {
-    val base: String = BuildConfig.BASE_URL
+    /** The site (BuildConfig.BASE_URL). Only the screenshot tests point it at a local fake. */
+    @Volatile
+    var base: String = BuildConfig.BASE_URL
+        internal set
     private const val COOKIE = "qp_sid"
     private var store: TokenStore? = null
 
@@ -165,21 +168,45 @@ class TokenStore(ctx: Context) {
     }
 }
 
-/** The user's own watchlist, kept on the phone. */
-class Watchlist(ctx: Context) {
-    private val prefs = ctx.getSharedPreferences("app", Context.MODE_PRIVATE)
-    fun symbols(): List<String> = (prefs.getString("watch", null) ?: "SPY,QQQ,AAPL,MSFT").split(",").filter { it.isNotBlank() }
-    fun save(list: List<String>) {
-        prefs.edit().putString("watch", list.joinToString(",")).apply()
-    }
-}
-
 object Fmt {
     private val usd: NumberFormat = NumberFormat.getCurrencyInstance(Locale.US)
     fun money(v: Double?): String = if (v == null || v.isNaN()) "-" else usd.format(v)
-    fun signed(v: Double?): String = if (v == null || v.isNaN()) "-" else (if (v >= 0) "+" else "") + usd.format(v)
+    fun signed(v: Double?): String = if (v == null || v.isNaN()) "-" else (if (v >= 0) "+" else "-") + usd.format(Math.abs(v))
     fun pct(v: Double?): String = if (v == null || v.isNaN() || v.isInfinite()) "" else String.format(Locale.US, "%+.2f%%", v)
-    fun qty(v: Double?): String = if (v == null || v.isNaN()) "-" else if (v == Math.floor(v)) v.toLong().toString() else String.format(Locale.US, "%.4f", v)
+    fun qty(v: Double?): String = if (v == null || v.isNaN()) "-" else if (v == Math.floor(v)) v.toLong().toString() else String.format(Locale.US, "%.4f", v).trimEnd('0').trimEnd('.')
+
+    /** A price: two decimals, four under one dollar (crypto and penny stocks). */
+    fun price(v: Double?): String = when {
+        v == null || v.isNaN() -> "-"
+        Math.abs(v) < 1 && v != 0.0 -> "$" + String.format(Locale.US, "%.4f", v)
+        else -> usd.format(v)
+    }
+
+    /** 1.2K, 3.4M, 5.6B, 7.8T: volume and market value. */
+    fun compact(v: Double?): String {
+        if (v == null || v.isNaN()) return "-"
+        val a = Math.abs(v)
+        return when {
+            a >= 1e12 -> String.format(Locale.US, "%.2fT", v / 1e12)
+            a >= 1e9 -> String.format(Locale.US, "%.2fB", v / 1e9)
+            a >= 1e6 -> String.format(Locale.US, "%.2fM", v / 1e6)
+            a >= 1e3 -> String.format(Locale.US, "%.1fK", v / 1e3)
+            else -> String.format(Locale.US, "%.0f", v)
+        }
+    }
+
+    /** "5m ago", "3h ago", "2d ago" from an ISO time or epoch milliseconds; "" when unknown. */
+    fun ago(whenMs: Long?, now: Long = System.currentTimeMillis()): String {
+        if (whenMs == null || whenMs <= 0) return ""
+        val s = Math.max(0, (now - whenMs) / 1000)
+        return when {
+            s < 60 -> "just now"
+            s < 3600 -> "${s / 60}m ago"
+            s < 86400 -> "${s / 3600}h ago"
+            s < 86400 * 30 -> "${s / 86400}d ago"
+            else -> "${s / (86400 * 30)}mo ago"
+        }
+    }
 }
 
 fun JSONObject.num(k: String): Double? = if (has(k) && !isNull(k)) optDouble(k).takeUnless { it.isNaN() } else null

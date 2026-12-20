@@ -439,7 +439,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AP-01 | Android application | done | android/, #/android | — | Apps | Free | — | 4/1 |
+| AP-01 | Android application | done | android/ (MOBILE-03: native Home, Markets, Asset, Trade sheet, Activity, Watchlist, Search, Settings; android/play/ Play listing and guide), #/android | Version 3 (2026-12-20): touch charts, swipe-to-confirm orders, price alerts, app lock, targets API 36 | Apps | Free | — | 4/1 |
 | AP-02 | iPhone application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Safari with push and offline watchlists (APP-02); a native iPhone app is the later row NATIVE-01 | Apps | Free | — | 4/2 |
 | AP-03 | Windows application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Edge and Chrome (APP-02); a desktop wrapper is the later row NATIVE-01 | Apps | Free | — | 4/2 |
 | AP-04 | Mac application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Safari, Chrome and Edge (APP-02); a desktop wrapper is the later row NATIVE-01 | Apps | Free | — | 4/2 |

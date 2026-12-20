@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · MOBILE-03 Android app v3 for Google Play
+
+- Native Compose app rebuilt with a new design system (Inter, midnight dark and light themes, brand gradient), smooth touch (spring presses, haptics, scrubbable charts, swipe to confirm) and a tablet side rail.
+- Native screens: home portfolio, markets (indexes, movers, news), asset pages with ranges, stats, profile and price alerts, search, watchlist (reorder, swipe to remove), orders and alerts, account and settings (theme, app lock, hide amounts, haptics). Paper is the default; web features open in Custom Tabs.
+- Play readiness: target SDK 36, R8, splash, adaptive and themed icons, in-app updates, biometric lock; android/play/ has the listing, screenshots, feature graphic and the publishing guide.
+- Tests: Android unit tests (parsing, chart math, keypad, formatting, Shed path fix) and a Robolectric screenshot suite. Registry AP-01.
+
+---
+
 ## 2026-12-18 · Claude · SEO-02 public company and fund pages
 
 - /stocks and /stock/<TICKER>: server-rendered pages for search, built from Brightolio's editorial profiles, SEC filings (revenue, net income, EPS, growth, equity), the fund table and the dividend history. No prices or licensed data. Leveraged ETFs carry the full risk note.

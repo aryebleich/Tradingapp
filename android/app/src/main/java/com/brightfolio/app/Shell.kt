@@ -1,0 +1,269 @@
+package com.brightfolio.app
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.automirrored.filled.ReceiptLong
+import androidx.compose.material.icons.filled.SwapVert
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import org.json.JSONObject
+
+enum class Tab(val label: String, val on: ImageVector, val off: ImageVector) {
+    Home("Home", Icons.Filled.Home, Icons.Outlined.Home),
+    Markets("Markets", Icons.Filled.Explore, Icons.Outlined.Explore),
+    Activity("Activity", Icons.AutoMirrored.Filled.ReceiptLong, Icons.AutoMirrored.Outlined.ReceiptLong),
+    Account("Account", Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
+}
+
+/** Screens that open over the tabs and slide in from the side. */
+sealed interface Screen {
+    data class Asset(val symbol: String) : Screen
+    data object Search : Screen
+    data object Watchlist : Screen
+    data object News : Screen
+    data object Settings : Screen
+}
+
+/** An order ticket that is open as a sheet. */
+data class Ticket(val symbol: String?, val side: String = "buy")
+
+/** Everything the screens share: who is signed in, which account, the watchlist, where we are. */
+@Stable
+class AppState(val prefs: Prefs, user: JSONObject, val onSignOut: () -> Unit, val onTheme: (ThemeMode) -> Unit) {
+    var user by mutableStateOf(user)
+    var tab by mutableStateOf(Tab.Home)
+    val stack = mutableStateListOf<Screen>()
+    var ticket by mutableStateOf<Ticket?>(null)
+    var accounts by mutableStateOf(listOf(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true)))
+    var account by mutableStateOf(prefs.account)
+    var hide by mutableStateOf(prefs.hideAmounts)
+    val watch = mutableStateListOf<String>().apply { addAll(prefs.watchlist) }
+
+    /** Bumped after an order or an alert change, so the screens that show them reload. */
+    var version by mutableIntStateOf(0)
+
+    val acct: JSONObject? get() = accounts.firstOrNull { it.optString("id") == account }
+    val live: Boolean get() = acct?.optBoolean("live") == true
+    val accountName: String get() = if (account == "paper") "Paper" else acct?.optString("name")?.take(20) ?: "Account"
+
+    /** Whether the last move went deeper (slide in from the right) or back. */
+    var forward by mutableStateOf(true)
+    fun open(s: Screen) { if (stack.lastOrNull() != s) { forward = true; stack.add(s) } }
+    fun asset(symbol: String) { prefs.remember(symbol.uppercase()); open(Screen.Asset(symbol.uppercase())) }
+    fun back(): Boolean = if (stack.isNotEmpty()) { forward = false; stack.removeAt(stack.lastIndex); true } else false
+    fun trade(symbol: String?, side: String = "buy") { ticket = Ticket(symbol?.uppercase(), side) }
+    fun pick(id: String) { account = id; prefs.account = id; version++ }
+    fun hideAmounts(v: Boolean) { hide = v; prefs.hideAmounts = v }
+    fun watching(s: String) = s.uppercase() in watch
+    fun toggleWatch(s: String) {
+        val u = s.uppercase()
+        if (u in watch) watch.remove(u) else watch.add(0, u)
+        prefs.watchlist = watch.toList()
+    }
+    fun saveWatch() { prefs.watchlist = watch.toList() }
+}
+
+val LocalApp = staticCompositionLocalOf<AppState> { error("no AppState") }
+
+/** The signed-in app: the tabs, the bottom bar (a side rail on tablets), the screens over them and the order sheet. */
+@Composable
+fun MainShell(app: AppState) {
+    val holder = rememberSaveableStateHolder()
+    LaunchedEffect(Unit) {
+        try {
+            val a = Api.arr("/accounts").objects().filter { it.optBoolean("connected") }
+            if (a.isNotEmpty()) app.accounts = a
+            if (app.accounts.none { it.optString("id") == app.account }) app.pick("paper")
+        } catch (_: ApiException) {}
+    }
+    BackHandler(enabled = app.stack.isNotEmpty()) { app.back() }
+    BackHandler(enabled = app.stack.isEmpty() && app.tab != Tab.Home) { app.tab = Tab.Home }
+
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 600.dp
+        Backdrop {
+            Row(Modifier.fillMaxSize()) {
+                if (wide) SideRail(app)
+                Box(Modifier.weight(1f).fillMaxHeight()) {
+                    AnimatedContent(
+                        app.tab,
+                        transitionSpec = { (fadeIn(tween(220)) + scaleIn(initialScale = 0.985f, animationSpec = tween(220))) togetherWith fadeOut(tween(120)) },
+                        label = "tabs",
+                    ) { t ->
+                        holder.SaveableStateProvider(t.name) {
+                            val pad = PaddingValues(bottom = if (wide) 24.dp else 112.dp)
+                            Box(Modifier.fillMaxSize().widthIn(max = 840.dp)) {
+                                when (t) {
+                                    Tab.Home -> HomeScreen(pad)
+                                    Tab.Markets -> MarketsScreen(pad)
+                                    Tab.Activity -> ActivityScreen(pad)
+                                    Tab.Account -> AccountScreen(pad)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if (!wide) BottomBar(app, Modifier.align(Alignment.BottomCenter))
+
+            // Screens over the tabs.
+            AnimatedContent(
+                app.stack.lastOrNull(),
+                transitionSpec = {
+                    if (app.forward) (slideInHorizontally(tween(320)) { it } + fadeIn(tween(200))) togetherWith (slideOutHorizontally(tween(320)) { -it / 4 } + fadeOut(tween(220)))
+                    else (slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(200))) togetherWith (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(220)))
+                },
+                label = "stack",
+            ) { s ->
+                if (s != null) Backdrop {
+                    when (s) {
+                        is Screen.Asset -> AssetScreen(s.symbol)
+                        Screen.Search -> SearchScreen()
+                        Screen.Watchlist -> WatchlistScreen()
+                        Screen.News -> NewsScreen(null)
+                        Screen.Settings -> SettingsScreen()
+                    }
+                }
+            }
+        }
+        app.ticket?.let { TradeSheet(it) { app.ticket = null } }
+    }
+}
+
+@Composable
+private fun BottomBar(app: AppState, modifier: Modifier) {
+    val p = Pal
+    val shape = RoundedCornerShape(28.dp)
+    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Row(
+            Modifier.widthIn(max = 520.dp).fillMaxWidth().height(68.dp).shadow(24.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(shape).background(if (p.dark) Color(0xFF111A31) else Color.White).border(1.dp, p.stroke, shape).padding(horizontal = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            NavItem(app, Tab.Home, Modifier.weight(1f))
+            NavItem(app, Tab.Markets, Modifier.weight(1f))
+            Box(Modifier.weight(1f), contentAlignment = Alignment.Center) { TradeButton { app.trade(null) } }
+            NavItem(app, Tab.Activity, Modifier.weight(1f))
+            NavItem(app, Tab.Account, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun TradeButton(onClick: () -> Unit) {
+    Box(
+        Modifier.size(52.dp).pressable(scaleTo = 0.9f, label = "Trade", onClick = onClick).shadow(12.dp, RoundedCornerShape(18.dp), spotColor = BrandA)
+            .clip(RoundedCornerShape(18.dp)).background(BrandGradient),
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.Filled.SwapVert, "Trade", tint = Color.White, modifier = Modifier.size(26.dp)) }
+}
+
+@Composable
+private fun NavItem(app: AppState, t: Tab, modifier: Modifier) {
+    val on = app.tab == t
+    val tint by animateColorAsState(if (on) MaterialTheme.colorScheme.primary else Pal.faint, tween(200), label = "nav")
+    val bg by animateColorAsState(if (on) MaterialTheme.colorScheme.primary.copy(alpha = 0.13f) else Color.Transparent, tween(200), label = "navbg")
+    Column(
+        modifier.fillMaxHeight().pressable(scaleTo = 0.9f, role = Role.Tab, label = t.label) {
+            app.forward = false; app.stack.clear(); app.tab = t
+        },
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Box(Modifier.clip(RoundedCornerShape(12.dp)).background(bg).padding(horizontal = 14.dp, vertical = 4.dp)) {
+            Icon(if (on) t.on else t.off, null, tint = tint, modifier = Modifier.size(24.dp))
+        }
+        Spacer(Modifier.height(2.dp))
+        Text(t.label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 1)
+    }
+}
+
+@Composable
+private fun SideRail(app: AppState) {
+    Column(
+        Modifier.fillMaxHeight().width(96.dp).windowInsetsPadding(WindowInsets.safeDrawing).padding(vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        TradeButton { app.trade(null) }
+        Spacer(Modifier.height(8.dp))
+        for (t in Tab.entries) NavItem(app, t, Modifier.height(64.dp))
+    }
+}
+
+/** The top of every tab: a large title, and actions on the right. */
+@Composable
+fun TabHeader(title: String, subtitle: String? = null, actions: @Composable () -> Unit = {}) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelMedium, color = Pal.muted)
+            Text(title, style = MaterialTheme.typography.headlineLarge)
+        }
+        actions()
+    }
+}
+
+/** Opens a page of the website, for the features that live there. */
+@Composable
+fun web(): (String) -> Unit {
+    val ctx = LocalContext.current
+    return { path -> openWeb(ctx, path) }
+}

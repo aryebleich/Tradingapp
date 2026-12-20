@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-18 23:53",
-      "lastSha": "SEO-02",
-      "next": "GROW-04 and SEO-02 done (scheduled check-in)",
-      "reset": "WEB-03 next"
+      "task": "MOBILE-03",
+      "state": "done",
+      "updated": "2026-12-20 12:00",
+      "lastSha": "MOBILE-03",
+      "next": "Android app v3 on branch claude/optimistic-dirac-6tvy74",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -293,6 +293,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 12:00",
+        "task": "Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/."
+      },
       {
         "id": "OPS-02",
         "state": "done",
@@ -1630,6 +1639,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 12:00 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-03",
+      "state": "done",
+      "last_sha": "see git log on claude/optimistic-dirac-6tvy74 (not merged to main yet).",
+      "changed": "android/ rebuilt: Theme.kt (Inter, dark and light palettes), Shell.kt (tabs, side rail, transitions), Home, Markets, Asset (touch chart, alerts), Search and Watchlist, Activity (orders, alerts), Account and Settings, TradeSheet (keypad, review, swipe to confirm), Data.kt, Repo.kt, Prefs.kt, Ui.kt, Charts.kt; splash, adaptive icons, biometric app lock, Play in-app updates; AGP 8.10.1, compile and target SDK 36, R8. android/play/ holds the listing text, 11 screenshots, the feature graphic and the step-by-step Play guide. Registry AP-01.",
+      "checks": "Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (-Pshots); npm test; clean check. Not run on a device or emulator.",
+      "blockers": "none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).",
+      "next_action": "Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle."
+    },
+    {
       "at": "2026-12-19 02:15 UTC",
       "assistant": "Codex",
       "task": "GROW-07",
@@ -1730,17 +1750,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take GROW-03 from ai/task-grow-03"
-    },
-    {
-      "at": "2026-12-17 21:50 UTC",
-      "assistant": "Claude",
-      "task": "ON-23",
-      "state": "done",
-      "last_sha": "see git log (after af24294).",
-      "changed": "test/overnight-nms.test.js: the extended-hours rule (limit, DAY or GTC) now has a test. Nothing else needed: every point of Alpaca's 2026-12-06 overnight note was already built (src/alpaca/trading.js, src/market/overnight.js, src/alpaca/data.js stockFeeds/mergeQuotes, the ATS-only note in src/routes/alpaca.js).",
-      "checks": "npm test (0 fail), clean check.",
-      "blockers": "none. Owner: overnight trading must be turned on for the Alpaca account (Alpaca support); ALPACA_OVERNIGHT_FEED=sip only with the Algo Trader Plus data plan.",
-      "next_action": "DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default."
     }
   ]
 }

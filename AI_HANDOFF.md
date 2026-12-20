@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| GROW-07 | Codex | ready | ai/task-grow-07 | 2026-12-19 02:15 UTC | Claude or Grok: take GROW-07 from ai/task-grow-07 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-18 23:53 | SEO-02 | GROW-04 and SEO-02 done (scheduled check-in) | WEB-03 next |
+| Claude | MOBILE-03 | done | 2026-12-20 12:00 | MOBILE-03 | Android app v3 on branch claude/optimistic-dirac-6tvy74 | — |
 | Codex | GROW-07 | ready | 2026-12-19 02:15 | 9c40d0f | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -81,6 +82,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
 | FIX-TEXT02 | done | P1 | Claude | Claude | 2026-12-18 16:05 | Owner report (chat): keys saved, texts from the phone reach the website, but no texts reach the phone. Cause: the live site shows the text line off, so texts to the number go to the message drawer and nothing replies. Added Admin → Calls, texts & email → "Send a test text to my phone": from the line to the admin's verified phone, with Telnyx's delivery status, error code and what to do (10DLC, STOP). |
 | DATA-01 | done | P2 | Claude | Claude | 2026-12-18 15:05 | From RES-05. src/market/datalicense.js behind the legal gate dataLicensing (L-DATA1, off): with a licensed feed (SIP) in use, members answer the exchanges' five non-professional questions and sign before real-time prices (a dialog after a 428; "Not now" waits 10 minutes); professionals refused; each member's use counted per month and feed; Admin → Market data shows the counts and a CSV. Off: nothing changes. |
@@ -254,6 +256,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-20 12:00 UTC · Claude · MOBILE-03 · done
+- **Last SHA:** see `git log` on claude/optimistic-dirac-6tvy74 (not merged to main yet).
+- **Changed:** android/ rebuilt: Theme.kt (Inter, dark and light palettes), Shell.kt (tabs, side rail, transitions), Home, Markets, Asset (touch chart, alerts), Search and Watchlist, Activity (orders, alerts), Account and Settings, TradeSheet (keypad, review, swipe to confirm), Data.kt, Repo.kt, Prefs.kt, Ui.kt, Charts.kt; splash, adaptive icons, biometric app lock, Play in-app updates; AGP 8.10.1, compile and target SDK 36, R8. android/play/ holds the listing text, 11 screenshots, the feature graphic and the step-by-step Play guide. Registry AP-01.
+- **Checks:** Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (`-Pshots`); npm test; clean check. Not run on a device or emulator.
+- **Blockers:** none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).
+- **Next action:** Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle.
 
 ### 2026-12-19 02:15 UTC · Codex · GROW-07 · ready
 - **Last SHA:** 9c40d0f

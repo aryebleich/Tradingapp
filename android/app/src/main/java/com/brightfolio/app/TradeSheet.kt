@@ -1,0 +1,394 @@
+@file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+
+package com.brightfolio.app
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.outlined.Backspace
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+import kotlin.math.roundToInt
+
+/** The number pad's typing rules, plain Kotlin (KeyInputTest). Keys: "0"-"9", ".", "⌫". */
+object KeyInput {
+    fun press(cur: String, key: String, decimals: Int = 2, maxLen: Int = 10): String = when (key) {
+        "⌫" -> cur.dropLast(1)
+        "." -> when {
+            decimals == 0 || cur.contains('.') -> cur
+            cur.isEmpty() -> "0."
+            else -> cur + "."
+        }
+        else -> {
+            if (key.length != 1 || !key[0].isDigit()) cur
+            else if (cur.replace(".", "").length >= maxLen) cur
+            else if (cur.contains('.') && cur.substringAfter('.').length >= decimals) cur
+            else if (cur == "0") key
+            else cur + key
+        }
+    }
+}
+
+/** A big, calm number pad: each key springs and ticks under the finger. */
+@Composable
+fun Keypad(decimal: Boolean = true, modifier: Modifier = Modifier, onKey: (String) -> Unit) {
+    val rows = listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"), listOf(if (decimal) "." else "", "0", "⌫"))
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        for (r in rows) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (k in r) {
+                Box(
+                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(16.dp))
+                        .then(if (k.isEmpty()) Modifier else Modifier.pressable(scaleTo = 0.9f, label = if (k == "⌫") "Delete" else k) { onKey(k) }),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    when (k) {
+                        "" -> {}
+                        "⌫" -> Icon(Icons.AutoMirrored.Outlined.Backspace, "Delete", tint = MaterialTheme.colorScheme.onSurface)
+                        else -> Text(k, style = numStyle(26.sp, FontWeight.Medium))
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Slide the thumb to the end to confirm: a deliberate gesture for sending an order, so nothing is sent by a
+ * stray tap. Screen readers get a plain "confirm" action instead.
+ */
+@Composable
+fun SwipeToConfirm(text: String, color: Color, enabled: Boolean = true, modifier: Modifier = Modifier, onConfirm: () -> Unit) {
+    val h = haptics()
+    val scope = rememberCoroutineScope()
+    val x = remember { Animatable(0f) }
+    val shape = RoundedCornerShape(22.dp)
+    BoxWithConstraints(
+        modifier.fillMaxWidth().height(64.dp).clip(shape).background(color.copy(alpha = if (enabled) 0.16f else 0.06f))
+            .semantics { onClick(label = text) { if (enabled) { h.confirm(); onConfirm() }; true } },
+    ) {
+        val thumb = 56.dp
+        val maxPx = with(LocalDensity.current) { (maxWidth - thumb - 8.dp).toPx() }.coerceAtLeast(1f)
+        val progress = (x.value / maxPx).coerceIn(0f, 1f)
+        Box(Modifier.fillMaxWidth().height(64.dp).clip(shape).background(color.copy(alpha = 0.22f * progress)))
+        Text(
+            text, style = MaterialTheme.typography.labelLarge, color = if (enabled) color else Pal.faint, textAlign = TextAlign.Center,
+            modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - progress * 1.3f },
+        )
+        var ticked by remember { mutableStateOf(false) }
+        Box(
+            Modifier.padding(4.dp).offset { IntOffset(x.value.roundToInt(), 0) }.size(thumb).clip(RoundedCornerShape(18.dp)).background(if (enabled) color else Pal.faint)
+                .draggable(
+                    enabled = enabled,
+                    orientation = Orientation.Horizontal,
+                    state = rememberDraggableState { d ->
+                        scope.launch { x.snapTo((x.value + d).coerceIn(0f, maxPx)) }
+                        val far = x.value > maxPx * 0.85f
+                        if (far != ticked) { ticked = far; h.tick() }
+                    },
+                    onDragStopped = {
+                        if (x.value > maxPx * 0.85f) {
+                            x.animateTo(maxPx, tween(120)); h.confirm(); onConfirm()
+                        } else x.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium))
+                        ticked = false
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.AutoMirrored.Filled.ArrowForward, null, tint = Color.White) }
+    }
+}
+
+private enum class Step { Edit, Review, Done }
+
+/** The order ticket, as a sheet over any screen. */
+@Composable
+fun TradeSheet(t: Ticket, onClose: () -> Unit) {
+    val app = LocalApp.current
+    val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheet, containerColor = MaterialTheme.colorScheme.surface, dragHandle = {
+        Box(Modifier.padding(top = 10.dp, bottom = 4.dp).size(40.dp, 5.dp).clip(CircleShape).background(Pal.faint.copy(alpha = 0.5f)))
+    }) {
+        var symbol by remember { mutableStateOf(t.symbol) }
+        if (symbol == null) SymbolPicker { symbol = it; app.prefs.remember(it) }
+        else OrderTicket(symbol!!, t.side, onChange = { symbol = null }, onClose = onClose)
+    }
+}
+
+@Composable
+private fun SymbolPicker(onPick: (String) -> Unit) {
+    val app = LocalApp.current
+    var q by remember { mutableStateOf("") }
+    val hits = rememberLoaded(q) { if (q.isEmpty()) emptyList() else { kotlinx.coroutines.delay(250); runCatching { Repo.search(q) }.getOrDefault(emptyList()) } }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
+        Text("What would you like to trade?", style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(14.dp))
+        OutlinedTextField(
+            q, { q = it.uppercase().filter { c -> c.isLetterOrDigit() || c == '.' || c == '/' }.take(12) },
+            placeholder = { Text("Symbol or company, e.g. AAPL") }, leadingIcon = { Icon(Icons.Outlined.Search, null) }, singleLine = true,
+            shape = RoundedCornerShape(16.dp), colors = fieldColors(), modifier = Modifier.fillMaxWidth(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Ascii),
+        )
+        Spacer(Modifier.height(8.dp))
+        if (q.isNotBlank()) ListRow(q, "Trade $q", symbol = q, onClick = { onPick(q) })
+        for (h in hits.data.orEmpty().filter { it.symbol != q }.take(6)) ListRow(h.symbol, h.name, symbol = h.symbol, onClick = { onPick(h.symbol) })
+        if (q.isBlank()) {
+            val picks = (app.prefs.recent + app.watch).distinct().take(9)
+            Text("Recent and watchlist", style = MaterialTheme.typography.labelMedium, color = Pal.muted, modifier = Modifier.padding(vertical = 8.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                for (s in picks) Pill(s, false) { onPick(s) }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, onClose: () -> Unit) {
+    val app = LocalApp.current
+    val h = haptics()
+    val scope = rememberCoroutineScope()
+    var side by remember { mutableStateOf(side0) }
+    var type by remember { mutableStateOf("market") }
+    var dollars by remember { mutableStateOf(true) }
+    var amount by remember { mutableStateOf("") }
+    var limit by remember { mutableStateOf("") }
+    var editingLimit by remember { mutableStateOf(false) }
+    var gtc by remember { mutableStateOf(false) }
+    var step by remember { mutableStateOf(Step.Edit) }
+    var busy by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf<String?>(null) }
+    var result by remember { mutableStateOf<JSONObject?>(null) }
+    val live = app.live
+    val q = rememberLoaded(symbol, app.account, side, everyMs = 5000) { Repo.quote(symbol, app.account, side) }
+    val cash = rememberLoaded(app.account) { Api.obj("/account?account=${app.account}&light=1").num("cash") }
+    val quote = q.data
+    val price = quote?.num("price")
+    val held = quote?.optJSONObject("holding")?.num("available") ?: 0.0
+    val byDollars = dollars && type == "market"
+    val amt = amount.toDoubleOrNull() ?: 0.0
+    val lim = limit.toDoubleOrNull()
+    val px = if (type == "limit") lim else price
+    val estimate = when { px == null || px <= 0 -> null; byDollars -> amt / px; else -> amt * px }
+    val sideColor = if (side == "buy") Pal.up else Pal.down
+    val valid = amt > 0 && (type == "market" || (lim ?: 0.0) > 0) && !(side == "sell" && !byDollars && amt > held + 1e-9 && held > 0)
+    LaunchedEffect(type) { if (type == "limit") { dollars = false; if (limit.isBlank() && price != null) limit = String.format(java.util.Locale.US, "%.2f", price) } }
+
+    AnimatedContent(step, transitionSpec = {
+        if (targetState.ordinal > initialState.ordinal) (slideInHorizontally { it / 3 } + fadeIn()) togetherWith (slideOutHorizontally { -it / 3 } + fadeOut())
+        else (slideInHorizontally { -it / 3 } + fadeIn()) togetherWith (slideOutHorizontally { it / 3 } + fadeOut())
+    }, label = "ticket") { st ->
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+            // Header: the symbol, its live price and the account.
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f).pressable(enabled = st == Step.Edit, label = "Change symbol", onClick = onChange), verticalAlignment = Alignment.CenterVertically) {
+                    TickerBadge(symbol, 42.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Column {
+                        Text(symbol, style = MaterialTheme.typography.titleLarge)
+                        Text(quote?.optJSONObject("session")?.optString("label")?.takeIf { it.isNotBlank() } ?: quote?.optString("source") ?: "Loading the price…", style = MaterialTheme.typography.bodySmall, color = Pal.muted, maxLines = 1)
+                    }
+                }
+                Column(horizontalAlignment = Alignment.End) {
+                    RollingMoney(price, MaterialTheme.typography.titleLarge, format = { Fmt.price(it) })
+                    Tag(if (app.account == "paper") "Paper" else if (live) "Live money" else app.accountName, if (app.account == "paper") Pal.paper else if (live) Pal.live else Pal.muted)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            when (st) {
+                Step.Edit -> {
+                    val upC = Pal.up; val downC = Pal.down
+                    Segmented(listOf("buy", "sell"), side, { it.replaceFirstChar { c -> c.uppercase() } }, accent = { if (it == "buy") upC else downC }) { side = it; err = null }
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Segmented(listOf("market", "limit"), type, { it.replaceFirstChar { c -> c.uppercase() } }, Modifier.weight(1f)) { type = it; if (it == "market") editingLimit = false }
+                        if (type == "market") Segmented(listOf(true, false), dollars, { if (it) "Dollars" else "Shares" }, Modifier.weight(1f)) { dollars = it; amount = "" }
+                    }
+                    Spacer(Modifier.height(18.dp))
+                    // The amount being typed, large.
+                    val amountActive = !editingLimit
+                    Column(
+                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (amountActive) sideColor.copy(alpha = 0.08f) else Color.Transparent)
+                            .pressable(scaleTo = 0.99f) { editingLimit = false }.padding(vertical = 12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            (if (byDollars) "$" else "") + amount.ifEmpty { "0" } + (if (!byDollars) " sh" else ""),
+                            style = numStyle(46.sp, FontWeight.Bold), color = if (amount.isEmpty()) Pal.faint else MaterialTheme.colorScheme.onSurface, maxLines = 1,
+                        )
+                        Text(
+                            when {
+                                estimate == null -> if (byDollars) "Amount in dollars" else "Number of shares"
+                                byDollars -> "≈ ${Fmt.qty(Math.round(estimate * 10000) / 10000.0)} shares"
+                                else -> "≈ ${Fmt.money(estimate)}"
+                            },
+                            style = MaterialTheme.typography.bodyMedium, color = Pal.muted,
+                        )
+                    }
+                    if (type == "limit") {
+                        Spacer(Modifier.height(10.dp))
+                        Row(
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (editingLimit) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Pal.cardHi)
+                                .pressable(scaleTo = 0.99f) { editingLimit = true }.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text("Limit price", style = MaterialTheme.typography.bodyMedium, color = Pal.muted, modifier = Modifier.weight(1f))
+                            Text("$" + limit.ifEmpty { "0" }, style = numStyle(20.sp))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Pill("Today only", !gtc) { gtc = false }
+                            Pill("Until cancelled", gtc) { gtc = true }
+                        }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    // Quick amounts.
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (byDollars && side == "buy") {
+                            for (v in listOf(100, 500, 1000)) Pill("$${v}", false) { amount = v.toString(); editingLimit = false }
+                            cash.data?.takeIf { it > 1 }?.let { c -> Pill("Max", false) { amount = String.format(java.util.Locale.US, "%.2f", Math.floor(c * 100) / 100); editingLimit = false } }
+                        }
+                        if (side == "sell" && held > 0) Pill("Sell all ${Fmt.qty(held)}", false) { dollars = false; amount = Fmt.qty(held); editingLimit = false }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    Keypad(decimal = true) { k ->
+                        if (editingLimit) limit = KeyInput.press(limit, k, decimals = 4, maxLen = 10)
+                        else amount = KeyInput.press(amount, k, decimals = if (byDollars) 2 else 6, maxLen = 10)
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        if (type == "market") "Market: buys or sells right away at the current price." else "Limit: only at your price or better. It may not fill.",
+                        style = MaterialTheme.typography.bodySmall, color = Pal.muted,
+                    )
+                    if (live) Text("This account uses real money.", color = Pal.live, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
+                    q.error?.let { Banner(it, Pal.down, Modifier.padding(top = 8.dp)) }
+                    Spacer(Modifier.height(12.dp))
+                    GradientButton("Review order", enabled = valid) { h.tap(); step = Step.Review }
+                }
+                Step.Review -> {
+                    val what = if (byDollars) "${Fmt.money(amt)} of $symbol" else "${Fmt.qty(amt)} shares of $symbol"
+                    Text("${side.replaceFirstChar { it.uppercase() }} $what", style = MaterialTheme.typography.headlineSmall)
+                    Spacer(Modifier.height(14.dp))
+                    Glass(Modifier.fillMaxWidth(), padding = 16.dp) {
+                        ReviewLine("Order", if (type == "market") "Market, at the current price" else "Limit at ${Fmt.price(lim)}")
+                        if (type == "limit") ReviewLine("Good for", if (gtc) "Until cancelled" else "Today only")
+                        ReviewLine("Price now", Fmt.price(price))
+                        quote?.let { qq -> val b = qq.num("bid"); val a = qq.num("ask"); if (b != null && a != null) ReviewLine("Bid / ask", "${Fmt.price(b)} / ${Fmt.price(a)}") }
+                        ReviewLine(if (byDollars) "Estimated shares" else "Estimated value", estimate?.let { if (byDollars) Fmt.qty(Math.round(it * 10000) / 10000.0) else Fmt.money(it) } ?: "-")
+                        ReviewLine("Account", app.acct?.optString("name") ?: "Paper account")
+                        if (quote?.optJSONObject("session")?.optBoolean("open") == false && !symbol.contains('/')) ReviewLine("Market", "Closed: market orders run at the next open")
+                    }
+                    if (live) Banner("This sends a real order with real money.", Pal.live, Modifier.padding(top = 12.dp))
+                    Banner(err, Pal.down, Modifier.padding(top = 12.dp))
+                    Spacer(Modifier.height(18.dp))
+                    if (busy) Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) { MiniSpinner() }
+                    else SwipeToConfirm("Swipe to ${if (side == "buy") "buy" else "sell"}", sideColor) {
+                        busy = true; err = null
+                        scope.launch {
+                            try {
+                                val body = JSONObject().put("account", app.account).put("symbol", symbol).put("side", side).put("type", type)
+                                if (byDollars) body.put("notional", amt) else body.put("qty", amt)
+                                if (type == "limit") body.put("limit_price", lim).put("time_in_force", if (gtc) "gtc" else "day")
+                                result = Api.post("/orders", body)
+                                app.version++
+                                step = Step.Done
+                            } catch (e: ApiException) { h.reject(); err = e.message } finally { busy = false }
+                        }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                    Text("Edit order", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).pressable { step = Step.Edit }.padding(12.dp))
+                }
+                Step.Done -> {
+                    val pop = remember { Animatable(0.4f) }
+                    LaunchedEffect(Unit) { pop.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessLow)) }
+                    Column(Modifier.fillMaxWidth().padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Box(Modifier.size(88.dp).scale(pop.value).clip(CircleShape).background(sideColor), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Filled.Check, null, tint = Color.White, modifier = Modifier.size(48.dp))
+                        }
+                        Spacer(Modifier.height(18.dp))
+                        Text("Order sent", style = MaterialTheme.typography.headlineMedium)
+                        val r = result
+                        Text(
+                            "Status: ${r?.optString("status")?.ifBlank { null } ?: "accepted"}" + (r?.num("price")?.let { " at ${Fmt.price(it)}" } ?: ""),
+                            color = Pal.muted, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center,
+                        )
+                        Spacer(Modifier.height(24.dp))
+                        GradientButton("Done") { onClose() }
+                        Spacer(Modifier.height(8.dp))
+                        SoftButton("See activity", Modifier.fillMaxWidth()) { app.stack.clear(); app.tab = Tab.Activity; onClose() }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ReviewLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+        Text(label, color = Pal.muted, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyMedium.merge(Num), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, modifier = Modifier.weight(1.4f))
+    }
+}

@@ -3,7 +3,7 @@ package com.brightfolio.app
 import kotlin.math.min
 
 /**
- * The server's "busy" answer (load shedding, src/reliability.js): a 503 with {"shed": true} and a
+ * The server's "busy" answer (load shedding, src/core/reliability.js): a 503 with {"shed": true} and a
  * Retry-After header. It is never an order, a risk check or sign-in, and a refused call did not run,
  * so it is tried again quietly, like the website does (public/shed-retry.js): after the wait the
  * server asks for (at most 8 seconds), a little longer each time, up to 3 times. Only then does the
