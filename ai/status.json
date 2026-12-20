@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-20 18:24",
-      "lastSha": "DAY-02",
-      "next": "DAY-01 and DAY-02 done (owner request in chat)",
-      "reset": "WEB-03 next"
+      "task": "LEV-08",
+      "state": "active",
+      "updated": "2026-12-20 18:28",
+      "lastSha": null,
+      "next": "LEV-08 leveraged ETF trio (owner request via Claude Duet)",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "LEV-08",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:28",
+        "task": "Owner request (Claude Duet, 2026-12-20): the leveraged ETF trio. Each trading day pick 3 leveraged ETFs by indicators, the day's volume and move; buy at 9:35, sell at 15:30 ET; a 7% trailing stop run by Brightolio; a stop cancels that position's scheduled close and buys a different leveraged ETF with the full buying power (stopped funds are out for the day); at 15:30 cancel the stop first, then close; a manual run. Paper by default; real money only behind the liveStrategies gate. Done when it runs on paper with tests and the page gate passes."
+      }
+    ],
     "paused": [],
     "ready": [
       {
