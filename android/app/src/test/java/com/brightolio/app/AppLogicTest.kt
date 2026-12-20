@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import org.json.JSONArray
 import org.json.JSONObject

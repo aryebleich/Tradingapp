@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import kotlin.math.min
 

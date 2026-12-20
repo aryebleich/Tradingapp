@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent

@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class)
 
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · MOBILE-04 app name, Explore tiles and sign-in fix
+
+- The Android app is now com.brightolio.app (was com.brightfolio.app), with the brightolio:// sign-in link and brightolio.apk / brightolio.aab downloads; every download link on the site updated. Server internals (folders, services, image, Stripe keys, backup key) keep the old spelling so nothing live breaks; the signing key keeps its name too.
+- Sign-in fix: after signing in with Google, GitHub or a phone code in the browser, /api/auth/app-handoff now shows "Open the Brightolio app" (Chrome needs a tap to open an app; the old redirect could leave the browser loading). The app's loading screen has a spinner, and sign-in waits at most 20 to 30 seconds before saying so.
+- Explore: Leveraged ETF trio, Leveraged breakout, Margin center, Active desk, Day trading hub (two-line labels). Play listing and What's new mention them with their risk text. Version 3.1.
+- Tests: batch14 hand-off test, Android unit tests and release build.
+
+---
+
 ## 2026-12-20 · Claude · WEB-04 leveraged ETF strategies and margin trading on the website
 
 - The homepage platform grid and the features page now present Leveraged ETF strategies (the daily trio with trailing stops, the opening breakout) and Margin trading (the margin center, paper margin, the short desk), each with its risk text: leveraged ETFs are never called safe, and margin can lose more than you deposit.

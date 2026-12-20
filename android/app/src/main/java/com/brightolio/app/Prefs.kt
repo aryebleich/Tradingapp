@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import android.content.Context
 import android.content.SharedPreferences

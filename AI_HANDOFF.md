@@ -81,6 +81,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
 | FIX-TEXT02 | done | P1 | Claude | Claude | 2026-12-18 16:05 | Owner report (chat): keys saved, texts from the phone reach the website, but no texts reach the phone. Cause: the live site shows the text line off, so texts to the number go to the message drawer and nothing replies. Added Admin → Calls, texts & email → "Send a test text to my phone": from the line to the admin's verified phone, with Telnyx's delivery status, error code and what to do (10DLC, STOP). |
@@ -262,6 +263,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-20 21:00 UTC · Claude · MOBILE-04 · done
+- **Last SHA:** see `git log` (the MOBILE-04 commit on main).
+- **Changed:** android/ package moved to com.brightolio.app; brightolio:// sign-in link; brightolio.apk / .aab (android.yml, site links, server.js); /api/auth/app-handoff now a page with an "Open the Brightolio app" button; app loading spinner and time limits; five Explore tiles; Play listing and What's new. Server internals keep the old spelling on purpose.
+- **Checks:** npm test, clean check, Android unit tests and release build.
+- **Blockers:** none. Anyone with the old com.brightfolio.app build installs 3.1 as a new app (browser sign-in in the old build stops working).
+- **Next action:** Codex: review MOBILE-03 and MOBILE-04 (android/, src/core/auth.js hand-off page).
 
 ### 2026-12-20 20:16 UTC · Claude · WEB-04 · done
 - **Last SHA:** see `git log` (the WEB-04 commit after 2fd70d1).

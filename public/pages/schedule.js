@@ -197,7 +197,7 @@ export function registerSchedule(own, kit) {
         <p class="mu small-print">Can't use Google Play? <a href="/download/android">Download the app file</a> instead.</p>`
       : `<h3>Install (about a minute)</h3><ol class="installsteps">
         <li>${isAndroid ? 'Tap' : 'On your Android phone, open this page and tap'} <b>Download the Android app</b>. If Chrome says the file might be harmful, tap <b>Download anyway</b>: it is the app signed by Brightolio.</li>
-        <li>Tap <b>Open</b> when the download finishes (or find <b>brightfolio.apk</b> in Downloads).</li>
+        <li>Tap <b>Open</b> when the download finishes (or find <b>brightolio.apk</b> in Downloads).</li>
         <li>The first time, Android asks to allow your browser to install apps: tap <b>Settings</b>, switch on <b>Allow from this source</b>, then go back.</li>
         <li>Tap <b>Install</b>. If Google Play Protect asks, tap <b>More details → Install anyway</b> (it asks about any app that is not from the Play Store yet).</li>
         <li>Tap <b>Open</b>. Brightolio is now with your other apps; new versions install over it and keep you signed in.</li></ol>

@@ -22,6 +22,11 @@ TRADE WITH CARE
 • Real-money orders are always marked in red before you send them.
 • See open orders and cancel them; see your order history.
 
+ACTIVE TRADING TOOLS
+• Day trading hub: a tilt meter, a day plan you can hold yourself to, a day-trade count and an end-of-day review.
+• Active desk, Margin center and leveraged ETF strategies (the leveraged ETF trio and leveraged breakout), on paper by default.
+• Leveraged ETFs are high risk and can lose value fast; they are never a safe investment. Trading on margin can lose more than you deposit.
+
 ALERTS AND WATCHLIST
 • Price alerts: tell me when a stock rises above or falls below a price.
 • A watchlist with live prices and today's line; swipe to remove, reorder in a tap.

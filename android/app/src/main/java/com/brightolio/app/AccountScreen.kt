@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalLayoutApi::class)
 
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background

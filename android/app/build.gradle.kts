@@ -12,14 +12,14 @@ val shots: Boolean = project.hasProperty("shots")
 val versionNumber: Int = (System.getenv("VERSION_CODE") ?: "1").toIntOrNull() ?: 1
 
 android {
-    namespace = "com.brightfolio.app"
+    namespace = "com.brightolio.app"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.brightfolio.app"
+        applicationId = "com.brightolio.app"
         minSdk = 24
         targetSdk = 36
         versionCode = versionNumber
-        versionName = "3.0.$versionNumber"
+        versionName = "3.1.$versionNumber"
         buildConfigField("String", "BASE_URL", "\"$appHost\"")
     }
     buildFeatures { compose = true; buildConfig = true }

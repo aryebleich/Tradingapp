@@ -285,6 +285,15 @@
     ],
     "done": [
       {
+        "id": "MOBILE-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 21:00",
+        "task": "Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main."
+      },
+      {
         "id": "MOBILE-03",
         "state": "done",
         "priority": null,
@@ -1693,6 +1702,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 21:00 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-04",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-04 commit on main).",
+      "changed": "android/ package moved to com.brightolio.app; brightolio:// sign-in link; brightolio.apk / .aab (android.yml, site links, server.js); /api/auth/app-handoff now a page with an \"Open the Brightolio app\" button; app loading spinner and time limits; five Explore tiles; Play listing and What's new. Server internals keep the old spelling on purpose.",
+      "checks": "npm test, clean check, Android unit tests and release build.",
+      "blockers": "none. Anyone with the old com.brightfolio.app build installs 3.1 as a new app (browser sign-in in the old build stops working).",
+      "next_action": "Codex: review MOBILE-03 and MOBILE-04 (android/, src/core/auth.js hand-off page)."
+    },
+    {
       "at": "2026-12-20 20:16 UTC",
       "assistant": "Claude",
       "task": "WEB-04",
@@ -1790,17 +1810,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take GROW-07 from ai/task-grow-07"
-    },
-    {
-      "at": "2026-12-18 23:53 UTC",
-      "assistant": "Claude",
-      "task": "SEO-02",
-      "state": "done",
-      "last_sha": "see git log (the SEO-02 commit after bf3bca9).",
-      "changed": "src/market/stockpage.js (public /stocks and /stock/<TICKER>), the routes in server.js, the sitemap and the Admin → SEO \"Company profiles\" entry in src/admin/seo.js, styles in public/site.css (version strings updated by scripts/pages.py), test/stockpage.test.js, registry E-23, a security line.",
-      "checks": "npm test, clean check; page gate at 390 and 1280 px on /stocks, NVDA, TQQQ, SPY, MOS (no sideways scroll, no console errors).",
-      "blockers": "none. Decision: no prices on public pages (licensing, OWN-06); only a fixed ticker list gets a page. The static GitHub Pages copy can't link to /stocks (no server there), so the homepage footer doesn't link it yet; the sitemap and the pages' own header do. Owner later: submit the sitemap in Google Search Console (Admin → SEO).",
-      "next_action": "WEB-03 (product tour and the features page in every public footer)."
     }
   ]
 }

@@ -9,7 +9,7 @@ A native Android app (Kotlin, Jetpack Compose, Material 3), built and published 
 | Tab / screen | What it does | File |
 | --- | --- | --- |
 | Welcome | A 4-page swipeable tour on first launch | `App.kt` |
-| Sign in | Email and password in the app; Google / GitHub / phone code in the browser, which hands the app a one-time code (`/api/auth/app-handoff` → `brightfolio://signin`); two-factor code with its own number pad | `App.kt` |
+| Sign in | Email and password in the app; Google / GitHub / phone code in the browser, which hands the app a one-time code (`/api/auth/app-handoff` → `brightolio://signin`); two-factor code with its own number pad | `App.kt` |
 | Home | Portfolio value (rolls to new values), today and all-time change, a touch chart of the value (1W … All), quick actions, portfolio mix ring, positions, watchlist with live prices and today's line, market news. Pull to refresh; refreshes itself every 30 s | `HomeScreen.kt` |
 | Markets | Search, index cards (S&P 500, Nasdaq 100, Dow, Russell, Bitcoin, Ether), today's gainers / losers / most active, Explore (website tools), news | `MarketsScreen.kt` |
 | Asset (tap any symbol) | Live price, a touch chart (1D … 5Y), your position, today's open / high / low / volume / bid-ask, the company or fund profile (ASSET-01), news, star to watch, bell to set a price alert, sticky Buy / Sell | `AssetScreen.kt` |
@@ -40,7 +40,7 @@ Everything else opens the website in a browser tab inside the app.
   `ANDROID_KEY_PASSWORD` repository secret. Keep that secret: without it, new versions cannot be
   signed with the same key and phones would have to uninstall the old app first.
 - `cert-sha256.txt` is the signing certificate's fingerprint (served at `/.well-known/assetlinks.json`).
-- Google Play: every build also makes `brightfolio.aab` (signed with the same key, used as the Play
+- Google Play: every build also makes `brightolio.aab` (signed with the same key, used as the Play
   upload key). With the `PLAY_SERVICE_ACCOUNT_JSON` secret it is uploaded to Play when the workflow is run
   by hand with "Upload to Google Play" ticked; the one-time owner steps are in `play/README.md`. With Play
   App Signing, add Google's app-signing certificate SHA-256 (Play Console → App integrity) to

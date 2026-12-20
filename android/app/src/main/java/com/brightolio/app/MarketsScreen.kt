@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,15 +27,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.PersonSearch
+import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -52,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 
@@ -73,6 +79,11 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.AccountBalance, "S&P 500 plan", "/app#/sp500"),
     Tool(Icons.Outlined.Savings, "Retirement", "/app#/retirement"),
     Tool(Icons.AutoMirrored.Outlined.ShowChart, "Pro charts", "/app#/chart"),
+    Tool(Icons.Outlined.RocketLaunch, "Leveraged ETF trio", "/app#/levtrio"),
+    Tool(Icons.Outlined.NorthEast, "Leveraged breakout", "/app#/levorb"),
+    Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "/app#/margin"),
+    Tool(Icons.Outlined.Speed, "Active desk", "/app#/active"),
+    Tool(Icons.Outlined.Timer, "Day trading hub", "/app#/daytrader"),
 )
 
 @Composable
@@ -196,7 +207,7 @@ private fun ToolTile(t: Tool, modifier: Modifier, onClick: () -> Unit) {
             Icon(t.icon, null, tint = MaterialTheme.colorScheme.primary)
         }
         Spacer(Modifier.height(6.dp))
-        Text(t.title, style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(t.title, style = MaterialTheme.typography.labelMedium, maxLines = 2, minLines = 2, textAlign = TextAlign.Center, overflow = TextOverflow.Ellipsis)
     }
 }
 

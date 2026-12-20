@@ -4,7 +4,7 @@ Once the app is on Google Play, people install it like any other app (no "unknow
 updates itself: the app also shows "A new version is ready · Restart" when Play has downloaded an update.
 
 The "Android app" workflow (`.github/workflows/android.yml`) already builds the Play file
-(`brightfolio.aab`, an Android App Bundle) on every push to `android/**`. Everything below is the one-time
+(`brightolio.aab`, an Android App Bundle) on every push to `android/**`. Everything below is the one-time
 work only the owner can do. Allow about an hour, plus Google's review (usually 1 to 7 days).
 
 ## What is ready in this folder
@@ -50,8 +50,9 @@ changes): "Brightolio: Invest & Trade" (chosen), "Brightolio – Stocks & Crypto
 ### 3. Create the app in Play Console
 1. **Create app** → App name "Brightolio: Invest & Trade" → Default language English (US) → **App** →
    **Free** → tick the declarations → Create.
-2. The package name comes from the first upload: `com.brightfolio.app` (it can never change, so it stays
-   as it is, even though the brand is spelled Brightolio).
+2. The package name comes from the first upload: `com.brightolio.app` (it can never change after the
+   first upload). Builds before version 3.1 used `com.brightfolio.app`; anyone who installed one of those
+   downloads installs this as a new app and can remove the old one.
 
 ### 4. Fill in "Set up your app" (Dashboard)
 Work down the list on the Dashboard:
@@ -85,7 +86,7 @@ table above). Category: **Finance**. Tags: Investing, Stocks, Finance. Contact e
 on the website.
 
 ### 6. First upload by hand (Google requires it)
-1. Download `brightfolio.aab` from the GitHub release **android-latest**
+1. Download `brightolio.aab` from the GitHub release **android-latest**
    (`https://github.com/aryebleich/Tradingapp/releases/tag/android-latest`).
 2. Play Console → Test and release → Testing → **Internal testing** → Create new release → upload the
    `.aab` → paste `whatsnew/whatsnew-en-US` as the release notes → Save → Review → **Start rollout**.

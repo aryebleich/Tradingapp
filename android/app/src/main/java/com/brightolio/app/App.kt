@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalFoundationApi::class)
 
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -73,7 +73,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
 private enum class Phase { Loading, Welcome, SignedOut, Mfa, SignedIn }
@@ -90,7 +92,8 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
 
     suspend fun refreshMe() {
         try {
-            val me = Api.obj("/auth/me")
+            // Never a loading screen that lasts forever: after 20 seconds, carry on as if offline.
+            val me = withTimeout(20_000) { Api.obj("/auth/me") }
             val u = me.optJSONObject("user")
             user = u
             phase = when {
@@ -98,6 +101,9 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
                 me.optBoolean("mfaPending") -> Phase.Mfa
                 else -> Phase.SignedOut
             }
+        } catch (e: TimeoutCancellationException) {
+            error = "Brightolio is taking too long to answer. Check your connection and try again."
+            phase = if (Api.token != null) Phase.SignedIn.also { user = user ?: JSONObject() } else Phase.SignedOut
         } catch (e: ApiException) {
             error = e.message
             // Offline with a saved session: open the app; the screens show what could not load.
@@ -111,18 +117,26 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
         handoff.value = null
         phase = Phase.Loading
         try {
-            val r = Api.post("/auth/app-exchange", JSONObject().put("code", code))
+            val r = withTimeout(30_000) { Api.post("/auth/app-exchange", JSONObject().put("code", code)) }
             r.optString("token").takeIf { it.isNotBlank() }?.let { Api.remember(it) }
             refreshMe()
         } catch (e: ApiException) {
             error = e.message; phase = Phase.SignedOut
+        } catch (e: TimeoutCancellationException) {
+            error = "Brightolio is taking too long to answer. Please sign in again."; phase = Phase.SignedOut
         }
     }
     val signOut: () -> Unit = { Api.forget(); user = null; phase = Phase.SignedOut }
 
     AnimatedContent(phase, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) }, label = "phase") { ph ->
         when (ph) {
-            Phase.Loading -> Backdrop { Brand(Modifier.align(Alignment.Center)) }
+            Phase.Loading -> Backdrop {
+                Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Brand()
+                    Spacer(Modifier.height(28.dp))
+                    MiniSpinner()
+                }
+            }
             Phase.Welcome -> Welcome { prefs.welcomed = true; phase = Phase.SignedOut }
             Phase.SignedOut -> SignIn(error) { scope.launch { error = null; refreshMe() } }
             Phase.Mfa -> MfaScreen(onDone = { scope.launch { refreshMe() } }, onCancel = { Api.forget(); phase = Phase.SignedOut })
@@ -240,9 +254,11 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
         busy = true; err = null
         scope.launch {
             try {
-                Api.post("/auth/login", JSONObject().put("email", email).put("password", password))
+                withTimeout(30_000) { Api.post("/auth/login", JSONObject().put("email", email).put("password", password)) }
                 h.confirm(); onSignedIn()
-            } catch (e: ApiException) { h.reject(); err = e.message } finally { busy = false }
+            } catch (e: ApiException) { h.reject(); err = e.message
+            } catch (e: TimeoutCancellationException) { h.reject(); err = "Brightolio is taking too long to answer. Check your connection and try again."
+            } finally { busy = false }
         }
     }
     Backdrop {

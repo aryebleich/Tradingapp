@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
@@ -123,7 +123,7 @@ object Api {
 /** AES-GCM with a key that never leaves the phone's Keystore. */
 class TokenStore(ctx: Context) {
     private val prefs = ctx.getSharedPreferences("auth", Context.MODE_PRIVATE)
-    private val alias = "brightfolio-session"
+    private val alias = "brightolio-session"
 
     private fun key(): SecretKey {
         val ks = KeyStore.getInstance("AndroidKeyStore")

@@ -20,12 +20,12 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Sign-in from the browser comes back here: brightfolio://signin?code=... -->
+            <!-- Sign-in from the browser comes back here: brightolio://signin?code=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="brightfolio" android:host="signin" />
+                <data android:scheme="brightolio" android:host="signin" />
             </intent-filter>
         </activity>
     </application>

@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape

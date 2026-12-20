@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import android.content.Context
 import android.content.Intent
@@ -34,7 +34,7 @@ import com.google.android.play.core.install.model.UpdateAvailability
  * need an Activity: the splash screen, the app lock (BiometricPrompt) and Google Play's in-app updates.
  */
 class MainActivity : FragmentActivity() {
-    /** A sign-in code handed back by the browser (brightfolio://signin?code=...). */
+    /** A sign-in code handed back by the browser (brightolio://signin?code=...). */
     private val handoff = mutableStateOf<String?>(null)
     private val unlocked = mutableStateOf(false)
     private val updateReady = mutableStateOf(false)
@@ -94,7 +94,7 @@ class MainActivity : FragmentActivity() {
 
     private fun readCode(i: Intent?) {
         val d = i?.data ?: return
-        if (d.scheme == "brightfolio" && d.host == "signin") handoff.value = d.getQueryParameter("code")
+        if (d.scheme == "brightolio" && d.host == "signin") handoff.value = d.getQueryParameter("code")
     }
 
     /** Fingerprint, face or the phone's own screen lock. A phone with no lock at all is let in. */

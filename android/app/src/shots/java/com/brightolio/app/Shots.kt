@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider

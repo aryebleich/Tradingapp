@@ -134,8 +134,12 @@ test('android app: a browser sign-in hands the app a one-time code for its own s
   r = await fetch(base + '/api/auth/app-handoff', { redirect: 'manual' });
   assert.equal(r.headers.get('location'), '/app?next=handoff#/login');
   r = await fetch(base + '/api/auth/app-handoff', { redirect: 'manual', headers: { cookie } });
-  const loc = r.headers.get('location'); assert.match(loc, /^brightfolio:\/\/signin\?code=/);
-  const code = decodeURIComponent(loc.split('code=')[1]);
+  // A page with a button (Chrome needs a tap to open an app) and a one-time try by itself.
+  assert.equal(r.status, 200); assert.match(r.headers.get('cache-control'), /no-store/);
+  const page = await r.text();
+  assert.match(page, /href="intent:\/\/signin\?code=[^"#]+#Intent;scheme=brightolio;package=com\.brightolio\.app;/);
+  assert.match(page, /http-equiv="refresh" content="0;url=brightolio:\/\/signin\?code=/);
+  const code = decodeURIComponent(page.match(/brightolio:\/\/signin\?code=([^"]+)"/)[1]);
   const x = await (await fetch(base + '/api/auth/app-exchange', { method: 'POST', headers: H, body: JSON.stringify({ code }) })).json();
   assert.ok(x.token && x.user.email === 'droid@example.com');
   const me = await (await fetch(base + '/api/auth/me', { headers: { cookie: 'qp_sid=' + x.token } })).json();

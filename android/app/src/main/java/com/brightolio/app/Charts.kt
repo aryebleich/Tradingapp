@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
