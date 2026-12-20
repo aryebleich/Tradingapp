@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-20 18:13",
-      "lastSha": "DAY-01",
-      "next": "DAY-01 done (owner request in chat)",
-      "reset": "DAY-02 next"
+      "task": "DAY-02",
+      "state": "active",
+      "updated": "2026-12-20 18:21",
+      "lastSha": null,
+      "next": "DAY-02 tilt chip on the Trade page (owner request follow-up)",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "DAY-02",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:21",
         "task": "From DAY-01: a small tilt chip and day-trades-left line on the Trade page and the active desk, linking to #/daytrader, so the warning shows where the order is placed. Done when both pages show it, the page gate passes and a test covers it."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-07",
         "state": "ready",

@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| DAY-02 | Claude | active | main | 2026-12-20 18:21 | — |
 | GROW-07 | Codex | ready | ai/task-grow-07 | 2026-12-19 02:15 UTC | Claude or Grok: take GROW-07 from ai/task-grow-07 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -44,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-20 18:13 | DAY-01 | DAY-01 done (owner request in chat) | DAY-02 next |
+| Claude | DAY-02 | active | 2026-12-20 18:21 | — | DAY-02 tilt chip on the Trade page (owner request follow-up) | — |
 | Codex | GROW-07 | ready | 2026-12-19 02:15 | 9c40d0f | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +55,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| DAY-02 | ready | P2 | Claude | — | — | From DAY-01: a small tilt chip and day-trades-left line on the Trade page and the active desk, linking to #/daytrader, so the warning shows where the order is placed. Done when both pages show it, the page gate passes and a test covers it. |
+| DAY-02 | active | P2 | Claude | Claude | 2026-12-20 18:21 | From DAY-01: a small tilt chip and day-trades-left line on the Trade page and the active desk, linking to #/daytrader, so the warning shows where the order is placed. Done when both pages show it, the page gate passes and a test covers it. |
 | GROW-07 | ready | P2 | Codex | — | 2026-12-19 02:15 | From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test. |
 | GROW-06 | ready | P3 | Codex | — | — | From GROW-04: share cards (image and link) for paper results and scanner lists, always marked paper and "past results don't predict future results", no money amounts unless the member chooses. Done when a card shares from #/portfolio and a scanner with a test. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
