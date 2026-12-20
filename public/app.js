@@ -2035,6 +2035,9 @@ routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view
 { const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (EXTRAS.myday && view.isConnected) (await import('./pages/extras.js')).myDayCard(shared, view).catch(() => {}); }; }
 // Home: the AI's read of why the P/L moved today (on unless the owner switched it off).
 { const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (view.isConnected) (await import('./pages/pnlwhy.js')).pnlWhyCard(shared, view).catch(() => {}); }; }
+// Home on the paper account: "Share my paper results" (GROW-06), a picture and a link marked paper, percentages unless the member chooses dollars.
+{ const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (!view.isConnected || state.account !== 'paper' || view.querySelector('.sharebtn')) return;
+  const h1 = view.querySelector('h1'); if (!h1) return; const m = await import('./sharecard.js'); const row = document.createElement('div'); row.className = 'sharerow'; row.append(m.shareButton(shared, 'Share my paper results', { kind: 'paper' })); h1.after(row); }; }
 // Settings in sections: optional features first, then how it looks, trading and taxes, sign-in
 // and security, connections, your data. Each card keeps its form and its buttons; only its place changes.
 const SET_SECTIONS = [

@@ -54,7 +54,11 @@ async function runPresetScan(view, k) {
     o.innerHTML = head + (d.matches.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="${H.esc(d.name)} matches"><table class="slim"><tr><th>Symbol</th><th class="num">Price</th><th class="num">Today</th><th class="num">${PRESET_COL[k]}</th><th>Why</th></tr>
       ${d.matches.map(r => `<tr><td><a href="#/chart?symbol=${encodeURIComponent(r.symbol)}" data-no-tr><b>${H.esc(r.symbol)}</b></a></td><td class="num">${H.money(r.price)}</td><td class="num ${r.changePct > 0 ? 'pos' : r.changePct < 0 ? 'neg' : ''}">${r.changePct == null ? '-' : (r.changePct > 0 ? '+' : '') + r.changePct + '%'}</td><td class="num">${presetCell(k, r)}</td><td class="mu small-print">${H.esc(r.why || '')} <button type="button" class="small ghost" data-why="${H.esc(r.symbol)}" aria-expanded="false">Why?</button></td></tr>`).join('')}</table></div>`
       : `<div class="empty"><b>No matches right now.</b><span>${d.scanned} stocks checked.</span></div>`)
+      + (d.matches.length ? '<div class="sharerow"></div>' : '')
       + (d.more ? `<p class="small-print">${d.more} more match${d.more === 1 ? '' : 'es'} on the full list. <a href="#/funding">${H.esc(unlockLabel('Full scanner results'))}</a></p>` : '') + (d.matches.length ? `<p class="mu small-print">${d.scanned} stocks checked on daily bars.</p>` : '') + note;
+    // Share this list (GROW-06): the symbols and why each matched, no prices.
+    const sr = H.$('.sharerow', o);
+    if (sr) import('../sharecard.js').then(m => sr.append(m.shareButton(H, 'Share this list', { kind: 'scan', title: d.name, items: d.matches.map(r => ({ symbol: r.symbol, why: r.why || '' })), scanned: d.scanned })));
     // Why it matched (AITOOLS-04): opens a row under the match with the figures and that day's headlines.
     H.$$('[data-why]', o).forEach(b => (b.onclick = async () => {
       const tr = b.closest('tr'), next = tr.nextElementSibling;

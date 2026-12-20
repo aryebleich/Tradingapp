@@ -7,10 +7,10 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-20 20:16",
-      "lastSha": "WEB-04",
-      "next": "WEB-04 done",
-      "reset": "Android Explore tiles for #/levtrio, #/levorb, #/margin, #/active, #/daytrader"
+      "updated": "2026-12-20 20:37",
+      "lastSha": "GROW-06",
+      "next": "GROW-06 done",
+      "reset": "FREEZE-02"
     },
     {
       "name": "Codex",
@@ -43,15 +43,6 @@
         "claimedBy": null,
         "updated": "2026-12-19 02:15",
         "task": "From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test."
-      },
-      {
-        "id": "GROW-06",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "From GROW-04: share cards (image and link) for paper results and scanner lists, always marked paper and \"past results don't predict future results\", no money amounts unless the member chooses. Done when a card shares from #/portfolio and a scanner with a test."
       },
       {
         "id": "GROW-08",
@@ -373,6 +364,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "GROW-06",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 20:37",
+        "task": "Share cards: \"Share my paper results\" on Home and \"Share this list\" on one-tap scans; a picture and a link at /s/<id>, always marked paper or candidates with the past-results line, percentages unless the member chooses dollars, stop sharing any time."
       },
       {
         "id": "WEB-04",
@@ -1702,6 +1702,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 20:37 UTC",
+      "assistant": "Claude",
+      "task": "GROW-06",
+      "state": "done",
+      "last_sha": "see git log (the GROW-06 commit after 8c08a59). Taken over from the Codex suggestion (owner asked Claude).",
+      "changed": "src/billing/sharecards.js, server.js (/api/share, /s/<id>, /s/<id>/card.svg), table share_cards in src/core/db.js, public/sharecard.js, public/app.js (Home button on the paper account), public/pages/build.js (one-tap scans), public/theme.css, test/sharecards.test.js, registry E-25, a security line.",
+      "checks": "npm test, clean check; Home share dialog and the public page at 390 and 1280 px (picture loads, PNG downloads, no sideways scroll, no console errors).",
+      "blockers": "none. Link previews show text only (SVG isn't accepted as og:image); a PNG preview would need an image library.",
+      "next_action": "FREEZE-02."
+    },
+    {
       "at": "2026-12-20 21:00 UTC",
       "assistant": "Claude",
       "task": "MOBILE-04",
@@ -1799,17 +1810,6 @@
       "checks": "npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors; plan, review and badges saved).",
       "blockers": "none. Decisions: achievements reward discipline only (never trade counts or profit); a held plan blocks buys only.",
       "next_action": "DAY-02: show the tilt level and day trades left on the Trade page next to the order ticket."
-    },
-    {
-      "at": "2026-12-19 02:15 UTC",
-      "assistant": "Codex",
-      "task": "GROW-07",
-      "state": "ready",
-      "last_sha": "9c40d0f",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-07 from ai/task-grow-07"
     }
   ]
 }

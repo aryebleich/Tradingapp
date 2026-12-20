@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · GROW-06 share cards
+
+- Home on the paper account has "Share my paper results"; each one-tap scan has "Share this list". The member gets a picture and a link (/s/<id>) to copy, share or download as a PNG, and can stop sharing at any time.
+- Every card is marked paper (practice money) or scanner candidates, says "Past results don't predict future results" and that it is not advice, shows no name or email, and shows percentages unless the member ticks "Show dollar amounts".
 ## 2026-12-20 · Claude · MOBILE-04 app name, Explore tiles and sign-in fix
 
 - The Android app is now com.brightolio.app (was com.brightfolio.app), with the brightolio:// sign-in link and brightolio.apk / brightolio.aab downloads; every download link on the site updated. Server internals (folders, services, image, Stripe keys, backup key) keep the old spelling so nothing live breaks; the signing key keeps its name too.

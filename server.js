@@ -950,6 +950,9 @@ api.use('/levtrio', (req, res, next) => import('./src/trading/levtrio.js').then(
 let dayCoach = null;
 // The day trading hub (DAY-01): tilt meter, day plan, PDT counter, review, achievements.
 api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter({ summarize: accountSummary }))(req, res, next), next));
+// Share cards (GROW-06): paper results and scanner lists as a picture and a link; public at /s/<id>.
+let shareCards = null;
+api.use('/share', (req, res, next) => import('./src/billing/sharecards.js').then(m => (shareCards ||= m.shareRouter({ summarize: accountSummary }))(req, res, next), next));
 // DATA-01: the non-professional attestation and the monthly usage report (src/market/datalicense.js).
 api.use('/datalicense', (req, res, next) => import('./src/market/datalicense.js').then(m => m.dataLicenseRouter(req, res, next), next));
 api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
@@ -1887,6 +1890,9 @@ for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'i
 // Public ticker pages (SEO-02): /stocks and /stock/<TICKER> for a fixed list of tickers, from public filings only.
 { const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {} });
   app.get('/stocks', h.index); app.get('/stock/:sym', (req, res, next) => h.stock(req, res, next).catch(next)); }
+// Shared cards (GROW-06): the public page and its picture.
+{ const SC = await import('./src/billing/sharecards.js'); const h = SC.sharePages({ base: () => PUBLIC_URL });
+  app.get('/s/:id', (req, res, next) => h.page(req, res).catch(next)); app.get('/s/:id/card.svg', (req, res, next) => h.svg(req, res).catch(next)); }
 // Code and pages revalidate on every load (cheap 304s via ETag) so a deploy reaches users at once;
 // images rarely change and are cached for a week.
 app.use(express.static(pub, {
