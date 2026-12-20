@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-20 19:51 | WEB-03 | WEB-03 done | FREEZE-02 |
+| Claude | — | idle | 2026-12-20 20:16 | WEB-04 | WEB-04 done | Android Explore tiles for #/levtrio, #/levorb, #/margin, #/active, #/daytrader |
 | Codex | GROW-07 | ready | 2026-12-19 02:15 | 9c40d0f | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -90,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| WEB-04 | done | P2 | Claude | Claude | 2026-12-20 20:16 | Owner request: Leveraged ETF strategies and Margin trading presented on the website first (homepage platform grid and features.html sections with their risk text); margin center note no longer cites the ended day-trade rule. Android links held until the web is out. |
 | WEB-03 | done | P3 | Claude | Claude | 2026-12-20 19:51 | Homepage product tour (four illustrative scenes on a paper account, pausable, still with reduced motion) and "All features" plus "Company profiles" links in the footer of every public page. |
 | FIX-PDT01 | done | P1 | Claude | Claude | 2026-12-20 18:54 | Owner note: the pattern-day-trader rule ended June 4, 2026 (FINRA 4210 amendment). The intraday, news-picks and pairs engines stop blocking day trades for accounts under $25,000 after that date; the hub, chip, active desk, margin center and growth limits say the rule ended. Old behaviour kept for dates before June 4, 2026. |
 | LEV-09 | done | P2 | Claude | Claude | 2026-12-20 18:48 | #/levtrio: the broker's fills booked (pending buys, unfilled after 5 minutes, sales capped at shares held, fill prices on sells), and the real-account picker with the password after 20 finished paper days, behind liveStrategies. |
@@ -261,6 +262,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-20 20:16 UTC · Claude · WEB-04 · done
+- **Last SHA:** see `git log` (the WEB-04 commit after 2fd70d1).
+- **Changed:** scripts/home.py PLATFORM (two tiles: Leveraged ETF strategies, Margin trading), scripts/pages.py DETAILS (two features.html sections with risk text), regenerated public/*.html; src/wealth/invest.js margin-center note after June 4, 2026.
+- **Checks:** npm test, clean check; homepage and features page at 390 and 1280 px (no sideways scroll, no console errors).
+- **Blockers:** none.
+- **Next action:** Android: add Explore tiles in android/app/src/main/java/com/brightfolio/app/MarketsScreen.kt for #/levtrio, #/levorb, #/margin, #/active and #/daytrader (the owner wants the web first).
 
 ### 2026-12-20 19:51 UTC · Claude · WEB-03 · done
 - **Last SHA:** see `git log` (the WEB-03 commit after e58840a).

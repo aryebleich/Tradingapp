@@ -7,10 +7,10 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-20 19:51",
-      "lastSha": "WEB-03",
-      "next": "WEB-03 done",
-      "reset": "FREEZE-02"
+      "updated": "2026-12-20 20:16",
+      "lastSha": "WEB-04",
+      "next": "WEB-04 done",
+      "reset": "Android Explore tiles for #/levtrio, #/levorb, #/margin, #/active, #/daytrader"
     },
     {
       "name": "Codex",
@@ -364,6 +364,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "WEB-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 20:16",
+        "task": "Owner request: Leveraged ETF strategies and Margin trading presented on the website first (homepage platform grid and features.html sections with their risk text); margin center note no longer cites the ended day-trade rule. Android links held until the web is out."
       },
       {
         "id": "WEB-03",
@@ -1684,6 +1693,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 20:16 UTC",
+      "assistant": "Claude",
+      "task": "WEB-04",
+      "state": "done",
+      "last_sha": "see git log (the WEB-04 commit after 2fd70d1).",
+      "changed": "scripts/home.py PLATFORM (two tiles: Leveraged ETF strategies, Margin trading), scripts/pages.py DETAILS (two features.html sections with risk text), regenerated public/*.html; src/wealth/invest.js margin-center note after June 4, 2026.",
+      "checks": "npm test, clean check; homepage and features page at 390 and 1280 px (no sideways scroll, no console errors).",
+      "blockers": "none.",
+      "next_action": "Android: add Explore tiles in android/app/src/main/java/com/brightfolio/app/MarketsScreen.kt for #/levtrio, #/levorb, #/margin, #/active and #/daytrader (the owner wants the web first)."
+    },
+    {
       "at": "2026-12-20 19:51 UTC",
       "assistant": "Claude",
       "task": "WEB-03",
@@ -1781,17 +1801,6 @@
       "checks": "npm test, clean check; page gate at 390 and 1280 px on /stocks, NVDA, TQQQ, SPY, MOS (no sideways scroll, no console errors).",
       "blockers": "none. Decision: no prices on public pages (licensing, OWN-06); only a fixed ticker list gets a page. The static GitHub Pages copy can't link to /stocks (no server there), so the homepage footer doesn't link it yet; the sitemap and the pages' own header do. Owner later: submit the sitemap in Google Search Console (Admin → SEO).",
       "next_action": "WEB-03 (product tour and the features page in every public footer)."
-    },
-    {
-      "at": "2026-12-18 23:42 UTC",
-      "assistant": "Claude",
-      "task": "GROW-04",
-      "state": "done",
-      "last_sha": "see git log (the GROW-04 commit after 3f53a1e). Taken over from Codex (ai/task-grow-04 held only the brief).",
-      "changed": "docs/research/growth-channels.md (where retail investors learn, channels ranked for a no-spend launch, trial-to-paid and churn benchmarks with dated sources, what step 3 needs in sign-ups); queued SEO-02, GROW-06, GROW-07, GROW-08; ai/tasks/GROW-04.md progress.",
-      "checks": "npm test, clean check. Research only, no code.",
-      "blockers": "none. Owner later: any paid creator deal needs the lawyer first.",
-      "next_action": "SEO-02: public ticker pages /stock/<TICKER> in the sitemap."
     }
   ]
 }

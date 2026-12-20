@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · WEB-04 leveraged ETF strategies and margin trading on the website
+
+- The homepage platform grid and the features page now present Leveraged ETF strategies (the daily trio with trailing stops, the opening breakout) and Margin trading (the margin center, paper margin, the short desk), each with its risk text: leveraged ETFs are never called safe, and margin can lose more than you deposit.
+- The margin center no longer says day trading is limited to 3 day trades under $25,000 after June 4, 2026.
+
+---
+
 ## 2026-12-20 · Claude · WEB-03 homepage product tour
 
 - The homepage has a product tour after "Two ways to grow": practice money, a scanner, the checks on an order and the end-of-day review, as four short animated scenes. Marked as an illustration with example values on a paper account; Pause/Play, arrow keys, and it starts paused for people who turn off motion.

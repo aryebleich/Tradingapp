@@ -275,9 +275,11 @@ PLATFORM = [
  ('globe', 'Fund research', 'See inside every fund', 'What a fund holds, from its filings with the SEC, and how much two funds overlap before you buy both.', '#/lowcost'),
  ('shield', 'Guardrails', 'Risk rules on every order', 'Limits per ticker, a daily loss stop, a kill switch and a one-tap account lock, checked before anything goes out.', '#/risk'),
  ('plug', 'Your broker', 'Your money stays at your broker', 'Alpaca, Schwab, tastytrade, Tradier and TradeStation. Brightolio sends the orders; it never holds your cash.', '#/brokers'),
+ ('up', 'Leveraged ETF strategies', 'Leveraged ETF strategies with hard stops', 'Three leveraged ETFs a day picked by volume, move and trend, a 7% trailing stop and everything closed by 3:30 PM. Or the opening breakout. Paper first; high risk, never safe.', '#/levtrio'),
+ ('bank', 'Margin trading', 'Margin and short selling, explained', 'Borrow up to 2x with Reg T buying power, sell short, and see your margin-call price before it happens. Practise margin on paper first.', '#/margin'),
 ]
 # WEB-02: each platform tile opens its section on features.html (scripts/pages.py FEATURES, same order).
-PLATFORM_IDS = ['scanners', 'order-desk', 'options', 'ai', 'reality-check', 'funds', 'guardrails', 'brokers']
+PLATFORM_IDS = ['scanners', 'order-desk', 'options', 'ai', 'reality-check', 'funds', 'guardrails', 'brokers', 'leveraged-etfs', 'margin']
 PROOF = [('5', 'brokers to connect'), ('7', 'ready-made strategies'), ('$100,000', 'paper account to practise'), ('2', 'languages: English and Yiddish'), ('$0', 'to start, no card')]
 PLEDGE = [
  ('eye', 'No promised returns', 'Every backtest and projection is marked as hypothetical, with its limits next to it.'),
