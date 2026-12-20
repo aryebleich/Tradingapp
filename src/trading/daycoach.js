@@ -13,7 +13,7 @@ import { one, all, run, now } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { nyTime, isCryptoSymbol } from '../core/time.js';
 import { roundTrips } from '../wealth/insights.js';
-import { PDT_EQUITY, PDT_MAX } from './pdt.js';
+import { PDT_EQUITY, PDT_MAX, pdtInForce, PDT_ENDED_TEXT } from './pdt.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -150,9 +150,9 @@ export function dayCoachRouter({ summarize } = {}) {
     // The small chip on the Trade page and the active desk (DAY-02): the tilt level, day trades left and a held plan's
     // refusal, with no broker calls.
     if ('lite' in req.query) {
-      const pdtLite = [...new Set(fills.map(f => f.account))].filter(a => a !== 'paper').slice(0, 6).map(a => { const used = dayTrades(fills, a, t); return { account: a, used, left: Math.max(0, PDT_MAX - used) }; });
+      const pdtLite = [...new Set(fills.map(f => f.account))].filter(a => a !== 'paper').slice(0, 6).map(a => { const used = dayTrades(fills, a, t); return { account: a, used, left: pdtInForce(t) ? Math.max(0, PDT_MAX - used) : null }; });
       const tl = tilt(fills, { t, lossLimit: risk.maxDailyLossUsd || 0 });
-      return res.json({ level: tl.level, score: tl.score, signs: tl.signs.length, pdt: pdtLite, block: cur.plan?.hold ? await checkPlan(uid, t) : null, planSaved: !!cur.plan });
+      return res.json({ level: tl.level, score: tl.score, signs: tl.signs.length, pdt: pdtLite, pdtEnded: !pdtInForce(t), block: cur.plan?.hold ? await checkPlan(uid, t) : null, planSaved: !!cur.plan });
     }
     const days = (await all('SELECT day, plan, review FROM day_plans WHERE user_id = ? ORDER BY day DESC LIMIT 120', uid)).map(d => ({ day: d.day, plan: d.plan ? JSON.parse(d.plan) : null, review: d.review ? JSON.parse(d.review) : null }));
     const notes = (await one("SELECT COUNT(*) n FROM journal_notes WHERE user_id = ? AND (COALESCE(note, '') <> '' OR COALESCE(tags, '') <> '')", uid).catch(() => ({ n: 0 })))?.n || 0;
@@ -162,11 +162,11 @@ export function dayCoachRouter({ summarize } = {}) {
     for (const a of accts.slice(0, 6)) {
       const used = dayTrades(fills, a, t);
       let equity = null; if (summarize) try { equity = (await summarize(uid, a)).equity; } catch { /* a broker that doesn't answer */ }
-      pdt.push({ account: a, used, max: PDT_MAX, left: Math.max(0, PDT_MAX - used), equity, exempt: equity != null && equity >= PDT_EQUITY });
+      pdt.push({ account: a, used, max: PDT_MAX, left: pdtInForce(t) ? Math.max(0, PDT_MAX - used) : null, equity, exempt: !pdtInForce(t) || (equity != null && equity >= PDT_EQUITY) });
     }
     res.json({ day, tilt: tilt(fills, { t, lossLimit: risk.maxDailyLossUsd || 0 }), plan: cur.plan || { ...PLAN_DEFAULT }, planSaved: !!cur.plan, review: cur.review,
       block: cur.plan?.hold ? await checkPlan(uid, t) : null, limits: { maxDailyLossUsd: risk.maxDailyLossUsd, maxOrdersPerDay: risk.maxOrdersPerDay, cooldownMin: risk.cooldownMin, kill: !!risk.kill },
-      pdt, pdtEquity: PDT_EQUITY, badges: badges({ fills, days, notes }) });
+      pdt, pdtEquity: PDT_EQUITY, pdtEnded: !pdtInForce(t), pdtText: pdtInForce(t) ? null : PDT_ENDED_TEXT, badges: badges({ fills, days, notes }) });
   });
   r.put('/plan', limit, async (req, res) => {
     const plan = cleanPlan(req.body), day = dayOf(Date.now());

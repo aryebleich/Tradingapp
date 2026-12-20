@@ -641,7 +641,7 @@ async function addDayChip(view, page) {
   if (!view.isConnected) return;
   $$('.dtchip', view).forEach(x => x.remove());
   const word = { calm: 'Calm', warm: 'Warming up', hot: 'Tilt risk high' }[d.level] || 'Calm';
-  const pdt = d.pdt?.length ? d.pdt.map(a => `${a.left} day trade${a.left === 1 ? '' : 's'} left (${esc(a.account)})`).join(' · ') : '';
+  const pdt = d.pdt?.length ? d.pdt.map(a => (a.left == null ? `${a.used} day trade${a.used === 1 ? '' : 's'} in 5 days (${esc(a.account)})` : `${a.left} day trade${a.left === 1 ? '' : 's'} left (${esc(a.account)})`)).join(' · ') : '';
   const html = `<a class="dtchip dt-${esc(d.level)}" href="#/daytrader" title="Open the Day trading hub"><span class="dtdot" aria-hidden="true"></span><b>${word}</b>${pdt ? ` <span class="mu">· ${pdt}</span>` : ''}${d.block ? ' <span class="mu">· day plan limit reached</span>' : !d.planSaved ? ' <span class="mu">· no plan for today yet</span>' : ''}</a>`;
   const h1 = $('h1', view), top = h1 && [...view.children].find(c => c === h1 || c.contains(h1));
   if (top) top.insertAdjacentHTML('afterend', html); else view.insertAdjacentHTML('afterbegin', html);
@@ -1674,7 +1674,7 @@ async function homeAlpaca(view) {
       <span>Reg T buying power</span><span>${usd(a.regtBuyingPower)}</span><span>Day-trading buying power</span><span>${usd(a.daytradingBuyingPower)}</span>
       <span>Non-marginable buying power</span><span>${usd(a.nonMarginableBuyingPower)}</span><span>Options buying power</span><span>${usd(a.optionsBuyingPower)}</span>
       <span>Initial margin</span><span>${usd(a.initialMargin)}</span><span>Maintenance margin</span><span>${usd(a.maintenanceMargin)}</span>
-      <span>Margin multiplier</span><span>${a.multiplier ?? '-'}x</span><span>Day trades (5 days)</span><span>${a.daytradeCount ?? 0}${a.patternDayTrader ? ' · PDT' : ''}</span>
+      <span>Margin multiplier</span><span>${a.multiplier ?? '-'}x</span><span>Day trades (5 days)</span><span>${a.daytradeCount ?? 0}</span>
       <span>Options level</span><span>${a.optionsLevel ?? '-'}</span><span>Crypto</span><span>${esc(a.cryptoStatus || '-')}</span></div></div>`,
   };
 }

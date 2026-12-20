@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · FIX-PDT01 pattern-day-trader rule ended (owner note)
+
+- The SEC approved FINRA's Rule 4210 amendment; the $25,000 / 3-day-trades-in-5-days pattern-day-trader rule ended June 4, 2026, replaced by intraday margin standards.
+- The automatic engines (intraday, news picks, pairs) no longer block day trades for real accounts under $25,000 after that date. The day trading hub, the day chip, the active desk, the margin center and the growth limits now say the rule ended and that brokers apply intraday margin instead.
+- The old rule still applies to dates before June 4, 2026 (backtests and history). Tests cover both sides of the date.
+
+---
+
 ## 2026-12-20 · Claude · LEV-09 leveraged ETF trio: real fills and the real-account picker
 
 - The broker's fills are booked: a buy the broker fills at once keeps its fill price; otherwise the next minute reads the shares held and their average price, and a buy with nothing held after 5 minutes is marked "Did not fill". Stops wait for the fill. Sales use the broker's fill price (else the last price, marked as an estimate) and never sell more than the account holds.

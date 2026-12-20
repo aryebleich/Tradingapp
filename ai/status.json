@@ -7,10 +7,10 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-20 18:48",
-      "lastSha": "LEV-09",
-      "next": "LEV-08 and LEV-09 done (owner request)",
-      "reset": "WEB-03 next"
+      "updated": "2026-12-20 18:54",
+      "lastSha": "FIX-PDT01",
+      "next": "FIX-PDT01 done (owner note)",
+      "reset": "WEB-03"
     },
     {
       "name": "Codex",
@@ -364,6 +364,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "FIX-PDT01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:54",
+        "task": "Owner note: the pattern-day-trader rule ended June 4, 2026 (FINRA 4210 amendment). The intraday, news-picks and pairs engines stop blocking day trades for accounts under $25,000 after that date; the hub, chip, active desk, margin center and growth limits say the rule ended. Old behaviour kept for dates before June 4, 2026."
       },
       {
         "id": "LEV-09",
@@ -1666,6 +1675,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 18:54 UTC",
+      "assistant": "Claude",
+      "task": "FIX-PDT01",
+      "state": "done",
+      "last_sha": "see git log (the FIX-PDT01 commit after 0b70f1d).",
+      "changed": "src/trading/pdt.js (PDT_ENDED 2026-06-04, pdtInForce, PDT_ENDED_TEXT; pdtAllowed takes t), callers in src/market/intraday.js, src/market/newspicks.js, src/trading/pairslive.js, src/trading/active.js, src/wealth/invest.js, src/trading/daycoach.js; pages daytrader.js, invest.js, growth.js, app.js (day chip); tests for before and after the end date.",
+      "checks": "npm test, clean check.",
+      "blockers": "none. Sources are secondary (news and broker explainers); the FINRA notice text should be read when reachable.",
+      "next_action": "WEB-03."
+    },
+    {
       "at": "2026-12-20 18:48 UTC",
       "assistant": "Claude",
       "task": "LEV-09",
@@ -1764,18 +1784,6 @@
       "security_review": "admin only (the /api/admin mount), rate-limited, sends only to the admin's own verified phone (no number from the request), no phone number or text logged (the audit keeps the status and code only).",
       "blockers": "owner: turn the line on (Admin → Calls, texts & email), verify the phone in Settings → Phone, then press the test button; a 40010 result means the 10DLC campaign isn't approved yet.",
       "next_action": "GROW-05: a lawyer review packet in Admin."
-    },
-    {
-      "at": "2026-12-18 15:05 UTC",
-      "assistant": "Claude",
-      "task": "DATA-01",
-      "state": "done",
-      "last_sha": "see git log (after 416aafd).",
-      "changed": "src/market/datalicense.js (questions, classify, attestation cache, usage count flushed each minute, report and CSV, /api/datalicense routes); src/routes/alpaca.js (every member data route awaits the check); src/core/db.js (data_attestations, data_usage); src/core/legal-gates.js and LEGAL_REVIEW.md (gate dataLicensing, L-DATA1, off); server.js (mount, the attest flag in errors, a flush on shutdown); public/app.js (the dialog after a 428, then the request once more); public/data-attest.js (dialog, admin card); public/pages/admin-ops.js (card on #/admin-data); theme.css. Registry DATA-01 (legal).",
-      "checks": "npm test (0 fail), clean check, npm audit 0; test/datalicense.test.js (4); browser at 390 and 1280 with the gate on and SIP: the dialog, \"Not now\", signing, the admin card; no sideways scroll. Found and fixed in the check: \"Not now\" matched the first \"No\" answer.",
-      "security_review": "routes need a session, the report is admin only and lists account numbers only, the attestation is rate-limited and validated, no keys involved. docs/SECURITY_REQUIREMENTS.md updated (also ACH-02).",
-      "blockers": "none. The gate stays off until the owner signs a data agreement (OWN-06). The live stream (SSE) is not counted yet; it uses the same feed setting.",
-      "next_action": "GROW-05: a lawyer review packet in Admin (balances, deposits, live trading, texting, the switches, disclosures, the LEGAL_REVIEW.md items) to print or share."
     }
   ]
 }

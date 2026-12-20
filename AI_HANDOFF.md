@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-20 18:48 | LEV-09 | LEV-08 and LEV-09 done (owner request) | WEB-03 next |
+| Claude | — | idle | 2026-12-20 18:54 | FIX-PDT01 | FIX-PDT01 done (owner note) | WEB-03 |
 | Codex | GROW-07 | ready | 2026-12-19 02:15 | 9c40d0f | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -90,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| FIX-PDT01 | done | P1 | Claude | Claude | 2026-12-20 18:54 | Owner note: the pattern-day-trader rule ended June 4, 2026 (FINRA 4210 amendment). The intraday, news-picks and pairs engines stop blocking day trades for accounts under $25,000 after that date; the hub, chip, active desk, margin center and growth limits say the rule ended. Old behaviour kept for dates before June 4, 2026. |
 | LEV-09 | done | P2 | Claude | Claude | 2026-12-20 18:48 | #/levtrio: the broker's fills booked (pending buys, unfilled after 5 minutes, sales capped at shares held, fill prices on sells), and the real-account picker with the password after 20 finished paper days, behind liveStrategies. |
 | LEV-08 | done | P1 | Claude | Claude | 2026-12-20 18:34 | Owner request (Claude Duet): #/levtrio, three leveraged ETFs a day (indicators, volume, move), buy 9:35, sell 15:30, 7% trailing stop run by Brightolio, a stop cancels the scheduled close and buys a different fund with all the cash (stopped fund out for the day), at 15:30 stops cancelled first then closed, run and close by hand. Paper by default. |
 | DAY-02 | done | P2 | Claude | Claude | 2026-12-20 18:24 | The day trading chip on #/trade and #/active: tilt level, day trades left per real account, the held plan's limit or "no plan for today yet", linking to #/daytrader. |
@@ -259,6 +260,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-20 18:54 UTC · Claude · FIX-PDT01 · done
+- **Last SHA:** see `git log` (the FIX-PDT01 commit after 0b70f1d).
+- **Changed:** src/trading/pdt.js (PDT_ENDED 2026-06-04, pdtInForce, PDT_ENDED_TEXT; pdtAllowed takes t), callers in src/market/intraday.js, src/market/newspicks.js, src/trading/pairslive.js, src/trading/active.js, src/wealth/invest.js, src/trading/daycoach.js; pages daytrader.js, invest.js, growth.js, app.js (day chip); tests for before and after the end date.
+- **Checks:** npm test, clean check.
+- **Blockers:** none. Sources are secondary (news and broker explainers); the FINRA notice text should be read when reachable.
+- **Next action:** WEB-03.
 
 ### 2026-12-20 18:48 UTC · Claude · LEV-09 · done
 - **Last SHA:** see `git log` (the LEV-09 commit after 501909a).
