@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-20 18:34",
-      "lastSha": "LEV-08",
-      "next": "LEV-08 done (owner request via Claude Duet)",
-      "reset": "LEV-09 or WEB-03"
+      "task": "LEV-09",
+      "state": "active",
+      "updated": "2026-12-20 18:43",
+      "lastSha": null,
+      "next": "LEV-09 real-account picker and fill read-back (owner request)",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "LEV-09",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:43",
         "task": "From LEV-08: on #/levtrio, a real-account picker with the password (POST /api/levtrio/live exists), fills read back from the broker for exact quantities and prices, and a paper record of 20+ days shown before real money is offered. Done when the page offers it behind the liveStrategies gate with a test."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "GROW-07",
         "state": "ready",
