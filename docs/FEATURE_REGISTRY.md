@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 323 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 324 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 323 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 8 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
-| 16. Brightolio Enterprise | 6 | 13 | 5 |
+| 16. Brightolio Enterprise | 7 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **177** | **104** | **42** |
+| **All** | **178** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -418,6 +418,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-21 | Referrals: Invite & earn (GROW-03) | done | #/referrals (public/pages/schedule.js: the member's invite link, friends who joined and subscribed, credit earned, bonus milestones; the offer names only what Admin → Money settings give, no reward line when the credit is $0), GET /api/referrals (server.js), the referral credit on a friend's first paid plan (Stripe credit when Stripe is on), the referred share in Admin → Analytics → Funnel (src/admin/funnel.js) and on the growth-plan card (src/admin/billion-plan.js), test/api.test.js, test/funnel.test.js | — | Social | Free | — | 4/2 |
 | E-22 | Review packet for the owner's lawyer (GROW-05) | done | Admin → Security → Review packet (public/pages/owner.js), GET /api/admin/legal-packet (admin only; JSON, or `?format=html` for a printable page with no script) in src/admin/legal-packet.js: every switch and its state, the legal gates, the open items in LEGAL_REVIEW.md, the disclosures visitors see; read-only, test/legal-packet.test.js | — | Enterprise | Free | — | 4/2 |
 | E-23 | Public company and fund pages for search (SEO-02) | done | /stocks and /stock/<TICKER> (src/market/stockpage.js, server.js): server-rendered, indexable pages for a fixed list of tickers (the editorial profiles, the fund table, the leveraged ETFs with their risk note, the screen's universe) from public SEC filings and the dividend history; no prices or licensed data; in sitemap.xml (src/admin/seo.js); Admin → SEO "Company profiles" retitles the index or hides all of them (noindex); test/stockpage.test.js | — | Intelligence | Free | — | 4/2 |
+| E-24 | Homepage product tour and features link in every footer (WEB-03) | done | scripts/home.py (the #tour section after "Two ways": four steps, practice money, scanner, order checks, end-of-day review, each a CSS scene marked illustrative with example values on a paper account; the footer's Product column links features.html and /stocks on every generated page), public/site.js (steps every 5 s while on screen, Pause/Play, arrow keys, starts paused with reduced motion), public/site.css (.tour-*); python3 scripts/pages.py | A recorded video version | Apps | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud

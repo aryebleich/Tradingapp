@@ -11,6 +11,8 @@ const $ = s => document.querySelector(s);
 let ref = new URLSearchParams(location.search).get('ref');
 if (ref && /^[a-z0-9]{6,12}$/.test(ref)) { try { localStorage.setItem('qp_ref', ref); } catch {} }
 else { try { ref = localStorage.getItem('qp_ref'); } catch { ref = null; } }
+// Server-only pages (/stocks): on the static Pages copy they fall back to the features page.
+for (const a of document.querySelectorAll('a[data-srv]')) if (!standalone) a.href = `${API}${a.dataset.srv}`;
 for (const a of document.querySelectorAll('a[data-app]')) a.href = standalone ? 'contact.html' : `${API || '.'}/app${ref ? '?ref=' + ref : ''}${a.dataset.app}`;
 
 async function post(path, body) {
@@ -291,3 +293,30 @@ if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: re
 
 // Homepage v2: count clicks on its buttons (the button name only).
 document.addEventListener("click", e => { const a = e.target.closest?.("[data-cta]"); if (a) fetch(API + "/api/a/cta", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json", "X-Requested-With": "qp" }, body: JSON.stringify({ cta: a.dataset.cta }) }).catch(() => {}); });
+
+// Product tour (WEB-03): steps on its own every 5 s, pausable; with reduced motion it starts paused.
+const tour = document.querySelector('[data-tour]');
+if (tour) {
+  const tabs = [...tour.querySelectorAll('[data-step]')], scenes = [...tour.querySelectorAll('[data-scene]')];
+  const play = tour.querySelector('[data-tour-play]');
+  const lang = document.documentElement.lang === 'yi';
+  const words = lang ? ['פויזע', 'שפיל'] : ['Pause', 'Play'];
+  let at = 0, timer = null;
+  let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const show = i => {
+    at = (i + tabs.length) % tabs.length;
+    tabs.forEach((t, n) => t.setAttribute('aria-selected', String(n === at)));
+    scenes.forEach((s, n) => s.classList.toggle('on', n === at));
+  };
+  const arm = () => { clearTimeout(timer); if (!paused) timer = setTimeout(() => { show(at + 1); arm(); }, 5000); };
+  const sync = () => { tour.classList.toggle('paused', paused); play.textContent = paused ? words[1] : words[0]; play.setAttribute('aria-pressed', String(paused)); };
+  tabs.forEach((t, n) => t.addEventListener('click', () => { show(n); arm(); }));
+  tour.querySelector('[role=tablist]').addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); show(at + d); tabs[at].focus(); arm(); }
+  });
+  play.addEventListener('click', () => { paused = !paused; sync(); arm(); });
+  // Only run while the tour is on screen, so it doesn't change behind the reader's back.
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) arm(); else clearTimeout(timer); }).observe(tour);
+  sync();
+}

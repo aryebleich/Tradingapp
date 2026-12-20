@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · WEB-03 homepage product tour
+
+- The homepage has a product tour after "Two ways to grow": practice money, a scanner, the checks on an order and the end-of-day review, as four short animated scenes. Marked as an illustration with example values on a paper account; Pause/Play, arrow keys, and it starts paused for people who turn off motion.
+- Every public page's footer links "All features" and "Company profiles".
+- The Android app session was told about the new web routes, so the app can link them.
 ## 2026-12-20 · Claude · MOBILE-03 Android app v3 for Google Play
 
 - Native Compose app rebuilt with a new design system (Inter, midnight dark and light themes, brand gradient), smooth touch (spring presses, haptics, scrubbable charts, swipe to confirm) and a tablet side rail.
