@@ -147,6 +147,13 @@ export function dayCoachRouter({ summarize } = {}) {
     const fills = await all('SELECT * FROM fills WHERE user_id = ? AND at > ? ORDER BY at, id', uid, t - 120 * 864e5);
     const { getRisk } = await import('./risk.js'), risk = await getRisk(uid);
     const cur = await dayRow(uid, day);
+    // The small chip on the Trade page and the active desk (DAY-02): the tilt level, day trades left and a held plan's
+    // refusal, with no broker calls.
+    if ('lite' in req.query) {
+      const pdtLite = [...new Set(fills.map(f => f.account))].filter(a => a !== 'paper').slice(0, 6).map(a => { const used = dayTrades(fills, a, t); return { account: a, used, left: Math.max(0, PDT_MAX - used) }; });
+      const tl = tilt(fills, { t, lossLimit: risk.maxDailyLossUsd || 0 });
+      return res.json({ level: tl.level, score: tl.score, signs: tl.signs.length, pdt: pdtLite, block: cur.plan?.hold ? await checkPlan(uid, t) : null, planSaved: !!cur.plan });
+    }
     const days = (await all('SELECT day, plan, review FROM day_plans WHERE user_id = ? ORDER BY day DESC LIMIT 120', uid)).map(d => ({ day: d.day, plan: d.plan ? JSON.parse(d.plan) : null, review: d.review ? JSON.parse(d.review) : null }));
     const notes = (await one("SELECT COUNT(*) n FROM journal_notes WHERE user_id = ? AND (COALESCE(note, '') <> '' OR COALESCE(tags, '') <> '')", uid).catch(() => ({ n: 0 })))?.n || 0;
     // The pattern-day-trader counter for each real (not practice) account with fills.

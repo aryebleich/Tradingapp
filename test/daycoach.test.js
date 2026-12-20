@@ -103,4 +103,11 @@ test('routes: sign-in needed; plan and review saved; a held plan blocks buys', a
   assert.equal(r.body.review.score, 4);
   assert.equal(r.body.badges.streak, 1);
   assert.equal(nyTime().day, r.body.day);
+  // The chip's light answer (DAY-02): level, day trades left, the held plan's refusal.
+  r = await call('/daycoach?lite=1');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.level, 'calm');
+  assert.ok(Array.isArray(r.body.pdt));
+  assert.match(r.body.block, /day plan/);
+  assert.equal(r.body.badges, undefined);
 });

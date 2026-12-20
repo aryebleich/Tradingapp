@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · DAY-02 day trading chip
+
+- A small chip under the title of the Trade page and the active desk: the tilt level (calm, warming up, high), day trades left on each real account, and the day plan's limit or "no plan for today yet", linking to the Day trading hub. It uses GET /api/daycoach?lite=1, which makes no broker calls.
+
+---
+
 ## 2026-12-20 · Claude · DAY-01 day trading hub (owner request)
 
 - #/daytrader: the tilt meter, today's plan (most trades, stop after N losing trades, no new buys after a time, setups, one rule) with "Hold me to this plan" enforced on every buy (sells never blocked), day trades left per real account, the end-of-day review, 10 achievements for discipline and a plan-kept streak, and the ten problems day traders have with what helps.

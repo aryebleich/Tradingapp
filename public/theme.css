@@ -2261,3 +2261,8 @@ dialog.data-attest { max-height: 92vh; overflow: auto; }
 .dt-pains p { margin: 3px 0; }
 .dt-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
 @media (prefers-reduced-motion: reduce) { .dt-meter span { transition: none; } }
+.dtchip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 10px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bd); background: var(--card); color: var(--tx); text-decoration: none; font-size: 13px; max-width: 100%; }
+.dtchip .dtdot { width: 9px; height: 9px; border-radius: 50%; background: var(--gr-fill); flex: none; }
+.dtchip.dt-warm .dtdot { background: var(--warn); }
+.dtchip.dt-hot { border-color: color-mix(in srgb, var(--rd) 50%, transparent); }
+.dtchip.dt-hot .dtdot { background: var(--rd-fill); }

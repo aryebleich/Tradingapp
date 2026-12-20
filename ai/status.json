@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "DAY-02",
-      "state": "active",
-      "updated": "2026-12-20 18:21",
-      "lastSha": null,
-      "next": "DAY-02 tilt chip on the Trade page (owner request follow-up)",
-      "reset": null
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-20 18:24",
+      "lastSha": "DAY-02",
+      "next": "DAY-01 and DAY-02 done (owner request in chat)",
+      "reset": "WEB-03 next"
     },
     {
       "name": "Codex",
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "DAY-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-20 18:21",
-        "task": "From DAY-01: a small tilt chip and day-trades-left line on the Trade page and the active desk, linking to #/daytrader, so the warning shows where the order is placed. Done when both pages show it, the page gate passes and a test covers it."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -374,6 +364,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "DAY-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:24",
+        "task": "The day trading chip on #/trade and #/active: tilt level, day trades left per real account, the held plan's limit or \"no plan for today yet\", linking to #/daytrader."
       },
       {
         "id": "DAY-01",
@@ -1649,6 +1648,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 18:24 UTC",
+      "assistant": "Claude",
+      "task": "DAY-02",
+      "state": "done",
+      "last_sha": "see git log (the DAY-02 commit after 4ad44f2).",
+      "changed": "addDayChip in public/app.js (#/trade and #/active), GET /api/daycoach?lite=1 (no broker calls), .dtchip styles, a test in test/daycoach.test.js, registry J-13.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px on both pages (one chip, no sideways scroll, no console errors).",
+      "blockers": "none.",
+      "next_action": "WEB-03 (product tour; features page in every public footer)."
+    },
+    {
       "at": "2026-12-20 18:13 UTC",
       "assistant": "Claude",
       "task": "DAY-01",
@@ -1749,17 +1759,6 @@
       "security_review": "no new route; the funnel read stays admin only; the page escapes nothing new from members (numbers and settings only).",
       "blockers": "none. Note: this container had Node 22.23.5, below the SEC-NODE floor; the run used Node 22.24.0 from nodejs.org (checksum checked).",
       "next_action": "DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default."
-    },
-    {
-      "at": "2026-12-17 21:16 UTC",
-      "assistant": "Codex",
-      "task": "GROW-03",
-      "state": "ready",
-      "last_sha": "6b05031",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-03 from ai/task-grow-03"
     }
   ]
 }

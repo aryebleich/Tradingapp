@@ -632,6 +632,20 @@ const relatedHtml = (items, here) => {
   const list = items.filter(([href]) => pageOf(href) !== here && href !== here);
   return list.length ? `<nav class="related" aria-label="Related"><span>Related</span>${list.map(([href, t]) => `<a href="#/${href}">${esc(t)}</a>`).join('')}</nav>` : '';
 };
+// The day trading chip (DAY-02) on the pages where orders are placed: the tilt level, day trades left on real
+// accounts and a held day plan's limit, linking to #/daytrader. Quiet when it can't load.
+const DAY_CHIP = new Set(['trade', 'active']);
+async function addDayChip(view, page) {
+  if (!DAY_CHIP.has(page) || !ME) return;
+  let d; try { d = await api('/daycoach?lite=1'); } catch { return; }
+  if (!view.isConnected) return;
+  $$('.dtchip', view).forEach(x => x.remove());
+  const word = { calm: 'Calm', warm: 'Warming up', hot: 'Tilt risk high' }[d.level] || 'Calm';
+  const pdt = d.pdt?.length ? d.pdt.map(a => `${a.left} day trade${a.left === 1 ? '' : 's'} left (${esc(a.account)})`).join(' · ') : '';
+  const html = `<a class="dtchip dt-${esc(d.level)}" href="#/daytrader" title="Open the Day trading hub"><span class="dtdot" aria-hidden="true"></span><b>${word}</b>${pdt ? ` <span class="mu">· ${pdt}</span>` : ''}${d.block ? ' <span class="mu">· day plan limit reached</span>' : !d.planSaved ? ' <span class="mu">· no plan for today yet</span>' : ''}</a>`;
+  const h1 = $('h1', view), top = h1 && [...view.children].find(c => c === h1 || c.contains(h1));
+  if (top) top.insertAdjacentHTML('afterend', html); else view.insertAdjacentHTML('afterbegin', html);
+}
 function addRelated(view, page) {
   if (!RELATED[page] || $(':scope > .related.pagerel', view)) return;
   const html = relatedHtml(RELATED[page].map(k => R[k]).filter(Boolean), page); if (!html) return;
@@ -879,7 +893,7 @@ async function render(opts) {
     // only once the page has loaded all its data: on a slow phone that could take many seconds.
     if (!PREFETCH && ME) INFO_ROUTE = { view, route: ownerOnly(page) || !routes[page] ? 'dashboard' : page };
     // Owner pages open only for admins (the server refuses their data to anyone else too).
-    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
       if (!view.isConnected) return; // the user moved to another page meanwhile
