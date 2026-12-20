@@ -467,7 +467,7 @@ export async function allLeveraged(sort = 'volume', deps = {}, t = now()) {
     const price = +(s.latestTrade?.p ?? s.dailyBar?.c) || null, prev = +s.prevDailyBar?.c || null, vol = +s.dailyBar?.v || 0, pv = +s.prevDailyBar?.v || 0;
     const av = avg?.[sym] || null, share = live ? (frac == null ? null : sessionShare(Math.max(frac, 0.02))) : 1;
     return { price, changePct: price && prev ? +((price / prev - 1) * 100).toFixed(2) : null, vol, prevVol: pv,
-      dollarVol: price ? Math.round(vol * price) : 0, rvol: pv > 0 ? +(vol / pv).toFixed(2) : null,
+      dollarVol: price ? Math.round(vol * price) : 0, vwap: live && +s.dailyBar?.vw > 0 ? +s.dailyBar.vw : null, rvol: pv > 0 ? +(vol / pv).toFixed(2) : null,
       avgVol: av ? Math.round(av) : null, pace: av && share ? +(vol / (av * share)).toFixed(2) : null };
   };
   const under = new Map(L.UNDERLYINGS.map(u => [u, stats(u)]));

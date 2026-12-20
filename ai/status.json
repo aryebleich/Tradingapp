@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-03",
       "state": "done",
-      "updated": "2026-12-20 12:00",
+      "updated": "2026-12-20 19:10",
       "lastSha": "MOBILE-03",
-      "next": "Android app v3 on branch claude/optimistic-dirac-6tvy74",
+      "next": "Android app v3 merged to main",
       "reset": null
     },
     {
@@ -373,6 +373,51 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "FIX-PDT01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:54",
+        "task": "Owner note: the pattern-day-trader rule ended June 4, 2026 (FINRA 4210 amendment). The intraday, news-picks and pairs engines stop blocking day trades for accounts under $25,000 after that date; the hub, chip, active desk, margin center and growth limits say the rule ended. Old behaviour kept for dates before June 4, 2026."
+      },
+      {
+        "id": "LEV-09",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:48",
+        "task": "#/levtrio: the broker's fills booked (pending buys, unfilled after 5 minutes, sales capped at shares held, fill prices on sells), and the real-account picker with the password after 20 finished paper days, behind liveStrategies."
+      },
+      {
+        "id": "LEV-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:34",
+        "task": "Owner request (Claude Duet): #/levtrio, three leveraged ETFs a day (indicators, volume, move), buy 9:35, sell 15:30, 7% trailing stop run by Brightolio, a stop cancels the scheduled close and buys a different fund with all the cash (stopped fund out for the day), at 15:30 stops cancelled first then closed, run and close by hand. Paper by default."
+      },
+      {
+        "id": "DAY-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:24",
+        "task": "The day trading chip on #/trade and #/active: tilt level, day trades left per real account, the held plan's limit or \"no plan for today yet\", linking to #/daytrader."
+      },
+      {
+        "id": "DAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:13",
+        "task": "Owner request (chat 2026-12-20): ten day-trader problems and their solutions in the site, plus enjoyment. #/daytrader: tilt meter, day plan enforced on buys when held, day trades left, end-of-day review, achievements for discipline and a streak, the ten problems with links; docs/research/daytrader-pains.md."
       },
       {
         "id": "SEO-02",
@@ -1643,11 +1688,66 @@
       "assistant": "Claude",
       "task": "MOBILE-03",
       "state": "done",
-      "last_sha": "see git log on claude/optimistic-dirac-6tvy74 (not merged to main yet).",
+      "last_sha": "see git log on claude/optimistic-dirac-6tvy74 (merged to main).",
       "changed": "android/ rebuilt: Theme.kt (Inter, dark and light palettes), Shell.kt (tabs, side rail, transitions), Home, Markets, Asset (touch chart, alerts), Search and Watchlist, Activity (orders, alerts), Account and Settings, TradeSheet (keypad, review, swipe to confirm), Data.kt, Repo.kt, Prefs.kt, Ui.kt, Charts.kt; splash, adaptive icons, biometric app lock, Play in-app updates; AGP 8.10.1, compile and target SDK 36, R8. android/play/ holds the listing text, 11 screenshots, the feature graphic and the step-by-step Play guide. Registry AP-01.",
       "checks": "Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (-Pshots); npm test; clean check. Not run on a device or emulator.",
       "blockers": "none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).",
       "next_action": "Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle."
+    },
+    {
+      "at": "2026-12-20 18:54 UTC",
+      "assistant": "Claude",
+      "task": "FIX-PDT01",
+      "state": "done",
+      "last_sha": "see git log (the FIX-PDT01 commit after 0b70f1d).",
+      "changed": "src/trading/pdt.js (PDT_ENDED 2026-06-04, pdtInForce, PDT_ENDED_TEXT; pdtAllowed takes t), callers in src/market/intraday.js, src/market/newspicks.js, src/trading/pairslive.js, src/trading/active.js, src/wealth/invest.js, src/trading/daycoach.js; pages daytrader.js, invest.js, growth.js, app.js (day chip); tests for before and after the end date.",
+      "checks": "npm test, clean check.",
+      "blockers": "none. Sources are secondary (news and broker explainers); the FINRA notice text should be read when reachable.",
+      "next_action": "WEB-03."
+    },
+    {
+      "at": "2026-12-20 18:48 UTC",
+      "assistant": "Claude",
+      "task": "LEV-09",
+      "state": "done",
+      "last_sha": "see git log (the LEV-09 commit after 501909a).",
+      "changed": "src/trading/levtrio.js (readFills, fill prices from placeOrder, sales capped at shares held, PAPER_DAYS = 20 and paperDays, accounts and paper progress in GET, the paper-days check in POST /live), public/pages/levtrio.js (Real money card with progress, account picker, risk box and password; pending and estimated labels), theme.css, tests in test/levtrio.test.js, registry LEV-08, security line.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px. The Real money card shows only with the liveStrategies gate on (off here), so it was checked by tests, not in the browser.",
+      "blockers": "none. Owner later: liveStrategies stays off until the lawyer review.",
+      "next_action": "WEB-03."
+    },
+    {
+      "at": "2026-12-20 18:34 UTC",
+      "assistant": "Claude",
+      "task": "LEV-08",
+      "state": "done",
+      "last_sha": "see git log (the LEV-08 commit after fd40113).",
+      "changed": "owner request via Claude Duet. src/trading/levtrio.js (picker, trailing stop, the day's steps, routes), #/levtrio (public/pages/levtrio.js, menu Automate → Leveraged ETF trio), scheduler hook 9:35–15:35, table levtrio_days, VWAP in the leveraged scan, guide text, test/levtrio.test.js (a whole day with fake data), registry LEV-08, a security line.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors).",
+      "blockers": "none. Decisions: paper by default, real money only behind liveStrategies and the password; \"full buying power\" = all cash, never margin; no replacement after 15:20; one fund per index; stops checked once a minute by Brightolio (a gap can sell below the stop); the picker is rules-based (volume, move, VWAP, pace), no paid AI call.",
+      "next_action": "LEV-09: real-account picker and broker fill read-back on #/levtrio."
+    },
+    {
+      "at": "2026-12-20 18:24 UTC",
+      "assistant": "Claude",
+      "task": "DAY-02",
+      "state": "done",
+      "last_sha": "see git log (the DAY-02 commit after 4ad44f2).",
+      "changed": "addDayChip in public/app.js (#/trade and #/active), GET /api/daycoach?lite=1 (no broker calls), .dtchip styles, a test in test/daycoach.test.js, registry J-13.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px on both pages (one chip, no sideways scroll, no console errors).",
+      "blockers": "none.",
+      "next_action": "WEB-03 (product tour; features page in every public footer)."
+    },
+    {
+      "at": "2026-12-20 18:13 UTC",
+      "assistant": "Claude",
+      "task": "DAY-01",
+      "state": "done",
+      "last_sha": "see git log (the DAY-01 commit).",
+      "changed": "owner request in chat. src/trading/daycoach.js and /api/daycoach; the plan check in src/trading/risk.js; table day_plans; #/daytrader (public/pages/daytrader.js, menu Trade tools → Day trading hub, styles in theme.css); test/daycoach.test.js; registry J-13; docs/research/daytrader-pains.md; a security line.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors; plan, review and badges saved).",
+      "blockers": "none. Decisions: achievements reward discipline only (never trade counts or profit); a held plan blocks buys only.",
+      "next_action": "DAY-02: show the tilt level and day trades left on the Trade page next to the order ticket."
     },
     {
       "at": "2026-12-19 02:15 UTC",
@@ -1692,64 +1792,6 @@
       "checks": "npm test, clean check; browser at 390 and 1280 px (no sideways scroll, no console errors); the page prints on 6 Letter pages.",
       "blockers": "none. Owner later: share the packet with the lawyer.",
       "next_action": "WEB-03."
-    },
-    {
-      "at": "2026-12-18 16:05 UTC",
-      "assistant": "Claude",
-      "task": "FIX-TEXT02",
-      "state": "done",
-      "last_sha": "see git log (after 99c5154).",
-      "changed": "src/messaging/textline.js testText and DELIVERY_HINTS; src/sms-voice/telnyx.js messageStatus and Telnyx's error detail on refusals (adapter.js ProviderError.detail); POST /api/admin/sms-voice/line/test (admin, 5 an hour, audited); the button and result on the Members' text line card (public/pages/admin-ops.js); test/textline.test.js.",
-      "checks": "npm test (0 fail), clean check; card at 390 and 1280.",
-      "security_review": "admin only (the /api/admin mount), rate-limited, sends only to the admin's own verified phone (no number from the request), no phone number or text logged (the audit keeps the status and code only).",
-      "blockers": "owner: turn the line on (Admin → Calls, texts & email), verify the phone in Settings → Phone, then press the test button; a 40010 result means the 10DLC campaign isn't approved yet.",
-      "next_action": "GROW-05: a lawyer review packet in Admin."
-    },
-    {
-      "at": "2026-12-18 15:05 UTC",
-      "assistant": "Claude",
-      "task": "DATA-01",
-      "state": "done",
-      "last_sha": "see git log (after 416aafd).",
-      "changed": "src/market/datalicense.js (questions, classify, attestation cache, usage count flushed each minute, report and CSV, /api/datalicense routes); src/routes/alpaca.js (every member data route awaits the check); src/core/db.js (data_attestations, data_usage); src/core/legal-gates.js and LEGAL_REVIEW.md (gate dataLicensing, L-DATA1, off); server.js (mount, the attest flag in errors, a flush on shutdown); public/app.js (the dialog after a 428, then the request once more); public/data-attest.js (dialog, admin card); public/pages/admin-ops.js (card on #/admin-data); theme.css. Registry DATA-01 (legal).",
-      "checks": "npm test (0 fail), clean check, npm audit 0; test/datalicense.test.js (4); browser at 390 and 1280 with the gate on and SIP: the dialog, \"Not now\", signing, the admin card; no sideways scroll. Found and fixed in the check: \"Not now\" matched the first \"No\" answer.",
-      "security_review": "routes need a session, the report is admin only and lists account numbers only, the attestation is rate-limited and validated, no keys involved. docs/SECURITY_REQUIREMENTS.md updated (also ACH-02).",
-      "blockers": "none. The gate stays off until the owner signs a data agreement (OWN-06). The live stream (SSE) is not counted yet; it uses the same feed setting.",
-      "next_action": "GROW-05: a lawyer review packet in Admin (balances, deposits, live trading, texting, the switches, disclosures, the LEGAL_REVIEW.md items) to print or share."
-    },
-    {
-      "at": "2026-12-18 13:55 UTC",
-      "assistant": "Codex",
-      "task": "GROW-04",
-      "state": "ready",
-      "last_sha": "e1abfaa",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-04 from ai/task-grow-04"
-    },
-    {
-      "at": "2026-12-18 14:10 UTC",
-      "assistant": "Claude",
-      "task": "GROW-03",
-      "state": "done",
-      "last_sha": "see git log (after f9f48e1, the claim). Taken over from Codex; ai/task-grow-03 held only the brief, so the work is on main.",
-      "changed": "public/pages/schedule.js (the Invite & earn offer drops the reward line when the credit is $0 and the trial line when there is none; amounts through money()); src/admin/funnel.js and the Funnel tab (how many sign-ups came through an invite link); test/funnel.test.js. Registry E-21.",
-      "checks": "npm test (0 fail), clean check; browser at 390 and 1280: #/referrals with the default and a $0 credit, the funnel line; no sideways scroll, no console errors.",
-      "security_review": "no new route; the funnel read stays admin only; the page escapes nothing new from members (numbers and settings only).",
-      "blockers": "none. Note: this container had Node 22.23.5, below the SEC-NODE floor; the run used Node 22.24.0 from nodejs.org (checksum checked).",
-      "next_action": "DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default."
-    },
-    {
-      "at": "2026-12-17 21:16 UTC",
-      "assistant": "Codex",
-      "task": "GROW-03",
-      "state": "ready",
-      "last_sha": "6b05031",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-03 from ai/task-grow-03"
     }
   ]
 }

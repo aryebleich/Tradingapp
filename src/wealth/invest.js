@@ -11,6 +11,7 @@
 //     handle an order
 // Everything here describes; it does not tell anyone what to buy (Brightolio is software, not an
 // investment adviser).
+import { pdtInForce } from '../trading/pdt.js';
 import express from 'express';
 import { getBars, lastPrice, accountSummary } from '../trading/brokers.js';
 import { requireUser } from '../core/auth.js';
@@ -158,7 +159,7 @@ export const MARGIN_RULES = {
   explain: [
     ['Minimum to open margin', '$2,000 (FINRA rule 4210). Below that the account is a cash account: no borrowing and no short selling.'],
     ['Initial margin (Reg T)', 'You can borrow up to 50% of a stock purchase: $10,000 of stock needs $5,000 of your own money. Overnight buying power is therefore 2x equity.'],
-    ['Pattern day trader', '4 or more day trades in 5 business days in a margin account needs $25,000 equity; with it, intraday buying power is up to 4x.'],
+    ['Day trading', 'The pattern-day-trader rule ($25,000 for 4 or more day trades in 5 business days) ended on June 4, 2026. Brokers now apply intraday margin rules: day-trading buying power depends on the account\'s equity and the risk of what it holds during the day.'],
     ['Maintenance margin', 'Your equity must stay at least 25% of the stocks held (FINRA minimum). Brokers set a higher "house" requirement, commonly 30%, and more for volatile, low-priced or leveraged holdings.'],
     ['Short sales', 'Selling short needs 150% of the short value at the start: the sale proceeds plus 50% of your own. Maintenance on shorts is commonly 30% or more.'],
     ['Margin call', 'If equity falls below maintenance, the broker asks for more money or sells positions, sometimes without waiting.'],
@@ -175,7 +176,7 @@ async function marginCenter(userId, account) {
   }
   const equity = s.equity, long = s.positions.filter(p => p.qty > 0).reduce((t, p) => t + p.value, 0), short = -s.positions.filter(p => p.qty < 0).reduce((t, p) => t + p.value, 0);
   const loan = Math.max(0, -s.cash), m = a ? +a.maintenance_margin : (long + short) * MARGIN_RULES.houseMaintenance;
-  const qualifies = account === 'paper' ? { margin: true, shorting: true, pdt: equity >= MARGIN_RULES.pdt, note: 'Practice account: margin rules are simulated, shorting has no minimum.' } : { margin: equity >= MARGIN_RULES.minimum && (a ? +a.multiplier > 1 : true), shorting: a ? !!a.shorting_enabled && equity >= MARGIN_RULES.minimum : equity >= MARGIN_RULES.minimum, pdt: equity >= MARGIN_RULES.pdt, note: equity < MARGIN_RULES.minimum ? `Under $2,000 of equity: a cash account (no margin, no shorting). $${Math.round(MARGIN_RULES.minimum - equity).toLocaleString('en-US')} more would qualify.` : equity < MARGIN_RULES.pdt ? 'Margin up to 2x overnight. Day trading is limited to 3 day trades in 5 days until equity reaches $25,000.' : 'Margin up to 2x overnight and up to 4x during the day (pattern day trader level).' };
+  const qualifies = account === 'paper' ? { margin: true, shorting: true, pdt: !pdtInForce() || equity >= MARGIN_RULES.pdt, note: 'Practice account: margin rules are simulated, shorting has no minimum.' } : { margin: equity >= MARGIN_RULES.minimum && (a ? +a.multiplier > 1 : true), shorting: a ? !!a.shorting_enabled && equity >= MARGIN_RULES.minimum : equity >= MARGIN_RULES.minimum, pdt: !pdtInForce() || equity >= MARGIN_RULES.pdt, note: equity < MARGIN_RULES.minimum ? `Under $2,000 of equity: a cash account (no margin, no shorting). $${Math.round(MARGIN_RULES.minimum - equity).toLocaleString('en-US')} more would qualify.` : equity < MARGIN_RULES.pdt ? 'Margin up to 2x overnight. Day trading is limited to 3 day trades in 5 days until equity reaches $25,000.' : 'Margin up to 2x overnight and up to 4x during the day (pattern day trader level).' };
   return {
     account, live: !!s.live, equity: r2(equity), cash: r2(s.cash), long: r2(long), short: r2(short), loan: r2(loan),
     broker: a ? { multiplier: +a.multiplier, buyingPower: +a.buying_power, regtBuyingPower: +a.regt_buying_power, daytradingBuyingPower: +a.daytrading_buying_power, initialMargin: +a.initial_margin, maintenanceMargin: +a.maintenance_margin, lastMaintenance: +a.last_maintenance_margin, dayTrades: +a.daytrade_count, patternDayTrader: !!a.pattern_day_trader, shortingEnabled: !!a.shorting_enabled } : null,

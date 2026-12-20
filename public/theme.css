@@ -2236,3 +2236,40 @@ header#top .inboxbtn .ibadge { position: absolute; top: 2px; right: 2px; min-wid
 dialog.data-attest { max-height: 92vh; overflow: auto; }
 .data-attest fieldset { border: 0; padding: 0; margin: 0 0 12px; }
 .data-attest legend { font-weight: 600; margin-bottom: 4px; padding: 0; }
+/* Day trading hub (DAY-01, public/pages/daytrader.js) */
+.dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-bottom: 14px; }
+.dt-grid > .card { margin: 0; }
+.dt-meter { height: 12px; border-radius: 999px; background: rgba(127, 127, 127, .2); overflow: hidden; margin: 8px 0; }
+.dt-meter span { display: block; height: 100%; border-radius: inherit; background: var(--gr-fill); transition: width .4s ease; }
+.dt-warm .dt-meter span { background: var(--warn); }
+.dt-level .warn { color: var(--warn-ink); }
+.dt-hot .dt-meter span { background: var(--rd-fill); }
+.dt-hot { border-color: color-mix(in srgb, var(--rd) 50%, transparent); }
+.dt-level { margin: 4px 0; font-size: 18px; }
+.dt-signs, .dt-pdt { padding-left: 18px; margin: 6px 0; }
+.dt-signs li, .dt-pdt li { margin: 4px 0; }
+.dt-stars { border: 0; padding: 0; margin: 0 0 10px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.dt-stars legend { padding: 0; margin-bottom: 6px; }
+.dt-streak { font-size: 16px; }
+.dt-badges { list-style: none; padding: 0; margin: 8px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.dt-badges li { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-radius: 12px; border: 1px dashed rgba(127, 127, 127, .4); opacity: .6; min-width: 0; }
+.dt-badges li.on { opacity: 1; border-style: solid; border-color: rgba(22, 163, 74, .55); background: rgba(22, 163, 74, .07); }
+.dt-badges .dt-ic { font-size: 24px; filter: grayscale(1); }
+.dt-badges li.on .dt-ic { filter: none; }
+.dt-pains { padding-left: 22px; }
+.dt-pains li { margin: 0 0 14px; }
+.dt-pains p { margin: 3px 0; }
+.dt-links { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+@media (prefers-reduced-motion: reduce) { .dt-meter span { transition: none; } }
+.dtchip { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; margin: 4px 0 10px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bd); background: var(--card); color: var(--tx); text-decoration: none; font-size: 13px; max-width: 100%; }
+.dtchip .dtdot { width: 9px; height: 9px; border-radius: 50%; background: var(--gr-fill); flex: none; }
+.dtchip.dt-warm .dtdot { background: var(--warn); }
+.dtchip.dt-hot { border-color: color-mix(in srgb, var(--rd) 50%, transparent); }
+.dtchip.dt-hot .dtdot { background: var(--rd-fill); }
+/* Leveraged ETF trio (LEV-08, public/pages/levtrio.js) */
+.lt-risk { margin-bottom: 14px; }
+.lt-rules { padding-left: 20px; } .lt-rules li { margin: 0 0 6px; }
+.lt-table { width: 100%; } .lt-table td, .lt-table th { white-space: nowrap; }
+.lt-log, .lt-prev { padding-left: 18px; font-size: 14px; } .lt-log li, .lt-prev li { margin: 4px 0; }
+.lt-progress { height: 10px; border-radius: 999px; background: rgba(127, 127, 127, .2); overflow: hidden; }
+.lt-progress span { display: block; height: 100%; background: var(--ac-fill); border-radius: inherit; }

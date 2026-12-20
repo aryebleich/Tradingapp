@@ -108,7 +108,7 @@ export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) 
   const sum = await accountSummary(userId, s.account);
   const pl = (await all("SELECT dollars, entry, exit FROM newspicks_trades WHERE user_id = ? AND day = ? AND status = 'closed'", userId, day)).reduce((a, r) => a + (r.entry ? r.dollars * (r.exit / r.entry - 1) : 0), 0);
   const g = lossGuard(pl, s); if (!g.ok) throw bad(g.why, 409);
-  const p = pdtAllowed({ account: s.account, equity: sum.equity, dayTrades: await dayTradesLast5(userId, s.account) }); if (!p.ok) throw bad(p.why, 409);
+  const p = pdtAllowed({ account: s.account, equity: sum.equity, dayTrades: await dayTradesLast5(userId, s.account), t: Date.now() }); if (!p.ok) throw bad(p.why, 409);
   const prices = {}; for (const x of picks) prices[x.symbol] = await lastPrice(x.symbol, userId).catch(() => null);
   const a = allocate(picks, s, { cash: sum.cash, prices }), results = [];
   for (const o of a.orders) {

@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-03 | done | 2026-12-20 12:00 | MOBILE-03 | Android app v3 on branch claude/optimistic-dirac-6tvy74 | — |
+| Claude | MOBILE-03 | done | 2026-12-20 19:10 | MOBILE-03 | Android app v3 merged to main | — |
 | Codex | GROW-07 | ready | 2026-12-19 02:15 | 9c40d0f | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -91,6 +91,11 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| FIX-PDT01 | done | P1 | Claude | Claude | 2026-12-20 18:54 | Owner note: the pattern-day-trader rule ended June 4, 2026 (FINRA 4210 amendment). The intraday, news-picks and pairs engines stop blocking day trades for accounts under $25,000 after that date; the hub, chip, active desk, margin center and growth limits say the rule ended. Old behaviour kept for dates before June 4, 2026. |
+| LEV-09 | done | P2 | Claude | Claude | 2026-12-20 18:48 | #/levtrio: the broker's fills booked (pending buys, unfilled after 5 minutes, sales capped at shares held, fill prices on sells), and the real-account picker with the password after 20 finished paper days, behind liveStrategies. |
+| LEV-08 | done | P1 | Claude | Claude | 2026-12-20 18:34 | Owner request (Claude Duet): #/levtrio, three leveraged ETFs a day (indicators, volume, move), buy 9:35, sell 15:30, 7% trailing stop run by Brightolio, a stop cancels the scheduled close and buys a different fund with all the cash (stopped fund out for the day), at 15:30 stops cancelled first then closed, run and close by hand. Paper by default. |
+| DAY-02 | done | P2 | Claude | Claude | 2026-12-20 18:24 | The day trading chip on #/trade and #/active: tilt level, day trades left per real account, the held plan's limit or "no plan for today yet", linking to #/daytrader. |
+| DAY-01 | done | P1 | Claude | Claude | 2026-12-20 18:13 | Owner request (chat 2026-12-20): ten day-trader problems and their solutions in the site, plus enjoyment. #/daytrader: tilt meter, day plan enforced on buys when held, day trades left, end-of-day review, achievements for discipline and a streak, the ten problems with links; docs/research/daytrader-pains.md. |
 | SEO-02 | done | P2 | Claude | Claude | 2026-12-18 23:53 | /stocks and /stock/<TICKER>: public, indexable company and fund pages from SEC filings and the editorial profiles (no prices), the leveraged ETF risk note, a "Try it on paper" link, in sitemap.xml; Admin → SEO can hide them. |
 | GROW-04 | done | P2 | Grok | Claude | 2026-12-18 23:42 | Taken over from Codex. docs/research/growth-channels.md: channels ranked (search, referrals, creators, newsletters, communities), trial-to-paid about 45% and 5–7% monthly churn benchmarks with sources; queued SEO-02, GROW-06, GROW-07, GROW-08. |
 | GROW-05 | done | P2 | Claude | Claude | 2026-12-18 18:44 | Growth plan step 1: Admin → Security → Review packet for the owner's lawyer (switches and states, legal gates, LEGAL_REVIEW.md items, disclosures); prints on 6 Letter pages. |
@@ -258,11 +263,45 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 ## Hand-offs
 
 ### 2026-12-20 12:00 UTC · Claude · MOBILE-03 · done
-- **Last SHA:** see `git log` on claude/optimistic-dirac-6tvy74 (not merged to main yet).
+- **Last SHA:** see `git log` on claude/optimistic-dirac-6tvy74 (merged to main).
 - **Changed:** android/ rebuilt: Theme.kt (Inter, dark and light palettes), Shell.kt (tabs, side rail, transitions), Home, Markets, Asset (touch chart, alerts), Search and Watchlist, Activity (orders, alerts), Account and Settings, TradeSheet (keypad, review, swipe to confirm), Data.kt, Repo.kt, Prefs.kt, Ui.kt, Charts.kt; splash, adaptive icons, biometric app lock, Play in-app updates; AGP 8.10.1, compile and target SDK 36, R8. android/play/ holds the listing text, 11 screenshots, the feature graphic and the step-by-step Play guide. Registry AP-01.
 - **Checks:** Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (`-Pshots`); npm test; clean check. Not run on a device or emulator.
 - **Blockers:** none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).
 - **Next action:** Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle.
+### 2026-12-20 18:54 UTC · Claude · FIX-PDT01 · done
+- **Last SHA:** see `git log` (the FIX-PDT01 commit after 0b70f1d).
+- **Changed:** src/trading/pdt.js (PDT_ENDED 2026-06-04, pdtInForce, PDT_ENDED_TEXT; pdtAllowed takes t), callers in src/market/intraday.js, src/market/newspicks.js, src/trading/pairslive.js, src/trading/active.js, src/wealth/invest.js, src/trading/daycoach.js; pages daytrader.js, invest.js, growth.js, app.js (day chip); tests for before and after the end date.
+- **Checks:** npm test, clean check.
+- **Blockers:** none. Sources are secondary (news and broker explainers); the FINRA notice text should be read when reachable.
+- **Next action:** WEB-03.
+
+### 2026-12-20 18:48 UTC · Claude · LEV-09 · done
+- **Last SHA:** see `git log` (the LEV-09 commit after 501909a).
+- **Changed:** src/trading/levtrio.js (readFills, fill prices from placeOrder, sales capped at shares held, PAPER_DAYS = 20 and paperDays, accounts and paper progress in GET, the paper-days check in POST /live), public/pages/levtrio.js (Real money card with progress, account picker, risk box and password; pending and estimated labels), theme.css, tests in test/levtrio.test.js, registry LEV-08, security line.
+- **Checks:** npm test, clean check; page gate at 390 and 1280 px. The Real money card shows only with the liveStrategies gate on (off here), so it was checked by tests, not in the browser.
+- **Blockers:** none. Owner later: liveStrategies stays off until the lawyer review.
+- **Next action:** WEB-03.
+
+### 2026-12-20 18:34 UTC · Claude · LEV-08 · done
+- **Last SHA:** see `git log` (the LEV-08 commit after fd40113).
+- **Changed:** owner request via Claude Duet. src/trading/levtrio.js (picker, trailing stop, the day's steps, routes), #/levtrio (public/pages/levtrio.js, menu Automate → Leveraged ETF trio), scheduler hook 9:35–15:35, table levtrio_days, VWAP in the leveraged scan, guide text, test/levtrio.test.js (a whole day with fake data), registry LEV-08, a security line.
+- **Checks:** npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors).
+- **Blockers:** none. Decisions: paper by default, real money only behind liveStrategies and the password; "full buying power" = all cash, never margin; no replacement after 15:20; one fund per index; stops checked once a minute by Brightolio (a gap can sell below the stop); the picker is rules-based (volume, move, VWAP, pace), no paid AI call.
+- **Next action:** LEV-09: real-account picker and broker fill read-back on #/levtrio.
+
+### 2026-12-20 18:24 UTC · Claude · DAY-02 · done
+- **Last SHA:** see `git log` (the DAY-02 commit after 4ad44f2).
+- **Changed:** addDayChip in public/app.js (#/trade and #/active), GET /api/daycoach?lite=1 (no broker calls), .dtchip styles, a test in test/daycoach.test.js, registry J-13.
+- **Checks:** npm test, clean check; page gate at 390 and 1280 px on both pages (one chip, no sideways scroll, no console errors).
+- **Blockers:** none.
+- **Next action:** WEB-03 (product tour; features page in every public footer).
+
+### 2026-12-20 18:13 UTC · Claude · DAY-01 · done
+- **Last SHA:** see `git log` (the DAY-01 commit).
+- **Changed:** owner request in chat. src/trading/daycoach.js and /api/daycoach; the plan check in src/trading/risk.js; table day_plans; #/daytrader (public/pages/daytrader.js, menu Trade tools → Day trading hub, styles in theme.css); test/daycoach.test.js; registry J-13; docs/research/daytrader-pains.md; a security line.
+- **Checks:** npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors; plan, review and badges saved).
+- **Blockers:** none. Decisions: achievements reward discipline only (never trade counts or profit); a held plan blocks buys only.
+- **Next action:** DAY-02: show the tilt level and day trades left on the Trade page next to the order ticket.
 
 ### 2026-12-19 02:15 UTC · Codex · GROW-07 · ready
 - **Last SHA:** 9c40d0f

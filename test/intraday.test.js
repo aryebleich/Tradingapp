@@ -46,6 +46,7 @@ test('limits: hours, interval, daily orders, open positions, daily loss, PDT and
   assert.match(limitsAllow({ ...base, dayTrades: 3 }, live).why, /Pattern-day-trader/);
   assert.equal(limitsAllow({ ...base, dayTrades: 3, equity: 30000 }, live).ok, true);
   assert.equal(limitsAllow({ ...base, dayTrades: 3 }, s).ok, true); // paper is not limited by PDT
+  assert.equal(limitsAllow({ ...base, dayTrades: 9, nowAt: Date.UTC(2026, 11, 18, 15) }, live).ok, true); // the rule ended June 4, 2026
   assert.equal(limitsAllow({ ...base, killed: true, side: 'sell' }, s).ok, false);
 });
 

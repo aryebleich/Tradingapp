@@ -90,7 +90,7 @@ PAGES.intraday = async view => {
       ${open.length ? `<p><b>Open now:</b> ${open.map(([k, p]) => `<span data-no-tr>${H.esc(k)}</span> ${p.qty} @ ${H.money(p.entry)}${p.held ? ' (held over ex-dividend)' : ''}`).join(' · ')}</p>` : ''}
       ${s.enabled ? '<p><button type="button" class="ghost" id="idStop">Turn off</button> <a href="#/risk">Kill switch →</a></p>' : ''}<div class="err" id="idErr"></div>`)
     + card('How it decides', `<ul class="plain small-print"><li><b>Buy</b> when the price is above its 20-bar (100-minute) average, the last 5-minute bar rose and RSI is between 50 and 70.</li><li><b>Sell</b> at your stop loss, at your target, when RSI goes over 75 or when the price falls back under the average.</li>
-        <li><b>Hours:</b> ${H.esc(d.limits.hours)}.</li><li><b>Pattern-day-trader rule:</b> ${H.esc(d.limits.pdt)}; the engine stops buying when it would break it.</li>
+        <li><b>Hours:</b> ${H.esc(d.limits.hours)}.</li><li><b>Day trading:</b> ${H.esc(d.limits.pdt)}</li>
         <li><b>Ex-dividend option:</b> for stocks on the dividend list, it can keep a position overnight to receive the dividend. The price usually drops by about the dividend on the ex-date, so this is not free money, and holding overnight carries gap risk.</li></ul>
         <p class="small-print">Dividend list: <span data-no-tr>${d.dividendList.map(H.esc).join(', ')}</span> (large US dividend payers, not a recommendation).</p>`)
     + card('Your settings', `<form id="idf"><div class="row"><label class="chk"><input type="checkbox" name="enabled" ${s.enabled ? 'checked' : ''}> Turn on</label>
