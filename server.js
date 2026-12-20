@@ -945,6 +945,8 @@ api.use('/client-perf', (req, res, next) => import('./src/core/client-perf.js').
 api.use('/divtrack', (req, res, next) => import('./src/wealth/divtrack.js').then(m => m.divtrackRouter(req, res, next), next));
 // GROW-05: the review packet for the owner's lawyer (src/admin/legal-packet.js), admin only.
 api.use('/admin/legal-packet', (req, res, next) => import('./src/admin/legal-packet.js').then(m => m.legalPacketRouter(req, res, next), next));
+// The leveraged ETF trio (LEV-08): three funds a day, 7% trailing stops, closed at 15:30.
+api.use('/levtrio', (req, res, next) => import('./src/trading/levtrio.js').then(m => m.levTrioRouter(req, res, next), next));
 let dayCoach = null;
 // The day trading hub (DAY-01): tilt meter, day plan, PDT counter, review, achievements.
 api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter({ summarize: accountSummary }))(req, res, next), next));

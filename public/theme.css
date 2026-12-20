@@ -2266,3 +2266,8 @@ dialog.data-attest { max-height: 92vh; overflow: auto; }
 .dtchip.dt-warm .dtdot { background: var(--warn); }
 .dtchip.dt-hot { border-color: color-mix(in srgb, var(--rd) 50%, transparent); }
 .dtchip.dt-hot .dtdot { background: var(--rd-fill); }
+/* Leveraged ETF trio (LEV-08, public/pages/levtrio.js) */
+.lt-risk { margin-bottom: 14px; }
+.lt-rules { padding-left: 20px; } .lt-rules li { margin: 0 0 6px; }
+.lt-table { width: 100%; } .lt-table td, .lt-table th { white-space: nowrap; }
+.lt-log, .lt-prev { padding-left: 18px; font-size: 14px; } .lt-log li, .lt-prev li { margin: 4px 0; }

@@ -978,6 +978,11 @@ CREATE TABLE IF NOT EXISTS data_usage (
   n INTEGER NOT NULL DEFAULT 0, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL,
   PRIMARY KEY (month, user_id, feed)
 );
+-- LEV-08 (src/trading/levtrio.js): the leveraged ETF trio's day (picks, stops, closes, the log), one row a day.
+CREATE TABLE IF NOT EXISTS levtrio_days (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
 -- DAY-01 (src/trading/daycoach.js): the member's day plan and end-of-day review, one row a day.
 CREATE TABLE IF NOT EXISTS day_plans (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL,

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · LEV-08 leveraged ETF trio (owner request)
+
+- #/levtrio: each trading day three leveraged ETFs (up on the day, above VWAP, liquid, tracking their index; scored by dollar volume, the move and volume pace; one per index) are bought at 9:35 AM and sold at 3:30 PM New York time. A 7% trailing stop (5% or 10% optional) is checked by Brightolio every minute; a stop cancels that position's close, sells it, bans the fund for the day and buys a different one with all the cash (none after 3:20 PM). At 3:30 PM each stop is cancelled first, then the position is closed. Pick and buy now, Close all now, a preview of today's picks, today's log and past days.
+- Paper by default; real money only behind the liveStrategies gate and the member's password. The leveraged ETF risk note is on the page and in alerts.
+- Tests: test/levtrio.test.js. Registry LEV-08.
+
+---
+
 ## 2026-12-20 · Claude · DAY-02 day trading chip
 
 - A small chip under the title of the Trade page and the active desk: the tilt level (calm, warming up, high), day trades left on each real account, and the day plan's limit or "no plan for today yet", linking to the Day trading hub. It uses GET /api/daycoach?lite=1, which makes no broker calls.
