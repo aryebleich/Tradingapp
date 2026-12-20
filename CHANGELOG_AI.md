@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · DAY-01 day trading hub (owner request)
+
+- #/daytrader: the tilt meter, today's plan (most trades, stop after N losing trades, no new buys after a time, setups, one rule) with "Hold me to this plan" enforced on every buy (sells never blocked), day trades left per real account, the end-of-day review, 10 achievements for discipline and a plan-kept streak, and the ten problems day traders have with what helps.
+- src/trading/daycoach.js, /api/daycoach, table day_plans, a check in risk.checkOrder; docs/research/daytrader-pains.md with sources.
+- Tests: test/daycoach.test.js. Registry J-13.
+
+---
+
 ## 2026-12-18 · Claude · SEO-02 public company and fund pages
 
 - /stocks and /stock/<TICKER>: server-rendered pages for search, built from Brightolio's editorial profiles, SEC filings (revenue, net income, EPS, growth, equity), the fund table and the dividend history. No prices or licensed data. Leveraged ETFs carry the full risk note.

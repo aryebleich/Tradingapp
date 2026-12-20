@@ -522,7 +522,7 @@ const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices'
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['scanner', 'Scanners'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
-  ['Trade tools', [['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
+  ['Trade tools', [['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
   ['Automate', [['strategies', 'Strategies'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
   ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs']]],
@@ -2159,6 +2159,7 @@ lazyRoutes(() => import('./pages/divreceived.js'), 'registerDivreceived', shared
 lazyRoutes(() => import('./pages/regime.js'), 'registerRegime', shared, ["regime"]);
 lazyRoutes(() => import('./pages/momentum.js'), 'registerMomentum', shared, ["momentum"]);
 lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["congress"]);
+lazyRoutes(() => import('./pages/daytrader.js'), 'registerDayTrader', KIT, ["daytrader"]);
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);
 

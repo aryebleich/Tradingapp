@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 321 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 322 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -29,13 +29,13 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 321 features.
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
-| 14. Professional trade journal | 7 | 3 | 2 |
+| 14. Professional trade journal | 8 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
 | 16. Brightolio Enterprise | 6 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **175** | **104** | **42** |
+| **All** | **176** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -367,6 +367,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | J-10 | Daily trading reports | partial | src/wealth/brief.js (weekly) | An end-of-day report (opt-in) | Portfolio | Pro | — | 3/2 |
 | J-11 | Historical trade replay | missing | — | A trade drawn on the chart of its day | Portfolio | Elite | — | 3/3 |
 | J-12 | Personalized trading improvement plans | missing | — | A plan from J-06 and J-09 with goals the member sets | AI | Elite | — | 3/3 |
+| J-13 | Day trading hub: tilt meter, day plan, PDT counter, review, achievements (DAY-01) | done | #/daytrader (public/pages/daytrader.js), /api/daycoach (src/trading/daycoach.js): the tilt meter (quick re-entries and bigger size after a loss, far more trades than usual, a loss streak, the loss limit used), the day plan (most trades, stop after N losers, no new buys after a time, setups, one rule) enforced on buys from every source when the member turns on "Hold me to this plan" (src/trading/risk.js checkOrder; selling never blocked), day trades left per real account (FINRA 4210), the end-of-day review, 10 achievements for discipline only and a plan-kept streak, the ten day-trader problems with links to what helps (docs/research/daytrader-pains.md); test/daycoach.test.js | — | Portfolio | Free | — | 5/3 |
 
 ## 15. Advanced alerts and monitoring
 
@@ -550,6 +551,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/regime | REGIME-01 |
 | #/momentum | MOMO-01 |
 | #/congress | I-03 |
+| #/daytrader | J-13 |
 | #/portfolios | AT-10 |
 | #/robo | P-09 |
 | #/aifunds | A-17 |
@@ -697,6 +699,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | regime.js | REGIME-01 |
 | momentum.js | MOMO-01 |
 | congress.js | I-03 |
+| daytrader.js | J-13 |
 | growth.js | S-14 |
 | guides-more.js | AC-02 |
 | guides.js | AC-01 |

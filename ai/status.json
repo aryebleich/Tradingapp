@@ -7,10 +7,10 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-18 23:53",
-      "lastSha": "SEO-02",
-      "next": "GROW-04 and SEO-02 done (scheduled check-in)",
-      "reset": "WEB-03 next"
+      "updated": "2026-12-20 18:13",
+      "lastSha": "DAY-01",
+      "next": "DAY-01 done (owner request in chat)",
+      "reset": "DAY-02 next"
     },
     {
       "name": "Codex",
@@ -35,6 +35,15 @@
     "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "DAY-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From DAY-01: a small tilt chip and day-trades-left line on the Trade page and the active desk, linking to #/daytrader, so the warning shows where the order is placed. Done when both pages show it, the page gate passes and a test covers it."
+      },
       {
         "id": "GROW-07",
         "state": "ready",
@@ -364,6 +373,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "DAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-20 18:13",
+        "task": "Owner request (chat 2026-12-20): ten day-trader problems and their solutions in the site, plus enjoyment. #/daytrader: tilt meter, day plan enforced on buys when held, day trades left, end-of-day review, achievements for discipline and a streak, the ten problems with links; docs/research/daytrader-pains.md."
       },
       {
         "id": "SEO-02",
@@ -1630,6 +1648,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-20 18:13 UTC",
+      "assistant": "Claude",
+      "task": "DAY-01",
+      "state": "done",
+      "last_sha": "see git log (the DAY-01 commit).",
+      "changed": "owner request in chat. src/trading/daycoach.js and /api/daycoach; the plan check in src/trading/risk.js; table day_plans; #/daytrader (public/pages/daytrader.js, menu Trade tools → Day trading hub, styles in theme.css); test/daycoach.test.js; registry J-13; docs/research/daytrader-pains.md; a security line.",
+      "checks": "npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors; plan, review and badges saved).",
+      "blockers": "none. Decisions: achievements reward discipline only (never trade counts or profit); a held plan blocks buys only.",
+      "next_action": "DAY-02: show the tilt level and day trades left on the Trade page next to the order ticket."
+    },
+    {
       "at": "2026-12-19 02:15 UTC",
       "assistant": "Codex",
       "task": "GROW-07",
@@ -1730,17 +1759,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take GROW-03 from ai/task-grow-03"
-    },
-    {
-      "at": "2026-12-17 21:50 UTC",
-      "assistant": "Claude",
-      "task": "ON-23",
-      "state": "done",
-      "last_sha": "see git log (after af24294).",
-      "changed": "test/overnight-nms.test.js: the extended-hours rule (limit, DAY or GTC) now has a test. Nothing else needed: every point of Alpaca's 2026-12-06 overnight note was already built (src/alpaca/trading.js, src/market/overnight.js, src/alpaca/data.js stockFeeds/mergeQuotes, the ATS-only note in src/routes/alpaca.js).",
-      "checks": "npm test (0 fail), clean check.",
-      "blockers": "none. Owner: overnight trading must be turned on for the Alpaca account (Alpaca support); ALPACA_OVERNIGHT_FEED=sip only with the Algo Trader Plus data plan.",
-      "next_action": "DATA-01: the non-professional attestation and the monthly count of who saw which live feed, behind a switch that is off by default."
     }
   ]
 }

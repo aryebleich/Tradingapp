@@ -166,6 +166,8 @@ const G = {
     ['Paste an earnings call transcript to get the key numbers and guidance in a minute.', 'Unusual options flow shows contracts trading far more than usual, a sign of big bets.', 'Ask in plain words at the top, for example "dark pool activity in AAPL".'],
     'Big trades and dark-pool volume show activity, not direction: you cannot tell who is buying and who is selling.'],
   research: ['Plain-language research', 'Company filings and reports summarized in everyday words: what the company does, how it makes money and its main risks.', ['Read the risks section before the highlights.'], 'Summaries can leave out details; the original filing is linked.'],
+  // English only for now (the owner's order, 2026-12): Yiddish follows in its own row.
+  daytrader: ['Day trading hub', 'Plan your trading day, see warning signs of tilt (trading again right after a loss, bigger size, many more trades than usual), check your day trades left, and review the day.', ['Write today\'s plan before the open: most trades, when to stop, your setups and one rule.', 'Turn on "Hold me to this plan" if you want new buys blocked once you reach your limits. Selling always works.', 'After the close, rate how well you followed the plan and write one lesson. Achievements and the streak reward these habits, never profit or the number of trades.'], 'Most people who day trade lose money. The tilt meter looks only at your own trades; it does not predict the market.'],
   news: ['News & sentiment', 'News about the markets and your holdings, with a score of whether the tone is positive or negative.', ['Use it to understand why a price moved.'], 'Headlines can be wrong or quickly out of date.'],
 };
 
