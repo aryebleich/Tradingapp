@@ -39,9 +39,11 @@ test('active desk: the session and the day-trade status', async () => {
   assert.equal(sessionState({ minutes: 600 }, false).state, 'closed');
   assert.equal(pdtStatus({ account: 'paper', equity: 10 }).applies, false);
   assert.equal(pdtStatus({ account: 'alpaca', equity: 30000, dayTrades: 9 }).applies, false);
-  const p = pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 2 }); assert.equal(p.left, 1); assert.equal(p.ok, true);
-  assert.equal(pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 3 }).ok, false);
-  assert.match(pdtStatus({ account: 'alpaca', equity: 5000 }).text, /official count/);
+  const p = pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 2, t: Date.UTC(2026, 0, 15, 15) }); assert.equal(p.left, 1); assert.equal(p.ok, true);
+  assert.equal(pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 3, t: Date.UTC(2026, 0, 15, 15) }).ok, false);
+  assert.match(pdtStatus({ account: 'alpaca', equity: 5000, t: Date.UTC(2026, 0, 15, 15) }).text, /official count/);
+  // From June 4, 2026 the rule is gone (FINRA 4210 amendment): no limit, and the desk says so.
+  const now = pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 9, t: Date.UTC(2026, 11, 18, 15) }); assert.equal(now.applies, false); assert.match(now.text, /ended on June 4, 2026/);
   const d = await u('/active?account=paper'); assert.equal(d.status, 200); assert.equal(d.body.engines.length, 2); assert.equal(d.body.pdt.applies, false);
 });
 

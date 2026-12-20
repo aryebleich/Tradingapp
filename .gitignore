@@ -4,7 +4,11 @@ data/
 e2e-output/
 __pycache__/
 android/project/
-android/brightfolio.apk
+android/brightolio.apk
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
 screenshots/
 .comms-sim-key.pem
 

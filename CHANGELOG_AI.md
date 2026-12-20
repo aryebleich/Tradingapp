@@ -4,6 +4,77 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-20 · Claude · GROW-06 share cards
+
+- Home on the paper account has "Share my paper results"; each one-tap scan has "Share this list". The member gets a picture and a link (/s/<id>) to copy, share or download as a PNG, and can stop sharing at any time.
+- Every card is marked paper (practice money) or scanner candidates, says "Past results don't predict future results" and that it is not advice, shows no name or email, and shows percentages unless the member ticks "Show dollar amounts".
+## 2026-12-20 · Claude · MOBILE-04 app name, Explore tiles and sign-in fix
+
+- The Android app is now com.brightolio.app (was com.brightfolio.app), with the brightolio:// sign-in link and brightolio.apk / brightolio.aab downloads; every download link on the site updated. Server internals (folders, services, image, Stripe keys, backup key) keep the old spelling so nothing live breaks; the signing key keeps its name too.
+- Sign-in fix: after signing in with Google, GitHub or a phone code in the browser, /api/auth/app-handoff now shows "Open the Brightolio app" (Chrome needs a tap to open an app; the old redirect could leave the browser loading). The app's loading screen has a spinner, and sign-in waits at most 20 to 30 seconds before saying so.
+- Explore: Leveraged ETF trio, Leveraged breakout, Margin center, Active desk, Day trading hub (two-line labels). Play listing and What's new mention them with their risk text. Version 3.1.
+- Tests: batch14 hand-off test, Android unit tests and release build.
+
+---
+
+## 2026-12-20 · Claude · WEB-04 leveraged ETF strategies and margin trading on the website
+
+- The homepage platform grid and the features page now present Leveraged ETF strategies (the daily trio with trailing stops, the opening breakout) and Margin trading (the margin center, paper margin, the short desk), each with its risk text: leveraged ETFs are never called safe, and margin can lose more than you deposit.
+- The margin center no longer says day trading is limited to 3 day trades under $25,000 after June 4, 2026.
+
+---
+
+## 2026-12-20 · Claude · WEB-03 homepage product tour
+
+- The homepage has a product tour after "Two ways to grow": practice money, a scanner, the checks on an order and the end-of-day review, as four short animated scenes. Marked as an illustration with example values on a paper account; Pause/Play, arrow keys, and it starts paused for people who turn off motion.
+- Every public page's footer links "All features" and "Company profiles".
+- The Android app session was told about the new web routes, so the app can link them.
+## 2026-12-20 · Claude · MOBILE-03 Android app v3 for Google Play
+
+- Native Compose app rebuilt with a new design system (Inter, midnight dark and light themes, brand gradient), smooth touch (spring presses, haptics, scrubbable charts, swipe to confirm) and a tablet side rail.
+- Native screens: home portfolio, markets (indexes, movers, news), asset pages with ranges, stats, profile and price alerts, search, watchlist (reorder, swipe to remove), orders and alerts, account and settings (theme, app lock, hide amounts, haptics). Paper is the default; web features open in Custom Tabs.
+- Play readiness: target SDK 36, R8, splash, adaptive and themed icons, in-app updates, biometric lock; android/play/ has the listing, screenshots, feature graphic and the publishing guide.
+- Tests: Android unit tests (parsing, chart math, keypad, formatting, Shed path fix) and a Robolectric screenshot suite. Registry AP-01.
+
+---
+
+## 2026-12-20 · Claude · FIX-PDT01 pattern-day-trader rule ended (owner note)
+
+- The SEC approved FINRA's Rule 4210 amendment; the $25,000 / 3-day-trades-in-5-days pattern-day-trader rule ended June 4, 2026, replaced by intraday margin standards.
+- The automatic engines (intraday, news picks, pairs) no longer block day trades for real accounts under $25,000 after that date. The day trading hub, the day chip, the active desk, the margin center and the growth limits now say the rule ended and that brokers apply intraday margin instead.
+- The old rule still applies to dates before June 4, 2026 (backtests and history). Tests cover both sides of the date.
+
+---
+
+## 2026-12-20 · Claude · LEV-09 leveraged ETF trio: real fills and the real-account picker
+
+- The broker's fills are booked: a buy the broker fills at once keeps its fill price; otherwise the next minute reads the shares held and their average price, and a buy with nothing held after 5 minutes is marked "Did not fill". Stops wait for the fill. Sales use the broker's fill price (else the last price, marked as an estimate) and never sell more than the account holds.
+- A Real money card on #/levtrio (only when the site allows real-money strategies): progress to 20 finished paper days, then a connected account, a risk box and the password.
+
+---
+
+## 2026-12-20 · Claude · LEV-08 leveraged ETF trio (owner request)
+
+- #/levtrio: each trading day three leveraged ETFs (up on the day, above VWAP, liquid, tracking their index; scored by dollar volume, the move and volume pace; one per index) are bought at 9:35 AM and sold at 3:30 PM New York time. A 7% trailing stop (5% or 10% optional) is checked by Brightolio every minute; a stop cancels that position's close, sells it, bans the fund for the day and buys a different one with all the cash (none after 3:20 PM). At 3:30 PM each stop is cancelled first, then the position is closed. Pick and buy now, Close all now, a preview of today's picks, today's log and past days.
+- Paper by default; real money only behind the liveStrategies gate and the member's password. The leveraged ETF risk note is on the page and in alerts.
+- Tests: test/levtrio.test.js. Registry LEV-08.
+
+---
+
+## 2026-12-20 · Claude · DAY-02 day trading chip
+
+- A small chip under the title of the Trade page and the active desk: the tilt level (calm, warming up, high), day trades left on each real account, and the day plan's limit or "no plan for today yet", linking to the Day trading hub. It uses GET /api/daycoach?lite=1, which makes no broker calls.
+
+---
+
+## 2026-12-20 · Claude · DAY-01 day trading hub (owner request)
+
+- #/daytrader: the tilt meter, today's plan (most trades, stop after N losing trades, no new buys after a time, setups, one rule) with "Hold me to this plan" enforced on every buy (sells never blocked), day trades left per real account, the end-of-day review, 10 achievements for discipline and a plan-kept streak, and the ten problems day traders have with what helps.
+- src/trading/daycoach.js, /api/daycoach, table day_plans, a check in risk.checkOrder; docs/research/daytrader-pains.md with sources.
+- Tests: test/daycoach.test.js. Registry J-13.
+
+---
+
 ## 2026-12-18 · Claude · SEO-02 public company and fund pages
 
 - /stocks and /stock/<TICKER>: server-rendered pages for search, built from Brightolio's editorial profiles, SEC filings (revenue, net income, EPS, growth, equity), the fund table and the dividend history. No prices or licensed data. Leveraged ETFs carry the full risk note.

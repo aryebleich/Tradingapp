@@ -269,9 +269,9 @@ app.get('/internal/capacity', (req, res) => {
 app.get('/.well-known/assetlinks.json', async (req, res) => {
   const fs = await import('node:fs/promises');
   const fp = (process.env.ANDROID_CERT_SHA256 || (await fs.readFile(new URL('./android/cert-sha256.txt', import.meta.url), 'utf8').catch(() => ''))).trim();
-  res.json(fp ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.brightfolio.app', sha256_cert_fingerprints: fp.split(/[\s,]+/).filter(Boolean) } }] : []);
+  res.json(fp ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.brightolio.app', sha256_cert_fingerprints: fp.split(/[\s,]+/).filter(Boolean) } }] : []);
 });
-export const androidApkUrl = () => process.env.ANDROID_APK_URL || `https://github.com/${process.env.GITHUB_REPO || 'aryebleich/Tradingapp'}/releases/download/android-latest/brightfolio.apk`;
+export const androidApkUrl = () => process.env.ANDROID_APK_URL || `https://github.com/${process.env.GITHUB_REPO || 'aryebleich/Tradingapp'}/releases/download/android-latest/brightolio.apk`;
 app.get('/download/android', (req, res) => res.redirect(302, androidApkUrl()));
 
 // A short address for the server setup script (typed by hand on a new server): curl -L <site>/vm.sh
@@ -945,6 +945,14 @@ api.use('/client-perf', (req, res, next) => import('./src/core/client-perf.js').
 api.use('/divtrack', (req, res, next) => import('./src/wealth/divtrack.js').then(m => m.divtrackRouter(req, res, next), next));
 // GROW-05: the review packet for the owner's lawyer (src/admin/legal-packet.js), admin only.
 api.use('/admin/legal-packet', (req, res, next) => import('./src/admin/legal-packet.js').then(m => m.legalPacketRouter(req, res, next), next));
+// The leveraged ETF trio (LEV-08): three funds a day, 7% trailing stops, closed at 15:30.
+api.use('/levtrio', (req, res, next) => import('./src/trading/levtrio.js').then(m => m.levTrioRouter(req, res, next), next));
+let dayCoach = null;
+// The day trading hub (DAY-01): tilt meter, day plan, PDT counter, review, achievements.
+api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter({ summarize: accountSummary }))(req, res, next), next));
+// Share cards (GROW-06): paper results and scanner lists as a picture and a link; public at /s/<id>.
+let shareCards = null;
+api.use('/share', (req, res, next) => import('./src/billing/sharecards.js').then(m => (shareCards ||= m.shareRouter({ summarize: accountSummary }))(req, res, next), next));
 // DATA-01: the non-professional attestation and the monthly usage report (src/market/datalicense.js).
 api.use('/datalicense', (req, res, next) => import('./src/market/datalicense.js').then(m => m.dataLicenseRouter(req, res, next), next));
 api.use('/inbox', (req, res, next) => import('./src/messaging/inbox.js').then(m => m.inboxRouter(req, res, next), next));
@@ -1041,7 +1049,7 @@ api.get('/config', async (req, res) => res.json({
   plans: req.user?.role === 'admin' ? PLANS : publicPlans(), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
   marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
-  androidPlay: process.env.ANDROID_PLAY_URL || (process.env.ANDROID_PLAY === '1' ? 'https://play.google.com/store/apps/details?id=com.brightfolio.app' : null),
+  androidPlay: process.env.ANDROID_PLAY_URL || (process.env.ANDROID_PLAY === '1' ? 'https://play.google.com/store/apps/details?id=com.brightolio.app' : null),
 }));
 
 // Lets the landing page (also the GitHub Pages copy) show only sign-up options that work.
@@ -1882,6 +1890,9 @@ for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'i
 // Public ticker pages (SEO-02): /stocks and /stock/<TICKER> for a fixed list of tickers, from public filings only.
 { const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {} });
   app.get('/stocks', h.index); app.get('/stock/:sym', (req, res, next) => h.stock(req, res, next).catch(next)); }
+// Shared cards (GROW-06): the public page and its picture.
+{ const SC = await import('./src/billing/sharecards.js'); const h = SC.sharePages({ base: () => PUBLIC_URL });
+  app.get('/s/:id', (req, res, next) => h.page(req, res).catch(next)); app.get('/s/:id/card.svg', (req, res, next) => h.svg(req, res).catch(next)); }
 // Code and pages revalidate on every load (cheap 304s via ETag) so a deploy reaches users at once;
 // images rarely change and are cached for a week.
 app.use(express.static(pub, {

@@ -11,7 +11,7 @@ import { killed } from './risk.js';
 import * as D from '../alpaca/data.js';
 import { nyTime, stockSession } from '../core/time.js';
 import { isTradingDay } from '../market/market-calendar.js';
-import { pdtAllowed, PDT_EQUITY, PDT_MAX } from './pdt.js';
+import { pdtAllowed, pdtInForce, PDT_ENDED_TEXT, PDT_EQUITY, PDT_MAX } from './pdt.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 
@@ -26,11 +26,12 @@ export function sessionState(n, tradingDay) {
   return { state: 'closed', label: 'Closed' };
 }
 // The PDT status for the desk, from the broker's numbers when there are any.
-export function pdtStatus({ account, equity, dayTrades = null, margin = true }) {
+export function pdtStatus({ account, equity, dayTrades = null, margin = true, t = Date.now() }) {
   if (account === 'paper') return { applies: false, text: 'Practice account: no day-trade limit.' };
+  if (!pdtInForce(t)) return { applies: false, ended: true, dayTrades, text: PDT_ENDED_TEXT };
   if (equity >= PDT_EQUITY) return { applies: false, text: 'At or above $25,000: no day-trade limit.' };
   if (dayTrades == null) return { applies: true, text: `Under $25,000: at most ${PDT_MAX} day trades in 5 trading days on a margin account. Your brokerage keeps the official count.` };
-  const p = pdtAllowed({ account, equity, margin, dayTrades });
+  const p = pdtAllowed({ account, equity, margin, dayTrades, t });
   return { applies: true, dayTrades, left: Math.max(0, PDT_MAX - dayTrades), ok: p.ok, text: p.ok ? `${Math.max(0, PDT_MAX - dayTrades)} of ${PDT_MAX} day trades left in this 5-day window.` : p.why };
 }
 

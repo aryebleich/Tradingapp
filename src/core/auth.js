@@ -248,15 +248,31 @@ router.post('/logout', async (req, res) => {
 
 // The Android app signs in with any method the site has (Google, GitHub, passkeys...) in the phone's
 // browser: once signed in there, this hands the app a one-time code (2 minutes) through its own
-// link (brightfolio://signin), and the app swaps the code for its own session.
+// link (brightolio://signin), and the app swaps the code for its own session.
 router.get('/app-handoff', async (req, res) => {
   if (!req.user) return res.redirect(302, '/app?next=handoff#/login');
   const code = randomToken(24);
   await run('DELETE FROM app_handoffs WHERE expires_at < ?', now());
   await run('INSERT INTO app_handoffs (code_hash, user_id, expires_at) VALUES (?,?,?)', sha256(code), req.user.id, now() + 120e3);
   await audit(req.user.id, 'app_handoff', null, req.ip);
-  res.redirect(302, 'brightfolio://signin?code=' + encodeURIComponent(code));
+  res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer')
+    .set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
+  res.type('html').send(handoffPage(code));
 });
+// Chrome on Android often blocks a page from opening an app without a tap, which left the browser
+// "loading" and the app signed out. This page tries once by itself and always offers a button (a tap
+// is always allowed). The intent link names the app, and falls back to the website if it isn't there.
+function handoffPage(code) {
+  const c = encodeURIComponent(code);
+  const link = `brightolio://signin?code=${c}`;
+  const intent = `intent://signin?code=${c}#Intent;scheme=brightolio;package=com.brightolio.app;S.browser_fallback_url=${encodeURIComponent('https://app.brightolio.com/app')};end`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="0;url=${link}"><title>Back to the Brightolio app</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#070B16;color:#E8ECF6;font:16px/1.5 system-ui,sans-serif;text-align:center}
+main{padding:24px;max-width:420px}a.b{display:block;margin:24px 0 12px;padding:16px;border-radius:16px;background:linear-gradient(90deg,#2F6BFF,#13B5D6);color:#fff;font-weight:700;text-decoration:none;font-size:18px}p{color:#9AA4BD}</style></head>
+<body><main><h1>You're signed in</h1><p>Tap the button to go back to the Brightolio app.</p>
+<a class="b" href="${intent}">Open the Brightolio app</a><p>The button works for 2 minutes. If nothing happens, close this page and sign in again in the app.</p></main></body></html>`;
+}
 router.post('/app-exchange', async (req, res) => {
   if (!rateLimit('appx:' + req.ip, 20, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try later' });
   const h = sha256(String(req.body?.code || ''));

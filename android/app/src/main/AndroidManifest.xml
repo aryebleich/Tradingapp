@@ -8,22 +8,24 @@
         android:allowBackup="false"
         android:supportsRtl="true"
         android:networkSecurityConfig="@xml/network_security"
-        android:theme="@style/Theme.Brightolio">
+        android:enableOnBackInvokedCallback="true"
+        android:theme="@style/Theme.Brightolio.Splash">
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:launchMode="singleTask"
-            android:windowSoftInputMode="adjustResize">
+            android:windowSoftInputMode="adjustResize"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Sign-in from the browser comes back here: brightfolio://signin?code=... -->
+            <!-- Sign-in from the browser comes back here: brightolio://signin?code=... -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="brightfolio" android:host="signin" />
+                <data android:scheme="brightolio" android:host="signin" />
             </intent-filter>
         </activity>
     </application>

@@ -58,7 +58,7 @@ def layout(title, desc, body, lang='en', home='index.html', banner=''):
   <div class="cols">
     <div><a class="logo" href="{home}"><img src="favicon.svg" alt=""><b>Bright<span>olio</span></b></a><p style="max-width:320px">{T('Turn alerts and strategies into trades on your own brokerage account, from your browser, your phone, or a text message.')}</p>
       <p class="phoneline" data-phone hidden>{T('Text or call us:')} <a data-phone-link dir="ltr"></a></p></div>
-    <div><b>{T('Product')}</b><a href="{home}#how">{T('How it works')}</a><a href="{home}#strategies">{T('Strategies')}</a><a href="{home}#reality">{T('Reality Check')}</a><a href="{home}#sp500">{T('S&amp;P 500')}</a><a href="{home}#pricing">{T('Pricing')}</a><a data-app="#/register" href="app">{T('Create account')}</a></div>
+    <div><b>{T('Product')}</b><a href="{home}#how">{T('How it works')}</a><a href="{home}#strategies">{T('Strategies')}</a><a href="{home}#reality">{T('Reality Check')}</a><a href="{home}#sp500">{T('S&amp;P 500')}</a><a href="{home}#pricing">{T('Pricing')}</a><a href="features.html">{T('All features')}</a><a data-srv="/stocks" href="features.html">{T('Company profiles')}</a><a data-app="#/register" href="app">{T('Create account')}</a></div>
     <div><b>{T('Company')}</b><a href="contact.html">{T('Contact &amp; support')}</a><a href="terms.html">{T('Terms of Service')}</a><a href="privacy.html">{T('Privacy Policy')}</a><a href="risk.html">{T('Risk Disclosure')}</a></div>
     <div><b>{T('Trust')}</b><a href="status.html">{T('System status')}</a><a href="security.html">{T('Security')}</a><a href="insurance.html">{T('Insurance and protection')}</a></div>
   </div>
@@ -275,9 +275,11 @@ PLATFORM = [
  ('globe', 'Fund research', 'See inside every fund', 'What a fund holds, from its filings with the SEC, and how much two funds overlap before you buy both.', '#/lowcost'),
  ('shield', 'Guardrails', 'Risk rules on every order', 'Limits per ticker, a daily loss stop, a kill switch and a one-tap account lock, checked before anything goes out.', '#/risk'),
  ('plug', 'Your broker', 'Your money stays at your broker', 'Alpaca, Schwab, tastytrade, Tradier and TradeStation. Brightolio sends the orders; it never holds your cash.', '#/brokers'),
+ ('up', 'Leveraged ETF strategies', 'Leveraged ETF strategies with hard stops', 'Three leveraged ETFs a day picked by volume, move and trend, a 7% trailing stop and everything closed by 3:30 PM. Or the opening breakout. Paper first; high risk, never safe.', '#/levtrio'),
+ ('bank', 'Margin trading', 'Margin and short selling, explained', 'Borrow up to 2x with Reg T buying power, sell short, and see your margin-call price before it happens. Practise margin on paper first.', '#/margin'),
 ]
 # WEB-02: each platform tile opens its section on features.html (scripts/pages.py FEATURES, same order).
-PLATFORM_IDS = ['scanners', 'order-desk', 'options', 'ai', 'reality-check', 'funds', 'guardrails', 'brokers']
+PLATFORM_IDS = ['scanners', 'order-desk', 'options', 'ai', 'reality-check', 'funds', 'guardrails', 'brokers', 'leveraged-etfs', 'margin']
 PROOF = [('5', 'brokers to connect'), ('7', 'ready-made strategies'), ('$100,000', 'paper account to practise'), ('2', 'languages: English and Yiddish'), ('$0', 'to start, no card')]
 PLEDGE = [
  ('eye', 'No promised returns', 'Every backtest and projection is marked as hypothetical, with its limits next to it.'),
@@ -340,7 +342,7 @@ def index(lang='en'):
     <div class="cta">{gbtn()}{ghbtn()}<a class="btn outline lg fx-beam fx-on" data-app="#/register" href="app">{T('Start free with email')}</a></div>
     <ul class="ticks"><li>{T('Set up in 3 minutes')}</li><li>{T('$100,000 paper account')}</li><li>{T('No card needed')}</li></ul>
     <p class="demolink"><a href="#start">{T('New to investing? Start here')} &darr;</a> · <a href="#demo">{T('Try the live demo, no sign-up')} &darr;</a></p>
-    <p class="applink"><a class="btn outline" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightfolio.apk" rel="noopener">{ic('phone', 18)} {T('Download the Android app')}</a></p>
+    <p class="applink"><a class="btn outline" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightolio.apk" rel="noopener">{ic('phone', 18)} {T('Download the Android app')}</a></p>
     <p class="acctlink"><a data-app="#/brokers" href="app">{T('Connect your brokerage')} &rarr;</a> <span>{T('Use the broker you already have, or open a commission-free account (we suggest Alpaca)')}</span></p>
     <p class="phoneline hero-phone" data-phone hidden>{ic('msg', 16)} {T('Text or call us:')} <a data-phone-link dir="ltr"></a></p>
   </div>
@@ -358,6 +360,29 @@ def index(lang='en'):
   <div class="tw-grid">
     <div class="tw tw-trade"><span class="kicker">{T('For trading')}</span><h3>{T('A professional trading desk')}</h3><ul>{''.join(f'<li>{T(x)}</li>' for x in ['Live order desk: price source and speed, bid and ask, costs and slippage before you send', 'Market, limit, stop and stop-limit orders, explained with a picture', 'Charts with bull and bear market signals and company size', 'Scanners for growth and value stocks, and statistical arbitrage across the market', 'Bots, alerts and rules that trade while you work', 'Practise with $100,000 in paper money, futures included'])}</ul><a class="btn" data-app="#/register" href="app">{T('Start trading free')} &rarr;</a></div>
     <div class="tw tw-invest"><span class="kicker">{T('For investing')}</span><h3>{T('Wealth that builds itself')}</h3><ul>{''.join(f'<li>{T(x)}</li>' for x in ['An S&amp;P 500 plan that invests every month on its own', 'Index funds and ETFs compared by what they cost you each year', 'Bonds, Treasury bills and savings, with today\'s rates where you live', 'One mix for all your accounts, rebalanced with one tap', 'Your whole net worth: banks, crypto and private investments', 'Tax-saving autopilot and a plain-English weekly money brief'])}</ul><a class="btn" data-app="#/register" href="app">{T('Start investing free')} &rarr;</a></div>
+  </div>
+</div></section>
+
+<section class="tour" id="tour"><div class="wrap">
+  <span class="kicker">{T('Product tour')}</span>
+  <h2 class="sec">{T('See a trading day in 30 seconds.')}</h2>
+  <p class="sub">{T('From practice money to the end-of-day review, on the free paper account.')}</p>
+  <div class="tour-grid" data-tour>
+    <ol class="tour-steps" role="tablist" aria-label="{T('Tour steps')}">
+      <li><button type="button" role="tab" aria-selected="true" data-step="0"><b>1</b><span><strong>{T('Practice first')}</strong><em>{T('Every account starts with $100,000 of paper money.')}</em></span><i class="tour-bar"></i></button></li>
+      <li><button type="button" role="tab" aria-selected="false" data-step="1"><b>2</b><span><strong>{T('Find ideas')}</strong><em>{T('Scanners rank the market by volume, move and trend.')}</em></span><i class="tour-bar"></i></button></li>
+      <li><button type="button" role="tab" aria-selected="false" data-step="2"><b>3</b><span><strong>{T('Check before you send')}</strong><em>{T('Costs, your limits and your day plan are checked on every order.')}</em></span><i class="tour-bar"></i></button></li>
+      <li><button type="button" role="tab" aria-selected="false" data-step="3"><b>4</b><span><strong>{T('Review your day')}</strong><em>{T('A short review, a tilt meter and badges for discipline, never for profit.')}</em></span><i class="tour-bar"></i></button></li>
+    </ol>
+    <figure class="tour-stage">
+      <div class="tour-frame" dir="ltr">
+        <div class="tour-scene on" data-scene="0"><div class="ts-card"><span class="ts-k">{T('Paper account')}</span><b class="ts-big">$100,000.00</b><span class="ts-pos">+$0.00 {T('today')}</span><svg viewBox="0 0 300 80" class="ts-spark" aria-hidden="true"><path d="M0 60 L30 55 L60 58 L90 44 L120 48 L150 36 L180 40 L210 28 L240 32 L270 20 L300 24"/></svg><span class="ts-tag">{T('No card needed')}</span></div></div>
+        <div class="tour-scene" data-scene="1"><div class="ts-card"><span class="ts-k">{T('Scanner')} · {T('most active')}</span><table class="ts-tab"><tr><td>AAPL</td><td>58M</td><td class="up">+1.2%</td></tr><tr><td>NVDA</td><td>212M</td><td class="up">+2.4%</td></tr><tr><td>MSFT</td><td>21M</td><td class="dn">&minus;0.3%</td></tr><tr><td>AMD</td><td>47M</td><td class="up">+3.1%</td></tr></table><span class="ts-tag">{T('Example values')}</span></div></div>
+        <div class="tour-scene" data-scene="2"><div class="ts-card"><span class="ts-k">{T('Order desk')} · {T('paper')}</span><b class="ts-mid">BUY 10 AAPL &middot; {T('limit')} $190.00</b><ul class="ts-checks"><li>{T('Estimated cost')} $1,900.00</li><li>{T('Inside your $5,000 per-ticker limit')}</li><li>{T('Day plan: trade 2 of 4')}</li></ul><span class="ts-btn">{T('Review order')}</span></div></div>
+        <div class="tour-scene" data-scene="3"><div class="ts-card"><span class="ts-k">{T('End-of-day review')}</span><div class="ts-meter"><i style="width:22%"></i></div><span class="ts-mu">{T('Tilt: calm')}</span><ul class="ts-checks"><li>{T('Kept my day plan')}</li><li>{T('Used my stop on every trade')}</li></ul><span class="ts-badge">&#9733; {T('Plan kept 5 days in a row')}</span></div></div>
+      </div>
+      <figcaption><button type="button" class="tour-play" data-tour-play aria-pressed="false">{T('Pause')}</button><span class="tour-cap" aria-live="polite">{T('Illustration with example values on a paper account; not real results.')}</span></figcaption>
+    </figure>
   </div>
 </div></section>
 
@@ -558,7 +583,7 @@ def index(lang='en'):
   <div class="startbox">
     {gbtn('Sign up with Google', 'wide')}{ghbtn('Sign up with GitHub', 'wide')}
     <div class="or" data-oauth hidden><span>{T('or')}</span></div>
-    <a class="btn light wide" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightfolio.apk" rel="noopener" style="margin-top:10px">{ic('phone', 18)} {T('Download the Android app')}</a>
+    <a class="btn light wide" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightolio.apk" rel="noopener" style="margin-top:10px">{ic('phone', 18)} {T('Download the Android app')}</a>
     <form id="startForm"><input type="email" name="email" placeholder="{T('Email address')}" autocomplete="email" aria-label="{T('Email address')}" required dir="ltr"><button class="btn light">{T('Start free')}</button></form>
     <p class="fine riskline">{T('Investing involves risk, including possible loss of principal.')} <a href="risk.html">{T('Risk Disclosure')}</a>.</p>
   </div>

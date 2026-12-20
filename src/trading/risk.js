@@ -91,6 +91,8 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
     const n = (await one("SELECT COUNT(*) n FROM risk_log WHERE user_id = ? AND day = ? AND kind = 'order' AND detail LIKE '%\"side\":\"buy\"%'", userId, day)).n;
     if (n >= s.maxOrdersPerDay) throw bad(`Daily order limit reached (${s.maxOrdersPerDay})`);
   }
+  // The member's own day plan, when they asked to be held to it (DAY-01): buys only, every source.
+  if (side === 'buy') { const why = await (await import('./daycoach.js')).checkPlan(userId).catch(() => null); if (why) throw Object.assign(bad(why), { plan: true }); }
   const cls = assetClass(order), manual = MANUAL.has(source);
   // Speed bumps for high-risk instruments on real money: the lesson, a fresh risk acknowledgment,
   // and a cool-down after a losing trade.

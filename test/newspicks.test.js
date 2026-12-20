@@ -41,7 +41,8 @@ test('allocation caps: the daily budget (never above cash), the per-stock limit,
 test('the daily loss limit and the pattern-day-trader rule', () => {
   const s = cleanSettings({ dailyLoss: 100 });
   assert.equal(lossGuard(-50, s).ok, true); assert.equal(lossGuard(-100, s).ok, false);
-  assert.equal(pdtAllowed({ account: 'alpaca', equity: 10000, dayTrades: 3 }).ok, false);
+  assert.equal(pdtAllowed({ account: 'alpaca', equity: 10000, dayTrades: 3, t: Date.UTC(2026, 0, 15, 15) }).ok, false); // before June 4, 2026
+  assert.equal(pdtAllowed({ account: 'alpaca', equity: 10000, dayTrades: 9, t: Date.UTC(2026, 5, 4, 15) }).ok, true); // the rule ended June 4, 2026
   assert.equal(pdtAllowed({ account: 'alpaca', equity: 30000, dayTrades: 9 }).ok, true);
   assert.equal(pdtAllowed({ account: 'paper', equity: 1, dayTrades: 9 }).ok, true);
   assert.equal(pdtAllowed({ account: 'alpaca', equity: 1000, dayTrades: 9, margin: false }).ok, true);

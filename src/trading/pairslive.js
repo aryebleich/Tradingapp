@@ -205,7 +205,7 @@ export async function runPair(pair, t = Date.now()) {
   // Opening: PDT, rate limit, size, then both legs.
   if (pair.account !== 'paper') {
     const s = await accountSummary(pair.user_id, pair.account).catch(() => ({ equity: 0 }));
-    const pdt = pdtAllowed({ account: pair.account, equity: s.equity, dayTrades: (await dayTrades(pair.user_id, pair.account, t)) + (p.holdOvernight ? 0 : 1) });
+    const pdt = pdtAllowed({ account: pair.account, equity: s.equity, t, dayTrades: (await dayTrades(pair.user_id, pair.account, t)) + (p.holdOvernight ? 0 : 1) });
     if (!pdt.ok) { await log(pair, 'skip', pdt.why); await save(pair, st); return { skip: 'pdt' }; }
   }
   if (!rateOk(pair.user_id, 2, t)) { await log(pair, 'skip', 'Order rate limit: waiting for the next run'); await save(pair, st); return { skip: 'rate' }; }

@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The splash screen (androidx.core.splashscreen): the icon on the app's background, then the app. -->
+    <style name="Theme.Brightolio.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_bg</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">#FF1D4ED8</item>
+        <item name="postSplashScreenTheme">@style/Theme.Brightolio</item>
+    </style>
     <style name="Theme.Brightolio" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#FF0B1220</item>
-        <item name="android:windowBackground">#FFF7F8FB</item>
+        <item name="android:windowBackground">@color/splash_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
     </style>
 </resources>

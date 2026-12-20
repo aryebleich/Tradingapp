@@ -1,10 +1,40 @@
-Brightolio helps you learn, practice and invest on the brokerage account you choose.
+Brightolio helps you learn, practice and invest on the brokerage account you choose, in a fast, modern app built for your thumb.
 
-• Practice first: a $100,000 paper account to try ideas with no real money.
-• Your portfolio at a glance: value, today's change, positions and an equity line.
-• Buy and sell in dollars or shares, market or limit orders, with a review step before anything is sent. Real-money orders are clearly marked.
-• Live quotes with bid and ask, market status, and a clear label on every price: real-time, delayed or previous close.
-• Portfolio & risk: allocation, concentration and "what if the market fell?" scenarios, explained simply.
-• Watchlist, orders and the rest of Brightolio a tap away.
+PRACTICE FIRST
+• A $100,000 paper account to try ideas with no real money.
+• Every amount is clearly labelled Paper, Test or Live money.
+
+YOUR PORTFOLIO AT A GLANCE
+• Your value, today's change and all-time change, with a chart you can drag your finger along to read any day.
+• Portfolio mix: cash and your largest holdings as a ring.
+• Hide amounts with one tap when you're in public.
+
+MARKETS IN YOUR POCKET
+• Live quotes for stocks, funds and crypto, with a clear label on every price: real-time, delayed or previous close.
+• Touch charts from one day to five years.
+• Today's gainers, losers and most active stocks.
+• Company and fund profiles in plain words: what it does, its sector and what it holds.
+• Market news, and the news for each symbol.
+
+TRADE WITH CARE
+• Buy and sell in dollars or shares, market or limit orders.
+• A big number pad, a review step and a "swipe to confirm" gesture, so nothing is sent by a stray tap.
+• Real-money orders are always marked in red before you send them.
+• See open orders and cancel them; see your order history.
+
+ACTIVE TRADING TOOLS
+• Day trading hub: a tilt meter, a day plan you can hold yourself to, a day-trade count and an end-of-day review.
+• Active desk, Margin center and leveraged ETF strategies (the leveraged ETF trio and leveraged breakout), on paper by default.
+• Leveraged ETFs are high risk and can lose value fast; they are never a safe investment. Trading on margin can lose more than you deposit.
+
+ALERTS AND WATCHLIST
+• Price alerts: tell me when a stock rises above or falls below a price.
+• A watchlist with live prices and today's line; swipe to remove, reorder in a tap.
+
+SAFE BY DESIGN
+• Optional app lock with your fingerprint, face or screen lock.
+• Your session is stored encrypted with a key kept in the phone's Android Keystore.
+• Two-factor sign-in supported.
+• Dark and light themes, haptic feedback, works on phones and tablets.
 
 Brightolio is software, not a broker-dealer: your money and securities stay with your broker. Investing involves risk, including the loss of money you invest. No one, including AI, can guarantee returns. Past results do not predict future results.

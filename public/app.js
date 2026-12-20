@@ -522,9 +522,9 @@ const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices'
 // together are merged into one entry with tabs (HUBS below); every old address still works.
 const NAV = [
   ['Research', [['analyze', 'Stock & fund analyzer'], ['research', 'Research & news'], ['scanner', 'Scanners'], ['ai', 'AI assistant'], ['calendar', 'Calendar & events']]],
-  ['Trade tools', [['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
+  ['Trade tools', [['daytrader', 'Day trading hub'], ['active', 'Active trading desk'], ['chart', 'Chart'], ['options', 'Options'], ['short', 'Short selling'], ['tradetools', 'Planning tools'], ['text', 'Phone & text']]],
   ['Invest', [['wealth', 'Investing toolkit'], ['portfolios', 'Portfolios'], ['invest', 'Futures, bonds & more'], ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
-  ['Automate', [['strategies', 'Strategies'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
+  ['Automate', [['strategies', 'Strategies'], ['levtrio', 'Leveraged ETF trio'], ['bots', 'Bots'], ['signals', 'Alerts & signals'], ['schedule', 'Scheduled trades'], ['pairs', 'Pairs & stat arb'], ['marketplace', 'Marketplace'], ['developers', 'Developers']]],
   ['Track & plan', [['insights', 'Performance'], ['riskview', 'Risk'], ['tax', 'Taxes'], ['money', 'All my money'], ['retirement', 'Retirement & IRAs']]],
   ['Account & help', [['accounts', 'Accounts'], ['referrals', 'Invite & earn'], ['learn', 'Learning center'], ['security', 'Security & protection'], ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
 ];
@@ -632,6 +632,20 @@ const relatedHtml = (items, here) => {
   const list = items.filter(([href]) => pageOf(href) !== here && href !== here);
   return list.length ? `<nav class="related" aria-label="Related"><span>Related</span>${list.map(([href, t]) => `<a href="#/${href}">${esc(t)}</a>`).join('')}</nav>` : '';
 };
+// The day trading chip (DAY-02) on the pages where orders are placed: the tilt level, day trades left on real
+// accounts and a held day plan's limit, linking to #/daytrader. Quiet when it can't load.
+const DAY_CHIP = new Set(['trade', 'active']);
+async function addDayChip(view, page) {
+  if (!DAY_CHIP.has(page) || !ME) return;
+  let d; try { d = await api('/daycoach?lite=1'); } catch { return; }
+  if (!view.isConnected) return;
+  $$('.dtchip', view).forEach(x => x.remove());
+  const word = { calm: 'Calm', warm: 'Warming up', hot: 'Tilt risk high' }[d.level] || 'Calm';
+  const pdt = d.pdt?.length ? d.pdt.map(a => (a.left == null ? `${a.used} day trade${a.used === 1 ? '' : 's'} in 5 days (${esc(a.account)})` : `${a.left} day trade${a.left === 1 ? '' : 's'} left (${esc(a.account)})`)).join(' · ') : '';
+  const html = `<a class="dtchip dt-${esc(d.level)}" href="#/daytrader" title="Open the Day trading hub"><span class="dtdot" aria-hidden="true"></span><b>${word}</b>${pdt ? ` <span class="mu">· ${pdt}</span>` : ''}${d.block ? ' <span class="mu">· day plan limit reached</span>' : !d.planSaved ? ' <span class="mu">· no plan for today yet</span>' : ''}</a>`;
+  const h1 = $('h1', view), top = h1 && [...view.children].find(c => c === h1 || c.contains(h1));
+  if (top) top.insertAdjacentHTML('afterend', html); else view.insertAdjacentHTML('afterbegin', html);
+}
 function addRelated(view, page) {
   if (!RELATED[page] || $(':scope > .related.pagerel', view)) return;
   const html = relatedHtml(RELATED[page].map(k => R[k]).filter(Boolean), page); if (!html) return;
@@ -879,7 +893,7 @@ async function render(opts) {
     // only once the page has loaded all its data: on a slow phone that could take many seconds.
     if (!PREFETCH && ME) INFO_ROUTE = { view, route: ownerOnly(page) || !routes[page] ? 'dashboard' : page };
     // Owner pages open only for admins (the server refuses their data to anyone else too).
-    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
       if (!view.isConnected) return; // the user moved to another page meanwhile
@@ -1660,7 +1674,7 @@ async function homeAlpaca(view) {
       <span>Reg T buying power</span><span>${usd(a.regtBuyingPower)}</span><span>Day-trading buying power</span><span>${usd(a.daytradingBuyingPower)}</span>
       <span>Non-marginable buying power</span><span>${usd(a.nonMarginableBuyingPower)}</span><span>Options buying power</span><span>${usd(a.optionsBuyingPower)}</span>
       <span>Initial margin</span><span>${usd(a.initialMargin)}</span><span>Maintenance margin</span><span>${usd(a.maintenanceMargin)}</span>
-      <span>Margin multiplier</span><span>${a.multiplier ?? '-'}x</span><span>Day trades (5 days)</span><span>${a.daytradeCount ?? 0}${a.patternDayTrader ? ' · PDT' : ''}</span>
+      <span>Margin multiplier</span><span>${a.multiplier ?? '-'}x</span><span>Day trades (5 days)</span><span>${a.daytradeCount ?? 0}</span>
       <span>Options level</span><span>${a.optionsLevel ?? '-'}</span><span>Crypto</span><span>${esc(a.cryptoStatus || '-')}</span></div></div>`,
   };
 }
@@ -2021,6 +2035,9 @@ routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view
 { const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (EXTRAS.myday && view.isConnected) (await import('./pages/extras.js')).myDayCard(shared, view).catch(() => {}); }; }
 // Home: the AI's read of why the P/L moved today (on unless the owner switched it off).
 { const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (view.isConnected) (await import('./pages/pnlwhy.js')).pnlWhyCard(shared, view).catch(() => {}); }; }
+// Home on the paper account: "Share my paper results" (GROW-06), a picture and a link marked paper, percentages unless the member chooses dollars.
+{ const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (!view.isConnected || state.account !== 'paper' || view.querySelector('.sharebtn')) return;
+  const h1 = view.querySelector('h1'); if (!h1) return; const m = await import('./sharecard.js'); const row = document.createElement('div'); row.className = 'sharerow'; row.append(m.shareButton(shared, 'Share my paper results', { kind: 'paper' })); h1.after(row); }; }
 // Settings in sections: optional features first, then how it looks, trading and taxes, sign-in
 // and security, connections, your data. Each card keeps its form and its buttons; only its place changes.
 const SET_SECTIONS = [
@@ -2159,6 +2176,8 @@ lazyRoutes(() => import('./pages/divreceived.js'), 'registerDivreceived', shared
 lazyRoutes(() => import('./pages/regime.js'), 'registerRegime', shared, ["regime"]);
 lazyRoutes(() => import('./pages/momentum.js'), 'registerMomentum', shared, ["momentum"]);
 lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["congress"]);
+lazyRoutes(() => import('./pages/daytrader.js'), 'registerDayTrader', KIT, ["daytrader"]);
+lazyRoutes(() => import('./pages/levtrio.js'), 'registerLevTrio', KIT, ["levtrio"]);
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);
 

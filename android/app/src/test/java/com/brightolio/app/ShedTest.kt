@@ -1,4 +1,4 @@
-package com.brightfolio.app
+package com.brightolio.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,7 +29,7 @@ class ShedTest {
     @Test fun triesThreeTimesWithTheSiteWording() {
         assertEquals(3, Shed.TRIES)
         assertEquals("This is taking longer than usual. Trying again…", Shed.TEXT)
-        assertEquals(Shed.TEXT, readSite("src/reliability.js").let { Regex("SHED_MESSAGE = '([^']+)'").find(it)!!.groupValues[1] })
+        assertEquals(Shed.TEXT, readSite("src/core/reliability.js").let { Regex("SHED_MESSAGE = '([^']+)'").find(it)!!.groupValues[1] })
     }
 }
 

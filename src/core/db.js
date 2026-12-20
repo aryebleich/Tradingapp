@@ -978,6 +978,23 @@ CREATE TABLE IF NOT EXISTS data_usage (
   n INTEGER NOT NULL DEFAULT 0, first_at INTEGER NOT NULL, last_at INTEGER NOT NULL,
   PRIMARY KEY (month, user_id, feed)
 );
+-- LEV-08 (src/trading/levtrio.js): the leveraged ETF trio's day (picks, stops, closes, the log), one row a day.
+CREATE TABLE IF NOT EXISTS levtrio_days (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
+-- GROW-06 (src/billing/sharecards.js): share cards, a snapshot of paper results or a scanner list behind a random link.
+CREATE TABLE IF NOT EXISTS share_cards (
+  id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL,
+  data TEXT NOT NULL, created_at INTEGER NOT NULL, views INTEGER NOT NULL DEFAULT 0, revoked INTEGER NOT NULL DEFAULT 0
+);
+CREATE INDEX IF NOT EXISTS share_cards_user ON share_cards (user_id, created_at);
+-- DAY-01 (src/trading/daycoach.js): the member's day plan and end-of-day review, one row a day.
+CREATE TABLE IF NOT EXISTS day_plans (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL,
+  plan TEXT, review TEXT, updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, day)
+);
 CREATE TABLE IF NOT EXISTS dividend_sync (
   source TEXT PRIMARY KEY, user_id INTEGER REFERENCES users(id) ON DELETE CASCADE, at INTEGER, ok INTEGER,
   added INTEGER, changed INTEGER, error TEXT, via TEXT

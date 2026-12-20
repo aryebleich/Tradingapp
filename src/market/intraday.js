@@ -21,7 +21,7 @@ import { isTradingDay } from './market-calendar.js';
 import { isPaid } from '../trading/fees.js';
 import { stepUpGuard } from '../core/security.js';
 import { notifyUser } from '../messaging/notify-user.js';
-import { pdtAllowed } from '../trading/pdt.js';
+import { pdtAllowed, pdtInForce, PDT_ENDED_TEXT } from '../trading/pdt.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -81,7 +81,7 @@ export function limitsAllow(state, s) {
     if (state.open >= s.maxOpen) return { ok: false, why: `Already ${state.open} open positions (your limit).` };
     if (state.todayPl <= -Math.abs(s.dailyLoss)) return { ok: false, why: `Today's loss reached your daily limit of $${s.dailyLoss}.` };
     // A buy that would have to be sold today is a day trade: check before buying, never trap a sell.
-    const p = pdtAllowed({ account: s.account, equity: state.equity, dayTrades: state.dayTrades }); if (!p.ok) return p;
+    const p = pdtAllowed({ account: s.account, equity: state.equity, dayTrades: state.dayTrades, t: state.nowAt || Date.now() }); if (!p.ok) return p;
   }
   return { ok: true };
 }
@@ -185,7 +185,7 @@ export const intradayRouter = (() => {
     const rows = await all('SELECT * FROM intraday_log WHERE user_id = ? ORDER BY id DESC LIMIT 500', req.user.id);
     res.json({ settings: s, watch: watchList(s), dividendList: HIGH_DIVIDEND, open: (await getSetting(req.user.id, POS, {})) || {}, log: rows.slice(0, 100), stats: stats(rows),
       killed: await killed(req.user.id), paid: isPaid(req.user), elite: ELITE(req.user), dataEnabled: D.dataEnabled(), note: NOT_ADVICE,
-      limits: { fastest: 5, hours: '9:45 to 15:45 New York for new positions; everything closed at 15:50', pdt: 'Margin accounts under $25,000: at most 3 day trades in 5 trading days' } });
+      limits: { fastest: 5, hours: '9:45 to 15:45 New York for new positions; everything closed at 15:50', pdt: pdtInForce() ? 'Margin accounts under $25,000: at most 3 day trades in 5 trading days' : PDT_ENDED_TEXT } });
   }));
   r.put('/settings', (req, res, next) => (req.body?.live || (req.body?.account && req.body.account !== 'paper') ? stepUpGuard(req, res, next) : next()), wrap(async (req, res) => {
     // Everyone runs it on the practice account (PAPER-02); real money needs the Elite plan (below).

@@ -12,14 +12,14 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 321 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 325 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 13 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
-| 4. Automated trading ecosystem | 18 | 4 | 0 |
+| 4. Automated trading ecosystem | 19 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 18 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
@@ -29,13 +29,13 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 321 features.
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
-| 14. Professional trade journal | 7 | 3 | 2 |
+| 14. Professional trade journal | 8 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
-| 16. Brightolio Enterprise | 6 | 13 | 5 |
+| 16. Brightolio Enterprise | 8 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **175** | **104** | **42** |
+| **All** | **179** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -154,6 +154,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | MB-10 | Momentum breakout with real money, paid with credits | partial | src/trading/breakout.js (liveChecks, liveGuard, runLive, runAccount; GET /api/breakout/live, POST /live/on with the password and step-up, POST /live/off; breakout_trades.account), the Live tab in public/pages/breakout.js, the credit cost liveStrategy in src/billing/credits.js, test/breakout-live.test.js | Other strategies (pairs already has its own live switch; bots next); a live-versus-backtest drift alert that pauses new trades by itself. Since 2026-12-13 only the Admin gate and a day of credits are required (no plan, backtest or paper trades) | AutoTrade | Pro | legal | 4/3 |
 | MB-11 | Momentum breakout scanner: Buy a signal, and the path to live | done | src/trading/breakout.js (buySignal: the scan runs again on the server, the same sizing, risk vetoes and trade record as the run; POST /api/breakout/buy; the daily run manages hand-bought trades' exits on paper and real accounts), the Scanner tab in public/pages/breakout.js, test/breakout-live.test.js | A limit order at the level instead of a market order; buying several signals at once | AutoTrade | Free | legal | 4/2 |
 | LEV-01 | Leveraged ETF opening momentum breakout (intraday, long only, 3x index funds) | done | public/levorb-core.js (pure engine: 9:15 event/VIX filters and gap x pre-market volume ranking, 9:45 RVOL15 score and single pick, opening-range entry on 5-minute closes with marketable limits, OR stop, 1% risk sizing, breakeven/scale-out/EMA-VWAP trail, 15:00 flatten and 15:05 check, daily-loss/loss-streak/drawdown breakers, backtest with slippage and commissions), src/trading/levorb.js (data from Alpaca 15-minute and 1-minute bars and the Cboe VIX file, per-minute runner from the scheduler with the day's state in levorb_days, broker reconcile of partial fills and outside sells, protective stop at the broker, kill switch, live behind the password, the Admin gate and credits, 15% drawdown back to paper, journal, backtest job with a bar cache; LEV-02: the Scanner tab with each candidate's live entry checks, a sized plan and a Buy button re-checked on the server (POST /api/levorb/buy) and then managed by the runner, live size 10-100% of the paper risk with a dollar cap per position, GET /api/levorb/live with paper and live records side by side; LEV-03: a daily-allocation mode (Settings → How much goes in, off by default) that picks one fund every trading day, falling back to the strongest move, and puts allocPct% of yesterday's ending equity into it after the opening range, with the same stop, management and 15:00 flatten; compounded statistics (chained daily returns, simple sum, effect of compounding, geometric day, best and worst day, months) in the backtest and the journal, from levorb_journal.start_equity; real money scales the allocation by the live size; LEV-04: the Scanner tab lists every leveraged and inverse ETF the app knows (about 70) from one Alpaca snapshot call, sorted by highest volume, dollar volume, volume vs yesterday or move, filtered by bull/bear and 2x/3x, refreshed every minute, "vs usual" = today's volume against the 20-day average allowing for the part of the session gone (LEV-05), a flag for funds at 3x usual volume, a 🔔 per fund that sets the existing volume-spike alert at 3× (LEV-06; the alert text carries the leveraged risk note), with the daily-reset risk note (public/levall.js, also on the main Scanner page #/scanner, first 15 rows; a Show drop-down (LEV-07): Leveraged ETFs, Underlying ETFs (the ETFs and three stocks the funds track, with their funds as chips and the bull/bear leveraged flow) or both grouped by underlying; each fund's "vs target" against its leverage times the underlying's move), GET /api/levorb/all; Settings → Selection "Funds scanned" (core 3x index pairs or all leveraged pairs, including 2x single-stock and commodity pairs) and "Rank by" (gap x volume or highest pre-market dollar volume)), #/levorb, test/levorb.test.js, test/levorb-server.test.js | CPI dates built in; an hourly reconcile of positions closed by the broker outside market hours | AutoTrade | Free | legal | 4/3 |
+| LEV-08 | Leveraged ETF trio: three a day, 7% trailing stops, closed at 15:30 | done | #/levtrio (public/pages/levtrio.js), /api/levtrio and src/trading/levtrio.js (pickTrio: up on the day, above VWAP, $2M+ traded, tracking its index, scored by dollar volume, move and volume pace, one fund per index; trail; step: buy 9:35, a trailing stop Brightolio checks every minute that cancels the position's 15:30 close, bans the fund for the day and buys a different one with all the cash, no replacements after 15:20, at 15:30 each stop cancelled first then closed; run and close by hand; scheduler every minute 9:35–15:35), table levtrio_days, the scan's VWAP in src/trading/levorb.js; paper by default, a real account only behind the liveStrategies gate and the member's password; LEV-09: the broker's fill price and shares are booked (readFills; a buy with nothing held after 5 minutes is marked unfilled), sales never exceed the shares held, and a real account is picked on the page after 20 finished paper days with the password; test/levtrio.test.js | — | AutoTrade | Free | — | 4/3 |
 | AT-05 | Historical market simulation | partial | the backtests (daily and intraday bars) | A tick or minute replay with fills, queue and slippage (with T-17) | AutoTrade | Ultimate | — | 3/4 |
 | AT-06 | Forward testing | done | paper deployment, walk-forward (src/trading/engine.js), #/strategies | — | AutoTrade | Free | — | 4/2 |
 | AT-07 | Automated stop-loss management | done | src/trading/engine.js stopLoss, src/trading/risk.js | — | AutoTrade | Free | — | 5/2 |
@@ -367,6 +368,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | J-10 | Daily trading reports | partial | src/wealth/brief.js (weekly) | An end-of-day report (opt-in) | Portfolio | Pro | — | 3/2 |
 | J-11 | Historical trade replay | missing | — | A trade drawn on the chart of its day | Portfolio | Elite | — | 3/3 |
 | J-12 | Personalized trading improvement plans | missing | — | A plan from J-06 and J-09 with goals the member sets | AI | Elite | — | 3/3 |
+| J-13 | Day trading hub: tilt meter, day plan, PDT counter, review, achievements (DAY-01) | done | #/daytrader (public/pages/daytrader.js), /api/daycoach (src/trading/daycoach.js): the tilt meter (quick re-entries and bigger size after a loss, far more trades than usual, a loss streak, the loss limit used), the day plan (most trades, stop after N losers, no new buys after a time, setups, one rule) enforced on buys from every source when the member turns on "Hold me to this plan" (src/trading/risk.js checkOrder; selling never blocked), day trades counted per real account (the $25,000 pattern-day-trader limit ended June 4, 2026 under the FINRA 4210 amendment, so no limit is shown after that date; src/trading/pdt.js pdtInForce), the end-of-day review, 10 achievements for discipline only and a plan-kept streak, the ten day-trader problems with links to what helps (docs/research/daytrader-pains.md); the chip on #/trade and #/active with the tilt level, day trades (left, before June 4, 2026) and the plan's limit (DAY-02, addDayChip in public/app.js, GET /api/daycoach?lite=1, no broker calls); test/daycoach.test.js | — | Portfolio | Free | — | 5/3 |
 
 ## 15. Advanced alerts and monitoring
 
@@ -416,6 +418,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-21 | Referrals: Invite & earn (GROW-03) | done | #/referrals (public/pages/schedule.js: the member's invite link, friends who joined and subscribed, credit earned, bonus milestones; the offer names only what Admin → Money settings give, no reward line when the credit is $0), GET /api/referrals (server.js), the referral credit on a friend's first paid plan (Stripe credit when Stripe is on), the referred share in Admin → Analytics → Funnel (src/admin/funnel.js) and on the growth-plan card (src/admin/billion-plan.js), test/api.test.js, test/funnel.test.js | — | Social | Free | — | 4/2 |
 | E-22 | Review packet for the owner's lawyer (GROW-05) | done | Admin → Security → Review packet (public/pages/owner.js), GET /api/admin/legal-packet (admin only; JSON, or `?format=html` for a printable page with no script) in src/admin/legal-packet.js: every switch and its state, the legal gates, the open items in LEGAL_REVIEW.md, the disclosures visitors see; read-only, test/legal-packet.test.js | — | Enterprise | Free | — | 4/2 |
 | E-23 | Public company and fund pages for search (SEO-02) | done | /stocks and /stock/<TICKER> (src/market/stockpage.js, server.js): server-rendered, indexable pages for a fixed list of tickers (the editorial profiles, the fund table, the leveraged ETFs with their risk note, the screen's universe) from public SEC filings and the dividend history; no prices or licensed data; in sitemap.xml (src/admin/seo.js); Admin → SEO "Company profiles" retitles the index or hides all of them (noindex); test/stockpage.test.js | — | Intelligence | Free | — | 4/2 |
+| E-24 | Homepage product tour and features link in every footer (WEB-03) | done | scripts/home.py (the #tour section after "Two ways": four steps, practice money, scanner, order checks, end-of-day review, each a CSS scene marked illustrative with example values on a paper account; the footer's Product column links features.html and /stocks on every generated page), public/site.js (steps every 5 s while on screen, Pause/Play, arrow keys, starts paused with reduced motion), public/site.css (.tour-*); the platform grid and features.html also present Leveraged ETF strategies (#/levtrio, #/levorb) and Margin trading (#/margin, the short desk) with their risk text (scripts/home.py PLATFORM, scripts/pages.py DETAILS); python3 scripts/pages.py | A recorded video version | Apps | Free | — | 4/2 |
+| E-25 | Share cards for paper results and scanner lists (GROW-06) | done | src/billing/sharecards.js (paperCard: return since the start, holdings as a share of the account, dollars only when the member ticks it; scanCard: a title and up to ten symbols with why, no prices; cardSvg 1200x630 always marked paper or candidates with "Past results don't predict future results" and not advice; no name or email; 30 a day), /api/share (POST, GET, DELETE to stop sharing), public /s/<id> (noindex) and /s/<id>/card.svg, table share_cards; public/sharecard.js (dialog: create, copy link, share, download a PNG, stop sharing), "Share my paper results" on Home (paper account) and "Share this list" on the one-tap scans (public/pages/build.js); test/sharecards.test.js | A preview picture in PNG for link previews | Social | Free | — | 3/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
@@ -439,7 +443,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AP-01 | Android application | done | android/, #/android | — | Apps | Free | — | 4/1 |
+| AP-01 | Android application | done | android/ (MOBILE-03: native Home, Markets, Asset, Trade sheet, Activity, Watchlist, Search, Settings; android/play/ Play listing and guide), #/android | Version 3 (2026-12-20): touch charts, swipe-to-confirm orders, price alerts, app lock, targets API 36. 3.1 (MOBILE-04): package com.brightolio.app, Explore tiles for day trading, margin and leveraged ETFs, browser sign-in hand-off page | Apps | Free | — | 4/1 |
 | AP-02 | iPhone application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Safari with push and offline watchlists (APP-02); a native iPhone app is the later row NATIVE-01 | Apps | Free | — | 4/2 |
 | AP-03 | Windows application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Edge and Chrome (APP-02); a desktop wrapper is the later row NATIVE-01 | Apps | Free | — | 4/2 |
 | AP-04 | Mac application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Safari, Chrome and Edge (APP-02); a desktop wrapper is the later row NATIVE-01 | Apps | Free | — | 4/2 |
@@ -550,6 +554,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/regime | REGIME-01 |
 | #/momentum | MOMO-01 |
 | #/congress | I-03 |
+| #/daytrader | J-13 |
+| #/levtrio | LEV-08 |
 | #/portfolios | AT-10 |
 | #/robo | P-09 |
 | #/aifunds | A-17 |
@@ -697,6 +703,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | regime.js | REGIME-01 |
 | momentum.js | MOMO-01 |
 | congress.js | I-03 |
+| daytrader.js | J-13 |
+| levtrio.js | LEV-08 |
 | growth.js | S-14 |
 | guides-more.js | AC-02 |
 | guides.js | AC-01 |

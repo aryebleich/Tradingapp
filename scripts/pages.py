@@ -208,6 +208,16 @@ DETAILS = {
               'Brightolio sends the orders; your cash and shares stay at your broker.',
               'Live trading stays off until you turn it on; the paper account is always there.'],
              'Brightolio is software: it sends your orders to your broker and gives no personal investment advice. Your broker holds and protects your account.'),
+ 'leveraged-etfs': (['Leveraged ETF trio: each trading day three leveraged ETFs are picked by the day\'s dollar volume, the move so far and the trend (above VWAP, one fund per index), bought at 9:35 AM and sold at 3:30 PM New York time.',
+                     'A trailing stop (7%, or 5% or 10%) that Brightolio checks every minute. A stop sells that fund, takes it out for the day and buys a different one; at 3:30 PM every stop is cancelled first, then the positions are closed.',
+                     'The leveraged ETF opening breakout: one 3&times; index fund a day from the pre-market gap and early volume, with an opening-range stop.',
+                     'Run it by hand any time, see the picks before they are bought, and keep every day\'s log. Real money only after 20 paper days and your password.'],
+                    'Leveraged and inverse ETFs are high risk: they reset daily, move two or three times the index and can lose value fast. They are never a safe holding. A stop checked once a minute can sell below its price when the market gaps. Past paper results do not predict future results.'),
+ 'margin': (['The margin center: your equity, the loan, buying power with and without margin, and the price at which each position would get a margin call.',
+             'The rules in plain words: $2,000 to open margin, 50% initial (Reg T), 25% maintenance plus the broker\'s house rule, interest charged daily. The pattern-day-trader rule ended on June 4, 2026; brokers now use intraday margin.',
+             'Switch margin on for the paper account to buy up to 2&times; your equity, and sell short with no minimum, before trying it with real money.',
+             'The short desk: a short plan with the borrow status and cost, the Reg T margin it needs and the price that would trigger a margin call. On a brokerage account, margin is on only once your broker approves it.'],
+            'Margin multiplies gains and losses. You can lose more than you deposit, the broker can sell your positions without asking when equity falls below maintenance, and borrowed money costs interest. Short losses have no limit.'),
 }
 def feature_section(n):
     icon, kicker, title, desc, route = PLATFORM[n]; fid = PLATFORM_IDS[n]
@@ -217,7 +227,7 @@ def feature_section(n):
     return (f'<section class="feat" id="{fid}"><span class="kicker">{kicker}</span><h2>{title}</h2><p class="lead">{desc}</p>'
             f'<ul>{"".join(f"<li>{p}</li>" for p in pts)}</ul>{img}<p class="mu feat-risk">{risk}</p>'
             f'<p><a class="btn" data-app="{route}" href="app">Try it on the paper account &rarr;</a></p></section>')
-FEATURES = ('<p class="lead">Eight parts of one platform. Every one of them works on the free $100,000 paper account, so you can try it before any real money is involved.</p>'
+FEATURES = ('<p class="lead">Ten parts of one platform. Every one of them works on the free $100,000 paper account, so you can try it before any real money is involved.</p>'
   + '<nav class="feat-nav" aria-label="On this page">' + ''.join(f'<a href="#{PLATFORM_IDS[n]}">{PLATFORM[n][1]}</a>' for n in range(len(PLATFORM))) + '</nav>'
   + ''.join(feature_section(n) for n in range(len(PLATFORM)))
   + '<p class="mu" style="margin-top:32px">Before trading with real money, read the <a href="risk.html">risk disclosure</a>.</p>')
@@ -231,7 +241,7 @@ files = {
  'contact.html': doc('Contact & support', 'Get in touch with Brightolio support.', CONTACT),
  'status.html': doc('System status', 'Live status of the Brightolio website, trading connection, bots and messages.', STATUS, dated=False),
  'security.html': doc('Security', 'How Brightolio protects your account and data, and its audit status.', SECURITY),
- 'features.html': doc('The platform', 'What Brightolio does: scanners, the order desk, options, the AI assistant, Reality Check, fund research, guardrails and your broker.', FEATURES, dated=False),
+ 'features.html': doc('The platform', 'What Brightolio does: scanners, the order desk, options, the AI assistant, Reality Check, fund research, guardrails, your broker, leveraged ETF strategies and margin trading.', FEATURES, dated=False),
  'insurance.html': doc('Insurance and protection', 'How your money and investments are protected: SIPC, FDIC and more.', INSURANCE),
  '404.html': NOTFOUND,
 }
