@@ -13,6 +13,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -162,6 +163,7 @@ fun SwipeToConfirm(text: String, color: Color, enabled: Boolean = true, modifier
 }
 
 private enum class Step { Edit, Review, Done }
+private enum class Field { Amount, Limit, Stop, Trail, Tp, Sl }
 
 /** The order ticket, as a sheet over any screen. */
 @Composable
@@ -214,7 +216,13 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
     var dollars by remember { mutableStateOf(true) }
     var amount by remember { mutableStateOf("") }
     var limit by remember { mutableStateOf("") }
-    var editingLimit by remember { mutableStateOf(false) }
+    var stop by remember { mutableStateOf("") }
+    var trail by remember { mutableStateOf("") }
+    var tp by remember { mutableStateOf("") }
+    var sl by remember { mutableStateOf("") }
+    var bracket by remember { mutableStateOf(false) }
+    // Which number the keypad types into.
+    var focus by remember { mutableStateOf(Field.Amount) }
     var gtc by remember { mutableStateOf(false) }
     var step by remember { mutableStateOf(Step.Edit) }
     var busy by remember { mutableStateOf(false) }
@@ -226,14 +234,29 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
     val quote = q.data
     val price = quote?.num("price")
     val held = quote?.optJSONObject("holding")?.num("available") ?: 0.0
-    val byDollars = dollars && type == "market"
+    val types = OrderForm.typesFor(app.account)
+    LaunchedEffect(app.account) { if (type !in types) type = "market"; if (!OrderForm.bracketFor(app.account)) bracket = false }
+    val byDollars = dollars && type == "market" && !bracket
     val amt = amount.toDoubleOrNull() ?: 0.0
-    val lim = limit.toDoubleOrNull()
-    val px = if (type == "limit") lim else price
+    val lim = limit.toDoubleOrNull(); val stp = stop.toDoubleOrNull(); val trl = trail.toDoubleOrNull()
+    val tpv = tp.toDoubleOrNull(); val slv = sl.toDoubleOrNull()
+    val px = when (type) { "limit", "stop_limit" -> lim; "stop" -> stp; else -> price }
     val estimate = when { px == null || px <= 0 -> null; byDollars -> amt / px; else -> amt * px }
     val sideColor = if (side == "buy") Pal.up else Pal.down
-    val valid = amt > 0 && (type == "market" || (lim ?: 0.0) > 0) && !(side == "sell" && !byDollars && amt > held + 1e-9 && held > 0)
-    LaunchedEffect(type) { if (type == "limit") { dollars = false; if (limit.isBlank() && price != null) limit = String.format(java.util.Locale.US, "%.2f", price) } }
+    val problem = OrderForm.problem(type, side, byDollars, amt, lim, stp, trl, bracket, tpv, slv)
+    val valid = problem == null && !(side == "sell" && !byDollars && amt > held + 1e-9 && held > 0)
+    val fmt2 = { v: Double -> String.format(java.util.Locale.US, "%.2f", v) }
+    LaunchedEffect(type) {
+        if (type != "market") dollars = false
+        if (OrderForm.needsLimit(type) && limit.isBlank() && price != null) limit = fmt2(price)
+        if (OrderForm.needsStop(type) && stop.isBlank() && price != null) stop = fmt2(if (side == "sell") price * 0.95 else price * 1.02)
+        if (type == "trailing_stop" && trail.isBlank()) trail = "5"
+        focus = Field.Amount
+    }
+    LaunchedEffect(bracket) {
+        if (bracket) { dollars = false; if (price != null) { if (tp.isBlank()) tp = fmt2(if (side == "buy") price * 1.10 else price * 0.90); if (sl.isBlank()) sl = fmt2(if (side == "buy") price * 0.95 else price * 1.05) } }
+        focus = Field.Amount
+    }
 
     AnimatedContent(step, transitionSpec = {
         if (targetState.ordinal > initialState.ordinal) (slideInHorizontally { it / 3 } + fadeIn()) togetherWith (slideOutHorizontally { -it / 3 } + fadeOut())
@@ -261,16 +284,20 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     val upC = Pal.up; val downC = Pal.down
                     Segmented(listOf("buy", "sell"), side, { it.replaceFirstChar { c -> c.uppercase() } }, accent = { if (it == "buy") upC else downC }) { side = it; err = null }
                     Spacer(Modifier.height(12.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Segmented(listOf("market", "limit"), type, { it.replaceFirstChar { c -> c.uppercase() } }, Modifier.weight(1f)) { type = it; if (it == "market") editingLimit = false }
-                        if (type == "market") Segmented(listOf(true, false), dollars, { if (it) "Dollars" else "Shares" }, Modifier.weight(1f)) { dollars = it; amount = "" }
+                    // Order type: every type the account takes, in one swipeable row.
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        for (t in types) Pill(OrderForm.label(t), type == t) { type = t; err = null }
+                    }
+                    if (type == "market" && !bracket) {
+                        Spacer(Modifier.height(10.dp))
+                        Segmented(listOf(true, false), dollars, { if (it) "Dollars" else "Shares" }, Modifier.fillMaxWidth()) { dollars = it; amount = "" }
                     }
                     Spacer(Modifier.height(18.dp))
                     // The amount being typed, large.
-                    val amountActive = !editingLimit
+                    val amountActive = focus == Field.Amount
                     Column(
                         Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (amountActive) sideColor.copy(alpha = 0.08f) else Color.Transparent)
-                            .pressable(scaleTo = 0.99f) { editingLimit = false }.padding(vertical = 12.dp),
+                            .pressable(scaleTo = 0.99f) { focus = Field.Amount }.padding(vertical = 12.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(
@@ -286,16 +313,30 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                             style = MaterialTheme.typography.bodyMedium, color = Pal.muted,
                         )
                     }
-                    if (type == "limit") {
-                        Spacer(Modifier.height(10.dp))
+                    // The prices this type needs; tap one and the keypad types into it.
+                    val priceRow = @Composable { f: Field, label: String, value: String, suffix: Boolean ->
+                        Spacer(Modifier.height(8.dp))
                         Row(
-                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (editingLimit) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Pal.cardHi)
-                                .pressable(scaleTo = 0.99f) { editingLimit = true }.padding(14.dp),
+                            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (focus == f) MaterialTheme.colorScheme.primary.copy(alpha = 0.10f) else Pal.cardHi)
+                                .pressable(scaleTo = 0.99f, label = label) { focus = f }.padding(14.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Text("Limit price", style = MaterialTheme.typography.bodyMedium, color = Pal.muted, modifier = Modifier.weight(1f))
-                            Text("$" + limit.ifEmpty { "0" }, style = numStyle(20.sp))
+                            Text(label, style = MaterialTheme.typography.bodyMedium, color = Pal.muted, modifier = Modifier.weight(1f))
+                            Text(if (suffix) value.ifEmpty { "0" } + "%" else "$" + value.ifEmpty { "0" }, style = numStyle(20.sp))
                         }
+                    }
+                    if (OrderForm.needsStop(type)) priceRow(Field.Stop, "Stop price", stop, false)
+                    if (OrderForm.needsLimit(type)) priceRow(Field.Limit, "Limit price", limit, false)
+                    if (type == "trailing_stop") priceRow(Field.Trail, "Trail", trail, true)
+                    if (OrderForm.bracketFor(app.account) && (type == "market" || type == "limit")) {
+                        Spacer(Modifier.height(8.dp))
+                        Pill(if (bracket) "Take-profit and stop-loss: on" else "Add take-profit and stop-loss", bracket) { bracket = !bracket }
+                        if (bracket) {
+                            priceRow(Field.Tp, "Take-profit at", tp, false)
+                            priceRow(Field.Sl, "Stop-loss at", sl, false)
+                        }
+                    }
+                    if (type != "market" || bracket) {
                         Spacer(Modifier.height(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Pill("Today only", !gtc) { gtc = false }
@@ -306,21 +347,25 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     // Quick amounts.
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (byDollars && side == "buy") {
-                            for (v in listOf(100, 500, 1000)) Pill("$${v}", false) { amount = v.toString(); editingLimit = false }
-                            cash.data?.takeIf { it > 1 }?.let { c -> Pill("Max", false) { amount = String.format(java.util.Locale.US, "%.2f", Math.floor(c * 100) / 100); editingLimit = false } }
+                            for (v in listOf(100, 500, 1000)) Pill("$${v}", false) { amount = v.toString(); focus = Field.Amount }
+                            cash.data?.takeIf { it > 1 }?.let { c -> Pill("Max", false) { amount = String.format(java.util.Locale.US, "%.2f", Math.floor(c * 100) / 100); focus = Field.Amount } }
                         }
-                        if (side == "sell" && held > 0) Pill("Sell all ${Fmt.qty(held)}", false) { dollars = false; amount = Fmt.qty(held); editingLimit = false }
+                        if (side == "sell" && held > 0) Pill("Sell all ${Fmt.qty(held)}", false) { dollars = false; amount = Fmt.qty(held); focus = Field.Amount }
                     }
                     Spacer(Modifier.height(10.dp))
                     Keypad(decimal = true) { k ->
-                        if (editingLimit) limit = KeyInput.press(limit, k, decimals = 4, maxLen = 10)
-                        else amount = KeyInput.press(amount, k, decimals = if (byDollars) 2 else 6, maxLen = 10)
+                        when (focus) {
+                            Field.Amount -> amount = KeyInput.press(amount, k, decimals = if (byDollars) 2 else if (bracket) 0 else 6, maxLen = 10)
+                            Field.Limit -> limit = KeyInput.press(limit, k, decimals = 4, maxLen = 10)
+                            Field.Stop -> stop = KeyInput.press(stop, k, decimals = 4, maxLen = 10)
+                            Field.Trail -> trail = KeyInput.press(trail, k, decimals = 2, maxLen = 5)
+                            Field.Tp -> tp = KeyInput.press(tp, k, decimals = 4, maxLen = 10)
+                            Field.Sl -> sl = KeyInput.press(sl, k, decimals = 4, maxLen = 10)
+                        }
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text(
-                        if (type == "market") "Market: buys or sells right away at the current price." else "Limit: only at your price or better. It may not fill.",
-                        style = MaterialTheme.typography.bodySmall, color = Pal.muted,
-                    )
+                    Text(OrderForm.explain(type, side) + if (bracket) " The take-profit and stop-loss orders wait together; when one fills, the other is cancelled." else "", style = MaterialTheme.typography.bodySmall, color = Pal.muted)
+                    if (amt > 0 && problem != null) Text(problem, style = MaterialTheme.typography.bodySmall, color = Pal.down, modifier = Modifier.padding(top = 4.dp))
                     if (live) Text("This account uses real money.", color = Pal.live, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                     q.error?.let { Banner(it, Pal.down, Modifier.padding(top = 8.dp)) }
                     Spacer(Modifier.height(12.dp))
@@ -331,8 +376,8 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     Text("${side.replaceFirstChar { it.uppercase() }} $what", style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(14.dp))
                     Glass(Modifier.fillMaxWidth(), padding = 16.dp) {
-                        ReviewLine("Order", if (type == "market") "Market, at the current price" else "Limit at ${Fmt.price(lim)}")
-                        if (type == "limit") ReviewLine("Good for", if (gtc) "Until cancelled" else "Today only")
+                        ReviewLine("Order", OrderForm.summary(type, lim, stp, trl, gtc))
+                        if (bracket) { ReviewLine("Take-profit", Fmt.price(tpv)); ReviewLine("Stop-loss", Fmt.price(slv)) }
                         ReviewLine("Price now", Fmt.price(price))
                         quote?.let { qq -> val b = qq.num("bid"); val a = qq.num("ask"); if (b != null && a != null) ReviewLine("Bid / ask", "${Fmt.price(b)} / ${Fmt.price(a)}") }
                         ReviewLine(if (byDollars) "Estimated shares" else "Estimated value", estimate?.let { if (byDollars) Fmt.qty(Math.round(it * 10000) / 10000.0) else Fmt.money(it) } ?: "-")
@@ -347,9 +392,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                         busy = true; err = null
                         scope.launch {
                             try {
-                                val body = JSONObject().put("account", app.account).put("symbol", symbol).put("side", side).put("type", type)
-                                if (byDollars) body.put("notional", amt) else body.put("qty", amt)
-                                if (type == "limit") body.put("limit_price", lim).put("time_in_force", if (gtc) "gtc" else "day")
+                                val body = OrderForm.body(app.account, symbol, side, type, byDollars, amt, lim, stp, trl, gtc, bracket, tpv, slv)
                                 result = Api.post("/orders", body)
                                 app.version++
                                 step = Step.Done

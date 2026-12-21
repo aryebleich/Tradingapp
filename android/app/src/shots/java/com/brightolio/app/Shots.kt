@@ -127,6 +127,7 @@ class Shots {
     @Test fun welcome() { bare { Welcome {} }; shot("9-welcome") }
     @Test fun signIn() { bare { SignIn(null) {} }; shot("10-sign-in") }
 
+    @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
     @Test fun markets() { app(true) { it.tab = Tab.Markets }; shot("2-markets") }
@@ -172,6 +173,14 @@ object Fake {
         path == "/alerts" -> JSONArray()
             .put(JSONObject().put("id", 1).put("symbol", "NVDA").put("op", "above").put("price", 150).put("kind", "price").put("active", 1))
             .put(JSONObject().put("id", 2).put("symbol", "SPY").put("op", "below").put("price", 2).put("kind", "pct_close").put("active", 1))
+        path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true).put("pdtEnded", true)
+            .put("pdt", JSONArray().put(JSONObject().put("account", "alpaca").put("used", 2)))
+        path == "/scanners/run" -> JSONArray(listOf(
+            Triple("NVDA", 72.4, 12.1), Triple("PLTR", 66.0, 18.4), Triple("AVGO", 61.2, 7.9), Triple("META", 55.1, 5.6), Triple("AAPL", 48.3, 2.2), Triple("MSFT", 44.0, -1.4), Triple("TSLA", 38.9, -6.3), Triple("INTC", 27.5, -9.8),
+        ).map { (sym, rsi, roc) ->
+            JSONObject().put("symbol", sym).put("match", true).put("price", price(sym)).put("rsi14", rsi).put("roc1m", roc).put("fromHighPct", if (roc > 5) -1.5 else -12.0)
+                .put("aboveSma200", roc > 0).put("goldenCross", roc > 5).put("patterns", JSONArray(if (sym == "AVGO") listOf("bull_engulfing") else emptyList<String>()))
+        })
         else -> JSONObject()
     }
 
@@ -194,7 +203,9 @@ object Fake {
             val wig = Math.abs(p - start) * 0.25 + p * 0.0006
             val c = start + (p - start) * f + wig * sin(i * 0.13 + seed) + wig * 0.3 * sin(i * 0.47 + seed * 0.5)
             val cc = if (i == n - 1) p else c
-            JSONObject().put("t", Instant.ofEpochMilli(end - (n - 1 - i) * step).toString()).put("o", cc).put("h", cc * 1.002).put("l", cc * 0.998).put("c", cc).put("v", 10000)
+            val o = cc * (1 + 0.006 * sin(i * 1.7 + seed))
+            JSONObject().put("t", Instant.ofEpochMilli(end - (n - 1 - i) * step).toString()).put("o", o).put("h", maxOf(o, cc) * (1 + 0.004 * (1 + sin(i * 0.9)))).put("l", minOf(o, cc) * (1 - 0.004 * (1 + sin(i * 1.3))))
+                .put("c", cc).put("v", 30_000_000 + 12_000_000 * sin(i * 0.61 + seed) + 6_000_000 * sin(i * 2.1))
         })
     }
 

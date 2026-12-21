@@ -267,6 +267,15 @@
     ],
     "done": [
       {
+        "id": "MOBILE-06",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 18:30",
+        "task": "Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1)."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -1711,6 +1720,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 18:30 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-06",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-06 commit on main).",
+      "changed": "android/: OrderForm.kt (order types per account, checks and the order body) and the TradeSheet ticket; Charts.kt CandleChart and ChartMath.sma; AssetScreen chart tools (Line / Candles, SMA 20 / 50, OHLC readout); ScannerScreen.kt (universes, filters, patterns, sorting) as an Explore tile; HomeScreen DayCard; tests (OrderFormTest, MovingAverageTest, ScanTest) and the scanner screenshot; listing and What's new. No server change.",
+      "checks": "Android unit tests and release build; screenshots of the scanner, home and ticket; npm test; clean check.",
+      "blockers": "none.",
+      "next_action": "Claude: MOBILE-07, push notifications for filled orders and price alerts (needs Firebase; check what the server already sends), then a home-screen watchlist widget."
+    },
+    {
       "at": "2026-12-21 16:00 UTC",
       "assistant": "Claude",
       "task": "MOBILE-05",
@@ -1807,17 +1827,6 @@
       "changed": "src/trading/pdt.js (PDT_ENDED 2026-06-04, pdtInForce, PDT_ENDED_TEXT; pdtAllowed takes t), callers in src/market/intraday.js, src/market/newspicks.js, src/trading/pairslive.js, src/trading/active.js, src/wealth/invest.js, src/trading/daycoach.js; pages daytrader.js, invest.js, growth.js, app.js (day chip); tests for before and after the end date.",
       "checks": "npm test, clean check.",
       "blockers": "none. Sources are secondary (news and broker explainers); the FINRA notice text should be read when reachable.",
-      "next_action": "WEB-03."
-    },
-    {
-      "at": "2026-12-20 18:48 UTC",
-      "assistant": "Claude",
-      "task": "LEV-09",
-      "state": "done",
-      "last_sha": "see git log (the LEV-09 commit after 501909a).",
-      "changed": "src/trading/levtrio.js (readFills, fill prices from placeOrder, sales capped at shares held, PAPER_DAYS = 20 and paperDays, accounts and paper progress in GET, the paper-days check in POST /live), public/pages/levtrio.js (Real money card with progress, account picker, risk box and password; pending and estimated labels), theme.css, tests in test/levtrio.test.js, registry LEV-08, security line.",
-      "checks": "npm test, clean check; page gate at 390 and 1280 px. The Real money card shows only with the liveStrategies gate on (off here), so it was checked by tests, not in the browser.",
-      "blockers": "none. Owner later: liveStrategies stays off until the lawyer review.",
       "next_action": "WEB-03."
     }
   ]

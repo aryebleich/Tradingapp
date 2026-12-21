@@ -46,6 +46,14 @@ object ChartMath {
         return (lo - pad) to (hi + pad)
     }
 
+    /** Simple moving average over [n] points; null until there are [n] points. */
+    fun sma(values: List<Double>, n: Int): List<Double?> {
+        if (n <= 0) return values.map { null }
+        val out = ArrayList<Double?>(values.size); var sum = 0.0
+        values.forEachIndexed { i, v -> sum += v; if (i >= n) sum -= values[i - n]; out.add(if (i >= n - 1) sum / n else null) }
+        return out
+    }
+
     /** Reduces a long series to at most [max] points (every k-th, always keeping the last). */
     fun thin(values: List<Double>, max: Int = 400): List<Int> {
         if (values.size <= max) return values.indices.toList()
@@ -168,6 +176,84 @@ fun Donut(parts: List<Pair<Double, Color>>, modifier: Modifier, thickness: Dp = 
             val sweep = (v / total * 360f).toFloat() * reveal.value
             drawArc(c, start + 1.2f, (sweep - 2.4f).coerceAtLeast(0.5f), false, tl, arcSize, style = Stroke(stroke, cap = StrokeCap.Round))
             start += sweep
+        }
+    }
+}
+
+/**
+ * The pro chart: candles (green when a bar closes up, red when down), volume bars along the bottom,
+ * and optional 20- and 50-bar moving averages. Drag to read a bar, as on the line chart.
+ */
+@Composable
+fun CandleChart(
+    bars: List<Bar>,
+    modifier: Modifier = Modifier,
+    height: Dp = 260.dp,
+    showVolume: Boolean = true,
+    sma20: Boolean = false,
+    sma50: Boolean = false,
+    description: String = "Candlestick chart",
+    onScrub: (Int?) -> Unit = {},
+) {
+    val h = haptics()
+    val p = Pal
+    val shown = if (bars.size > 160) bars.takeLast(160) else bars
+    val offset = bars.size - shown.size
+    var touch by remember { mutableStateOf<Int?>(null) }
+    val report by rememberUpdatedState(onScrub)
+    val closes = remember(bars) { bars.map { it.c } }
+    val a20 = remember(bars, sma20) { if (sma20) ChartMath.sma(closes, 20).drop(offset) else emptyList() }
+    val a50 = remember(bars, sma50) { if (sma50) ChartMath.sma(closes, 50).drop(offset) else emptyList() }
+    val c20 = Color(0xFFF5B83D); val c50 = Color(0xFFA78BFA)
+    Box(
+        modifier.fillMaxWidth().height(height).semantics { contentDescription = description }
+            .pointerInput(shown) {
+                fun at(x: Float) {
+                    val i = ChartMath.indexAt(x, size.width.toFloat(), shown.size)
+                    if (i != touch) { touch = i; report(i + offset); h.tick() }
+                }
+                detectHorizontalDragGestures(
+                    onDragStart = { at(it.x) },
+                    onDragEnd = { touch = null; report(null) },
+                    onDragCancel = { touch = null; report(null) },
+                ) { change, _ -> change.consume(); at(change.position.x) }
+            }
+    ) {
+        Canvas(Modifier.fillMaxWidth().height(height)) {
+            if (shown.isEmpty()) return@Canvas
+            val volH = if (showVolume) size.height * 0.18f else 0f
+            val priceH = size.height - volH - if (showVolume) 6.dp.toPx() else 0f
+            val extra = (a20 + a50).filterNotNull()
+            val lo0 = minOf(shown.minOf { it.l }, extra.minOrNull() ?: Double.MAX_VALUE)
+            val hi0 = maxOf(shown.maxOf { it.h }, extra.maxOrNull() ?: -Double.MAX_VALUE)
+            val pad = ((hi0 - lo0).takeIf { it > 0 } ?: 1.0) * 0.05
+            val lo = lo0 - pad; val span = (hi0 + pad - lo).takeIf { it > 0 } ?: 1.0
+            val slot = size.width / shown.size
+            val body = (slot * 0.62f).coerceAtLeast(1f)
+            fun cx(i: Int) = slot * i + slot / 2
+            fun y(v: Double) = (priceH * (1 - (v - lo) / span)).toFloat()
+            val vmax = shown.maxOf { it.v }.takeIf { it > 0 } ?: 1.0
+            shown.forEachIndexed { i, b ->
+                val col = if (b.c >= b.o) p.up else p.down
+                val x = cx(i)
+                drawLine(col, Offset(x, y(b.h)), Offset(x, y(b.l)), (1.dp.toPx()).coerceAtMost(body))
+                val top = y(maxOf(b.o, b.c)); val bot = y(minOf(b.o, b.c))
+                drawRect(col, Offset(x - body / 2, top), androidx.compose.ui.geometry.Size(body, (bot - top).coerceAtLeast(1f)))
+                if (showVolume) {
+                    val vh = (b.v / vmax * volH).toFloat()
+                    drawRect(col.copy(alpha = 0.35f), Offset(x - body / 2, size.height - vh), androidx.compose.ui.geometry.Size(body, vh))
+                }
+            }
+            for ((avg, c) in listOf(a20 to c20, a50 to c50)) {
+                val path = Path(); var started = false
+                avg.forEachIndexed { i, v -> if (v != null) { if (!started) { path.moveTo(cx(i), y(v)); started = true } else path.lineTo(cx(i), y(v)) } }
+                if (started) drawPath(path, c, style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+            touch?.let { t ->
+                val x = cx(t)
+                drawLine(p.muted.copy(alpha = 0.7f), Offset(x, 0f), Offset(x, size.height), 1.dp.toPx())
+                drawLine(p.muted.copy(alpha = 0.5f), Offset(0f, y(shown[t].c)), Offset(size.width, y(shown[t].c)), 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 8f)))
+            }
         }
     }
 }

@@ -137,3 +137,65 @@ class ParseTest {
         assertTrue(!a[1].active)
     }
 }
+
+/** The order ticket's types per account and the body it sends (the server checks it again). */
+class OrderFormTest {
+    @Test fun typesPerAccount() {
+        assertEquals(listOf("market", "limit", "stop", "stop_limit"), OrderForm.typesFor("paper"))
+        assertEquals(5, OrderForm.typesFor("alpaca").size)
+        assertEquals(listOf("market", "limit"), OrderForm.typesFor("schwab"))
+        assertTrue(OrderForm.bracketFor("alpaca-live") && !OrderForm.bracketFor("paper"))
+    }
+
+    @Test fun problems() {
+        assertNull(OrderForm.problem("market", "buy", true, 100.0, null, null, null, false, null, null))
+        assertEquals("Stop orders take a number of shares", OrderForm.problem("stop", "buy", true, 100.0, null, 90.0, null, false, null, null))
+        assertEquals("Enter the stop price", OrderForm.problem("stop_limit", "sell", false, 2.0, 90.0, null, null, false, null, null))
+        assertEquals("Enter a trail between 0 and 50%", OrderForm.problem("trailing_stop", "sell", false, 2.0, null, null, 60.0, false, null, null))
+        assertEquals("For a buy, take-profit must be above stop-loss", OrderForm.problem("limit", "buy", false, 3.0, 100.0, null, null, true, 90.0, 95.0))
+        assertEquals("Brackets need whole shares", OrderForm.problem("market", "buy", false, 1.5, null, null, null, true, 110.0, 95.0))
+        assertNull(OrderForm.problem("market", "buy", false, 3.0, null, null, null, true, 110.0, 95.0))
+    }
+
+    @Test fun bodies() {
+        val s = OrderForm.body("paper", "AAPL", "sell", "stop_limit", false, 2.0, 94.5, 95.0, null, true, false, null, null)
+        assertEquals("stop_limit", s.getString("type")); assertEquals(2.0, s.getDouble("qty"), 0.0)
+        assertEquals(94.5, s.getDouble("limit_price"), 0.0); assertEquals(95.0, s.getDouble("stop_price"), 0.0); assertEquals("gtc", s.getString("time_in_force"))
+        val m = OrderForm.body("paper", "SPY", "buy", "market", true, 250.0, null, null, null, false, false, null, null)
+        assertEquals(250.0, m.getDouble("notional"), 0.0); assertTrue(!m.has("time_in_force") && !m.has("qty"))
+        val b = OrderForm.body("alpaca", "NVDA", "buy", "limit", false, 3.0, 100.0, null, null, false, true, 115.0, 95.0)
+        assertEquals("bracket", b.getString("order_class"))
+        assertEquals(115.0, b.getJSONObject("take_profit").getDouble("limit_price"), 0.0); assertEquals(95.0, b.getJSONObject("stop_loss").getDouble("stop_price"), 0.0)
+        assertEquals(5.0, OrderForm.body("alpaca", "NVDA", "sell", "trailing_stop", false, 3.0, null, null, 5.0, false, false, null, null).getDouble("trail_percent"), 0.0)
+    }
+}
+
+class MovingAverageTest {
+    @Test fun sma() {
+        val a = ChartMath.sma(listOf(1.0, 2.0, 3.0, 4.0, 5.0), 3)
+        assertNull(a[0]); assertNull(a[1])
+        assertEquals(2.0, a[2]!!, 1e-9); assertEquals(3.0, a[3]!!, 1e-9); assertEquals(4.0, a[4]!!, 1e-9)
+    }
+}
+
+/** The scanner's parsing, filters and sorting. */
+class ScanTest {
+    private val rows = Scan.parse(JSONArray("""[
+        {"symbol":"NVDA","match":true,"price":120.5,"rsi14":72.4,"roc1m":12.1,"fromHighPct":-1.2,"aboveSma200":true,"goldenCross":true,"patterns":["hammer"]},
+        {"symbol":"INTC","match":true,"price":20.1,"rsi14":25.0,"roc1m":-9.5,"fromHighPct":-40.0,"aboveSma200":false,"goldenCross":false,"patterns":[]},
+        {"symbol":"XYZ","match":false,"reason":"no data"}
+    ]"""))
+
+    @Test fun parses() {
+        assertEquals(3, rows.size)
+        assertEquals(listOf("hammer"), rows[0].patterns)
+        assertNull(rows[2].price); assertEquals("no data", rows[2].reason)
+    }
+
+    @Test fun filtersAndSorts() {
+        assertEquals(listOf("INTC"), rows.filter { Scan.keep(it, "oversold") }.map { it.symbol })
+        assertEquals(listOf("NVDA"), rows.filter { Scan.keep(it, "overbought") && Scan.keep(it, "near_high") }.map { it.symbol })
+        assertEquals("NVDA", Scan.sort(rows, "roc1m").first().symbol)
+        assertEquals("INTC", Scan.sort(rows.take(2), "rsi").last().symbol)
+    }
+}

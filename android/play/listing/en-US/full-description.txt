@@ -11,18 +11,20 @@ YOUR PORTFOLIO AT A GLANCE
 
 MARKETS IN YOUR POCKET
 • Live quotes for stocks, funds and crypto, with a clear label on every price: real-time, delayed or previous close.
-• Touch charts from one day to five years.
+• Touch charts from one day to five years, and candlestick charts with volume and 20- and 50-day moving averages.
 • Today's gainers, losers and most active stocks.
 • Company and fund profiles in plain words: what it does, its sector and what it holds.
 • Market news, and the news for each symbol.
 
 TRADE WITH CARE
-• Buy and sell in dollars or shares, market or limit orders.
+• Buy and sell in dollars or shares. Market, limit, stop and stop-limit orders, plus trailing-stop and bracket (take-profit and stop-loss) orders on Alpaca accounts.
 • A big number pad, a review step and a "swipe to confirm" gesture, so nothing is sent by a stray tap.
 • Real-money orders are always marked in red before you send them.
 • See open orders and cancel them; see your order history.
 
 ACTIVE TRADING TOOLS
+• A market scanner: check mega caps, the Nasdaq leaders, the Dow 30, major ETFs or crypto for momentum, RSI, the 200-day trend, golden crosses and candlestick patterns. It shows what matched and why, never what to buy.
+• A day trading card on Home: your tilt level and your day plan at a glance.
 • Day trading hub: a tilt meter, a day plan you can hold yourself to, a day-trade count and an end-of-day review.
 • Active desk, Margin center and leveraged ETF strategies (the leveraged ETF trio and leveraged breakout), on paper by default.
 • Leveraged ETFs are high risk and can lose value fast; they are never a safe investment. Trading on margin can lose more than you deposit.

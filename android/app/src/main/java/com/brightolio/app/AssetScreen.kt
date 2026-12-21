@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -57,6 +59,9 @@ fun AssetScreen(symbol: String) {
     val h = haptics()
     var range by rememberSaveable(symbol) { mutableStateOf(Range.D1) }
     var scrub by remember { mutableStateOf<Int?>(null) }
+    var candles by rememberSaveable { mutableStateOf(false) }
+    var sma20 by rememberSaveable { mutableStateOf(false) }
+    var sma50 by rememberSaveable { mutableStateOf(false) }
     var alerting by remember { mutableStateOf(false) }
     val quote = rememberLoaded(symbol, app.account, app.version, everyMs = 5_000) { Repo.quote(symbol, app.account) }
     val snap = rememberLoaded(symbol, everyMs = 15_000) { Repo.snaps(listOf(symbol))[symbol] }
@@ -117,8 +122,9 @@ fun AssetScreen(symbol: String) {
             }
             item {
                 Column(Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
-                    Box(Modifier.fillMaxWidth().height(230.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxWidth().height(if (candles) 270.dp else 230.dp), contentAlignment = Alignment.Center) {
                         when {
+                            closes.size > 1 && candles -> CandleChart(series, height = 270.dp, sma20 = sma20, sma50 = sma50, description = "$symbol candles, ${range.label}") { scrub = it }
                             closes.size > 1 -> TouchChart(closes, height = 230.dp, baseline = baseline, description = "$symbol price, ${range.label}") { scrub = it }
                             bars.busy -> Skeleton(Modifier.fillMaxWidth().height(200.dp), RoundedCornerShape(20.dp))
                             else -> Text(bars.error ?: "No chart for this range yet.", color = Pal.muted, style = MaterialTheme.typography.bodyMedium)
@@ -127,6 +133,22 @@ fun AssetScreen(symbol: String) {
                     Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         for (r in Range.entries) Pill(r.label, r == range) { range = r }
+                    }
+                    Spacer(Modifier.height(10.dp))
+                    // Chart tools: candles with volume, and moving averages (gold 20, violet 50).
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Pill("Line", !candles) { candles = false }
+                        Pill("Candles", candles) { candles = true }
+                        if (candles) {
+                            Pill("SMA 20", sma20) { sma20 = !sma20 }
+                            Pill("SMA 50", sma50) { sma50 = !sma50 }
+                        }
+                    }
+                    if (candles && scrub != null) series.getOrNull(scrub!!)?.let { b ->
+                        Text(
+                            "O ${Fmt.price(b.o)}  H ${Fmt.price(b.h)}  L ${Fmt.price(b.l)}  C ${Fmt.price(b.c)}  Vol ${Fmt.compact(b.v)}",
+                            style = MaterialTheme.typography.bodySmall.merge(Num), color = Pal.muted, modifier = Modifier.padding(top = 8.dp),
+                        )
                     }
                 }
             }

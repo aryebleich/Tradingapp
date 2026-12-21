@@ -2,6 +2,7 @@
 
 package com.brightolio.app
 
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -98,6 +99,7 @@ fun HomeScreen(pad: PaddingValues) {
             }
             val a = acct.data
             if (a != null && (a.positions.isNotEmpty() || (a.cash ?: 0.0) > 0)) item { Mix(a, app.hide) }
+            item { DayCard() }
             item { SectionTitle("Your positions", Modifier.padding(horizontal = 20.dp)) }
             when {
                 a == null && acct.error == null -> item { Box(Modifier.padding(20.dp)) { SkeletonRows(3) } }
@@ -284,5 +286,43 @@ private fun AccountSheet(onClose: () -> Unit) {
             val open = web()
             SoftButton("Connect a brokerage", Modifier.fillMaxWidth()) { open("/app#/brokers"); onClose() }
         }
+    }
+}
+
+/**
+ * Day trading at a glance (GET /api/daycoach?lite=1, no broker calls): the tilt level, the day plan
+ * and what it holds back. Taps open the Day trading hub inside the app.
+ */
+@Composable
+private fun DayCard() {
+    val app = LocalApp.current
+    val open = web()
+    val d = rememberLoaded(app.version, everyMs = 60_000) { Api.obj("/daycoach?lite=1") }.data ?: return
+    val level = d.optString("level", "calm")
+    val (color, title) = when (level) {
+        "hot" -> Pal.down to "Tilt risk is high"
+        "warm" -> Color(0xFFF59E0B) to "Warming up: slow down"
+        else -> Pal.up to "Calm: trade your plan"
+    }
+    val block = d.optString("block").takeIf { it.isNotBlank() && it != "null" }
+    val trades = d.optJSONArray("pdt")?.let { arr -> (0 until arr.length()).sumOf { arr.optJSONObject(it)?.optInt("used") ?: 0 } } ?: 0
+    Glass(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().pressable(scaleTo = 0.98f, label = "Day trading hub") { open("/app#/daytrader") }) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(12.dp).clip(CircleShape).background(color))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text("Day trading", style = MaterialTheme.typography.labelLarge, color = Pal.muted)
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    listOfNotNull(
+                        if (d.optBoolean("planSaved")) "Day plan set" else "No day plan yet",
+                        if (trades > 0) "$trades day trade${if (trades == 1) "" else "s"} in the last 5 days" else null,
+                    ).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall, color = Pal.muted,
+                )
+            }
+            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, null, tint = Pal.faint)
+        }
+        block?.let { Banner(it, Color(0xFFF59E0B), Modifier.padding(top = 10.dp)) }
     }
 }

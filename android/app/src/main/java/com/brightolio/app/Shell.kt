@@ -82,6 +82,7 @@ sealed interface Screen {
     data object Watchlist : Screen
     data object News : Screen
     data object Settings : Screen
+    data object Scanner : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -184,6 +185,7 @@ fun MainShell(app: AppState) {
                         Screen.Watchlist -> WatchlistScreen()
                         Screen.News -> NewsScreen(null)
                         Screen.Settings -> SettingsScreen()
+                        Screen.Scanner -> ScannerScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }

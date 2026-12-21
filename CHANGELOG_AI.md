@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · MOBILE-06 pro trading tools in the app
+
+- Order ticket: market, limit, stop and stop-limit (practice and Alpaca), trailing stop and brackets with take-profit and stop-loss (Alpaca), good today or until cancelled. The rules live in OrderForm.kt and match src/trading/brokers.js advancedOf; the server checks again.
+- Charts: candlesticks with volume and 20- and 50-bar moving averages, with an open/high/low/close readout while dragging.
+- Scanner: a native screen on POST /api/scanners/run (mega caps, Nasdaq leaders, Dow 30, ETFs, crypto), with filters (strong month, oversold, overbought, above the 200-day, golden cross, near the 52-week high), candlestick patterns and sorting. It says what matched and why, never what to buy.
+- Home: a day trading card (tilt level, day plan, what it holds back), opening the Day trading hub.
+- Tests: OrderFormTest, MovingAverageTest, ScanTest. Version 3.3.
+
+---
+
 ## 2026-12-21 · Claude · MOBILE-05 everything in the app, no web sign-in
 
 - Web features open inside the app already signed in: the app hands its session to an in-app web view (WebScreen.kt), with downloads, file uploads, a progress bar, back and reload. Google's sign-in pages and phone, email and map links open outside. Signing out of the app clears the web view's cookies.
