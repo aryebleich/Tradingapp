@@ -79,13 +79,16 @@ Work down the list on the Dashboard:
 - **Target audience:** 18 and over only.
 - **News app:** No (it shows market headlines, but it is not a news publisher).
 - **Data safety** (what the app sends to Brightolio's server):
-  - Personal info → **Email address** (account management; required).
+  - Personal info → **Email address** (account management; required) and **Phone number** (optional:
+    sign-in with a text code). Google sign-in shares only the email address
+    (the app never stores the name or photo).
   - Financial info → **Purchase history / other financial info** (orders, positions, paper balances; app
     functionality; required).
   - App activity → **Other user-generated content** (watchlist and price alerts; app functionality).
   - Data is **encrypted in transit** (HTTPS only), it is **not sold** and **not shared** for advertising.
-  - Users **can ask for their data to be deleted**: Settings → Delete account on the website
-    (`https://app.brightolio.com/app#/settings`).
+  - Users **can delete their account and data**: in the app, Account → Settings (the website's settings
+    open inside the app) → Delete account; or on the web at `https://app.brightolio.com/app#/settings`.
+    Give that web address as the "delete account" link Google asks for.
   - Fingerprint / face unlock is done by Android; the app never receives biometric data.
 - **Financial features:** declare **Stock trading / investment apps (via third-party brokers)**.
   Brightolio is not the broker; orders go to the brokerage account the member connects (or the paper
