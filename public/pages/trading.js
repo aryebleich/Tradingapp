@@ -6,6 +6,7 @@ import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
+import { riskSlot } from '../riskpreview.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
 import * as TP from './tape.js';
@@ -688,7 +689,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const live = H.$('.pill.warn', document.getElementById('top')) ? '<p class="warn"><b>This is a LIVE order with real money.</b></p>' : '';
       const desc = `${o.side.toUpperCase()} ${o.notional ? usd(+o.notional) + ' of' : o.qty} ${H.esc(symbol)} · ${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''}${o.trail_percent ? ' trail ' + o.trail_percent + '%' : o.trail_price ? ' trail $' + o.trail_price : ''} · ${o.time_in_force.toUpperCase()}`;
       const extra = o.order_class !== 'simple' ? `<p>${o.order_class.toUpperCase()}${o.take_profit_price ? ' · take-profit ' + o.take_profit_price : ''}${o.stop_loss_price ? ' · stop-loss ' + o.stop_loss_price : ''}</p>` : '';
-      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}`, 'Place order', st.side === 'sell'))) return;
+      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell'))) return;
       const r = await A('/orders', { body: o });
       onPlaced();
       return `Order ${r.status}. ID ${String(r.id).slice(0, 8)}…`;

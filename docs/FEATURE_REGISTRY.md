@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 327 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 329 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 13 | 7 | 1 |
+| 1. Professional trading terminal | 15 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 19 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 327 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **181** | **104** | **42** |
+| **All** | **183** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -90,6 +90,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
 | T-20 | Positions toolbar: Add cash evenly and Trim all positions | done | public/pages/posactions.js, public/pages/trading.js (toolbar next to Equalize positions), src/trading/equalize.js planSpread, POST /api/equalize/spread/preview and /run (POS-02: a percentage or a dollar amount, cash only and never margin, trades under $1.00 skipped and listed, holdings to include, whole shares, leveraged ETFs flagged with their risk note, password to place) | — | Terminal | Free | — | 4/2 |
 | T-21 | Positions grouped by strategy | done | public/pages/posgroup.js, src/trading/posstrategy.js, public/pages/trading.js and simple.js (a gear on both Positions pages), GET /api/posstrategy, POST /api/posstrategy/view and /move (POS-03: one section per strategy with its paper or live status, value, day change and P&L, adding up to the combined total; Unassigned; moved from Details and audited; the choice kept for each member; sections collapse on phones). POS-04: the gear holds every Positions setting in both views: combined or grouped, how sections start, the columns shown, row spacing, the detail lines, hiding positions under a dollar amount (still in the totals), and a reset. They are kept for each member (POST /api/posstrategy/prefs).; POS-05: the P/E ratio and earnings growth in Details and as an optional column (src/market/fundamentals.js GET /fundamentals/eps), and phone cards placed by column name with the actions on one row; POS-06: a third view, Group by asset type (stocks vs bonds, then single companies vs ETFs and funds, then sector or a fund's category; a level with one group folds into its parent; a stocks/bonds mix bar; src/market/assetclass.js, GET /api/posstrategy/classes, test/posasset.test.js) | — | Terminal | Free | — | 4/2 |
+| T-22 | Risk preview in every order review, and entry rules (RISK-01) | done | src/trading/riskpreview.js (worst case, loss at the stop, a typical and a rough day from 20-day volatility, cash and margin after, weight and effective exposure before and after, a dry run of the member's own rules), POST /api/risk/preview, public/riskpreview.js (quick ticket and Trade page, with a trial stop price), src/trading/risk.js (riskPct, minRewardRisk, lockStops: opt-in, in Risk controls), src/routes/alpaca.js (a locked stop can't be widened); test/riskpreview.test.js | Options orders keep the options desk's numbers; brackets on the paper account (BRKT-01) | Terminal | Free | — | 5/3 |
+| T-23 | Leveraged ETF holding calculator (LEV-10) | done | src/trading/levdecay.js (the fund against its multiple of the index over chosen days, split into the daily reset and fees/tracking; the loss when the index ends flat for 1 day to 1 year at its own volatility; days held for the member's own funds; prices that don't fit together are refused), GET /api/tools/decay, #/tradetools?tab=decay; always with the risk note; test/levdecay.test.js | A longest-hold reminder | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 

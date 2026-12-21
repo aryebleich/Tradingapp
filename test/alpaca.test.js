@@ -267,6 +267,16 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
   assert.equal((await call('/alpaca/orders?status=open')).body.length, orders.length);
   const rep = await call('/alpaca/orders/' + ids[1], { stop_price: 145 }, 'PATCH');
   assert.equal(rep.body.replaces, ids[1]);
+  // Locked stops (RISK-01): the stop protecting the AAPL shares moves up, never down; unlocking allows it again.
+  await call('/risk', { lockStops: true }, 'PUT');
+  const wider = await call('/alpaca/orders/' + rep.body.id, { stop_price: 130 }, 'PATCH');
+  assert.equal(wider.status, 409); assert.match(wider.body.error, /stops are locked/);
+  const tighter = await call('/alpaca/orders/' + rep.body.id, { stop_price: 150 }, 'PATCH'); assert.equal(tighter.status, 200);
+  await call('/risk', { lockStops: false }, 'PUT');
+  // The reward-to-risk rule on a bracket order: 20 to gain for 10 at risk is 2:1.
+  await call('/risk', { minRewardRisk: 3 }, 'PUT');
+  const thin = await call('/alpaca/orders', orders[3]); assert.equal(thin.status, 409); assert.match(thin.body.error, /at least 3:1/);
+  await call('/risk', { minRewardRisk: 0 }, 'PUT');
   assert.equal((await call('/alpaca/orders/' + ids[0], null, 'DELETE')).status, 200);
   assert.equal((await call('/alpaca/orders/nope', null, 'DELETE')).status, 404);
   const cancelled = (await call('/alpaca/orders', null, 'DELETE')).body;

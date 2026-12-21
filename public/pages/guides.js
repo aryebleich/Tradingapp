@@ -91,7 +91,7 @@ const G = {
     ['Check how concentrated you are: large single holdings add risk.', 'Run a stress test to see a bad-day example in dollars.'],
     'Risk numbers come from the past and can understate a new kind of crisis.'],
   risk: ['Risk controls', 'Limits that protect you from big mistakes: the largest order, the most you can lose in a day before trading pauses, and a kill switch that stops all automated trading.',
-    ['Set a daily loss limit you would be comfortable with.', 'Turn on the stop-loss guardian to protect positions automatically.'],
+    ['Set a daily loss limit you would be comfortable with.', 'Turn on the stop-loss guardian to protect positions automatically.', 'Under Rules for each trade, set the most to lose at a stop and the smallest reward to risk.'],
     'Limits apply to orders placed through Brightolio.'],
   insights: ['Insights & journal', 'Explains your results: which holdings and strategies made or lost money, and a journal of your trades with notes.',
     ['Time-weighted return measures your choices, without the effect of deposits.', 'Add a note to a trade: why you made it. It helps you learn from it later.'],

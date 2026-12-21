@@ -4,12 +4,26 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+<<<<<<< HEAD
 ## 2026-12-21 · Claude · MOBILE-09 (Android 3.5)
 - Native Trade tools: position size (mirrors src/tradetools/math.js), reward:risk per target with a warning under 2:1, leveraged ETF decay estimate.
 - Native Options: chain by expiration around the price with the expected move; contract screen with cost, max loss/gain, break-even, chance of profit, a payoff chart with a today/halfway/at-expiry switch, a risk acknowledgement and a confirmed limit order to open on an Alpaca account.
 - Native S&P 500 plan: history and calendar years, projection bands (POST /sp500/projection), start and stop an auto-invest plan.
 - Native Leveraged ETF trio and Leveraged breakout: on/off, trailing stop, run/close/preview, today and past days, kill switch, real money only with the password and the site's gate; advanced breakout settings open the website.
 - Tests: TradingScreensTest; screenshots 17-22.
+=======
+## 2026-12-21 · Claude · LEV-10 leveraged ETF holding calculator
+
+- Planning tools → Leveraged ETF holding: pick a fund and dates (or tap one you hold) and see what it returned next to its multiple of the index, what the daily reset and fees did, and what ups and downs alone would cost over 1 day to 1 year. Always with the risk note.
+- Fixed: on phones, tables with a name and a value per row (the order review, the position-size and risk calculators) hid their first row and used its value as the label of the others.
+- Fixed: `npm test` could silently skip tests that a file registers after a late import (12 seen missing on a busy machine). The three files are corrected and a test now refuses the pattern.
+
+## 2026-12-21 · Claude · RISK-01 risk preview before every order
+
+- The order review (quick ticket and Trade page, stocks and crypto) now shows what the order could lose: a typical day, a rough day, at the stop, and the worst case; cash and borrowing after it; and how big the position becomes. A trial stop price updates it live. It also says beforehand when the member's own rules will refuse the order.
+- New opt-in rules in Risk controls: the most to lose at a stop (% of the account), the smallest reward to risk, and locked stops that can be tightened but not widened (Alpaca). All are off by default and enforced on the server.
+- The owner's list of 59 features was checked against the code: docs/research/feature-list-59.md. The gaps are queue rows.
+>>>>>>> origin/main
 
 ## 2026-12-21 · Claude · FREEZE-02 freeze data kept across deploys
 
