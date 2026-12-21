@@ -983,6 +983,10 @@ CREATE TABLE IF NOT EXISTS levtrio_days (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, day)
 );
+-- FREEZE-02 (src/core/client-perf.js): freezes, slow pages and route times added up per day, kept 30 days.
+CREATE TABLE IF NOT EXISTS perf_days (
+  day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (day, kind, key)
+);
 -- GROW-07 (src/billing/retention.js): why members cancelled (optional, or 'skip'), and paused billing.
 CREATE TABLE IF NOT EXISTS cancel_reasons (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, note TEXT,

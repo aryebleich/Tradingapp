@@ -191,9 +191,19 @@ export const routeKey = (method, url) => method + ' ' + String(url).split('?')[0
   .replace(/^(\/api\/(?:stock|quote|chart|analyze|desk\/quote|bars|news|options|filings|company|logo)s?)\/[^/]+/i, '$1/:x').slice(0, 80);
 export function recordRoute(method, url, ms) {
   const k = routeKey(method, url);
+  noteRouteDelta(k, ms);
   let a = ROUTE_T.get(k); if (!a) { if (ROUTE_T.size >= 600) return; ROUTE_T.set(k, (a = { n: 0, d: [] })); }
   a.n++; a.d.push(ms); if (a.d.length > 400) a.d.shift();
 }
+// FREEZE-02: the same timings, added up since the last save to the database (src/core/client-perf.js
+// flush), so a week of them survives deploys: a count, the total, the worst and how many fell in each band.
+export const ROUTE_BANDS = [100, 300, 1000, 3000, 8000, Infinity];
+const ROUTE_D = new Map();
+function noteRouteDelta(k, ms) {
+  let a = ROUTE_D.get(k); if (!a) { if (ROUTE_D.size >= 600) return; ROUTE_D.set(k, (a = { n: 0, sum: 0, max: 0, b: ROUTE_BANDS.map(() => 0) })); }
+  a.n++; a.sum += ms; a.max = Math.max(a.max, ms); a.b[ROUTE_BANDS.findIndex(x => ms < x)]++;
+}
+export function takeRouteDelta() { const out = [...ROUTE_D]; ROUTE_D.clear(); return out; }
 export function routeTimes(top = 30) {
   const q = (s, p) => s[Math.min(s.length - 1, Math.floor(p * s.length))];
   return [...ROUTE_T].map(([route, a]) => { const s = [...a.d].sort((x, y) => x - y); return { route, count: a.n, p50: q(s, 0.5), p95: q(s, 0.95), max: s[s.length - 1] }; })

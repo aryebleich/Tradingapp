@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FREEZE-02 | Claude | active | main | 2026-12-21 18:37 | — |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | FREEZE-02 | active | 2026-12-21 18:37 | — | slowest pages from a local sweep of every page (production Admin data not reachable here) | — |
+| Claude | — | idle | 2026-12-21 18:44 | FREEZE-02 | FREEZE-02 done | ALERT-04 or FREEZE-03 from 2026-12-28 |
 | Codex | GROW-07 | ready | 2026-12-20 22:26 | 553c1c0 | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-02 | active | P2 | Claude | Claude | 2026-12-21 18:37 | Read Admin → Hosting "Freezes and slow pages" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads. |
+| FREEZE-03 | ready | P2 | Claude | — | — | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -91,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| FREEZE-02 | done | P2 | Claude | Claude | 2026-12-21 18:44 | The freeze data lived in memory and restarted with every deploy (several a day), so a week of it never built up. Now saved per day (30 days) and shown in Admin → Hosting "Last 7 days" with the page or route to fix first. A local sweep of 122 pages found none slower than about 1 s (no live data here). |
 | GROW-07 | done | P2 | Codex | Claude | 2026-12-21 13:43 | Taken over from Codex. Admin → Analytics → Business: churn by month and why members cancelled; Plans & billing → "Cancel or pause": one optional question (never blocks cancelling), pause 1–3 months from the end of the paid period, resume any time. |
 | GROW-06 | done | P3 | Codex | Claude | 2026-12-20 20:37 | Share cards: "Share my paper results" on Home and "Share this list" on one-tap scans; a picture and a link at /s/<id>, always marked paper or candidates with the past-results line, percentages unless the member chooses dollars, stop sharing any time. |
 | WEB-04 | done | P2 | Claude | Claude | 2026-12-20 20:16 | Owner request: Leveraged ETF strategies and Margin trading presented on the website first (homepage platform grid and features.html sections with their risk text); margin center note no longer cites the ended day-trade rule. Android links held until the web is out. |
@@ -261,10 +261,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-21 13:37 UTC | GROW-07 done (taken over from Codex); since the last run also WEB-03, WEB-04, GROW-06, FIX-PDT01 | FREEZE-02 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-21 18:37 UTC | FREEZE-02 done (freeze data saved per day) | ALERT-04; FREEZE-03 from 2026-12-28 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-21 18:44 UTC · Claude · FREEZE-02 · done
+- **Last SHA:** see `git log` (the FREEZE-02 commit after bfce96d).
+- **Changed:** src/core/client-perf.js (flush, week, bandP95, start), src/core/reliability.js (route bands), src/core/db.js (perf_days), server.js (start, flush on shutdown), public/pages/admin-ops.js (Last 7 days), test/perfdays.test.js, registry E-27, a security line.
+- **Checks:** npm test, clean check; Admin → Hosting at 390 and 1280 px; a local sweep of 122 menu pages (all settled in about 1 s or less; the slowest call /api/stock/scan 857 ms without live data).
+- **Blockers:** none. Decision: production's admin data can't be read from here and it was reset by every deploy, so this run made it last; the fix of the worst page is FREEZE-03.
+- **Next action:** ALERT-04 (drag an alert line on #/chart); FREEZE-03 from 2026-12-28.
 
 ### 2026-12-21 18:30 UTC · Claude · MOBILE-06 · done
 - **Last SHA:** see `git log` (the MOBILE-06 commit on main).

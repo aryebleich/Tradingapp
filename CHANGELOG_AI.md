@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · FREEZE-02 freeze data kept across deploys
+
+- Admin → Hosting's "Freezes and slow pages" was kept in memory and started again with every deploy, so it never held a week. Browser freeze reports and API route times are now saved per day (30 days), and Admin → Hosting shows the last 7 days with the page or route to fix first.
+- A local sweep of all 122 menu pages found none slower than about a second; the real slow paths need live market data, so the fix itself is FREEZE-03, after a week of saved data.
+
+---
 ## 2026-12-21 · Claude · MOBILE-07 new app icon for Google Play
 
 - A new app symbol: a rising line that ends in a bright point, on a deep navy to royal blue background

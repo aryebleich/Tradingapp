@@ -1893,6 +1893,8 @@ app.get('/app', async (req, res) => {
 });
 // Admin → Analytics: page views and visitors of the public pages (counted privately, see src/admin/analytics.js).
 { const A = await import('./src/admin/analytics.js'); app.use(A.webMiddleware); A.start(); }
+// FREEZE-02: browser freeze reports and API route times saved per day, so a week of them survives deploys.
+if (process.env.NODE_ENV !== 'test') import('./src/core/client-perf.js').then(m => m.start()).catch(() => {});
 app.get(['/', '/index.html', '/pricing'], page('index.html'));
 app.get(['/yi', '/yi.html'], page('yi.html'));
 for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
@@ -1951,7 +1953,7 @@ if (isMain) {
   // Each deploy brings the private README's generated overview up to date (a few seconds after start).
   setTimeout(() => import('./src/admin/admin-site.js').then(m => m.refreshReadme()).catch(() => {}), 5000).unref();
   } else { checkMain().catch(() => {}); }
-  const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopDivStream?.(); import('./src/market/datalicense.js').then(m => m.flush()).catch(() => {}); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
+  const stop = () => { if (timer) clearInterval(timer); stopKyc?.(); stopDivStream?.(); import('./src/market/datalicense.js').then(m => m.flush()).catch(() => {}); import('./src/core/client-perf.js').then(m => m.flush()).catch(() => {}); stopStockCardWarmup?.(); server.close(() => process.exit(0)); setTimeout(() => process.exit(0), 8000).unref(); };
   process.on('SIGTERM', stop);
   process.on('SIGINT', stop);
 }

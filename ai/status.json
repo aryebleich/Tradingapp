@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "FREEZE-02",
-      "state": "active",
-      "updated": "2026-12-21 18:37",
-      "lastSha": null,
-      "next": "slowest pages from a local sweep of every page (production Admin data not reachable here)",
-      "reset": null
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-21 18:44",
+      "lastSha": "FREEZE-02",
+      "next": "FREEZE-02 done",
+      "reset": "ALERT-04 or FREEZE-03 from 2026-12-28"
     },
     {
       "name": "Codex",
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FREEZE-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-21 18:37",
-        "task": "Read Admin → Hosting \"Freezes and slow pages\" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "FREEZE-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
       {
         "id": "GROW-08",
         "state": "ready",
@@ -374,6 +373,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "FREEZE-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 18:44",
+        "task": "The freeze data lived in memory and restarted with every deploy (several a day), so a week of it never built up. Now saved per day (30 days) and shown in Admin → Hosting \"Last 7 days\" with the page or route to fix first. A local sweep of 122 pages found none slower than about 1 s (no live data here)."
       },
       {
         "id": "GROW-07",
@@ -1721,6 +1729,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 18:44 UTC",
+      "assistant": "Claude",
+      "task": "FREEZE-02",
+      "state": "done",
+      "last_sha": "see git log (the FREEZE-02 commit after bfce96d).",
+      "changed": "src/core/client-perf.js (flush, week, bandP95, start), src/core/reliability.js (route bands), src/core/db.js (perf_days), server.js (start, flush on shutdown), public/pages/admin-ops.js (Last 7 days), test/perfdays.test.js, registry E-27, a security line.",
+      "checks": "npm test, clean check; Admin → Hosting at 390 and 1280 px; a local sweep of 122 menu pages (all settled in about 1 s or less; the slowest call /api/stock/scan 857 ms without live data).",
+      "blockers": "none. Decision: production's admin data can't be read from here and it was reset by every deploy, so this run made it last; the fix of the worst page is FREEZE-03.",
+      "next_action": "ALERT-04 (drag an alert line on #/chart); FREEZE-03 from 2026-12-28."
+    },
+    {
       "at": "2026-12-21 18:30 UTC",
       "assistant": "Claude",
       "task": "MOBILE-06",
@@ -1818,17 +1837,6 @@
       "checks": "Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (-Pshots); npm test; clean check. Not run on a device or emulator.",
       "blockers": "none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).",
       "next_action": "Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle."
-    },
-    {
-      "at": "2026-12-20 18:54 UTC",
-      "assistant": "Claude",
-      "task": "FIX-PDT01",
-      "state": "done",
-      "last_sha": "see git log (the FIX-PDT01 commit after 0b70f1d).",
-      "changed": "src/trading/pdt.js (PDT_ENDED 2026-06-04, pdtInForce, PDT_ENDED_TEXT; pdtAllowed takes t), callers in src/market/intraday.js, src/market/newspicks.js, src/trading/pairslive.js, src/trading/active.js, src/wealth/invest.js, src/trading/daycoach.js; pages daytrader.js, invest.js, growth.js, app.js (day chip); tests for before and after the end date.",
-      "checks": "npm test, clean check.",
-      "blockers": "none. Sources are secondary (news and broker explainers); the FINRA notice text should be read when reachable.",
-      "next_action": "WEB-03."
     }
   ]
 }

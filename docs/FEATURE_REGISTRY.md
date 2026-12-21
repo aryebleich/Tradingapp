@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 326 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 327 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 326 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 8 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
-| 16. Brightolio Enterprise | 9 | 13 | 5 |
+| 16. Brightolio Enterprise | 10 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **180** | **104** | **42** |
+| **All** | **181** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -421,6 +421,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-24 | Homepage product tour and features link in every footer (WEB-03) | done | scripts/home.py (the #tour section after "Two ways": four steps, practice money, scanner, order checks, end-of-day review, each a CSS scene marked illustrative with example values on a paper account; the footer's Product column links features.html and /stocks on every generated page), public/site.js (steps every 5 s while on screen, Pause/Play, arrow keys, starts paused with reduced motion), public/site.css (.tour-*); the platform grid and features.html also present Leveraged ETF strategies (#/levtrio, #/levorb) and Margin trading (#/margin, the short desk) with their risk text (scripts/home.py PLATFORM, scripts/pages.py DETAILS); python3 scripts/pages.py | A recorded video version | Apps | Free | — | 4/2 |
 | E-25 | Share cards for paper results and scanner lists (GROW-06) | done | src/billing/sharecards.js (paperCard: return since the start, holdings as a share of the account, dollars only when the member ticks it; scanCard: a title and up to ten symbols with why, no prices; cardSvg 1200x630 always marked paper or candidates with "Past results don't predict future results" and not advice; no name or email; 30 a day), /api/share (POST, GET, DELETE to stop sharing), public /s/<id> (noindex) and /s/<id>/card.svg, table share_cards; public/sharecard.js (dialog: create, copy link, share, download a PNG, stop sharing), "Share my paper results" on Home (paper account) and "Share this list" on the one-tap scans (public/pages/build.js); test/sharecards.test.js | A preview picture in PNG for link previews | Social | Free | — | 3/2 |
 | E-26 | Churn by month, optional cancel reason and pause (GROW-07) | done | src/billing/retention.js (monthly: paying at each month's start, new paid, back to free and the rate from plan_changes, months before recording shown as unknown; one optional question before the billing portal, asked at most once in 30 days, "Skip" goes straight on; Stripe's portal cancel feedback recorded once per subscription; pause 1–3 months through Stripe pause_collection (void), starting at the end of the paid period, plan_status 'paused' so paid features are off until billing resumes, resume any time; no pause during a free trial), /api/billing/retention (GET, POST reason, pause, resume), /api/admin/churn, tables cancel_reasons and billing_pauses, the subscription webhook in server.js; public/cancelplan.js (the dialog: "Cancel my plan" first, "Keep my plan", "Pause billing"), "Cancel or pause" on Plans & billing (public/pages/billing.js), Admin → Analytics → Business (public/pages/analytics-admin.js); test/retention.test.js | — | Enterprise | Free | — | 4/2 |
+| E-27 | Freezes and slow pages kept across deploys (FREEZE-02) | done | src/core/client-perf.js (flush every 10 minutes and on shutdown: browser freeze reports per page and API route times added into one row per day, pruned after 30 days; week(): pages worst first, routes by p95 read from bands, the one to fix first), src/core/reliability.js (route bands since the last save), table perf_days, Admin → Hosting "Last 7 days" (public/pages/admin-ops.js); test/perfdays.test.js | The fix of the worst page once a week of real data is in (FREEZE-03) | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
