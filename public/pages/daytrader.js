@@ -2,6 +2,7 @@
 // (optionally enforced on buys), the pattern-day-trader counter, the end-of-day review, achievements for
 // discipline, and the ten problems day traders report most with what Brightolio does about each.
 // Data: GET/PUT /api/daycoach (src/trading/daycoach.js).
+import { readyHtml } from '../riskpreview.js';
 let H;
 export function registerDayTrader(routes, helpers) { H = helpers; Object.assign(routes, { daytrader }); }
 
@@ -64,6 +65,7 @@ async function daytrader(view) {
       <div><button>${d.review ? 'Update review' : 'Save review'}</button> <span id="dtRevMsg" class="mu" role="status"></span></div>
     </form>
   </section>
+  <section class="card" aria-labelledby="dtReadyH"><h2 id="dtReadyH">Before real money</h2><div id="dtReady"><p class="mu">Loading your checklist…</p></div></section>
   <section class="card" aria-labelledby="dtBadgeH"><h2 id="dtBadgeH">Achievements</h2>
     <p class="mu">Earned for good habits only: planning, reviewing, staying cool, practicing. Never for the number of trades, profit or risk.</p>
     <p class="dt-streak">${d.badges.streak ? `🔥 <b>${d.badges.streak}</b> day${d.badges.streak === 1 ? '' : 's'} in a row with a plan kept` : 'Start a streak: write a plan, then review the day and say you kept it.'} · <b>${d.badges.earned}</b> of ${d.badges.list.length} earned</p>
@@ -73,6 +75,7 @@ async function daytrader(view) {
     <ol class="dt-pains">${PAINS.map(([title, pain, fix, links]) => `<li><b>${esc(title)}</b><p class="mu">${esc(pain)}</p><p>${esc(fix)}</p>${links.length ? `<p class="dt-links">${links.map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}</p>` : ''}</li>`).join('')}</ol>
     <p class="mu small">Day trading is risky and most people who try it lose money. Practice on paper first. Not investment advice.</p>
   </section>`;
+  H.api('/daycoach/ready').then(r => readyHtml(r, { links: true }), e => `<p class="err">${esc(e.message)}</p>`).then(h => { const el = H.$('#dtReady', view); if (el) el.innerHTML = h; });
   const say = (id, msg, err) => { const el = H.$(id, view); if (el) { el.textContent = msg; el.className = err ? 'err' : 'mu'; } };
   H.$('#dtPlan', view).onsubmit = async e => {
     e.preventDefault();

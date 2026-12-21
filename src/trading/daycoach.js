@@ -168,6 +168,7 @@ export function dayCoachRouter({ summarize } = {}) {
       block: cur.plan?.hold ? await checkPlan(uid, t) : null, limits: { maxDailyLossUsd: risk.maxDailyLossUsd, maxOrdersPerDay: risk.maxOrdersPerDay, cooldownMin: risk.cooldownMin, kill: !!risk.kill },
       pdt, pdtEquity: PDT_EQUITY, pdtEnded: !pdtInForce(t), pdtText: pdtInForce(t) ? null : PDT_ENDED_TEXT, badges: badges({ fills, days, notes }) });
   });
+  r.get('/ready', limit, async (req, res) => res.json(await (await import('./readiness.js')).readiness(req.user.id)));
   r.put('/plan', limit, async (req, res) => {
     const plan = cleanPlan(req.body), day = dayOf(Date.now());
     await run('INSERT INTO day_plans (user_id, day, plan, updated_at) VALUES (?,?,?,?) ON CONFLICT (user_id, day) DO UPDATE SET plan = excluded.plan, updated_at = excluded.updated_at', req.user.id, day, JSON.stringify(plan), now());

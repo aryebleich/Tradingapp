@@ -119,6 +119,8 @@ export async function riskPreview(userId, b = {}) {
   let stop = pos(b.stop), stopFrom = stop ? 'order' : null;
   if (!stop && side === 'buy' && s.guardStopPct && s.guardAccounts.includes(account)) { stop = entry * (1 - s.guardStopPct / 100); stopFrom = 'guard'; }
   const target = pos(b.target), out = previewOf({ symbol, side, qty, entry, stop, target, acct, vol, riskPct: s.riskPct, stopFrom });
+  // The first order on a real-money account also shows the paper-to-live checklist (READY-01). It never blocks.
+  out.ready = await (await import('./readiness.js')).firstLive(userId, account, !!sum.live).catch(() => null);
   out.rules = { blocked: null, notes: [] };
   try {
     const c = await checkOrder(userId, account, { symbol, side, qty: pos(b.notional) ? 0 : qty, notional: pos(b.notional) || 0, entry, stopLoss: pos(b.stop), takeProfit: target }, 'web', riskDeps(userId));

@@ -42,7 +42,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 36 | TradingView pack | Part | Webhooks and sample messages exist; no guided set-up | TVPACK-01 |
 | 37 | Scheduled exports | Part | CSV on demand; nothing scheduled | EXPORT-01 |
 | 38 | Learning academy | Part | Lessons and quizzes; no courses | ACAD-01 |
-| 39 | Paper-to-live checklist | Missing | — | READY-01 |
+| 39 | Paper-to-live checklist | Built now | Day trading hub → Before real money, and the first real-money order review (READY-01) | READY-01 |
 | 40 | Discipline leaderboard | Missing | SOC-01 now says: rank plan-keeping and risk control, never profit | SOC-01 |
 | 41 | Community space | Part | Social pages; no forum (needs moderation) | later |
 | 42 | Goal planner | Part | S&P 500 plan and retirement; no home or education goals | GOAL-01 |

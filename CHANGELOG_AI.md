@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · READY-01 paper-to-live checklist
+
+- Day trading hub → Before real money: finished practice trades, days of keeping the plan, a daily loss limit, a size limit, the basics lesson, and two-factor sign-in or a passkey, each with a link. The same list shows in the review of the first order on a real-money account. It never blocks an order and promises nothing.
+- Security review: the route needs a signed-in member, is rate limited, reads only that member's rows with bound parameters, and returns counts and yes/no values, never the settings themselves. npm audit: 0 advisories.
+
 ## 2026-12-21 · Claude · FIX-RISK01 the risk preview works for crypto
 
 - "Run app (end-to-end)" and "Deep check" failed since RISK-01: the risk preview refused every crypto pair (BTC/USD), so the review of a crypto order said the preview could not load. Orders were not affected. Crypto now uses its own prices and history, counts coins already held (Alpaca lists BTC/USD as BTCUSD) and shows fractional sizes.

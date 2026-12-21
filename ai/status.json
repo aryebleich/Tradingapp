@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-21 20:30",
-      "lastSha": "LEV-10",
-      "next": "LEV-10 done; next READY-01",
+      "updated": "2026-12-22 00:05",
+      "lastSha": "READY-01",
+      "next": "READY-01 done; next PAUSE-01",
       "reset": null
     },
     {
@@ -43,15 +43,6 @@
         "claimedBy": null,
         "updated": "2026-12-21 19:00",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
-        "id": "READY-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 39. Paper-to-live checklist: days of plan-keeping, limits set, lessons done, two-factor on. It informs and links; live money stays behind its Admin switch. Done when the checklist shows before the first real-money order. Source: docs/research/feature-list-59.md."
       },
       {
         "id": "BRKT-01",
@@ -571,6 +562,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "READY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 00:05",
+        "task": "Paper-to-live checklist on the Day trading hub and in the review of the first order on a real-money account. It informs and links; it never blocks an order."
       },
       {
         "id": "LEV-10",
@@ -1945,6 +1945,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 00:05 UTC",
+      "assistant": "Claude",
+      "task": "READY-01",
+      "state": "done",
+      "last_sha": "see git log (the READY-01 commit after 5f5b45c).",
+      "changed": "src/trading/readiness.js, GET /api/daycoach/ready, the \"Before real money\" card on #/daytrader, and the checklist in the review of the first real-money order (public/riskpreview.js).",
+      "checks": "npm test; clean check; npm run e2e (409 checks passed, the last layout checks still running at the push); browser at 390 and 1280 px. The review was seen with a stand-in answer, not with a real-money account. Option orders have no risk preview, so the checklist doesn't show there.",
+      "blockers": "none.",
+      "next_action": "Claude: PAUSE-01."
+    },
+    {
       "at": "2026-12-21 22:15 UTC",
       "assistant": "Claude",
       "task": "FIX-RISK01",
@@ -2042,17 +2053,6 @@
       "checks": "Android unit tests and release build; screenshots of the scanner, home and ticket; npm test; clean check.",
       "blockers": "none.",
       "next_action": "Claude: MOBILE-07, push notifications for filled orders and price alerts (needs Firebase; check what the server already sends), then a home-screen watchlist widget."
-    },
-    {
-      "at": "2026-12-21 16:00 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-05",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-05 commit on main).",
-      "changed": "android/: WebScreen.kt (web pages inside the app with the app's session; downloads, file uploads, Google pages and app links outside), GoogleSignIn.kt, App.kt sign-in (email, create account, forgot password, phone code, Google), web() opens in the app once signed in, sign-out clears the web view's cookies; src/core/google.js appRouter (GET /api/auth/google-app/nonce, POST /api/auth/google-app, checked with Google's tokeninfo), server.js mount; test/google-app.test.js; Play guide step 2b.",
-      "checks": "npm test, clean check, Android unit tests and release build, sign-in screenshot.",
-      "blockers": "none. OWN-13: the Android OAuth client in Google Cloud, for the Google button.",
-      "next_action": "Codex: review MOBILE-05 (src/core/google.js appRouter and android/ WebScreen.kt)."
     }
   ]
 }

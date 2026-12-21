@@ -5,7 +5,14 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const usd = x => (x == null ? '–' : (x < 0 ? '-$' : '$') + Math.abs(x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 const pc = x => (x == null ? '' : `${x < 0.1 && x > 0 ? '<0.1' : x < 10 ? +x.toFixed(1) : Math.round(x)}%`);
 
-export function riskHtml(p) {
+// The paper-to-live checklist (READY-01, src/trading/readiness.js). In a dialog the items are not links, so a tap can't
+// change the page behind an open order.
+export function readyHtml(r, { links = false } = {}) {
+  return `<p><b>${r.done} of ${r.total} done</b></p><ul class="rdy">${r.items.map(i => `<li class="${i.ok ? 'on' : ''}"><span class="rdy-i" aria-hidden="true">${i.ok ? '✓' : ''}</span><span>${links && !i.ok ? `<a href="${esc(i.href)}">${esc(i.name)}</a>` : esc(i.name)}<span class="sr-only">${i.ok ? ' (done)' : ' (not done yet)'}</span><small class="mu">${esc(i.note)}</small></span></li>`).join('')}</ul><p class="mu small-print">${esc(r.note)}</p>`;
+}
+const first = p => (p.ready ? `<details class="rdy-box" ${p.ready.done < p.ready.total ? 'open' : ''}><summary>Your first real-money order here: a checklist</summary>${readyHtml(p.ready)}</details>` : '');
+export function riskHtml(p) { return numbers(p) + first(p); }
+function numbers(p) {
   if (p.kind === 'close') return `<p class="rp-ok">This order makes your ${esc(p.symbol)} position smaller, from ${pc(p.weight.before) || '0%'} to ${pc(p.weight.after) || '0%'} of the account. Cash after it fills: <b>${usd(p.cash.after)}</b>.</p>${notes(p)}`;
   const bars = [['A typical day', p.typicalDay, 'its usual daily move, last 20 days'], ['A rough day', p.roughDay, 'twice the usual move'],
     p.atStop && ['At the stop', p.atStop, `${p.atStop.from === 'guard' ? 'your automatic stop-loss, ' : ''}${usd(p.atStop.price)}; a gap can lose more`],

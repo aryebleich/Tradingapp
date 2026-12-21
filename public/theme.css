@@ -2306,3 +2306,8 @@ dialog.canceldlg { width: min(560px, calc(100vw - 24px)); }
 /* Tables of a name and its value per row stay tables on phones (labelTables in app.js) */
 table.rowhead { width: 100%; min-width: 0; } table.rowhead th, table.rowhead td { white-space: normal; overflow-wrap: anywhere; } table.rowhead td.num { text-align: right; }
 table.stack caption { text-align: left; } @media (max-width: 720px) { table.stack caption { display: block; } }
+/* Paper-to-live checklist (READY-01) */
+.rdy { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; } .rdy li { display: flex; gap: 10px; align-items: flex-start; } .rdy small { display: block; }
+.rdy-i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bd); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.rdy li.on .rdy-i { background: var(--gr-fill); border-color: var(--gr-fill); color: #fff; }
+.rdy-box { margin-top: 12px; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; } .rdy-box summary { cursor: pointer; font-weight: 600; }
