@@ -54,18 +54,18 @@ export function widensStop(order, change, held) {
 // The numbers. acct: accountSummary's shape. vol: annualized 20-day volatility in %.
 export function previewOf({ symbol, side = 'buy', qty, entry, stop = null, target = null, acct, vol = null, riskPct = 0, stopFrom = null }) {
   const buy = side !== 'sell', crypto = symbol.includes('/'), equity = +acct.equity || 0, held = +(acct.positions || []).find(p => p.symbol === symbol)?.qty || 0;
-  const value = qty * entry, closing = buy ? Math.min(qty, Math.max(0, -held)) : Math.min(qty, Math.max(0, held)), opening = +(qty - closing).toFixed(6);
+  const value = qty * entry, closing = buy ? Math.min(qty, Math.max(0, -held)) : Math.min(qty, Math.max(0, held)), opening = +(qty - closing).toFixed(9);
   const kind = opening > 0 ? (buy ? 'long' : 'short') : 'close', openValue = opening * entry;
   const pct = x => (equity > 0 && x != null ? r2(x / equity * 100) : null), amount = x => (x == null ? null : { usd: r2(x), pct: pct(x) });
   const lev = leverageOf(symbol), after = held + (buy ? qty : -qty);
-  const out = { symbol, side: buy ? 'buy' : 'sell', kind, qty: +(+qty).toFixed(6), entry: r2(entry), value: r2(value), equity: r2(equity), leverage: lev, warnings: [] };
+  const out = { symbol, side: buy ? 'buy' : 'sell', kind, qty: +(+qty).toFixed(9), entry: r2(entry), value: r2(value), equity: r2(equity), leverage: lev, warnings: [] };
   // What it could lose.
   const goodStop = pos(stop) && (buy ? stop < entry : stop > entry) ? +stop : null;
   if (kind !== 'close') {
     out.worst = kind === 'long' ? amount(openValue) : null; // null for a short: no upper limit
     out.atStop = goodStop ? { ...amount(opening * Math.abs(entry - goodStop)), price: r2(goodStop), from: stopFrom } : null;
     out.rewardRisk = r2(rewardRisk(side, entry, stop, target));
-    out.fits = goodStop && riskPct ? { riskPct, shares: sharesFor({ equity, riskPct, entry, stop: goodStop }) } : null;
+    out.fits = goodStop && riskPct ? { riskPct, shares: crypto ? Math.floor(equity * riskPct / 100 / Math.abs(entry - goodStop) * 1e6) / 1e6 : sharesFor({ equity, riskPct, entry, stop: goodStop }) } : null;
     const daily = pos(vol) ? vol / 100 / Math.sqrt(crypto ? 365 : 252) : null;
     out.typicalDay = daily ? amount(openValue * daily) : null;
     out.roughDay = daily ? amount(openValue * Math.min(1, daily * 2)) : null;
@@ -88,14 +88,31 @@ export function previewOf({ symbol, side = 'buy', qty, entry, stop = null, targe
   return out;
 }
 
+// Crypto pairs (BTC/USD) have their own prices and history: [latest price, yearly volatility in %], null when unknown.
+const CRYPTO = /^[A-Z0-9]{2,10}\/[A-Z]{3,4}$/;
+export function yearlyVol(closes, days = 365) {
+  const c = closes.slice(-21), r = c.slice(1).map((x, i) => Math.log(x / c[i])), m = r.reduce((a, b) => a + b, 0) / (r.length || 1);
+  return r.length > 5 ? Math.sqrt(r.reduce((a, b) => a + (b - m) ** 2, 0) / (r.length - 1)) * Math.sqrt(days) * 100 : null;
+}
+async function cryptoMarket(symbol) {
+  const D = await import('../alpaca/data.js'); if (!D.dataEnabled()) return [null, null];
+  const [snap, bars] = await Promise.all([D.snapshots([symbol]).catch(() => ({})), D.bars(symbol, { timeframe: '1Day', start: new Date(Date.now() - 40 * 864e5).toISOString(), limit: 100 }).catch(() => ({}))]);
+  const closes = (bars[symbol] || []).map(b => b.c).filter(x => x > 0);
+  return [snap[symbol]?.latestTrade?.p || closes.at(-1) || null, yearlyVol(closes)];
+}
+
 // POST /api/risk/preview: { account, symbol, side, qty | notional, price?, stop?, target? }
 export async function riskPreview(userId, b = {}) {
   const bad = m => Object.assign(new Error(m), { status: 400 });
   const { riskDeps, validSymbol, lastPrice, accountSummary, volatility } = await import('./brokers.js'), { checkOrder, getRisk } = await import('./risk.js');
   const symbol = String(b.symbol || '').trim().toUpperCase(), side = b.side === 'sell' ? 'sell' : 'buy', account = String(b.account || 'paper');
-  if (!validSymbol(symbol)) throw bad('Check the symbol');
+  const crypto = CRYPTO.test(symbol);
+  if (!crypto && !validSymbol(symbol)) throw bad('Check the symbol');
   if (/\d{6}[CP]\d{8}$/.test(symbol)) throw bad('For options, the options desk shows the most you can lose');
-  const [acct, s, last, vol] = await Promise.all([accountSummary(userId, account), getRisk(userId), lastPrice(symbol, userId).catch(() => null), volatility(symbol, userId).catch(() => null)]);
+  const market = crypto ? cryptoMarket(symbol) : Promise.all([lastPrice(symbol, userId).catch(() => null), volatility(symbol, userId).catch(() => null)]);
+  const [sum, s, [last, vol]] = await Promise.all([accountSummary(userId, account), getRisk(userId), market]);
+  // Alpaca orders BTC/USD but lists the holding as BTCUSD.
+  const acct = crypto ? { ...sum, positions: sum.positions.map(p => (p.symbol === symbol.replace('/', '') ? { ...p, symbol } : p)) } : sum;
   const entry = pos(b.price) || pos(last); if (!entry) throw bad('No price for this symbol right now');
   const qty = pos(b.qty) || (pos(b.notional) ? b.notional / entry : null); if (!qty) throw bad('Enter shares or dollars');
   // No stop on the order: the member's automatic stop-loss (the guardian) is the next best answer.

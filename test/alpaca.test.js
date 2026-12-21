@@ -267,6 +267,9 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
   assert.equal((await call('/alpaca/orders?status=open')).body.length, orders.length);
   const rep = await call('/alpaca/orders/' + ids[1], { stop_price: 145 }, 'PATCH');
   assert.equal(rep.body.replaces, ids[1]);
+  // The risk preview knows crypto pairs, with their own price and history.
+  const cp = await call('/risk/preview', { account: 'alpaca', symbol: 'BTC/USD', side: 'buy', notional: 50 });
+  assert.equal(cp.status, 200, JSON.stringify(cp.body)); assert.equal(cp.body.entry, 60000); assert.equal(cp.body.worst.usd, 50); assert.equal(cp.body.typicalDay, null); // the mock has 4 days of prices, too few for a typical day
   // Locked stops (RISK-01): the stop protecting the AAPL shares moves up, never down; unlocking allows it again.
   await call('/risk', { lockStops: true }, 'PUT');
   const wider = await call('/alpaca/orders/' + rep.body.id, { stop_price: 130 }, 'PATCH');

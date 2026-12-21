@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · FIX-RISK01 the risk preview works for crypto
+
+- "Run app (end-to-end)" and "Deep check" failed since RISK-01: the risk preview refused every crypto pair (BTC/USD), so the review of a crypto order said the preview could not load. Orders were not affected. Crypto now uses its own prices and history, counts coins already held (Alpaca lists BTC/USD as BTCUSD) and shows fractional sizes.
+
 ## 2026-12-21 · Claude · MOBILE-10 (Android 3.6)
 - The order review in the app shows "What this could lose" from POST /api/risk/preview: a typical day, a rough day, at the stop and the worst case, the position's share of the account, cash after, margin, exposure with leveraged funds at their multiple, reward to risk, shares that fit the risk rule, and a refusal by the member's own rules before the swipe. A buy without a stop can try one for the preview only. If the preview fails, the order still works.
 - Trade tools → Decay starts with the leveraged ETF holding calculator (GET /api/tools/decay): the funds you hold, the fund against its multiple of the index, where the gap came from, and what a flat index would cost per holding period. The quick estimate stays below it.

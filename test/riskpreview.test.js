@@ -4,7 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startMock } from './mock-alpaca.js';
 import { serve } from './client.js';
-import { previewOf, entryRules, rewardRisk, sharesFor, widensStop } from '../src/trading/riskpreview.js';
+import { previewOf, entryRules, rewardRisk, sharesFor, widensStop, yearlyVol } from '../src/trading/riskpreview.js';
 import { riskHtml } from '../public/riskpreview.js';
 
 const acct = { equity: 10000, cash: 6000, positions: [{ symbol: 'SPY', qty: 10, value: 1000 }, { symbol: 'TQQQ', qty: 60, value: 3000 }] };
@@ -31,6 +31,13 @@ test('shorts have no limit, leveraged funds carry their risk note, margin is nam
   const flip = previewOf({ symbol: 'SPY', side: 'sell', qty: 15, entry: 100, stop: 110, acct });
   assert.equal(flip.kind, 'short'); assert.equal(flip.atStop.usd, 50); // only the 5 shares sold short
   assert.ok(previewOf({ symbol: 'SPY', side: 'buy', qty: 1, entry: 100, stop: 120, acct }).warnings.some(w => w.key === 'stopside'));
+});
+
+test('crypto: tiny amounts keep their value, sizes are fractional, and volatility uses 365 days', () => {
+  const p = previewOf({ symbol: 'BTC/USD', side: 'buy', qty: 50 / 60000, entry: 60000, stop: 54000, acct, vol: 38.21, riskPct: 1 });
+  assert.equal(p.worst.usd, 50); assert.equal(p.atStop.usd, 5); assert.equal(p.typicalDay.usd, 1); assert.equal(p.fits.shares, 0.016666);
+  assert.equal(yearlyVol([1, 2, 3]), null);
+  const c = Array.from({ length: 21 }, (_, i) => (i % 2 ? 101 : 100)); assert.ok(Math.abs(yearlyVol(c) - 19.5) < 0.2);
 });
 
 test('entry rules and locked stops', () => {

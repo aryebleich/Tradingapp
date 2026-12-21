@@ -1945,6 +1945,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 22:15 UTC",
+      "assistant": "Claude",
+      "task": "FIX-RISK01",
+      "state": "done",
+      "last_sha": "see git log (the FIX-RISK01 commit after 1258007).",
+      "changed": "src/trading/riskpreview.js: crypto pairs get their own price and volatility; tests in test/riskpreview.test.js and test/alpaca.test.js.",
+      "checks": "npm test; clean check; the desktop part of npm run e2e.",
+      "blockers": "none.",
+      "next_action": "Claude: READY-01. Run CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e before pushing a change to an order ticket."
+    },
+    {
       "at": "2026-12-21 22:45 UTC",
       "assistant": "Claude",
       "task": "MOBILE-10",
@@ -2042,17 +2053,6 @@
       "checks": "npm test, clean check, Android unit tests and release build, sign-in screenshot.",
       "blockers": "none. OWN-13: the Android OAuth client in Google Cloud, for the Google button.",
       "next_action": "Codex: review MOBILE-05 (src/core/google.js appRouter and android/ WebScreen.kt)."
-    },
-    {
-      "at": "2026-12-21 13:43 UTC",
-      "assistant": "Claude",
-      "task": "GROW-07",
-      "state": "done",
-      "last_sha": "see git log (the GROW-07 commit after 7cff80c). Taken over from Codex (its branch ai/task-grow-07 held only the brief).",
-      "changed": "src/billing/retention.js, server.js (routes, subscription webhook), src/core/db.js (cancel_reasons, billing_pauses), public/cancelplan.js, public/pages/billing.js, public/pages/analytics-admin.js, public/theme.css, test/retention.test.js, registry E-26, a security line.",
-      "checks": "npm test, clean check; the dialog and Admin → Business at 390 and 1280 px (no sideways scroll, no console errors). Pause tested with a fake Stripe; not run against Stripe test mode (needs the owner's test key on a running server).",
-      "blockers": "none. Decisions: pause = no charge and the free plan until it resumes (Stripe pause_collection void), starting after the paid period; the cancel question is asked at most once in 30 days.",
-      "next_action": "FREEZE-02: read Admin → Hosting \"Freezes and slow pages\" and fix the slowest page."
     }
   ]
 }

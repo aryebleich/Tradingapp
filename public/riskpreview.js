@@ -21,7 +21,7 @@ export function riskHtml(p) {
       <span>Borrowed on margin</span><span class="num">${p.cash.borrowed > 0 ? usd(p.cash.borrowed) : 'None'}</span>
       <span title="Leveraged funds counted at their multiple">Account exposure</span><span class="num">${pc(p.exposure.before) || '0%'} → ${pc(p.exposure.after)}</span>
       ${p.rewardRisk ? `<span>Reward to risk</span><span class="num">${p.rewardRisk.toFixed(2)} : 1</span>` : ''}
-      ${p.fits ? `<span>Shares that fit your ${p.fits.riskPct}% rule</span><span class="num">${p.fits.shares}</span>` : ''}</div>${notes(p)}`;
+      ${p.fits ? `<span>Most that fits your ${p.fits.riskPct}% rule</span><span class="num">${p.fits.shares}</span>` : ''}</div>${notes(p)}`;
 }
 const notes = p => `${p.rules?.blocked ? `<p class="warn rp-block"><b>Your own rules will refuse this order:</b> ${esc(p.rules.blocked)}</p>` : ''}
   ${(p.rules?.notes || []).map(n => `<p class="warn">${esc(n)}</p>`).join('')}

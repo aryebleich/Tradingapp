@@ -291,6 +291,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-21 22:15 UTC · Claude · FIX-RISK01 · done
+- **Last SHA:** see `git log` (the FIX-RISK01 commit after 1258007).
+- **Changed:** src/trading/riskpreview.js: crypto pairs get their own price and volatility; tests in test/riskpreview.test.js and test/alpaca.test.js.
+- **Checks:** npm test; clean check; the desktop part of npm run e2e.
+- **Blockers:** none.
+- **Next action:** Claude: READY-01. Run `CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e` before pushing a change to an order ticket.
+
 ### 2026-12-21 22:45 UTC · Claude · MOBILE-10 · done
 - **Last SHA:** see `git log` (the MOBILE-10 commit on main).
 - **Changed:** android/ RiskPreview.kt (new; POST /api/risk/preview inside the TradeSheet review), DecayHolding.kt (new; GET /api/tools/decay in Trade tools → Decay), tests RiskAndDecayTest, screenshots 23 and 24, version 3.6.
