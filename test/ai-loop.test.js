@@ -6,6 +6,10 @@ import assert from 'node:assert/strict';
 
 const L = await import('../src/ai/ai-loop.js');
 const S = await import('../src/admin/site.js');
+const P = await import('../scripts/ai-loop.mjs');
+const G = await import('../scripts/ai-grok.mjs');
+const I = await import('../scripts/ai-inbox.mjs');
+const fsx = await import('node:fs');
 const keep = { XAI_API_KEY: process.env.XAI_API_KEY, XAI_MODEL: process.env.XAI_MODEL, AI_PROVIDER: process.env.AI_PROVIDER };
 const reset = () => S.siteSet('aiLoop', null);
 after(async () => { for (const [k, v] of Object.entries(keep)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } await reset(); });
@@ -63,8 +67,6 @@ test('the deployed board is readable for Admin → AI team → Work status', () 
 });
 
 // ---------- the workflow's picker (scripts/ai-loop.mjs) and Grok's notes (scripts/ai-grok.mjs) ----------
-const P = await import('../scripts/ai-loop.mjs');
-const G = await import('../scripts/ai-grok.mjs');
 const row = (id, state, suggested, claimedBy = null, updated = null, priority = 1) => ({ id, state, priority, suggested, claimedBy, updated, task: `${id}. Done when it works.` });
 const board = rows => ({ queue: Object.fromEntries(['active', 'paused', 'ready', 'blocked', 'done'].map(s => [s, rows.filter(r => r.state === s)])) });
 const NOW = Date.parse('2026-11-26T15:00:00Z');
@@ -115,8 +117,6 @@ test('ai-loop.yml: each assistant only with its key, caps asked first, one task 
 });
 
 // ---------- without paid keys: Codex through GitHub (@codex), Grok through the AI hand-off inbox ----------
-const I = await import('../scripts/ai-inbox.mjs');
-const fsx = await import('node:fs');
 const BOARD = fsx.readFileSync('AI_HANDOFF.md', 'utf8');
 const form = (o = {}) => {
   const f = { Assistant: 'Grok', 'Task ID': 'RES-01', 'Note path (optional)': '_No response_', 'Note (optional)': '_No response_',

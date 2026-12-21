@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · LEV-10 leveraged ETF holding calculator
+
+- Planning tools → Leveraged ETF holding: pick a fund and dates (or tap one you hold) and see what it returned next to its multiple of the index, what the daily reset and fees did, and what ups and downs alone would cost over 1 day to 1 year. Always with the risk note.
+- Fixed: on phones, tables with a name and a value per row (the order review, the position-size and risk calculators) hid their first row and used its value as the label of the others.
+- Fixed: `npm test` could silently skip tests that a file registers after a late import (12 seen missing on a busy machine). The three files are corrected and a test now refuses the pattern.
+
 ## 2026-12-21 · Claude · RISK-01 risk preview before every order
 
 - The order review (quick ticket and Trade page, stocks and crypto) now shows what the order could lose: a typical day, a rough day, at the stop, and the worst case; cash and borrowing after it; and how big the position becomes. A trial stop price updates it live. It also says beforehand when the member's own rules will refuse the order.

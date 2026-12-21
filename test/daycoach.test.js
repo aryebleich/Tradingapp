@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 
 const D = await import('../src/trading/daycoach.js');
 const { nyAt, nyTime } = await import('../src/core/time.js');
+const { app } = await import('../server.js');
 
 // A fixed weekday at 10:00 New York time, and fills around it.
 const DAY = '2026-12-16', at = m => nyAt(DAY, 9 * 60 + 30 + m), T = at(60);
@@ -62,7 +63,6 @@ test('achievements reward discipline, never trade counts or profit', () => {
 });
 
 // ---------- the routes ----------
-const { app } = await import('../server.js');
 let server, base, cookie = '';
 const call = async (path, body, method) => {
   const r = await fetch(base + '/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp', cookie }, body: body ? JSON.stringify(body) : undefined });

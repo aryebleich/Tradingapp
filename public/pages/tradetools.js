@@ -4,7 +4,7 @@
 let H;
 export function registerTradeTools(routes, helpers) { H = helpers; routes.tradetools = page; }
 
-const TABS = [['sizing', 'Position size'], ['rr', 'Risk / reward'], ['heatmap', 'Sector heatmap'], ['portfolio', 'Portfolio explainer (AI)'], ['indicator', 'Indicator explainer (AI)']];
+const TABS = [['sizing', 'Position size'], ['rr', 'Risk / reward'], ['decay', 'Leveraged ETF holding'], ['heatmap', 'Sector heatmap'], ['portfolio', 'Portfolio explainer (AI)'], ['indicator', 'Indicator explainer (AI)']];
 export const disclaimer = text => `<aside class="tt-disclaimer" role="note" aria-label="Important information"><b>Important:</b> ${H.esc(text)}</aside>`;
 const BASE = 'For planning and education only. Not investment advice and not an order: nothing is sent to your broker. Investing involves risk, including the loss of the money you invest.';
 const n2 = x => (x == null ? '–' : Number(x).toLocaleString(undefined, { maximumFractionDigits: 2 }));
@@ -19,7 +19,7 @@ async function page(view, q) {
   view.innerHTML = `<div class="pagehead"><div><h1>Planning tools</h1><p class="mu" style="margin:4px 0 0">Calculators and explainers that read data and show the arithmetic. They never place an order.</p></div></div>
     <nav class="chips" aria-label="Planning tools">${tabs.map(([k, t]) => `<a href="#/tradetools?tab=${k}" ${k === tab ? 'aria-current="page"' : ''}><button type="button" class="${k === tab ? 'on' : ''}" tabindex="-1">${t}</button></a>`).join('')}</nav>
     <div id="tto"></div>`;
-  await ({ sizing, rr, heatmap, portfolio, indicator })[tab](view.querySelector('#tto'));
+  await ({ sizing, rr, decay, heatmap, portfolio, indicator })[tab](view.querySelector('#tto'));
 }
 const out = (o, html) => { const r = o.querySelector('.tt-result'); r.innerHTML = html; r.hidden = false; };
 const shell = (title, intro, inner, btn) => `<form class="card tt-form" novalidate><h2>${title}</h2><p class="mu" style="margin-top:0">${intro}</p>${inner}<button type="submit">${btn}</button><div class="err" role="alert"></div></form><section class="card tt-result" aria-live="polite" hidden></section>`;
@@ -69,6 +69,35 @@ async function rr(o) {
       ${a ? `<h3>ATR stop for <span data-no-tr>${H.esc(a.symbol)}</span></h3><p>14-day ATR: ${n2(a.atr)}. ${n2(a.stop.distance)} away from the entry (${n2(a.stop.distancePct)}%) puts the stop at <b>${n2(a.stop.stop)}</b>.</p><p class="mu"><span class="pill">${a.data.delayed ? 'Delayed data' : a.data.partial ? 'One exchange' : 'Live data'}</span> ${H.esc(a.data.source)}. Last bar ${a.asOf ? H.esc(new Date(a.asOf).toLocaleDateString()) : 'unknown'}.</p>` : f.symbol ? '<p class="mu">Not enough price history for an ATR stop.</p>' : ''}
       <p class="mu">These are simple ratios before taxes. They do not estimate how likely a target is.</p>`);
   });
+}
+
+// ---------- holding a leveraged ETF (LEV-10) ----------
+async function decay(o) {
+  const d = await H.api('/tools/decay').catch(e => ({ funds: [], mine: [], error: e.message })), iso = t => new Date(t).toISOString().slice(0, 10);
+  o.innerHTML = shell('Leveraged ETF holding', 'A 3× fund aims for 3 times one day\'s move, not 3 times the move over weeks. See what a hold returned next to its multiple of the index, and what ups and downs alone cost.',
+    `${d.mine.length ? `<p class="mu">You hold: ${d.mine.map(m => `<button type="button" class="small ghost" data-sym="${H.esc(m.symbol)}" data-from="${H.esc(m.since)}">${H.esc(m.symbol)}, ${m.days} day${m.days === 1 ? '' : 's'}</button>`).join(' ')}</p>` : ''}
+     <div class="row"><label>Fund<select name="symbol" data-no-tr>${d.funds.map(f => `<option value="${H.esc(f.symbol)}"${f.symbol === 'TQQQ' ? ' selected' : ''}>${H.esc(f.symbol)} · ${f.leverage}× ${H.esc(f.underlying)}</option>`).join('')}</select></label>
+     <label>First day<input type="date" name="from" value="${iso(Date.now() - 182 * 864e5)}" max="${iso(Date.now())}" required></label><label>Last day<input type="date" name="to" value="${iso(Date.now())}" max="${iso(Date.now())}"></label></div>`, 'Calculate')
+    + disclaimer(BASE);
+  if (d.error) o.querySelector('.err').textContent = d.error;
+  wire(o, async f => {
+    const r = await H.api(`/tools/decay?symbol=${encodeURIComponent(f.symbol)}&from=${encodeURIComponent(f.from)}&to=${encodeURIComponent(f.to || '')}`);
+    const s = x => `<span class="${H.cls(x)}">${x > 0 ? '+' : ''}${n2(x)}%</span>`, x = r.leverage + '×';
+    const pts = x => `<span class="${H.cls(x)}">${x > 0 ? '+' : ''}${n2(x)} points</span>`;
+    out(o, `<h2><span data-no-tr>${H.esc(r.symbol)}</span> from ${H.esc(r.from)} to ${H.esc(r.to)}</h2><p class="tt-disclaimer" role="note">${H.esc(r.riskNote)}</p>
+      <div class="stats"><div class="stat"><span>The fund returned</span><b>${s(r.fund)}</b></div><div class="stat"><span>${x} the index's move</span><b>${s(r.simple)}</b></div><div class="stat"><span>Difference</span><b>${pts(r.gap)}</b></div></div>
+      <canvas id="ttDecay"></canvas><p class="mu small-print">Colored line: $100 in the fund. Grey: $100 at ${x} the index's move since the first day.</p>
+      <div class="tablewrap"><table class="slim"><caption class="mu">Where the difference came from</caption>
+      <tr><th scope="row">The index (<span data-no-tr>${H.esc(r.plain)}</span>) moved</th><td class="num">${s(r.index)}</td></tr>
+      <tr><th scope="row">Resetting every day: ${r.path < 0 ? 'ups and downs cost' : 'a one-way move helped'}</th><td class="num">${pts(r.path)}</td></tr>
+      <tr><th scope="row">Fees, financing and tracking</th><td class="num">${pts(r.rest)}</td></tr>
+      <tr><th scope="row">Deepest drop on the way</th><td class="num">${s(r.worstDrop)}</td></tr></table></div>
+      <h3>If the index ends where it started</h3><p class="mu">At the index's own volatility (${n2(r.volUsed)}% a year), the fund would still lose about this much, before fees:</p>
+      <div class="tablewrap"><table class="slim"><tr><th scope="col">Held for</th><th scope="col" class="num">Fund</th></tr>${r.holds.map(h => `<tr><td>${H.esc(h.name)}</td><td class="num">${s(h.flat)}</td></tr>`).join('')}</table></div>
+      <p class="mu">${H.esc(r.source)}. ${r.days} trading days. The past does not repeat; the table is arithmetic, not a forecast.</p>`);
+    H.drawChart(o.querySelector('#ttDecay'), r.points.map(p => 100 + p.fund), { compare: r.points.map(p => 100 + p.simple), dates: r.points.map(p => p.d) });
+  });
+  o.querySelectorAll('[data-sym]').forEach(b => (b.onclick = () => { const f = o.querySelector('form'); f.symbol.value = b.dataset.sym; f.from.value = b.dataset.from; f.querySelector('button[type=submit]').click(); }));
 }
 
 // ---------- sector heatmap ----------

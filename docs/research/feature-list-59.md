@@ -25,7 +25,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 19 | Pause automation on set dates | Part | Only the leveraged opening-range strategy skips event days | PAUSE-01 |
 | 20 | Intraday backtests | Part | 15-minute bars for the opening-range strategy; no 1- and 5-minute tests for the trio | INTRA-01 |
 | 21 | Portfolio X-ray | Part | Sectors and kinds exist; effective exposure is now in the order review, not on the portfolio page | XRAY-02 |
-| 22 | Leveraged ETF decay | Missing | Text only | LEV-10 |
+| 22 | Leveraged ETF decay | Built now | Planning tools → Leveraged ETF holding (LEV-10) | LEV-10 |
 | 23 | Calendar tied to positions | Part | Earnings yes; the economic calendar is partial | EARNW-01 |
 | 24 | Benchmarks | Part | SPY and others; no 60/40 | XRAY-02 |
 | 25 | Correlation heatmap | Part | "Moves together" checks; no heatmap | XRAY-02 |
@@ -60,6 +60,6 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 54 | Swing pullbacks | Built | The pullback strategy (200-day average, exits) | — |
 | 55 | Relative strength and rotation | Built | Momentum ranking, sector rotation, auto-rebalance | — |
 | 56 | Short-dated options | Part | Time decay is shown; no warning by days left | EARNW-01 |
-| 57 | Leveraged ETFs and index | Part | Entry gates exist in strategies; no decay calculator | LEV-10 |
+| 57 | Leveraged ETFs and index | Part | Entry gates in strategies and the holding calculator (LEV-10); no longest-hold reminder | LEV-11 |
 | 58 | High-frequency trading | Part | Pairs and mean reversion exist; the explainer is Grok's row | HOME-02F |
 | 59 | Risk asymmetry and sizing | Built now | Reward-to-risk rule, loss-at-the-stop rule, locked stops (RISK-01), tilt meter | RISK-01 |

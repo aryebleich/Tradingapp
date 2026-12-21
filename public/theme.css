@@ -2303,3 +2303,6 @@ dialog.canceldlg { width: min(560px, calc(100vw - 24px)); }
 .rp-fit p { margin: 6px 0 8px; }
 .rp-warn { margin: 10px 0 0; padding-left: 18px; font-size: 13px; } .rp-warn li { margin: 0 0 6px; }
 .rp-stop { display: block; margin-top: 10px; } .rp-stop small { display: block; }
+/* Tables of a name and its value per row stay tables on phones (labelTables in app.js) */
+table.rowhead { width: 100%; min-width: 0; } table.rowhead th, table.rowhead td { white-space: normal; overflow-wrap: anywhere; } table.rowhead td.num { text-align: right; }
+table.stack caption { text-align: left; } @media (max-width: 720px) { table.stack caption { display: block; } }

@@ -1128,8 +1128,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 // MutationObserver keeps labels on tables that pages re-render (e.g. auto-refreshing orders).
 function labelTables(root) {
   for (const t of root.querySelectorAll('table:not(.chain):not(.heat):not(.nostack):not([data-labeled])')) {
-    const head = [...t.rows].find(r => r.querySelector('th'));
-    if (!head) continue;
+    // A row that starts with its own heading (a name and its value) is not the header row. A table with only
+    // such rows is already readable on a phone, so it stays a table.
+    const ths = r => r.querySelectorAll('th').length, named = r => ths(r) === 1 && r.querySelector('td') && r.cells[0].tagName === 'TH';
+    const head = [...t.rows].find(r => ths(r) && !named(r));
+    if (!head) { if ([...t.rows].some(named)) { t.dataset.labeled = '1'; t.classList.add('rowhead'); } continue; }
     const names = [];
     for (const th of head.cells) for (let i = 0; i < (th.colSpan || 1); i++) names.push(th.textContent.trim());
     for (const r of t.rows) {

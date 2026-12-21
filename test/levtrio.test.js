@@ -6,6 +6,8 @@ import assert from 'node:assert/strict';
 
 const T3 = await import('../src/trading/levtrio.js');
 const { nyAt } = await import('../src/core/time.js');
+const { app } = await import('../server.js');
+const { one } = await import('../src/core/db.js');
 
 const row = (symbol, u, o = {}) => ({ symbol, u, lev: 3, price: 50, changePct: 2, dollarVol: 50e6, pace: 1.5, vwap: 49, gap: 0.1, ...o });
 const ROWS = [
@@ -37,8 +39,6 @@ test('trailing stop: follows the high, sells at 7% below it', () => {
 });
 
 // ---------- a day with fake data ----------
-const { app } = await import('../server.js');
-const { one } = await import('../src/core/db.js');
 let server, base, cookie = '', uid;
 const call = async (path, body, method) => {
   const r = await fetch(base + '/api' + path, { method: method || (body ? 'POST' : 'GET'), headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp', cookie }, body: body ? JSON.stringify(body) : undefined });
