@@ -267,6 +267,15 @@
     ],
     "done": [
       {
+        "id": "MOBILE-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 16:00",
+        "task": "Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2."
+      },
+      {
         "id": "MOBILE-04",
         "state": "done",
         "priority": null,
@@ -1696,11 +1705,26 @@
       "task": "The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com."
     },
     {
+      "id": "OWN-13",
+      "task": "Android \"Continue with Google\" (MOBILE-05): in Google Cloud → Credentials, add an Android OAuth client for com.brightolio.app with the signing key's SHA-1 (steps in android/play/README.md, 2b). Until then the app's Google button says it isn't available; email and phone sign-in work."
+    },
+    {
       "id": "OWN-11",
       "task": "AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-21 16:00 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-05",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-05 commit on main).",
+      "changed": "android/: WebScreen.kt (web pages inside the app with the app's session; downloads, file uploads, Google pages and app links outside), GoogleSignIn.kt, App.kt sign-in (email, create account, forgot password, phone code, Google), web() opens in the app once signed in, sign-out clears the web view's cookies; src/core/google.js appRouter (GET /api/auth/google-app/nonce, POST /api/auth/google-app, checked with Google's tokeninfo), server.js mount; test/google-app.test.js; Play guide step 2b.",
+      "checks": "npm test, clean check, Android unit tests and release build, sign-in screenshot.",
+      "blockers": "none. OWN-13: the Android OAuth client in Google Cloud, for the Google button.",
+      "next_action": "Codex: review MOBILE-05 (src/core/google.js appRouter and android/ WebScreen.kt)."
+    },
     {
       "at": "2026-12-21 13:43 UTC",
       "assistant": "Claude",
@@ -1799,17 +1823,6 @@
       "checks": "npm test, clean check; page gate at 390 and 1280 px. The Real money card shows only with the liveStrategies gate on (off here), so it was checked by tests, not in the browser.",
       "blockers": "none. Owner later: liveStrategies stays off until the lawyer review.",
       "next_action": "WEB-03."
-    },
-    {
-      "at": "2026-12-20 18:34 UTC",
-      "assistant": "Claude",
-      "task": "LEV-08",
-      "state": "done",
-      "last_sha": "see git log (the LEV-08 commit after fd40113).",
-      "changed": "owner request via Claude Duet. src/trading/levtrio.js (picker, trailing stop, the day's steps, routes), #/levtrio (public/pages/levtrio.js, menu Automate → Leveraged ETF trio), scheduler hook 9:35–15:35, table levtrio_days, VWAP in the leveraged scan, guide text, test/levtrio.test.js (a whole day with fake data), registry LEV-08, a security line.",
-      "checks": "npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors).",
-      "blockers": "none. Decisions: paper by default, real money only behind liveStrategies and the password; \"full buying power\" = all cash, never margin; no replacement after 15:20; one fund per index; stops checked once a minute by Brightolio (a gap can sell below the stop); the picker is rules-based (volume, move, VWAP, pace), no paid AI call.",
-      "next_action": "LEV-09: real-account picker and broker fill read-back on #/levtrio."
     }
   ]
 }

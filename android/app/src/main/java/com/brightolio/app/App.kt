@@ -73,6 +73,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.material3.Checkbox
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.Smartphone
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
@@ -126,7 +131,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
             error = "Brightolio is taking too long to answer. Please sign in again."; phase = Phase.SignedOut
         }
     }
-    val signOut: () -> Unit = { Api.forget(); user = null; phase = Phase.SignedOut }
+    val signOut: () -> Unit = { Api.forget(); WebSession.clear(); user = null; phase = Phase.SignedOut }
 
     AnimatedContent(phase, transitionSpec = { fadeIn(tween(300)) togetherWith fadeOut(tween(200)) }, label = "phase") { ph ->
         when (ph) {
@@ -145,7 +150,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
                 else {
                     val app = remember { AppState(prefs, user ?: JSONObject(), signOut, onTheme) }
                     LaunchedEffect(user) { user?.let { app.user = it } }
-                    androidx.compose.runtime.CompositionLocalProvider(LocalApp provides app) {
+                    androidx.compose.runtime.CompositionLocalProvider(LocalApp provides app, LocalAppOrNull provides app) {
                         Box(Modifier.fillMaxSize()) {
                             MainShell(app)
                             UpdateBar(updateReady, onUpdate, Modifier.align(Alignment.TopCenter))
@@ -238,29 +243,41 @@ fun fieldColors() = OutlinedTextFieldDefaults.colors(
     unfocusedBorderColor = Pal.stroke, focusedBorderColor = MaterialTheme.colorScheme.primary,
 )
 
+private enum class Mode { SignIn, Register, Forgot, Phone, PhoneCode }
+private const val SLOW = "Brightolio is taking too long to answer. Check your connection and try again."
+
+/** Every way to sign in, in the app: email, a new account, a reset link, a text code and Google. */
 @Composable
 internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
-    val open = web()
+    val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     val h = haptics()
-    var email by remember { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf(Mode.SignIn) }
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
+    var phone by rememberSaveable { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var agree by rememberSaveable { mutableStateOf(false) }
     var show by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     var err by remember { mutableStateOf(initialError) }
-    val can = !busy && email.contains("@") && password.isNotEmpty()
-    fun go() {
-        if (!can) return
-        busy = true; err = null
+    var note by remember { mutableStateOf<String?>(null) }
+
+    fun act(done: () -> Unit = { h.confirm(); onSignedIn() }, call: suspend () -> Unit) {
+        if (busy) return
+        busy = true; err = null; note = null
         scope.launch {
-            try {
-                withTimeout(30_000) { Api.post("/auth/login", JSONObject().put("email", email).put("password", password)) }
-                h.confirm(); onSignedIn()
-            } catch (e: ApiException) { h.reject(); err = e.message
-            } catch (e: TimeoutCancellationException) { h.reject(); err = "Brightolio is taking too long to answer. Check your connection and try again."
-            } finally { busy = false }
+            try { withTimeout(30_000) { call() }; done() }
+            catch (e: ApiException) { h.reject(); err = e.message }
+            catch (e: TimeoutCancellationException) { h.reject(); err = SLOW }
+            finally { busy = false }
         }
     }
+    fun go(m: Mode) { mode = m; err = null; note = null; code = "" }
+    val validEmail = email.contains("@") && email.contains(".")
+    val strong = password.length >= 10 && password.any { it.isLowerCase() } && password.any { it.isUpperCase() } && password.any { it.isDigit() }
+
+    BackHandler(enabled = mode != Mode.SignIn) { go(if (mode == Mode.PhoneCode) Mode.Phone else Mode.SignIn) }
     Backdrop {
         Column(
             Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
@@ -269,35 +286,148 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
             Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                 Brand()
                 Spacer(Modifier.height(8.dp))
-                Text("Invest and trade from your phone. Start with \$100,000 of practice money.", style = MaterialTheme.typography.bodyLarge, color = Pal.muted, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(32.dp))
-                OutlinedTextField(
-                    email, { email = it.trim() }, label = { Text("Email") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(),
-                    modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                )
-                Spacer(Modifier.height(10.dp))
-                OutlinedTextField(
-                    password, { password = it }, label = { Text("Password") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(),
-                    visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
-                    trailingIcon = { IconButton(onClick = { show = !show }) { Icon(if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, if (show) "Hide password" else "Show password") } },
-                    modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(onGo = { go() }),
-                )
-                Spacer(Modifier.height(18.dp))
-                GradientButton(if (busy) "Signing in…" else "Sign in", enabled = can, busy = busy) { go() }
-                Spacer(Modifier.height(12.dp))
-                SoftButton("Google, GitHub or phone", Modifier.fillMaxWidth()) { open("/app?next=handoff#/login") }
-                Spacer(Modifier.height(6.dp))
                 Text(
-                    "New here? Create a free account", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { open("/app?next=handoff#/register") }.padding(12.dp),
+                    when (mode) {
+                        Mode.SignIn -> "Invest and trade from your phone. Start with \$100,000 of practice money."
+                        Mode.Register -> "Create your free account. It comes with a \$100,000 paper account to practice."
+                        Mode.Forgot -> "Enter your email and we'll send you a link to choose a new password."
+                        Mode.Phone -> "Sign in with a code sent to the phone number on your account."
+                        Mode.PhoneCode -> "Enter the 6-digit code we texted to $phone."
+                    },
+                    style = MaterialTheme.typography.bodyLarge, color = Pal.muted, textAlign = TextAlign.Center,
                 )
+                Spacer(Modifier.height(28.dp))
+                val emailField = @Composable {
+                    OutlinedTextField(
+                        email, { email = it.trim() }, label = { Text("Email") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(),
+                        modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                    )
+                }
+                val passwordField = @Composable { onGo: () -> Unit ->
+                    OutlinedTextField(
+                        password, { password = it }, label = { Text("Password") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(),
+                        visualTransformation = if (show) VisualTransformation.None else PasswordVisualTransformation(),
+                        trailingIcon = { IconButton(onClick = { show = !show }) { Icon(if (show) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, if (show) "Hide password" else "Show password") } },
+                        modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Go),
+                        keyboardActions = KeyboardActions(onGo = { onGo() }),
+                    )
+                }
+                when (mode) {
+                    Mode.SignIn -> {
+                        val can = validEmail && password.isNotEmpty()
+                        val login = { if (can) act { Api.post("/auth/login", JSONObject().put("email", email).put("password", password)) } }
+                        emailField()
+                        Spacer(Modifier.height(10.dp))
+                        passwordField(login)
+                        Text(
+                            "Forgot password?", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.align(Alignment.End).clip(RoundedCornerShape(10.dp)).pressable { go(Mode.Forgot) }.padding(10.dp),
+                        )
+                        GradientButton(if (busy) "Signing in…" else "Sign in", enabled = can && !busy, busy = busy) { login() }
+                        OrLine()
+                        SoftButton("Continue with Google", Modifier.fillMaxWidth(), icon = Icons.Outlined.AccountCircle, enabled = !busy) {
+                            if (!busy) { busy = true; err = null
+                                scope.launch {
+                                    try { if (GoogleSignIn.run(ctx) != null) { h.confirm(); onSignedIn() } }
+                                    catch (e: ApiException) { h.reject(); err = e.message }
+                                    finally { busy = false }
+                                }
+                            }
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        SoftButton("Continue with phone", Modifier.fillMaxWidth(), icon = Icons.Outlined.Smartphone, enabled = !busy) { go(Mode.Phone) }
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            "New here? Create a free account", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge,
+                            modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { go(Mode.Register) }.padding(12.dp),
+                        )
+                    }
+                    Mode.Register -> {
+                        val can = validEmail && strong && agree
+                        val register = { if (can) act { Api.post("/auth/register", JSONObject().put("email", email).put("password", password).put("agree", true)) } }
+                        emailField()
+                        Spacer(Modifier.height(10.dp))
+                        passwordField(register)
+                        Text(
+                            "At least 10 characters, with upper and lower case letters and a number.",
+                            style = MaterialTheme.typography.bodySmall, color = if (password.isEmpty() || strong) Pal.muted else Pal.down,
+                            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, start = 4.dp),
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).pressable { agree = !agree }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(agree, { agree = it })
+                            Text("I agree to the Terms and the Privacy policy.", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Read the Terms", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { openWeb(ctx, "/terms") }.padding(8.dp))
+                            Text("Read the Privacy policy", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { openWeb(ctx, "/privacy") }.padding(8.dp))
+                        }
+                        Spacer(Modifier.height(10.dp))
+                        GradientButton(if (busy) "Creating your account…" else "Create account", enabled = can && !busy, busy = busy) { register() }
+                        BackLink("I already have an account") { go(Mode.SignIn) }
+                    }
+                    Mode.Forgot -> {
+                        emailField()
+                        Spacer(Modifier.height(16.dp))
+                        GradientButton(if (busy) "Sending…" else "Send reset link", enabled = validEmail && !busy, busy = busy) {
+                            act(done = { h.confirm(); note = "If an account uses $email, a reset link is on its way. Open it on this phone, then sign in here with your new password." }) {
+                                Api.post("/auth/forgot", JSONObject().put("email", email))
+                            }
+                        }
+                        BackLink("Back to sign in") { go(Mode.SignIn) }
+                    }
+                    Mode.Phone -> {
+                        OutlinedTextField(
+                            phone, { phone = it.filter { c -> c.isDigit() || c in "+ -()" }.take(20) }, label = { Text("Phone number") }, singleLine = true,
+                            shape = RoundedCornerShape(16.dp), colors = fieldColors(), placeholder = { Text("845 555 1234") },
+                            modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Go),
+                        )
+                        Spacer(Modifier.height(16.dp))
+                        GradientButton(if (busy) "Sending…" else "Text me a code", enabled = phone.count { it.isDigit() } >= 10 && !busy, busy = busy) {
+                            act(done = { h.confirm(); mode = Mode.PhoneCode; code = ""; note = "If this number is on a Brightolio account, the code is on its way." }) {
+                                Api.post("/auth/phone/start", JSONObject().put("phone", phone))
+                            }
+                        }
+                        BackLink("Back to sign in") { go(Mode.SignIn) }
+                    }
+                    Mode.PhoneCode -> {
+                        CodeBoxes(code)
+                        Spacer(Modifier.height(18.dp))
+                        Keypad(decimal = false) { k ->
+                            code = KeyInput.press(code, k, decimals = 0, maxLen = 6)
+                            if (code.length == 6 && !busy) act { Api.post("/auth/phone/verify", JSONObject().put("phone", phone).put("code", code)) }
+                        }
+                        if (busy) { Spacer(Modifier.height(10.dp)); MiniSpinner() }
+                        BackLink("Send a new code") { go(Mode.Phone) }
+                    }
+                }
+                Banner(note, MaterialTheme.colorScheme.primary)
                 Banner(err, Pal.down)
-                Spacer(Modifier.height(18.dp))
-                Text("Google, GitHub and phone sign-in open the website, then bring you back to the app.", style = MaterialTheme.typography.bodySmall, color = Pal.faint, textAlign = TextAlign.Center)
+                if (mode == Mode.SignIn) {
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        "Other ways (GitHub, passkey)", color = Pal.muted, style = MaterialTheme.typography.labelMedium,
+                        modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable { openWeb(ctx, "/app?next=handoff#/login") }.padding(10.dp),
+                    )
+                }
             }
         }
     }
+}
+
+@Composable
+private fun OrLine() {
+    Row(Modifier.fillMaxWidth().padding(vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f).height(1.dp).background(Pal.stroke))
+        Text("or", color = Pal.faint, style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 12.dp))
+        Box(Modifier.weight(1f).height(1.dp).background(Pal.stroke))
+    }
+}
+
+@Composable
+private fun BackLink(text: String, onClick: () -> Unit) {
+    Spacer(Modifier.height(6.dp))
+    Text(text, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onClick).padding(12.dp))
 }
 
 @Composable

@@ -17,3 +17,6 @@ screenshots/
 research/hf-ofi/data/*.Rds
 !research/hf-ofi/data/sample.Rds
 research/hf-ofi/data/df_*
+
+# The Google Play listing screenshots are kept (android/play/README.md).
+!android/play/screenshots/

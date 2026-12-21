@@ -108,7 +108,7 @@ import { router as alpacaRouter } from './src/routes/alpaca.js';
 import { oauthCallback, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
 import { brokerEnabled } from './src/alpaca/broker.js';
 import { dataEnabled, snapshots as dataSnapshots } from './src/alpaca/data.js';
-import { router as googleRouter, googleEnabled } from './src/core/google.js';
+import { router as googleRouter, appRouter as googleAppRouter, googleEnabled } from './src/core/google.js';
 import { ownHosts, publicUrl } from './src/core/origin.js';
 import { edgeSecret } from './src/admin/edgesetup.js';
 import { router as githubRouter, githubEnabled } from './src/admin/github.js';
@@ -783,6 +783,7 @@ api.use(auth.sessionMiddleware);
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all'], stepUpGuard);
+api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
 api.use('/signals', signalsRouter);

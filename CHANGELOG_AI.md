@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · MOBILE-05 everything in the app, no web sign-in
+
+- Web features open inside the app already signed in: the app hands its session to an in-app web view (WebScreen.kt), with downloads, file uploads, a progress bar, back and reload. Google's sign-in pages and phone, email and map links open outside. Signing out of the app clears the web view's cookies.
+- Native sign-in: email and password, create an account (with the password rule and the Terms), forgot password (reset link by email), a text code, and "Continue with Google" with the phone's account picker. Other ways (GitHub, passkey) stay as a small link.
+- Server: GET /api/auth/google-app/nonce (signed nonce) and POST /api/auth/google-app (checked with Google's tokeninfo, then the web flow's account rules). Tests: test/google-app.test.js. Version 3.2.
+- Owner later OWN-13: an Android OAuth client in Google Cloud for the Google button.
+
+---
+
 ## 2026-12-21 · Claude · GROW-07 churn by month, cancel reason and pause
 
 - Admin → Analytics → Business shows churn by month (paying at the start, new paid, back to free, the rate) and why members cancelled, with their words.

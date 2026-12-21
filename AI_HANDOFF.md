@@ -78,6 +78,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
 | OPS-02 | done | 30 | Claude | Claude | 2026-12-16 16:30 | Closed: the owner chose the Oracle database only (2026-12-16). Turso refused every read from 2026-12-01 to 16, so the data from before November 22 was never copied; it stays at Turso, untouched. Everything for Turso was removed from the code (FIX-CHECKS-2: the scheduled merge workflow, the merge steps, scripts and tests, the pending flag and banners; MIGRATION_ORACLE.md "Turso: dropped"). |
@@ -250,6 +251,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-09 | Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form. |
 | OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
 | OWN-12 | The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com. |
+| OWN-13 | Android "Continue with Google" (MOBILE-05): in Google Cloud → Credentials, add an Android OAuth client for com.brightolio.app with the signing key's SHA-1 (steps in android/play/README.md, 2b). Until then the app's Google button says it isn't available; email and phone sign-in work. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 
 ## Scheduled runs
@@ -262,6 +264,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-21 16:00 UTC · Claude · MOBILE-05 · done
+- **Last SHA:** see `git log` (the MOBILE-05 commit on main).
+- **Changed:** android/: WebScreen.kt (web pages inside the app with the app's session; downloads, file uploads, Google pages and app links outside), GoogleSignIn.kt, App.kt sign-in (email, create account, forgot password, phone code, Google), web() opens in the app once signed in, sign-out clears the web view's cookies; src/core/google.js appRouter (GET /api/auth/google-app/nonce, POST /api/auth/google-app, checked with Google's tokeninfo), server.js mount; test/google-app.test.js; Play guide step 2b.
+- **Checks:** npm test, clean check, Android unit tests and release build, sign-in screenshot.
+- **Blockers:** none. OWN-13: the Android OAuth client in Google Cloud, for the Google button.
+- **Next action:** Codex: review MOBILE-05 (src/core/google.js appRouter and android/ WebScreen.kt).
 
 ### 2026-12-21 13:43 UTC · Claude · GROW-07 · done
 - **Last SHA:** see `git log` (the GROW-07 commit after 7cff80c). Taken over from Codex (its branch ai/task-grow-07 held only the brief).

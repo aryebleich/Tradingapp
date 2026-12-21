@@ -47,6 +47,18 @@ changes): "Brightolio: Invest & Trade" (chosen), "Brightolio – Stocks & Crypto
 3. In Play Console you will let Google hold the real app-signing key (**Play App Signing**, the default).
    If the upload key is ever lost, Google can reset it; the app itself keeps updating.
 
+### 2b. Turn on "Continue with Google" in the app (once, 5 minutes)
+The app signs in with Google through the phone's own account picker, with no browser. Google only
+allows that for an app it knows:
+1. Open Google Cloud Console → **APIs & Services → Credentials**, in the same project as the website's
+   Google sign-in (the one that holds `GOOGLE_CLIENT_ID`).
+2. **Create credentials → OAuth client ID → Android**. Package name `com.brightolio.app`; SHA-1 from the
+   signing key (Actions → the latest "Android app" run prints it, or `keytool -list -v` on the keystore).
+3. Once the app is on Google Play, add a second Android client with the **App signing key** SHA-1 from
+   Play Console → Test and release → App integrity.
+Nothing else changes: the website's client ID stays the same. Until this is done, "Continue with Google"
+says it isn't available, and email, phone and the other ways still work.
+
 ### 3. Create the app in Play Console
 1. **Create app** → App name "Brightolio: Invest & Trade" → Default language English (US) → **App** →
    **Free** → tick the declarations → Create.

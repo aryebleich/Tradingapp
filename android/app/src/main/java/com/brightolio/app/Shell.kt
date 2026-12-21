@@ -82,6 +82,8 @@ sealed interface Screen {
     data object Watchlist : Screen
     data object News : Screen
     data object Settings : Screen
+    /** A page of the website inside the app, signed in (WebScreen.kt). */
+    data class Web(val path: String) : Screen
 }
 
 /** An order ticket that is open as a sheet. */
@@ -182,6 +184,7 @@ fun MainShell(app: AppState) {
                         Screen.Watchlist -> WatchlistScreen()
                         Screen.News -> NewsScreen(null)
                         Screen.Settings -> SettingsScreen()
+                        is Screen.Web -> WebScreen(s.path)
                     }
                 }
             }
@@ -261,9 +264,13 @@ fun TabHeader(title: String, subtitle: String? = null, actions: @Composable () -
     }
 }
 
-/** Opens a page of the website, for the features that live there. */
+/** Opens a page of the website inside the app, already signed in; before sign-in, in a browser tab. */
 @Composable
 fun web(): (String) -> Unit {
     val ctx = LocalContext.current
-    return { path -> openWeb(ctx, path) }
+    val app = LocalAppOrNull.current
+    return { path -> if (app != null && Api.token != null) app.open(Screen.Web(path)) else openWeb(ctx, path) }
 }
+
+/** The AppState when signed in, null on the sign-in screens. */
+val LocalAppOrNull = staticCompositionLocalOf<AppState?> { null }

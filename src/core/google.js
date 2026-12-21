@@ -117,3 +117,34 @@ router.get('/callback', sessionMiddleware, async (req, res) => {
     res.redirect(user.totp_enabled ? '/app#/mfa' : created ? '/app#/dashboard?welcome=1' : '/app#/dashboard');
   } catch (e) { fail(res, e.message); }
 });
+
+// Native "Continue with Google" in the Android app (Credential Manager), with no browser:
+//   GET  /api/auth/google-app/nonce  → a nonce signed by this server (10 minutes)
+//   POST /api/auth/google-app        { idToken, nonce } → the app's own session, like a sign-in
+// The token comes from the phone, not from Google's token endpoint, so Google checks it here
+// (tokeninfo: signature and expiry), then the same rules as the web flow apply (claims()).
+const TOKENINFO_URL = () => process.env.GOOGLE_TOKENINFO_URL || 'https://oauth2.googleapis.com/tokeninfo';
+export const appRouter = express.Router();
+appRouter.get('/nonce', (req, res) => {
+  if (!googleEnabled()) return res.status(503).json({ error: 'Google sign-in is not set up yet. Use your email instead.' });
+  res.set('Cache-Control', 'no-store').json({ nonce: makeState(null), clientId: process.env.GOOGLE_CLIENT_ID });
+});
+appRouter.post('/', async (req, res) => {
+  if (!googleEnabled()) return res.status(503).json({ error: 'Google sign-in is not set up yet. Use your email instead.' });
+  if (!rateLimit('google:' + req.ip, 30, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try again in a few minutes.' });
+  const nonce = String(req.body?.nonce || ''), idToken = String(req.body?.idToken || '');
+  const st = readState(nonce);
+  if (!st || now() - st.at > 10 * 60e3) return res.status(400).json({ error: 'Google sign-in expired. Please try again.' });
+  try {
+    const r = await fetch(`${TOKENINFO_URL()}?id_token=${encodeURIComponent(idToken)}`, { signal: AbortSignal.timeout(10e3) });
+    if (!r.ok) throw new Error('Google did not accept the sign-in. Please try again.');
+    // The nonce inside the token is the signed one the app asked for.
+    const { user, created } = await accountFor(claims(idToken, nonce), null, req.ip);
+    if (user.locked_until > now()) return res.status(423).json({ error: 'Account temporarily locked after failed attempts' });
+    await createSession(res, req, user.id, !!user.totp_enabled);
+    await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true, via: 'android', created }, req.ip);
+    res.json(user.totp_enabled ? { mfaRequired: true, token: res.locals.sessionToken } : { token: res.locals.sessionToken, user: { id: user.id, email: user.email }, created });
+  } catch (e) {
+    res.status(401).json({ error: e.message || 'Google sign-in failed. Please try again.' });
+  }
+});
