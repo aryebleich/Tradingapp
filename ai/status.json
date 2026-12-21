@@ -465,6 +465,15 @@
         "task": "Owner request (chat): rebuild Trade tools, the options chain, the S&P 500 plan and the leveraged ETF strategies natively. Done: version 3.5 with native Trade tools (position size, reward:risk with a 2:1 warning, leveraged decay), Options chain + contract (payoff with a today/halfway/expiry what-if, risk acknowledgement, limit order on an Alpaca account), S&P 500 plan (history, projection bands, auto-invest, stop a plan), Leveraged ETF trio and Leveraged breakout (on/off, run/close, kill switch, real money behind the password; advanced breakout settings stay on the website)."
       },
       {
+        "id": "MOBILE-10",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 22:45",
+        "task": "Owner request (chat): bring RISK-01 and LEV-10 to the app. Done: version 3.6, the risk preview in the order review (loss bars, weight, cash, margin, exposure, reward to risk, shares that fit, rules that would refuse, a stop to try for the preview only) and the leveraged ETF holding calculator in Trade tools → Decay (funds you hold, chart against the index multiple, where the gap came from, flat-index table). Next: MOBILE-11 home-screen widgets."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -1936,6 +1945,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 22:45 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-10",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-10 commit on main).",
+      "changed": "android/ RiskPreview.kt (new; POST /api/risk/preview inside the TradeSheet review), DecayHolding.kt (new; GET /api/tools/decay in Trade tools → Decay), tests RiskAndDecayTest, screenshots 23 and 24, version 3.6.",
+      "checks": "Android unit tests and release build; npm test; clean-check. Seen only with sample data, not against a real account.",
+      "blockers": "none. The three new rules (riskPct, minRewardRisk, lockStops) are still set on the website's Risk controls; the app shows their effect in the preview.",
+      "next_action": "Claude: MOBILE-11, home-screen widgets (equity, today's P&L, strategy status), as the owner agreed."
+    },
+    {
       "at": "2026-12-21 20:30 UTC",
       "assistant": "Claude",
       "task": "MOBILE-09",
@@ -2033,17 +2053,6 @@
       "checks": "npm test, clean check; the dialog and Admin → Business at 390 and 1280 px (no sideways scroll, no console errors). Pause tested with a fake Stripe; not run against Stripe test mode (needs the owner's test key on a running server).",
       "blockers": "none. Decisions: pause = no charge and the free plan until it resumes (Stripe pause_collection void), starting after the paid period; the cancel question is asked at most once in 30 days.",
       "next_action": "FREEZE-02: read Admin → Hosting \"Freezes and slow pages\" and fix the slowest page."
-    },
-    {
-      "at": "2026-12-20 22:26 UTC",
-      "assistant": "Codex",
-      "task": "GROW-07",
-      "state": "ready",
-      "last_sha": "553c1c0",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-07 from ai/task-grow-07"
     }
   ]
 }

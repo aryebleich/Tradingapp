@@ -226,7 +226,8 @@ private fun DecayTool() {
     var lev by rememberSaveable { mutableStateOf(3.0) }
     var vol by rememberSaveable { mutableStateOf("20") }
     var days by rememberSaveable { mutableStateOf("20") }
-    Section("Leveraged decay", "Daily-reset funds lose value in a choppy market even when the index ends flat. This estimates that drag for your holding period.") {
+    HoldingCalc()
+    Section("Quick estimate", "Daily-reset funds lose value in a choppy market even when the index ends flat. This estimates that drag for your holding period.") {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Segmented(listOf(2.0, 3.0), lev, { "${it.toInt()}x fund" }) { lev = it }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

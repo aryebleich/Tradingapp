@@ -384,6 +384,12 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                         ReviewLine("Account", app.acct?.optString("name") ?: "Paper account")
                         if (quote?.optJSONObject("session")?.optBoolean("open") == false && !symbol.contains('/')) ReviewLine("Market", "Closed: market orders run at the next open")
                     }
+                    RiskPreview(
+                        app.account, symbol, side, byDollars, amt,
+                        price = if (type == "market" || type == "trailing_stop") null else px,
+                        stop = if (bracket) slv else null,
+                        target = if (bracket) tpv else null, modifier = Modifier.padding(top = 12.dp),
+                    )
                     if (live) Banner("This sends a real order with real money.", Pal.live, Modifier.padding(top = 12.dp))
                     Banner(err, Pal.down, Modifier.padding(top = 12.dp))
                     Spacer(Modifier.height(18.dp))

@@ -124,6 +124,34 @@ class Shots {
         }
         shot("8-trade")
     }
+    @Test fun riskPreview() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication())
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                Backdrop {
+                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(16.dp)) {
+                        RiskPreview("paper", "TQQQ", "buy", false, 60.0, null, null, null)
+                    }
+                }
+            }
+        }
+        shot("23-risk-preview")
+    }
+    @Test fun decayHolding() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication())
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                Backdrop {
+                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(16.dp)) {
+                        HoldingResult(Decay.parse(Fake.decay()))
+                    }
+                }
+            }
+        }
+        shot("24-leveraged-holding")
+    }
     @Test fun welcome() { bare { Welcome {} }; shot("9-welcome") }
     @Test fun signIn() { bare { SignIn(null) {} }; shot("10-sign-in") }
 
@@ -205,6 +233,17 @@ object Fake {
             .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
         path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true).put("pdtEnded", true)
             .put("pdt", JSONArray().put(JSONObject().put("account", "alpaca").put("used", 2)))
+        path == "/risk/preview" -> JSONObject().put("symbol", "TQQQ").put("kind", "long").put("leverage", 3)
+            .put("typicalDay", JSONObject().put("usd", 186.4).put("pct", 1.86)).put("roughDay", JSONObject().put("usd", 372.8).put("pct", 3.73))
+            .put("worst", JSONObject().put("usd", 5004.0).put("pct", 50.04))
+            .put("cash", JSONObject().put("before", 10000).put("after", 4996).put("borrowed", 0)).put("weight", JSONObject().put("before", 0).put("after", 50.04))
+            .put("exposure", JSONObject().put("before", 22.0).put("after", 172.1)).put("rules", JSONObject().put("notes", JSONArray()))
+            .put("warnings", JSONArray()
+                .put(JSONObject().put("key", "weight").put("text", "TQQQ would be 50% of this account. One bad day in it moves everything."))
+                .put(JSONObject().put("key", "exposure").put("text", "Counting leveraged funds at their multiple, the account would behave like 172% invested.")))
+        path == "/tools/decay" && q["symbol"] == null -> JSONObject().put("mine", JSONArray().put(JSONObject().put("symbol", "SOXL").put("since", "2026-11-02").put("days", 49)))
+            .put("funds", JSONArray(listOf("TQQQ" to "Nasdaq-100", "UPRO" to "S&P 500", "SOXL" to "ICE Semiconductor Index", "TNA" to "Russell 2000").map { JSONObject().put("symbol", it.first).put("name", "ProShares/Direxion 3x ${it.second}").put("leverage", 3).put("underlying", it.second) }))
+        path == "/tools/decay" -> decay()
         path.startsWith("/optdesk/chain/") -> chain()
         path.startsWith("/optdesk/contract/") -> contract(q["side"] != "sell")
         path == "/sp500" -> sp500()
@@ -225,6 +264,12 @@ object Fake {
     }
 
     private fun now() = System.currentTimeMillis()
+
+    fun decay(): JSONObject = JSONObject().put("symbol", "TQQQ").put("leverage", 3).put("plain", "QQQ").put("from", "2026-06-22").put("to", "2026-12-21").put("days", 126)
+        .put("fund", 18.4).put("index", 9.1).put("simple", 27.3).put("gap", -8.9).put("path", -7.6).put("rest", -1.3).put("worstDrop", -31.2).put("volUsed", 21.5)
+        .put("holds", JSONArray(listOf(1 to "1 day", 5 to "1 week", 21 to "1 month", 63 to "3 months", 126 to "6 months", 252 to "1 year").map { (d, n) -> JSONObject().put("days", d).put("name", n).put("flat", -(1 - Math.exp(-3 * 0.215 * 0.215 * d / 252)) * 100) }))
+        .put("points", JSONArray((0..60).map { i -> val ix = 9.1 * i / 60 + 5 * Math.sin(i / 6.0); JSONObject().put("d", "x").put("simple", 3 * ix).put("fund", 3 * ix - 8.9 * i / 60) }))
+        .put("source", "Example data").put("riskNote", "Leveraged ETFs reset every day; held longer, they can lose money even when the index rises.")
 
     private fun chain(): JSONObject {
         val spot = 598.42

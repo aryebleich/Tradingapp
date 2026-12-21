@@ -314,3 +314,35 @@ class TradingScreensTest {
         assertTrue(Lev.orbState(JSONObject("""{"pos":{"qty":12,"symbol":"SPXL","entry":150,"stop":147}}""")).startsWith("In 12 SPXL"))
     }
 }
+
+class RiskAndDecayTest {
+    @Test fun riskPreviewParses() {
+        val v = Risk.parse(JSONObject("""{"symbol":"AAPL","kind":"short","typicalDay":{"usd":12,"pct":0.12},"roughDay":{"usd":24,"pct":0.24},
+            "atStop":{"usd":50,"pct":0.5,"price":101,"from":"guard"},"worst":null,"rewardRisk":2.5,"fits":{"riskPct":1,"shares":40},
+            "cash":{"after":-200,"borrowed":200},"weight":{"before":0,"after":10},"exposure":{"before":50,"after":60},
+            "rules":{"blocked":"Over your 1% rule","notes":["Market closed"]},"warnings":[{"key":"short","text":"No upper limit."}]}"""))
+        assertEquals(listOf("A typical day", "A rough day", "At the stop", "Worst case"), v.rows.map { it.name })
+        assertTrue(v.rows.last().noLimit); assertTrue(v.rows[2].why.startsWith("your automatic stop-loss"))
+        assertEquals("Over your 1% rule", v.blocked); assertEquals(listOf("Market closed"), v.notes); assertEquals(listOf("No upper limit."), v.warnings)
+        assertEquals(40, v.fitsShares); assertEquals(200.0, v.borrowed, 0.0)
+        val c = Risk.parse(JSONObject("""{"symbol":"AAPL","kind":"close","rules":{"blocked":null,"notes":[]},"warnings":[]}"""))
+        assertTrue(c.close); assertNull(c.blocked)
+    }
+
+    @Test fun riskPercentAndBody() {
+        assertEquals("<0.1%", Risk.pct(0.05)); assertEquals("2.5%", Risk.pct(2.5)); assertEquals("3%", Risk.pct(3.0)); assertEquals("25%", Risk.pct(24.6)); assertEquals("0%", Risk.pct(null))
+        val b = Risk.body("paper", "SPY", "buy", true, 500.0, null, 0.0, null)
+        assertEquals(500.0, b.getDouble("notional"), 0.0); assertTrue(!b.has("qty") && !b.has("stop") && !b.has("price"))
+        val q = Risk.body("alpaca", "SPY", "sell", false, 3.0, 600.0, 610.0, 580.0)
+        assertEquals(3.0, q.getDouble("qty"), 0.0); assertEquals(610.0, q.getDouble("stop"), 0.0); assertEquals(580.0, q.getDouble("target"), 0.0)
+    }
+
+    @Test fun holdingCalculator() {
+        assertTrue(Decay.validDay("2026-06-22")); assertTrue(!Decay.validDay("2026-13-01")); assertTrue(!Decay.validDay("22/06/2026"))
+        assertEquals("/tools/decay?symbol=TQQQ&from=2026-06-22&to=", Decay.path("TQQQ", "2026-06-22", ""))
+        val h = Decay.parse(JSONObject("""{"symbol":"TQQQ","leverage":3,"plain":"QQQ","from":"a","to":"b","days":5,"fund":-4.2,"index":1,"simple":3,"gap":-7.2,
+            "path":-6,"rest":-1.2,"worstDrop":-9,"volUsed":20,"holds":[{"name":"1 week","flat":-0.48}],"points":[{"fund":0,"simple":0},{"fund":-4.2,"simple":3}],"riskNote":"r"}"""))
+        assertEquals(listOf(100.0, 95.8), h.fundLine.map { Math.round(it * 10) / 10.0 }); assertEquals(listOf("1 week" to -0.48), h.holds)
+        assertEquals("-4.20%", Decay.pct(-4.2)); assertEquals("+3.00 points", Decay.points(3.0))
+    }
+}
