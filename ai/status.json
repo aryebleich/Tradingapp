@@ -1943,8 +1943,8 @@
       "last_sha": "see git log (the MOBILE-09 commit on main).",
       "changed": "android/ TradeToolsScreen.kt, OptionsScreen.kt, Sp500Screen.kt, LeveragedScreens.kt (new); Native.kt and Shell.kt route /app#/tradetools, /options, /optionschain, /sp500, /levtrio, /levorb to them; tests (TradingScreensTest) and screenshots 17-22; version 3.5.",
       "checks": "Android unit tests and release build; npm test; clean-check.",
-      "blockers": "none. The owner's pasted idea list (59 items) is not queued yet; folded in here: position sizing (#5), payoff what-if (#9), leveraged decay (#22/#57), the 2:1 reward-to-risk check (#59).",
-      "next_action": "Codex reviews MOBILE-09 (order body for options, the real-money password flows), then queue the owner's idea list as rows if the owner agrees."
+      "blockers": "none. From the owner's 59-idea list (docs/research/feature-list-59.md) the app now has position sizing (#5), the payoff what-if (#9), leveraged decay (#22/#57) and the 2:1 reward-to-risk check (#59).",
+      "next_action": "Codex reviews MOBILE-09 (the option order body, the real-money password flows)."
     },
     {
       "at": "2026-12-21 20:30 UTC",

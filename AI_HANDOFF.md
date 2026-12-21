@@ -290,14 +290,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
-<<<<<<< HEAD
 ### 2026-12-21 20:30 UTC · Claude · MOBILE-09 · done
 - **Last SHA:** see `git log` (the MOBILE-09 commit on main).
 - **Changed:** android/ TradeToolsScreen.kt, OptionsScreen.kt, Sp500Screen.kt, LeveragedScreens.kt (new); Native.kt and Shell.kt route /app#/tradetools, /options, /optionschain, /sp500, /levtrio, /levorb to them; tests (TradingScreensTest) and screenshots 17-22; version 3.5.
 - **Checks:** Android unit tests and release build; npm test; clean-check.
-- **Blockers:** none. The owner's pasted idea list (59 items) is not queued yet; folded in here: position sizing (#5), payoff what-if (#9), leveraged decay (#22/#57), the 2:1 reward-to-risk check (#59).
-- **Next action:** Codex reviews MOBILE-09 (order body for options, the real-money password flows), then queue the owner's idea list as rows if the owner agrees.
-=======
+- **Blockers:** none. From the owner's 59-idea list (docs/research/feature-list-59.md) the app now has position sizing (#5), the payoff what-if (#9), leveraged decay (#22/#57) and the 2:1 reward-to-risk check (#59).
+- **Next action:** Codex reviews MOBILE-09 (the option order body, the real-money password flows).
+
 ### 2026-12-21 20:30 UTC · Claude · LEV-10 · done
 - **Last SHA:** see `git log` (the LEV-10 commit after 287b5cc).
 - **Changed:** src/trading/levdecay.js, GET /api/tools/decay, the new Planning tools tab; labelTables in public/app.js (name-and-value tables keep their first row on phones); test/test-files.test.js refuses imports awaited after a file's first test, and ai-loop, daycoach and levtrio tests were fixed for it.
@@ -311,7 +310,6 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** npm test; clean check; browser at 390 and 1280 px on the paper account. Not tried against a real Alpaca account, only the mock.
 - **Blockers:** none.
 - **Next action:** Claude: LEV-10, the leveraged ETF holding calculator.
->>>>>>> origin/main
 
 ### 2026-12-21 19:10 UTC · Claude · MOBILE-08 · done
 - **Last SHA:** see `git log` (the MOBILE-08 commit on main).
