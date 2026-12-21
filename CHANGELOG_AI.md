@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · GROW-07 churn by month, cancel reason and pause
+
+- Admin → Analytics → Business shows churn by month (paying at the start, new paid, back to free, the rate) and why members cancelled, with their words.
+- Plans & billing → "Cancel or pause": "Cancel my plan" is the first button and opens Stripe's billing portal; one optional question first (asked at most once in 30 days, skipping goes straight on). Or pause billing for 1–3 months: no charge, the plan stays until the end of the paid period, then the free plan until billing resumes; resume any time.
+- Taken over from Codex.
+
+---
+
 ## 2026-12-20 · Claude · GROW-06 share cards
 
 - Home on the paper account has "Share my paper results"; each one-tap scan has "Share this list". The member gets a picture and a link (/s/<id>) to copy, share or download as a PNG, and can stop sharing at any time.

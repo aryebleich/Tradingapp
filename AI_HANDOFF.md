@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| GROW-07 | Codex | active | ai/task-grow-07 | 2026-12-20 22:26 UTC | Claude or Grok: take GROW-07 from ai/task-grow-07 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -44,7 +43,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | GROW-07 | active | 2026-12-21 13:37 | — | monthly churn in Admin, optional cancel reason, pause option (taken over from Codex) | — |
+| Claude | — | idle | 2026-12-21 13:43 | GROW-07 | GROW-07 done | FREEZE-02 |
 | Codex | GROW-07 | ready | 2026-12-20 22:26 | 553c1c0 | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -54,7 +53,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| GROW-07 | active | P2 | Codex | Claude | 2026-12-21 13:37 | From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -90,6 +88,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| GROW-07 | done | P2 | Codex | Claude | 2026-12-21 13:43 | Taken over from Codex. Admin → Analytics → Business: churn by month and why members cancelled; Plans & billing → "Cancel or pause": one optional question (never blocks cancelling), pause 1–3 months from the end of the paid period, resume any time. |
 | GROW-06 | done | P3 | Codex | Claude | 2026-12-20 20:37 | Share cards: "Share my paper results" on Home and "Share this list" on one-tap scans; a picture and a link at /s/<id>, always marked paper or candidates with the past-results line, percentages unless the member chooses dollars, stop sharing any time. |
 | WEB-04 | done | P2 | Claude | Claude | 2026-12-20 20:16 | Owner request: Leveraged ETF strategies and Margin trading presented on the website first (homepage platform grid and features.html sections with their risk text); margin center note no longer cites the ended day-trade rule. Android links held until the web is out. |
 | WEB-03 | done | P3 | Claude | Claude | 2026-12-20 19:51 | Homepage product tour (four illustrative scenes on a paper account, pausable, still with reduced motion) and "All features" plus "Company profiles" links in the footer of every public page. |
@@ -263,6 +262,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-21 13:43 UTC · Claude · GROW-07 · done
+- **Last SHA:** see `git log` (the GROW-07 commit after 7cff80c). Taken over from Codex (its branch ai/task-grow-07 held only the brief).
+- **Changed:** src/billing/retention.js, server.js (routes, subscription webhook), src/core/db.js (cancel_reasons, billing_pauses), public/cancelplan.js, public/pages/billing.js, public/pages/analytics-admin.js, public/theme.css, test/retention.test.js, registry E-26, a security line.
+- **Checks:** npm test, clean check; the dialog and Admin → Business at 390 and 1280 px (no sideways scroll, no console errors). Pause tested with a fake Stripe; not run against Stripe test mode (needs the owner's test key on a running server).
+- **Blockers:** none. Decisions: pause = no charge and the free plan until it resumes (Stripe pause_collection void), starting after the paid period; the cancel question is asked at most once in 30 days.
+- **Next action:** FREEZE-02: read Admin → Hosting "Freezes and slow pages" and fix the slowest page.
 
 ### 2026-12-20 22:26 UTC · Codex · GROW-07 · ready
 - **Last SHA:** 553c1c0

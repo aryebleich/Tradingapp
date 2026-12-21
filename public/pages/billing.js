@@ -49,7 +49,8 @@ export function registerBilling(own, kit) {
     const days = h.cfg().trialDays || 14, trial = !h.me().trialUsed, paid = isPaid(h.me());
     const status = h.me().planStatus === 'trialing' ? `Free trial · renews ${h.me().planRenews ? new Date(h.me().planRenews).toLocaleDateString() : ''}` : h.me().planStatus === 'past_due' ? 'Payment failed - update your card' : h.me().planRenews ? `Renews ${new Date(h.me().planRenews).toLocaleDateString()}` : '';
     const draw = () => {
-      view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1>Plans & billing</h1>${h.me().plan !== 'free' ? '<button class="ghost" id="portal">Manage billing</button>' : ''}</div>
+      view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1>Plans & billing</h1>${h.me().plan !== 'free' ? '<div class="row"><button class="ghost" id="cancelPause">Cancel or pause</button><button class="ghost" id="portal">Manage billing</button></div>' : ''}</div>
+      ${h.me().planStatus === 'paused' ? '<div class="banner" role="status">Your plan is paused: no charge, and the account uses the free plan until billing resumes. <a href="#" id="pausedOpen">Resume or see the date</a></div>' : ''}
       ${q.get('ok') ? '<div class="banner">Thank you! Your plan is being activated. It can take a few seconds to show here.</div>' : ''}
       ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here.</div>' : ''}
       ${h.me().plan !== 'free' ? `<div class="banner">You are on <b>${esc(h.cfg().plans[h.me().plan]?.name || h.me().plan)}</b>${h.me().planInterval === 'year' ? ' (yearly)' : ''}. ${esc(status)}</div>` : trial ? `<div class="banner">Every paid plan starts with a <b>${days}-day free trial</b>. You won't be charged until it ends, and you can cancel anytime.</div>` : ''}
@@ -109,6 +110,8 @@ export function registerBilling(own, kit) {
       $$('[data-plan]', view).forEach(b => act(b, async () => { location.href = subscribed() ? (await api('/billing/portal', { body: {} })).url : (await api('/billing/checkout', { body: { plan: b.dataset.plan, interval: yearly ? 'year' : 'month' } })).url; }, $('#planErr', view)));
       $$('[data-pack]', view).forEach(b => act(b, async () => { location.href = (await api('/credits/buy', { body: { pack: b.dataset.pack } })).url; }, $('#credErr', view)));
       if ($('#portal', view)) act($('#portal', view), async () => { location.href = (await api('/billing/portal', { body: {} })).url; }, $('#planErr', view));
+      // GROW-07: cancel (with one optional question) or pause, in a dialog; cancelling is never blocked.
+      for (const id of ['#cancelPause', '#pausedOpen']) { const b = $(id, view); if (b) b.onclick = e => { e.preventDefault(); import('../cancelplan.js').then(m => m.openCancel(h)); }; }
       act($('button', $('#dep', view)), async () => { await api('/funding/deposit', { body: form($('#dep', view)) }); render.soon(500); return 'Paper money added.'; });
       const rd = $('#realDep', view);
       if (rd && pay.methods.length) {

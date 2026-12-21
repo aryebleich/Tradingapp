@@ -60,7 +60,21 @@ async function business(o, days) {
       ${st('Churn', pc(X.pct), `${n0(X.cancelled)} of about ${n0(X.start)} paying at the start went back to free`)}
       ${st('Surprise-charge messages', S.per100 == null ? '-' : S.per100 + ' per 100', `${n0(S.tickets)} of ${n0(S.messages)} support messages mention an unexpected charge`)}
     </div>
-    <p class="mu small-print">From this server's own tables for the last ${days} days. Churn counts only paid changes (Stripe), not plans you grant in Admin. Plan changes are recorded from ${H.esc(m.recordedSince)}${m.planHistoryFrom ? ` (first one ${H.esc(new Date(m.planHistoryFrom).toLocaleDateString())})` : ', none yet'}, so churn before that is unknown. The surprise-charge count matches words like "charged", "refund" or "didn't expect": a signal to read those messages in Admin → Support, not a verdict.</p></div>`;
+    <p class="mu small-print">From this server's own tables for the last ${days} days. Churn counts only paid changes (Stripe), not plans you grant in Admin. Plan changes are recorded from ${H.esc(m.recordedSince)}${m.planHistoryFrom ? ` (first one ${H.esc(new Date(m.planHistoryFrom).toLocaleDateString())})` : ', none yet'}, so churn before that is unknown. The surprise-charge count matches words like "charged", "refund" or "didn't expect": a signal to read those messages in Admin → Support, not a verdict.</p></div><div id="churnMonths"></div>`;
+  churnMonths(H.$('#churnMonths', o)).catch(x => { H.$('#churnMonths', o).innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; });
+}
+// Churn by month, why members cancelled and who is paused (GROW-07, src/billing/retention.js).
+async function churnMonths(el) {
+  const c = await H.api('/admin/churn?months=12');
+  const pc = v => (v == null ? '-' : v + '%');
+  el.innerHTML = `<div class="card"><h3>Churn by month</h3><div class="tablewrap" tabindex="0" role="region" aria-label="Churn by month"><table class="slim"><tr><th>Month</th><th class="num">Paying at start</th><th class="num">New paid</th><th class="num">Went back to free</th><th class="num">Churn</th></tr>
+    ${c.months.map(m => m.unknown ? `<tr><td>${H.esc(m.month)}</td><td colspan="4" class="mu">Not recorded (plan changes are kept from MEAS-01 on)</td></tr>`
+      : `<tr><td>${H.esc(m.month)}${m.partial ? ' <span class="mu">(so far)</span>' : ''}</td><td class="num">${n0(m.start)}</td><td class="num">${n0(m.newPaid)}</td><td class="num">${n0(m.cancelled)}</td><td class="num"><b>${pc(m.pct)}</b></td></tr>`).join('')}</table></div>
+    <p class="mu small-print">${n0(c.payingNow)} paying now · paused: ${n0(c.paused.now)} now, ${n0(c.paused.scheduled)} starting at the end of their paid period. Paused members are not counted as churn. Typical for trading apps: 5–7% a month (docs/research/growth-channels.md).</p>
+    <h3>Why members cancelled (last ${c.days} days)</h3>
+    ${c.reasons.length ? `<div class="funnel wide">${c.reasons.map(r => `<div class="bar"><span>${H.esc(r.label)}</span><i style="width:${Math.max(2, r.pct || 0)}%"></i><b>${n0(r.n)} · ${pc(r.pct)}</b></div>`).join('')}</div>` : '<p class="mu">No reasons given yet.</p>'}
+    <p class="mu small-print">${n0(c.skipped)} skipped the question. The question is optional and asked at most once in 30 days; Stripe's own cancel feedback is included.</p>
+    ${c.notes.length ? `<details><summary>Their words (${c.notes.length})</summary><ul class="plain small-print">${c.notes.map(n => `<li><b>${H.esc(n.reason)}:</b> ${H.esc(n.note)} <span class="mu">${new Date(n.at).toLocaleDateString()}</span></li>`).join('')}</ul></details>` : ''}</div>`;
 }
 // Funnel (GROW-02, src/admin/funnel.js): the members who signed up in the period, step by step, and the drop to fix first.
 async function funnel(o, days) {

@@ -523,6 +523,8 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
       const M = await import('./src/admin/measures.js');
       await M.trackPlans('stripe_customer = ?', [o.customer], () => run('UPDATE users SET plan_status = ?, plan = CASE WHEN ? THEN \'free\' ELSE COALESCE(?, plan) END, plan_interval = COALESCE(?, plan_interval), plan_renews = ? WHERE stripe_customer = ?',
         o.status, ended ? 1 : 0, plan, byPrice?.interval || null, (o.current_period_end ?? o.items?.data?.[0]?.current_period_end) ? (o.current_period_end ?? o.items.data[0].current_period_end) * 1000 : null, o.customer));
+      // GROW-07: a pause in effect shows as 'paused' (free features until billing resumes); the portal's cancel feedback is kept.
+      const RT = await import('./src/billing/retention.js'); await RT.syncPause(o); await RT.fromStripe(o);
     } else if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'credits') {
       // A credit pack: added once per checkout session, only when the payment went through.
       if (o.payment_status === 'paid') await CR.grant(+o.client_reference_id, +o.metadata.credits, 'purchase', `${(+o.metadata.credits).toLocaleString('en-US')} credits pack`, `stripe:${o.id}`);
@@ -552,6 +554,7 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
     } else if (ev.type === 'customer.subscription.deleted') {
       const M = await import('./src/admin/measures.js');
       await M.trackPlans('stripe_customer = ?', [o.customer], () => run("UPDATE users SET plan = 'free', plan_status = 'canceled', plan_renews = NULL WHERE stripe_customer = ?", o.customer));
+      const RT = await import('./src/billing/retention.js'); await RT.syncPause({ ...o, pause_collection: null }); await RT.fromStripe(o);
     } else if (SE.EXTRA_EVENTS.has(ev.type)) {
       // payment_intent.*, charge.refunded, charge.dispute.created, invoice.payment_failed, checkout.session.expired
       await SE.handleExtra(ev, stripeDeps);
@@ -1525,6 +1528,11 @@ api.put('/billing/trial-emails', U, wrap(async (req, res) => {
   await (await import('./src/billing/trial-notice.js')).setTrialEmails(req.user.id, req.body?.on === true);
   res.json({ on: req.body?.on === true });
 }));
+// GROW-07: the optional cancel question, pause and resume (src/billing/retention.js).
+let retention = null;
+api.use('/billing/retention', (req, res, next) => Promise.all([import('./src/billing/retention.js'), import('./src/billing/stripe-client.js')])
+  .then(([m, sc]) => (retention ||= m.retentionRouter({ stripeGet: sc.stripeGet, stripePost: sc.stripePost, idemKey: sc.idemKey }))(req, res, next), next));
+api.get('/admin/churn', U, auth.requireAdmin, wrap(async (req, res) => res.json(await (await import('./src/billing/retention.js')).adminChurn({ months: Math.min(24, Math.max(3, +req.query.months || 12)) }))));
 api.post('/billing/portal', U, wrap(async (req, res) => {
   if (!req.user.stripe_customer) throw new Error('No billing account yet - choose a plan first');
   res.json({ url: (await N.billingPortal({ customer: req.user.stripe_customer, baseUrl: PUBLIC_URL })).url });

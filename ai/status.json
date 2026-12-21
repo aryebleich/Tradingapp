@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "GROW-07",
-      "state": "active",
-      "updated": "2026-12-21 13:37",
-      "lastSha": null,
-      "next": "monthly churn in Admin, optional cancel reason, pause option (taken over from Codex)",
-      "reset": null
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-21 13:43",
+      "lastSha": "GROW-07",
+      "next": "GROW-07 done",
+      "reset": "FREEZE-02"
     },
     {
       "name": "Codex",
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "GROW-07",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-21 13:37",
-        "task": "From GROW-04: Admin → Analytics monthly churn, an optional one-question cancel reason (cancel never blocked or hidden) and a pause option. Done when the churn view and the reason show in Admin with a test."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -365,6 +355,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "GROW-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 13:43",
+        "task": "Taken over from Codex. Admin → Analytics → Business: churn by month and why members cancelled; Plans & billing → \"Cancel or pause\": one optional question (never blocks cancelling), pause 1–3 months from the end of the paid period, resume any time."
       },
       {
         "id": "GROW-06",
@@ -1703,6 +1702,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 13:43 UTC",
+      "assistant": "Claude",
+      "task": "GROW-07",
+      "state": "done",
+      "last_sha": "see git log (the GROW-07 commit after 7cff80c). Taken over from Codex (its branch ai/task-grow-07 held only the brief).",
+      "changed": "src/billing/retention.js, server.js (routes, subscription webhook), src/core/db.js (cancel_reasons, billing_pauses), public/cancelplan.js, public/pages/billing.js, public/pages/analytics-admin.js, public/theme.css, test/retention.test.js, registry E-26, a security line.",
+      "checks": "npm test, clean check; the dialog and Admin → Business at 390 and 1280 px (no sideways scroll, no console errors). Pause tested with a fake Stripe; not run against Stripe test mode (needs the owner's test key on a running server).",
+      "blockers": "none. Decisions: pause = no charge and the free plan until it resumes (Stripe pause_collection void), starting after the paid period; the cancel question is asked at most once in 30 days.",
+      "next_action": "FREEZE-02: read Admin → Hosting \"Freezes and slow pages\" and fix the slowest page."
+    },
+    {
       "at": "2026-12-20 22:26 UTC",
       "assistant": "Codex",
       "task": "GROW-07",
@@ -1800,17 +1810,6 @@
       "checks": "npm test, clean check; page gate at 390 and 1280 px (no sideways scroll, no console errors).",
       "blockers": "none. Decisions: paper by default, real money only behind liveStrategies and the password; \"full buying power\" = all cash, never margin; no replacement after 15:20; one fund per index; stops checked once a minute by Brightolio (a gap can sell below the stop); the picker is rules-based (volume, move, VWAP, pace), no paid AI call.",
       "next_action": "LEV-09: real-account picker and broker fill read-back on #/levtrio."
-    },
-    {
-      "at": "2026-12-20 18:24 UTC",
-      "assistant": "Claude",
-      "task": "DAY-02",
-      "state": "done",
-      "last_sha": "see git log (the DAY-02 commit after 4ad44f2).",
-      "changed": "addDayChip in public/app.js (#/trade and #/active), GET /api/daycoach?lite=1 (no broker calls), .dtchip styles, a test in test/daycoach.test.js, registry J-13.",
-      "checks": "npm test, clean check; page gate at 390 and 1280 px on both pages (one chip, no sideways scroll, no console errors).",
-      "blockers": "none.",
-      "next_action": "WEB-03 (product tour; features page in every public footer)."
     }
   ]
 }

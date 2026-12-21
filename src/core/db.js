@@ -983,6 +983,17 @@ CREATE TABLE IF NOT EXISTS levtrio_days (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, state TEXT NOT NULL, updated_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, day)
 );
+-- GROW-07 (src/billing/retention.js): why members cancelled (optional, or 'skip'), and paused billing.
+CREATE TABLE IF NOT EXISTS cancel_reasons (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, note TEXT,
+  source TEXT NOT NULL, ref TEXT, at INTEGER NOT NULL
+);
+CREATE UNIQUE INDEX IF NOT EXISTS cancel_reasons_ref ON cancel_reasons (user_id, source, ref);
+CREATE INDEX IF NOT EXISTS cancel_reasons_at ON cancel_reasons (at);
+CREATE TABLE IF NOT EXISTS billing_pauses (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, sub_id TEXT NOT NULL,
+  starts_at INTEGER NOT NULL, resumes_at INTEGER NOT NULL, requested_at INTEGER NOT NULL
+);
 -- GROW-06 (src/billing/sharecards.js): share cards, a snapshot of paper results or a scanner list behind a random link.
 CREATE TABLE IF NOT EXISTS share_cards (
   id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL,

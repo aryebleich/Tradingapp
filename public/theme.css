@@ -2280,3 +2280,10 @@ dialog.sharedlg { width: min(640px, calc(100vw - 24px)); }
 .sharedlg .share-img { width: 100%; height: auto; border-radius: 12px; display: block; margin: 8px 0 12px; box-shadow: var(--shadow); }
 .sharedlg .share-acts { flex-wrap: wrap; gap: 8px; }
 .sharedlg input[readonly] { width: 100%; }
+
+/* Cancel or pause (GROW-07, public/cancelplan.js) */
+dialog.canceldlg { width: min(560px, calc(100vw - 24px)); }
+.canceldlg h3 { margin: 14px 0 4px; }
+.canceldlg .cx-reasons { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; gap: 4px; }
+.canceldlg .cx-reasons textarea { width: 100%; }
+.canceldlg .cx-acts { gap: 8px; flex-wrap: wrap; align-items: flex-end; }
