@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -181,8 +182,8 @@ private fun UpdateBar(ready: Boolean, onUpdate: () -> Unit, modifier: Modifier) 
 @Composable
 fun Brand(modifier: Modifier = Modifier, size: Int = 84) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3).dp)).background(Brush.linearGradient(listOf(Color(0xFF1D4ED8), Color(0xFF0E7490)))), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.size((size * 1.45).dp))
+        Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3).dp)).background(Brush.linearGradient(listOf(Color(0xFF0A1433), Color(0xFF1E4FD8)))), contentAlignment = Alignment.Center) {
+            Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize((size * 1.6).dp))
         }
         Spacer(Modifier.height(14.dp))
         Text("Brightolio", style = MaterialTheme.typography.headlineMedium)

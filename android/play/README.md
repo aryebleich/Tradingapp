@@ -14,7 +14,7 @@ work only the owner can do. Allow about an hour, plus Google's review (usually 1
 | App name | `listing/en-US/title.txt` ("Brightolio: Invest & Trade") | 30 characters |
 | Short description | `listing/en-US/short-description.txt` | 80 characters |
 | Full description | `listing/en-US/full-description.txt` | 4,000 characters |
-| App icon (512 × 512) | `../../public/icon-512.png` | PNG, 512 × 512 |
+| App icon (512 × 512) | `icon-512.png` | 32-bit PNG, 512 × 512, full square (Play rounds the corners) |
 | Feature graphic (1024 × 500) | `feature-graphic.png` | PNG/JPEG, no transparency |
 | Phone screenshots (1080 × 2160) | `screenshots/*.png` (use 1, 2, 3, 8, 5, 4, 9, 6 in that order) | 2 to 8, 9:16 up to 1:2 |
 | Release notes | `whatsnew/whatsnew-en-US` | 500 characters |

@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · MOBILE-07 new app icon for Google Play
+
+- A new app symbol: a rising line that ends in a bright point, on a deep navy to royal blue background
+  with a soft glow. `android/play/icon-512.png` is the 512 × 512 Play icon (32-bit PNG, full square).
+- The adaptive launcher icon (foreground, background, Android 13+ monochrome), the legacy mipmap PNGs,
+  the splash icon background and the in-app logo (sign-in screen) use the same symbol.
+- New `android/play/feature-graphic.png` (1024 × 500) with the new icon; the sign-in screenshot redrawn.
+- The website's logo is unchanged for now (its tests pin it); switching it is a separate step.
+- Checks: Android unit tests and release build pass; npm test passes; clean check passes.
+
 ## 2026-12-21 · Claude · MOBILE-06 pro trading tools in the app
 
 - Order ticket: market, limit, stop and stop-limit (practice and Alpaca), trailing stop and brackets with take-profit and stop-loss (Alpaca), good today or until cancelled. The rules live in OrderForm.kt and match src/trading/brokers.js advancedOf; the server checks again.
