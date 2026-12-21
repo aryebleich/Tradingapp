@@ -276,6 +276,24 @@
         "task": "Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1)."
       },
       {
+        "id": "MOBILE-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 19:10",
+        "task": "Owner request (chat): a more professional symbol and the 512 px Play icon. Done: a rising line ending in a bright point on navy to blue; android/play/icon-512.png, adaptive and monochrome launcher icons, splash, in-app logo, feature graphic, and the website favicon, icon-512 and share image."
+      },
+      {
+        "id": "MOBILE-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 19:10",
+        "task": "Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -1729,6 +1747,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 19:10 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-08",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-08 commit on main).",
+      "changed": "android/: Native.kt (which website paths the app draws, Action, Input, Section), BrokersScreen.kt, DayTradingScreen.kt, ResearchScreens.kt (Sectors, Insider trades), SecurityScreen.kt; Shell.kt (screens, loadAccounts on every resume, web() opens native screens first); WebScreen.kt (a page that lands on a native path, as after a broker's sign-in, switches to the native screen); Account and Settings links; tests (NativeScreensTest) and screenshots 12 to 16; version 3.4. MOBILE-07: new symbol in the app, Play icon and feature graphic, and on the website (favicon.svg, icon-512.png, og-brightolio.png; test/batch10 checks the new mark). No server change.",
+      "checks": "Android unit tests and release build; screenshots of the five new screens; npm test; clean check.",
+      "blockers": "none. Plans & billing stays on the website page inside the app: Google Play's payments policy covers in-app purchase of digital plans.",
+      "next_action": "Claude: MOBILE-09, native screens for Trade tools (position size and risk/reward), the options chain, the S&P 500 plan and the leveraged ETF trio, then push notifications."
+    },
+    {
       "at": "2026-12-21 19:00 UTC",
       "assistant": "Codex",
       "task": "FREEZE-03",
@@ -1826,17 +1855,6 @@
       "checks": "npm test, clean check; homepage and features page at 390 and 1280 px (no sideways scroll, no console errors).",
       "blockers": "none.",
       "next_action": "Android: add Explore tiles in android/app/src/main/java/com/brightfolio/app/MarketsScreen.kt for #/levtrio, #/levorb, #/margin, #/active and #/daytrader (the owner wants the web first)."
-    },
-    {
-      "at": "2026-12-20 19:51 UTC",
-      "assistant": "Claude",
-      "task": "WEB-03",
-      "state": "done",
-      "last_sha": "see git log (the WEB-03 commit after e58840a).",
-      "changed": "scripts/home.py (tour section, footer links), public/site.js, public/site.css, regenerated public/*.html; registry E-24. Sent the new web routes (#/daytrader, #/levtrio, /stock/<TICKER>, the pattern-day-trader change) to the Claude session building the Android app (branch claude/optimistic-dirac-6tvy74, MOBILE-03), which owns android/.",
-      "checks": "npm test, clean check; homepage at 390 and 1280 px (no sideways scroll, no console errors, steps advance, Pause holds).",
-      "blockers": "none.",
-      "next_action": "FREEZE-02, or GROW-06 share cards."
     }
   ]
 }

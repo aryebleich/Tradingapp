@@ -127,6 +127,11 @@ class Shots {
     @Test fun welcome() { bare { Welcome {} }; shot("9-welcome") }
     @Test fun signIn() { bare { SignIn(null) {} }; shot("10-sign-in") }
 
+    @Test fun brokers() { app(true) { it.open(Screen.Brokers) }; shot("12-brokers") }
+    @Test fun dayTrading() { app(true) { it.open(Screen.DayTrading) }; shot("13-day-trading") }
+    @Test fun sectors() { app(true) { it.open(Screen.Sectors) }; shot("14-sectors") }
+    @Test fun insiders() { app(true) { it.open(Screen.Insiders) }; shot("15-insiders") }
+    @Test fun security() { app(true) { it.open(Screen.Security) }; shot("16-security") }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -148,6 +153,8 @@ object Fake {
     fun answer(path: String, q: Map<String, String>): Any = when {
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))
         path == "/accounts" -> JSONArray().put(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true))
+            .put(JSONObject().put("id", "alpaca").put("name", "Alpaca").put("connected", true).put("live", true))
+            .put(JSONObject().put("id", "tradier").put("name", "Tradier").put("connected", true).put("live", false))
         path == "/account" -> account()
         path == "/alpaca/data/snapshots" -> JSONObject().also { o -> q["symbols"].orEmpty().split(",").filter { it.isNotBlank() }.forEach { s -> o.put(s, snap(s)) } }
         path == "/alpaca/data/bars" -> JSONObject().also { o -> q["symbols"].orEmpty().split(",").filter { it.isNotBlank() }.forEach { s -> o.put(s, bars(s, q["timeframe"] ?: "1Day")) } }
@@ -173,6 +180,23 @@ object Fake {
         path == "/alerts" -> JSONArray()
             .put(JSONObject().put("id", 1).put("symbol", "NVDA").put("op", "above").put("price", 150).put("kind", "price").put("active", 1))
             .put(JSONObject().put("id", 2).put("symbol", "SPY").put("op", "below").put("price", 2).put("kind", "pct_close").put("active", 1))
+        path == "/daycoach" && q["lite"] == null -> fullCoach()
+        path == "/alpaca/status" -> JSONObject().put("active", JSONObject().put("type", "keys").put("live", true)).put("oauth", JSONObject().put("enabled", true))
+        path == "/brokerages" -> JSONArray()
+            .put(JSONObject().put("id", "schwab").put("name", "Charles Schwab").put("about", "Stocks, ETFs and options at Schwab. Sign in with your Schwab login.").put("kind", "oauth").put("available", true).put("connected", false))
+            .put(JSONObject().put("id", "tradier").put("name", "Tradier").put("about", "Low-cost stock and options trading with an API access token.").put("kind", "token").put("connected", true).put("live", false).put("account", "4821"))
+        path.startsWith("/brokerages/") && path.endsWith("/summary") -> JSONObject().put("equity", 12840.5).put("cash", 2310.0).put("positions", JSONArray().put(1).put(2).put(3))
+        path == "/market/categories" -> JSONObject().put("live", true).put("note", "Prices from the market-data source.").put("categories", JSONArray()
+            .put(JSONObject().put("name", "Technology").put("about", "Software, chips and the hardware that runs them.").put("etf", "XLK").put("etfChangePct", 1.18)
+                .put("companies", JSONArray(listOf("AAPL" to "Apple", "MSFT" to "Microsoft", "NVDA" to "NVIDIA", "AVGO" to "Broadcom", "ORCL" to "Oracle", "AMD" to "AMD").map { (sym, n) -> JSONObject().put("symbol", sym).put("name", n).put("price", price(sym)).put("changePct", pct(sym)) })))
+            .put(JSONObject().put("name", "Health care").put("about", "Drug makers, insurers and devices.").put("companies", JSONArray()))
+            .put(JSONObject().put("name", "Financials").put("about", "Banks and payments.").put("companies", JSONArray())))
+        path == "/insiders" -> JSONObject().put("note", "From SEC EDGAR Form 4 filings.").put("rows", JSONArray(listOf(
+            listOf("NVDA", "Mark Stevens", "Director", 12000.0, 118.4), listOf("PLTR", "Alexander Moore", "Director", 40000.0, 24.1), listOf("JPM", "James Dimon", "Chief Executive Officer", 9000.0, 241.8), listOf("CRM", "Laura Alber", "Director", 2500.0, 302.2),
+        ).mapIndexed { i, r -> JSONObject().put("symbol", r[0]).put("insider", r[1]).put("role", r[2]).put("code", "P").put("codeName", "Buy").put("plan10b51", i == 2).put("shares", r[3]).put("price", r[4]).put("value", (r[3] as Double) * (r[4] as Double)).put("date", "2026-12-1${i}").put("filed", "2026-12-1${i + 2}").put("lag", 2).put("url", "https://www.sec.gov/") }))
+        path == "/auth/sessions" -> JSONArray()
+            .put(JSONObject().put("id", "a1").put("current", true).put("ip", "203.0.113.7").put("ua", "Mozilla/5.0 (Linux; Android 15) BrightolioApp/3.4.1").put("createdAt", now() - 3_600_000L))
+            .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
         path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true).put("pdtEnded", true)
             .put("pdt", JSONArray().put(JSONObject().put("account", "alpaca").put("used", 2)))
         path == "/scanners/run" -> JSONArray(listOf(
@@ -185,6 +209,19 @@ object Fake {
     }
 
     private fun now() = System.currentTimeMillis()
+
+    private fun fullCoach() = JSONObject()
+        .put("tilt", JSONObject().put("level", "warm").put("score", 42).put("advice", "Two quick buys after a loss. Take five minutes before the next trade.")
+            .put("signs", JSONArray().put(JSONObject().put("text", "A buy within 3 minutes of a losing sale")))
+            .put("today", JSONObject().put("trades", 4).put("closed", 3).put("wins", 2).put("losses", 1).put("pnl", 182.4)))
+        .put("pdtEnded", true).put("pdtText", "The pattern-day-trader rule ended on June 4, 2026.")
+        .put("pdt", JSONArray().put(JSONObject().put("account", "Alpaca").put("used", 2)))
+        .put("plan", JSONObject().put("maxTrades", 6).put("maxLosers", 3).put("stopAt", "15:30").put("setups", "Opening range breakout").put("rule", "Every trade has a stop").put("hold", true))
+        .put("planSaved", true).put("limits", JSONObject())
+        .put("badges", JSONObject().put("streak", 3).put("earned", 2).put("list", JSONArray()
+            .put(JSONObject().put("icon", "📝").put("name", "Planner").put("earned", true))
+            .put(JSONObject().put("icon", "🧘").put("name", "Cool head").put("earned", true))
+            .put(JSONObject().put("icon", "📚").put("name", "Reviewer").put("earned", false).put("how", "Review 5 days"))))
 
     private fun snap(s: String): JSONObject {
         val p = price(s); val prev = p / (1 + pct(s) / 100)

@@ -10,6 +10,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - A local sweep of all 122 menu pages found none slower than about a second; the real slow paths need live market data, so the fix itself is FREEZE-03, after a week of saved data.
 
 ---
+## 2026-12-21 · Claude · MOBILE-08 the app draws its sections, real-money accounts from the web
+
+- Version 3.4. New native screens: Brokerages & accounts (every account connected here or on the website, with its value and Paper / Test / Live money label; pick the one the app uses; connect Alpaca by sign-in or API keys, the token brokerages by their fields, the sign-in brokerages through their page; disconnect), Day trading hub (tilt meter, day trades, today's plan with "Hold me to this plan", end-of-day review, achievements), Sectors, Insider trades, and Account & security (password, two-factor with recovery codes, signed-in devices, delete account).
+- Every website link to those pages opens the native screen, also from inside the in-app website (after a broker's sign-in the app returns to its own Brokerages screen). The account list reloads whenever the app comes to the front, so a live account connected on the website shows up at once.
+- The website now uses the new symbol too (favicon, 512 px icon, share image).
+- Checks: Android unit tests (NativeScreensTest) and release build; screenshots; npm test; clean check.
+
 ## 2026-12-21 · Claude · MOBILE-07 new app icon for Google Play
 
 - A new app symbol: a rising line that ends in a bright point, on a deep navy to royal blue background

@@ -65,7 +65,7 @@ private val INDEXES = listOf("SPY" to "S&P 500", "QQQ" to "Nasdaq 100", "DIA" to
 
 private enum class MoverTab(val label: String) { Gainers("Gainers"), Losers("Losers"), Active("Most active") }
 
-/** Tools that live on the website, opened in a browser tab inside the app. */
+/** The Explore tools: the app's own screen when it has one, else the website's page inside the app. */
 private data class Tool(val icon: ImageVector, val title: String, val path: String, val native: Screen? = null)
 
 private val TOOLS = listOf(
@@ -73,9 +73,9 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Bolt, "Signals", "/app#/signals"),
     Tool(Icons.Outlined.AutoGraph, "Strategies", "/app#/strategies"),
     Tool(Icons.Outlined.Science, "Backtest", "/app#/backtest"),
-    Tool(Icons.Outlined.Category, "Sectors", "/app#/categories"),
+    Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
-    Tool(Icons.Outlined.PersonSearch, "Insiders", "/app#/insiders"),
+    Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),
     Tool(Icons.Outlined.Tune, "Trade tools", "/app#/tradetools"),
     Tool(Icons.Outlined.AccountBalance, "S&P 500 plan", "/app#/sp500"),
     Tool(Icons.Outlined.Savings, "Retirement", "/app#/retirement"),
@@ -83,7 +83,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.NorthEast, "Leveraged breakout", "/app#/levorb"),
     Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "/app#/margin"),
     Tool(Icons.Outlined.Speed, "Active desk", "/app#/active"),
-    Tool(Icons.Outlined.Timer, "Day trading hub", "/app#/daytrader"),
+    Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
 )
 
 @Composable

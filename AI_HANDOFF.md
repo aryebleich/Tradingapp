@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-21 19:00 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -79,6 +80,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MOBILE-06 | done | P1 | Claude | Claude | 2026-12-21 18:30 | Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1). |
+| MOBILE-07 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): a more professional symbol and the 512 px Play icon. Done: a rising line ending in a bright point on navy to blue; android/play/icon-512.png, adaptive and monochrome launcher icons, splash, in-app logo, feature graphic, and the website favicon, icon-512 and share image. |
+| MOBILE-08 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -265,6 +268,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-21 19:10 UTC · Claude · MOBILE-08 · done
+- **Last SHA:** see `git log` (the MOBILE-08 commit on main).
+- **Changed:** android/: Native.kt (which website paths the app draws, Action, Input, Section), BrokersScreen.kt, DayTradingScreen.kt, ResearchScreens.kt (Sectors, Insider trades), SecurityScreen.kt; Shell.kt (screens, loadAccounts on every resume, web() opens native screens first); WebScreen.kt (a page that lands on a native path, as after a broker's sign-in, switches to the native screen); Account and Settings links; tests (NativeScreensTest) and screenshots 12 to 16; version 3.4. MOBILE-07: new symbol in the app, Play icon and feature graphic, and on the website (favicon.svg, icon-512.png, og-brightolio.png; test/batch10 checks the new mark). No server change.
+- **Checks:** Android unit tests and release build; screenshots of the five new screens; npm test; clean check.
+- **Blockers:** none. Plans & billing stays on the website page inside the app: Google Play's payments policy covers in-app purchase of digital plans.
+- **Next action:** Claude: MOBILE-09, native screens for Trade tools (position size and risk/reward), the options chain, the S&P 500 plan and the leveraged ETF trio, then push notifications.
 
 ### 2026-12-21 19:00 UTC · Codex · FREEZE-03 · ready
 - **Last SHA:** 61143f0

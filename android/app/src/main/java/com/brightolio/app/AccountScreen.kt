@@ -64,7 +64,7 @@ private data class Link(val icon: ImageVector, val title: String, val path: Stri
 
 private val MONEY = listOf(
     Link(Icons.Outlined.CreditCard, "Plans & billing", "/app#/funding"),
-    Link(Icons.Outlined.AccountBalance, "Brokerages", "/app#/brokers"),
+    Link(Icons.Outlined.AccountBalance, "Brokerages & accounts (connect real money)", "/app#/brokers"),
     Link(Icons.Outlined.AutoGraph, "Strategies & bots", "/app#/strategies"),
 )
 private val LEARN = listOf(
@@ -73,7 +73,7 @@ private val LEARN = listOf(
     Link(Icons.Outlined.MenuBook, "S&P 500 plan", "/app#/sp500"),
 )
 private val HELP = listOf(
-    Link(Icons.Outlined.Security, "Security & two-factor", "/app#/security"),
+    Link(Icons.Outlined.Security, "Account & security", "/app#/security"),
     Link(Icons.Outlined.SupportAgent, "Help & support", "/contact"),
     Link(Icons.Outlined.Language, "Everything else (full website)", "/app"),
 )
@@ -181,9 +181,10 @@ fun SettingsScreen() {
                 Toggle(Icons.Outlined.VisibilityOff, "Hide amounts", "Show dots instead of balances, for using the app in public.", app.hide) { app.hideAmounts(it) }
                 Toggle(Icons.Outlined.Vibration, "Haptic feedback", "Small vibrations on taps, chart scrubbing and confirmations.", haptic) { haptic = it; prefs.haptics = it }
             }
-            Group("On the website", listOf(
-                Link(Icons.Outlined.Settings, "Account settings, email & notifications", "/app#/settings"),
-                Link(Icons.Outlined.Security, "Security, two-factor & devices", "/app#/security"),
+            Group("Account", listOf(
+                Link(Icons.Outlined.Security, "Account & security (password, two-factor, devices)", "/app#/security"),
+                Link(Icons.Outlined.AccountBalance, "Brokerages & accounts", "/app#/brokers"),
+                Link(Icons.Outlined.Settings, "More settings: email, notifications, taxes (website)", "/app#/settings?web=1"),
             )) { open(it) }
             Spacer(Modifier.height(24.dp))
         }

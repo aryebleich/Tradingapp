@@ -199,3 +199,52 @@ class ScanTest {
         assertEquals("INTC", Scan.sort(rows.take(2), "rsi").last().symbol)
     }
 }
+
+/** The website pages the app draws itself, and the parsing behind those screens. */
+class NativeScreensTest {
+    @Test fun linksOpenTheAppsOwnScreens() {
+        assertEquals(Screen.Brokers, Native.screenFor("/app#/brokers"))
+        assertEquals(Screen.Brokers, Native.screenFor("/app#/brokers?connected=tradier"))
+        assertEquals(Screen.DayTrading, Native.screenFor("/app#/daytrader"))
+        assertEquals(Screen.Security, Native.screenFor("/app#/settings"))
+        assertNull(Native.screenFor("/app#/settings?web=1"))
+        assertNull(Native.screenFor("/app#/strategies"))
+    }
+
+    @Test fun brokeragesAndMoneyLabels() {
+        val b = Brokers.parse(JSONObject("""{"id":"tradier","name":"Tradier","about":"x","kind":"token","connected":true,"live":true,"account":"1234",
+            "fields":[{"k":"token","label":"API access token","secret":true},{"k":"sandbox","label":"Sandbox","type":"checkbox"}]}"""))
+        assertTrue(b.connected && b.live && b.available)
+        assertEquals("1234", b.last4)
+        assertEquals(listOf(true, false), b.fields.map { it.secret })
+        assertTrue(b.fields[1].checkbox)
+        assertEquals("Paper", Brokers.moneyLabel("paper", false))
+        assertEquals("Live money", Brokers.moneyLabel("alpaca", true))
+        assertEquals("Test money", Brokers.moneyLabel("schwab", false))
+    }
+
+    @Test fun dayPlan() {
+        val p = DayCoach.planBody("5", "", "15:30", " ORB ", "stops", true)
+        assertEquals(5, p.getInt("maxTrades")); assertEquals(0, p.getInt("maxLosers")); assertEquals("ORB", p.getString("setups"))
+        assertTrue(DayCoach.validTime("") && DayCoach.validTime("09:45"))
+        assertTrue(!DayCoach.validTime("9:45") && !DayCoach.validTime("25:00"))
+        assertEquals("Tilt risk high", DayCoach.level("hot"))
+    }
+
+    @Test fun sectorsAndInsiders() {
+        val s = Research.sectors(JSONObject("""{"categories":[{"name":"Technology","about":"Chips","etf":"XLK","etfChangePct":1.2,"companies":[{"symbol":"AAPL","name":"Apple","price":200,"changePct":-0.5}]}]}"""))
+        assertEquals("XLK", s[0].etf); assertEquals(200.0, s[0].companies[0].price!!, 0.0)
+        val r = Research.insiders(JSONObject("""{"rows":[{"symbol":"NVDA","insider":"Jane","role":"Director","code":"P","codeName":"Buy","plan10b51":true,"shares":1000,"price":100,"value":100000,"date":"2026-12-01","filed":"2026-12-03","lag":2,"url":"https://www.sec.gov/x"},{"symbol":"X","url":"javascript:1","lag":null}]}"""))
+        assertEquals("Buy", r[0].what); assertTrue(r[0].plan); assertEquals(2, r[0].lag)
+        assertNull(r[1].url); assertNull(r[1].lag)
+        assertEquals("\$100,000", Research.value(100000.0))
+        assertTrue(Research.query("S", 7, true, "").startsWith("code=S&days=7&cluster=1"))
+    }
+
+    @Test fun passwordsAndDevices() {
+        assertTrue(Security.strong("Abcdefgh12"))
+        assertTrue(!Security.strong("abcdefgh12") && !Security.strong("Abc12"))
+        assertEquals("Brightolio app · Android 15", Security.device("Mozilla/5.0 (Linux; Android 15) BrightolioApp/3.4.1"))
+        assertEquals("iPhone", Security.device("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"))
+    }
+}
