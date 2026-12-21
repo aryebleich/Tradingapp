@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| FREEZE-02 | Claude | active | main | 2026-12-21 18:37 | — |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -43,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-21 13:43 | GROW-07 | GROW-07 done | FREEZE-02 |
+| Claude | FREEZE-02 | active | 2026-12-21 18:37 | — | slowest pages from a local sweep of every page (production Admin data not reachable here) | — |
 | Codex | GROW-07 | ready | 2026-12-20 22:26 | 553c1c0 | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -53,12 +54,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| FREEZE-02 | active | P2 | Claude | Claude | 2026-12-21 18:37 | Read Admin → Hosting "Freezes and slow pages" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | ALERT-04 | ready | P3 | Codex | — | — | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
-| FREEZE-02 | ready | P2 | Claude | — | — | Read Admin → Hosting "Freezes and slow pages" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |

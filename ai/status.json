@@ -5,12 +5,12 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-21 13:43",
-      "lastSha": "GROW-07",
-      "next": "GROW-07 done",
-      "reset": "FREEZE-02"
+      "task": "FREEZE-02",
+      "state": "active",
+      "updated": "2026-12-21 18:37",
+      "lastSha": null,
+      "next": "slowest pages from a local sweep of every page (production Admin data not reachable here)",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "FREEZE-02",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 18:37",
+        "task": "Read Admin → Hosting \"Freezes and slow pages\" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -79,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
-      },
-      {
-        "id": "FREEZE-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Read Admin → Hosting \"Freezes and slow pages\" after a week of real use and fix the worst page (the slow API route or the long task behind it). Done when the worst page has no stuck loads."
       },
       {
         "id": "MB-08",
