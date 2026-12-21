@@ -52,8 +52,10 @@ The app signs in with Google through the phone's own account picker, with no bro
 allows that for an app it knows:
 1. Open Google Cloud Console → **APIs & Services → Credentials**, in the same project as the website's
    Google sign-in (the one that holds `GOOGLE_CLIENT_ID`).
-2. **Create credentials → OAuth client ID → Android**. Package name `com.brightolio.app`; SHA-1 from the
-   signing key (Actions → the latest "Android app" run prints it, or `keytool -list -v` on the keystore).
+2. **Create credentials → OAuth client ID → Android**. Package name `com.brightolio.app`; SHA-1: open
+   Actions → the latest "Android app" run → "Signing key" step → the line "Signing certificate SHA-1".
+   Do this only after the `ANDROID_KEY_PASSWORD` secret is set (step 2): without it every build has a
+   new one-time key, so the SHA-1 changes each time.
 3. Once the app is on Google Play, add a second Android client with the **App signing key** SHA-1 from
    Play Console → Test and release → App integrity.
 Nothing else changes: the website's client ID stays the same. Until this is done, "Continue with Google"
