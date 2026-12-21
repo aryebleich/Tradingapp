@@ -7,10 +7,10 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-21 18:44",
-      "lastSha": "FREEZE-02",
-      "next": "FREEZE-02 done",
-      "reset": "ALERT-04 or FREEZE-03 from 2026-12-28"
+      "updated": "2026-12-21 20:05",
+      "lastSha": "RISK-01",
+      "next": "RISK-01 done; next LEV-10, then READY-01",
+      "reset": null
     },
     {
       "name": "Codex",
@@ -43,6 +43,123 @@
         "claimedBy": null,
         "updated": "2026-12-21 19:00",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
+      {
+        "id": "LEV-10",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 22 and 57. Leveraged ETF holding calculator: for a fund, dates and amount, what it returned against its multiple of the index (the decay), what ups and downs alone would cost over a hold, and an optional longest-hold reminder. Always with the risk note. Done when tested with known price paths and shown on phone and desktop. Source: docs/research/feature-list-59.md."
+      },
+      {
+        "id": "READY-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 39. Paper-to-live checklist: days of plan-keeping, limits set, lessons done, two-factor on. It informs and links; live money stays behind its Admin switch. Done when the checklist shows before the first real-money order. Source: docs/research/feature-list-59.md."
+      },
+      {
+        "id": "BRKT-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md."
+      },
+      {
+        "id": "PAUSE-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 19. Pause all automation on chosen dates (own dates, FOMC days, earnings of what is held), next to the kill switch. Sells that protect a position still run. Done when bots, strategies and scanners all respect it in tests. Source: docs/research/feature-list-59.md."
+      },
+      {
+        "id": "STAGE-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest."
+      },
+      {
+        "id": "EARNW-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent."
+      },
+      {
+        "id": "XRAY-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 21, 24 and 25. On the portfolio risk page: effective exposure with leveraged funds at their multiple, a correlation heatmap of the holdings, and a 60/40 benchmark. Source: docs/research/feature-list-59.md. Done when tested with known holdings and shown on phone and desktop."
+      },
+      {
+        "id": "EXPL-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 18, 28 and 29. \"Why did it trade?\" on each strategy trade, from the rule values saved with the trade (no AI key needed), a Reality Check history, and the weekly review. Source: docs/research/feature-list-59.md. Done when every strategy trade has its reason in plain English."
+      },
+      {
+        "id": "RISK-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests."
+      },
+      {
+        "id": "SIMCOST-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series."
+      },
+      {
+        "id": "GAP-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket."
+      },
+      {
+        "id": "EXPORT-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 37. A weekly or monthly export of trades, P&L and tax lots to download in the app. No emails until the owner turns them on. Source: docs/research/feature-list-59.md. Done when a scheduled file can be downloaded."
+      },
+      {
+        "id": "TVPACK-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 36. TradingView set-up: copy-paste alert messages for common strategies, a step-by-step guide and a test button on the webhooks page. Source: docs/research/feature-list-59.md. Done when a test alert from the guide reaches the paper account."
       },
       {
         "id": "GROW-08",
@@ -163,7 +280,7 @@
         "suggested": "Codex",
         "claimedBy": null,
         "updated": null,
-        "task": "Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by risk-adjusted return, no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md."
+        "task": "Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by plan-keeping and risk control, not profit (owner, item 40), no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "ACAD-01",
@@ -200,6 +317,51 @@
         "claimedBy": null,
         "updated": null,
         "task": "Later (registry AP-02 to AP-04, DECISIONS.md MP-6). A native iPhone app or a desktop wrapper, only if the installable web app (APP-02) falls short. Done when the reasons and the choice are in DECISIONS.md. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "VIEW-01",
+        "state": "later",
+        "priority": 46,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 43. A read-only view for a spouse, accountant or adviser: accounts and tax reports, no trading, an expiry date and one-tap removal. Security review first. Done when a viewer can read but every write is refused in tests."
+      },
+      {
+        "id": "INTRA-01",
+        "state": "later",
+        "priority": 47,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 20. 1- and 5-minute backtests for the leveraged ETF day strategies; depends on how much minute history the data plan gives. Done when the trio has a tested minute-bar backtest."
+      },
+      {
+        "id": "GOAL-01",
+        "state": "later",
+        "priority": 48,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
+      },
+      {
+        "id": "QUIZ-01",
+        "state": "later",
+        "priority": 49,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 50. A risk-comfort quiz that explains what fits which risk level. Naming strategies for a person is advice, so it stays behind a legal gate. Done when the quiz explains without recommending."
+      },
+      {
+        "id": "JRNL-01",
+        "state": "later",
+        "priority": 50,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 8. Screenshots on journal entries: size limits, image checks and private storage. Done when a screenshot can be added and removed privately."
       },
       {
         "id": "DEV-01",
@@ -391,6 +553,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "RISK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 20:05",
+        "task": "The owner's 59-feature list: every item checked (docs/research/feature-list-59.md), and the first gap built: a risk preview in every stock and crypto order review, plus opt-in rules for loss at the stop, reward to risk and locked stops."
       },
       {
         "id": "FREEZE-02",
@@ -1747,6 +1918,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 20:05 UTC",
+      "assistant": "Claude",
+      "task": "RISK-01",
+      "state": "done",
+      "last_sha": "see git log (the RISK-01 commit after a843f9d).",
+      "changed": "src/trading/riskpreview.js and POST /api/risk/preview, public/riskpreview.js in both order reviews, three opt-in rules in src/trading/risk.js and Risk controls, locked stops in src/routes/alpaca.js; docs/research/feature-list-59.md with the state of all 59 requested features, and 18 new queue rows from it.",
+      "checks": "npm test; clean check; browser at 390 and 1280 px on the paper account. Not tried against a real Alpaca account, only the mock.",
+      "blockers": "none.",
+      "next_action": "Claude: LEV-10, the leveraged ETF holding calculator."
+    },
+    {
       "at": "2026-12-21 19:10 UTC",
       "assistant": "Claude",
       "task": "MOBILE-08",
@@ -1844,17 +2026,6 @@
       "checks": "npm test, clean check, Android unit tests and release build.",
       "blockers": "none. Anyone with the old com.brightfolio.app build installs 3.1 as a new app (browser sign-in in the old build stops working).",
       "next_action": "Codex: review MOBILE-03 and MOBILE-04 (android/, src/core/auth.js hand-off page)."
-    },
-    {
-      "at": "2026-12-20 20:16 UTC",
-      "assistant": "Claude",
-      "task": "WEB-04",
-      "state": "done",
-      "last_sha": "see git log (the WEB-04 commit after 2fd70d1).",
-      "changed": "scripts/home.py PLATFORM (two tiles: Leveraged ETF strategies, Margin trading), scripts/pages.py DETAILS (two features.html sections with risk text), regenerated public/*.html; src/wealth/invest.js margin-center note after June 4, 2026.",
-      "checks": "npm test, clean check; homepage and features page at 390 and 1280 px (no sideways scroll, no console errors).",
-      "blockers": "none.",
-      "next_action": "Android: add Explore tiles in android/app/src/main/java/com/brightfolio/app/MarketsScreen.kt for #/levtrio, #/levorb, #/margin, #/active and #/daytrader (the owner wants the web first)."
     }
   ]
 }

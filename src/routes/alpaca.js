@@ -15,7 +15,8 @@ import { quoteAt, auditAppend } from '../trading/execution.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import crypto from 'node:crypto';
-import { checkOrder, logOrder } from '../trading/risk.js';
+import { checkOrder, logOrder, getRisk } from '../trading/risk.js';
+import { widensStop } from '../trading/riskpreview.js';
 import { isPaid } from '../trading/fees.js';
 import { recordCommission } from '../billing/revenue.js';
 import { applyStatus, adoptAccount, history, kycBus, feedStatus } from '../alpaca/kyc.js';
@@ -251,7 +252,7 @@ export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = 
   const body = buildOrder(input || {});
   await overnightGuard(body, s => t.asset(s)); // overnight: only overnight-tradable, not halted
   await sellCheck(t, body, { allowShort: input?.allow_short === true || input?.allow_short === 'true' });
-  const chk = await checkOrder(user.id, 'alpaca', { symbol: body.symbol || '', side: body.side || 'buy', qty: +body.qty || 0, notional: +body.notional || 0, limitPrice: +body.limit_price || 0, order_class: body.order_class, legs: body.legs }, source, riskDeps(user.id));
+  const chk = await checkOrder(user.id, 'alpaca', { symbol: body.symbol || '', side: body.side || 'buy', qty: +body.qty || 0, notional: +body.notional || 0, limitPrice: +body.limit_price || 0, order_class: body.order_class, legs: body.legs, ...(['bracket', 'oto'].includes(body.order_class) ? { stopLoss: +body.stop_loss?.stop_price || 0, takeProfit: +body.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(user.id));
   if (chk?.resize && !body.order_class) { if (chk.resize.notional && body.notional) body.notional = chk.resize.notional.toFixed(2); else if (chk.resize.qty && body.qty) body.qty = String(chk.resize.qty); }
   const ref = crypto.randomUUID(), quote = body.symbol ? await quoteAt(body.symbol, null) : null;
   await auditAppend(user.id, 'order', { event: 'sent', orderRef: ref, venue: 'alpaca', symbol: body.symbol || 'mleg', legs: body.legs || null, side: body.side || null, qty: body.qty || null, notional: body.notional || null, type: body.type, limitPrice: body.limit_price || null, source, quote, at: Date.now() });
@@ -270,7 +271,14 @@ export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = 
 router.post('/orders', async (req, res) => res.json(await placeAlpacaOrder(req.user, await T(req), req.body || {}, { ip: req.ip })));
 router.patch('/orders/:id', async (req, res) => {
   const t = await T(req);
-  const o = await t.replaceOrder(req.params.id, buildReplace(req.body || {}));
+  const change = buildReplace(req.body || {});
+  // Locked stops (RISK-01): the member asked that a protective stop never moves away from the price.
+  if ((change.stop_price || change.trail) && (await getRisk(req.user.id)).lockStops) {
+    const cur = await t.order(req.params.id), held = +(await t.position(cur.symbol).then(p => p.qty, e => { if (e.status === 404) return 0; throw e; })) || 0;
+    const why = widensStop(cur, change, held);
+    if (why) throw Object.assign(new Error(why), { status: 409, risk: true });
+  }
+  const o = await t.replaceOrder(req.params.id, change);
   await audit(req.user.id, 'alpaca_order_replaced', { id: req.params.id, newId: o.id }, req.ip);
   res.json(o);
 });

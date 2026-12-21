@@ -2287,3 +2287,19 @@ dialog.canceldlg { width: min(560px, calc(100vw - 24px)); }
 .canceldlg .cx-reasons { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; gap: 4px; }
 .canceldlg .cx-reasons textarea { width: 100%; }
 .canceldlg .cx-acts { gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+
+/* Risk preview in the order review (RISK-01, public/riskpreview.js) */
+.riskprev { margin-top: 12px; }
+.rp-bars { display: grid; gap: 8px; }
+.rp-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(48px, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.rp-row small { display: block; font-size: 12px; line-height: 1.3; }
+.rp-v { text-align: right; white-space: nowrap; }
+.rp-bar { height: 10px; border-radius: 999px; background: rgba(127, 127, 127, .18); overflow: hidden; }
+.rp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--warn); }
+.rp-bar i.max { background: var(--rd-fill); }
+.rp-fit { margin-top: 12px; }
+.rp-fitbar { display: flex; height: 12px; border-radius: 999px; background: rgba(127, 127, 127, .18); overflow: hidden; }
+.rp-fitbar i { display: block; height: 100%; } .rp-fitbar .was { background: var(--mu); } .rp-fitbar .add { background: var(--ac-fill); }
+.rp-fit p { margin: 6px 0 8px; }
+.rp-warn { margin: 10px 0 0; padding-left: 18px; font-size: 13px; } .rp-warn li { margin: 0 0 6px; }
+.rp-stop { display: block; margin-top: 10px; } .rp-stop small { display: block; }

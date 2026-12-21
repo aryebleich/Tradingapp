@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · RISK-01 risk preview before every order
+
+- The order review (quick ticket and Trade page, stocks and crypto) now shows what the order could lose: a typical day, a rough day, at the stop, and the worst case; cash and borrowing after it; and how big the position becomes. A trial stop price updates it live. It also says beforehand when the member's own rules will refuse the order.
+- New opt-in rules in Risk controls: the most to lose at a stop (% of the account), the smallest reward to risk, and locked stops that can be tightened but not widened (Alpaca). All are off by default and enforced on the server.
+- The owner's list of 59 features was checked against the code: docs/research/feature-list-59.md. The gaps are queue rows.
+
 ## 2026-12-21 · Claude · FREEZE-02 freeze data kept across deploys
 
 - Admin → Hosting's "Freezes and slow pages" was kept in memory and started again with every deploy, so it never held a week. Browser freeze reports and API route times are now saved per day (30 days), and Admin → Hosting shows the last 7 days with the page or route to fix first.
