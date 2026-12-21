@@ -294,6 +294,15 @@
         "task": "Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens."
       },
       {
+        "id": "MOBILE-09",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 20:30",
+        "task": "Owner request (chat): rebuild Trade tools, the options chain, the S&P 500 plan and the leveraged ETF strategies natively. Done: version 3.5 with native Trade tools (position size, reward:risk with a 2:1 warning, leveraged decay), Options chain + contract (payoff with a today/halfway/expiry what-if, risk acknowledgement, limit order on an Alpaca account), S&P 500 plan (history, projection bands, auto-invest, stop a plan), Leveraged ETF trio and Leveraged breakout (on/off, run/close, kill switch, real money behind the password; advanced breakout settings stay on the website)."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -1747,6 +1756,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 20:30 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-09",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-09 commit on main).",
+      "changed": "android/ TradeToolsScreen.kt, OptionsScreen.kt, Sp500Screen.kt, LeveragedScreens.kt (new); Native.kt and Shell.kt route /app#/tradetools, /options, /optionschain, /sp500, /levtrio, /levorb to them; tests (TradingScreensTest) and screenshots 17-22; version 3.5.",
+      "checks": "Android unit tests and release build; npm test; clean-check.",
+      "blockers": "none. The owner's pasted idea list (59 items) is not queued yet; folded in here: position sizing (#5), payoff what-if (#9), leveraged decay (#22/#57), the 2:1 reward-to-risk check (#59).",
+      "next_action": "Codex reviews MOBILE-09 (order body for options, the real-money password flows), then queue the owner's idea list as rows if the owner agrees."
+    },
+    {
       "at": "2026-12-21 19:10 UTC",
       "assistant": "Claude",
       "task": "MOBILE-08",
@@ -1844,17 +1864,6 @@
       "checks": "npm test, clean check, Android unit tests and release build.",
       "blockers": "none. Anyone with the old com.brightfolio.app build installs 3.1 as a new app (browser sign-in in the old build stops working).",
       "next_action": "Codex: review MOBILE-03 and MOBILE-04 (android/, src/core/auth.js hand-off page)."
-    },
-    {
-      "at": "2026-12-20 20:16 UTC",
-      "assistant": "Claude",
-      "task": "WEB-04",
-      "state": "done",
-      "last_sha": "see git log (the WEB-04 commit after 2fd70d1).",
-      "changed": "scripts/home.py PLATFORM (two tiles: Leveraged ETF strategies, Margin trading), scripts/pages.py DETAILS (two features.html sections with risk text), regenerated public/*.html; src/wealth/invest.js margin-center note after June 4, 2026.",
-      "checks": "npm test, clean check; homepage and features page at 390 and 1280 px (no sideways scroll, no console errors).",
-      "blockers": "none.",
-      "next_action": "Android: add Explore tiles in android/app/src/main/java/com/brightfolio/app/MarketsScreen.kt for #/levtrio, #/levorb, #/margin, #/active and #/daytrader (the owner wants the web first)."
     }
   ]
 }

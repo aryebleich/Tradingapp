@@ -85,6 +85,12 @@ sealed interface Screen {
     data object Settings : Screen
     data object Scanner : Screen
     data object Brokers : Screen
+    data object TradeTools : Screen
+    data object Options : Screen
+    data class OptionContract(val symbol: String) : Screen
+    data object Sp500 : Screen
+    data object LevTrio : Screen
+    data object LevOrb : Screen
     data object DayTrading : Screen
     data object Sectors : Screen
     data object Insiders : Screen
@@ -202,6 +208,12 @@ fun MainShell(app: AppState) {
                         Screen.Sectors -> SectorsScreen()
                         Screen.Insiders -> InsidersScreen()
                         Screen.Security -> SecurityScreen()
+                        Screen.TradeTools -> TradeToolsScreen()
+                        Screen.Options -> OptionsScreen()
+                        is Screen.OptionContract -> OptionContractScreen(s.symbol)
+                        Screen.Sp500 -> Sp500Screen()
+                        Screen.LevTrio -> LevTrioScreen()
+                        Screen.LevOrb -> LevOrbScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }

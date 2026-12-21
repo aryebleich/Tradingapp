@@ -19,7 +19,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = versionNumber
-        versionName = "3.4.$versionNumber"
+        versionName = "3.5.$versionNumber"
         buildConfigField("String", "BASE_URL", "\"$appHost\"")
     }
     buildFeatures { compose = true; buildConfig = true }

@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-21 · Claude · MOBILE-09 (Android 3.5)
+- Native Trade tools: position size (mirrors src/tradetools/math.js), reward:risk per target with a warning under 2:1, leveraged ETF decay estimate.
+- Native Options: chain by expiration around the price with the expected move; contract screen with cost, max loss/gain, break-even, chance of profit, a payoff chart with a today/halfway/at-expiry switch, a risk acknowledgement and a confirmed limit order to open on an Alpaca account.
+- Native S&P 500 plan: history and calendar years, projection bands (POST /sp500/projection), start and stop an auto-invest plan.
+- Native Leveraged ETF trio and Leveraged breakout: on/off, trailing stop, run/close/preview, today and past days, kill switch, real money only with the password and the site's gate; advanced breakout settings open the website.
+- Tests: TradingScreensTest; screenshots 17-22.
+
 ## 2026-12-21 · Claude · FREEZE-02 freeze data kept across deploys
 
 - Admin → Hosting's "Freezes and slow pages" was kept in memory and started again with every deploy, so it never held a week. Browser freeze reports and API route times are now saved per day (30 days), and Admin → Hosting shows the last 7 days with the page or route to fix first.

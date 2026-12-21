@@ -248,3 +248,69 @@ class NativeScreensTest {
         assertEquals("iPhone", Security.device("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"))
     }
 }
+
+class TradingScreensTest {
+    @Test fun nativeLinks() {
+        assertEquals(Screen.TradeTools, Native.screenFor("/app#/tradetools"))
+        assertEquals(Screen.Options, Native.screenFor("/app#/options"))
+        assertEquals(Screen.Sp500, Native.screenFor("/app#/sp500"))
+        assertEquals(Screen.LevTrio, Native.screenFor("/app#/levtrio"))
+        assertEquals(Screen.LevOrb, Native.screenFor("/app#/levorb?tab=journal"))
+        assertNull(Native.screenFor("/app#/levorb?tab=settings&web=1"))
+    }
+
+    @Test fun positionSizeMatchesTheServer() {
+        val r = Plan.size(true, 10000.0, 1.0, 50.0, 48.0)
+        assertEquals(50.0, r.shares, 0.0); assertEquals(2500.0, r.value, 1e-9); assertEquals(100.0, r.risk, 1e-9)
+        val cap = Plan.size(true, 10000.0, 1.0, 50.0, 48.0, maxPositionPct = 20.0)
+        assertEquals(40.0, cap.shares, 0.0); assertEquals("the largest position", cap.limitedBy)
+        assertEquals(30.0, Plan.size(true, 10000.0, 1.0, 50.0, 47.0, lot = 10.0).shares, 0.0)
+        assertEquals(100.0, Plan.size(false, 5000.0, 2.0, 20.0, 21.0).shares, 0.0)
+        assertEquals(10.0, Plan.size(true, 300.0, 1.0, 1.3, 1.0).shares, 0.0)
+        assertEquals(0.0, Plan.size(true, 100.0, 1.0, 500.0, 490.0).shares, 0.0)
+        assertTrue(runCatching { Plan.size(true, 1000.0, 1.0, 10.0, 11.0) }.exceptionOrNull() is Plan.Problem)
+    }
+
+    @Test fun rewardToRisk() {
+        val r = Plan.rr(true, 100.0, 95.0, listOf(110.0, 115.0), winRatePct = 40.0)
+        assertEquals(5.0, r.risk, 1e-9)
+        assertEquals(listOf(2.0, 3.0), r.targets.map { it.r })
+        assertEquals(33.33, r.targets[0].breakeven, 0.01); assertEquals(0.2, r.targets[0].expectancy!!, 1e-9)
+        val cost = Plan.rr(true, 100.0, 95.0, listOf(110.0), cost = 0.5)
+        assertEquals(5.5, cost.risk, 1e-9); assertTrue(cost.targets[0].r < Plan.MIN_R)
+        assertEquals(2.0, Plan.rr(false, 50.0, 52.0, listOf(46.0)).targets[0].r, 1e-9)
+    }
+
+    @Test fun leveragedDecay() {
+        assertEquals(0.0, Plan.decayPct(1.0, 20.0, 252), 1e-9)
+        val d3 = Plan.decayPct(3.0, 20.0, 252); val d2 = Plan.decayPct(2.0, 20.0, 252)
+        assertTrue(d3 > d2 && d2 > 0); assertEquals(11.3, d3, 0.1) // 1 - e^(-3 * 0.04)
+    }
+
+    @Test fun optionsChain() {
+        val c = Options.chain(JSONObject("""{"underlying":"SPY","spot":101,"expiration":"2027-01-15","dte":25,"expirations":[{"date":"2027-01-15","dte":25}],
+            "expectedMove":{"pct":3.2,"oneSd":3.1},"contracts":[
+            {"symbol":"C100","type":"call","strike":100,"bid":2,"ask":2.2,"moneyness":"ITM"},{"symbol":"P100","type":"put","strike":100,"bid":1,"ask":1.1,"moneyness":"OTM"},
+            {"symbol":"C105","type":"call","strike":105,"bid":0.5,"ask":0.6,"moneyness":"OTM"},{"symbol":"C95","type":"call","strike":95,"bid":6,"ask":6.3,"moneyness":"ITM"}]}"""))
+        assertEquals(3.2, c.movePct!!, 0.0)
+        val rows = Options.rows(c, 1)
+        assertEquals(listOf(95.0, 100.0, 105.0), rows.map { it.first })
+        assertEquals("P100", rows[1].third?.symbol); assertNull(rows[2].third)
+        val o = Options.order("C100", false, 2, 2.1)
+        assertEquals("sell_to_open", o.getString("position_intent")); assertEquals("limit", o.getString("type"))
+        assertEquals("600", Options.strike(600.0)); assertEquals("602.5", Options.strike(602.5))
+        assertEquals("Unlimited", Options.money("unlimited")); assertEquals("-$12.50", Options.money(-12.5))
+    }
+
+    @Test fun sp500AndLeveraged() {
+        val b = Sp500.bands(JSONObject("""{"bands":[{"year":1,"p10":900,"p50":1100,"p90":1300}]}"""))
+        assertEquals(1100.0, b[0].p50, 0.0)
+        assertEquals(28, Sp500.day("28")); assertNull(Sp500.day("31")); assertNull(Sp500.day("0"))
+        val p = Lev.positions(JSONObject("""{"positions":[{"symbol":"TQQQ","lev":3,"qty":10,"entry":50,"last":52,"stop":48.4,"status":"open"},
+            {"symbol":"SOXL","lev":3,"qty":5,"entry":30,"exit":27.9,"status":"stopped","pnl":-10.5}]}"""))
+        assertEquals(52.0, p[0].now!!, 0.0); assertEquals(48.4, p[0].stop!!, 0.0)
+        assertEquals(27.9, p[1].now!!, 0.0); assertNull(p[1].stop); assertEquals("Stopped out", Lev.status(p[1].status))
+        assertEquals("Nothing yet today.", Lev.orbState(null))
+        assertTrue(Lev.orbState(JSONObject("""{"pos":{"qty":12,"symbol":"SPXL","entry":150,"stop":147}}""")).startsWith("In 12 SPXL"))
+    }
+}

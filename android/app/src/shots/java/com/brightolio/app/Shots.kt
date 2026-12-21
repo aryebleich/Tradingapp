@@ -132,6 +132,12 @@ class Shots {
     @Test fun sectors() { app(true) { it.open(Screen.Sectors) }; shot("14-sectors") }
     @Test fun insiders() { app(true) { it.open(Screen.Insiders) }; shot("15-insiders") }
     @Test fun security() { app(true) { it.open(Screen.Security) }; shot("16-security") }
+    @Test fun tradeTools() { app(true) { it.open(Screen.TradeTools) }; shot("17-trade-tools") }
+    @Test fun options() { app(true) { it.open(Screen.Options) }; shot("18-options") }
+    @Test fun optionContract() { app(true) { it.pick("alpaca"); it.open(Screen.OptionContract("SPY270115C00600000")) }; shot("19-option-contract") }
+    @Test fun sp500() { app(true) { it.open(Screen.Sp500) }; shot("20-sp500") }
+    @Test fun levTrio() { app(true) { it.open(Screen.LevTrio) }; shot("21-lev-trio") }
+    @Test fun levOrb() { app(true) { it.open(Screen.LevOrb) }; shot("22-lev-breakout") }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -199,6 +205,16 @@ object Fake {
             .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
         path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true).put("pdtEnded", true)
             .put("pdt", JSONArray().put(JSONObject().put("account", "alpaca").put("used", 2)))
+        path.startsWith("/optdesk/chain/") -> chain()
+        path.startsWith("/optdesk/contract/") -> contract(q["side"] != "sell")
+        path == "/sp500" -> sp500()
+        path == "/sp500/projection" -> JSONObject().put("contributed", 73000).put("p10", 118000).put("p50", 176000).put("p90", 262000).put("lossChance", 3)
+            .put("bands", JSONArray((0..20).map { y -> JSONObject().put("year", y).put("p10", 1000 + 3300.0 * y * (1 + y / 60.0)).put("p50", 1000 + 3600.0 * y * (1 + y / 20.0)).put("p90", 1000 + 3600.0 * y * (1 + y / 9.0)) }))
+        path == "/levtrio" -> levTrio()
+        path == "/levorb" -> levOrb()
+        path == "/levorb/live" -> JSONObject().put("on", false).put("gate", true).put("account", "paper").put("pick", "alpaca").put("riskPct", 1).put("scalePct", 25).put("capUsd", 0).put("cost", 2)
+            .put("scales", JSONArray(listOf(10, 25, 50, 100))).put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("name", "Alpaca").put("live", true)))
+            .put("acct", JSONObject().put("equity", 25120.4).put("cash", 25120.4))
         path == "/scanners/run" -> JSONArray(listOf(
             Triple("NVDA", 72.4, 12.1), Triple("PLTR", 66.0, 18.4), Triple("AVGO", 61.2, 7.9), Triple("META", 55.1, 5.6), Triple("AAPL", 48.3, 2.2), Triple("MSFT", 44.0, -1.4), Triple("TSLA", 38.9, -6.3), Triple("INTC", 27.5, -9.8),
         ).map { (sym, rsi, roc) ->
@@ -209,6 +225,66 @@ object Fake {
     }
 
     private fun now() = System.currentTimeMillis()
+
+    private fun chain(): JSONObject {
+        val spot = 598.42
+        val cs = JSONArray()
+        for (k in 580..616 step 3) for (call in listOf(true, false)) {
+            val itm = if (call) k < spot else k > spot
+            val intr = maxOf(0.0, if (call) spot - k else k - spot)
+            val mid = intr + 6.5 * Math.exp(-Math.abs(spot - k) / 18.0)
+            val d = (if (call) 1 else -1) * (0.5 + (spot - k) / 60.0 * (if (call) 1 else 1)).coerceIn(0.03, 0.97).let { if (call) it else 1 - it }
+            cs.put(JSONObject().put("symbol", "SPY270115${if (call) "C" else "P"}00${k}000").put("type", if (call) "call" else "put").put("strike", k)
+                .put("bid", mid - 0.05).put("ask", mid + 0.05).put("mid", mid).put("iv", 14.2 + Math.abs(spot - k) / 8).put("delta", d)
+                .put("moneyness", if (Math.abs(spot - k) < 1.5) "ATM" else if (itm) "ITM" else "OTM"))
+        }
+        return JSONObject().put("underlying", "SPY").put("spot", spot).put("expiration", "2027-01-15").put("dte", 25)
+            .put("expirations", JSONArray(listOf("2026-12-24" to 3, "2026-12-31" to 10, "2027-01-15" to 25, "2027-02-19" to 60, "2027-03-19" to 88).map { JSONObject().put("date", it.first).put("dte", it.second) }))
+            .put("expectedMove", JSONObject().put("pct", 2.4).put("oneSd", 14.3)).put("contracts", cs)
+    }
+
+    private fun contract(buy: Boolean): JSONObject {
+        val prem = 9.8
+        val sc = JSONArray((-10..10 step 2).map { m ->
+            val px = 598.42 * (1 + m / 100.0)
+            val exp = (maxOf(0.0, px - 600) - prem) * 100 * (if (buy) 1 else -1)
+            JSONObject().put("move", m).put("price", px).put("cells", JSONArray(listOf(exp * 0.55 + (if (buy) -120 else 120), exp * 0.8, exp).map { JSONObject().put("pnl", it) }))
+        })
+        return JSONObject().put("spot", 598.42)
+            .put("contract", JSONObject().put("symbol", "SPY270115C00600000").put("type", "call").put("strike", 600).put("expiration", "2027-01-15").put("dte", 25)
+                .put("bid", 9.75).put("ask", 9.85).put("mid", prem).put("iv", 15.1).put("delta", 0.48).put("theta", -0.21).put("probItm", 46).put("moneyness", "OTM"))
+            .put("analysis", JSONObject().put("cost", prem * 100 * (if (buy) 1 else -1)).put("maxLoss", if (buy) prem * 100 else "unlimited").put("maxGain", if (buy) "unlimited" else prem * 100)
+                .put("breakeven", 609.8).put("probProfit", if (buy) 36 else 64).put("thetaPerDay", -21).put("scenarios", sc))
+    }
+
+    private fun sp500() = JSONObject().put("price", 6012.4).put("day", 0.62).put("ytd", 24.1).put("y1", 26.3).put("cagr5", 14.4).put("cagr10", 12.8).put("cagrAll", 10.2).put("maxDrawdown", -56.8).put("since", "1957-03-04")
+        .put("source", "Example data").put("chart", JSONArray((0..120).map { 4200 + it * 15.0 + 120 * Math.sin(it / 7.0) }))
+        .put("years", JSONArray(listOf(2015 to 1.4, 2016 to 12.0, 2017 to 21.8, 2018 to -4.4, 2019 to 31.5, 2020 to 18.4, 2021 to 28.7, 2022 to -18.1, 2023 to 26.3, 2024 to 25.0, 2025 to 17.9, 2026 to 24.1).map { JSONObject().put("year", it.first).put("ret", it.second) }))
+        .put("funds", JSONArray().put(JSONObject().put("symbol", "VOO").put("fee", 0.03)).put(JSONObject().put("symbol", "SPY").put("fee", 0.09)).put(JSONObject().put("symbol", "IVV").put("fee", 0.03)))
+        .put("plans", JSONArray().put(JSONObject().put("id", 7).put("symbol", "VOO").put("account", "paper").put("notional", 250).put("repeat", "monthly").put("next_run", "2027-01-01T14:35:00Z")))
+
+    private fun levTrio() = JSONObject().put("account", "paper").put("gate", true).put("paperDays", 6).put("paperNeeded", 10)
+        .put("risk", "Leveraged ETFs move two or three times the index each day and can lose a large part of their value in hours.")
+        .put("config", JSONObject().put("enabled", true).put("trailPct", 7))
+        .put("rules", JSONObject().put("buyAt", "9:35").put("picks", 3).put("trailPct", 7).put("lastBuy", "2:30 PM").put("sellAt", "15:30"))
+        .put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("name", "Alpaca").put("live", true)))
+        .put("today", JSONObject().put("phase", "bought").put("account", "paper").put("banned", JSONArray().put("LABU"))
+            .put("positions", JSONArray()
+                .put(JSONObject().put("symbol", "TQQQ").put("lev", 3).put("qty", 52).put("entry", 82.1).put("last", 84.6).put("stop", 81.2).put("status", "open").put("pnl", 130.0))
+                .put(JSONObject().put("symbol", "SOXL").put("lev", 3).put("qty", 140).put("entry", 30.4).put("last", 31.1).put("stop", 29.6).put("status", "open").put("pnl", 98.0))
+                .put(JSONObject().put("symbol", "LABU").put("lev", 3).put("qty", 40).put("entry", 110.2).put("exit", 102.4).put("status", "stopped").put("pnl", -312.0)))
+            .put("log", JSONArray().put(JSONObject().put("at", now() - 3_600_000).put("msg", "LABU hit its 7% trailing stop; bought SOXL instead."))))
+        .put("past", JSONArray().put(JSONObject().put("day", "2026-12-18").put("account", "paper").put("pnl", 214.5).put("picks", JSONArray(listOf("TQQQ", "UPRO", "TNA").map { JSONObject().put("symbol", it).put("status", "closed") }))))
+
+    private fun levOrb() = JSONObject().put("riskNote", "3x ETFs can move 10% or more in a day; a stop can fill far below its price.").put("note", "Rules, not predictions. Before fees and taxes.")
+        .put("config", JSONObject().put("enabled", true).put("mode", "paper").put("account", "paper"))
+        .put("stats", JSONObject().put("trades", 38).put("winRate", 47).put("expectancyR", 0.31).put("pnl", 1842.6))
+        .put("today", JSONObject().put("tradingDay", true).put("state", JSONObject().put("phase", "in").put("pos", JSONObject().put("qty", 60).put("symbol", "TQQQ").put("entry", 83.4).put("stop", 81.9))
+            .put("or", JSONObject().put("l", 81.7).put("h", 83.2)).put("log", JSONArray().put(JSONObject().put("m", "9:45").put("msg", "Breakout above 83.20 on 2.1× volume; bought 60 TQQQ.")))))
+        .put("journal", JSONArray()
+            .put(JSONObject().put("day", "2026-12-18").put("etf", "SOXL").put("exit_reason", "Target 2R reached").put("r", 2.0))
+            .put(JSONObject().put("day", "2026-12-17").put("etf", "TNA").put("exit_reason", "Stopped out").put("r", -1.0))
+            .put(JSONObject().put("day", "2026-12-16").put("why", "No gap large enough today")))
 
     private fun fullCoach() = JSONObject()
         .put("tilt", JSONObject().put("level", "warm").put("score", 42).put("advice", "Two quick buys after a loss. Take five minutes before the next trade.")

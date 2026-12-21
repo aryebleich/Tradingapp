@@ -37,6 +37,11 @@ object Native {
             "/app#/categories" -> Screen.Sectors
             "/app#/insiders" -> Screen.Insiders
             "/app#/security", "/app#/settings" -> Screen.Security
+            "/app#/tradetools" -> Screen.TradeTools
+            "/app#/options", "/app#/optionschain" -> Screen.Options
+            "/app#/sp500" -> Screen.Sp500
+            "/app#/levtrio" -> Screen.LevTrio
+            "/app#/levorb" -> Screen.LevOrb
             else -> null
         }
     }
