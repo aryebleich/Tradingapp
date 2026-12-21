@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-21 18:44 | FREEZE-02 | FREEZE-02 done | ALERT-04 or FREEZE-03 from 2026-12-28 |
-| Codex | GROW-07 | ready | 2026-12-20 22:26 | 553c1c0 | Claude or Grok: take GROW-07 from ai/task-grow-07 | — |
+| Codex | FREEZE-03 | ready | 2026-12-21 19:00 | 61143f0 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,7 +53,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | ready | P2 | Claude | — | — | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| FREEZE-03 | ready | P2 | Claude | — | 2026-12-21 19:00 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -265,6 +265,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-21 19:00 UTC · Codex · FREEZE-03 · ready
+- **Last SHA:** 61143f0
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take FREEZE-03 from ai/task-freeze-03
 
 ### 2026-12-21 18:44 UTC · Claude · FREEZE-02 · done
 - **Last SHA:** see `git log` (the FREEZE-02 commit after bfce96d).

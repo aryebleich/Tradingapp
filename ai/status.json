@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "GROW-07",
+      "task": "FREEZE-03",
       "state": "ready",
-      "updated": "2026-12-20 22:26",
-      "lastSha": "553c1c0",
-      "next": "Claude or Grok: take GROW-07 from ai/task-grow-07",
+      "updated": "2026-12-21 19:00",
+      "lastSha": "61143f0",
+      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
       "reset": null
     },
     {
@@ -41,7 +41,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": null,
-        "updated": null,
+        "updated": "2026-12-21 19:00",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       },
       {
@@ -1729,6 +1729,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-21 19:00 UTC",
+      "assistant": "Codex",
+      "task": "FREEZE-03",
+      "state": "ready",
+      "last_sha": "61143f0",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
+    },
+    {
       "at": "2026-12-21 18:44 UTC",
       "assistant": "Claude",
       "task": "FREEZE-02",
@@ -1826,17 +1837,6 @@
       "checks": "npm test, clean check; homepage at 390 and 1280 px (no sideways scroll, no console errors, steps advance, Pause holds).",
       "blockers": "none.",
       "next_action": "FREEZE-02, or GROW-06 share cards."
-    },
-    {
-      "at": "2026-12-20 12:00 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-03",
-      "state": "done",
-      "last_sha": "see git log on claude/optimistic-dirac-6tvy74 (merged to main).",
-      "changed": "android/ rebuilt: Theme.kt (Inter, dark and light palettes), Shell.kt (tabs, side rail, transitions), Home, Markets, Asset (touch chart, alerts), Search and Watchlist, Activity (orders, alerts), Account and Settings, TradeSheet (keypad, review, swipe to confirm), Data.kt, Repo.kt, Prefs.kt, Ui.kt, Charts.kt; splash, adaptive icons, biometric app lock, Play in-app updates; AGP 8.10.1, compile and target SDK 36, R8. android/play/ holds the listing text, 11 screenshots, the feature graphic and the step-by-step Play guide. Registry AP-01.",
-      "checks": "Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (-Pshots); npm test; clean check. Not run on a device or emulator.",
-      "blockers": "none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).",
-      "next_action": "Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle."
     }
   ]
 }
