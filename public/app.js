@@ -854,7 +854,7 @@ async function render(opts) {
       const [kind, val] = va.value.split(':'), label = va.selectedOptions[0]?.textContent || '';
       let body = { plan: null };
       if (va.value) {
-        const ok = await secureConfirm({ title: label, okText: 'Start preview', html: `<p class="mu">${kind === 'mode' ? 'Pages show the site as it looks in this business mode (fees, wording, what strategies may do). It is a preview for you only: users and real trading keep the current mode.' : 'Menus, limits and upgrade prompts as a user on this plan sees them. Only for you.'} Choose "Owner view" to stop.</p>` });
+        const ok = await secureConfirm({ admin: true, title: label, okText: 'Start preview', html: `<p class="mu">${kind === 'mode' ? 'Pages show the site as it looks in this business mode (fees, wording, what strategies may do). It is a preview for you only: users and real trading keep the current mode.' : 'Menus, limits and upgrade prompts as a user on this plan sees them. Only for you.'} Choose "Owner view" to stop.</p>` });
         if (!ok) { va.value = cur; return; }
         body = { ...(kind === 'plan' ? { plan: val } : { adviser: val === 'adviser' }), confirmed: true, password: ok.password, confirm: ok.confirm };
       }
@@ -1531,10 +1531,11 @@ function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the 
     d.querySelector('button[value=no]').focus();
   });
 }
-function secureConfirm({ title, html = '', word = null, okText = 'Confirm', className = '', onOpen = null }) {
+// admin: an admin action, where being signed in as the admin is enough.
+function secureConfirm({ title, html = '', word = null, okText = 'Confirm', className = '', onOpen = null, admin = false }) {
   return new Promise(resolve => {
     const d = document.createElement('dialog'); d.className = 'secure' + (className ? ' ' + className : '');
-    const pw = ME?.hasPassword !== false;
+    const pw = ME?.hasPassword !== false && !admin;
     d.innerHTML = `<form method="dialog"><h2>${esc(title)}</h2>${html}
       ${pw ? '<label>Your password<input type="password" name="password" autocomplete="current-password" required></label>' : ''}
       ${word ? `<label>Type <b>${esc(word)}</b> to confirm<input name="typed" autocomplete="off" required pattern="${esc(word)}|${esc(word.toLowerCase())}"></label>` : ''}

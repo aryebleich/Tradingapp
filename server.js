@@ -833,7 +833,7 @@ api.use('/public', trustPublicRouter);
 // added later can never be reached by a regular user. (The business books have their own gate:
 // only the currency converter there is for everyone.)
 api.use('/admin', auth.requireUser, auth.requireAdmin);
-// Admin → Security: "Require two-factor sign-in". Changing it needs the password step-up (Admin unlock)
+// Admin → Security: "Require two-factor sign-in". Changing it needs a signed-in admin (isUnlocked)
 // and goes to the audit log; the page shows who changed it and when.
 api.get('/admin/security/mfa-policy', async (req, res) => {
   const P = await import('./src/core/mfa-policy.js');
@@ -850,9 +850,9 @@ api.put('/admin/security/mfa-policy', async (req, res) => {
   } catch (e) { res.status(e.status || 400).json({ error: e.message, lockout: !!e.lockout }); }
 });
 // Admin → Security → Legal gates (src/core/legal-gates.js): off until the owner turns one on (no sign-off step).
-// Turning one on or off needs the password step-up and is written to the audit log.
+// Turning one on or off needs a signed-in admin and is written to the audit log.
 // Admin → Prices (src/billing/prices.js): every plan and credit price, its currency and effective date, entered
-// by the owner. A change needs the password step-up and goes to the audit log.
+// by the owner. A change needs a signed-in admin and goes to the audit log.
 const packIds = async () => (await import('./src/billing/credits.js')).config().packs.map(p => p.id);
 api.get('/admin/prices', async (req, res) => {
   const P = await import('./src/billing/prices.js');
@@ -1045,7 +1045,7 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
   const plan = Object.hasOwn(PLANS, b.plan) ? b.plan : null, adviser = typeof b.adviser === 'boolean' ? b.adviser : null;
   if (plan || adviser !== null) {
     if (b.confirmed !== true) throw Object.assign(new Error('Confirm the preview first'), { status: 400 });
-    if (!auth.confirmsIdentity(req.user, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+    if (!auth.confirmsAdmin(req, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   }
   for (const [k, v] of [['previewPlan', plan], ['previewAdviser', adviser]]) {
     if (v !== null) await setSetting(req.user.id, k, v); else await run('DELETE FROM user_settings WHERE user_id = ? AND k = ?', req.user.id, k);
@@ -1717,8 +1717,8 @@ api.get('/admin/ai/status', U, auth.requireAdmin, wrap(async (req, res) => {
   res.json({ active: { setting: L.activeId() || 'auto', inUse: L.llmInfo(), providers: L.providers().map(p => ({ id: p.id, name: p.name, model: p.model || null })) }, warnings: K.report().warnings, webhook });
 }));
 // Admin → AI & privacy → AI usage and caps (AI-01, src/ai/usage.js): calls, tokens and estimated spend per
-// provider today and this month. A cap or rate change can let the app spend money, so it needs the password
-// step-up (Admin unlock) and is written to the audit log.
+// provider today and this month. A cap or rate change can let the app spend money, so it needs a
+// signed-in admin (isUnlocked) and is written to the audit log.
 api.get('/admin/ai/usage', U, auth.requireAdmin, wrap(async (req, res) => {
   const Us = await import('./src/ai/usage.js');
   res.json({ ...(await Us.summary()), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req) });

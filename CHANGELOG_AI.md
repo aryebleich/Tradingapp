@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · ADMIN-OPEN no second confirmation in Admin
+
+- ADMIN-NOSTEPUP (the other session) opened the pages; this opens the actions that still asked: deleting a user, switching servers, the edge, upgrades, payroll and "View as".
+- The owner's request: once signed in as admin, every admin page and action opens with no password, authenticator code or Google question (Keys, Database, Hosting, Prices, Security, Giving, AI caps, Upgrades, deleting a user, payroll, "View as").
+- One rule on the server (adminSession in src/core/auth.js).
+- Admin → Keys: ALPACA_OAUTH_CLIENT_SECRET has a Test button. It asks Alpaca for a token with a made-up code, so it tells whether the client ID and secret are accepted without signing anyone in.
+- Fixed a test that depended on how busy the test machine was (/readyz).
+- Unchanged: members and visitors are refused, an API key is not an admin session, every change is in the audit log, key values are never shown, and deleting, restoring and upgrading still ask to confirm. Real-money trading keeps its own confirmations.
+- Security review: anyone who gets hold of a signed-in admin session now has all of Admin, so two-factor sign-in for admins is recommended.
+
 ## 2026-12-22 · Claude · ADMIN-NOSTEPUP No second confirm step in Admin (commit bdd817b)
 
 - What: a signed-in admin opens Keys, Database, Hosting, Prices, sign-in security, legal gates and Giving with no second password or Google step (`isUnlocked` in src/admin/server-admin.js). Every Admin route still needs a signed-in admin, and every change is still audited. The "Confirm with Google instead" link is removed from the app.

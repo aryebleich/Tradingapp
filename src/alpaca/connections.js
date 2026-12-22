@@ -3,7 +3,7 @@ import { credRow } from '../core/memo.js';
 import crypto from 'node:crypto';
 import { one, all, run, now } from '../core/db.js';
 import { encrypt, decrypt } from '../core/crypto.js';
-import { URLS } from './http.js';
+import { URLS, oauthClientId } from './http.js';
 import { Trading } from './trading.js';
 
 async function cred(userId, provider) {
@@ -46,11 +46,7 @@ export async function requireTrading(userId) {
 
 // ---------- OAuth2 (authorization code flow) ----------
 
-// Brightolio's Alpaca Connect app (submitted for Alpaca's review Dec 22, 2026). The client ID is public
-// (it appears in every authorize link), so it ships in code; Admin → Keys or the server .env still wins.
-// The client secret is never in the repo: it comes only from Admin → Keys or the server .env.
-export const ALPACA_CONNECT_CLIENT_ID = '5a37615e4d4741041fbe5b32ff98269f';
-export const oauthClientId = () => process.env.ALPACA_OAUTH_CLIENT_ID || ALPACA_CONNECT_CLIENT_ID;
+export { ALPACA_CONNECT_CLIENT_ID, oauthClientId } from './http.js';
 // Connect logins are real-money (live) by default, owner's choice Dec 22, 2026; ALPACA_OAUTH_ENV=paper in
 // Admin → Keys or the .env makes them practice logins.
 export const oauthEnv = () => (String(process.env.ALPACA_OAUTH_ENV || '').trim().toLowerCase() === 'paper' ? 'paper' : 'live');

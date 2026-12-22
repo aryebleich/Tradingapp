@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 21:49",
-      "lastSha": "MOBILE-16",
-      "next": "MOBILE-16 done (Android 4.2)",
+      "updated": "2026-12-22 22:46",
+      "lastSha": "ADMIN-OPEN",
+      "next": "ADMIN-OPEN done; next STAGE-01",
       "reset": null
     },
     {
@@ -580,6 +580,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "ADMIN-OPEN",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 22:46",
+        "task": "The owner's request: no second password, code or Google question inside Admin."
       },
       {
         "id": "BRKT-01",
@@ -2026,6 +2035,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 22:46 UTC",
+      "assistant": "Claude",
+      "task": "ADMIN-OPEN",
+      "state": "done",
+      "last_sha": "see git log (the ADMIN-OPEN commit).",
+      "changed": "src/core/auth.js (adminSession, confirmsAdmin), src/admin/server-admin.js (isUnlocked), the admin routes that asked for a password, secureConfirm in public/app.js.",
+      "checks": "npm test, clean check, all 29 admin pages opened at 1280 and 390 px with no question; members 403, visitors 401.",
+      "blockers": "none. Don't add a second confirmation to Admin again unless the owner asks.",
+      "next_action": "Claude or Codex takes STAGE-01 (order staging: several orders, one review)."
+    },
+    {
       "at": "2026-12-22 21:49 UTC",
       "assistant": "Claude",
       "task": "MOBILE-16",
@@ -2123,17 +2143,6 @@
       "checks": "Android unit tests and assembleRelease, shots 30 and 31, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "Codex reviews MOBILE-12 and MOBILE-13 (the approve flow on real accounts, the mode-change confirm, journal saves, and the PDT removal in intraday, newspicks and pairslive)."
-    },
-    {
-      "at": "2026-12-22 03:20 UTC",
-      "assistant": "Claude",
-      "task": "PLAN-01",
-      "state": "done",
-      "last_sha": "see git log (the PLAN-01 commit after bb2f2cc).",
-      "changed": "src/billing/sale.js decides which plans are sold; every limit reads tierOf(plan); plans page, homepage, upgrade window and Stripe setup follow it; the owner's price is entered once at start (applyOwnerOrder in src/billing/prices.js).",
-      "checks": "npm test; clean check; the plans page and homepage in a browser at 390 and 1280 px; Stripe setup and checkout against the stand-in Stripe. No real Stripe call was made.",
-      "blockers": "none for code. Real charges wait for OWN-07.",
-      "next_action": "Claude: PAUSE-01. A new limit by plan must use tierOf from src/billing/sale.js."
     }
   ]
 }

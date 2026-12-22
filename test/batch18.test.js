@@ -59,9 +59,8 @@ test('hosting: servers, health, switching through the edge and DNS; only the act
   assert.equal(list.servers.length, 2); assert.equal(list.servers.find(s => s.id === 'oracle').hook, true);
   assert.ok(list.servers.every(s => s.health.up)); assert.equal(list.servers.find(s => s.id === 'oracle').health.commit, 'bbbbbbb');
   assert.equal(list.edge.ready, true); assert.equal(list.edge.dns, true);
-  // Switching needs the password; then the edge's KV gets the new order and DNS follows.
-  assert.equal((await owner('/admin/hosting/switch', { id: 'oracle', password: 'wrong' })).status, 401);
-  const sw = await owner('/admin/hosting/switch', { id: 'oracle', password: 'Str0ngPassword1' });
+  // Switching asks no password (ADMIN-OPEN); the edge's KV gets the new order and DNS follows.
+  const sw = await owner('/admin/hosting/switch', { id: 'oracle' });
   assert.equal(sw.status, 200, JSON.stringify(sw.body));
   const kv = cfCalls.find(x => x.url.includes('/storage/kv/namespaces/kv1/values/origins'));
   assert.deepEqual(JSON.parse(kv.body), [addr(s2), addr(s1)]);

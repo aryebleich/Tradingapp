@@ -10,7 +10,7 @@ import express from 'express';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { requireUser, requireAdmin, confirmsIdentity, rateLimit } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsIdentity, adminSession, rateLimit } from '../core/auth.js';
 import { audit, all, one, db, dbFile, dbKind, persistentDisk, dbHealth } from '../core/db.js';
 import { verifyTotp, tryDecrypt } from '../core/crypto.js';
 import { ENV_GROUPS } from './site.js';
@@ -24,7 +24,7 @@ const unlocked = new Map(); // session hash -> time of the last confirmation
 // ADMIN-NOSTEPUP (owner's choice, Dec 22, 2026): a signed-in admin opens Keys, Database, Hosting, prices
 // and the other server settings with no second password or Google step. Every route here still needs
 // a signed-in admin (requireUser + requireAdmin), and every change is still written to the audit log.
-export const isUnlocked = req => req.user?.role === 'admin' || (!!req.sessionHash && Date.now() - (unlocked.get(req.sessionHash) || 0) < UNLOCK_MS);
+export const isUnlocked = req => adminSession(req) || (!!req.sessionHash && Date.now() - (unlocked.get(req.sessionHash) || 0) < UNLOCK_MS);
 export const lockAll = () => { unlocked.clear(); googleOk?.clear(); };
 // A fresh Google sign-in (src/core/google.js /auth/google/reauth) counts as the password for an admin
 // linked to Google. With 2FA on, the authenticator code is still asked within 10 minutes.
@@ -118,7 +118,7 @@ export const serverAdminRouter = (() => {
   // Hosting shows the server's own numbers (no secrets, no data): admin only.
   r.get('/metrics', (req, res) => res.json(vmMetrics()));
   r.use(needUnlock);
-  r.get('/', async (req, res) => res.json({ database: await databaseStatus(), server: vmMetrics(), unlockedFor: Math.round((UNLOCK_MS - (Date.now() - unlocked.get(req.sessionHash))) / 1000) }));
+  r.get('/', async (req, res) => res.json({ database: await databaseStatus(), server: vmMetrics(), unlockedFor: null }));
   r.get('/keys', (req, res) => res.json(keyReport()));
   r.post('/backup', async (req, res) => {
     const b = await backupNow({ kind: 'manual' });

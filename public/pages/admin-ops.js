@@ -508,7 +508,7 @@ async function hostingPage(view) {
   H.$$('[data-deploy]', view).forEach(b => H.act(b, async () => (await H.api(`/admin/hosting/servers/${b.dataset.deploy}/deploy`, { body: {} })).message, out));
   H.$$('[data-switch]', view).forEach(b => (b.onclick = async () => {
     const s = d.servers.find(x => x.id === b.dataset.switch);
-    const c = await H.secureConfirm({ title: `Make ${s.name} the active server?`, html: `<p>Visitors are sent to ${H.esc(s.url)} and it takes over bots, scheduled trades and alerts. The other servers keep serving pages as backups.</p>`, okText: 'Switch' });
+    const c = await H.secureConfirm({ admin: true, title: `Make ${s.name} the active server?`, html: `<p>Visitors are sent to ${H.esc(s.url)} and it takes over bots, scheduled trades and alerts. The other servers keep serving pages as backups.</p>`, okText: 'Switch' });
     if (!c) return;
     try { const r = await H.api('/admin/hosting/switch', { body: { id: s.id, password: c.password, confirm: c.confirm } }); err.textContent = ''; out.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; H.render.soon(2500); }
     catch (x) { err.textContent = x.message; }
@@ -516,7 +516,7 @@ async function hostingPage(view) {
   H.$('#edgeForm', view).onsubmit = async e => {
     e.preventDefault();
     const eo = H.$('#eOut', view), ee = H.$('#eErr', view), domain = e.target.domain.value.trim();
-    const c = await H.secureConfirm({ title: 'Put the edge in front of your servers?', html: `<p>Visitors to ${H.esc(domain || 'the workers.dev address')} will go through the Cloudflare edge to the active server. You can update it again at any time.</p>`, okText: 'Set up' });
+    const c = await H.secureConfirm({ admin: true, title: 'Put the edge in front of your servers?', html: `<p>Visitors to ${H.esc(domain || 'the workers.dev address')} will go through the Cloudflare edge to the active server. You can update it again at any time.</p>`, okText: 'Set up' });
     if (!c) return;
     ee.textContent = ''; eo.innerHTML = '<p class="mu">Setting up… (up to a minute)</p>';
     try { const r = await H.api('/admin/hosting/edge', { body: { domain, password: c.password, confirm: c.confirm } }); eo.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; H.render.soon(4000); }
@@ -589,7 +589,7 @@ async function databasePage(view) {
   }));
   H.$$('[data-restore]', view).forEach(btn => (btn.onclick = async () => {
     const name = btn.dataset.restore;
-    const c = await H.secureConfirm({ title: `Restore ${name}?`, word: 'RESTORE', okText: 'Restore', html: `<p>The app stops for about a minute, the current database is kept on the server (quantpocket.db.before-restore-…), and this backup becomes the live database. Anything saved after it was made is not in it.</p>` });
+    const c = await H.secureConfirm({ admin: true, title: `Restore ${name}?`, word: 'RESTORE', okText: 'Restore', html: `<p>The app stops for about a minute, the current database is kept on the server (quantpocket.db.before-restore-…), and this backup becomes the live database. Anything saved after it was made is not in it.</p>` });
     if (!c) return;
     try { const r = await H.adminUnlocked('/admin/server/restore', { body: { name, typed: String(c.typed || '').toUpperCase() } }); err.textContent = ''; out.innerHTML = `<p class="banner">${H.esc(r.message)}</p>`; }
     catch (x) { err.textContent = x.message; }

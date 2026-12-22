@@ -4,7 +4,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { one, all, run, now, audit } from '../core/db.js';
-import { requireUser, requireAdmin, confirmsIdentity } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsAdmin } from '../core/auth.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import * as E from './engine.js';
 import { sendEmail } from '../messaging/notify.js';
@@ -291,7 +291,7 @@ export const bizRouter = (() => {
     const stubs = emps.map(e => { const h = (b.hours || {})[e.id] || {}; return E.paycheck(e, { hours: h.hours, overtime: h.overtime, bonus: h.bonus, ytd: ytd(e.id), year }); }).filter(s => s.gross > 0);
     const totals = { gross: E.r2(stubs.reduce((t, s) => t + s.gross, 0)), net: E.r2(stubs.reduce((t, s) => t + s.net, 0)), taxes: E.r2(stubs.reduce((t, s) => t + s.federal + s.ss + s.medicare + s.state, 0)), employer: E.r2(stubs.reduce((t, s) => t + s.employer.total, 0)) };
     if (!b.commit) return res.json({ payDate, stubs, totals, preview: true });
-    if (!confirmsIdentity(req.user, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+    if (!confirmsAdmin(req, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
     const entry = await post(U(req), E.payrollEntry(stubs, payDate));
     const pr = await put(U(req), 'payrun', { payDate, period: String(b.period || '').slice(0, 40), stubs, totals, committed: true, entry: entry.id });
     await audit(U(req), 'payroll_run', { id: pr.id, gross: totals.gross }, req.ip);

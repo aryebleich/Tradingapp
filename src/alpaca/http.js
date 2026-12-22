@@ -75,3 +75,9 @@ export async function paged(base, path, opts, key, maxPages = 20) {
   }
   return out ?? (key === 'bars' ? {} : []);
 }
+
+// Brightolio's Alpaca Connect app (submitted for Alpaca's review Dec 22, 2026). The client ID is public
+// (it appears in every authorize link), so it ships in code; Admin → Keys or the server .env still wins.
+// The client secret is never in the repo: it comes only from Admin → Keys or the server .env.
+export const ALPACA_CONNECT_CLIENT_ID = '5a37615e4d4741041fbe5b32ff98269f';
+export const oauthClientId = () => process.env.ALPACA_OAUTH_CLIENT_ID || ALPACA_CONNECT_CLIENT_ID;

@@ -3,7 +3,7 @@
 //   live P&L  for every connected real-money account: equity, today's change, open (unrealized)
 //             P&L from the broker, and realized P&L from the account's own fills (FIFO)
 import express from 'express';
-import { requireUser, requireAdmin, confirmsIdentity, isAdminEmail, deleteUserData } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsAdmin, isAdminEmail, deleteUserData } from '../core/auth.js';
 import { one, all, run, audit } from '../core/db.js';
 import { accountSummary } from '../trading/brokers.js';
 import { realizedGains } from '../wealth/tax.js';
@@ -86,7 +86,7 @@ export const adminUsersRouter = (() => {
     if (u.id === req.user.id) throw bad('You cannot delete your own account here; use Settings → Delete account');
     if (u.role === 'admin' || isAdminEmail(u.email)) throw bad('Remove admin access first (Admin → Users, or Admin → Admins)');
     if (String(req.body?.word || '').trim().toUpperCase() !== 'DELETE') throw bad('Type DELETE to confirm');
-    if (!confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+    if (!confirmsAdmin(req, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
     // Stop billing first: any Stripe subscription is cancelled now.
     let stripe = null;
     if (u.stripe_customer && process.env.STRIPE_SECRET_KEY) {

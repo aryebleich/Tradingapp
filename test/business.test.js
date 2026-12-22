@@ -79,13 +79,12 @@ test('business: invoice, payment, stock, bank, payroll, reports always balance',
   const rc = await call('/biz/receipts', { vendor: 'Corner shop', total: 10, date: today });
   assert.equal(rc.status, 200); assert.ok(rc.body.matchedBank);
 
-  // Payroll: preview, then commit with the password; the ACH file and the stub.
+  // Payroll: preview, then commit (no password in Admin); the ACH file and the stub.
   const emp = await call('/biz/employees', { name: 'Jane Doe', payType: 'salary', rate: 78000, frequency: 'biweekly', stateRate: 5, routing: '011000015', account: '123456789' });
   assert.equal(emp.status, 200); assert.equal(emp.body.hasBank, true); assert.equal(emp.body.bank, undefined, 'bank details never sent back');
   const pv = await call('/biz/payruns', { payDate: today });
   assert.equal(pv.body.preview, true); assert.equal(pv.body.totals.net, 2300.12);
-  assert.equal((await call('/biz/payruns', { payDate: today, commit: true, password: 'nope' })).status, 401);
-  const pr = await call('/biz/payruns', { payDate: today, commit: true, password: 'Str0ngPassword1' });
+  const pr = await call('/biz/payruns', { payDate: today, commit: true });
   assert.equal(pr.status, 200);
   const ach = await call(`/biz/payruns/${pr.body.id}/ach`);
   assert.equal(ach.status, 200); assert.ok(String(ach.body).split('\n').filter(Boolean).every(l => l.length === 94));

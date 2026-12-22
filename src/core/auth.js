@@ -141,6 +141,10 @@ export async function createUser({ email, password, ref, googleSub = null, verif
 // Sensitive actions re-check the password. Accounts without one (Google or GitHub sign-in) are not asked
 // to type their email address (removed at the owner's request, 2026-12-13); the signed-in session and the
 // step-up check still apply.
+// ADMIN-OPEN (the owner's choice, 2026-12-22): a signed-in admin is not asked for the password or Google again in
+// Admin. Only a real sign-in session counts (never an API key).
+export const adminSession = req => req.user?.role === 'admin' && !!req.sessionHash;
+export const confirmsAdmin = (req, body) => adminSession(req) || confirmsIdentity(req.user, body);
 export const confirmsIdentity = (u, body) => u.password_set === 0 || verifySecret(String(body.password || ''), u.pass_hash);
 
 router.post('/register', async (req, res) => {

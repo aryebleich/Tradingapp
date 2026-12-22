@@ -100,3 +100,18 @@ test('Admin → Keys: admin plus step-up for everything, never a value in any an
   for (const e of ['key_set', 'key_test', 'key_removed']) assert.ok(events.includes(e), e);
   assert.equal(JSON.stringify(await all("SELECT detail FROM audit_log WHERE event LIKE 'key_%'")).includes('SECRET-VALUE'), false, 'the audit log never holds a value');
 });
+
+test('Alpaca Connect: Test tells a wrong secret, a wrong return address and a good pair apart, and never shows the secret', async () => {
+  process.env.ALPACA_OAUTH_CLIENT_SECRET = 'connect-secret-value-123456';
+  try {
+    const { testSecret } = await import('../src/core/keystore.js');
+    let sent; const answer = (status, body) => async (url, o) => { sent = { url, o }; return new Response(JSON.stringify(body), { status }); };
+    const t = (status, body) => testSecret('ALPACA_OAUTH_CLIENT_SECRET', { fetchImpl: answer(status, body) });
+    assert.equal((await t(400, { error: 'invalid_grant' })).ok, true);
+    assert.equal(sent.o.method, 'POST'); assert.match(sent.url, /\/oauth\/token$/); assert.equal(sent.o.body.get('client_secret'), 'connect-secret-value-123456');
+    const bad = await t(401, { error: 'invalid_client', error_description: 'bad connect-secret-value-123456' });
+    assert.equal(bad.ok, false); assert.doesNotMatch(bad.message, /connect-secret-value/);
+    assert.equal((await t(400, { message: 'redirect_uri mismatch' })).ok, false);
+    assert.equal((await t(500, { message: 'try later' })).ok, null);
+  } finally { delete process.env.ALPACA_OAUTH_CLIENT_SECRET; }
+});
