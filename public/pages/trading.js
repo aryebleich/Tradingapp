@@ -7,6 +7,7 @@ import { contactAlpacaButton, ALP_MARK, OAUTH_DISCLOSURE } from '../alpaca-ui.js
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import { riskSlot } from '../riskpreview.js';
+import { stageButton, stageSlot, wireStage } from './staging.js';
 import { templateRow, outcomeLine } from './brackets.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
@@ -673,7 +674,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
           ${acct ? `<span>Buying power</span><span>${usd(kind === 'option' ? acct.optionsBuyingPower ?? acct.buyingPower : kind === 'crypto' ? acct.nonMarginableBuyingPower ?? acct.cash : acct.buyingPower)}</span>` : ''}</div>
         ${kind === 'stock' ? whenHtml({ locked: !H.paid() ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
         ${st.side === 'buy' && kind === 'stock' ? '<div id="tkCard" class="qcard"></div>' : ''}
-        <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button><div class="err" id="tkErr"></div>
+        <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button>${kind === 'stock' ? `<div class="stage-add">${stageButton()}</div>` : ''}<div class="err" id="tkErr"></div>${kind === 'stock' ? stageSlot() : ''}
         ${hotkeyHint()}
         ${OD.toolsStrip(symbol)}
       </form>`;
@@ -721,6 +722,12 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     // When: now, or scheduled through the Scheduled trades engine (market and limit orders).
     const account = H.state?.account || 'alpaca';
     const sched = kind === 'stock' ? wireWhen(box, { api: H.api, order: () => ({ account, symbol, side: st.side, qty: +f.qty?.value || undefined, notional: +f.notional?.value || undefined, orderType: st.type, limitPrice: +f.limit_price?.value || undefined }) }) : null;
+    if (kind === 'stock') wireStage(f, { api: H.api, account: () => account, reviewOrder: H.reviewOrder, onSent: () => onPlaced(),
+      order: () => {
+        const bad = [...f.querySelectorAll('input,select')].find(i => !i.checkValidity()); if (bad) { bad.focus(); throw new Error('Fill in the highlighted field'); }
+        if (sched && !sched.isNow()) throw new Error('A scheduled order can\'t go in the list. Set "When" to now, or use the Scheduled trades page.');
+        return { ...H.form(f), symbol, side: st.side, order_class: f.order_class?.value || 'simple' };
+      } });
     H.act(H.$('#review', box), async () => {
       const bad = [...f.querySelectorAll('input,select')].find(i => !i.checkValidity()); if (bad) { bad.focus(); throw new Error('Fill in the highlighted field'); }
       const o = { ...H.form(f), symbol, side: st.side, order_class: f.order_class?.value || 'simple' };

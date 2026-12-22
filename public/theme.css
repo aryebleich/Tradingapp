@@ -2329,6 +2329,16 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .qbrkbody { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 6px; }
 .brkh { font-size: 13px; margin: 14px 0 0; }
 .brkchips { flex-wrap: wrap; }
+.stage { margin-top: 12px; }
+.stage h3 { margin: 0 0 6px; font-size: 15px; }
+.stage.busy { opacity: .6; }
+.stage-add { margin-top: 8px; }
+.stage-add button { width: 100%; }
+.stage-list, .stage-res, .stage-rv { list-style: none; margin: 0 0 10px; padding: 0; }
+.stage-list li, .stage-rv li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+.stage-list li > span, .stage-rv li > span:first-child { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+.stage-rv li .warn { flex: 1 0 100%; }
+.stage-res li { padding: 4px 0; overflow-wrap: anywhere; }
 .brkedit { margin-top: 8px; }
 .brkrow { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 8px; align-items: end; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
 .brkrow label { min-width: 0; margin: 0; }

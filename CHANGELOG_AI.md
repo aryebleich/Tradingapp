@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · STAGE-01 order lists
+
+- Both order tickets have "Add to list". A list holds up to 20 orders per account, and nothing is sent by adding.
+- One review shows every order with its estimated value, which ones your own rules would refuse, cash after, the biggest positions, exposure with leveraged funds at their multiple, and the loss if every bracket stops out.
+- Sending: sells first, each through placeOrder with all the usual rules. A refused order stays in the list with the reason, and the others still go.
+- Fixed: after switching the quick ticket from Limit to Market, the hidden limit price stayed in the cost estimate and the guide.
+- Fixed: the end-to-end test still looked for the password field that ADMIN-OPEN removed; it now fails if Admin ever asks a signed-in admin for one.
+- Security review: see docs/SECURITY_REQUIREMENTS.md (STAGE-01); npm audit finds 0 vulnerabilities.
+
 ## 2026-12-22 · Claude · ADMIN-OPEN no second confirmation in Admin
 
 - ADMIN-NOSTEPUP (the other session) opened the pages; this opens the actions that still asked: deleting a user, switching servers, the edge, upgrades, payroll and "View as".

@@ -45,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-22 22:46 | ADMIN-OPEN | ADMIN-OPEN done; next STAGE-01 | — |
+| Claude | — | idle | 2026-12-22 23:44 | STAGE-01 | STAGE-01 done; next EARNW-01 | — |
 | Codex | FREEZE-03 | ready | 2026-12-22 08:57 | ab08607 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -56,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
-| STAGE-01 | ready | P2 | Codex | — | — | Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest. |
 | EARNW-01 | ready | P2 | Codex | — | — | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
 | RISK-02 | ready | P3 | Codex | — | — | Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests. |
 | SIMCOST-01 | ready | P3 | Codex | — | — | Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series. |
@@ -115,6 +114,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| STAGE-01 | done | P2 | Codex | Claude | 2026-12-22 23:44 | Item 3. Order lists on both tickets: add orders, check them together, send with one review; a refused one does not stop the rest. |
 | ADMIN-OPEN | done | P0 | Claude | Claude | 2026-12-22 22:46 | The owner's request: no second password, code or Google question inside Admin. |
 | BRKT-01 | done | P2 | Codex | Claude | 2026-12-22 18:45 | Items 2 and 52 (the bracket part). Bracket templates on both tickets and bracket orders on the practice account; the kill switch no longer cancels a waiting practice stop. |
 | XRAY-02 | done | P2 | Claude | Claude | 2026-12-22 15:59 | Items 21, 24 and 25. Portfolio & risk: effective exposure, correlation heatmap, 60/40 benchmark; margin loans and shorts counted; the margin-call check fixed. |
@@ -297,10 +297,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-22 18:45 UTC | BRKT-01 done (18:37 run) | STAGE-01; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-22 23:44 UTC | STAGE-01 done, e2e fixed (18:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-22 23:44 UTC · Claude · STAGE-01 · done
+- **Last SHA:** see `git log` (the STAGE-01 commit).
+- **Changed:** src/trading/staging.js, public/staging-core.js, public/pages/staging.js, both tickets, the staged_orders table, test/e2e/run.mjs (no password in Admin).
+- **Checks:** npm test, clean check, npm audit, the desktop end-to-end run, both tickets used at 1280 and 390 px (the Alpaca one against the mock).
+- **Blockers:** none.
+- **Next action:** Codex reviews src/trading/staging.js; Claude or Codex then takes EARNW-01 (earnings before expiry, daily time decay).
 
 ### 2026-12-22 22:46 UTC · Claude · ADMIN-OPEN · done
 - **Last SHA:** see `git log` (the ADMIN-OPEN commit).

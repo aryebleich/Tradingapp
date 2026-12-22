@@ -730,6 +730,17 @@ CREATE TABLE IF NOT EXISTS paper_orders (
   filled_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS paper_orders_open ON paper_orders(status, user_id);
+-- Orders added to a list, waiting for one review (STAGE-01).
+CREATE TABLE IF NOT EXISTS staged_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account TEXT NOT NULL,
+  body TEXT NOT NULL,
+  error TEXT,
+  unsure INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS staged_orders_user ON staged_orders(user_id, account);
 -- Practice futures positions (contracts) in the paper account.
 CREATE TABLE IF NOT EXISTS paper_futures (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

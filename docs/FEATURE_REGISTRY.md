@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 336 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 337 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 18 | 7 | 1 |
+| 1. Professional trading terminal | 19 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 336 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **190** | **104** | **42** |
+| **All** | **191** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -95,6 +95,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-24 | Paper-to-live checklist (READY-01) | done | src/trading/readiness.js (20 finished paper trades, 30 days of keeping the plan, a daily loss limit, a size limit, the basics lesson, two-factor or a passkey), GET /api/daycoach/ready, #/daytrader, and the review of the first order on a real-money account (public/riskpreview.js); informs only, never blocks an order | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-25 | Why did it trade? (EXPL-01) | done | src/trading/why.js (one sentence per automated order from the values it decided on, no AI; saved in order_intents, paper_orders and fills.why; a trade without one says so), GET /api/why, #/insights?tab=why, the Journal's "Why?", the week's automations on the Coach tab, and Reality Check's verdict history (src/rotation/reality.js verdictHistory) on #/strategy; test/why.test.js refuses an automated order without a reason | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-26 | Bracket templates and practice brackets (BRKT-01) | done | public/bracket-core.js, public/pages/brackets.js (both tickets), src/trading/brackets.js, GET/PUT /api/brackets, src/trading/paperorders.js (entry, then a target and a stop where one cancels the other), test/brackets.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
+| T-27 | Order lists: several orders, one review (STAGE-01) | done | public/staging-core.js, public/pages/staging.js (both tickets), src/trading/staging.js (/api/staging: list, add, check, send), test/staging.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -756,6 +757,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | tools.js | AT-09 |
 | tradetools.js | J-05 |
 | brackets.js | T-26 |
+| staging.js | T-27 |
 | posactions.js | T-20 |
 | posgroup.js | T-21 |
 | estimate-ui.js | P-18 |

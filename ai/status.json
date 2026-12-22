@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 22:46",
-      "lastSha": "ADMIN-OPEN",
-      "next": "ADMIN-OPEN done; next STAGE-01",
+      "updated": "2026-12-22 23:44",
+      "lastSha": "STAGE-01",
+      "next": "STAGE-01 done; next EARNW-01",
       "reset": null
     },
     {
@@ -43,15 +43,6 @@
         "claimedBy": null,
         "updated": "2026-12-22 08:57",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
-        "id": "STAGE-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest."
       },
       {
         "id": "EARNW-01",
@@ -580,6 +571,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "STAGE-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 23:44",
+        "task": "Item 3. Order lists on both tickets: add orders, check them together, send with one review; a refused one does not stop the rest."
       },
       {
         "id": "ADMIN-OPEN",
@@ -2035,6 +2035,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 23:44 UTC",
+      "assistant": "Claude",
+      "task": "STAGE-01",
+      "state": "done",
+      "last_sha": "see git log (the STAGE-01 commit).",
+      "changed": "src/trading/staging.js, public/staging-core.js, public/pages/staging.js, both tickets, the staged_orders table, test/e2e/run.mjs (no password in Admin).",
+      "checks": "npm test, clean check, npm audit, the desktop end-to-end run, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
+      "blockers": "none.",
+      "next_action": "Codex reviews src/trading/staging.js; Claude or Codex then takes EARNW-01 (earnings before expiry, daily time decay)."
+    },
+    {
       "at": "2026-12-22 22:46 UTC",
       "assistant": "Claude",
       "task": "ADMIN-OPEN",
@@ -2132,17 +2143,6 @@
       "checks": "156 pages opened at 1280 and 390 px, 993 buttons pressed on 127 pages as a new member (no crash), npm test, clean check, browser test.",
       "blockers": "none.",
       "next_action": "Claude: PAUSE-01."
-    },
-    {
-      "at": "2026-12-22 03:05 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-13",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-13 commit on main).",
-      "changed": "Android 3.9: StrategiesScreen.kt (GET /api/library, PUT mode, POST approve), PerformanceScreen.kt (GET /api/insights, journal GET/PUT), Briefing.kt on Home (GET /api/active, /api/library/pending); /app#/strategies and /app#/insights open them.",
-      "checks": "Android unit tests and assembleRelease, shots 30 and 31, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "Codex reviews MOBILE-12 and MOBILE-13 (the approve flow on real accounts, the mode-change confirm, journal saves, and the PDT removal in intraday, newspicks and pairslive)."
     }
   ]
 }

@@ -74,6 +74,7 @@ import { commsAdminRouter, registerCalls, inboundSms } from './src/messaging/com
 import { statScanRouter } from './src/market/statscan.js';
 import { searchRouter } from './src/market/search.js';
 import { bracketsRouter } from './src/trading/brackets.js';
+import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
@@ -792,7 +793,7 @@ api.use(auth.sessionMiddleware);
 // Site-wide "Require two-factor sign-in" (Admin → Security, off by default; src/core/mfa-policy.js).
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 // A session flagged by the behavior check confirms itself before trading or moving money.
-api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all'], stepUpGuard);
+api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
@@ -928,6 +929,7 @@ api.use('/statscan', statScanRouter);
 api.use('/search', searchRouter);
 api.use('/paper/orders', paperOrdersRouter);
 api.use('/brackets', bracketsRouter);
+api.use('/staging', stagingRouter); // order lists: several orders, one review (STAGE-01)
 api.use('/addons', addonsRouter);
 api.use('/altlive', altLiveRouter);
 api.use('/brief', briefRouter);

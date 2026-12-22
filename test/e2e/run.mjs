@@ -252,12 +252,12 @@ console.log('Desktop (1360x900)');
     // Analytics replaces System health in the menu; System health is its last tab.
     await navTo(p, 'admin-analytics'); await p.waitForSelector('.antabs'); await p.waitForSelector('text=Website visits');
     await p.click('.antabs a[href="#/admin-system"] button'); await p.waitForSelector('text=Capacity plan');
-    // Upgrades: the version, each tab, and an upgrade behind the password and UPGRADE.
+    // Upgrades: the version, each tab, and an upgrade behind the word UPGRADE (no password: ADMIN-OPEN).
     await navTo(p, 'admin-upgrades'); await p.waitForSelector('.upgradehead .ver b');
     for (const t of ['alpaca', 'render', 'history', 'github']) { await p.goto(B + '/app#/admin-upgrades?tab=' + t); await p.waitForSelector('.upgradehead'); }
     const v0 = await p.textContent('.upgradehead .ver b');
     await p.click('[data-rec="github:pro"]'); await p.waitForSelector('dialog.secure');
-    await p.fill('dialog.secure [name=password]', 'Str0ngPassword'); await p.fill('dialog.secure [name=typed]', 'UPGRADE'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
+    if (await p.$('dialog.secure [name=password]')) throw new Error('Admin asks a signed-in admin for a password'); await p.fill('dialog.secure [name=typed]', 'UPGRADE'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
     await p.waitForFunction(v => document.querySelector('.upgradehead .ver b')?.textContent !== v, v0);
     await p.screenshot({ path: path.join(OUT, 'admin-upgrades.png'), fullPage: true });
     await p.goto(B + '/app#/admin-trust'); await p.waitForSelector('#tr'); await p.fill('#inc [name=title]', 'Test incident'); await p.click('#inc button'); await p.waitForSelector('[data-inc]');
@@ -269,9 +269,9 @@ console.log('Desktop (1360x900)');
     await p.goto(B + '/app#/admin-readme'); await p.waitForSelector('#rmView', { state: 'attached' }); if (await p.$('#rmText, #rmSave')) throw new Error('the private README still has an editor');
     await p.goto(B + '/app#/admin-system'); await p.waitForSelector('text=Setup problems customers ran into');
     // View as each plan from the header, then back to the owner view.
-    // A preview asks for the password and a tick first.
+    // A preview asks for a tick first, no password.
     await p.selectOption('#viewAs', 'plan:free'); await p.waitForSelector('dialog.secure');
-    await p.fill('dialog.secure [name=password]', 'Str0ngPassword'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
+    if (await p.$('dialog.secure [name=password]')) throw new Error('Admin asks a signed-in admin for a password'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
     await p.waitForSelector('#viewAs.on'); await p.waitForSelector('#nav a.upsell');
     await p.selectOption('#viewAs', ''); await p.waitForSelector('#viewAs:not(.on)'); await p.waitForFunction(() => !document.querySelector('#nav a.upsell'));
     await navTo(p, 'admin-users'); await p.fill('#userFind', 'desk'); await p.waitForTimeout(200);

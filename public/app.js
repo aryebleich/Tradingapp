@@ -15,6 +15,7 @@ import { registerProtect, getPasskey } from './pages/protect.js';
 import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
 import { riskSlot } from './riskpreview.js';
+import { stageButton, stageSlot, wireStage } from './pages/staging.js';
 import { bracketHtml, wireBracket } from './pages/brackets.js';
 import { marketStatus, marketState } from './market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
@@ -1892,7 +1893,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="
       <div id="qGuide"></div><div id="qCost"></div><div id="qBear"></div>
       ${whenHtml({ locked: isPaid(ME) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades') })}
       <div id="qCard" class="qcard"></div>
-      <button id="qPlace">Review order</button> <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>
+      <button id="qPlace">Review order</button> ${stageButton()} <button type="button" class="ghost" id="quote">Quote</button><div class="err"></div>${stageSlot()}
       ${a.live ? '<p class="warn">This sends a real order with real money.</p>' : ''}
       ${HK.hintHtml()}
       ${tools ? OD.toolsStrip(symbol) : ''}
@@ -1927,7 +1928,9 @@ function wireQuickTicket(t, view, a) {
   const B = wireBracket(t, { api, account: () => state.account, side: () => st.side, type: () => st.type, price: () => st.last, equity: () => +a.equity || 0, money: () => +a.cash || 0, onFill: () => schedule(), onLayout: () => layout() });
   const layout = () => {
     const ty = st.type, lim = ty === 'limit' || ty === 'stop_limit', stp = ty === 'stop' || ty === 'stop_limit';
-    $('.qlim', t).hidden = !lim; $('.qstp', t).hidden = !stp; B.refresh(); const br = B.on();
+    $('.qlim', t).hidden = !lim; $('.qstp', t).hidden = !stp;
+    if (!lim) t.limit_price.value = ''; if (!stp) t.stop_price.value = ''; // a price for another type never counts
+    B.refresh(); const br = B.on();
     $('.qtif', t).hidden = ty === 'market' || br; $('.qnot', t).hidden = ty !== 'market' || br;
     if (ty !== 'market' || br) t.notional.value = '';
     if ($('.qshort', t)) $('.qshort', t).hidden = st.side !== 'sell';
@@ -1941,6 +1944,14 @@ function wireQuickTicket(t, view, a) {
   layout(); refresh();
   // When: now, or scheduled (at a time, before the close, at the next open, after a delay).
   const W = wireWhen(t, { api, order: () => { const f = form(t); return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }; } });
+  // The ticket's order as it would be sent, for the order list (STAGE-01).
+  const stagedOrder = async () => {
+    if (st.stale) { clearTimeout(tmr); await refresh(); }
+    if (!W.isNow()) throw new Error('A scheduled order can\'t go in the list. Set "When" to now, or use the Scheduled trades page.');
+    const f = form(t); for (const k of ['brk_on', 'brk_tp', 'brk_sl', 'brk_tif']) delete f[k];
+    return { ...f, type: st.type, side: st.side, allow_short: st.side === 'sell' && !!f.allow_short, ...(B.on() ? B.fields() : {}) };
+  };
+  wireStage(t, { api, account: () => state.account, reviewOrder, order: stagedOrder, onSent: r => { if (r.sent && !r.refused) render.soon(2500); } });
   act($('#qPlace', t), async () => {
     if (st.stale) { clearTimeout(tmr); await refresh(); } // the review shows the costs of this order, not of the one typed before
     const f = form(t); for (const k of Object.keys(f)) if (f[k] === '' || f[k] === false) delete f[k];
@@ -2011,7 +2022,7 @@ function lazyRoutes(load, fn, helpers, keys) {
 }
 // Trading pages (pages/trading.js, 120 KB) load the first time one opens (APP-01). Home asks it whether
 // Alpaca is connected through alpacaReady below, which loads it and gives it the same helpers first.
-const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
+const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
 lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "watchlists", "calendar"]);
 async function alpacaReady(view) { const m = await import('./pages/trading.js'); m.registerTrading({}, TRADING_KIT); return m.alpacaReady(view); }
 // Trade, Positions and Orders follow the account chosen in the side panel: the full screens for an
