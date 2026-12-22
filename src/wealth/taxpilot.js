@@ -111,11 +111,11 @@ export async function approve(user) {
   const results = [], blocked = { ...s.blocked };
   for (const t of p.trades) {
     try {
-      const r = await placeOrder(user.id, t.account, { symbol: t.symbol, side: 'sell', qty: t.qty, why: `Tax-saving autopilot: you approved selling ${t.symbol} at a loss to use it on your taxes.` }, 'taxpilot');
+      const r = await placeOrder(user.id, t.account, { symbol: t.symbol, side: 'sell', qty: t.qty, byHand: true, why: `Tax-saving autopilot: you approved selling ${t.symbol} at a loss to use it on your taxes.` }, 'taxpilot');
       results.push({ ...t, side: 'sell', ok: true, status: r.status });
       blocked[t.symbol] = now() + 31 * DAY;
       if (t.swap) {
-        try { await placeOrder(user.id, t.account, { symbol: t.swap, side: 'buy', notional: r2(t.value * 0.99), why: `Tax-saving autopilot: replaces ${t.symbol}, so the money stays invested.` }, 'taxpilot'); results.push({ account: t.account, symbol: t.swap, side: 'buy', ok: true }); }
+        try { await placeOrder(user.id, t.account, { symbol: t.swap, side: 'buy', notional: r2(t.value * 0.99), byHand: true, why: `Tax-saving autopilot: replaces ${t.symbol}, so the money stays invested.` }, 'taxpilot'); results.push({ account: t.account, symbol: t.swap, side: 'buy', ok: true }); }
         catch (e) { results.push({ account: t.account, symbol: t.swap, side: 'buy', ok: false, error: e.message }); }
       }
     } catch (e) { results.push({ ...t, side: 'sell', ok: false, error: e.message }); }

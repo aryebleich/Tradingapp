@@ -2,6 +2,7 @@
 // from the live chain, a scanner for income trades (covered calls, cash-secured puts, credit
 // spreads, iron condors), and income bots that open and manage those trades on an Alpaca account
 // with built-in risk controls (target delta, days to expiry, profit take, stop, size limits).
+import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -179,6 +180,7 @@ export async function stepIncomeBot(b) {
     state.pending = { ...state.open, orderId: o.id, at: Date.now(), close: true }; await save(state);
     return `closing ${state.open.symbol}: ${why}`;
   }
+  const paused = await pausedFor(b.user_id, { symbol: b.underlying }); if (paused) return `hold: automation is paused today, ${paused.why}`;
   const spot = await lastPrice(b.underlying, b.user_id), chain = await D.optionChain(b.underlying);
   const acct = await accountSummary(b.user_id, 'alpaca'), shares = acct.positions.find(p => p.symbol === b.underlying)?.qty || 0;
   const kind = b.kind === 'wheel' ? (shares >= 100 * cfg.contracts ? 'covered_call' : 'cash_secured_put') : b.kind;

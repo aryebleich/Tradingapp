@@ -136,7 +136,7 @@ export async function runAgents(t = now()) {
         const notional = +(s.cash * Math.min(a.size, 100) / 100 * 0.98).toFixed(2);
         if (notional >= 1) { await placeOrder(a.user_id, a.account, { symbol: a.symbol, side: 'buy', notional, expectedPrice: r.forecast.price, why: `ML agent: its model gave a ${r.forecast.probUp}% chance of a rise, above your ${(cfg.threshold * 100).toFixed(0)}% level. A model estimate, often wrong.` }, `agent:${a.id}`); action = `bought $${notional} (chance up ${r.forecast.probUp}%)`; }
       } else action = `hold (chance up ${r.forecast.probUp}%)`;
-    } catch (e) { action = 'error: ' + e.message; }
+    } catch (e) { action = e.paused ? 'hold: ' + e.message : 'error: ' + e.message; }
     await run('UPDATE agents SET last_action = ? WHERE id = ?', action, a.id);
     if (!action.startsWith('hold')) await notifyUser(a.user_id, `AI agent "${a.name}" ${a.symbol}: ${action}`);
   }

@@ -4,6 +4,7 @@
 // automatic dividend reinvestment (DRIP) · a fundamentals checklist from SEC filings ·
 // tax-advantaged account limits (client) · core-satellite plans (built as a rule-based portfolio)
 // · sector and region diversification · twice-yearly rebalance reminders.
+import { pausedFor } from '../trading/pausedays.js';
 import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { all, run, now, audit } from '../core/db.js';
@@ -189,6 +190,7 @@ export async function runDrip() {
   let bought = 0;
   for (const row of await all("SELECT user_id, v FROM user_settings WHERE k = 'drip'")) {
     let cfg; try { cfg = JSON.parse(row.v); } catch { continue; }
+    if (await pausedFor(row.user_id)) continue; // PAUSE-01: dividends of the last 7 days are bought on the next open day
     for (const account of (cfg.accounts || []).filter(a => a !== 'paper')) {
       const t = await tradingForAccount(row.user_id, account).catch(() => null);
       if (!t) continue;
@@ -196,7 +198,7 @@ export async function runDrip() {
       const divs = await t.activities({ activity_types: 'DIV', after: since, page_size: 100 }).catch(() => []);
       for (const d of Array.isArray(divs) ? divs : []) {
         const amount = +d.net_amount;
-        if (!(amount >= 1) || !d.symbol) continue; // fractional buys start at $1
+        if (!(amount >= 1) || !d.symbol || await pausedFor(row.user_id, { symbol: d.symbol })) continue; // fractional buys start at $1
         const claimed = await run('INSERT OR IGNORE INTO drip_log (user_id, activity_id, symbol, amount, at) VALUES (?,?,?,?,?)', row.user_id, String(d.id), d.symbol, amount, now());
         if (!claimed.changes) continue;
         try {

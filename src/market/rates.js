@@ -3,16 +3,16 @@
 // sectors that react to rates differently: technology (growth), utilities (dividend payers) and
 // financials (banks). Also the next scheduled Fed meeting. Everything cached; FRED or prices missing
 // is said on the page. Education only, not a forecast.
+import { FOMC } from '../trading/pausedays.js';
 import express from 'express';
 import { requireUser } from '../core/auth.js';
 import { getBars } from '../trading/brokers.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const DAY = 864e5;
-// The Federal Reserve's published 2026 FOMC calendar (second day of each meeting, when the decision
-// is announced). Later years are shown as not yet published.
-export const FOMC_2026 = ['2026-01-28', '2026-03-18', '2026-04-29', '2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09'];
-export function nextFomc(t = Date.now(), dates = FOMC_2026) {
+// Decision days from the Federal Reserve's calendar (src/trading/pausedays.js); later years are shown as not yet published.
+export { FOMC };
+export function nextFomc(t = Date.now(), dates = FOMC) {
   const today = new Date(t).toISOString().slice(0, 10);
   const next = dates.find(d => d >= today);
   return next ? { date: next, days: Math.round((Date.parse(next) - Date.parse(today)) / DAY), source: 'Federal Reserve FOMC calendar' } : { date: null, note: 'The Fed has not published its next calendar here yet; see federalreserve.gov.' };

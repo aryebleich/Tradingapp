@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · PAUSE-01 pause automation on chosen days
+
+- Risk controls has a new card, next to the kill switch: pause today, chosen dates (with a note), Federal Reserve decision days, and earnings days (only the stock that reports, or everything when a held stock reports), with the coming paused days listed.
+- On a paused day bots, strategies, scanners, portfolios, webhooks, AI bots and funds, pairs, option income, leveraged ETF strategies, round-ups, dividend reinvesting, family plans and scheduled buys open nothing new. Stops, targets, end-of-day closes and scheduled closes still run, and so do orders placed or approved by hand.
+- A rebalance skips the whole day, sells included. A scheduled buy is recorded as skipped, with the reason.
+- The Fed calendar now covers 2027 (one list, src/trading/pausedays.js, also used by the rates page and the leveraged ETF breakout). It ended in December 2026, so the breakout would have stopped skipping decision days in January.
+- Security review: both routes need sign-in, touch only the member's own settings, check every date and are rate limited; notes are cut to 60 characters and escaped; changes go to the audit log.
+
 ## 2026-12-22 · Claude · LOOK-01 the site used like a person, and a 2027 look
 
 - The Margin center works again on brokerage accounts: since MOBILE-12 it failed for every account with $2,000 or more (a name left behind when the day-trader rule was removed). Every file was then checked for undefined names; no other was found.

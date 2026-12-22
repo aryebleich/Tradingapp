@@ -1,6 +1,7 @@
 // Optional features: each one is off until the user switches it on in Settings → Optional
 // features. Nothing here places an order by itself except the family allowance, which the user
 // sets up with an amount and a schedule. Every answer is information, not advice.
+import { pausedFor } from '../trading/pausedays.js';
 import express from 'express';
 import { all, one, run, now, audit } from './db.js';
 import { requireUser } from './auth.js';
@@ -306,6 +307,7 @@ export async function runFamily(t = now()) {
   for (const k of await all('SELECT * FROM family_members WHERE active = 1 AND next_at <= ?', t)) {
     if (!(await extrasFor(k.user_id)).family) continue;
     if (!isCryptoSymbol(k.symbol) && !stockSession(t)) continue; // stocks and funds: during the session
+    if (await pausedFor(k.user_id, { t, symbol: k.symbol })) continue; // PAUSE-01: the buy waits for the next open day
     await run('UPDATE family_members SET next_at = ? WHERE id = ?', t + k.every_days * DAY, k.id); // claimed first: never twice
     try {
       const { placeOrder } = await import('../trading/brokers.js');

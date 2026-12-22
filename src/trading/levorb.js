@@ -7,6 +7,7 @@
 // explicit confirmation with the password, the site's Admin gate "Strategies trading real money" and the
 // day's credits. A 15% drawdown switches live back to paper. Half-days are no-trade days. Every decision is
 // kept with its reason; alerts go to the member on entry, exit, a breaker, a flatten failure and errors.
+import { FOMC, pausedFor } from './pausedays.js';
 import express from 'express';
 import { all, one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit, confirmsIdentity } from '../core/auth.js';
@@ -50,9 +51,7 @@ async function patchConfig(userId, patch) {
 
 // The Federal Reserve's FOMC decision days (the second day of each meeting), and the jobs report estimated as
 // the first Friday of the month (the BLS sometimes moves it; add the exact date in the settings to be sure).
-export const FOMC = ['2024-01-31', '2024-03-20', '2024-05-01', '2024-06-12', '2024-07-31', '2024-09-18', '2024-11-07', '2024-12-18',
-  '2025-01-29', '2025-03-19', '2025-05-07', '2025-06-18', '2025-07-30', '2025-09-17', '2025-10-29', '2025-12-10',
-  '2026-01-28', '2026-03-18', '2026-04-29', '2026-06-17', '2026-07-29', '2026-09-16', '2026-10-28', '2026-12-09'];
+export { FOMC };
 export function firstFriday(month) { for (let d = 1; d <= 7; d++) { const day = `${month}-${String(d).padStart(2, '0')}`; if (new Date(day + 'T12:00:00Z').getUTCDay() === 5) return day; } return null; }
 export function withEvents(cfg, autoEvents, from, to) {
   if (!autoEvents) return cfg;
@@ -371,6 +370,8 @@ export async function tickUser(userId, t = now(), deps = {}) {
   const peakKey = `levorb_peak_${account}`, peak = Math.max(+(await getSetting(userId, peakKey, 0)) || 0, O.startEquity);
   // Turned off during the day: no new entries; anything open is still managed and flattened.
   if (!cfg.enabled && !S.halted) { S.halted = 'Turned off'; say(S, m, 'hold', 'Turned off: no new entries; anything open is still managed'); }
+  // A day the member paused automation (PAUSE-01): the same, for the rest of the day.
+  if (!S.halted) { const p = await pausedFor(userId, { t }); if (p) { S.halted = 'Automation paused today'; say(S, m, 'hold', `Automation is paused today: ${p.why}. No new entries; anything open is still managed`); } }
   // A drawdown of 15% or more switches live to paper.
   const dd = L.drawdownRule(+acct.equity, peak, cfg);
   if (account !== 'paper' && dd.disableLive && !O.ddStopped) {

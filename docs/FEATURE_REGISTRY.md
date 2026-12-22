@@ -12,14 +12,14 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 334 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 335 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 17 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
-| 4. Automated trading ecosystem | 19 | 4 | 0 |
+| 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 18 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 334 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **188** | **104** | **42** |
+| **All** | **189** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -171,6 +171,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AT-14 | Cloud-hosted trading bots | done | src/core/scheduler.js, src/core/jobs.js, src/trading/orderqueue.js | — | AutoTrade | Pro | — | 5/3 |
 | AT-15 | Automated trading schedules | done | src/trading/schedule-plan.js, #/schedule; runs on the server while signed out everywhere, listed with the real orders on #/orders and the Trade card (public/pages/when.js scheduledFor, SCHED-02) | — | AutoTrade | Free | — | 3/2 |
 | AT-16 | Emergency shutdown controls | done | src/trading/risk.js kill switch, #/risk | — | AutoTrade | Free | — | 5/1 |
+| AT-19 | Pause automation on chosen days (PAUSE-01) | done | src/trading/pausedays.js (own dates, Federal Reserve decision days, earnings days), checked in checkOrder for every source and by each rebalancer before it starts; GET and PUT /api/risk/pause; the card on #/risk; test/pausedays.test.js | — | AutoTrade | Free | — | 5/1 |
 | AT-17 | Strategy performance monitoring | done | src/wealth/insights.js by strategy, src/trading/playbooks.js history | — | AutoTrade | Pro | — | 4/2 |
 | AT-18 | Trading bot marketplace | partial | src/market/market.js, #/aimarket, #/sharedstrategies (free sharing) | Paid listings and revenue share wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
 

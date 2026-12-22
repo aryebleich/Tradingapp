@@ -2,6 +2,7 @@
 // schedule (stocks during the session, crypto at any hour) against rule lines and candlestick
 // patterns, then alerts or buys. Intraday bots run the existing rule strategies on hourly or
 // 15-minute bars instead of once a day.
+import { pausedFor } from '../trading/pausedays.js';
 import { ruleValues } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -99,7 +100,7 @@ export async function runScanners(t = now()) {
           const a = await accountSummary(s.user_id, s.account);
           if (a.positions.find(p => p.symbol === r.symbol)) result = 'already held';
           else { await placeOrder(s.user_id, s.account, { symbol: r.symbol, side: 'buy', notional: s.notional, expectedPrice: r.price, signalAt: t, why: `Scanner "${s.name}" matched ${r.symbol}: ${[r.facts, (r.patterns || []).map(x => PATTERNS[x]).join(', ')].filter(Boolean).join('; ') || 'its rules'}.` }, `scanner:${s.id}`); result = `bought $${s.notional}`; }
-        } catch (e) { result = 'order failed: ' + e.message; }
+        } catch (e) { result = e.paused ? 'skipped: automation is paused today' : 'order failed: ' + e.message; }
       }
       await run('INSERT INTO scan_hits (scanner_id, user_id, symbol, price, day, result, at) VALUES (?,?,?,?,?,?,?)', s.id, s.user_id, r.symbol, r.price, day, result, t);
       await notifyUser(s.user_id, `Scanner "${s.name}": ${r.symbol} at ${r.price}${r.patterns?.length ? ' (' + r.patterns.map(p => PATTERNS[p]).join(', ') + ')' : ''} - ${result}`);
@@ -132,9 +133,9 @@ export async function runIntradayBots(t = now()) {
         const notional = +(s.cash * Math.min(b.size, 100) / 100 * 0.98).toFixed(2);
         if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, expectedPrice: px, signalAt: t, why: `Rule bot "${b.name}": ${ruleValues(b.entry, series.closes)}.` }, 'bot'); action = `bought $${notional}`; }
       }
-    } catch (e) { action = 'error: ' + e.message; }
+    } catch (e) { action = e.paused ? 'hold: ' + e.message : 'error: ' + e.message; }
     await run('UPDATE strategies SET last_action = ?, last_run = ? WHERE id = ?', action, nyTime(t).day, b.id);
-    if (action !== 'hold') await notifyUser(b.user_id, `Bot "${b.name}" ${b.symbol} (${b.freq}): ${action}`);
+    if (!action.startsWith('hold')) await notifyUser(b.user_id, `Bot "${b.name}" ${b.symbol} (${b.freq}): ${action}`);
   }
   return ran;
 }

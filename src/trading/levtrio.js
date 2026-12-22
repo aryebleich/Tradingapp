@@ -12,6 +12,7 @@
 // Paper (the practice account) by default. A real account needs the site's Admin gate "Strategies trading real
 // money" (liveStrategies) and the member's password. Leveraged ETFs reset daily and can lose value fast: the page
 // and every alert carry the risk note. Rules, not predictions; no promise of results.
+import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { all, one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit, confirmsIdentity } from '../core/auth.js';
@@ -96,7 +97,7 @@ export function depsFor(userId, account, deps = {}) {
 const heldQty = (sum, sym) => +(sum?.positions || []).find(p => p.symbol === sym)?.qty || 0;
 
 // Buys `n` new funds with `cash` split evenly (n = 3 at the start, 1 for a replacement with the full buying power).
-async function buyPicks(S, D, t, n, cash, why) {
+async function buyPicks(S, D, t, n, cash, why, byHand = false) {
   const scan = await D.scan(t);
   const held = S.positions.filter(p => p.status === 'open').map(p => p.symbol);
   const picks = pickTrio(scan.rows || [], { exclude: S.banned, held, n });
@@ -107,7 +108,7 @@ async function buyPicks(S, D, t, n, cash, why) {
     const qty = Math.floor(each / p.price);
     if (qty < 1) { say(S, t, `${p.symbol}: $${each} buys less than one share at $${p.price}; skipped.`); continue; }
     try {
-      const o = await D.place({ symbol: p.symbol, side: 'buy', qty, type: 'market', timeInForce: 'day', why: `Leveraged ETF trio, ${why}: ${p.why}.` });
+      const o = await D.place({ symbol: p.symbol, side: 'buy', qty, type: 'market', timeInForce: 'day', byHand, why: `Leveraged ETF trio, ${why}: ${p.why}.` });
       // The broker's fill when it reports one at once (the paper account always does); otherwise the quote, until
       // readFills() books the real shares and price on the next minute (LEV-09).
       const filled = o?.status === 'filled' && +o.price > 0, entry = filled ? +o.price : p.price;
@@ -158,13 +159,16 @@ export async function step(userId, t = Date.now(), { kind = 'tick', deps = {} } 
   S.trailPct ||= c.trailPct;
   const D = depsFor(userId, S.account, deps);
   const open = () => S.positions.filter(p => p.status === 'open');
+  // A day the member paused automation (PAUSE-01): no scheduled buy and no replacement; stops and the 15:30 close still run.
+  const paused = kind === 'tick' && m >= BUY_AT && m < LAST_BUY ? await pausedFor(userId, { t }) : null;
+  if (paused && !S.pausedSaid) { S.pausedSaid = true; say(S, t, `Automation is paused today: ${paused.why}. No new buys.`); }
 
   // 1. The buy: at 9:35 on its own, or now by hand (during the regular session, before the last buy time).
-  if (S.phase === 'idle' && ((kind === 'tick' && c.enabled && m >= BUY_AT && m < LAST_BUY) || kind === 'run')) {
+  if (S.phase === 'idle' && ((kind === 'tick' && c.enabled && !paused && m >= BUY_AT && m < LAST_BUY) || kind === 'run')) {
     if (kind === 'run' && (m < 570 || m >= LAST_BUY)) throw bad('Pick and buy works from 9:30 AM to 3:20 PM New York time on trading days.', 409);
     const sum = await D.summary(), cash = Math.max(0, +sum.cash || 0);
     S.startedBy = kind === 'run' ? 'hand' : 'schedule'; S.phase = 'bought';
-    const n = await buyPicks(S, D, t, PICKS, cash, kind === 'run' ? 'Run by hand' : '9:35 buy');
+    const n = await buyPicks(S, D, t, PICKS, cash, kind === 'run' ? 'Run by hand' : '9:35 buy', kind === 'run');
     if (n) await D.notify(`bought ${open().map(p => p.symbol).join(', ')} on the ${S.account === 'paper' ? 'practice' : 'real'} account. ${RISK_NOTE}`);
   }
 
@@ -184,7 +188,8 @@ export async function step(userId, t = Date.now(), { kind = 'tick', deps = {} } 
       S.banned.push(pos.symbol);
       say(S, t, `${pos.symbol}: the ${S.trailPct}% trailing stop hit at $${exit ?? px} (high $${r2(tr.peak)}). Its 15:30 close is cancelled; sold, and ${pos.symbol} is out for today.`);
       await D.notify(`${pos.symbol} hit its ${S.trailPct}% trailing stop and was sold.`);
-      if (m < LAST_BUY) {
+      if (paused) say(S, t, 'Automation is paused today: no replacement; holding cash.');
+      else if (m < LAST_BUY) {
         const sum = await D.summary().catch(() => null), cash = Math.max(0, +sum?.cash || 0);
         const n = await buyPicks(S, D, t, 1, cash, `Replacing ${pos.symbol} with the full buying power`);
         if (n) await D.notify(`bought ${open().at(-1).symbol} in place of ${pos.symbol}.`);

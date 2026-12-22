@@ -240,7 +240,7 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   const wash = order.allowWashSale ? null : await (await import('../wealth/taxpilot.js')).washBlock(userId, account, symbol, side);
   if (wash) throw Object.assign(new Error(`${symbol} was sold for a tax loss recently. Buying it back before ${new Date(wash).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} would be a wash sale and cancel the tax saving. Remove the guard under Taxes → Autopilot to buy anyway.`), { status: 409, washSale: true });
   // Guardrails first (account lock, limits, speed bumps, daily loss stop, kill switch), for every source.
-  const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n, ...(order.order_class === 'bracket' ? { entry: +order.limit_price || 0, stopLoss: +order.stop_loss?.stop_price || 0, takeProfit: +order.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(userId));
+  const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n, byHand: order.byHand === true, ...(order.order_class === 'bracket' ? { entry: +order.limit_price || 0, stopLoss: +order.stop_loss?.stop_price || 0, takeProfit: +order.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(userId));
   if (chk?.resize) { if (chk.resize.notional) { n = chk.resize.notional; q = 0; } else { q = chk.resize.qty; n = 0; } }
   // During a surge, automated orders wait in the queue so manual trading and risk controls stay fast.
   if (AUTOMATED(source) && !order._fromQueue && shedding()) return enqueue(userId, account, { ...order, symbol, side }, source, 'server under heavy load');

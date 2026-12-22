@@ -7,6 +7,7 @@ import { nyTime, stockSession, isCryptoSymbol } from '../core/time.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { getSetting } from '../core/settings.js';
 import { entryRules } from './riskpreview.js';
+import { checkPaused, pauseView, savePause } from './pausedays.js';
 
 export const DEFAULTS = {
   maxOrderUsd: 0,        // largest single buy, $ (0 = no limit)
@@ -94,6 +95,8 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
   const s = await getRisk(userId);
   const side = order.side === 'sell' ? 'sell' : 'buy', symbol = String(order.symbol || '').toUpperCase();
   if (s.kill && (side === 'buy' || !MANUAL.has(source))) throw bad('Kill switch is on: new orders are blocked (you can still sell by hand). Turn it off under Risk controls.');
+  // Days the member paused automation (PAUSE-01): nothing new from an automation; closing sells still run.
+  await checkPaused(userId, account, order, source, summarize);
   const day = nyTime().day, out = { notes: [] };
   if (s.maxOrdersPerDay && side === 'buy') { // selling to reduce risk is never capped
     const n = (await one("SELECT COUNT(*) n FROM risk_log WHERE user_id = ? AND day = ? AND kind = 'order' AND detail LIKE '%\"side\":\"buy\"%'", userId, day)).n;
@@ -225,6 +228,16 @@ export function riskRouter({ summarize, cancelAlpaca }) {
   r.post('/preview', async (req, res) => {
     if (!rateLimit(`riskpreview:${req.user.id}`, 120, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
     res.json(await (await import('./riskpreview.js')).riskPreview(req.user.id, req.body || {}));
+  });
+  // Days automation is paused (PAUSE-01).
+  r.get('/pause', async (req, res) => {
+    if (!rateLimit(`pause:${req.user.id}`, 60, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
+    res.json(await pauseView(req.user.id));
+  });
+  r.put('/pause', async (req, res) => {
+    if (!rateLimit(`pause:${req.user.id}`, 60, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
+    const s = await savePause(req.user.id, req.body || {}); await audit(req.user.id, 'automation_pause', { dates: s.dates.length, fomc: s.fomc, earnings: s.earnings }, req.ip);
+    res.json(await pauseView(req.user.id));
   });
   r.post('/kill', async (req, res) => {
     const on = !!req.body?.on;

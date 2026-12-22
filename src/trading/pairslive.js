@@ -10,6 +10,7 @@
 // told. Limits per pair (max loss, max position) and per member (daily loss, orders per minute). New bots start on Paper; real money needs an intraday backtest, N days of
 // paper results, the password, the step-up check and a clear confirm.
 // Experimental and educational: not proven profitable, not investment advice.
+import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
@@ -189,6 +190,7 @@ export async function runPair(pair, t = Date.now()) {
   if (dayPl <= -p.dailyLossUsd) { if (open) { want = 0; why = `daily loss limit reached ($${dayPl.toFixed(2)})`; } else { await save(pair, st, 'paused'); await log(pair, 'paused', `Daily loss limit reached ($${dayPl.toFixed(2)}): paused until you start it again.`); return { paused: 'daily loss' }; } }
   if (w.flatten && open) { want = 0; why = w.why; }
   if (!w.enter && !open) want = 0;
+  if (want && want !== pos && (await pausedFor(pair.user_id, { t, symbol: pair.a }) || await pausedFor(pair.user_id, { t, symbol: pair.b }))) { want = 0; why = 'automation is paused today: no new pair is opened'; } // PAUSE-01
   deps.why = why;
   if (want === pos || (want && !w.enter)) { await save(pair, st); return { hold: why }; }
   if (open) {
