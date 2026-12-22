@@ -26,10 +26,6 @@ class Prefs private constructor(private val p: SharedPreferences) {
         get() = p.getBoolean("lock", false)
         set(v) = p.edit().putBoolean("lock", v).apply()
 
-    /** Small vibrations on taps, chart scrubbing and confirmations. */
-    var haptics: Boolean
-        get() = p.getBoolean("haptics", true)
-        set(v) = p.edit().putBoolean("haptics", v).apply()
 
     /** Hide amounts (for using the app in public); tap the eye on Home to show them again. */
     var hideAmounts: Boolean

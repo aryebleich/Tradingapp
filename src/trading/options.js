@@ -5,7 +5,7 @@
 import express from 'express';
 import { all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
-import { lastPrice, accountSummary } from './brokers.js';
+import { saveIntent, lastPrice, accountSummary } from './brokers.js';
 import { tradingFor } from '../alpaca/connections.js';
 import { nyTime, stockSession } from '../core/time.js';
 import { killed, getRisk } from './risk.js';
@@ -175,6 +175,7 @@ export async function stepIncomeBot(b) {
     const why = q.mid <= state.open.credit * (1 - cfg.takeProfitPct / 100) ? `take profit (${cfg.takeProfitPct}% of credit)` : q.mid >= state.open.credit * (1 + cfg.stopMultiple) ? `stop (${cfg.stopMultiple}x credit)` : dte(state.open.expiration) <= cfg.closeDte ? `${cfg.closeDte} days to expiry` : null;
     if (!why) return `hold: ${state.open.symbol} worth ${q.mid.toFixed(2)} vs credit ${state.open.credit.toFixed(2)}`;
     const o = await t.placeOrder({ symbol: state.open.symbol, qty: String(state.open.qty), side: 'buy', type: 'limit', limit_price: (q.ask || q.mid).toFixed(2), time_in_force: 'day', position_intent: 'buy_to_close' });
+    await saveIntent(b.user_id, 'alpaca', o.id, { symbol: state.open.symbol, side: 'buy', source: 'income', why: `Options income on ${b.underlying}: closed the contract, ${why}.` });
     state.pending = { ...state.open, orderId: o.id, at: Date.now(), close: true }; await save(state);
     return `closing ${state.open.symbol}: ${why}`;
   }
@@ -189,6 +190,7 @@ export async function stepIncomeBot(b) {
   if (r.maxOrderUsd && kind === 'cash_secured_put' && best.legs[0].strike * 100 * cfg.contracts > r.maxOrderUsd) return 'hold: over your per-order limit';
   const l = best.legs[0];
   const o = await t.placeOrder({ symbol: l.symbol, qty: String(cfg.contracts), side: 'sell', type: 'limit', limit_price: l.premium.toFixed(2), time_in_force: 'day', position_intent: 'sell_to_open' });
+  await saveIntent(b.user_id, 'alpaca', o.id, { symbol: l.symbol, side: 'sell', source: 'income', why: `Options income on ${b.underlying}: this ${kind.replaceAll('_', ' ')} was the best match for your delta and expiry settings (strike $${l.strike}, expires ${l.expiration}).` });
   state.pending = { symbol: l.symbol, expiration: l.expiration, strike: l.strike, kind, qty: cfg.contracts, credit: l.premium, orderId: o.id, at: Date.now() };
   await save(state);
   return `sold to open ${cfg.contracts} ${l.symbol} at ${l.premium.toFixed(2)} (about ${best.popPct}% chance of profit, ${best.annualizedPct}%/yr)`;

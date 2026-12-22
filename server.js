@@ -5,6 +5,7 @@ import './src/core/fetch-timeout.js'; // a time limit on every outside call (PER
 import * as SEO from './src/admin/seo.js';
 import { agentsRouter } from './src/ai/agents.js';
 import { overviewRouter } from './src/market/overview.js';
+import { watchlistsRouter } from './src/market/watchlists.js';
 import { portfolioRiskRouter } from './src/wealth/portfoliorisk.js';
 import { adminUsersRouter } from './src/admin/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/wealth/retirement.js';
@@ -23,7 +24,7 @@ import crypto from 'node:crypto';
 import { warmupFor, compile, PRESETS } from './src/trading/engine.js';
 import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/trading/brokers.js';
 import * as QC from './src/trading/quantconnect.js';
-import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
+import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, shownPlans, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
 import { llmEnabled, llmInfo } from './src/ai/llm.js';
 import { securityRouter, passkeyLoginRouter, stepUpGuard } from './src/core/security.js';
 import { lessonsRouter } from './src/trading/lessons.js';
@@ -48,6 +49,8 @@ import { advancedOf } from './src/trading/brokers.js';
 import { closedDays, addDays } from './src/market/market-calendar.js';
 import { startKycEvents } from './src/alpaca/kyc.js';
 import { riskRouter } from './src/trading/risk.js';
+import { ONE_PLAN, ON_SALE } from './src/billing/sale.js';
+import { mountDownloads, playUrl, androidAdminRouter } from './src/core/androidapp.js';
 import { insightsRouter } from './src/wealth/insights.js';
 import { myBriefRouter } from './src/wealth/mybrief.js';
 import { mlRouter, forecastSymbol } from './src/ai/ml.js';
@@ -265,14 +268,13 @@ app.get('/internal/capacity', (req, res) => {
   res.json(recommendedReplicas());
 });
 // Android app: Digital Asset Links (the app opens the site without a browser address bar) and the
-// download button (the latest build from the "Android app" workflow, or ANDROID_APK_URL).
+// download (Google Play, or the latest release from this server: src/core/androidapp.js).
 app.get('/.well-known/assetlinks.json', async (req, res) => {
   const fs = await import('node:fs/promises');
   const fp = (process.env.ANDROID_CERT_SHA256 || (await fs.readFile(new URL('./android/cert-sha256.txt', import.meta.url), 'utf8').catch(() => ''))).trim();
   res.json(fp ? [{ relation: ['delegate_permission/common.handle_all_urls'], target: { namespace: 'android_app', package_name: 'com.brightolio.app', sha256_cert_fingerprints: fp.split(/[\s,]+/).filter(Boolean) } }] : []);
 });
-export const androidApkUrl = () => process.env.ANDROID_APK_URL || `https://github.com/${process.env.GITHUB_REPO || 'aryebleich/Tradingapp'}/releases/download/android-latest/brightolio.apk`;
-app.get('/download/android', (req, res) => res.redirect(302, androidApkUrl()));
+mountDownloads(app);
 
 // A short address for the server setup script (typed by hand on a new server): curl -L <site>/vm.sh
 app.get('/vm.sh', (req, res) => res.redirect(302, 'https://raw.githubusercontent.com/aryebleich/Tradingapp/main/deploy/vm/setup.sh'));
@@ -761,7 +763,7 @@ api.get('/public/prices', async (req, res) => {
   const P = await import('./src/billing/prices.js'); await P.loadPrices();
   const C = (await import('./src/billing/credits.js')).config();
   res.set('Cache-Control', 'public, max-age=60');
-  res.json({ plans: Object.fromEntries(['pro', 'elite', 'ultimate'].map(k => [k, { month: P.priceOf(`plan:${k}:month`), year: P.priceOf(`plan:${k}:year`) }])), institutional: P.priceOf('plan:institutional:month'), packs: C.packs.map(p => ({ id: p.id, credits: p.credits, price: P.priceOf(`credits:${p.id}`) })) });
+  res.json({ plans: Object.fromEntries(ON_SALE.map(k => [k, { month: P.priceOf(`plan:${k}:month`), year: P.priceOf(`plan:${k}:year`) }])), institutional: P.priceOf('plan:institutional:month'), packs: C.packs.map(p => ({ id: p.id, credits: p.credits, price: P.priceOf(`credits:${p.id}`) })) });
 });
 api.use('/public', (req, res, next) => {
   if (PUBLIC_ORIGINS.includes(req.headers.origin)) {
@@ -930,6 +932,7 @@ api.use('/equalize', equalizeRouter);
 api.use('/breakout', (req, res, next) => import('./src/trading/breakout.js').then(m => m.breakoutRouter(req, res, next), next));
 api.use('/levorb', (req, res, next) => import('./src/trading/levorb.js').then(m => m.levorbRouter(req, res, next), next));
 // Positions grouped by strategy (POS-03).
+api.use('/why', (req, res, next) => import('./src/trading/why.js').then(m => m.whyRouter(req, res, next), next));
 api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
 api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));
@@ -953,7 +956,7 @@ api.use('/admin/legal-packet', (req, res, next) => import('./src/admin/legal-pac
 api.use('/levtrio', (req, res, next) => import('./src/trading/levtrio.js').then(m => m.levTrioRouter(req, res, next), next));
 let dayCoach = null;
 // The day trading hub (DAY-01): tilt meter, day plan, PDT counter, review, achievements.
-api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter({ summarize: accountSummary }))(req, res, next), next));
+api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter())(req, res, next), next));
 // Share cards (GROW-06): paper results and scanner lists as a picture and a link; public at /s/<id>.
 let shareCards = null;
 api.use('/share', (req, res, next) => import('./src/billing/sharecards.js').then(m => (shareCards ||= m.shareRouter({ summarize: accountSummary }))(req, res, next), next));
@@ -993,10 +996,12 @@ api.use('/ai', chatRouter({ extraTools: user => ({
 const cancelAlpaca = async id => { const t = await tradingFor(id); return t ? t.cancelAllOrders() : null; };
 api.use('/admin/agents', agentsRouter());
 api.use('/market/overview', overviewRouter);
+api.use('/watchlists', watchlistsRouter);
 api.use('/portfolio-risk', portfolioRiskRouter);
 api.use('/admin/users', adminUsersRouter);
 api.use('/retirement', retirementRouter);
 api.use('/admin/hosting', hostingRouter);
+api.use('/admin/android', androidAdminRouter);
 api.use('/admin/server', (await import('./src/admin/server-admin.js')).serverAdminRouter);
 api.use('/admin/keys', (await import('./src/core/keystore.js')).keysRouter);
 api.use('/plain-research', plainResearchRouter);
@@ -1050,10 +1055,10 @@ const needPlan = feature => (req, res, next) => (isPaid(req.user) ? next() : nex
 const publicPlans = () => Object.fromEntries(Object.entries(PLANS).map(([k, { perfFee, ...p }]) => [k, p]));
 api.get('/config', async (req, res) => res.json({
   // Performance-fee rates are private: only admins receive them (Admin → Upgrades, Money & fees).
-  plans: req.user?.role === 'admin' ? PLANS : publicPlans(), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
+  plans: shownPlans(req.user?.role === 'admin' ? PLANS : publicPlans(), req.user?.plan), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: ONE_PLAN ? null : INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
   marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
-  androidPlay: process.env.ANDROID_PLAY_URL || (process.env.ANDROID_PLAY === '1' ? 'https://play.google.com/store/apps/details?id=com.brightolio.app' : null),
+  androidPlay: playUrl(),
 }));
 
 // Lets the landing page (also the GitHub Pages copy) show only sign-up options that work.
@@ -1507,7 +1512,7 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 
 // --- billing, funding, fees ---
 api.post('/billing/checkout', U, wrap(async (req, res) => {
-  if (!Object.hasOwn(PLANS, req.body.plan) || req.body.plan === 'free') throw new Error('Pick a paid plan');
+  if (!ON_SALE.includes(req.body.plan)) throw new Error('Pick a paid plan');
   // A member who already pays changes plan in the billing portal (one subscription, prorated). A second
   // checkout would start a second subscription next to the first, and both would be charged.
   if (req.user.plan !== 'free' && req.user.stripe_customer && ['active', 'trialing', 'past_due'].includes(req.user.plan_status)) {
@@ -1919,6 +1924,7 @@ if (isMain) {
   // A promise somebody forgot to catch (a background job, a fire-and-forget email) is logged and
   // counted, instead of stopping the whole server as Node.js does by default.
   process.on('unhandledRejection', e => { countUnhandled(); console.error('Unhandled promise rejection (server keeps running):', e?.stack || e); });
+  await import('./src/billing/prices.js').then(P => P.applyOwnerOrder()).catch(e => console.warn('price order:', e.message));
   const port = +process.env.PORT || 3000;
   const server = app.listen(port, () => console.log(`Brightolio on http://localhost:${port}`));
   // Startup check: the same as GET /healthz/full, written to the log so a missing hosted database,

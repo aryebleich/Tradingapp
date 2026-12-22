@@ -49,8 +49,9 @@ test('plan limits: one table, more on each higher plan, shown on Plans & billing
   assert.equal(AP.aiLimits({ plan: 'elite', plan_status: 'canceled' }).label, 'Starter'); // lapsed plans fall back
   const c = s.client(); await c.signup('aiplans@example.com');
   const t = (await c('/aiplans')).body;
-  assert.deepEqual(Object.values(t.plans), ['Starter', 'Pro', 'Elite', 'Ultimate']);
-  assert.ok(t.rows.some(r => r[0] === 'AI bots running at once' && r[4] === '60'));
+  assert.deepEqual(Object.values(t.plans), ['Starter', 'Pro'], 'one paid plan on sale');
+  assert.ok(t.rows.some(r => r[0] === 'AI bots running at once' && r[2] === '60'), 'Pro shows the top limits');
+  assert.equal(AP.aiLimits({ plan: 'pro', plan_status: 'active' }).bots, 60); assert.equal(AP.aiLimits({ plan: 'pro', plan_status: 'active' }).label, 'Pro');
 });
 
 test('agents: boundaries per account and plan, automatic, ask-me and blocked orders, approval', async () => {
@@ -238,10 +239,9 @@ test('AI signals: nightly engine, plan-limited list, automatic trades with movin
   assert.equal(g.day, '2026-11-11'); assert.equal(g.signals.length, 3); assert.equal(g.total, 6);
   assert.equal((await c('/aisignals/auto', { enabled: true }, 'PUT')).status, 200, 'free: automatic signal trades on the practice account (PAPER-02)');
   assert.equal((await c('/aisignals/auto', { enabled: true, account: 'alpaca' }, 'PUT')).status, 402, 'free: not on a real account');
+  assert.equal((await c('/aisignals/custom', { symbols: 'AAPL' })).status, 402, 'free: no custom engine');
   await plan(u.id, 'pro');
-  assert.equal((await c('/aisignals/auto', { enabled: true, account: 'alpaca' }, 'PUT')).status, 402); // real accounts: Elite
   assert.equal((await c('/aisignals/auto', { enabled: true, account: 'paper', perTradeUsd: 1000, maxOpen: 2, minWinRate: 55 }, 'PUT')).status, 200);
-  assert.equal((await c('/aisignals/custom', { symbols: 'AAPL' })).status, 402);
   // Automatic trades: two opened (max open), then stops move and targets close.
   let px = 100; const orders = [];
   const deps = { lastPrice: async () => px, placeOrder: async (uid, acct, o) => { orders.push({ uid, ...o }); return { status: 'filled' }; } };
@@ -253,8 +253,7 @@ test('AI signals: nightly engine, plan-limited list, automatic trades with movin
   px = 111; await SIG.runSignalTrades(SESSION, deps); // target
   assert.equal((await one('SELECT status, note FROM signal_trades WHERE id = ?', open[0].id)).note, 'target');
   assert.ok(orders.filter(o => o.uid === u.id && o.side === 'sell').length >= 2);
-  // Elite: custom engines.
-  await plan(u.id, 'elite');
+  // Pro: custom engines (every feature is in the one paid plan).
   const cu = (await c('/aisignals/custom', { symbols: 'AAPL, MSFT, NVDA' })).body;
   assert.equal(cu.symbols, 3); assert.ok(cu.scenarios > 0);
 });
@@ -279,7 +278,7 @@ test('market intelligence: summaries, options flow, off-exchange volume, whales,
   assert.equal((await c('/intel/earnings', { text })).status, 402);
   await plan(u.id, 'pro');
   const sm = (await c('/intel/earnings', { symbol: 'acme', title: 'Q3 call', text })).body;
-  assert.equal(sm.symbol, 'ACME'); assert.equal(sm.left, AP.AI_PLAN.pro.earningsSummaries - 1); assert.ok(sm.summary.highlights.length);
+  assert.equal(sm.symbol, 'ACME'); assert.equal(sm.left, AP.AI_PLAN.ultimate.earningsSummaries - 1); assert.ok(sm.summary.highlights.length);
   assert.equal((await c('/intel/earnings/' + sm.id)).body.title, 'Q3 call');
   // Whale wallets: followed, read, alerted when they move.
   assert.equal((await c('/intel/whales', { chain: 'btc', address: 'nope' })).status, 400);

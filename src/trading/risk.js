@@ -4,8 +4,9 @@
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { nyTime, stockSession, isCryptoSymbol } from '../core/time.js';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { getSetting } from '../core/settings.js';
+import { entryRules } from './riskpreview.js';
 
 export const DEFAULTS = {
   maxOrderUsd: 0,        // largest single buy, $ (0 = no limit)
@@ -21,6 +22,9 @@ export const DEFAULTS = {
   maxBuyUsdDay: 0,       // capital deployment quota: new money put to work per day, $
   maxBuyUsdWeek: 0,      // ... per 7 days
   cooldownMin: 15,       // after a losing trade, high-risk buys wait this long (0 = off)
+  riskPct: 0,            // RISK-01: the most an entry may lose at its stop, % of the account (0 = off)
+  minRewardRisk: 0,      // ... the smallest reward to risk for entries with a stop and a target (0 = off)
+  lockStops: false,      // ... a protective stop can be tightened, never widened
   tiered: true,          // graduated size limits in volatile markets instead of outright bans
 };
 const MANUAL = new Set(['web', 'manual', 'sms', 'hotline']);
@@ -43,11 +47,15 @@ export function cleanSettings(b) {
     guardStopPct: num(b.guardStopPct, 95), guardTakePct: num(b.guardTakePct, 1000),
     maxBuyUsdDay: num(b.maxBuyUsdDay, 1e8), maxBuyUsdWeek: num(b.maxBuyUsdWeek, 1e8),
     cooldownMin: b.cooldownMin === undefined ? 15 : Math.min(1440, Math.max(0, Math.round(+b.cooldownMin || 0))), tiered: b.tiered !== false,
+    riskPct: num(b.riskPct, 100), minRewardRisk: num(b.minRewardRisk, 20), lockStops: b.lockStops === true || b.lockStops === 'on',
     guardAccounts: (Array.isArray(b.guardAccounts) ? b.guardAccounts : String(b.guardAccounts || 'paper').split(',')).map(s => String(s).trim()).filter(Boolean).slice(0, 10),
   };
 }
 export async function saveRisk(userId, body) {
   const s = cleanSettings(body || {});
+  // A client that doesn't know the entry rules yet (an older app) must not switch them off by leaving them out.
+  const cur = await getRisk(userId);
+  for (const k of ['riskPct', 'minRewardRisk', 'lockStops']) if (body?.[k] === undefined) s[k] = cur[k];
   await run('INSERT INTO risk_settings (user_id, settings, updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET settings = excluded.settings, updated_at = excluded.updated_at', userId, JSON.stringify(s), now());
   return s;
 }
@@ -108,6 +116,13 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
       const wait = lastLoss ? lastLoss.closedAt + s.cooldownMin * 60e3 - Date.now() : 0;
       if (wait > 0) throw Object.assign(bad(`Cool-down after a losing trade: high-risk buys open again in ${Math.ceil(wait / 60e3)} minutes.`), { cooldown: true });
     }
+  }
+  // The member's entry rules (RISK-01): only for entries that carry a stop, long or short.
+  if (+order.stopLoss > 0 && (s.riskPct || s.minRewardRisk)) {
+    const entry = +order.entry || +order.limitPrice || await price(symbol).catch(() => null);
+    const equity = s.riskPct ? (await summarize(userId, account)).equity : 0;
+    const why = entryRules(s, { side, qty: +order.qty || (+order.notional || 0) / (entry || Infinity), entry, stop: +order.stopLoss, target: +order.takeProfit || null, equity });
+    if (why) throw bad(why);
   }
   if (side === 'buy') {
     if (s.denySymbols.includes(symbol)) throw bad(`${symbol} is on your blocked list`);
@@ -187,7 +202,7 @@ export async function runGuardian({ summarize, place, t = now() }) {
         if (await one("SELECT 1 FROM risk_log WHERE user_id = ? AND day = ? AND kind = 'guard' AND detail = ?", r.user_id, day, key)) continue;
         await run("INSERT INTO risk_log (user_id, day, kind, detail, at) VALUES (?,?, 'guard', ?, ?)", r.user_id, day, key, now());
         let result;
-        try { await place(r.user_id, account, { symbol: p.symbol, side: 'sell', qty: p.qty }, 'guard'); result = `sold ${p.qty} ${p.symbol} (${why})`; }
+        try { await place(r.user_id, account, { symbol: p.symbol, side: 'sell', qty: p.qty, why: `Your automatic exit in Risk controls: ${p.symbol} reached its ${why} from your average price.` }, 'guard'); result = `sold ${p.qty} ${p.symbol} (${why})`; }
         catch (e) { result = `could not sell ${p.symbol}: ${e.message}`; }
         out.push({ userId: r.user_id, account, symbol: p.symbol, result });
       }
@@ -206,6 +221,11 @@ export function riskRouter({ summarize, cancelAlpaca }) {
     res.json({ settings: s, ordersToday: orders, guardRecent: guard.map(x => ({ ...JSON.parse(x.detail), at: x.at })) });
   });
   r.put('/', async (req, res) => { const s = await saveRisk(req.user.id, req.body); await audit(req.user.id, 'risk_settings', s, req.ip); res.json({ settings: { ...s, kill: await killed(req.user.id) } }); });
+  // What an order could lose and how it fits, before it is sent (RISK-01).
+  r.post('/preview', async (req, res) => {
+    if (!rateLimit(`riskpreview:${req.user.id}`, 120, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
+    res.json(await (await import('./riskpreview.js')).riskPreview(req.user.id, req.body || {}));
+  });
   r.post('/kill', async (req, res) => {
     const on = !!req.body?.on;
     const out = await setKill(req.user.id, on, { cancelAlpaca: on ? cancelAlpaca : null });

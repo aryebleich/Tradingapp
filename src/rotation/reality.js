@@ -42,11 +42,19 @@ export function assess(live, bt) {
   return { ...base, status, why, z: +z.toFixed(2), p: +p.toFixed(4), expectedReturn: expected, multiplier: LEVELS[status] };
 }
 
+// The verdict on each past day (EXPL-01), from the live days up to it against today's backtest, newest last,
+// and the days it changed.
+export function verdictHistory(rows, bt, max = 180) {
+  const rets = rows.map(r => r.ret), days = [];
+  for (let k = Math.max(0, rows.length - max); k < rows.length; k++) { const a = assess(rets.slice(0, k + 1), bt); days.push({ day: rows[k].day, status: a.status, ret: +(a.cumReturn).toFixed(2), why: a.why }); }
+  return { days: days.map(({ why, ...d }) => d), changes: days.filter((d, i) => i && d.status !== days[i - 1].status).map(d => ({ ...d, from: days[days.indexOf(d) - 1].status })).reverse().slice(0, 20) };
+}
+
 export async function realityFor(s) {
   const rows = await all('SELECT day, ret FROM strategy_days WHERE strategy_id = ? ORDER BY day', s.id);
   const live = rows.map(r => r.ret);
   const a = assess(live, s.state.bt);
-  return { ...a, throttle: !!s.state.throttle, series: rows.slice(-120).map(r => ({ day: r.day, ret: r.ret })) };
+  return { ...a, throttle: !!s.state.throttle, series: rows.slice(-120).map(r => ({ day: r.day, ret: r.ret })), history: verdictHistory(rows, s.state.bt) };
 }
 
 // Win-rate weighted split across a user's strategies, by win rate:

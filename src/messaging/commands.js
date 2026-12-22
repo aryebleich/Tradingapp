@@ -132,7 +132,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       const now$ = await lastPrice(sym, user.id).catch(() => null);
       const op = now$ && price < now$ ? 'below' : 'above';
       const n = (await one('SELECT COUNT(*) n FROM alerts WHERE user_id = ? AND active = 1', user.id)).n;
-      const max = { free: 5, pro: 50, elite: 200, ultimate: 1000 }[isPaid(user) ? user.plan : 'free'] || 5;
+      const max = { free: 5, pro: 50, elite: 200, ultimate: 1000 }[isPaid(user) ? (await import('../billing/sale.js')).tierOf(user.plan) : 'free'] || 5;
       if (n >= max) return `You have ${n} alerts, the most your plan allows (${max}). Text ALERTS to see them, or remove some in the app.`;
       await run('INSERT INTO alerts (user_id, symbol, op, price, created_at) VALUES (?,?,?,?,?)', user.id, sym, op, price, now());
       return `Alert set: we'll text you when ${sym} goes ${op} ${money(price)}${now$ ? ` (now ${money(now$)})` : ''}.`;

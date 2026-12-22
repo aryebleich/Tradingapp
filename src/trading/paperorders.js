@@ -43,7 +43,7 @@ export async function place(userId, b) {
     const px = limit || stop || await lastPrice(symbol, userId);
     if (qty * px > (a?.cash || 0) + 1e-6) throw bad(`Not enough paper cash ($${(a?.cash || 0).toFixed(2)})`, 409);
   }
-  const id = Number((await run('INSERT INTO paper_orders (user_id, symbol, side, qty, type, limit_price, stop_price, tif, day, created_at) VALUES (?,?,?,?,?,?,?,?,?,?)', userId, symbol, side, qty, type, limit, stop, tif, orderDay(), now())).lastInsertRowid);
+  const id = Number((await run('INSERT INTO paper_orders (user_id, symbol, side, qty, type, limit_price, stop_price, tif, day, why, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)', userId, symbol, side, qty, type, limit, stop, tif, orderDay(), b.why ? String(b.why).slice(0, 400) : null, now())).lastInsertRowid);
   // A marketable order fills right away.
   const px = await lastPrice(symbol, userId).catch(() => null);
   if (px) await check(await one('SELECT * FROM paper_orders WHERE id = ?', id), px);
@@ -57,7 +57,7 @@ async function check(o, px) {
   const claim = await run("UPDATE paper_orders SET status = 'filling' WHERE id = ? AND status = 'open'", o.id);
   if (!claim.changes) return null;
   try {
-    const f = await placeOrder(o.user_id, 'paper', { symbol: o.symbol, side: o.side, qty: o.qty }, 'paper-' + o.type);
+    const f = await placeOrder(o.user_id, 'paper', { symbol: o.symbol, side: o.side, qty: o.qty, why: o.why }, 'paper-' + o.type);
     await run("UPDATE paper_orders SET status = 'filled', fill_price = ?, filled_at = ? WHERE id = ?", f.price, now(), o.id);
     return 'filled';
   } catch (e) {

@@ -252,7 +252,6 @@ private const val SLOW = "Brightolio is taking too long to answer. Check your co
 internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    val h = haptics()
     var mode by rememberSaveable { mutableStateOf(Mode.SignIn) }
     var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -264,13 +263,13 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
     var err by remember { mutableStateOf(initialError) }
     var note by remember { mutableStateOf<String?>(null) }
 
-    fun act(done: () -> Unit = { h.confirm(); onSignedIn() }, call: suspend () -> Unit) {
+    fun act(done: () -> Unit = { onSignedIn() }, call: suspend () -> Unit) {
         if (busy) return
         busy = true; err = null; note = null
         scope.launch {
             try { withTimeout(30_000) { call() }; done() }
-            catch (e: ApiException) { h.reject(); err = e.message }
-            catch (e: TimeoutCancellationException) { h.reject(); err = SLOW }
+            catch (e: ApiException) { err = e.message }
+            catch (e: TimeoutCancellationException) { err = SLOW }
             finally { busy = false }
         }
     }
@@ -329,8 +328,8 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
                         SoftButton("Continue with Google", Modifier.fillMaxWidth(), icon = Icons.Outlined.AccountCircle, enabled = !busy) {
                             if (!busy) { busy = true; err = null
                                 scope.launch {
-                                    try { if (GoogleSignIn.run(ctx) != null) { h.confirm(); onSignedIn() } }
-                                    catch (e: ApiException) { h.reject(); err = e.message }
+                                    try { if (GoogleSignIn.run(ctx) != null) { onSignedIn() } }
+                                    catch (e: ApiException) { err = e.message }
                                     finally { busy = false }
                                 }
                             }
@@ -371,7 +370,7 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
                         emailField()
                         Spacer(Modifier.height(16.dp))
                         GradientButton(if (busy) "Sending…" else "Send reset link", enabled = validEmail && !busy, busy = busy) {
-                            act(done = { h.confirm(); note = "If an account uses $email, a reset link is on its way. Open it on this phone, then sign in here with your new password." }) {
+                            act(done = { note = "If an account uses $email, a reset link is on its way. Open it on this phone, then sign in here with your new password." }) {
                                 Api.post("/auth/forgot", JSONObject().put("email", email))
                             }
                         }
@@ -385,7 +384,7 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
                         )
                         Spacer(Modifier.height(16.dp))
                         GradientButton(if (busy) "Sending…" else "Text me a code", enabled = phone.count { it.isDigit() } >= 10 && !busy, busy = busy) {
-                            act(done = { h.confirm(); mode = Mode.PhoneCode; code = ""; note = "If this number is on a Brightolio account, the code is on its way." }) {
+                            act(done = { mode = Mode.PhoneCode; code = ""; note = "If this number is on a Brightolio account, the code is on its way." }) {
                                 Api.post("/auth/phone/start", JSONObject().put("phone", phone))
                             }
                         }
@@ -434,7 +433,6 @@ private fun BackLink(text: String, onClick: () -> Unit) {
 @Composable
 private fun MfaScreen(onDone: () -> Unit, onCancel: () -> Unit) {
     val scope = rememberCoroutineScope()
-    val h = haptics()
     var code by remember { mutableStateOf("") }
     var err by remember { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
@@ -442,8 +440,8 @@ private fun MfaScreen(onDone: () -> Unit, onCancel: () -> Unit) {
     fun send() {
         busy = true
         scope.launch {
-            try { Api.post("/auth/mfa", JSONObject().put("code", code)); h.confirm(); onDone() }
-            catch (e: ApiException) { h.reject(); err = e.message; code = "" } finally { busy = false }
+            try { Api.post("/auth/mfa", JSONObject().put("code", code)); onDone() }
+            catch (e: ApiException) { err = e.message; code = "" } finally { busy = false }
         }
     }
     Backdrop {

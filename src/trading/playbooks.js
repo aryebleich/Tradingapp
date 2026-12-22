@@ -275,7 +275,7 @@ async function closeAll(s, userId) {
   const holdings = { ...(s.state.holdings || {}) }, results = [];
   for (const [t, q] of Object.entries(holdings)) {
     if (!(q > 0)) continue;
-    try { const r = await placeOrder(userId, s.account, { symbol: t, side: 'sell', qty: q }, `strategy:${s.id}:close`); results.push({ ticker: t, qty: q, ok: true, status: r.status }); delete holdings[t]; }
+    try { const r = await placeOrder(userId, s.account, { symbol: t, side: 'sell', qty: q, why: `You closed everything "${s.name}" held.` }, `strategy:${s.id}:close`); results.push({ ticker: t, qty: q, ok: true, status: r.status }); delete holdings[t]; }
     catch (e) { results.push({ ticker: t, qty: q, ok: false, error: e.message }); }
   }
   return { holdings, results };

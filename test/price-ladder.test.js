@@ -48,11 +48,12 @@ test('prices: Admin → Prices needs admin and the step-up, is audited, and an u
   assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true);
   assert.equal((await c('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   assert.equal((await c('/admin/prices', { item: 'credits:nope', amount: 3 })).status, 400, 'only packs that exist');
-  const ok = await c('/admin/prices', { item: 'plan:elite:month', amount: 30, currency: 'USD' });
+  const ok = await c('/admin/prices', { item: 'plan:pro:month', amount: 30, currency: 'USD' });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.equal((await one("SELECT COUNT(*) n FROM audit_log WHERE event = 'price_set' AND user_id = ?", a.id)).n, 1);
   const pub = (await (await fetch(srv.base + '/api/public/prices')).json());
-  assert.equal(pub.plans.elite.month.amount, 30); assert.equal(pub.plans.pro.month, null);
+  assert.equal(pub.plans.pro.month.amount, 30); assert.equal(pub.plans.pro.year, null); assert.deepEqual(Object.keys(pub.plans), ['pro']);
+  await run('DELETE FROM prices'); await P.loadPrices(true);
   const r = await member('/billing/checkout', { plan: 'pro', interval: 'month' });
   assert.ok(r.status >= 400, 'a plan without a price is not for sale');
   await run('DELETE FROM prices'); await P.loadPrices(true);

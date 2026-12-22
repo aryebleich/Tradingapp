@@ -2,7 +2,7 @@
 
 **Brightolio** is an all-in-one platform for investors and traders. Practice with a free $100,000 paper trading account, backtest trading strategies on years of market data, automate them on your own brokerage account, and build long-term wealth with index funds, an S&P 500 plan, bonds and retirement planning, all in one place.
 
-**[Open Brightolio](https://app.brightolio.com)** · **[Try the live demo](https://app.brightolio.com/#demo)** · **[Download the Android app](https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightolio.apk)**
+**[Open Brightolio](https://app.brightolio.com)** · **[Try the live demo](https://app.brightolio.com/#demo)** · **[Download the Android app](https://app.brightolio.com/download/android)**
 
 - Free to start: a $100,000 paper (practice) account with real prices, no card needed
 - Works with the brokerage you already have: Alpaca, Charles Schwab, tastytrade, Tradier and TradeStation
@@ -116,7 +116,7 @@ Brightolio supports two-factor sign-in and passkeys, encrypts the keys you conne
 ## Links
 
 - Website: [app.brightolio.com](https://app.brightolio.com)
-- Android app: [download](https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightolio.apk)
+- Android app: [download](https://app.brightolio.com/download/android)
 - Terms: [app.brightolio.com/terms](https://app.brightolio.com/terms) · Privacy: [app.brightolio.com/privacy](https://app.brightolio.com/privacy) · Risk disclosure: [app.brightolio.com/risk](https://app.brightolio.com/risk)
 
 ---

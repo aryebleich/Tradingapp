@@ -1,8 +1,5 @@
 package com.brightolio.app
 
-import android.os.Build
-import android.view.HapticFeedbackConstants
-import android.view.View
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -55,7 +52,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -66,7 +62,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -79,38 +74,17 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ---------------- haptics ----------------
-
-/** Small vibrations: a tick while scrubbing or typing, a firm click on a confirmation, a buzz on an error. */
-class Haptics(private val view: View, private val on: () -> Boolean) {
-    private fun go(c: Int) { if (on()) view.performHapticFeedback(c) }
-    fun tick() = go(HapticFeedbackConstants.CLOCK_TICK)
-    fun tap() = go(HapticFeedbackConstants.VIRTUAL_KEY)
-    fun confirm() = go(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS)
-    fun reject() = go(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.REJECT else HapticFeedbackConstants.LONG_PRESS)
-    fun heavy() = go(HapticFeedbackConstants.LONG_PRESS)
-}
-
-val LocalHaptics = staticCompositionLocalOf<Haptics?> { null }
-
-@Composable
-fun haptics(): Haptics {
-    val view = LocalView.current
-    return LocalHaptics.current ?: remember(view) { Haptics(view) { true } }
-}
-
 // ---------------- touch ----------------
 
-/** A press that shrinks a little and springs back, with a light tick: the app's one touch feel. */
+/** A press that shrinks a little and springs back: the app's one touch feel. No vibration. */
 @Composable
 fun Modifier.pressable(enabled: Boolean = true, scaleTo: Float = 0.965f, role: Role = Role.Button, label: String? = null, onClick: () -> Unit): Modifier {
     val src = remember { MutableInteractionSource() }
     val pressed by src.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed && enabled) scaleTo else 1f, spring(dampingRatio = 0.55f, stiffness = Spring.StiffnessMediumLow), label = "press")
-    val h = haptics()
     return this
         .graphicsLayer { scaleX = scale; scaleY = scale }
-        .clickable(interactionSource = src, indication = null, enabled = enabled, role = role, onClickLabel = label) { h.tap(); onClick() }
+        .clickable(interactionSource = src, indication = null, enabled = enabled, role = role, onClickLabel = label) { onClick() }
 }
 
 // ---------------- surfaces ----------------
@@ -186,7 +160,6 @@ fun ActionDisc(icon: ImageVector, label: String, modifier: Modifier = Modifier, 
 /** A segmented control with a sliding highlight. */
 @Composable
 fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, modifier: Modifier = Modifier, accent: ((T) -> Color)? = null, onSelect: (T) -> Unit) {
-    val h = haptics()
     Row(modifier.clip(RoundedCornerShape(14.dp)).background(Pal.cardHi).padding(4.dp)) {
         for (o in options) {
             val on = o == selected
@@ -195,7 +168,7 @@ fun <T> Segmented(options: List<T>, selected: T, label: (T) -> String, modifier:
             val bg by animateColorAsState(if (on) onBg else Color.Transparent, tween(180), label = "seg")
             Box(
                 Modifier.weight(1f).heightIn(min = 38.dp).clip(RoundedCornerShape(11.dp)).background(bg)
-                    .clickable(role = Role.Tab) { if (!on) { h.tick(); onSelect(o) } },
+                    .clickable(role = Role.Tab) { if (!on) { onSelect(o) } },
                 contentAlignment = Alignment.Center,
             ) {
                 Text(label(o), style = MaterialTheme.typography.labelLarge, color = if (on) tint ?: MaterialTheme.colorScheme.onSurface else Pal.muted, maxLines = 1)

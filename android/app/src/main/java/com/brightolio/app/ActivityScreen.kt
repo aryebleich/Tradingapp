@@ -56,7 +56,6 @@ private val WHEN = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.US)
 @Composable
 fun ActivityScreen(pad: PaddingValues) {
     val app = LocalApp.current
-    val h = haptics()
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(ActTab.Orders) }
     val orders = rememberLoaded(app.account, app.version, everyMs = 20_000) { Repo.orders(app.account) }
@@ -107,11 +106,10 @@ fun ActivityScreen(pad: PaddingValues) {
                                     Text(if (a.active) "On" else "Off", style = MaterialTheme.typography.bodySmall, color = if (a.active) Pal.up else Pal.muted)
                                 }
                                 Switch(a.active, onCheckedChange = { on ->
-                                    h.tick()
                                     scope.launch { try { Repo.setAlert(a.id, on); alerts.refresh() } catch (e: ApiException) { note = e.message } }
                                 })
                                 IconButton(onClick = {
-                                    scope.launch { try { Repo.deleteAlert(a.id); h.confirm(); alerts.refresh() } catch (e: ApiException) { note = e.message } }
+                                    scope.launch { try { Repo.deleteAlert(a.id); alerts.refresh() } catch (e: ApiException) { note = e.message } }
                                 }) { Icon(Icons.Outlined.DeleteOutline, "Delete alert", tint = Pal.muted) }
                             }
                         }
@@ -129,8 +127,8 @@ fun ActivityScreen(pad: PaddingValues) {
                 TextButton(onClick = {
                     cancelling = null
                     scope.launch {
-                        try { Repo.cancel(o, app.account); h.confirm(); note = "Order cancelled."; app.version++ }
-                        catch (e: ApiException) { h.reject(); note = e.message }
+                        try { Repo.cancel(o, app.account); note = "Order cancelled."; app.version++ }
+                        catch (e: ApiException) { note = e.message }
                     }
                 }) { Text("Cancel order", color = Pal.down) }
             },

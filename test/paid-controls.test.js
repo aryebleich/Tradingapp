@@ -9,7 +9,7 @@ test('only gated brokerage choices show a Pro label', () => {
   assert.equal(accountPlanSuffix('alpaca', false), ' · Unlock with Pro');
 });
 
-test('every stock and growth lock resolves to a known plan, including Elite controls', () => {
+test('every stock and growth lock resolves to a known plan, and each one is Pro', () => {
   const features = new Set();
   for (const file of ['pages/growth', 'pages/stock', 'pages/analytics', 'pages/wealth', 'pages/pairs', 'pages/build', 'pages/trading', 'pages/signals', 'app', 'pages/taxes', 'pages/labs', 'pages/schedule', 'pages/billing', 'pages/settings', 'pages/admin-main']) {
     const source = readFileSync(new URL('../public/' + file + '.js', import.meta.url), 'utf8');
@@ -18,8 +18,8 @@ test('every stock and growth lock resolves to a known plan, including Elite cont
     }
   }
   assert.deepEqual([...features].sort(), Object.keys(requiredPlan).sort());
-  assert.equal(unlockLabel('AI intraday trading'), 'Unlock with Elite');
-  assert.equal(unlockLabel('AI morning picks with real money'), 'Unlock with Elite');
+  assert.equal(unlockLabel('AI intraday trading'), 'Unlock with Pro');
+  assert.equal(unlockLabel('AI morning picks with real money'), 'Unlock with Pro');
   assert.throws(() => unlockLabel('unknown'));
 });
 

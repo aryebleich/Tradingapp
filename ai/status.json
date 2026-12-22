@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-21 18:44",
-      "lastSha": "FREEZE-02",
-      "next": "FREEZE-02 done",
-      "reset": "ALERT-04 or FREEZE-03 from 2026-12-28"
+      "updated": "2026-12-22 03:11",
+      "lastSha": "LOOK-01",
+      "next": "LOOK-01 done; next PAUSE-01",
+      "reset": null
     },
     {
       "name": "Codex",
       "task": "FREEZE-03",
       "state": "active",
-      "updated": "2026-12-21 18:59",
-      "lastSha": "61a4b68",
-      "next": "Working on FREEZE-03 in GitHub Actions (run 50875314573).",
+      "updated": "2026-12-22 08:56",
+      "lastSha": "81ab917",
+      "next": "Working on FREEZE-03 in GitHub Actions (run 51016179589).",
       "reset": null
     },
     {
@@ -39,12 +39,111 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-21 18:59",
+        "updated": "2026-12-22 08:56",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "BRKT-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md."
+      },
+      {
+        "id": "PAUSE-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 19. Pause all automation on chosen dates (own dates, FOMC days, earnings of what is held), next to the kill switch. Sells that protect a position still run. Done when bots, strategies and scanners all respect it in tests. Source: docs/research/feature-list-59.md."
+      },
+      {
+        "id": "STAGE-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest."
+      },
+      {
+        "id": "EARNW-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent."
+      },
+      {
+        "id": "XRAY-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 21, 24 and 25. On the portfolio risk page: effective exposure with leveraged funds at their multiple, a correlation heatmap of the holdings, and a 60/40 benchmark. Source: docs/research/feature-list-59.md. Done when tested with known holdings and shown on phone and desktop."
+      },
+      {
+        "id": "RISK-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests."
+      },
+      {
+        "id": "SIMCOST-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series."
+      },
+      {
+        "id": "GAP-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket."
+      },
+      {
+        "id": "EXPORT-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 37. A weekly or monthly export of trades, P&L and tax lots to download in the app. No emails until the owner turns them on. Source: docs/research/feature-list-59.md. Done when a scheduled file can be downloaded."
+      },
+      {
+        "id": "TVPACK-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 36. TradingView set-up: copy-paste alert messages for common strategies, a step-by-step guide and a test button on the webhooks page. Source: docs/research/feature-list-59.md. Done when a test alert from the guide reaches the paper account."
+      },
+      {
+        "id": "LEV-11",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From LEV-10 (item 57): an optional longest-hold reminder for leveraged ETFs, sent once to the inbox when a holding passes the days the member chose. Never sells by itself. Done when one message is sent in tests."
+      },
       {
         "id": "GROW-08",
         "state": "ready",
@@ -164,7 +263,7 @@
         "suggested": "Codex",
         "claimedBy": null,
         "updated": null,
-        "task": "Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by risk-adjusted return, no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md."
+        "task": "Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by plan-keeping and risk control, not profit (owner, item 40), no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md."
       },
       {
         "id": "ACAD-01",
@@ -201,6 +300,51 @@
         "claimedBy": null,
         "updated": null,
         "task": "Later (registry AP-02 to AP-04, DECISIONS.md MP-6). A native iPhone app or a desktop wrapper, only if the installable web app (APP-02) falls short. Done when the reasons and the choice are in DECISIONS.md. See docs/FEATURE_REGISTRY.md."
+      },
+      {
+        "id": "VIEW-01",
+        "state": "later",
+        "priority": 46,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 43. A read-only view for a spouse, accountant or adviser: accounts and tax reports, no trading, an expiry date and one-tap removal. Security review first. Done when a viewer can read but every write is refused in tests."
+      },
+      {
+        "id": "INTRA-01",
+        "state": "later",
+        "priority": 47,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 20. 1- and 5-minute backtests for the leveraged ETF day strategies; depends on how much minute history the data plan gives. Done when the trio has a tested minute-bar backtest."
+      },
+      {
+        "id": "GOAL-01",
+        "state": "later",
+        "priority": 48,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
+      },
+      {
+        "id": "QUIZ-01",
+        "state": "later",
+        "priority": 49,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 50. A risk-comfort quiz that explains what fits which risk level. Naming strategies for a person is advice, so it stays behind a legal gate. Done when the quiz explains without recommending."
+      },
+      {
+        "id": "JRNL-01",
+        "state": "later",
+        "priority": 50,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Item 8. Screenshots on journal entries: size limits, image checks and private storage. Done when a screenshot can be added and removed privately."
       },
       {
         "id": "DEV-01",
@@ -275,6 +419,69 @@
         "claimedBy": "Claude",
         "updated": "2026-12-21 18:30",
         "task": "Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1)."
+      },
+      {
+        "id": "MOBILE-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 19:10",
+        "task": "Owner request (chat): a more professional symbol and the 512 px Play icon. Done: a rising line ending in a bright point on navy to blue; android/play/icon-512.png, adaptive and monochrome launcher icons, splash, in-app logo, feature graphic, and the website favicon, icon-512 and share image."
+      },
+      {
+        "id": "MOBILE-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 19:10",
+        "task": "Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens."
+      },
+      {
+        "id": "MOBILE-09",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 20:30",
+        "task": "Owner request (chat): rebuild Trade tools, the options chain, the S&P 500 plan and the leveraged ETF strategies natively. Done: version 3.5 with native Trade tools (position size, reward:risk with a 2:1 warning, leveraged decay), Options chain + contract (payoff with a today/halfway/expiry what-if, risk acknowledgement, limit order on an Alpaca account), S&P 500 plan (history, projection bands, auto-invest, stop a plan), Leveraged ETF trio and Leveraged breakout (on/off, run/close, kill switch, real money behind the password; advanced breakout settings stay on the website)."
+      },
+      {
+        "id": "MOBILE-10",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 22:45",
+        "task": "Owner request (chat): bring RISK-01 and LEV-10 to the app. Done: version 3.6, the risk preview in the order review (loss bars, weight, cash, margin, exposure, reward to risk, shares that fit, rules that would refuse, a stop to try for the preview only) and the leveraged ETF holding calculator in Trade tools → Decay (funds you hold, chart against the index multiple, where the gap came from, flat-index table). Next: MOBILE-11 home-screen widgets."
+      },
+      {
+        "id": "MOBILE-11",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 00:40",
+        "task": "Owner request (chat, \"Both\"): the READY-01 checklist in the app and home-screen widgets. Done: version 3.7, \"Before real money\" on the Day trading hub (steps not done open where they are done) and in the order review's risk preview on a first real-money order (no links there, never blocks); the \"Brightolio account\" widget (value, today's change, ETF trio and breakout on/off, updated every 30 minutes and when the app opens; amounts hidden with Hide amounts or the app lock)."
+      },
+      {
+        "id": "MOBILE-12",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 02:19",
+        "task": "Owner request (chat): no vibration on taps, the hide-amounts eye only in Settings, the ended PDT rule removed, and the 59 features in the app. Done: Android 3.8 without haptics; Hide amounts only in Settings; PDT counter, checks and src/trading/pdt.js removed on the web and in the app; Explore → All 59 features (state and where each opens), native Why it traded and Weekly review. The missing pieces stay as their own rows."
+      },
+      {
+        "id": "MOBILE-13",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 03:05",
+        "task": "Owner request (chat): \"make it the best trading app in 2027 style\". Done: Android 3.9 with native Strategies (Reality Check, mode with confirm, approve or skip today's orders), native Performance with the trade journal, and a Today briefing on Home."
       },
       {
         "id": "MOBILE-05",
@@ -374,6 +581,69 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "LOOK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 03:11",
+        "task": "Owner request: use the whole site like a person, fix what is broken, 2027 look (with WATCH-01, watchlists for every account)."
+      },
+      {
+        "id": "PLAN-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 03:20",
+        "task": "Owner request: one paid plan, Pro at $9.00 a month with every feature; the higher plans hidden."
+      },
+      {
+        "id": "APPDL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 02:35",
+        "task": "Owner request: the Android download buttons go to our own address, which serves the latest release (or Google Play once it is set). No page links to a GitHub download."
+      },
+      {
+        "id": "EXPL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 02:30",
+        "task": "\"Why did it trade?\" on every automated trade, the Reality Check history, and the week's automations on the Coach tab. Also fixed: the strategy page was wider than a phone screen."
+      },
+      {
+        "id": "READY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 00:05",
+        "task": "Paper-to-live checklist on the Day trading hub and in the review of the first order on a real-money account. It informs and links; it never blocks an order."
+      },
+      {
+        "id": "LEV-10",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 20:30",
+        "task": "Leveraged ETF holding calculator in Planning tools. Also fixed: phones hid the first row of name-and-value tables (order review, calculators), and npm test could silently skip tests in three files."
+      },
+      {
+        "id": "RISK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-21 20:05",
+        "task": "The owner's 59-feature list: every item checked (docs/research/feature-list-59.md), and the first gap built: a risk preview in every stock and crypto order review, plus opt-in rules for loss at the stop, reward to risk and locked stops."
       },
       {
         "id": "FREEZE-02",
@@ -1705,7 +1975,7 @@
     },
     {
       "id": "OWN-07",
-      "task": "Prices: enter each plan and credit price, its currency and the date it takes effect in Admin → Prices (no AI sets prices), then switch Stripe to live in Admin when ready. Until then the plans page shows no price for a plan without one, and Stripe stays in test mode."
+      "task": "Pro is $9.00 a month since 2026-12-22 (PLAN-01). To charge real cards: (1) Admin → Keys: the live Stripe secret key; (2) Admin → Prices → Stripe live: tick \"Charge real money through Stripe\"; (3) Admin → Money & fees → Stripe: press \"Finish setup\" and check it says \"Customers can pay\". Credit packs still have no price."
     },
     {
       "id": "OWN-08",
@@ -1730,114 +2000,114 @@
   ],
   "handoffs": [
     {
-      "at": "2026-12-21 18:44 UTC",
+      "at": "2026-12-22 03:11 UTC",
       "assistant": "Claude",
-      "task": "FREEZE-02",
+      "task": "LOOK-01",
       "state": "done",
-      "last_sha": "see git log (the FREEZE-02 commit after bfce96d).",
-      "changed": "src/core/client-perf.js (flush, week, bandP95, start), src/core/reliability.js (route bands), src/core/db.js (perf_days), server.js (start, flush on shutdown), public/pages/admin-ops.js (Last 7 days), test/perfdays.test.js, registry E-27, a security line.",
-      "checks": "npm test, clean check; Admin → Hosting at 390 and 1280 px; a local sweep of 122 menu pages (all settled in about 1 s or less; the slowest call /api/stock/scan 857 ms without live data).",
-      "blockers": "none. Decision: production's admin data can't be read from here and it was reset by every deploy, so this run made it last; the fix of the worst page is FREEZE-03.",
-      "next_action": "ALERT-04 (drag an alert line on #/chart); FREEZE-03 from 2026-12-28."
-    },
-    {
-      "at": "2026-12-21 18:30 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-06",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-06 commit on main).",
-      "changed": "android/: OrderForm.kt (order types per account, checks and the order body) and the TradeSheet ticket; Charts.kt CandleChart and ChartMath.sma; AssetScreen chart tools (Line / Candles, SMA 20 / 50, OHLC readout); ScannerScreen.kt (universes, filters, patterns, sorting) as an Explore tile; HomeScreen DayCard; tests (OrderFormTest, MovingAverageTest, ScanTest) and the scanner screenshot; listing and What's new. No server change.",
-      "checks": "Android unit tests and release build; screenshots of the scanner, home and ticket; npm test; clean check.",
+      "last_sha": "see git log (the LOOK-01 commit after PLAN-01).",
+      "changed": "src/market/watchlists.js and #/watchlists; the LOOK-01 block at the end of public/layout.css and public/site.css; the setup-note filter in public/app.js; menu icons; hero picture.",
+      "checks": "156 pages opened at 1280 and 390 px, 993 buttons pressed on 127 pages as a new member (no crash), npm test, clean check, browser test.",
       "blockers": "none.",
-      "next_action": "Claude: MOBILE-07, push notifications for filled orders and price alerts (needs Firebase; check what the server already sends), then a home-screen watchlist widget."
+      "next_action": "Claude: PAUSE-01."
     },
     {
-      "at": "2026-12-21 16:00 UTC",
+      "at": "2026-12-22 03:05 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-05",
+      "task": "MOBILE-13",
       "state": "done",
-      "last_sha": "see git log (the MOBILE-05 commit on main).",
-      "changed": "android/: WebScreen.kt (web pages inside the app with the app's session; downloads, file uploads, Google pages and app links outside), GoogleSignIn.kt, App.kt sign-in (email, create account, forgot password, phone code, Google), web() opens in the app once signed in, sign-out clears the web view's cookies; src/core/google.js appRouter (GET /api/auth/google-app/nonce, POST /api/auth/google-app, checked with Google's tokeninfo), server.js mount; test/google-app.test.js; Play guide step 2b.",
-      "checks": "npm test, clean check, Android unit tests and release build, sign-in screenshot.",
-      "blockers": "none. OWN-13: the Android OAuth client in Google Cloud, for the Google button.",
-      "next_action": "Codex: review MOBILE-05 (src/core/google.js appRouter and android/ WebScreen.kt)."
-    },
-    {
-      "at": "2026-12-21 13:43 UTC",
-      "assistant": "Claude",
-      "task": "GROW-07",
-      "state": "done",
-      "last_sha": "see git log (the GROW-07 commit after 7cff80c). Taken over from Codex (its branch ai/task-grow-07 held only the brief).",
-      "changed": "src/billing/retention.js, server.js (routes, subscription webhook), src/core/db.js (cancel_reasons, billing_pauses), public/cancelplan.js, public/pages/billing.js, public/pages/analytics-admin.js, public/theme.css, test/retention.test.js, registry E-26, a security line.",
-      "checks": "npm test, clean check; the dialog and Admin → Business at 390 and 1280 px (no sideways scroll, no console errors). Pause tested with a fake Stripe; not run against Stripe test mode (needs the owner's test key on a running server).",
-      "blockers": "none. Decisions: pause = no charge and the free plan until it resumes (Stripe pause_collection void), starting after the paid period; the cancel question is asked at most once in 30 days.",
-      "next_action": "FREEZE-02: read Admin → Hosting \"Freezes and slow pages\" and fix the slowest page."
-    },
-    {
-      "at": "2026-12-20 22:26 UTC",
-      "assistant": "Codex",
-      "task": "GROW-07",
-      "state": "ready",
-      "last_sha": "553c1c0",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take GROW-07 from ai/task-grow-07"
-    },
-    {
-      "at": "2026-12-20 20:37 UTC",
-      "assistant": "Claude",
-      "task": "GROW-06",
-      "state": "done",
-      "last_sha": "see git log (the GROW-06 commit after 8c08a59). Taken over from the Codex suggestion (owner asked Claude).",
-      "changed": "src/billing/sharecards.js, server.js (/api/share, /s/<id>, /s/<id>/card.svg), table share_cards in src/core/db.js, public/sharecard.js, public/app.js (Home button on the paper account), public/pages/build.js (one-tap scans), public/theme.css, test/sharecards.test.js, registry E-25, a security line.",
-      "checks": "npm test, clean check; Home share dialog and the public page at 390 and 1280 px (picture loads, PNG downloads, no sideways scroll, no console errors).",
-      "blockers": "none. Link previews show text only (SVG isn't accepted as og:image); a PNG preview would need an image library.",
-      "next_action": "FREEZE-02."
-    },
-    {
-      "at": "2026-12-20 21:00 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-04",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-04 commit on main).",
-      "changed": "android/ package moved to com.brightolio.app; brightolio:// sign-in link; brightolio.apk / .aab (android.yml, site links, server.js); /api/auth/app-handoff now a page with an \"Open the Brightolio app\" button; app loading spinner and time limits; five Explore tiles; Play listing and What's new. Server internals keep the old spelling on purpose.",
-      "checks": "npm test, clean check, Android unit tests and release build.",
-      "blockers": "none. Anyone with the old com.brightfolio.app build installs 3.1 as a new app (browser sign-in in the old build stops working).",
-      "next_action": "Codex: review MOBILE-03 and MOBILE-04 (android/, src/core/auth.js hand-off page)."
-    },
-    {
-      "at": "2026-12-20 20:16 UTC",
-      "assistant": "Claude",
-      "task": "WEB-04",
-      "state": "done",
-      "last_sha": "see git log (the WEB-04 commit after 2fd70d1).",
-      "changed": "scripts/home.py PLATFORM (two tiles: Leveraged ETF strategies, Margin trading), scripts/pages.py DETAILS (two features.html sections with risk text), regenerated public/*.html; src/wealth/invest.js margin-center note after June 4, 2026.",
-      "checks": "npm test, clean check; homepage and features page at 390 and 1280 px (no sideways scroll, no console errors).",
+      "last_sha": "see git log (the MOBILE-13 commit on main).",
+      "changed": "Android 3.9: StrategiesScreen.kt (GET /api/library, PUT mode, POST approve), PerformanceScreen.kt (GET /api/insights, journal GET/PUT), Briefing.kt on Home (GET /api/active, /api/library/pending); /app#/strategies and /app#/insights open them.",
+      "checks": "Android unit tests and assembleRelease, shots 30 and 31, npm test, clean-check.",
       "blockers": "none.",
-      "next_action": "Android: add Explore tiles in android/app/src/main/java/com/brightfolio/app/MarketsScreen.kt for #/levtrio, #/levorb, #/margin, #/active and #/daytrader (the owner wants the web first)."
+      "next_action": "Codex reviews MOBILE-12 and MOBILE-13 (the approve flow on real accounts, the mode-change confirm, journal saves, and the PDT removal in intraday, newspicks and pairslive)."
     },
     {
-      "at": "2026-12-20 19:51 UTC",
+      "at": "2026-12-22 03:20 UTC",
       "assistant": "Claude",
-      "task": "WEB-03",
+      "task": "PLAN-01",
       "state": "done",
-      "last_sha": "see git log (the WEB-03 commit after e58840a).",
-      "changed": "scripts/home.py (tour section, footer links), public/site.js, public/site.css, regenerated public/*.html; registry E-24. Sent the new web routes (#/daytrader, #/levtrio, /stock/<TICKER>, the pattern-day-trader change) to the Claude session building the Android app (branch claude/optimistic-dirac-6tvy74, MOBILE-03), which owns android/.",
-      "checks": "npm test, clean check; homepage at 390 and 1280 px (no sideways scroll, no console errors, steps advance, Pause holds).",
+      "last_sha": "see git log (the PLAN-01 commit after bb2f2cc).",
+      "changed": "src/billing/sale.js decides which plans are sold; every limit reads tierOf(plan); plans page, homepage, upgrade window and Stripe setup follow it; the owner's price is entered once at start (applyOwnerOrder in src/billing/prices.js).",
+      "checks": "npm test; clean check; the plans page and homepage in a browser at 390 and 1280 px; Stripe setup and checkout against the stand-in Stripe. No real Stripe call was made.",
+      "blockers": "none for code. Real charges wait for OWN-07.",
+      "next_action": "Claude: PAUSE-01. A new limit by plan must use tierOf from src/billing/sale.js."
+    },
+    {
+      "at": "2026-12-22 02:35 UTC",
+      "assistant": "Claude",
+      "task": "APPDL-01",
+      "state": "done",
+      "last_sha": "see git log (the APPDL-01 commit after c697738).",
+      "changed": "src/core/androidapp.js, the download routes, the links on the home pages, the Android page and README, a card on Admin → Hosting.",
+      "checks": "npm test; clean check; a browser at 390 and 1280 px; the real release fetched and its checksum compared with GitHub's.",
+      "blockers": "none. Owner, later: set ANDROID_PLAY to 1 in Admin → Keys once the app is live on Google Play; every button then goes there.",
+      "next_action": "Claude: PAUSE-01."
+    },
+    {
+      "at": "2026-12-22 02:19 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-12",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-12 commit on main).",
+      "changed": "",
+      "checks": "npm test, clean-check, Android unit tests and assembleRelease, shots 27 to 29.",
       "blockers": "none.",
-      "next_action": "FREEZE-02, or GROW-06 share cards."
+      "next_action": "Codex reviews MOBILE-09 to MOBILE-12 (the option order body, the real-money password flows, widget privacy and the PDT removal in intraday, newspicks and pairslive)."
     },
     {
-      "at": "2026-12-20 12:00 UTC",
+      "at": "2026-12-22 02:30 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-03",
+      "task": "EXPL-01",
       "state": "done",
-      "last_sha": "see git log on claude/optimistic-dirac-6tvy74 (merged to main).",
-      "changed": "android/ rebuilt: Theme.kt (Inter, dark and light palettes), Shell.kt (tabs, side rail, transitions), Home, Markets, Asset (touch chart, alerts), Search and Watchlist, Activity (orders, alerts), Account and Settings, TradeSheet (keypad, review, swipe to confirm), Data.kt, Repo.kt, Prefs.kt, Ui.kt, Charts.kt; splash, adaptive icons, biometric app lock, Play in-app updates; AGP 8.10.1, compile and target SDK 36, R8. android/play/ holds the listing text, 11 screenshots, the feature graphic and the step-by-step Play guide. Registry AP-01.",
-      "checks": "Android unit tests (18) and release APK and AAB build; Robolectric screenshot run (-Pshots); npm test; clean check. Not run on a device or emulator.",
-      "blockers": "none. Owner later: the Play Console steps in android/play/README.md (developer account, upload key secrets, testers).",
-      "next_action": "Codex: review the MOBILE-03 Android changes, then merge the branch to main so android.yml builds the signed bundle."
+      "last_sha": "see git log (the EXPL-01 commit after ee7bdad).",
+      "changed": "src/trading/why.js, GET /api/why, a why on every automated placeOrder call, columns fills.why, order_intents.why and paper_orders.why; Insights tabs Why it traded, Journal and Coach; Reality Check history on the strategy page.",
+      "checks": "npm test; clean check; npm run e2e; browser at 390 and 1280 px with a real paper run of one strategy. The history was seen with sample days. Not seen with a real Alpaca account. Trades from before this change have no saved reason and say so. The Momentum breakout tool keeps its own journal and is not on the new tab.",
+      "blockers": "none.",
+      "next_action": "Claude: PAUSE-01. A new automation must pass why with its order (test/why.test.js checks it)."
+    },
+    {
+      "at": "2026-12-22 00:05 UTC",
+      "assistant": "Claude",
+      "task": "READY-01",
+      "state": "done",
+      "last_sha": "see git log (the READY-01 commit after 5f5b45c).",
+      "changed": "src/trading/readiness.js, GET /api/daycoach/ready, the \"Before real money\" card on #/daytrader, and the checklist in the review of the first real-money order (public/riskpreview.js).",
+      "checks": "npm test; clean check; npm run e2e (409 checks passed, the last layout checks still running at the push); browser at 390 and 1280 px. The review was seen with a stand-in answer, not with a real-money account. Option orders have no risk preview, so the checklist doesn't show there.",
+      "blockers": "none.",
+      "next_action": "Claude: PAUSE-01."
+    },
+    {
+      "at": "2026-12-21 22:15 UTC",
+      "assistant": "Claude",
+      "task": "FIX-RISK01",
+      "state": "done",
+      "last_sha": "see git log (the FIX-RISK01 commit after 1258007).",
+      "changed": "src/trading/riskpreview.js: crypto pairs get their own price and volatility; tests in test/riskpreview.test.js and test/alpaca.test.js.",
+      "checks": "npm test; clean check; the desktop part of npm run e2e.",
+      "blockers": "none.",
+      "next_action": "Claude: READY-01. Run CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e before pushing a change to an order ticket."
+    },
+    {
+      "at": "2026-12-22 00:40 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-11",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-11 commit on main).",
+      "changed": "android/ Readiness.kt (new; GET /api/daycoach/ready on the Day trading hub, ready from POST /api/risk/preview in the order review), AccountWidget.kt with res/layout/widget_account.xml, res/xml/widget_account_info.xml, res/drawable/widget_bg.xml and the manifest receiver; Shell.kt refreshes the widget when the app opens; tests ReadyAndWidgetTest; screenshots 25 and 26; version 3.7.",
+      "checks": "Android unit tests and release build; npm test; clean-check. Screenshot 26 draws the widget layout with sample data; check it placed on a real home screen.",
+      "blockers": "none.",
+      "next_action": "Codex reviews MOBILE-09 to MOBILE-11 (option order body, real-money password flows, widget privacy)."
+    },
+    {
+      "at": "2026-12-21 22:45 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-10",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-10 commit on main).",
+      "changed": "android/ RiskPreview.kt (new; POST /api/risk/preview inside the TradeSheet review), DecayHolding.kt (new; GET /api/tools/decay in Trade tools → Decay), tests RiskAndDecayTest, screenshots 23 and 24, version 3.6.",
+      "checks": "Android unit tests and release build; npm test; clean-check. Seen only with sample data, not against a real account.",
+      "blockers": "none. The three new rules (riskPct, minRewardRisk, lockStops) are still set on the website's Risk controls; the app shows their effect in the preview.",
+      "next_action": "Claude: MOBILE-11, home-screen widgets (equity, today's P&L, strategy status), as the owner agreed."
     }
   ]
 }

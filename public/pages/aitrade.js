@@ -39,7 +39,7 @@ async function agenthub(view) {
       <label>Only these symbols (empty = any)<input name="symbols" value="${H.esc(b.symbols.join(', '))}" placeholder="e.g. SPY, QQQ, AAPL, BTC/USD" data-no-tr></label>
       <label>Never these symbols<input name="blocked" value="${H.esc(b.blocked.join(', '))}" placeholder="e.g. GME, AMC" data-no-tr></label>
       <label class="check"><input type="checkbox" name="allowShort" ${b.allowShort ? 'checked' : ''}> Agents may sell short</label>
-      <label class="check"><input type="checkbox" name="extendedHours" ${b.extendedHours ? 'checked' : ''} ${lim.extendedHours ? '' : 'disabled'}> Extended hours (limit orders before and after the session)${lim.extendedHours ? '' : ' · Elite'}</label>
+      <label class="check"><input type="checkbox" name="extendedHours" ${b.extendedHours ? 'checked' : ''} ${lim.extendedHours ? '' : 'disabled'}> Extended hours (limit orders before and after the session)${lim.extendedHours ? '' : ' · Pro'}</label>
       <button>Save boundaries</button><div class="err"></div>
       <p class="mu small-print">Today: ${d.usage.ordersToday} agent orders, ${H.money(d.usage.spentToday)}. Market ${d.session.open ? 'open' : 'closed'}.</p></form>
     <div class="card"><h2>Connect an agent</h2>
@@ -179,13 +179,13 @@ async function aisignals(view) {
   <div class="grid">
     <form class="card" id="auto"><h2>Automatic trades</h2><p class="mu" style="margin-top:0">After the first five minutes of the session, open signals become orders. Stops move to break-even once a trade gains as much as it risked, then trail it; trades close at the target, the stop or the end of the holding period.</p>
       <label class="check"><input type="checkbox" name="enabled" ${a.enabled ? 'checked' : ''} ${lim.signalAuto === 'off' ? 'disabled' : ''}> Trade the signals automatically${lim.signalAuto === 'off' ? ' · Pro' : ''}</label>
-      <div class="row"><label>Account<select name="account">${accts.filter(x => x.connected).map(x => `<option value="${x.id}" ${x.id === a.account ? 'selected' : ''} ${x.id !== 'paper' && lim.signalAuto !== 'live' ? 'disabled' : ''}>${H.esc(H.acctLabel(x))}${x.id !== 'paper' && lim.signalAuto !== 'live' ? ' · Elite' : ''}</option>`).join('')}</select></label>
+      <div class="row"><label>Account<select name="account">${accts.filter(x => x.connected).map(x => `<option value="${x.id}" ${x.id === a.account ? 'selected' : ''} ${x.id !== 'paper' && lim.signalAuto !== 'live' ? 'disabled' : ''}>${H.esc(H.acctLabel(x))}${x.id !== 'paper' && lim.signalAuto !== 'live' ? ' · Pro' : ''}</option>`).join('')}</select></label>
         <label>Dollars per trade<input name="perTradeUsd" type="number" min="10" value="${a.perTradeUsd}"></label><label>Most open trades<input name="maxOpen" type="number" min="1" max="50" value="${a.maxOpen}"></label><label>Only signals that won at least (%)<input name="minWinRate" type="number" min="50" max="90" value="${a.minWinRate}"></label></div>
       <button>Save</button><div class="err"></div></form>
     <form class="card" id="cust"><h2>Custom signal engine</h2><p class="mu" style="margin-top:0">Run the same setups now on your own list of up to 30 symbols.</p>
       <label>Symbols<input name="symbols" placeholder="e.g. SHOP, UBER, COIN, ARM" data-no-tr></label>
       <div class="chips">${Object.entries(d.setups).map(([k, s]) => `<label class="chk"><input type="checkbox" name="s:${k}" checked>${H.esc(s.name)}</label>`).join('')}</div>
-      <button ${lim.customSignals ? '' : 'disabled'}>Run</button>${lim.customSignals ? '' : ' <span class="mu">Elite</span>'}<div class="err"></div><div id="custOut"></div></form>
+      <button ${lim.customSignals ? '' : 'disabled'}>Run</button>${lim.customSignals ? '' : ' <span class="mu">Pro</span>'}<div class="err"></div><div id="custOut"></div></form>
   </div>
   <div class="card"><h2>My signal trades</h2><div class="tablewrap"><table><tr><th>Opened</th><th>Symbol</th><th>Shares</th><th>Entry</th><th>Stop</th><th>Target</th><th>Status</th><th>Exit</th></tr>${d.trades.map(t => `<tr><td>${when(t.opened_at)}</td><td data-no-tr>${H.esc(t.symbol)}</td><td>${H.num(t.qty, 4)}</td><td>${H.money(t.entry)}</td><td>${H.money(t.stop)}</td><td>${H.money(t.target)}</td><td>${H.esc(t.status)}${t.note ? ` <span class="mu">(${H.esc(t.note)})</span>` : ''}</td><td>${t.exit_price ? H.money(t.exit_price) : '-'}</td></tr>`).join('') || '<tr><td colspan="8" class="mu">None yet.</td></tr>'}</table></div></div>
   ${planLine(lim, [`${lim.signals} signals a day`, { off: 'no automatic trades', paper: 'automatic trades on the practice account', live: 'automatic trades on real accounts' }[lim.signalAuto], lim.customSignals ? 'custom engines' : 'standard engine'])}${NOTE}`;

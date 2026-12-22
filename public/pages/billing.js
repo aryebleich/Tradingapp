@@ -11,9 +11,9 @@ export function setup(kit) {
 // ---------- funding & plans ----------
 // The plain facts next to the prices (PRICE-02, docs/research/pricing-ladder-review.md): software, not
 // a broker; how to cancel, with no fee and no call; and the plan's cost against a small account. The
-// example uses the cheapest priced plan's yearly price from Admin → Prices; without one it is left out.
+// example uses the cheapest priced plan's cost for a year from Admin → Prices; without one it is left out.
 function honestHtml(plans = {}) {
-  const priced = Object.values(plans).filter(p => p && p.yearly > 0).sort((a, b) => a.yearly - b.yearly)[0];
+  const priced = Object.values(plans).filter(p => p && p.monthly > 0).map(p => ({ ...p, yearly: p.yearly > 0 ? p.yearly : p.monthly * 12 })).sort((a, b) => a.yearly - b.yearly)[0];
   const ex = priced ? ` For example, ${esc(priced.name)} at ${money0(priced.yearly, priced.currency)} a year is ${(priced.yearly / 5000 * 100).toFixed(1)}% of a $5,000 account, every year.` : '';
   return `<div class="card honest" id="cancelHow"><h2>Before you choose</h2>
     <p><b>Brightolio is software, not a broker.</b> Your money and your trades stay at your own brokerage (or in the practice account); Brightolio never holds your cash.</p>
@@ -48,6 +48,9 @@ export function registerBilling(own, kit) {
     let yearly = q.get('interval') === 'year';
     const days = h.cfg().trialDays || 14, trial = !h.me().trialUsed, paid = isPaid(h.me());
     const status = h.me().planStatus === 'trialing' ? `Free trial · renews ${h.me().planRenews ? new Date(h.me().planRenews).toLocaleDateString() : ''}` : h.me().planStatus === 'past_due' ? 'Payment failed - update your card' : h.me().planRenews ? `Renews ${new Date(h.me().planRenews).toLocaleDateString()}` : '';
+    // The plans on sale (a member's own older plan comes along marked legacy); yearly shows only when a yearly price is set.
+    const plans = Object.fromEntries(Object.entries(h.cfg().plans).filter(([, p]) => !p.legacy)), hasYearly = Object.entries(plans).some(([k, p]) => k !== 'free' && p.yearly > 0);
+    if (!hasYearly) yearly = false;
     const draw = () => {
       view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1>Plans & billing</h1>${h.me().plan !== 'free' ? '<div class="row"><button class="ghost" id="cancelPause">Cancel or pause</button><button class="ghost" id="portal">Manage billing</button></div>' : ''}</div>
       ${h.me().planStatus === 'paused' ? '<div class="banner" role="status">Your plan is paused: no charge, and the account uses the free plan until billing resumes. <a href="#" id="pausedOpen">Resume or see the date</a></div>' : ''}
@@ -55,30 +58,30 @@ export function registerBilling(own, kit) {
       ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here.</div>' : ''}
       ${h.me().plan !== 'free' ? `<div class="banner">You are on <b>${esc(h.cfg().plans[h.me().plan]?.name || h.me().plan)}</b>${h.me().planInterval === 'year' ? ' (yearly)' : ''}. ${esc(status)}</div>` : trial ? `<div class="banner">Every paid plan starts with a <b>${days}-day free trial</b>. You won't be charged until it ends, and you can cancel anytime.</div>` : ''}
       ${h.me().planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${h.me().trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
-      <div class="billing-toggle"><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
-      <div class="plans">${Object.entries(h.cfg().plans).map(([k, p]) => {
+      <div class="billing-toggle" ${hasYearly ? '' : 'hidden'}><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
+      <div class="plans ${Object.keys(plans).length < 3 ? 'two' : ''}">${Object.entries(plans).map(([k, p]) => {
         // Prices come only from Admin → Prices (src/billing/prices.js), in their own currency. Free is Starter; a paid
         // plan without a price shows that and can't be chosen.
-        const cur = h.me().plan === k, free = k === 'free', priced = free || (p.monthly > 0 && p.yearly > 0);
+        const cur = h.me().plan === k, free = k === 'free', priced = free || p.monthly > 0;
         const m = n => money0(n, p.currency);
         // Yearly: the monthly amount large (what people compare), the yearly charge right under it.
         return `<div class="card plan ${p.popular ? 'best' : ''}">${p.popular ? '<div class="ribbon">Recommended</div>' : ''}
           <h2 style="margin:0">${esc(p.name)}${h.cfg().tiers?.[k] && h.cfg().tiers[k] !== p.name ? ` <small class="tier">${esc(h.cfg().tiers[k])}</small>` : ""} ${cur ? '<span class="pill">Current</span>' : ''}</h2><div class="mu" style="font-size:14px">${esc(p.tagline || '')}</div>
           ${free ? '<div class="price">Free<small> forever</small></div><div style="height:19px"></div>' : !priced ? '<div class="price mu" style="font-size:18px">Price not set yet</div><div style="height:19px"></div>'
-            : `<div class="price">${m(yearly ? p.yearly / 12 : p.monthly)}<small>/month</small></div>${yearly ? `<div class="mu" style="font-size:13px">${m(p.yearly / 12)}/month, billed ${m(p.yearly)} yearly</div>` : `<div class="mu" style="font-size:13px">or ${m(p.yearly / 12)}/month billed yearly</div>`}<p class="renew">Renews at ${yearly ? m(p.yearly) + ' a year' : m(p.monthly) + ' a month'} until you cancel. <a href="#cancelHow" data-go="#cancelHow">How to cancel</a></p>`}
+            : `<div class="price">${m(yearly ? p.yearly / 12 : p.monthly)}<small>/month</small></div>${yearly ? `<div class="mu" style="font-size:13px">${m(p.yearly / 12)}/month, billed ${m(p.yearly)} yearly</div>` : p.yearly > 0 ? `<div class="mu" style="font-size:13px">or ${m(p.yearly / 12)}/month billed yearly</div>` : ''}<p class="renew">Renews at ${yearly ? m(p.yearly) + ' a year' : m(p.monthly) + ' a month'} until you cancel. <a href="#cancelHow" data-go="#cancelHow">How to cancel</a></p>`}
           <ul>${p.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
           ${!free && priced && !cur ? `<button data-plan="${k}" class="${p.popular ? '' : 'ghost'}">${trial && !subscribed() ? `Start ${days}-day free trial` : subscribed() ? `Switch to ${esc(p.name)}` : `Choose ${esc(p.name)}`}</button>` : cur ? '<button class="ghost" disabled>Your plan</button>' : ''}</div>`;
       }).join('')}</div>
       ${h.cfg().institutional ? `<div class="card plan inst"><h2 style="margin:0">${esc(h.cfg().institutional.name)}</h2><div class="mu" style="font-size:14px">${esc(h.cfg().institutional.tagline)}</div>
         <div class="price">${h.cfg().institutional.from > 0 ? `From ${money0(h.cfg().institutional.from, h.cfg().institutional.currency)}<small>/month</small>` : '<span class="mu" style="font-size:18px">Price on request</span>'}</div><div class="mu" style="font-size:13px">On an annual contract; no card is taken here.</div>
         <ul>${h.cfg().institutional.features.map(f => `<li>${esc(f)}</li>`).join('')}</ul><button type="button" class="ghost" id="instContact">Talk to us</button></div>` : ''}
-      ${honestHtml(h.cfg().plans)}
+      ${honestHtml(plans)}
       <div class="err" id="planErr"></div><p class="mu small-print">Payment is on Stripe's secure page. On a phone, if the card numbers you type don't show, turn off your browser's dark theme for websites (Chrome: Settings → Theme; Samsung Internet: dark mode off) or open the page in another browser.</p>
       <p class="mu" style="text-align:center;font-size:13px">Secure checkout by Stripe. Cancel anytime from "Manage billing". Prices in USD.</p>
-      ${h.cfg().compare ? `<details class="card compare" ${h.me().plan === 'free' ? 'open' : ''}><summary><b>Compare plans</b></summary><div class="tablewrap" tabindex="0" role="region" aria-label="Compare plans"><table class="cmp"><thead><tr><th scope="col">Feature</th>${Object.entries(h.cfg().plans).map(([k, p]) => `<th scope="col" class="${k === h.me().plan ? 'cur' : ''}${p.popular ? ' rec' : ''}">${esc(p.name)}${h.cfg().tiers?.[k] && h.cfg().tiers[k] !== p.name ? `<br><small class="tier">${esc(h.cfg().tiers[k])}</small>` : ''}${k === h.me().plan ? ' <span class="pill">Your plan</span>' : ''}</th>`).join('')}</tr></thead>
-        <tbody>${h.cfg().compare.map(([label, ...v]) => `<tr><th scope="row">${esc(label)}</th>${v.map((x, i) => `<td class="${Object.keys(h.cfg().plans)[i] === h.me().plan ? 'cur' : ''}">${x === true ? '<span class="yes" aria-label="Included">✓</span>' : x === false ? '<span class="no" aria-label="Not included">–</span>' : esc(x)}</td>`).join('')}</tr>`).join('')}
-        ${h.cfg().growthCompare ? `<tr class="cmp-group"><th scope="rowgroup" colspan="${1 + Object.keys(h.cfg().plans).length}">Research and AI</th></tr>${h.cfg().growthCompare.map(([label, ...v]) => `<tr><th scope="row">${esc(label)}</th>${v.map((x, i) => `<td class="${Object.keys(h.cfg().plans)[i] === h.me().plan ? 'cur' : ''}">${x === true ? '<span class="yes" aria-label="Included">✓</span>' : x === false ? '<span class="no" aria-label="Not included">–</span>' : esc(x)}</td>`).join('')}</tr>`).join('')}` : ''}</tbody></table></div>
-        <p class="mu small-print">Free is Starter; Premium is Elite and Ultimate. AI picks, scores and forecasts are not investment advice, and every record shows its losses.</p></details>` : ''}
+      ${h.cfg().compare ? `<details class="card compare" ${h.me().plan === 'free' ? 'open' : ''}><summary><b>Compare plans</b></summary><div class="tablewrap" tabindex="0" role="region" aria-label="Compare plans"><table class="cmp"><thead><tr><th scope="col">Feature</th>${Object.entries(plans).map(([k, p]) => `<th scope="col" class="${k === h.me().plan ? 'cur' : ''}${p.popular ? ' rec' : ''}">${esc(p.name)}${h.cfg().tiers?.[k] && h.cfg().tiers[k] !== p.name ? `<br><small class="tier">${esc(h.cfg().tiers[k])}</small>` : ''}${k === h.me().plan ? ' <span class="pill">Your plan</span>' : ''}</th>`).join('')}</tr></thead>
+        <tbody>${h.cfg().compare.map(([label, ...v]) => `<tr><th scope="row">${esc(label)}</th>${v.map((x, i) => `<td class="${Object.keys(plans)[i] === h.me().plan ? 'cur' : ''}">${x === true ? '<span class="yes" aria-label="Included">✓</span>' : x === false ? '<span class="no" aria-label="Not included">–</span>' : esc(x)}</td>`).join('')}</tr>`).join('')}
+        ${h.cfg().growthCompare ? `<tr class="cmp-group"><th scope="rowgroup" colspan="${1 + Object.keys(plans).length}">Research and AI</th></tr>${h.cfg().growthCompare.map(([label, ...v]) => `<tr><th scope="row">${esc(label)}</th>${v.map((x, i) => `<td class="${Object.keys(plans)[i] === h.me().plan ? 'cur' : ''}">${x === true ? '<span class="yes" aria-label="Included">✓</span>' : x === false ? '<span class="no" aria-label="Not included">–</span>' : esc(x)}</td>`).join('')}</tr>`).join('')}` : ''}</tbody></table></div>
+        <p class="mu small-print">AI picks, scores and forecasts are not investment advice, and every record shows its losses.</p></details>` : ''}
       ${aip ? `<details class="card aiplans"><summary><b>Intelligence and AI in each plan</b> <span class="mu">agents and API, AI bots, signals, market intelligence, chart co-pilot</span></summary><div class="tablewrap"><table><tr><th></th>${Object.values(aip.plans).map(n => `<th>${esc(n)}</th>`).join('')}</tr>${aip.rows.map(([n, ...v]) => `<tr><th scope="row">${esc(n)}</th>${v.map(x => `<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>` : ''}
       ${cr ? `<div class="card" id="credits"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Credits</h2><b class="credbal">${cr.balance.total.toLocaleString()} <span class="mu" style="font-weight:500;font-size:14px">credits</span></b></div>
         <div class="credbar" title="Monthly credits left"><i style="width:${cr.balance.allowance ? Math.min(100, cr.balance.monthly / cr.balance.allowance * 100) : 0}%"></i></div>

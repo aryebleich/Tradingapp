@@ -4,15 +4,16 @@
 // Each change is a new row (the history stays); the price in force is the newest row whose date has come.
 // A small in-memory copy keeps the plan objects synchronous; it is reloaded on every change and every
 // 30 seconds, so all server processes agree within that time.
-import { all, run, now } from '../core/db.js';
+import { all, one, run, audit, now } from '../core/db.js';
+import { ON_SALE, ONE_PLAN } from './sale.js';
 
 export const CURRENCIES = ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'ILS', 'CHF', 'JPY'];
-export const PLAN_KEYS = ['pro', 'elite', 'ultimate'];
+export const PLAN_KEYS = ON_SALE;
 // What has a price: each paid plan by month and by year, Institutional's "from" price a month, and each
 // credit pack (by its id in the credits settings).
 export const items = (packIds = []) => [
   ...PLAN_KEYS.flatMap(k => [`plan:${k}:month`, `plan:${k}:year`]),
-  'plan:institutional:month',
+  ...(ONE_PLAN ? [] : ['plan:institutional:month']),
   ...packIds.map(id => `credits:${id}`),
 ];
 const VALID = /^(plan:(pro|elite|ultimate):(month|year)|plan:institutional:month|credits:[\w-]{1,20})$/;
@@ -45,6 +46,16 @@ export async function setPrice(admin, { item, amount, currency = 'USD', effectiv
   await run('INSERT INTO prices (item, amount, currency, effective_at, created_by, created_at) VALUES (?,?,?,?,?,?)', item, a, c, at, admin?.email || null, now());
   await loadPrices(true);
   return { item, amount: a, currency: c, effectiveAt: at };
+}
+
+// The owner's price order of 2026-12-22: Pro is $9.00 a month. Entered once, as a normal dated row, when the server
+// starts and only while Pro has never had a price; after that Admin → Prices is the only place prices change.
+const ORDER = { item: 'plan:pro:month', amount: 9, currency: 'USD' };
+export async function applyOwnerOrder() {
+  if (await one('SELECT 1 x FROM prices WHERE item = ?', ORDER.item)) return false;
+  const r = await setPrice({ email: 'owner order 2026-12-22' }, ORDER);
+  await audit(null, 'price_set', { ...r, by: 'owner order 2026-12-22' }, null);
+  return true;
 }
 
 export async function priceBoard(packIds = []) {

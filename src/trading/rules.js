@@ -122,7 +122,7 @@ export async function approve(rule, userId) {
   await run('UPDATE rules SET pending = NULL WHERE id = ?', rule.id);
   const results = [];
   for (const o of [...p.orders].sort((a, b) => (a.side === 'sell' ? -1 : 1) - (b.side === 'sell' ? -1 : 1))) {
-    try { const r = await placeOrder(userId, o.account, { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.notional }) }, `rule:${rule.id}`); results.push({ ...o, ok: true, status: r.status }); }
+    try { const r = await placeOrder(userId, o.account, { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.notional }), why: `"${rule.name}" had drifted ${p.drift} points from its mix; you approved this trade to bring it back.` }, `rule:${rule.id}`); results.push({ ...o, ok: true, status: r.status }); }
     catch (e) { results.push({ ...o, ok: false, error: e.message }); }
   }
   await audit(userId, 'rule_approved', { rule: rule.id, orders: results.length, failed: results.filter(r => !r.ok).length });

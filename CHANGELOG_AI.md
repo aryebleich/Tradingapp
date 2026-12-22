@@ -4,12 +4,122 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · LOOK-01 the site used like a person, and a 2027 look
+
+- The Margin center works again on brokerage accounts: since MOBILE-12 it failed for every account with $2,000 or more (a name left behind when the day-trader rule was removed). Every file was then checked for undefined names; no other was found.
+- Watchlists work with every account. Before, a member on practice money got a page saying it needs Alpaca. Several lists, prices with their source, a 30-day trend, Chart and Trade on each row.
+- "Save as watchlist" on the scan and AI tools pages works without an Alpaca account too.
+- Members no longer lose useful text: a paragraph that also held a setup note was replaced whole by "This is not available yet" (Code lab's explanation, for example).
+- The old options chain address opens the Options desk on practice money instead of a dead end.
+- Phones: order cards, the chart's indicator buttons (they were tall ovals), the header balance and the chart question box.
+- Look: Home leads with the account value in one strip, flat tables, plain bold symbols, one icon style, an icon on every menu line, whole share counts (20, not 20.0000).
+- Homepage: a filled main button, readable links on the dark top, and a picture of today's app.
+- Security review: watchlists need sign-in, belong to one member (tested), symbols and names are checked and limited, and names are escaped on the page.
+
+## 2026-12-22 · Claude · MOBILE-13 native Strategies, Performance and journal, and a Today briefing (Android 3.9)
+
+- Strategies (Explore, and every link to #/strategies):
+  - each saved strategy with its Reality Check in plain words (on track, watch, drifting, learning), live return, last run and share of the account;
+  - the mode (by hand, approve each trade, by itself) changes after a confirm that names the account and says "real money" when it is;
+  - orders waiting for approval show at the top, with Approve (confirmed, places them now) and Skip today;
+  - the builder and each strategy's full page still open the website's page.
+- Performance (Explore, and every link to #/insights):
+  - the time-weighted return with a chart, closed-trade stats, results by weekday and by symbol;
+  - the Journal tab: each closed trade with why it was bought, plus a note, tags and mood saved with PUT /api/insights/journal.
+- Home: a Today briefing under the balance with the market session and time to the open or close, strategies waiting for approval, and the best and weakest holding since purchase. Amounts follow Hide amounts.
+- The 59-feature list now counts the new native screens as "In the app".
+- Tests: StrategiesAndPerformanceTest (2); shots 30 and 31.
+- Rollback: revert the MOBILE-13 commit.
+
+## 2026-12-22 · Claude · PLAN-01 one paid plan
+
+- One paid plan: Pro, $9.00 a month, with every feature and the highest limits Elite and Ultimate had. Those two and Institutional are hidden for now. A member already on one keeps its name, price and features.
+- No yearly option is shown until a yearly price is entered in Admin → Prices.
+- Stripe setup now needs only the prices of the plans on sale; before, it asked for six and could never finish with one plan.
+- The plan list shows the real limits (50 scanners, 25 AI agents) where it said "Unlimited".
+- The homepage generator still held the old GitHub download link; fixed, so a rebuild can't bring it back.
+- Security review: only plans on sale can be bought; the price is checked against Stripe before checkout as before; real-money features that moved to Pro still need the member's own opt-in and password. Stripe live is unchanged and stays the owner's switch.
+
+## 2026-12-22 · Claude · APPDL-01 the Android download no longer goes through GitHub
+
+- Every "Download the Android app" button goes to our own address. It hands out the latest release directly, and goes to Google Play once the owner sets ANDROID_PLAY.
+- The release still comes from the Android workflow's GitHub release. The server fetches it (it looks for a new one at most every 15 minutes, when someone downloads), compares it with the checksum GitHub publishes, and keeps the last good copy when a check fails. When the release list can't be read, the file comes from the release's fixed https address without that comparison.
+- Admin → Hosting shows the release, its checksum and the last check, with a button to look for a new one.
+- Security review: downloads are public and limited to 60 an hour per address; the release card and its button are for admins only (tested with an ordinary member: 403). Only play.google.com is accepted as the Play address. No key is shown or logged.
+## 2026-12-22 · Claude · MOBILE-12 no vibration, hide amounts in Settings, PDT removed, the 59 features in the app
+
+- Android 3.8: taps, switches, tabs, chart scrubbing and swipe-to-confirm no longer vibrate; the "Haptic feedback" setting and the haptics helper are gone.
+- The eye button that hid amounts left the Home screen. Settings → Hide amounts does the same: the balance, today's change, positions and the widget.
+- The pattern-day-trader rule ended on June 4, 2026 (FINRA 4210 amendment), so its leftovers are removed everywhere:
+  - src/trading/pdt.js is deleted, along with the checks in AI intraday, AI morning picks and live pairs (they had stopped blocking anyway);
+  - the counter is gone from /api/daycoach (and ?lite=1), the active desk, the margin center, the day trading hub, the Trade-page chip, the AI intraday limits, the Alpaca account settings form and the app's Day trading hub and Home card.
+  - Tests are updated to check that no PDT field comes back.
+- The owner's 59 features (docs/research/feature-list-59.md) in the app:
+  - Explore → All 59 features lists each with its state (built, part built, not built yet) and what is missing, and opens the app's own screen or the website's page.
+  - New native screens: Why it traded (GET /api/why; a reason that wasn't saved is shown muted, never invented) and Weekly review (GET /api/insights/coach: this week against last, patterns, what each automation did).
+  - The part-built and missing items stay as their rows on the board (BRKT-01, STAGE-01, JRNL-01, EARNW-01, SIMCOST-01, PAUSE-01, INTRA-01, XRAY-02, DEV-01, TVPACK-01, EXPORT-01, ACAD-01, SOC-01, GOAL-01, VIEW-01, RISK-02, QUIZ-01, GAP-01, LEV-11).
+- Tests: FeaturesAndWhyTest (3), shots 27 to 29; npm test and the clean check pass.
+- Rollback: revert the MOBILE-12 commit.
+
+## 2026-12-22 · Claude · EXPL-01 why did it trade?
+
+- Insights → Why it traded: every trade a strategy, bot or scanner makes keeps one plain sentence with the numbers it decided on, for example the indicator values that were true. No AI writes it. Trades from before today say that their values were not saved; no reason is made up afterwards. The Journal shows why each trade was opened and closed.
+- Coach: what each automation did this week, with its latest reason.
+- Strategy page → Reality Check: a history of the verdict per trading day, and when and why it changed.
+- Fixed: the strategy page was about 21 px wider than a phone screen.
+- Security review: the new route needs a signed-in member, is rate limited and reads only that member's trades with bound parameters. Reasons can hold text from webhooks, channels and AI agents, so they are cut at 400 characters and escaped on every page. Writing a reason can never stop an order. npm audit: 0 advisories.
+
+## 2026-12-22 · Claude · READY-01 paper-to-live checklist
+
+- Day trading hub → Before real money: finished practice trades, days of keeping the plan, a daily loss limit, a size limit, the basics lesson, and two-factor sign-in or a passkey, each with a link. The same list shows in the review of the first order on a real-money account. It never blocks an order and promises nothing.
+- Security review: the route needs a signed-in member, is rate limited, reads only that member's rows with bound parameters, and returns counts and yes/no values, never the settings themselves. npm audit: 0 advisories.
+
+## 2026-12-21 · Claude · FIX-RISK01 the risk preview works for crypto
+
+- "Run app (end-to-end)" and "Deep check" failed since RISK-01: the risk preview refused every crypto pair (BTC/USD), so the review of a crypto order said the preview could not load. Orders were not affected. Crypto now uses its own prices and history, counts coins already held (Alpaca lists BTC/USD as BTCUSD) and shows fractional sizes.
+
+## 2026-12-22 · Claude · MOBILE-11 (Android 3.7)
+- "Before real money" (READY-01) on the native Day trading hub: done steps ticked, the others open where they are done. On the first order on a real-money account the order review's risk preview shows the same checklist without links; it informs and never blocks the order.
+- The "Brightolio account" home-screen widget: account value, today's change and whether the ETF trio and the breakout are on (and live). Updates every 30 minutes and whenever the app opens; tap opens the app. Amounts show as dots when Hide amounts or the app lock is on.
+- Tests: ReadyAndWidgetTest; screenshots 25-26.
+
+## 2026-12-21 · Claude · MOBILE-10 (Android 3.6)
+- The order review in the app shows "What this could lose" from POST /api/risk/preview: a typical day, a rough day, at the stop and the worst case, the position's share of the account, cash after, margin, exposure with leveraged funds at their multiple, reward to risk, shares that fit the risk rule, and a refusal by the member's own rules before the swipe. A buy without a stop can try one for the preview only. If the preview fails, the order still works.
+- Trade tools → Decay starts with the leveraged ETF holding calculator (GET /api/tools/decay): the funds you hold, the fund against its multiple of the index, where the gap came from, and what a flat index would cost per holding period. The quick estimate stays below it.
+- Tests: RiskAndDecayTest; screenshots 23-24.
+
+## 2026-12-21 · Claude · MOBILE-09 (Android 3.5)
+- Native Trade tools: position size (mirrors src/tradetools/math.js), reward:risk per target with a warning under 2:1, leveraged ETF decay estimate.
+- Native Options: chain by expiration around the price with the expected move; contract screen with cost, max loss/gain, break-even, chance of profit, a payoff chart with a today/halfway/at-expiry switch, a risk acknowledgement and a confirmed limit order to open on an Alpaca account.
+- Native S&P 500 plan: history and calendar years, projection bands (POST /sp500/projection), start and stop an auto-invest plan.
+- Native Leveraged ETF trio and Leveraged breakout: on/off, trailing stop, run/close/preview, today and past days, kill switch, real money only with the password and the site's gate; advanced breakout settings open the website.
+- Tests: TradingScreensTest; screenshots 17-22.
+
+## 2026-12-21 · Claude · LEV-10 leveraged ETF holding calculator
+
+- Planning tools → Leveraged ETF holding: pick a fund and dates (or tap one you hold) and see what it returned next to its multiple of the index, what the daily reset and fees did, and what ups and downs alone would cost over 1 day to 1 year. Always with the risk note.
+- Fixed: on phones, tables with a name and a value per row (the order review, the position-size and risk calculators) hid their first row and used its value as the label of the others.
+- Fixed: `npm test` could silently skip tests that a file registers after a late import (12 seen missing on a busy machine). The three files are corrected and a test now refuses the pattern.
+
+## 2026-12-21 · Claude · RISK-01 risk preview before every order
+
+- The order review (quick ticket and Trade page, stocks and crypto) now shows what the order could lose: a typical day, a rough day, at the stop, and the worst case; cash and borrowing after it; and how big the position becomes. A trial stop price updates it live. It also says beforehand when the member's own rules will refuse the order.
+- New opt-in rules in Risk controls: the most to lose at a stop (% of the account), the smallest reward to risk, and locked stops that can be tightened but not widened (Alpaca). All are off by default and enforced on the server.
+- The owner's list of 59 features was checked against the code: docs/research/feature-list-59.md. The gaps are queue rows.
+
 ## 2026-12-21 · Claude · FREEZE-02 freeze data kept across deploys
 
 - Admin → Hosting's "Freezes and slow pages" was kept in memory and started again with every deploy, so it never held a week. Browser freeze reports and API route times are now saved per day (30 days), and Admin → Hosting shows the last 7 days with the page or route to fix first.
 - A local sweep of all 122 menu pages found none slower than about a second; the real slow paths need live market data, so the fix itself is FREEZE-03, after a week of saved data.
 
 ---
+## 2026-12-21 · Claude · MOBILE-08 the app draws its sections, real-money accounts from the web
+
+- Version 3.4. New native screens: Brokerages & accounts (every account connected here or on the website, with its value and Paper / Test / Live money label; pick the one the app uses; connect Alpaca by sign-in or API keys, the token brokerages by their fields, the sign-in brokerages through their page; disconnect), Day trading hub (tilt meter, day trades, today's plan with "Hold me to this plan", end-of-day review, achievements), Sectors, Insider trades, and Account & security (password, two-factor with recovery codes, signed-in devices, delete account).
+- Every website link to those pages opens the native screen, also from inside the in-app website (after a broker's sign-in the app returns to its own Brokerages screen). The account list reloads whenever the app comes to the front, so a live account connected on the website shows up at once.
+- The website now uses the new symbol too (favicon, 512 px icon, share image).
+- Checks: Android unit tests (NativeScreensTest) and release build; screenshots; npm test; clean check.
+
 ## 2026-12-21 · Claude · MOBILE-07 new app icon for Google Play
 
 - A new app symbol: a rising line that ends in a bright point, on a deep navy to royal blue background

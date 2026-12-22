@@ -190,6 +190,12 @@ PLANS = [
  ('Ultimate', 'For serious capital', '—', '—', '/month', '/year', None,
   ['Everything in Elite', '100 automatic strategies &amp; 100 webhooks', 'Unlimited scanners and AI agents', 'AI assistant: 3,000 messages a day', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', False),
 ]
+# One paid plan for now (owner, 2026-12-22; src/billing/sale.js): Pro with everything, Elite and Ultimate hidden.
+# Its list matches PLANS.pro in src/trading/fees.js. False brings the four plans back.
+ONE_PLAN = True
+if ONE_PLAN:
+    PLANS = [PLANS[0], ('Pro', 'Everything, in one plan', '—', None, '/month', None, None,
+      ['Everything in Starter', 'Automated trading on Alpaca, Schwab, tastytrade, Tradier &amp; TradeStation', '4-chart layouts and pop-out windows', '100 automatic strategies &amp; 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios &amp; signal mirroring, with Reality Check auto-throttle', 'Option income bots &amp; multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting &amp; Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing &amp; code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'], 'Start 14-day free trial', True)]
 
 # Why it is different: (kind of tool, what it usually leaves out, what Brightolio adds)
 DIFFERENT = [
@@ -216,7 +222,7 @@ MATRIX = [
  ('Automatic strategies', '1 (paper)', '5', '25', '100'),
  ('Alert webhooks', '1 (paper)', '10', '25', '100'),
  ('Charts per layout', '1', '2', '4', '4'),
- ('Scanners', '2, hourly', 'Every 5 minutes', 'Every 5 minutes', 'Unlimited'),
+ ('Scanners', '2, hourly', '50, every 5 minutes', '50, every 5 minutes', '50, every 5 minutes'),
  ('AI assistant messages a day', '30', '300', '1,000', '3,000'),
  ('Credits every month', '100', '1,000', '3,000', '10,000'),
  ('Automation on real accounts', False, True, True, True),
@@ -227,6 +233,7 @@ MATRIX = [
  ('Tax-loss harvesting &amp; Schedule D', False, False, True, True),
  ('Priority support', False, False, False, True),
 ]
+if ONE_PLAN: MATRIX = [(r[0], r[1], r[4]) for r in MATRIX]
 
 # Learn the basics: (icon, title, text). Short, plain explainers.
 LEARN = [
@@ -258,7 +265,7 @@ FAQ_ACCOUNT = [
  ('Which brokerages can I connect?', 'Alpaca (you can also open a new account inside Brightolio), Charles Schwab, tastytrade, Tradier and TradeStation. Your money always stays at your broker.'),
  ('Can I sign up with Google?', 'Yes. Choose <b>Sign up with Google</b> and your account is ready in seconds. You can add a password later in Settings.'),
  ('Can I trade with real money on the free plan?', 'Yes. Connect your own brokerage account and place your own orders on any plan, including Starter. Automatic strategies, bots and webhooks on real accounts are part of the paid plans.'),
- ('What are credits?', 'Every plan includes credits each month (100 on Starter up to 10,000 on Ultimate). An extra AI message or a text alert costs 1 credit, a phone call 3, a filing summary 5 and training an AI agent 10. Monthly credits refill on the 1st of the month; credit packs you buy (from $5) never expire.'),
+ ('What are credits?', 'Every plan includes credits each month (100 on Starter up to 10,000 on Pro). An extra AI message or a text alert costs 1 credit, a phone call 3, a filing summary 5 and training an AI agent 10. Monthly credits refill on the 1st of the month; credit packs you buy (from $5) never expire.'),
  ('How does the free trial work?', 'Every paid plan starts with 14 days free. Cancel before the trial ends and you are not charged. The free Starter plan has no time limit.'),
  ('Is texting trades secure?', 'Commands only work from the phone number you verified, every order needs your personal PIN, and phone calls read the order back before it is placed.'),
  ('Can I cancel any time?', 'Yes. Cancel from <b>Manage billing</b> in the app; you keep access until the end of the period you paid for. You can also export or delete all your data from Settings.'),
@@ -331,7 +338,7 @@ def index(lang='en'):
         '@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang,
         'mainEntity': [{'@type': 'Question', 'name': _strip(T(q)), 'acceptedAnswer': {'@type': 'Answer', 'text': _strip(T(a))}} for q, a in FAQ_AUTO + FAQ_ACCOUNT]})
     plans = ''.join(f'''<div class="plan{' best' if best else ''}">{'<div class="ribbon">' + T('Recommended') + '</div>' if best else ''}<h3>{T(n)}</h3><p class="tag">{T(tg)}</p>
-      <div class="price"{f' data-plan="{n.lower()}" data-m="{pm}" data-y="{py}"' if py else ''}>{pm}<small{f' data-m="{T(sm)}" data-y="{T(sy)}"' if sy else ''}>{T(sm)}</small></div>{f'<p class="renew">{T("Same price each time it renews, until you cancel.")} <a href="#cancel">{T("How to cancel")}</a></p>' if py else ''}
+      <div class="price"{f' data-plan="{n.lower()}" data-m="{pm}" data-y="{py or pm}"' if n != 'Starter' else ''}>{pm}<small{f' data-m="{T(sm)}" data-y="{T(sy)}"' if sy else ''}>{T(sm)}</small></div>{f'<p class="renew">{T("Same price each time it renews, until you cancel.")} <a href="#cancel">{T("How to cancel")}</a></p>' if n != 'Starter' else ''}
       <ul>{''.join(f'<li>{T(x)}</li>' for x in feats_)}</ul><a class="btn{'' if best else ' ghost'}" data-app="#/register" href="app">{T(cta)}</a></div>''' for n, tg, pm, py, sm, sy, fee, feats_, cta, best in PLANS)
     body = f'''
 <section class="hero"><div class="wrap hero-grid">
@@ -342,7 +349,7 @@ def index(lang='en'):
     <div class="cta">{gbtn()}{ghbtn()}<a class="btn outline lg fx-beam fx-on" data-app="#/register" href="app">{T('Start free with email')}</a></div>
     <ul class="ticks"><li>{T('Set up in 3 minutes')}</li><li>{T('$100,000 paper account')}</li><li>{T('No card needed')}</li></ul>
     <p class="demolink"><a href="#start">{T('New to investing? Start here')} &darr;</a> · <a href="#demo">{T('Try the live demo, no sign-up')} &darr;</a></p>
-    <p class="applink"><a class="btn outline" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightolio.apk" rel="noopener">{ic('phone', 18)} {T('Download the Android app')}</a></p>
+    <p class="applink"><a class="btn outline" href="https://app.brightolio.com/download/android" rel="noopener">{ic('phone', 18)} {T('Download the Android app')}</a></p>
     <p class="acctlink"><a data-app="#/brokers" href="app">{T('Connect your brokerage')} &rarr;</a> <span>{T('Use the broker you already have, or open a commission-free account (we suggest Alpaca)')}</span></p>
     <p class="phoneline hero-phone" data-phone hidden>{ic('msg', 16)} {T('Text or call us:')} <a data-phone-link dir="ltr"></a></p>
   </div>
@@ -550,8 +557,8 @@ def index(lang='en'):
 <section class="alt" id="pricing"><div class="wrap">
   <h2 class="sec center">{T('Simple pricing. Start free.')}</h2>
   <p class="sub center">{T('Every paid plan starts with a 14-day free trial. One simple monthly price, live trading on every plan, cancel anytime.')}</p>
-  <div class="toggle" id="billing"><button class="on" data-i="m">{T('Monthly')}</button><button data-i="y">{T('Yearly')} <em>{T('2 months free')}</em></button></div>
-  <div class="plans">{plans}</div>
+  {'' if ONE_PLAN else f'''<div class="toggle" id="billing"><button class="on" data-i="m">{T('Monthly')}</button><button data-i="y">{T('Yearly')} <em>{T('2 months free')}</em></button></div>'''}
+  <div class="plans{' two' if ONE_PLAN else ''}">{plans}</div>
   <details class="matrix"><summary>{T('Compare all plans')}</summary>
     <div class="mxwrap"><table><thead><tr><th scope="col">{T('Feature')}</th>{''.join(f'<th scope="col">{T(p[0])}</th>' for p in PLANS)}</tr></thead><tbody>{matrix}</tbody></table></div>
   </details>
@@ -583,7 +590,7 @@ def index(lang='en'):
   <div class="startbox">
     {gbtn('Sign up with Google', 'wide')}{ghbtn('Sign up with GitHub', 'wide')}
     <div class="or" data-oauth hidden><span>{T('or')}</span></div>
-    <a class="btn light wide" href="https://github.com/aryebleich/Tradingapp/releases/download/android-latest/brightolio.apk" rel="noopener" style="margin-top:10px">{ic('phone', 18)} {T('Download the Android app')}</a>
+    <a class="btn light wide" href="https://app.brightolio.com/download/android" rel="noopener" style="margin-top:10px">{ic('phone', 18)} {T('Download the Android app')}</a>
     <form id="startForm"><input type="email" name="email" placeholder="{T('Email address')}" autocomplete="email" aria-label="{T('Email address')}" required dir="ltr"><button class="btn light">{T('Start free')}</button></form>
     <p class="fine riskline">{T('Investing involves risk, including possible loss of principal.')} <a href="risk.html">{T('Risk Disclosure')}</a>.</p>
   </div>

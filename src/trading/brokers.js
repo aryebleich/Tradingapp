@@ -1,4 +1,5 @@
 // Market data + broker adapters: Alpaca (paper/live) and the built-in paper simulator.
+import { cleanWhy } from './why.js';
 import { credRow } from '../core/memo.js';
 import * as DS from '../market/datasources.js';
 import { recordCommission } from '../billing/revenue.js';
@@ -182,13 +183,13 @@ export async function accountSummary(userId, account) {
 
 // Records a fill and updates the average-cost position inside one transaction. `check` runs first
 // in the same transaction, so two simultaneous paper orders cannot both spend the same cash.
-export async function recordFill(userId, account, symbol, side, qty, price, source, { brokerId = null, check, at = now(), expected = null, signalAt = null, priceSource = null } = {}) {
+export async function recordFill(userId, account, symbol, side, qty, price, source, { brokerId = null, check, at = now(), expected = null, signalAt = null, priceSource = null, why = null } = {}) {
   await tx(async ({ one, all, run }) => {
     if (check) await check(one, { one, all });
     if (brokerId && await one('SELECT id FROM fills WHERE broker_order_id = ?', brokerId)) return;
     // An order placed by an automation left its expected price and real source behind.
-    const intent = brokerId ? await one('SELECT expected_price, signal_at, source FROM order_intents WHERE broker_order_id = ?', brokerId) : null;
-    if (intent) { expected ??= intent.expected_price; signalAt ??= intent.signal_at; if (source === 'alpaca' && intent.source) source = intent.source; }
+    const intent = brokerId ? await one('SELECT expected_price, signal_at, source, why FROM order_intents WHERE broker_order_id = ?', brokerId) : null;
+    if (intent) { expected ??= intent.expected_price; signalAt ??= intent.signal_at; why ||= intent.why; if (source === 'alpaca' && intent.source) source = intent.source; }
     const p = await one('SELECT * FROM positions WHERE user_id = ? AND account = ? AND symbol = ?', userId, account, symbol);
     const cur = p?.qty || 0, avg = p?.avg_price || 0;
     const nq = +(side === 'buy' ? cur + qty : cur - qty).toFixed(6);
@@ -199,7 +200,7 @@ export async function recordFill(userId, account, symbol, side, qty, price, sour
     const navg = !nq ? 0 : Math.sign(nq) !== Math.sign(cur) && cur ? price : adds ? (Math.abs(cur) * avg + qty * price) / Math.abs(nq) : avg;
     await run('INSERT INTO positions (user_id, account, symbol, qty, avg_price) VALUES (?,?,?,?,?) ON CONFLICT(user_id, account, symbol) DO UPDATE SET qty = excluded.qty, avg_price = excluded.avg_price',
       userId, account, symbol, nq, nq ? navg : 0);
-    await run('INSERT INTO fills (user_id, account, symbol, side, qty, price, source, broker_order_id, at, expected_price, signal_at, price_source) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', userId, account, symbol, side, qty, price, source, brokerId, at, expected, signalAt, priceSource ?? (brokerId ? 'Filled by the brokerage' : priceSourceOf(symbol)));
+    await run('INSERT INTO fills (user_id, account, symbol, side, qty, price, source, broker_order_id, at, expected_price, signal_at, price_source, why) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', userId, account, symbol, side, qty, price, source, brokerId, at, expected, signalAt, priceSource ?? (brokerId ? 'Filled by the brokerage' : priceSourceOf(symbol)), why);
     if (account === 'paper') await run('UPDATE paper_accounts SET cash = cash + ? WHERE user_id = ?', +((side === 'buy' ? -1 : 1) * qty * price).toFixed(6), userId);
   });
 }
@@ -239,7 +240,7 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   const wash = order.allowWashSale ? null : await (await import('../wealth/taxpilot.js')).washBlock(userId, account, symbol, side);
   if (wash) throw Object.assign(new Error(`${symbol} was sold for a tax loss recently. Buying it back before ${new Date(wash).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} would be a wash sale and cancel the tax saving. Remove the guard under Taxes → Autopilot to buy anyway.`), { status: 409, washSale: true });
   // Guardrails first (account lock, limits, speed bumps, daily loss stop, kill switch), for every source.
-  const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n }, source, riskDeps(userId));
+  const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n, ...(order.order_class === 'bracket' ? { entry: +order.limit_price || 0, stopLoss: +order.stop_loss?.stop_price || 0, takeProfit: +order.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(userId));
   if (chk?.resize) { if (chk.resize.notional) { n = chk.resize.notional; q = 0; } else { q = chk.resize.qty; n = 0; } }
   // During a surge, automated orders wait in the queue so manual trading and risk controls stay fast.
   if (AUTOMATED(source) && !order._fromQueue && shedding()) return enqueue(userId, account, { ...order, symbol, side }, source, 'server under heavy load');
@@ -354,7 +355,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   if (adv && auction) throw bad400('Auction orders are market orders');
   const expected = +order.expectedPrice > 0 ? +order.expectedPrice : null, signalAt = +order.signalAt || (expected ? now() : null);
   const intent = (brokerId, acct) => (expected || source !== 'web') && brokerId
-    ? run('INSERT INTO order_intents (user_id, account, broker_order_id, symbol, side, expected_price, signal_at, source, at) VALUES (?,?,?,?,?,?,?,?,?)', userId, acct, String(brokerId), symbol, side, expected, signalAt, source, now()).catch(() => {}) : null;
+    ? run('INSERT INTO order_intents (user_id, account, broker_order_id, symbol, side, expected_price, signal_at, source, why, at) VALUES (?,?,?,?,?,?,?,?,?,?)', userId, acct, String(brokerId), symbol, side, expected, signalAt, source, cleanWhy(order.why), now()).catch(() => {}) : null;
   if (adv && isExt(account)) throw bad400('Stop, trailing-stop and bracket orders are available on Alpaca and practice accounts here');
   if (isExt(account)) {
     return withExt(userId, account, async (b, c, save) => {
@@ -407,13 +408,13 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   if (adv) {
     // Practice account: stop and stop-limit orders wait in the paper order book (checked every minute).
     if (adv.bracket || adv.type === 'trailing_stop') throw bad400('Trailing-stop and bracket orders are available on Alpaca accounts; the practice account takes stop and stop-limit orders');
-    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty: adv.qty, type: adv.type, limit_price: adv.limit, stop_price: adv.stop, time_in_force: adv.tif });
+    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty: adv.qty, type: adv.type, limit_price: adv.limit, stop_price: adv.stop, time_in_force: adv.tif, why: order.why });
     return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty: adv.qty, broker: 'paper', live: false, type: adv.type, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
   }
   if (lim) {
     // Practice account: the limit order stays open until the price reaches it (checked every minute).
     const qty = q > 0 ? q : +(n / lim.price).toFixed(6);
-    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty, type: 'limit', limit_price: lim.price, time_in_force: lim.tif });
+    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty, type: 'limit', limit_price: lim.price, time_in_force: lim.tif, why: order.why });
     return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty, broker: 'paper', live: false, type: 'limit', limitPrice: lim.price, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
   }
   const price = await lastPrice(symbol, userId);
@@ -428,7 +429,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     const vals = (await all("SELECT symbol, qty, avg_price FROM positions WHERE user_id = ? AND account = 'paper' AND qty != 0", userId)).map(r => r.qty * (marks.get(r.symbol) ?? r.avg_price));
     return Math.max(0, 2 * (cash + vals.reduce((t, v) => t + v, 0)) - vals.reduce((t, v) => t + Math.abs(v), 0));
   };
-  await recordFill(userId, 'paper', symbol, side, qty, price, source, { expected, signalAt, priceSource: priceSourceOf(symbol), check: async (one, t) => {
+  await recordFill(userId, 'paper', symbol, side, qty, price, source, { expected, signalAt, why: cleanWhy(order.why), priceSource: priceSourceOf(symbol), check: async (one, t) => {
     if (side === 'buy') {
       const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
       const marginRoom = margin ? await roomIn(t.all, a.cash) : 0;
@@ -451,6 +452,10 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   } });
   return { status: 'filled', symbol, side, qty, price, broker: 'paper' };
 }
+
+// For an order sent straight to Alpaca (option income bots) or replaced there: keeps who sent it and why.
+export const saveIntent = (userId, account, id, { symbol, side, source, why }) =>
+  run('INSERT INTO order_intents (user_id, account, broker_order_id, symbol, side, source, why, at) VALUES (?,?,?,?,?,?,?,?)', userId, account, String(id), symbol, side, source, cleanWhy(why), now()).catch(() => {});
 
 // Copies filled Alpaca orders into local fills so tax lots stay complete, including orders that
 // filled later (placed after hours, by bots, or directly in Alpaca).

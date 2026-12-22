@@ -8,7 +8,7 @@ import { count } from '../admin/analytics.js';
 import * as M from './math.js';
 import * as G from './aiguard.js';
 
-export const TOOLS = ['sizing', 'rr', 'heatmap', 'portfolio', 'indicator'];
+export const TOOLS = ['sizing', 'rr', 'heatmap', 'decay', 'portfolio', 'indicator'];
 export const DISCLOSURE = 'For planning and education only. Not investment advice and not an order: nothing is sent to your broker. Investing involves risk, including the loss of the money you invest.';
 
 const fail = (res, e) => res.status(e.status || 500).json({ error: e.status ? e.message : 'Something went wrong', ...(e.field ? { field: e.field } : {}), ...(e.code ? { code: e.code } : {}) });
@@ -43,6 +43,15 @@ toolsRouter.post('/rr', ...tool('rr', async (req, res) => {
   }
   count('tool', 'rr:used');
   res.json({ ...r, atr, disclosure: DISCLOSURE });
+}));
+
+// Holding a leveraged ETF: the fund against its multiple of the index (LEV-10, src/trading/levdecay.js).
+toolsRouter.get('/decay', ...tool('decay', async (req, res) => {
+  const L = await import('../trading/levdecay.js');
+  if (!req.query.symbol) return res.json({ funds: L.FUNDS, mine: await L.mine(req.user.id) });
+  const r = await L.decay(req.user.id, req.query);
+  count('tool', 'decay:used');
+  res.json({ ...r, disclosure: DISCLOSURE });
 }));
 
 toolsRouter.get('/heatmap', ...tool('heatmap', async (req, res) => {

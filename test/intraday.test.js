@@ -30,9 +30,9 @@ test('the decision: entry on a steady rise, exits at the stop, the target and un
   assert.equal(decide(flat).action, 'hold'); // no signal on a flat line
 });
 
-test('limits: hours, interval, daily orders, open positions, daily loss, PDT and the kill switch', () => {
+test('limits: hours, interval, daily orders, open positions, daily loss and the kill switch', () => {
   const s = cleanSettings({ everyMin: 10, maxTrades: 4, maxOpen: 2, dailyLoss: 50 });
-  const base = { killed: false, minutes: 600, tradesToday: 0, lastAt: null, nowAt: 1e9, open: 0, todayPl: 0, equity: 10000, dayTrades: 0, side: 'buy' };
+  const base = { killed: false, minutes: 600, tradesToday: 0, lastAt: null, nowAt: 1e9, open: 0, todayPl: 0, side: 'buy' };
   assert.equal(limitsAllow(base, s).ok, true);
   assert.match(limitsAllow({ ...base, killed: true }, s).why, /kill switch/);
   assert.match(limitsAllow({ ...base, minutes: 580 }, s).why, /9:45/);
@@ -43,10 +43,7 @@ test('limits: hours, interval, daily orders, open positions, daily loss, PDT and
   assert.match(limitsAllow({ ...base, open: 2 }, s).why, /open positions/);
   assert.match(limitsAllow({ ...base, todayPl: -50 }, s).why, /daily limit/);
   const live = { ...s, account: 'alpaca', live: true };
-  assert.match(limitsAllow({ ...base, dayTrades: 3 }, live).why, /Pattern-day-trader/);
-  assert.equal(limitsAllow({ ...base, dayTrades: 3, equity: 30000 }, live).ok, true);
-  assert.equal(limitsAllow({ ...base, dayTrades: 3 }, s).ok, true); // paper is not limited by PDT
-  assert.equal(limitsAllow({ ...base, dayTrades: 9, nowAt: Date.UTC(2026, 11, 18, 15) }, live).ok, true); // the rule ended June 4, 2026
+  assert.equal(limitsAllow({ ...base, tradesToday: 3 }, live).ok, true); // no day-trade count: the pattern-day-trader rule ended June 4, 2026
   assert.equal(limitsAllow({ ...base, killed: true, side: 'sell' }, s).ok, false);
 });
 
@@ -75,13 +72,12 @@ before(async () => {
 });
 after(() => s?.close());
 
-test('routes: free reads, Elite saves, real money needs Elite and the password; stop turns it off', async () => {
-  const g = await free('/intraday'); assert.equal(g.status, 200); assert.equal(g.body.settings.account, 'paper'); assert.match(g.body.limits.pdt, /25,000/);
+test('routes: free reads, real money needs the paid plan and the password; stop turns it off', async () => {
+  const g = await free('/intraday'); assert.equal(g.status, 200); assert.equal(g.body.settings.account, 'paper'); assert.equal(g.body.limits.pdt, undefined);
   assert.equal((await free('/intraday/settings', { enabled: true }, 'PUT')).status, 200, 'everyone on the practice account (PAPER-02)');
-  assert.equal((await free('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'real money needs Elite');
-  assert.equal((await pro('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402); // Elite for real money
-  const { run, one } = await import('../src/core/db.js');
-  await run("UPDATE users SET plan = 'elite' WHERE email = 'id-pro@example.com'");
+  assert.equal((await free('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'real money needs the paid plan');
+  assert.equal((await pro('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 401, 'Pro may, but only with the password');
+  const { one } = await import('../src/core/db.js');
   const ok = await pro('/intraday/settings', { enabled: true, maxTrades: 3 }, 'PUT'); assert.equal(ok.status, 200); assert.equal(ok.body.settings.enabled, true); assert.equal(ok.body.settings.account, 'paper');
   assert.equal((await pro('/intraday/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401);
   assert.equal((await pro('/intraday/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT')).status, 200);

@@ -12,10 +12,12 @@ test('homepage (English and Yiddish): software not a broker, how to cancel, smal
   assert.match(en, /Cancel anytime, without a call or a fee:/);
   assert.match(en, /Manage billing &rarr; Cancel plan/);
   assert.match(en, /Starter and Pro cover what most small accounts need/);
-  assert.equal((en.match(/class="renew"/g) || []).length, 3, 'Pro, Elite and Ultimate');
+  assert.equal((en.match(/class="renew"/g) || []).length, 1, 'Pro, the one paid plan');
+  assert.doesNotMatch(en, /Ultimate|Elite/, 'the hidden plans are not offered');
+  assert.doesNotMatch(en, /Unlimited scanners/, 'the real number is shown');
   assert.match(en, /<a href="#cancel">How to cancel<\/a>/);
   assert.match(en, /id="cancel"/);
-  assert.equal((yi.match(/class="renew"/g) || []).length, 3);
+  assert.equal((yi.match(/class="renew"/g) || []).length, 1);
   assert.match(yi, /נישט קיין ברוקער/);
   assert.doesNotMatch(yi, /Brightolio is software, not a broker/, 'translated');
   // No promised returns or pressure wording slipped in.
@@ -26,7 +28,7 @@ test('app Plans & billing: the same facts, the renewal price on each priced plan
   const app = appSource();
   assert.match(app, /function honestHtml\(plans = \{\}\)/);
   assert.match(app, /Renews at \$\{yearly \? m\(p\.yearly\) \+ ' a year' : m\(p\.monthly\) \+ ' a month'\} until you cancel/);
-  assert.match(app, /\$\{honestHtml\((?:CFG|h\.cfg\(\))\.plans\)\}/);
+  assert.match(app, /\$\{honestHtml\(plans\)\}/);
   assert.match(app, /Brightolio is software, not a broker\./);
   assert.match(app, /id="cancelHow"/);
   // The example uses the cheapest priced plan, not a number in the code.

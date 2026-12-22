@@ -38,8 +38,9 @@ function bars(canvas, rows) {
 async function insights(view, q) {
   const accts = await H.accounts(), account = q.get('account') || H.state.account || 'paper', tab = q.get('tab') || 'overview';
   const head = `<div class="pagehead row" style="justify-content:space-between;align-items:flex-end"><div><h1>Insights</h1><p class="mu">How your trading is really going: time-weighted return, profit by symbol and by strategy, your journal, and how live fills compare with the prices your signals expected.</p></div>${acctPicker(accts, account)}</div>
-    ${tabsHtml([['overview', 'Overview'], ['journal', 'Journal'], ['coach', 'Coach'], ['execution', 'Live vs expected']], tab)}`;
+    ${tabsHtml([['overview', 'Overview'], ['journal', 'Journal'], ['why', 'Why it traded'], ['coach', 'Coach'], ['execution', 'Live vs expected']], tab)}`;
   if (tab === 'journal') return journal(view, head, account);
+  if (tab === 'why') return whyTab(view, head, account);
   if (tab === 'coach') return coachTab(view, head, account);
   const d = await H.api('/insights?account=' + encodeURIComponent(account)), s = d.stats;
   if (tab === 'execution') {
@@ -72,12 +73,25 @@ async function insights(view, q) {
   wire();
   function wire() { wireTabs(view, 'insights', '&account=' + encodeURIComponent(account)); H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=${tab}&account=${e.target.value}`); }
 }
+// "Why did it trade?" (EXPL-01, src/trading/why.js): each automated trade with the reason saved when it was sent.
+const tradeLine = t => `<b data-no-tr>${H.esc(t.symbol)}</b> <span class="pill ${t.side === 'buy' ? 'ok' : ''}">${t.side === 'buy' ? 'Bought' : 'Sold'}</span>`;
+async function whyTab(view, head, account) {
+  const d = await H.api('/why?account=' + encodeURIComponent(account));
+  view.innerHTML = `${head}<div class="card"><h2>Why did it trade?</h2><p class="mu">Every trade your strategies, bots and scanners made, with the reason in plain words.</p>
+    ${d.trades.length ? `<div class="row"><input id="whyFind" aria-label="Filter trades" placeholder="Filter by symbol, strategy or reason" style="max-width:320px"></div>
+    <ul class="whylist">${d.trades.map(t => `<li data-text="${H.esc(`${t.symbol} ${t.by} ${t.text}`.toLowerCase())}"><div class="why-h">${tradeLine(t)} <span>${+t.qty} at ${H.money(t.price)}</span> <span class="mu">${H.esc(t.by)} · ${H.date(t.at)}</span></div><p class="${t.saved ? '' : 'mu'}">${H.esc(t.text)}</p></li>`).join('')}</ul>`
+      : '<div class="empty"><b>No automated trades on this account yet.</b><span>When a strategy, bot or scanner trades here, its reason shows up on this page. Trades you place yourself are in the Journal.</span></div>'}
+    <p class="mu small-print">${H.esc(d.note)}</p></div>`;
+  wireTabs(view, 'insights', '&account=' + encodeURIComponent(account)); H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=why&account=${e.target.value}`);
+  const f = H.$('#whyFind', view); if (f) f.oninput = () => { const s = f.value.trim().toLowerCase(); H.$$('.whylist li', view).forEach(li => (li.hidden = !!s && !li.dataset.text.includes(s))); };
+}
 // The journal coach (AITOOLS-02): this week against last, then each pattern with the number of trades behind it.
 async function coachTab(view, head, account) {
   const d = await H.api('/insights/coach?account=' + encodeURIComponent(account)), w = d.thisWeek, l = d.lastWeek;
   const wk = (k, x) => stat(k, `${H.money(x.pnl)}<small class="mu" style="display:block;font-weight:400;font-size:12px">${x.trades} closed · ${x.wins} gained · ${x.losses} lost</small>`, H.cls(x.pnl));
   const icon = { warn: '⚠', good: '✓', info: 'ℹ' };
   view.innerHTML = `${head}<div class="stats">${wk('This week', w)}${wk('Last week', l)}${stat('All closed trades', d.trades)}</div>
+    ${d.autos?.length ? `<div class="card"><h2>What your automations did this week</h2><ul class="whylist">${d.autos.map(a => `<li><div class="why-h"><b>${H.esc(a.name)}</b> <span>${a.buys} bought, ${a.sells} sold</span>${a.closed ? ` <span class="${H.cls(a.pnl)}">${H.money(a.pnl)} on ${a.closed} closed</span>` : ''}</div><p>Latest: ${tradeLine(a.last)} ${H.esc(a.last.text)}</p></li>`).join('')}</ul><p><a href="#/insights?tab=why&account=${encodeURIComponent(account)}">See the reason for every trade</a></p></div>` : ''}
     <div class="card"><h2>What your trades show</h2>${d.findings.length ? `<ul class="plain coach">${d.findings.map(f => `<li class="coach-${f.tone}"><span aria-hidden="true">${icon[f.tone]}</span> ${H.esc(f.text)}${f.n ? ` <span class="mu small-print">(${f.n} trades)</span>` : ''}</li>`).join('')}</ul>`
       : `<div class="empty"><b>No patterns yet.</b><span>Each pattern needs at least ${d.min} closed trades of its kind. Tag trades and note your mood in the Journal tab to see results by setup and by mood.</span></div>`}
     ${d.setups.length ? `<h3>By setup</h3><div class="tablewrap"><table class="slim"><tr><th>Setup</th><th class="num">Trades</th><th class="num">Gained</th><th class="num">P/L</th></tr>${d.setups.map(s => `<tr><td>${H.esc(s.setup)}</td><td class="num">${s.trades}</td><td class="num">${s.winRate}%</td><td class="num ${H.cls(s.pnl)}">${H.money(s.pnl)}</td></tr>`).join('')}</table></div>` : ''}
@@ -90,7 +104,7 @@ async function journal(view, head, account) {
     <div class="row"><input id="jFind" placeholder="Filter by symbol, tag or note" style="max-width:320px"></div>
     <div class="tablewrap"><table id="jt"><tr><th>Closed</th><th>Symbol</th><th>Qty</th><th>Entry → exit</th><th>P/L</th><th>Held</th><th>Opened by</th><th>Notes</th></tr>
     ${d.trips.map(t => `<tr data-f="${t.exitFill}" data-text="${H.esc(`${t.symbol} ${t.tags} ${t.note} ${t.source}`.toLowerCase())}"><td>${H.date(t.closedAt)}</td><td>${H.esc(t.symbol)}</td><td>${+t.qty}</td><td>${H.money(t.entry)} → ${H.money(t.exit)}</td>
-      <td class="${H.cls(t.pnl)}">${H.money(t.pnl)} <span class="small-print">${pc(t.pnlPct)}</span></td><td>${t.holdDays < 1 ? Math.round(t.holdDays * 24) + ' h' : t.holdDays + ' d'}</td><td>${H.esc(t.source)}</td>
+      <td class="${H.cls(t.pnl)}">${H.money(t.pnl)} <span class="small-print">${pc(t.pnlPct)}</span></td><td>${t.holdDays < 1 ? Math.round(t.holdDays * 24) + ' h' : t.holdDays + ' d'}</td><td>${H.esc(t.source)}${t.whyIn || t.whyOut ? `<details class="jwhy"><summary>Why?</summary><p><b>Opened:</b> ${H.esc(t.whyIn)}</p><p><b>Closed:</b> ${H.esc(t.whyOut)}</p></details>` : ''}</td>
       <td class="jn"><input class="note" value="${H.esc(t.note)}" placeholder="What happened?" aria-label="Note"><input class="tags" value="${H.esc(t.tags)}" placeholder="tags, comma separated" aria-label="Tags">
         <select class="mood" aria-label="How you felt"><option value="">Mood</option>${(d.moods || []).map(m => `<option value="${m}" ${t.mood === m ? 'selected' : ''}>${m === 'fomo' ? 'FOMO' : m}</option>`).join('')}</select><input class="plan" value="${H.esc(t.plan || '')}" placeholder="The plan (entry, stop, target)" aria-label="Plan"></td></tr>`).join('') || '<tr><td colspan="8" class="mu">No closed trades yet. Trades appear here automatically.</td></tr>'}
     </table></div><div class="err" id="jErr"></div><p class="mu small-print">Your notes, moods and plans are private to you.</p></div>
@@ -121,6 +135,9 @@ async function risk(view) {
     <div class="row"><label>New buys per day ($)<input name="maxBuyUsdDay" type="number" min="0" value="${s.maxBuyUsdDay || 0}"></label><label>New buys per week ($)<input name="maxBuyUsdWeek" type="number" min="0" value="${s.maxBuyUsdWeek || 0}"></label><label>Cool-down after a loss (minutes)<input name="cooldownMin" type="number" min="0" max="1440" value="${s.cooldownMin ?? 15}"></label></div>
     <label class="chk"><input type="checkbox" name="tiered" ${s.tiered !== false ? 'checked' : ''}> Graduated limits: in very volatile markets or with high leverage, make buys smaller instead of blocking them</label>
     <p class="mu small-print">Options, crypto and margin with real money also need their short lesson on the <a href="#/learn">Learn</a> page.</p>
+    <h3>Rules for each trade</h3><p class="mu small-print">Checked on entries that carry a stop, such as bracket orders. Every order review also shows what the order could lose before you send it.</p>
+    <div class="row"><label>Most to lose at the stop (% of account)<input name="riskPct" type="number" min="0" max="100" step="0.1" value="${s.riskPct || 0}"></label><label>Smallest reward to risk (2 means 2:1)<input name="minRewardRisk" type="number" min="0" max="20" step="0.1" value="${s.minRewardRisk || 0}"></label></div>
+    <label class="chk"><input type="checkbox" name="lockStops" ${s.lockStops ? 'checked' : ''}> Lock my stops: a protective stop can be moved closer to the price, never further away (Alpaca accounts; you can still cancel it)</label>
     <h3>Automatic stop-loss and take-profit</h3><p class="mu small-print">Checked every 5 minutes on the accounts you tick: a position down (or up) this much from your average price is sold.</p>
     <div class="row"><label>Sell when down %<input name="guardStopPct" type="number" min="0" max="95" step="0.1" value="${s.guardStopPct}"></label><label>Sell when up %<input name="guardTakePct" type="number" min="0" step="0.1" value="${s.guardTakePct}"></label></div>
     <div class="chips">${accts.filter(a => a.connected).map(a => `<label class="chk"><input type="checkbox" name="ga" value="${a.id}" ${s.guardAccounts.includes(a.id) ? 'checked' : ''}>${H.esc(H.acctLabel(a))}</label>`).join('')}</div>

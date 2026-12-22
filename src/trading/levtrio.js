@@ -107,7 +107,7 @@ async function buyPicks(S, D, t, n, cash, why) {
     const qty = Math.floor(each / p.price);
     if (qty < 1) { say(S, t, `${p.symbol}: $${each} buys less than one share at $${p.price}; skipped.`); continue; }
     try {
-      const o = await D.place({ symbol: p.symbol, side: 'buy', qty, type: 'market', timeInForce: 'day' });
+      const o = await D.place({ symbol: p.symbol, side: 'buy', qty, type: 'market', timeInForce: 'day', why: `Leveraged ETF trio, ${why}: ${p.why}.` });
       // The broker's fill when it reports one at once (the paper account always does); otherwise the quote, until
       // readFills() books the real shares and price on the next minute (LEV-09).
       const filled = o?.status === 'filled' && +o.price > 0, entry = filled ? +o.price : p.price;
@@ -142,7 +142,7 @@ export async function readFills(S, D, t) {
 async function sell(S, D, pos, t, reason) {
   // Never sell more than is held (a sale of shares the account doesn't have would open a short).
   const sum = await D.summary().catch(() => null), qty = sum ? Math.min(heldQty(sum, pos.symbol), pos.qty) : pos.pending ? 0 : pos.qty;
-  const o = qty > 0 ? await D.place({ symbol: pos.symbol, side: 'sell', qty, type: 'market', timeInForce: 'day' }) : null;
+  const o = qty > 0 ? await D.place({ symbol: pos.symbol, side: 'sell', qty, type: 'market', timeInForce: 'day', why: reason === 'stop' ? `Leveraged ETF trio: the ${S.trailPct}% trailing stop at $${pos.stop} was hit.` : 'Leveraged ETF trio: the end-of-day close.' }) : null;
   // The broker's fill price when it reports one; otherwise the last price, marked as an estimate.
   const filled = o?.status === 'filled' && +o.price > 0, px = filled ? +o.price : await D.price(pos.symbol).catch(() => null);
   pos.status = reason === 'stop' ? 'stopped' : 'closed'; pos.exit = px; pos.exitAt = t; pos.exitEstimated = !filled;

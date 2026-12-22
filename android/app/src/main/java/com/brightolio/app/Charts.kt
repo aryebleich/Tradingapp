@@ -79,7 +79,6 @@ fun TouchChart(
     description: String = "Price chart",
     onScrub: (Int?) -> Unit = {},
 ) {
-    val h = haptics()
     val p = Pal
     val up = (values.lastOrNull() ?: 0.0) >= (baseline ?: values.firstOrNull() ?: 0.0)
     val line = color ?: if (up) p.up else p.down
@@ -93,7 +92,7 @@ fun TouchChart(
             .pointerInput(values) {
                 fun at(x: Float) {
                     val i = ChartMath.indexAt(x, size.width.toFloat(), values.size)
-                    if (i != touch) { touch = i; report(i); h.tick() }
+                    if (i != touch) { touch = i; report(i) }
                 }
                 detectHorizontalDragGestures(
                     onDragStart = { at(it.x) },
@@ -195,7 +194,6 @@ fun CandleChart(
     description: String = "Candlestick chart",
     onScrub: (Int?) -> Unit = {},
 ) {
-    val h = haptics()
     val p = Pal
     val shown = if (bars.size > 160) bars.takeLast(160) else bars
     val offset = bars.size - shown.size
@@ -210,7 +208,7 @@ fun CandleChart(
             .pointerInput(shown) {
                 fun at(x: Float) {
                     val i = ChartMath.indexAt(x, size.width.toFloat(), shown.size)
-                    if (i != touch) { touch = i; report(i + offset); h.tick() }
+                    if (i != touch) { touch = i; report(i + offset) }
                 }
                 detectHorizontalDragGestures(
                     onDragStart = { at(it.x) },

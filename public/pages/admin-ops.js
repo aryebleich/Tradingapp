@@ -424,6 +424,16 @@ async function codingAgentsPage(view) {
 // Admin → Hosting: the servers the site runs on, live health and speed, deploys, switching the
 // active server, keep-warm, and the free Cloudflare edge in front.
 // FREEZE-01: what members' browsers reported (public/freeze-guard.js, src/core/client-perf.js).
+// APPDL-01: what the Android download buttons hand out.
+function androidCard(a) {
+  const r = a.release;
+  return `<div class="card" id="apkCard"><h2>Android app download</h2>
+    <p class="mu" style="margin-top:0">The download buttons on the site go to ${a.play ? '<b>Google Play</b>' : '<b>this server</b>, which hands out the latest release'}. Visitors are never sent to GitHub.</p>
+    ${r ? `<p><b>Latest release${r.build ? `: build ${H.esc(r.build)}` : ''}</b> · ${(r.size / 1e6).toFixed(1)} MB · from ${H.esc(r.from)}${r.builtAt ? ` · made ${new Date(r.builtAt).toLocaleString()}` : ''}<br><span class="mu small-print" style="overflow-wrap:anywhere">Checksum (SHA-256): <code>${H.esc(r.sha)}</code></span></p>` : '<p class="mu">No copy on this server yet. The first download, or the button below, fetches it.</p>'}
+    ${a.error ? `<p class="banner err">The last check failed: ${H.esc(a.error)}.${r ? ' Visitors still get the copy above.' : ''}</p>` : ''}
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="small" id="apkCheck">Check for a new release</button>${r ? '<a href="/download/brightolio.apk"><button type="button" class="small ghost">Download it</button></a>' : ''}</div><div class="err"></div>
+    ${a.play ? '' : '<p class="mu small-print">Once the app is on Google Play, set ANDROID_PLAY to 1 in <a href="#/admin-keys">Keys</a>. Every button then goes to the Play Store.</p>'}</div>`;
+}
 function freezeCard(cp) {
   const s = v => (v >= 1000 ? (v / 1000).toFixed(1) + ' s' : Math.round(v) + ' ms');
   return `<h3>Freezes and slow pages</h3><p class="mu small-print" style="margin-top:0">From members' browsers since ${new Date(cp.since).toLocaleString()} (this server's memory): a page "stuck" was still loading after 8 seconds; a "freeze" is a moment the screen could not react. Event-loop delay now: ${cp.lag?.lagP90Ms ?? '—'} ms (p90).</p>
@@ -441,7 +451,7 @@ function weekCard(w, s) {
       <p class="mu small-print">p95 is read from bands (100 ms, 300 ms, 1 s, 3 s, 8 s), so it shows the band's upper edge. Routes with fewer than 20 calls are left out.</p>` : ''}`;
 }
 async function hostingPage(view) {
-  const [d, m, cp] = await Promise.all([H.api('/admin/hosting'), H.api('/admin/server/metrics').catch(() => null), H.api('/client-perf/admin').catch(() => null)]);
+  const [d, m, cp, apk] = await Promise.all([H.api('/admin/hosting'), H.api('/admin/server/metrics').catch(() => null), H.api('/client-perf/admin').catch(() => null), H.api('/admin/android').catch(() => null)]);
   const health = h => !h ? '' : h.up ? `<span class="pill pos">Up</span> <b>${h.ms} ms</b>${h.cold ? ' <span class="pill warn">was asleep</span>' : ''}${h.commit ? ` · version <code>${H.esc(h.commit)}</code>` : ''}${h.routingOk === false ? ' <span class="pill neg">paper/live check failed</span>' : ''}` : `<span class="pill neg">Down</span> <span class="mu">${H.esc(h.error || String(h.status || ''))}</span>`;
   const kindOpts = sel => Object.entries(d.kinds).map(([k, v]) => `<option value="${k}" ${sel === k ? 'selected' : ''}>${H.esc(v.name)}</option>`).join('');
   view.innerHTML = `<h1>Admin</h1>${H.adminTabs('admin-hosting')}
@@ -454,6 +464,7 @@ async function hostingPage(view) {
     ${m ? serverCard(m) : ''}
     ${cp ? freezeCard(cp) : ''}
     <label class="chk"><input type="checkbox" id="warm" ${d.keepWarm ? 'checked' : ''}> Keep the active server awake (it calls itself every 9 minutes, so a free host never makes the next visitor wait while it wakes up)</label></div>
+  ${apk ? androidCard(apk) : ''}
   <form class="card" id="srv"><h2>Add or edit a server</h2>
     <div class="row"><label>Id <span class="mu">(= HOST_ID on that server)</span><input name="id" placeholder="oracle" required data-no-tr></label><label>Kind<select name="kind">${kindOpts('oracle-vm')}</select></label><label>Name<input name="name" placeholder="Oracle Cloud"></label></div>
     <div class="row"><label style="flex:2">Address<input name="url" placeholder="https://app.brightolio.com" required data-no-tr></label><label style="flex:2">Deploy hook <span class="mu">(optional, kept encrypted)</span><input name="hook" type="password" placeholder="https://..." autocomplete="off" data-no-tr></label></div>
@@ -503,6 +514,7 @@ async function hostingPage(view) {
     catch (x) { eo.innerHTML = ''; ee.textContent = x.message; }
   };
   H.$$('[data-vm]', view).forEach(b => H.act(b, async () => { const k = b.dataset.vm; if (!confirm(k === 'deploy' ? 'Build and start the newest version on this server now?' : 'Restart the app on this server? It is away for about 20 seconds.')) return ''; return (await H.adminUnlocked('/admin/server/' + k, { body: {} })).message; }, out));
+  if (apk) H.act(H.$('#apkCheck', view), async () => { await H.api('/admin/android/refresh', { body: {} }); hostingPage(view); });
   H.$('#warm', view).onchange = e => H.api('/admin/hosting/settings', { method: 'PUT', body: { keepWarm: e.target.checked } }).catch(x => (err.textContent = x.message));
 }
 

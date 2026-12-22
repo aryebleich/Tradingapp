@@ -10,6 +10,7 @@
 // and, for a basket, s-scores against the basket's first principal component (PCA) or the equal
 // weight basket (see statarb.js).
 import crypto from 'node:crypto';
+import { tierOf } from '../billing/sale.js';
 import express from 'express';
 import { getBars } from '../trading/brokers.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -84,7 +85,7 @@ export function pcaFactor(R) {
 
 // ---------- universes ----------
 export const SCAN_LIMITS = { free: 40, pro: 300, elite: 1000, ultimate: 2000 };
-const scanLimit = u => SCAN_LIMITS[u?.role === 'admin' && !u.previewPlan ? 'ultimate' : PAID.includes(u?.plan) && ['active', 'trialing', null, undefined].includes(u?.plan_status) ? u.plan : 'free'];
+const scanLimit = u => SCAN_LIMITS[u?.role === 'admin' && !u.previewPlan ? 'ultimate' : PAID.includes(u?.plan) && ['active', 'trialing', null, undefined].includes(u?.plan_status) ? tierOf(u.plan) : 'free'];
 export async function universe(kind, { symbols = [], size = 100 } = {}) {
   if (kind === 'custom') return symbols;
   if (BASKETS[kind]) return BASKETS[kind];

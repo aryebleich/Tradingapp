@@ -2,6 +2,7 @@
 // registered-adviser mode (Admin → Business mode).
 import { one, all, run, now } from '../core/db.js';
 import { amountOf, priceOf } from '../billing/prices.js';
+import { ONE_PLAN, ON_SALE, tierOf } from '../billing/sale.js';
 
 // Prices are not in the code (DECISIONS.md PR-1): the owner enters them in Admin → Prices (src/billing/prices.js),
 // each with its currency and effective date. monthly, yearly and currency below read the price in force;
@@ -19,18 +20,20 @@ for (const k of ['pro', 'elite', 'ultimate']) Object.defineProperties(PLANS[k], 
   yearly: { enumerable: true, get: () => amountOf(`plan:${k}:year`) },
   currency: { enumerable: true, get: () => priceOf(`plan:${k}:month`)?.currency || priceOf(`plan:${k}:year`)?.currency || null },
 });
+// One paid plan for now (src/billing/sale.js): Pro lists everything it holds, with the limits the server applies.
+if (ONE_PLAN) Object.assign(PLANS.pro, { tagline: 'Everything, in one plan', features: ['Everything in Starter', 'Automated trading on Alpaca, Schwab, tastytrade, Tradier & TradeStation', '4-chart layouts and pop-out windows', '100 automatic strategies & 100 webhooks', '50 scanners every 5 minutes and 25 AI agents', 'Portfolios & signal mirroring, with Reality Check auto-throttle', 'Option income bots & multi-leg orders', 'Market-neutral pairs (long + short)', 'Tax-loss harvesting & Schedule D', 'AI assistant: 3,000 messages a day', 'Optimizer, walk-forward testing & code lab', 'Trading and alerts by text and phone, QuantConnect and bank-card linking', '10,000 credits every month', 'Priority support'] });
 // Teams and firms: sales-led, no self-serve checkout (DECISIONS.md MP-3). Shown on Plans & billing.
 export const INSTITUTIONAL = { name: 'Institutional', get from() { return amountOf('plan:institutional:month'); }, get currency() { return priceOf('plan:institutional:month')?.currency || null; }, tagline: 'For teams and firms', features: ['Everything in Ultimate', 'Team workspaces and roles (as they are built)', 'Higher API limits', 'Single sign-on and audit exports (as they are built)', 'An annual contract and a named contact'] };
 // The plan comparison table (Starter, Pro, Elite, Ultimate): true / false for a tick or a dash, or the
 // limit as text. The homepage shows the same rows (scripts/home.py MATRIX); a test keeps them equal.
-export const COMPARE = [
+const COMPARE_ALL = [
   ['$100,000 paper account', true, true, true, true],
   ['Live trading on your own brokerage', true, true, true, true],
   ['Strategy library and backtests', true, true, true, true],
   ['Automatic strategies', '1 (paper)', '5', '25', '100'],
   ['Alert webhooks', '1 (paper)', '10', '25', '100'],
   ['Charts per layout', '1', '2', '4', '4'],
-  ['Scanners', '2, hourly', 'Every 5 minutes', 'Every 5 minutes', 'Unlimited'],
+  ['Scanners', '2, hourly', '50, every 5 minutes', '50, every 5 minutes', '50, every 5 minutes'],
   ['AI assistant messages a day', '30', '300', '1,000', '3,000'],
   ['Credits every month', '100', '1,000', '3,000', '10,000'],
   ['Automation on real accounts', false, true, true, true],
@@ -41,12 +44,17 @@ export const COMPARE = [
   ['Tax-loss harvesting & Schedule D', false, false, true, true],
   ['Priority support', false, false, false, true],
 ];
+// [label, Starter, then each plan on sale]; the one plan shows the top column.
+const onSale = rows => (ONE_PLAN ? rows.map(([label, free, , , top]) => [label, free, top]) : rows);
+export const COMPARE = onSale(COMPARE_ALL);
 // The three tiers the plans are grouped in on Plans & billing: Free (Starter), Pro, Premium (Elite and
 // Ultimate). The plan names, prices and Stripe products are unchanged (DECISIONS.md G-1).
 export const TIERS = { free: 'Free', pro: 'Pro', elite: 'Premium', ultimate: 'Premium' };
+// The plans the app shows: Starter, the ones on sale, and the member's own when it is no longer sold (legacy).
+export const shownPlans = (plans, own) => Object.fromEntries(Object.entries(plans).filter(([k]) => k === 'free' || ON_SALE.includes(k) || k === own).map(([k, p]) => [k, k === 'free' || ON_SALE.includes(k) ? p : { ...p, legacy: true }]));
 // Research and AI features by plan (in the app only; the homepage table is a separate step, LEGAL_REVIEW.md
 // L18). Each row matches the server's own check (test/pricing.test.js).
-export const GROWTH_COMPARE = [
+const GROWTH_ALL = [
   ['Stock page: valuation, earnings, dividends, technicals', '2 years', '5 years + AI summary', '5 years + AI summary', '5 years + AI summary'],
   ['Company card before every buy', true, true, true, true],
   ['Growth-at-a-price scanner', 'Presets', 'Saved filters + daily alerts', 'Saved filters + daily alerts', 'Saved filters + daily alerts'],
@@ -56,6 +64,7 @@ export const GROWTH_COMPARE = [
   ['AI intraday trading', 'Paper', 'Paper', 'Paper or real money', 'Paper or real money'],
   ['AI long/short portfolios', true, true, true, true],
 ];
+export const GROWTH_COMPARE = onSale(GROWTH_ALL);
 // Paid plans start with a free trial once per user.
 export const TRIAL_DAYS = +process.env.TRIAL_DAYS || 14;
 export const PAID = ['pro', 'elite', 'ultimate'];
@@ -83,7 +92,7 @@ export async function adjustForCashflow(userId, account, amount) {
 // Charge one account; records the fee in the ledger and raises the high-water mark.
 export async function assessFee(userId, account, equity) {
   const u = await one('SELECT plan FROM users WHERE id = ?', userId);
-  const rate = PLANS[u.plan]?.perfFee ?? PLANS.free.perfFee;
+  const rate = PLANS[tierOf(u.plan)]?.perfFee ?? PLANS.free.perfFee;
   let s = await one('SELECT * FROM fee_state WHERE user_id = ? AND account = ?', userId, account);
   if (!s) { await run('INSERT INTO fee_state (user_id, account, high_water, net_contrib) VALUES (?,?,?,?)', userId, account, equity, equity); return { fee: 0, initialized: true }; }
   const r = computePerformanceFee({ equity, highWater: s.high_water, rate });

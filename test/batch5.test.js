@@ -72,7 +72,7 @@ test('statistical arbitrage: pair matrix, s-scores and a walk-forward backtest',
   const b = backtest(d);
   assert.ok(b.curve.length > 10 && Number.isFinite(b.m.cagr));
   assert.deepEqual(limitsFor({ plan: 'free' }), { symbols: 30, refresh: 60 }); // the full engine on every plan
-  assert.equal(limitsFor({ plan: 'elite', plan_status: 'active' }).symbols, 30);
+  for (const plan of ['pro', 'elite']) assert.equal(limitsFor({ plan, plan_status: 'active' }).symbols, 50, plan); // one paid plan, the top limits
   assert.equal(limitsFor({ role: 'admin' }).symbols, 50);
 });
 

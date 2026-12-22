@@ -101,7 +101,7 @@ async function assistant(view) {
       return '';
     });
   };
-  // A REAL-MONEY order (Ultimate, turned on below): one tap, then one confirmation.
+  // A REAL-MONEY order (Pro, turned on below): one tap, then one confirmation.
   const showLive = o => {
     obox.innerHTML = `<div class="card draft liveorder"><h2>Real-money order <span class="pill warn">LIVE MONEY</span></h2><p style="font-size:16px;margin:4px 0 10px">${H.esc(o.summary)}</p>
       <div class="kv"><span>Account</span><span>${H.esc(o.destination)}</span><span>Symbol</span><span data-no-tr>${H.esc(o.symbol)}</span><span>Side</span><span>${o.side === 'buy' ? 'Buy' : 'Sell'}</span>
@@ -118,17 +118,17 @@ async function assistant(view) {
       return '';
     });
   };
-  // Settings: real-money orders from the chat (Ultimate plan).
+  // Settings: real-money orders from the chat (Pro plan).
   const lsBox = H.$('#liveSet', view);
   const drawLive = async () => {
     const ls = await H.api('/ai/live-settings').catch(() => null); if (!ls || !lsBox) return;
-    lsBox.innerHTML = `<details class="card" ${ls.enabled ? 'open' : ''}><summary><b>Real-money orders by chat</b> ${ls.enabled ? '<span class="pill warn">On</span>' : '<span class="pill">Off</span>'} <span class="mu">Ultimate plan</span></summary>
+    lsBox.innerHTML = `<details class="card" ${ls.enabled ? 'open' : ''}><summary><b>Real-money orders by chat</b> ${ls.enabled ? '<span class="pill warn">On</span>' : '<span class="pill">Off</span>'} <span class="mu">Pro plan</span></summary>
       ${ls.allowed ? `<p class="mu">When this is on, you can ask the assistant to buy or sell in your real account. It prepares the order as a red card; it is sent only when you press <b>Place real order</b> and confirm. Each order must be under your limit, and your risk limits and kill switch still apply.</p>
         <form id="lsForm"><label class="chk2"><input type="checkbox" name="enabled" ${ls.enabled ? 'checked' : ''}> Let the assistant prepare real-money orders</label>
         <div class="row"><label>Limit per order ($)<input name="maxOrder" type="number" min="10" step="10" value="${ls.maxOrder}"></label>
         <label>Account<select name="account"><option value="">${ls.accounts.length ? 'First connected' : 'No real account connected'}</option>${ls.accounts.map(a => `<option value="${H.esc(a.id)}" ${a.id === ls.account ? 'selected' : ''}>${H.esc(a.name)}</option>`).join('')}</select></label></div>
         <button>Save</button><div class="err"></div><p class="mu small-print">Turning it on or raising the limit asks for your password.</p></form>`
-      : '<p class="mu">Place real-money orders just by asking, with a one-tap confirmation. Part of the Ultimate plan.</p><a href="#/funding"><button type="button" class="small">See the Ultimate plan</button></a>'}</details>`;
+      : '<p class="mu">Place real-money orders just by asking, with a one-tap confirmation. Part of the Pro plan.</p><a href="#/funding"><button type="button" class="small">See the Pro plan</button></a>'}</details>`;
     const f = H.$('#lsForm', lsBox); if (!f) return;
     H.act(H.$('button', f), async () => {
       const v = H.form(f), body = { enabled: !!v.enabled, maxOrder: +v.maxOrder, account: v.account || null };

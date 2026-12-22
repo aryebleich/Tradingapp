@@ -199,3 +199,227 @@ class ScanTest {
         assertEquals("INTC", Scan.sort(rows.take(2), "rsi").last().symbol)
     }
 }
+
+/** The website pages the app draws itself, and the parsing behind those screens. */
+class NativeScreensTest {
+    @Test fun linksOpenTheAppsOwnScreens() {
+        assertEquals(Screen.Brokers, Native.screenFor("/app#/brokers"))
+        assertEquals(Screen.Brokers, Native.screenFor("/app#/brokers?connected=tradier"))
+        assertEquals(Screen.DayTrading, Native.screenFor("/app#/daytrader"))
+        assertEquals(Screen.Security, Native.screenFor("/app#/settings"))
+        assertNull(Native.screenFor("/app#/settings?web=1"))
+        assertNull(Native.screenFor("/app#/signals")) // still the website page
+    }
+
+    @Test fun brokeragesAndMoneyLabels() {
+        val b = Brokers.parse(JSONObject("""{"id":"tradier","name":"Tradier","about":"x","kind":"token","connected":true,"live":true,"account":"1234",
+            "fields":[{"k":"token","label":"API access token","secret":true},{"k":"sandbox","label":"Sandbox","type":"checkbox"}]}"""))
+        assertTrue(b.connected && b.live && b.available)
+        assertEquals("1234", b.last4)
+        assertEquals(listOf(true, false), b.fields.map { it.secret })
+        assertTrue(b.fields[1].checkbox)
+        assertEquals("Paper", Brokers.moneyLabel("paper", false))
+        assertEquals("Live money", Brokers.moneyLabel("alpaca", true))
+        assertEquals("Test money", Brokers.moneyLabel("schwab", false))
+    }
+
+    @Test fun dayPlan() {
+        val p = DayCoach.planBody("5", "", "15:30", " ORB ", "stops", true)
+        assertEquals(5, p.getInt("maxTrades")); assertEquals(0, p.getInt("maxLosers")); assertEquals("ORB", p.getString("setups"))
+        assertTrue(DayCoach.validTime("") && DayCoach.validTime("09:45"))
+        assertTrue(!DayCoach.validTime("9:45") && !DayCoach.validTime("25:00"))
+        assertEquals("Tilt risk high", DayCoach.level("hot"))
+    }
+
+    @Test fun sectorsAndInsiders() {
+        val s = Research.sectors(JSONObject("""{"categories":[{"name":"Technology","about":"Chips","etf":"XLK","etfChangePct":1.2,"companies":[{"symbol":"AAPL","name":"Apple","price":200,"changePct":-0.5}]}]}"""))
+        assertEquals("XLK", s[0].etf); assertEquals(200.0, s[0].companies[0].price!!, 0.0)
+        val r = Research.insiders(JSONObject("""{"rows":[{"symbol":"NVDA","insider":"Jane","role":"Director","code":"P","codeName":"Buy","plan10b51":true,"shares":1000,"price":100,"value":100000,"date":"2026-12-01","filed":"2026-12-03","lag":2,"url":"https://www.sec.gov/x"},{"symbol":"X","url":"javascript:1","lag":null}]}"""))
+        assertEquals("Buy", r[0].what); assertTrue(r[0].plan); assertEquals(2, r[0].lag)
+        assertNull(r[1].url); assertNull(r[1].lag)
+        assertEquals("\$100,000", Research.value(100000.0))
+        assertTrue(Research.query("S", 7, true, "").startsWith("code=S&days=7&cluster=1"))
+    }
+
+    @Test fun passwordsAndDevices() {
+        assertTrue(Security.strong("Abcdefgh12"))
+        assertTrue(!Security.strong("abcdefgh12") && !Security.strong("Abc12"))
+        assertEquals("Brightolio app · Android 15", Security.device("Mozilla/5.0 (Linux; Android 15) BrightolioApp/3.4.1"))
+        assertEquals("iPhone", Security.device("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0)"))
+    }
+}
+
+class TradingScreensTest {
+    @Test fun nativeLinks() {
+        assertEquals(Screen.TradeTools, Native.screenFor("/app#/tradetools"))
+        assertEquals(Screen.Options, Native.screenFor("/app#/options"))
+        assertEquals(Screen.Sp500, Native.screenFor("/app#/sp500"))
+        assertEquals(Screen.LevTrio, Native.screenFor("/app#/levtrio"))
+        assertEquals(Screen.LevOrb, Native.screenFor("/app#/levorb?tab=journal"))
+        assertNull(Native.screenFor("/app#/levorb?tab=settings&web=1"))
+    }
+
+    @Test fun positionSizeMatchesTheServer() {
+        val r = Plan.size(true, 10000.0, 1.0, 50.0, 48.0)
+        assertEquals(50.0, r.shares, 0.0); assertEquals(2500.0, r.value, 1e-9); assertEquals(100.0, r.risk, 1e-9)
+        val cap = Plan.size(true, 10000.0, 1.0, 50.0, 48.0, maxPositionPct = 20.0)
+        assertEquals(40.0, cap.shares, 0.0); assertEquals("the largest position", cap.limitedBy)
+        assertEquals(30.0, Plan.size(true, 10000.0, 1.0, 50.0, 47.0, lot = 10.0).shares, 0.0)
+        assertEquals(100.0, Plan.size(false, 5000.0, 2.0, 20.0, 21.0).shares, 0.0)
+        assertEquals(10.0, Plan.size(true, 300.0, 1.0, 1.3, 1.0).shares, 0.0)
+        assertEquals(0.0, Plan.size(true, 100.0, 1.0, 500.0, 490.0).shares, 0.0)
+        assertTrue(runCatching { Plan.size(true, 1000.0, 1.0, 10.0, 11.0) }.exceptionOrNull() is Plan.Problem)
+    }
+
+    @Test fun rewardToRisk() {
+        val r = Plan.rr(true, 100.0, 95.0, listOf(110.0, 115.0), winRatePct = 40.0)
+        assertEquals(5.0, r.risk, 1e-9)
+        assertEquals(listOf(2.0, 3.0), r.targets.map { it.r })
+        assertEquals(33.33, r.targets[0].breakeven, 0.01); assertEquals(0.2, r.targets[0].expectancy!!, 1e-9)
+        val cost = Plan.rr(true, 100.0, 95.0, listOf(110.0), cost = 0.5)
+        assertEquals(5.5, cost.risk, 1e-9); assertTrue(cost.targets[0].r < Plan.MIN_R)
+        assertEquals(2.0, Plan.rr(false, 50.0, 52.0, listOf(46.0)).targets[0].r, 1e-9)
+    }
+
+    @Test fun leveragedDecay() {
+        assertEquals(0.0, Plan.decayPct(1.0, 20.0, 252), 1e-9)
+        val d3 = Plan.decayPct(3.0, 20.0, 252); val d2 = Plan.decayPct(2.0, 20.0, 252)
+        assertTrue(d3 > d2 && d2 > 0); assertEquals(11.3, d3, 0.1) // 1 - e^(-3 * 0.04)
+    }
+
+    @Test fun optionsChain() {
+        val c = Options.chain(JSONObject("""{"underlying":"SPY","spot":101,"expiration":"2027-01-15","dte":25,"expirations":[{"date":"2027-01-15","dte":25}],
+            "expectedMove":{"pct":3.2,"oneSd":3.1},"contracts":[
+            {"symbol":"C100","type":"call","strike":100,"bid":2,"ask":2.2,"moneyness":"ITM"},{"symbol":"P100","type":"put","strike":100,"bid":1,"ask":1.1,"moneyness":"OTM"},
+            {"symbol":"C105","type":"call","strike":105,"bid":0.5,"ask":0.6,"moneyness":"OTM"},{"symbol":"C95","type":"call","strike":95,"bid":6,"ask":6.3,"moneyness":"ITM"}]}"""))
+        assertEquals(3.2, c.movePct!!, 0.0)
+        val rows = Options.rows(c, 1)
+        assertEquals(listOf(95.0, 100.0, 105.0), rows.map { it.first })
+        assertEquals("P100", rows[1].third?.symbol); assertNull(rows[2].third)
+        val o = Options.order("C100", false, 2, 2.1)
+        assertEquals("sell_to_open", o.getString("position_intent")); assertEquals("limit", o.getString("type"))
+        assertEquals("600", Options.strike(600.0)); assertEquals("602.5", Options.strike(602.5))
+        assertEquals("Unlimited", Options.money("unlimited")); assertEquals("-$12.50", Options.money(-12.5))
+    }
+
+    @Test fun sp500AndLeveraged() {
+        val b = Sp500.bands(JSONObject("""{"bands":[{"year":1,"p10":900,"p50":1100,"p90":1300}]}"""))
+        assertEquals(1100.0, b[0].p50, 0.0)
+        assertEquals(28, Sp500.day("28")); assertNull(Sp500.day("31")); assertNull(Sp500.day("0"))
+        val p = Lev.positions(JSONObject("""{"positions":[{"symbol":"TQQQ","lev":3,"qty":10,"entry":50,"last":52,"stop":48.4,"status":"open"},
+            {"symbol":"SOXL","lev":3,"qty":5,"entry":30,"exit":27.9,"status":"stopped","pnl":-10.5}]}"""))
+        assertEquals(52.0, p[0].now!!, 0.0); assertEquals(48.4, p[0].stop!!, 0.0)
+        assertEquals(27.9, p[1].now!!, 0.0); assertNull(p[1].stop); assertEquals("Stopped out", Lev.status(p[1].status))
+        assertEquals("Nothing yet today.", Lev.orbState(null))
+        assertTrue(Lev.orbState(JSONObject("""{"pos":{"qty":12,"symbol":"SPXL","entry":150,"stop":147}}""")).startsWith("In 12 SPXL"))
+    }
+}
+
+class RiskAndDecayTest {
+    @Test fun riskPreviewParses() {
+        val v = Risk.parse(JSONObject("""{"symbol":"AAPL","kind":"short","typicalDay":{"usd":12,"pct":0.12},"roughDay":{"usd":24,"pct":0.24},
+            "atStop":{"usd":50,"pct":0.5,"price":101,"from":"guard"},"worst":null,"rewardRisk":2.5,"fits":{"riskPct":1,"shares":40},
+            "cash":{"after":-200,"borrowed":200},"weight":{"before":0,"after":10},"exposure":{"before":50,"after":60},
+            "rules":{"blocked":"Over your 1% rule","notes":["Market closed"]},"warnings":[{"key":"short","text":"No upper limit."}]}"""))
+        assertEquals(listOf("A typical day", "A rough day", "At the stop", "Worst case"), v.rows.map { it.name })
+        assertTrue(v.rows.last().noLimit); assertTrue(v.rows[2].why.startsWith("your automatic stop-loss"))
+        assertEquals("Over your 1% rule", v.blocked); assertEquals(listOf("Market closed"), v.notes); assertEquals(listOf("No upper limit."), v.warnings)
+        assertEquals(40, v.fitsShares); assertEquals(200.0, v.borrowed, 0.0)
+        val c = Risk.parse(JSONObject("""{"symbol":"AAPL","kind":"close","rules":{"blocked":null,"notes":[]},"warnings":[]}"""))
+        assertTrue(c.close); assertNull(c.blocked)
+    }
+
+    @Test fun riskPercentAndBody() {
+        assertEquals("<0.1%", Risk.pct(0.05)); assertEquals("2.5%", Risk.pct(2.5)); assertEquals("3%", Risk.pct(3.0)); assertEquals("25%", Risk.pct(24.6)); assertEquals("0%", Risk.pct(null))
+        val b = Risk.body("paper", "SPY", "buy", true, 500.0, null, 0.0, null)
+        assertEquals(500.0, b.getDouble("notional"), 0.0); assertTrue(!b.has("qty") && !b.has("stop") && !b.has("price"))
+        val q = Risk.body("alpaca", "SPY", "sell", false, 3.0, 600.0, 610.0, 580.0)
+        assertEquals(3.0, q.getDouble("qty"), 0.0); assertEquals(610.0, q.getDouble("stop"), 0.0); assertEquals(580.0, q.getDouble("target"), 0.0)
+    }
+
+    @Test fun holdingCalculator() {
+        assertTrue(Decay.validDay("2026-06-22")); assertTrue(!Decay.validDay("2026-13-01")); assertTrue(!Decay.validDay("22/06/2026"))
+        assertEquals("/tools/decay?symbol=TQQQ&from=2026-06-22&to=", Decay.path("TQQQ", "2026-06-22", ""))
+        val h = Decay.parse(JSONObject("""{"symbol":"TQQQ","leverage":3,"plain":"QQQ","from":"a","to":"b","days":5,"fund":-4.2,"index":1,"simple":3,"gap":-7.2,
+            "path":-6,"rest":-1.2,"worstDrop":-9,"volUsed":20,"holds":[{"name":"1 week","flat":-0.48}],"points":[{"fund":0,"simple":0},{"fund":-4.2,"simple":3}],"riskNote":"r"}"""))
+        assertEquals(listOf(100.0, 95.8), h.fundLine.map { Math.round(it * 10) / 10.0 }); assertEquals(listOf("1 week" to -0.48), h.holds)
+        assertEquals("-4.20%", Decay.pct(-4.2)); assertEquals("+3.00 points", Decay.points(3.0))
+    }
+}
+
+class ReadyAndWidgetTest {
+    @Test fun checklist() {
+        val r = Readiness.parse(JSONObject("""{"items":[{"key":"trades","ok":true,"name":"20 finished practice trades","note":"20 of 20","href":"#/dashboard"},
+            {"key":"mfa","ok":false,"name":"Two-factor","note":"Protects","href":"#/security"}],"done":1,"total":2,"note":"Not a promise."}"""))!!
+        assertEquals(1, r.done); assertEquals(2, r.total); assertTrue(r.items[0].ok && !r.items[1].ok)
+        assertEquals("/app#/security", Readiness.path(r.items[1].href))
+        assertEquals(Screen.Security, Native.screenFor(Readiness.path(r.items[1].href)))
+        assertNull(Readiness.parse(null)); assertNull(Readiness.parse(JSONObject("""{"items":[]}""")))
+        val v = Risk.parse(JSONObject("""{"symbol":"SPY","kind":"long","ready":{"items":[{"key":"a","ok":false,"name":"n","note":"x","href":"#/risk"}],"done":0,"total":1,"note":"y"},"rules":{},"warnings":[]}"""))
+        assertEquals(0, v.ready?.done)
+        assertNull(Risk.parse(JSONObject("""{"symbol":"SPY","kind":"long","ready":null}""")).ready)
+    }
+
+    @Test fun widgetText() {
+        val a = Account(10500.0, 2000.0, 10000.0, 10400.0, false, emptyList(), emptyList())
+        val shown = WidgetData.text(true, "Paper", false, a, hide = false, strategies = "x", now = 0)
+        assertEquals("Brightolio · Paper", shown.title); assertTrue(shown.value.contains("10,500")); assertTrue(shown.day.contains("100")); assertEquals(true, shown.up)
+        val hidden = WidgetData.text(true, "Alpaca", true, a, hide = true, strategies = "x", now = 0)
+        assertEquals(WidgetData.HIDDEN, hidden.value); assertTrue(!hidden.day.contains("100.00")); assertTrue(hidden.title.endsWith("(real money)"))
+        assertEquals("Sign in", WidgetData.text(false, "Paper", false, null, false, "", 0).value)
+        assertEquals("ETF trio on · Breakout on, live", WidgetData.strategies(true, true, true))
+        assertEquals("Breakout off", WidgetData.strategies(null, false))
+        assertEquals("Strategies: open the app", WidgetData.strategies(null, null))
+    }
+}
+
+class FeaturesAndWhyTest {
+    @Test fun allFiftyNine() {
+        assertEquals((1..59).toList(), Features.ALL.map { it.n })
+        assertEquals(59, Features.count(Features.State.Built) + Features.count(Features.State.Part) + Features.count(Features.State.Missing))
+        // Every website target is a real route, and "In the app" ones open the app's own screen (or an @ screen).
+        for (f in Features.ALL) f.target?.let { t -> assertTrue(t, t.startsWith("@") || t.startsWith("/app#/")); if (f.native && t.startsWith("/app#/")) assertTrue(t, Native.screenFor(t) != null) }
+        assertTrue(Features.ALL.filter { it.state == Features.State.Missing }.all { it.target == null })
+        assertTrue(Features.ALL.none { it.note.contains("guarantee", true) || it.note.contains("profit", true) && !it.note.contains("never profit") })
+    }
+
+    @Test fun whyIsNeverInvented() {
+        val (list, note) = Why.parse(JSONObject("""{"trades":[{"symbol":"SPY","side":"buy","qty":2,"price":580.5,"at":1766000000000,"by":"Leveraged ETF trio","text":"SPY closed above its 200-day average.","saved":true},
+            {"symbol":"QQQ","side":"sell","qty":1,"price":500,"at":1766000000000,"by":"","text":"Sent by an automation. The values behind it were not saved with this trade.","saved":false}],"note":"It explains the rule."}"""))
+        assertEquals(2, list.size); assertTrue(list[0].saved); assertTrue(!list[1].saved); assertEquals("Automation", list[1].by)
+        assertEquals("Sent by an automation. The values behind it were not saved with this trade.", list[1].text); assertEquals("It explains the rule.", note)
+        assertTrue(Why.parse(JSONObject("{}")).first.isEmpty())
+    }
+
+    @Test fun weeklyReview() {
+        val r = Coach.parse(JSONObject("""{"thisWeek":{"trades":3,"pnl":120.5,"wins":2,"losses":1},"lastWeek":{"trades":0,"pnl":0,"wins":0,"losses":0},
+            "findings":[{"key":"revenge","tone":"warn","n":4,"text":"4 trades within an hour of a loss."}],"autos":[{"name":"Rule bot","buys":2,"sells":1,"closed":1,"pnl":-5,"last":{"text":"RSI was 27","saved":true}}],"trades":9,"min":3,"note":"Your own trades."}"""))
+        assertEquals("3 closed · 2 gained, 1 lost · +$120.50", Coach.line(r.thisWeek, false)); assertEquals("3 closed · 2 gained, 1 lost", Coach.line(r.thisWeek, true))
+        assertEquals("No closed trades", Coach.line(r.lastWeek, false)); assertEquals(4, r.findings[0].n); assertEquals("RSI was 27", r.autos[0].last); assertTrue(r.autos[0].lastSaved)
+    }
+}
+
+class StrategiesAndPerformanceTest {
+    @Test fun strategies() {
+        val b = Strategies.parse(JSONObject("""{"limits":{"saved":25,"auto":10},"strategies":[{"id":1,"name":"Momentum","ready":true,"account":"paper","allocation":40,"mode":"auto","lastResult":{"summary":"BUY 6 NVDA"},"reality":{"status":"drifting","days":30,"throttle":true}},
+            {"id":2,"name":"New","ready":false,"account":"alpaca","mode":"manual","lastRun":null,"reality":{"status":"learning","days":0}}]}"""))
+        assertEquals(2, b.list.size); assertEquals(25, b.saved); assertEquals("BUY 6 NVDA", b.list[0].lastSummary); assertNull(b.list[1].lastRun)
+        assertEquals("Drifting", Strategies.reality(b.list[0].reality).first); assertTrue(Strategies.reality(b.list[0].reality).second.contains("cut back"))
+        assertEquals("Learning" to "Collecting live results.", Strategies.reality(b.list[1].reality))
+        assertEquals(listOf("By hand", "Approve", "By itself"), Strategies.MODES.map { Strategies.modeLabel(it) })
+        val p = Strategies.pending(JSONArray("""[{"id":2,"name":"Rotation","account":"paper","orders":[{"side":"buy","qty":14,"ticker":"XLK","price":241.2}]}]"""))
+        assertEquals("BUY 14 XLK · about $241.20", Strategies.orderLine(p[0].orders[0]))
+        assertEquals(Screen.Strategies, Native.screenFor("/app#/strategies")); assertNull(Native.screenFor("/app#/strategies?web=1"))
+    }
+
+    @Test fun performanceAndBriefing() {
+        val v = Perf.parse(JSONObject("""{"twr":{"series":[{"twr":0},{"twr":1.5}],"total":1.5,"annualized":null},"stats":{"trades":3,"winRate":66.7,"profitFactor":null,"avgHoldDays":0.5,"byWeekday":[{"key":"Monday","trades":2,"pnl":40}]},"bySymbol":[{"symbol":"SPY","total":12}]}"""))
+        assertEquals(listOf(0.0, 1.5), v.twr); assertEquals("-", Perf.factor(v.stats.profitFactor)); assertEquals("12 h", Perf.hold(v.stats.avgHoldDays)); assertEquals("2.5 days", Perf.hold(2.5))
+        val j = Perf.journal(JSONObject("""{"moods":["calm"],"trips":[{"symbol":"SPY","pnl":5,"exitFill":9,"closedAt":1766000000000}]}"""))
+        assertEquals(9, j.trips[0].exitFill); assertEquals("", j.trips[0].note); assertEquals(listOf("calm"), j.moods)
+        assertEquals("calm", Perf.noteBody(" ok ", "a, b", "calm").optString("mood")); assertEquals(Screen.Performance, Native.screenFor("/app#/insights"))
+        val l = Briefing.lines(JSONObject("""{"session":{"state":"open","label":"Market open","minutesToClose":134},"positions":[{"symbol":"NVDA","pnlPct":18.4},{"symbol":"AAPL","pnlPct":-2.7}]}"""), JSONArray("[{}]"), hide = false)
+        assertEquals(listOf("market", "approve", "holdings"), l.map { it.key }); assertEquals("Closes in 2 h 14 min", l[0].body); assertEquals("1 strategy is waiting for you", l[1].title)
+        assertTrue(l[2].body.startsWith("NVDA +18.40%")); assertEquals("Amounts hidden", Briefing.lines(JSONObject("""{"positions":[{"symbol":"A","pnlPct":1}]}"""), null, true)[0].body)
+    }
+}

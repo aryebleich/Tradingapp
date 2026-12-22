@@ -145,7 +145,12 @@ fun WebScreen(path: String) {
                             else runCatching { c.startActivity(Intent(Intent.ACTION_VIEW, u)) }
                             return true
                         }
-                        override fun doUpdateVisitedHistory(v: WebView, u: String?, reload: Boolean) { canBack = v.canGoBack() }
+                        override fun doUpdateVisitedHistory(v: WebView, u: String?, reload: Boolean) {
+                            canBack = v.canGoBack()
+                            // Back on a page the app draws itself (after a broker's sign-in, or a link): show the app's screen.
+                            val s = u?.takeIf { it != url && it.startsWith(Api.base) }?.let(Native::screenFor)
+                            if (s != null) v.post { WebSession.takeBack(); app.back(); app.version++; app.open(s) }
+                        }
                         override fun onPageFinished(v: WebView, u: String?) { canBack = v.canGoBack(); CookieManager.getInstance().flush() }
                     }
                     webChromeClient = object : WebChromeClient() {

@@ -4,6 +4,7 @@
 // automatic dividend reinvestment (DRIP) · a fundamentals checklist from SEC filings ·
 // tax-advantaged account limits (client) · core-satellite plans (built as a rule-based portfolio)
 // · sector and region diversification · twice-yearly rebalance reminders.
+import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -199,7 +200,7 @@ export async function runDrip() {
         const claimed = await run('INSERT OR IGNORE INTO drip_log (user_id, activity_id, symbol, amount, at) VALUES (?,?,?,?,?)', row.user_id, String(d.id), d.symbol, amount, now());
         if (!claimed.changes) continue;
         try {
-          await placeOrder(row.user_id, account, { symbol: d.symbol, side: 'buy', notional: Math.floor(amount * 100) / 100 }, 'drip');
+          await placeOrder(row.user_id, account, { symbol: d.symbol, side: 'buy', notional: Math.floor(amount * 100) / 100, why: `Dividend reinvesting: ${d.symbol} paid you ${usdWhy(amount)}.` }, 'drip');
           bought++;
           await notifyUser(row.user_id, `Dividend reinvested: $${amount.toFixed(2)} of ${d.symbol} bought back automatically (${account}).`);
         } catch (e) { console.warn('drip', row.user_id, d.symbol, e.message); }

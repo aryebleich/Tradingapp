@@ -125,7 +125,6 @@ private fun Label(t: String) = Text(t, style = MaterialTheme.typography.labelMed
 @Composable
 fun WatchlistScreen() {
     val app = LocalApp.current
-    val h = haptics()
     val syms = app.watch.toList()
     val snaps = rememberLoaded(syms.joinToString(), everyMs = 10_000) { Repo.snaps(syms) }
     val sparks = rememberLoaded(syms.joinToString()) { runCatching { Repo.sparks(syms) }.getOrDefault(emptyMap()) }
@@ -141,7 +140,7 @@ fun WatchlistScreen() {
             if (syms.isEmpty()) item { Empty(Icons.Outlined.StarOutline, "Your watchlist is empty", "Search for a stock, fund or coin and tap the star.") }
             items(syms, key = { it }) { s ->
                 val state = rememberSwipeToDismissBoxState(confirmValueChange = { v ->
-                    if (v == SwipeToDismissBoxValue.EndToStart) { h.confirm(); app.toggleWatch(s); true } else false
+                    if (v == SwipeToDismissBoxValue.EndToStart) { app.toggleWatch(s); true } else false
                 })
                 SwipeToDismissBox(
                     state, enableDismissFromStartToEnd = false, modifier = Modifier.animateItem(),
@@ -156,8 +155,8 @@ fun WatchlistScreen() {
                             Box(Modifier.weight(1f)) { QuoteRow(s, snaps.data?.get(s), sparks.data?.get(s), Modifier.padding(horizontal = 0.dp)) { app.asset(s) } }
                             if (editing) {
                                 val i = app.watch.indexOf(s)
-                                IconButton(onClick = { if (i > 0) { app.watch.removeAt(i); app.watch.add(i - 1, s); app.saveWatch(); h.tick() } }, enabled = i > 0) { Icon(Icons.Outlined.KeyboardArrowUp, "Move up") }
-                                IconButton(onClick = { if (i < app.watch.lastIndex) { app.watch.removeAt(i); app.watch.add(i + 1, s); app.saveWatch(); h.tick() } }, enabled = i < app.watch.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, "Move down") }
+                                IconButton(onClick = { if (i > 0) { app.watch.removeAt(i); app.watch.add(i - 1, s); app.saveWatch() } }, enabled = i > 0) { Icon(Icons.Outlined.KeyboardArrowUp, "Move up") }
+                                IconButton(onClick = { if (i < app.watch.lastIndex) { app.watch.removeAt(i); app.watch.add(i + 1, s); app.saveWatch() } }, enabled = i < app.watch.lastIndex) { Icon(Icons.Outlined.KeyboardArrowDown, "Move down") }
                             }
                         }
                     }

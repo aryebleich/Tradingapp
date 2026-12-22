@@ -131,10 +131,10 @@ export async function runAgents(t = now()) {
       if (!a.trained_at || t - a.trained_at > 7 * 864e5) await run('UPDATE agents SET model = ?, metrics = ?, trained_at = ? WHERE id = ?', JSON.stringify(r.model), JSON.stringify({ ...r.metrics, forecast: r.forecast }), t, a.id);
       const s = await accountSummary(a.user_id, a.account), pos = s.positions.find(p => p.symbol === a.symbol.toUpperCase());
       const p = r.forecast.probUp / 100;
-      if (pos && p < 0.5) { await placeOrder(a.user_id, a.account, { symbol: a.symbol, side: 'sell', qty: pos.qty, expectedPrice: r.forecast.price }, `agent:${a.id}`); action = `sold (chance up ${r.forecast.probUp}%)`; }
+      if (pos && p < 0.5) { await placeOrder(a.user_id, a.account, { symbol: a.symbol, side: 'sell', qty: pos.qty, expectedPrice: r.forecast.price, why: `ML agent: its model gave a ${r.forecast.probUp}% chance of a rise, below 50%. A model estimate, often wrong.` }, `agent:${a.id}`); action = `sold (chance up ${r.forecast.probUp}%)`; }
       else if (!pos && p > cfg.threshold) {
         const notional = +(s.cash * Math.min(a.size, 100) / 100 * 0.98).toFixed(2);
-        if (notional >= 1) { await placeOrder(a.user_id, a.account, { symbol: a.symbol, side: 'buy', notional, expectedPrice: r.forecast.price }, `agent:${a.id}`); action = `bought $${notional} (chance up ${r.forecast.probUp}%)`; }
+        if (notional >= 1) { await placeOrder(a.user_id, a.account, { symbol: a.symbol, side: 'buy', notional, expectedPrice: r.forecast.price, why: `ML agent: its model gave a ${r.forecast.probUp}% chance of a rise, above your ${(cfg.threshold * 100).toFixed(0)}% level. A model estimate, often wrong.` }, `agent:${a.id}`); action = `bought $${notional} (chance up ${r.forecast.probUp}%)`; }
       } else action = `hold (chance up ${r.forecast.probUp}%)`;
     } catch (e) { action = 'error: ' + e.message; }
     await run('UPDATE agents SET last_action = ? WHERE id = ?', action, a.id);

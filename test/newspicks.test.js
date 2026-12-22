@@ -3,7 +3,6 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { cleanSettings, rankPicks, allocate, lossGuard, record, DEFAULTS, NOT_ADVICE } from '../src/market/newspicks.js';
-import { pdtAllowed } from '../src/trading/pdt.js';
 
 test('settings: clamped, per-stock never above the budget, real money only with the opt-in', () => {
   const s = cleanSettings({ budget: 500, perStock: 900, maxPicks: 12, stopPct: 50, account: 'alpaca' });
@@ -38,14 +37,9 @@ test('allocation caps: the daily budget (never above cash), the per-stock limit,
   assert.equal(allocate(picks, s, { cash: 8 }).orders.length, 0); // under $5 a pick: nothing
 });
 
-test('the daily loss limit and the pattern-day-trader rule', () => {
+test('the daily loss limit', () => {
   const s = cleanSettings({ dailyLoss: 100 });
   assert.equal(lossGuard(-50, s).ok, true); assert.equal(lossGuard(-100, s).ok, false);
-  assert.equal(pdtAllowed({ account: 'alpaca', equity: 10000, dayTrades: 3, t: Date.UTC(2026, 0, 15, 15) }).ok, false); // before June 4, 2026
-  assert.equal(pdtAllowed({ account: 'alpaca', equity: 10000, dayTrades: 9, t: Date.UTC(2026, 5, 4, 15) }).ok, true); // the rule ended June 4, 2026
-  assert.equal(pdtAllowed({ account: 'alpaca', equity: 30000, dayTrades: 9 }).ok, true);
-  assert.equal(pdtAllowed({ account: 'paper', equity: 1, dayTrades: 9 }).ok, true);
-  assert.equal(pdtAllowed({ account: 'alpaca', equity: 1000, dayTrades: 9, margin: false }).ok, true);
 });
 
 test('the record shows every pick, losses included', () => {
@@ -66,18 +60,16 @@ before(async () => {
 });
 after(() => s?.close());
 
-test('routes: Pro to use, Elite and the password for real money, one placement a day, the kill switch', async () => {
+test('routes: the paid plan and the password for real money, one placement a day, the kill switch', async () => {
   assert.equal((await free('/newspicks/settings', { enabled: true }, 'PUT')).status, 200, 'free on the practice account (PAPER-02)');
   assert.equal((await free('/newspicks/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'a real account needs a paid plan');
   const ok = await pro('/newspicks/settings', { enabled: true, mode: 'approve', budget: 500, perStock: 200 }, 'PUT');
   assert.equal(ok.status, 200); assert.equal(ok.body.settings.account, 'paper');
-  const live = await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');
-  assert.equal(live.status, 402); assert.match(live.body.error, /Elite/);
+  const live = await free('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');
+  assert.equal(live.status, 402); assert.match(live.body.error, /part of the Pro plan/);
   const { run, one } = await import('../src/core/db.js'); const { nyTime } = await import('../src/core/time.js');
-  await run("UPDATE users SET plan = 'elite' WHERE email = 'np-pro@example.com'");
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401); // no password
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'wrong' }, 'PUT')).status, 401);
-  await run("UPDATE users SET plan = 'pro' WHERE email = 'np-pro@example.com'");
   assert.equal((await pro('/newspicks/approve', {})).status, 409); // no picks today yet
   const day = nyTime().day;
   await run("INSERT INTO newspicks_log (day, symbol, rank, score, reasons, sources, open) VALUES (?, 'SPY', 1, 0.5, '[]', '[]', 500), (?, 'AAPL', 2, 0.3, '[]', '[]', 200)", day, day);

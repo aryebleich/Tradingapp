@@ -2287,3 +2287,34 @@ dialog.canceldlg { width: min(560px, calc(100vw - 24px)); }
 .canceldlg .cx-reasons { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; margin: 8px 0; display: grid; gap: 4px; }
 .canceldlg .cx-reasons textarea { width: 100%; }
 .canceldlg .cx-acts { gap: 8px; flex-wrap: wrap; align-items: flex-end; }
+
+/* Risk preview in the order review (RISK-01, public/riskpreview.js) */
+.riskprev { margin-top: 12px; }
+.rp-bars { display: grid; gap: 8px; }
+.rp-row { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(48px, 1fr) auto; gap: 10px; align-items: center; font-size: 14px; }
+.rp-row small { display: block; font-size: 12px; line-height: 1.3; }
+.rp-v { text-align: right; white-space: nowrap; }
+.rp-bar { height: 10px; border-radius: 999px; background: rgba(127, 127, 127, .18); overflow: hidden; }
+.rp-bar i { display: block; height: 100%; border-radius: inherit; background: var(--warn); }
+.rp-bar i.max { background: var(--rd-fill); }
+.rp-fit { margin-top: 12px; }
+.rp-fitbar { display: flex; height: 12px; border-radius: 999px; background: rgba(127, 127, 127, .18); overflow: hidden; }
+.rp-fitbar i { display: block; height: 100%; } .rp-fitbar .was { background: var(--mu); } .rp-fitbar .add { background: var(--ac-fill); }
+.rp-fit p { margin: 6px 0 8px; }
+.rp-warn { margin: 10px 0 0; padding-left: 18px; font-size: 13px; } .rp-warn li { margin: 0 0 6px; }
+.rp-stop { display: block; margin-top: 10px; } .rp-stop small { display: block; }
+/* Tables of a name and its value per row stay tables on phones (labelTables in app.js) */
+table.rowhead { width: 100%; min-width: 0; } table.rowhead th, table.rowhead td { white-space: normal; overflow-wrap: anywhere; } table.rowhead td.num { text-align: right; }
+table.stack caption { text-align: left; } @media (max-width: 720px) { table.stack caption { display: block; } }
+/* Paper-to-live checklist (READY-01) */
+.rdy { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 8px; } .rdy li { display: flex; gap: 10px; align-items: flex-start; } .rdy small { display: block; }
+.rdy-i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bd); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.rdy li.on .rdy-i { background: var(--gr-fill); border-color: var(--gr-fill); color: #fff; }
+.rdy-box { margin-top: 12px; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; } .rdy-box summary { cursor: pointer; font-weight: 600; }
+/* Why it traded and the Reality Check history (EXPL-01) */
+.whylist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; } .whylist li { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; } .whylist p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.why-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; } .jwhy summary { cursor: pointer; } .jwhy p { margin: 4px 0; max-width: 40ch; white-space: normal; }
+.rchist { display: flex; gap: 1px; height: 26px; border-radius: 6px; overflow: hidden; } .rchist i { flex: 1 1 0; min-width: 1px; } .rckey { white-space: nowrap; margin-inline-start: 8px; } .rckey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; }
+.rc-healthy { background: var(--gr); } .rc-watch { background: #d99a1c; } .rc-drifting { background: var(--rd); } .rc-learning { background: var(--bd); }
+.sgrid > * { min-width: 0; } /* the strategy page never gets wider than a phone */
+.plans.two { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 860px; margin-inline: auto; }

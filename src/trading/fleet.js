@@ -29,12 +29,12 @@ export async function execute(sub, sig) {
   if (sig.side === 'buy') {
     const notional = sub.sizing === 'pct' ? s.cash * Math.min(100, sub.amount) / 100 : sub.amount;
     if (!(notional >= 1)) throw new Error('Size is under $1');
-    await placeOrder(sub.user_id, sub.account, { symbol: sig.symbol, side: 'buy', notional: +notional.toFixed(2), expectedPrice: sig.price || price, signalAt: sig.at }, `fleet:${sub.channel_id}`);
+    await placeOrder(sub.user_id, sub.account, { symbol: sig.symbol, side: 'buy', notional: +notional.toFixed(2), expectedPrice: sig.price || price, signalAt: sig.at, why: `The channel you follow sent a ${sig.side} signal for ${sig.symbol}${sig.note ? `: ${sig.note}` : ''}.` }, `fleet:${sub.channel_id}`);
     return `bought $${notional.toFixed(2)} ${sig.symbol}`;
   }
   if (!(pos?.qty > 0)) return `no ${sig.symbol} to sell`;
   const qty = sig.size_pct ? +(pos.qty * Math.min(100, sig.size_pct) / 100).toFixed(6) : pos.qty;
-  await placeOrder(sub.user_id, sub.account, { symbol: sig.symbol, side: 'sell', qty, expectedPrice: sig.price || price, signalAt: sig.at }, `fleet:${sub.channel_id}`);
+  await placeOrder(sub.user_id, sub.account, { symbol: sig.symbol, side: 'sell', qty, expectedPrice: sig.price || price, signalAt: sig.at, why: `The channel you follow sent a ${sig.side} signal for ${sig.symbol}${sig.note ? `: ${sig.note}` : ''}.` }, `fleet:${sub.channel_id}`);
   return `sold ${qty} ${sig.symbol}`;
 }
 

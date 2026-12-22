@@ -188,7 +188,7 @@ export async function runFund(f, { force = false } = {}) {
   }
   if (f.account === 'paper') {
     const done = [];
-    for (const t of trades) { try { await placeOrder(f.user_id, 'paper', { symbol: t.symbol, side: t.side, qty: t.qty, allowShort: true }, 'aifund'); done.push({ ...t, ok: true }); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } }
+    for (const t of trades) { try { await placeOrder(f.user_id, 'paper', { symbol: t.symbol, side: t.side, qty: t.qty, allowShort: true, why: `AI fund "${f.name}": rebalanced ${t.symbol} to its new target.` }, 'aifund'); done.push({ ...t, ok: true }); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } }
     const held = { ...f.held }; for (const t of done.filter(x => x.ok)) held[t.symbol] = +((held[t.symbol] || 0) + (t.side === 'buy' ? t.qty : -t.qty)).toFixed(4);
     await run('UPDATE ai_funds SET book = ?, held = ?, nav = ?, memo = ?, last_run = ?, pending = NULL, hedge_plan = ? WHERE id = ?', JSON.stringify(newBook), JSON.stringify(held), nav, memo, now(), plan ? JSON.stringify(plan) : null, f.id);
     await run('INSERT INTO ai_fund_nav (fund_id, at, nav) VALUES (?,?,?)', f.id, now(), nav);
@@ -242,7 +242,7 @@ export const aiFundsRouter = (() => {
     const f = parse(await mine(req)); if (!f.pending) throw bad('Nothing is waiting');
     const done = [], held = { ...f.held };
     for (const t of f.pending.trades) { if (t.option) { try { const { requireTradingFor } = await import('../alpaca/connections.js'); await (await requireTradingFor(req.user.id, f.account)).placeOrder({ symbol: t.symbol, qty: String(t.qty), side: t.side, type: 'limit', limit_price: (+t.limit).toFixed(2), time_in_force: 'day', position_intent: t.intent }); done.push({ ...t, ok: true }); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } continue; }
-      try { await placeOrder(req.user.id, f.account, { symbol: t.symbol, side: t.side, qty: t.qty, allowShort: t.short }, 'aifund'); done.push({ ...t, ok: true }); held[t.symbol] = +((held[t.symbol] || 0) + (t.side === 'buy' ? t.qty : -t.qty)).toFixed(4); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } }
+      try { await placeOrder(req.user.id, f.account, { symbol: t.symbol, side: t.side, qty: t.qty, allowShort: t.short, why: `AI fund "${f.name}": you approved rebalancing ${t.symbol} to its new target.` }, 'aifund'); done.push({ ...t, ok: true }); held[t.symbol] = +((held[t.symbol] || 0) + (t.side === 'buy' ? t.qty : -t.qty)).toFixed(4); } catch (e) { done.push({ ...t, ok: false, error: e.message }); } }
     await run('UPDATE ai_funds SET book = ?, held = ?, pending = NULL WHERE id = ?', JSON.stringify(f.pending.book), JSON.stringify(held), f.id);
     await audit(req.user.id, 'aifund_approved', { id: f.id, trades: done.length }, req.ip);
     res.json({ placed: done });

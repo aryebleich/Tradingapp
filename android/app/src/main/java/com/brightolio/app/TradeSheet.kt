@@ -123,13 +123,12 @@ fun Keypad(decimal: Boolean = true, modifier: Modifier = Modifier, onKey: (Strin
  */
 @Composable
 fun SwipeToConfirm(text: String, color: Color, enabled: Boolean = true, modifier: Modifier = Modifier, onConfirm: () -> Unit) {
-    val h = haptics()
     val scope = rememberCoroutineScope()
     val x = remember { Animatable(0f) }
     val shape = RoundedCornerShape(22.dp)
     BoxWithConstraints(
         modifier.fillMaxWidth().height(64.dp).clip(shape).background(color.copy(alpha = if (enabled) 0.16f else 0.06f))
-            .semantics { onClick(label = text) { if (enabled) { h.confirm(); onConfirm() }; true } },
+            .semantics { onClick(label = text) { if (enabled) { onConfirm() }; true } },
     ) {
         val thumb = 56.dp
         val maxPx = with(LocalDensity.current) { (maxWidth - thumb - 8.dp).toPx() }.coerceAtLeast(1f)
@@ -139,7 +138,6 @@ fun SwipeToConfirm(text: String, color: Color, enabled: Boolean = true, modifier
             text, style = MaterialTheme.typography.labelLarge, color = if (enabled) color else Pal.faint, textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.Center).graphicsLayer { alpha = 1f - progress * 1.3f },
         )
-        var ticked by remember { mutableStateOf(false) }
         Box(
             Modifier.padding(4.dp).offset { IntOffset(x.value.roundToInt(), 0) }.size(thumb).clip(RoundedCornerShape(18.dp)).background(if (enabled) color else Pal.faint)
                 .draggable(
@@ -147,14 +145,11 @@ fun SwipeToConfirm(text: String, color: Color, enabled: Boolean = true, modifier
                     orientation = Orientation.Horizontal,
                     state = rememberDraggableState { d ->
                         scope.launch { x.snapTo((x.value + d).coerceIn(0f, maxPx)) }
-                        val far = x.value > maxPx * 0.85f
-                        if (far != ticked) { ticked = far; h.tick() }
                     },
                     onDragStopped = {
                         if (x.value > maxPx * 0.85f) {
-                            x.animateTo(maxPx, tween(120)); h.confirm(); onConfirm()
+                            x.animateTo(maxPx, tween(120)); onConfirm()
                         } else x.animateTo(0f, spring(dampingRatio = 0.6f, stiffness = Spring.StiffnessMedium))
-                        ticked = false
                     },
                 ),
             contentAlignment = Alignment.Center,
@@ -209,7 +204,6 @@ private fun SymbolPicker(onPick: (String) -> Unit) {
 @Composable
 internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, onClose: () -> Unit) {
     val app = LocalApp.current
-    val h = haptics()
     val scope = rememberCoroutineScope()
     var side by remember { mutableStateOf(side0) }
     var type by remember { mutableStateOf("market") }
@@ -369,7 +363,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     if (live) Text("This account uses real money.", color = Pal.live, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                     q.error?.let { Banner(it, Pal.down, Modifier.padding(top = 8.dp)) }
                     Spacer(Modifier.height(12.dp))
-                    GradientButton("Review order", enabled = valid) { h.tap(); step = Step.Review }
+                    GradientButton("Review order", enabled = valid) { step = Step.Review }
                 }
                 Step.Review -> {
                     val what = if (byDollars) "${Fmt.money(amt)} of $symbol" else "${Fmt.qty(amt)} shares of $symbol"
@@ -384,6 +378,12 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                         ReviewLine("Account", app.acct?.optString("name") ?: "Paper account")
                         if (quote?.optJSONObject("session")?.optBoolean("open") == false && !symbol.contains('/')) ReviewLine("Market", "Closed: market orders run at the next open")
                     }
+                    RiskPreview(
+                        app.account, symbol, side, byDollars, amt,
+                        price = if (type == "market" || type == "trailing_stop") null else px,
+                        stop = if (bracket) slv else null,
+                        target = if (bracket) tpv else null, modifier = Modifier.padding(top = 12.dp),
+                    )
                     if (live) Banner("This sends a real order with real money.", Pal.live, Modifier.padding(top = 12.dp))
                     Banner(err, Pal.down, Modifier.padding(top = 12.dp))
                     Spacer(Modifier.height(18.dp))
@@ -396,7 +396,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                                 result = Api.post("/orders", body)
                                 app.version++
                                 step = Step.Done
-                            } catch (e: ApiException) { h.reject(); err = e.message } finally { busy = false }
+                            } catch (e: ApiException) { err = e.message } finally { busy = false }
                         }
                     }
                     Spacer(Modifier.height(6.dp))

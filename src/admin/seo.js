@@ -15,6 +15,7 @@ import { requireUser, requireAdmin } from '../core/auth.js';
 import { audit as auditLog } from '../core/db.js';
 import { randomToken } from '../core/crypto.js';
 import { PLANS } from '../trading/fees.js';
+import { ON_SALE } from '../billing/sale.js';
 import { fromRoot } from '../core/paths.js';
 
 const PUB = fromRoot('public');
@@ -72,7 +73,7 @@ export function jsonLd(page, html, s = settings(), b = base()) {
   if (page.key === 'index' || page.key === 'yi') {
     graph.push({ '@type': 'SoftwareApplication', name: s.orgName, applicationCategory: 'FinanceApplication', operatingSystem: 'Web, Android', url: `${b}/`, publisher: { '@id': `${b}/#org` },
       // Only prices the owner entered in Admin → Prices (and the free plan).
-      offers: Object.entries(PLANS).filter(([k, p]) => k === 'free' || p.monthly > 0).map(([k, p]) => ({ '@type': 'Offer', name: p.name, price: String(k === 'free' ? 0 : p.monthly), priceCurrency: p.currency || 'USD', ...(k !== 'free' ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(p.monthly), priceCurrency: p.currency, billingDuration: 'P1M' } } : {}) })) });
+      offers: Object.entries(PLANS).filter(([k, p]) => k === 'free' || (ON_SALE.includes(k) && p.monthly > 0)).map(([k, p]) => ({ '@type': 'Offer', name: p.name, price: String(k === 'free' ? 0 : p.monthly), priceCurrency: p.currency || 'USD', ...(k !== 'free' ? { priceSpecification: { '@type': 'UnitPriceSpecification', price: String(p.monthly), priceCurrency: p.currency, billingDuration: 'P1M' } } : {}) })) });
     const faq = s.faq ? faqFrom(html) : [];
     if (faq.length) graph.push({ '@type': 'FAQPage', mainEntity: faq.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) });
   } else graph.push({ '@type': 'WebPage', url: `${b}${page.path}`, name: titleOf(html), isPartOf: { '@id': `${b}/#site` } });

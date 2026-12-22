@@ -106,7 +106,8 @@ export function insightsRouter({ summarize }) {
     const account = acctOf(req), uid = req.user.id;
     const fills = await all('SELECT * FROM fills WHERE user_id = ? AND account = ? ORDER BY at, id', uid, account);
     const notes = new Map((await all('SELECT fill_id, note, tags, mood, plan FROM journal_notes WHERE user_id = ?', uid)).map(n => [n.fill_id, n]));
-    const withNotes = t => ({ ...t, note: notes.get(t.exitFill)?.note || '', tags: notes.get(t.exitFill)?.tags || '', mood: notes.get(t.exitFill)?.mood || '', plan: notes.get(t.exitFill)?.plan || '' });
+    const { whyMap } = await import('../trading/why.js'), why = whyMap(fills);
+    const withNotes = t => ({ ...t, whyIn: why.get(t.entryFill) || '', whyOut: why.get(t.exitFill) || '', note: notes.get(t.exitFill)?.note || '', tags: notes.get(t.exitFill)?.tags || '', mood: notes.get(t.exitFill)?.mood || '', plan: notes.get(t.exitFill)?.plan || '' });
     const all3 = roundTrips(fills).map(withNotes);
     const trips = [...all3].reverse().slice(0, 300);
     const open = fills.filter(f => f.side === 'buy').slice(-20).reverse().map(f => ({ ...f, note: notes.get(f.id)?.note || '', tags: notes.get(f.id)?.tags || '' }));
@@ -122,7 +123,8 @@ export function insightsRouter({ summarize }) {
     const trips = roundTrips(fills).map(t => ({ ...t, tags: notes.get(t.exitFill)?.tags || '', mood: notes.get(t.exitFill)?.mood || '' }));
     const C = await import('./coach.js'), { habits } = await import('../core/extras.js');
     const h = (() => { try { return habits(fills).habits; } catch { return []; } })();
-    res.json({ account, trades: trips.length, ...C.weekSummary(trips), ...C.coachFindings(trips, h), min: C.MIN, note: C.COACH_NOTE });
+    const W = await import('../trading/why.js');
+    res.json({ account, autos: W.weekAutos(fills, trips, await W.namer(uid)), trades: trips.length, ...C.weekSummary(trips), ...C.coachFindings(trips, h), min: C.MIN, note: C.COACH_NOTE });
   });
   r.put('/journal/:fillId', async (req, res) => {
     const f = await one('SELECT id FROM fills WHERE id = ? AND user_id = ?', +req.params.fillId, req.user.id);

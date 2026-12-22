@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-21 19:00 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -43,8 +44,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-21 18:44 | FREEZE-02 | FREEZE-02 done | ALERT-04 or FREEZE-03 from 2026-12-28 |
-| Codex | FREEZE-03 | active | 2026-12-21 18:59 | 61a4b68 | Working on FREEZE-03 in GitHub Actions (run 50875314573). | — |
+| Claude | — | idle | 2026-12-22 03:11 | LOOK-01 | LOOK-01 done; next PAUSE-01 | — |
+| Codex | FREEZE-03 | active | 2026-12-22 08:56 | 81ab917 | Working on FREEZE-03 in GitHub Actions (run 51016179589). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -53,7 +54,18 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-21 18:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-22 08:56 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| BRKT-01 | ready | P2 | Codex | — | — | Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md. |
+| PAUSE-01 | ready | P2 | Claude | — | — | Item 19. Pause all automation on chosen dates (own dates, FOMC days, earnings of what is held), next to the kill switch. Sells that protect a position still run. Done when bots, strategies and scanners all respect it in tests. Source: docs/research/feature-list-59.md. |
+| STAGE-01 | ready | P2 | Codex | — | — | Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest. |
+| EARNW-01 | ready | P2 | Codex | — | — | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
+| XRAY-02 | ready | P2 | Claude | — | — | Items 21, 24 and 25. On the portfolio risk page: effective exposure with leveraged funds at their multiple, a correlation heatmap of the holdings, and a 60/40 benchmark. Source: docs/research/feature-list-59.md. Done when tested with known holdings and shown on phone and desktop. |
+| RISK-02 | ready | P3 | Codex | — | — | Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests. |
+| SIMCOST-01 | ready | P3 | Codex | — | — | Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series. |
+| GAP-01 | ready | P3 | Codex | — | — | Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket. |
+| EXPORT-01 | ready | P3 | Codex | — | — | Item 37. A weekly or monthly export of trades, P&L and tax lots to download in the app. No emails until the owner turns them on. Source: docs/research/feature-list-59.md. Done when a scheduled file can be downloaded. |
+| TVPACK-01 | ready | P3 | Codex | — | — | Item 36. TradingView set-up: copy-paste alert messages for common strategies, a step-by-step guide and a test button on the webhooks page. Source: docs/research/feature-list-59.md. Done when a test alert from the guide reaches the paper account. |
+| LEV-11 | ready | P3 | Codex | — | — | From LEV-10 (item 57): an optional longest-hold reminder for leveraged ETFs, sent once to the inbox when a holding passes the days the member chose. Never sells by itself. Done when one message is sent in tests. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -66,11 +78,16 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | DEV-BIO | later | 20 | Claude | — | — | Fingerprint and face approval of trades on a device: needs a board with that hardware (the CYD has neither) and a legal review of biometric data. Research only until both. Done when the research note names the hardware and the legal review is written. |
 | DEV-CARD | later | 20 | Claude | — | — | Tap or swipe a debit card to fund the brokerage cash: needs a certified card reader, a payment processor and a legal review (money transmission, PCI DSS). Nothing built until then. Done when the research note and the legal review are written. |
 | REPLAY-01 | later | 40 | Claude | — | — | Phase 3 (registry T-17, AT-05). Market replay: a past session bar by bar on the chart with paper orders. Done when a replayed session can be traded on paper in the e2e tests. See docs/FEATURE_REGISTRY.md. |
-| SOC-01 | later | 41 | Codex | — | — | Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by risk-adjusted return, no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md. |
+| SOC-01 | later | 41 | Codex | — | — | Phase 4 (registry SO-12). Monthly paper-trading competitions ranked by plan-keeping and risk control, not profit (owner, item 40), no money prizes until reviewed. Done when a contest can be joined and ranked in tests. See docs/FEATURE_REGISTRY.md. |
 | ACAD-01 | later | 42 | Claude | — | — | Phase 4 (registry AC-01 to AC-07). Structured courses with lessons in order, quizzes and progress, built on the learning center. Done when one full course is live with tests. See docs/FEATURE_REGISTRY.md. |
 | ENT-01 | later | 43 | Claude | — | — | Phase 5 (registry E-04, E-13, E-17). Teams: shared workspaces, custom roles and single sign-on for the Institutional plan. Done when a two-person team shares a watchlist in tests. See docs/FEATURE_REGISTRY.md. |
 | MKT-01 | later | 44 | Claude | — | — | Phase 4 (registry MK-01, MK-11, MK-12). Paid indicator listings (no trade ideas, so no legal gate) with verified-purchase reviews and creator payouts in Stripe test mode. Done when a listing can be bought in test mode. See docs/FEATURE_REGISTRY.md. |
 | NATIVE-01 | later | 45 | Claude | — | — | Later (registry AP-02 to AP-04, DECISIONS.md MP-6). A native iPhone app or a desktop wrapper, only if the installable web app (APP-02) falls short. Done when the reasons and the choice are in DECISIONS.md. See docs/FEATURE_REGISTRY.md. |
+| VIEW-01 | later | 46 | Claude | — | — | Item 43. A read-only view for a spouse, accountant or adviser: accounts and tax reports, no trading, an expiry date and one-tap removal. Security review first. Done when a viewer can read but every write is refused in tests. |
+| INTRA-01 | later | 47 | Claude | — | — | Item 20. 1- and 5-minute backtests for the leveraged ETF day strategies; depends on how much minute history the data plan gives. Done when the trio has a tested minute-bar backtest. |
+| GOAL-01 | later | 48 | Codex | — | — | Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range. |
+| QUIZ-01 | later | 49 | Claude | — | — | Item 50. A risk-comfort quiz that explains what fits which risk level. Naming strategies for a person is advice, so it stays behind a legal gate. Done when the quiz explains without recommending. |
+| JRNL-01 | later | 50 | Codex | — | — | Item 8. Screenshots on journal entries: size limits, image checks and private storage. Done when a screenshot can be added and removed privately. |
 | DEV-01 | later | 9 | Codex | — | — | Developer API as a paid tier: usage metering per key, per-plan limits, and an OpenAPI file. Done when limits are enforced in tests and the docs page shows them. |
 | AI-02 | later | 14 | Claude | — | — | AI work queue (AIADMIN-4 and SEVEN-6, built once): ai-queue.yml and an Admin page to list, add, cancel and prioritise queued AI tasks. Done when the Work status buttons use it. |
 | AI-03 | later | 15 | Codex | — | — | GitHub Actions in Admin (was AIADMIN-5): recent runs, start the read-only workflows, and status, logs and health tools in the chat. Done when tested with a mocked GitHub API. |
@@ -79,6 +96,13 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MOBILE-06 | done | P1 | Claude | Claude | 2026-12-21 18:30 | Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1). |
+| MOBILE-07 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): a more professional symbol and the 512 px Play icon. Done: a rising line ending in a bright point on navy to blue; android/play/icon-512.png, adaptive and monochrome launcher icons, splash, in-app logo, feature graphic, and the website favicon, icon-512 and share image. |
+| MOBILE-08 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens. |
+| MOBILE-09 | done | P1 | Claude | Claude | 2026-12-21 20:30 | Owner request (chat): rebuild Trade tools, the options chain, the S&P 500 plan and the leveraged ETF strategies natively. Done: version 3.5 with native Trade tools (position size, reward:risk with a 2:1 warning, leveraged decay), Options chain + contract (payoff with a today/halfway/expiry what-if, risk acknowledgement, limit order on an Alpaca account), S&P 500 plan (history, projection bands, auto-invest, stop a plan), Leveraged ETF trio and Leveraged breakout (on/off, run/close, kill switch, real money behind the password; advanced breakout settings stay on the website). |
+| MOBILE-10 | done | P1 | Claude | Claude | 2026-12-21 22:45 | Owner request (chat): bring RISK-01 and LEV-10 to the app. Done: version 3.6, the risk preview in the order review (loss bars, weight, cash, margin, exposure, reward to risk, shares that fit, rules that would refuse, a stop to try for the preview only) and the leveraged ETF holding calculator in Trade tools → Decay (funds you hold, chart against the index multiple, where the gap came from, flat-index table). Next: MOBILE-11 home-screen widgets. |
+| MOBILE-11 | done | P1 | Claude | Claude | 2026-12-22 00:40 | Owner request (chat, "Both"): the READY-01 checklist in the app and home-screen widgets. Done: version 3.7, "Before real money" on the Day trading hub (steps not done open where they are done) and in the order review's risk preview on a first real-money order (no links there, never blocks); the "Brightolio account" widget (value, today's change, ETF trio and breakout on/off, updated every 30 minutes and when the app opens; amounts hidden with Hide amounts or the app lock). |
+| MOBILE-12 | done | P1 | Claude | Claude | 2026-12-22 02:19 | Owner request (chat): no vibration on taps, the hide-amounts eye only in Settings, the ended PDT rule removed, and the 59 features in the app. Done: Android 3.8 without haptics; Hide amounts only in Settings; PDT counter, checks and src/trading/pdt.js removed on the web and in the app; Explore → All 59 features (state and where each opens), native Why it traded and Weekly review. The missing pieces stay as their own rows. |
+| MOBILE-13 | done | P1 | Claude | Claude | 2026-12-22 03:05 | Owner request (chat): "make it the best trading app in 2027 style". Done: Android 3.9 with native Strategies (Reality Check, mode with confirm, approve or skip today's orders), native Performance with the trade journal, and a Today briefing on Home. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -90,6 +114,13 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| LOOK-01 | done | P1 | Claude | Claude | 2026-12-22 03:11 | Owner request: use the whole site like a person, fix what is broken, 2027 look (with WATCH-01, watchlists for every account). |
+| PLAN-01 | done | P1 | Claude | Claude | 2026-12-22 03:20 | Owner request: one paid plan, Pro at $9.00 a month with every feature; the higher plans hidden. |
+| APPDL-01 | done | P1 | Claude | Claude | 2026-12-22 02:35 | Owner request: the Android download buttons go to our own address, which serves the latest release (or Google Play once it is set). No page links to a GitHub download. |
+| EXPL-01 | done | P2 | Claude | Claude | 2026-12-22 02:30 | "Why did it trade?" on every automated trade, the Reality Check history, and the week's automations on the Coach tab. Also fixed: the strategy page was wider than a phone screen. |
+| READY-01 | done | P1 | Claude | Claude | 2026-12-22 00:05 | Paper-to-live checklist on the Day trading hub and in the review of the first order on a real-money account. It informs and links; it never blocks an order. |
+| LEV-10 | done | P1 | Claude | Claude | 2026-12-21 20:30 | Leveraged ETF holding calculator in Planning tools. Also fixed: phones hid the first row of name-and-value tables (order review, calculators), and `npm test` could silently skip tests in three files. |
+| RISK-01 | done | P1 | Claude | Claude | 2026-12-21 20:05 | The owner's 59-feature list: every item checked (docs/research/feature-list-59.md), and the first gap built: a risk preview in every stock and crypto order review, plus opt-in rules for loss at the stop, reward to risk and locked stops. |
 | FREEZE-02 | done | P2 | Claude | Claude | 2026-12-21 18:44 | The freeze data lived in memory and restarted with every deploy (several a day), so a week of it never built up. Now saved per day (30 days) and shown in Admin → Hosting "Last 7 days" with the page or route to fix first. A local sweep of 122 pages found none slower than about 1 s (no live data here). |
 | GROW-07 | done | P2 | Codex | Claude | 2026-12-21 13:43 | Taken over from Codex. Admin → Analytics → Business: churn by month and why members cancelled; Plans & billing → "Cancel or pause": one optional question (never blocks cancelling), pause 1–3 months from the end of the paid period, resume any time. |
 | GROW-06 | done | P3 | Codex | Claude | 2026-12-20 20:37 | Share cards: "Share my paper results" on Home and "Share this list" on one-tap scans; a picture and a link at /s/<id>, always marked paper or candidates with the past-results line, percentages unless the member chooses dollars, stop sharing any time. |
@@ -248,7 +279,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-04 | Removed 2026-12-09: the owner dropped the legal sign-off step. Legal-flagged features stay behind their off-by-default switches in Admin → Security → Legal gates; the owner turns one on when they choose. |
 | OWN-05 | To run the loop without paid keys: (1) Claude: run `claude setup-token` and add the repository secret CLAUDE_CODE_OAUTH_TOKEN; (2) Codex: connect Codex (chatgpt.com/codex) to this repo, turn on code review, set the repository variable CODEX_GITHUB=1, and optionally add CODEX_MENTION_TOKEN (your token, Pull requests: write) so @codex comments come from you; (3) Grok: connect GitHub in Grok's settings and paste ai/prompts/grok.md. Per-use keys (XAI_API_KEY, OPENAI_API_KEY) stay optional, behind the $0 caps. |
 | OWN-06 | Market data licenses before paying customers see licensed data (registry flag `licensed`, LEGAL_REVIEW.md L-MP): real-time consolidated quotes, Level II, OPRA options, options-flow and dark-pool vendor data, live transcripts and estimates. Until then only free and allowed sources are shown, labelled delayed. |
-| OWN-07 | Prices: enter each plan and credit price, its currency and the date it takes effect in Admin → Prices (no AI sets prices), then switch Stripe to live in Admin when ready. Until then the plans page shows no price for a plan without one, and Stripe stays in test mode. |
+| OWN-07 | Pro is $9.00 a month since 2026-12-22 (PLAN-01). To charge real cards: (1) Admin → Keys: the live Stripe secret key; (2) Admin → Prices → Stripe live: tick "Charge real money through Stripe"; (3) Admin → Money & fees → Stripe: press "Finish setup" and check it says "Customers can pay". Credit packs still have no price. |
 | OWN-08 | GitHub → Settings → Actions → General → Workflow permissions: choose "Read and write permissions" and tick "Allow GitHub Actions to create and approve pull requests". Until then the AI loop pushes task branches and the gates merge them without a pull request (Codex through @codex needs the pull request). |
 | OWN-09 | Device bench test (DEV-CYD): the device stream stays on ai/task-device until you say so. When you want to test your board: tell Claude to merge it into main (the Flash page then appears in Admin → Devices; admins only, paper only), or flash by hand with docs/device/first-flash.md Option B. Then run docs/device/bench-test.md and note each step's result in the hand-off form. |
 | OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
@@ -261,10 +292,116 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-21 18:37 UTC | FREEZE-02 done (freeze data saved per day) | ALERT-04; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-21 23:37 UTC | READY-01 done (paper-to-live checklist); FIX-RISK01 fixed the failing end-to-end runs | PAUSE-01, then BRKT-01; FREEZE-03 from 2026-12-28 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-22 03:11 UTC · Claude · LOOK-01 · done
+- **Last SHA:** see `git log` (the LOOK-01 commit after PLAN-01).
+- **Changed:** src/market/watchlists.js and #/watchlists; the LOOK-01 block at the end of public/layout.css and public/site.css; the setup-note filter in public/app.js; menu icons; hero picture.
+- **Checks:** 156 pages opened at 1280 and 390 px, 993 buttons pressed on 127 pages as a new member (no crash), npm test, clean check, browser test.
+- **Blockers:** none.
+- **Next action:** Claude: PAUSE-01.
+
+### 2026-12-22 03:05 UTC · Claude · MOBILE-13 · done
+- **Last SHA:** see `git log` (the MOBILE-13 commit on main).
+- **Changed:** Android 3.9: StrategiesScreen.kt (GET /api/library, PUT mode, POST approve), PerformanceScreen.kt (GET /api/insights, journal GET/PUT), Briefing.kt on Home (GET /api/active, /api/library/pending); /app#/strategies and /app#/insights open them.
+- **Checks:** Android unit tests and assembleRelease, shots 30 and 31, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** Codex reviews MOBILE-12 and MOBILE-13 (the approve flow on real accounts, the mode-change confirm, journal saves, and the PDT removal in intraday, newspicks and pairslive).
+
+### 2026-12-22 03:20 UTC · Claude · PLAN-01 · done
+- **Last SHA:** see `git log` (the PLAN-01 commit after bb2f2cc).
+- **Changed:** src/billing/sale.js decides which plans are sold; every limit reads tierOf(plan); plans page, homepage, upgrade window and Stripe setup follow it; the owner's price is entered once at start (applyOwnerOrder in src/billing/prices.js).
+- **Checks:** npm test; clean check; the plans page and homepage in a browser at 390 and 1280 px; Stripe setup and checkout against the stand-in Stripe. No real Stripe call was made.
+- **Blockers:** none for code. Real charges wait for OWN-07.
+- **Next action:** Claude: PAUSE-01. A new limit by plan must use tierOf from src/billing/sale.js.
+
+### 2026-12-22 02:35 UTC · Claude · APPDL-01 · done
+- **Last SHA:** see `git log` (the APPDL-01 commit after c697738).
+- **Changed:** src/core/androidapp.js, the download routes, the links on the home pages, the Android page and README, a card on Admin → Hosting.
+- **Checks:** npm test; clean check; a browser at 390 and 1280 px; the real release fetched and its checksum compared with GitHub's.
+- **Blockers:** none. Owner, later: set ANDROID_PLAY to 1 in Admin → Keys once the app is live on Google Play; every button then goes there.
+- **Next action:** Claude: PAUSE-01.
+### 2026-12-22 02:19 UTC · Claude · MOBILE-12 · done
+- **Last SHA:** see `git log` (the MOBILE-12 commit on main).
+- **Changed:**
+  - Android 3.8: no haptics; the Home eye button is removed (Settings → Hide amounts stays); the day-trade counter is removed; Explore → All 59 features, Why it traded, Weekly review.
+  - Web: the pattern-day-trader leftovers are removed (src/trading/pdt.js, the engine checks, the counters and notices on the hub, chip, desk, margin center and intraday page, and the Alpaca pdt_check setting).
+- **Checks:** npm test, clean-check, Android unit tests and assembleRelease, shots 27 to 29.
+- **Blockers:** none.
+- **Next action:** Codex reviews MOBILE-09 to MOBILE-12 (the option order body, the real-money password flows, widget privacy and the PDT removal in intraday, newspicks and pairslive).
+
+### 2026-12-22 02:30 UTC · Claude · EXPL-01 · done
+- **Last SHA:** see `git log` (the EXPL-01 commit after ee7bdad).
+- **Changed:** src/trading/why.js, GET /api/why, a `why` on every automated placeOrder call, columns fills.why, order_intents.why and paper_orders.why; Insights tabs Why it traded, Journal and Coach; Reality Check history on the strategy page.
+- **Checks:** npm test; clean check; npm run e2e; browser at 390 and 1280 px with a real paper run of one strategy. The history was seen with sample days. Not seen with a real Alpaca account. Trades from before this change have no saved reason and say so. The Momentum breakout tool keeps its own journal and is not on the new tab.
+- **Blockers:** none.
+- **Next action:** Claude: PAUSE-01. A new automation must pass `why` with its order (test/why.test.js checks it).
+
+### 2026-12-22 00:05 UTC · Claude · READY-01 · done
+- **Last SHA:** see `git log` (the READY-01 commit after 5f5b45c).
+- **Changed:** src/trading/readiness.js, GET /api/daycoach/ready, the "Before real money" card on #/daytrader, and the checklist in the review of the first real-money order (public/riskpreview.js).
+- **Checks:** npm test; clean check; npm run e2e (409 checks passed, the last layout checks still running at the push); browser at 390 and 1280 px. The review was seen with a stand-in answer, not with a real-money account. Option orders have no risk preview, so the checklist doesn't show there.
+- **Blockers:** none.
+- **Next action:** Claude: PAUSE-01.
+
+### 2026-12-21 22:15 UTC · Claude · FIX-RISK01 · done
+- **Last SHA:** see `git log` (the FIX-RISK01 commit after 1258007).
+- **Changed:** src/trading/riskpreview.js: crypto pairs get their own price and volatility; tests in test/riskpreview.test.js and test/alpaca.test.js.
+- **Checks:** npm test; clean check; the desktop part of npm run e2e.
+- **Blockers:** none.
+- **Next action:** Claude: READY-01. Run `CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e` before pushing a change to an order ticket.
+
+### 2026-12-22 00:40 UTC · Claude · MOBILE-11 · done
+- **Last SHA:** see `git log` (the MOBILE-11 commit on main).
+- **Changed:** android/ Readiness.kt (new; GET /api/daycoach/ready on the Day trading hub, `ready` from POST /api/risk/preview in the order review), AccountWidget.kt with res/layout/widget_account.xml, res/xml/widget_account_info.xml, res/drawable/widget_bg.xml and the manifest receiver; Shell.kt refreshes the widget when the app opens; tests ReadyAndWidgetTest; screenshots 25 and 26; version 3.7.
+- **Checks:** Android unit tests and release build; npm test; clean-check. Screenshot 26 draws the widget layout with sample data; check it placed on a real home screen.
+- **Blockers:** none.
+- **Next action:** Codex reviews MOBILE-09 to MOBILE-11 (option order body, real-money password flows, widget privacy).
+
+### 2026-12-21 22:45 UTC · Claude · MOBILE-10 · done
+- **Last SHA:** see `git log` (the MOBILE-10 commit on main).
+- **Changed:** android/ RiskPreview.kt (new; POST /api/risk/preview inside the TradeSheet review), DecayHolding.kt (new; GET /api/tools/decay in Trade tools → Decay), tests RiskAndDecayTest, screenshots 23 and 24, version 3.6.
+- **Checks:** Android unit tests and release build; npm test; clean-check. Seen only with sample data, not against a real account.
+- **Blockers:** none. The three new rules (riskPct, minRewardRisk, lockStops) are still set on the website's Risk controls; the app shows their effect in the preview.
+- **Next action:** Claude: MOBILE-11, home-screen widgets (equity, today's P&L, strategy status), as the owner agreed.
+
+### 2026-12-21 20:30 UTC · Claude · MOBILE-09 · done
+- **Last SHA:** see `git log` (the MOBILE-09 commit on main).
+- **Changed:** android/ TradeToolsScreen.kt, OptionsScreen.kt, Sp500Screen.kt, LeveragedScreens.kt (new); Native.kt and Shell.kt route /app#/tradetools, /options, /optionschain, /sp500, /levtrio, /levorb to them; tests (TradingScreensTest) and screenshots 17-22; version 3.5.
+- **Checks:** Android unit tests and release build; npm test; clean-check.
+- **Blockers:** none. From the owner's 59-idea list (docs/research/feature-list-59.md) the app now has position sizing (#5), the payoff what-if (#9), leveraged decay (#22/#57) and the 2:1 reward-to-risk check (#59).
+- **Next action:** Codex reviews MOBILE-09 (the option order body, the real-money password flows).
+
+### 2026-12-21 20:30 UTC · Claude · LEV-10 · done
+- **Last SHA:** see `git log` (the LEV-10 commit after 287b5cc).
+- **Changed:** src/trading/levdecay.js, GET /api/tools/decay, the new Planning tools tab; labelTables in public/app.js (name-and-value tables keep their first row on phones); test/test-files.test.js refuses imports awaited after a file's first test, and ai-loop, daycoach and levtrio tests were fixed for it.
+- **Checks:** npm test; clean check; browser at 390 and 1280 px with sample prices. Not seen with real fund prices here.
+- **Blockers:** none.
+- **Next action:** Claude: READY-01, the paper-to-live checklist.
+
+### 2026-12-21 20:05 UTC · Claude · RISK-01 · done
+- **Last SHA:** see `git log` (the RISK-01 commit after a843f9d).
+- **Changed:** src/trading/riskpreview.js and POST /api/risk/preview, public/riskpreview.js in both order reviews, three opt-in rules in src/trading/risk.js and Risk controls, locked stops in src/routes/alpaca.js; docs/research/feature-list-59.md with the state of all 59 requested features, and 18 new queue rows from it.
+- **Checks:** npm test; clean check; browser at 390 and 1280 px on the paper account. Not tried against a real Alpaca account, only the mock.
+- **Blockers:** none.
+- **Next action:** Claude: LEV-10, the leveraged ETF holding calculator.
+
+### 2026-12-21 19:10 UTC · Claude · MOBILE-08 · done
+- **Last SHA:** see `git log` (the MOBILE-08 commit on main).
+- **Changed:** android/: Native.kt (which website paths the app draws, Action, Input, Section), BrokersScreen.kt, DayTradingScreen.kt, ResearchScreens.kt (Sectors, Insider trades), SecurityScreen.kt; Shell.kt (screens, loadAccounts on every resume, web() opens native screens first); WebScreen.kt (a page that lands on a native path, as after a broker's sign-in, switches to the native screen); Account and Settings links; tests (NativeScreensTest) and screenshots 12 to 16; version 3.4. MOBILE-07: new symbol in the app, Play icon and feature graphic, and on the website (favicon.svg, icon-512.png, og-brightolio.png; test/batch10 checks the new mark). No server change.
+- **Checks:** Android unit tests and release build; screenshots of the five new screens; npm test; clean check.
+- **Blockers:** none. Plans & billing stays on the website page inside the app: Google Play's payments policy covers in-app purchase of digital plans.
+- **Next action:** Claude: MOBILE-09, native screens for Trade tools (position size and risk/reward), the options chain, the S&P 500 plan and the leveraged ETF trio, then push notifications.
+
+### 2026-12-21 19:00 UTC · Codex · FREEZE-03 · ready
+- **Last SHA:** 61143f0
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take FREEZE-03 from ai/task-freeze-03
 
 ### 2026-12-21 18:44 UTC · Claude · FREEZE-02 · done
 - **Last SHA:** see `git log` (the FREEZE-02 commit after bfce96d).

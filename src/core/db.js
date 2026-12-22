@@ -1182,6 +1182,10 @@ const MIGRATIONS = [
   'ALTER TABLE fills ADD COLUMN expected_price REAL',
   'ALTER TABLE fills ADD COLUMN signal_at INTEGER',
   'ALTER TABLE fills ADD COLUMN price_source TEXT',
+  // EXPL-01: why an automation sent the order, in one sentence (src/trading/why.js).
+  'ALTER TABLE fills ADD COLUMN why TEXT',
+  'ALTER TABLE order_intents ADD COLUMN why TEXT',
+  'ALTER TABLE paper_orders ADD COLUMN why TEXT',
   'ALTER TABLE strategies ADD COLUMN freq TEXT',
   'ALTER TABLE strategies ADD COLUMN last_run_at INTEGER',
   'ALTER TABLE strategies ADD COLUMN public INTEGER NOT NULL DEFAULT 0',

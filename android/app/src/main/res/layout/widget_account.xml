@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The "Brightolio account" home-screen widget (AccountWidget.kt). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="16dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:id="@+id/w_title" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Brightolio" android:textColor="#B4C0DC" android:textSize="13sp" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/w_value" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:text="-" android:textColor="#FFFFFF" android:textSize="28sp" android:textStyle="bold" android:maxLines="1"
+        android:fontFeatureSettings="tnum" />
+    <TextView android:id="@+id/w_day" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="Loading…" android:textColor="#B4C0DC" android:textSize="14sp" android:maxLines="1" android:fontFeatureSettings="tnum" />
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <TextView android:id="@+id/w_strategies" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="" android:textColor="#DCE4F5" android:textSize="12sp" android:maxLines="1" android:ellipsize="end" />
+    <TextView android:id="@+id/w_updated" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="" android:textColor="#7C89A8" android:textSize="11sp" android:maxLines="1" />
+</LinearLayout>

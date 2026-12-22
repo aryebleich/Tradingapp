@@ -38,7 +38,7 @@ test('the PDF has a cover page with the symbol, and the contents link to each se
 
 test('the symbol, its spacing, and the chart read-out', () => {
   const svg = fs.readFileSync('public/favicon.svg', 'utf8');
-  assert.match(svg, /linearGradient/); assert.match(svg, /#fde047/);
+  assert.match(svg, /linearGradient/); assert.match(svg, /#2f6bff/);
   assert.match(fs.readFileSync('public/site.css', 'utf8'), /\.logo \{ display: flex; align-items: center; gap: 12px;/);
   assert.match(fs.readFileSync('public/theme.css', 'utf8'), /\.brand \{[^}]*gap: 11px;[^}]*margin-inline-end: 8px;/);
   const app = fs.readFileSync('public/app.js', 'utf8');

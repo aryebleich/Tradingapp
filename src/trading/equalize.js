@@ -221,7 +221,7 @@ async function place(userId, orders, source) {
   const results = [];
   for (const o of [...orders].sort((a, b) => (a.side === 'sell' ? -1 : 1) - (b.side === 'sell' ? -1 : 1))) {
     try {
-      const body = { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.notional }) };
+      const body = { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.notional }), why: `Equalize accounts: brings ${o.symbol} in this account to the shared mix.` };
       const r = await placeOrder(userId, o.account, body, source);
       results.push({ ...o, ok: true, status: r?.status || 'sent' });
     } catch (e) { results.push({ ...o, ok: false, error: e.message }); }

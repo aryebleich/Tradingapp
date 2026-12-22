@@ -121,10 +121,11 @@ export async function runPairBot(bot) {
   const want = st.pos === 1 || st.pos === -1
     ? (Math.abs(an.z) < o.exitZ || Math.abs(an.z) > o.stopZ || (st.days || 0) >= o.maxDays || Math.sign(an.z) === st.pos ? 0 : st.pos)
     : an.z > o.entryZ ? -1 : an.z < -o.entryZ ? 1 : 0;
+  const why = `Pair ${bot.a} / ${bot.b}: the gap between them was ${an.z.toFixed(2)} standard deviations from normal. ${want ? `Past the entry level of ${o.entryZ}, so it bet on the gap closing.` : Math.abs(an.z) > o.stopZ ? `Past the stop level of ${o.stopZ}, so it closed.` : (st.days || 0) >= o.maxDays ? `It had held ${st.days} days, the longest allowed, so it closed.` : 'The gap had closed, so it closed the trade.'}`;
   const log = [];
   const order = async (symbol, side, qty) => {
     if (!(qty > 0)) return;
-    try { await placeOrder(bot.user_id, bot.account, { symbol, side, qty }, `pair:${bot.id}`); log.push(`${side.toUpperCase()} ${qty} ${symbol}`); }
+    try { await placeOrder(bot.user_id, bot.account, { symbol, side, qty, why }, `pair:${bot.id}`); log.push(`${side.toUpperCase()} ${qty} ${symbol}`); }
     catch (e) { log.push(`✗ ${side} ${qty} ${symbol}: ${e.message}`); }
   };
   if (want !== (st.pos || 0)) {

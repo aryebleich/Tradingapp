@@ -14,6 +14,7 @@ import { registerBrokers } from './pages/brokers.js';
 import { registerProtect, getPasskey } from './pages/protect.js';
 import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
+import { riskSlot } from './riskpreview.js';
 import { marketStatus, marketState } from './market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
@@ -475,11 +476,11 @@ const subscribed = () => !!ME && ME.plan !== 'free' && ['active', 'trialing', 'p
 async function showUpgrade(feature) {
   if (document.querySelector('dialog.upgrade')) return;
   CFG ||= await api('/config').catch(() => null);
-  const plans = CFG?.plans || {}, mine = ME?.plan || 'free';
+  const plans = Object.fromEntries(Object.entries(CFG?.plans || {}).filter(([, x]) => !x.legacy)), mine = ME?.plan || 'free';
   const nextKey = PLAN_ORDER.slice(PLAN_ORDER.indexOf(mine) + 1).find(k => plans[k]), p = plans[nextKey];
   const d = document.createElement('dialog'); d.className = 'upgrade';
   if (!p || ME?.planStatus === 'past_due') {
-    // No plan above (Ultimate), or a payment problem: say so plainly, without a sales pitch.
+    // No plan above, or a payment problem: say so plainly, without a sales pitch.
     const due = ME?.planStatus === 'past_due';
     d.innerHTML = `<div class="top"><h2>${due ? 'Your last payment failed' : "Reached your plan's limit"}</h2></div><div class="body"><p>${due ? 'Paid features pause until the card on file works again. Update it in Manage billing.' : `${esc(feature || 'This')} is at the most your plan allows. Contact support if you need more.`}</p>
       <div class="row" style="justify-content:flex-end"><button class="ghost" value="no">Close</button><a href="#/funding" data-close><button type="button">See all plans</button></a></div></div>`;
@@ -491,7 +492,7 @@ async function showUpgrade(feature) {
       const price = !(p.monthly > 0) ? 'Price not set yet' : yearly ? `${money0(p.yearly / 12, p.currency)}/month, billed ${money0(p.yearly, p.currency)} yearly` : `${money0(p.monthly, p.currency)}/month`;
       d.innerHTML = `<div class="top"><h2>${esc(feature || 'This feature')} needs ${esc(p.name)}</h2><div>${esc(p.tagline || '')}</div></div>
       <div class="body"><ul class="ticks">${p.features.filter(f => !/^Everything in/.test(f)).slice(0, 5).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-        <div class="seg up-int" role="group" aria-label="Billing"><button type="button" data-i="month" class="${yearly ? '' : 'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-i="year" class="${yearly ? 'on' : ''}" aria-pressed="${yearly}">Yearly <span class="save">2 months free</span></button></div>
+        <div class="seg up-int" role="group" aria-label="Billing" ${p.yearly > 0 ? '' : 'hidden'}><button type="button" data-i="month" class="${yearly ? '' : 'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-i="year" class="${yearly ? 'on' : ''}" aria-pressed="${yearly}">Yearly <span class="save">2 months free</span></button></div>
         <p class="up-price"><b>${price}</b></p>
         ${mine === 'free' ? '<p class="mu small-print" style="margin:0 0 10px"><b>What stays free:</b> your $100,000 paper account, backtests, the strategy library and everything you use now.</p>' : ''}
         <p class="mu small-print" style="margin:0 0 14px">${trial ? "You won't be charged until the trial ends. Cancel anytime from Manage billing." : subscribed() ? 'Your plan changes in Manage billing; Stripe works out the difference for the rest of this period.' : 'Cancel anytime from Manage billing.'} <a href="#/funding" data-close>See all plans</a></p>
@@ -641,8 +642,7 @@ async function addDayChip(view, page) {
   if (!view.isConnected) return;
   $$('.dtchip', view).forEach(x => x.remove());
   const word = { calm: 'Calm', warm: 'Warming up', hot: 'Tilt risk high' }[d.level] || 'Calm';
-  const pdt = d.pdt?.length ? d.pdt.map(a => (a.left == null ? `${a.used} day trade${a.used === 1 ? '' : 's'} in 5 days (${esc(a.account)})` : `${a.left} day trade${a.left === 1 ? '' : 's'} left (${esc(a.account)})`)).join(' · ') : '';
-  const html = `<a class="dtchip dt-${esc(d.level)}" href="#/daytrader" title="Open the Day trading hub"><span class="dtdot" aria-hidden="true"></span><b>${word}</b>${pdt ? ` <span class="mu">· ${pdt}</span>` : ''}${d.block ? ' <span class="mu">· day plan limit reached</span>' : !d.planSaved ? ' <span class="mu">· no plan for today yet</span>' : ''}</a>`;
+  const html = `<a class="dtchip dt-${esc(d.level)}" href="#/daytrader" title="Open the Day trading hub"><span class="dtdot" aria-hidden="true"></span><b>${word}</b>${d.block ? ' <span class="mu">· day plan limit reached</span>' : !d.planSaved ? ' <span class="mu">· no plan for today yet</span>' : ''}</a>`;
   const h1 = $('h1', view), top = h1 && [...view.children].find(c => c === h1 || c.contains(h1));
   if (top) top.insertAdjacentHTML('afterend', html); else view.insertAdjacentHTML('afterbegin', html);
 }
@@ -711,6 +711,11 @@ const ICONS = {
   'admin-setup': '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
   admin: '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/>',
   wealth: '<path d="M3 20h18M5 20V10M10 20V6M15 20v-8M20 20V4"/>', 'alpaca-tools': '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+  'daytrader': '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.900 4.900l2.100 2.100M17 17l2.100 2.100M4.900 19.100 7 17M17 7l2.100-2.100"/>',
+  'compare': '<path d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/>',
+  'admin-routing': '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a4 4 0 0 1 0 8h-4a4 4 0 0 0 0 4h7"/>',
+  'compass': '<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',
+  'admin-giving': '<path d="M12 21s-7-4.400-9.300-9A5.400 5.400 0 0 1 12 6a5.400 5.400 0 0 1 9.300 6c-2.300 4.600-9.300 9-9.300 9z"/>',
   'admin-alpaca': '<path d="M4 19V5l8 7 8-7v14"/>', 'admin-upgrades': '<path d="M12 19V5M5 12l7-7 7 7"/><path d="M5 21h14"/>', 'admin-sponsored': '<path d="M4 11v2a1 1 0 0 0 1 1h2l5 4V6L7 10H5a1 1 0 0 0-1 1z"/><path d="M16 8a5 5 0 0 1 0 8M19 5a9 9 0 0 1 0 14"/>', 'admin-business': '<path d="M3 7h18v13H3zM8 7V4h8v3"/>', 'admin-admins': '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', 'admin-keys': '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>', 'admin-security': '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>', 'admin-database': '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
   chart: '<path d="M7 4v16M17 6v12M4 8h6v8H4zM14 9h6v6h-6z"/>', ai: '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
   agents: '<path d="M3 17l6-6 4 4 8-8"/><circle cx="21" cy="7" r="1"/><path d="M3 21h18"/>', news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/>',
@@ -737,7 +742,8 @@ const ICONS = {
   android: '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', inbox: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   values: '<path d="M12 21s-7-4.4-9.3-9A5.4 5.4 0 0 1 12 6a5.4 5.4 0 0 1 9.3 6c-2.3 4.6-9.3 9-9.3 9z"/>', star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
-const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ''}</svg>`;
+// A page without its own picture gets the picture of the section it belongs to (a tab), or a compass: never an empty gap.
+const icon = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k] || ICONS[String(k).split('/').pop()] || ICONS[String(k).split('/')[0]] || ICONS.compass}</svg>`;
 const isPaid = u => u && ((u.role === 'admin' && !u.previewPlan) || (['pro', 'elite', 'ultimate'].includes(u.plan) && ['active', 'trialing', null, undefined].includes(u.planStatus)));
 const routes = {};
 // Readable names for the security log.
@@ -763,7 +769,7 @@ const refreshMe = async () => { ME = (await api('/auth/me')).user; noticeBanners
 // in the background, then each page adds its guide before it is shown.
 // Notes about how the site is set up (a missing key, "not set up on this server", "Admin → Keys")
 // are for the owner. For everyone else such a line becomes one plain sentence, wherever it appears.
-const SETUP_NOTE = /\b[A-Z][A-Z0-9]{2,}_(?:[A-Z0-9]+_)*(?:KEY|SECRET|TOKEN|ID|URL|FROM)\b|Admin\s*→|\bon (?:this|the) server\b|\bthe owner (?:adds|needs|sets)\b/;
+const SETUP_NOTE = /\b[A-Z][A-Z0-9]{2,}_(?:[A-Z0-9]+_)*(?:KEY|SECRET|TOKEN|ID|URL|FROM)\b|Admin\s*→|(?<!not )\bon (?:this|the) server\b(?! at)|\bthe owner (?:adds|needs|sets)\b/;
 let setupTimer = null;
 function hideSetupNotes() {
   if (!ME || ME.role === 'admin') return;
@@ -771,7 +777,9 @@ function hideSetupNotes() {
     if (el.dataset.setup || el.closest('pre, code, [data-keep-setup]')) continue;
     const t = el.textContent; if (t.length < 12 || t.length > 700 || !SETUP_NOTE.test(t)) continue;
     if (el.querySelector('input, select, textarea, button, form, p, li, table')) continue;
-    el.dataset.setup = '1'; el.textContent = 'This is not available yet.';
+    // Only the sentences about the setup go; the rest of the paragraph stays (a line with its own link is replaced whole).
+    const rest = el.querySelector('a, details') ? '' : t.trim().split(/(?<=[.!?])\s+/).filter(x => !SETUP_NOTE.test(x)).join(' ');
+    el.dataset.setup = '1'; el.textContent = rest || 'This is not available yet.';
   }
 }
 new MutationObserver(() => { clearTimeout(setupTimer); setupTimer = setTimeout(hideSetupNotes, 60); }).observe(document.body, { childList: true, subtree: true });
@@ -1127,8 +1135,11 @@ addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
 // MutationObserver keeps labels on tables that pages re-render (e.g. auto-refreshing orders).
 function labelTables(root) {
   for (const t of root.querySelectorAll('table:not(.chain):not(.heat):not(.nostack):not([data-labeled])')) {
-    const head = [...t.rows].find(r => r.querySelector('th'));
-    if (!head) continue;
+    // A row that starts with its own heading (a name and its value) is not the header row. A table with only
+    // such rows is already readable on a phone, so it stays a table.
+    const ths = r => r.querySelectorAll('th').length, named = r => ths(r) === 1 && r.querySelector('td') && r.cells[0].tagName === 'TH';
+    const head = [...t.rows].find(r => ths(r) && !named(r));
+    if (!head) { if ([...t.rows].some(named)) { t.dataset.labeled = '1'; t.classList.add('rowhead'); } continue; }
     const names = [];
     for (const th of head.cells) for (let i = 0; i < (th.colSpan || 1); i++) names.push(th.textContent.trim());
     for (const r of t.rows) {
@@ -1699,7 +1710,7 @@ function positionsTable(rows, equity, sort) {
   // Every position, always (owner, 2026-12-11): the Home card no longer stops at the first 10.
   const shown = list, nc = c => (c === 'symbol' ? '' : ' class="num"');
   const head = POS_COLS.map(([c, t]) => `<th${nc(c)} aria-sort="${c === k ? (dir === 1 ? 'ascending' : 'descending') : 'none'}"><button type="button" class="sortbtn${c === k ? ' on' : ''}" data-sort="${c}">${t}<span aria-hidden="true">${c === k ? (dir === 1 ? '▲' : '▼') : ''}</span></button></th>`).join('');
-  const body = shown.map(p => `<tr><td data-c="symbol"><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${esc(p.symbol)}</b></a><small class="mu pos-sub">${num(p.qty, 4)} · avg ${money(p.avg)}</small></td><td class="num" data-c="price">${money(p.price)}</td><td class="num" data-c="value">${money(p.value)}</td>
+  const body = shown.map(p => `<tr><td data-c="symbol"><a href="#/trade?symbol=${encodeURIComponent(p.symbol)}" data-no-tr><b>${esc(p.symbol)}</b></a><small class="mu pos-sub">${Number.isInteger(+p.qty) ? (+p.qty).toLocaleString('en-US') : num(p.qty, 4)} · avg ${money(p.avg)}</small></td><td class="num" data-c="price">${money(p.price)}</td><td class="num" data-c="value">${money(p.value)}</td>
     <td class="num" data-c="weight">${p.weight == null ? '-' : pct(p.weight, 1).replace(/^\+/, '')}</td><td class="num ${cls(p.day)}" data-c="day">${p.day == null ? '-' : money(p.day)}</td><td class="num ${cls(p.pl)}" data-c="pl">${money(p.pl)}${p.plPct == null ? '' : `<small class="mu pos-sub">${pct(p.plPct, 2)}</small>`}</td></tr>`).join('');
   return `<div class="tablewrap"><table class="postable dash-pt"><tr>${head}</tr>${body || `<tr><td colspan="${POS_COLS.length}"><div class="empty"><b>No positions yet.</b><a href="#/dashboard" data-go="#ticket">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table></div>
     ${list.length > shown.length ? `<p class="mu small-print" style="margin:8px 0 0"><a href="#/positions">All ${list.length} positions →</a></p>` : ''}`;
@@ -1926,7 +1937,7 @@ function wireQuickTicket(t, view, a) {
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
     const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${st.type !== 'market' ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
     // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
-    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side), okText: 'Place order' }))) return '';
+    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined }), okText: 'Place order' }))) return '';
     if (f.allow_short) { f.allowShort = true; f.allow_short = true; }
     let r;
     if (st.type !== 'market' && state.account === 'alpaca') r = await api('/alpaca/orders', { body: { ...f, time_in_force: f.time_in_force || 'day' } });

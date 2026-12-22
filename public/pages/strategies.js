@@ -51,7 +51,7 @@ async function library(view) {
       <td>${c.backtest ? `${pc(c.backtest.cagr)}/yr · worst ${pc(-c.backtest.dd)} <span class="mu">(${c.backtest.years}y)</span>` : '<span class="mu">-</span>'}</td><td>${c.mine ? '' : `<button class="small ghost" data-copy="${c.id}">Copy</button>`}</td></tr>`).join('')}</table></div>` : '<p class="mu">Nothing published yet. Publish one of yours from its Settings.</p>'}<div class="err"></div></div>
   <details class="card"><summary><b>What each plan includes</b> <span class="mu">(you are on ${H.esc(plans.plans.find(p => p.id === plans.current)?.label || plans.current)})</span></summary>
     <div class="tablewrap"><table><tr><th></th>${plans.plans.map(p => `<th class="${p.id === plans.current ? 'pos' : ''}">${H.esc(p.label)}</th>`).join('')}</tr>${plans.rows.map(r => `<tr><td>${H.esc(r[0])}</td>${r.slice(1).map((v, i) => `<td class="${plans.plans[i].id === plans.current ? 'on' : ''}">${H.esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>
-    ${plans.current !== 'ultimate' ? '<a href="#/funding"><button class="small ghost" type="button">See plans</button></a>' : ''}</details>
+    ${!plans.top ? '<a href="#/funding"><button class="small ghost" type="button">See plans</button></a>' : ''}</details>
   <p class="mu" style="font-size:12px">Backtests are hypothetical and leveraged ETFs can lose most of their value quickly. Results shown are not a promise of future returns.</p>`;
   H.$$('[data-use]', view).forEach(b => H.act(b, async () => { const name = H.$(`[data-name="${b.dataset.use}"]`, view)?.value; const s = await H.api('/library', { body: { blueprintId: b.dataset.use, name } }); location.hash = '#/strategy?id=' + s.id; return ''; }));
   H.$$('[data-copy]', view).forEach(b => H.act(b, async () => { const s = await H.api(`/library/community/${b.dataset.copy}/copy`, { body: {} }); location.hash = '#/strategy?id=' + s.id; return ''; }));
@@ -337,12 +337,21 @@ async function detail(view, q) {
   H.$('#runBt', view).onclick = e => { e.preventDefault(); runBacktest(false); };
 
   // --- Reality Check ---
+  // The verdict over time (EXPL-01): one mark per live trading day, and the days it changed.
+  function rcHistory(h) {
+    if (!h?.days?.length) return '';
+    const name = k => (RC[k] || [k])[0], n = k => h.days.filter(d => d.status === k).length;
+    return `<h3>History</h3><div class="rchist" role="img" aria-label="${h.days.length} trading days: ${Object.keys(RC).filter(n).map(k => `${n(k)} ${name(k)}`).join(', ')}">${h.days.map(d => `<i class="rc-${H.esc(d.status)}" title="${H.esc(`${d.day}: ${name(d.status)}, ${pc(d.ret)} since the start`)}"></i>`).join('')}</div>
+      <p class="mu small-print">${H.esc(h.days[0].day)} to ${H.esc(h.days.at(-1).day)}, judged against the latest backtest. ${Object.keys(RC).filter(n).map(k => `<span class="rckey"><i class="rc-${k}"></i>${H.esc(name(k))}</span>`).join(' ')}</p>
+      ${h.changes.length ? `<ul class="plain">${h.changes.slice(0, 5).map(c => `<li><b>${H.esc(c.day)}</b> ${H.esc(name(c.from))} to ${H.esc(name(c.status))}. <span class="mu">${H.esc(c.why)}</span></li>`).join('')}</ul>` : ''}`;
+  }
   function realityHtml(rc) {
     const [t, c] = RC[rc.status] || [rc.status, ''];
     H.$('#reality', view).innerHTML = `<h2>Reality Check <span class="pill ${c}">${t}</span></h2>
       <p style="margin-top:0">${H.esc(rc.why)}</p>
       <div class="stats"><div class="stat"><span>Live days</span><b>${rc.days}</b></div><div class="stat"><span>Live return</span><b class="${H.cls(rc.cumReturn)}">${pc(rc.cumReturn)}</b></div>
         ${rc.expectedReturn != null ? `<div class="stat"><span>Backtest expected</span><b>${pc(rc.expectedReturn)}</b></div>` : ''}<div class="stat"><span>Win rate</span><b>${rc.winRate == null ? '-' : rc.winRate.toFixed(0) + '%'}</b></div></div>
+      ${rcHistory(rc.history)}
       <label class="chk2" style="margin-top:12px"><input type="checkbox" id="throttle" ${rc.throttle ? 'checked' : ''}> Auto-throttle: trade 50% while on Watch, 0% while Drifting</label>
       <p class="mu" style="font-size:12px">Every trading day the strategy's live result is compared with its backtest. If the two drift apart (a sign the backtest was over-fitted or the market changed), you get a text or email, and with auto-throttle on, the money it trades is cut automatically.</p>`;
     H.$('#throttle', view).onchange = async e => { await H.api('/library/' + id, { method: 'PUT', body: { throttle: e.target.checked } }); };

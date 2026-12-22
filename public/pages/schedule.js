@@ -184,7 +184,7 @@ export function registerSchedule(own, kit) {
     $('#cmd', view).onkeydown = e => { if (e.key === 'Enter') $('#send', view).click(); };
   };
   // Android app: from Google Play when it is listed there (installs and updates like any app),
-  // otherwise the signed file from GitHub with step-by-step install help.
+  // otherwise the signed file from our own server (src/core/androidapp.js) with step-by-step install help.
   own.android = async view => {
     const isAndroid = /Android/i.test(navigator.userAgent);
     h.cfg() || h.setCfg(await api('/config').catch(() => null));
@@ -194,7 +194,7 @@ export function registerSchedule(own, kit) {
       <p class="mu" style="margin:4px 0 0">A real Android app: your portfolio, quotes, buying and selling, orders and a watchlist on native screens, with everything else a tap away. Sign in with your email, or with Google, GitHub or a phone code.</p></div>
       ${play ? `<a href="${esc(play)}" target="_blank" rel="noopener" class="playbadge" aria-label="Get it on Google Play"><span>GET IT ON</span><b>Google Play</b></a>` : '<a href="/download/android"><button>Download the Android app</button></a>'}</div>
       ${play ? `<h3>Install</h3><ol class="installsteps"><li>${isAndroid ? 'Tap' : 'On your Android phone, open this page and tap'} <b>Get it on Google Play</b> (or search “Brightolio” in the Play Store).</li><li>Tap <b>Install</b>. The app appears with your other apps and updates itself from the Play Store.</li><li>Open Brightolio and sign in.</li></ol>
-        <p class="mu small-print">Can't use Google Play? <a href="/download/android">Download the app file</a> instead.</p>`
+        <p class="mu small-print">Can't use Google Play? <a href="/download/brightolio.apk">Download the app file</a> instead.</p>`
       : `<h3>Install (about a minute)</h3><ol class="installsteps">
         <li>${isAndroid ? 'Tap' : 'On your Android phone, open this page and tap'} <b>Download the Android app</b>. If Chrome says the file might be harmful, tap <b>Download anyway</b>: it is the app signed by Brightolio.</li>
         <li>Tap <b>Open</b> when the download finishes (or find <b>brightolio.apk</b> in Downloads).</li>

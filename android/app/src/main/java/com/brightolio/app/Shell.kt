@@ -66,6 +66,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.repeatOnLifecycle
 import org.json.JSONObject
 
 enum class Tab(val label: String, val on: ImageVector, val off: ImageVector) {
@@ -83,6 +84,22 @@ sealed interface Screen {
     data object News : Screen
     data object Settings : Screen
     data object Scanner : Screen
+    data object Brokers : Screen
+    data object TradeTools : Screen
+    data object Options : Screen
+    data class OptionContract(val symbol: String) : Screen
+    data object Sp500 : Screen
+    data object LevTrio : Screen
+    data object LevOrb : Screen
+    data object DayTrading : Screen
+    data object Sectors : Screen
+    data object Insiders : Screen
+    data object Security : Screen
+    data object Features : Screen
+    data object Why : Screen
+    data object Coach : Screen
+    data object Strategies : Screen
+    data object Performance : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -116,6 +133,13 @@ class AppState(val prefs: Prefs, user: JSONObject, val onSignOut: () -> Unit, va
     fun back(): Boolean = if (stack.isNotEmpty()) { forward = false; stack.removeAt(stack.lastIndex); true } else false
     fun trade(symbol: String?, side: String = "buy") { ticket = Ticket(symbol?.uppercase(), side) }
     fun pick(id: String) { account = id; prefs.account = id; version++ }
+
+    /** Every connected account: paper, and the brokerage accounts connected here or on the website (live ones too). */
+    suspend fun loadAccounts() {
+        val a = Api.arr("/accounts").objects().filter { it.optBoolean("connected") }
+        if (a.isNotEmpty()) accounts = a
+        if (accounts.none { it.optString("id") == account }) pick("paper")
+    }
     fun hideAmounts(v: Boolean) { hide = v; prefs.hideAmounts = v }
     fun watching(s: String) = s.uppercase() in watch
     fun toggleWatch(s: String) {
@@ -132,12 +156,11 @@ val LocalApp = staticCompositionLocalOf<AppState> { error("no AppState") }
 @Composable
 fun MainShell(app: AppState) {
     val holder = rememberSaveableStateHolder()
-    LaunchedEffect(Unit) {
-        try {
-            val a = Api.arr("/accounts").objects().filter { it.optBoolean("connected") }
-            if (a.isNotEmpty()) app.accounts = a
-            if (app.accounts.none { it.optString("id") == app.account }) app.pick("paper")
-        } catch (_: ApiException) {}
+    // The accounts again each time the app comes to the front: one connected on the website shows up at once.
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val ctxForWidget = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    LaunchedEffect(owner) {
+        owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; AccountWidget.refresh(ctxForWidget) }
     }
     BackHandler(enabled = app.stack.isNotEmpty()) { app.back() }
     BackHandler(enabled = app.stack.isEmpty() && app.tab != Tab.Home) { app.tab = Tab.Home }
@@ -186,6 +209,22 @@ fun MainShell(app: AppState) {
                         Screen.News -> NewsScreen(null)
                         Screen.Settings -> SettingsScreen()
                         Screen.Scanner -> ScannerScreen()
+                        Screen.Brokers -> BrokersScreen()
+                        Screen.DayTrading -> DayTradingScreen()
+                        Screen.Sectors -> SectorsScreen()
+                        Screen.Insiders -> InsidersScreen()
+                        Screen.Security -> SecurityScreen()
+                        Screen.TradeTools -> TradeToolsScreen()
+                        Screen.Options -> OptionsScreen()
+                        is Screen.OptionContract -> OptionContractScreen(s.symbol)
+                        Screen.Sp500 -> Sp500Screen()
+                        Screen.LevTrio -> LevTrioScreen()
+                        Screen.LevOrb -> LevOrbScreen()
+                        Screen.Features -> FeaturesScreen()
+                        Screen.Why -> WhyScreen()
+                        Screen.Coach -> CoachScreen()
+                        Screen.Strategies -> StrategiesScreen()
+                        Screen.Performance -> PerformanceScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }
@@ -266,12 +305,17 @@ fun TabHeader(title: String, subtitle: String? = null, actions: @Composable () -
     }
 }
 
-/** Opens a page of the website inside the app, already signed in; before sign-in, in a browser tab. */
+/** Opens a feature: the app's own screen when it has one (Native), else the website inside the app, signed in; before sign-in, a browser tab. */
 @Composable
 fun web(): (String) -> Unit {
     val ctx = LocalContext.current
     val app = LocalAppOrNull.current
-    return { path -> if (app != null && Api.token != null) app.open(Screen.Web(path)) else openWeb(ctx, path) }
+    return { path ->
+        when {
+            app == null || Api.token == null -> openWeb(ctx, path)
+            else -> app.open(Native.screenFor(path) ?: Screen.Web(path))
+        }
+    }
 }
 
 /** The AppState when signed in, null on the sign-in screens. */
