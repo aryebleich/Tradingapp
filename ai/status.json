@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "FREEZE-03",
-      "state": "active",
-      "updated": "2026-12-22 08:56",
-      "lastSha": "81ab917",
-      "next": "Working on FREEZE-03 in GitHub Actions (run 51016179589).",
+      "state": "ready",
+      "updated": "2026-12-22 08:57",
+      "lastSha": "ab08607",
+      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FREEZE-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-22 08:56",
-        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "FREEZE-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-22 08:57",
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
       {
         "id": "BRKT-01",
         "state": "ready",
@@ -2000,6 +1999,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 08:57 UTC",
+      "assistant": "Codex",
+      "task": "FREEZE-03",
+      "state": "ready",
+      "last_sha": "ab08607",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
+    },
+    {
       "at": "2026-12-22 03:11 UTC",
       "assistant": "Claude",
       "task": "LOOK-01",
@@ -2097,17 +2107,6 @@
       "checks": "Android unit tests and release build; npm test; clean-check. Screenshot 26 draws the widget layout with sample data; check it placed on a real home screen.",
       "blockers": "none.",
       "next_action": "Codex reviews MOBILE-09 to MOBILE-11 (option order body, real-money password flows, widget privacy)."
-    },
-    {
-      "at": "2026-12-21 22:45 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-10",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-10 commit on main).",
-      "changed": "android/ RiskPreview.kt (new; POST /api/risk/preview inside the TradeSheet review), DecayHolding.kt (new; GET /api/tools/decay in Trade tools → Decay), tests RiskAndDecayTest, screenshots 23 and 24, version 3.6.",
-      "checks": "Android unit tests and release build; npm test; clean-check. Seen only with sample data, not against a real account.",
-      "blockers": "none. The three new rules (riskPct, minRewardRisk, lockStops) are still set on the website's Risk controls; the app shows their effect in the preview.",
-      "next_action": "Claude: MOBILE-11, home-screen widgets (equity, today's P&L, strategy status), as the owner agreed."
     }
   ]
 }
