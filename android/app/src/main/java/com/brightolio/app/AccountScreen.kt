@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SupportAgent
-import androidx.compose.material.icons.outlined.Vibration
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -158,7 +157,6 @@ fun SettingsScreen() {
     val prefs = app.prefs
     var theme by remember { mutableStateOf(prefs.theme) }
     var lock by remember { mutableStateOf(prefs.appLock) }
-    var haptic by remember { mutableStateOf(prefs.haptics) }
     val canLock = remember {
         BiometricManager.from(ctx).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS
     }
@@ -178,8 +176,7 @@ fun SettingsScreen() {
                 Toggle(Icons.Outlined.Fingerprint, "App lock", if (canLock) "Ask for your fingerprint, face or screen lock when Brightolio opens." else "Set up a screen lock on your phone to use this.", lock, enabled = canLock) {
                     lock = it; prefs.appLock = it
                 }
-                Toggle(Icons.Outlined.VisibilityOff, "Hide amounts", "Show dots instead of balances, for using the app in public.", app.hide) { app.hideAmounts(it) }
-                Toggle(Icons.Outlined.Vibration, "Haptic feedback", "Small vibrations on taps, chart scrubbing and confirmations.", haptic) { haptic = it; prefs.haptics = it }
+                Toggle(Icons.Outlined.VisibilityOff, "Hide amounts", "Show dots instead of your balance, today's change and position values, here and on the home-screen widget.", app.hide) { app.hideAmounts(it) }
             }
             Group("Account", listOf(
                 Link(Icons.Outlined.Security, "Account & security (password, two-factor, devices)", "/app#/security"),
@@ -193,9 +190,8 @@ fun SettingsScreen() {
 
 @Composable
 private fun Toggle(icon: ImageVector, title: String, body: String, on: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
-    val h = haptics()
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).pressable(enabled = enabled, scaleTo = 0.99f) { h.tick(); onChange(!on) }.padding(12.dp),
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).pressable(enabled = enabled, scaleTo = 0.99f) { onChange(!on) }.padding(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, null, tint = if (enabled) MaterialTheme.colorScheme.primary else Pal.faint)
@@ -205,6 +201,6 @@ private fun Toggle(icon: ImageVector, title: String, body: String, on: Boolean, 
             Text(body, style = MaterialTheme.typography.bodySmall, color = Pal.muted)
         }
         Spacer(Modifier.width(8.dp))
-        Switch(on, onCheckedChange = { h.tick(); onChange(it) }, enabled = enabled)
+        Switch(on, onCheckedChange = { onChange(it) }, enabled = enabled)
     }
 }

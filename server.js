@@ -954,7 +954,7 @@ api.use('/admin/legal-packet', (req, res, next) => import('./src/admin/legal-pac
 api.use('/levtrio', (req, res, next) => import('./src/trading/levtrio.js').then(m => m.levTrioRouter(req, res, next), next));
 let dayCoach = null;
 // The day trading hub (DAY-01): tilt meter, day plan, PDT counter, review, achievements.
-api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter({ summarize: accountSummary }))(req, res, next), next));
+api.use('/daycoach', (req, res, next) => import('./src/trading/daycoach.js').then(m => (dayCoach ||= m.dayCoachRouter())(req, res, next), next));
 // Share cards (GROW-06): paper results and scanner lists as a picture and a link; public at /s/<id>.
 let shareCards = null;
 api.use('/share', (req, res, next) => import('./src/billing/sharecards.js').then(m => (shareCards ||= m.shareRouter({ summarize: accountSummary }))(req, res, next), next));

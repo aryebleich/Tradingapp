@@ -7,8 +7,7 @@
 // Orders: always placeOrder → checkOrder (risk limits, kill switch) → order queue, never a direct
 // broker call. Two legs: both are checked (buying power, shortability, risk limits) before either is
 // sent; if one fails or fills only partly, the other is closed or balanced at once and the member is
-// told. Limits per pair (max loss, max position) and per member (daily loss, orders per minute, the
-// pattern-day-trader rule). New bots start on Paper; real money needs an intraday backtest, N days of
+// told. Limits per pair (max loss, max position) and per member (daily loss, orders per minute). New bots start on Paper; real money needs an intraday backtest, N days of
 // paper results, the password, the step-up check and a clear confirm.
 // Experimental and educational: not proven profitable, not investment advice.
 import express from 'express';
@@ -19,7 +18,6 @@ import { checkOrder, killed } from './risk.js';
 import { isPaid } from './fees.js';
 import { stepUpGuard } from '../core/security.js';
 import { notifyUser } from '../messaging/notify-user.js';
-import { pdtAllowed } from './pdt.js';
 import * as D from '../alpaca/data.js';
 import * as M from './pairslive-math.js';
 
@@ -159,7 +157,6 @@ const depsFor = (pair, source) => { const deps = {
   summary: () => accountSummary(pair.user_id, pair.account).catch(() => null),
 }; return deps; };
 const pnlOf = (st, pa, pb) => (st.qa ? st.qa * (pa - st.ea) : 0) + (st.qb ? st.qb * (pb - st.eb) : 0);
-async function dayTrades(userId, account, t) { return 2 * (await one("SELECT COUNT(*) c FROM live_pair_log l JOIN live_pairs p ON p.id = l.pair_id WHERE l.user_id = ? AND p.account = ? AND l.kind = 'close' AND l.detail LIKE '%\"sameDay\":true%' AND l.at > ?", userId, account, t - 7 * 864e5)).c; }
 
 // One pair, one run. Returns what it did.
 export async function runPair(pair, t = Date.now()) {
@@ -203,12 +200,7 @@ export async function runPair(pair, t = Date.now()) {
     else { Object.assign(st, { qa: c.qa, qb: c.qb }); await log(pair, 'error', { why: 'Closing did not complete', notes: c.notes }); await notifyUser(pair.user_id, `Live pair ${pair.a}/${pair.b}: closing did not complete. ${c.notes.join(' ')}`).catch(() => {}); }
     await save(pair, st); return { closed: c.ok, why };
   }
-  // Opening: PDT, rate limit, size, then both legs.
-  if (pair.account !== 'paper') {
-    const s = await accountSummary(pair.user_id, pair.account).catch(() => ({ equity: 0 }));
-    const pdt = pdtAllowed({ account: pair.account, equity: s.equity, t, dayTrades: (await dayTrades(pair.user_id, pair.account, t)) + (p.holdOvernight ? 0 : 1) });
-    if (!pdt.ok) { await log(pair, 'skip', pdt.why); await save(pair, st); return { skip: 'pdt' }; }
-  }
+  // Opening: rate limit, size, then both legs.
   if (!rateOk(pair.user_id, 2, t)) { await log(pair, 'skip', 'Order rate limit: waiting for the next run'); await save(pair, st); return { skip: 'rate' }; }
   const q = M.legQty(Math.min(p.dollars, p.maxPositionUsd), A.price, B.price, m.volRatio, want);
   const r = await openPair({ a: pair.a, b: pair.b, qa: q.qa, qb: q.qb, pa: A.price, pb: B.price }, deps);

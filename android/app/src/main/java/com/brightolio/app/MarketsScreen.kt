@@ -30,6 +30,9 @@ import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Category
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material.icons.outlined.NorthEast
@@ -69,6 +72,7 @@ private enum class MoverTab(val label: String) { Gainers("Gainers"), Losers("Los
 private data class Tool(val icon: ImageVector, val title: String, val path: String, val native: Screen? = null)
 
 private val TOOLS = listOf(
+    Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
     Tool(Icons.Outlined.Bolt, "Signals", "/app#/signals"),
     Tool(Icons.Outlined.AutoGraph, "Strategies", "/app#/strategies"),
@@ -84,6 +88,8 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "/app#/margin"),
     Tool(Icons.Outlined.Speed, "Active desk", "/app#/active"),
     Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
+    Tool(Icons.Outlined.QuestionAnswer, "Why it traded", "", Screen.Why),
+    Tool(Icons.Outlined.EventNote, "Weekly review", "", Screen.Coach),
 )
 
 @Composable

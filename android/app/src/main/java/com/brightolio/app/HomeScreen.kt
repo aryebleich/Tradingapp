@@ -35,8 +35,6 @@ import androidx.compose.material.icons.outlined.RemoveShoppingCart
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,7 +81,6 @@ fun HomeScreen(pad: PaddingValues) {
             item {
                 TabHeader(greeting(), "Brightolio") {
                     IconButton(onClick = { app.open(Screen.Search) }) { Icon(Icons.Outlined.Search, "Search") }
-                    IconButton(onClick = { app.hideAmounts(!app.hide) }) { Icon(if (app.hide) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, if (app.hide) "Show amounts" else "Hide amounts") }
                 }
             }
             item { Hero(acct, onPick = { picking = true }) }
@@ -305,7 +302,6 @@ private fun DayCard() {
         else -> Pal.up to "Calm: trade your plan"
     }
     val block = d.optString("block").takeIf { it.isNotBlank() && it != "null" }
-    val trades = d.optJSONArray("pdt")?.let { arr -> (0 until arr.length()).sumOf { arr.optJSONObject(it)?.optInt("used") ?: 0 } } ?: 0
     Glass(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth().pressable(scaleTo = 0.98f, label = "Day trading hub") { open("/app#/daytrader") }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(12.dp).clip(CircleShape).background(color))
@@ -316,7 +312,6 @@ private fun DayCard() {
                 Text(
                     listOfNotNull(
                         if (d.optBoolean("planSaved")) "Day plan set" else "No day plan yet",
-                        if (trades > 0) "$trades day trade${if (trades == 1) "" else "s"} in the last 5 days" else null,
                     ).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall, color = Pal.muted,
                 )

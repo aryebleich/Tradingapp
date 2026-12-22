@@ -58,7 +58,7 @@ object DayCoach {
 }
 
 /**
- * The day trading hub: the tilt meter, the day trades on each real account, today's plan (optionally
+ * The day trading hub: the tilt meter, today's plan (optionally
  * enforced on buys), the end-of-day review and achievements for good habits. About process, never a prediction.
  */
 
@@ -75,7 +75,6 @@ fun DayTradingScreen() {
                 x == null -> item { Column(Modifier.padding(20.dp)) { Problem(d.error ?: "", d::refresh) } }
                 else -> {
                     item { Tilt(x.optJSONObject("tilt") ?: JSONObject()) }
-                    item { DayTrades(x) }
                     item { Plan(x) { d.refresh() } }
                     item { Review(x.optJSONObject("review")) { d.refresh() } }
                     item { Badges(x.optJSONObject("badges") ?: JSONObject()) }
@@ -123,27 +122,6 @@ private fun Tilt(t: JSONObject) {
                 style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 8.dp),
             )
         }
-    }
-}
-
-@Composable
-private fun DayTrades(x: JSONObject) {
-    val ended = x.optBoolean("pdtEnded")
-    val list = x.optJSONArray("pdt")?.objects().orEmpty()
-    Section(if (ended) "Day trades" else "Day trades left", modifier = Modifier.padding(horizontal = 20.dp)) {
-        if (list.isEmpty()) Text("No real-account trades yet. The paper account has no day-trade limit.", style = MaterialTheme.typography.bodyMedium, color = Pal.muted)
-        for (a in list) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(a.optString("account"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-            Text(
-                when {
-                    ended -> "${a.optInt("used")} in 5 trading days"
-                    a.optBoolean("exempt") -> "No limit"
-                    else -> "${a.optInt("left")} of ${a.optInt("max")} left"
-                },
-                style = MaterialTheme.typography.bodyMedium, color = if (!ended && !a.optBoolean("exempt") && a.optInt("left") == 0) Pal.down else MaterialTheme.colorScheme.onSurface,
-            )
-        }
-        x.optString("pdtText").takeIf { ended && it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 6.dp)) }
     }
 }
 

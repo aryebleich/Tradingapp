@@ -297,8 +297,8 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
   assert.equal(h.points.length, 3); assert.equal(h.baseValue, 100000);
   const acct = (await call('/alpaca/account')).body;
   assert.deepEqual([acct.equity, acct.maintenanceMargin, acct.optionsLevel], [101800, 540, 2]);
-  assert.equal((await call('/alpaca/account/config', { pdt_check: 'both', no_shorting: true }, 'PATCH')).body.no_shorting, true);
-  assert.equal((await call('/alpaca/account/config', { pdt_check: 'nope' }, 'PATCH')).status, 400);
+  assert.equal((await call('/alpaca/account/config', { dtbp_check: 'both', no_shorting: true }, 'PATCH')).body.no_shorting, true);
+  assert.equal((await call('/alpaca/account/config', { dtbp_check: 'nope' }, 'PATCH')).status, 400);
 
   const wl = (await call('/alpaca/watchlists', { name: 'Tech', symbols: ['AAPL'] })).body;
   await call(`/alpaca/watchlists/${wl.id}/assets`, { symbol: 'msft' });

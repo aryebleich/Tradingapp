@@ -4,8 +4,7 @@
 // decision per stock per run, market orders through the member's own account, no co-location.
 // Limits, all checked on the server for every order: the kill switch, trading hours (9:45 to 15:45
 // New York), a minimum time between orders, a maximum number of orders a day, a maximum per position,
-// a maximum number of open positions, a stop loss, a daily loss limit and the pattern-day-trader rule
-// on real margin accounts under $25,000. Everything is closed at 15:50 unless the member chose to hold
+// a maximum number of open positions, a stop loss, and a daily loss limit. Everything is closed at 15:50 unless the member chose to hold
 // a high-dividend stock over its ex-dividend date (the price usually drops by about the dividend on
 // that day, so this is no free money; the page says so). Paper is the default; a real account needs
 // the Elite plan, the password and the step-up check. Every order and its reason are logged.
@@ -21,7 +20,6 @@ import { isTradingDay } from './market-calendar.js';
 import { isPaid } from '../trading/fees.js';
 import { stepUpGuard } from '../core/security.js';
 import { notifyUser } from '../messaging/notify-user.js';
-import { pdtAllowed, pdtInForce, PDT_ENDED_TEXT } from '../trading/pdt.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -71,7 +69,7 @@ export function decide(closes, pos = null, s = DEFAULTS) {
   return { action: 'hold', reason: 'No entry signal' };
 }
 // The limits for a new order. state: { killed, minutes, tradesToday, lastAt, nowAt, open, todayPl,
-// equity, dayTrades, side, sameDay (a sell of a position bought today) }.
+// side }.
 export function limitsAllow(state, s) {
   if (state.killed) return { ok: false, why: 'The kill switch is on.' };
   if (state.side === 'buy') {
@@ -80,8 +78,6 @@ export function limitsAllow(state, s) {
     if (state.lastAt && state.nowAt - state.lastAt < s.everyMin * 60e3) return { ok: false, why: `At most one order every ${s.everyMin} minutes.` };
     if (state.open >= s.maxOpen) return { ok: false, why: `Already ${state.open} open positions (your limit).` };
     if (state.todayPl <= -Math.abs(s.dailyLoss)) return { ok: false, why: `Today's loss reached your daily limit of $${s.dailyLoss}.` };
-    // A buy that would have to be sold today is a day trade: check before buying, never trap a sell.
-    const p = pdtAllowed({ account: s.account, equity: state.equity, dayTrades: state.dayTrades, t: state.nowAt || Date.now() }); if (!p.ok) return p;
   }
   return { ok: true };
 }
@@ -106,10 +102,6 @@ async function log(userId, account, symbol, side, qty, price, reason, pl = null)
   await run('INSERT INTO intraday_log (user_id, account, symbol, side, qty, price, reason, pl, at) VALUES (?,?,?,?,?,?,?,?,?)', userId, account, symbol, side, qty, price, reason, pl, now());
 }
 const dayStart = t => { const n = nyTime(t); return t - n.minutes * 60e3 - 60e3; };
-async function dayTrades(userId, account, t) {
-  return (await one("SELECT COUNT(*) c FROM intraday_log WHERE user_id = ? AND account = ? AND side = 'sell' AND reason NOT LIKE 'Held over%' AND at > ?", userId, account, t - 7 * 864e5)).c
-    + (await one("SELECT COUNT(*) c FROM newspicks_trades WHERE user_id = ? AND account = ? AND status = 'closed' AND at > ?", userId, account, t - 7 * 864e5).catch(() => ({ c: 0 }))).c;
-}
 
 // One member, one run. closes: { SYM: [5-minute closes] } shared across members in the same run.
 export async function runFor(userId, s, closes, { t = now(), exDates = {} } = {}) {
@@ -139,7 +131,7 @@ export async function runFor(userId, s, closes, { t = now(), exDates = {} } = {}
       if (pos[sym]) continue; const c = closes[sym], d = decide(c, null, s); if (d.action !== 'buy') continue;
       const todayRows = await all('SELECT * FROM intraday_log WHERE user_id = ? AND at > ? ORDER BY id', userId, dayStart(t));
       const state = { killed: isKilled, minutes: n.minutes, tradesToday: todayRows.length, lastAt: todayRows.at(-1)?.at || null, nowAt: t, open: Object.keys(pos).length,
-        todayPl: todayRows.reduce((a, r) => a + (r.pl || 0), 0), equity: sum?.equity || 0, dayTrades: await dayTrades(userId, s.account, t), side: 'buy' };
+        todayPl: todayRows.reduce((a, r) => a + (r.pl || 0), 0), side: 'buy' };
       const g = limitsAllow(state, s); if (!g.ok) { acted.push({ symbol: sym, skipped: g.why }); break; }
       const px = c.at(-1), dollars = Math.min(s.maxPosition, sum?.cash ?? 0), qty = Math.floor(dollars / px);
       if (qty < 1) { acted.push({ symbol: sym, skipped: 'Not enough cash for one share within your position limit.' }); continue; }
@@ -185,7 +177,7 @@ export const intradayRouter = (() => {
     const rows = await all('SELECT * FROM intraday_log WHERE user_id = ? ORDER BY id DESC LIMIT 500', req.user.id);
     res.json({ settings: s, watch: watchList(s), dividendList: HIGH_DIVIDEND, open: (await getSetting(req.user.id, POS, {})) || {}, log: rows.slice(0, 100), stats: stats(rows),
       killed: await killed(req.user.id), paid: isPaid(req.user), elite: ELITE(req.user), dataEnabled: D.dataEnabled(), note: NOT_ADVICE,
-      limits: { fastest: 5, hours: '9:45 to 15:45 New York for new positions; everything closed at 15:50', pdt: pdtInForce() ? 'Margin accounts under $25,000: at most 3 day trades in 5 trading days' : PDT_ENDED_TEXT } });
+      limits: { fastest: 5, hours: '9:45 to 15:45 New York for new positions; everything closed at 15:50' } });
   }));
   r.put('/settings', (req, res, next) => (req.body?.live || (req.body?.account && req.body.account !== 'paper') ? stepUpGuard(req, res, next) : next()), wrap(async (req, res) => {
     // Everyone runs it on the practice account (PAPER-02); real money needs the Elite plan (below).

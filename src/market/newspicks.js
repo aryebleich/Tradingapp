@@ -4,7 +4,7 @@
 // "approve each day" or "automatic", a daily budget, a per-stock limit, a stop loss and a daily loss
 // limit. The practice account is the default; a real account needs an explicit opt-in confirmed with
 // the password, the Elite plan and the step-up check. Positions are closed before the close (day
-// trades; the pattern-day-trader rule applies on real margin accounts). Every day's picks and their
+// trades). Every day's picks and their
 // result are kept, so the real hit rate, losses included, is shown to everyone.
 import { usdWhy } from '../trading/why.js';
 import express from 'express';
@@ -20,7 +20,6 @@ import { isTradingDay } from './market-calendar.js';
 import { isPaid } from '../trading/fees.js';
 import { stepUpGuard } from '../core/security.js';
 import { notifyUser } from '../messaging/notify-user.js';
-import { pdtAllowed } from '../trading/pdt.js';
 import { evidence } from '../ai/ai-evidence.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
@@ -99,7 +98,6 @@ export async function generate(t = now()) {
   return picks;
 }
 const todays = async day => (await all('SELECT * FROM newspicks_log WHERE day = ? ORDER BY rank', day)).map(r => ({ ...r, reasons: JSON.parse(r.reasons || '[]'), sources: JSON.parse(r.sources || '[]') }));
-async function dayTradesLast5(userId, account) { return (await one("SELECT COUNT(*) c FROM newspicks_trades WHERE user_id = ? AND account = ? AND status = 'closed' AND at > ?", userId, account, now() - 7 * 864e5)).c + (await one('SELECT COUNT(*) c FROM intraday_log WHERE user_id = ? AND account = ? AND side = \'sell\' AND at > ?', userId, account, now() - 7 * 864e5).catch(() => ({ c: 0 }))).c; }
 // Places one member's allocation (approve or automatic). Every guard runs here, on the server.
 export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) {
   const u = await one('SELECT * FROM users WHERE id = ?', userId); const day = nyTime().day;
@@ -109,7 +107,6 @@ export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) 
   const sum = await accountSummary(userId, s.account);
   const pl = (await all("SELECT dollars, entry, exit FROM newspicks_trades WHERE user_id = ? AND day = ? AND status = 'closed'", userId, day)).reduce((a, r) => a + (r.entry ? r.dollars * (r.exit / r.entry - 1) : 0), 0);
   const g = lossGuard(pl, s); if (!g.ok) throw bad(g.why, 409);
-  const p = pdtAllowed({ account: s.account, equity: sum.equity, dayTrades: await dayTradesLast5(userId, s.account), t: Date.now() }); if (!p.ok) throw bad(p.why, 409);
   const prices = {}; for (const x of picks) prices[x.symbol] = await lastPrice(x.symbol, userId).catch(() => null);
   const a = allocate(picks, s, { cash: sum.cash, prices }), results = [];
   for (const o of a.orders) {

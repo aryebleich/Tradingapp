@@ -372,3 +372,29 @@ class ReadyAndWidgetTest {
         assertEquals("Strategies: open the app", WidgetData.strategies(null, null))
     }
 }
+
+class FeaturesAndWhyTest {
+    @Test fun allFiftyNine() {
+        assertEquals((1..59).toList(), Features.ALL.map { it.n })
+        assertEquals(59, Features.count(Features.State.Built) + Features.count(Features.State.Part) + Features.count(Features.State.Missing))
+        // Every website target is a real route, and "In the app" ones open the app's own screen (or an @ screen).
+        for (f in Features.ALL) f.target?.let { t -> assertTrue(t, t.startsWith("@") || t.startsWith("/app#/")); if (f.native && t.startsWith("/app#/")) assertTrue(t, Native.screenFor(t) != null) }
+        assertTrue(Features.ALL.filter { it.state == Features.State.Missing }.all { it.target == null })
+        assertTrue(Features.ALL.none { it.note.contains("guarantee", true) || it.note.contains("profit", true) && !it.note.contains("never profit") })
+    }
+
+    @Test fun whyIsNeverInvented() {
+        val (list, note) = Why.parse(JSONObject("""{"trades":[{"symbol":"SPY","side":"buy","qty":2,"price":580.5,"at":1766000000000,"by":"Leveraged ETF trio","text":"SPY closed above its 200-day average.","saved":true},
+            {"symbol":"QQQ","side":"sell","qty":1,"price":500,"at":1766000000000,"by":"","text":"Sent by an automation. The values behind it were not saved with this trade.","saved":false}],"note":"It explains the rule."}"""))
+        assertEquals(2, list.size); assertTrue(list[0].saved); assertTrue(!list[1].saved); assertEquals("Automation", list[1].by)
+        assertEquals("Sent by an automation. The values behind it were not saved with this trade.", list[1].text); assertEquals("It explains the rule.", note)
+        assertTrue(Why.parse(JSONObject("{}")).first.isEmpty())
+    }
+
+    @Test fun weeklyReview() {
+        val r = Coach.parse(JSONObject("""{"thisWeek":{"trades":3,"pnl":120.5,"wins":2,"losses":1},"lastWeek":{"trades":0,"pnl":0,"wins":0,"losses":0},
+            "findings":[{"key":"revenge","tone":"warn","n":4,"text":"4 trades within an hour of a loss."}],"autos":[{"name":"Rule bot","buys":2,"sells":1,"closed":1,"pnl":-5,"last":{"text":"RSI was 27","saved":true}}],"trades":9,"min":3,"note":"Your own trades."}"""))
+        assertEquals("3 closed · 2 gained, 1 lost · +$120.50", Coach.line(r.thisWeek, false)); assertEquals("3 closed · 2 gained, 1 lost", Coach.line(r.thisWeek, true))
+        assertEquals("No closed trades", Coach.line(r.lastWeek, false)); assertEquals(4, r.findings[0].n); assertEquals("RSI was 27", r.autos[0].last); assertTrue(r.autos[0].lastSaved)
+    }
+}

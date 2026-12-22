@@ -31,13 +31,6 @@ test('tilt: calm with no trades; hot after quick, bigger re-entries and a loss s
   assert.ok(r.score <= 100);
 });
 
-test('day trades: counted per real account over the last 5 trading days', () => {
-  const f = [fill('buy', 'X', 1, 1, at(0), 'alpaca'), fill('sell', 'X', 1, 1, at(1), 'alpaca'), fill('buy', 'Y', 1, 1, at(2), 'alpaca'), fill('buy', 'Z', 1, 1, at(0), 'paper'), fill('sell', 'Z', 1, 1, at(3), 'paper'),
-    fill('buy', 'W', 1, 1, nyAt('2026-12-01', 600), 'alpaca'), fill('sell', 'W', 1, 1, nyAt('2026-12-01', 610), 'alpaca')];
-  assert.equal(D.dayTrades(f, 'alpaca', T), 1);
-  assert.equal(D.dayTrades(f, 'paper', T), 1);
-});
-
 test('plan: validated; blocks only when held, never selling', () => {
   assert.throws(() => D.cleanPlan({ stopAt: '25:00' }), /HH:MM/);
   assert.throws(() => D.cleanPlan({ maxTrades: -1 }), /0 to 200/);
@@ -103,11 +96,11 @@ test('routes: sign-in needed; plan and review saved; a held plan blocks buys', a
   assert.equal(r.body.review.score, 4);
   assert.equal(r.body.badges.streak, 1);
   assert.equal(nyTime().day, r.body.day);
-  // The chip's light answer (DAY-02): level, day trades left, the held plan's refusal.
+  // The chip's light answer (DAY-02): level and the held plan's refusal; no day-trade counter.
   r = await call('/daycoach?lite=1');
   assert.equal(r.status, 200);
   assert.equal(r.body.level, 'calm');
-  assert.ok(Array.isArray(r.body.pdt));
+  assert.equal(r.body.pdt, undefined);
   assert.match(r.body.block, /day plan/);
   assert.equal(r.body.badges, undefined);
 });

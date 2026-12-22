@@ -12,12 +12,10 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalView
 import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
@@ -55,17 +53,13 @@ class MainActivity : FragmentActivity() {
         setContent {
             var theme by remember { mutableStateOf(prefs.theme) }
             BrightolioTheme(theme) {
-                val view = LocalView.current
-                val h = remember(view) { Haptics(view) { prefs.haptics } }
-                CompositionLocalProvider(LocalHaptics provides h) {
-                    App(
-                        handoff, prefs,
-                        onTheme = { theme = it; prefs.theme = it },
-                        lock = LockControl(unlocked, ::unlock),
-                        updateReady = updateReady.value,
-                        onUpdate = { updates?.completeUpdate() },
-                    )
-                }
+                App(
+                    handoff, prefs,
+                    onTheme = { theme = it; prefs.theme = it },
+                    lock = LockControl(unlocked, ::unlock),
+                    updateReady = updateReady.value,
+                    onUpdate = { updates?.completeUpdate() },
+                )
             }
         }
         checkForUpdate()

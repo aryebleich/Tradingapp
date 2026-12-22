@@ -2,7 +2,6 @@ package com.brightolio.app
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.platform.LocalView
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.runtime.remember
@@ -91,11 +90,8 @@ class Shots {
         rule.activity.actionBar?.hide()
         rule.setContent {
             BrightolioTheme(if (dark) ThemeMode.Dark else ThemeMode.Light) {
-                val view = LocalView.current
-                CompositionLocalProvider(LocalHaptics provides remember { Haptics(view) { false } }) {
-                    val app = remember { AppState(prefs, JSONObject().put("email", "you@example.com").put("plan", "pro"), {}, {}).also(setup) }
-                    CompositionLocalProvider(LocalApp provides app) { MainShell(app) }
-                }
+                val app = remember { AppState(prefs, JSONObject().put("email", "you@example.com").put("plan", "pro"), {}, {}).also(setup) }
+                CompositionLocalProvider(LocalApp provides app) { MainShell(app) }
             }
         }
         settle()
@@ -105,8 +101,7 @@ class Shots {
         rule.activity.actionBar?.hide()
         rule.setContent {
             BrightolioTheme(ThemeMode.Dark) {
-                val view = LocalView.current
-                CompositionLocalProvider(LocalHaptics provides remember { Haptics(view) { false } }, content = content)
+                content()
             }
         }
         settle()
@@ -193,6 +188,9 @@ class Shots {
     @Test fun sp500() { app(true) { it.open(Screen.Sp500) }; shot("20-sp500") }
     @Test fun levTrio() { app(true) { it.open(Screen.LevTrio) }; shot("21-lev-trio") }
     @Test fun levOrb() { app(true) { it.open(Screen.LevOrb) }; shot("22-lev-breakout") }
+    @Test fun features() { app(true) { it.open(Screen.Features) }; shot("27-all-features") }
+    @Test fun why() { app(true) { it.open(Screen.Why) }; shot("28-why-it-traded") }
+    @Test fun weeklyReview() { app(true) { it.open(Screen.Coach) }; shot("29-weekly-review") }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -258,8 +256,24 @@ object Fake {
         path == "/auth/sessions" -> JSONArray()
             .put(JSONObject().put("id", "a1").put("current", true).put("ip", "203.0.113.7").put("ua", "Mozilla/5.0 (Linux; Android 15) BrightolioApp/3.4.1").put("createdAt", now() - 3_600_000L))
             .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
-        path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true).put("pdtEnded", true)
-            .put("pdt", JSONArray().put(JSONObject().put("account", "alpaca").put("used", 2)))
+        path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true)
+        path == "/why" -> JSONObject().put("note", "Written from the values each automation used when it sent the order. It explains the rule, not whether the trade was a good idea.").put("trades", JSONArray()
+            .put(JSONObject().put("symbol", "TQQQ").put("side", "buy").put("qty", 12).put("price", 84.2).put("at", System.currentTimeMillis() - 3_600_000).put("by", "Leveraged ETF trio").put("saved", true)
+                .put("text", "\"Leveraged ETF trio\" said to raise TQQQ to its 34% share. QQQ closed above its 200-day average (yes)."))
+            .put(JSONObject().put("symbol", "AAPL").put("side", "sell").put("qty", 5).put("price", 251.3).put("at", System.currentTimeMillis() - 86_400_000).put("by", "Rule bot").put("saved", true)
+                .put("text", "RSI(14) was 72.4, above 70."))
+            .put(JSONObject().put("symbol", "MSFT").put("side", "buy").put("qty", 2).put("price", 478.0).put("at", System.currentTimeMillis() - 9 * 86_400_000L).put("by", "Scheduled order").put("saved", false)
+                .put("text", "Sent by an automation. The values behind it were not saved with this trade.")))
+        path == "/insights/coach" -> JSONObject().put("trades", 14).put("min", 3)
+            .put("thisWeek", JSONObject().put("trades", 5).put("pnl", 212.4).put("wins", 3).put("losses", 2))
+            .put("lastWeek", JSONObject().put("trades", 7).put("pnl", -84.1).put("wins", 3).put("losses", 4))
+            .put("findings", JSONArray()
+                .put(JSONObject().put("tone", "warn").put("n", 4).put("text", "After a loss, your next trade was 1.8 times bigger on average (4 times)."))
+                .put(JSONObject().put("tone", "good").put("n", 6).put("text", "Your best setup so far is \"Opening range\": $310 over 6 trades, 67% gained.")))
+            .put("autos", JSONArray()
+                .put(JSONObject().put("name", "Leveraged ETF trio").put("buys", 2).put("sells", 1).put("closed", 1).put("pnl", 64.0).put("last", JSONObject().put("text", "QQQ closed above its 200-day average.").put("saved", true)))
+                .put(JSONObject().put("name", "Scheduled order").put("buys", 1).put("sells", 0).put("closed", 0).put("pnl", 0).put("last", JSONObject().put("text", "Sent by an automation. The values behind it were not saved with this trade.").put("saved", false))))
+            .put("note", "From your own closed trades only, before costs and taxes. A pattern over a few trades can be chance. This is a look back at your habits, not advice on what to trade.")
         path == "/daycoach/ready" -> JSONObject().put("done", 3).put("total", 6).put("note", "A checklist of habits, not a promise: most day traders lose money, prepared or not. You decide when to use real money, and practice stays free.")
             .put("items", JSONArray(listOf(
                 listOf("trades", true, "20 finished practice trades", "20 of 20 on the paper account", "#/dashboard"), listOf("plan", false, "30 days of keeping your plan", "12 of 30 days reviewed with the plan kept", "#/daytrader"),
@@ -368,8 +382,6 @@ object Fake {
         .put("tilt", JSONObject().put("level", "warm").put("score", 42).put("advice", "Two quick buys after a loss. Take five minutes before the next trade.")
             .put("signs", JSONArray().put(JSONObject().put("text", "A buy within 3 minutes of a losing sale")))
             .put("today", JSONObject().put("trades", 4).put("closed", 3).put("wins", 2).put("losses", 1).put("pnl", 182.4)))
-        .put("pdtEnded", true).put("pdtText", "The pattern-day-trader rule ended on June 4, 2026.")
-        .put("pdt", JSONArray().put(JSONObject().put("account", "Alpaca").put("used", 2)))
         .put("plan", JSONObject().put("maxTrades", 6).put("maxLosers", 3).put("stopAt", "15:30").put("setups", "Opening range breakout").put("rule", "Every trade has a stop").put("hold", true))
         .put("planSaved", true).put("limits", JSONObject())
         .put("badges", JSONObject().put("streak", 3).put("earned", 2).put("list", JSONArray()

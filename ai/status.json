@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 02:30",
-      "lastSha": "EXPL-01",
-      "next": "EXPL-01 done; next PAUSE-01",
+      "updated": "2026-12-22 02:19",
+      "lastSha": "MOBILE-12",
+      "next": "MOBILE-12 done (Android 3.8); next PAUSE-01",
       "reset": null
     },
     {
@@ -463,6 +463,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-22 00:40",
         "task": "Owner request (chat, \"Both\"): the READY-01 checklist in the app and home-screen widgets. Done: version 3.7, \"Before real money\" on the Day trading hub (steps not done open where they are done) and in the order review's risk preview on a first real-money order (no links there, never blocks); the \"Brightolio account\" widget (value, today's change, ETF trio and breakout on/off, updated every 30 minutes and when the app opens; amounts hidden with Hide amounts or the app lock)."
+      },
+      {
+        "id": "MOBILE-12",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 02:19",
+        "task": "Owner request (chat): no vibration on taps, the hide-amounts eye only in Settings, the ended PDT rule removed, and the 59 features in the app. Done: Android 3.8 without haptics; Hide amounts only in Settings; PDT counter, checks and src/trading/pdt.js removed on the web and in the app; Explore → All 59 features (state and where each opens), native Why it traded and Weekly review. The missing pieces stay as their own rows."
       },
       {
         "id": "MOBILE-05",
@@ -1954,6 +1963,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 02:19 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-12",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-12 commit on main).",
+      "changed": "",
+      "checks": "npm test, clean-check, Android unit tests and assembleRelease, shots 27 to 29.",
+      "blockers": "none.",
+      "next_action": "Codex reviews MOBILE-09 to MOBILE-12 (the option order body, the real-money password flows, widget privacy and the PDT removal in intraday, newspicks and pairslive)."
+    },
+    {
       "at": "2026-12-22 02:30 UTC",
       "assistant": "Claude",
       "task": "EXPL-01",
@@ -2051,17 +2071,6 @@
       "checks": "Android unit tests and release build; screenshots of the five new screens; npm test; clean check.",
       "blockers": "none. Plans & billing stays on the website page inside the app: Google Play's payments policy covers in-app purchase of digital plans.",
       "next_action": "Claude: MOBILE-09, native screens for Trade tools (position size and risk/reward), the options chain, the S&P 500 plan and the leveraged ETF trio, then push notifications."
-    },
-    {
-      "at": "2026-12-21 19:00 UTC",
-      "assistant": "Codex",
-      "task": "FREEZE-03",
-      "state": "ready",
-      "last_sha": "61143f0",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
     }
   ]
 }

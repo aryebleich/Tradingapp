@@ -397,7 +397,6 @@ async function renderConfig(box) {
   const opt = (name, vals) => `<select name="${name}">${vals.map(([v, t]) => `<option value="${v}" ${String(c[name]) === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
   box.innerHTML = `<form class="card" id="cfg"><h2>Account settings</h2>
     <div class="row"><label>Day-trade buying power check${opt('dtbp_check', [['entry', 'On entry'], ['exit', 'On exit'], ['both', 'Both']])}</label>
-      <label>Pattern day trader check${opt('pdt_check', [['entry', 'On entry'], ['exit', 'On exit'], ['both', 'Both']])}</label>
       <label>Max margin${opt('max_margin_multiplier', [['1', '1x (cash)'], ['2', '2x'], ['4', '4x']])}</label>
       <label>Trade confirmations${opt('trade_confirm_email', [['all', 'Email every fill'], ['none', 'None']])}</label>
       ${c.max_options_trading_level !== undefined ? `<label>Max options level${opt('max_options_trading_level', [['0', '0 (disabled)'], ['1', '1 (covered)'], ['2', '2 (long)'], ['3', '3 (spreads)']])}</label>` : ''}</div>

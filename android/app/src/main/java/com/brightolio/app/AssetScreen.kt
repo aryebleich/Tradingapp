@@ -56,7 +56,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun AssetScreen(symbol: String) {
     val app = LocalApp.current
-    val h = haptics()
     var range by rememberSaveable(symbol) { mutableStateOf(Range.D1) }
     var scrub by remember { mutableStateOf<Int?>(null) }
     var candles by rememberSaveable { mutableStateOf(false) }
@@ -87,7 +86,7 @@ fun AssetScreen(symbol: String) {
             item {
                 BackHeader("", actions = {
                     IconButton(onClick = { alerting = true }) { Icon(Icons.Outlined.AddAlert, "Set a price alert") }
-                    IconButton(onClick = { h.confirm(); app.toggleWatch(symbol) }) {
+                    IconButton(onClick = { app.toggleWatch(symbol) }) {
                         val on = app.watching(symbol)
                         Icon(if (on) Icons.Filled.Star else Icons.Outlined.StarOutline, if (on) "Remove from watchlist" else "Add to watchlist", tint = if (on) Pal.warn else MaterialTheme.colorScheme.onSurface)
                     }
@@ -253,7 +252,6 @@ private fun About(p: Profile) {
 @Composable
 fun AlertSheet(symbol: String, price: Double?, onClose: () -> Unit) {
     val app = LocalApp.current
-    val h = haptics()
     val scope = rememberCoroutineScope()
     var op by remember { mutableStateOf("above") }
     var value by remember { mutableStateOf(price?.let { String.format(java.util.Locale.US, "%.2f", it) } ?: "") }
@@ -274,8 +272,8 @@ fun AlertSheet(symbol: String, price: Double?, onClose: () -> Unit) {
             GradientButton("Save alert", enabled = (value.toDoubleOrNull() ?: 0.0) > 0, busy = busy) {
                 busy = true; err = null
                 scope.launch {
-                    try { Repo.addAlert(symbol, op, value.toDouble()); h.confirm(); app.version++; onClose() }
-                    catch (e: ApiException) { h.reject(); err = e.message } finally { busy = false }
+                    try { Repo.addAlert(symbol, op, value.toDouble()); app.version++; onClose() }
+                    catch (e: ApiException) { err = e.message } finally { busy = false }
                 }
             }
             Text("Alerts reach you the way you chose on the website (email, text or the bell).", style = MaterialTheme.typography.bodySmall, color = Pal.faint, modifier = Modifier.padding(top = 10.dp))

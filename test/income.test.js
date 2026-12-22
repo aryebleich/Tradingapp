@@ -32,19 +32,13 @@ test('routes answer for an empty practice account', async () => {
   const p = await u('/income/passive'); assert.equal(p.status, 200); assert.equal(p.body.mixes.length, 4); assert.ok(p.body.dragExample.high > p.body.dragExample.low);
 });
 
-test('active desk: the session and the day-trade status', async () => {
-  const { sessionState, pdtStatus } = await import('../src/trading/active.js');
+test('active desk: the session, and no day-trade rule', async () => {
+  const { sessionState } = await import('../src/trading/active.js');
   assert.equal(sessionState({ minutes: 600 }, true).state, 'open'); assert.equal(sessionState({ minutes: 600 }, true).minutesToClose, 360);
   assert.equal(sessionState({ minutes: 500 }, true).state, 'pre'); assert.equal(sessionState({ minutes: 1000 }, true).state, 'after');
   assert.equal(sessionState({ minutes: 600 }, false).state, 'closed');
-  assert.equal(pdtStatus({ account: 'paper', equity: 10 }).applies, false);
-  assert.equal(pdtStatus({ account: 'alpaca', equity: 30000, dayTrades: 9 }).applies, false);
-  const p = pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 2, t: Date.UTC(2026, 0, 15, 15) }); assert.equal(p.left, 1); assert.equal(p.ok, true);
-  assert.equal(pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 3, t: Date.UTC(2026, 0, 15, 15) }).ok, false);
-  assert.match(pdtStatus({ account: 'alpaca', equity: 5000, t: Date.UTC(2026, 0, 15, 15) }).text, /official count/);
-  // From June 4, 2026 the rule is gone (FINRA 4210 amendment): no limit, and the desk says so.
-  const now = pdtStatus({ account: 'alpaca', equity: 5000, dayTrades: 9, t: Date.UTC(2026, 11, 18, 15) }); assert.equal(now.applies, false); assert.match(now.text, /ended on June 4, 2026/);
-  const d = await u('/active?account=paper'); assert.equal(d.status, 200); assert.equal(d.body.engines.length, 2); assert.equal(d.body.pdt.applies, false);
+  // The pattern-day-trader rule ended (FINRA 4210 amendment, June 4, 2026): the desk no longer reports it.
+  const d = await u('/active?account=paper'); assert.equal(d.status, 200); assert.equal(d.body.engines.length, 2); assert.equal(d.body.pdt, undefined);
 });
 
 test('reminders: only holdings, only the day before', async () => {

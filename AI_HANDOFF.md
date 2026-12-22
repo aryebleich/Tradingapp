@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-22 02:30 | EXPL-01 | EXPL-01 done; next PAUSE-01 | — |
+| Claude | — | idle | 2026-12-22 02:19 | MOBILE-12 | MOBILE-12 done (Android 3.8); next PAUSE-01 | — |
 | Codex | FREEZE-03 | ready | 2026-12-21 19:00 | 61143f0 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -101,6 +101,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-09 | done | P1 | Claude | Claude | 2026-12-21 20:30 | Owner request (chat): rebuild Trade tools, the options chain, the S&P 500 plan and the leveraged ETF strategies natively. Done: version 3.5 with native Trade tools (position size, reward:risk with a 2:1 warning, leveraged decay), Options chain + contract (payoff with a today/halfway/expiry what-if, risk acknowledgement, limit order on an Alpaca account), S&P 500 plan (history, projection bands, auto-invest, stop a plan), Leveraged ETF trio and Leveraged breakout (on/off, run/close, kill switch, real money behind the password; advanced breakout settings stay on the website). |
 | MOBILE-10 | done | P1 | Claude | Claude | 2026-12-21 22:45 | Owner request (chat): bring RISK-01 and LEV-10 to the app. Done: version 3.6, the risk preview in the order review (loss bars, weight, cash, margin, exposure, reward to risk, shares that fit, rules that would refuse, a stop to try for the preview only) and the leveraged ETF holding calculator in Trade tools → Decay (funds you hold, chart against the index multiple, where the gap came from, flat-index table). Next: MOBILE-11 home-screen widgets. |
 | MOBILE-11 | done | P1 | Claude | Claude | 2026-12-22 00:40 | Owner request (chat, "Both"): the READY-01 checklist in the app and home-screen widgets. Done: version 3.7, "Before real money" on the Day trading hub (steps not done open where they are done) and in the order review's risk preview on a first real-money order (no links there, never blocks); the "Brightolio account" widget (value, today's change, ETF trio and breakout on/off, updated every 30 minutes and when the app opens; amounts hidden with Hide amounts or the app lock). |
+| MOBILE-12 | done | P1 | Claude | Claude | 2026-12-22 02:19 | Owner request (chat): no vibration on taps, the hide-amounts eye only in Settings, the ended PDT rule removed, and the 59 features in the app. Done: Android 3.8 without haptics; Hide amounts only in Settings; PDT counter, checks and src/trading/pdt.js removed on the web and in the app; Explore → All 59 features (state and where each opens), native Why it traded and Weekly review. The missing pieces stay as their own rows. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -291,6 +292,15 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-22 02:19 UTC · Claude · MOBILE-12 · done
+- **Last SHA:** see `git log` (the MOBILE-12 commit on main).
+- **Changed:**
+  - Android 3.8: no haptics; the Home eye button is removed (Settings → Hide amounts stays); the day-trade counter is removed; Explore → All 59 features, Why it traded, Weekly review.
+  - Web: the pattern-day-trader leftovers are removed (src/trading/pdt.js, the engine checks, the counters and notices on the hub, chip, desk, margin center and intraday page, and the Alpaca pdt_check setting).
+- **Checks:** npm test, clean-check, Android unit tests and assembleRelease, shots 27 to 29.
+- **Blockers:** none.
+- **Next action:** Codex reviews MOBILE-09 to MOBILE-12 (the option order body, the real-money password flows, widget privacy and the PDT removal in intraday, newspicks and pairslive).
 
 ### 2026-12-22 02:30 UTC · Claude · EXPL-01 · done
 - **Last SHA:** see `git log` (the EXPL-01 commit after ee7bdad).

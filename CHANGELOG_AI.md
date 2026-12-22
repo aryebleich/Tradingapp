@@ -4,6 +4,21 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · MOBILE-12 no vibration, hide amounts in Settings, PDT removed, the 59 features in the app
+
+- Android 3.8: taps, switches, tabs, chart scrubbing and swipe-to-confirm no longer vibrate; the "Haptic feedback" setting and the haptics helper are gone.
+- The eye button that hid amounts left the Home screen. Settings → Hide amounts does the same: the balance, today's change, positions and the widget.
+- The pattern-day-trader rule ended on June 4, 2026 (FINRA 4210 amendment), so its leftovers are removed everywhere:
+  - src/trading/pdt.js is deleted, along with the checks in AI intraday, AI morning picks and live pairs (they had stopped blocking anyway);
+  - the counter is gone from /api/daycoach (and ?lite=1), the active desk, the margin center, the day trading hub, the Trade-page chip, the AI intraday limits, the Alpaca account settings form and the app's Day trading hub and Home card.
+  - Tests are updated to check that no PDT field comes back.
+- The owner's 59 features (docs/research/feature-list-59.md) in the app:
+  - Explore → All 59 features lists each with its state (built, part built, not built yet) and what is missing, and opens the app's own screen or the website's page.
+  - New native screens: Why it traded (GET /api/why; a reason that wasn't saved is shown muted, never invented) and Weekly review (GET /api/insights/coach: this week against last, patterns, what each automation did).
+  - The part-built and missing items stay as their rows on the board (BRKT-01, STAGE-01, JRNL-01, EARNW-01, SIMCOST-01, PAUSE-01, INTRA-01, XRAY-02, DEV-01, TVPACK-01, EXPORT-01, ACAD-01, SOC-01, GOAL-01, VIEW-01, RISK-02, QUIZ-01, GAP-01, LEV-11).
+- Tests: FeaturesAndWhyTest (3), shots 27 to 29; npm test and the clean check pass.
+- Rollback: revert the MOBILE-12 commit.
+
 ## 2026-12-22 · Claude · EXPL-01 why did it trade?
 
 - Insights → Why it traded: every trade a strategy, bot or scanner makes keeps one plain sentence with the numbers it decided on, for example the indicator values that were true. No AI writes it. Trades from before today say that their values were not saved; no reason is made up afterwards. The Journal shows why each trade was opened and closed.

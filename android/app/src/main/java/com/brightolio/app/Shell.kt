@@ -95,6 +95,9 @@ sealed interface Screen {
     data object Sectors : Screen
     data object Insiders : Screen
     data object Security : Screen
+    data object Features : Screen
+    data object Why : Screen
+    data object Coach : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -215,6 +218,9 @@ fun MainShell(app: AppState) {
                         Screen.Sp500 -> Sp500Screen()
                         Screen.LevTrio -> LevTrioScreen()
                         Screen.LevOrb -> LevOrbScreen()
+                        Screen.Features -> FeaturesScreen()
+                        Screen.Why -> WhyScreen()
+                        Screen.Coach -> CoachScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }

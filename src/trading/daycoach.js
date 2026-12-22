@@ -5,7 +5,6 @@
 //    and how close the day is to the member's loss limit;
 //  - the day plan: written before the open, and when the member asks to be held to it, enforced on buys
 //    (most trades, no new buys after a time, stop after N losing trades); selling is never blocked;
-//  - the pattern-day-trader counter (day trades used in the last 5 trading days, per real account);
 //  - the end-of-day review, and achievements that reward discipline only: never the number of trades,
 //    never profit, never risk.
 import express from 'express';
@@ -13,7 +12,6 @@ import { one, all, run, now } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { nyTime, isCryptoSymbol } from '../core/time.js';
 import { roundTrips } from '../wealth/insights.js';
-import { PDT_EQUITY, PDT_MAX, pdtInForce, PDT_ENDED_TEXT } from './pdt.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const sum = a => a.reduce((x, y) => x + y, 0);
@@ -69,14 +67,6 @@ export function tilt(fills, { t = Date.now(), lossLimit = 0, dayPnl = null } = {
   const level = score >= 50 ? 'hot' : score >= 20 ? 'warm' : 'calm';
   const advice = { calm: 'Calm. Trade your plan.', warm: 'Warming up. Slow down: check your plan before the next trade.', hot: 'Tilt risk is high. Most traders do better stepping away now; your plan and limits are below.' }[level];
   return { score, level, advice, signs, today: { trades: todayBuys.length, closed: todayTrips.length, wins: todayTrips.filter(x => x.pnl > 0).length, losses: losses.length, pnl }, typical };
-}
-
-// Day trades (a buy and a sell of the same symbol on the same day) in the last 5 trading days, per account.
-export function dayTrades(fills, account, t = Date.now()) {
-  const days = []; for (let d = 0; days.length < 5 && d < 12; d++) { const n = nyTime(t - d * 864e5); if (!n.weekend && !days.includes(n.day)) days.push(n.day); }
-  const seen = new Map();
-  for (const f of fills) if (f.account === account && !isCryptoSymbol(f.symbol)) { const d = dayOf(f.at); if (!days.includes(d)) continue; const k = d + '|' + f.symbol, s = seen.get(k) || seen.set(k, { buy: 0, sell: 0 }).get(k); s[f.side === 'sell' ? 'sell' : 'buy']++; }
-  return [...seen.values()].filter(s => s.buy && s.sell).reduce((a, s) => a + Math.min(s.buy, s.sell), 0);
 }
 
 // Whether a plan the member asked to be held to allows one more buy. Returns a refusal message or null.
@@ -138,7 +128,7 @@ export async function checkPlan(userId, t = Date.now()) {
 }
 
 // ---------- routes ----------
-export function dayCoachRouter({ summarize } = {}) {
+export function dayCoachRouter() {
   const r = express.Router();
   r.use(requireUser);
   const limit = (req, res, next) => (rateLimit(`daycoach:${req.user.id}`, 60, 60e3) ? next() : next(bad('Too many requests; try again in a minute', 429)));
@@ -147,26 +137,17 @@ export function dayCoachRouter({ summarize } = {}) {
     const fills = await all('SELECT * FROM fills WHERE user_id = ? AND at > ? ORDER BY at, id', uid, t - 120 * 864e5);
     const { getRisk } = await import('./risk.js'), risk = await getRisk(uid);
     const cur = await dayRow(uid, day);
-    // The small chip on the Trade page and the active desk (DAY-02): the tilt level, day trades left and a held plan's
-    // refusal, with no broker calls.
+    // The small chip on the Trade page and the active desk (DAY-02): the tilt level and a held plan's refusal, with
+    // no broker calls.
     if ('lite' in req.query) {
-      const pdtLite = [...new Set(fills.map(f => f.account))].filter(a => a !== 'paper').slice(0, 6).map(a => { const used = dayTrades(fills, a, t); return { account: a, used, left: pdtInForce(t) ? Math.max(0, PDT_MAX - used) : null }; });
       const tl = tilt(fills, { t, lossLimit: risk.maxDailyLossUsd || 0 });
-      return res.json({ level: tl.level, score: tl.score, signs: tl.signs.length, pdt: pdtLite, pdtEnded: !pdtInForce(t), block: cur.plan?.hold ? await checkPlan(uid, t) : null, planSaved: !!cur.plan });
+      return res.json({ level: tl.level, score: tl.score, signs: tl.signs.length, block: cur.plan?.hold ? await checkPlan(uid, t) : null, planSaved: !!cur.plan });
     }
     const days = (await all('SELECT day, plan, review FROM day_plans WHERE user_id = ? ORDER BY day DESC LIMIT 120', uid)).map(d => ({ day: d.day, plan: d.plan ? JSON.parse(d.plan) : null, review: d.review ? JSON.parse(d.review) : null }));
     const notes = (await one("SELECT COUNT(*) n FROM journal_notes WHERE user_id = ? AND (COALESCE(note, '') <> '' OR COALESCE(tags, '') <> '')", uid).catch(() => ({ n: 0 })))?.n || 0;
-    // The pattern-day-trader counter for each real (not practice) account with fills.
-    const accts = [...new Set(fills.map(f => f.account))].filter(a => a !== 'paper');
-    const pdt = [];
-    for (const a of accts.slice(0, 6)) {
-      const used = dayTrades(fills, a, t);
-      let equity = null; if (summarize) try { equity = (await summarize(uid, a)).equity; } catch { /* a broker that doesn't answer */ }
-      pdt.push({ account: a, used, max: PDT_MAX, left: pdtInForce(t) ? Math.max(0, PDT_MAX - used) : null, equity, exempt: !pdtInForce(t) || (equity != null && equity >= PDT_EQUITY) });
-    }
     res.json({ day, tilt: tilt(fills, { t, lossLimit: risk.maxDailyLossUsd || 0 }), plan: cur.plan || { ...PLAN_DEFAULT }, planSaved: !!cur.plan, review: cur.review,
       block: cur.plan?.hold ? await checkPlan(uid, t) : null, limits: { maxDailyLossUsd: risk.maxDailyLossUsd, maxOrdersPerDay: risk.maxOrdersPerDay, cooldownMin: risk.cooldownMin, kill: !!risk.kill },
-      pdt, pdtEquity: PDT_EQUITY, pdtEnded: !pdtInForce(t), pdtText: pdtInForce(t) ? null : PDT_ENDED_TEXT, badges: badges({ fills, days, notes }) });
+      badges: badges({ fills, days, notes }) });
   });
   r.get('/ready', limit, async (req, res) => res.json(await (await import('./readiness.js')).readiness(req.user.id)));
   r.put('/plan', limit, async (req, res) => {

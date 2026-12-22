@@ -222,7 +222,7 @@ router.get('/account', async (req, res) => {
 });
 router.get('/account/config', async (req, res) => res.json(await (await T(req)).configurations()));
 router.patch('/account/config', async (req, res) => {
-  const allowed = { dtbp_check: ['both', 'entry', 'exit'], trade_confirm_email: ['all', 'none'], pdt_check: ['both', 'entry', 'exit'], max_margin_multiplier: ['1', '2', '4'] };
+  const allowed = { dtbp_check: ['both', 'entry', 'exit'], trade_confirm_email: ['all', 'none'], max_margin_multiplier: ['1', '2', '4'] };
   const body = {};
   for (const [k, vals] of Object.entries(allowed)) if (req.body[k] !== undefined) { if (!vals.includes(String(req.body[k]))) throw bad(`Bad value for ${k}`); body[k] = String(req.body[k]); }
   for (const k of ['suspend_trade', 'no_shorting', 'fractional_trading']) if (req.body[k] !== undefined) body[k] = !!req.body[k];
