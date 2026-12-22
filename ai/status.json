@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 13:43",
-      "lastSha": "PAUSE-01",
-      "next": "PAUSE-01 done; next XRAY-02",
+      "updated": "2026-12-22 16:00",
+      "lastSha": "MOBILE-14",
+      "next": "MOBILE-14 done (Android 4.0)",
       "reset": null
     },
     {
@@ -472,6 +472,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-22 03:05",
         "task": "Owner request (chat): \"make it the best trading app in 2027 style\". Done: Android 3.9 with native Strategies (Reality Check, mode with confirm, approve or skip today's orders), native Performance with the trade journal, and a Today briefing on Home."
+      },
+      {
+        "id": "MOBILE-14",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 16:00",
+        "task": "Owner request (chat): \"continue to add features\". Done: Android 4.0 with the watchlist synced to the account, and native Active desk, Margin center and Pause days."
       },
       {
         "id": "MOBILE-05",
@@ -1999,6 +2008,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 16:00 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-14",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-14 commit on main).",
+      "changed": "",
+      "checks": "Android unit tests and assembleRelease, shots 32 to 34, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "Codex reviews MOBILE-12 to MOBILE-14 (the approve and kill-switch confirms, journal and pause saves, the watchlist merge)."
+    },
+    {
       "at": "2026-12-22 13:43 UTC",
       "assistant": "Claude",
       "task": "PAUSE-01",
@@ -2096,17 +2116,6 @@
       "checks": "npm test; clean check; npm run e2e (409 checks passed, the last layout checks still running at the push); browser at 390 and 1280 px. The review was seen with a stand-in answer, not with a real-money account. Option orders have no risk preview, so the checklist doesn't show there.",
       "blockers": "none.",
       "next_action": "Claude: PAUSE-01."
-    },
-    {
-      "at": "2026-12-21 22:15 UTC",
-      "assistant": "Claude",
-      "task": "FIX-RISK01",
-      "state": "done",
-      "last_sha": "see git log (the FIX-RISK01 commit after 1258007).",
-      "changed": "src/trading/riskpreview.js: crypto pairs get their own price and volatility; tests in test/riskpreview.test.js and test/alpaca.test.js.",
-      "checks": "npm test; clean check; the desktop part of npm run e2e.",
-      "blockers": "none.",
-      "next_action": "Claude: READY-01. Run CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e before pushing a change to an order ticket."
     }
   ]
 }

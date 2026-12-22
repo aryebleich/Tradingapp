@@ -423,3 +423,30 @@ class StrategiesAndPerformanceTest {
         assertTrue(l[2].body.startsWith("NVDA +18.40%")); assertEquals("Amounts hidden", Briefing.lines(JSONObject("""{"positions":[{"symbol":"A","pnlPct":1}]}"""), null, true)[0].body)
     }
 }
+
+class DeskMarginPauseTest {
+    @Test fun watchSync() {
+        assertEquals(listOf("SPY", "QQQ"), WatchSync.toPush(listOf("spy", "QQQ", "AAPL"), listOf("AAPL")))
+        assertEquals(emptyList<String>(), WatchSync.toPush(listOf("X"), (1..30).map { "S$it" }))
+        assertEquals(listOf("QQQ", "AAPL", "TSLA"), WatchSync.merge(listOf("QQQ", "GONE", "AAPL"), listOf("AAPL", "TSLA", "QQQ")))
+    }
+
+    @Test fun deskAndMargin() {
+        val v = Desk.parse(JSONObject("""{"session":{"state":"open","label":"Market open","minutesToClose":30},"killed":true,"money":{"equity":1000,"today":-5},"positions":[{"symbol":"SPY","qty":1,"pnlPct":2}],
+            "movers":{"gainers":[{"symbol":"A","pct":3}],"losers":[]},"engines":[{"id":"intraday","name":"AI intraday","on":true,"href":"bots/intraday"}]}"""))
+        assertTrue(v.killed); assertEquals("Market open · Closes in 30 min", v.session); assertEquals(1, v.gainers.size); assertEquals("paper", v.engines[0].account)
+        assertEquals(Screen.Desk, Native.screenFor("/app#/active")); assertNull(Native.screenFor("/app#/active?web=1")); assertEquals(Screen.Margin, Native.screenFor("/app#/margin"))
+        val m = Margin.parse(JSONObject("""{"equity":10000,"loan":0,"short":0,"cushionPct":70,"qualifies":{"margin":true,"shorting":false},"positions":[],"rules":{"explain":[["A","b"]]}}"""))
+        assertEquals("No borrowing", Margin.cushion(m).first); assertEquals(listOf("A" to "b"), m.rules)
+        assertEquals("Close to a margin call", Margin.cushion(m.copy(loan = 5000.0, cushionPct = 8.0)).first)
+        assertEquals("Thin cushion", Margin.cushion(m.copy(loan = 5000.0, cushionPct = 20.0)).first)
+    }
+
+    @Test fun pause() {
+        val v = Pause.parse(JSONObject("""{"settings":{"dates":[{"from":"2027-01-15","to":"2027-01-19","note":"Trip"}],"fomc":true,"earnings":"all"},"today":null,"next":[],"earningsReady":false,"max":30}"""))
+        assertNull(v.today); assertEquals("all", v.earnings); assertEquals("2027-01-15 to 2027-01-19", Pause.span(v.dates[0].from, v.dates[0].to)); assertEquals("2027-01-15", Pause.span("2027-01-15", "2027-01-15"))
+        val b = Pause.body(v.dates + Pause.Range("2027-02-01", "", ""), false, "stock")
+        assertEquals(2, b.getJSONArray("dates").length()); assertEquals("2027-02-01", b.getJSONArray("dates").getJSONObject(1).getString("to")); assertEquals(false, b.getBoolean("fomc")); assertEquals("stock", b.getString("earnings"))
+        assertTrue(Pause.validDay("2027-01-15")); assertTrue(!Pause.validDay("2027-02-30")); assertTrue(!Pause.validDay("Jan 5"))
+    }
+}

@@ -31,6 +31,7 @@ import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Insights
@@ -87,8 +88,9 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Savings, "Retirement", "/app#/retirement"),
     Tool(Icons.Outlined.RocketLaunch, "Leveraged ETF trio", "/app#/levtrio"),
     Tool(Icons.Outlined.NorthEast, "Leveraged breakout", "/app#/levorb"),
-    Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "/app#/margin"),
-    Tool(Icons.Outlined.Speed, "Active desk", "/app#/active"),
+    Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "", Screen.Margin),
+    Tool(Icons.Outlined.Speed, "Active desk", "", Screen.Desk),
+    Tool(Icons.Outlined.EventBusy, "Pause days", "", Screen.Pause),
     Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
     Tool(Icons.Outlined.QuestionAnswer, "Why it traded", "", Screen.Why),
     Tool(Icons.Outlined.EventNote, "Weekly review", "", Screen.Coach),

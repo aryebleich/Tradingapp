@@ -44,6 +44,8 @@ object Native {
             "/app#/levorb" -> Screen.LevOrb
             "/app#/strategies" -> Screen.Strategies
             "/app#/insights" -> Screen.Performance
+            "/app#/active" -> Screen.Desk
+            "/app#/margin" -> Screen.Margin
             else -> null
         }
     }

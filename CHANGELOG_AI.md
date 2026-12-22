@@ -4,6 +4,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · MOBILE-14 watchlist sync, Active desk, Margin center and Pause days in the app (Android 4.0)
+
+- Watchlist: the app now uses the account's "My watchlist" (the one on Market overview). The first time, the phone's own symbols are added to it (up to 30). Adding or removing a star changes it on the account too; the order stays per phone.
+- Active desk (Explore, and links to #/active):
+  - the session, equity, today's change, cash and buying power;
+  - the kill switch, on or off after a confirm;
+  - the automatic engines, open positions with a Sell button, and today's biggest movers.
+- Margin center (Explore, and links to #/margin): the cushion above the maintenance requirement in words, what the account qualifies for, margin-call prices (an estimate) and the rules in plain words.
+- Pause days (Explore, the desk, and feature 19): your dates, Fed decision days and earnings days from PAUSE-01. Each change saves the whole setting, as PUT /api/risk/pause expects.
+- The 59-feature list marks feature 19 (pause automation on set dates) as built.
+- Tests: DeskMarginPauseTest (3); shots 32 to 34.
+- Rollback: revert the MOBILE-14 commit.
+
 ## 2026-12-22 · Claude · PAUSE-01 pause automation on chosen days
 
 - Risk controls has a new card, next to the kill switch: pause today, chosen dates (with a note), Federal Reserve decision days, and earnings days (only the stock that reports, or everything when a held stock reports), with the coming paused days listed.

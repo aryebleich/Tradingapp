@@ -193,6 +193,9 @@ class Shots {
     @Test fun weeklyReview() { app(true) { it.open(Screen.Coach) }; shot("29-weekly-review") }
     @Test fun strategies() { app(true) { it.open(Screen.Strategies) }; shot("30-strategies") }
     @Test fun performance() { app(true) { it.open(Screen.Performance) }; shot("31-performance") }
+    @Test fun desk() { app(true) { it.open(Screen.Desk) }; shot("32-active-desk") }
+    @Test fun margin() { app(true) { it.open(Screen.Margin) }; shot("33-margin-center") }
+    @Test fun pause() { app(true) { it.open(Screen.Pause) }; shot("34-pause-days") }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -259,8 +262,23 @@ object Fake {
             .put(JSONObject().put("id", "a1").put("current", true).put("ip", "203.0.113.7").put("ua", "Mozilla/5.0 (Linux; Android 15) BrightolioApp/3.4.1").put("createdAt", now() - 3_600_000L))
             .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
         path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true)
-        path == "/active" -> JSONObject().put("session", JSONObject().put("state", "open").put("label", "Market open").put("minutesToClose", 134))
-            .put("positions", JSONArray().put(JSONObject().put("symbol", "NVDA").put("pnlPct", 18.4)).put(JSONObject().put("symbol", "SPY").put("pnlPct", 6.2)).put(JSONObject().put("symbol", "AAPL").put("pnlPct", -2.7)))
+        path == "/active" -> JSONObject().put("session", JSONObject().put("state", "open").put("label", "Market open").put("minutesToClose", 134)).put("killed", false)
+            .put("money", JSONObject().put("equity", 115447.8).put("cash", 22310.0).put("buyingPower", 44620.0).put("today", 339.87).put("todayPct", 0.3))
+            .put("movers", JSONObject().put("gainers", JSONArray(listOf("SMCI" to 12.4, "PLTR" to 8.1, "COIN" to 6.3).map { (k, v) -> JSONObject().put("symbol", k).put("pct", v) }))
+                .put("losers", JSONArray(listOf("NKE" to -7.2, "INTC" to -4.4, "BA" to -3.1).map { (k, v) -> JSONObject().put("symbol", k).put("pct", v) })))
+            .put("engines", JSONArray().put(JSONObject().put("id", "intraday").put("name", "AI intraday").put("on", true).put("account", "paper").put("href", "bots/intraday"))
+                .put(JSONObject().put("id", "newspicks").put("name", "AI morning picks").put("on", false).put("account", "paper").put("href", "signals/newspicks")))
+            .put("note", "Prices may be delayed depending on your data plan. Day trading is risky and often loses money.")
+            .put("positions", JSONArray().put(JSONObject().put("symbol", "NVDA").put("qty", 40).put("value", 5240.0).put("pnl", 815.2).put("pnlPct", 18.4)).put(JSONObject().put("symbol", "SPY").put("pnlPct", 6.2)).put(JSONObject().put("symbol", "AAPL").put("pnlPct", -2.7)))
+        path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
+            .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)
+            .put("qualifies", JSONObject().put("margin", true).put("shorting", true).put("note", "Practice account: margin rules are simulated, shorting has no minimum."))
+            .put("positions", JSONArray().put(JSONObject().put("symbol", "NVDA").put("qty", 40).put("value", 5240.0).put("callPrice", 18.2)).put(JSONObject().put("symbol", "SPY").put("qty", 100).put("value", 58000.0).put("callPrice", 129.4)))
+            .put("rules", JSONObject().put("explain", JSONArray().put(JSONArray(listOf("Initial margin (Reg T)", "You can borrow up to 50% of a stock purchase."))).put(JSONArray(listOf("Maintenance margin", "Your equity must stay at least 25% of the stocks held.")))))
+        path == "/risk/pause" -> JSONObject().put("settings", JSONObject().put("fomc", true).put("earnings", "stock")
+                .put("dates", JSONArray().put(JSONObject().put("from", "2027-01-15").put("to", "2027-01-19").put("note", "Vacation"))))
+            .put("today", JSONObject.NULL).put("earningsReady", true).put("max", 30)
+            .put("next", JSONArray().put(JSONObject().put("from", "2027-01-15").put("to", "2027-01-19").put("why", "Vacation")).put(JSONObject().put("from", "2027-01-27").put("to", "2027-01-27").put("why", "Federal Reserve decision day")))
         path == "/library/pending" -> JSONArray().put(JSONObject().put("id", 2).put("name", "Sector rotation").put("account", "paper")
             .put("orders", JSONArray().put(JSONObject().put("side", "buy").put("qty", 14).put("ticker", "XLK").put("price", 241.2)).put(JSONObject().put("side", "sell").put("qty", 20).put("ticker", "XLE").put("price", 88.6))))
         path == "/library" -> JSONObject().put("limits", JSONObject().put("saved", 25).put("auto", 10)).put("strategies", JSONArray()
