@@ -13,6 +13,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - "Run app (end-to-end)" and "Deep check" failed since RISK-01: the risk preview refused every crypto pair (BTC/USD), so the review of a crypto order said the preview could not load. Orders were not affected. Crypto now uses its own prices and history, counts coins already held (Alpaca lists BTC/USD as BTCUSD) and shows fractional sizes.
 
+## 2026-12-22 · Claude · MOBILE-11 (Android 3.7)
+- "Before real money" (READY-01) on the native Day trading hub: done steps ticked, the others open where they are done. On the first order on a real-money account the order review's risk preview shows the same checklist without links; it informs and never blocks the order.
+- The "Brightolio account" home-screen widget: account value, today's change and whether the ETF trio and the breakout are on (and live). Updates every 30 minutes and whenever the app opens; tap opens the app. Amounts show as dots when Hide amounts or the app lock is on.
+- Tests: ReadyAndWidgetTest; screenshots 25-26.
+
 ## 2026-12-21 · Claude · MOBILE-10 (Android 3.6)
 - The order review in the app shows "What this could lose" from POST /api/risk/preview: a typical day, a rough day, at the stop and the worst case, the position's share of the account, cash after, margin, exposure with leveraged funds at their multiple, reward to risk, shares that fit the risk rule, and a refusal by the member's own rules before the swipe. A buy without a stop can try one for the preview only. If the preview fails, the order still works.
 - Trade tools → Decay starts with the leveraged ETF holding calculator (GET /api/tools/decay): the funds you hold, the fund against its multiple of the index, where the gap came from, and what a flat index would cost per holding period. The quick estimate stays below it.

@@ -79,6 +79,7 @@ fun DayTradingScreen() {
                     item { Plan(x) { d.refresh() } }
                     item { Review(x.optJSONObject("review")) { d.refresh() } }
                     item { Badges(x.optJSONObject("badges") ?: JSONObject()) }
+                    item { ReadyCard(Modifier.padding(horizontal = 20.dp)) }
                     item {
                         Section("What helps", "The problems day traders report most, and what this hub does about each.", Modifier.padding(horizontal = 20.dp)) {
                             for ((t, fix) in DayCoach.PAINS) {

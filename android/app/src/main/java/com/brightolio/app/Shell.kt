@@ -153,8 +153,9 @@ fun MainShell(app: AppState) {
     val holder = rememberSaveableStateHolder()
     // The accounts again each time the app comes to the front: one connected on the website shows up at once.
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    val ctxForWidget = androidx.compose.ui.platform.LocalContext.current.applicationContext
     LaunchedEffect(owner) {
-        owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {} }
+        owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; AccountWidget.refresh(ctxForWidget) }
     }
     BackHandler(enabled = app.stack.isNotEmpty()) { app.back() }
     BackHandler(enabled = app.stack.isEmpty() && app.tab != Tab.Home) { app.tab = Tab.Home }

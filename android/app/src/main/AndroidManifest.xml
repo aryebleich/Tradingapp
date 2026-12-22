@@ -28,6 +28,13 @@
                 <data android:scheme="brightolio" android:host="signin" />
             </intent-filter>
         </activity>
+        <!-- The home-screen widget: account value, today's change, strategies (AccountWidget.kt). -->
+        <receiver android:name=".AccountWidget" android:exported="false" android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_account_info" />
+        </receiver>
     </application>
     <queries>
         <intent>

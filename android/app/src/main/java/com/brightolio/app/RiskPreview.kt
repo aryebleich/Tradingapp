@@ -37,6 +37,7 @@ data class RiskView(
     val close: Boolean, val symbol: String, val rows: List<LossRow>, val weightBefore: Double?, val weightAfter: Double?,
     val cashAfter: Double?, val borrowed: Double, val exposureBefore: Double?, val exposureAfter: Double?, val rewardRisk: Double?,
     val fitsPct: Double?, val fitsShares: Int?, val blocked: String?, val notes: List<String>, val warnings: List<String>,
+    val ready: Ready? = null,
 )
 
 object Risk {
@@ -61,6 +62,7 @@ object Risk {
             rewardRisk = o.num("rewardRisk"), fitsPct = o.optJSONObject("fits")?.num("riskPct"), fitsShares = o.optJSONObject("fits")?.num("shares")?.toInt(),
             blocked = rules?.optString("blocked")?.takeIf { it.isNotBlank() && it != "null" },
             notes = strings(rules?.optJSONArray("notes")), warnings = strings(o.optJSONArray("warnings"), "text"),
+            ready = Readiness.parse(o.optJSONObject("ready")),
         )
     }
 
@@ -120,6 +122,7 @@ fun RiskPreview(account: String, symbol: String, side: String, byDollars: Boolea
         v?.blocked?.let { Banner("Your own rules will refuse this order: $it", Pal.down, Modifier.padding(top = 8.dp)) }
         v?.notes?.forEach { Banner(it, Pal.warn, Modifier.padding(top = 8.dp)) }
         v?.warnings?.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = Pal.warn, modifier = Modifier.padding(top = 6.dp)) }
+        v?.ready?.let { FirstLiveNote(it) }
         if (side == "buy" && stop == null) Input(tryStop, { tryStop = it }, "Try a stop price (optional)", Modifier.padding(top = 10.dp), number = true, hint = "Only for this preview. It is not sent with the order.")
         Text("Estimates from past prices. Real losses can be larger. Not investment advice.", style = MaterialTheme.typography.bodySmall, color = Pal.faint, modifier = Modifier.padding(top = 8.dp))
     }

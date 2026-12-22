@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Brightolio</string>
+    <string name="widget_name">Brightolio account</string>
+    <string name="widget_description">Account value, today\'s change and your strategies. Amounts are hidden when you hide them in the app or use the app lock.</string>
 </resources>

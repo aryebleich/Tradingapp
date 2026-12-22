@@ -465,6 +465,15 @@
         "task": "Owner request (chat): bring RISK-01 and LEV-10 to the app. Done: version 3.6, the risk preview in the order review (loss bars, weight, cash, margin, exposure, reward to risk, shares that fit, rules that would refuse, a stop to try for the preview only) and the leveraged ETF holding calculator in Trade tools → Decay (funds you hold, chart against the index multiple, where the gap came from, flat-index table). Next: MOBILE-11 home-screen widgets."
       },
       {
+        "id": "MOBILE-11",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 00:40",
+        "task": "Owner request (chat, \"Both\"): the READY-01 checklist in the app and home-screen widgets. Done: version 3.7, \"Before real money\" on the Day trading hub (steps not done open where they are done) and in the order review's risk preview on a first real-money order (no links there, never blocks); the \"Brightolio account\" widget (value, today's change, ETF trio and breakout on/off, updated every 30 minutes and when the app opens; amounts hidden with Hide amounts or the app lock)."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -1967,6 +1976,17 @@
       "next_action": "Claude: READY-01. Run CHROMIUM_PATH=/opt/pw-browsers/chromium npm run e2e before pushing a change to an order ticket."
     },
     {
+      "at": "2026-12-22 00:40 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-11",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-11 commit on main).",
+      "changed": "android/ Readiness.kt (new; GET /api/daycoach/ready on the Day trading hub, ready from POST /api/risk/preview in the order review), AccountWidget.kt with res/layout/widget_account.xml, res/xml/widget_account_info.xml, res/drawable/widget_bg.xml and the manifest receiver; Shell.kt refreshes the widget when the app opens; tests ReadyAndWidgetTest; screenshots 25 and 26; version 3.7.",
+      "checks": "Android unit tests and release build; npm test; clean-check. Screenshot 26 draws the widget layout with sample data; check it placed on a real home screen.",
+      "blockers": "none.",
+      "next_action": "Codex reviews MOBILE-09 to MOBILE-11 (option order body, real-money password flows, widget privacy)."
+    },
+    {
       "at": "2026-12-21 22:45 UTC",
       "assistant": "Claude",
       "task": "MOBILE-10",
@@ -2042,17 +2062,6 @@
       "checks": "npm test, clean check; Admin → Hosting at 390 and 1280 px; a local sweep of 122 menu pages (all settled in about 1 s or less; the slowest call /api/stock/scan 857 ms without live data).",
       "blockers": "none. Decision: production's admin data can't be read from here and it was reset by every deploy, so this run made it last; the fix of the worst page is FREEZE-03.",
       "next_action": "ALERT-04 (drag an alert line on #/chart); FREEZE-03 from 2026-12-28."
-    },
-    {
-      "at": "2026-12-21 18:30 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-06",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-06 commit on main).",
-      "changed": "android/: OrderForm.kt (order types per account, checks and the order body) and the TradeSheet ticket; Charts.kt CandleChart and ChartMath.sma; AssetScreen chart tools (Line / Candles, SMA 20 / 50, OHLC readout); ScannerScreen.kt (universes, filters, patterns, sorting) as an Explore tile; HomeScreen DayCard; tests (OrderFormTest, MovingAverageTest, ScanTest) and the scanner screenshot; listing and What's new. No server change.",
-      "checks": "Android unit tests and release build; screenshots of the scanner, home and ticket; npm test; clean check.",
-      "blockers": "none.",
-      "next_action": "Claude: MOBILE-07, push notifications for filled orders and price alerts (needs Firebase; check what the server already sends), then a home-screen watchlist widget."
     }
   ]
 }

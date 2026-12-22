@@ -138,6 +138,33 @@ class Shots {
         }
         shot("23-risk-preview")
     }
+    /** The home-screen widget, drawn from its layout with the texts the widget would set (sample account). */
+    @Test fun widget() {
+        val ctx = RuntimeEnvironment.getApplication()
+        val t = WidgetData.text(true, "Alpaca", true, Account(25120.4, 4100.0, 20000.0, 24880.1, true, emptyList(), emptyList()), false, WidgetData.strategies(true, false), 0)
+        val v = android.view.LayoutInflater.from(ctx).inflate(R.layout.widget_account, null)
+        fun set(id: Int, s: String) { v.findViewById<android.widget.TextView>(id).text = s }
+        set(R.id.w_title, t.title); set(R.id.w_value, t.value); set(R.id.w_day, t.day); set(R.id.w_strategies, t.strategies); set(R.id.w_updated, "Updated 10:42 AM")
+        v.findViewById<android.widget.TextView>(R.id.w_day).setTextColor(0xFF22C55E.toInt())
+        val d = ctx.resources.displayMetrics.density
+        val w = (300 * d).toInt(); val h = (170 * d).toInt()
+        v.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY))
+        v.layout(0, 0, w, h)
+        val pad = (24 * d).toInt()
+        val b = Bitmap.createBitmap(w + pad * 2, h + pad * 2, Bitmap.Config.ARGB_8888)
+        val c = android.graphics.Canvas(b); c.drawColor(0xFF2A3550.toInt()); c.translate(pad.toFloat(), pad.toFloat()); v.draw(c)
+        File(out, "26-widget.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    @Test fun readyChecklist() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication())
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                Backdrop { androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(16.dp)) { ReadyCard() } }
+            }
+        }
+        shot("25-before-real-money")
+    }
     @Test fun decayHolding() {
         val prefs = Prefs.of(RuntimeEnvironment.getApplication())
         bare {
@@ -233,6 +260,12 @@ object Fake {
             .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
         path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true).put("pdtEnded", true)
             .put("pdt", JSONArray().put(JSONObject().put("account", "alpaca").put("used", 2)))
+        path == "/daycoach/ready" -> JSONObject().put("done", 3).put("total", 6).put("note", "A checklist of habits, not a promise: most day traders lose money, prepared or not. You decide when to use real money, and practice stays free.")
+            .put("items", JSONArray(listOf(
+                listOf("trades", true, "20 finished practice trades", "20 of 20 on the paper account", "#/dashboard"), listOf("plan", false, "30 days of keeping your plan", "12 of 30 days reviewed with the plan kept", "#/daytrader"),
+                listOf("loss", true, "A daily loss limit", "New buys stop for the day when you reach it", "#/risk"), listOf("size", true, "A size limit", "The largest order, position or loss per trade", "#/risk"),
+                listOf("lesson", false, "The basics lesson", "A few minutes, with a short quiz", "#/learn"), listOf("mfa", false, "Two-factor sign-in or a passkey", "Protects the account that holds your money", "#/security"),
+            ).map { JSONObject().put("key", it[0]).put("ok", it[1]).put("name", it[2]).put("note", it[3]).put("href", it[4]) }))
         path == "/risk/preview" -> JSONObject().put("symbol", "TQQQ").put("kind", "long").put("leverage", 3)
             .put("typicalDay", JSONObject().put("usd", 186.4).put("pct", 1.86)).put("roughDay", JSONObject().put("usd", 372.8).put("pct", 3.73))
             .put("worst", JSONObject().put("usd", 5004.0).put("pct", 50.04))

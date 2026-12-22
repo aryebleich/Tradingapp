@@ -346,3 +346,29 @@ class RiskAndDecayTest {
         assertEquals("-4.20%", Decay.pct(-4.2)); assertEquals("+3.00 points", Decay.points(3.0))
     }
 }
+
+class ReadyAndWidgetTest {
+    @Test fun checklist() {
+        val r = Readiness.parse(JSONObject("""{"items":[{"key":"trades","ok":true,"name":"20 finished practice trades","note":"20 of 20","href":"#/dashboard"},
+            {"key":"mfa","ok":false,"name":"Two-factor","note":"Protects","href":"#/security"}],"done":1,"total":2,"note":"Not a promise."}"""))!!
+        assertEquals(1, r.done); assertEquals(2, r.total); assertTrue(r.items[0].ok && !r.items[1].ok)
+        assertEquals("/app#/security", Readiness.path(r.items[1].href))
+        assertEquals(Screen.Security, Native.screenFor(Readiness.path(r.items[1].href)))
+        assertNull(Readiness.parse(null)); assertNull(Readiness.parse(JSONObject("""{"items":[]}""")))
+        val v = Risk.parse(JSONObject("""{"symbol":"SPY","kind":"long","ready":{"items":[{"key":"a","ok":false,"name":"n","note":"x","href":"#/risk"}],"done":0,"total":1,"note":"y"},"rules":{},"warnings":[]}"""))
+        assertEquals(0, v.ready?.done)
+        assertNull(Risk.parse(JSONObject("""{"symbol":"SPY","kind":"long","ready":null}""")).ready)
+    }
+
+    @Test fun widgetText() {
+        val a = Account(10500.0, 2000.0, 10000.0, 10400.0, false, emptyList(), emptyList())
+        val shown = WidgetData.text(true, "Paper", false, a, hide = false, strategies = "x", now = 0)
+        assertEquals("Brightolio · Paper", shown.title); assertTrue(shown.value.contains("10,500")); assertTrue(shown.day.contains("100")); assertEquals(true, shown.up)
+        val hidden = WidgetData.text(true, "Alpaca", true, a, hide = true, strategies = "x", now = 0)
+        assertEquals(WidgetData.HIDDEN, hidden.value); assertTrue(!hidden.day.contains("100.00")); assertTrue(hidden.title.endsWith("(real money)"))
+        assertEquals("Sign in", WidgetData.text(false, "Paper", false, null, false, "", 0).value)
+        assertEquals("ETF trio on · Breakout on, live", WidgetData.strategies(true, true, true))
+        assertEquals("Breakout off", WidgetData.strategies(null, false))
+        assertEquals("Strategies: open the app", WidgetData.strategies(null, null))
+    }
+}
