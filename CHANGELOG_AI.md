@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · ALP-CONNECT-LIVE Alpaca Connect logins live by default
+
+- What: Connect logins now ask Alpaca for the live (real-money) account and store the token as live unless ALPACA_OAUTH_ENV is `paper` (`oauthEnv()` in `src/alpaca/connections.js`). Before, an unset value sent no env and stored the token as paper.
+- Why: the owner chose real money on and live Connect logins by default (Dec 22).
+- Tests: `test/alpaca-connect-id.test.js` covers it; full suite 1,165 pass, 0 fail.
+- Rollback: revert this commit, or set ALPACA_OAUTH_ENV=paper in Admin → Keys.
+
+---
+
 ## 2026-12-22 · Claude · KEYS-GOOGLE Confirm with Google for Admin → Keys
 
 - What: an admin whose account is linked to Google can open Keys, Database and Hosting with a fresh Google sign-in to the same Google account (`/auth/google/reauth`, prompt=login, max_age=0, auth_time checked within 10 minutes) instead of the password. A Google-only admin (no password) must use it; before, such an admin passed with no proof. With 2FA on, the authenticator code is still asked. Every unlock is audited (`admin_server_unlock` with google: true).

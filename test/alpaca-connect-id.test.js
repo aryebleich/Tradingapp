@@ -24,3 +24,14 @@ test('no Alpaca client secret is written in the code', () => {
   const src = fs.readFileSync(new URL('../src/alpaca/connections.js', import.meta.url), 'utf8');
   assert.equal(/ALPACA_OAUTH_CLIENT_SECRET\s*\|\|\s*['"]/.test(src), false);
 });
+
+test('Connect logins are live by default; ALPACA_OAUTH_ENV=paper makes them practice logins', () => {
+  const saved = process.env.ALPACA_OAUTH_ENV;
+  delete process.env.ALPACA_OAUTH_ENV;
+  assert.equal(C.oauthEnv(), 'live');
+  assert.ok(C.oauthStartUrl(1).includes('env=live'));
+  process.env.ALPACA_OAUTH_ENV = 'paper';
+  assert.equal(C.oauthEnv(), 'paper');
+  assert.ok(C.oauthStartUrl(1).includes('env=paper'));
+  if (saved === undefined) delete process.env.ALPACA_OAUTH_ENV; else process.env.ALPACA_OAUTH_ENV = saved;
+});

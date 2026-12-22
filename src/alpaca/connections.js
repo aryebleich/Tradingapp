@@ -51,6 +51,9 @@ export async function requireTrading(userId) {
 // The client secret is never in the repo: it comes only from Admin → Keys or the server .env.
 export const ALPACA_CONNECT_CLIENT_ID = '5a37615e4d4741041fbe5b32ff98269f';
 export const oauthClientId = () => process.env.ALPACA_OAUTH_CLIENT_ID || ALPACA_CONNECT_CLIENT_ID;
+// Connect logins are real-money (live) by default, owner's choice Dec 22, 2026; ALPACA_OAUTH_ENV=paper in
+// Admin → Keys or the .env makes them practice logins.
+export const oauthEnv = () => (String(process.env.ALPACA_OAUTH_ENV || '').trim().toLowerCase() === 'paper' ? 'paper' : 'live');
 export const oauthEnabled = () => !!(oauthClientId() && process.env.ALPACA_OAUTH_CLIENT_SECRET);
 const states = new Map(); // state -> { userId, at }
 const redirectUri = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '') + '/oauth/alpaca/callback';
@@ -60,7 +63,7 @@ export function oauthStartUrl(userId) {
   const state = crypto.randomBytes(24).toString('base64url');
   states.set(state, { userId, at: now() });
   const p = new URLSearchParams({ response_type: 'code', client_id: oauthClientId(), redirect_uri: redirectUri(), state, scope: 'account:write trading data' });
-  if (process.env.ALPACA_OAUTH_ENV) p.set('env', process.env.ALPACA_OAUTH_ENV);
+  p.set('env', oauthEnv());
   return `${URLS.oauthAuthorize()}?${p}`;
 }
 
@@ -78,7 +81,7 @@ export async function oauthCallback(state, code, sessionUserId) {
   });
   const d = await r.json().catch(() => ({}));
   if (!r.ok || !d.access_token) throw new Error('Alpaca did not accept the sign-in: ' + (d.message || d.error_description || d.error || r.status));
-  const live = process.env.ALPACA_OAUTH_ENV === 'live';
+  const live = oauthEnv() === 'live';
   await saveCred(s.userId, 'alpaca_oauth', { token: d.access_token, live, scope: d.scope });
   await run("UPDATE users SET alpaca_conn = 'oauth' WHERE id = ?", s.userId);
   return s.userId;
