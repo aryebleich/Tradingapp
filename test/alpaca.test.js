@@ -300,6 +300,9 @@ test('API keys: every order type, modify/cancel, positions, portfolio, watchlist
   assert.equal((await call('/alpaca/account/config', { dtbp_check: 'both', no_shorting: true }, 'PATCH')).body.no_shorting, true);
   assert.equal((await call('/alpaca/account/config', { dtbp_check: 'nope' }, 'PATCH')).status, 400);
 
+  // The Margin center on a brokerage account: it failed for every one with $2,000 or more after the day-trader rule came out (LOOK-01).
+  const mg = await call('/invest/margin?account=alpaca'); assert.equal(mg.status, 200, JSON.stringify(mg.body)); assert.match(mg.body.qualifies.note, /intraday margin rules/);
+
   const wl = (await call('/alpaca/watchlists', { name: 'Tech', symbols: ['AAPL'] })).body;
   await call(`/alpaca/watchlists/${wl.id}/assets`, { symbol: 'msft' });
   assert.deepEqual((await call('/alpaca/watchlists/' + wl.id)).body.assets.map(a => a.symbol), ['AAPL', 'MSFT']);

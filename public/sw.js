@@ -7,7 +7,7 @@
 //     Signing out empties that copy ('qp-clear-user').
 //   - Push: a notification the member turned on (src/messaging/webpush.js) is shown; tapping it opens the page.
 const CACHE = 'qp-static', OFFLINE = 'qp-offline';
-const KEEP_OFFLINE = /^\/api\/alpaca\/watchlists(\/[\w-]+)?$/;
+const KEEP_OFFLINE = /^\/api\/(?:alpaca\/)?watchlists(\/[\w-]+)?$/;
 let build = null;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));

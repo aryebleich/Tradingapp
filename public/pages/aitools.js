@@ -40,7 +40,7 @@ async function page(view, q) {
       const r = await H.api('/aitools/theme', { body: { text: f.text } });
       const html = `<div class="card"><h2 style="margin-top:0">${H.esc(r.theme)}</h2>${r.companies.length ? `<div class="tablewrap"><table class="slim"><tr><th>Company</th><th>Exposure</th><th class="num">Price</th><th class="num">Today</th><th>Why</th></tr>${r.companies.map(c => `<tr><td><b data-no-tr>${H.esc(c.symbol)}</b> <span class="mu">${H.esc(c.name)}</span>${c.checked ? '' : ' <span class="pill warn" title="Market data was not available to confirm this ticker trades">not checked</span>'}</td><td>${H.esc(c.purity)}</td><td class="num">${c.price != null ? H.money(c.price) : '-'}</td><td class="num ${H.cls(c.changePct)}">${pct(c.changePct)}</td><td>${H.esc(c.why)}</td></tr>`).join('')}</table></div>
         <button type="button" id="saveWl">Save as a watchlist</button><div class="err"></div>` : '<p class="mu">No listed companies found for that theme.</p>'}${note(r)}</div>`;
-      setTimeout(() => { const b = H.$('#saveWl', o); if (b) H.act(b, async () => { const w = await H.api('/alpaca/watchlists', { body: { name: String(r.theme).slice(0, 60), symbols: r.companies.map(c => c.symbol) } }); return `Saved as the watchlist "${w.name || r.theme}" (menu → Watchlists).`; }); });
+      setTimeout(() => { const b = H.$('#saveWl', o); if (b) H.act(b, async () => { const w = await H.api('/watchlists', { body: { name: String(r.theme).slice(0, 60), symbols: r.companies.map(c => c.symbol) } }); return `Saved as the watchlist "${w.name || r.theme}" (menu → Watchlists).`; }); });
       return html;
     });
   } else {

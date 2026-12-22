@@ -386,3 +386,55 @@ html.lv2 .dash-kpis .stat b { font-size: clamp(17px, 1.45vw, 24px); white-space:
   html.lv2 input[type="checkbox"], html.lv2 input[type="radio"] { min-width: 24px; min-height: 24px; }
   html.lv2 .dash-ch a, html.lv2 .sectbox a, html.lv2 .set-one a, html.lv2 .enter a, html.lv2 .pc-head .pc-hide { display: inline-flex; align-items: center; min-height: 24px; }
 }
+
+/* ---------- the 2027 look (LOOK-01, owner's request 2026-12-22) ----------
+   One idea per surface: the account's value leads Home, numbers sit in one quiet strip, tables are flat lists with
+   hairlines, and colour is kept for gains, losses and the one main action. */
+/* tables: the card shadow of a phone row was also drawn under every desktop row, as a grey smear */
+@media (min-width: 641px) { html.lv2 table.stack tr { box-shadow: none; border-radius: 0; } }
+html.lv2 #view td > a[href^="#/trade?"], html.lv2 #view td > b > a[href^="#/trade?"] { color: var(--tx); font-weight: 650; text-decoration: none; }
+html.lv2 #view td > a[href^="#/trade?"]:hover { color: var(--ac); text-decoration: underline; }
+html.lv2 #view .chips a { text-decoration: none; }
+html.lv2 #view a.btnlink { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 12px; border: 1px solid var(--bd); border-radius: 8px; background: var(--card); color: var(--tx); font-size: 13px; font-weight: 600; text-decoration: none; }
+html.lv2 #view a.btnlink:hover { background: var(--bg2); text-decoration: none; }
+/* header: one line icon set, figures centred in their box */
+header#top #searchBtn svg.hic { width: 17px; height: 17px; }
+@media (max-width: 520px) { button.toppnl { justify-content: center; } }
+/* the order ticket: Buy and Sell no longer touch the fields above them */
+html.lv2 .ticket .seg { margin-top: var(--s2); }
+/* Home: the value leads, the other figures follow in the same strip */
+html.lv2 .dash-title .homeclock .hc-time { font-size: var(--t-md); letter-spacing: 0; }
+html.lv2 .dash-title .homeclock { gap: 0 var(--s3); font-size: var(--t-sm); justify-content: flex-end; text-align: end; }
+html.lv2 #view .dash-kpis { gap: 0; border: 1px solid var(--bd); border-radius: var(--r); background: var(--card); box-shadow: var(--shadow); overflow: hidden; grid-auto-rows: auto; }
+html.lv2 .dash-kpis .stat, html.lv2 .dash-kpis .stat:hover { background: none; border: 0; border-radius: 0; box-shadow: none; transform: none; padding: var(--s4) 18px; }
+html.lv2 .dash-kpis .stat + .stat { border-inline-start: 1px solid var(--bd); }
+html.lv2 .dash-kpis .stat:first-child b { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.1; letter-spacing: -.035em; }
+@media (min-width: 1101px) { html.lv2 #view .dash-kpis { grid-template-columns: minmax(230px, 1.7fr) repeat(calc(var(--n, 5) - 1), minmax(0, 1fr)); } }
+@media (max-width: 1100px) {
+  html.lv2 #view .dash-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html.lv2 .dash-kpis .stat:first-child { grid-column: 1 / -1; }
+  html.lv2 .dash-kpis .stat + .stat { border-inline-start: 0; border-top: 1px solid var(--bd); }
+  html.lv2 .dash-kpis .stat:nth-child(odd):not(:first-child) { border-inline-start: 1px solid var(--bd); }
+  html.lv2 .dash-kpis .stat:nth-child(n+2) { padding-block: var(--s3); }
+}
+/* chart page on phones: indicator chips are one line each (they stretched into tall ovals), the question box one row */
+html.lv2 .inds .chk { flex: 0 0 auto; white-space: nowrap; align-items: center; }
+@media (max-width: 640px) {
+  html.lv2 .inds { align-items: center; } html.lv2 .inds .chk { min-height: 40px; }
+  html.lv2 .copilot { flex-wrap: nowrap; } html.lv2 .copilot input { flex: 1 1 0; min-width: 0; }
+  html.lv2 .dash-title .homeclock { justify-content: flex-start; text-align: start; }
+  /* orders: the price source is a sentence, so it gets its own row; it used to squeeze the symbol and the amount */
+  table.stack.ordtable td:nth-child(8) { grid-area: 5 / 1 / auto / -1; justify-content: flex-start; color: var(--mu); font-size: 12.5px; }
+  table.stack.ordtable td:nth-child(2) { flex-wrap: nowrap; }
+  /* a watchlist row: symbol and price on top, trend and change under them, then the actions */
+  table.stack.wltable tr:not(.head) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+  table.stack.wltable td::before { content: none; }
+  table.stack.wltable td:nth-child(1) { font-size: 16px; } table.stack.wltable td:nth-child(2) { font-size: 16px; font-weight: 700; justify-content: flex-end; }
+  table.stack.wltable td:nth-child(3) { grid-area: 2 / 2; justify-content: flex-end; } table.stack.wltable td:nth-child(4) { grid-area: 2 / 1; justify-content: flex-start; }
+  table.stack.wltable td:nth-child(5), table.stack.wltable td:nth-child(6) { grid-column: 1 / -1; justify-content: flex-start; }
+}
+@media (max-width: 640px) { html.lv2 .chartgrid .pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; display: inline-block; } }
+/* the second half of the name was dark blue on the dark header */
+html.lv2[data-theme="dark"] header#top .brand span { background: linear-gradient(135deg, #60a5fa, #22d3ee); -webkit-background-clip: text; background-clip: text; }
+@media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) header#top .brand span { background: linear-gradient(135deg, #60a5fa, #22d3ee); -webkit-background-clip: text; background-clip: text; } }
+html.lv2 #view .dash-title { margin-bottom: var(--s3); }

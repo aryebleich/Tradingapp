@@ -5,6 +5,7 @@ import './src/core/fetch-timeout.js'; // a time limit on every outside call (PER
 import * as SEO from './src/admin/seo.js';
 import { agentsRouter } from './src/ai/agents.js';
 import { overviewRouter } from './src/market/overview.js';
+import { watchlistsRouter } from './src/market/watchlists.js';
 import { portfolioRiskRouter } from './src/wealth/portfoliorisk.js';
 import { adminUsersRouter } from './src/admin/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/wealth/retirement.js';
@@ -995,6 +996,7 @@ api.use('/ai', chatRouter({ extraTools: user => ({
 const cancelAlpaca = async id => { const t = await tradingFor(id); return t ? t.cancelAllOrders() : null; };
 api.use('/admin/agents', agentsRouter());
 api.use('/market/overview', overviewRouter);
+api.use('/watchlists', watchlistsRouter);
 api.use('/portfolio-risk', portfolioRiskRouter);
 api.use('/admin/users', adminUsersRouter);
 api.use('/retirement', retirementRouter);

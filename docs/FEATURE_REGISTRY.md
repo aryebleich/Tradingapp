@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 333 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 334 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 333 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 8 | 3 | 2 |
 | 15. Advanced alerts and monitoring | 12 | 3 | 1 |
-| 16. Brightolio Enterprise | 12 | 13 | 5 |
+| 16. Brightolio Enterprise | 13 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **187** | **104** | **42** |
+| **All** | **188** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -428,6 +428,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-27 | Freezes and slow pages kept across deploys (FREEZE-02) | done | src/core/client-perf.js (flush every 10 minutes and on shutdown: browser freeze reports per page and API route times added into one row per day, pruned after 30 days; week(): pages worst first, routes by p95 read from bands, the one to fix first), src/core/reliability.js (route bands since the last save), table perf_days, Admin → Hosting "Last 7 days" (public/pages/admin-ops.js); test/perfdays.test.js | The fix of the worst page once a week of real data is in (FREEZE-03) | Enterprise | Free | — | 4/2 |
 | E-28 | Android download without GitHub links (APPDL-01) | done | src/core/androidapp.js: /download/android goes to Google Play once ANDROID_PLAY or ANDROID_PLAY_URL is set, else hands out the latest release from the server's own checked copy; /download/brightolio.apk is always the file; GET /api/admin/android and POST /api/admin/android/refresh (admins only) with a card on #/admin-hosting; test/androidapp.test.js refuses a GitHub download link on any page | The fix of the worst page once a week of real data is in (FREEZE-03) | Enterprise | Free | — | 4/2 |
 | E-29 | One paid plan (PLAN-01) | done | src/billing/sale.js (ONE_PLAN, ON_SALE, tierOf): Pro has every feature and the top limits; Elite and Ultimate are hidden and a member on one keeps it; Stripe setup needs only the prices entered for plans on sale; #/billing and the homepage show Starter and Pro; test/pricing.test.js, test/stripesetup.test.js | The fix of the worst page once a week of real data is in (FREEZE-03) | Enterprise | Free | — | 4/2 |
+| E-30 | Watchlists for every account (WATCH-01) | done | src/market/watchlists.js (/api/watchlists: My watchlist is the one on Market overview; up to 20 lists of 50), #/watchlists shows Alpaca lists beside them; each price with its source and a 30-day trend; test/watchlists.test.js | The fix of the worst page once a week of real data is in (FREEZE-03) | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud

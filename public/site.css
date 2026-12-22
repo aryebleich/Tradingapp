@@ -750,3 +750,8 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 @media (max-width: 860px) { .tour-grid { grid-template-columns: 1fr; } .tour-stage { order: -1; } .tour-frame { aspect-ratio: auto; min-height: 380px; } }
 @media (prefers-reduced-motion: reduce) { .tour-scene, .tour-steps button { transition: none; } .tour-scene.on .ts-spark path, .tour-scene.on .ts-checks li { animation: none; stroke-dashoffset: 0; } .tour-steps button[aria-selected="true"] .tour-bar { animation: none; width: 100%; } }
 .plans.two { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 860px; margin-inline: auto; }
+
+/* LOOK-01: on the dark hero the main button is filled and links are light (they were dark blue on navy, about 2:1). */
+.hero .cta .btn.outline.fx-beam { background: var(--grad); color: #fff; }
+.hero .demolink a, .hero .acctlink a { color: #93c5fd; } .hero .demolink a:hover, .hero .acctlink a:hover { color: #fff; }
+.hero .acctlink span { color: #a9b8d0; } html .hero .cta + ul.ticks { margin-top: 18px; }

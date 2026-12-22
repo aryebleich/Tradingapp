@@ -11,7 +11,7 @@ export function initSearch(helpers, nav) {
   pages = nav.flatMap(([g, items]) => items.map(([k, t]) => ({ k, t, g, words: `${t} ${g} ${ALIASES[k.split('/').pop()] || ''}`.toLowerCase() }))); // a tab of a merged page (bots/aibots) keeps its words
   const top = document.getElementById('top'), btn = document.createElement('button');
   btn.id = 'searchBtn'; btn.className = 'ghost hdrbtn'; btn.type = 'button'; btn.setAttribute('aria-label', 'Search'); btn.title = 'Search (Ctrl+K)';
-  btn.innerHTML = '🔎<span class="long"> Search</span>';
+  btn.innerHTML = '<svg class="hic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20.500 20.500 16.200 16.200"/></svg><span class="long"> Search</span>';
   top.insertBefore(btn, document.getElementById('viewAs'));
   btn.onclick = open;
   addEventListener('keydown', e => {

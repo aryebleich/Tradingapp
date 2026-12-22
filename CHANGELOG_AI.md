@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · LOOK-01 the site used like a person, and a 2027 look
+
+- The Margin center works again on brokerage accounts: since MOBILE-12 it failed for every account with $2,000 or more (a name left behind when the day-trader rule was removed). Every file was then checked for undefined names; no other was found.
+- Watchlists work with every account. Before, a member on practice money got a page saying it needs Alpaca. Several lists, prices with their source, a 30-day trend, Chart and Trade on each row.
+- "Save as watchlist" on the scan and AI tools pages works without an Alpaca account too.
+- Members no longer lose useful text: a paragraph that also held a setup note was replaced whole by "This is not available yet" (Code lab's explanation, for example).
+- The old options chain address opens the Options desk on practice money instead of a dead end.
+- Phones: order cards, the chart's indicator buttons (they were tall ovals), the header balance and the chart question box.
+- Look: Home leads with the account value in one strip, flat tables, plain bold symbols, one icon style, an icon on every menu line, whole share counts (20, not 20.0000).
+- Homepage: a filled main button, readable links on the dark top, and a picture of today's app.
+- Security review: watchlists need sign-in, belong to one member (tested), symbols and names are checked and limited, and names are escaped on the page.
+
 ## 2026-12-22 · Claude · MOBILE-13 native Strategies, Performance and journal, and a Today briefing (Android 3.9)
 
 - Strategies (Explore, and every link to #/strategies):

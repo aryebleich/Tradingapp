@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 03:05",
-      "lastSha": "MOBILE-13",
-      "next": "MOBILE-13 done (Android 3.9); next PAUSE-01",
+      "updated": "2026-12-22 03:11",
+      "lastSha": "LOOK-01",
+      "next": "LOOK-01 done; next PAUSE-01",
       "reset": null
     },
     {
@@ -580,6 +580,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "LOOK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 03:11",
+        "task": "Owner request: use the whole site like a person, fix what is broken, 2027 look (with WATCH-01, watchlists for every account)."
       },
       {
         "id": "PLAN-01",
@@ -1990,6 +1999,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 03:11 UTC",
+      "assistant": "Claude",
+      "task": "LOOK-01",
+      "state": "done",
+      "last_sha": "see git log (the LOOK-01 commit after PLAN-01).",
+      "changed": "src/market/watchlists.js and #/watchlists; the LOOK-01 block at the end of public/layout.css and public/site.css; the setup-note filter in public/app.js; menu icons; hero picture.",
+      "checks": "156 pages opened at 1280 and 390 px, 993 buttons pressed on 127 pages as a new member (no crash), npm test, clean check, browser test.",
+      "blockers": "none.",
+      "next_action": "Claude: PAUSE-01."
+    },
+    {
       "at": "2026-12-22 03:05 UTC",
       "assistant": "Claude",
       "task": "MOBILE-13",
@@ -2087,17 +2107,6 @@
       "checks": "Android unit tests and release build; npm test; clean-check. Seen only with sample data, not against a real account.",
       "blockers": "none. The three new rules (riskPct, minRewardRisk, lockStops) are still set on the website's Risk controls; the app shows their effect in the preview.",
       "next_action": "Claude: MOBILE-11, home-screen widgets (equity, today's P&L, strategy status), as the owner agreed."
-    },
-    {
-      "at": "2026-12-21 20:30 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-09",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-09 commit on main).",
-      "changed": "android/ TradeToolsScreen.kt, OptionsScreen.kt, Sp500Screen.kt, LeveragedScreens.kt (new); Native.kt and Shell.kt route /app#/tradetools, /options, /optionschain, /sp500, /levtrio, /levorb to them; tests (TradingScreensTest) and screenshots 17-22; version 3.5.",
-      "checks": "Android unit tests and release build; npm test; clean-check.",
-      "blockers": "none. From the owner's 59-idea list (docs/research/feature-list-59.md) the app now has position sizing (#5), the payoff what-if (#9), leveraged decay (#22/#57) and the 2:1 reward-to-risk check (#59).",
-      "next_action": "Codex reviews MOBILE-09 (the option order body, the real-money password flows)."
     }
   ]
 }

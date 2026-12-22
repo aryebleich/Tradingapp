@@ -56,7 +56,7 @@ async function navTo(p, k, how = 'click') {
 function harness(p, label) {
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));
-  p.on('console', m => m.type() === 'error' && !/status of (401|403|409)/.test(m.text()) && errors.push(m.text()));
+  p.on('console', m => m.type() === 'error' && !/status of (401|403|409)/.test(m.text()) && errors.push(m.text() + (m.location()?.url ? ' ' + m.location().url.replace(B, '') : '')));
   p.on('dialog', d => d.accept());
   const step = async (name, fn) => {
     try { await fn(); console.log(`  ✓ ${name}`); }
@@ -239,7 +239,7 @@ console.log('Desktop (1360x900)');
     } finally { await oc.close(); }
   });
   await step('watchlists', async () => {
-    await p.goto(B + '/app#/watchlists'); await p.fill('#nw [name=name]', 'Tech'); await p.click('#nw button'); await p.waitForSelector('#add');
+    await p.goto(B + '/app#/watchlists'); await p.fill('#nw [name=name]', 'Tech'); await p.click('#nw button'); await p.waitForSelector('.chips button.on:has-text("Tech")'); // My watchlist is open first
     await p.fill('#add [name=symbol]', 'MSFT'); await p.click('#add button'); await p.waitForSelector('tr[data-s=MSFT]');
     await p.click('[data-rm=MSFT]'); await p.waitForTimeout(800); if (await p.$('tr[data-s=MSFT]')) throw new Error('not removed');
   });

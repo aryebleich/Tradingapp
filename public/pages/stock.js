@@ -242,7 +242,7 @@ async function valuescanPage(view, q) {
       const wl = H.$('#vsWl', out);
       if (wl) wl.onclick = async () => {
         const msg = H.$('#vsWlMsg', out), name = `Scanner ${new Date().toISOString().slice(0, 10)}`;
-        try { const w = await H.api('/alpaca/watchlists', { body: { name, symbols: d.rows.slice(0, 50).map(r => r.symbol) } }); msg.innerHTML = `Saved as "${H.esc(name)}". <a href="#/watchlists?id=${encodeURIComponent(w.id)}">Open it →</a>`; }
+        try { const w = await H.api('/watchlists', { body: { name, symbols: d.rows.slice(0, 50).map(r => r.symbol) } }); msg.innerHTML = `Saved as "${H.esc(name)}". <a href="#/watchlists?id=${encodeURIComponent(w.id)}">Open it →</a>`; }
         catch (e) { msg.innerHTML = /connect|No Alpaca|not connected|409/i.test(e.message) ? 'Watchlists are kept in your Alpaca account. <a href="#/accounts">Connect Alpaca →</a>' : `<span class="err">${H.esc(e.message)}</span>`; }
       };
     } catch (e) { out.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; }
