@@ -202,8 +202,8 @@ export const keysRouter = (() => {
   }));
   // Admin plus step-up (the password, and 2FA when on: Admin → Database's unlock, 15 minutes).
   r.use(wrap(async (req, res, next) => {
-    const { isUnlocked } = await import('../admin/server-admin.js');
-    if (!isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to open Keys.', adminUnlock: true });
+    const { isUnlocked, askUnlock } = await import('../admin/server-admin.js');
+    if (!isUnlocked(req)) return askUnlock(req, res, 'Confirm your password to open Keys.');
     next();
   }));
   r.get('/', (req, res) => res.json(report()));

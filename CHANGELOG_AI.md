@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · KEYS-GOOGLE Confirm with Google for Admin → Keys
+
+- What: an admin whose account is linked to Google can open Keys, Database and Hosting with a fresh Google sign-in to the same Google account (`/auth/google/reauth`, prompt=login, max_age=0, auth_time checked within 10 minutes) instead of the password. A Google-only admin (no password) must use it; before, such an admin passed with no proof. With 2FA on, the authenticator code is still asked. Every unlock is audited (`admin_server_unlock` with google: true).
+- Why: the owner signs in with Google and has no password, so the password re-check locked them out of Keys.
+- Tests: new `test/keys-google-confirm.test.js`; full suite 1,164 pass, 0 fail.
+- Rollback: revert this commit.
+
+---
+
 ## 2026-12-22 · Claude · ALP-CONNECT-ID Alpaca Connect client ID in code
 
 - What: `src/alpaca/connections.js` now uses Brightolio's Alpaca Connect client ID (`5a37615e4d4741041fbe5b32ff98269f`, public, it goes in every authorize link) when ALPACA_OAUTH_CLIENT_ID is not set in Admin → Keys or the .env; a set value still wins. Connect stays off until ALPACA_OAUTH_CLIENT_SECRET is set (Admin → Keys or .env only; never in the repo).

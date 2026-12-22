@@ -190,7 +190,7 @@ async function apiCall(path, opts = {}, retried) {
   // DATA-01: licensed real-time prices need the exchanges' non-professional questions first; then the request runs again.
   if (r.status === 428 && d.attest && !retried && await (await import('./data-attest.js')).attestDialog(api)) return apiCall(path, opts, true);
   if (r.status === 503 && d.shed) throw Object.assign(new Error(SHED_TEXT), { status: 503, shed: true });
-  if (!r.ok) throw Object.assign(new Error(d.error || (r.status >= 500 ? 'The server is busy, please try again.' : r.statusText)), { status: r.status, addonOff: d.addonOff });
+  if (!r.ok) throw Object.assign(new Error(d.error || (r.status >= 500 ? 'The server is busy, please try again.' : r.statusText)), { status: r.status, addonOff: d.addonOff, googleOk: d.googleOk });
   return d;
 }
 // Server and database settings (Admin → Database, Hosting, Keys): the server answers 403 until the
@@ -199,7 +199,15 @@ async function adminUnlocked(path, opts = {}) {
   try { return await api(path, opts); } catch (e) {
     if (e.status !== 403 || !/Confirm your password/.test(e.message)) throw e;
     if (PREFETCH) throw e; // never a password dialog in the hidden background copy
-    const c = await secureConfirm({ title: 'Confirm it is you', html: '<p class="mu">Server and database settings need your password again. They stay open for 15 minutes on this device.</p>', okText: 'Open' });
+    // Back from Google with 2FA on: only the authenticator code is left.
+    if (e.googleOk) { const code = prompt('The 6-digit code from your authenticator app'); if (!code) throw new Error('Not confirmed.'); await api('/admin/server/unlock', { body: { google: true, code } }); return api(path, opts); }
+    // Accounts linked to Google confirm with a fresh Google sign-in (always for a Google-only account).
+    const google = () => { location.href = '/auth/google/reauth?to=' + encodeURIComponent(location.hash.split('?')[0]); return new Promise(() => {}); };
+    if (ME?.google && ME?.hasPassword === false) {
+      if (!confirm('Server and database settings need you to confirm it is you. Continue with Google? They then stay open for 15 minutes on this device.')) throw new Error('Not confirmed.');
+      return google();
+    }
+    const c = await secureConfirm({ title: 'Confirm it is you', html: '<p class="mu">Server and database settings need your password again. They stay open for 15 minutes on this device.</p>' + (ME?.google ? '<p><a href="#" data-greauth>Confirm with Google instead</a></p>' : ''), okText: 'Open', onOpen: ({ dialog }) => { const a = dialog.querySelector('[data-greauth]'); if (a) a.onclick = ev => { ev.preventDefault(); dialog.close(); google(); }; } });
     if (!c) throw new Error('Not confirmed.');
     const body = { password: c.password, confirm: c.confirm };
     try { await api('/admin/server/unlock', { body }); }
@@ -923,7 +931,15 @@ async function render(opts) {
   }
   finally { if (PREFETCH) parent.postMessage({ qpRendered: route }, location.origin); }
 }
-window.addEventListener('hashchange', () => render());
+// Back from "Confirm with Google" (Admin → Keys): say what happened once, then drop it from the address.
+function unlockNote() {
+  const [h, q] = location.hash.split('?'); const m = new URLSearchParams(q || '').get('unlock');
+  if (m === null || PREFETCH) return;
+  history.replaceState(null, '', location.pathname + location.search + h);
+  if (m !== 'ok' && m !== 'code') setTimeout(() => alert(m), 50);
+}
+unlockNote();
+window.addEventListener('hashchange', () => { unlockNote(); render(); });
 // A redraw a page asks for a moment after a save (render.soon(800)): it happens only if that page is
 // still the one showing. Before, the timer redrew whatever page the user had moved to, and threw away
 // what they were typing there (the end-to-end check lost a question sent on #/ai half a second after
