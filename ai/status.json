@@ -2062,17 +2062,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
-    },
-    {
-      "at": "2026-12-21 18:44 UTC",
-      "assistant": "Claude",
-      "task": "FREEZE-02",
-      "state": "done",
-      "last_sha": "see git log (the FREEZE-02 commit after bfce96d).",
-      "changed": "src/core/client-perf.js (flush, week, bandP95, start), src/core/reliability.js (route bands), src/core/db.js (perf_days), server.js (start, flush on shutdown), public/pages/admin-ops.js (Last 7 days), test/perfdays.test.js, registry E-27, a security line.",
-      "checks": "npm test, clean check; Admin → Hosting at 390 and 1280 px; a local sweep of 122 menu pages (all settled in about 1 s or less; the slowest call /api/stock/scan 857 ms without live data).",
-      "blockers": "none. Decision: production's admin data can't be read from here and it was reset by every deploy, so this run made it last; the fix of the worst page is FREEZE-03.",
-      "next_action": "ALERT-04 (drag an alert line on #/chart); FREEZE-03 from 2026-12-28."
     }
   ]
 }
