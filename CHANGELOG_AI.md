@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · XRAY-02 what a portfolio really acts like
+
+- Portfolio & risk: a new card counts leveraged funds at their daily multiple and inverse funds and shorts against, shows the result as a share of the account, and adds up holdings that follow the same index. The leveraged-fund risk note is always on it.
+- A heatmap shows how closely the ten largest holdings moved together over the last year.
+- Today's holdings, the S&P 500 and a 60/40 mix side by side (return, biggest drop, bumpiness).
+- Fixed: the daily margin check told every account it was not borrowing, so the margin-call warning never came.
+- Fixed: a margin loan and short positions were left out, so the total, the losses and the scenarios were wrong for those accounts.
+- Fixed: crypto trades at weekends, so its days were compared with the wrong stock-market days.
+- Fixed: the scenario table was cut off on computers.
+- Fixed: a load level pinned by a test or drill was recorded as real load, so shedding could stay on after it was released (this failed the reliability test on a busy machine).
+- Security review: no new route or input; the page still needs sign-in, names are escaped, and the raw returns stay on the server.
+
 ## 2026-12-22 · Claude · MOBILE-14 watchlist sync, Active desk, Margin center and Pause days in the app (Android 4.0)
 
 - Watchlist: the app now uses the account's "My watchlist" (the one on Market overview). The first time, the phone's own symbols are added to it (up to 30). Adding or removing a star changes it on the account too; the order stays per phone.

@@ -24,11 +24,11 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 18 | Drift timeline | Built now | Strategy page → Reality Check → History (EXPL-01) | EXPL-01 |
 | 19 | Pause automation on set dates | Part | Only the leveraged opening-range strategy skips event days | PAUSE-01 |
 | 20 | Intraday backtests | Part | 15-minute bars for the opening-range strategy; no 1- and 5-minute tests for the trio | INTRA-01 |
-| 21 | Portfolio X-ray | Part | Sectors and kinds exist; effective exposure is now in the order review, not on the portfolio page | XRAY-02 |
+| 21 | Portfolio X-ray | Done | Effective exposure on #/riskview (XRAY-02) | XRAY-02 |
 | 22 | Leveraged ETF decay | Built now | Planning tools → Leveraged ETF holding (LEV-10) | LEV-10 |
 | 23 | Calendar tied to positions | Part | Earnings yes; the economic calendar is partial | EARNW-01 |
-| 24 | Benchmarks | Part | SPY and others; no 60/40 | XRAY-02 |
-| 25 | Correlation heatmap | Part | "Moves together" checks; no heatmap | XRAY-02 |
+| 24 | Benchmarks | Done | 60/40 beside the S&P 500 on #/riskview (XRAY-02) | XRAY-02 |
+| 25 | Correlation heatmap | Done | Heatmap of the 10 largest holdings on #/riskview (XRAY-02) | XRAY-02 |
 | 26 | Tax lots and harvesting | Built | P-10, P-11, src/wealth/taxpilot.js | — |
 | 27 | Dividends | Built | P-05, P-20 | — |
 | 28 | "Why did it buy this?" | Built now | Insights → Why it traded, and "Why?" in the Journal (EXPL-01) | EXPL-01 |

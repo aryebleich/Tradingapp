@@ -617,6 +617,8 @@ table.heat td { min-width: 46px; height: 34px; text-align: center; font-size: 12
 table.heat td:hover { transform: scale(1.08); box-shadow: var(--shadow); }
 table.heat td.diag { background: var(--bg2); cursor: default; }
 table.heat td.diag:hover { transform: none; box-shadow: none; }
+table.heat.still td { cursor: default; }
+table.heat.still td:hover { transform: none; box-shadow: none; }
 table.heat td.co { font-weight: 700; outline: 2px solid #2563eb; outline-offset: -2px; }
 .sbar { position: relative; height: 10px; background: var(--bg2); border-radius: 99px; }
 .sbar::after { content: ''; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 1px; background: var(--mu); }

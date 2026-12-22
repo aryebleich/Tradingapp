@@ -9,6 +9,27 @@ const bar = (pct, cls = '') => `<span class="secbar"><i class="${cls}" style="wi
 const ESTIMATE = '<p class="mu small-print">Estimates from the last year of prices. Real losses can be bigger, and the past does not predict the future. This is not advice.</p>';
 
 // ---------------------------------------------------------------- Portfolio & risk
+// XRAY-02: what the holdings act like, which ones move together, and simple benchmarks (src/wealth/exposure.js).
+function exposureCard(d, x) {
+  const special = x.funds.length || d.shorts.length || d.loan > 0, side = v => (v < 0 ? 'against' : 'for');
+  return `<div class="card" id="xpo" style="margin-top:12px"><h2>What it really acts like</h2>
+    ${x.netPct == null ? '<p>This account owes more than it holds, so a share of its value cannot be worked out.</p>' : `<p>Your account is worth <b>${fmtM(d.equity)}</b>. On a single day it acts like <b>${fmtM(Math.abs(x.net))}</b> ${x.net < 0 ? 'betting on falling prices' : 'of investments'}, <b>${pc(Math.abs(x.netPct), 0)}</b> of its value${special ? '' : '. You hold no leveraged funds, shorts or loan, so nothing is multiplied'}.${x.short > 0 ? ` That is ${fmtM(x.long)} for rising prices less ${fmtM(x.short)} for falling ones.` : ''}</p>`}
+    ${x.funds.length ? `<div class="tablewrap"><table class="slim"><tr><th>Fund</th><th>Follows</th><th class="num">Daily multiple</th><th class="num">Your money</th><th class="num">Acts like</th></tr>${x.funds.map(f => `<tr><td data-no-tr>${H.esc(f.symbol)}</td><td>${H.esc(f.tracks)}</td><td class="num">${f.times}×</td><td class="num">${fmtM(f.value)}</td><td class="num">${fmtM(f.acts)}</td></tr>`).join('')}</table></div>` : ''}
+    ${x.groups.some(g => g.symbols.length > 1) ? `<ul class="plain">${x.groups.filter(g => g.symbols.length > 1).slice(0, 5).map(g => `<li><b>${H.esc(g.name)}</b>: ${g.symbols.map(H.esc).join(', ')} together act like ${fmtM(Math.abs(g.acts))} ${side(g.acts)} it${g.pct != null ? ` (${pc(Math.abs(g.pct), 0)} of your account)` : ''}.</li>`).join('')}</ul>` : ''}
+    ${x.unknown.length ? `<p class="mu small-print">Counted once because their multiple is not on our list: ${x.unknown.map(H.esc).join(', ')}.</p>` : ''}
+    ${x.funds.length ? '<p class="mu small-print">Leveraged and inverse funds are high risk. They aim for their multiple for one day only and reset daily, so over longer periods the result can be very different, and they can lose most of their value quickly.</p>' : ''}
+    <p class="mu small-print">Options are counted at their price, although they can move much more than that.</p></div>`;
+}
+const heatColor = v => `hsl(${v < 0 ? 215 : 28} 85% ${Math.round(96 - Math.min(1, Math.abs(v)) * 32)}%)`;
+function heatCard(c) {
+  if (!c) return '';
+  const words = v => (v >= 0.8 ? 'almost in step' : v >= 0.5 ? 'often together' : v >= 0.2 ? 'a little together' : v > -0.2 ? 'mostly on their own' : 'often in opposite directions');
+  return `<div class="card" id="heat" style="margin-top:12px"><h2>Which holdings move together</h2>
+    <p>${c.symbols.length > 2 ? `Most alike: <b data-no-tr>${H.esc(c.closest.a)}</b> and <b data-no-tr>${H.esc(c.closest.b)}</b> (${c.closest.corr.toFixed(2)}, ${words(c.closest.corr)}). Least alike: <b data-no-tr>${H.esc(c.loosest.a)}</b> and <b data-no-tr>${H.esc(c.loosest.b)}</b> (${c.loosest.corr.toFixed(2)}, ${words(c.loosest.corr)}).` : `<b data-no-tr>${H.esc(c.closest.a)}</b> and <b data-no-tr>${H.esc(c.closest.b)}</b> move ${words(c.closest.corr)} (${c.closest.corr.toFixed(2)}).`}</p>
+    <div class="tablewrap" tabindex="0" role="region" aria-label="How closely each pair of holdings moves together"><table class="heat still"><tr><td class="diag"></td>${c.symbols.map(s => `<th scope="col" data-no-tr>${H.esc(s)}</th>`).join('')}</tr>${c.symbols.map((s, i) => `<tr><th scope="row" data-no-tr>${H.esc(s)}</th>${c.matrix[i].map((v, j) => (i === j ? '<td class="diag"></td>' : v == null ? '<td class="diag">-</td>' : `<td style="background:${heatColor(v)}">${v.toFixed(2)}</td>`)).join('')}</tr>`).join('')}</table></div>
+    <p class="mu small-print">1 means in step, 0 unrelated, -1 opposite. Daily price moves over the last year${c.left ? `, your ${c.symbols.length} largest holdings` : ''}. In a market crash, holdings often move together more than this.${c.skipped.length ? ` Not enough price history: ${c.skipped.slice(0, 8).map(H.esc).join(', ')}.` : ''}</p></div>`;
+}
+const benchTable = b => (b ? `<h3>Against simple benchmarks</h3><div class="tablewrap"><table class="slim"><tr><th>Last ${b.days} trading days</th><th class="num">Return</th><th class="num">Biggest drop</th><th class="num">Bumpiness</th></tr>${b.rows.map(r => `<tr><td>${H.esc(r.name)}</td><td class="num ${H.cls(r.returnPct)}">${H.pct(r.returnPct)}</td><td class="num neg">${pc(r.maxDrawdownPct)}</td><td class="num">${pc(r.volatilityPct, 0)}</td></tr>`).join('')}</table></div><p class="mu small-print">“Today's holdings” is what your current mix would have done, not what your account did. It is worked out from past prices, without trading costs or loan interest; holdings without a price history follow the market. The 60/40 mix is SPY and BND, kept at 60/40 every day.</p>` : '');
 async function riskview(view, q) {
   const accts = await H.accounts().catch(() => []);
   const account = q.get('account') || 'paper', add = q.get('add') || '';
@@ -22,24 +43,25 @@ async function riskview(view, q) {
   const out = H.$('#rOut', view);
   let d;
   try { d = await H.api(`/portfolio-risk?account=${encodeURIComponent(account)}${add ? '&add=' + encodeURIComponent(add) : ''}`); } catch (e) { out.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p><p class="mu">Connect an account, or use the paper account to practice.</p></div>`; return; }
-  if (!d.holdings.length) { out.innerHTML = `<div class="card"><h2>Nothing held yet</h2><p>This account holds only cash (${fmtM(d.cash)}). Try “What if I added…” above to see the risk of a portfolio before you buy anything, or practice with a <a href="#/trade">paper trade</a>.</p></div>`; return; }
-  const c = d.concentration, r = d.risk, p = d.performance;
+  if (!d.holdings.length && !d.shorts.length) { out.innerHTML = `<div class="card"><h2>Nothing held yet</h2><p>This account holds only cash (${fmtM(d.cash)}). Try “What if I added…” above to see the risk of a portfolio before you buy anything, or practice with a <a href="#/trade">paper trade</a>.</p></div>`; return; }
+  const c = d.concentration, r = d.risk, p = d.performance, x = d.exposure;
   const beta = r.beta, betaWords = beta < 0.6 ? 'calmer than the market' : beta < 0.9 ? 'a bit calmer than the market' : beta <= 1.15 ? 'about like the market' : beta <= 1.6 ? 'more than the market' : 'much more than the market';
   out.innerHTML = `${d.pretend ? `<div class="callout">Including pretend holdings: ${d.pretend.map(x => `${H.esc(x.symbol)} ${fmtM(x.value)}`).join(', ')} (paid for from cash in this picture).</div>` : ''}
   <div class="stats">
-    <div class="stat"><span>Total value</span><b>${fmtM(d.equity)}</b><span class="mu">${fmtM(d.cash)} cash</span></div>
+    <div class="stat"><span>Total value</span><b>${fmtM(d.equity)}</b><span class="mu">${d.loan > 0 ? `after ${fmtM(d.loan)} borrowed` : `${fmtM(d.cash)} cash`}</span></div>
     <div class="stat"><span>Moves with the market</span><b>${beta?.toFixed(2) ?? '-'}×</b><span class="mu">${betaWords}</span></div>
     <div class="stat"><span>A bad day (1 in 20)</span><b class="neg">${fmtM(r.badDay)}</b><span class="mu">${pc(r.badDayPct)} or worse</span></div>
     <div class="stat"><span>Worst day last year</span><b class="neg">${fmtM(r.worstDay)}</b><span class="mu">${pc(r.worstDayPct)}</span></div>
     <div class="stat"><span>Bumpiness (yearly)</span><b>${pc(r.volatilityYearPct, 0)}</b><span class="mu">the S&amp;P 500 is usually 15-20%</span></div>
   </div>
+  ${exposureCard(d, x)}
   <div class="grid" style="margin-top:12px">
     <div class="card"><h2>How spread out is it?</h2>
       <p>You have <b>${c.holdings}</b> holding${c.holdings === 1 ? '' : 's'}, but they act like about <b>${c.actsLike}</b> equal ones${c.actsLike < c.holdings * 0.6 ? ', because a few are much bigger than the rest' : ''}. The biggest, <b data-no-tr>${H.esc(c.top?.symbol || '-')}</b>, is ${pc(c.top?.pct)} of what you hold; the top 3 are ${pc(c.top3Pct)}.</p>
       ${c.warnings.length ? `<ul class="warnlist">${c.warnings.map(w => `<li>${H.esc(w)}</li>`).join('')}</ul>` : '<p class="pos">No single holding, sector or risky kind of fund stands out.</p>'}
       <template data-info><h3>Why spreading out matters</h3><p>When most of your money is in one company, fund or part of the market, one piece of bad news can hit most of it. Spreading money across many different holdings means a single loss hurts less. It does not stop the whole market falling.</p></template></div>
     <div class="card"><h2>What could happen if the market fell?</h2>
-      <table class="slim"><tr><th>If…</th><th class="num">Estimated loss</th><th class="num">You'd have</th></tr>${d.scenarios.map(s => `<tr><td>${H.esc(s.name)}</td><td class="num neg">${fmtM(s.loss)} (${pc(s.pct)})</td><td class="num">${fmtM(s.after)}</td></tr>`).join('')}</table>
+      <div class="tablewrap"><table class="slim wrapcells"><tr><th>If…</th><th class="num">Estimated loss</th><th class="num">You'd have</th></tr>${d.scenarios.map(s => `<tr><td>${H.esc(s.name)}</td><td class="num neg">${fmtM(s.loss)} (${pc(s.pct)})</td><td class="num">${fmtM(s.after)}</td></tr>`).join('')}</table></div>
       <label style="margin-top:12px">Pick your own: the market moves <b id="mv">-15</b>%<input type="range" id="mvR" min="-60" max="30" step="1" value="-15"></label>
       <p id="mvOut"></p>${ESTIMATE}</div>
   </div>
@@ -47,12 +69,13 @@ async function riskview(view, q) {
     <div class="card"><h2>By kind</h2><div class="sectors">${d.byKind.map(k => `<div class="secrow"><span>${H.esc(k.name)}</span>${bar(k.pct, 'up')}<span class="num">${pc(k.pct)}</span></div>`).join('')}</div></div>
     <div class="card"><h2>By sector</h2><div class="sectors">${d.bySector.map(k => `<div class="secrow"><span>${H.esc(k.name)}</span>${bar(k.pct, 'up')}<span class="num">${pc(k.pct)}</span></div>`).join('')}</div><p class="mu small-print">Share of the money invested (cash left out).</p></div>
   </div>
-  <div class="card" style="margin-top:12px"><h2>How has it done?</h2>${p ? `<p>From ${H.esc(p.from)} to ${H.esc(p.to)} this account went <b class="${H.cls(p.returnPct)}">${H.pct(p.returnPct)}</b>${p.spyPct != null ? `; the S&amp;P 500 went <b class="${H.cls(p.spyPct)}">${H.pct(p.spyPct)}</b>` : ''}. The biggest drop from a high point along the way was <b class="neg">${pc(p.maxDrawdownPct)}</b>.</p><p class="mu small-print">Deposits and withdrawals can make these numbers look better or worse than the investments did.</p>` : '<p class="mu">Not enough history in this account yet.</p>'}</div>
+  ${heatCard(d.correlations)}
+  <div class="card" style="margin-top:12px"><h2>How has it done?</h2>${p ? `<p>From ${H.esc(p.from)} to ${H.esc(p.to)} this account went <b class="${H.cls(p.returnPct)}">${H.pct(p.returnPct)}</b>${p.spyPct != null ? `; the S&amp;P 500 went <b class="${H.cls(p.spyPct)}">${H.pct(p.spyPct)}</b>` : ''}${p.mixPct != null ? ` and a 60/40 mix of stocks and bonds <b class="${H.cls(p.mixPct)}">${H.pct(p.mixPct)}</b>` : ''}. The biggest drop from a high point along the way was <b class="neg">${pc(p.maxDrawdownPct)}</b>.</p><p class="mu small-print">Deposits and withdrawals can make these numbers look better or worse than the investments did.</p>` : '<p class="mu">Not enough history in this account yet.</p>'}${benchTable(d.benchmarks)}</div>
   <div class="card"><h2>Holdings</h2><div class="tablewrap"><table><tr><th>Symbol</th><th>Kind</th><th>Sector</th><th class="num">Value</th><th class="num">Share</th><th class="num">Moves with market</th></tr>${d.holdings.map(h => `<tr><td><a href="#/trade?symbol=${encodeURIComponent(h.symbol)}" data-no-tr>${H.esc(h.symbol)}</a>${h.pretend ? ' <span class="pill">pretend</span>' : ''}</td><td>${H.esc(h.kind)}</td><td>${H.esc(h.sector)}</td><td class="num">${fmtM(h.value)}</td><td class="num">${pc(h.pct)}</td><td class="num">${h.beta?.toFixed(2) ?? '-'}×</td></tr>`).join('')}</table></div>
     <p class="mu small-print">“Moves with the market” (beta): 1.0 means it tends to rise and fall like the S&amp;P 500; 2.0 means about twice as much.</p></div>
   <div class="card"><h2>Practice</h2><p>Want to try an idea without risking money? <a href="#/trade">Place a paper trade</a> in your practice account, then come back here to see how it changed your risk. Or type a pretend holding above.</p></div>`;
   const slide = H.$('#mvR', out), show = () => {
-    const m = +slide.value, loss = d.holdings.reduce((a, h) => a + h.value * Math.max(-1, (h.beta ?? 1) * m / 100), 0);
+    const m = +slide.value, loss = [...d.holdings, ...d.shorts].reduce((a, h) => a + h.value * Math.max(-1, (h.beta ?? 1) * m / 100), 0);
     H.$('#mv', out).textContent = m > 0 ? '+' + m : m;
     H.$('#mvOut', out).innerHTML = `Your holdings would ${loss < 0 ? 'lose' : 'gain'} about <b class="${H.cls(loss)}">${fmtM(Math.abs(loss))}</b> (${pc(d.equity ? loss / d.equity * 100 : 0)} of the total), leaving about ${fmtM(d.equity + loss)}.`;
   };

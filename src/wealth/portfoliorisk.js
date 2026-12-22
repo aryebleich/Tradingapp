@@ -4,12 +4,14 @@
 //   performance   the account's own history vs the S&P 500, worst drop, how bumpy it is
 //   risk          beta to the market, a bad day (1 day in 20) and the worst day in the last year
 //   scenarios     the market falling 10/20%, past crashes, or any move the user picks
+//   exposure, correlations and benchmarks (XRAY-02): src/wealth/exposure.js
 //   what if       add a pretend holding ("what if I bought $1,000 of TSLA?") without trading
 // Everything is an estimate from past prices; the page says so.
 import express from 'express';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { accountSummary, getBars, portfolioHistory, lastPrice, validSymbol, ACCOUNT_IDS } from '../trading/brokers.js';
 import { isLeveraged } from '../rotation/blueprints.js';
+import { exposure, correlations, benchmarks, mix6040, summarize, onDates, returns } from './exposure.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const yearsAgo = n => new Date(Date.now() - n * 365 * 864e5).toISOString().slice(0, 10);
@@ -51,11 +53,16 @@ export async function analyze(userId, account = 'paper', extra = []) {
   const rows = s.positions.filter(p => p.value > 0).map(p => ({ symbol: p.symbol, qty: p.qty, value: +p.value, pnl: p.pnl ?? null, pretend: false }));
   for (const x of extra) { const ex = rows.find(r => r.symbol === x.symbol); if (ex) { ex.value += x.value; ex.pretend = true; } else rows.push({ symbol: x.symbol, qty: null, value: x.value, pnl: null, pretend: true }); }
   const pretendCash = extra.reduce((a, x) => a + x.value, 0);
-  const cash = Math.max(0, (s.cash || 0) - pretendCash), equity = rows.reduce((a, r) => a + r.value, 0) + cash;
+  // A margin loan (cash below zero) and shorts (negative values) count: without them the total would be too high.
+  const free = (s.cash || 0) - pretendCash, cash = Math.max(0, free), loan = Math.max(0, -free);
+  const shorts = s.positions.filter(p => p.value < 0).map(p => ({ symbol: p.symbol, qty: p.qty, value: +p.value })), all = [...rows, ...shorts];
+  const equity = all.reduce((a, r) => a + r.value, 0) + free;
   // One year of daily prices for each holding and SPY.
-  const spy = await getBars('SPY', yearsAgo(2), userId), spyR = spy.closes.slice(1).map((x, i) => x / spy.closes[i] - 1).slice(-252);
+  const spy = await getBars('SPY', yearsAgo(2), userId), spyR = returns(spy.closes).slice(-252);
   const series = {};
-  for (const r of rows.slice(0, 30)) { try { const b = await getBars(r.symbol, yearsAgo(2), userId); series[r.symbol] = b.closes.slice(1).map((x, i) => x / b.closes[i] - 1).slice(-252); } catch { series[r.symbol] = null; } }
+  const priced = [...all].sort((a, b) => Math.abs(b.value) - Math.abs(a.value)).slice(0, 30);
+  const [bonds] = await Promise.all([getBars('BND', yearsAgo(2), userId).then(b => returns(onDates(b, spy.dates)).slice(-252), () => null),
+    ...priced.map(r => getBars(r.symbol, yearsAgo(2), userId).then(b => { series[r.symbol] = returns(onDates(b, spy.dates)).slice(-252); }, () => { series[r.symbol] = null; }))]);
   const betaOf = sym => {
     const a = series[sym]; if (!a?.length) return sym.includes('/') ? 2 : 1;
     const n = Math.min(a.length, spyR.length), x = a.slice(-n), m = spyR.slice(-n), mx = x.reduce((p, v) => p + v, 0) / n, mm = m.reduce((p, v) => p + v, 0) / n;
@@ -63,12 +70,13 @@ export async function analyze(userId, account = 'paper', extra = []) {
     return vm ? cov / vm : 1;
   };
   for (const r of rows) { r.beta = r2(betaOf(r.symbol)); r.kind = kindOf(r.symbol); r.sector = sectorOf(r.symbol); r.pct = equity ? r2(r.value / equity * 100) : 0; r.value = r2(r.value); }
-  const invested = rows.reduce((a, r) => a + r.value, 0);
-  const beta = invested ? rows.reduce((a, r) => a + r.value * r.beta, 0) / invested : 0;
+  for (const r of shorts) { r.beta = r2(betaOf(r.symbol)); r.value = r2(r.value); }
+  const invested = rows.reduce((a, r) => a + r.value, 0), base = invested || all.reduce((a, r) => a + Math.abs(r.value), 0);
+  const beta = base ? all.reduce((a, r) => a + r.value * r.beta, 0) / base : 0;
   // Daily returns of today's mix over the last year (cash earns nothing here).
-  const n = Math.min(spyR.length, ...rows.map(r => series[r.symbol]?.length || spyR.length));
+  const n = Math.min(spyR.length, ...all.map(r => series[r.symbol]?.length || spyR.length));
   const daily = [];
-  for (let i = 0; i < n; i++) { let v = 0; for (const r of rows) { const a = series[r.symbol]; const ri = a ? a[a.length - n + i] : spyR[spyR.length - n + i] * r.beta; v += (r.value / (equity || 1)) * (ri || 0); } daily.push(v); }
+  for (let i = 0; i < n; i++) { let v = 0; for (const r of all) { const a = series[r.symbol]; const ri = a ? a[a.length - n + i] : spyR[spyR.length - n + i] * r.beta; v += equity > 0 ? (r.value / equity) * (ri || 0) : 0; } daily.push(v); }
   const sorted = [...daily].sort((a, b) => a - b), q05 = sorted.length ? sorted[Math.floor(sorted.length * 0.05)] : 0, worst = sorted[0] ?? 0;
   const st = stats(daily);
   const kinds = groupBy([...rows, ...(cash ? [{ symbol: 'Cash', value: cash, kind: 'Cash' }] : [])], r => r.kind, equity);
@@ -82,14 +90,15 @@ export async function analyze(userId, account = 'paper', extra = []) {
   const hist = await portfolioHistory(userId, account).catch(() => []);
   const eq = hist.map(h => h.equity).filter(Number.isFinite);
   const perf = eq.length > 1 ? { from: hist[0].day, to: hist.at(-1).day, returnPct: r2((eq.at(-1) / eq[0] - 1) * 100), maxDrawdownPct: r2(dd(eq) * 100),
-    spyPct: (() => { const i = spy.dates.findIndex(d => d >= hist[0].day); return i >= 0 ? r2((spy.closes.at(-1) / spy.closes[i] - 1) * 100) : null; })() } : null;
+    spyPct: (() => { const i = spy.dates.findIndex(d => d >= hist[0].day); return i >= 0 ? r2((spy.closes.at(-1) / spy.closes[i] - 1) * 100) : null; })(),
+    mixPct: (() => { const n = spy.dates.filter(d => d > hist[0].day).length; return bonds && n && n <= Math.min(spyR.length, bonds.length) ? summarize(mix6040(spyR.slice(-n), bonds.slice(-n))).returnPct : null; })() } : null;
   const scen = [['Market falls 10%', -10], ['Market falls 20%', -20], ['2022 bear market (S&P 500 -25%)', -25], ['2020 COVID crash (S&P 500 -34%)', -34], ['2008 financial crisis (S&P 500 -55%)', -55]];
   const out = {
-    account, equity: r2(equity), cash: r2(cash), invested: r2(invested), pretend: extra.length ? extra : null,
+    account, equity: r2(equity), cash: r2(cash), loan: r2(loan), shorts, invested: r2(invested), pretend: extra.length ? extra : null,
     holdings: rows.sort((a, b) => b.value - a.value), byKind: kinds, bySector: sectors, concentration: conc,
     risk: { beta: r2(beta), volatilityYearPct: st ? r2(st.sd * Math.sqrt(252) * 100) : null, badDayPct: r2(q05 * 100), badDay: r2(q05 * equity), worstDayPct: r2(worst * 100), worstDay: r2(worst * equity), days: daily.length },
-    performance: perf,
-    scenarios: scen.map(([name, m]) => { const loss = rows.reduce((a, r) => a + r.value * Math.max(-1, r.beta * m / 100), 0); return { name, marketMovePct: m, loss: r2(loss), pct: equity ? r2(loss / equity * 100) : 0, after: r2(equity + loss) }; }),
+    performance: perf, exposure: exposure(all, equity), correlations: correlations(all, series), benchmarks: equity > 0 ? benchmarks(daily, spyR, bonds) : null,
+    scenarios: scen.map(([name, m]) => { const loss = all.reduce((a, r) => a + r.value * Math.max(-1, r.beta * m / 100), 0); return { name, marketMovePct: m, loss: r2(loss), pct: equity ? r2(loss / equity * 100) : 0, after: r2(equity + loss) }; }),
   };
   // The daily returns, for the risk checks (AITOOLS-03); not sent with the answer.
   Object.defineProperty(out, 'series', { value: series, enumerable: false });
@@ -108,7 +117,7 @@ export async function riskChecks(userId, account = 'paper') {
     try { const E = await import('../market/events.js'); earnings = await E.earningsCalendar(today, last, [...new Set(options.map(s => parseOcc(s).root))]); }
     catch { earningsNote = 'The earnings calendar is not available right now, so option expiries were not checked against it.'; }
   }
-  const checks = RC.runChecks({ rows: a.holdings, equity: a.equity, cash: a.cash, series: a.series, optionSymbols: options, earnings, today, settings });
+  const checks = RC.runChecks({ rows: a.holdings, equity: a.equity, cash: a.loan ? -a.loan : a.cash, series: a.series, optionSymbols: options, earnings, today, settings });
   if (earningsNote) { const e = checks.find(c => c.key === 'earnings'); e.status = 'unknown'; e.text = earningsNote; }
   return { account, settings, checks, note: RC.NOTE, at: new Date().toISOString() };
 }

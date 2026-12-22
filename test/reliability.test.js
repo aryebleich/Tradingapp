@@ -35,6 +35,12 @@ test('load shedding keeps trading up; capacity planner and metrics', async () =>
   assert.equal((await fetch(srv.base + '/readyz')).status, 200);
 });
 
+test('a pinned load leaves nothing behind when it is released, however long it was held', async () => {
+  const keep = [process.env.SHED_AT, process.env.SHED_SUSTAIN_MS]; process.env.SHED_AT = '0.85'; process.env.SHED_SUSTAIN_MS = '100'; R.forceLoad(0.9);
+  try { await new Promise(r => setTimeout(r, 1700)); assert.equal(R.shedding(), true); process.env.SHED_AT = '1.01'; R.forceLoad(null); assert.equal(R.shedding(), false); }
+  finally { R.forceLoad(null); process.env.SHED_AT = keep[0]; if (keep[1] == null) delete process.env.SHED_SUSTAIN_MS; else process.env.SHED_SUSTAIN_MS = keep[1]; }
+});
+
 test('circuit breaker queues automated orders during an outage, then the queue sends them', async () => {
   const c = srv.client(); const u = await c.signup('queue@example.com');
   const br = new R.Breaker('t', { failures: 2, coolDownMs: 50 });

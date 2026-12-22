@@ -68,7 +68,8 @@ export function makeHysteresis() {
   };
 }
 const H = makeHysteresis();
-setInterval(() => H.observe(load()), 500).unref();
+// A pinned load is not real load: it must not leave shedding on after the pin is released.
+setInterval(() => { if (forced == null) H.observe(load()); }, 500).unref();
 const level = k => (forced != null ? forced >= (k === 'shed' ? SHED_ENV() : Math.max(SHED_ENV(), 0.97)) : H.active[k]);
 export const shedding = () => level('shed');
 
