@@ -630,6 +630,13 @@ app.post('/twilio/sms', async (req, res) => {
   // Everyone else without an account gets the sign-up by text (src/messaging/smssignup.js).
   const TA = await import('./src/messaging/textapply.js'), text = String(req.body.Body || '').trim();
   const media = [...Array(Math.min(4, +req.body.NumMedia || 0))].map((_, i) => ({ url: req.body['MediaUrl' + i], type: req.body['MediaContentType' + i] })).filter(m => m.url);
+  // ALP-SIGNUP: with "Open an account on Alpaca" by text on, OPEN or APPLY answers with Alpaca's sign-up
+  // and the Connect link instead of the application by text (src/alpaca/signup.js).
+  const AS = await import('./src/alpaca/signup.js');
+  if (AS.textOn() && AS.asksToOpen(text) && !(await TA.hasOpen(req.body.From)) && (!user || !(await one('SELECT 1 FROM broker_accounts WHERE user_id = ?', user.id)))) {
+    reply = auth.rateLimit('alpsignup:' + req.body.From, 10, 3600e3) ? AS.textReply({ member: !!user }) : 'Too many messages, try again later.';
+    return twiml(res, `<Message>${N.xml(reply)}</Message>`);
+  }
   // TALK reaches a person instead (the business inbox).
   const applying = !/^talk\b/i.test(text) && (await TA.hasOpen(req.body.From)
     || (TA.settings().enabled && brokerEnabled() && /^apply$/i.test(text) && (!user || !(await one('SELECT 1 FROM broker_accounts WHERE user_id = ?', user.id)))));
@@ -1061,6 +1068,8 @@ api.get('/config', async (req, res) => res.json({
   marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: playUrl(),
+  // ALP-SIGNUP: "Open a brokerage account" sends people to Alpaca's sign-up, then Connect.
+  alpacaSignup: (await import('./src/alpaca/signup.js')).settings().web,
 }));
 
 // Lets the landing page (also the GitHub Pages copy) show only sign-up options that work.

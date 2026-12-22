@@ -4,6 +4,24 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · ADMIN-NOSTEPUP No second confirm step in Admin (commit bdd817b)
+
+- What: a signed-in admin opens Keys, Database, Hosting, Prices, sign-in security, legal gates and Giving with no second password or Google step (`isUnlocked` in src/admin/server-admin.js). Every Admin route still needs a signed-in admin, and every change is still audited. The "Confirm with Google instead" link is removed from the app.
+- Why: the owner signs in with Google, the Google re-confirm did not work for them, and they asked to use all of Admin once signed in.
+- Tests: step-up assertions updated; test/keys-google-confirm.test.js removed.
+- Rollback: revert bdd817b.
+
+---
+
+## 2026-12-22 · Claude · ALP-SIGNUP Open the account on Alpaca, then Connect (web and text)
+
+- What: "Open a brokerage account" now shows two steps: apply on Alpaca's own sign-up (https://app.alpaca.markets/signup), then create a Brightolio login and link the account with Alpaca Connect. By text, OPEN or APPLY answers with the same two links (Twilio route and Telnyx line). Switches in Admin → Calls, texts & email → "Open an account on Alpaca": web on by default, text off by default. Brightolio collects no account-opening details on this path. A member whose application already went through Brightolio's own form still sees it.
+- Why: the owner asked for customers to open accounts on Alpaca and link them through Connect, also by text, switched from Admin; Broker API (Brightolio's own form) needs a license.
+- Files: src/alpaca/signup.js (new), server.js, src/messaging/textline.js, src/messaging/comms.js, src/routes/alpaca.js, public/pages/trading.js, public/pages/admin-ops.js, test/e2e/run.mjs.
+- Tests: new test/alpaca-signup.test.js; full suite 1,169 pass, 0 fail.
+- Rollback: revert this commit, or untick both switches.
+
+---
 ## 2026-12-22 · Claude · MOBILE-16 Backtest in the app (Android 4.2)
 
 - Native Backtest screen (POST /api/backtest, the same engine as the website):

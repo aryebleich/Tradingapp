@@ -292,11 +292,13 @@ console.log('Open account page (new visitor)');
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 850 } });
   const p = await ctx.newPage();
   const { step, done } = harness(p, 'open-account');
-  await step('create login, then the application starts', async () => {
+  // ALP-SIGNUP: the account is opened on Alpaca's site, then linked with Connect.
+  await step('Alpaca sign-up first, then create login, then link it', async () => {
     await p.goto(B + '/app#/open-account'); await p.waitForSelector('#oaReg');
+    if (!(await p.$('a[href="https://app.alpaca.markets/signup"]'))) throw new Error('no link to Alpaca sign-up');
     await p.fill('#oaReg [name=email]', 'newinvestor@example.com'); await p.fill('#oaReg [name=password]', 'Str0ngPassword'); await p.check('#oaReg [name=agree]');
-    await p.click('#oaReg button'); await p.waitForSelector('#onb'); await p.waitForSelector('text=Step 1 of 5');
-    if (await p.inputValue('[name=email]') !== 'newinvestor@example.com') throw new Error('email not carried over');
+    await p.click('#oaReg button'); await p.waitForSelector('text=Link it to Brightolio');
+    if (await p.$('#onb')) throw new Error("Brightolio's own application form should not show on this path");
     await p.screenshot({ path: path.join(OUT, 'open-account.png'), fullPage: true });
   });
   done(); await ctx.close();

@@ -129,8 +129,11 @@ export const commsAdminRouter = (() => {
     counts.form = (await one("SELECT COUNT(*) n FROM messages WHERE status = 'open'")).n;
     const TA = await import('./textapply.js'), B = await import('../alpaca/broker.js');
     const apply = { ...TA.settings(), brokerEnabled: B.brokerEnabled(), aiReady: TA.aiReady(), open: (await one('SELECT COUNT(*) n FROM text_applications')).n };
-    res.json({ items, counts, settings: s, apply, inboundUrl: `${base}/hooks/email/inbound?token=${s.emailToken || '(save settings to create)'}`, twilio: N.twilioEnabled(), number: process.env.TWILIO_FROM || null });
+    const AS = await import('../alpaca/signup.js'), CN = await import('../alpaca/connections.js');
+    const alpacaSignup = { ...AS.settings(), connectReady: CN.oauthEnabled() };
+    res.json({ items, counts, settings: s, apply, alpacaSignup, inboundUrl: `${base}/hooks/email/inbound?token=${s.emailToken || '(save settings to create)'}`, twilio: N.twilioEnabled(), number: process.env.TWILIO_FROM || null });
   });
+  r.put('/alpaca-signup', async (req, res) => { const s = await (await import('../alpaca/signup.js')).saveSettings(req.body || {}); await audit(req.user.id, 'alpaca_signup_settings', s, req.ip); res.json(s); });
   r.put('/apply', async (req, res) => { const s = await (await import('./textapply.js')).saveSettings(req.body || {}); await audit(req.user.id, 'text_apply_settings', s, req.ip); res.json(s); });
   r.put('/settings', async (req, res) => { const s = await saveSettings(req.body || {}); await audit(req.user.id, 'comms_settings', { forwardTo: !!s.forwardTo, aiSms: s.aiSms, aiEmail: s.aiEmail }, req.ip); res.json(s); });
   const item = async id => {

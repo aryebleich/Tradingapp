@@ -324,9 +324,46 @@ async function renderBrokerAccount(box) {
   if (a.status === 'ACTIVE') await renderBanking(H.$('#achBox', box), H.$('#trBox', box));
 }
 
+// ALP-SIGNUP: the account is opened on Alpaca's own site, then linked back with Connect (no
+// application data passes through Brightolio). Admin → Calls, texts & email switches it off.
+const ALPACA_SIGNUP = 'https://app.alpaca.markets/signup';
+function alpacaSteps(view, { me, s }) {
+  const linked = s?.oauth?.connected, ready = s?.oauth?.enabled;
+  const step2 = !me ? `<form class="auth" id="oaReg" style="max-width:none">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password (10+ chars, upper, lower, digit)<input name="password" type="password" autocomplete="new-password" required></label>
+        <label><input type="checkbox" name="agree" style="width:auto"> I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a> and have read the <a href="/risk" target="_blank">Risk Disclosure</a></label>
+        <button>Create my Brightolio login</button><div class="err"></div>
+        <p class="mu">Already have a login? <a href="#/login">Sign in</a>, then come back to this page.</p></form>`
+    : linked ? '<p class="pos">Your Alpaca account is linked to Brightolio. <a href="#/trade">Start trading</a>.</p>'
+    : ready ? `<p class="mu">Once Alpaca approves your account, sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">${ALP_MARK}<span>Connect with Alpaca</span></button>${OAUTH_DISCLOSURE}<div class="err"></div>`
+    : '<p class="mu">Linking Alpaca accounts to Brightolio opens soon. Your Alpaca account works on its own until then.</p>';
+  view.innerHTML = `<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs at Alpaca Securities LLC (member FINRA/SIPC), Brightolio's broker partner. You apply on Alpaca's site, then link the account to Brightolio.</p></div>
+    <div class="card"><h2>1. Apply on Alpaca's site</h2><p class="mu">Alpaca asks for your details and ID and approves the account. Brightolio never sees your Social Security number or ID.</p>
+      <a href="${ALPACA_SIGNUP}" target="_blank" rel="noopener"><button type="button" class="alpbtn">${ALP_MARK}<span>Open an account at Alpaca</span></button></a></div>
+    <div class="card"><h2>2. ${me ? 'Link it to Brightolio' : 'Create your Brightolio login'}</h2>${step2}</div>
+    <p class="mu small-print">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}`;
+  if (H.$('#oaReg button', view)) H.act(H.$('#oaReg button', view), async () => {
+    const f = H.form(H.$('#oaReg', view));
+    if (!f.agree) throw new Error('Please accept the Terms to continue');
+    let ref = null; try { ref = localStorage.getItem('qp_ref'); } catch {}
+    await H.api('/auth/register', { body: { ...f, ref } });
+    await H.refreshMe(); H.render();
+  });
+  if (H.$('#oauthAsk', view)) H.$('#oauthAsk', view).onclick = () => { H.$('#oauthAsk', view).hidden = true; H.$('#oauthAuth', view).hidden = false; H.$('#oauthGo', view).focus(); };
+  if (H.$('#oauthCancel', view)) H.$('#oauthCancel', view).onclick = () => { H.$('#oauthAuth', view).hidden = true; H.$('#oauthAsk', view).hidden = false; };
+  if (H.$('#oauthGo', view)) H.act(H.$('#oauthGo', view), async () => { location.href = (await A('/oauth/start')).url; });
+}
+
 // Public page for new customers: create the Brightolio login (if needed), then the application.
 async function openAccount(view) {
   const me = H.me();
+  const cfg = H.cfg?.() || await H.api('/config').catch(() => null);
+  if (cfg?.alpacaSignup !== false) {
+    const s = me ? await A('/status').catch(() => null) : null;
+    // A member whose application went through Brightolio's own form keeps seeing it here.
+    if (!s?.broker?.account) return alpacaSteps(view, { me, s });
+  }
   if (!me) {
     view.innerHTML = `<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs, plus options and crypto, at Alpaca Securities LLC (member FINRA/SIPC). Apply in about 3 minutes, all from Brightolio.</p></div>
       <form class="card auth" id="oaReg"><h2>1. Create your Brightolio login</h2>
