@@ -1116,6 +1116,9 @@ td.num, th.num, .stat b, .mk-count { font-variant-numeric: tabular-nums; }
 /* Alpaca: black on yellow, with the alpaca mark */
 button.alpbtn, .alpbtn { display: inline-flex; align-items: center; gap: 10px; background: #fcd72b !important; color: #111 !important; border: 1px solid #e6c21f !important; box-shadow: none; font-weight: 700; }
 button.alpbtn:hover, .alpbtn:hover { background: #ffe14d !important; color: #000 !important; }
+.oauth-auth { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--line, #d6dbe6); border-radius: 12px; background: var(--card2, rgba(127,127,127,.06)); }
+.oauth-auth h3 { margin: 0 0 6px; font-size: 1.05rem; }
+.oauth-auth p { margin: 0 0 12px; line-height: 1.5; }
 .alp-mark { width: 20px; height: 20px; flex: none; }
 /* a short message after hiding the guides */
 .pg-note { position: fixed; z-index: 60; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--tx); color: var(--bg); padding: 10px 16px; border-radius: 999px; font-size: 14px; box-shadow: var(--shadow); max-width: calc(100vw - 32px); }

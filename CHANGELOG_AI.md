@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · ALP-OAUTH-DISCLOSURE Alpaca's authorize step before Connect
+
+- "Connect with Alpaca" now opens an "Authorize Brightolio" panel with Alpaca Connect's required wording, a link to the Terms, and Authorize / Cancel. Only Authorize sends the member to Alpaca's sign-in (unchanged /api/alpaca/oauth/start).
+- Why: Alpaca's Connect review asks for this text at the moment of connection, with a screenshot.
+- Files: public/alpaca-ui.js (OAUTH_DISCLOSURE), public/pages/trading.js, public/theme.css. No server change.
+- Checks: node --check on both files; full suite runs in CI on this push.
+- Rollback: revert this commit.
+
 ## 2026-12-22 · Claude · BRKT-01 bracket templates and practice brackets
 
 - Both order tickets: saved templates (stop %, target %, shares by risk) fill the order with one tap. Up to 8 per member, edited on the ticket. The review shows the target, the stop and the loss at the stop.

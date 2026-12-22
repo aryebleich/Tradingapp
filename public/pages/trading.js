@@ -1,7 +1,7 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
-import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
+import { contactAlpacaButton, ALP_MARK, OAUTH_DISCLOSURE } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
@@ -146,7 +146,7 @@ async function account(view, q) {
   ${conn ? '<details class="card"><summary style="cursor:pointer"><b>Other ways to connect</b> <span class="mu">(existing Alpaca account or API keys)</span></summary><div style="margin-top:12px">' : ''}
   <div class="grid">
     <div class="card"><h2>Connect an existing Alpaca account</h2>
-      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthGo" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>') : '<p class="mu">OAuth is not configured on this server yet.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
+      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>' + OAUTH_DISCLOSURE) : '<p class="mu">OAuth is not configured on this server yet.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
     <form class="card" id="keysForm"><h2>Use API keys</h2>
       <p class="mu">${s.keys.connected ? `Keys saved (${s.keys.live ? '<b class="warn">live</b>' : 'paper'}). Enter new ones to replace them.` : 'From the Alpaca dashboard → API keys. Stored encrypted.'}</p>
       <label>API key ID<input name="keyId" autocomplete="off" required></label><label>Secret key<input name="secret" type="password" autocomplete="off" required></label>
@@ -155,6 +155,9 @@ async function account(view, q) {
   </div>${conn ? '</div></details>' : ''}
   <div id="configBox"></div>`;
   H.$$('#connPick button', view).forEach(b => (b.onclick = async () => { await A('/connection', { body: { type: b.dataset.t } }); H.updateBadge(true); H.render(); }));
+  // ALP-OAUTH-DISCLOSURE: Alpaca Connect requires this authorization text before the member is sent to Alpaca.
+  if (H.$('#oauthAsk', view)) H.$('#oauthAsk', view).onclick = () => { H.$('#oauthAsk', view).hidden = true; H.$('#oauthAuth', view).hidden = false; H.$('#oauthGo', view).focus(); };
+  if (H.$('#oauthCancel', view)) H.$('#oauthCancel', view).onclick = () => { H.$('#oauthAuth', view).hidden = true; H.$('#oauthAsk', view).hidden = false; };
   if (H.$('#oauthGo', view)) H.act(H.$('#oauthGo', view), async () => { location.href = (await A('/oauth/start')).url; });
   if (H.$('#oauthOff', view)) H.act(H.$('#oauthOff', view), async () => { await A('/oauth', { method: 'DELETE' }); H.updateBadge(true); H.render(); });
   H.act(H.$('#keysForm button', view), async () => { const r = await A('/keys', { body: H.form(H.$('#keysForm', view)) }); H.updateBadge(true); H.render.soon(900); return 'Connected. Equity ' + usd(r.equity); });

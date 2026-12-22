@@ -12,3 +12,11 @@ export function alpacaButton(label, href) {
   return `<a href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}><button type="button" class="alpbtn">${ALP_MARK}<span>${esc(label)}</span>${ext ? '<span class="sr-only"> (opens Alpaca\'s site in a new tab)</span>' : ''}</button></a>`;
 }
 export const contactAlpacaButton = () => alpacaButton('Contact Alpaca', ALPACA_SUPPORT);
+
+// Alpaca Connect's required authorization text (ALP-OAUTH-DISCLOSURE), shown before the member is sent to
+// Alpaca's sign-in. Wording is Alpaca's, with Brightolio as the app name; do not change it without Alpaca's OK.
+export const OAUTH_DISCLOSURE = `<div id="oauthAuth" class="oauth-auth" role="region" aria-labelledby="oauthAuthTitle" hidden>
+  <h3 id="oauthAuthTitle">Authorize Brightolio</h3>
+  <p>By allowing Brightolio to access your Alpaca account, you are granting Brightolio access to your account information and authorization to place transactions in your account at your direction. Alpaca does not warrant or guarantee that Brightolio will work as advertised or expected. Before authorizing, <a href="/terms" target="_blank" rel="noopener">learn more about Brightolio</a>.</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="oauthGo" class="alpbtn">${ALP_MARK}<span>Authorize</span></button><button type="button" id="oauthCancel" class="ghost">Cancel</button></div>
+</div>`;
