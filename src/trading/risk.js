@@ -202,7 +202,7 @@ export async function runGuardian({ summarize, place, t = now() }) {
         if (await one("SELECT 1 FROM risk_log WHERE user_id = ? AND day = ? AND kind = 'guard' AND detail = ?", r.user_id, day, key)) continue;
         await run("INSERT INTO risk_log (user_id, day, kind, detail, at) VALUES (?,?, 'guard', ?, ?)", r.user_id, day, key, now());
         let result;
-        try { await place(r.user_id, account, { symbol: p.symbol, side: 'sell', qty: p.qty }, 'guard'); result = `sold ${p.qty} ${p.symbol} (${why})`; }
+        try { await place(r.user_id, account, { symbol: p.symbol, side: 'sell', qty: p.qty, why: `Your automatic exit in Risk controls: ${p.symbol} reached its ${why} from your average price.` }, 'guard'); result = `sold ${p.qty} ${p.symbol} (${why})`; }
         catch (e) { result = `could not sell ${p.symbol}: ${e.message}`; }
         out.push({ userId: r.user_id, account, symbol: p.symbol, result });
       }

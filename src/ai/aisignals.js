@@ -12,6 +12,7 @@
 //      trade goes their way (to break-even after 1R, then trailing by 1R after 2R), and a trade
 //      closes at its target, its stop, or the end of its holding period.
 // Past results describe the past; signals are information, not advice.
+import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, requireAdmin } from '../core/auth.js';
@@ -135,7 +136,7 @@ export async function runSignalTrades(t = now(), deps) {
     const R = tr.risk, why = p >= tr.target ? 'target' : p <= tr.stop ? 'stop' : tr.expires_day && day >= tr.expires_day && mins >= 945 ? 'time' : null;
     if (why) {
       const claim = await run("UPDATE signal_trades SET status = 'closing' WHERE id = ? AND status = 'open'", tr.id); if (!claim.changes) continue;
-      try { await deps.placeOrder(tr.user_id, tr.account, { symbol: tr.symbol, side: 'sell', qty: tr.qty }, 'aisignal'); await run("UPDATE signal_trades SET status = 'closed', exit_price = ?, note = ?, closed_at = ? WHERE id = ?", p, why, now(), tr.id); n++; }
+      try { await deps.placeOrder(tr.user_id, tr.account, { symbol: tr.symbol, side: 'sell', qty: tr.qty, why: why === 'time' ? 'AI signal: its holding time was over.' : `AI signal: ${usdWhy(p)} reached the ${why} of ${usdWhy(why === 'target' ? tr.target : tr.stop)}.` }, 'aisignal'); await run("UPDATE signal_trades SET status = 'closed', exit_price = ?, note = ?, closed_at = ? WHERE id = ?", p, why, now(), tr.id); n++; }
       catch (e) { await run("UPDATE signal_trades SET status = 'open', note = ? WHERE id = ?", 'sell failed: ' + e.message.slice(0, 150), tr.id); }
       continue;
     }
@@ -167,7 +168,7 @@ export async function runSignalTrades(t = now(), deps) {
       const qty = Math.floor(cfg.perTradeUsd / p); if (qty < 1) continue;
       const risk = s.entry - s.stop;
       const id = Number((await run("INSERT INTO signal_trades (user_id, signal_id, account, symbol, qty, entry, stop, target, risk, status, opened_at, expires_day) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", u.id, s.id, cfg.account, s.symbol, qty, p, +(p - risk).toFixed(2), +(p + (s.target - s.entry)).toFixed(2), risk, 'opening', now(), addDays(day, s.horizon))).lastInsertRowid);
-      try { await deps.placeOrder(u.id, cfg.account, { symbol: s.symbol, side: 'buy', qty }, 'aisignal'); await run("UPDATE signal_trades SET status = 'open' WHERE id = ?", id); room--; n++; }
+      try { await deps.placeOrder(u.id, cfg.account, { symbol: s.symbol, side: 'buy', qty, why: `AI signal: ${SETUPS[s.setup]?.name || s.setup}. In the past this setup rose ${s.win_rate}% of the time over ${s.samples} cases.` }, 'aisignal'); await run("UPDATE signal_trades SET status = 'open' WHERE id = ?", id); room--; n++; }
       catch (e) { await run("UPDATE signal_trades SET status = 'failed', note = ? WHERE id = ?", e.message.slice(0, 200), id); }
     }
   }

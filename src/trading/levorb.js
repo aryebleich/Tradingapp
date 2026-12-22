@@ -182,6 +182,8 @@ export function brokerFor(userId, account, deps = {}) {
       const p = paperId(id);
       if (p) { const r = await run("UPDATE paper_orders SET qty = ?, stop_price = ? WHERE id = ? AND user_id = ? AND status = 'open'", qty, stop, p, userId); return r.changes ? id : null; }
       const o = await (await T()).replaceOrder(id, { qty: String(qty), stop_price: String(stop) }).catch(() => null);
+      // The replaced stop has a new id at the broker: its fill keeps the name and the reason.
+      if (o?.id) await (await B()).saveIntent(userId, account, o.id, { symbol: o.symbol, side: 'sell', source: SOURCE, why: `Leveraged ETF breakout: the protective stop at $${stop} was hit.` });
       return o?.id || null;
     },
     held: async symbol => (await (await B()).accountSummary(userId, account)).positions.find(x => x.symbol === symbol)?.qty || 0,
@@ -251,7 +253,7 @@ async function protect(S, O, bk, m) {
     const id = await bk.replaceStop(O.stop.id, qty, stop);
     if (id) { Object.assign(O.stop, { id, qty, stopPrice: stop }); return; }
   }
-  const r = await bk.place({ symbol: S.pos.symbol, side: 'sell', type: 'stop', stop_price: stop, qty, time_in_force: 'day' });
+  const r = await bk.place({ symbol: S.pos.symbol, side: 'sell', type: 'stop', stop_price: stop, qty, time_in_force: 'day', why: `Leveraged ETF breakout: the protective stop at $${stop} was hit.` });
   O.stop = { id: r.id, qty, stopPrice: stop, applied: 0 };
   say(S, m, 'stop', `Protective stop ${stop} for ${qty} ${S.pos.symbol} at the broker`);
 }
@@ -265,13 +267,13 @@ async function cancelAll(O, bk, wait = ms => new Promise(r => setTimeout(r, ms))
   }
 }
 // A market sell of the position (the 15:00 flatten, a breaker, the kill switch, a stale exit order).
-async function marketOut(S, O, bk, m, cfg, kind, ctx) {
+async function marketOut(S, O, bk, m, cfg, kind, ctx, why) {
   if (!S.pos) return true;
   let qty = S.pos.qty;
   const held = await bk.held(S.pos.symbol).catch(() => null);
   if (held != null && O.base != null) qty = Math.min(qty, Math.max(0, +(held - O.base).toFixed(6)));
   if (!(qty > 0)) return false; // nothing left at the broker: reconcile books it next minute
-  const r = await bk.place({ symbol: S.pos.symbol, side: 'sell', qty });
+  const r = await bk.place({ symbol: S.pos.symbol, side: 'sell', qty, why: `Leveraged ETF breakout: sold at the market${why ? ` (${why})` : ' to end the day flat'}.` });
   // The practice account fills a market order at once (no order id); a broker reports it later.
   if (!r?.id && r?.price) { Object.assign(S, L.applyFill(S, { kind, qty, price: +r.price, m }, cfg)); return true; }
   (O.sells ||= []).push({ id: r.id, qty, kind, at: m, applied: 0, market: true });
@@ -285,7 +287,7 @@ async function execute(userId, account, actions, S, O, bk, m, cfg, ctx, deps) {
       if (a.type === 'buy') {
         if (account !== 'paper' && ctx.canEnter) { const ok = await ctx.canEnter(); if (!ok.ok) { S.pending = null; S.halted = ok.why; say(S, m, 'hold', ok.why); continue; } }
         O.base = await bk.held(a.symbol).catch(() => 0);
-        const r = await bk.place({ symbol: a.symbol, side: 'buy', type: 'limit', limit_price: a.limit, qty: a.qty, time_in_force: 'day', expectedPrice: a.limit });
+        const r = await bk.place({ symbol: a.symbol, side: 'buy', type: 'limit', limit_price: a.limit, qty: a.qty, time_in_force: 'day', expectedPrice: a.limit, why: `Leveraged ETF breakout: ${a.reason || 'the opening range broke'}. Limit $${a.limit}, stop $${a.stop}.` });
         O.entry = { id: r.id, symbol: a.symbol, qty: a.qty, limit: a.limit, stop: a.stop, at: m, ref: a.ref, applied: 0 };
         if (!r.id && r.price) { Object.assign(S, L.applyFill(S, { kind: 'entry', qty: a.qty, price: +r.price, m }, cfg)); O.entry.done = true; ctx.entered = true; }
       } else if (a.type === 'cancel') {
@@ -296,14 +298,14 @@ async function execute(userId, account, actions, S, O, bk, m, cfg, ctx, deps) {
         if (!S.pos) continue;
         const rest = S.pos.qty - a.qty;
         if (O.stop?.id && !O.stop.done) { if (rest > 0) { const id = await bk.replaceStop(O.stop.id, rest, +S.pos.stop.toFixed(2)); if (id) Object.assign(O.stop, { id, qty: rest }); } else { await bk.cancel(O.stop.id); O.stop.done = true; O.stop = null; } }
-        const r = await bk.place({ symbol: a.symbol, side: 'sell', type: 'limit', limit_price: a.limit, qty: a.qty, time_in_force: 'day' });
+        const r = await bk.place({ symbol: a.symbol, side: 'sell', type: 'limit', limit_price: a.limit, qty: a.qty, time_in_force: 'day', why: `Leveraged ETF breakout: ${a.reason || a.kind || 'profit target'} at $${a.limit}.` });
         if (!r.id && r.price) Object.assign(S, L.applyFill(S, { kind: a.kind, qty: a.qty, price: +r.price, m }, cfg));
         else (O.sells ||= []).push({ id: r.id, qty: a.qty, kind: a.kind, at: m, applied: 0, limit: a.limit });
       } else if (a.type === 'flatten') {
         // Cancel everything, book whatever filled meanwhile, then sell what is left at market.
         await cancelAll(O, bk); await reconcile(S, O, bk, m, cfg, ctx);
         if (O.entry) O.entry.done = true; O.stop = null; O.sells = [];
-        if (S.pos) { const q = S.pos.qty; await marketOut(S, O, bk, m, cfg, 'flatten', ctx); say(S, m, 'flatten', `Market sell of ${q} ${a.symbol} sent (${a.reason})`); }
+        if (S.pos) { const q = S.pos.qty; await marketOut(S, O, bk, m, cfg, 'flatten', ctx, a.reason); say(S, m, 'flatten', `Market sell of ${q} ${a.symbol} sent (${a.reason})`); }
       } else if (a.type === 'alert' || a.type === 'halt') {
         if (a.type === 'alert') await alert(userId, a.msg, deps);
       } else if (a.type === 'verifyFlat') {

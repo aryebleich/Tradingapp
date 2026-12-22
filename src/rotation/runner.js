@@ -7,6 +7,7 @@ import { isDesign, materialize, missingSlots } from './blueprints.js';
 import { Market, decide, tickersOf, sizeOrders, stopsFor, isRebalanceDay, keyOf } from './engine.js';
 import { FNS } from './indicators.js';
 import { realityFor } from './reality.js';
+import { strategyWhy, usdWhy } from '../trading/why.js';
 import { sendSms, sendEmail } from '../messaging/notify.js';
 import { notifyUser as notifyAccount } from '../messaging/notify-user.js';
 import { realCopyAllowed } from '../core/legal-gates.js';
@@ -162,7 +163,7 @@ export async function execute(s, userId, { overrides, kind = 'manual' } = {}) {
   for (const o of todo) {
     const side = o.delta > 0 ? 'buy' : 'sell', qty = Math.abs(o.delta);
     try {
-      const r = await placeOrder(userId, s.account, { symbol: o.ticker, side, qty }, `strategy:${s.id}`);
+      const r = await placeOrder(userId, s.account, { symbol: o.ticker, side, qty, why: strategyWhy(s, w, o.ticker, side, { overrides }) }, `strategy:${s.id}`);
       holdings[o.ticker] = +((holdings[o.ticker] || 0) + (side === 'buy' ? qty : -qty)).toFixed(4);
       results.push({ ticker: o.ticker, side, qty, ok: true, price: r.price ?? null, status: r.status });
     } catch (e) {
@@ -250,7 +251,7 @@ export async function checkStops(t = now()) {
       if (px > (highs[tk] || 0)) { highs[tk] = px; changed = true; }
       if (px <= highs[tk] * (1 - s.stopPct / 100)) {
         try {
-          await placeOrder(raw.user_id, s.account, { symbol: tk, side: 'sell', qty: q }, `strategy:${s.id}:stop`);
+          await placeOrder(raw.user_id, s.account, { symbol: tk, side: 'sell', qty: q, why: `"${s.name}" trailing stop: ${tk} was at ${usdWhy(px)}, ${s.stopPct}% or more below its high of ${usdWhy(highs[tk])}.` }, `strategy:${s.id}:stop`);
           delete holdings[tk]; delete highs[tk]; changed = true; hits++;
           await run('INSERT INTO strategy_runs (strategy_id, user_id, kind, summary, at) VALUES (?,?,?,?,?)', s.id, raw.user_id, 'stop', `Trailing stop: SELL ${q} ${tk} at about $${px.toFixed(2)} (${s.stopPct}% below its high)`, now());
         } catch (e) { console.warn('strategy stop', s.id, e.message); }

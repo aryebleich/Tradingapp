@@ -152,7 +152,7 @@ export async function submit(user, agent, args, deps, token = null) {
 
 async function place(user, o, deps, id) {
   try {
-    const order = { symbol: o.symbol, side: o.side, qty: o.qty || undefined, notional: o.qty ? undefined : o.notional, allowShort: o.side === 'sell' && (await boundaries(user.id)).allowShort, ...(o.type === 'limit' ? { type: 'limit', limit_price: o.limit_price, time_in_force: 'day', extended_hours: o.extended } : {}) };
+    const order = { why: o.reason ? `The AI agent's stated reason: ${o.reason}` : 'Sent by your AI agent, which gave no reason.', symbol: o.symbol, side: o.side, qty: o.qty || undefined, notional: o.qty ? undefined : o.notional, allowShort: o.side === 'sell' && (await boundaries(user.id)).allowShort, ...(o.type === 'limit' ? { type: 'limit', limit_price: o.limit_price, time_in_force: 'day', extended_hours: o.extended } : {}) };
     const r = await deps.placeOrder(user.id, o.account, order, 'agent');
     const result = `${r.status || 'sent'}${r.price ? ' @ ' + Number(r.price).toFixed(2) : ''}`;
     await run("UPDATE agent_orders SET status = 'placed', result = ?, decided_at = ? WHERE id = ?", result, now(), id);

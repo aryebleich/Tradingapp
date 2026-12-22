@@ -930,6 +930,7 @@ api.use('/equalize', equalizeRouter);
 api.use('/breakout', (req, res, next) => import('./src/trading/breakout.js').then(m => m.breakoutRouter(req, res, next), next));
 api.use('/levorb', (req, res, next) => import('./src/trading/levorb.js').then(m => m.levorbRouter(req, res, next), next));
 // Positions grouped by strategy (POS-03).
+api.use('/why', (req, res, next) => import('./src/trading/why.js').then(m => m.whyRouter(req, res, next), next));
 api.use('/posstrategy', (req, res, next) => import('./src/trading/posstrategy.js').then(m => m.posStrategyRouter(req, res, next), next));
 // Optional features each user switches on in Settings (src/core/extras.js).
 api.use('/extras', (req, res, next) => import('./src/core/extras.js').then(m => m.extrasRouter(req, res, next), next));

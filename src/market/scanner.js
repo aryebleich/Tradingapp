@@ -2,6 +2,7 @@
 // schedule (stocks during the session, crypto at any hour) against rule lines and candlestick
 // patterns, then alerts or buys. Intraday bots run the existing rule strategies on hourly or
 // 15-minute bars instead of once a day.
+import { ruleValues } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -54,7 +55,8 @@ export function evaluate(series, rules, patterns = []) {
     if (!series.ohlc) return { match: false, reason: 'patterns need open/high/low data' };
     found = detect(series.ohlc, series.ohlc.length - 1).filter(p => p.i === series.ohlc.length - 1 && patterns.includes(p.name)).map(p => p.name);
   }
-  return { match: rulesOk && (!patterns.length || found.length > 0), patterns: found };
+  const match = rulesOk && (!patterns.length || found.length > 0);
+  return { match, patterns: found, ...(match && rules.trim() ? { facts: ruleValues(rules, c) } : {}) };
 }
 
 export async function scanOnce(userId, { universe, rules = '', patterns = [], timeframe = '1Day' }) {
@@ -96,7 +98,7 @@ export async function runScanners(t = now()) {
         else try {
           const a = await accountSummary(s.user_id, s.account);
           if (a.positions.find(p => p.symbol === r.symbol)) result = 'already held';
-          else { await placeOrder(s.user_id, s.account, { symbol: r.symbol, side: 'buy', notional: s.notional, expectedPrice: r.price, signalAt: t }, `scanner:${s.id}`); result = `bought $${s.notional}`; }
+          else { await placeOrder(s.user_id, s.account, { symbol: r.symbol, side: 'buy', notional: s.notional, expectedPrice: r.price, signalAt: t, why: `Scanner "${s.name}" matched ${r.symbol}: ${[r.facts, (r.patterns || []).map(x => PATTERNS[x]).join(', ')].filter(Boolean).join('; ') || 'its rules'}.` }, `scanner:${s.id}`); result = `bought $${s.notional}`; }
         } catch (e) { result = 'order failed: ' + e.message; }
       }
       await run('INSERT INTO scan_hits (scanner_id, user_id, symbol, price, day, result, at) VALUES (?,?,?,?,?,?,?)', s.id, s.user_id, r.symbol, r.price, day, result, t);
@@ -125,10 +127,10 @@ export async function runIntradayBots(t = now()) {
       if (!series) throw new Error('no intraday data');
       const sig = latestSignal(series.closes, b), px = series.closes.at(-1);
       const s = await accountSummary(b.user_id, b.deployed), pos = s.positions.find(p => p.symbol === b.symbol);
-      if (pos && sig.exit) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'sell', qty: pos.qty, expectedPrice: px, signalAt: t }, 'bot'); action = 'sold'; }
+      if (pos && sig.exit) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'sell', qty: pos.qty, expectedPrice: px, signalAt: t, why: `Rule bot "${b.name}": ${ruleValues(b.exit, series.closes)}.` }, 'bot'); action = 'sold'; }
       else if (!pos && sig.enter) {
         const notional = +(s.cash * Math.min(b.size, 100) / 100 * 0.98).toFixed(2);
-        if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, expectedPrice: px, signalAt: t }, 'bot'); action = `bought $${notional}`; }
+        if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, expectedPrice: px, signalAt: t, why: `Rule bot "${b.name}": ${ruleValues(b.entry, series.closes)}.` }, 'bot'); action = `bought $${notional}`; }
       }
     } catch (e) { action = 'error: ' + e.message; }
     await run('UPDATE strategies SET last_action = ?, last_run = ? WHERE id = ?', action, nyTime(t).day, b.id);

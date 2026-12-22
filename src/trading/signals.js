@@ -94,7 +94,7 @@ export async function handleSignal(hook, user, raw, { test = false } = {}) {
   for (const account of JSON.parse(hook.accounts)) {
     try {
       const o = await orderFor(hook, user, sig, account);
-      const r = await placeOrder(user.id, account, { symbol: sig.symbol, ...o }, 'webhook');
+      const r = await placeOrder(user.id, account, { symbol: sig.symbol, ...o, why: `Your webhook "${hook.name}" received a ${o.side} signal for ${sig.symbol}.` }, 'webhook');
       results.push({ account, ok: true, side: o.side, qty: r.qty ?? o.qty ?? null, notional: o.notional ?? null, price: r.price ?? null, status: r.status });
     } catch (e) { results.push({ account, ok: false, error: e.message }); }
   }

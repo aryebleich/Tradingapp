@@ -3,6 +3,7 @@
 // backtested, deployed to an account with a dollar amount (and monthly contributions, optionally
 // pulled from the bank by ACH on an Alpaca brokerage account), shared with the community and
 // followed by others, who can keep receiving the creator's updates.
+import { usdWhy } from './why.js';
 import express from 'express';
 import { publicName } from '../core/crypto.js';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -69,7 +70,7 @@ export async function rebalance(bk, { t = now(), contribute = 0 } = {}) {
   for (const [s, q] of Object.entries(holdings)) {
     const want = (target[s] || 0) * budget / (prices[s] || Infinity), sell = q - want;
     if (sell > 1e-6 && sell * (prices[s] || 0) >= 1) {
-      try { await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'sell', qty: +sell.toFixed(6), expectedPrice: prices[s], signalAt: t }, `basket:${bk.id}`); holdings[s] = +(q - sell).toFixed(6); log.push(`sold ${sell.toFixed(4)} ${s}`); }
+      try { await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'sell', qty: +sell.toFixed(6), expectedPrice: prices[s], signalAt: t, why: target[s] ? `Rebalance of "${bk.name}": ${s} was above its ${(target[s] * 100).toFixed(1)}% share.` : `Rebalance of "${bk.name}": ${s} no longer passes its rules.` }, `basket:${bk.id}`); holdings[s] = +(q - sell).toFixed(6); log.push(`sold ${sell.toFixed(4)} ${s}`); }
       catch (e) { log.push(`${s}: ${e.message}`); }
     }
     if (holdings[s] <= 1e-6) delete holdings[s];
@@ -78,7 +79,7 @@ export async function rebalance(bk, { t = now(), contribute = 0 } = {}) {
     if (!prices[s]) { log.push(`${s}: no price`); continue; }
     const have = (holdings[s] || 0) * prices[s], buy = w * budget - have;
     if (buy >= 1) {
-      try { const r = await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'buy', notional: +buy.toFixed(2), expectedPrice: prices[s], signalAt: t }, `basket:${bk.id}`); holdings[s] = +((holdings[s] || 0) + (r.qty || buy / prices[s])).toFixed(6); log.push(`bought $${buy.toFixed(2)} ${s}`); }
+      try { const r = await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'buy', notional: +buy.toFixed(2), expectedPrice: prices[s], signalAt: t, why: `Rebalance of "${bk.name}": ${s} was ${usdWhy(buy)} below its ${(w * 100).toFixed(1)}% share.` }, `basket:${bk.id}`); holdings[s] = +((holdings[s] || 0) + (r.qty || buy / prices[s])).toFixed(6); log.push(`bought $${buy.toFixed(2)} ${s}`); }
       catch (e) { log.push(`${s}: ${e.message}`); }
     }
   }

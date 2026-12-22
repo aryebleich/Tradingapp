@@ -10,6 +10,7 @@
 // bought with a fixed dollar amount, with a stop and a target set in advance. The stop trails the
 // highest price since entry; a position is sold at the stop, at the target, or when the symbol drops
 // out of the top 2N or out of its uptrend. Past momentum does not promise future returns.
+import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -102,7 +103,7 @@ export async function runMomentum(t = now(), deps) {
       const d = decide(tr, p, plan.enabled ? by[tr.symbol] : null, plan);
       if (d.why) {
         const claim = await run("UPDATE momo_trades SET status = 'closing' WHERE id = ? AND status = 'open'", tr.id); if (!claim.changes) continue;
-        try { await deps.placeOrder(u.id, 'paper', { symbol: tr.symbol, side: 'sell', qty: tr.qty }, 'momentum'); await run("UPDATE momo_trades SET status = 'closed', exit_price = ?, note = ?, closed_at = ? WHERE id = ?", p, d.why, now(), tr.id); n++; }
+        try { await deps.placeOrder(u.id, 'paper', { symbol: tr.symbol, side: 'sell', qty: tr.qty, why: d.why === 'rank' ? `Momentum plan: ${tr.symbol} fell out of the top ranks or lost its uptrend.` : `Momentum plan: ${usdWhy(p)} reached the ${d.why} of ${usdWhy(d.why === 'stop' ? d.stop : tr.target)}.` }, 'momentum'); await run("UPDATE momo_trades SET status = 'closed', exit_price = ?, note = ?, closed_at = ? WHERE id = ?", p, d.why, now(), tr.id); n++; }
         catch (e) { await run("UPDATE momo_trades SET status = 'open', note = ? WHERE id = ?", 'sell failed: ' + String(e.message).slice(0, 150), tr.id); }
       } else if (d.high > (tr.high || 0) || d.stop > tr.stop) await run('UPDATE momo_trades SET high = ?, stop = ? WHERE id = ?', d.high, d.stop, tr.id);
     }
@@ -116,7 +117,7 @@ export async function runMomentum(t = now(), deps) {
       const qty = Math.floor(plan.perUsd / p); if (qty < 1) continue;
       const id = Number((await run("INSERT INTO momo_trades (user_id, universe, symbol, qty, entry, high, stop, target, status, opened_at) VALUES (?,?,?,?,?,?,?,?,?,?)",
         u.id, plan.universe, r.symbol, qty, p, p, +(p * (1 - plan.stopPct / 100)).toFixed(2), +(p * (1 + plan.targetPct / 100)).toFixed(2), 'opening', now())).lastInsertRowid);
-      try { await deps.placeOrder(u.id, 'paper', { symbol: r.symbol, side: 'buy', qty }, 'momentum'); await run("UPDATE momo_trades SET status = 'open' WHERE id = ?", id); room--; n++; }
+      try { await deps.placeOrder(u.id, 'paper', { symbol: r.symbol, side: 'buy', qty, why: `Momentum plan: ${r.symbol} ranked ${r.rank} in its list and was in an uptrend.` }, 'momentum'); await run("UPDATE momo_trades SET status = 'open' WHERE id = ?", id); room--; n++; }
       catch (e) { await run("UPDATE momo_trades SET status = 'failed', note = ? WHERE id = ?", String(e.message).slice(0, 200), id); }
     }
   }
@@ -159,7 +160,7 @@ export const momentumRouter = (() => {
       const B = await import('../trading/brokers.js');
       try {
         const p = await B.lastPrice(tr.symbol, req.user.id).catch(() => null);
-        await B.placeOrder(req.user.id, 'paper', { symbol: tr.symbol, side: 'sell', qty: tr.qty }, 'momentum');
+        await B.placeOrder(req.user.id, 'paper', { symbol: tr.symbol, side: 'sell', qty: tr.qty, why: 'Momentum plan: you closed this trade.' }, 'momentum');
         await run("UPDATE momo_trades SET status = 'closed', exit_price = ?, note = 'you', closed_at = ? WHERE id = ?", p, now(), tr.id);
       } catch (e) { await run("UPDATE momo_trades SET status = 'open' WHERE id = ?", tr.id); throw e; }
       res.json({ ok: true });

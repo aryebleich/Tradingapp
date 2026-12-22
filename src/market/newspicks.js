@@ -6,6 +6,7 @@
 // the password, the Elite plan and the step-up check. Positions are closed before the close (day
 // trades; the pattern-day-trader rule applies on real margin accounts). Every day's picks and their
 // result are kept, so the real hit rate, losses included, is shown to everyone.
+import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -112,7 +113,7 @@ export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) 
   const prices = {}; for (const x of picks) prices[x.symbol] = await lastPrice(x.symbol, userId).catch(() => null);
   const a = allocate(picks, s, { cash: sum.cash, prices }), results = [];
   for (const o of a.orders) {
-    try { const r = await placeOrder(userId, s.account, { symbol: o.symbol, side: 'buy', notional: o.dollars, expectedPrice: o.price }, source); results.push({ ...o, ok: true, status: r.status });
+    try { const r = await placeOrder(userId, s.account, { symbol: o.symbol, side: 'buy', notional: o.dollars, expectedPrice: o.price, why: `AI morning pick${(x => (x ? ` number ${x.rank}: ${(x.reasons || []).slice(0, 3).join('; ')}` : ''))(picks.find(x => x.symbol === o.symbol))}.` }, source); results.push({ ...o, ok: true, status: r.status });
       await run("INSERT INTO newspicks_trades (user_id, day, account, symbol, dollars, entry, stop, status, at) VALUES (?,?,?,?,?,?,?, 'open', ?)", userId, day, s.account, o.symbol, o.dollars, r.price || o.price, o.stop, now()); }
     catch (e) { results.push({ ...o, ok: false, error: e.message }); }
   }
@@ -141,7 +142,7 @@ export async function manage(t = now()) {
     if (!(closing || (tr.stop && px <= tr.stop))) continue;
     try {
       const sum = await accountSummary(tr.user_id, tr.account), pos = sum.positions.find(p => p.symbol === tr.symbol);
-      if (pos) await placeOrder(tr.user_id, tr.account, { symbol: tr.symbol, side: 'sell', qty: Math.min(pos.qty, tr.entry ? tr.dollars / tr.entry : pos.qty), expectedPrice: px }, 'newspicks');
+      if (pos) await placeOrder(tr.user_id, tr.account, { symbol: tr.symbol, side: 'sell', qty: Math.min(pos.qty, tr.entry ? tr.dollars / tr.entry : pos.qty), expectedPrice: px, why: closing ? 'AI morning pick: closed before the market close.' : `AI morning pick: ${usdWhy(px)} reached the stop of ${usdWhy(tr.stop)}.` }, 'newspicks');
       await run("UPDATE newspicks_trades SET status = 'closed', exit = ?, note = ? WHERE id = ?", px, closing ? 'closed before the close' : 'stop loss', tr.id); closed++;
     } catch (e) { await run('UPDATE newspicks_trades SET note = ? WHERE id = ?', 'close failed: ' + e.message, tr.id); }
   }

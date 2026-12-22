@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · EXPL-01 why did it trade?
+
+- Insights → Why it traded: every trade a strategy, bot or scanner makes keeps one plain sentence with the numbers it decided on, for example the indicator values that were true. No AI writes it. Trades from before today say that their values were not saved; no reason is made up afterwards. The Journal shows why each trade was opened and closed.
+- Coach: what each automation did this week, with its latest reason.
+- Strategy page → Reality Check: a history of the verdict per trading day, and when and why it changed.
+- Fixed: the strategy page was about 21 px wider than a phone screen.
+- Security review: the new route needs a signed-in member, is rate limited and reads only that member's trades with bound parameters. Reasons can hold text from webhooks, channels and AI agents, so they are cut at 400 characters and escaped on every page. Writing a reason can never stop an order. npm audit: 0 advisories.
+
 ## 2026-12-22 · Claude · READY-01 paper-to-live checklist
 
 - Day trading hub → Before real money: finished practice trades, days of keeping the plan, a daily loss limit, a size limit, the basics lesson, and two-factor sign-in or a passkey, each with a link. The same list shows in the review of the first order on a real-money account. It never blocks an order and promises nothing.

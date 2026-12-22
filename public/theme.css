@@ -2311,3 +2311,9 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .rdy-i { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bd); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
 .rdy li.on .rdy-i { background: var(--gr-fill); border-color: var(--gr-fill); color: #fff; }
 .rdy-box { margin-top: 12px; border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; } .rdy-box summary { cursor: pointer; font-weight: 600; }
+/* Why it traded and the Reality Check history (EXPL-01) */
+.whylist { list-style: none; padding: 0; margin: 12px 0; display: grid; gap: 10px; } .whylist li { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 12px; } .whylist p { margin: 6px 0 0; overflow-wrap: anywhere; }
+.why-h { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; } .jwhy summary { cursor: pointer; } .jwhy p { margin: 4px 0; max-width: 40ch; white-space: normal; }
+.rchist { display: flex; gap: 1px; height: 26px; border-radius: 6px; overflow: hidden; } .rchist i { flex: 1 1 0; min-width: 1px; } .rckey { white-space: nowrap; margin-inline-start: 8px; } .rckey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; }
+.rc-healthy { background: var(--gr); } .rc-watch { background: #d99a1c; } .rc-drifting { background: var(--rd); } .rc-learning { background: var(--bd); }
+.sgrid > * { min-width: 0; } /* the strategy page never gets wider than a phone */

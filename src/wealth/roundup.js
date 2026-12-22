@@ -2,6 +2,7 @@
 // change of each purchase (times a multiplier) in a fund you pick; brand mode invests a share of
 // what you spend at a company in that company's stock (coffee at Starbucks buys SBUX). Purchases
 // come from cards linked through Plaid, or from a statement CSV you upload. Buys are batched weekly.
+import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -91,7 +92,7 @@ export async function investPending(userId, t = now()) {
   for (const [ticker, amount] of Object.entries(byTicker)) {
     let result;
     if (amount < 1) { result = 'under $1, carried over'; out.push({ ticker, amount, result }); continue; }
-    try { await placeOrder(userId, s.account, { symbol: ticker, side: 'buy', notional: +amount.toFixed(2), signalAt: t }, 'roundup'); result = `bought $${amount.toFixed(2)}`; }
+    try { await placeOrder(userId, s.account, { symbol: ticker, side: 'buy', notional: +amount.toFixed(2), signalAt: t, why: `Round-ups: ${usdWhy(amount)} of spare change was ready to invest.` }, 'roundup'); result = `bought $${amount.toFixed(2)}`; }
     catch (e) { result = 'failed: ' + e.message; }
     out.push({ ticker, amount: +amount.toFixed(2), result });
     const ok = result.startsWith('bought');

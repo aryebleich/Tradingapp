@@ -309,7 +309,7 @@ export async function runFamily(t = now()) {
     await run('UPDATE family_members SET next_at = ? WHERE id = ?', t + k.every_days * DAY, k.id); // claimed first: never twice
     try {
       const { placeOrder } = await import('../trading/brokers.js');
-      const r = await placeOrder(k.user_id, k.account, { symbol: k.symbol, side: 'buy', notional: k.amount }, 'family');
+      const r = await placeOrder(k.user_id, k.account, { symbol: k.symbol, side: 'buy', notional: k.amount, why: 'Family plan: the regular buy came due.' }, 'family');
       const price = +r.price || +r.fillPrice || 0, qty = +r.qty || (price ? k.amount / price : 0);
       if (qty > 0 && price > 0) await run('INSERT INTO family_ledger (member_id, user_id, symbol, qty, price, at) VALUES (?,?,?,?,?,?)', k.id, k.user_id, k.symbol, qty, price, t);
       await audit(k.user_id, 'family_allowance', { member: k.id, symbol: k.symbol, amount: k.amount });

@@ -80,7 +80,7 @@ export async function placePaper(user, input, ip) {
     await audit(user.id, 'paper_order', { id: r.id, type: r.type, status: r.status, source: 'ai' }, ip);
     return { destination: dest.name, id: r.id, symbol: r.symbol, status: r.status === 'filled' ? 'filled' : 'open (waiting for its price)', filledQty: r.status === 'filled' ? r.qty : 0, avgPrice: r.fillPrice || null };
   }
-  const r = await placeOrder(user.id, 'paper', { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.dollars }) }, 'ai');
+  const r = await placeOrder(user.id, 'paper', { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.dollars }), why: o.reason || o.why ? `The AI trader's stated reason: ${o.reason || o.why}` : 'Suggested by the AI trader.' }, 'ai');
   await audit(user.id, 'order', { ...r, source: 'ai' }, ip);
   return { destination: dest.name, symbol: o.symbol, status: 'filled', filledQty: r.qty, avgPrice: r.price };
 }
@@ -122,7 +122,7 @@ export async function placeLive(user, input, ip) {
     r = { id: x.id, status: x.status, filledQty: +x.filled_qty || 0, avgPrice: +x.filled_avg_price || null };
   } else {
     if (o.type !== 'market') throw bad('From the assistant, this brokerage takes market orders; use the Trade page for other types');
-    const x = await placeOrder(user.id, account, { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.dollars }) }, 'ai-live');
+    const x = await placeOrder(user.id, account, { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.dollars }), why: o.reason || o.why ? `The AI trader's stated reason: ${o.reason || o.why}` : 'Suggested by the AI trader.' }, 'ai-live');
     r = { status: x.status || 'sent', filledQty: x.qty || 0, avgPrice: x.price || null };
   }
   await audit(user.id, 'ai_live_order', { account, symbol: o.symbol, side: o.side, type: o.type, qty: o.qty, dollars: o.dollars, value: Math.round(value), status: r.status }, ip);

@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 00:05",
-      "lastSha": "READY-01",
-      "next": "READY-01 done; next PAUSE-01",
+      "updated": "2026-12-22 02:30",
+      "lastSha": "EXPL-01",
+      "next": "EXPL-01 done; next PAUSE-01",
       "reset": null
     },
     {
@@ -88,15 +88,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Items 21, 24 and 25. On the portfolio risk page: effective exposure with leveraged funds at their multiple, a correlation heatmap of the holdings, and a 60/40 benchmark. Source: docs/research/feature-list-59.md. Done when tested with known holdings and shown on phone and desktop."
-      },
-      {
-        "id": "EXPL-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Items 18, 28 and 29. \"Why did it trade?\" on each strategy trade, from the rule values saved with the trade (no AI key needed), a Reality Check history, and the weekly review. Source: docs/research/feature-list-59.md. Done when every strategy trade has its reason in plain English."
       },
       {
         "id": "RISK-02",
@@ -571,6 +562,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "EXPL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 02:30",
+        "task": "\"Why did it trade?\" on every automated trade, the Reality Check history, and the week's automations on the Coach tab. Also fixed: the strategy page was wider than a phone screen."
       },
       {
         "id": "READY-01",
@@ -1953,6 +1953,17 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-22 02:30 UTC",
+      "assistant": "Claude",
+      "task": "EXPL-01",
+      "state": "done",
+      "last_sha": "see git log (the EXPL-01 commit after ee7bdad).",
+      "changed": "src/trading/why.js, GET /api/why, a why on every automated placeOrder call, columns fills.why, order_intents.why and paper_orders.why; Insights tabs Why it traded, Journal and Coach; Reality Check history on the strategy page.",
+      "checks": "npm test; clean check; npm run e2e; browser at 390 and 1280 px with a real paper run of one strategy. The history was seen with sample days. Not seen with a real Alpaca account. Trades from before this change have no saved reason and say so. The Momentum breakout tool keeps its own journal and is not on the new tab.",
+      "blockers": "none.",
+      "next_action": "Claude: PAUSE-01. A new automation must pass why with its order (test/why.test.js checks it)."
+    },
     {
       "at": "2026-12-22 00:05 UTC",
       "assistant": "Claude",

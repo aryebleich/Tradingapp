@@ -21,7 +21,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 15 | Walk-forward testing | Part | In Labs and on the momentum breakout page; not on every strategy page | SIMCOST-01 |
 | 16 | Monte Carlo | Part | Return projection in the backtest; no chance-of-ruin or drawdown odds | SIMCOST-01 |
 | 17 | Cost and slippage presets | Part | Cost and slippage numbers exist; no presets | SIMCOST-01 |
-| 18 | Drift timeline | Part | Reality Check gives today's status; no history over time | EXPL-01 |
+| 18 | Drift timeline | Built now | Strategy page → Reality Check → History (EXPL-01) | EXPL-01 |
 | 19 | Pause automation on set dates | Part | Only the leveraged opening-range strategy skips event days | PAUSE-01 |
 | 20 | Intraday backtests | Part | 15-minute bars for the opening-range strategy; no 1- and 5-minute tests for the trio | INTRA-01 |
 | 21 | Portfolio X-ray | Part | Sectors and kinds exist; effective exposure is now in the order review, not on the portfolio page | XRAY-02 |
@@ -31,8 +31,8 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 25 | Correlation heatmap | Part | "Moves together" checks; no heatmap | XRAY-02 |
 | 26 | Tax lots and harvesting | Built | P-10, P-11, src/wealth/taxpilot.js | — |
 | 27 | Dividends | Built | P-05, P-20 | — |
-| 28 | "Why did it buy this?" | Part | The orders show the rule in places; no plain-English answer per trade | EXPL-01 |
-| 29 | Weekly review | Part | src/wealth/coach.js compares weeks from the numbers | EXPL-01 |
+| 28 | "Why did it buy this?" | Built now | Insights → Why it traded, and "Why?" in the Journal (EXPL-01) | EXPL-01 |
+| 29 | Weekly review | Built now | Insights → Coach: this week against last, patterns, and what each automation did (EXPL-01) | EXPL-01 |
 | 30 | English to strategy draft | Built | A-13 | — |
 | 31 | Filing summaries | Built | A-14 | — |
 | 32 | Behavior coaching | Built | The tilt meter and coach.js | — |

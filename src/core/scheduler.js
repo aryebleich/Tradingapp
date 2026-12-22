@@ -1,4 +1,5 @@
 // Background jobs: scheduled orders, auto-trading bots, price alerts, equity snapshots, monthly fees.
+import { ruleValues } from '../trading/why.js';
 import { one, all, run, now } from './db.js';
 import { nyTime, nextNyRun, extendedSession, stockSession, nextOpenAt, nextCloseAt } from './time.js';
 import { DEFAULT_GRACE_MIN, CLS_CUTOFF_BEFORE_CLOSE_MIN, OPG_CUTOFF_BEFORE_OPEN_MIN } from '../trading/schedule-plan.js';
@@ -158,7 +159,7 @@ export async function runScheduledOrders(t = now()) {
         }
         order = c.order; capped = c.capped;
       }
-      const r = await placeOrder(o.user_id, o.account, order, 'schedule');
+      const r = await placeOrder(o.user_id, o.account, { ...order, why: `Your ${label(o)} came due${o.cond_op ? ` and ${o.symbol} was ${o.cond_op} ${o.cond_price}` : ''}.` }, 'schedule');
       const detail = `${part}${r.status}${r.price ? ' @ ' + r.price.toFixed(2) : ''}${step ? ` (${order.qty} shares)` : ''}${capped ? ` (capped at the ${order.qty} held)` : ''}`;
       await recordRun(o.id, 'sent', detail, t);
       await notifyUser(o.user_id, `Your ${label(o)} ran: ${detail}.${tail}`);
@@ -193,10 +194,10 @@ export async function runBots(t = now()) {
       const sig = latestSignal(bars.closes, b);
       const s = await accountSummary(b.user_id, b.deployed);
       const pos = s.positions.find(p => p.symbol === b.symbol);
-      if (pos && sig.exit) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'sell', qty: pos.qty }, 'bot'); action = 'sold'; }
+      if (pos && sig.exit) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'sell', qty: pos.qty, why: `Rule bot "${b.name}": ${ruleValues(b.exit, bars.closes)}.` }, 'bot'); action = 'sold'; }
       else if (!pos && sig.enter) {
         const notional = +(s.cash * Math.min(b.size, 100) / 100 * 0.98).toFixed(2);
-        if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional }, 'bot'); action = `bought $${notional}`; }
+        if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, why: `Rule bot "${b.name}": ${ruleValues(b.entry, bars.closes)}.` }, 'bot'); action = `bought $${notional}`; }
       }
     } catch (e) { action = 'error: ' + e.message; }
     await run('UPDATE strategies SET last_action = ? WHERE id = ?', action, b.id);

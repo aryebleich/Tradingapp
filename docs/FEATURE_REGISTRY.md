@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 330 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 331 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 16 | 7 | 1 |
+| 1. Professional trading terminal | 17 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 19 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 330 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **184** | **104** | **42** |
+| **All** | **185** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -93,6 +93,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-22 | Risk preview in every order review, and entry rules (RISK-01) | done | src/trading/riskpreview.js (worst case, loss at the stop, a typical and a rough day from 20-day volatility, cash and margin after, weight and effective exposure before and after, a dry run of the member's own rules), POST /api/risk/preview, public/riskpreview.js (quick ticket and Trade page, with a trial stop price), src/trading/risk.js (riskPct, minRewardRisk, lockStops: opt-in, in Risk controls), src/routes/alpaca.js (a locked stop can't be widened); test/riskpreview.test.js | Options orders keep the options desk's numbers; brackets on the paper account (BRKT-01) | Terminal | Free | — | 5/3 |
 | T-23 | Leveraged ETF holding calculator (LEV-10) | done | src/trading/levdecay.js (the fund against its multiple of the index over chosen days, split into the daily reset and fees/tracking; the loss when the index ends flat for 1 day to 1 year at its own volatility; days held for the member's own funds; prices that don't fit together are refused), GET /api/tools/decay, #/tradetools?tab=decay; always with the risk note; test/levdecay.test.js | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-24 | Paper-to-live checklist (READY-01) | done | src/trading/readiness.js (20 finished paper trades, 30 days of keeping the plan, a daily loss limit, a size limit, the basics lesson, two-factor or a passkey), GET /api/daycoach/ready, #/daytrader, and the review of the first order on a real-money account (public/riskpreview.js); informs only, never blocks an order | A longest-hold reminder | Terminal | Free | — | 4/2 |
+| T-25 | Why did it trade? (EXPL-01) | done | src/trading/why.js (one sentence per automated order from the values it decided on, no AI; saved in order_intents, paper_orders and fills.why; a trade without one says so), GET /api/why, #/insights?tab=why, the Journal's "Why?", the week's automations on the Coach tab, and Reality Check's verdict history (src/rotation/reality.js verdictHistory) on #/strategy; test/why.test.js refuses an automated order without a reason | A longest-hold reminder | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 

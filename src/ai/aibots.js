@@ -8,6 +8,7 @@
 //     them into rules, they are backtested on years of daily prices, then run as a bot.
 // The plan sets how many bots run at once, how often they check and whether they may use real
 // accounts (src/ai/aiplans.js). Every order goes through placeOrder, so risk controls always apply.
+import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
@@ -304,7 +305,7 @@ export async function stepBot(b, deps, t = now()) {
   if (b.account !== 'paper' && !lim.botsLive) return 'paused: AI bots on real accounts need the Pro plan';
   if (!crypto(b.symbol) && !session(t).open) return 'waiting for the market to open';
   const plus = b.kind === 'dca' && (cfg.mix || cfg.method === 'value'), price = plus ? null : await deps.lastPrice(b.symbol, b.user_id);
-  const order = async (side, o) => { const r = await deps.placeOrder(b.user_id, b.account, { symbol: b.symbol, side, ...o }, 'aibot'); return r; };
+  const order = async (side, o) => { const r = await deps.placeOrder(b.user_id, b.account, { symbol: b.symbol, side, ...o, why: `"${b.name}": ${o.why}.` }, 'aibot'); return r; };
   let note = 'no trade';
   if (plus) {
     // Value averaging and/or a whole model mix: each period the gap to the target (or the set amount),
@@ -318,11 +319,11 @@ export async function stepBot(b, deps, t = now()) {
       for (const [x, d] of Object.entries(r.split)) {
         if (Math.abs(d) < 1) continue;
         if (d > 0) {
-          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'buy', notional: +d.toFixed(2) }, 'aibot');
+          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'buy', notional: +d.toFixed(2), why: `"${b.name}": the regular buy, every ${cfg.everyDays} days${r.target != null ? `, up to its target of $${r.target.toFixed(0)}` : ''}.` }, 'aibot');
           st.u[x] = (st.u[x] || 0) + d / px[x]; st.spent = (st.spent || 0) + d; done.push(`$${d.toFixed(0)} ${x}`);
         } else {
           const q = +Math.min(st.u[x] || 0, -d / px[x]).toFixed(4); if (q <= 0) continue;
-          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'sell', qty: q }, 'aibot');
+          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'sell', qty: q, why: `"${b.name}": worth $${(r.value ?? 0).toFixed(0)}, above its target of $${(r.target ?? 0).toFixed(0)}, or ${x} was above its share.` }, 'aibot');
           st.u[x] -= q; st.spent = (st.spent || 0) - q * px[x]; done.push(`${q} ${x}`);
         }
       }
@@ -335,15 +336,15 @@ export async function stepBot(b, deps, t = now()) {
     const avg = st.units ? st.spent / st.units : null, dip = cfg.dipPct && avg && price <= avg * (1 - cfg.dipPct / 100) && (!st.lastDip || t - st.lastDip > 3 * 864e5);
     if (due || dip) {
       const usd = due ? cfg.amountUsd : cfg.dipExtraUsd || cfg.amountUsd;
-      await order('buy', { notional: usd });
+      await order('buy', { notional: usd, why: due ? `the regular buy, every ${cfg.everyDays} days` : `the price of ${usdWhy(price)} was ${cfg.dipPct}% or more below your average of ${usdWhy(avg)}` });
       Object.assign(st, { units: (st.units || 0) + usd / price, spent: (st.spent || 0) + usd, [due ? 'lastBuy' : 'lastDip']: t });
       note = `bought $${usd} at ${price.toFixed(2)}${due ? '' : ' (dip)'}`;
     }
   } else if (b.kind === 'grid') {
     const first = st.level == null, r = gridStep(cfg, st, price);
     if (first) note = `grid started at level ${Math.max(0, st.level) + 1} of ${cfg.levels}`;
-    if (r.sell.length) await order('sell', { qty: +(cfg.qtyPerLevel * r.sell.length).toFixed(6) });
-    if (r.buy.length) await order('buy', { qty: +(cfg.qtyPerLevel * r.buy.length).toFixed(6) });
+    if (r.sell.length) await order('sell', { qty: +(cfg.qtyPerLevel * r.sell.length).toFixed(6), why: `the price rose to ${usdWhy(price)}, through ${r.sell.length} grid level${r.sell.length > 1 ? 's' : ''}` });
+    if (r.buy.length) await order('buy', { qty: +(cfg.qtyPerLevel * r.buy.length).toFixed(6), why: `the price fell to ${usdWhy(price)}, through ${r.buy.length} grid level${r.buy.length > 1 ? 's' : ''}` });
     if (r.sell.length || r.buy.length) note = [r.sell.length && `sold ${r.sell.length} level${r.sell.length > 1 ? 's' : ''}`, r.buy.length && `bought ${r.buy.length} level${r.buy.length > 1 ? 's' : ''}`].filter(Boolean).join(', ') + ` at ${price.toFixed(2)}`;
     else if (st.level < 0 || st.level >= cfg.levels - 1) note = `price ${price.toFixed(2)} is outside the grid`;
   } else if (b.kind === 'scalp') {
@@ -351,10 +352,10 @@ export async function stepBot(b, deps, t = now()) {
     const avg = st.prices.reduce((a, x) => a + x, 0) / st.prices.length;
     if (st.pos) {
       const r = (price / st.pos.price - 1) * 100;
-      if (r >= cfg.takePct || r <= -cfg.stopPct) { await order('sell', { qty: st.pos.qty }); note = `sold at ${price.toFixed(2)} (${r >= 0 ? '+' : ''}${r.toFixed(2)}%)`; st.pos = null; }
+      if (r >= cfg.takePct || r <= -cfg.stopPct) { await order('sell', { qty: st.pos.qty, why: r >= cfg.takePct ? `up ${r.toFixed(2)}%, past its ${cfg.takePct}% profit target` : `down ${Math.abs(r).toFixed(2)}%, past its ${cfg.stopPct}% stop` }); note = `sold at ${price.toFixed(2)} (${r >= 0 ? '+' : ''}${r.toFixed(2)}%)`; st.pos = null; }
     } else if (st.prices.length >= Math.ceil(cfg.window / 2) && price <= avg * (1 - cfg.dropPct / 100)) {
       const qty = +(cfg.amountUsd / price).toFixed(crypto(b.symbol) ? 6 : 4);
-      await order('buy', { qty }); st.pos = { qty, price }; note = `bought ${qty} at ${price.toFixed(2)} (${((price / avg - 1) * 100).toFixed(2)}% below the average)`;
+      await order('buy', { qty, why: `${usdWhy(price)} was ${Math.abs((price / avg - 1) * 100).toFixed(2)}% below its recent average of ${usdWhy(avg)}` }); st.pos = { qty, price }; note = `bought ${qty} at ${price.toFixed(2)} (${((price / avg - 1) * 100).toFixed(2)}% below the average)`;
     }
   } else if (b.kind === 'rule') {
     // Rules use daily bars: checked once per trading day, near the close.
@@ -363,10 +364,10 @@ export async function stepBot(b, deps, t = now()) {
     if (st.pos) {
       const r = price / st.pos.price - 1, days = Math.round((t - st.pos.at) / 864e5);
       const why = cfg.exit.some(x => holds(x, c, i, cache, h.vol)) ? 'sell rule' : cfg.stopPct && r <= -cfg.stopPct / 100 ? 'stop loss' : cfg.targetPct && r >= cfg.targetPct / 100 ? 'take profit' : cfg.holdDays && days >= cfg.holdDays ? 'holding time' : null;
-      if (why) { await order('sell', { qty: st.pos.qty }); note = `sold at ${price.toFixed(2)} (${why}, ${(r * 100).toFixed(2)}%)`; st.pos = null; }
+      if (why) { await order('sell', { qty: st.pos.qty, why: `${why === 'sell rule' ? cfg.exit.filter(x => holds(x, c, i, cache, h.vol)).map(describe).join(' and ') : why} (${(r * 100).toFixed(2)}% since the buy)` }); note = `sold at ${price.toFixed(2)} (${why}, ${(r * 100).toFixed(2)}%)`; st.pos = null; }
     } else if (cfg.entry.every(x => holds(x, c, i, cache, h.vol))) {
       const qty = cfg.amount.qty || +(cfg.amount.notional / price).toFixed(crypto(b.symbol) ? 6 : 4);
-      await order('buy', { qty }); st.pos = { qty, price, at: t }; note = `bought ${qty} at ${price.toFixed(2)}`;
+      await order('buy', { qty, why: `${cfg.entry.map(describe).join(' and ')} (price ${usdWhy(price)})` }); st.pos = { qty, price, at: t }; note = `bought ${qty} at ${price.toFixed(2)}`;
     }
   }
   await run('UPDATE ai_bots SET state = ? WHERE id = ?', JSON.stringify(st), b.id);

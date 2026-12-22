@@ -119,7 +119,7 @@ export async function runFor(userId, s, closes, { t = now(), exDates = {} } = {}
   const isKilled = await killed(userId), closing = n.minutes >= CLOSE_MIN, next = nextTradingDay(n.day);
   const sell = async (sym, p, px, reason) => {
     const pl = r2((px - p.entry) * p.qty);
-    await placeOrder(userId, s.account, { symbol: sym, side: 'sell', qty: p.qty, expectedPrice: px }, 'intraday');
+    await placeOrder(userId, s.account, { symbol: sym, side: 'sell', qty: p.qty, expectedPrice: px, why: `Intraday dips: ${reason}` }, 'intraday');
     await log(userId, s.account, sym, 'sell', p.qty, px, reason, pl); delete pos[sym]; acted.push({ symbol: sym, side: 'sell', reason, pl });
   };
   // Exits first; the kill switch stops new buys, never a protective sell.
@@ -143,7 +143,7 @@ export async function runFor(userId, s, closes, { t = now(), exDates = {} } = {}
       const g = limitsAllow(state, s); if (!g.ok) { acted.push({ symbol: sym, skipped: g.why }); break; }
       const px = c.at(-1), dollars = Math.min(s.maxPosition, sum?.cash ?? 0), qty = Math.floor(dollars / px);
       if (qty < 1) { acted.push({ symbol: sym, skipped: 'Not enough cash for one share within your position limit.' }); continue; }
-      try { await placeOrder(userId, s.account, { symbol: sym, side: 'buy', qty, expectedPrice: px }, 'intraday');
+      try { await placeOrder(userId, s.account, { symbol: sym, side: 'buy', qty, expectedPrice: px, why: `Intraday dips: ${d.reason}` }, 'intraday');
         pos[sym] = { qty, entry: px, day: n.day, at: t }; await log(userId, s.account, sym, 'buy', qty, px, d.reason); acted.push({ symbol: sym, side: 'buy', reason: d.reason }); }
       catch (e) { acted.push({ symbol: sym, error: e.message }); }
     }
