@@ -55,7 +55,7 @@ async function stripeCard(view) {
         <li class="mu">Last event received: ${ev}${s.badSignature ? ` · last rejected (bad signature): ${new Date(s.badSignature.at).toLocaleString()}` : ''}</li></ul>
       ${s.error ? `<p class="err">${H.esc(s.error)}</p>` : ''}
       ${/^http:\/\/localhost/.test(s.siteUrl) ? '<p class="err">The site address is not known: set <code>PUBLIC_URL</code> in the server .env to your site\'s https address first.</p>' : ''}
-      <p class="mu small-print">“Finish setup” creates (or updates) the Pro, Elite and Ultimate products with monthly and yearly prices matching the site, the webhook for ${s.events.length} events, and the billing portal, and saves their ids here (kept in the database). Running it again changes nothing that is already right. Plan prices come from the site's plan settings.</p>
+      <p class="mu small-print">“Finish setup” creates (or updates) each plan on sale in Stripe with the prices from Admin → Prices, the webhook for ${s.events.length} events, and the billing portal, and saves their ids here (kept in the database). Running it again changes nothing that is already right. Plan prices come from the site's plan settings.</p>
       <div class="row"><button id="stripeSetup">${s.ready ? 'Check and update' : 'Finish setup'}</button></div><div id="stripeOut" class="mu">${note}</div>`}`;
     const b = box.querySelector('#stripeSetup');
     if (b) H.act(b, async () => { const r = await H.adminUnlocked('/admin/site/stripe/setup', { body: {} }); await draw(`<ul class="plain">${r.report.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>${r.saved.length ? `Saved: ${r.saved.map(H.esc).join(', ')}.` : 'Nothing needed saving.'}`); return 'Done'; }, box.querySelector('#stripeOut'));
@@ -111,7 +111,7 @@ async function moneyExtras(view) {
     <button>Save money levers</button><div class="err"></div></form>
 
   <div class="card tablewrap"><h2>Top referrers</h2><table><tr><th>User</th><th>Invited</th><th>Paying</th></tr>${money.leaders.map(l => `<tr><td data-no-tr>${H.esc(l.email)}</td><td>${l.invited}</td><td>${l.paying}</td></tr>`).join('') || '<tr><td colspan="3" class="mu">No referrals yet</td></tr>'}</table>
-    <p class="mu small-print">Thank your best referrers personally; a free month of Elite costs you little and brings more friends.</p></div>
+    <p class="mu small-print">Thank your best referrers personally; a free month of Pro costs you little and brings more friends.</p></div>
 
   <div class="card"><h2>Ways you earn now</h2><div class="stats">
     <div class="stat"><span>Monthly recurring revenue</span><b class="kpi">${H.money(f.mrr)}</b></div>
@@ -131,7 +131,7 @@ async function moneyExtras(view) {
     <h3>Grow revenue</h3><ul class="tips">
       <li>Push the yearly plan: it is paid up front and cancels less.</li>
       <li>Use Admin → Overview: fix the funnel step with the biggest drop first (usually "Connected a brokerage").</li>
-      <li>Offer Elite and Ultimate to users who hit their limits; the upgrade prompt opens on every limit.</li>
+      <li>Offer Pro to users who hit their limits; the upgrade prompt opens on every limit.</li>
       <li>Open brokerage accounts for customers inside Brightolio (Broker API): each one can earn partner commission and the revenue share in your Alpaca contract.</li>
     </ul></div>`;
   view.append(el);

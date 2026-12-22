@@ -9,6 +9,7 @@
 // that day, so this is no free money; the page says so). Paper is the default; a real account needs
 // the Elite plan, the password and the step-up check. Every order and its reason are logged.
 import express from 'express';
+import { ELITE_NAME, tierOf } from '../billing/sale.js';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
 import { one, all, run, now, audit } from '../core/db.js';
 import { getSetting, setSetting } from '../core/settings.js';
@@ -23,7 +24,7 @@ import { notifyUser } from '../messaging/notify-user.js';
 
 const r2 = (x, d = 2) => (x == null || !Number.isFinite(+x) ? null : +(+x).toFixed(d));
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
-const ELITE = u => u?.role === 'admin' || (['elite', 'ultimate'].includes(u?.plan) && isPaid(u));
+const ELITE = u => u?.role === 'admin' || (['elite', 'ultimate'].includes(tierOf(u?.plan)) && isPaid(u));
 export const NOT_ADVICE = 'An automatic experiment within your limits, not investment advice. Intraday trading often loses money; every order, win and loss is in the log below.';
 // Large US companies known for paying dividends (a starting list, not a recommendation).
 export const HIGH_DIVIDEND = ['KO', 'PEP', 'PG', 'JNJ', 'XOM', 'CVX', 'VZ', 'T', 'MO', 'PM', 'ABBV', 'PFE', 'IBM', 'O', 'DUK', 'SO', 'KMB', 'MRK'];
@@ -106,7 +107,7 @@ const dayStart = t => { const n = nyTime(t); return t - n.minutes * 60e3 - 60e3;
 // One member, one run. closes: { SYM: [5-minute closes] } shared across members in the same run.
 export async function runFor(userId, s, closes, { t = now(), exDates = {} } = {}) {
   const n = nyTime(t), acted = [];
-  if (s.account !== 'paper') { const u = await one('SELECT * FROM users WHERE id = ?', userId); if (!(s.live && ELITE(u))) return [{ skipped: 'Real money needs the live opt-in and the Elite plan.' }]; }
+  if (s.account !== 'paper') { const u = await one('SELECT * FROM users WHERE id = ?', userId); if (!(s.live && ELITE(u))) return [{ skipped: `Real money needs the live opt-in and the ${ELITE_NAME} plan.` }]; }
   const pos = (await getSetting(userId, POS, {})) || {};
   const isKilled = await killed(userId), closing = n.minutes >= CLOSE_MIN, next = nextTradingDay(n.day);
   const sell = async (sym, p, px, reason) => {
@@ -184,7 +185,7 @@ export const intradayRouter = (() => {
     const prev = cleanSettings((await getSetting(req.user.id, 'intraday', {})) || {}), s = cleanSettings(req.body || {}, prev);
     const goingLive = (s.live && !prev.live) || (s.account !== 'paper' && s.account !== prev.account);
     if (s.live || s.account !== 'paper') {
-      if (!ELITE(req.user)) throw Object.assign(bad('Real money with AI intraday trading needs the Elite plan.', 402), { upgrade: true, feature: 'AI intraday with real money' });
+      if (!ELITE(req.user)) throw Object.assign(bad(`Real money with AI intraday trading needs the ${ELITE_NAME} plan.`, 402), { upgrade: true, feature: 'AI intraday with real money' });
       if (goingLive) {
         if (!(await confirmsIdentity(req.user, req.body || {}))) throw bad('Enter your password to turn on real money.', 401);
       }

@@ -6,7 +6,8 @@
 //   portal   a customer billing portal (change card, switch plan, invoices, cancel) when the
 //            account has none yet
 // Returns the settings to save (price ids, webhook secret, portal id) and a plain report.
-import { PLANS, PAID } from '../trading/fees.js';
+import { PLANS } from '../trading/fees.js';
+import { ON_SALE } from './sale.js';
 import { stripeVersion, keyMode as clientKeyMode, DEFAULT_STRIPE_VERSION, assertKeyAllowed } from './stripe-client.js';
 
 const API = () => (process.env.STRIPE_API_URL || 'https://api.stripe.com').replace(/\/$/, '');
@@ -47,10 +48,12 @@ export function planFromPrice(priceId, plans) {
   return null;
 }
 
+// The Stripe prices needed: one for each price the owner entered for a plan on sale (no yearly price, no yearly id).
+const onSale = () => ON_SALE.flatMap(plan => [['month', PLANS[plan].monthly], ['year', PLANS[plan].yearly]].filter(([, a]) => a > 0).map(([i]) => priceEnv(plan, i)));
 async function ensurePrices() {
   const report = [], changes = {};
   const products = (await stripeApi('GET', '/products', { active: true, limit: 100 })).data || [];
-  for (const plan of PAID) {
+  for (const plan of ON_SALE) {
     const p = PLANS[plan];
     let prod = products.find(x => x.metadata?.brightfolio_plan === plan);
     if (!prod) { prod = await stripeApi('POST', '/products', { name: `Brightolio ${p.name}`, description: p.tagline, metadata: { brightfolio_plan: plan } }); report.push(`Created the product "Brightolio ${p.name}"`); }
@@ -117,7 +120,7 @@ async function ensurePortal(priceIds, siteUrl) {
 export async function setupStripe({ siteUrl, savedWebhookId }) {
   const acct = await stripeApi('GET', '/account');
   const prices = await ensurePrices();
-  const allPrices = Object.fromEntries(PAID.flatMap(plan => ['month', 'year'].map(i => [priceEnv(plan, i), prices.changes[priceEnv(plan, i)] || process.env[priceEnv(plan, i)]])));
+  const allPrices = Object.fromEntries(ON_SALE.flatMap(plan => ['month', 'year'].map(i => [priceEnv(plan, i), prices.changes[priceEnv(plan, i)] || process.env[priceEnv(plan, i)]])).filter(([k, id]) => id && onSale().includes(k)));
   const hook = await ensureWebhook(siteUrl, savedWebhookId);
   const portal = await ensurePortal(allPrices, siteUrl);
   return {
@@ -129,7 +132,7 @@ export async function setupStripe({ siteUrl, savedWebhookId }) {
 // What is set and what is missing, for the admin card.
 export async function stripeStatus({ siteUrl, lastEvent, savedWebhookId }) {
   const base = { keySet: !!process.env.STRIPE_SECRET_KEY, mode: keyMode(), siteUrl, webhookUrl: `${siteUrl}/webhooks/stripe`, webhookSecret: !!process.env.STRIPE_WEBHOOK_SECRET, events: WEBHOOK_EVENTS, lastEvent: lastEvent || null,
-    prices: Object.fromEntries(PAID.flatMap(plan => ['month', 'year'].map(i => [priceEnv(plan, i), !!process.env[priceEnv(plan, i)]]))), portal: !!process.env.STRIPE_PORTAL_CONFIG };
+    prices: Object.fromEntries(onSale().map(k => [k, !!process.env[k]])), portal: !!process.env.STRIPE_PORTAL_CONFIG };
   if (!base.keySet) return { ...base, ready: false };
   let account = null, webhook = null, error = null;
   try {
@@ -139,7 +142,7 @@ export async function stripeStatus({ siteUrl, lastEvent, savedWebhookId }) {
     // Pointing at another address (for example an old one) means events never reach this site.
     if (webhook?.url && webhook.url !== base.webhookUrl) webhook.wrongUrl = true;
   } catch (e) { error = e.message; }
-  const ready = !error && base.webhookSecret && Object.values(base.prices).every(Boolean) && !!account?.chargesEnabled && !webhook?.missing && !webhook?.wrongUrl && !webhook?.missingEvents?.length && webhook?.status !== 'disabled';
+  const ready = !error && base.webhookSecret && Object.values(base.prices).length > 0 && Object.values(base.prices).every(Boolean) && !!account?.chargesEnabled && !webhook?.missing && !webhook?.wrongUrl && !webhook?.missingEvents?.length && webhook?.status !== 'disabled';
   return { ...base, account, webhook, error, ready };
 }
 

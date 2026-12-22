@@ -74,16 +74,16 @@ test('before setup: checkout says the owner must finish Stripe, status lists wha
 test('setup creates prices, webhook and portal once; a second run changes nothing', async () => {
   const r = await owner('/admin/site/stripe/setup', {});
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(db.products.length, 3); assert.equal(db.prices.length, 6); assert.equal(db.hooks.length, 1); assert.equal(db.portals.length, 1);
+  assert.equal(db.products.length, 1); assert.equal(db.prices.length, 2, 'only the plan on sale'); assert.equal(db.hooks.length, 1); assert.equal(db.portals.length, 1);
   const pro = db.prices.find(p => p.lookup_key === 'brightfolio_pro_month');
   assert.equal(pro.unit_amount, 1499); assert.equal(pro.recurring.interval, 'month');
-  assert.equal(db.prices.find(p => p.lookup_key === 'brightfolio_ultimate_year').unit_amount, 89900);
+  assert.equal(db.prices.find(p => p.lookup_key === 'brightfolio_pro_year').unit_amount, 14900);
   assert.equal(db.hooks[0].url, 'https://pay.example/webhooks/stripe');
   assert.ok(db.hooks[0].enabled_events.includes('checkout.session.completed') && db.hooks[0].enabled_events.includes('invoice.paid'));
   assert.ok(r.body.saved.includes('STRIPE_WEBHOOK_SECRET') && r.body.saved.includes('STRIPE_PRICE_PRO_YEARLY') && r.body.saved.includes('STRIPE_PORTAL_CONFIG'));
   assert.equal(process.env.STRIPE_PRICE_PRO, pro.id); assert.equal(process.env.STRIPE_WEBHOOK_SECRET, db.hooks[0].secret);
   const again = (await owner('/admin/site/stripe/setup', {})).body;
-  assert.equal(db.prices.length, 6); assert.equal(db.hooks.length, 1); assert.deepEqual(again.saved, []);
+  assert.equal(db.prices.length, 2); assert.equal(db.hooks.length, 1); assert.deepEqual(again.saved, []);
   const s = (await owner('/admin/site/stripe')).body;
   assert.equal(s.ready, true); assert.equal(s.webhook.status, 'enabled');
 });
@@ -91,13 +91,13 @@ test('setup creates prices, webhook and portal once; a second run changes nothin
 test('a changed plan price makes a new Stripe price and retires the old one', async () => {
   const { PLANS } = await import('../src/trading/fees.js');
   const Pr = await import('../src/billing/prices.js'), old = PLANS.pro.monthly;
-  await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: 59, currency: 'USD', effectiveAt: Date.now() - 1000 });
+  await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: 59, currency: 'USD', effectiveAt: Date.now() });
   try {
     await owner('/admin/site/stripe/setup', {});
     const live = db.prices.filter(p => p.active && p.recurring.interval === 'month' && p.unit_amount === 5900);
     assert.equal(live.length, 1); assert.equal(process.env.STRIPE_PRICE_PRO, live[0].id);
     assert.equal(db.prices.find(p => p.unit_amount === 1499).active, false);
-  } finally { await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: old, currency: 'USD', effectiveAt: Date.now() - 500 }); await owner('/admin/site/stripe/setup', {}); }
+  } finally { await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: old, currency: 'USD', effectiveAt: Date.now() }); await owner('/admin/site/stripe/setup', {}); }
 });
 
 test('customers can pay: checkout, then the signed webhook switches the plan on', async () => {
@@ -122,7 +122,7 @@ test('customers can pay: checkout, then the signed webhook switches the plan on'
   assert.equal(portal.status, 200); assert.equal(db.sessions.at(-1).configuration, process.env.STRIPE_PORTAL_CONFIG);
   // A member who already pays is never sent to a second checkout (it would start a second subscription):
   // the change goes through the billing portal instead.
-  const sessions = db.sessions.length, again = await user('/billing/checkout', { plan: 'elite', interval: 'month' });
+  const sessions = db.sessions.length, again = await user('/billing/checkout', { plan: 'pro', interval: 'month' });
   assert.equal(again.status, 409); assert.match(again.body.error, /Manage billing/); assert.equal(db.sessions.length, sessions);
 });
 
@@ -155,13 +155,28 @@ test('checkout refuses a saved Stripe price that no longer matches the price sho
   await owner('/admin/site/stripe/setup', {}); S._resetPriceCheck();
   const buyer = client(); await buyer('/auth/register', { email: 'buyer2@example.com', password: 'Str0ngPassword1', agree: true });
   const before = db.sessions.length;
-  const ok = await buyer('/billing/checkout', { plan: 'elite', interval: 'month' });
+  assert.equal((await buyer('/billing/checkout', { plan: 'elite', interval: 'month' })).status, 400, 'a hidden plan is not for sale');
+  const ok = await buyer('/billing/checkout', { plan: 'pro', interval: 'month' });
   assert.equal(ok.status, 200, JSON.stringify(ok.body)); assert.equal(db.sessions.length, before + 1);
-  const Pr = await import('../src/billing/prices.js'), old = PLANS.elite.monthly;
-  await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:elite:month', amount: 44.99, currency: 'USD', effectiveAt: Date.now() - 1000 }); S._resetPriceCheck();
+  const Pr = await import('../src/billing/prices.js'), old = PLANS.pro.monthly;
+  await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: 44.99, currency: 'USD', effectiveAt: Date.now() }); S._resetPriceCheck();
   try {
-    const r = await buyer('/billing/checkout', { plan: 'elite', interval: 'month' });
+    const r = await buyer('/billing/checkout', { plan: 'pro', interval: 'month' });
     assert.equal(r.status, 409); assert.match(r.body.error, /Nothing was charged/);
     assert.equal(db.sessions.length, before + 1, 'no checkout session was made');
-  } finally { await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:elite:month', amount: old, currency: 'USD', effectiveAt: Date.now() - 500 }); S._resetPriceCheck(); }
+  } finally { await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: old, currency: 'USD', effectiveAt: Date.now() }); S._resetPriceCheck(); }
+});
+
+test('a plan with only a monthly price is enough: setup finishes and yearly is not for sale', async () => {
+  const { run } = await import('../src/core/db.js'), Pr = await import('../src/billing/prices.js'), S = await import('../src/billing/stripesetup.js');
+  const y = process.env.STRIPE_PRICE_PRO_YEARLY; delete process.env.STRIPE_PRICE_PRO_YEARLY;
+  await run('DELETE FROM prices'); await Pr.setPrice({ email: 't@example.com' }, { item: 'plan:pro:month', amount: 9, currency: 'USD', effectiveAt: Date.now() }); S._resetPriceCheck();
+  try {
+    const r = await owner('/admin/site/stripe/setup', {}); assert.equal(r.status, 200, JSON.stringify(r.body));
+    const st = (await owner('/admin/site/stripe')).body; assert.equal(st.ready, true); assert.deepEqual(Object.keys(st.prices), ['STRIPE_PRICE_PRO']);
+    assert.equal(db.prices.find(p => p.id === process.env.STRIPE_PRICE_PRO).unit_amount, 900);
+    const b = client(); await b('/auth/register', { email: 'buyer3@example.com', password: 'Str0ngPassword1', agree: true });
+    assert.equal((await b('/billing/checkout', { plan: 'pro', interval: 'year' })).status, 409);
+    assert.equal((await b('/billing/checkout', { plan: 'pro', interval: 'month' })).status, 200);
+  } finally { if (y) process.env.STRIPE_PRICE_PRO_YEARLY = y; }
 });

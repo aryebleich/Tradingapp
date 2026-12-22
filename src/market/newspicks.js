@@ -7,6 +7,7 @@
 // trades). Every day's picks and their
 // result are kept, so the real hit rate, losses included, is shown to everyone.
 import { usdWhy } from '../trading/why.js';
+import { ELITE_NAME, tierOf } from '../billing/sale.js';
 import express from 'express';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -29,7 +30,7 @@ export const NOT_ADVICE = 'AI picks are an experiment, not investment advice. Th
 export const METHOD = 'Before the open on trading days, a fixed list of 30 large US stocks is scored: the tone of the last 18 hours of news headlines about each, combined with its pre-market move (capped so one jump cannot dominate). Only stocks with at least one headline and a positive score are kept, the best few by score. It is a simple rule, the same every day, not a secret model and not high-frequency trading. Each pick is held from the open to before the close, or until its stop.';
 export const UNIVERSE = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'JPM', 'V', 'LLY', 'UNH', 'XOM', 'MA', 'COST', 'HD', 'PG', 'NFLX', 'AMD', 'CRM', 'ORCL', 'ADBE', 'KO', 'PEP', 'WMT', 'BAC', 'DIS', 'INTC', 'CSCO', 'QCOM'];
 export const DEFAULTS = { enabled: false, mode: 'approve', account: 'paper', budget: 1000, perStock: 300, maxPicks: 3, stopPct: 3, dailyLoss: 200, live: false };
-const ELITE = u => u?.role === 'admin' || (['elite', 'ultimate'].includes(u?.plan) && isPaid(u));
+const ELITE = u => u?.role === 'admin' || (['elite', 'ultimate'].includes(tierOf(u?.plan)) && isPaid(u));
 
 // Settings, clamped to safe ranges. A real account is only kept when the live opt-in is on.
 export function cleanSettings(b = {}, prev = DEFAULTS) {
@@ -102,7 +103,7 @@ const todays = async day => (await all('SELECT * FROM newspicks_log WHERE day = 
 export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) {
   const u = await one('SELECT * FROM users WHERE id = ?', userId); const day = nyTime().day;
   if (await killed(userId)) throw bad('The kill switch is on: no automatic orders.', 409);
-  if (s.account !== 'paper' && !(s.live && ELITE(u))) throw bad('Real-money picks need the live opt-in and the Elite plan.', 403);
+  if (s.account !== 'paper' && !(s.live && ELITE(u))) throw bad(`Real-money picks need the live opt-in and the ${ELITE_NAME} plan.`, 403);
   if ((await one('SELECT COUNT(*) c FROM newspicks_trades WHERE user_id = ? AND day = ?', userId, day)).c) throw bad('Today\'s picks were already placed.', 409);
   const sum = await accountSummary(userId, s.account);
   const pl = (await all("SELECT dollars, entry, exit FROM newspicks_trades WHERE user_id = ? AND day = ? AND status = 'closed'", userId, day)).reduce((a, r) => a + (r.entry ? r.dollars * (r.exit / r.entry - 1) : 0), 0);
@@ -166,7 +167,7 @@ export const newspicksRouter = (() => {
     // Everyone runs the AI picks on the practice account (PAPER-02); a real account needs a paid plan.
     if (!isPaid(req.user) && (s.live || s.account !== 'paper')) throw Object.assign(bad('AI morning picks on a real account are part of the Pro plan; on the practice account they are free'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     if (s.live && !prev.live) {
-      if (!ELITE(req.user)) throw Object.assign(bad('Real-money AI picks are part of the Elite plan'), { status: 402, upgrade: true, feature: 'AI picks on a real account' });
+      if (!ELITE(req.user)) throw Object.assign(bad(`Real-money AI picks are part of the ${ELITE_NAME} plan`), { status: 402, upgrade: true, feature: 'AI picks on a real account' });
       if (!confirmsIdentity(req.user, req.body)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Enter your password to turn on real money', 401);
       await audit(req.user.id, 'newspicks_live_on', { account: s.account }, req.ip);
     }

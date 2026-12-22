@@ -102,8 +102,8 @@ async function chartPage(view, q) {
   const cfg = { ...DEF, ...load('qp_chart', {}) }; cfg.ind = { ...DEF.ind, ...cfg.ind }; cfg.studies = (cfg.studies || []).filter(x => byId(x.id)); cfg.link = CS.links(cfg); cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (CS.tfOk(t) ? t : cfg.tf)) : [];
   if (q.get('symbol') && CS.symOk(q.get('symbol').toUpperCase())) { cfg.symbols[0] = q.get('symbol').toUpperCase(); if (cfg.link.symbol) cfg.symbols = cfg.symbols.map(() => cfg.symbols[0]); }
   if (q.get('layout')) cfg.layout = +q.get('layout');
-  // Charts per layout by plan: 1 on Starter, 2 on Pro, 4 on Elite and Ultimate.
-  const me = H.me(), maxLayout = (me?.role === 'admin' && !me?.previewPlan) || ['elite', 'ultimate'].includes(me?.plan) && H.paid() ? 4 : H.paid() ? 2 : 1;
+  // Charts per layout: 1 on Starter, 4 on the paid plan (src/billing/sale.js).
+  const me = H.me(), maxLayout = (me?.role === 'admin' && !me?.previewPlan) || H.paid() ? 4 : 1;
   cfg.layout = Math.min(cfg.layout, maxLayout);
   const popout = q.get('popout') === '1';
   document.body.classList.toggle('popout', popout);

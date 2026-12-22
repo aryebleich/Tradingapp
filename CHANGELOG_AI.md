@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · PLAN-01 one paid plan
+
+- One paid plan: Pro, $9.00 a month, with every feature and the highest limits Elite and Ultimate had. Those two and Institutional are hidden for now. A member already on one keeps its name, price and features.
+- No yearly option is shown until a yearly price is entered in Admin → Prices.
+- Stripe setup now needs only the prices of the plans on sale; before, it asked for six and could never finish with one plan.
+- The plan list shows the real limits (50 scanners, 25 AI agents) where it said "Unlimited".
+- The homepage generator still held the old GitHub download link; fixed, so a rebuild can't bring it back.
+- Security review: only plans on sale can be bought; the price is checked against Stripe before checkout as before; real-money features that moved to Pro still need the member's own opt-in and password. Stripe live is unchanged and stays the owner's switch.
+
 ## 2026-12-22 · Claude · APPDL-01 the Android download no longer goes through GitHub
 
 - Every "Download the Android app" button goes to our own address. It hands out the latest release directly, and goes to Google Play once the owner sets ANDROID_PLAY.

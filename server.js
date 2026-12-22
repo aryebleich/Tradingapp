@@ -23,7 +23,7 @@ import crypto from 'node:crypto';
 import { warmupFor, compile, PRESETS } from './src/trading/engine.js';
 import { getBars, getCred, accountSummary, placeOrder, listOrders, portfolioHistory, lastPrice, snapshotEquity, priceInfo, ACCOUNT_IDS } from './src/trading/brokers.js';
 import * as QC from './src/trading/quantconnect.js';
-import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
+import { PLANS, COMPARE, GROWTH_COMPARE, TIERS, TRIAL_DAYS, shownPlans, isPaid, adjustForCashflow, revenueSummary, INSTITUTIONAL } from './src/trading/fees.js';
 import { llmEnabled, llmInfo } from './src/ai/llm.js';
 import { securityRouter, passkeyLoginRouter, stepUpGuard } from './src/core/security.js';
 import { lessonsRouter } from './src/trading/lessons.js';
@@ -48,6 +48,7 @@ import { advancedOf } from './src/trading/brokers.js';
 import { closedDays, addDays } from './src/market/market-calendar.js';
 import { startKycEvents } from './src/alpaca/kyc.js';
 import { riskRouter } from './src/trading/risk.js';
+import { ONE_PLAN, ON_SALE } from './src/billing/sale.js';
 import { mountDownloads, playUrl, androidAdminRouter } from './src/core/androidapp.js';
 import { insightsRouter } from './src/wealth/insights.js';
 import { myBriefRouter } from './src/wealth/mybrief.js';
@@ -761,7 +762,7 @@ api.get('/public/prices', async (req, res) => {
   const P = await import('./src/billing/prices.js'); await P.loadPrices();
   const C = (await import('./src/billing/credits.js')).config();
   res.set('Cache-Control', 'public, max-age=60');
-  res.json({ plans: Object.fromEntries(['pro', 'elite', 'ultimate'].map(k => [k, { month: P.priceOf(`plan:${k}:month`), year: P.priceOf(`plan:${k}:year`) }])), institutional: P.priceOf('plan:institutional:month'), packs: C.packs.map(p => ({ id: p.id, credits: p.credits, price: P.priceOf(`credits:${p.id}`) })) });
+  res.json({ plans: Object.fromEntries(ON_SALE.map(k => [k, { month: P.priceOf(`plan:${k}:month`), year: P.priceOf(`plan:${k}:year`) }])), institutional: P.priceOf('plan:institutional:month'), packs: C.packs.map(p => ({ id: p.id, credits: p.credits, price: P.priceOf(`credits:${p.id}`) })) });
 });
 api.use('/public', (req, res, next) => {
   if (PUBLIC_ORIGINS.includes(req.headers.origin)) {
@@ -1052,7 +1053,7 @@ const needPlan = feature => (req, res, next) => (isPaid(req.user) ? next() : nex
 const publicPlans = () => Object.fromEntries(Object.entries(PLANS).map(([k, { perfFee, ...p }]) => [k, p]));
 api.get('/config', async (req, res) => res.json({
   // Performance-fee rates are private: only admins receive them (Admin → Upgrades, Money & fees).
-  plans: req.user?.role === 'admin' ? PLANS : publicPlans(), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
+  plans: shownPlans(req.user?.role === 'admin' ? PLANS : publicPlans(), req.user?.plan), compare: COMPARE, growthCompare: GROWTH_COMPARE, tiers: TIERS, institutional: ONE_PLAN ? null : INSTITUTIONAL, trialDays: TRIAL_DAYS, presets: PRESETS, twilio: N.twilioEnabled(), stripe: N.stripeEnabled(), ai: llmEnabled(), aiModel: llmInfo(), email: N.emailEnabled(),
   marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: playUrl(),
@@ -1509,7 +1510,7 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 
 // --- billing, funding, fees ---
 api.post('/billing/checkout', U, wrap(async (req, res) => {
-  if (!Object.hasOwn(PLANS, req.body.plan) || req.body.plan === 'free') throw new Error('Pick a paid plan');
+  if (!ON_SALE.includes(req.body.plan)) throw new Error('Pick a paid plan');
   // A member who already pays changes plan in the billing portal (one subscription, prorated). A second
   // checkout would start a second subscription next to the first, and both would be charged.
   if (req.user.plan !== 'free' && req.user.stripe_customer && ['active', 'trialing', 'past_due'].includes(req.user.plan_status)) {
@@ -1921,6 +1922,7 @@ if (isMain) {
   // A promise somebody forgot to catch (a background job, a fire-and-forget email) is logged and
   // counted, instead of stopping the whole server as Node.js does by default.
   process.on('unhandledRejection', e => { countUnhandled(); console.error('Unhandled promise rejection (server keeps running):', e?.stack || e); });
+  await import('./src/billing/prices.js').then(P => P.applyOwnerOrder()).catch(e => console.warn('price order:', e.message));
   const port = +process.env.PORT || 3000;
   const server = app.listen(port, () => console.log(`Brightolio on http://localhost:${port}`));
   // Startup check: the same as GET /healthz/full, written to the log so a missing hosted database,

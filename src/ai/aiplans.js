@@ -2,6 +2,7 @@
 // intelligence, the chart co-pilot). One table, read by the server for every check and shown to
 // users on each page and on Plans & billing, so the limits are the same everywhere.
 import { isPaid } from '../trading/fees.js';
+import { ON_SALE, tierOf } from '../billing/sale.js';
 import { one, run } from '../core/db.js';
 import { nyTime } from '../core/time.js';
 
@@ -59,13 +60,14 @@ export const AI_PLAN = {
 };
 
 // The plan a user's AI limits come from: paid plans while active or in trial, Starter otherwise.
-export const aiPlanKey = u => (u?.role === 'admin' && !u.previewPlan ? 'ultimate' : isPaid(u) && AI_PLAN[u.plan] ? u.plan : 'free');
-export const aiLimits = u => AI_PLAN[aiPlanKey(u)];
+export const aiPlanKey = u => (u?.role === 'admin' && !u.previewPlan ? 'ultimate' : isPaid(u) && AI_PLAN[u.plan] ? tierOf(u.plan) : 'free');
+// The label is the member's own plan (with one plan on sale, Pro reads the top row).
+export const aiLimits = u => { const l = AI_PLAN[aiPlanKey(u)]; return isPaid(u) && AI_PLAN[u.plan] ? { ...l, label: AI_PLAN[u.plan].label } : l; };
 
 // The lowest plan that allows something (for "part of Elite" messages).
 export function planFor(test) {
-  for (const k of ['free', 'pro', 'elite', 'ultimate']) if (test(AI_PLAN[k])) return AI_PLAN[k].label;
-  return 'Ultimate';
+  for (const k of ['free', ...ON_SALE]) if (test(AI_PLAN[tierOf(k)])) return AI_PLAN[k].label;
+  return AI_PLAN[ON_SALE.at(-1)].label;
 }
 export const upgrade = (what, test) => Object.assign(new Error(`${what} is part of the ${planFor(test)} plan`), { status: 402, upgrade: true, feature: what });
 
@@ -91,7 +93,7 @@ export const AI_PLAN_ROWS = [
   ['AI options analyses a day', p => String(p.optionsAi)],
   ['AI tools a day (scenarios, news, themes, comparisons)', p => String(p.toolsAi)],
 ];
-export const aiPlanTable = () => ({ plans: Object.fromEntries(Object.entries(AI_PLAN).map(([k, p]) => [k, p.label])), rows: AI_PLAN_ROWS.map(([name, f]) => [name, ...Object.values(AI_PLAN).map(f)]) });
+export const aiPlanTable = () => ({ plans: Object.fromEntries(['free', ...ON_SALE].map(k => [k, AI_PLAN[k].label])), rows: AI_PLAN_ROWS.map(([name, f]) => [name, ...['free', ...ON_SALE].map(k => f(AI_PLAN[tierOf(k)]))]) });
 
 // Usage counted per New York day (or month): plain-English builds, co-pilot questions, summaries.
 export async function useQuota(u, kind, limit, period = 'day', what = 'This') {

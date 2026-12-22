@@ -72,13 +72,12 @@ before(async () => {
 });
 after(() => s?.close());
 
-test('routes: free reads, Elite saves, real money needs Elite and the password; stop turns it off', async () => {
+test('routes: free reads, real money needs the paid plan and the password; stop turns it off', async () => {
   const g = await free('/intraday'); assert.equal(g.status, 200); assert.equal(g.body.settings.account, 'paper'); assert.equal(g.body.limits.pdt, undefined);
   assert.equal((await free('/intraday/settings', { enabled: true }, 'PUT')).status, 200, 'everyone on the practice account (PAPER-02)');
-  assert.equal((await free('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'real money needs Elite');
-  assert.equal((await pro('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402); // Elite for real money
-  const { run, one } = await import('../src/core/db.js');
-  await run("UPDATE users SET plan = 'elite' WHERE email = 'id-pro@example.com'");
+  assert.equal((await free('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'real money needs the paid plan');
+  assert.equal((await pro('/intraday/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 401, 'Pro may, but only with the password');
+  const { one } = await import('../src/core/db.js');
   const ok = await pro('/intraday/settings', { enabled: true, maxTrades: 3 }, 'PUT'); assert.equal(ok.status, 200); assert.equal(ok.body.settings.enabled, true); assert.equal(ok.body.settings.account, 'paper');
   assert.equal((await pro('/intraday/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401);
   assert.equal((await pro('/intraday/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT')).status, 200);

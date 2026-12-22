@@ -8,6 +8,7 @@
 //   optimize  a strategy optimizer run
 // Monthly credits are spent first, bought ones after. The owner sets the amounts in Admin → Money.
 import express from 'express';
+import { tierOf } from './sale.js';
 import { one, all, run, now } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { PAID } from '../trading/fees.js';
@@ -33,7 +34,7 @@ export async function saveConfig(b = {}) {
 }
 
 const period = (t = now()) => new Date(t).toISOString().slice(0, 7);
-const planOf = u => (u?.role === 'admin' && !u.previewPlan ? 'ultimate' : PAID.includes(u?.plan) && ['active', 'trialing', null, undefined].includes(u?.plan_status) ? u.plan : 'free');
+const planOf = u => (u?.role === 'admin' && !u.previewPlan ? 'ultimate' : PAID.includes(u?.plan) && ['active', 'trialing', null, undefined].includes(u?.plan_status) ? tierOf(u.plan) : 'free');
 
 // The user's balance; the monthly allowance refills on the first use each calendar month.
 export async function balance(user) {
@@ -41,7 +42,7 @@ export async function balance(user) {
   let s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id);
   if (!s) { await run('INSERT INTO credit_state (user_id, period, monthly_left, bought) VALUES (?,?,?,0) ON CONFLICT(user_id) DO NOTHING', user.id, p, allowance); s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id); }
   else if (s.period !== p) { await run('UPDATE credit_state SET period = ?, monthly_left = ? WHERE user_id = ? AND period = ?', p, allowance, user.id, s.period); s = await one('SELECT * FROM credit_state WHERE user_id = ?', user.id); }
-  return { monthly: s.monthly_left, bought: s.bought, total: s.monthly_left + s.bought, allowance, plan: planOf(user), period: s.period };
+  return { monthly: s.monthly_left, bought: s.bought, total: s.monthly_left + s.bought, allowance, plan: planOf(user) === 'free' ? 'free' : user.plan, period: s.period };
 }
 
 export const outOfCredits = kind => Object.assign(new Error(`Not enough credits for this (${LABELS[kind] || kind}). Buy a credit pack under Plans & billing, or wait for next month's credits.`), { status: 402, credits: true, upgrade: true, feature: 'More credits' });

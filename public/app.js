@@ -476,11 +476,11 @@ const subscribed = () => !!ME && ME.plan !== 'free' && ['active', 'trialing', 'p
 async function showUpgrade(feature) {
   if (document.querySelector('dialog.upgrade')) return;
   CFG ||= await api('/config').catch(() => null);
-  const plans = CFG?.plans || {}, mine = ME?.plan || 'free';
+  const plans = Object.fromEntries(Object.entries(CFG?.plans || {}).filter(([, x]) => !x.legacy)), mine = ME?.plan || 'free';
   const nextKey = PLAN_ORDER.slice(PLAN_ORDER.indexOf(mine) + 1).find(k => plans[k]), p = plans[nextKey];
   const d = document.createElement('dialog'); d.className = 'upgrade';
   if (!p || ME?.planStatus === 'past_due') {
-    // No plan above (Ultimate), or a payment problem: say so plainly, without a sales pitch.
+    // No plan above, or a payment problem: say so plainly, without a sales pitch.
     const due = ME?.planStatus === 'past_due';
     d.innerHTML = `<div class="top"><h2>${due ? 'Your last payment failed' : "Reached your plan's limit"}</h2></div><div class="body"><p>${due ? 'Paid features pause until the card on file works again. Update it in Manage billing.' : `${esc(feature || 'This')} is at the most your plan allows. Contact support if you need more.`}</p>
       <div class="row" style="justify-content:flex-end"><button class="ghost" value="no">Close</button><a href="#/funding" data-close><button type="button">See all plans</button></a></div></div>`;
@@ -492,7 +492,7 @@ async function showUpgrade(feature) {
       const price = !(p.monthly > 0) ? 'Price not set yet' : yearly ? `${money0(p.yearly / 12, p.currency)}/month, billed ${money0(p.yearly, p.currency)} yearly` : `${money0(p.monthly, p.currency)}/month`;
       d.innerHTML = `<div class="top"><h2>${esc(feature || 'This feature')} needs ${esc(p.name)}</h2><div>${esc(p.tagline || '')}</div></div>
       <div class="body"><ul class="ticks">${p.features.filter(f => !/^Everything in/.test(f)).slice(0, 5).map(f => `<li>${esc(f)}</li>`).join('')}</ul>
-        <div class="seg up-int" role="group" aria-label="Billing"><button type="button" data-i="month" class="${yearly ? '' : 'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-i="year" class="${yearly ? 'on' : ''}" aria-pressed="${yearly}">Yearly <span class="save">2 months free</span></button></div>
+        <div class="seg up-int" role="group" aria-label="Billing" ${p.yearly > 0 ? '' : 'hidden'}><button type="button" data-i="month" class="${yearly ? '' : 'on'}" aria-pressed="${!yearly}">Monthly</button><button type="button" data-i="year" class="${yearly ? 'on' : ''}" aria-pressed="${yearly}">Yearly <span class="save">2 months free</span></button></div>
         <p class="up-price"><b>${price}</b></p>
         ${mine === 'free' ? '<p class="mu small-print" style="margin:0 0 10px"><b>What stays free:</b> your $100,000 paper account, backtests, the strategy library and everything you use now.</p>' : ''}
         <p class="mu small-print" style="margin:0 0 14px">${trial ? "You won't be charged until the trial ends. Cancel anytime from Manage billing." : subscribed() ? 'Your plan changes in Manage billing; Stripe works out the difference for the rest of this period.' : 'Cancel anytime from Manage billing.'} <a href="#/funding" data-close>See all plans</a></p>

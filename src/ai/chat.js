@@ -5,6 +5,7 @@
 // deploys a draft with a button. Practice (paper) orders are prepared by the assistant and sent
 // only when the user presses the button on the order card; it never places real-money orders.
 import express from 'express';
+import { tierOf, ULTIMATE_NAME } from '../billing/sale.js';
 import { trySpend } from '../billing/credits.js';
 import { mayShareAccount } from './aiaccess.js';
 import { provider } from './llm.js';
@@ -28,7 +29,7 @@ const SYSTEM = `You are the Brightolio assistant inside an investing and trading
 Write in simple, everyday English: short sentences, common words, no jargon. When a trading word is needed (like "limit order" or "buying power"), explain it in a few plain words the first time. Lead with the answer, then the detail.
 Use the tools for every number you give. For the price now use live_quote; for how a price moved use price_history; for the user's practice account use paper_buying_power and paper_orders; for real-money balances and positions use live_balances (read only). Say which account a number is from.
 Practice trades: when the user asks to buy or sell with practice (paper) money, call prepare_paper_order. It is shown as a card and is sent only when the user presses "Place paper order", so say that. If something is missing (how many, which symbol), ask first. After an order, paper_orders shows its status and how much filled.
-Real-money orders: only with prepare_live_order, and only when that tool is available and the user clearly asks to use real money. It shows a red card the user must press and confirm, so say that. Without that tool you cannot place real-money orders; say so kindly and point to the Trade page (on the Ultimate plan they can turn it on in the assistant).
+Real-money orders: only with prepare_live_order, and only when that tool is available and the user clearly asks to use real money. It shows a red card the user must press and confirm, so say that. Without that tool you cannot place real-money orders; say so kindly and point to the Trade page (on the ${ULTIMATE_NAME} plan they can turn it on in the assistant).
 Use sec_filing to summarize a 10-K or 10-Q, portfolio_stress_test for what-if crash questions, and web_search for company news and fundamentals, naming your sources.
 To design or change a strategy, call propose_strategy with complete rules; the user then backtests, saves or deploys it with buttons.
 ${DSL}
@@ -101,7 +102,7 @@ export function chatRouter({ extraTools } = {}) {
   r.use('/', aiTradingRouter);
   r.get('/status', (req, res) => res.json({ ai: chatEnabled(), model: llmInfo() }));
   r.post('/chat', async (req, res) => {
-    const limit = req.user.role === 'admin' && !req.user.previewPlan ? AI_LIMITS.ultimate : isPaid(req.user) ? AI_LIMITS[req.user.plan] || AI_LIMITS.pro : AI_LIMITS.free;
+    const limit = req.user.role === 'admin' && !req.user.previewPlan ? AI_LIMITS.ultimate : isPaid(req.user) ? AI_LIMITS[tierOf(req.user.plan)] || AI_LIMITS.pro : AI_LIMITS.free;
     // Beyond the plan's daily messages, each message costs a credit (Plans & billing → Credits).
     if (!rateLimit('chat:' + req.user.id, limit, 86400e3) && !(await trySpend(req.user, 'ai', { memo: 'over the daily allowance' }))) throw Object.assign(new Error(`Daily AI limit reached (${limit} messages) and no credits left. Buy a credit pack under Plans & billing.`), { status: 402, upgrade: true, credits: true, feature: 'More AI messages' });
     const history = (Array.isArray(req.body?.messages) ? req.body.messages : []).filter(m => m && m.content).slice(-20);

@@ -60,18 +60,16 @@ before(async () => {
 });
 after(() => s?.close());
 
-test('routes: Pro to use, Elite and the password for real money, one placement a day, the kill switch', async () => {
+test('routes: the paid plan and the password for real money, one placement a day, the kill switch', async () => {
   assert.equal((await free('/newspicks/settings', { enabled: true }, 'PUT')).status, 200, 'free on the practice account (PAPER-02)');
   assert.equal((await free('/newspicks/settings', { enabled: true, live: true, account: 'alpaca' }, 'PUT')).status, 402, 'a real account needs a paid plan');
   const ok = await pro('/newspicks/settings', { enabled: true, mode: 'approve', budget: 500, perStock: 200 }, 'PUT');
   assert.equal(ok.status, 200); assert.equal(ok.body.settings.account, 'paper');
-  const live = await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');
-  assert.equal(live.status, 402); assert.match(live.body.error, /Elite/);
+  const live = await free('/newspicks/settings', { live: true, account: 'alpaca', password: 'Str0ngPassword' }, 'PUT');
+  assert.equal(live.status, 402); assert.match(live.body.error, /part of the Pro plan/);
   const { run, one } = await import('../src/core/db.js'); const { nyTime } = await import('../src/core/time.js');
-  await run("UPDATE users SET plan = 'elite' WHERE email = 'np-pro@example.com'");
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca' }, 'PUT')).status, 401); // no password
   assert.equal((await pro('/newspicks/settings', { live: true, account: 'alpaca', password: 'wrong' }, 'PUT')).status, 401);
-  await run("UPDATE users SET plan = 'pro' WHERE email = 'np-pro@example.com'");
   assert.equal((await pro('/newspicks/approve', {})).status, 409); // no picks today yet
   const day = nyTime().day;
   await run("INSERT INTO newspicks_log (day, symbol, rank, score, reasons, sources, open) VALUES (?, 'SPY', 1, 0.5, '[]', '[]', 500), (?, 'AAPL', 2, 0.3, '[]', '[]', 200)", day, day);

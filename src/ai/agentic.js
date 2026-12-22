@@ -10,6 +10,7 @@
 // TREND-03: each connected agent (token) may also have its own allowance, checked on top of the
 // shared boundaries, and one "stop all agents" switch (boundaries.paused) refuses every agent order.
 import express from 'express';
+import { ELITE_NAME } from '../billing/sale.js';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { aiLimits, upgrade } from './aiplans.js';
@@ -97,7 +98,7 @@ export async function check(user, o, b, { price, held = 0, spentToday = 0, order
   if (ordersToday + 1 > b.maxOrdersPerDay) problems.push(`agents already placed ${ordersToday} orders today (limit ${b.maxOrdersPerDay})`);
   if (o.side === 'sell' && !o.symbol.includes('/') && (o.qty || 0) > held + 1e-9 && !b.allowShort) problems.push(`selling more than the ${held} shares held would be a short sale, which your boundaries do not allow`);
   if (o.extended) {
-    if (!lim.extendedHours) problems.push('extended-hours automation is part of the Elite plan');
+    if (!lim.extendedHours) problems.push(`extended-hours automation is part of the ${ELITE_NAME} plan`);
     else if (!b.extendedHours) problems.push('extended hours are off in your agent boundaries');
     else if (o.type !== 'limit') problems.push('extended-hours orders must be limit orders');
   }

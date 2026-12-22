@@ -1,6 +1,7 @@
 // Webhook signals: TradingView, TrendSpider, Zapier, scripts or AI agents POST an alert to a
 // private URL and it becomes orders in every account that webhook routes to, inside its risk rules.
 import express from 'express';
+import { tierOf } from '../billing/sale.js';
 import { one, all, run, now } from '../core/db.js';
 import { encrypt, tryDecrypt, randomToken, sha256 } from '../core/crypto.js';
 import { placeOrder, accountSummary, lastPrice, validSymbol, ACCOUNT_IDS } from './brokers.js';
@@ -12,7 +13,7 @@ export const HOOK_LIMITS = { free: 1, pro: 10, elite: 25, ultimate: 100 };
 const ACCOUNTS = ACCOUNT_IDS;
 const SIZE_MODES = ['dollars', 'qty', 'signal'];
 const appUrl = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
-const limitFor = u => (u.role === 'admin' && !u.previewPlan ? HOOK_LIMITS.ultimate : isPaid(u) ? HOOK_LIMITS[u.plan] || HOOK_LIMITS.pro : HOOK_LIMITS.free);
+const limitFor = u => (u.role === 'admin' && !u.previewPlan ? HOOK_LIMITS.ultimate : isPaid(u) ? HOOK_LIMITS[tierOf(u.plan)] || HOOK_LIMITS.pro : HOOK_LIMITS.free);
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 const upgrade = feature => Object.assign(new Error(`${feature} is part of the Pro plan`), { status: 402, upgrade: true, feature });
 

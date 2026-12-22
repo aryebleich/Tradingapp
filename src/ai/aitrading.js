@@ -14,6 +14,7 @@
 //                       "Place real order" and confirms, within the per-order limit they set
 // Without that setting the assistant never places real-money orders.
 import express from 'express';
+import { tierOf, ULTIMATE_NAME } from '../billing/sale.js';
 import { one, audit } from '../core/db.js';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
 import { getSetting, setSetting } from '../core/settings.js';
@@ -94,7 +95,7 @@ async function holdingIn(userId, account, symbol) {
 
 // ---------- real-money orders from the chat (Ultimate) ----------
 export const LIVE_DEFAULTS = { enabled: false, maxOrder: 1000, account: null };
-const ultimate = u => (u.role === 'admin' && !u.previewPlan) || (u.plan === 'ultimate' && ['active', 'trialing', null, undefined].includes(u.plan_status));
+const ultimate = u => (u.role === 'admin' && !u.previewPlan) || (tierOf(u.plan) === 'ultimate' && ['active', 'trialing', null, undefined].includes(u.plan_status));
 export async function liveSettings(user) { return { ...LIVE_DEFAULTS, ...((await getSetting(user.id, 'aiLiveOrders', {})) || {}), allowed: ultimate(user) }; }
 async function liveAccounts(userId) {
   const { accountsFor } = await import('../ext/routes.js');
@@ -103,7 +104,7 @@ async function liveAccounts(userId) {
 // Places a confirmed real-money order: same checks as the Trade page, plus the user's limit.
 export async function placeLive(user, input, ip) {
   const st = await liveSettings(user);
-  if (!st.allowed) throw bad('Real-money orders from the assistant are part of the Ultimate plan', 402);
+  if (!st.allowed) throw bad(`Real-money orders from the assistant are part of the ${ULTIMATE_NAME} plan`, 402);
   if (!st.enabled) throw bad('Turn on real-money orders in the assistant first');
   const accounts = await liveAccounts(user.id), account = input.account || st.account || accounts[0]?.id;
   const acct = accounts.find(a => a.id === account);
@@ -238,7 +239,7 @@ export const aiTradingRouter = (() => {
   r.get('/live-settings', async (req, res) => res.json({ ...(await liveSettings(req.user)), accounts: (await liveAccounts(req.user.id)).map(a => ({ id: a.id, name: a.name })) }));
   r.put('/live-settings', async (req, res) => {
     const b = req.body || {}, cur = await liveSettings(req.user);
-    if (!cur.allowed) throw bad('Real-money orders from the assistant are part of the Ultimate plan', 402);
+    if (!cur.allowed) throw bad(`Real-money orders from the assistant are part of the ${ULTIMATE_NAME} plan`, 402);
     // Turning it on, or raising the limit, needs the password (or the email for accounts without one).
     const max = b.maxOrder === undefined ? cur.maxOrder : Math.round(+b.maxOrder);
     if (!(max >= 10 && max <= 1000000)) throw bad('Set a limit per order from $10 to $1,000,000');

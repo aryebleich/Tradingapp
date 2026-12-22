@@ -2317,3 +2317,4 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .rchist { display: flex; gap: 1px; height: 26px; border-radius: 6px; overflow: hidden; } .rchist i { flex: 1 1 0; min-width: 1px; } .rckey { white-space: nowrap; margin-inline-start: 8px; } .rckey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 4px; }
 .rc-healthy { background: var(--gr); } .rc-watch { background: #d99a1c; } .rc-drifting { background: var(--rd); } .rc-learning { background: var(--bd); }
 .sgrid > * { min-width: 0; } /* the strategy page never gets wider than a phone */
+.plans.two { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 860px; margin-inline: auto; }

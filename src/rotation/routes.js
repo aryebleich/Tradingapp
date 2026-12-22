@@ -1,6 +1,7 @@
 // /api/library: the strategy library, each user's editable copies, walkdown, orders, backtests
 // and Reality Check.
 import express from 'express';
+import { ON_SALE, tierOf } from '../billing/sale.js';
 import { one, all, run, now } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { isPaid } from '../trading/fees.js';
@@ -29,7 +30,7 @@ export const PLAN_FEATURES = [
   ['Publish to the community', p => (p.publish ? 'Yes' : 'Copy only')], ['Margin (when your account allows it)', p => (p.margin > 1 ? `Up to ${p.margin}x` : 'No')],
   ['Real-money orders from the AI assistant', p => (p.aiLiveOrders ? 'Yes' : '-')],
 ];
-export const planOf = u => (u.role === 'admin' && !u.previewPlan ? 'ultimate' : isPaid(u) ? (STRATEGY_LIMITS[u.plan] ? u.plan : 'pro') : 'free');
+export const planOf = u => (u.role === 'admin' && !u.previewPlan ? 'ultimate' : isPaid(u) ? tierOf(STRATEGY_LIMITS[u.plan] ? u.plan : 'pro') : 'free');
 const limits = u => STRATEGY_LIMITS[planOf(u)];
 // The design a strategy's rules are checked against.
 const baseOf = s => bpById(s.templateId) || template(s.templateId) || s.design;
@@ -67,7 +68,8 @@ export const router = express.Router();
 router.use(requireUser);
 
 router.get('/templates', (req, res) => res.json([{ ...blueprintsList()[0], ...BLANK, slots: Object.entries(BLANK.slots).map(([k, v]) => ({ key: k, kind: v.kind, role: v.role, example: v.example })), sleeves: 1, steps: 1 }, ...blueprintsList()]));
-router.get('/plans', (req, res) => res.json({ current: planOf(req.user), plans: Object.entries(STRATEGY_LIMITS).map(([k, p]) => ({ id: k, ...p })), rows: PLAN_FEATURES.map(([t, f]) => [t, ...Object.values(STRATEGY_LIMITS).map(f)]) }));
+// The plans on sale, each with the limits it really has.
+router.get('/plans', (req, res) => { const shown = ['free', ...ON_SALE].map(k => ({ ...STRATEGY_LIMITS[tierOf(k)], id: k, label: STRATEGY_LIMITS[k].label })), cur = planOf(req.user); res.json({ current: cur === 'free' ? cur : ON_SALE.includes(req.user.plan) ? req.user.plan : ON_SALE.at(-1), top: cur === 'ultimate', plans: shown, rows: PLAN_FEATURES.map(([t, f]) => [t, ...shown.map(f)]) }); });
 router.get('/margin', async (req, res) => { const m = await marginMultiple(req.user.id, String(req.query.account || 'paper')).catch(e => ({ max: 1, margin: false, why: e.message })); res.json({ ...m, planMax: limits(req.user).margin, allowed: Math.min(m.max, limits(req.user).margin) }); });
 // The original strategies, kept for the owner (Admin → Original strategies).
 router.get('/originals', (req, res) => { if (req.user.role !== 'admin') throw bad('Admin only', 403); res.json(TEMPLATES.map(t => ({ ...t, blueprint: BLUEPRINTS.find(b => b.original === t.id)?.name || null }))); });
