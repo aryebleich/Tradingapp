@@ -44,7 +44,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-22 02:30 | EXPL-01 | EXPL-01 done; next PAUSE-01 | — |
+| Claude | — | idle | 2026-12-22 02:35 | APPDL-01 | APPDL-01 done; next PAUSE-01 | — |
 | Codex | FREEZE-03 | ready | 2026-12-21 19:00 | 61143f0 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -112,6 +112,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| APPDL-01 | done | P1 | Claude | Claude | 2026-12-22 02:35 | Owner request: the Android download buttons go to our own address, which serves the latest release (or Google Play once it is set). No page links to a GitHub download. |
 | EXPL-01 | done | P2 | Claude | Claude | 2026-12-22 02:30 | "Why did it trade?" on every automated trade, the Reality Check history, and the week's automations on the Coach tab. Also fixed: the strategy page was wider than a phone screen. |
 | READY-01 | done | P1 | Claude | Claude | 2026-12-22 00:05 | Paper-to-live checklist on the Day trading hub and in the review of the first order on a real-money account. It informs and links; it never blocks an order. |
 | LEV-10 | done | P1 | Claude | Claude | 2026-12-21 20:30 | Leveraged ETF holding calculator in Planning tools. Also fixed: phones hid the first row of name-and-value tables (order review, calculators), and `npm test` could silently skip tests in three files. |
@@ -291,6 +292,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-22 02:35 UTC · Claude · APPDL-01 · done
+- **Last SHA:** see `git log` (the APPDL-01 commit after c697738).
+- **Changed:** src/core/androidapp.js, the download routes, the links on the home pages, the Android page and README, a card on Admin → Hosting.
+- **Checks:** npm test; clean check; a browser at 390 and 1280 px; the real release fetched and its checksum compared with GitHub's.
+- **Blockers:** none. Owner, later: set ANDROID_PLAY to 1 in Admin → Keys once the app is live on Google Play; every button then goes there.
+- **Next action:** Claude: PAUSE-01.
 
 ### 2026-12-22 02:30 UTC · Claude · EXPL-01 · done
 - **Last SHA:** see `git log` (the EXPL-01 commit after ee7bdad).

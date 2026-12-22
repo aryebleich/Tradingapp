@@ -110,7 +110,7 @@ const K = [
   ['QBO_CLIENT_ID', 'Settings and other', 'QuickBooks Online (bookkeeping export).', 'optional', 'https://developer.intuit.com/app/developer/dashboard'],
   ['QBO_CLIENT_SECRET', 'Settings and other', 'QuickBooks client secret.', 'optional', 'https://developer.intuit.com/app/developer/dashboard'], ['QBO_ENV', 'Settings and other', 'QuickBooks environment.', 'optional', null],
   ['ANDROID_CERT_SHA256', 'Settings and other', 'The Android app\'s signing fingerprint (links open in the app).', 'optional', null],
-  ['ANDROID_APK_URL', 'Settings and other', 'Where the Android download points.', 'optional', null], ['ANDROID_PLAY', 'Settings and other', 'The app is on Google Play.', 'optional', null], ['ANDROID_PLAY_URL', 'Settings and other', 'The Google Play page.', 'optional', null],
+  ['ANDROID_APK_URL', 'Settings and other', 'Where the server fetches the Android app file from, instead of the GitHub release.', 'optional', null], ['ANDROID_PLAY', 'Settings and other', 'Set to 1 once the app is on Google Play: every download button then goes there.', 'optional', null], ['ANDROID_PLAY_URL', 'Settings and other', 'The Google Play page.', 'optional', null],
 ];
 export const CATALOG = new Map(K.map(([name, group, what, need, url, test]) => [name, { name, group, what, need, url, test: test || null }]));
 // Names that hold a secret (the rest are plain settings, shown in full).
