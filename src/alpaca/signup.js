@@ -1,0 +1,32 @@
+// ALP-SIGNUP: customers open their brokerage account on Alpaca's own site, then link it to Brightolio
+// with Alpaca Connect (OAuth). Brightolio never collects account-opening details on this path, so no
+// broker-dealer or adviser license is needed for it (Alpaca runs the application and approves it).
+//   web   the "Open a brokerage account" page shows the two steps (on by default)
+//   text  texting OPEN or APPLY to Brightolio's number answers with the same two links (off by default;
+//         needs a texting line: Twilio, or Telnyx with its keys and 10DLC registration)
+// Switches: Admin → Calls, texts & email → "Open an account on Alpaca".
+import { siteGet, siteSet } from '../admin/site.js';
+import { oauthEnabled } from './connections.js';
+
+export const ALPACA_SIGNUP_URL = 'https://app.alpaca.markets/signup';
+export const DEFAULTS = { web: true, text: false };
+export const settings = () => ({ ...DEFAULTS, ...(siteGet('alpacaSignup', {}) || {}) });
+export async function saveSettings(b = {}) {
+  const out = { ...settings() };
+  for (const k of Object.keys(DEFAULTS)) if (k in b) out[k] = !!b[k];
+  await siteSet('alpacaSignup', out);
+  return out;
+}
+const base = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
+export const connectUrl = () => base() + '/app#/open-account';
+
+// Texts that ask to open an account: OPEN, OPEN ACCOUNT, APPLY, NEW ACCOUNT, SIGN UP ALPACA.
+export const asksToOpen = text => /^(open( an?)?( brokerage| alpaca)?( account)?|apply|new account|sign ?up alpaca|alpaca)$/i.test(String(text || '').trim().replace(/[.!?]+$/, ''));
+export const textOn = () => settings().text;
+
+export function textReply({ member = false } = {}) {
+  const link = oauthEnabled()
+    ? `2) When Alpaca approves it, link it to Brightolio: ${connectUrl()} (${member ? 'sign in, then' : 'create your Brightolio login, then'} tap Connect with Alpaca).`
+    : '2) Linking it to Brightolio opens soon; we will text you when it does.';
+  return `Open your brokerage account with Alpaca, Brightolio's broker partner:\n1) Apply on Alpaca's site: ${ALPACA_SIGNUP_URL}\n${link}\nAlpaca Securities LLC, member FINRA/SIPC, holds the account and approves it. Brightolio never asks for your SSN or ID by text. Reply STOP to opt out.`;
+}

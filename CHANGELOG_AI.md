@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · ALP-SIGNUP Open the account on Alpaca, then Connect (web and text)
+
+- What: "Open a brokerage account" now shows two steps: apply on Alpaca's own sign-up (https://app.alpaca.markets/signup), then create a Brightolio login and link the account with Alpaca Connect. By text, OPEN or APPLY answers with the same two links (Twilio route and Telnyx line). Switches in Admin → Calls, texts & email → "Open an account on Alpaca": web on by default, text off by default. Brightolio collects no account-opening details on this path. A member whose application already went through Brightolio's own form still sees it.
+- Why: the owner asked for customers to open accounts on Alpaca and link them through Connect, also by text, switched from Admin; Broker API (Brightolio's own form) needs a license.
+- Files: src/alpaca/signup.js (new), server.js, src/messaging/textline.js, src/messaging/comms.js, src/routes/alpaca.js, public/pages/trading.js, public/pages/admin-ops.js, test/e2e/run.mjs.
+- Tests: new test/alpaca-signup.test.js; full suite 1,169 pass, 0 fail.
+- Rollback: revert this commit, or untick both switches.
+
+---
+
 ## 2026-12-22 · Claude · ALP-CONNECT-LIVE Alpaca Connect logins live by default
 
 - What: Connect logins now ask Alpaca for the live (real-money) account and store the token as live unless ALPACA_OAUTH_ENV is `paper` (`oauthEnv()` in `src/alpaca/connections.js`). Before, an unset value sent no env and stored the token as paper.

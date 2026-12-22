@@ -61,6 +61,13 @@ async function commsPage(view, q) {
       ${m.direction === 'in' ? `<div class="row" style="gap:6px;margin-top:6px">${m.status === 'open' ? `<button class="small" data-reply="${m.id}">Reply</button><button class="small ghost" data-done="${m.id}">Done</button>` : '<span class="mu">Answered</span>'}${/^\+\d+$/.test(m.party) ? ` <a href="tel:${H.esc(m.party)}"><button class="small ghost" type="button">Call back</button></a>` : ''}</div><div class="replybox" hidden></div>` : ''}</div>`).join('') || '<p class="mu">Nothing waiting. 🎉</p>'}</div></div>
   ${telnyxCard(tx)}
   <form class="card" id="newMsg"><h2>New message</h2><div class="row"><label>To (phone or email)<input name="to" required></label><label>Subject (email)<input name="subject"></label></div><label>Message<textarea name="body" rows="3" required></textarea></label><button>Send</button><div class="err"></div></form>
+  <form class="card" id="alps"><h2>Open an account on Alpaca</h2>
+    <p class="mu" style="margin-top:0">Customers open their brokerage account on Alpaca's own site (Alpaca asks for the details and ID and approves it), then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
+    ${(d.alpacaSignup || {}).connectReady ? '' : '<p class="banner">Linking (step 2) works once the Alpaca Connect client secret is in Admin → Keys (ALPACA_OAUTH_CLIENT_SECRET). Until then step 2 says linking opens soon.</p>'}
+    <label class="check"><input type="checkbox" name="web" ${(d.alpacaSignup || {}).web !== false ? 'checked' : ''}> "Open a brokerage account" in the app sends people to Alpaca's sign-up, then Connect (off: Brightolio's own application form)</label>
+    <label class="check"><input type="checkbox" name="text" ${(d.alpacaSignup || {}).text ? 'checked' : ''}> By text: OPEN or APPLY answers with Alpaca's sign-up link and the Connect link (replaces Apply by text for those words)</label>
+    <p class="mu small-print">Texts need a working texting line (Twilio, or Telnyx with its keys and an approved 10DLC campaign).</p>
+    <button>Save</button><div class="err"></div></form>
   <form class="card" id="ta"><h2>Apply by text</h2>
     <p class="mu" style="margin-top:0">Anyone who texts your number and is not a customer yet gets the brokerage application by text (photo of the ID and Social Security card, the missing details, a check of what we have, then the agreement); customers without a brokerage account start it by texting APPLY. Texting TALK reaches this inbox instead. ${d.apply.open ? `<b>${d.apply.open}</b> in progress.` : ''}</p>
     ${d.apply.brokerEnabled ? '' : '<p class="banner">Needs the Alpaca Broker API keys (Admin → Keys: BROKER_API_KEY and BROKER_API_SECRET). Until then texts go to the inbox.</p>'}
@@ -88,6 +95,8 @@ async function commsPage(view, q) {
   }));
   wireTelnyx(view, tx);
   const nm = H.$('#newMsg', view); H.act(H.$('button', nm), async () => { await H.api('/admin/comms/send', { body: H.form(nm) }); nm.reset(); return 'Sent'; });
+  const alps = H.$('#alps', view);
+  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text } }); H.render.soon(500); return 'Saved'; });
   const ta = H.$('#ta', view);
   H.act(H.$('button', ta), async () => { const v = H.form(ta); await H.api('/admin/comms/apply', { method: 'PUT', body: { enabled: !!v.enabled, aiRead: !!v.aiRead, aiAnyProvider: !!v.aiAnyProvider } }); H.render.soon(500); return 'Saved'; });
   const cs = H.$('#cs', view);

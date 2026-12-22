@@ -41,6 +41,7 @@ router.get('/status', async (req, res) => {
     available: Object.keys(all),
     broker: { enabled: B.brokerEnabled(), plaid: !!(process.env.PLAID_CLIENT_ID && process.env.PLAID_SECRET), account: b ? { id: b.account_id, number: b.account_number, status: b.status, cryptoStatus: b.crypto_status, step: B.kycStep(b.status), updatedAt: b.updated_at } : null },
     oauth: { enabled: oauthEnabled(), connected: !!all.oauth },
+    signup: { web: (await import('../alpaca/signup.js')).settings().web, url: (await import('../alpaca/signup.js')).ALPACA_SIGNUP_URL },
     keys: { connected: !!all.keys, live: !!all.keys?.live },
     data: D.dataEnabled(), stream: streamEnabled(),
   });
