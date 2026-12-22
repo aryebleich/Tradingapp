@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 18:27",
-      "lastSha": "MOBILE-15",
-      "next": "MOBILE-15 done (Android 4.1)",
+      "updated": "2026-12-22 18:45",
+      "lastSha": "BRKT-01",
+      "next": "BRKT-01 done; next STAGE-01",
       "reset": null
     },
     {
@@ -43,15 +43,6 @@
         "claimedBy": null,
         "updated": "2026-12-22 08:57",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
-        "id": "BRKT-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md."
       },
       {
         "id": "STAGE-01",
@@ -580,6 +571,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "BRKT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 18:45",
+        "task": "Items 2 and 52 (the bracket part). Bracket templates on both tickets and bracket orders on the practice account; the kill switch no longer cancels a waiting practice stop."
       },
       {
         "id": "XRAY-02",
@@ -2017,6 +2017,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 18:45 UTC",
+      "assistant": "Claude",
+      "task": "BRKT-01",
+      "state": "done",
+      "last_sha": "see git log (the BRKT-01 commit).",
+      "changed": "src/trading/paperorders.js, src/trading/brackets.js, public/bracket-core.js, public/pages/brackets.js, both tickets, the kill-switch rule for waiting practice orders.",
+      "checks": "npm test, clean check, npm audit, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
+      "blockers": "none.",
+      "next_action": "Codex reviews src/trading/paperorders.js; Claude or Codex then takes STAGE-01 (order staging: several orders, one review)."
+    },
+    {
       "at": "2026-12-22 18:27 UTC",
       "assistant": "Claude",
       "task": "MOBILE-15",
@@ -2114,17 +2125,6 @@
       "checks": "npm test; clean check; a browser at 390 and 1280 px; the real release fetched and its checksum compared with GitHub's.",
       "blockers": "none. Owner, later: set ANDROID_PLAY to 1 in Admin → Keys once the app is live on Google Play; every button then goes there.",
       "next_action": "Claude: PAUSE-01."
-    },
-    {
-      "at": "2026-12-22 02:19 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-12",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-12 commit on main).",
-      "changed": "",
-      "checks": "npm test, clean-check, Android unit tests and assembleRelease, shots 27 to 29.",
-      "blockers": "none.",
-      "next_action": "Codex reviews MOBILE-09 to MOBILE-12 (the option order body, the real-money password flows, widget privacy and the PDT removal in intraday, newspicks and pairslive)."
     }
   ]
 }

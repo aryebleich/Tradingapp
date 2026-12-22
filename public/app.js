@@ -15,6 +15,7 @@ import { registerProtect, getPasskey } from './pages/protect.js';
 import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
 import { riskSlot } from './riskpreview.js';
+import { bracketHtml, wireBracket } from './pages/brackets.js';
 import { marketStatus, marketState } from './market-calendar.js';
 import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
@@ -1875,6 +1876,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="
       <p class="tkovn" id="qOvn" aria-live="polite"></p><div id="qHold"></div>
       <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars${OD.amountField('step="any" min="0"')}</label></div>${OD.fracChips()}<p class="mu small-print amtnote" id="qMaxNote" aria-live="polite"></p>
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
+      ${bracketHtml()}
       <label class="check qshort" hidden><input type="checkbox" name="allow_short"> ${state.account === 'paper' ? 'Sell short (practice money: no minimum balance)' : 'Sell short (I do not own it; margin account with $2,000+ needed)'}</label>
       <div id="qGuide"></div><div id="qCost"></div><div id="qBear"></div>
       ${whenHtml({ locked: isPaid(ME) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades') })}
@@ -1899,7 +1901,7 @@ function wireQuickTicket(t, view, a) {
     const d = await api(`/desk/quote/${encodeURIComponent(sym)}?account=${state.account}&side=${st.side}&type=${st.type}&qty=${+f.qty || (f.notional && st.last ? f.notional / st.last : 0)}&price=${+f.limit_price || +f.stop_price || ''}`).catch(e => ({ error: e.message }));
     if (my !== seq || !$('#qGuide', t)) return;
     if (d.error) { $('#deskStrip', t).innerHTML = `<p class="err">${esc(d.error)}</p>`; return; }
-    st.last = d.price; st.hold = d.holding; st.desk = { ...d, at: Date.now(), sym };
+    st.last = d.price; st.hold = d.holding; st.desk = { ...d, at: Date.now(), sym }; st.stale = false;
     $('#deskStrip', t).innerHTML = OD.deskStrip(d, { session: !t.closest('#view')?.querySelector('#homeClock') });
     $('#qHold', t).innerHTML = OD.holdingLine(d.holding, sym, st.side);
     const ov = $('#qOvn', t); if (ov && ov.dataset.k !== sym + '|' + state.account) { ov.dataset.k = sym + '|' + state.account; ov.innerHTML = ''; OD.fillOvernight(ov, api, sym, state.account); }
@@ -1907,40 +1909,48 @@ function wireQuickTicket(t, view, a) {
     $('#qCost', t).innerHTML = OD.costBox(d.costs, st.side);
     $('#qBear', t).innerHTML = st.side === 'sell' && !(d.holding?.qty > 0) ? OD.bearishAlternatives(sym) : '';
     const all = $('#sellAll', t); if (all) all.onclick = () => { t.qty.value = d.holding.available ?? d.holding.qty; t.notional.value = ''; schedule(); };
+    B.refresh();
   };
-  const schedule = () => { clearTimeout(tmr); tmr = setTimeout(refresh, 300); };
+  const schedule = () => { clearTimeout(tmr); st.stale = true; tmr = setTimeout(refresh, 300); };
+  // The target and the stop sent with a buy, and the saved templates (BRKT-01).
+  const B = wireBracket(t, { api, account: () => state.account, side: () => st.side, type: () => st.type, price: () => st.last, equity: () => +a.equity || 0, money: () => +a.cash || 0, onFill: () => schedule(), onLayout: () => layout() });
   const layout = () => {
     const ty = st.type, lim = ty === 'limit' || ty === 'stop_limit', stp = ty === 'stop' || ty === 'stop_limit';
-    $('.qlim', t).hidden = !lim; $('.qstp', t).hidden = !stp; $('.qtif', t).hidden = ty === 'market'; $('.qnot', t).hidden = ty !== 'market';
-    if (ty !== 'market') t.notional.value = '';
+    $('.qlim', t).hidden = !lim; $('.qstp', t).hidden = !stp; B.refresh(); const br = B.on();
+    $('.qtif', t).hidden = ty === 'market' || br; $('.qnot', t).hidden = ty !== 'market' || br;
+    if (ty !== 'market' || br) t.notional.value = '';
     if ($('.qshort', t)) $('.qshort', t).hidden = st.side !== 'sell';
     $('#qPlace', t).className = st.side === 'sell' ? 'danger' : '';
   };
   $$('#qSide button', t).forEach(b => (b.onclick = () => { st.side = b.dataset.s; t.side.value = st.side; $$('#qSide button', t).forEach(x => x.classList.toggle('on', x === b)); layout(); schedule(); }));
   t.type.onchange = () => { st.type = t.type.value; layout(); schedule(); };
-  t.oninput = e => { if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; };
+  t.oninput = e => { if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; B.refresh(); };
   OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
     onFill: v => { t.qty.value = ''; t.notional.value = v.toFixed(2); schedule(); } });
   layout(); refresh();
   // When: now, or scheduled (at a time, before the close, at the next open, after a delay).
   const W = wireWhen(t, { api, order: () => { const f = form(t); return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }; } });
   act($('#qPlace', t), async () => {
+    if (st.stale) { clearTimeout(tmr); await refresh(); } // the review shows the costs of this order, not of the one typed before
     const f = form(t); for (const k of Object.keys(f)) if (f[k] === '' || f[k] === false) delete f[k];
     f.symbol = f.symbol.trim().toUpperCase(); f.type = st.type; f.side = st.side;
+    for (const k of ['brk_on', 'brk_tp', 'brk_sl', 'brk_tif']) delete f[k];
+    const br = B.on() ? B.fields() : null; if (br) Object.assign(f, br);
     if (!(+f.qty > 0) && !(+f.notional > 0)) throw new Error('Enter shares or dollars');
     if (!W.isNow()) {
+      if (br) throw new Error('To schedule a bracket, use the Scheduled trades page.');
       if (!['market', 'limit'].includes(st.type)) throw new Error('Only market and limit orders can be scheduled from here.');
       const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}`;
       const msg = await reviewAndSchedule(api, W, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }, { what, live: a.live });
       return msg;
     }
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
-    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${st.type !== 'market' ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
+    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
     // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
-    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined }), okText: 'Place order' }))) return '';
+    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ...(br ? [['Target', money(br.take_profit.limit_price)], ['Stop', money(br.stop_loss.stop_price)]] : []), ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss.stop_price, target: br.take_profit.limit_price } : {}) }), okText: 'Place order' }))) return '';
     if (f.allow_short) { f.allowShort = true; f.allow_short = true; }
     let r;
-    if (st.type !== 'market' && state.account === 'alpaca') r = await api('/alpaca/orders', { body: { ...f, time_in_force: f.time_in_force || 'day' } });
+    if (st.type !== 'market' && !br && state.account === 'alpaca') r = await api('/alpaca/orders', { body: { ...f, time_in_force: f.time_in_force || 'day' } });
     // Limit orders go to every brokerage; stop orders only where they are supported here.
     else if (!['market', 'limit'].includes(st.type) && state.account !== 'paper') throw new Error('Stop orders on this account: use the brokerage\'s own app for now. Market and limit orders work here.');
     else r = await api('/orders', { body: { ...f, account: state.account } });

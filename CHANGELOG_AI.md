@@ -4,6 +4,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · BRKT-01 bracket templates and practice brackets
+
+- Both order tickets: saved templates (stop %, target %, shares by risk) fill the order with one tap. Up to 8 per member, edited on the ticket. The review shows the target, the stop and the loss at the stop.
+- Practice account: bracket orders (buy, market or limit, whole shares). The target and the stop are saved with the entry, open when it fills, and the first to fill cancels the other. Scheduled brackets work on the practice account too.
+- Shares sold by hand end the waiting exits, so they never sell shares bought later.
+- Fixed: the kill switch refused a waiting practice stop for good, which took the protection away. It now sells; buys stay blocked.
+- Fixed: a practice order placed by hand was refused for good when it filled on a paused day.
+- Fixed: when the server was very busy, a practice order could be marked filled before it was. It now tries again in a minute.
+- Fixed: "Reset practice account" left old orders waiting, which could trade the new balance.
+- Fixed: a practice limit order sent by an automation counted twice toward the daily order limit.
+- Fixed: the quick ticket's review could show the costs of the order typed just before.
+- Security review: /api/brackets needs sign-in and reads and writes only the member's own row; names are cleaned and escaped, numbers are bounded, and orders pass the same checks (placeOrder) as before.
+
 ## 2026-12-22 · Claude · MOBILE-15 Portfolio X-ray in the app (Android 4.1)
 
 - New native screen built on XRAY-02 (GET /api/portfolio-risk):

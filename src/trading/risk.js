@@ -29,6 +29,9 @@ export const DEFAULTS = {
   tiered: true,          // graduated size limits in volatile markets instead of outright bans
 };
 const MANUAL = new Set(['web', 'manual', 'sms', 'hotline']);
+// A resting practice order that reached its price. With the kill switch on, a stop or target that is already
+// waiting still sells, as it would at a brokerage; buys stay blocked.
+const RESTING = /^paper-/;
 const bad = msg => Object.assign(new Error(msg), { status: 409, risk: true });
 const list = v => (Array.isArray(v) ? v : String(v || '').split(/[\s,]+/)).map(s => String(s).trim().toUpperCase()).filter(Boolean);
 
@@ -94,7 +97,7 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
   if (lock?.on) throw Object.assign(bad('Your account is locked: orders and withdrawals are frozen. Unlock it under Security.'), { locked: true });
   const s = await getRisk(userId);
   const side = order.side === 'sell' ? 'sell' : 'buy', symbol = String(order.symbol || '').toUpperCase();
-  if (s.kill && (side === 'buy' || !MANUAL.has(source))) throw bad('Kill switch is on: new orders are blocked (you can still sell by hand). Turn it off under Risk controls.');
+  if (s.kill && (side === 'buy' || !(MANUAL.has(source) || RESTING.test(source || '')))) throw bad('Kill switch is on: new orders are blocked (you can still sell by hand). Turn it off under Risk controls.');
   // Days the member paused automation (PAUSE-01): nothing new from an automation; closing sells still run.
   await checkPaused(userId, account, order, source, summarize);
   const day = nyTime().day, out = { notes: [] };

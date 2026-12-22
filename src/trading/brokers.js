@@ -256,7 +256,8 @@ export async function placeOrder(userId, account, order, source = 'manual') {
     throw e;
   }
   const value = n || (q * (r.price || quote.ask || quote.last || 0));
-  await logOrder(userId, account, { symbol, side, value }, source);
+  // A practice order that rests in the paper book is counted once, when it fills (placeOrder runs again then).
+  if (!String(r.id || '').startsWith('po')) await logOrder(userId, account, { symbol, side, value }, source);
   const filled = r.status === 'filled' && r.price > 0;
   receipt(userId, { account, symbol, side, qty: r.qty || q, notional: n, price: r.price, status: r.status, source });
   await auditAppend(userId, 'order', { event: filled ? 'filled' : 'accepted', orderRef: ref, brokerOrderId: r.id ? String(r.id) : null, venue: account, symbol, side, qty: r.qty || q || null, price: r.price || null, status: r.status, improvementBps: filled ? improvementBps(side, quote, r.price) : null, at: now() });
@@ -407,9 +408,9 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   }
   if (adv) {
     // Practice account: stop and stop-limit orders wait in the paper order book (checked every minute).
-    if (adv.bracket || adv.type === 'trailing_stop') throw bad400('Trailing-stop and bracket orders are available on Alpaca accounts; the practice account takes stop and stop-limit orders');
-    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty: adv.qty, type: adv.type, limit_price: adv.limit, stop_price: adv.stop, time_in_force: adv.tif, why: order.why });
-    return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty: adv.qty, broker: 'paper', live: false, type: adv.type, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
+    if (adv.type === 'trailing_stop') throw bad400('Trailing-stop orders are available on Alpaca accounts; the practice account takes limit, stop, stop-limit and bracket orders');
+    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty: adv.qty, type: adv.type, limit_price: adv.limit, stop_price: adv.stop, time_in_force: adv.tif, why: order.why, ...(adv.bracket ? { bracket: { tp: adv.tp, sl: adv.sl, slLimit: adv.slLimit } } : {}) });
+    return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty: po.qty, broker: 'paper', live: false, type: adv.bracket ? 'bracket' : adv.type, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
   }
   if (lim) {
     // Practice account: the limit order stays open until the price reaches it (checked every minute).
@@ -482,7 +483,10 @@ export async function listOrders(userId, account) {
     syncAlpacaFills(userId, account).catch(e => console.warn('alpaca sync', e.message));
     return (await t.orders({ status: 'all', limit: 50, nested: false })).map(o => ({ id: o.id, symbol: o.symbol, side: o.side, qty: +o.qty || null, notional: +o.notional || null, status: o.status, price: +o.filled_avg_price || null, at: o.submitted_at }));
   }
-  const open = (await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling') ORDER BY id DESC", userId)).map(o => ({ id: 'po' + o.id, orderId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: o.limit_price || o.stop_price, status: 'open', type: o.type, source: `${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''} · ${o.tif.toUpperCase()}`, at: o.created_at }));
+  const rows = await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling', 'held') ORDER BY id DESC", userId), held = rows.filter(o => o.status === 'held');
+  // A bracket's exits show inside their waiting entry, and as orders of their own once it fills.
+  const bracketText = o => { if (o.parent_id) return ` · bracket ${o.role}`; const x = held.filter(h => h.parent_id === o.id); return x.length ? ` · bracket: target ${x.find(h => h.role === 'target')?.limit_price}, stop ${x.find(h => h.role === 'stop')?.stop_price}` : ''; };
+  const open = rows.filter(o => o.status !== 'held').map(o => ({ id: 'po' + o.id, orderId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: o.limit_price || o.stop_price, status: 'open', type: o.type, source: `${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''} · ${o.tif.toUpperCase()}${bracketText(o)}`, bracket: bracketText(o).slice(3) || undefined, at: o.created_at }));
   return [...open, ...(await all("SELECT id, symbol, side, qty, price, source, price_source AS priceSource, at FROM fills WHERE user_id = ? AND account = 'paper' ORDER BY id DESC LIMIT 50", userId)).map(f => ({ ...f, status: 'filled' }))];
 }
 

@@ -420,7 +420,7 @@ test('advanced order types: validated once in placeOrder, for every source', asy
   assert.equal(advancedOf({ type: 'trailing_stop', qty: 2, trail_percent: 3 }).trailPct, 3);
 });
 
-test('scheduled stop and stop-limit orders on the practice account wait in its order book; trailing and bracket are Alpaca only', async () => {
+test('scheduled stop and stop-limit orders on the practice account wait in its order book; trailing stops are Alpaca only', async () => {
   const c = client(); const u = (await c('/auth/register', { email: 'sched-stop@example.com', password: 'Str0ngPassword1', agree: true })).body.user.id;
   await run("UPDATE users SET plan = 'pro', plan_status = 'active' WHERE id = ?", u);
   assert.equal((await c('/orders', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 5 })).status, 200);
@@ -428,7 +428,7 @@ test('scheduled stop and stop-limit orders on the practice account wait in its o
   // Form checks at save time.
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'sell', qty: 2, orderType: 'stop', when: { kind: 'open' } })).status, 400, 'stop price needed');
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'sell', qty: 2, orderType: 'trailing_stop', trailPercent: 3, when: { kind: 'open' } })).status, 400, 'no trailing stop on paper');
-  assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 2, bracket: true, takeProfit: px * 1.1, stopLoss: px * 0.9, when: { kind: 'open' } })).status, 400, 'no bracket on paper');
+  assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'buy', qty: 2, bracket: true, takeProfit: px * 0.8, stopLoss: px * 0.9, when: { kind: 'open' } })).status, 400, 'a bracket with its sides swapped');
   assert.equal((await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'sell', notional: 200, orderType: 'stop', stopPrice: px * 0.5, when: { kind: 'open' } })).status, 400, 'shares, not dollars');
   const s = await c('/schedule', { account: 'paper', symbol: 'AAPL', side: 'sell', qty: 2, orderType: 'stop', stopPrice: +(px * 0.5).toFixed(2), when: { kind: 'open' } });
   assert.equal(s.status, 200, JSON.stringify(s.body));

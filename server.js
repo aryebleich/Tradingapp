@@ -73,7 +73,8 @@ import { taxRatesRouter } from './src/wealth/taxrates.js';
 import { commsAdminRouter, registerCalls, inboundSms } from './src/messaging/comms.js';
 import { statScanRouter } from './src/market/statscan.js';
 import { searchRouter } from './src/market/search.js';
-import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
+import { bracketsRouter } from './src/trading/brackets.js';
+import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/wealth/brief.js';
@@ -919,6 +920,7 @@ api.use('/tools', toolsRouter);          // planning tools and the AI explainers
 api.use('/statscan', statScanRouter);
 api.use('/search', searchRouter);
 api.use('/paper/orders', paperOrdersRouter);
+api.use('/brackets', bracketsRouter);
 api.use('/addons', addonsRouter);
 api.use('/altlive', altLiveRouter);
 api.use('/brief', briefRouter);
@@ -1152,7 +1154,7 @@ api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.use
 api.post('/orders', U, wrap(async (req, res) => {
   const a = acct(req);
   // Paper limit, stop and stop-limit orders wait for their price (src/trading/paperorders.js).
-  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type)) { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
+  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type) && req.body.order_class !== 'bracket') { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
   const r = await placeOrder(req.user.id, a, req.body, 'web');
   await audit(req.user.id, 'order', { ...r }, req.ip);
   res.json(r);
@@ -1175,7 +1177,7 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
     const r = await t.closeAllPositions(true);
     for (const x of Array.isArray(r) ? r : []) results.push({ symbol: x.symbol || x.body?.symbol, ok: !x.status || x.status < 300 });
   } else {
-    if (a === 'paper') await run("UPDATE paper_orders SET status = 'cancelled' WHERE user_id = ? AND status = 'open'", req.user.id);
+    if (a === 'paper') await cancelPaperOrders(req.user.id);
     const s = await accountSummary(req.user.id, a);
     for (const p of s.positions || []) {
       if (!p.qty) continue;
@@ -1189,6 +1191,7 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
 }));
 api.get('/quote/:symbol', U, wrap(async (req, res) => res.json({ symbol: req.params.symbol.toUpperCase(), price: await lastPrice(req.params.symbol, req.user.id) })));
 api.post('/paper/reset', U, async (req, res) => {
+  await cancelPaperOrders(req.user.id); // an order from before the reset must not trade the new balance
   await run("DELETE FROM positions WHERE user_id = ? AND account = 'paper'", req.user.id);
   await run("DELETE FROM fills WHERE user_id = ? AND account = 'paper'", req.user.id);
   await run("DELETE FROM equity_history WHERE user_id = ? AND account = 'paper'", req.user.id);
@@ -1265,7 +1268,7 @@ function schedulePlan(req, { preview = false } = {}) {
     if (close) throw Object.assign(new Error('A scheduled close is a market order'), { status: 400 });
     advancedOf({ type, side: b.side === 'sell' ? 'sell' : 'buy', qty: +b.qty, limit_price: limit, stop_price: adv.stop, trail_percent: adv.trailPct, trail_price: adv.trailPrice, ...(bracket ? { order_class: 'bracket', take_profit: { limit_price: adv.tp }, stop_loss: { stop_price: adv.sl, limit_price: adv.slLimit } } : {}) });
     if (account !== 'paper' && !String(account).startsWith('alpaca')) throw Object.assign(new Error('Stop, trailing-stop and bracket orders can be scheduled on Alpaca and practice accounts'), { status: 400 });
-    if (account === 'paper' && (bracket || type === 'trailing_stop')) throw Object.assign(new Error('Trailing-stop and bracket orders are available on Alpaca accounts; the practice account takes stop and stop-limit orders'), { status: 400 });
+    if (account === 'paper' && type === 'trailing_stop') throw Object.assign(new Error('Trailing-stop orders are available on Alpaca accounts; the practice account takes limit, stop, stop-limit and bracket orders'), { status: 400 });
   }
   const extended = type === 'limit' && !b.bracket && !!b.extended && !plan.tif ? 1 : 0;
   if ((type !== 'market' || bracket) && plan.tif) plan = { ...plan, tif: null, precision: plan.precision + ' Sent as a timed order, not an auction order (auction orders are market orders).' };

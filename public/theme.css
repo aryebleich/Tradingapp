@@ -2320,3 +2320,15 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .rc-healthy { background: var(--gr); } .rc-watch { background: #d99a1c; } .rc-drifting { background: var(--rd); } .rc-learning { background: var(--bd); }
 .sgrid > * { min-width: 0; } /* the strategy page never gets wider than a phone */
 .plans.two { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); max-width: 860px; margin-inline: auto; }
+
+/* BRKT-01: a target and a stop on the order tickets, and the saved templates */
+.qbrk { margin-top: 10px; }
+.qbrkbody { border-left: 3px solid var(--line); padding-left: 12px; margin-top: 6px; }
+.brkh { font-size: 13px; margin: 14px 0 0; }
+.brkchips { flex-wrap: wrap; }
+.brkedit { margin-top: 8px; }
+.brkrow { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 8px; align-items: end; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--line); }
+.brkrow label { min-width: 0; margin: 0; }
+.brkrow input { width: 100%; }
+.brkrow [data-del] { grid-column: 1 / -1; justify-self: start; min-height: 36px; }
+@media (max-width: 480px) { .brkrow { grid-template-columns: 1fr 1fr 1fr; } .brkrow label:first-child { grid-column: 1 / -1; } }

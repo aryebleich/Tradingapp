@@ -5,7 +5,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | # | Feature | State | What is there, and what is missing | Row |
 | --- | --- | --- | --- | --- |
 | 1 | Visual risk preview before each order | Built now | public/riskpreview.js in the review of the quick ticket and the Trade page (RISK-01). Options orders keep the options desk's own numbers | RISK-01 |
-| 2 | One-click bracket templates | Part | Bracket orders work on Alpaca; no saved templates, and none on the paper account | BRKT-01 |
+| 2 | One-click bracket templates | Done | Saved templates on both tickets; brackets on the practice account and Alpaca (BRKT-01) | BRKT-01 |
 | 3 | Order-staging baskets | Part | Rule-based baskets exist (src/trading/baskets.js); queueing hand-picked orders and sending them together does not | STAGE-01 |
 | 4 | Pre-market and after-hours orders | Built | Limit only, with the session's warning (T-13 is partial for brokers other than Alpaca) | — |
 | 5 | Position-size calculator | Built | #/tradetools | — |

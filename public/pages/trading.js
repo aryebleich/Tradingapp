@@ -7,6 +7,7 @@ import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import { riskSlot } from '../riskpreview.js';
+import { templateRow, outcomeLine } from './brackets.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
 import * as TP from './tape.js';
@@ -618,10 +619,11 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         ${needStop ? '<label>Stop price<input name="stop_price" type="number" step="any" min="0" required></label>' : ''}
         ${t === 'trailing_stop' ? '<div class="row"><label>Trail %<input name="trail_percent" type="number" step="any" min="0"></label><label>or Trail $<input name="trail_price" type="number" step="any" min="0"></label></div>' : ''}
         <label>Time in force<select name="time_in_force">${tifFor.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
+        ${kind === 'stock' ? `<h3 class="brkh">Bracket templates</h3><div id="tkTpl"></div>` : ''}
         ${kind === 'stock' ? `<details ${st.cls !== 'simple' ? 'open' : ''}><summary class="mu" style="margin-top:10px;cursor:pointer">Advanced: bracket, OCO, OTO, extended hours</summary>
           <label>Order class<select name="order_class">${[['simple', 'Simple'], ['bracket', 'Bracket (entry + take-profit + stop-loss)'], ['oco', 'OCO (one cancels other)'], ['oto', 'OTO (one triggers other)']].map(([v, n]) => `<option value="${v}" ${v === st.cls ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           ${st.cls !== 'simple' ? `<div class="row"><label>Take-profit limit<input name="take_profit_price" type="number" step="any" min="0"></label><label>Stop-loss stop<input name="stop_loss_price" type="number" step="any" min="0"></label></div>
-            <label>Stop-loss limit (optional)<input name="stop_loss_limit_price" type="number" step="any" min="0"></label>` : ''}
+            <label>Stop-loss limit (optional)<input name="stop_loss_limit_price" type="number" step="any" min="0"></label>${st.cls === 'bracket' ? '<p class="mu small-print" id="tkBrk" aria-live="polite"></p>' : ''}` : ''}
           ${t === 'limit' ? '<label class="check" style="margin-top:8px"><input type="checkbox" name="extended_hours"> Trade outside regular hours: pre-market, after hours and overnight (Day orders)</label>' : ''}
         </details>` : ''}
         ${kind === 'option' ? `<label>Position intent<select name="position_intent"><option value="">Automatic</option><option value="${st.side}_to_open">${st.side === 'buy' ? 'Buy' : 'Sell'} to open</option><option value="${st.side}_to_close">${st.side === 'buy' ? 'Buy' : 'Sell'} to close</option></select></label>` : ''}
@@ -643,7 +645,15 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     H.$$('[data-m]', box).forEach(b => (b.onclick = () => { st.mode = b.dataset.m; draw(); }));
     f.type.onchange = () => { st.type = f.type.value; draw(); };
     if (f.order_class) f.order_class.onchange = () => { st.cls = f.order_class.value; draw(); };
+    // One tap on a saved template (BRKT-01) turns the ticket into a bracket and fills it.
+    const side = () => st.side, entryPx = () => (st.type === 'limit' ? +f.limit_price?.value || null : lastPx());
+    if (H.$('#tkTpl', box)) templateRow(H.$('#tkTpl', box), { api: H.api, context: () => ({ entry: entryPx(), side: side(), equity: +acct?.equity || 0, money: Math.max(0, Math.min(+acct?.cash || 0, +acct?.buyingPower || 0)) }), onPick: p => {
+      st.fill = { p, limit: f.limit_price?.value || '', qty: f.qty?.value || '', tif: f.time_in_force.value };
+      st.cls = 'bracket'; st.mode = 'qty'; if (!['market', 'limit'].includes(st.type)) st.type = 'market'; draw();
+    } });
+    if (st.fill) { const { p, limit, qty, tif } = st.fill; st.fill = null; if (f.limit_price) f.limit_price.value = limit; f.qty.value = p.qty || qty; if (['day', 'gtc'].includes(tif)) f.time_in_force.value = tif; f.take_profit_price.value = p.target; f.stop_loss_price.value = p.stop; }
     const est = () => {
+      if (H.$('#tkBrk', box)) H.$('#tkBrk', box).textContent = outcomeLine({ entry: entryPx(), side: side(), stop: +f.stop_loss_price.value, target: +f.take_profit_price.value, qty: +f.qty?.value });
       const px = +f.limit_price?.value || +f.stop_price?.value || lastPx(), mult = kind === 'option' ? 100 : 1;
       H.$('#est', box).textContent = st.mode === 'notional' ? usd(+f.notional.value || 0) : px && +f.qty?.value ? `~${usd(px * f.qty.value * mult)}` : '-';
     };

@@ -39,12 +39,13 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | B-04 | fixed | the AI loop | The loop named a task's branch only from its ID, so DEV-CYD (whose work is on ai/task-device) got a new ai/task-dev-cyd from a Codex run on 2026-11-30 11:39 (only a brief; left in place). Fixed: a row may name its branch in its text (scripts/ai-status.mjs branchFor) | Claude |
 | B-03 | medium | npm test | The number of tests that run varies between identical runs (698, 700, 702 on 2026-11-30) with 0 failed and 0 cancelled, so some test file sometimes registers fewer tests; likely the same cause as B-01. Until it's found, Claude's pushes also require at least 695 tests to run | Claude |
 | B-02 | low | the AI loop | Codex's loop runs hand rows back (QA-03, DATA-01, REV-02B) because GitHub won't let the workflows open pull requests; needs OWN-08, not code | Claude |
+| B-05 | low | #/trade (Alpaca ticket) | The page is 11 px wider than a 1280 px window; nothing is cut off. It was there before BRKT-01 | Claude |
 
 ## Assistants
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-22 18:27 | MOBILE-15 | MOBILE-15 done (Android 4.1) | — |
+| Claude | — | idle | 2026-12-22 18:45 | BRKT-01 | BRKT-01 done; next STAGE-01 | — |
 | Codex | FREEZE-03 | ready | 2026-12-22 08:57 | ab08607 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -55,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
-| BRKT-01 | ready | P2 | Codex | — | — | Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md. |
 | STAGE-01 | ready | P2 | Codex | — | — | Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest. |
 | EARNW-01 | ready | P2 | Codex | — | — | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
 | RISK-02 | ready | P3 | Codex | — | — | Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests. |
@@ -114,6 +114,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| BRKT-01 | done | P2 | Codex | Claude | 2026-12-22 18:45 | Items 2 and 52 (the bracket part). Bracket templates on both tickets and bracket orders on the practice account; the kill switch no longer cancels a waiting practice stop. |
 | XRAY-02 | done | P2 | Claude | Claude | 2026-12-22 15:59 | Items 21, 24 and 25. Portfolio & risk: effective exposure, correlation heatmap, 60/40 benchmark; margin loans and shorts counted; the margin-call check fixed. |
 | PAUSE-01 | done | P2 | Claude | Claude | 2026-12-22 13:43 | Item 19. Pause all automation on chosen dates (own dates, Fed decision days, earnings), next to the kill switch; protective sells still run. |
 | LOOK-01 | done | P1 | Claude | Claude | 2026-12-22 03:11 | Owner request: use the whole site like a person, fix what is broken, 2027 look (with WATCH-01, watchlists for every account). |
@@ -294,10 +295,17 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-22 13:43 UTC | LOOK-01, PAUSE-01 and XRAY-02 done | BRKT-01; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-22 18:45 UTC | BRKT-01 done (18:37 run) | STAGE-01; FREEZE-03 from 2026-12-28 |
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-22 18:45 UTC · Claude · BRKT-01 · done
+- **Last SHA:** see `git log` (the BRKT-01 commit).
+- **Changed:** src/trading/paperorders.js, src/trading/brackets.js, public/bracket-core.js, public/pages/brackets.js, both tickets, the kill-switch rule for waiting practice orders.
+- **Checks:** npm test, clean check, npm audit, both tickets used at 1280 and 390 px (the Alpaca one against the mock).
+- **Blockers:** none.
+- **Next action:** Codex reviews src/trading/paperorders.js; Claude or Codex then takes STAGE-01 (order staging: several orders, one review).
 
 ### 2026-12-22 18:27 UTC · Claude · MOBILE-15 · done
 - **Last SHA:** see `git log` (the MOBILE-15 commit on main).

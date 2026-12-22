@@ -678,3 +678,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - The copy turns every visitor away (503 with a link) instead of serving stale pages: an order placed on a copy that is about to be overwritten would be lost or sent twice.
 - Only the server the main address reaches runs jobs once a failover has happened: a server that sees the main address answered by the other server stops its jobs, so an old main server coming back never runs a bot twice.
 - The DNS record moves by hand (an issue says which), or by itself once a Cloudflare token is added: no DNS key exists today.
+- 2026-12-22 (BRKT-01): the two starting bracket templates are labelled as examples, not suggestions. A template never sizes an order with borrowed money. With the kill switch on, a practice stop or target that is already waiting still sells, as at a brokerage; new buys stay blocked.

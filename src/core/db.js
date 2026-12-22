@@ -1186,6 +1186,10 @@ const MIGRATIONS = [
   'ALTER TABLE fills ADD COLUMN why TEXT',
   'ALTER TABLE order_intents ADD COLUMN why TEXT',
   'ALTER TABLE paper_orders ADD COLUMN why TEXT',
+  // BRKT-01: a bracket's target and stop point at their entry and stay 'held' until it fills.
+  'ALTER TABLE paper_orders ADD COLUMN parent_id INTEGER',
+  'ALTER TABLE paper_orders ADD COLUMN role TEXT',
+  'CREATE INDEX IF NOT EXISTS paper_orders_parent ON paper_orders (parent_id)',
   'ALTER TABLE strategies ADD COLUMN freq TEXT',
   'ALTER TABLE strategies ADD COLUMN last_run_at INTEGER',
   'ALTER TABLE strategies ADD COLUMN public INTEGER NOT NULL DEFAULT 0',

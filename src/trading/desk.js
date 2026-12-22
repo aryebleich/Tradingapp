@@ -64,10 +64,13 @@ export function costs({ side, qty, price, bid, ask, type = 'market' }, f = fees(
   return { value: +value.toFixed(2), commission: r(commission), secFee: r(sec), finraTaf: r(taf), regulatory: r(sec + taf), spread: spread == null ? null : r(spread), spreadBps: spread && price ? +(spread / price * 1e4).toFixed(1) : null, halfSpread: r(halfSpread), slippage: r(slippage), total: r(commission + sec + taf + halfSpread + slippage) };
 }
 
+// Shares promised to open practice sell orders. A bracket's target and stop share the same shares: counted once.
+export const reservedSells = async (userId, symbol) => (await one(`SELECT COALESCE(SUM(q), 0) q FROM (SELECT MAX(qty) q FROM paper_orders
+  WHERE user_id = ? AND symbol = ? AND side = 'sell' AND status = 'open' GROUP BY COALESCE(parent_id, -id))`, userId, symbol)).q;
 async function holding(userId, account, symbol) {
   if (account === 'paper') {
     const p = await one("SELECT qty, avg_price FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, symbol);
-    const reserved = (await one("SELECT COALESCE(SUM(qty), 0) q FROM paper_orders WHERE user_id = ? AND symbol = ? AND side = 'sell' AND status = 'open'", userId, symbol)).q;
+    const reserved = await reservedSells(userId, symbol);
     return { qty: p?.qty || 0, available: Math.max(0, (p?.qty || 0) - reserved), avgPrice: p?.avg_price || null };
   }
   const { accountSummary } = await import('./brokers.js');
