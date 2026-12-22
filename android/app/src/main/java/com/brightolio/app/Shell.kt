@@ -98,6 +98,8 @@ sealed interface Screen {
     data object Features : Screen
     data object Why : Screen
     data object Coach : Screen
+    data object Strategies : Screen
+    data object Performance : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -221,6 +223,8 @@ fun MainShell(app: AppState) {
                         Screen.Features -> FeaturesScreen()
                         Screen.Why -> WhyScreen()
                         Screen.Coach -> CoachScreen()
+                        Screen.Strategies -> StrategiesScreen()
+                        Screen.Performance -> PerformanceScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }

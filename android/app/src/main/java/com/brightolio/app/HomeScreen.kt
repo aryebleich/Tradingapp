@@ -94,6 +94,10 @@ fun HomeScreen(pad: PaddingValues) {
                     ActionDisc(Icons.Outlined.School, "Learn", tint = Pal.paper) { open("/app#/learn") }
                 }
             }
+            item {
+                val openWeb = web()
+                BriefingCard { k -> when (k) { "approve" -> app.open(Screen.Strategies); "holdings" -> app.open(Screen.Performance); else -> openWeb("/app#/active") } }
+            }
             val a = acct.data
             if (a != null && (a.positions.isNotEmpty() || (a.cash ?: 0.0) > 0)) item { Mix(a, app.hide) }
             item { DayCard() }

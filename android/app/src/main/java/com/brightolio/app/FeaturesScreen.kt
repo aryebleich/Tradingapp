@@ -37,7 +37,10 @@ import org.json.JSONObject
  */
 object Features {
     enum class State(val label: String) { Built("Built"), Part("Part built"), Missing("Not built yet") }
-    data class F(val n: Int, val name: String, val state: State, val note: String, val target: String?, val native: Boolean = false)
+    data class F(val n: Int, val name: String, val state: State, val note: String, val target: String?, val native: Boolean = false) {
+        /** Opens one of the app's own screens (an "@" target, or a page the app draws itself). */
+        val inApp: Boolean get() = native || target?.let { it.startsWith("@") || Native.screenFor(it) != null } == true
+    }
 
     private val B = State.Built
     private val P = State.Part
@@ -51,23 +54,23 @@ object Features {
         F(5, "Position-size calculator", B, "Trade tools → Size.", "/app#/tradetools", true),
         F(6, "Hotkeys", B, "Keyboard shortcuts on the website's active desk (a keyboard feature).", "/app#/active"),
         F(7, "Level 2 and depth", P, "What the connected data gives. Full depth needs a data license.", "@trade", true),
-        F(8, "Trade journal", P, "Notes, tags, mood and plan. Screenshots are not built yet.", "/app#/insights"),
+        F(8, "Trade journal", P, "Performance → Journal: notes, tags and mood. Screenshots are not built yet.", "/app#/insights"),
         F(9, "Options payoff with what-if", P, "Payoff chart and scenarios in the app. Price, time and volatility sliders are not built yet.", "/app#/options", true),
         F(10, "Price and indicator alerts", B, "Alerts on watchlists and signals.", "/app#/watchlists"),
-        F(11, "No-code strategy builder", B, "The strategy studio.", "/app#/strategies"),
+        F(11, "No-code strategy builder", B, "The strategy studio on the website.", "/app#/strategies?web=1"),
         F(12, "Multi-sleeve portfolios", B, "Rotation strategies with sleeves (four at 25% each is a template).", "/app#/strategies"),
         F(13, "Signals before the close", B, "Rotation strategies and playbooks notify before the close.", "/app#/signals"),
         F(14, "Strategy marketplace with Reality Check", P, "Sharing and Reality Check exist. Selling stays behind its legal switch.", "/app#/marketplace"),
         F(15, "Walk-forward testing", P, "In Labs and on the momentum breakout page, not yet on every strategy.", "/app#/backtest"),
         F(16, "Monte Carlo", P, "Return projection in the backtest. Chance-of-ruin and drawdown odds are not built yet.", "/app#/backtest"),
         F(17, "Cost and slippage presets", P, "Cost and slippage numbers exist. Presets are not built yet.", "/app#/backtest"),
-        F(18, "Drift timeline", B, "Strategy page → Reality Check → History.", "/app#/strategies"),
+        F(18, "Drift timeline", B, "Strategy page → Reality Check → History. The app shows each strategy's Reality Check.", "/app#/strategies?web=1"),
         F(19, "Pause automation on set dates", P, "The leveraged breakout skips event days. Other automations can't yet.", "/app#/levorb", true),
         F(20, "Intraday backtests", P, "15-minute bars for the opening-range strategy. 1- and 5-minute tests are not built yet.", "/app#/levorb", true),
         F(21, "Portfolio X-ray", P, "Sectors and kinds. Effective exposure is in the order review, not yet on the portfolio page.", "/app#/riskview"),
         F(22, "Leveraged ETF decay", B, "Trade tools → Decay: the holding calculator.", "/app#/tradetools", true),
         F(23, "Calendar tied to positions", P, "Earnings, yes. The economic calendar is partial.", "/app#/calendar"),
-        F(24, "Benchmarks", P, "SPY and others. A 60/40 benchmark is not built yet.", "/app#/insights"),
+        F(24, "Benchmarks", P, "SPY and others. A 60/40 benchmark is not built yet.", "/app#/insights?web=1"),
         F(25, "Correlation heatmap", P, "\"Moves together\" checks. The heatmap is not built yet.", "/app#/riskview"),
         F(26, "Tax lots and harvesting", B, "Tax autopilot.", "/app#/taxpilot"),
         F(27, "Dividends", B, "Dividend income and the dividend calendar.", "/app#/dividends"),
@@ -80,7 +83,7 @@ object Features {
         F(34, "Crypto exchanges", M, "Crypto trades through Alpaca. A direct exchange needs its own keys and review.", null),
         F(35, "Public API and Python SDK", P, "The API exists. The Python package is not built yet.", "/app#/developers"),
         F(36, "TradingView pack", P, "Webhooks and sample messages exist. A guided set-up is not built yet.", "/app#/developers"),
-        F(37, "Scheduled exports", P, "CSV on demand. Scheduled exports are not built yet.", "/app#/insights"),
+        F(37, "Scheduled exports", P, "CSV on demand. Scheduled exports are not built yet.", "/app#/insights?web=1"),
         F(38, "Learning academy", P, "Lessons and quizzes. Full courses are not built yet.", "/app#/learn"),
         F(39, "Paper-to-live checklist", B, "Day trading hub → Before real money, and the first real-money order review.", "/app#/daytrader", true),
         F(40, "Discipline leaderboard", M, "Planned to rank plan-keeping and risk control, never profit.", null),
@@ -106,7 +109,7 @@ object Features {
     )
 
     fun count(s: State) = ALL.count { it.state == s }
-    fun inApp() = ALL.count { it.native }
+    fun inApp() = ALL.count { it.inApp }
 }
 
 private enum class FeatureFilter(val label: String) { All("All"), Built("Built"), Part("Part"), Missing("Not yet") }
@@ -168,7 +171,7 @@ private fun FeatureRow(f: Features.F, onOpen: () -> Unit) {
                 Text(f.note, style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 2.dp))
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Tag(f.state.label, color)
-                    if (f.native) Tag("In the app", MaterialTheme.colorScheme.primary)
+                    if (f.inApp) Tag("In the app", MaterialTheme.colorScheme.primary)
                     else if (f.target != null) Tag("Website page", Pal.muted)
                 }
             }

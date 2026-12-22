@@ -208,7 +208,7 @@ class NativeScreensTest {
         assertEquals(Screen.DayTrading, Native.screenFor("/app#/daytrader"))
         assertEquals(Screen.Security, Native.screenFor("/app#/settings"))
         assertNull(Native.screenFor("/app#/settings?web=1"))
-        assertNull(Native.screenFor("/app#/strategies"))
+        assertNull(Native.screenFor("/app#/signals")) // still the website page
     }
 
     @Test fun brokeragesAndMoneyLabels() {
@@ -396,5 +396,30 @@ class FeaturesAndWhyTest {
             "findings":[{"key":"revenge","tone":"warn","n":4,"text":"4 trades within an hour of a loss."}],"autos":[{"name":"Rule bot","buys":2,"sells":1,"closed":1,"pnl":-5,"last":{"text":"RSI was 27","saved":true}}],"trades":9,"min":3,"note":"Your own trades."}"""))
         assertEquals("3 closed · 2 gained, 1 lost · +$120.50", Coach.line(r.thisWeek, false)); assertEquals("3 closed · 2 gained, 1 lost", Coach.line(r.thisWeek, true))
         assertEquals("No closed trades", Coach.line(r.lastWeek, false)); assertEquals(4, r.findings[0].n); assertEquals("RSI was 27", r.autos[0].last); assertTrue(r.autos[0].lastSaved)
+    }
+}
+
+class StrategiesAndPerformanceTest {
+    @Test fun strategies() {
+        val b = Strategies.parse(JSONObject("""{"limits":{"saved":25,"auto":10},"strategies":[{"id":1,"name":"Momentum","ready":true,"account":"paper","allocation":40,"mode":"auto","lastResult":{"summary":"BUY 6 NVDA"},"reality":{"status":"drifting","days":30,"throttle":true}},
+            {"id":2,"name":"New","ready":false,"account":"alpaca","mode":"manual","lastRun":null,"reality":{"status":"learning","days":0}}]}"""))
+        assertEquals(2, b.list.size); assertEquals(25, b.saved); assertEquals("BUY 6 NVDA", b.list[0].lastSummary); assertNull(b.list[1].lastRun)
+        assertEquals("Drifting", Strategies.reality(b.list[0].reality).first); assertTrue(Strategies.reality(b.list[0].reality).second.contains("cut back"))
+        assertEquals("Learning" to "Collecting live results.", Strategies.reality(b.list[1].reality))
+        assertEquals(listOf("By hand", "Approve", "By itself"), Strategies.MODES.map { Strategies.modeLabel(it) })
+        val p = Strategies.pending(JSONArray("""[{"id":2,"name":"Rotation","account":"paper","orders":[{"side":"buy","qty":14,"ticker":"XLK","price":241.2}]}]"""))
+        assertEquals("BUY 14 XLK · about $241.20", Strategies.orderLine(p[0].orders[0]))
+        assertEquals(Screen.Strategies, Native.screenFor("/app#/strategies")); assertNull(Native.screenFor("/app#/strategies?web=1"))
+    }
+
+    @Test fun performanceAndBriefing() {
+        val v = Perf.parse(JSONObject("""{"twr":{"series":[{"twr":0},{"twr":1.5}],"total":1.5,"annualized":null},"stats":{"trades":3,"winRate":66.7,"profitFactor":null,"avgHoldDays":0.5,"byWeekday":[{"key":"Monday","trades":2,"pnl":40}]},"bySymbol":[{"symbol":"SPY","total":12}]}"""))
+        assertEquals(listOf(0.0, 1.5), v.twr); assertEquals("-", Perf.factor(v.stats.profitFactor)); assertEquals("12 h", Perf.hold(v.stats.avgHoldDays)); assertEquals("2.5 days", Perf.hold(2.5))
+        val j = Perf.journal(JSONObject("""{"moods":["calm"],"trips":[{"symbol":"SPY","pnl":5,"exitFill":9,"closedAt":1766000000000}]}"""))
+        assertEquals(9, j.trips[0].exitFill); assertEquals("", j.trips[0].note); assertEquals(listOf("calm"), j.moods)
+        assertEquals("calm", Perf.noteBody(" ok ", "a, b", "calm").optString("mood")); assertEquals(Screen.Performance, Native.screenFor("/app#/insights"))
+        val l = Briefing.lines(JSONObject("""{"session":{"state":"open","label":"Market open","minutesToClose":134},"positions":[{"symbol":"NVDA","pnlPct":18.4},{"symbol":"AAPL","pnlPct":-2.7}]}"""), JSONArray("[{}]"), hide = false)
+        assertEquals(listOf("market", "approve", "holdings"), l.map { it.key }); assertEquals("Closes in 2 h 14 min", l[0].body); assertEquals("1 strategy is waiting for you", l[1].title)
+        assertTrue(l[2].body.startsWith("NVDA +18.40%")); assertEquals("Amounts hidden", Briefing.lines(JSONObject("""{"positions":[{"symbol":"A","pnlPct":1}]}"""), null, true)[0].body)
     }
 }

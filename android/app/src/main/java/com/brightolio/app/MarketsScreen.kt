@@ -34,6 +34,7 @@ import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Insights
+import androidx.compose.material.icons.outlined.QueryStats
 import androidx.compose.material.icons.outlined.Newspaper
 import androidx.compose.material.icons.outlined.NorthEast
 import androidx.compose.material.icons.outlined.PersonSearch
@@ -75,7 +76,8 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
     Tool(Icons.Outlined.Bolt, "Signals", "/app#/signals"),
-    Tool(Icons.Outlined.AutoGraph, "Strategies", "/app#/strategies"),
+    Tool(Icons.Outlined.AutoGraph, "Strategies", "", Screen.Strategies),
+    Tool(Icons.Outlined.QueryStats, "Performance", "", Screen.Performance),
     Tool(Icons.Outlined.Science, "Backtest", "/app#/backtest"),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),

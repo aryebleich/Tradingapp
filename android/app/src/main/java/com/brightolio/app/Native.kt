@@ -42,6 +42,8 @@ object Native {
             "/app#/sp500" -> Screen.Sp500
             "/app#/levtrio" -> Screen.LevTrio
             "/app#/levorb" -> Screen.LevOrb
+            "/app#/strategies" -> Screen.Strategies
+            "/app#/insights" -> Screen.Performance
             else -> null
         }
     }

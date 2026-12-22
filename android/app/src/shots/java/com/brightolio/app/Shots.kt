@@ -191,6 +191,8 @@ class Shots {
     @Test fun features() { app(true) { it.open(Screen.Features) }; shot("27-all-features") }
     @Test fun why() { app(true) { it.open(Screen.Why) }; shot("28-why-it-traded") }
     @Test fun weeklyReview() { app(true) { it.open(Screen.Coach) }; shot("29-weekly-review") }
+    @Test fun strategies() { app(true) { it.open(Screen.Strategies) }; shot("30-strategies") }
+    @Test fun performance() { app(true) { it.open(Screen.Performance) }; shot("31-performance") }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -257,6 +259,24 @@ object Fake {
             .put(JSONObject().put("id", "a1").put("current", true).put("ip", "203.0.113.7").put("ua", "Mozilla/5.0 (Linux; Android 15) BrightolioApp/3.4.1").put("createdAt", now() - 3_600_000L))
             .put(JSONObject().put("id", "b2").put("current", false).put("ip", "198.51.100.4").put("ua", "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)").put("createdAt", now() - 86_400_000L * 3))
         path == "/daycoach" -> JSONObject().put("level", "warm").put("score", 3).put("signs", 1).put("planSaved", true)
+        path == "/active" -> JSONObject().put("session", JSONObject().put("state", "open").put("label", "Market open").put("minutesToClose", 134))
+            .put("positions", JSONArray().put(JSONObject().put("symbol", "NVDA").put("pnlPct", 18.4)).put(JSONObject().put("symbol", "SPY").put("pnlPct", 6.2)).put(JSONObject().put("symbol", "AAPL").put("pnlPct", -2.7)))
+        path == "/library/pending" -> JSONArray().put(JSONObject().put("id", 2).put("name", "Sector rotation").put("account", "paper")
+            .put("orders", JSONArray().put(JSONObject().put("side", "buy").put("qty", 14).put("ticker", "XLK").put("price", 241.2)).put(JSONObject().put("side", "sell").put("qty", 20).put("ticker", "XLE").put("price", 88.6))))
+        path == "/library" -> JSONObject().put("limits", JSONObject().put("saved", 25).put("auto", 10)).put("strategies", JSONArray()
+            .put(JSONObject().put("id", 1).put("name", "Momentum top 3").put("ready", true).put("account", "paper").put("allocation", 40).put("mode", "auto").put("lastRun", "2026-12-21")
+                .put("lastResult", JSONObject().put("summary", "BUY 6 NVDA, SELL 10 XOM")).put("reality", JSONObject().put("status", "healthy").put("days", 34).put("winRate", 56).put("cumReturn", 4.8)))
+            .put(JSONObject().put("id", 2).put("name", "Sector rotation").put("ready", true).put("account", "paper").put("allocation", 30).put("mode", "approve")
+                .put("reality", JSONObject().put("status", "watch").put("days", 21).put("winRate", 48).put("cumReturn", -1.2)))
+            .put(JSONObject().put("id", 3).put("name", "Dividend core").put("ready", false).put("account", "paper").put("allocation", 30).put("mode", "manual")
+                .put("reality", JSONObject().put("status", "learning").put("days", 0))))
+        path == "/insights" -> JSONObject().put("twr", JSONObject().put("total", 9.4).put("annualized", 14.1).put("series", JSONArray((0 until 60).map { i -> JSONObject().put("twr", i * 0.16 + kotlin.math.sin(i / 4.0) * 1.2) })))
+            .put("stats", JSONObject().put("trades", 42).put("winRate", 57.1).put("avgWin", 184.2).put("avgLoss", -121.5).put("profitFactor", 1.98).put("avgHoldDays", 3.4)
+                .put("byWeekday", JSONArray(listOf("Monday" to 220.0, "Tuesday" to -80.0, "Wednesday" to 410.0, "Thursday" to 130.0, "Friday" to -160.0).map { (k, v) -> JSONObject().put("key", k).put("trades", 8).put("pnl", v) })))
+            .put("bySymbol", JSONArray(listOf("NVDA" to 820.0, "SPY" to 410.0, "MSFT" to 150.0, "TSLA" to -240.0).map { (k, v) -> JSONObject().put("symbol", k).put("total", v) }))
+        path == "/insights/journal" -> JSONObject().put("moods", JSONArray(listOf("calm", "confident", "unsure", "fomo"))).put("trips", JSONArray()
+            .put(JSONObject().put("symbol", "NVDA").put("pnl", 312.4).put("pnlPct", 4.1).put("holdDays", 2.5).put("closedAt", System.currentTimeMillis() - 86_400_000).put("exitFill", 11).put("whyIn", "Momentum top 3 said to raise NVDA to its 33% share.").put("note", "Waited for the pullback instead of chasing.").put("tags", "pullback").put("mood", "calm"))
+            .put(JSONObject().put("symbol", "TSLA").put("pnl", -140.0).put("pnlPct", -2.3).put("holdDays", 0.2).put("closedAt", System.currentTimeMillis() - 3 * 86_400_000L).put("exitFill", 12)))
         path == "/why" -> JSONObject().put("note", "Written from the values each automation used when it sent the order. It explains the rule, not whether the trade was a good idea.").put("trades", JSONArray()
             .put(JSONObject().put("symbol", "TQQQ").put("side", "buy").put("qty", 12).put("price", 84.2).put("at", System.currentTimeMillis() - 3_600_000).put("by", "Leveraged ETF trio").put("saved", true)
                 .put("text", "\"Leveraged ETF trio\" said to raise TQQQ to its 34% share. QQQ closed above its 200-day average (yes)."))

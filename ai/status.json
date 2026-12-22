@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 03:20",
-      "lastSha": "PLAN-01",
-      "next": "PLAN-01 done; next PAUSE-01",
+      "updated": "2026-12-22 03:05",
+      "lastSha": "MOBILE-13",
+      "next": "MOBILE-13 done (Android 3.9); next PAUSE-01",
       "reset": null
     },
     {
@@ -472,6 +472,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-22 02:19",
         "task": "Owner request (chat): no vibration on taps, the hide-amounts eye only in Settings, the ended PDT rule removed, and the 59 features in the app. Done: Android 3.8 without haptics; Hide amounts only in Settings; PDT counter, checks and src/trading/pdt.js removed on the web and in the app; Explore → All 59 features (state and where each opens), native Why it traded and Weekly review. The missing pieces stay as their own rows."
+      },
+      {
+        "id": "MOBILE-13",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 03:05",
+        "task": "Owner request (chat): \"make it the best trading app in 2027 style\". Done: Android 3.9 with native Strategies (Reality Check, mode with confirm, approve or skip today's orders), native Performance with the trade journal, and a Today briefing on Home."
       },
       {
         "id": "MOBILE-05",
@@ -1981,6 +1990,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 03:05 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-13",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-13 commit on main).",
+      "changed": "Android 3.9: StrategiesScreen.kt (GET /api/library, PUT mode, POST approve), PerformanceScreen.kt (GET /api/insights, journal GET/PUT), Briefing.kt on Home (GET /api/active, /api/library/pending); /app#/strategies and /app#/insights open them.",
+      "checks": "Android unit tests and assembleRelease, shots 30 and 31, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "Codex reviews MOBILE-12 and MOBILE-13 (the approve flow on real accounts, the mode-change confirm, journal saves, and the PDT removal in intraday, newspicks and pairslive)."
+    },
+    {
       "at": "2026-12-22 03:20 UTC",
       "assistant": "Claude",
       "task": "PLAN-01",
@@ -2078,17 +2098,6 @@
       "checks": "Android unit tests and release build; npm test; clean-check.",
       "blockers": "none. From the owner's 59-idea list (docs/research/feature-list-59.md) the app now has position sizing (#5), the payoff what-if (#9), leveraged decay (#22/#57) and the 2:1 reward-to-risk check (#59).",
       "next_action": "Codex reviews MOBILE-09 (the option order body, the real-money password flows)."
-    },
-    {
-      "at": "2026-12-21 20:30 UTC",
-      "assistant": "Claude",
-      "task": "LEV-10",
-      "state": "done",
-      "last_sha": "see git log (the LEV-10 commit after 287b5cc).",
-      "changed": "src/trading/levdecay.js, GET /api/tools/decay, the new Planning tools tab; labelTables in public/app.js (name-and-value tables keep their first row on phones); test/test-files.test.js refuses imports awaited after a file's first test, and ai-loop, daycoach and levtrio tests were fixed for it.",
-      "checks": "npm test; clean check; browser at 390 and 1280 px with sample prices. Not seen with real fund prices here.",
-      "blockers": "none.",
-      "next_action": "Claude: READY-01, the paper-to-live checklist."
     }
   ]
 }

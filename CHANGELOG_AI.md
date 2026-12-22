@@ -4,6 +4,21 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · MOBILE-13 native Strategies, Performance and journal, and a Today briefing (Android 3.9)
+
+- Strategies (Explore, and every link to #/strategies):
+  - each saved strategy with its Reality Check in plain words (on track, watch, drifting, learning), live return, last run and share of the account;
+  - the mode (by hand, approve each trade, by itself) changes after a confirm that names the account and says "real money" when it is;
+  - orders waiting for approval show at the top, with Approve (confirmed, places them now) and Skip today;
+  - the builder and each strategy's full page still open the website's page.
+- Performance (Explore, and every link to #/insights):
+  - the time-weighted return with a chart, closed-trade stats, results by weekday and by symbol;
+  - the Journal tab: each closed trade with why it was bought, plus a note, tags and mood saved with PUT /api/insights/journal.
+- Home: a Today briefing under the balance with the market session and time to the open or close, strategies waiting for approval, and the best and weakest holding since purchase. Amounts follow Hide amounts.
+- The 59-feature list now counts the new native screens as "In the app".
+- Tests: StrategiesAndPerformanceTest (2); shots 30 and 31.
+- Rollback: revert the MOBILE-13 commit.
+
 ## 2026-12-22 · Claude · PLAN-01 one paid plan
 
 - One paid plan: Pro, $9.00 a month, with every feature and the highest limits Elite and Ultimate had. Those two and Institutional are hidden for now. A member already on one keeps its name, price and features.
