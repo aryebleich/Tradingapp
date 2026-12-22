@@ -73,7 +73,7 @@ test('Admin: members never see it; changing caps needs the password step-up and 
   assert.equal((await m('/admin/ai/usage')).status, 403);
   const g = await c('/admin/ai/usage'); assert.equal(g.status, 200); assert.ok(g.body.providers.some(p => p.id === 'anthropic' && p.paid));
   const locked = await c('/admin/ai/usage', { caps: { anthropic: 25 } }, 'PUT');
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true);
+  assert.notEqual(locked.body?.adminUnlock, true, 'ADMIN-NOSTEPUP: no second step for a signed-in admin');
   assert.equal((await c('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   const ok = await c('/admin/ai/usage', { caps: { anthropic: 25 } }, 'PUT');
   assert.equal(ok.status, 200); assert.equal(ok.body.providers.find(p => p.id === 'anthropic').cap, 25);

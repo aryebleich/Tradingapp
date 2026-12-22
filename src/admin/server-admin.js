@@ -21,7 +21,10 @@ import { thisHost, standby, isActiveHost } from './hosting.js';
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const UNLOCK_MS = 15 * 60e3;
 const unlocked = new Map(); // session hash -> time of the last confirmation
-export const isUnlocked = req => !!req.sessionHash && Date.now() - (unlocked.get(req.sessionHash) || 0) < UNLOCK_MS;
+// ADMIN-NOSTEPUP (owner's choice, Dec 22, 2026): a signed-in admin opens Keys, Database, Hosting, prices
+// and the other server settings with no second password or Google step. Every route here still needs
+// a signed-in admin (requireUser + requireAdmin), and every change is still written to the audit log.
+export const isUnlocked = req => req.user?.role === 'admin' || (!!req.sessionHash && Date.now() - (unlocked.get(req.sessionHash) || 0) < UNLOCK_MS);
 export const lockAll = () => { unlocked.clear(); googleOk?.clear(); };
 // A fresh Google sign-in (src/core/google.js /auth/google/reauth) counts as the password for an admin
 // linked to Google. With 2FA on, the authenticator code is still asked within 10 minutes.
@@ -34,8 +37,6 @@ export async function googleConfirmed(req) {
   await audit(req.user.id, 'admin_server_unlock', { google: true }, req.ip);
   return 'ok';
 }
-// An admin who signs in with Google only (no password) confirms with Google, when Google sign-in is set up.
-const googleOnly = u => u.password_set === 0 && !!u.google_sub && !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 // The one "confirm it is you first" answer (Database, Hosting, Keys, key changes): says whether Google can confirm.
 export const askUnlock = (req, res, error) => res.status(403).json({ error, adminUnlock: true, google: !!req.user?.google_sub, googleOk: googlePending(req) });
 const needUnlock = (req, res, next) => (isUnlocked(req) ? next() : askUnlock(req, res, 'Confirm your password to open the server and database settings.'));
@@ -106,7 +107,6 @@ export const serverAdminRouter = (() => {
   r.post('/unlock', async (req, res) => {
     if (!rateLimit('srvunlock:' + req.user.id, 8, 15 * 60e3)) throw bad('Too many attempts', 429);
     const viaGoogle = req.body?.google === true && googlePending(req);
-    if (!viaGoogle && googleOnly(req.user)) throw bad('Confirm with Google to open these settings.', 403);
     if (!viaGoogle && !confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 403);
     if (req.user.totp_enabled && !verifyTotp(req.user.totp_secret, req.body?.code)) throw bad('Enter the code from your authenticator app', 403);
     if (!req.sessionHash) throw bad('Sign in again', 403);

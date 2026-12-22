@@ -201,13 +201,7 @@ async function adminUnlocked(path, opts = {}) {
     if (PREFETCH) throw e; // never a password dialog in the hidden background copy
     // Back from Google with 2FA on: only the authenticator code is left.
     if (e.googleOk) { const code = prompt('The 6-digit code from your authenticator app'); if (!code) throw new Error('Not confirmed.'); await api('/admin/server/unlock', { body: { google: true, code } }); return api(path, opts); }
-    // Accounts linked to Google confirm with a fresh Google sign-in (always for a Google-only account).
-    const google = () => { location.href = '/auth/google/reauth?to=' + encodeURIComponent(location.hash.split('?')[0]); return new Promise(() => {}); };
-    if (ME?.google && ME?.hasPassword === false) {
-      if (!confirm('Server and database settings need you to confirm it is you. Continue with Google? They then stay open for 15 minutes on this device.')) throw new Error('Not confirmed.');
-      return google();
-    }
-    const c = await secureConfirm({ title: 'Confirm it is you', html: '<p class="mu">Server and database settings need your password again. They stay open for 15 minutes on this device.</p>' + (ME?.google ? '<p><a href="#" data-greauth>Confirm with Google instead</a></p>' : ''), okText: 'Open', onOpen: ({ dialog }) => { const a = dialog.querySelector('[data-greauth]'); if (a) a.onclick = ev => { ev.preventDefault(); dialog.close(); google(); }; } });
+    const c = await secureConfirm({ title: 'Confirm it is you', html: '<p class="mu">Server and database settings need your password again. They stay open for 15 minutes on this device.</p>', okText: 'Open' });
     if (!c) throw new Error('Not confirmed.');
     const body = { password: c.password, confirm: c.confirm };
     try { await api('/admin/server/unlock', { body }); }

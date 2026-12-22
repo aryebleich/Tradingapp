@@ -67,8 +67,7 @@ test('Admin → Keys: admin plus step-up for everything, never a value in any an
   if (ownerRow.role !== 'admin') { const { run } = await import('../src/core/db.js'); await run("UPDATE users SET role = 'admin' WHERE email = 'keys-owner@example.com'"); (await import('../src/core/auth.js')).AUTH_CACHE.clear(); }
   assert.equal((await member('/admin/keys')).status, 403, 'not for members');
   const locked = await owner('/admin/keys');
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true, 'asks for the step-up first');
-  assert.equal((await owner('/admin/keys/OPENAI_API_KEY', { value: 'sk-proj-SECRET-VALUE-zz99' }, 'PUT')).status, 403, 'no change without the step-up');
+  assert.notEqual(locked.body?.adminUnlock, true, 'ADMIN-NOSTEPUP: no second step for a signed-in admin');
   assert.equal((await owner('/admin/server/unlock', { password: 'wrong' })).status, 403);
   assert.equal((await owner('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
 
