@@ -46,7 +46,12 @@ export async function requireTrading(userId) {
 
 // ---------- OAuth2 (authorization code flow) ----------
 
-export const oauthEnabled = () => !!(process.env.ALPACA_OAUTH_CLIENT_ID && process.env.ALPACA_OAUTH_CLIENT_SECRET);
+// Brightolio's Alpaca Connect app (submitted for Alpaca's review Dec 22, 2026). The client ID is public
+// (it appears in every authorize link), so it ships in code; Admin → Keys or the server .env still wins.
+// The client secret is never in the repo: it comes only from Admin → Keys or the server .env.
+export const ALPACA_CONNECT_CLIENT_ID = '5a37615e4d4741041fbe5b32ff98269f';
+export const oauthClientId = () => process.env.ALPACA_OAUTH_CLIENT_ID || ALPACA_CONNECT_CLIENT_ID;
+export const oauthEnabled = () => !!(oauthClientId() && process.env.ALPACA_OAUTH_CLIENT_SECRET);
 const states = new Map(); // state -> { userId, at }
 const redirectUri = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '') + '/oauth/alpaca/callback';
 
@@ -54,7 +59,7 @@ export function oauthStartUrl(userId) {
   for (const [k, v] of states) if (now() - v.at > 10 * 60e3) states.delete(k);
   const state = crypto.randomBytes(24).toString('base64url');
   states.set(state, { userId, at: now() });
-  const p = new URLSearchParams({ response_type: 'code', client_id: process.env.ALPACA_OAUTH_CLIENT_ID, redirect_uri: redirectUri(), state, scope: 'account:write trading data' });
+  const p = new URLSearchParams({ response_type: 'code', client_id: oauthClientId(), redirect_uri: redirectUri(), state, scope: 'account:write trading data' });
   if (process.env.ALPACA_OAUTH_ENV) p.set('env', process.env.ALPACA_OAUTH_ENV);
   return `${URLS.oauthAuthorize()}?${p}`;
 }
@@ -68,7 +73,7 @@ export async function oauthCallback(state, code, sessionUserId) {
   const r = await fetch(URLS.oauthToken(), {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: process.env.ALPACA_OAUTH_CLIENT_ID, client_secret: process.env.ALPACA_OAUTH_CLIENT_SECRET, redirect_uri: redirectUri() }),
+    body: new URLSearchParams({ grant_type: 'authorization_code', code, client_id: oauthClientId(), client_secret: process.env.ALPACA_OAUTH_CLIENT_SECRET, redirect_uri: redirectUri() }),
     signal: AbortSignal.timeout(15000),
   });
   const d = await r.json().catch(() => ({}));
