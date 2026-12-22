@@ -4,6 +4,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · MOBILE-15 Portfolio X-ray in the app (Android 4.1)
+
+- New native screen built on XRAY-02 (GET /api/portfolio-risk):
+  - what the account acts like in a single day (a 3x fund counts three times; shorts and inverse funds count against);
+  - beta, swing per year, a bad day (1 in 20) and the worst day;
+  - the warnings, and "what you really own" with funds looked through;
+  - leveraged and inverse funds, with the same risk note as the website;
+  - a correlation heatmap with closest and loosest pairs in words;
+  - today's holdings against the S&P 500 and 60% stocks, 40% bonds;
+  - market-fall scenarios.
+- /app#/riskview opens it; also in Explore and on Home (Portfolio mix → X-ray).
+- The 59-feature list marks 21 (Portfolio X-ray), 24 (Benchmarks) and 25 (Correlation heatmap) as built.
+- Tests: XrayTest (2); shots 35 and 35b.
+
 ## 2026-12-22 · Claude · XRAY-02 what a portfolio really acts like
 
 - Portfolio & risk: a new card counts leveraged funds at their daily multiple and inverse funds and shorts against, shows the result as a share of the account, and adds up holdings that follow the same index. The leveraged-fund risk note is always on it.

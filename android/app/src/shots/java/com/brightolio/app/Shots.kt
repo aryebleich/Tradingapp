@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performScrollToIndex
+import androidx.compose.ui.test.onLast
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -196,6 +198,12 @@ class Shots {
     @Test fun desk() { app(true) { it.open(Screen.Desk) }; shot("32-active-desk") }
     @Test fun margin() { app(true) { it.open(Screen.Margin) }; shot("33-margin-center") }
     @Test fun pause() { app(true) { it.open(Screen.Pause) }; shot("34-pause-days") }
+    @Test fun xray() {
+        app(true) { it.open(Screen.Xray) }; shot("35-portfolio-xray")
+        rule.waitForIdle()
+        rule.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasScrollToIndexAction()).onLast().performScrollToIndex(6)
+        rule.waitForIdle(); shot("35b-portfolio-xray-together")
+    }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -270,6 +278,19 @@ object Fake {
                 .put(JSONObject().put("id", "newspicks").put("name", "AI morning picks").put("on", false).put("account", "paper").put("href", "signals/newspicks")))
             .put("note", "Prices may be delayed depending on your data plan. Day trading is risky and often loses money.")
             .put("positions", JSONArray().put(JSONObject().put("symbol", "NVDA").put("qty", 40).put("value", 5240.0).put("pnl", 815.2).put("pnlPct", 18.4)).put(JSONObject().put("symbol", "SPY").put("pnlPct", 6.2)).put(JSONObject().put("symbol", "AAPL").put("pnlPct", -2.7)))
+        path.startsWith("/portfolio-risk") -> JSONObject().put("equity", 115447.8).put("loan", 0).put("shorts", JSONArray())
+            .put("holdings", JSONArray(listOf("SPY", "NVDA", "TQQQ", "AAPL", "TLT").map { JSONObject().put("symbol", it) }))
+            .put("byKind", JSONArray(listOf("Funds" to 50.2, "Stocks" to 22.1, "Leveraged funds" to 8.4, "Cash" to 19.3).map { (k, v) -> JSONObject().put("name", k).put("pct", v) }))
+            .put("concentration", JSONObject().put("warnings", JSONArray().put("8.4% is in leveraged funds. They move 2-3 times the market each day and can lose most of their value in a bad stretch, even if the market later recovers.")))
+            .put("risk", JSONObject().put("beta", 1.18).put("volatilityYearPct", 19.6).put("badDayPct", -1.9).put("worstDayPct", -4.7))
+            .put("exposure", JSONObject().put("net", 112480.0).put("netPct", 97.4)
+                .put("funds", JSONArray().put(JSONObject().put("symbol", "TQQQ").put("times", 3).put("tracks", "Nasdaq-100").put("value", 9700.0).put("acts", 29100.0)))
+                .put("groups", JSONArray(listOf(Triple("S&P 500", "SPY", 50.2), Triple("Nasdaq-100", "TQQQ", 25.2), Triple("NVDA", "NVDA", 11.6), Triple("AAPL", "AAPL", 6.1), Triple("TLT", "TLT", 4.3)).map { (n, sy, p) -> JSONObject().put("name", n).put("symbols", JSONArray().put(sy)).put("pct", p) })))
+            .put("correlations", JSONObject().put("symbols", JSONArray(listOf("SPY", "TQQQ", "NVDA", "AAPL", "TLT")))
+                .put("matrix", JSONArray(listOf(listOf(null, 0.93, 0.71, 0.78, -0.21), listOf(0.93, null, 0.79, 0.74, -0.18), listOf(0.71, 0.79, null, 0.52, -0.12), listOf(0.78, 0.74, 0.52, null, -0.15), listOf(-0.21, -0.18, -0.12, -0.15, null)).map { r -> JSONArray(r.map { it ?: JSONObject.NULL }) }))
+                .put("average", 0.39).put("closest", JSONObject().put("a", "SPY").put("b", "TQQQ").put("corr", 0.93)).put("loosest", JSONObject().put("a", "SPY").put("b", "TLT").put("corr", -0.21)).put("skipped", JSONArray()))
+            .put("benchmarks", JSONObject().put("days", 252).put("rows", JSONArray(listOf(Triple("Today's holdings", 21.4, -14.2), Triple("S&P 500 (SPY)", 16.8, -9.9), Triple("60% stocks, 40% bonds", 10.3, -6.4)).map { (n, r, d) -> JSONObject().put("name", n).put("returnPct", r).put("maxDrawdownPct", d).put("volatilityPct", if (n.startsWith("Today")) 19.6 else if (n.startsWith("S&P")) 15.1 else 9.8) })))
+            .put("scenarios", JSONArray(listOf(Triple("Market falls 10%", -13600.0, -11.8), Triple("Market falls 20%", -27200.0, -23.6), Triple("2008 financial crisis (S&P 500 -55%)", -74800.0, -64.8)).map { (n, l, p) -> JSONObject().put("name", n).put("loss", l).put("pct", p) }))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)
             .put("qualifies", JSONObject().put("margin", true).put("shorting", true).put("note", "Practice account: margin rules are simulated, shorting has no minimum."))

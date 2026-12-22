@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 15:59",
-      "lastSha": "XRAY-02",
-      "next": "XRAY-02 and MOBILE-14 done; next BRKT-01",
+      "updated": "2026-12-22 18:27",
+      "lastSha": "MOBILE-15",
+      "next": "MOBILE-15 done (Android 4.1)",
       "reset": null
     },
     {
@@ -472,6 +472,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-22 16:00",
         "task": "Owner request (chat): \"continue to add features\". Done: Android 4.0 with the watchlist synced to the account, and native Active desk, Margin center and Pause days."
+      },
+      {
+        "id": "MOBILE-15",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 18:27",
+        "task": "Owner request (chat): \"continue to make better the app\". Done: Android 4.1 with a native Portfolio X-ray (exposure, heatmap, 60/40)."
       },
       {
         "id": "MOBILE-05",
@@ -2008,6 +2017,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 18:27 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-15",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-15 commit on main).",
+      "changed": "Android 4.1: XrayScreen.kt (Portfolio X-ray from /api/portfolio-risk); /app#/riskview opens it; a Home link; Explore; features 21, 24 and 25.",
+      "checks": "Android unit tests and assembleRelease, shots 35 and 35b, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "native Signals and Backtest screens in the app (the scheduled app-work runs pick this up)."
+    },
+    {
       "at": "2026-12-22 15:59 UTC",
       "assistant": "Claude",
       "task": "XRAY-02",
@@ -2105,17 +2125,6 @@
       "checks": "npm test, clean-check, Android unit tests and assembleRelease, shots 27 to 29.",
       "blockers": "none.",
       "next_action": "Codex reviews MOBILE-09 to MOBILE-12 (the option order body, the real-money password flows, widget privacy and the PDT removal in intraday, newspicks and pairslive)."
-    },
-    {
-      "at": "2026-12-22 02:30 UTC",
-      "assistant": "Claude",
-      "task": "EXPL-01",
-      "state": "done",
-      "last_sha": "see git log (the EXPL-01 commit after ee7bdad).",
-      "changed": "src/trading/why.js, GET /api/why, a why on every automated placeOrder call, columns fills.why, order_intents.why and paper_orders.why; Insights tabs Why it traded, Journal and Coach; Reality Check history on the strategy page.",
-      "checks": "npm test; clean check; npm run e2e; browser at 390 and 1280 px with a real paper run of one strategy. The history was seen with sample days. Not seen with a real Alpaca account. Trades from before this change have no saved reason and say so. The Momentum breakout tool keeps its own journal and is not on the new tab.",
-      "blockers": "none.",
-      "next_action": "Claude: PAUSE-01. A new automation must pass why with its order (test/why.test.js checks it)."
     }
   ]
 }

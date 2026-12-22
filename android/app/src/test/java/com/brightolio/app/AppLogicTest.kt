@@ -450,3 +450,25 @@ class DeskMarginPauseTest {
         assertTrue(Pause.validDay("2027-01-15")); assertTrue(!Pause.validDay("2027-02-30")); assertTrue(!Pause.validDay("Jan 5"))
     }
 }
+
+class XrayTest {
+    @Test fun parse() {
+        val v = Xray.parse(JSONObject("""{"equity":1000,"loan":0,"shorts":[],"holdings":[{"symbol":"SPY"},{"symbol":"TQQQ"}],"byKind":[{"name":"Funds","pct":60}],
+          "concentration":{"warnings":["w"]},"risk":{"beta":1.2},"exposure":{"net":1500,"netPct":150,"funds":[{"symbol":"TQQQ","times":3,"tracks":"Nasdaq-100","value":250,"acts":750}],"groups":[{"name":"S&P 500","symbols":["SPY"],"acts":750,"pct":75}]},
+          "correlations":{"symbols":["SPY","TQQQ"],"matrix":[[null,0.9],[0.9,null]],"average":0.9,"closest":{"a":"SPY","b":"TQQQ","corr":0.9},"loosest":{"a":"SPY","b":"TQQQ","corr":0.9},"skipped":["X"]},
+          "benchmarks":{"days":252,"rows":[{"name":"60% stocks, 40% bonds","returnPct":8}]},"scenarios":[{"name":"Market falls 10%","loss":-150,"pct":-15}]}"""))
+        assertEquals(2, v.holdings); assertEquals(3.0, v.funds[0].times, 0.0); assertEquals(listOf("SPY"), v.groups[0].symbols)
+        assertNull(v.corr!!.matrix[0][0]); assertEquals(0.9, v.corr!!.matrix[0][1]!!, 0.0); assertEquals(listOf("X"), v.corr!!.skipped)
+        assertEquals(252, v.benchDays); assertEquals("60% stocks, 40% bonds", v.bench[0].name); assertEquals(listOf("w"), v.warnings)
+        val e = Xray.parse(JSONObject("""{"equity":0,"holdings":[],"shorts":[],"correlations":null,"benchmarks":null}"""))
+        assertNull(e.corr); assertTrue(e.bench.isEmpty()); assertEquals(0, e.holdings)
+        assertEquals(Screen.Xray, Native.screenFor("/app#/riskview"))
+    }
+
+    @Test fun words() {
+        assertEquals("Move almost as one", Xray.together(0.93)); assertEquals("Mostly independent", Xray.together(0.0))
+        assertEquals("Tend to move opposite", Xray.together(-0.5)); assertEquals("Not enough history", Xray.together(null))
+        assertTrue(Xray.LEVERAGED_NOTE.contains("lose most of their value"))
+        assertEquals("+21%", Xray.whole(21.4, true)); assertEquals("-14%", Xray.whole(-14.2, false)); assertEquals("–", Xray.whole(null, true))
+    }
+}

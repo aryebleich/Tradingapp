@@ -46,6 +46,7 @@ object Native {
             "/app#/insights" -> Screen.Performance
             "/app#/active" -> Screen.Desk
             "/app#/margin" -> Screen.Margin
+            "/app#/riskview" -> Screen.Xray
             else -> null
         }
     }
