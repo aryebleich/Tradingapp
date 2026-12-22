@@ -472,3 +472,21 @@ class XrayTest {
         assertEquals("+21%", Xray.whole(21.4, true)); assertEquals("-14%", Xray.whole(-14.2, false)); assertEquals("–", Xray.whole(null, true))
     }
 }
+
+class BacktestTest {
+    @Test fun bodyAndParse() {
+        val b = Backtest.body(" spy ", Backtest.PRESETS[1], "2021-01-01", "8", "")
+        assertEquals("SPY", b.getString("symbol")); assertEquals("RSI(14) < 30\nClose > SMA(200)", b.getString("entry")); assertEquals(8.0, b.getDouble("sl"), 0.0); assertEquals(0.0, b.getDouble("tp"), 0.0)
+        val r = Backtest.parse(JSONObject("""{"symbol":"SPY","holding":false,"m":{"ret":50,"bh":80,"dd":12,"trades":4,"win":50,"exposure":60},
+          "curve":[{"d":"2016-01-04","eq":10000,"bh":10000},{"d":"2016-01-05","eq":10100,"bh":10200}],
+          "trades":[{"entryDate":"2016-02-01","exitDate":"2016-03-01","pnlPct":2,"reason":"exit rule"},{"entryDate":"2017-02-01","exitDate":"2017-03-01","pnlPct":-1,"reason":"stop loss"}],
+          "projection":{"p5":-10,"median":5,"p95":20,"probLoss":30},"walkForward":{"beatRate":25,"folds":[{"from":"2017-01-02","to":"2018-01-02","ret":5,"bh":9}]}}"""))
+        assertEquals(2, r.curve.size); assertEquals("2017-02-01", r.recent[0].entryDate); assertEquals(30.0, r.probLoss!!, 0.0); assertEquals(1, r.folds.size)
+        assertTrue(Backtest.verdict(r).startsWith("Simply holding SPY did better, by 30 points"))
+        assertTrue(Backtest.verdict(r.copy(ret = 90.0)).contains("Past results don't predict"))
+        assertEquals("The rules never traded in this period.", Backtest.verdict(r.copy(trades = 0)))
+        val none = Backtest.parse(JSONObject("""{"m":{},"projection":null,"walkForward":null}"""))
+        assertNull(none.median); assertTrue(none.folds.isEmpty())
+        assertEquals(Screen.Backtest, Native.screenFor("/app#/backtest")); assertNull(Native.screenFor("/app#/backtest?web=1"))
+    }
+}

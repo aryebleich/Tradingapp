@@ -6,6 +6,10 @@ import androidx.activity.ComponentActivity
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.onLast
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -204,6 +208,14 @@ class Shots {
         rule.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasScrollToIndexAction()).onLast().performScrollToIndex(6)
         rule.waitForIdle(); shot("35b-portfolio-xray-together")
     }
+    @Test fun backtest() {
+        app(true) { it.open(Screen.Backtest) }
+        rule.onNodeWithText("Run backtest").performScrollTo().performClick()
+        val list = { rule.onAllNodes(androidx.compose.ui.test.hasScrollAction() and androidx.compose.ui.test.hasScrollToIndexAction()).onLast() }
+        rule.waitUntil(15000) { list().performScrollToIndex(3); rule.onAllNodesWithText("Worst fall").fetchSemanticsNodes().isNotEmpty() }
+        list().performScrollToIndex(3)
+        rule.waitForIdle(); shot("36-backtest")
+    }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -291,6 +303,12 @@ object Fake {
                 .put("average", 0.39).put("closest", JSONObject().put("a", "SPY").put("b", "TQQQ").put("corr", 0.93)).put("loosest", JSONObject().put("a", "SPY").put("b", "TLT").put("corr", -0.21)).put("skipped", JSONArray()))
             .put("benchmarks", JSONObject().put("days", 252).put("rows", JSONArray(listOf(Triple("Today's holdings", 21.4, -14.2), Triple("S&P 500 (SPY)", 16.8, -9.9), Triple("60% stocks, 40% bonds", 10.3, -6.4)).map { (n, r, d) -> JSONObject().put("name", n).put("returnPct", r).put("maxDrawdownPct", d).put("volatilityPct", if (n.startsWith("Today")) 19.6 else if (n.startsWith("S&P")) 15.1 else 9.8) })))
             .put("scenarios", JSONArray(listOf(Triple("Market falls 10%", -13600.0, -11.8), Triple("Market falls 20%", -27200.0, -23.6), Triple("2008 financial crisis (S&P 500 -55%)", -74800.0, -64.8)).map { (n, l, p) -> JSONObject().put("name", n).put("loss", l).put("pct", p) }))
+        path == "/backtest" -> JSONObject().put("symbol", "SPY").put("holding", true)
+            .put("m", JSONObject().put("ret", 148.2).put("bh", 196.4).put("cagr", 9.5).put("dd", 19.8).put("sharpe", 0.82).put("trades", 14).put("win", 57.1).put("exposure", 71.3))
+            .put("curve", JSONArray((0 until 120).map { i -> JSONObject().put("d", "2016-%02d-01".format(1 + i % 12)).put("eq", 10000 * (1 + i * 0.0124 + 0.06 * sin(i / 6.0))).put("bh", 10000 * (1 + i * 0.0164 + 0.05 * sin(i / 5.0))) }))
+            .put("trades", JSONArray(listOf(Triple("2024-11-06", "2025-04-04", -6.2), Triple("2025-05-12", "2025-12-02", 14.9), Triple("2026-01-15", "2026-03-10", 3.1)).map { (a, b, p) -> JSONObject().put("entryDate", a).put("exitDate", b).put("pnlPct", p).put("reason", if (p < 0) "exit rule" else "exit rule") }))
+            .put("projection", JSONObject().put("p5", -14.8).put("median", 9.1).put("p95", 31.6).put("probLoss", 24.5))
+            .put("walkForward", JSONObject().put("beatRate", 50).put("folds", JSONArray(listOf(Triple("2017-03-01", "2019-01-30", 12.4 to 18.1), Triple("2019-02-01", "2021-01-29", 31.0 to 29.2), Triple("2021-02-01", "2023-01-30", -3.1 to 2.4), Triple("2023-02-01", "2025-01-30", 41.2 to 38.8)).map { (a, b, r) -> JSONObject().put("from", a).put("to", b).put("ret", r.first).put("bh", r.second) })))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)
             .put("qualifies", JSONObject().put("margin", true).put("shorting", true).put("note", "Practice account: margin rules are simulated, shorting has no minimum."))

@@ -45,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-22 18:45 | BRKT-01 | BRKT-01 done; next STAGE-01 | — |
+| Claude | — | idle | 2026-12-22 21:49 | MOBILE-16 | MOBILE-16 done (Android 4.2) | — |
 | Codex | FREEZE-03 | ready | 2026-12-22 08:57 | ab08607 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -103,6 +103,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-13 | done | P1 | Claude | Claude | 2026-12-22 03:05 | Owner request (chat): "make it the best trading app in 2027 style". Done: Android 3.9 with native Strategies (Reality Check, mode with confirm, approve or skip today's orders), native Performance with the trade journal, and a Today briefing on Home. |
 | MOBILE-14 | done | P1 | Claude | Claude | 2026-12-22 16:00 | Owner request (chat): "continue to add features". Done: Android 4.0 with the watchlist synced to the account, and native Active desk, Margin center and Pause days. |
 | MOBILE-15 | done | P1 | Claude | Claude | 2026-12-22 18:27 | Owner request (chat): "continue to make better the app". Done: Android 4.1 with a native Portfolio X-ray (exposure, heatmap, 60/40). |
+| MOBILE-16 | done | P1 | Claude | Claude | 2026-12-22 21:49 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.2 with a native Backtest. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -299,6 +300,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-22 21:49 UTC · Claude · MOBILE-16 · done
+- **Last SHA:** see `git log` (the MOBILE-16 commit on main).
+- **Changed:** Android 4.2: BacktestScreen.kt (POST /api/backtest with the ready-made rules); /app#/backtest opens it.
+- **Checks:** Android unit tests and assembleRelease, shot 36, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** native Signals screen in the app (AI signals and alerts), then bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket.
 
 ### 2026-12-22 18:45 UTC · Claude · BRKT-01 · done
 - **Last SHA:** see `git log` (the BRKT-01 commit).

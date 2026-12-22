@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 18:45",
-      "lastSha": "BRKT-01",
-      "next": "BRKT-01 done; next STAGE-01",
+      "updated": "2026-12-22 21:49",
+      "lastSha": "MOBILE-16",
+      "next": "MOBILE-16 done (Android 4.2)",
       "reset": null
     },
     {
@@ -472,6 +472,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-22 18:27",
         "task": "Owner request (chat): \"continue to make better the app\". Done: Android 4.1 with a native Portfolio X-ray (exposure, heatmap, 60/40)."
+      },
+      {
+        "id": "MOBILE-16",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 21:49",
+        "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.2 with a native Backtest."
       },
       {
         "id": "MOBILE-05",
@@ -2017,6 +2026,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 21:49 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-16",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-16 commit on main).",
+      "changed": "Android 4.2: BacktestScreen.kt (POST /api/backtest with the ready-made rules); /app#/backtest opens it.",
+      "checks": "Android unit tests and assembleRelease, shot 36, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "native Signals screen in the app (AI signals and alerts), then bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket."
+    },
+    {
       "at": "2026-12-22 18:45 UTC",
       "assistant": "Claude",
       "task": "BRKT-01",
@@ -2114,17 +2134,6 @@
       "checks": "npm test; clean check; the plans page and homepage in a browser at 390 and 1280 px; Stripe setup and checkout against the stand-in Stripe. No real Stripe call was made.",
       "blockers": "none for code. Real charges wait for OWN-07.",
       "next_action": "Claude: PAUSE-01. A new limit by plan must use tierOf from src/billing/sale.js."
-    },
-    {
-      "at": "2026-12-22 02:35 UTC",
-      "assistant": "Claude",
-      "task": "APPDL-01",
-      "state": "done",
-      "last_sha": "see git log (the APPDL-01 commit after c697738).",
-      "changed": "src/core/androidapp.js, the download routes, the links on the home pages, the Android page and README, a card on Admin → Hosting.",
-      "checks": "npm test; clean check; a browser at 390 and 1280 px; the real release fetched and its checksum compared with GitHub's.",
-      "blockers": "none. Owner, later: set ANDROID_PLAY to 1 in Admin → Keys once the app is live on Google Play; every button then goes there.",
-      "next_action": "Claude: PAUSE-01."
     }
   ]
 }

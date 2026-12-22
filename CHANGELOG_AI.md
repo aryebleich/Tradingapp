@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · MOBILE-16 Backtest in the app (Android 4.2)
+
+- Native Backtest screen (POST /api/backtest, the same engine as the website):
+  - the six ready-made rules, each explained in a line; a symbol; 10, 5 or 3 years; optional stop loss and take profit;
+  - the result: value against simply holding, on a touch chart;
+  - a verdict that says plainly when holding did better;
+  - rules and holding returns, worst fall, trades, trades won and time in the market;
+  - the "next year, by chance" range (not a forecast), walk-forward parts and the latest trades.
+- /app#/backtest opens it and Explore links to it. Writing your own rules opens the website page (?web=1).
+- Tests: BacktestTest; shot 36. A scheduled app-work run (Tuesday, not Shabbat or Yom Tov).
+
 ## 2026-12-22 · Claude · ALP-CONNECT-LIVE Alpaca Connect logins live by default
 
 - What: Connect logins now ask Alpaca for the live (real-money) account and store the token as live unless ALPACA_OAUTH_ENV is `paper` (`oauthEnv()` in `src/alpaca/connections.js`). Before, an unset value sent no env and stored the token as paper.

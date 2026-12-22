@@ -80,7 +80,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Bolt, "Signals", "/app#/signals"),
     Tool(Icons.Outlined.AutoGraph, "Strategies", "", Screen.Strategies),
     Tool(Icons.Outlined.QueryStats, "Performance", "", Screen.Performance),
-    Tool(Icons.Outlined.Science, "Backtest", "/app#/backtest"),
+    Tool(Icons.Outlined.Science, "Backtest", "", Screen.Backtest),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
     Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),
