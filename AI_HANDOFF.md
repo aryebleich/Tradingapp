@@ -45,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-22 03:11 | LOOK-01 | LOOK-01 done; next PAUSE-01 | — |
-| Codex | FREEZE-03 | ready | 2026-12-21 19:00 | 61143f0 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
+| Codex | FREEZE-03 | active | 2026-12-22 08:56 | 81ab917 | Working on FREEZE-03 in GitHub Actions (run 51016179589). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -54,7 +54,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | ready | P2 | Claude | — | 2026-12-21 19:00 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-22 08:56 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | BRKT-01 | ready | P2 | Codex | — | — | Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md. |
 | PAUSE-01 | ready | P2 | Claude | — | — | Item 19. Pause all automation on chosen dates (own dates, FOMC days, earnings of what is held), next to the kill switch. Sells that protect a position still run. Done when bots, strategies and scanners all respect it in tests. Source: docs/research/feature-list-59.md. |
 | STAGE-01 | ready | P2 | Codex | — | — | Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest. |
