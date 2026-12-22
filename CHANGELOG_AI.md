@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-22 · Claude · APPDL-01 the Android download no longer goes through GitHub
+
+- Every "Download the Android app" button goes to our own address. It hands out the latest release directly, and goes to Google Play once the owner sets ANDROID_PLAY.
+- The release still comes from the Android workflow's GitHub release. The server fetches it (it looks for a new one at most every 15 minutes, when someone downloads), compares it with the checksum GitHub publishes, and keeps the last good copy when a check fails. When the release list can't be read, the file comes from the release's fixed https address without that comparison.
+- Admin → Hosting shows the release, its checksum and the last check, with a button to look for a new one.
+- Security review: downloads are public and limited to 60 an hour per address; the release card and its button are for admins only (tested with an ordinary member: 403). Only play.google.com is accepted as the Play address. No key is shown or logged.
 ## 2026-12-22 · Claude · MOBILE-12 no vibration, hide amounts in Settings, PDT removed, the 59 features in the app
 
 - Android 3.8: taps, switches, tabs, chart scrubbing and swipe-to-confirm no longer vibrate; the "Haptic feedback" setting and the haptics helper are gone.

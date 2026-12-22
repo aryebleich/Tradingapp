@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-22 02:19",
-      "lastSha": "MOBILE-12",
-      "next": "MOBILE-12 done (Android 3.8); next PAUSE-01",
+      "updated": "2026-12-22 02:35",
+      "lastSha": "APPDL-01",
+      "next": "APPDL-01 done; next PAUSE-01",
       "reset": null
     },
     {
@@ -571,6 +571,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "APPDL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-22 02:35",
+        "task": "Owner request: the Android download buttons go to our own address, which serves the latest release (or Google Play once it is set). No page links to a GitHub download."
       },
       {
         "id": "EXPL-01",
@@ -1963,6 +1972,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-22 02:35 UTC",
+      "assistant": "Claude",
+      "task": "APPDL-01",
+      "state": "done",
+      "last_sha": "see git log (the APPDL-01 commit after c697738).",
+      "changed": "src/core/androidapp.js, the download routes, the links on the home pages, the Android page and README, a card on Admin → Hosting.",
+      "checks": "npm test; clean check; a browser at 390 and 1280 px; the real release fetched and its checksum compared with GitHub's.",
+      "blockers": "none. Owner, later: set ANDROID_PLAY to 1 in Admin → Keys once the app is live on Google Play; every button then goes there.",
+      "next_action": "Claude: PAUSE-01."
+    },
+    {
       "at": "2026-12-22 02:19 UTC",
       "assistant": "Claude",
       "task": "MOBILE-12",
@@ -2060,17 +2080,6 @@
       "checks": "npm test; clean check; browser at 390 and 1280 px on the paper account. Not tried against a real Alpaca account, only the mock.",
       "blockers": "none.",
       "next_action": "Claude: LEV-10, the leveraged ETF holding calculator."
-    },
-    {
-      "at": "2026-12-21 19:10 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-08",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-08 commit on main).",
-      "changed": "android/: Native.kt (which website paths the app draws, Action, Input, Section), BrokersScreen.kt, DayTradingScreen.kt, ResearchScreens.kt (Sectors, Insider trades), SecurityScreen.kt; Shell.kt (screens, loadAccounts on every resume, web() opens native screens first); WebScreen.kt (a page that lands on a native path, as after a broker's sign-in, switches to the native screen); Account and Settings links; tests (NativeScreensTest) and screenshots 12 to 16; version 3.4. MOBILE-07: new symbol in the app, Play icon and feature graphic, and on the website (favicon.svg, icon-512.png, og-brightolio.png; test/batch10 checks the new mark). No server change.",
-      "checks": "Android unit tests and release build; screenshots of the five new screens; npm test; clean check.",
-      "blockers": "none. Plans & billing stays on the website page inside the app: Google Play's payments policy covers in-app purchase of digital plans.",
-      "next_action": "Claude: MOBILE-09, native screens for Trade tools (position size and risk/reward), the options chain, the S&P 500 plan and the leveraged ETF trio, then push notifications."
     }
   ]
 }
