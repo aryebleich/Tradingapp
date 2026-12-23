@@ -1,6 +1,7 @@
 // Options desk: chain, one contract in depth, my options (live return, close, roll, exercise),
 // and the AI strategist. Prices refresh every 20 seconds while the page is open, so in / at / out of
 // the money, value and return follow the market.
+import { optionCheck, checkHtml, whatIf } from '../option-check.js';
 let H;
 const A = (p, o) => H.api('/alpaca' + p, o);
 const f2 = v => (v == null || !Number.isFinite(+v) ? '-' : (+v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
@@ -114,6 +115,7 @@ async function contract(box, sym, account, quiet) {
   let d; try { d = await H.api(`/optdesk/contract/${encodeURIComponent(sym)}?side=${side}&qty=${qty}`); } catch (x) { box.innerHTML = `<p class="err card">${H.esc(x.message)}</p>`; return; }
   const c = d.contract, a = d.analysis, [mlabel, mcls] = MON[c.moneyness];
   const st = (k, v, sub = '') => `<div class="stat"><span>${k}</span><b>${v}</b>${sub ? `<small class="mu">${sub}</small>` : ''}</div>`;
+  const chkKey = `${sym}|${side}|${qty}`;
   const maxDecay = Math.max(1, ...a.decay.map(x => x.value));
   box.innerHTML = `<div class="card optct"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0"><span data-no-tr>${H.esc(c.symbol)}</span></h2><span class="pill ${mcls}">${mlabel} · ${c.fromSpotPct >= 0 ? '+' : ''}${c.fromSpotPct}%</span></div>
     <p class="mu" style="margin:4px 0 10px">${c.type === 'call' ? 'Call' : 'Put'} · strike <b>${f2(c.strike)}</b> · expires <b>${H.esc(c.expiration)}</b> (${Math.round(c.dte)} days) · underlying ${f2(d.spot)}</p>
@@ -124,16 +126,28 @@ async function contract(box, sym, account, quiet) {
     ${a.assignment ? `<p class="banner">${H.esc(a.assignment)}</p>` : ''}
     <div class="grid2"><div><h3>Time decay (price unchanged)</h3><table class="slim"><tr><th>Days left</th><th class="num">Value</th><th class="num">P/L</th><th></th></tr>${a.decay.map(x => `<tr><td>${x.daysLeft}</td><td class="num">${f2(x.value)}</td><td class="num ${H.cls(x.pnl)}">${usd(x.pnl)}</td><td style="width:40%"><span class="decaybar" style="width:${(x.value / maxDecay * 100).toFixed(0)}%"></span></td></tr>`).join('')}</table></div>
       <div><h3>Return if the price moves</h3><div class="tablewrap"><table class="slim scen"><tr><th>Move</th><th class="num">Price</th>${a.scenarios[0].cells.map(x => `<th class="num">${x.label}</th>`).join('')}</tr>${a.scenarios.map(s => `<tr class="${s.move === 0 ? 'atmrow' : ''}"><td>${s.move > 0 ? '+' : ''}${s.move}%</td><td class="num">${f2(s.price)}</td>${s.cells.map(x => `<td class="num ${H.cls(x.pnl)}">${usd(x.pnl)}<small>${x.roi != null ? ` ${x.roi > 0 ? '+' : ''}${x.roi}%` : ''}</small></td>`).join('')}</tr>`).join('')}</table></div><p class="mu small-print">Return on ${side === 'buy' ? 'the premium paid' : c.type === 'put' ? 'the cash set aside to buy the shares' : 'an estimated 20% margin'}.</p></div></div>
+    <div class="optwhat"><h3>What if</h3><div class="grid3"><label>Price <b id="wpv"></b><input type="range" id="wp" min="-30" max="30" step="1" value="${+box.dataset.wp || 0}"></label><label>Days later <b id="wdv"></b><input type="range" id="wd" min="0" max="${Math.max(1, Math.ceil(c.dte))}" step="1" value="${+box.dataset.wd || 0}"></label><label>Implied volatility <b id="wvv"></b><input type="range" id="wv" min="-30" max="50" step="1" value="${+box.dataset.wv || 0}"></label></div><p id="wo" role="status"></p></div>
+    <div id="chk">${box._chk?.key === chkKey ? checkHtml(box._chk.v) : ''}</div>
     <label class="check"><input type="checkbox" id="ack"> I have read the options risk disclosure below and understand that ${side === 'buy' ? 'I can lose the whole premium' : c.type === 'call' ? 'a call sold without the shares has unlimited risk' : 'I may have to buy 100 shares a contract at the strike'}.</label>
     <div class="row"><button type="button" id="place">${side === 'buy' ? 'Buy' : 'Sell'} ${qty} contract${qty > 1 ? 's' : ''} to open</button><button type="button" class="ghost" id="aiX">AI: explain this trade</button></div><div class="err" id="cerr"></div><div id="aiXo"></div></div>`;
   H.$$('[data-side]', box).forEach(b => (b.onclick = () => { box.dataset.side = b.dataset.side; contract(box, sym, account); }));
   H.$('#cq', box).onchange = e => { box.dataset.qty = Math.max(1, Math.round(+e.target.value || 1)); contract(box, sym, account); };
+  const what = () => {
+    const v = k => +H.$('#' + k, box).value, [m, dd, iv] = ['wp', 'wd', 'wv'].map(v), r = whatIf(c, d.spot, { side, qty, move: m, days: dd, vol: iv }); Object.assign(box.dataset, { wp: m, wd: dd, wv: iv });
+    H.$('#wpv', box).textContent = `${m > 0 ? '+' : ''}${m}% (${f2(d.spot * (1 + m / 100))})`; H.$('#wdv', box).textContent = dd; H.$('#wvv', box).textContent = `${iv > 0 ? '+' : ''}${iv} pts`;
+    H.$('#wo', box).innerHTML = `Worth about <b>${f2(r.value)}</b> a share: <b class="${H.cls(r.pnl)}">${usd(r.pnl)}</b> against the price now. <span class="mu">An estimate, before spreads and fees.</span>`;
+  };
+  ['wp', 'wd', 'wv'].forEach(k => (H.$('#' + k, box).oninput = what)); what();
+  // One check per contract, side and size; the 20-second refresh reuses it.
+  if (box._chk?.key !== chkKey) { const p = optionCheck(H.api, [{ symbol: sym, side, qty }]); box._chk = { key: chkKey, p }; }
+  const chk = box._chk; chk.p.then(v => { chk.v = v; if (box._chk === chk && H.$('#chk', box)) H.$('#chk', box).innerHTML = checkHtml(v); if (!v && box._chk === chk) box._chk = null; });
   H.act(H.$('#aiX', box), async () => { const r = await H.api('/optdesk/ai/explain', { body: { symbol: sym, side } }); H.$('#aiXo', box).innerHTML = `<div class="aibox"><p>${H.esc(r.text)}</p><p class="mu small-print">${r.engine ? 'By ' + H.esc(r.engine) + '. ' : 'Plain summary (no AI set up). '}Education, not advice.</p>${H.evidenceHtml ? H.evidenceHtml(r.evidence) : ''}</div>`; return ''; });
   H.act(H.$('#place', box), async () => {
     if (!H.$('#ack', box).checked) throw new Error('Tick the box to confirm you read the risk disclosure.');
     const limit = +H.$('#cl', box).value;
     if (!(limit > 0)) throw new Error('Enter a limit price');
-    if (!await H.reviewOrder({ account, title: `${side === 'buy' ? 'Buy' : 'Sell'} ${qty} ${c.symbol} to open`, rows: [['Contract', c.symbol], ['Side', side === 'buy' ? 'Buy to open' : 'Sell to open'], ['Contracts', String(qty)], ['Limit price', f2(limit) + ' a share'], ['Time in force', 'Day order'], ['Total about', usd(limit * 100 * qty)]], note: 'One contract is 100 shares. Options can lose their whole value.' })) return '';
+    const check = await chk.p;
+    if (!await H.reviewOrder({ account, html: checkHtml(check), title: `${side === 'buy' ? 'Buy' : 'Sell'} ${qty} ${c.symbol} to open`, rows: [['Contract', c.symbol], ['Side', side === 'buy' ? 'Buy to open' : 'Sell to open'], ['Contracts', String(qty)], ['Limit price', f2(limit) + ' a share'], ['Time in force', 'Day order'], ['Total about', usd(limit * 100 * qty)]], note: 'One contract is 100 shares. Options can lose their whole value.' })) return '';
     const r = await A('/orders', { body: { symbol: c.symbol, side, qty, type: 'limit', limit_price: limit, time_in_force: 'day', position_intent: side === 'buy' ? 'buy_to_open' : 'sell_to_open' } });
     return `Order ${r.status || 'sent'}. Options trade on your Alpaca account.`;
   });

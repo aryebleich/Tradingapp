@@ -687,3 +687,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-23 (ACCT-03): the assistant stores no questionnaire answers at all, not even the income range; nothing in the app uses it yet. Reminders and deposit notices go out only while its Admin switch is on.
 - 2026-12-23 (ASSIST-01): Assist types only in the Android app, from a script inside the APK, behind its own switch until Alpaca agrees in writing. Connect stays in the phone's browser tab. When no single list option clearly fits, the member picks.
 - 2026-12-23 (BRK-STATE-01): every brokerage sign-in uses src/core/connect-state.js. A sign-in never finishes in a signed-out browser, and errors go back as codes, never as text.
+- 2026-12-23 (EARNW-01): the options check warns and never blocks. An estimated earnings date is called an estimate, and simulated prices are never used for the usual earnings move.

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 341 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 342 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 341 features.
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 18 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
-| 8. Advanced options trading | 11 | 2 | 1 |
+| 8. Advanced options trading | 12 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
 | 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 341 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **194** | **105** | **42** |
+| **All** | **195** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -267,6 +267,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | O-12 | Cash-secured put scanner | done | src/trading/options.js, #/optionslab | — | Scanner | Elite | — | 3/2 |
 | O-13 | Options risk management | done | src/trading/optionsdesk.js portfolio Greeks, src/trading/risk.js | — | Terminal | Pro | — | 4/2 |
 | O-14 | Volatility surface visualization | missing | — | A 3-D or heatmap surface of IV by strike and expiration | Terminal | Ultimate | — | 2/3 |
+| O-15 | (EARNW-01) Checks before an options order: earnings before expiry, implied against usual earnings move, days left, daily time decay in dollars; what-if sliders for price, time and volatility | done | src/trading/optioncheck.js, public/option-check.js, public/pages/optionsdesk.js, public/pages/optionslab.js, public/pages/trading.js, test/option-check.test.js | — | Terminal | Free | — | 5/2 |
 
 ## 9. Fundamental research terminal
 

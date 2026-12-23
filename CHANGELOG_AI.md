@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · EARNW-01 checks before an options order
+
+- Every page that sends an options order (Options desk, Options lab, Spread builder) shows in its review: an earnings report before expiry, the move the options are priced for, the average and largest move of the last reports, days left, and the daily time decay in dollars. If the check fails, it says so.
+- The Options desk has what-if sliders for price, days and volatility. The Options lab, which had days and volatility, gets a price slider with the profit or loss at that point.
+- The Options lab uses the same order review as the rest of the app, with the real-money warning, instead of the browser's plain box.
+- Security: POST /api/optdesk/precheck needs a sign-in, takes 1 to 4 valid contracts on one stock, and allows 60 a minute.
+
 ## 2026-12-23 · Claude · BRK-STATE-01 safer Schwab and TradeStation sign-ins
 
 - Security: a Schwab or TradeStation sign-in only finishes in a browser signed in as the member who started it. Before, a signed-out browser could finish it, so a sign-in link sent to someone else could link that person's account to the sender.

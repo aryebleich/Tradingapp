@@ -3,6 +3,7 @@
 // as one order, scan for income trades, and run income bots (covered calls, cash-secured puts, the
 // wheel) with built-in risk controls.
 import { canvasNote } from '../i18n.js';
+import { optionCheck, checkHtml } from '../option-check.js';
 let H;
 // Re-render after a short delay, unless the user has moved to another page by then.
 const later = ms => { const h = location.hash; setTimeout(() => location.hash === h && H.render(), ms); };
@@ -14,7 +15,7 @@ const ICON = { covered_call: '📈', cash_secured_put: '💵', bull_call: '↗',
 const STRAT = { covered_call: 'Covered call', cash_secured_put: 'Cash-secured put', bull_put: 'Bull put spread', bear_call: 'Bear call spread', iron_condor: 'Iron condor' };
 const usd = v => (v === 'unlimited' ? 'Unlimited' : H.money(v));
 
-function payoffChart(canvas, p, spot) {
+function payoffChart(canvas, p, spot, at = null) {
   const dpr = devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
   canvas.width = w * dpr; canvas.height = h * dpr;
   const g = canvas.getContext('2d'); g.scale(dpr, dpr);
@@ -35,6 +36,7 @@ function payoffChart(canvas, p, spot) {
   g.font = '11px Inter, system-ui, sans-serif'; g.fillStyle = C('--mu'); g.textAlign = 'center';
   for (let k = 0; k <= 4; k++) { const i = Math.round(k / 4 * (p.prices.length - 1)); g.fillText(p.prices[i].toFixed(0), X(i), h - 2); }
   if (spot) { const x = xOf(spot); g.strokeStyle = C('--tx'); g.globalAlpha = 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.globalAlpha = 1; g.fillStyle = C('--tx'); g.fillText('now ' + spot.toFixed(2), x, 10); }
+  if (at && spot && Math.abs(at - spot) > 0.005) { const x = xOf(at); g.strokeStyle = C('--ac'); g.setLineDash([2, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.setLineDash([]); }
   for (const b of p.breakevens) { const x = xOf(b); g.fillStyle = C('--warn'); g.beginPath(); g.arc(x, Y(0), 3.5, 0, 7); g.fill(); }
 }
 
@@ -55,8 +57,9 @@ async function lab(view, q) {
       <div id="ordBox"></div></div>
     <div class="card"><h2>Payoff</h2><div class="stats" id="pstats"></div><canvas class="chart" id="pay" style="height:260px"></canvas>
       <p class="mu small-print">Solid line: profit or loss at expiration. Dashed: on the date below, from Black-Scholes with each leg's implied volatility.</p>
+      <label>Price change: <b id="pcv">0%</b><input type="range" id="pc" min="-34" max="34" value="0"></label>
       <label>Days from today: <b id="dfv">0</b><input type="range" id="df" min="0" max="60" value="0"></label>
-      <label>Implied volatility change: <b id="ivv">0</b> pts<input type="range" id="iv" min="-30" max="50" value="0"></label></div>
+      <label>Implied volatility change: <b id="ivv">0</b> pts<input type="range" id="iv" min="-30" max="50" value="0"></label><p id="pwhat" role="status"></p></div>
   </div>`;
   let legs = pos?.legs || [], spot = pos?.spot || 0, last = null, tmr;
   const und = H.$('#und', view), expSel = H.$('#exp', view), err = H.$('#tErr', view);
@@ -75,14 +78,21 @@ async function lab(view, q) {
     H.$('#spot', view).value = spot || '';
     orderBox();
   };
+  // Profit or loss at the slider's price, on the date and volatility chosen below it (read off the dashed line).
+  const point = () => {
+    const m = +H.$('#pc', view).value, S = spot * (1 + m / 100), o = H.$('#pwhat', view); H.$('#pcv', view).textContent = `${m > 0 ? '+' : ''}${m}%${spot > 0 ? ` (${S.toFixed(2)})` : ''}`;
+    if (!last?.prices?.length) { o.textContent = ''; return; }
+    const P = last.prices, at = L => { const x = (S - P[0]) / (P.at(-1) - P[0]) * (P.length - 1), i = Math.min(P.length - 2, Math.max(0, Math.floor(x))); return L[i] + (L[i + 1] - L[i]) * (x - i); };
+    const t = at(last.atDate), e = at(last.atExpiry); o.innerHTML = `At ${S.toFixed(2)}: <b class="${H.cls(t)}">${H.money(t)}</b> on that date, <b class="${H.cls(e)}">${H.money(e)}</b> at expiration.`;
+  };
   const recalc = () => {
     clearTimeout(tmr);
     tmr = setTimeout(async () => {
-      if (!legs.length || !(spot > 0)) { last = null; payoffChart(H.$('#pay', view), null); H.$('#pstats', view).innerHTML = ''; return; }
+      if (!legs.length || !(spot > 0)) { last = null; payoffChart(H.$('#pay', view), null); H.$('#pstats', view).innerHTML = ''; point(); return; }
       try {
         last = await H.api('/options/payoff', { body: { legs, spot, daysForward: +H.$('#df', view).value, ivShift: +H.$('#iv', view).value } });
         H.$('#pstats', view).innerHTML = `<div class="stat"><span>Max profit</span><b class="pos">${usd(last.maxProfit)}</b></div><div class="stat"><span>Max loss</span><b class="neg">${usd(last.maxLoss)}</b></div><div class="stat"><span>${last.netCredit >= 0 ? 'Credit received' : 'Cost'}</span><b>${H.money(Math.abs(last.netCredit))}</b></div><div class="stat"><span>Break-even</span><b>${last.breakevens.map(b => b.toFixed(2)).join(' / ') || '-'}</b></div>`;
-        payoffChart(H.$('#pay', view), last, spot);
+        payoffChart(H.$('#pay', view), last, spot, spot * (1 + +H.$('#pc', view).value / 100)); point();
       } catch (e) { err.textContent = e.message; }
     }, 150);
   };
@@ -94,7 +104,8 @@ async function lab(view, q) {
     const of = H.$('#of', view); if (!of) return;
     H.act(H.$('button', of), async () => {
       const f = H.form(of);
-      if (!confirm(`Send this ${opt.length}-leg order (${f.qty} × ${f.limit >= 0 ? 'debit' : 'credit'} ${Math.abs(f.limit)}) to your Alpaca account? Options can lose their full value.`)) return;
+      const check = await optionCheck(H.api, opt.map(l => ({ symbol: l.symbol, side: l.side, qty: l.qty * f.qty })));
+      if (!(await H.reviewOrder({ account: 'alpaca', html: checkHtml(check), title: `Review ${opt.length}-leg order`, rows: [...opt.map(l => [l.side === 'buy' ? 'Buy' : 'Sell', `${l.qty * f.qty} × ${l.symbol}`]), ['Limit', `${Math.abs(f.limit)} a share ${f.limit >= 0 ? '(you pay)' : '(you receive)'}`], ['Time in force', 'Day order']], note: 'One contract is 100 shares. Options can lose their full value, and some strategies more than that.' }))) return '';
       const body = opt.length === 1 ? { symbol: opt[0].symbol, side: opt[0].side, qty: f.qty * opt[0].qty, type: 'limit', limit_price: Math.abs(+f.limit).toFixed(2), time_in_force: 'day' }
         : { order_class: 'mleg', qty: f.qty, type: 'limit', limit_price: (+f.limit).toFixed(2), legs: opt.map(l => ({ symbol: l.symbol, side: l.side, ratio_qty: l.qty })) };
       const r = await H.api('/alpaca/orders', { body }); return `Order ${r.status}`;
@@ -102,6 +113,7 @@ async function lab(view, q) {
   };
   H.$('#spot', view).onchange = e => { spot = +e.target.value; recalc(); };
   H.$('#addLeg', view).onclick = () => { legs.push({ kind: 'call', side: 'buy', qty: 1, strike: Math.round(spot || 100), premium: 1, iv: 0.3, expiration: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10) }); drawLegs(); recalc(); };
+  H.$('#pc', view).oninput = e => { point(); if (last) payoffChart(H.$('#pay', view), last, spot, spot * (1 + +e.target.value / 100)); };
   H.$('#df', view).oninput = e => { H.$('#dfv', view).textContent = e.target.value; recalc(); };
   H.$('#iv', view).oninput = e => { H.$('#ivv', view).textContent = (e.target.value > 0 ? '+' : '') + e.target.value; recalc(); };
   H.$$('[data-t]', view).forEach(b => (b.onclick = async () => {
