@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| EARNW-01 | Claude | active | main | 2026-12-23 13:44 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -45,7 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 13:39 | BRK-STATE-01 | BRK-STATE-01 done; next EARNW-01 | — |
+| Claude | EARNW-01 | active | 2026-12-23 13:44 | e78067c | Checks before an options order | — |
 | Codex | BRK-STATE-01 | ready | 2026-12-23 10:06 | 3ae0552 | Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -55,9 +56,9 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| EARNW-01 | active | P2 | Codex | Claude | 2026-12-23 13:44 | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
 | ASSIST-02 | ready | P1 | Claude | — | 2026-12-23 03:22 | The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
-| EARNW-01 | ready | P2 | Codex | — | — | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
 | RISK-02 | ready | P3 | Codex | — | — | Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests. |
 | SIMCOST-01 | ready | P3 | Codex | — | — | Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series. |
 | GAP-01 | ready | P3 | Codex | — | — | Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket. |

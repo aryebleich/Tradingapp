@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-23 13:39",
-      "lastSha": "BRK-STATE-01",
-      "next": "BRK-STATE-01 done; next EARNW-01",
+      "task": "EARNW-01",
+      "state": "active",
+      "updated": "2026-12-23 13:44",
+      "lastSha": "e78067c",
+      "next": "Checks before an options order",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "EARNW-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 13:44",
+        "task": "Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -52,15 +62,6 @@
         "claimedBy": null,
         "updated": "2026-12-22 08:57",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
-        "id": "EARNW-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent."
       },
       {
         "id": "RISK-02",
