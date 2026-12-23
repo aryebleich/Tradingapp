@@ -48,7 +48,8 @@ export async function openAssistant(view, H, { url, status }) {
     () => {
       frame(`<h1>Open your brokerage account with Alpaca</h1><p class="mu">About 5 minutes, and Brightolio's assistant helps the whole way.</p>
         <ul class="alpc-points"><li>Your answers are encrypted in this browser and never reach Brightolio.</li><li>Have your Social Security number (or ITIN) and a photo ID ready.</li><li>You finish and submit on Alpaca's own site.</li></ul>
-        <div class="ao-foot"><button type="button" id="oasGo">Get started</button><button type="button" class="ghost" id="oasHave">I already have an Alpaca account</button></div><div class="err"></div>`);
+        ${s.canText ? `<label class="check"><input type="checkbox" id="oasText" ${s.textOk ? 'checked' : ''}> Text me once tomorrow if I stop partway. Message rates may apply. Reply STOP to opt out.</label>` : ''}<div class="ao-foot"><button type="button" id="oasGo">Get started</button><button type="button" class="ghost" id="oasHave">I already have an Alpaca account</button></div><div class="err"></div>`);
+      if ($('#oasText')) $('#oasText').onchange = async e => { const r = await H.api('/open-assistant/text-ok', { body: { on: e.target.checked } }).catch(() => null); s.textOk = !!r?.on; e.target.checked = s.textOk; };
       act('#oasGo', async () => { await step('start'); go(1); }); $('#oasHave').onclick = () => go(5);
     },
     () => {
@@ -76,7 +77,7 @@ export async function openAssistant(view, H, { url, status }) {
       const got = new Set(v.done || []), next = list.find(a => !got.has(a.k)), p = v.priv || {}, n = ['ssn', 'id', 'agreements'].filter(k => p[k]).length;
       const item = (k, t, body) => `<li class="${p[k] ? 'done' : ''}"><div><b>${t}</b>${p[k] ? '' : body}</div>${p[k] ? '<span class="pill pos">Done</span>' : `<button type="button" class="small" data-priv="${k}">Done</button>`}</li>`;
       frame(`<h1>Finish at Alpaca</h1><p class="mu">Alpaca opens beside this page. Copy each answer and paste it there. For the ones you pick from a list, choose the closest match.</p>
-        <p class="mu">Stuck on a question? <a href="#/assist">Open Brightolio Assist</a>: every step and every word, explained.</p>
+        <p class="mu">Stuck on a question? <a href="#/assist?g=open">Open Brightolio Assist</a>: every step and every word, explained.</p>
         <details class="oas-order"><summary>What Alpaca asks, in order</summary><ol class="mu"><li>Your email, a new password and your country of tax residence. This makes a free practice account.</li><li>A sign-in code from your phone or an app, to protect the account.</li><li>The account type: choose individual for yourself.</li><li>Your address and tax ID, then the agreements.</li><li>Employment, income, net worth and where the money comes from.</li><li>Disclosures, for example whether you work for a broker.</li><li>An identity check with a selfie.</li></ol></details>
         <div class="ao-foot"><button type="button" id="oasOpen" class="${v.opened ? 'ghost' : ''}">${v.opened ? "Open Alpaca's application again" : "Open Alpaca's application"}</button></div>${blocked(url)}
         <div class="ao-next">${next ? `<div><span class="mu">Next: ${esc(next.label)}${next.pick ? ' (pick the closest)' : ''}</span><b data-no-tr>${esc(next.value)}</b></div><button type="button" data-copy="${next.k}">${next.pick ? 'Picked' : 'Copy'}</button>` : '<div><b>All answers handed over</b><span class="mu">Now your private steps.</span></div>'}</div>

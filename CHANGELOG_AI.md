@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ASSIST-03 Two-factor plan and ten Assist helpers (off until switched on)
+
+- #/assist is now a guide library with search: two-step sign-in, bank linking, payday deposits, tax forms, statements, transfers from another broker, options, crypto, support letter, Schwab, TradeStation. Each guide remembers its step.
+- Reminders the member asks for (payday, tax forms), one month in plain words from the linked account, and pasted statements read on the device.
+- Texting OPEN gives one link into the assistant while it is on. A signed-out member returns to that page after signing in.
+- One message the next day to a member who stopped partway. Texts have their own switch (off) and need the member's tick, a verified phone and no STOP.
+- The page script for the app stops completely on a page that asks for a sign-in code. Plan: docs/ASSIST_PLAN.md.
+
 ## 2026-12-23 · Claude · MOBILE-17 AI signals in the app (Android 4.3)
 
 - Native AI signals screen (GET /api/aisignals):

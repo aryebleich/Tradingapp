@@ -329,6 +329,11 @@ console.log('Assist on a stand-in for Alpaca');
     if (JSON.stringify(now.v) !== JSON.stringify(want) || now.sent) throw new Error(JSON.stringify(now));
     if (!r.left.includes('worth')) throw new Error('a judgement call must be left to the member: ' + JSON.stringify(r));
   });
+  await step('stops on a page that asks for a sign-in code', async () => {
+    await p.setContent('<h1>Two-factor authentication</h1><p>Enter the 6-digit code</p><label>Email<input type="email"></label><input name="otp" autocomplete="one-time-code">');
+    const l = await call({ op: 'look' }), f = await call({ op: 'fill', values });
+    if (!l.pause || f.ok || f.why !== 'code-page' || await p.inputValue('[type=email]')) throw new Error(JSON.stringify([l, f]));
+  });
   await step('types a deposit amount but never confirms; does nothing on another site', async () => {
     await p.goto('https://app.alpaca.markets/brokerage/funding/deposit/ach'); const r = await call({ op: 'fill', values });
     if (r.step !== 'deposit' || await p.inputValue('[name=amount]') !== '500' || await p.evaluate(() => window.sent)) throw new Error(JSON.stringify(r));

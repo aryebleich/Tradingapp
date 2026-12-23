@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 13:47",
-      "lastSha": "EARNW-01",
-      "next": "EARNW-01 done; next RISK-02",
+      "updated": "2026-12-23 16:18",
+      "lastSha": "ASSIST-03",
+      "next": "ASSIST-03 done; next RISK-02",
       "reset": null
     },
     {
@@ -374,6 +374,15 @@
       }
     ],
     "done": [
+      {
+        "id": "ASSIST-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:18",
+        "task": "Two-factor plan and ten Assist helpers, behind the assistant switch; texts have their own switch."
+      },
       {
         "id": "MOBILE-06",
         "state": "done",
@@ -2098,6 +2107,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 16:18 UTC",
+      "assistant": "Claude",
+      "task": "ASSIST-03",
+      "state": "done",
+      "last_sha": "see git log (the ASSIST-03 commit).",
+      "changed": "public/assist-guides.js, assist-tools.js, assist.js, src/alpaca/assist-care.js, the OPEN reply, docs/ASSIST_PLAN.md; pause in the page script.",
+      "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
+      "blockers": "none. The switches are the owner's.",
+      "next_action": "the Android session adds pause to ASSIST-02 (docs/ASSIST.md, points 6 and 7)."
+    },
+    {
       "at": "2026-12-23 13:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-17",
@@ -2195,17 +2215,6 @@
       "checks": "npm test, clean check, npm audit, the desktop end-to-end run, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
       "blockers": "none.",
       "next_action": "Codex reviews src/trading/staging.js; Claude or Codex then takes EARNW-01 (earnings before expiry, daily time decay)."
-    },
-    {
-      "at": "2026-12-22 22:46 UTC",
-      "assistant": "Claude",
-      "task": "ADMIN-OPEN",
-      "state": "done",
-      "last_sha": "see git log (the ADMIN-OPEN commit).",
-      "changed": "src/core/auth.js (adminSession, confirmsAdmin), src/admin/server-admin.js (isUnlocked), the admin routes that asked for a password, secureConfirm in public/app.js.",
-      "checks": "npm test, clean check, all 29 admin pages opened at 1280 and 390 px with no question; members 403, visitors 401.",
-      "blockers": "none. Don't add a second confirmation to Admin again unless the owner asks.",
-      "next_action": "Claude or Codex takes STAGE-01 (order staging: several orders, one review)."
     }
   ]
 }

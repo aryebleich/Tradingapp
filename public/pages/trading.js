@@ -138,7 +138,7 @@ async function account(view, q) {
   const s = await A('/status');
   const me = H.me();
   const banner = connectBanner(q, { connected: s.oauth.connected });
-  const conn = s.active;
+  const conn = s.active, assist = me?.role === 'admin' || (H.cfg?.() || await H.api('/config').catch(() => null))?.openAssistant;
   const label = { broker: 'Brokerage account opened here', oauth: 'Alpaca account', keys: 'Alpaca API keys' };
   const mine = !!s.broker.account, apply = s.broker.enabled && !mine;
   view.innerHTML = `<div class="pagehead"><div><h1>Alpaca account</h1><p class="mu">Link your Alpaca account to trade with your own money or on Alpaca's paper account.</p></div></div>${banner}
@@ -155,6 +155,7 @@ async function account(view, q) {
       <label class="check"><input type="checkbox" name="live"> These are live (real money) keys</label>
       <button>Save keys</button><div class="err"></div></form></details>
   <div id="configBox"></div>
+  ${assist ? '<a class="card acct-line" href="#/assist"><div><b>Brightolio Assist</b><br><span class="mu">Guided help with bank links, transfers, tax forms, statements and settings.</span></div><button type="button" class="ghost" tabindex="-1">Open</button></a>' : ''}
   <div class="acct-foot"><p class="mu">Questions about your Alpaca account (approval, transfers, statements) go to Alpaca. Use another broker? <a href="#/brokers">See the other brokerages</a>.</p>${contactAlpacaButton()}</div></div>`;
   H.$$('#connPick button', view).forEach(b => (b.onclick = async () => { await A('/connection', { body: { type: b.dataset.t } }); H.updateBadge(true); H.render(); }));
   wireConnect(view, H);

@@ -34,14 +34,17 @@
   };
   // A page's step, from its address first, then its headings.
   const path = location.pathname, head = norm([...document.querySelectorAll('h1,h2,h3,legend')].filter(seen).map(h => h.textContent).join(' | ')).slice(0, 2000);
-  const step = /\/oauth/.test(path) ? 'connect' : /\/funding\/deposit/.test(path) ? 'deposit' : /\/funding/.test(path) ? 'funding' : /\/signup/.test(path) ? 'signup' : /\/login|\/signin/.test(path) ? 'signin'
+  const step = /\/oauth/.test(path) ? 'connect' : /\/funding\/deposit/.test(path) ? 'deposit' : /\/funding/.test(path) ? 'funding' : /\/documents/.test(path) ? 'documents' : /\/transfers?\b|acats?/.test(path) ? 'transfer' : /\/signup/.test(path) ? 'signup' : /\/login|\/signin/.test(path) ? 'signin'
     : (/two.?factor|multi.?factor|verification code|authenticator/.test(head) && 'mfa') || (/account type|individual or business/.test(head) && 'type') || (/identity|selfie|biometric/.test(head) && 'identity')
     || (/disclosure|affiliat/.test(head) && 'disclosures') || (/employment/.test(head) && 'employment') || (/financial|net worth|income/.test(head) && 'financial') || (/agreement/.test(head) && 'agreements')
     || (/basic info|address|tax resident|personal/.test(head) && 'basic') || (/submitted|under review|pending/.test(head) && 'submitted') || (/approved/.test(head) && 'approved') || 'other';
   const found = [...document.querySelectorAll('input,select,textarea')].filter(e => seen(e) && !e.disabled && !e.readOnly).map(e => ({ e, k: kindOf(e) }));
   const secret = found.filter(f => f.k === 'private').length, open = found.filter(f => f.k && f.k !== 'private');
-  if (cmd?.op === 'look') return { ok: true, step, fields: [...new Set(open.map(f => f.k))], private: secret, unknown: found.filter(f => !f.k).length };
+  // A sign-in code on the page: Assist stops. It types nothing at all until that page is gone.
+  const code = step === 'mfa' || !!document.querySelector('input[autocomplete="one-time-code"]') || /(6|six).?digit code|verification code|authenticator app/.test(head);
+  if (cmd?.op === 'look') return { ok: true, pause: code, step, fields: [...new Set(open.map(f => f.k))], private: secret, unknown: found.filter(f => !f.k).length };
   if (cmd?.op !== 'fill') return { ok: false, why: 'unknown-command' };
+  if (code) return { ok: false, why: 'code-page' };
 
   const money = s => { const m = [...String(s).toLowerCase().replace(/,/g, '').matchAll(/\$?\s*(\d+(?:\.\d+)?)\s*(k|m|thousand|million)?/g)].map(x => +x[1] * ({ k: 1e3, thousand: 1e3, m: 1e6, million: 1e6 }[x[2]] || 1)); return !m.length ? null : m.length > 1 ? [m[0], m[1]] : /under|less|below|up to|</.test(String(s).toLowerCase()) ? [0, m[0]] : [m[0], Infinity]; };
   const WORDS = { employed: /^(employed|full.?time)/, 'self-employed': /self/, student: /student/, retired: /retired/, 'not employed': /^(unemployed|not employed)/, 'job income': /employment|salary|job|wages/, savings: /saving/, investments: /investment/, 'business income': /business/, 'family or inheritance': /famil|inherit|gift/ };

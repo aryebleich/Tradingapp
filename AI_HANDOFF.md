@@ -45,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 13:47 | EARNW-01 | EARNW-01 done; next RISK-02 | — |
+| Claude | — | idle | 2026-12-23 16:18 | ASSIST-03 | ASSIST-03 done; next RISK-02 | — |
 | Codex | BRK-STATE-01 | ready | 2026-12-23 10:06 | 3ae0552 | Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -92,6 +92,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| ASSIST-03 | done | P1 | Claude | Claude | 2026-12-23 16:18 | Two-factor plan and ten Assist helpers, behind the assistant switch; texts have their own switch. |
 | MOBILE-06 | done | P1 | Claude | Claude | 2026-12-21 18:30 | Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1). |
 | MOBILE-07 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): a more professional symbol and the 512 px Play icon. Done: a rising line ending in a bright point on navy to blue; android/play/icon-512.png, adaptive and monochrome launcher icons, splash, in-app logo, feature graphic, and the website favicon, icon-512 and share image. |
 | MOBILE-08 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens. |
@@ -308,6 +309,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 16:18 UTC · Claude · ASSIST-03 · done
+- **Last SHA:** see `git log` (the ASSIST-03 commit).
+- **Changed:** public/assist-guides.js, assist-tools.js, assist.js, src/alpaca/assist-care.js, the OPEN reply, docs/ASSIST_PLAN.md; `pause` in the page script.
+- **Checks:** npm test, clean check, browser runs at 390 and 1280 px.
+- **Blockers:** none. The switches are the owner's.
+- **Next action:** the Android session adds `pause` to ASSIST-02 (docs/ASSIST.md, points 6 and 7).
 
 ### 2026-12-23 13:46 UTC · Claude · MOBILE-17 · done
 - **Last SHA:** see `git log` (the MOBILE-17 commit on main).

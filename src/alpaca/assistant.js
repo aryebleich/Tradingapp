@@ -9,6 +9,8 @@ import { connections } from './connections.js';
 import { Trading } from './trading.js';
 import { settings } from './signup.js';
 import { lookUp, scrub, STEPS as PAGES } from '../../public/assist-core.js';
+import { GUIDES } from '../../public/assist-guides.js';
+import { care, careHourly, mayText } from './assist-care.js';
 import { notifyUser } from '../messaging/notify-user.js';
 
 const DAY = 864e5, bad = (m, status = 400) => Object.assign(new Error(m), { status });
@@ -47,6 +49,7 @@ const base = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/
 // and a note when a deposit has landed. Nothing is sent while the switch is off.
 export async function assistantHourly(t = now()) {
   if (!assistantOn()) return { reminded: 0, landed: 0 };
+  await careHourly(t).catch(e => console.warn('assist care', e.message));
   let reminded = 0, landed = 0;
   for (const f of await all('SELECT * FROM open_flow WHERE submitted_at < ? AND submitted_at > ? AND reminded_at IS NULL LIMIT 200', t - DAY, t - 7 * DAY)) {
     if (parse(f.done).approved || (await connections(f.user_id)).oauth) continue;
@@ -67,13 +70,14 @@ export async function funnel() {
 
 export const router = express.Router();
 router.use(requireUser, (req, res, next) => { if (!assistantFor(req.user)) throw bad('This is not open yet.', 404); res.set('Cache-Control', 'no-store'); next(); });
+router.use(care);
 router.get('/', async (req, res) => {
   const o = (await connections(req.user.id)).oauth; let f = await flow(req.user.id);
   if (o && f && !parse(f.done).linked) { await mark(req.user.id, 'linked'); f = await flow(req.user.id); }
   if (f?.fund_at && !f.landed_at && o && rateLimit('dep:' + req.user.id, 4, 60e3)) { await checkDeposit(f, false).catch(() => {}); f = await flow(req.user.id); }
   let balance = null;
   if (o) try { const a = await new Trading(o).account(); balance = +a.equity; if (!o.last4) o.last4 = String(a.account_number || '').slice(-4) || null; } catch { /* shown without a balance */ }
-  res.json({ fill: settings().assistFill === true || req.user.role === 'admin', done: Object.keys(parse(f?.done)), linked: o ? { live: o.live, last4: o.last4, balance } : null, fund: f?.fund_at ? { amount: f.fund_amount, at: f.fund_at, landed: f.landed_at ? f.landed_amount : null } : null });
+  res.json({ textOk: !!f?.text_ok, canText: mayText() && !!req.user.phone_verified, fill: settings().assistFill === true || req.user.role === 'admin', done: Object.keys(parse(f?.done)), linked: o ? { live: o.live, last4: o.last4, balance } : null, fund: f?.fund_at ? { amount: f.fund_amount, at: f.fund_at, landed: f.landed_at ? f.landed_amount : null } : null });
 });
 // Read only when the member taps "Use my profile". Brightolio keeps no name or home address.
 router.post('/profile', async (req, res) => { const u = await one('SELECT email, phone FROM users WHERE id = ?', req.user.id); res.json({ email: /\.invalid$/i.test(u.email) ? '' : u.email, phone: u.phone || '' }); });
@@ -94,15 +98,15 @@ router.post('/fund', async (req, res) => {
 
 // Brightolio Assist: what a word or a question on Alpaca's form means. The word list answers first, free; the AI
 // only for the rest, within the member's daily AI quota, and it never says what to answer.
-const EXPLAIN = `You help a beginner understand a brokerage account application at Alpaca Securities. Explain what the question or word means in at most 60 plain words. Never tell them which answer to choose or how to get approved: they must answer truthfully themselves. No investment advice, no promises, no opinion on whether to open the account. Never ask for personal details. If the question is not about opening, funding or linking a brokerage account, or you are not sure, set "text" to an empty string.`;
-const UNSURE = "I don't have a sure answer to that. Alpaca's support team can help: alpaca.markets/support.";
+const EXPLAIN = `You help a beginner understand a page at their brokerage (Alpaca, Schwab or TradeStation): opening an account, sign-in security, bank links, deposits, transfers, tax forms, statements, or turning on options or crypto. Explain what the question or word means in at most 60 plain words. Never tell them which answer to choose or how to get approved: they must answer truthfully themselves. No investment advice, no promises, no opinion on whether to open the account. Never ask for personal details. If the question is about anything else, or you are not sure, set "text" to an empty string.`;
+const UNSURE = "I don't have a sure answer to that. Your broker's support team can help. For Alpaca: alpaca.markets/support.";
 router.post('/explain', async (req, res) => {
   const q = scrub(req.body?.q); if (!q) throw bad('Type a question first');
   const known = lookUp(q); if (known) return res.json(known);
   if (!rateLimit('assist-explain:' + req.user.id, 20, 3600e3)) throw bad('Too many questions. Please wait a little.', 429);
   const L = await import('../ai/llm.js'); if (!L.llmEnabled()) return res.json({ term: 'Answer', text: UNSURE });
   const { aiLimits, useQuota } = await import('../ai/aiplans.js'); await useQuota(req.user, 'aitools', aiLimits(req.user).toolsAi, 'day', 'AI tools');
-  const page = PAGES.find(p => p.id === req.body?.step)?.name || 'the application';
+  const page = PAGES.find(p => p.id === req.body?.step)?.name || GUIDES.find(g => g.id === req.body?.step)?.name || 'the application';
   const r = await L.jsonCall({ system: EXPLAIN, user: `Step: ${page}\nQuestion: ${q}`, schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false }, maxTokens: 400 }).catch(() => null);
   const text = String(r?.text || '').trim().slice(0, 600);
   res.json(text ? { term: 'Answer', text, ai: true } : { term: 'Answer', text: UNSURE });

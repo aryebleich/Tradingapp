@@ -34,7 +34,7 @@ test('the server keeps steps and times only, whatever is sent', async () => {
   assert.doesNotMatch(JSON.stringify(await one('SELECT * FROM open_flow WHERE user_id = ?', id)), /123-45|Ann|50k/);
   assert.equal((await c('/open-assistant/profile', {})).body.email, 'oa@example.com');
   const src = fs.readFileSync('public/open-assistant.js', 'utf8') + fs.readFileSync('public/photo-check.js', 'utf8');
-  for (const m of src.matchAll(/H\.api\('([^']+)'(?:, \{ body: (\{[^}]*\}))?/g)) assert.match(m[2] || '{}', /^\{( step: (n|'\w+') | amount: n )?\}$/, m[0]);
+  for (const m of src.matchAll(/H\.api\('([^']+)'(?:, \{ body: (\{[^}]*\}))?/g)) assert.match(m[2] || '{}', /^\{( step: (n|'\w+') | amount: n | on: e\.target\.checked )?\}$/, m[0]);
   assert.doesNotMatch(src, /\bfetch\(|FormData\(\)|sendBeacon|\bAdmin\b|client secret|unknown client/);
 });
 

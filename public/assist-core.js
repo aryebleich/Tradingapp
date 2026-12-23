@@ -53,9 +53,28 @@ export const TERMS = {
   'instant deposit': 'Alpaca may let you trade with part of a deposit before it fully arrives. You still can\'t withdraw the money for about 6 to 7 business days.',
   wire: 'A faster kind of bank transfer. Your bank may charge a fee for it.',
   'Alpaca Connect': 'Alpaca\'s own way to let an app use your account. You sign in at Alpaca and press Allow. Brightolio never gets your password, and you can disconnect any time.',
+  'authenticator app': 'A free phone app that shows a new 6-digit code every 30 seconds. It is safer than codes by text message.',
+  'recovery code': 'A code you save once and use only if you lose your phone. Whoever has it can get past your second step, so keep it private.',
+  ACATS: 'The system US brokers use to move an account between them. Your shares move as they are, so nothing has to be sold.',
+  'full or partial transfer': 'Full moves everything and usually closes the old account. Partial moves only the holdings you choose.',
+  'DTC number': 'A short number that identifies a broker, so shares reach the right place. It is public, not a secret.',
+  'cost basis': 'What you paid for your shares, including fees. Tax is counted on the difference between this and the sale price.',
+  '1099': 'The family of tax forms that report money you received other than a salary. The IRS gets a copy too.',
+  '1099-B': 'Lists what you sold: dates, sale price and what you paid. It decides your taxable gains and losses.',
+  '1099-DIV': 'Lists dividends. "Qualified" dividends are taxed at a lower rate than ordinary ones.',
+  '1099-INT': 'Lists interest, for example on your uninvested cash.',
+  '1099-MISC': 'Lists other income, such as rewards or payments in place of dividends when your shares were lent out.',
+  '1099-DA': 'Lists sales of crypto and other digital assets. Brokers send it for sales from 2025 on.',
+  '1042-S': 'For people who are not US tax residents. It shows US income and the tax held back.',
+  'wash sale': 'Selling at a loss and buying the same stock within 30 days before or after. The loss doesn\'t count now; it is added to the price of the new shares.',
+  'call and put': 'A call gains when the price rises. A put gains when it falls. Each normally covers 100 shares.',
+  'options level': 'How much a broker lets you do with options. Higher levels allow trades with more ways to lose money.',
+  'covered call': 'Selling someone the right to buy shares you already own. You keep the payment but give up gains above the set price.',
+  spread: 'Buying one option and selling another at the same time. It limits both what you can lose and what you can gain.',
+  SIPC: 'A fund that replaces missing stocks and cash, within limits, if a US broker fails. It doesn\'t cover losses from falling prices, or crypto.',
 };
-const words = s => String(s || '').toLowerCase().replace(/[^a-z0-9% ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const ALSO = { SSN: ['social security', 'ssn'], ITIN: ['itin'], 'two-factor': ['two factor', '2fa', 'mfa', 'authenticator', 'sign in code', 'verification code'], 'liquid assets': ['liquid'], 'annual income': ['income', 'salary'], ACH: ['ach', 'bank transfer', 'how long does a deposit'], Plaid: ['plaid', 'link my bank'], 'politically exposed': ['political', 'pep'], 'affiliated person': ['affiliated', 'finra', 'work for a broker'], 'practice account': ['paper account', 'paper'], 'biometric consent': ['biometric', 'face'], 'identity check': ['selfie', 'photo id', 'why do they need my id'], 'instant deposit': ['instant', 'withdraw'], 'customer agreement': ['agreement'], 'why brokers ask': ['why do they ask', 'why does alpaca ask', 'why brokers'], 'US tax resident': ['tax resident'], 'tax residence': ['tax residence', 'country of tax'], '10% shareholder': ['10%', 'shareholder'], 'individual account': ['individual', 'account type'], 'Alpaca Connect': ['connect', 'authorize'] };
+const words = s => String(s || '').toLowerCase().replace(/(\d)-([a-z])/g, '$1$2').replace(/[^a-z0-9% ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const ALSO = { ACATS: ['acat', 'move my account', 'transfer my account'], 'wash sale': ['wash sales'], 'cost basis': ['purchase price'], 'call and put': ['call', 'put', 'calls', 'puts'], '1099': ['tax form', 'tax forms'], 'recovery code': ['backup code', 'lost my phone'], SSN: ['social security', 'ssn'], ITIN: ['itin'], 'two-factor': ['two factor', '2fa', 'mfa', 'authenticator', 'sign in code', 'verification code'], 'liquid assets': ['liquid'], 'annual income': ['income', 'salary'], ACH: ['ach', 'bank transfer', 'how long does a deposit'], Plaid: ['plaid', 'link my bank'], 'politically exposed': ['political', 'pep'], 'affiliated person': ['affiliated', 'finra', 'work for a broker'], 'practice account': ['paper account', 'paper'], 'biometric consent': ['biometric', 'face'], 'identity check': ['selfie', 'photo id', 'why do they need my id'], 'instant deposit': ['instant', 'withdraw'], 'customer agreement': ['agreement'], 'why brokers ask': ['why do they ask', 'why does alpaca ask', 'why brokers'], 'US tax resident': ['tax resident'], 'tax residence': ['tax residence', 'country of tax'], '10% shareholder': ['10%', 'shareholder'], 'individual account': ['individual', 'account type'], 'Alpaca Connect': ['connect', 'authorize'] };
 export function lookUp(q) {
   const t = ' ' + words(q) + ' '; let best = null;
   for (const k of Object.keys(TERMS)) for (const w of [k, ...(ALSO[k] || [])]) { const n = words(w); if (t.includes(` ${n} `) && (!best || n.length > best.n)) best = { term: k, n: n.length, text: TERMS[k] }; }

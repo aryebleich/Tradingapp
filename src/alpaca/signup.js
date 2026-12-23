@@ -6,6 +6,7 @@
 //         until it approves and publishes Brightolio's app; admins always see it, to test)
 //   assistant  the step-by-step account-opening assistant (src/alpaca/assistant.js; off by default)
 //   assistFill  Brightolio Assist may type into Alpaca's pages in the Android app (ASSIST-01; off by default)
+//   assistText  Assist may text members who ticked it: payday reminders, one text if they stop partway (off by default)
 //   text  texting OPEN or APPLY to Brightolio's number answers with the same two links (off by default;
 //         needs a texting line: Twilio, or Telnyx with its keys and 10DLC registration)
 // Switches: Admin → Brokerage accounts → "How accounts are opened".
@@ -14,7 +15,7 @@ import { oauthEnabled, oauthEnv, oauthClientId, connectRedirectUri } from './con
 import { one } from '../core/db.js';
 
 export const ALPACA_SIGNUP_URL = 'https://app.alpaca.markets/signup';
-export const DEFAULTS = { web: true, text: false, connect: false, assistant: false, assistFill: false };
+export const DEFAULTS = { web: true, text: false, connect: false, assistant: false, assistFill: false, assistText: false };
 export const settings = () => ({ ...DEFAULTS, ...(siteGet('alpacaSignup', {}) || {}) });
 export async function saveSettings(b = {}) {
   const out = { ...settings() };
@@ -30,6 +31,8 @@ export const asksToOpen = text => /^(open( an?)?( brokerage| alpaca)?( account)?
 export const textOn = () => settings().text;
 
 export function textReply({ member = false } = {}) {
+  // With the assistant on, one link is enough: it starts the guided steps, or picks up where the member stopped.
+  if (settings().assistant) return `Open your brokerage account with Alpaca, Brightolio's broker partner. Our assistant walks you through every step: ${connectUrl()}?src=text${member ? '' : ' (create your Brightolio login first, it starts right after)'}\nAlpaca Securities LLC, member FINRA/SIPC, holds the account and approves it. Never text your Social Security number or a password. Reply STOP to opt out.`;
   const link = oauthEnabled() && settings().connect
     ? `2) When Alpaca approves it, link it to Brightolio: ${connectUrl()} (${member ? 'sign in, then' : 'create your Brightolio login, then'} tap Connect with Alpaca).`
     : '2) Linking it to Brightolio opens soon; we will text you when it does.';

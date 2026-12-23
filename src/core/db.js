@@ -757,6 +757,13 @@ CREATE TABLE IF NOT EXISTS open_flow (
   fund_amount REAL, fund_at INTEGER, landed_at INTEGER, landed_amount REAL,
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
 );
+-- Reminders a member asked Brightolio Assist for (ASSIST-03): payday deposits and tax forms.
+CREATE TABLE IF NOT EXISTS assist_reminders (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, amount REAL, repeat TEXT NOT NULL, anchor TEXT NOT NULL,
+  next_on TEXT NOT NULL, by_text INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, kind)
+);
 -- Test applications an admin sent to Alpaca's sandbox (ACCT-01): made-up people, never a member's account.
 CREATE TABLE IF NOT EXISTS broker_tests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1412,6 +1419,9 @@ const MIGRATIONS = [
   'ALTER TABLE breakout_trades ADD COLUMN realized REAL NOT NULL DEFAULT 0',
   'ALTER TABLE breakout_trades ADD COLUMN orig_shares REAL',
   'ALTER TABLE breakout_trades ADD COLUMN hh_high REAL',
+  // ASSIST-03: one message to a member who stopped partway, by text only with their tick.
+  'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
+  'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)

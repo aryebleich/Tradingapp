@@ -838,7 +838,8 @@ async function render(opts) {
     // A new page starts at the top instead of keeping the previous page's scroll position.
     scrollTo(0, 0);
   }
-  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { location.hash = '#/login'; return; }
+  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist') keepNext(); location.hash = '#/login'; return; }
+  if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
   // Signed in, the legal links live at the bottom of the menu: the page has no footer that could move.
   document.body.classList.toggle('signedin', !!ME); document.body.classList.toggle('signedout', !ME);
   $('#top').hidden = !ME; $('#nav').hidden = !ME; $('#tabs').hidden = !ME; $('#closeAllBtn').hidden = !ME;
@@ -869,6 +870,7 @@ async function render(opts) {
   if (ME) {
     // Signing in for the Android app: back to the app once signed in here.
     if (sessionStorage.getItem('qp_next') === 'handoff') { sessionStorage.removeItem('qp_next'); location.href = '/api/auth/app-handoff'; return; }
+    { const n = sessionStorage.getItem('qp_next_page'); if (n && (route === '' || route === 'dashboard' || route === 'start')) { sessionStorage.removeItem('qp_next_page'); if (NEXT_OK.test(n)) return void location.replace(n); } }
     await Promise.all([accounts(), loadPrefs(), loadExtras()]); await defaultAccount();
     // Signed out meanwhile (another tab, an expired session): the 401 handler already went to sign-in.
     if (!ME) return;
@@ -2010,6 +2012,9 @@ lazyRoutes(() => import('./pages/signals.js'), 'registerSignals', { accounts, ac
 // Page code loads when a page is first opened (one small file per area), not with the app: the
 // app itself downloads much less, and nobody downloads pages they cannot open (owner pages, the
 // business books). Each area's file is cached by the browser after the first time.
+// The page to open after signing in: only these two, so a link can't choose another.
+const NEXT_OK = /^#\/(assist|open-account)(\?[\w=&-]{0,80})?$/;
+function keepNext() { if (NEXT_OK.test(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
 function lazyRoutes(load, fn, helpers, keys) {
   let loading = null; const own = {};
   const ensure = () => (loading ||= load().then(m => {

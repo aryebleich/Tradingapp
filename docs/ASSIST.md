@@ -26,6 +26,9 @@ A website can't type into another company's page; browsers forbid it. That is wh
 4. After each page load or change, call `(script)({op:'look'})`. When the member taps "Fill in", call `(script)({op:'fill', values})`. `script` is public/assist-page.js copied into the APK when it is built. Never load it from the network.
 5. Show the returned step with the texts of public/assist-core.js (`STEPS`, `TERMS`), what was filled, and what is `left` for the member.
 
+6. `look` also returns `pause`. While it is true the page asks for a sign-in code: show "Your turn: enter your code", hide "Fill in", and don't read messages or notifications for the code. `fill` answers `code-page` and types nothing. See docs/ASSIST_PLAN.md.
+7. The website's guides are at `#/assist?g=<id>` (twofa, bank, deposit, transfer, tax, statement, options, crypto, support, schwab, tradestation), and the application steps at `#/assist?g=open`. The app can link to them; there is nothing to copy into the APK.
+
 Rules for that web view:
 - No `addJavascriptInterface`; answers come back only as the result of `evaluateJavascript`.
 - Run the script only when the address is https and the host is exactly `app.alpaca.markets`. The script checks again.
