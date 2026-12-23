@@ -227,6 +227,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
     val acctLight = rememberLoaded(app.account) { Api.obj("/account?account=${app.account}&light=1") }
     val cashNow = acctLight.data?.num("cash")
     val templates = rememberLoaded("brackets") { Brackets.parse(Api.obj("/brackets")) }
+    val card = rememberLoaded("card", symbol) { if (symbol.contains('/')) null else Api.obj("/stock/${java.net.URLEncoder.encode(symbol, "UTF-8")}/card") }
     var picked by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     val quote = q.data
@@ -393,6 +394,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     if (amt > 0 && problem != null) Text(problem, style = MaterialTheme.typography.bodySmall, color = Pal.down, modifier = Modifier.padding(top = 4.dp))
                     if (live) Text("This account uses real money.", color = Pal.live, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                     q.error?.let { Banner(it, Pal.down, Modifier.padding(top = 8.dp)) }
+                    Banner(EarningsSoon.warning(symbol, card.data?.optJSONObject("nextEarnings"), side, bracket, OrderForm.needsStop(type) || type == "trailing_stop"), Color(0xFFF59E0B), Modifier.padding(top = 8.dp))
                     Spacer(Modifier.height(12.dp))
                     GradientButton("Review order", enabled = valid) { step = Step.Review }
                 }
@@ -415,6 +417,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                         stop = if (bracket) slv else null,
                         target = if (bracket) tpv else null, modifier = Modifier.padding(top = 12.dp),
                     )
+                    Banner(EarningsSoon.warning(symbol, card.data?.optJSONObject("nextEarnings"), side, bracket, OrderForm.needsStop(type) || type == "trailing_stop"), Color(0xFFF59E0B), Modifier.padding(top = 12.dp))
                     if (live) Banner("This sends a real order with real money.", Pal.live, Modifier.padding(top = 12.dp))
                     Banner(err, Pal.down, Modifier.padding(top = 12.dp))
                     Spacer(Modifier.height(18.dp))

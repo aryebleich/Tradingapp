@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 18:40",
-      "lastSha": "WALK-01",
-      "next": "WALK-01 done; next ALERT-04",
+      "updated": "2026-12-23 21:46",
+      "lastSha": "MOBILE-19",
+      "next": "MOBILE-19 done (Android 4.5)",
       "reset": null
     },
     {
@@ -517,6 +517,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-23 17:45",
         "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.4 with bracket templates on the ticket."
+      },
+      {
+        "id": "MOBILE-19",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 21:46",
+        "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.5 with an earnings warning on the ticket."
       },
       {
         "id": "MOBILE-05",
@@ -2138,6 +2147,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 21:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-19",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-19 commit on main).",
+      "changed": "Android 4.5: EarningsSoon in OrderForm.kt; the ticket and review show it (TradeSheet.kt).",
+      "checks": "Android unit tests and assembleRelease, shot 39, npm test, clean-check.",
+      "blockers": "ASSIST-02 waits for the owner's yes.",
+      "next_action": "the scheduled app-work list is finished. Next is the app's order lists (STAGE-01: GET/POST /api/staging, review then send) unless the owner picks something else."
+    },
+    {
       "at": "2026-12-23 18:40 UTC",
       "assistant": "Claude",
       "task": "WALK-01",
@@ -2235,17 +2255,6 @@
       "checks": "Android unit tests and assembleRelease, shot 37, npm test, clean-check.",
       "blockers": "ASSIST-02 waits for the owner's yes in chat (typing into Alpaca's pages; see docs/ASSIST.md).",
       "next_action": "bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket, with paper bracket orders."
-    },
-    {
-      "at": "2026-12-23 13:47 UTC",
-      "assistant": "Claude",
-      "task": "EARNW-01",
-      "state": "done",
-      "last_sha": "see git log (the EARNW-01 commit).",
-      "changed": "src/trading/optioncheck.js and public/option-check.js (new), POST /api/optdesk/precheck, the reviews on the Options desk, Options lab and Spread builder, sliders.",
-      "checks": "npm test, clean check, browser at 390 and 1280 px on all three pages (no page wider than the window).",
-      "blockers": "none. Item 23 (economic calendar tied to positions) stays partial.",
-      "next_action": "Codex or Claude takes RISK-02 (one message when a rule blocks a bot's order)."
     }
   ]
 }

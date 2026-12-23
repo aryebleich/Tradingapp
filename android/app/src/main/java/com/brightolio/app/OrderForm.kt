@@ -117,3 +117,26 @@ object Brackets {
 
     fun describe(t: Template) = "Stop ${Fmt.qty(t.stopPct)}% · target ${Fmt.qty(t.targetPct)}%" + if (t.riskPct > 0) " · risk ${Fmt.qty(t.riskPct)}% of the account" else ""
 }
+
+/** A warning on the ticket when the company reports earnings soon (from GET /api/stock/:symbol/card nextEarnings). */
+object EarningsSoon {
+    const val DAYS = 7
+
+    /** The warning, or null: none for crypto, past dates, or reports more than [DAYS] days away. */
+    fun warning(symbol: String, next: JSONObject?, side: String, bracket: Boolean, stopType: Boolean, today: java.time.LocalDate = java.time.LocalDate.now(java.time.ZoneId.of("America/New_York"))): String? {
+        if (symbol.contains('/') || next == null) return null
+        val date = runCatching { java.time.LocalDate.parse(next.optString("date").take(10)) }.getOrNull() ?: return null
+        val days = java.time.temporal.ChronoUnit.DAYS.between(today, date)
+        if (days < 0 || days > DAYS) return null
+        val estimated = next.optBoolean("estimated")
+        val pretty = date.format(java.time.format.DateTimeFormatter.ofPattern("EEE MMM d", java.util.Locale.US))
+        val whenText = when (days) { 0L -> "today"; 1L -> "tomorrow"; else -> "in $days days" }
+        val head = if (estimated) "$symbol is expected to report earnings around $pretty ($whenText, an estimate)." else "$symbol reports earnings on $pretty ($whenText)."
+        val tail = when {
+            bracket || stopType -> " The price can gap past a stop overnight, so a stop can fill well past its price."
+            side == "buy" -> " Prices often jump or drop sharply after a report."
+            else -> " Prices often jump or drop sharply after a report, either way."
+        }
+        return head + tail
+    }
+}

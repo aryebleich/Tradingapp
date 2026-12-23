@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · MOBILE-19 Earnings warning on the app's ticket (Android 4.5)
+
+- The order ticket and its review step warn when the company reports earnings within 7 days. The date comes from `nextEarnings` in GET /api/stock/:symbol/card; an estimated date is called an estimate.
+- Stop, trailing-stop and bracket orders get the extra line that a stop can gap past its price overnight. No warning for crypto, past dates or anything further out.
+- This finishes the four items of the scheduled app-work list: Signals and Backtest, Portfolio X-ray, bracket templates, earnings warning.
+- Tests: EarningsSoonTest (2); shot 39. A scheduled app-work run (Wednesday afternoon, not Shabbat or Yom Tov).
+
 ## 2026-12-23 · Claude · WALK-01
 
 - CI: the browser test job may take 30 minutes instead of 20. A slow Chromium download had cut off a run in which every step so far had passed.

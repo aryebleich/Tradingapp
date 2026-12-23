@@ -141,6 +141,9 @@ class Shots {
         rule.waitForIdle()
         rule.onNodeWithText("Stop-loss at").performScrollTo()
         rule.waitForIdle(); shot("38-bracket-templates")
+        rule.waitUntil(8000) { rule.onAllNodesWithText("reports earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Review order").performScrollTo()
+        rule.waitForIdle(); shot("39-earnings-warning")
     }
     @Test fun riskPreview() {
         val prefs = Prefs.of(RuntimeEnvironment.getApplication())
@@ -337,6 +340,7 @@ object Fake {
             .put("limits", JSONObject().put("signalAuto", "paper"))
             .put("trades", JSONArray().put(JSONObject().put("symbol", "AMD").put("status", "target").put("qty", 7).put("entry", 141.2).put("exit_price", 152.9).put("account", "paper"))
                 .put(JSONObject().put("symbol", "PLTR").put("status", "open").put("qty", 12).put("entry", 79.4).put("account", "paper")))
+        path.endsWith("/card") && path.startsWith("/stock/") -> JSONObject().put("symbol", "NVDA").put("nextEarnings", JSONObject().put("date", java.time.LocalDate.now(java.time.ZoneId.of("America/New_York")).plusDays(2).toString()).put("estimated", false))
         path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)

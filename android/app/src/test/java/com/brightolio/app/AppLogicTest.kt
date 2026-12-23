@@ -526,3 +526,25 @@ class BracketTemplatesTest {
         assertEquals("Stop 2% · target 4% · risk 0.5% of the account", Brackets.describe(list[0]))
     }
 }
+
+class EarningsSoonTest {
+    private val today = java.time.LocalDate.parse("2026-12-23")
+    private fun next(d: String, est: Boolean = false) = JSONObject().put("date", d).put("estimated", est)
+
+    @Test fun warns() {
+        assertEquals("NVDA reports earnings on Sat Dec 26 (in 3 days). Prices often jump or drop sharply after a report.",
+            EarningsSoon.warning("NVDA", next("2026-12-26"), "buy", false, false, today))
+        assertEquals("AAPL is expected to report earnings around Thu Dec 24 (tomorrow, an estimate). The price can gap past a stop overnight, so a stop can fill well past its price.",
+            EarningsSoon.warning("AAPL", next("2026-12-24", true), "buy", true, false, today))
+        assertTrue(EarningsSoon.warning("MSFT", next("2026-12-23"), "sell", false, false, today)!!.contains("(today)"))
+        assertTrue(EarningsSoon.warning("MSFT", next("2026-12-23"), "sell", false, false, today)!!.endsWith("either way."))
+    }
+
+    @Test fun quiet() {
+        assertNull(EarningsSoon.warning("NVDA", next("2027-01-05"), "buy", false, false, today))
+        assertNull(EarningsSoon.warning("NVDA", next("2026-12-20"), "buy", false, false, today))
+        assertNull(EarningsSoon.warning("BTC/USD", next("2026-12-24"), "buy", false, false, today))
+        assertNull(EarningsSoon.warning("NVDA", null, "buy", false, false, today))
+        assertNull(EarningsSoon.warning("NVDA", JSONObject().put("date", "soon"), "buy", false, false, today))
+    }
+}
