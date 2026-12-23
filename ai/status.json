@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "BRK-STATE-01",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-23 10:06",
-      "lastSha": "c68c6ed",
-      "next": "Working on BRK-STATE-01 in GitHub Actions (run 51305256550).",
+      "lastSha": "3ae0552",
+      "next": "Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "BRK-STATE-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-23 10:06",
-        "task": "Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "BRK-STATE-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-23 10:06",
+        "task": "Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases."
+      },
       {
         "id": "ASSIST-02",
         "state": "ready",
@@ -2090,6 +2089,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 10:06 UTC",
+      "assistant": "Codex",
+      "task": "BRK-STATE-01",
+      "state": "ready",
+      "last_sha": "3ae0552",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01"
+    },
+    {
       "at": "2026-12-23 03:22 UTC",
       "assistant": "Claude",
       "task": "ASSIST-01",
@@ -2187,17 +2197,6 @@
       "checks": "Android unit tests and assembleRelease, shots 35 and 35b, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "native Signals and Backtest screens in the app (the scheduled app-work runs pick this up)."
-    },
-    {
-      "at": "2026-12-22 15:59 UTC",
-      "assistant": "Claude",
-      "task": "XRAY-02",
-      "state": "done",
-      "last_sha": "see git log (the XRAY-02 commit).",
-      "changed": "src/wealth/exposure.js, src/wealth/portfoliorisk.js, #/riskview.",
-      "checks": "npm test, clean check, the page at 1280 and 390 px, light and dark.",
-      "blockers": "none.",
-      "next_action": "Claude or Codex: BRKT-01 (saved bracket templates on both tickets, and bracket orders on the paper account)."
     }
   ]
 }
