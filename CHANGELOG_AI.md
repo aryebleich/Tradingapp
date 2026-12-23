@@ -6,6 +6,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ## 2026-12-23 · Claude · WALK-01
 
+- CI: the browser test job may take 30 minutes instead of 20. A slow Chromium download had cut off a run in which every step so far had passed.
 - "Did it hold up?" now follows the backtest on the strategy library, portfolio builder, pairs, 3x ETF opening range, AI portfolios, AI bot builder and AI studio pages. It cuts the result into four equal periods, so one lucky stretch can't hide behind a good total. The Backtest, Playbooks and Momentum breakout pages already had a walk-forward check.
 - The text says what it can't show: whether the rules were picked because they fit this past.
 - The 3x ETF backtest now returns each day's equity for the whole test; its journal keeps only the last 400 days.
