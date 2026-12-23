@@ -304,6 +304,39 @@ console.log('Open account page (new visitor)');
   done(); await ctx.close();
 }
 
+// ---------- Brightolio Assist: the script the Android app runs on Alpaca's pages ----------
+console.log('Assist on a stand-in for Alpaca');
+{
+  const ctx = await browser.newContext(), p = await ctx.newPage(), { step, done } = harness(p, 'assist');
+  const form = `<h1>Basic info</h1><form id="f" onsubmit="window.sent=1;return false"><label>First name<input name="firstName"></label><label>Last name<input name="lastName" value="Typed"></label><label>Email<input type="email"></label>
+    <label>Social Security Number<input name="ssn" value="secret-value"></label><label>Password<input type="password"></label><label>Verification code<input name="code"></label><label>Legal signature<input name="sig"></label><label>I agree<input type="checkbox"></label><label>Passport<input name="pp"></label><label>ID<input type="file"></label>
+    <label>Date of birth<input name="dob" placeholder="MM/DD/YYYY"></label><label>Zip code<input name="zip"></label><label>Tax ID<input name="tax"></label><label>Amount<input name="amount"></label><label>Favourite colour<input name="c"></label>
+    <label>Employment status<select><option value="">Pick</option><option value="E">Employed</option><option value="U">Unemployed</option></select></label>
+    <label>Annual income<select id="inc"><option value="">Pick</option><option>$0 - $49,999</option><option>$50,000 - $100,000</option><option>$100,001 - $500,000</option></select></label>
+    <label>Net worth<select id="nw"><option value="">Pick</option><option>$20,000 - $49,999</option><option>$50,000 - $99,999</option></select></label><button>Submit</button></form>`;
+  await ctx.route('https://app.alpaca.markets/**', r => r.fulfill({ contentType: 'text/html', body: /deposit/.test(r.request().url()) ? '<h1>Deposit</h1><label>Amount<input name="amount"></label><button onclick="window.sent=1">Confirm</button>' : form }));
+  await ctx.route('https://evil.example/**', r => r.fulfill({ contentType: 'text/html', body: form }));
+  const script = await (await ctx.request.get(B + '/assist-page.js')).text(), call = cmd => p.evaluate(`(${script.slice(script.indexOf('(function'))})(${JSON.stringify(cmd)})`);
+  const values = { givenName: 'Ann', familyName: 'Lee', email: 'ann@example.com', dob: '1990-01-15', zip: '12207', employment: 'Employed', income: '$50k to $100k', worth: '$25k to $100k', amount: '500', ssn: '123456789', password: 'x', code: '123456' };
+  await step('looks without reading anything private', async () => {
+    await p.goto('https://app.alpaca.markets/onboarding'); const r = await call({ op: 'look' });
+    if (r.step !== 'basic' || r.private !== 8) throw new Error(JSON.stringify(r));
+    if (/secret-value|Typed|ssn|password/i.test(JSON.stringify(r))) throw new Error('something private came back');
+  });
+  await step('fills what was allowed, and only that', async () => {
+    const r = await call({ op: 'fill', values }), now = await p.evaluate(() => ({ v: [...document.querySelectorAll('input:not([type=file]),select')].map(e => e.type === 'checkbox' ? e.checked : e.value), sent: window.sent }));
+    const want = ['Ann', 'Typed', 'ann@example.com', 'secret-value', '', '', '', false, '', '01/15/1990', '12207', '', '', '', 'E', '$50,000 - $100,000', ''];
+    if (JSON.stringify(now.v) !== JSON.stringify(want) || now.sent) throw new Error(JSON.stringify(now));
+    if (!r.left.includes('worth')) throw new Error('a judgement call must be left to the member: ' + JSON.stringify(r));
+  });
+  await step('types a deposit amount but never confirms; does nothing on another site', async () => {
+    await p.goto('https://app.alpaca.markets/brokerage/funding/deposit/ach'); const r = await call({ op: 'fill', values });
+    if (r.step !== 'deposit' || await p.inputValue('[name=amount]') !== '500' || await p.evaluate(() => window.sent)) throw new Error(JSON.stringify(r));
+    await p.goto('https://evil.example/signup'); if ((await call({ op: 'fill', values })).ok || await p.inputValue('[name=firstName]')) throw new Error('filled on another site');
+  });
+  done(); await ctx.close();
+}
+
 // ---------- phone flow ----------
 console.log('Phone (iPhone 13)');
 {

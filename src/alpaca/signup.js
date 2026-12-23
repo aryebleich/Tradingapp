@@ -5,6 +5,7 @@
 //   connect  members see Connect with Alpaca (off by default: Alpaca refuses sign-ins with "unknown client"
 //         until it approves and publishes Brightolio's app; admins always see it, to test)
 //   assistant  the step-by-step account-opening assistant (src/alpaca/assistant.js; off by default)
+//   assistFill  Brightolio Assist may type into Alpaca's pages in the Android app (ASSIST-01; off by default)
 //   text  texting OPEN or APPLY to Brightolio's number answers with the same two links (off by default;
 //         needs a texting line: Twilio, or Telnyx with its keys and 10DLC registration)
 // Switches: Admin → Brokerage accounts → "How accounts are opened".
@@ -13,7 +14,7 @@ import { oauthEnabled, oauthEnv, oauthClientId, connectRedirectUri } from './con
 import { one } from '../core/db.js';
 
 export const ALPACA_SIGNUP_URL = 'https://app.alpaca.markets/signup';
-export const DEFAULTS = { web: true, text: false, connect: false, assistant: false };
+export const DEFAULTS = { web: true, text: false, connect: false, assistant: false, assistFill: false };
 export const settings = () => ({ ...DEFAULTS, ...(siteGet('alpacaSignup', {}) || {}) });
 export async function saveSettings(b = {}) {
   const out = { ...settings() };

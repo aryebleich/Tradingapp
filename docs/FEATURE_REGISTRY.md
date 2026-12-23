@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 340 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 341 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 22 | 7 | 1 |
+| 1. Professional trading terminal | 22 | 8 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 340 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **194** | **104** | **42** |
+| **All** | **194** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -99,6 +99,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-28 | (ACCT-01) Brokerage accounts: one Alpaca panel for members, Admin list and opening-flow test | done | public/alpaca-ui.js connectPanel (#/account, #/accounts, #/open-account), Admin → Brokerage accounts (#/admin-brokerage, public/pages/brokerage-admin.js, src/admin/brokerage.js), test/brokerage-admin.test.js | — | Terminal | Free | — | 4/2 |
 | T-29 | (ACCT-02) Guided account opening: the customer's details in our own fields, encrypted in their browser, handed to Alpaca's application one tap at a time, then Authorize | done | public/alpaca-open.js (#/open-account), test/alpaca-open.test.js | — | Terminal | Free | — | 4/2 |
 | T-30 | (ACCT-03) Account-opening assistant: eight screens from start to first trade, one reminder, deposit notice, step counts for Admin | done | public/open-assistant.js, public/photo-check.js (#/open-account), src/alpaca/assistant.js (/api/open-assistant), test/open-assistant.test.js | Off until the owner turns it on in Admin → Brokerage accounts | Terminal | Free | — | 5/3 |
+| T-31 | (ASSIST-01) Brightolio Assist: guides members through Alpaca's pages, explains every step and word, copies answers; the page script and contract for typing in the Android app | partial | public/assist.js (#/assist), public/assist-core.js, public/assist-page.js, src/alpaca/assistant.js (/explain), docs/ASSIST.md, test/assist.test.js, test/e2e/run.mjs | The Android screen; Alpaca's OK for typing | Terminal | Free | — | 5/4 |
 
 ## 2. Brightolio AI
 
@@ -630,6 +631,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/brokers | T-14 |
 | #/account | P-01 |
 | #/open-account | P-01 |
+| #/assist | T-31 |
 | #/portfolio | P-02, P-03 |
 | #/funding | SEC-17 |
 | #/billing | SEC-17 |

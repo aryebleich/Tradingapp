@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ASSIST-01 Brightolio Assist (off until switched on)
+
+- New page #/assist: the ten steps of Alpaca's process, what each asks, answers ready to copy, what only the member does, and jumps to sign-up, deposit and Connect.
+- "What does it mean?" explains 24 words from our own list. Other questions go to the AI, without personal numbers, and it never says what to answer.
+- The script the Android app will run on Alpaca's pages: it recognises the step and types only allowed answers into empty fields. It can't press, tick, submit, send or read out anything, and only counts private fields. Tested in a real browser on a stand-in page.
+- A second Admin switch, off, for typing in the app. docs/ASSIST.md has the contract for the Android app and the questions for Alpaca.
+
 ## 2026-12-23 · Claude · ACCT-03 Account-opening assistant (off until switched on)
 
 - Eight screens: start, quick details, a few questions, private steps, submitted, link, fund, ready. It opens where the member left off.

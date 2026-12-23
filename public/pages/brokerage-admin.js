@@ -36,6 +36,7 @@ async function page(view) {
     <label class="check"><input type="checkbox" name="web" ${s.web !== false ? 'checked' : ''}> "Open a brokerage account" sends people to Alpaca's sign-up, then Connect (off: Brightolio's own application form)</label>
     <label class="check"><input type="checkbox" name="connect" ${s.connect ? 'checked' : ''}> Members can link their Alpaca account. Read the note below first. Admins always see it, to test.</label>
     <label class="check"><input type="checkbox" name="assistant" ${s.assistant ? 'checked' : ''}> Account-opening assistant: eight guided screens from start to first trade, with one reminder and a deposit notice by text or email. Off by default; <a href="#/open-account?assistant=1">try it yourself</a>.</label>
+    <label class="check"><input type="checkbox" name="assistFill" ${s.assistFill ? 'checked' : ''}> Brightolio Assist may type into Alpaca's pages in the Android app, after the member's tap. Get Alpaca's written OK first. Off: Copy buttons everywhere. <a href="#/assist">See Assist</a>.</label>
     <label class="check"><input type="checkbox" name="text" ${s.text ? 'checked' : ''}> By text: OPEN or APPLY answers with Alpaca's sign-up link and the Connect link (needs a working texting line)</label>
     <button>Save</button><div class="err"></div>${note(s)}</form>`;
 
@@ -70,7 +71,7 @@ async function page(view) {
   });
   H.act(H.$('#baRun', view), async () => { await showTest(out, await H.api('/admin/brokerage/test', { body: {} }), H); return ''; });
   const alps = H.$('#alps', view);
-  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text, connect: !!v.connect, assistant: !!v.assistant } }); H.render.soon(500); return 'Saved'; });
+  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text, connect: !!v.connect, assistant: !!v.assistant, assistFill: !!v.assistFill } }); H.render.soon(500); return 'Saved'; });
 }
 
 // The note on Alpaca's side of the setup comes from the server, for admins only (src/alpaca/signup.js adminNote).

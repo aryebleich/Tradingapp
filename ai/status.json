@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 03:03",
-      "lastSha": "ACCT-03",
-      "next": "ACCT-03 done; next BRK-STATE-01",
+      "updated": "2026-12-23 03:22",
+      "lastSha": "ASSIST-01",
+      "next": "ASSIST-01 done; next BRK-STATE-01",
       "reset": null
     },
     {
@@ -35,6 +35,24 @@
     "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "BRK-STATE-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-23 03:30",
+        "task": "Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases."
+      },
+      {
+        "id": "ASSIST-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-23 03:22",
+        "task": "The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab."
+      },
       {
         "id": "FREEZE-03",
         "state": "ready",
@@ -571,6 +589,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "ASSIST-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 03:22",
+        "task": "Brightolio Assist on the website, plus the page script and contract for the app; behind Admin switches that start off."
       },
       {
         "id": "ACCT-03",
@@ -2062,6 +2089,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 03:22 UTC",
+      "assistant": "Claude",
+      "task": "ASSIST-01",
+      "state": "done",
+      "last_sha": "see git log (the ASSIST-01 commit).",
+      "changed": "public/assist.js, assist-core.js, assist-page.js, the /explain route, the typing switch, docs/ASSIST.md.",
+      "checks": "npm test, clean check, browser runs of the panel and of the page script on a stand-in for Alpaca.",
+      "blockers": "Alpaca's OK before typing is switched on (the owner asks).",
+      "next_action": "the Android session builds ASSIST-02 from docs/ASSIST.md."
+    },
+    {
       "at": "2026-12-23 03:03 UTC",
       "assistant": "Claude",
       "task": "ACCT-03",
@@ -2159,17 +2197,6 @@
       "checks": "npm test, clean check, the page at 1280 and 390 px, light and dark.",
       "blockers": "none.",
       "next_action": "Claude or Codex: BRKT-01 (saved bracket templates on both tickets, and bracket orders on the paper account)."
-    },
-    {
-      "at": "2026-12-22 16:00 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-14",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-14 commit on main).",
-      "changed": "",
-      "checks": "Android unit tests and assembleRelease, shots 32 to 34, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "Codex reviews MOBILE-12 to MOBILE-14 (the approve and kill-switch confirms, journal and pause saves, the watchlist merge)."
     }
   ]
 }

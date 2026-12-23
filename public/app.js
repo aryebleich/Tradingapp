@@ -2024,6 +2024,7 @@ function lazyRoutes(load, fn, helpers, keys) {
 // Trading pages (pages/trading.js, 120 KB) load the first time one opens (APP-01). Home asks it whether
 // Alpaca is connected through alpacaReady below, which loads it and gives it the same helpers first.
 const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
+lazyRoutes(() => import('./assist.js'), 'registerAssist', TRADING_KIT, ['assist']); // ASSIST-01
 lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "watchlists", "calendar"]);
 async function alpacaReady(view) { const m = await import('./pages/trading.js'); m.registerTrading({}, TRADING_KIT); return m.alpacaReady(view); }
 // Trade, Positions and Orders follow the account chosen in the side panel: the full screens for an
