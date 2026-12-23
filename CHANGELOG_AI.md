@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ALP-CONNECT-GATE Connect hidden from members until Alpaca approves
+
+- What: "Connect with Alpaca" shows for admins always (to test) and for members only once the owner ticks "Members can link their Alpaca account" (Admin → Calls, texts & email → Open an account on Alpaca; off by default). /api/alpaca/oauth/start refuses members while it is off. The texted reply leaves out the Connect link until then.
+- Why: Alpaca answers "unknown client" until it approves Brightolio's app, so members who tapped Connect landed on Alpaca's error page.
+- Tests: test/alpaca-signup.test.js covers it; alpaca.test.js turns it on; full suite 1,175 pass, 0 fail.
+- Rollback: revert this commit.
+
+---
+
 ## 2026-12-22 · Claude · STAGE-01 order lists
 
 - Both order tickets have "Add to list". A list holds up to 20 orders per account, and nothing is sent by adding.

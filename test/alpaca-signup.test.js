@@ -17,7 +17,7 @@ const text = async (from, body) => {
 
 test('defaults: the web page path is on, the text path is off', async () => {
   await AS.saveSettings({ web: true, text: false });
-  assert.deepEqual(AS.settings(), { web: true, text: false });
+  assert.deepEqual(AS.settings(), { web: true, text: false, connect: false });
   const cfg = await (await fetch(srv.base + '/api/config')).json();
   assert.equal(cfg.alpacaSignup, true);
   const c = srv.client(); await c.signup('signup-web@example.com');
@@ -46,7 +46,23 @@ test('the switches are admin only and audited', async () => {
   const a = srv.client(); await a.signup('signup-admin@example.com');
   await run("UPDATE users SET role = 'admin' WHERE email = 'signup-admin@example.com'"); (await import('../src/core/auth.js')).AUTH_CACHE?.clear?.();
   const r = await a('/admin/comms/alpaca-signup', { web: false, text: true }, 'PUT');
-  assert.equal(r.status, 200); assert.deepEqual(r.body, { web: false, text: true });
+  assert.equal(r.status, 200); assert.deepEqual(r.body, { web: false, text: true, connect: false });
   assert.deepEqual((await a('/admin/comms')).body.alpacaSignup.web, false);
   await AS.saveSettings({ web: true, text: false });
+});
+
+test('Connect is shown to admins (to test) and to members only once the owner turns it on', async () => {
+  Object.assign(process.env, { ALPACA_OAUTH_CLIENT_ID: 'cid', ALPACA_OAUTH_CLIENT_SECRET: 'sec' });
+  await AS.saveSettings({ connect: false });
+  const m = srv.client(); await m.signup('connect-member@example.com');
+  assert.equal((await m('/alpaca/status')).body.oauth.enabled, false);
+  assert.equal((await m('/alpaca/oauth/start')).status, 503);
+  const a = srv.client(); await a.signup('connect-admin@example.com');
+  await run("UPDATE users SET role = 'admin' WHERE email = 'connect-admin@example.com'"); (await import('../src/core/auth.js')).AUTH_CACHE?.clear?.();
+  assert.equal((await a('/alpaca/status')).body.oauth.enabled, true);
+  assert.equal((await a('/alpaca/oauth/start')).status, 200);
+  await AS.saveSettings({ connect: true });
+  assert.equal((await m('/alpaca/status')).body.oauth.enabled, true);
+  await AS.saveSettings({ connect: false });
+  delete process.env.ALPACA_OAUTH_CLIENT_ID; delete process.env.ALPACA_OAUTH_CLIENT_SECRET;
 });

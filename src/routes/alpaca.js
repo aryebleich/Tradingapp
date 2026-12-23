@@ -40,7 +40,7 @@ router.get('/status', async (req, res) => {
     active: t ? { type: t.type, live: t.live } : null,
     available: Object.keys(all),
     broker: { enabled: B.brokerEnabled(), plaid: !!(process.env.PLAID_CLIENT_ID && process.env.PLAID_SECRET), account: b ? { id: b.account_id, number: b.account_number, status: b.status, cryptoStatus: b.crypto_status, step: B.kycStep(b.status), updatedAt: b.updated_at } : null },
-    oauth: { enabled: oauthEnabled(), connected: !!all.oauth },
+    oauth: { enabled: (await import('../alpaca/signup.js')).connectOpenFor(req.user), connected: !!all.oauth },
     signup: { web: (await import('../alpaca/signup.js')).settings().web, url: (await import('../alpaca/signup.js')).ALPACA_SIGNUP_URL },
     keys: { connected: !!all.keys, live: !!all.keys?.live },
     data: D.dataEnabled(), stream: streamEnabled(),
@@ -54,6 +54,7 @@ router.post('/connection', async (req, res) => {
 });
 router.get('/oauth/start', async (req, res) => {
   if (!oauthEnabled()) throw Object.assign(new Error('Alpaca OAuth is not configured (ALPACA_OAUTH_CLIENT_ID / SECRET)'), { status: 503 });
+  if (!(await import('../alpaca/signup.js')).connectOpenFor(req.user)) throw Object.assign(new Error('Linking Alpaca accounts opens once Alpaca approves Brightolio.'), { status: 503 });
   res.json({ url: oauthStartUrl(req.user.id) });
 });
 router.delete('/oauth', async (req, res) => {

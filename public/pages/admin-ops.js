@@ -65,6 +65,7 @@ async function commsPage(view, q) {
     <p class="mu" style="margin-top:0">Customers open their brokerage account on Alpaca's own site (Alpaca asks for the details and ID and approves it), then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
     ${(d.alpacaSignup || {}).connectReady ? '' : '<p class="banner">Linking (step 2) works once the Alpaca Connect client secret is in Admin → Keys (ALPACA_OAUTH_CLIENT_SECRET). Until then step 2 says linking opens soon.</p>'}
     <label class="check"><input type="checkbox" name="web" ${(d.alpacaSignup || {}).web !== false ? 'checked' : ''}> "Open a brokerage account" in the app sends people to Alpaca's sign-up, then Connect (off: Brightolio's own application form)</label>
+    <label class="check"><input type="checkbox" name="connect" ${(d.alpacaSignup || {}).connect ? 'checked' : ''}> Members can link their Alpaca account (Connect with Alpaca). Turn on once Alpaca approves Brightolio's app: until then Alpaca shows an error page. Admins always see it, to test.</label>
     <label class="check"><input type="checkbox" name="text" ${(d.alpacaSignup || {}).text ? 'checked' : ''}> By text: OPEN or APPLY answers with Alpaca's sign-up link and the Connect link (replaces Apply by text for those words)</label>
     <p class="mu small-print">Texts need a working texting line (Twilio, or Telnyx with its keys and an approved 10DLC campaign).</p>
     <button>Save</button><div class="err"></div></form>
@@ -96,7 +97,7 @@ async function commsPage(view, q) {
   wireTelnyx(view, tx);
   const nm = H.$('#newMsg', view); H.act(H.$('button', nm), async () => { await H.api('/admin/comms/send', { body: H.form(nm) }); nm.reset(); return 'Sent'; });
   const alps = H.$('#alps', view);
-  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text } }); H.render.soon(500); return 'Saved'; });
+  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text, connect: !!v.connect } }); H.render.soon(500); return 'Saved'; });
   const ta = H.$('#ta', view);
   H.act(H.$('button', ta), async () => { const v = H.form(ta); await H.api('/admin/comms/apply', { method: 'PUT', body: { enabled: !!v.enabled, aiRead: !!v.aiRead, aiAnyProvider: !!v.aiAnyProvider } }); H.render.soon(500); return 'Saved'; });
   const cs = H.$('#cs', view);

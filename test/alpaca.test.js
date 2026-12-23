@@ -19,7 +19,7 @@ const { parseOcc } = await import('../src/alpaca/data.js');
 const { one } = await import('../src/core/db.js');
 
 let server, base;
-before(() => new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }));
+before(async () => { await (await import('../src/alpaca/signup.js')).saveSettings({ connect: true }); await new Promise(r => { server = app.listen(0, () => { base = `http://127.0.0.1:${server.address().port}`; r(); }); }); }); // members may use Connect here
 after(() => { server.close(); mock.close(); });
 
 function client() {

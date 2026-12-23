@@ -147,7 +147,7 @@ async function account(view, q) {
   ${conn ? '<details class="card"><summary style="cursor:pointer"><b>Other ways to connect</b> <span class="mu">(existing Alpaca account or API keys)</span></summary><div style="margin-top:12px">' : ''}
   <div class="grid">
     <div class="card"><h2>Connect an existing Alpaca account</h2>
-      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>' + OAUTH_DISCLOSURE) : '<p class="mu">OAuth is not configured on this server yet.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
+      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>' + OAUTH_DISCLOSURE) : '<p class="mu">Linking an Alpaca account opens once Alpaca approves Brightolio.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
     <form class="card" id="keysForm"><h2>Use API keys</h2>
       <p class="mu">${s.keys.connected ? `Keys saved (${s.keys.live ? '<b class="warn">live</b>' : 'paper'}). Enter new ones to replace them.` : 'From the Alpaca dashboard → API keys. Stored encrypted.'}</p>
       <label>API key ID<input name="keyId" autocomplete="off" required></label><label>Secret key<input name="secret" type="password" autocomplete="off" required></label>
@@ -338,7 +338,7 @@ function alpacaSteps(view, { me, s }) {
         <p class="mu">Already have a login? <a href="#/login">Sign in</a>, then come back to this page.</p></form>`
     : linked ? '<p class="pos">Your Alpaca account is linked to Brightolio. <a href="#/trade">Start trading</a>.</p>'
     : ready ? `<p class="mu">Once Alpaca approves your account, sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">${ALP_MARK}<span>Connect with Alpaca</span></button>${OAUTH_DISCLOSURE}<div class="err"></div>`
-    : '<p class="mu">Linking Alpaca accounts to Brightolio opens soon. Your Alpaca account works on its own until then.</p>';
+    : '<p class="mu">Linking Alpaca accounts to Brightolio opens once Alpaca approves Brightolio. Your Alpaca account works on its own until then.</p>';
   view.innerHTML = `<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs at Alpaca Securities LLC (member FINRA/SIPC), Brightolio's broker partner. You apply on Alpaca's site, then link the account to Brightolio.</p></div>
     <div class="card"><h2>1. Apply on Alpaca's site</h2><p class="mu">Alpaca asks for your details and ID and approves the account. Brightolio never sees your Social Security number or ID.</p>
       <a href="${ALPACA_SIGNUP}" target="_blank" rel="noopener"><button type="button" class="alpbtn">${ALP_MARK}<span>Open an account at Alpaca</span></button></a></div>
