@@ -144,7 +144,7 @@ class OrderFormTest {
         assertEquals(listOf("market", "limit", "stop", "stop_limit"), OrderForm.typesFor("paper"))
         assertEquals(5, OrderForm.typesFor("alpaca").size)
         assertEquals(listOf("market", "limit"), OrderForm.typesFor("schwab"))
-        assertTrue(OrderForm.bracketFor("alpaca-live") && !OrderForm.bracketFor("paper"))
+        assertTrue(OrderForm.bracketFor("alpaca-live") && OrderForm.bracketFor("alpaca-live", "sell") && OrderForm.bracketFor("paper") && !OrderForm.bracketFor("paper", "sell") && !OrderForm.bracketFor("schwab"))
     }
 
     @Test fun problems() {
@@ -504,5 +504,25 @@ class SignalsTest {
         assertEquals(true, b.getBoolean("enabled")); assertEquals("paper", b.getString("account")); assertEquals(3, b.getInt("maxOpen")); assertEquals(60.0, b.getDouble("minWinRate"), 0.0)
         assertEquals(Screen.Signals, Native.screenFor("/app#/aisignals")); assertNull(Native.screenFor("/app#/signals"))
         assertTrue(Signals.parse(JSONObject("{}")).signals.isEmpty())
+    }
+}
+
+class BracketTemplatesTest {
+    // The same cases give the same answers in public/bracket-core.js.
+    @Test fun matchesTheWebsite() {
+        val t = Brackets.Template("x", 2.0, 4.0, 0.5)
+        assertEquals(Brackets.Plan(98.0, 104.0, 250, false), Brackets.planOf(t, 100.0, "buy", 100000.0, 100000.0))
+        assertEquals(Brackets.Plan(98.0, 104.0, 10, true), Brackets.planOf(t, 100.0, "buy", 100000.0, 1000.0))
+        assertEquals(Brackets.Plan(0.51, 0.48, null, false), Brackets.planOf(t.copy(riskPct = 0.0), 0.5, "sell", 1.0, 1.0))
+        assertNull(Brackets.planOf(t, null, "buy", 1.0, 1.0))
+        val o = Brackets.outcome(100.0, 98.0, 104.0, 250.0, "buy")!!
+        assertEquals(500.0, o.loss, 1e-9); assertEquals(1000.0, o.gain, 1e-9); assertEquals(2.0, o.rr, 1e-9)
+        assertNull(Brackets.outcome(100.0, 101.0, 104.0, 1.0, "buy"))
+    }
+
+    @Test fun parse() {
+        val (list, examples) = Brackets.parse(JSONObject("""{"templates":[{"name":"Example: close","stopPct":2,"targetPct":4,"riskPct":0.5},{"name":"","stopPct":1,"targetPct":1}],"examples":true}"""))
+        assertEquals(1, list.size); assertTrue(examples)
+        assertEquals("Stop 2% · target 4% · risk 0.5% of the account", Brackets.describe(list[0]))
     }
 }

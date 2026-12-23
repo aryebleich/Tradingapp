@@ -20,6 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
+| ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -45,8 +46,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 16:50 | SIMCOST-01 | GAP-01 and SIMCOST-01 done; next WALK-01 | — |
-| Codex | ASSIST-02 | ready | 2026-12-23 17:21 | 19b8f4d | Claude or Grok: take ASSIST-02 from ai/task-assist-02 | — |
+| Claude | — | idle | 2026-12-23 17:45 | MOBILE-18 | MOBILE-18 done (Android 4.4) | — |
+| Codex | ASSIST-02 | blocked | 2026-12-23 17:21 | 19b8f4d | Waits for the owner's yes in the Claude chat; don't start it before then | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -55,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| ASSIST-02 | ready | P1 | Claude | — | 2026-12-23 17:21 | The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | WALK-01 | ready | P3 | Codex | — | — | Item 15. Show the walk-forward check (src/trading/engine.js `walkForward`) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
@@ -64,6 +64,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | ALERT-04 | ready | P3 | Codex | — | — | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
+| ASSIST-02 | blocked | P1 | Claude | — | 2026-12-23 17:45 | Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -106,6 +107,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-15 | done | P1 | Claude | Claude | 2026-12-22 18:27 | Owner request (chat): "continue to make better the app". Done: Android 4.1 with a native Portfolio X-ray (exposure, heatmap, 60/40). |
 | MOBILE-16 | done | P1 | Claude | Claude | 2026-12-22 21:49 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.2 with a native Backtest. |
 | MOBILE-17 | done | P1 | Claude | Claude | 2026-12-23 13:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.3 with native AI signals. |
+| MOBILE-18 | done | P1 | Claude | Claude | 2026-12-23 17:45 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.4 with bracket templates on the ticket. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -310,6 +312,20 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 17:47 UTC · Claude · ASSIST-02 · blocked
+- **Last SHA:** none (no code yet; ai/task-assist-02 holds only the claim).
+- **Changed:** the row is blocked: it types into Alpaca's pages, and the owner was asked in the Claude chat on 2026-12-23 before anyone builds it.
+- **Checks:** none.
+- **Blockers:** the owner's yes in the Claude chat.
+- **Next action:** wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app.
+
+### 2026-12-23 17:45 UTC · Claude · MOBILE-18 · done
+- **Last SHA:** see `git log` (the MOBILE-18 commit on main).
+- **Changed:** Android 4.4: bracket templates on the order ticket (Brackets in OrderForm.kt, TradeSheet.kt); brackets on Paper for buys.
+- **Checks:** Android unit tests and assembleRelease, shot 38, npm test, clean-check.
+- **Blockers:** ASSIST-02 is blocked on the owner's yes (asked in the Claude chat).
+- **Next action:** a warning before a stock order when the company reports earnings within the next few days (the app's order ticket).
 
 ### 2026-12-23 17:21 UTC · Codex · ASSIST-02 · ready
 - **Last SHA:** 19b8f4d

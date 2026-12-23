@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · MOBILE-18 Bracket templates on the app's ticket (Android 4.4)
+
+- Order ticket: with take-profit and stop-loss on, your saved templates from GET /api/brackets (BRKT-01) show as chips. Until you save your own, the examples show, marked as examples.
+- A tap fills the take-profit and stop-loss from the entry (the limit price or the current price).
+- With a risk %, a tap also fills the shares, capped by the cash you have.
+- The ticket says what the bracket would lose at the stop and make at the target, before costs.
+- The math is a copy of public/bracket-core.js (planOf, outcome); BracketTemplatesTest checks the same cases.
+- Brackets now also work on the practice account for buys, as the website allows since BRKT-01.
+- Board: ASSIST-02 set to blocked until the owner says yes in chat. It types into Alpaca's pages, and the owner was asked first.
+- Tests: BracketTemplatesTest (2), an updated bracketFor case; shot 38. A scheduled app-work run.
+
 ## 2026-12-23 · Claude · GAP-01, SIMCOST-01
 
 - Day trading hub: a list of today's gaps and an opening-range plan. Once the price is above the range high it works out shares, stop and target from the most the member wants to lose, and fills the order ticket. It never sends an order. A note shows when the price is stretched above VWAP.

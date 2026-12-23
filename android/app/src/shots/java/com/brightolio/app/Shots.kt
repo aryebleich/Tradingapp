@@ -125,6 +125,23 @@ class Shots {
         }
         shot("8-trade")
     }
+    @Test fun ticketBracket() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { account = "paper" }
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                Backdrop {
+                    androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(top = 16.dp)) { OrderTicket("NVDA", "buy", onChange = {}, onClose = {}) }
+                }
+            }
+        }
+        rule.onNodeWithText("Add take-profit and stop-loss").performScrollTo().performClick()
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Swing").fetchSemanticsNodes().isNotEmpty() }
+        rule.onNodeWithText("Swing").performScrollTo().performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Stop-loss at").performScrollTo()
+        rule.waitForIdle(); shot("38-bracket-templates")
+    }
     @Test fun riskPreview() {
         val prefs = Prefs.of(RuntimeEnvironment.getApplication())
         bare {
@@ -320,6 +337,7 @@ object Fake {
             .put("limits", JSONObject().put("signalAuto", "paper"))
             .put("trades", JSONArray().put(JSONObject().put("symbol", "AMD").put("status", "target").put("qty", 7).put("entry", 141.2).put("exit_price", 152.9).put("account", "paper"))
                 .put(JSONObject().put("symbol", "PLTR").put("status", "open").put("qty", 12).put("entry", 79.4).put("account", "paper")))
+        path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)
             .put("qualifies", JSONObject().put("margin", true).put("shorting", true).put("note", "Practice account: margin rules are simulated, shorting has no minimum."))
