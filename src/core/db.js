@@ -741,6 +741,14 @@ CREATE TABLE IF NOT EXISTS staged_orders (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS staged_orders_user ON staged_orders(user_id, account);
+-- Alpaca Connect sign-ins under way (ALP-CONNECT-02): in the database, so any server process can finish one.
+-- Only a hash of the state is kept; a row is used once and lives 10 minutes.
+CREATE TABLE IF NOT EXISTS connect_states (
+  state_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  env TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
 -- Practice futures positions (contracts) in the paper account.
 CREATE TABLE IF NOT EXISTS paper_futures (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ALP-CONNECT-02 Alpaca Connect hardened
+
+- Fixed: a sign-in could fail with "link expired" at random. It was remembered by one of the two server processes, and Alpaca's answer could reach the other one. It is now in the database (a hash, used once, 10 minutes).
+- Fixed (security): Alpaca's answer was accepted from a browser that wasn't signed in to Brightolio. Someone could have sent their own sign-in link to another person and got that person's account linked to theirs. Only the member who started can finish now.
+- Fixed: when Alpaca stopped accepting a member's key, our page signed the member out of Brightolio. It now asks them to connect with Alpaca again.
+- The account is read once before anything is saved; a sign-in without access, or for the wrong kind of account, is not linked.
+- Plain messages for every way a sign-in can fail, also when the member comes back from an error page at Alpaca. The page shows the account ending, live or paper, since when, Sign in again and Disconnect.
+- The setup at Alpaca is explained in Admin → Calls, texts & email → "Open an account on Alpaca".
+- Members see no setup details: the Alpaca pages no longer mention Alpaca's review, Admin or keys. The setup note is sent by the server to admins only.
+- Real-money behaviour is unchanged: sign-ins are still real money by default, and members still see Connect only when the owner turns it on.
+
 ## 2026-12-23 · Claude · ALP-CONNECT-GATE Connect hidden from members until Alpaca approves
 
 - What: "Connect with Alpaca" shows for admins always (to test) and for members only once the owner ticks "Members can link their Alpaca account" (Admin → Calls, texts & email → Open an account on Alpaca; off by default). /api/alpaca/oauth/start refuses members while it is off. The texted reply leaves out the Connect link until then.

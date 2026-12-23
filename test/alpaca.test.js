@@ -355,7 +355,7 @@ test('OAuth2: state-checked authorization code flow, then trading with the Beare
   const cookie = call.length && (await call('/auth/me')).cookie();
   // Wrong state is rejected; the right state with a valid code connects the account.
   let r = await fetch(`${base}/oauth/alpaca/callback?state=bad&code=good-code`, { redirect: 'manual', headers: { cookie } });
-  assert.match(r.headers.get('location'), /error=/);
+  assert.equal(r.headers.get('location'), '/app#/account?error=expired');
   r = await fetch(`${base}/oauth/alpaca/callback?state=${state}&code=good-code`, { redirect: 'manual', headers: { cookie } });
   assert.equal(r.headers.get('location'), '/app#/account?connected=oauth');
   const tok = lastReq(x => x.path === '/oauth/token');

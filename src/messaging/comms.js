@@ -130,7 +130,9 @@ export const commsAdminRouter = (() => {
     const TA = await import('./textapply.js'), B = await import('../alpaca/broker.js');
     const apply = { ...TA.settings(), brokerEnabled: B.brokerEnabled(), aiReady: TA.aiReady(), open: (await one('SELECT COUNT(*) n FROM text_applications')).n };
     const AS = await import('../alpaca/signup.js'), CN = await import('../alpaca/connections.js');
-    const alpacaSignup = { ...AS.settings(), connectReady: CN.oauthEnabled() };
+    const last = await one("SELECT event, detail, at FROM audit_log WHERE event IN ('alpaca_oauth_connected', 'alpaca_oauth_failed') ORDER BY id DESC LIMIT 1");
+    const linked = (await one("SELECT COUNT(*) n FROM credentials WHERE provider = 'alpaca_oauth'")).n;
+    const alpacaSignup = { ...AS.settings(), connectReady: CN.oauthEnabled(), last: last ? { at: last.at } : null, note: AS.adminNote({ redirectUri: CN.connectRedirectUri(), clientId: CN.oauthClientId(), env: CN.oauthEnv(), linked, last }) };
     res.json({ items, counts, settings: s, apply, alpacaSignup, inboundUrl: `${base}/hooks/email/inbound?token=${s.emailToken || '(save settings to create)'}`, twilio: N.twilioEnabled(), number: process.env.TWILIO_FROM || null });
   });
   r.put('/alpaca-signup', async (req, res) => { const s = await (await import('../alpaca/signup.js')).saveSettings(req.body || {}); await audit(req.user.id, 'alpaca_signup_settings', s, req.ip); res.json(s); });

@@ -121,6 +121,7 @@ function alpacaConnectCheck(v, get) {
     body: new URLSearchParams({ grant_type: 'authorization_code', code: 'brightolio-key-check', client_id: oauthClientId(), client_secret: v, redirect_uri: (get('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '') + '/oauth/alpaca/callback' }),
     read: (status, text) => {
       if (/redirect/i.test(text)) return { ok: false, message: 'Alpaca does not know this return address. Add it to the app at Alpaca: ' + (get('PUBLIC_URL') || '').replace(/\/$/, '') + '/oauth/alpaca/callback' };
+      if (/unknown.client/i.test(text)) return { ok: false, message: 'Alpaca does not know this app: turn on "Publish app" for it at Alpaca (Alpaca Connect), and check the client ID. The secret was not checked' };
       if (/client|unauthori[sz]ed app|secret/i.test(text)) return { ok: false, message: 'Alpaca does not accept this client ID and secret together' };
       if (/grant|\bcode\b/i.test(text)) return { ok: true, message: 'Alpaca accepts the client ID and secret' };
       return { ok: null, message: `Alpaca's answer does not say (${status})` };

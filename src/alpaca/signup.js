@@ -35,3 +35,21 @@ export function textReply({ member = false } = {}) {
 
 // Who may start a Connect sign-in: admins always (to test), members once the owner turns it on.
 export const connectOpenFor = user => oauthEnabled() && (user?.role === 'admin' || settings().connect);
+
+// The owner's note on Alpaca Connect, sent only by the admin route (Admin → Calls, texts & email), so it is
+// in no page file that members can load.
+export function adminNote({ redirectUri, clientId, env, linked, last }) {
+  let why = ''; try { why = JSON.parse(last?.detail || '{}').reason || ''; } catch { /* no detail */ }
+  return {
+    title: 'Alpaca shows "unknown client"? It is the Publish switch',
+    lines: [
+      'The "Publish app" switch for Brightolio in your Alpaca dashboard (Alpaca Connect) decides whether Alpaca knows the app at all.',
+      'Publish off: every sign-in stops at Alpaca with "unknown client", for practice and real money. Alpaca never sends the person back and does not check your client secret, so changing the secret does not help.',
+      'Publish on: Alpaca shows its "Authorize Brightolio" page.',
+      "Alpaca's approval is separate: Alpaca says it must approve the app before other people can trade real money through it.",
+      'When Alpaca approves: 1) turn Publish on at Alpaca. 2) Connect your own account once (Account → Alpaca account). 3) Tick "Members can link" below. If you turn Publish off again, untick it too.',
+    ],
+    facts: [`Return address to register at Alpaca: ${redirectUri}`, `Client ID in use: ${clientId}`, `Sign-ins are for ${env === 'paper' ? 'practice accounts' : 'real-money accounts'}. Linked now: ${linked}.`,
+      ...(last ? [`Last sign-in: ${last.event === 'alpaca_oauth_connected' ? 'connected' : `not finished (${why || 'failed'})`}`] : [])],
+  };
+}

@@ -20,3 +20,28 @@ export const OAUTH_DISCLOSURE = `<div id="oauthAuth" class="oauth-auth" role="re
   <p>By allowing Brightolio to access your Alpaca account, you are granting Brightolio access to your account information and authorization to place transactions in your account at your direction. Alpaca does not warrant or guarantee that Brightolio will work as advertised or expected. Before authorizing, <a href="/terms" target="_blank" rel="noopener">learn more about Brightolio</a>.</p>
   <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="oauthGo" class="alpbtn">${ALP_MARK}<span>Authorize</span></button><button type="button" id="oauthCancel" class="ghost">Cancel</button></div>
 </div>`;
+
+// How a Connect sign-in ended (ALP-CONNECT-02). The server sends only a code; these are the words.
+export const CONNECT_ERRORS = {
+  denied: 'You did not approve access at Alpaca, so nothing was linked. You can try again any time.',
+  app: 'Linking is not open yet. Nothing was linked and nothing is wrong with your Alpaca account. Please try again later.',
+  expired: 'That sign-in took too long or was already used. Please connect again.',
+  signin: 'Sign in to Brightolio in this browser first, then connect again. Nothing was linked.',
+  other: 'This sign-in was started from a different Brightolio login. Nothing was linked. Connect again from the login you want to use.',
+  busy: 'Alpaca did not answer. Nothing was linked. Please try again in a few minutes.',
+  noaccess: 'Alpaca accepted the sign-in but did not give access to the account. Nothing was linked. Check at Alpaca that the account is approved and open, then try again.',
+  kind: 'Alpaca opened a different kind of account (practice instead of real money, or the other way round). Nothing was linked. Please try again.',
+  failed: 'Alpaca could not finish the sign-in. Nothing was linked. Please try again.',
+};
+const TRIED = 'qp_alpaca_try';
+// Some errors stay on Alpaca's own page and never send the member back, so we only notice that they
+// left for Alpaca and returned without an answer (within 30 minutes, in the same tab).
+export const markConnectTry = () => { try { sessionStorage.setItem(TRIED, String(Date.now())); } catch {} };
+export function connectBanner(q, { connected = false } = {}) {
+  let at = 0; try { at = +sessionStorage.getItem(TRIED) || 0; sessionStorage.removeItem(TRIED); } catch {}
+  if (q.get('connected')) return '<div class="banner connmsg" role="status">Your Alpaca account is connected.</div>';
+  const err = q.get('error');
+  if (err) return `<div class="banner err connmsg" role="alert">${Object.hasOwn(CONNECT_ERRORS, err) ? CONNECT_ERRORS[err] : CONNECT_ERRORS.failed}</div>`;
+  if (!at || connected || Date.now() - at > 30 * 60e3) return '';
+  return `<div class="banner connmsg" role="status">Your Alpaca sign-in did not finish, so nothing was linked. If Alpaca showed an error, linking may not be open yet; your Alpaca account is fine. You can try again later.</div>`;
+}

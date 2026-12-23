@@ -1,7 +1,7 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
-import { contactAlpacaButton, ALP_MARK, OAUTH_DISCLOSURE } from '../alpaca-ui.js';
+import { contactAlpacaButton, ALP_MARK, OAUTH_DISCLOSURE, connectBanner, markConnectTry } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
@@ -131,12 +131,29 @@ const RANGES = { '1D': ['5Min', 5], '5D': ['15Min', 7], '1M': ['1Hour', 31], '6M
 const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY'.split(' ');
 const COUNTRIES = [['USA', 'United States'], ['CAN', 'Canada'], ['GBR', 'United Kingdom'], ['ISR', 'Israel'], ['MEX', 'Mexico'], ['IND', 'India'], ['DEU', 'Germany'], ['FRA', 'France'], ['AUS', 'Australia'], ['BRA', 'Brazil']];
 
+// The linked account: which one, which kind of money, since when; sign in again when Alpaca stops accepting it.
+const connectedHtml = o => `<p><span class="pos">Connected</span>${o.last4 ? ` · account ending ${H.esc(o.last4)}` : ''} <span class="pill ${o.live ? 'warn' : ''}">${o.live ? 'LIVE MONEY' : 'Paper'}</span>${o.at ? `<br><span class="mu">Since ${H.date(o.at)}</span>` : ''}</p>
+  <div class="row" style="gap:8px;flex-wrap:wrap" id="oauthRow"><button type="button" class="alpbtn" id="oauthAsk">${ALP_MARK}<span>Sign in again</span></button><button type="button" class="ghost" id="oauthOff">Disconnect</button></div>${OAUTH_DISCLOSURE}
+  <p class="mu small-print">Disconnecting deletes Alpaca's access key from Brightolio and stops all trading through it here. Open orders and positions stay at Alpaca. For questions about app access at Alpaca itself, contact Alpaca.</p>`;
+
+// Sends the member to Alpaca. When Back brings this page back as it was, it is drawn again, with the reason.
+function wireConnectGo(view) {
+  view.querySelector('.connmsg')?.scrollIntoView({ block: 'center' }); // Back keeps the old scroll position
+
+  H.act(H.$('#oauthGo', view), async () => {
+    const { url } = await A('/oauth/start');
+    markConnectTry();
+    addEventListener('pageshow', e => { if (e.persisted) H.render(); }, { once: true });
+    location.href = url;
+  });
+}
+
 async function account(view, q) {
   const s = await A('/status');
   const me = H.me();
-  const banner = q.get('connected') ? '<div class="banner">Your Alpaca account is connected.</div>' : q.get('error') ? `<div class="banner err">${H.esc(q.get('error'))}</div>` : '';
+  const banner = connectBanner(q, { connected: s.oauth.connected });
   const conn = s.active;
-  const label = { broker: 'Brokerage account (Broker API)', oauth: 'Alpaca account (OAuth)', keys: 'Alpaca API keys' };
+  const label = { broker: 'Brokerage account (Broker API)', oauth: 'Alpaca account (Connect)', keys: 'Alpaca API keys' };
   view.innerHTML = `<h1>Alpaca account</h1>${banner}
   <p class="mu" style="margin-top:-6px">Prefer another broker? <a href="#/brokers">Choose your brokerage</a>: Schwab, tastytrade, Tradier and TradeStation work too.</p>
   <div class="card"><h2>Trading connection</h2>
@@ -147,7 +164,7 @@ async function account(view, q) {
   ${conn ? '<details class="card"><summary style="cursor:pointer"><b>Other ways to connect</b> <span class="mu">(existing Alpaca account or API keys)</span></summary><div style="margin-top:12px">' : ''}
   <div class="grid">
     <div class="card"><h2>Connect an existing Alpaca account</h2>
-      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>' + OAUTH_DISCLOSURE) : '<p class="mu">Linking an Alpaca account opens once Alpaca approves Brightolio.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
+      ${s.oauth.enabled ? (s.oauth.connected ? connectedHtml(s.oauth) : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>' + OAUTH_DISCLOSURE) : '<p class="mu">Linking an Alpaca account is not open yet.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
     <form class="card" id="keysForm"><h2>Use API keys</h2>
       <p class="mu">${s.keys.connected ? `Keys saved (${s.keys.live ? '<b class="warn">live</b>' : 'paper'}). Enter new ones to replace them.` : 'From the Alpaca dashboard → API keys. Stored encrypted.'}</p>
       <label>API key ID<input name="keyId" autocomplete="off" required></label><label>Secret key<input name="secret" type="password" autocomplete="off" required></label>
@@ -159,8 +176,8 @@ async function account(view, q) {
   // ALP-OAUTH-DISCLOSURE: Alpaca Connect requires this authorization text before the member is sent to Alpaca.
   if (H.$('#oauthAsk', view)) H.$('#oauthAsk', view).onclick = () => { H.$('#oauthAsk', view).hidden = true; H.$('#oauthAuth', view).hidden = false; H.$('#oauthGo', view).focus(); };
   if (H.$('#oauthCancel', view)) H.$('#oauthCancel', view).onclick = () => { H.$('#oauthAuth', view).hidden = true; H.$('#oauthAsk', view).hidden = false; };
-  if (H.$('#oauthGo', view)) H.act(H.$('#oauthGo', view), async () => { location.href = (await A('/oauth/start')).url; });
-  if (H.$('#oauthOff', view)) H.act(H.$('#oauthOff', view), async () => { await A('/oauth', { method: 'DELETE' }); H.updateBadge(true); H.render(); });
+  if (H.$('#oauthGo', view)) wireConnectGo(view);
+  if (H.$('#oauthOff', view)) H.act(H.$('#oauthOff', view), async () => { if (!confirm('Disconnect this Alpaca account from Brightolio? Open orders and positions stay at Alpaca.')) return; await A('/oauth', { method: 'DELETE' }); H.updateBadge(true); H.render(); });
   H.act(H.$('#keysForm button', view), async () => { const r = await A('/keys', { body: H.form(H.$('#keysForm', view)) }); H.updateBadge(true); H.render.soon(900); return 'Connected. Equity ' + usd(r.equity); });
 
   const box = H.$('#brokerBox', view);
@@ -338,8 +355,9 @@ function alpacaSteps(view, { me, s }) {
         <p class="mu">Already have a login? <a href="#/login">Sign in</a>, then come back to this page.</p></form>`
     : linked ? '<p class="pos">Your Alpaca account is linked to Brightolio. <a href="#/trade">Start trading</a>.</p>'
     : ready ? `<p class="mu">Once Alpaca approves your account, sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthAsk" class="alpbtn">${ALP_MARK}<span>Connect with Alpaca</span></button>${OAUTH_DISCLOSURE}<div class="err"></div>`
-    : '<p class="mu">Linking Alpaca accounts to Brightolio opens once Alpaca approves Brightolio. Your Alpaca account works on its own until then.</p>';
-  view.innerHTML = `<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs at Alpaca Securities LLC (member FINRA/SIPC), Brightolio's broker partner. You apply on Alpaca's site, then link the account to Brightolio.</p></div>
+    : '<p class="mu">Linking Alpaca accounts to Brightolio is not open yet. Your Alpaca account works on its own until then.</p>';
+  const back = me ? connectBanner(new URLSearchParams(), { connected: linked }) : '';
+  view.innerHTML = `${back}<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs at Alpaca Securities LLC (member FINRA/SIPC), Brightolio's broker partner. You apply on Alpaca's site, then link the account to Brightolio.</p></div>
     <div class="card"><h2>1. Apply on Alpaca's site</h2><p class="mu">Alpaca asks for your details and ID and approves the account. Brightolio never sees your Social Security number or ID.</p>
       <a href="${ALPACA_SIGNUP}" target="_blank" rel="noopener"><button type="button" class="alpbtn">${ALP_MARK}<span>Open an account at Alpaca</span></button></a></div>
     <div class="card"><h2>2. ${me ? 'Link it to Brightolio' : 'Create your Brightolio login'}</h2>${step2}</div>
@@ -353,7 +371,7 @@ function alpacaSteps(view, { me, s }) {
   });
   if (H.$('#oauthAsk', view)) H.$('#oauthAsk', view).onclick = () => { H.$('#oauthAsk', view).hidden = true; H.$('#oauthAuth', view).hidden = false; H.$('#oauthGo', view).focus(); };
   if (H.$('#oauthCancel', view)) H.$('#oauthCancel', view).onclick = () => { H.$('#oauthAuth', view).hidden = true; H.$('#oauthAsk', view).hidden = false; };
-  if (H.$('#oauthGo', view)) H.act(H.$('#oauthGo', view), async () => { location.href = (await A('/oauth/start')).url; });
+  if (H.$('#oauthGo', view)) wireConnectGo(view);
 }
 
 // Public page for new customers: create the Brightolio login (if needed), then the application.
@@ -1236,7 +1254,7 @@ async function calendar(view, q) {
     <div class="row cal-head"><a href="#/calendar?m=${shift(-1)}"><button type="button" class="ghost small" aria-label="Previous month">‹</button></a><h2 style="margin:0;min-width:180px;text-align:center">${H.esc(title)}</h2><a href="#/calendar?m=${shift(1)}"><button type="button" class="ghost small" aria-label="Next month">›</button></a>
       ${ym !== today.slice(0, 7) ? `<a href="#/calendar"><button type="button" class="ghost small">Today</button></a>` : ''}</div>
     <div class="cal-legend"><span><i class="ev earn held"></i>Earnings (you own it)</span><span><i class="ev earn"></i>Earnings</span><span><i class="ev ipo"></i>IPO</span><span><i class="ev div"></i>Dividend</span><span><i class="ev split"></i>Split or other action</span></div>
-    ${mon.enabled === false ? '<p class="banner">Earnings dates and IPOs appear once the owner adds a market-events key (Admin → Keys → FINNHUB_API_KEY).</p>' : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
+    ${mon.enabled === false ? `<p class="banner">${H.me()?.role === 'admin' ? 'Earnings dates and IPOs appear once FINNHUB_API_KEY is in Admin → Keys.' : 'Earnings dates and IPOs are not available right now.'}</p>` : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
     <div class="cal" dir="ltr">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-w">${d}</div>`).join('')}${cells.join('')}</div>
     <div id="calDay"></div>
     ${!conn ? '<p class="mu" style="font-size:12.5px">Connect an Alpaca account to add market holidays, early closes, dividends and splits.</p>' : ''}</div>

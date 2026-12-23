@@ -110,7 +110,7 @@ import { codeRouter } from './src/trading/code.js';
 import * as N from './src/messaging/notify.js';
 import * as PAY from './src/billing/payments.js';
 import { router as alpacaRouter } from './src/routes/alpaca.js';
-import { oauthCallback, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
+import { oauthCallback, ConnectError, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
 import { brokerEnabled } from './src/alpaca/broker.js';
 import { dataEnabled, snapshots as dataSnapshots } from './src/alpaca/data.js';
 import { router as googleRouter, appRouter as googleAppRouter, googleEnabled } from './src/core/google.js';
@@ -689,12 +689,19 @@ app.get(['/oauth/schwab/callback', '/oauth/tradestation/callback'], auth.session
 
 // OAuth2 redirect target after the user approves access in Alpaca.
 app.get('/oauth/alpaca/callback', auth.sessionMiddleware, async (req, res) => {
+  res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer');
+  const q = k => (typeof req.query[k] === 'string' ? req.query[k].slice(0, 2000) : '');
   try {
-    if (req.query.error) throw new Error(String(req.query.error_description || req.query.error));
-    const userId = await oauthCallback(String(req.query.state || ''), String(req.query.code || ''), req.user?.id);
-    await audit(userId, 'alpaca_oauth_connected', null, req.ip);
+    const r = await oauthCallback({ state: q('state'), code: q('code'), error: q('error'), errorText: q('error_description') }, req.user?.id);
+    await audit(r.userId, 'alpaca_oauth_connected', { live: r.live }, req.ip);
     res.redirect('/app#/account?connected=oauth');
-  } catch (e) { res.redirect('/app#/account?error=' + encodeURIComponent(e.message)); }
+  } catch (e) {
+    const code = e instanceof ConnectError ? e.code : 'failed';
+    // Only our code and Alpaca's one-word reason: never the address, the sign-in code or a token.
+    console.warn(`alpaca connect: ${code}${e.detail ? ` (${e.detail})` : e instanceof ConnectError ? '' : ` ${e.name}`}`);
+    if (req.user) await audit(req.user.id, 'alpaca_oauth_failed', { reason: code, detail: e.detail || null }, req.ip).catch(() => {});
+    res.redirect('/app#/account?error=' + code);
+  }
 });
 
 // Google Drive for the owner (Admin → README → Save to Drive): connect, then come back.

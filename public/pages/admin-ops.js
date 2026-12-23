@@ -48,6 +48,12 @@ async function dataPage(view) {
 }
 
 const CH = { sms: 'Text', email: 'Email', call: 'Call', voicemail: 'Voicemail', form: 'Contact form' };
+// Alpaca Connect notes for the owner: the text comes from the server, for admins only (src/alpaca/signup.js adminNote).
+const connectNote = (a, H) => {
+  const n = a.note; if (!n) return '';
+  return `<details ${a.connect ? '' : 'open'}><summary><b>${H.esc(n.title)}</b></summary>${n.lines.map(l => `<p>${H.esc(l)}</p>`).join('')}
+    <p class="mu" style="overflow-wrap:anywhere">${n.facts.map(l => H.esc(l)).join('<br>')}${a.last ? `<br>${H.date(a.last.at)}` : ''}</p></details>`;
+};
 async function commsPage(view, q) {
   const ch = q.get('channel') || '', status = q.get('status') || 'open';
   const [d, tx] = await Promise.all([H.api(`/admin/comms?${ch ? 'channel=' + ch + '&' : ''}status=${status}`), H.api('/admin/sms-voice').catch(() => null)]), s = d.settings;
@@ -64,8 +70,9 @@ async function commsPage(view, q) {
   <form class="card" id="alps"><h2>Open an account on Alpaca</h2>
     <p class="mu" style="margin-top:0">Customers open their brokerage account on Alpaca's own site (Alpaca asks for the details and ID and approves it), then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
     ${(d.alpacaSignup || {}).connectReady ? '' : '<p class="banner">Linking (step 2) works once the Alpaca Connect client secret is in Admin → Keys (ALPACA_OAUTH_CLIENT_SECRET). Until then step 2 says linking opens soon.</p>'}
+    ${connectNote(d.alpacaSignup || {}, H)}
     <label class="check"><input type="checkbox" name="web" ${(d.alpacaSignup || {}).web !== false ? 'checked' : ''}> "Open a brokerage account" in the app sends people to Alpaca's sign-up, then Connect (off: Brightolio's own application form)</label>
-    <label class="check"><input type="checkbox" name="connect" ${(d.alpacaSignup || {}).connect ? 'checked' : ''}> Members can link their Alpaca account (Connect with Alpaca). Turn on once Alpaca approves Brightolio's app: until then Alpaca shows an error page. Admins always see it, to test.</label>
+    <label class="check"><input type="checkbox" name="connect" ${(d.alpacaSignup || {}).connect ? 'checked' : ''}> Members can link their Alpaca account (Connect with Alpaca). See the note above first. Admins always see it, to test.</label>
     <label class="check"><input type="checkbox" name="text" ${(d.alpacaSignup || {}).text ? 'checked' : ''}> By text: OPEN or APPLY answers with Alpaca's sign-up link and the Connect link (replaces Apply by text for those words)</label>
     <p class="mu small-print">Texts need a working texting line (Twilio, or Telnyx with its keys and an approved 10DLC campaign).</p>
     <button>Save</button><div class="err"></div></form>
