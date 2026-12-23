@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| WALK-01 | Claude | active | main | 2026-12-23 18:37 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,7 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | WALK-01 | active | 2026-12-23 18:37 | TG-01 | Walk-forward check on the strategy pages without it | — |
+| Claude | — | idle | 2026-12-23 18:40 | WALK-01 | WALK-01 done; next ALERT-04 | — |
 | Codex | ASSIST-02 | blocked | 2026-12-23 17:21 | 19b8f4d | Waits for the owner's yes in the Claude chat; don't start it before then | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -57,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| WALK-01 | active | P3 | Claude | Claude | 2026-12-23 18:37 | Item 15. Show the walk-forward check (src/trading/engine.js `walkForward`) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
@@ -89,6 +87,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| WALK-01 | done | P3 | Claude | Claude | 2026-12-23 18:40 | A four-period check on the seven strategy pages without a walk-forward. |
 | TG-01 | done | P2 | Claude | Claude | 2026-12-23 18:20 | The owner's updates in Telegram, off by default. |
 | GAP-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Gap list and opening-range plan that fills the ticket. |
 | SIMCOST-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Cost presets and drop odds. Walk-forward on every strategy page moved to WALK-01. |
@@ -310,10 +309,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:47 UTC | BRK-STATE-01 and EARNW-01 done (8:37 run) | RISK-02; FREEZE-03 from 2026-12-28 |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 18:40 UTC | TG-01 and WALK-01 done (13:37 run) | ALERT-04; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 18:40 UTC · Claude · WALK-01 · done
+- **Last SHA:** see `git log` (the WALK-01 commit).
+- **Changed:** public/period-check.js and seven strategy pages; public/levorb-core.js returns daily equity.
+- **Checks:** npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.
+- **Blockers:** none.
+- **Next action:** take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line.
 
 ### 2026-12-23 18:20 UTC · Claude · TG-01 · done
 - **Last SHA:** see `git log` (the TG-01 commit).

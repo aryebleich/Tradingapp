@@ -694,3 +694,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-23 (GAP-01): long side only, and no plan until the price trades above the range high; inside the range the page offers a price alert.
 - 2026-12-23 (SIMCOST-01): cost presets are our own round numbers (0.03, 0.15 and 0.5% a side), not a broker's quote. Ruin means half the money gone from the high.
 - 2026-12-23 (TG-01): Telegram is for admins only and is read by asking (getUpdates) instead of a webhook, so there is no new public address. The bot takes no commands and places no orders.
+- 2026-12-23 (WALK-01): pages with fixed rules get a period-by-period check, not one called "out-of-sample", because nothing is fitted there and that name would claim too much.

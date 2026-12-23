@@ -3,6 +3,7 @@
 // the runner src/trading/levorb.js. Leveraged and inverse ETFs always carry their risk note here.
 import * as L from '../levorb-core.js';
 import { levAllCard } from '../levall.js';
+import { periodHtml } from '../period-check.js';
 
 let H;
 export function registerLevorb(routes, helpers) { H = helpers; routes.levorb = page; }
@@ -206,7 +207,7 @@ function results(r) {
   return `<div class="card"><h2>${H.esc(r.from)} to ${H.esc(r.to)}</h2><p class="mu small-print">${r.days} trading days, ${noTrade} without a trade. Run ${new Date(r.at).toLocaleString()}.${r.vixDays < r.days ? ` The VIX was not available for ${r.days - r.vixDays} days (half size on those).` : ''}</p>
     <div class="mb-kpis"><div class="stat"><span>Trades</span><b>${s.trades}</b></div><div class="stat"><span>Win rate</span><b>${pct(s.winRate)}</b></div><div class="stat"><span>Average win</span><b>${num(s.avgWinR)} R</b></div><div class="stat"><span>Average loss</span><b>${num(s.avgLossR)} R</b></div>
       <div class="stat"><span>Expectancy</span><b class="${sgn(s.expectancyR)}">${num(s.expectancyR, 3)} R</b></div><div class="stat"><span>Profit factor</span><b>${s.profitFactor == null ? '-' : num(s.profitFactor)}</b></div><div class="stat"><span>Max drawdown</span><b>${pct(s.maxDrawdownPct)}</b></div><div class="stat"><span>P&amp;L</span><b class="${sgn(s.pnl)}">${H.money(s.pnl)}</b></div></div>
-    ${curve(s.curve, r.startEquity)}</div>
+    ${curve(s.curve, r.startEquity)}${s.trades && r.daily ? periodHtml(r.daily.values, { dates: r.daily.dates }) : ''}</div>
     ${compoundCard(r.compound, r.config?.allocMode === 'daily' ? `Compounding: ${r.config.allocPct}% of yesterday's equity every day` : 'Compounding, day by day', 'A backtest. ')}
     <div class="grid mb-grid"><div class="card"><h2>By fund</h2>${tbl(r.byEtf, 'Fund')}</div><div class="card"><h2>By month</h2>${tbl(r.byMonth, 'Month')}</div></div>
     <div class="card"><h2>Trades</h2><div class="tablewrap"><table class="mb-table"><thead><tr><th>Day</th><th>Fund</th><th>Entry</th><th>Stop</th><th>Exit</th><th>Why</th><th>R</th><th>P&amp;L</th></tr></thead><tbody>${r.trades.slice(-100).reverse().map(t => `<tr><td>${H.esc(t.day)}</td><td>${H.esc(t.symbol)}</td><td>${num(t.entry)}</td><td>${num(t.stop)}</td><td>${num(t.exit)}</td><td>${H.esc(t.reason)}</td><td class="${sgn(t.R)}">${num(t.R)}</td><td class="${sgn(t.pnl)}">${H.money(t.pnl)}</td></tr>`).join('')}</tbody></table></div></div>`;

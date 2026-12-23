@@ -223,3 +223,9 @@ test('leveraged list: underlyings, flow and vs target', async () => {
   assert.match(groupedHtml(H, a, {}), /lev-head[\s\S]*QQQ[\s\S]*lev-sub[\s\S]*TQQQ/);
   assert.match(rowsHtml(H, a, {}), /\+0\.10 pts/);
 });
+
+test('the backtest keeps every day\'s equity, also past the 400 days the journal shows (WALK-01)', () => {
+  const days = Array.from({ length: 500 }, (_, i) => ({ day: new Date(Date.UTC(2024, 0, 1 + i)).toISOString().slice(0, 10), pre: {}, open15: {}, vix: 15, bars: {} })), r = L.backtest(days, {}, { startEquity: 5000 });
+  assert.equal(r.journal.length, 400); assert.equal(r.daily.dates.length, r.daily.values.length); assert.ok(r.daily.values.length <= 302 && r.daily.values.length > 200);
+  assert.deepEqual([r.daily.dates[0], r.daily.dates.at(-1), r.daily.values[0], r.daily.values.at(-1)], [days[0].day, days.at(-1).day, 5000, r.stats.endEquity]);
+});

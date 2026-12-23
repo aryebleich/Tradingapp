@@ -18,7 +18,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 12 | Multi-sleeve portfolios | Built | src/rotation (four sleeves at 25% each is a template) | — |
 | 13 | Signals before the close | Built | Rotation strategies and playbooks notify before the close | — |
 | 14 | Strategy marketplace with Reality Check | Part | Sharing and Reality Check exist; selling stays behind its legal gate | MKT-01 |
-| 15 | Walk-forward testing | Part | In Labs and on the momentum breakout page; not on every strategy page | WALK-01 |
+| 15 | Walk-forward testing | Built | Walk-forward on Backtest, Playbooks and Momentum breakout; a four-period check on the other strategy pages | WALK-01 |
 | 16 | Monte Carlo | Built | Return projection plus the odds of deep drops and of losing half | SIMCOST-01 |
 | 17 | Cost and slippage presets | Built | Low, normal and thin-stock presets in the backtest | SIMCOST-01 |
 | 18 | Drift timeline | Built now | Strategy page → Reality Check → History (EXPL-01) | EXPL-01 |

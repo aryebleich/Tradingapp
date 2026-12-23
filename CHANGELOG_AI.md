@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · WALK-01
+
+- "Did it hold up?" now follows the backtest on the strategy library, portfolio builder, pairs, 3x ETF opening range, AI portfolios, AI bot builder and AI studio pages. It cuts the result into four equal periods, so one lucky stretch can't hide behind a good total. The Backtest, Playbooks and Momentum breakout pages already had a walk-forward check.
+- The text says what it can't show: whether the rules were picked because they fit this past.
+- The 3x ETF backtest now returns each day's equity for the whole test; its journal keeps only the last 400 days.
+- Security review of TG-01 and this change: no new route here; labels are escaped; npm audit reports 0 vulnerabilities.
+
 ## 2026-12-23 · Claude · TG-01
 
 - Telegram updates for the owner, off by default (Admin → Calls, texts & email). Every update the app already sends by push, text or email also reaches the admin's own Telegram chat, and price alerts carry a chart drawn by our server from real prices.

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "WALK-01",
-      "state": "active",
-      "updated": "2026-12-23 18:37",
-      "lastSha": "TG-01",
-      "next": "Walk-forward check on the strategy pages without it",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-23 18:40",
+      "lastSha": "WALK-01",
+      "next": "WALK-01 done; next ALERT-04",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "WALK-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-23 18:37",
-        "task": "Item 15. Show the walk-forward check (src/trading/engine.js walkForward) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -330,6 +320,15 @@
       }
     ],
     "done": [
+      {
+        "id": "WALK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 18:40",
+        "task": "A four-period check on the seven strategy pages without a walk-forward."
+      },
       {
         "id": "TG-01",
         "state": "done",
@@ -2139,6 +2138,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 18:40 UTC",
+      "assistant": "Claude",
+      "task": "WALK-01",
+      "state": "done",
+      "last_sha": "see git log (the WALK-01 commit).",
+      "changed": "public/period-check.js and seven strategy pages; public/levorb-core.js returns daily equity.",
+      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.",
+      "blockers": "none.",
+      "next_action": "take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line."
+    },
+    {
       "at": "2026-12-23 18:20 UTC",
       "assistant": "Claude",
       "task": "TG-01",
@@ -2236,17 +2246,6 @@
       "checks": "npm test, clean check, browser at 390 and 1280 px on all three pages (no page wider than the window).",
       "blockers": "none. Item 23 (economic calendar tied to positions) stays partial.",
       "next_action": "Codex or Claude takes RISK-02 (one message when a rule blocks a bot's order)."
-    },
-    {
-      "at": "2026-12-23 13:39 UTC",
-      "assistant": "Claude",
-      "task": "BRK-STATE-01",
-      "state": "done",
-      "last_sha": "see git log (the BRK-STATE-01 commit). Taken over from Codex, whose branch ai/task-brk-state-01 holds only its note.",
-      "changed": "src/core/connect-state.js (new, shared with Alpaca Connect), src/ext/brokers.js, src/ext/routes.js, src/core/memo.js, public/pages/brokers.js.",
-      "checks": "npm test, clean check, npm audit (0), test/broker-signin.test.js.",
-      "blockers": "none. Not tried against the real Schwab or TradeStation, which need the owner's developer accounts.",
-      "next_action": "Claude or Codex takes EARNW-01 (warnings before an options order)."
     }
   ]
 }

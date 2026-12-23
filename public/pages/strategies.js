@@ -1,5 +1,6 @@
 // Strategy library: library, today's walkdown with typed-in values,
 // orders, rule editor, backtest, Reality Check, automation settings.
+import { periodHtml } from '../period-check.js';
 let H; // helpers from app.js
 
 export function registerStrategies(routes, helpers) {
@@ -329,6 +330,7 @@ async function detail(view, q) {
         <div class="stat"><span>Total return</span><b class="${H.cls(r.m.ret)}">${pc(r.m.ret, 0)}</b></div><div class="stat"><span>Switches</span><b>${r.switches}</b></div></div>
         <canvas id="btChart"></canvas>
         <p class="mu" style="font-size:12px">${r.from} to ${r.to}${draft ? ' · unsaved rules' : ''}. Decides at each close, earns the next day's return, 0.05% cost per trade. Grey: S&amp;P 500 (SPY). Data: ${H.esc((r.sources || []).join(', '))}.${spec.kind === 'macro' ? ' Uses the automatic predictions (typed predictions cannot be replayed).' : ''}${Object.keys(r.failed || {}).length ? ` No data for ${H.esc(Object.keys(r.failed).join(', '))}.` : ''} Hypothetical results with hindsight.</p>
+        ${periodHtml(r.curve, { bench: r.bhCurve, dates: r.dates, benchName: 'S&P 500' })}
         ${s.template?.qc ? `<p class="note">QuantConnect reported ${pc(s.template.qc.cagr5y, 0)} a year for this strategy, and ${pc(s.template.qc.oos3m)} in the 3 months after. Compare those with this backtest before trusting either.</p>` : ''}`;
       H.drawChart(H.$('#btChart', out), r.curve, { base: 10000, compare: r.bhCurve });
       if (!draft) realityHtml(await H.api('/library/' + id).then(x => x.reality));

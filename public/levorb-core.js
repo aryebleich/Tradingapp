@@ -450,5 +450,7 @@ export function backtest(days, cfgIn, { startEquity = 100000 } = {}) {
     journal.push({ day: d.day, startEq: +startEq.toFixed(2), etf: S.sel?.etf || null, rvol15: S.sel?.rvol15 ?? null, score: S.sel?.score ?? null, trades: S.trades.length, pnl: +S.trades.reduce((a, t) => a + t.pnl, 0).toFixed(2), why: S.trades.length ? '' : (S.log.filter(l => l.kind === 'notrade').at(-1)?.msg || (S.sel ? 'No entry signal' : '')) });
   }
   const s = stats(trades, startEquity);
-  return { stats: s, compound: compound(journal, startEquity), trades: trades.slice(-500), byEtf: groupBy(trades, t => t.symbol), byMonth: groupBy(trades, t => t.day.slice(0, 7)), journal: journal.slice(-400), days: days.length, config: cfg };
+  // Equity at every day's end over the whole test (the journal below keeps only its last 400 days), thinned to about 300 points.
+  let run = startEquity; const all = [[days[0]?.day || '', startEquity], ...journal.map(j => [j.day, +(run += j.pnl).toFixed(2)])], every = Math.max(1, Math.ceil(all.length / 300)), kept = all.filter((_, i) => i % every === 0 || i === all.length - 1);
+  return { stats: s, daily: { dates: kept.map(x => x[0]), values: kept.map(x => x[1]) }, compound: compound(journal, startEquity), trades: trades.slice(-500), byEtf: groupBy(trades, t => t.symbol), byMonth: groupBy(trades, t => t.day.slice(0, 7)), journal: journal.slice(-400), days: days.length, config: cfg };
 }

@@ -7,6 +7,7 @@
 //   intel      Market intelligence: earnings-call summaries, unusual options flow, dark-pool
 //              (off-exchange) volume, whale wallets, and questions in plain words
 // Each page shows what the user's plan includes, and the same limits are checked on the server.
+import { periodHtml } from '../period-check.js';
 let H;
 export function registerAiTrade(routes, helpers) { H = helpers; Object.assign(routes, { agenthub, aibots, aisignals, intel }); }
 
@@ -128,6 +129,7 @@ async function aibots(view, q) {
       H.act(H.$('#nlBt', g), async () => {
         const v = H.form(g), b = await H.api('/aibots/backtest', { body: { kind: 'rule', symbol: v.symbol, years: +v.years, config: cfg } });
         H.$('#nlRes', g).innerHTML = `<div class="stats"><div class="stat"><span>Strategy</span><b>${pc(b.totalReturn)}</b></div><div class="stat"><span>Buy and hold</span><b>${pc(b.buyHold)}</b></div><div class="stat"><span>Max drawdown</span><b>${pc(b.maxDrawdown)}</b></div><div class="stat"><span>Trades</span><b>${b.trades}</b></div><div class="stat"><span>Win rate</span><b>${b.winRate ?? '-'}%</b></div><div class="stat"><span>Average trade</span><b>${pc(b.avgTrade)}</b></div></div><canvas id="nlCv" style="height:180px"></canvas>${b.volume ? '' : '<p class="mu small-print">No volume data: volume rules used unusual price moves instead.</p>'}`;
+        H.$('#nlRes', g).insertAdjacentHTML('beforeend', periodHtml(b.curve));
         H.drawChart(H.$('#nlCv', g), b.curve, { base: 100, legend: false }); return '';
       });
       H.act(H.$('#nlGo', g), async () => { await create('rule', g, { config: cfg }); location.hash = '#/aibots?tab=mine'; return 'Created'; });

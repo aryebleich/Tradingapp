@@ -6,6 +6,7 @@
 //   short      Short the market: every way to bet on a fall, for this account
 //   margin     Margin center: the account's numbers and rules, bid/ask and how market makers fill orders
 //   aifunds    AI long/short portfolios (hedge-fund style, in your own account)
+import { periodHtml } from '../period-check.js';
 import * as AIH from '../aihonest.js';
 let H;
 export function registerInvest(routes, helpers) { H = helpers; Object.assign(routes, { analyze, lowcost, earnings: earningsPage, leaders: leadersPage, short: shortPage, margin: marginPage, aifunds }); }
@@ -355,7 +356,7 @@ async function aifunds(view) {
   H.$('#btGo', f).onclick = async () => {
     const o = H.$('#btOut', f), v = Object.fromEntries(new FormData(f)); o.innerHTML = '<div class="skel" role="status" aria-label="Loading"><div></div><div class="w60"></div></div>';
     try { const b = await H.api(`/aifunds/backtest?style=${encodeURIComponent(v.style)}&risk=${encodeURIComponent(v.risk)}`);
-      o.innerHTML = b.weeks ? `<div class="stats">${stat('Hypothetical result', `${b.total > 0 ? '+' : ''}${b.total}%`, `${b.weeks} weeks`)}${stat('Largest fall', `${b.maxDrawdown}%`)}${stat('Worst week', `${b.worstWeek}%`)}${b.spy != null ? stat('S&P 500 (SPY) same time', `${b.spy > 0 ? '+' : ''}${b.spy}%`) : ''}</div>${spark(b.nav.slice(1).map(x => ({ nav: x })))}<p class="mu small-print">${H.esc(b.note)}</p>` : `<p class="mu">${H.esc(b.note)}</p>`;
+      o.innerHTML = b.weeks ? `<div class="stats">${stat('Hypothetical result', `${b.total > 0 ? '+' : ''}${b.total}%`, `${b.weeks} weeks`)}${stat('Largest fall', `${b.maxDrawdown}%`)}${stat('Worst week', `${b.worstWeek}%`)}${b.spy != null ? stat('S&P 500 (SPY) same time', `${b.spy > 0 ? '+' : ''}${b.spy}%`) : ''}</div>${spark(b.nav.slice(1).map(x => ({ nav: x })))}${periodHtml(b.nav)}<p class="mu small-print">${H.esc(b.note)}</p>` : `<p class="mu">${H.esc(b.note)}</p>`;
     } catch (e) { o.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; }
   };
   H.$$('[data-pause]', view).forEach(b => (b.onclick = async () => { await H.api('/aifunds/' + b.dataset.pause, { method: 'PUT', body: { active: b.dataset.on !== 'true' } }); H.render(); }));
