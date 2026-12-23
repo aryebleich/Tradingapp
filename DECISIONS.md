@@ -691,3 +691,5 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-23 (ASSIST-03): Assist never handles two-factor codes; it pauses. The support letter is sent by the member from their own email, since Alpaca has no form we can prefill. Gains for a month show "Not known" when Brightolio has no recorded trades, instead of zero.
 - 2026-12-23 (RISK-02): blocked orders are announced once per rule and New York day, and only for automations. By inbox and push, so it costs nothing.
 - 2026-12-23 (EXPORT-01): a week runs Saturday to Friday. Open lots are shown before wash-sale adjustments, and the page says so.
+- 2026-12-23 (GAP-01): long side only, and no plan until the price trades above the range high; inside the range the page offers a price alert.
+- 2026-12-23 (SIMCOST-01): cost presets are our own round numbers (0.03, 0.15 and 0.5% a side), not a broker's quote. Ruin means half the money gone from the high.

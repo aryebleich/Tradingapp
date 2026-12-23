@@ -145,6 +145,16 @@ export const scannerRouter = (() => {
   r.use(requireUser);
   r.get('/meta', (req, res) => res.json({ universes: Object.fromEntries(Object.entries(UNIVERSES).map(([k, v]) => [k, { name: v.name, count: v.symbols.length }])), patterns: PATTERNS, timeframes: Object.keys(TF), intraday: D.dataEnabled() }));
   // Premarket and after-hours movers (src/market/extscan.js). Free shows the top 5; paid plans the full list.
+  // Gaps and the opening-range plan (GAP-01, src/market/gapplan.js).
+  r.get('/gaps', async (req, res) => {
+    const { gapList } = await import('./gapplan.js'), { isPaid } = await import('../trading/fees.js');
+    const d = await gapList().catch(() => ({ available: false, reason: 'Gap prices are not available right now.', rows: [] })), paid = isPaid(req.user);
+    res.json({ ...d, rows: paid ? d.rows : d.rows.slice(0, 5), more: paid ? 0 : Math.max(0, d.rows.length - 5) });
+  });
+  r.get('/gap-plan', async (req, res) => {
+    if (!rateLimit('gapplan:' + req.user.id, 30, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 });
+    res.json(await (await import('./gapplan.js')).gapPlan(req.query));
+  });
   r.get('/extended', async (req, res) => {
     const { extendedScan } = await import('./extscan.js'), { isPaid } = await import('../trading/fees.js');
     try {

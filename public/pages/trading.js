@@ -650,6 +650,8 @@ export function sessionHtml(type, t = Date.now()) {
 
 function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
   const st = { side: q.get('side') === 'sell' ? 'sell' : 'buy', type: 'market', mode: 'qty', cls: 'simple' };
+  // A plan with a stop and a target (GAP-01) opens the ticket as a bracket, for today only.
+  if (kind === 'stock' && st.side === 'buy' && +q.get('stop') > 0 && +q.get('target') > 0) { st.cls = 'bracket'; st.fill = { p: { qty: +q.get('qty') || '', stop: +q.get('stop'), target: +q.get('target') }, limit: '', qty: '', tif: 'day' }; }
   const typesFor = { stock: [['market', 'Market'], ['limit', 'Limit'], ['stop', 'Stop'], ['stop_limit', 'Stop limit'], ['trailing_stop', 'Trailing stop']], crypto: [['market', 'Market'], ['limit', 'Limit'], ['stop_limit', 'Stop limit']], option: [['market', 'Market'], ['limit', 'Limit']] }[kind];
   const tifFor = { stock: [['day', 'Day'], ['gtc', 'Good till cancelled'], ['opg', 'Market on open'], ['cls', 'Market on close'], ['ioc', 'Immediate or cancel'], ['fok', 'Fill or kill']], crypto: [['gtc', 'Good till cancelled'], ['ioc', 'Immediate or cancel']], option: [['day', 'Day']] }[kind];
   const draw = () => {

@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 347 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 349 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 27 | 8 | 1 |
+| 1. Professional trading terminal | 29 | 8 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 347 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **200** | **105** | **42** |
+| **All** | **202** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -105,6 +105,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-34 | (LEV-11) Longest-hold reminder for leveraged ETFs; never sells | done | src/trading/levhold.js, public/pages/tradetools.js (#/tradetools), /api/tools/decay/remind, test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
 | T-35 | (EXPORT-01) Weekly or monthly CSV exports of trades, profit and loss, and open tax lots, kept in the app | done | src/wealth/exports.js (/api/exports), public/pages/taxes.js (#/tax), test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
 | T-36 | (TVPACK-01) TradingView set-up guide: messages for five strategies and a test on the practice account | done | public/tv-setup.js, public/pages/signals.js (#/signals), docs/research/tradingview-pack.md, test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
+| T-37 | (GAP-01) Gap list and opening-range plan (5, 15 or 30 minutes) with a stretched-from-VWAP note; fills the ticket, never sends | done | src/market/gapplan.js (/api/scanners/gaps, /gap-plan), public/gap-plan.js (#/daytrader), test/gapplan.test.js | — | Terminal | Free | — | 4/2 |
+| T-38 | (SIMCOST-01) Backtest cost presets and the odds of a 10, 20, 30 or 50% drop within a year | done | src/trading/engine.js, public/pages/labs.js (#/backtest), test/gapplan.test.js | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 

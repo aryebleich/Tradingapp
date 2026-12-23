@@ -18,9 +18,9 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 12 | Multi-sleeve portfolios | Built | src/rotation (four sleeves at 25% each is a template) | — |
 | 13 | Signals before the close | Built | Rotation strategies and playbooks notify before the close | — |
 | 14 | Strategy marketplace with Reality Check | Part | Sharing and Reality Check exist; selling stays behind its legal gate | MKT-01 |
-| 15 | Walk-forward testing | Part | In Labs and on the momentum breakout page; not on every strategy page | SIMCOST-01 |
-| 16 | Monte Carlo | Part | Return projection in the backtest; no chance-of-ruin or drawdown odds | SIMCOST-01 |
-| 17 | Cost and slippage presets | Part | Cost and slippage numbers exist; no presets | SIMCOST-01 |
+| 15 | Walk-forward testing | Part | In Labs and on the momentum breakout page; not on every strategy page | WALK-01 |
+| 16 | Monte Carlo | Built | Return projection plus the odds of deep drops and of losing half | SIMCOST-01 |
+| 17 | Cost and slippage presets | Built | Low, normal and thin-stock presets in the backtest | SIMCOST-01 |
 | 18 | Drift timeline | Built now | Strategy page → Reality Check → History (EXPL-01) | EXPL-01 |
 | 19 | Pause automation on set dates | Part | Only the leveraged opening-range strategy skips event days | PAUSE-01 |
 | 20 | Intraday backtests | Part | 15-minute bars for the opening-range strategy; no 1- and 5-minute tests for the trio | INTRA-01 |
@@ -55,7 +55,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 49 | Referrals | Built | E-21 | — |
 | 50 | Onboarding quiz | Part | Onboarding exists; no risk profile. Recommending strategies to a person needs a legal look, so it would explain options, not recommend | QUIZ-01 |
 | 51 | Catalysts and earnings | Done | Checks before every options order, and price, time and volatility sliders (EARNW-01) | EARNW-01 |
-| 52 | Gap and opening range | Part | Pre-market gaps are scanned; no one-click opening-range bracket or "no chase" note | GAP-01 |
+| 52 | Gap and opening range | Built | Gap list, opening-range plan that fills the ticket, stretched note | GAP-01 |
 | 53 | Short selling | Built | src/trading/shortdesk.js: borrow, plan with a stop, squeeze score. Real short-interest data is licensed | — |
 | 54 | Swing pullbacks | Built | The pullback strategy (200-day average, exits) | — |
 | 55 | Relative strength and rotation | Built | Momentum ranking, sector rotation, auto-rebalance | — |

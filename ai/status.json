@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 16:41",
-      "lastSha": "TVPACK-01",
-      "next": "RISK-02, LEV-11, EXPORT-01 and TVPACK-01 done; next GAP-01",
+      "updated": "2026-12-23 16:50",
+      "lastSha": "SIMCOST-01",
+      "next": "GAP-01 and SIMCOST-01 done; next WALK-01",
       "reset": null
     },
     {
@@ -54,22 +54,13 @@
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       },
       {
-        "id": "SIMCOST-01",
+        "id": "WALK-01",
         "state": "ready",
         "priority": null,
         "suggested": "Codex",
         "claimedBy": null,
         "updated": null,
-        "task": "Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series."
-      },
-      {
-        "id": "GAP-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket."
+        "task": "Item 15. Show the walk-forward check (src/trading/engine.js walkForward) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results."
       },
       {
         "id": "GROW-08",
@@ -338,6 +329,24 @@
       }
     ],
     "done": [
+      {
+        "id": "GAP-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:50",
+        "task": "Gap list and opening-range plan that fills the ticket."
+      },
+      {
+        "id": "SIMCOST-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:50",
+        "task": "Cost presets and drop odds. Walk-forward on every strategy page moved to WALK-01."
+      },
       {
         "id": "RISK-02",
         "state": "done",
@@ -2107,6 +2116,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 16:50 UTC",
+      "assistant": "Claude",
+      "task": "GAP-01, SIMCOST-01",
+      "state": "done",
+      "last_sha": "see git log (the GAP-01 commit).",
+      "changed": "src/market/gapplan.js, public/gap-plan.js, the day trading hub, both tickets, engine.js, the backtest page, and the base close in extscan.js.",
+      "checks": "npm test, clean check, browser runs at 390 and 1280 px with sample prices.",
+      "blockers": "none.",
+      "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
+    },
+    {
       "at": "2026-12-23 16:41 UTC",
       "assistant": "Claude",
       "task": "RISK-02, LEV-11, EXPORT-01, TVPACK-01",
@@ -2204,17 +2224,6 @@
       "checks": "npm test, clean check, browser runs at 1280 and 390 px against a stand-in for Alpaca (link, unlink, checks, both kinds of test).",
       "blockers": "none.",
       "next_action": "Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation)."
-    },
-    {
-      "at": "2026-12-23 01:09 UTC",
-      "assistant": "Claude",
-      "task": "ALP-CONNECT-02",
-      "state": "done",
-      "last_sha": "see git log (the ALP-CONNECT-02 commit).",
-      "changed": "src/alpaca/connections.js, http.js, src/routes/alpaca.js, the callback in server.js, the connect_states table, public/alpaca-ui.js, the Alpaca account page, the Admin note, docs/ALPACA_CONNECT.md.",
-      "checks": "npm test, clean check, a browser run with two server processes against a stand-in for Alpaca (error page, denied, approved, disconnect).",
-      "blockers": "Alpaca's review of the app (the owner's).",
-      "next_action": "Claude takes BRK-STATE-01 (the same fix for Schwab and TradeStation)."
     }
   ]
 }

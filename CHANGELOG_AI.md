@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · GAP-01, SIMCOST-01
+
+- Day trading hub: a list of today's gaps and an opening-range plan. Once the price is above the range high it works out shares, stop and target from the most the member wants to lose, and fills the order ticket. It never sends an order. A note shows when the price is stretched above VWAP.
+- Both order tickets accept a stop and a target from a plan and open as a bracket for today only.
+- Backtest: cost presets (low, normal, thin stock) and the chance of a 10, 20, 30 or 50% drop within a year.
+- Fix: before the day's first daily bar exists, the premarket list compared with the close of two days ago. It now uses the last close.
+- Not done: walk-forward on every strategy page (new row WALK-01).
+
 ## 2026-12-23 · Claude · RISK-02, LEV-11, EXPORT-01, TVPACK-01
 
 - When a rule stops a bot, webhook or automated portfolio, the member gets one inbox and push message a day for that rule. Risk controls lists the latest stops.

@@ -45,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 16:41 | TVPACK-01 | RISK-02, LEV-11, EXPORT-01 and TVPACK-01 done; next GAP-01 | — |
+| Claude | — | idle | 2026-12-23 16:50 | SIMCOST-01 | GAP-01 and SIMCOST-01 done; next WALK-01 | — |
 | Codex | BRK-STATE-01 | ready | 2026-12-23 10:06 | 3ae0552 | Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -57,8 +57,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | --- | --- | --- | --- | --- | --- | --- |
 | ASSIST-02 | ready | P1 | Claude | — | 2026-12-23 03:22 | The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
-| SIMCOST-01 | ready | P3 | Codex | — | — | Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series. |
-| GAP-01 | ready | P3 | Codex | — | — | Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket. |
+| WALK-01 | ready | P3 | Codex | — | — | Item 15. Show the walk-forward check (src/trading/engine.js `walkForward`) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
@@ -88,6 +87,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| GAP-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Gap list and opening-range plan that fills the ticket. |
+| SIMCOST-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Cost presets and drop odds. Walk-forward on every strategy page moved to WALK-01. |
 | RISK-02 | done | P3 | Claude | Claude | 2026-12-23 16:41 | One message a day per rule when an automated order is stopped. |
 | LEV-11 | done | P3 | Claude | Claude | 2026-12-23 16:41 | Optional longest-hold reminder; never sells. |
 | EXPORT-01 | done | P3 | Claude | Claude | 2026-12-23 16:41 | Scheduled CSV files kept in the app. |
@@ -309,6 +310,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 16:50 UTC · Claude · GAP-01, SIMCOST-01 · done
+- **Last SHA:** see `git log` (the GAP-01 commit).
+- **Changed:** src/market/gapplan.js, public/gap-plan.js, the day trading hub, both tickets, engine.js, the backtest page, and the base close in extscan.js.
+- **Checks:** npm test, clean check, browser runs at 390 and 1280 px with sample prices.
+- **Blockers:** none.
+- **Next action:** take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it.
 
 ### 2026-12-23 16:41 UTC · Claude · RISK-02, LEV-11, EXPORT-01, TVPACK-01 · done
 - **Last SHA:** see `git log` (the RISK-02 commit).
