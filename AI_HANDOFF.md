@@ -46,7 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-23 16:50 | SIMCOST-01 | GAP-01 and SIMCOST-01 done; next WALK-01 | — |
-| Codex | ASSIST-02 | active | 2026-12-23 17:20 | d38a869 | Working on ASSIST-02 in GitHub Actions (run 51392961164). | — |
+| Codex | ASSIST-02 | ready | 2026-12-23 17:21 | 19b8f4d | Claude or Grok: take ASSIST-02 from ai/task-assist-02 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -55,7 +55,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| ASSIST-02 | active | P1 | Claude | Codex | 2026-12-23 17:20 | The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
+| ASSIST-02 | ready | P1 | Claude | — | 2026-12-23 17:21 | The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | WALK-01 | ready | P3 | Codex | — | — | Item 15. Show the walk-forward check (src/trading/engine.js `walkForward`) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
@@ -310,6 +310,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 17:21 UTC · Codex · ASSIST-02 · ready
+- **Last SHA:** 19b8f4d
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take ASSIST-02 from ai/task-assist-02
 
 ### 2026-12-23 16:50 UTC · Claude · GAP-01, SIMCOST-01 · done
 - **Last SHA:** see `git log` (the GAP-01 commit).

@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "ASSIST-02",
-      "state": "active",
-      "updated": "2026-12-23 17:20",
-      "lastSha": "d38a869",
-      "next": "Working on ASSIST-02 in GitHub Actions (run 51392961164).",
+      "state": "ready",
+      "updated": "2026-12-23 17:21",
+      "lastSha": "19b8f4d",
+      "next": "Claude or Grok: take ASSIST-02 from ai/task-assist-02",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "ASSIST-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-23 17:20",
-        "task": "The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "ASSIST-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-23 17:21",
+        "task": "The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab."
+      },
       {
         "id": "FREEZE-03",
         "state": "ready",
@@ -2117,6 +2116,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 17:21 UTC",
+      "assistant": "Codex",
+      "task": "ASSIST-02",
+      "state": "ready",
+      "last_sha": "19b8f4d",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take ASSIST-02 from ai/task-assist-02"
+    },
+    {
       "at": "2026-12-23 16:50 UTC",
       "assistant": "Claude",
       "task": "GAP-01, SIMCOST-01",
@@ -2213,17 +2223,6 @@
       "changed": "public/open-assistant.js, public/photo-check.js, src/alpaca/assistant.js, the open_flow table, the hourly job, the Admin switch and step counts.",
       "checks": "npm test, clean check, a browser run of all eight screens against a stand-in for Alpaca at 1280 and 390 px.",
       "blockers": "none. The switch is the owner's. The labels in Alpaca's own form could not be checked from here.",
-      "next_action": "Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation)."
-    },
-    {
-      "at": "2026-12-23 02:21 UTC",
-      "assistant": "Claude",
-      "task": "ACCT-01",
-      "state": "done",
-      "last_sha": "see git log (the ACCT-01 commit).",
-      "changed": "public/alpaca-ui.js, the account pages, public/pages/brokerage-admin.js, src/admin/brokerage.js, the broker_tests table.",
-      "checks": "npm test, clean check, browser runs at 1280 and 390 px against a stand-in for Alpaca (link, unlink, checks, both kinds of test).",
-      "blockers": "none.",
       "next_action": "Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation)."
     }
   ]
