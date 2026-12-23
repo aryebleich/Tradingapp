@@ -39,8 +39,8 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 33 | More brokers | Part | Alpaca, Tradier, tastytrade, Schwab, TradeStation. Others need the owner's developer accounts | owner |
 | 34 | Crypto exchanges | Missing | Crypto trades through Alpaca; an exchange needs its own keys and review | later |
 | 35 | Public API and Python SDK | Part | /api/v1 exists; no SDK | DEV-01 |
-| 36 | TradingView pack | Part | Webhooks and sample messages exist; no guided set-up | TVPACK-01 |
-| 37 | Scheduled exports | Part | CSV on demand; nothing scheduled | EXPORT-01 |
+| 36 | TradingView pack | Built | Webhooks, ready messages, a guided set-up and a practice test | TVPACK-01 |
+| 37 | Scheduled exports | Built | Weekly or monthly files, kept in the app | EXPORT-01 |
 | 38 | Learning academy | Part | Lessons and quizzes; no courses | ACAD-01 |
 | 39 | Paper-to-live checklist | Built now | Day trading hub → Before real money, and the first real-money order review (READY-01) | READY-01 |
 | 40 | Discipline leaderboard | Missing | SOC-01 now says: rank plan-keeping and risk control, never profit | SOC-01 |
@@ -48,7 +48,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 42 | Goal planner | Part | S&P 500 plan and retirement; no home or education goals | GOAL-01 |
 | 43 | Read-only sharing | Missing | — | VIEW-01 |
 | 44 | iOS and Google Play | Part | The Android app is in its own session; iPhone is the installable web app | NATIVE-01 |
-| 45 | Push for fills, stops, signals, blocks | Part | Fills and signals; not rule blocks | RISK-02 |
+| 45 | Push for fills, stops, signals, blocks | Built | Fills, stops, signals and rule blocks | RISK-02 |
 | 46 | Home-screen widgets | Missing | Android session | — |
 | 47 | Themes and compact mode | Built | AP-12 and row spacing on Positions | — |
 | 48 | More languages | Built | Hebrew and Spanish exist. New text stays English for now, by the owner's rule | — |
@@ -60,6 +60,6 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 54 | Swing pullbacks | Built | The pullback strategy (200-day average, exits) | — |
 | 55 | Relative strength and rotation | Built | Momentum ranking, sector rotation, auto-rebalance | — |
 | 56 | Short-dated options | Done | Checks before every options order, and price, time and volatility sliders (EARNW-01) | EARNW-01 |
-| 57 | Leveraged ETFs and index | Part | Entry gates in strategies and the holding calculator (LEV-10); no longest-hold reminder | LEV-11 |
+| 57 | Leveraged ETFs and index | Built | Entry gates, the holding calculator (LEV-10) and a longest-hold reminder | LEV-11 |
 | 58 | High-frequency trading | Part | Pairs and mean reversion exist; the explainer is Grok's row | HOME-02F |
 | 59 | Risk asymmetry and sizing | Built now | Reward-to-risk rule, loss-at-the-stop rule, locked stops (RISK-01), tilt meter | RISK-01 |

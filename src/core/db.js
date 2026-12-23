@@ -757,6 +757,12 @@ CREATE TABLE IF NOT EXISTS open_flow (
   fund_amount REAL, fund_at INTEGER, landed_at INTEGER, landed_amount REAL,
   created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
 );
+-- Scheduled exports (EXPORT-01): CSV files the member downloads in the app.
+CREATE TABLE IF NOT EXISTS export_files (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, from_day TEXT NOT NULL, to_day TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL,
+  UNIQUE (user_id, kind, from_day, to_day)
+);
 -- Reminders a member asked Brightolio Assist for (ASSIST-03): payday deposits and tax forms.
 CREATE TABLE IF NOT EXISTS assist_reminders (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

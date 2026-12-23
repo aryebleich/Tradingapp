@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · RISK-02, LEV-11, EXPORT-01, TVPACK-01
+
+- When a rule stops a bot, webhook or automated portfolio, the member gets one inbox and push message a day for that rule. Risk controls lists the latest stops.
+- Planning tools → Leveraged ETF holding: an optional reminder after a chosen number of days. It never sells.
+- Tax page: weekly or monthly files with trades, profit and loss, and open tax lots, made automatically and kept in the app. Nothing is emailed.
+- Alerts to trades: a four-step TradingView guide with ready messages for five strategies and a test that only ever reaches the practice account.
+
 ## 2026-12-23 · Claude · ASSIST-03 Two-factor plan and ten Assist helpers (off until switched on)
 
 - #/assist is now a guide library with search: two-step sign-in, bank linking, payday deposits, tax forms, statements, transfers from another broker, options, crypto, support letter, Schwab, TradeStation. Each guide remembers its step.

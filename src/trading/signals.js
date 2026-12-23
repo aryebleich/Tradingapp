@@ -188,7 +188,8 @@ router.delete('/hooks/:id', async (req, res) => {
 // Runs a message through the same path as a real alert (orders are real in the chosen accounts).
 router.post('/hooks/:id/test', async (req, res) => {
   const h = await mine(req);
-  res.json(await handleSignal(h, req.user, req.body.message ?? '', { test: true }));
+  // The set-up guide tests on the practice account only, whatever accounts the webhook has (TVPACK-01).
+  res.json(await handleSignal(req.body.paper === true ? { ...h, accounts: '["paper"]' } : h, req.user, req.body.message ?? '', { test: true }));
 });
 router.get('/log', async (req, res) => {
   const rows = await all('SELECT s.*, h.name FROM signals s LEFT JOIN signal_hooks h ON h.id = s.hook_id WHERE s.user_id = ? ORDER BY s.id DESC LIMIT 50', req.user.id);

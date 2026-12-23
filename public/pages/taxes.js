@@ -40,6 +40,22 @@ async function qboCard(view, year, q) {
   act($('#qboSendY', el), () => send(String(year)), $('#qboErr', el));
 }
 
+// Weekly or monthly files kept in the app (EXPORT-01, src/wealth/exports.js).
+async function exportsCard(view) {
+  const el = document.createElement('section'); el.className = 'card'; el.id = 'exp'; view.append(el);
+  const draw = d => {
+    const periods = [...new Map(d.files.map(f => [f.from_day + f.to_day, f])).values()].slice(0, 12), day = x => new Date(x + 'T12:00').toLocaleDateString();
+    el.innerHTML = `<h2>Scheduled exports</h2><p class="mu">Your trades, profit and loss, and open tax lots from every account, as files for a spreadsheet or your accountant. Weekly files come on Saturday, monthly files on the 1st. We keep the last 24.</p>
+      <div class="row"><label>Make them<select name="every">${[['off', 'Never'], ['weekly', 'Every week'], ['monthly', 'Every month']].map(([k, n]) => `<option value="${k}" ${k === d.every ? 'selected' : ''}>${n}</option>`).join('')}</select></label><button type="button" class="ghost" data-now="weekly">Export last week now</button><button type="button" class="ghost" data-now="monthly">Export last month now</button></div><div class="err"></div>
+      ${periods.length ? `<div class="tablewrap"><table><tr><th>Period</th><th>Files</th></tr>${periods.map(p => `<tr><td>${day(p.from_day)} to ${day(p.to_day)}</td><td>${d.files.filter(f => f.from_day === p.from_day && f.to_day === p.to_day).map(f => `<a href="/api/exports/${f.id}">${esc(d.kinds[f.kind])}</a>`).join(' · ')}</td></tr>`).join('')}</table></div>` : '<p class="mu">No files yet.</p>'}
+      <p class="mu small-print">For your records. Your broker's own forms are the official ones; lots here don't include wash-sale adjustments.</p>`;
+    const err = $('.err', el), go = async fn => { err.textContent = ''; try { draw(await fn()); } catch (e) { err.textContent = e.message; } };
+    $('[name=every]', el).onchange = e => go(() => api('/exports', { method: 'PUT', body: { every: e.target.value } }));
+    el.querySelectorAll('[data-now]').forEach(b => (b.onclick = () => { b.disabled = true; go(() => api('/exports/now', { body: { every: b.dataset.now } })).finally(() => (b.disabled = false)); }));
+  };
+  try { draw(await api('/exports')); } catch (e) { el.innerHTML = `<h2>Scheduled exports</h2><p class="err">${esc(e.message)}</p>`; }
+}
+
 export function registerTaxes(own, kit) {
   setup(kit);
   own.tax = async (view, q) => {
@@ -83,6 +99,7 @@ export function registerTaxes(own, kit) {
       ${t.rows.map(r => `<tr><td>${esc(r.symbol)}</td><td>${num(r.qty, 4)}</td><td>${new Date(r.acquired).toLocaleDateString()}</td><td>${new Date(r.sold).toLocaleDateString()}</td><td>${money(r.proceeds)}</td><td>${money(r.cost)}</td><td class="${cls(r.gain)}">${money(r.gain)}</td><td>${r.longTerm ? 'Long' : 'Short'}</td><td>${r.washSale ? '<span class="pill warn">wash sale</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="9" class="mu">No sales this year</td></tr>'}
     </table></div>`;
     $('#yr', view).onchange = e => (location.hash = '#/tax?year=' + e.target.value);
+    exportsCard(view);
     qboCard(view, year, q);
     if ($('#booksMail', view)) $('#booksMail', view).onchange = async e => {
       try { await api('/tax/books/email', { method: 'PUT', body: { on: e.target.checked } }); }

@@ -80,6 +80,7 @@ import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/wealth/brief.js';
 import { taxPilotRouter } from './src/wealth/taxpilot.js';
+import { router as exportsRouter } from './src/wealth/exports.js';
 import { rulesRouter } from './src/trading/rules.js';
 import { combinedRouter } from './src/trading/consolidate.js';
 import { profilesRouter } from './src/trading/profiles.js';
@@ -946,6 +947,7 @@ api.use('/brief', briefRouter);
 api.use('/mybrief', myBriefRouter);
 api.use('/taxpilot', taxPilotRouter);
 api.use('/rules', rulesRouter);
+api.use('/exports', exportsRouter); // EXPORT-01
 api.use('/combined', combinedRouter);
 api.use('/equalize', equalizeRouter);
 // Momentum Breakout (MB-01 to MB-05): paper only.

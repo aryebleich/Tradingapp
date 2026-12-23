@@ -4,7 +4,8 @@ const DAY = 86400e3;
 
 // A sell beyond the shares held opens a short; a later buy covers it first. A short sale's gain or
 // loss counts in the year it is covered and is short-term (IRS Pub. 550, short sales).
-export function realizedGains(fills) {
+// Pass a list as `open` to also get the lots still open.
+export function realizedGains(fills, open = null) {
   const longs = {}, shorts = {}, out = [], shortOpens = [];
   const sorted = [...fills].sort((a, b) => a.at - b.at);
   const close = (book, f, row) => {
@@ -28,6 +29,7 @@ export function realizedGains(fills) {
       if (left > 1e-9) { S.push({ qty: left, price: f.price, at: f.at }); shortOpens.push({ symbol: f.symbol, at: f.at }); }
     }
   }
+  if (open) for (const [book, short] of [[longs, false], [shorts, true]]) for (const [symbol, L] of Object.entries(book)) for (const l of L) open.push({ symbol, short, qty: l.qty, price: l.price, at: l.at });
   // Wash sale: a loss with the same position re-opened within 30 days before or after (a purchase
   // for a long sale; a new short sale for a covered short).
   for (const r of out) {

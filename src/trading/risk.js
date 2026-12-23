@@ -7,6 +7,7 @@ import { nyTime, stockSession, isCryptoSymbol } from '../core/time.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { getSetting } from '../core/settings.js';
 import { entryRules } from './riskpreview.js';
+import { noticeBlocked, recentBlocks } from './blocked.js';
 import { checkPaused, pauseView, savePause } from './pausedays.js';
 
 export const DEFAULTS = {
@@ -32,7 +33,7 @@ const MANUAL = new Set(['web', 'manual', 'sms', 'hotline']);
 // A resting practice order that reached its price. With the kill switch on, a stop or target that is already
 // waiting still sells, as it would at a brokerage; buys stay blocked.
 const RESTING = /^paper-/;
-const bad = msg => Object.assign(new Error(msg), { status: 409, risk: true });
+const bad = (msg, rule) => Object.assign(new Error(msg), { status: 409, risk: true, rule });
 const list = v => (Array.isArray(v) ? v : String(v || '').split(/[\s,]+/)).map(s => String(s).trim().toUpperCase()).filter(Boolean);
 
 export async function getRisk(userId) {
@@ -92,18 +93,23 @@ export const volTier = v => VOL_TIERS.find(t => (v ?? 0) < t.upTo);
 // Throws a clear error when an order breaks a rule; returns { resize, notes } when a graduated
 // limit makes a buy smaller. `summarize`, `price` and `volatility` are injected to avoid an
 // import cycle with brokers.js (which calls this before every order).
-export async function checkOrder(userId, account, order, source, { summarize, price, volatility }) {
+// Every order passes here. When a rule stops an automated one, the member is told once a day per rule (RISK-02).
+export async function checkOrder(userId, account, order, source, deps) {
+  try { return await check(userId, account, order, source, deps); }
+  catch (e) { if (e.risk) await noticeBlocked(userId, { account, symbol: String(order.symbol || '').toUpperCase(), side: order.side, source, byHand: order.byHand }, e).catch(x => console.warn('block notice', x.message)); throw e; }
+}
+async function check(userId, account, order, source, { summarize, price, volatility }) {
   const lock = await getSetting(userId, 'lock');
   if (lock?.on) throw Object.assign(bad('Your account is locked: orders and withdrawals are frozen. Unlock it under Security.'), { locked: true });
   const s = await getRisk(userId);
   const side = order.side === 'sell' ? 'sell' : 'buy', symbol = String(order.symbol || '').toUpperCase();
-  if (s.kill && (side === 'buy' || !(MANUAL.has(source) || RESTING.test(source || '')))) throw bad('Kill switch is on: new orders are blocked (you can still sell by hand). Turn it off under Risk controls.');
+  if (s.kill && (side === 'buy' || !(MANUAL.has(source) || RESTING.test(source || '')))) throw bad('Kill switch is on: new orders are blocked (you can still sell by hand). Turn it off under Risk controls.', 'kill');
   // Days the member paused automation (PAUSE-01): nothing new from an automation; closing sells still run.
   await checkPaused(userId, account, order, source, summarize);
   const day = nyTime().day, out = { notes: [] };
   if (s.maxOrdersPerDay && side === 'buy') { // selling to reduce risk is never capped
     const n = (await one("SELECT COUNT(*) n FROM risk_log WHERE user_id = ? AND day = ? AND kind = 'order' AND detail LIKE '%\"side\":\"buy\"%'", userId, day)).n;
-    if (n >= s.maxOrdersPerDay) throw bad(`Daily order limit reached (${s.maxOrdersPerDay})`);
+    if (n >= s.maxOrdersPerDay) throw bad(`Daily order limit reached (${s.maxOrdersPerDay})`, 'count');
   }
   // The member's own day plan, when they asked to be held to it (DAY-01): buys only, every source.
   if (side === 'buy') { const why = await (await import('./daycoach.js')).checkPlan(userId).catch(() => null); if (why) throw Object.assign(bad(why), { plan: true }); }
@@ -128,33 +134,33 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
     const entry = +order.entry || +order.limitPrice || await price(symbol).catch(() => null);
     const equity = s.riskPct ? (await summarize(userId, account)).equity : 0;
     const why = entryRules(s, { side, qty: +order.qty || (+order.notional || 0) / (entry || Infinity), entry, stop: +order.stopLoss, target: +order.takeProfit || null, equity });
-    if (why) throw bad(why);
+    if (why) throw bad(why, 'trade');
   }
   if (side === 'buy') {
-    if (s.denySymbols.includes(symbol)) throw bad(`${symbol} is on your blocked list`);
-    if (s.allowSymbols.length && !s.allowSymbols.includes(symbol)) throw bad(`${symbol} is not on your allowed list`);
+    if (s.denySymbols.includes(symbol)) throw bad(`${symbol} is on your blocked list`, 'deny');
+    if (s.allowSymbols.length && !s.allowSymbols.includes(symbol)) throw bad(`${symbol} is not on your allowed list`, 'allow');
     const needsPrice = s.maxOrderUsd || s.maxPositionPct || s.maxBuyUsdDay || s.maxBuyUsdWeek || s.tiered;
     const px = needsPrice && !(+order.notional > 0) ? (+order.limitPrice > 0 ? +order.limitPrice : await price(symbol).catch(() => null)) : null;
     const value = +order.notional > 0 ? +order.notional : +order.qty * (px || 0);
-    if (s.maxOrderUsd && value > s.maxOrderUsd + 1e-6) throw bad(`Order of $${value.toFixed(2)} is over your $${s.maxOrderUsd} limit per order`);
+    if (s.maxOrderUsd && value > s.maxOrderUsd + 1e-6) throw bad(`Order of $${value.toFixed(2)} is over your $${s.maxOrderUsd} limit per order`, 'size');
     // Capital deployment quotas.
     for (const [cap, days, label] of [[s.maxBuyUsdDay, 1, 'today'], [s.maxBuyUsdWeek, 7, 'this week']]) {
       if (!cap) continue;
       const since = days === 1 ? day : nyTime(Date.now() - 6 * 864e5).day;
       const used = (await all("SELECT detail FROM risk_log WHERE user_id = ? AND day >= ? AND kind = 'order'", userId, since)).reduce((a, r) => { const d = JSON.parse(r.detail); return a + (d.side === 'buy' ? +d.value || 0 : 0); }, 0);
-      if (used + value > cap + 1e-6) throw bad(`That would put $${(used + value).toFixed(2)} to work ${label}, over your $${cap} quota ($${Math.max(0, cap - used).toFixed(2)} left).`);
+      if (used + value > cap + 1e-6) throw bad(`That would put $${(used + value).toFixed(2)} to work ${label}, over your $${cap} quota ($${Math.max(0, cap - used).toFixed(2)} left).`, 'budget');
     }
     if (s.maxPositionPct || s.maxDailyLossUsd || s.maxDailyLossPct || s.tiered) {
       const a = await summarize(userId, account);
       if (s.maxPositionPct && a.equity > 0 && symbol) {
         const held = a.positions.find(p => p.symbol === symbol)?.value || 0;
         const pct = (held + value) / a.equity * 100;
-        if (pct > s.maxPositionPct + 1e-6) throw bad(`${symbol} would be ${pct.toFixed(1)}% of the account (limit ${s.maxPositionPct}%)`);
+        if (pct > s.maxPositionPct + 1e-6) throw bad(`${symbol} would be ${pct.toFixed(1)}% of the account (limit ${s.maxPositionPct}%)`, 'position');
       }
       if (s.maxDailyLossUsd || s.maxDailyLossPct) {
         const start = await dayStart(userId, account, a.equity), loss = start - a.equity;
         if ((s.maxDailyLossUsd && loss >= s.maxDailyLossUsd) || (s.maxDailyLossPct && start > 0 && loss / start * 100 >= s.maxDailyLossPct))
-          throw bad(`Daily loss limit reached (down $${loss.toFixed(2)} today): no new buys until tomorrow`);
+          throw bad(`Daily loss limit reached (down $${loss.toFixed(2)} today): no new buys until tomorrow`, 'loss');
       }
       // Graduated limits by volatility and leverage: the buy is made smaller, not refused.
       if (s.tiered && a.equity > 0 && value > 0 && cls !== 'options') {
@@ -165,7 +171,7 @@ export async function checkOrder(userId, account, order, source, { summarize, pr
         if (maxPct) {
           const cap = a.equity * maxPct / 100;
           if (value > cap + 1e-6) {
-            if (cap < 1) throw bad(`New buys are limited because ${why}.`);
+            if (cap < 1) throw bad(`New buys are limited because ${why}.`, 'volatility');
             out.resize = +order.notional > 0 ? { notional: +cap.toFixed(2) } : { qty: Math.max(px > 100 ? 1 : 0.0001, +(cap / (px || 1)).toFixed(px > 100 ? 0 : 4)) };
             out.notes.push(`Order reduced to ${maxPct}% of the account ($${cap.toFixed(2)}) because ${why}.`);
           }
@@ -224,7 +230,7 @@ export function riskRouter({ summarize, cancelAlpaca }) {
     const s = await getRisk(req.user.id), day = nyTime().day;
     const orders = (await one("SELECT COUNT(*) n FROM risk_log WHERE user_id = ? AND day = ? AND kind = 'order'", req.user.id, day)).n;
     const guard = await all("SELECT detail, at FROM risk_log WHERE user_id = ? AND kind = 'guard' ORDER BY id DESC LIMIT 20", req.user.id);
-    res.json({ settings: s, ordersToday: orders, guardRecent: guard.map(x => ({ ...JSON.parse(x.detail), at: x.at })) });
+    res.json({ settings: s, blocked: await recentBlocks(req.user.id), ordersToday: orders, guardRecent: guard.map(x => ({ ...JSON.parse(x.detail), at: x.at })) });
   });
   r.put('/', async (req, res) => { const s = await saveRisk(req.user.id, req.body); await audit(req.user.id, 'risk_settings', s, req.ip); res.json({ settings: { ...s, kill: await killed(req.user.id) } }); });
   // What an order could lose and how it fits, before it is sent (RISK-01).

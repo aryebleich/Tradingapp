@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 16:18",
-      "lastSha": "ASSIST-03",
-      "next": "ASSIST-03 done; next RISK-02",
+      "updated": "2026-12-23 16:41",
+      "lastSha": "TVPACK-01",
+      "next": "RISK-02, LEV-11, EXPORT-01 and TVPACK-01 done; next GAP-01",
       "reset": null
     },
     {
@@ -54,15 +54,6 @@
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       },
       {
-        "id": "RISK-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests."
-      },
-      {
         "id": "SIMCOST-01",
         "state": "ready",
         "priority": null,
@@ -79,33 +70,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket."
-      },
-      {
-        "id": "EXPORT-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 37. A weekly or monthly export of trades, P&L and tax lots to download in the app. No emails until the owner turns them on. Source: docs/research/feature-list-59.md. Done when a scheduled file can be downloaded."
-      },
-      {
-        "id": "TVPACK-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 36. TradingView set-up: copy-paste alert messages for common strategies, a step-by-step guide and a test button on the webhooks page. Source: docs/research/feature-list-59.md. Done when a test alert from the guide reaches the paper account."
-      },
-      {
-        "id": "LEV-11",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "From LEV-10 (item 57): an optional longest-hold reminder for leveraged ETFs, sent once to the inbox when a holding passes the days the member chose. Never sells by itself. Done when one message is sent in tests."
       },
       {
         "id": "GROW-08",
@@ -374,6 +338,42 @@
       }
     ],
     "done": [
+      {
+        "id": "RISK-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:41",
+        "task": "One message a day per rule when an automated order is stopped."
+      },
+      {
+        "id": "LEV-11",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:41",
+        "task": "Optional longest-hold reminder; never sells."
+      },
+      {
+        "id": "EXPORT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:41",
+        "task": "Scheduled CSV files kept in the app."
+      },
+      {
+        "id": "TVPACK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 16:41",
+        "task": "TradingView guide with a practice test."
+      },
       {
         "id": "ASSIST-03",
         "state": "done",
@@ -2107,6 +2107,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 16:41 UTC",
+      "assistant": "Claude",
+      "task": "RISK-02, LEV-11, EXPORT-01, TVPACK-01",
+      "state": "done",
+      "last_sha": "see git log (the RISK-02 commit).",
+      "changed": "src/trading/blocked.js, levhold.js, src/wealth/exports.js, public/tv-setup.js and their pages.",
+      "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "take GAP-01: the pre-market gap list with an opening-range bracket that fills the ticket."
+    },
+    {
       "at": "2026-12-23 16:18 UTC",
       "assistant": "Claude",
       "task": "ASSIST-03",
@@ -2204,17 +2215,6 @@
       "checks": "npm test, clean check, a browser run with two server processes against a stand-in for Alpaca (error page, denied, approved, disconnect).",
       "blockers": "Alpaca's review of the app (the owner's).",
       "next_action": "Claude takes BRK-STATE-01 (the same fix for Schwab and TradeStation)."
-    },
-    {
-      "at": "2026-12-22 23:44 UTC",
-      "assistant": "Claude",
-      "task": "STAGE-01",
-      "state": "done",
-      "last_sha": "see git log (the STAGE-01 commit).",
-      "changed": "src/trading/staging.js, public/staging-core.js, public/pages/staging.js, both tickets, the staged_orders table, test/e2e/run.mjs (no password in Admin).",
-      "checks": "npm test, clean check, npm audit, the desktop end-to-end run, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
-      "blockers": "none.",
-      "next_action": "Codex reviews src/trading/staging.js; Claude or Codex then takes EARNW-01 (earnings before expiry, daily time decay)."
     }
   ]
 }

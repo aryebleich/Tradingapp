@@ -689,3 +689,5 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-23 (BRK-STATE-01): every brokerage sign-in uses src/core/connect-state.js. A sign-in never finishes in a signed-out browser, and errors go back as codes, never as text.
 - 2026-12-23 (EARNW-01): the options check warns and never blocks. An estimated earnings date is called an estimate, and simulated prices are never used for the usual earnings move.
 - 2026-12-23 (ASSIST-03): Assist never handles two-factor codes; it pauses. The support letter is sent by the member from their own email, since Alpaca has no form we can prefill. Gains for a month show "Not known" when Brightolio has no recorded trades, instead of zero.
+- 2026-12-23 (RISK-02): blocked orders are announced once per rule and New York day, and only for automations. By inbox and push, so it costs nothing.
+- 2026-12-23 (EXPORT-01): a week runs Saturday to Friday. Open lots are shown before wash-sale adjustments, and the page says so.

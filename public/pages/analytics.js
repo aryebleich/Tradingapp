@@ -170,6 +170,7 @@ async function risk(view) {
     <div class="chips">${accts.filter(a => a.connected).map(a => `<label class="chk"><input type="checkbox" name="ga" value="${a.id}" ${s.guardAccounts.includes(a.id) ? 'checked' : ''}>${H.esc(H.acctLabel(a))}</label>`).join('')}</div>
     <button>Save limits</button><div class="err"></div></form>
   <div class="card"><h2>Today</h2><p>${d.ordersToday} buys placed today${s.maxOrdersPerDay ? ` of ${s.maxOrdersPerDay} allowed` : ''}.</p>
+    ${d.blocked?.length ? `<h3>Automated orders your rules stopped</h3><p class="mu small-print">The first stop by each rule every day. You get one inbox message for it.</p><div class="tablewrap"><table><tr><th>When</th><th>Rule</th><th>Order</th><th>Why</th></tr>${d.blocked.map(b => `<tr><td>${H.date(b.at)}</td><td>${H.esc(b.rule)}</td><td>${b.side === 'sell' ? 'Sell' : 'Buy'} <span data-no-tr>${H.esc(b.symbol)}</span></td><td>${H.esc(b.why)}</td></tr>`).join('')}</table></div>` : ''}
     <h3>Recent automatic sells</h3><div class="tablewrap"><table><tr><th>When</th><th>Account</th><th>Symbol</th><th>Result</th></tr>${d.guardRecent.map(g => `<tr><td>${H.date(g.at)}</td><td>${H.esc(g.account)}</td><td>${H.esc(g.symbol)}</td><td>${H.esc(g.result || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">None</td></tr>'}</table></div></div>`;
   pauseCard(H.$('#pz', view), P);
   H.act(H.$('#kill', view), async () => {
