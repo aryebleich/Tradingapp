@@ -10,8 +10,9 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Alpaca's pages can't be filled by another site (browsers forbid it), so each answer has a Copy button and Alpaca opens beside the page.
 - Details and answers stay encrypted in the browser. ID photos are checked for sharpness, light and glare on the device and sent nowhere. The server keeps only which step was done and when, and the deposit amount.
 - Alpaca's decision can't be seen before linking, so the member taps "I'm approved"; one reminder goes out after a day. Once a deposit is booked at Alpaca, the member is told once.
+- Matched to Alpaca's real pages (the owner's findings of 2026-12-23): the chat asks what Alpaca asks (employment, income, net worth, liquid assets, funding source); the identity check is a live selfie; deposits open Alpaca's ACH page directly, up to $50,000 a transfer.
 - Admin → Brokerage accounts: the switch (off), "try it yourself", and how many members reached each step.
-- Changed from the owner's draft: no promise to text on approval, no "most are approved quickly", and the amount is copied because Alpaca has no known link that fills it in.
+- Changed from the owner's draft: no promise to text on approval, no "most are approved quickly", and the amount is copied because Alpaca's deposit link takes no amount; the draft's questions on experience and goals are left out because Alpaca doesn't ask them.
 
 ## 2026-12-23 · Claude · ACCT-01 Accounts section rebuilt, Brokerage accounts in Admin
 

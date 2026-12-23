@@ -12,7 +12,7 @@ import { notifyUser } from '../messaging/notify-user.js';
 
 const DAY = 864e5, bad = (m, status = 400) => Object.assign(new Error(m), { status });
 export const STEPS = ['start', 'details', 'questions', 'ssn', 'id', 'agreements', 'submitted', 'approved', 'linked', 'fund', 'ready'];
-export const STEP_NAMES = { start: 'Started', details: 'Filled in details', questions: 'Answered the questions', ssn: 'Entered SSN at Alpaca', id: 'ID photos done', agreements: 'Agreements done', submitted: 'Submitted', approved: 'Says approved', linked: 'Linked to Brightolio', fund: 'Started a deposit', ready: 'Finished' };
+export const STEP_NAMES = { start: 'Started', details: 'Filled in details', questions: 'Answered the questions', ssn: 'Entered SSN at Alpaca', id: 'Identity check done', agreements: 'Disclosures and agreements done', submitted: 'Submitted', approved: 'Says approved', linked: 'Linked to Brightolio', fund: 'Started a deposit', ready: 'Finished' };
 const SET = STEPS.filter(s => !['linked', 'fund'].includes(s)); // these two are set by what really happened
 export const assistantOn = () => settings().assistant === true;
 export const assistantFor = user => user?.role === 'admin' || assistantOn();
@@ -84,7 +84,7 @@ router.post('/step', async (req, res) => {
 });
 // The amount the member plans to deposit at Alpaca. Nothing moves: they confirm it on Alpaca's site.
 router.post('/fund', async (req, res) => {
-  const n = Math.round(+req.body?.amount * 100) / 100; if (!(n >= 1 && n <= 1e6)) throw bad('Enter an amount from $1 to $1,000,000');
+  const n = Math.round(+req.body?.amount * 100) / 100; if (!(n >= 1 && n <= 50000)) throw bad('Enter an amount from $1 to $50,000');
   if (!(await connections(req.user.id)).oauth?.live) throw bad('Link your real-money Alpaca account first.', 409);
   await mark(req.user.id, 'fund');
   await run('UPDATE open_flow SET fund_amount = ?, fund_at = ?, landed_at = NULL, landed_amount = NULL WHERE user_id = ?', n, now(), req.user.id);

@@ -50,7 +50,7 @@ test('funding needs a live link; the deposit counts once Alpaca booked it, and i
   assert.equal((await c('/open-assistant/fund', { amount: 500 })).status, 409);
   await saveCred(id, 'alpaca_oauth', { token: 'oauth-token-123', live: true, last4: '1950', at: 1 });
   let s = (await c('/open-assistant')).body; assert.equal(s.linked.last4, '1950'); assert.ok(s.done.includes('linked')); assert.doesNotMatch(JSON.stringify(s), /oauth-token/);
-  assert.equal((await c('/open-assistant/fund', { amount: 0 })).status, 400); assert.equal((await c('/open-assistant/fund', { amount: 'x' })).status, 400);
+  assert.equal((await c('/open-assistant/fund', { amount: 0 })).status, 400); for (const amount of ['x', 50001]) assert.equal((await c('/open-assistant/fund', { amount })).status, 400);
   assert.equal((await c('/open-assistant/fund', { amount: 500 })).body.amount, 500);
   csd = [{ id: '1', activity_type: 'CSD', date: '2020-01-01', net_amount: '900' }]; assert.equal((await A.assistantHourly()).landed, 0, 'an old deposit is not this one');
   csd.push({ id: '2', activity_type: 'CSD', date: new Date().toISOString().slice(0, 10), net_amount: '500' });
@@ -66,7 +66,7 @@ test('Admin sees counts, without names and without the admins themselves', async
 test('the assistant opens where the member left off', () => {
   assert.equal(screenFor({ done: [] }, {}), 0); assert.equal(screenFor({ done: ['start'] }, {}), 1); assert.equal(screenFor({ done: ['start'] }, { givenName: 'A' }), 2);
   assert.equal(screenFor({ done: ['start'] }, { givenName: 'A', qok: true }), 3); assert.equal(screenFor({ done: ['submitted'] }, {}), 4); assert.equal(screenFor({ done: ['approved'] }, {}), 5);
-  assert.equal(screenFor({ done: [], linked: { live: true } }, {}), 6); assert.equal(screenFor({ done: [], linked: { live: false } }, {}), 7); assert.equal(QUESTIONS.length, 4);
+  assert.equal(screenFor({ done: [], linked: { live: true } }, {}), 6); assert.equal(screenFor({ done: [], linked: { live: false } }, {}), 7); assert.deepEqual(QUESTIONS.map(q => q[1]), ['Employment', 'Yearly income', 'Net worth', 'Liquid assets', 'Funding source'], "the ones Alpaca asks");
 });
 
 test('photo check: sharp, blurry, dark, glare', () => {
