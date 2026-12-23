@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "BRK-STATE-01",
-      "state": "ready",
-      "updated": "2026-12-23 10:06",
-      "lastSha": "3ae0552",
-      "next": "Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01",
+      "task": "ASSIST-02",
+      "state": "active",
+      "updated": "2026-12-23 17:20",
+      "lastSha": "d38a869",
+      "next": "Working on ASSIST-02 in GitHub Actions (run 51392961164).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "ASSIST-02",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-23 03:22",
+        "claimedBy": "Codex",
+        "updated": "2026-12-23 17:20",
         "task": "The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "FREEZE-03",
         "state": "ready",
