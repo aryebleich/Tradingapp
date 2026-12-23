@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · MOBILE-19 follow-up: trend-line alerts read right in the app
+
+- ALERT-04 added trend-line alerts (kind "trend"). The app showed one as a fixed price ("AAPL above 336.74"); it now reads "AAPL crosses above a trend line you drew". TrendAlertTest.
+
 ## 2026-12-23 · Claude · ALERT-04
 
 - Chart: drag an alert line up or down to a new price. The box under the chart shows the new price and saves only after "Move alert".

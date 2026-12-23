@@ -170,5 +170,6 @@ fun Alert.describe(): String = when {
     kind == "price" -> "$symbol ${if (op == "above") "rises above" else "falls below"} ${Fmt.price(price)}"
     kind.startsWith("pct") -> "$symbol ${if (op == "above") "is up" else "is down"} ${Fmt.qty(price)}% today"
     kind == "sma" -> "$symbol crosses ${if (op == "above") "above" else "below"} its ${price.toInt()}-day average"
-    else -> "$symbol $op ${Fmt.qty(price)}"
+    kind == "trend" -> "$symbol crosses ${if (op == "above") "above" else "below"} a trend line you drew"
+    else -> "$symbol ${if (op == "above") "above" else if (op == "below") "below" else op} ${Fmt.qty(price)}"
 }

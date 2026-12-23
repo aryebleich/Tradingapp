@@ -548,3 +548,11 @@ class EarningsSoonTest {
         assertNull(EarningsSoon.warning("NVDA", JSONObject().put("date", "soon"), "buy", false, false, today))
     }
 }
+
+class TrendAlertTest {
+    @Test fun wording() {
+        val a = Parse.alerts(org.json.JSONArray("""[{"id":1,"symbol":"AAPL","op":"above","price":336.74,"kind":"trend","line":"{\"a\":{\"t\":1,\"p\":300},\"b\":{\"t\":2,\"p\":310}}","active":1}]"""))
+        assertEquals("AAPL crosses above a trend line you drew", a[0].describe())
+        assertEquals("AAPL falls below \$100.00", a[0].copy(kind = "price", op = "below", price = 100.0).describe())
+    }
+}
