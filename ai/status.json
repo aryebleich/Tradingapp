@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-23 21:46",
+      "task": "ALERT-04",
+      "state": "active",
+      "updated": "2026-12-23 23:37",
       "lastSha": "MOBILE-19",
-      "next": "MOBILE-19 done (Android 4.5)",
+      "next": "Drag alert lines, trend-line alerts",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "ALERT-04",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 23:37",
+        "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -79,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
-      },
-      {
-        "id": "ALERT-04",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
       },
       {
         "id": "MB-08",
