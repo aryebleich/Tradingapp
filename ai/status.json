@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "FREEZE-03",
-      "state": "ready",
-      "updated": "2026-12-22 08:57",
-      "lastSha": "ab08607",
-      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
+      "task": "BRK-STATE-01",
+      "state": "active",
+      "updated": "2026-12-23 10:06",
+      "lastSha": "c68c6ed",
+      "next": "Working on BRK-STATE-01 in GitHub Actions (run 51305256550).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "BRK-STATE-01",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-23 03:30",
+        "claimedBy": "Codex",
+        "updated": "2026-12-23 10:06",
         "task": "Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "ASSIST-02",
         "state": "ready",
