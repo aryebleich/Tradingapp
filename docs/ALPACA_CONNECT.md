@@ -1,6 +1,6 @@
 # Alpaca Connect (linking a member's own Alpaca account)
 
-The setup at Alpaca (what to switch on and when) is in Admin → Calls, texts & email → "Open an account on Alpaca", for admins only.
+The setup at Alpaca (what to switch on and when) is in Admin → Brokerage accounts → "How accounts are opened", for admins only.
 
 ## How a sign-in works
 

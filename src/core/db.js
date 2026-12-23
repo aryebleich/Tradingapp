@@ -749,6 +749,16 @@ CREATE TABLE IF NOT EXISTS connect_states (
   env TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+-- Test applications an admin sent to Alpaca's sandbox (ACCT-01): made-up people, never a member's account.
+CREATE TABLE IF NOT EXISTS broker_tests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL,
+  account_number TEXT,
+  status TEXT NOT NULL,
+  track TEXT,
+  created_at INTEGER NOT NULL
+);
 -- Practice futures positions (contracts) in the paper account.
 CREATE TABLE IF NOT EXISTS paper_futures (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

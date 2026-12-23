@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 337 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 339 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 19 | 7 | 1 |
+| 1. Professional trading terminal | 21 | 7 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 337 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **191** | **104** | **42** |
+| **All** | **193** | **104** | **42** |
 
 ### The 20 biggest gaps
 
@@ -96,6 +96,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-25 | Why did it trade? (EXPL-01) | done | src/trading/why.js (one sentence per automated order from the values it decided on, no AI; saved in order_intents, paper_orders and fills.why; a trade without one says so), GET /api/why, #/insights?tab=why, the Journal's "Why?", the week's automations on the Coach tab, and Reality Check's verdict history (src/rotation/reality.js verdictHistory) on #/strategy; test/why.test.js refuses an automated order without a reason | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-26 | Bracket templates and practice brackets (BRKT-01) | done | public/bracket-core.js, public/pages/brackets.js (both tickets), src/trading/brackets.js, GET/PUT /api/brackets, src/trading/paperorders.js (entry, then a target and a stop where one cancels the other), test/brackets.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
 | T-27 | Order lists: several orders, one review (STAGE-01) | done | public/staging-core.js, public/pages/staging.js (both tickets), src/trading/staging.js (/api/staging: list, add, check, send), test/staging.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
+| T-28 | (ACCT-01) Brokerage accounts: one Alpaca panel for members, Admin list and opening-flow test | done | public/alpaca-ui.js connectPanel (#/account, #/accounts, #/open-account), Admin → Brokerage accounts (#/admin-brokerage, public/pages/brokerage-admin.js, src/admin/brokerage.js), test/brokerage-admin.test.js | — | Terminal | Free | — | 4/2 |
+| T-29 | (ACCT-02) Guided account opening: the customer's details in our own fields, encrypted in their browser, handed to Alpaca's application one tap at a time, then Authorize | done | public/alpaca-open.js (#/open-account), test/alpaca-open.test.js | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -649,6 +651,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-users | SEC-14 |
 | #/admin-admins | SEC-14 |
 | #/admin-support | SEC-18 |
+| #/admin-brokerage | T-28 |
 | #/admin-comms | SEC-18 |
 | #/admin-phone | A-16 |
 | #/admin-phoneaccts | A-16 |
@@ -686,6 +689,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | settings.js | AP-12 |
 | taxes.js | P-11 |
 | admin-ops.js | SEC-10 |
+| brokerage-admin.js | T-28 |
 | aichat.js | A-01 |
 | aitools.js | A-15 |
 | aitrade.js | A-04 |

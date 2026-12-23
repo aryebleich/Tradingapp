@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 01:09",
-      "lastSha": "ALP-CONNECT-02",
-      "next": "ALP-CONNECT-02 done; next BRK-STATE-01",
+      "updated": "2026-12-23 02:21",
+      "lastSha": "ACCT-01",
+      "next": "ACCT-01 done; next BRK-STATE-01",
       "reset": null
     },
     {
@@ -571,6 +571,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "ACCT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 02:21",
+        "task": "Accounts section rebuilt around one Alpaca card with one button; Admin → Brokerage accounts with a test of the opening flow; a guided opening helper (ACCT-02)."
       },
       {
         "id": "ALP-CONNECT-02",
@@ -2044,6 +2053,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 02:21 UTC",
+      "assistant": "Claude",
+      "task": "ACCT-01",
+      "state": "done",
+      "last_sha": "see git log (the ACCT-01 commit).",
+      "changed": "public/alpaca-ui.js, the account pages, public/pages/brokerage-admin.js, src/admin/brokerage.js, the broker_tests table.",
+      "checks": "npm test, clean check, browser runs at 1280 and 390 px against a stand-in for Alpaca (link, unlink, checks, both kinds of test).",
+      "blockers": "none.",
+      "next_action": "Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation)."
+    },
+    {
       "at": "2026-12-23 01:09 UTC",
       "assistant": "Claude",
       "task": "ALP-CONNECT-02",
@@ -2141,17 +2161,6 @@
       "checks": "npm test, clean check, the card used at 1280 and 390 px; npm audit: no advisories.",
       "blockers": "none.",
       "next_action": "Claude: XRAY-02 (portfolio risk page: effective exposure with leveraged funds at their multiple, correlation heatmap, 60/40 benchmark). A new automation that sells first and buys after must ask pausedFor() before it starts."
-    },
-    {
-      "at": "2026-12-22 08:57 UTC",
-      "assistant": "Codex",
-      "task": "FREEZE-03",
-      "state": "ready",
-      "last_sha": "ab08607",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
     }
   ]
 }

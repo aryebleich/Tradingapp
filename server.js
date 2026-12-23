@@ -928,6 +928,7 @@ api.use('/fundamentals', fundamentalsRouter);
 api.use('/instruments', instrumentsRouter);
 api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
+api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
 api.use('/comms', commsRouter);
 api.use('/admin/tools', toolsAdminRouter); // trading tools: AI kill switches and compliance log

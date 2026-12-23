@@ -101,7 +101,7 @@ console.log('Desktop (1360x900)');
     await q.close();
   });
   await step('open brokerage account (5 steps + ID upload)', async () => {
-    await p.goto(B + '/app#/account'); await p.waitForSelector('#onb');
+    await p.goto(B + '/app#/account'); await p.click('#applyBox > summary'); await p.waitForSelector('#onb');
     // 1 Contact
     await p.fill('[name=phone]', '+17185550100'); await p.fill('[name=street]', '1 Main St'); await p.fill('[name=city]', 'Brooklyn'); await p.selectOption('[name=state]', 'NY'); await p.fill('[name=postalCode]', '11211');
     await p.click('#next');
@@ -295,7 +295,7 @@ console.log('Open account page (new visitor)');
   // ALP-SIGNUP: the account is opened on Alpaca's site, then linked with Connect.
   await step('Alpaca sign-up first, then create login, then link it', async () => {
     await p.goto(B + '/app#/open-account'); await p.waitForSelector('#oaReg');
-    if (!(await p.$('a[href="https://app.alpaca.markets/signup"]'))) throw new Error('no link to Alpaca sign-up');
+    await p.waitForSelector('#alpOpen a[href="https://app.alpaca.markets/signup"]');
     await p.fill('#oaReg [name=email]', 'newinvestor@example.com'); await p.fill('#oaReg [name=password]', 'Str0ngPassword'); await p.check('#oaReg [name=agree]');
     await p.click('#oaReg button'); await p.waitForSelector('text=Link it to Brightolio');
     if (await p.$('#onb')) throw new Error("Brightolio's own application form should not show on this path");
@@ -316,7 +316,7 @@ console.log('Phone (iPhone 13)');
     await unlockHighRisk(p);
   });
   await step('connect API keys from the menu', async () => {
-    await p.tap('#moreTab'); await p.waitForSelector('#nav.open'); await navTo(p, 'accounts', 'tap'); await p.tap('.hubtabs a[href="#/accounts/account"]'); await p.waitForSelector('#keysForm');
+    await p.tap('#moreTab'); await p.waitForSelector('#nav.open'); await navTo(p, 'accounts', 'tap'); await p.tap('.hubtabs a[href="#/accounts/account"]'); await p.tap('#keysBox > summary'); await p.waitForSelector('#keysForm');
     await p.fill('#keysForm [name=keyId]', 'PHONEKEY'); await p.fill('#keysForm [name=secret]', 'S'); await p.tap('#keysForm button'); await p.waitForSelector('#keysForm .ok');
   });
   await step('sticky Buy bar places an order', async () => {

@@ -13,13 +13,38 @@ export function alpacaButton(label, href) {
 }
 export const contactAlpacaButton = () => alpacaButton('Contact Alpaca', ALPACA_SUPPORT);
 
-// Alpaca Connect's required authorization text (ALP-OAUTH-DISCLOSURE), shown before the member is sent to
-// Alpaca's sign-in. Wording is Alpaca's, with Brightolio as the app name; do not change it without Alpaca's OK.
-export const OAUTH_DISCLOSURE = `<div id="oauthAuth" class="oauth-auth" role="region" aria-labelledby="oauthAuthTitle" hidden>
-  <h3 id="oauthAuthTitle">Authorize Brightolio</h3>
-  <p>By allowing Brightolio to access your Alpaca account, you are granting Brightolio access to your account information and authorization to place transactions in your account at your direction. Alpaca does not warrant or guarantee that Brightolio will work as advertised or expected. Before authorizing, <a href="/terms" target="_blank" rel="noopener">learn more about Brightolio</a>.</p>
-  <div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="oauthGo" class="alpbtn">${ALP_MARK}<span>Authorize</span></button><button type="button" id="oauthCancel" class="ghost">Cancel</button></div>
-</div>`;
+// Alpaca Connect's required authorization text (ALP-OAUTH-DISCLOSURE), shown right above the one button that
+// sends the member to Alpaca's sign-in. Wording is Alpaca's, with Brightolio as the app name; do not change it without Alpaca's OK.
+const DISCLOSURE = 'By allowing Brightolio to access your Alpaca account, you are granting Brightolio access to your account information and authorization to place transactions in your account at your direction. Alpaca does not warrant or guarantee that Brightolio will work as advertised or expected. Before authorizing, <a href="/terms" target="_blank" rel="noopener">learn more about Brightolio</a>.';
+
+// The Alpaca panel (ACCT-01), the same on every page: the text above and one button. o is /alpaca/status oauth.
+export function connectPanel(o, { date = v => new Date(v).toLocaleString(), title = 'Authorize Brightolio' } = {}) {
+  const head = (h, sub, pill = '') => `<div class="alpc-head"><span class="alpc-mark">${ALP_MARK}</span><div><h2>${h}</h2><p class="mu">${sub}</p></div>${pill}</div>`;
+  if (o?.connected) return `<section class="card alpconnect" id="alpPanel">${head(`Alpaca account${o.last4 ? ` ending ${esc(o.last4)}` : ''}`, `Connected${o.at ? ` since ${esc(date(o.at))}` : ''}`, `<span class="pill ${o.live ? 'warn' : ''}">${o.live ? 'LIVE MONEY' : 'Paper'}</span>`)}
+    <div class="alpc-act"><a href="#/trade"><button type="button">Trade</button></a><button type="button" class="ghost" id="oauthGo">Sign in again</button><button type="button" class="ghost" id="oauthOff">Disconnect</button></div><div class="err"></div>
+    <p class="mu small-print">Disconnecting deletes Alpaca's access key from Brightolio and stops trading through it here. Open orders and positions stay at Alpaca. ${DISCLOSURE}</p></section>`;
+  if (!o?.enabled) return `<section class="card alpconnect" id="alpPanel">${head(title === 'Authorize Brightolio' ? 'Link your Alpaca account' : title, 'Linking is not open yet. Your Alpaca account works on its own until then.')}</section>`;
+  return `<section class="card alpconnect" id="alpPanel">${head(title, 'Link the Alpaca account you already have. It takes about a minute.')}
+    <ul class="alpc-points"><li>You sign in on Alpaca's own site. We never see your password.</li><li>See your balances, positions and orders here, and trade from Brightolio.</li><li>Disconnect any time.</li></ul>
+    <p class="alpc-legal">${DISCLOSURE}</p>
+    <div class="alpc-act"><button type="button" id="oauthGo" class="alpbtn">${ALP_MARK}<span>Authorize with Alpaca</span></button></div><div class="err"></div></section>`;
+}
+// H: act, api, render, updateBadge (optional).
+export function wireConnect(view, H) {
+  view.querySelector('.connmsg')?.scrollIntoView({ block: 'center' }); // Back keeps the old scroll position
+  const go = view.querySelector('#oauthGo'), off = view.querySelector('#oauthOff'), err = view.querySelector('#alpPanel .err');
+  if (go) H.act(go, async () => {
+    const { url } = await H.api('/alpaca/oauth/start');
+    markConnectTry();
+    addEventListener('pageshow', e => { if (e.persisted) H.render(); }, { once: true });
+    location.href = url;
+  }, err);
+  if (off) H.act(off, async () => {
+    if (!confirm('Disconnect this Alpaca account from Brightolio? Open orders and positions stay at Alpaca.')) return;
+    await H.api('/alpaca/oauth', { method: 'DELETE' }); H.updateBadge?.(true); H.render();
+  }, err);
+}
+
 
 // How a Connect sign-in ended (ALP-CONNECT-02). The server sends only a code; these are the words.
 export const CONNECT_ERRORS = {

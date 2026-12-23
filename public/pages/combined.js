@@ -1,5 +1,6 @@
 // All accounts: every Alpaca account in one portfolio (each counted once: duplicates and master
 // accounts are recognised), the user's own groups as separate views, and Equalize accounts.
+import { connectPanel, wireConnect } from '../alpaca-ui.js';
 let H;
 export function registerCombined(routes, helpers) {
   H = helpers;
@@ -12,10 +13,24 @@ const tile = (k, v, c = '', sub = '') => `<div class="stat"><span>${k}</span><b 
 const bar = (pct, c = '') => `<span class="sharebar ${c}"><i style="width:${Math.max(0, Math.min(100, pct || 0))}%"></i></span>`;
 const PERIODS = [['1D', '1D'], ['1W', '1W'], ['1M', '1M'], ['3M', '3M'], ['6M', '6M'], ['1A', '1Y'], ['all', 'All']];
 
+const ADD = `<form class="card" id="addAcc"><h2>Add an Alpaca account</h2><p class="mu" style="margin-top:0">Create API keys for the account in Alpaca (each sub account has its own keys), then add them here. Keys are encrypted and never shown again. The same account cannot be added twice.</p>
+      <div class="row"><label>Name<input name="label" placeholder="e.g. Sub account 2"></label><label>Type<select name="role"><option value="separate">Separate account</option><option value="sub">Sub account</option><option value="main">Master of sub accounts</option></select></label></div>
+      <div class="row"><label>API key id<input name="keyId" autocomplete="off" data-no-tr></label><label>Secret key<input name="secret" type="password" autocomplete="off"></label></div>
+      <label class="chk"><input type="checkbox" name="live"> Live account (real money). Leave unticked for an Alpaca paper account.</label>
+      <button>Add account</button><div class="err"></div></form>`;
+function wireAdd(view) { const add = H.$('#addAcc', view); H.act(H.$('button', add), async () => { const r = await H.api('/alpaca/accounts', { body: H.form(add) }); H.render.soon(800); return `Added ${r.accountNumber ? '…' + String(r.accountNumber).slice(-4) : r.id}`; }); }
 async function combined(view, q) {
   const v = q.get('view') || 'all';
   let period = q.get('period') || (() => { try { return localStorage.getItem('qp_period') || '1M'; } catch { return '1M'; } })();
   const [d, eq] = await Promise.all([H.api(`/combined?view=${encodeURIComponent(v)}&period=${period}`), H.api('/equalize').catch(() => null)]);
+  // Nothing linked yet: the one step that matters, instead of an empty table (ACCT-01).
+  if (!d.accounts.length) {
+    const s = await H.api('/alpaca/status');
+    view.innerHTML = `<div class="pagehead"><div><h1>All accounts</h1><p class="mu">Link an account and it shows here with its value, holdings and history. Your practice account is on the home page.</p></div></div>
+      <div class="acct-flow">${connectPanel(s.oauth, { date: H.date })}<div class="card acct-line"><div><b>Other ways to start</b><br><span class="mu">Open a new Alpaca account or link another brokerage.</span></div><div class="row" style="gap:8px;flex-wrap:wrap"><a href="#/open-account"><button type="button" class="ghost">Open an account</button></a><a href="#/brokers"><button type="button" class="ghost">Other brokerages</button></a></div></div>
+      ${ADD}</div>`;
+    wireAdd(view); return wireConnect(view, H);
+  }
   const t = d.totals, money = d.live ? 'Real money' : 'Paper (test) money';
   const tabs = [['all', 'All accounts'], ...d.groups.map(g => ['g:' + g.id, g.name])];
   const status = a => a.counted ? '<span class="pill pos">Counted</span>' : a.why ? `<span class="pill ${/same Alpaca|Master/.test(a.why) ? 'warn' : ''}" title="${H.esc(a.why)}">${/Master/.test(a.why) ? 'Master · not added' : /same Alpaca/.test(a.why) ? 'Duplicate · not added' : 'Not added'}</span>` : '';
@@ -50,11 +65,7 @@ async function combined(view, q) {
       <input type="hidden" name="id"><div class="row"><label style="flex:1">Group name<input name="name" placeholder="e.g. Retirement" maxlength="40"></label></div>
       <div class="checks" id="grpAccts">${(eq?.available || d.accounts).map(a => `<label class="chk"><input type="checkbox" name="acc" value="${H.esc(a.id)}"> ${H.esc(a.label)}</label>`).join('')}</div>
       <button>Save group</button><div class="err"></div></form>
-    <form class="card" id="addAcc"><h2>Add an Alpaca account</h2><p class="mu" style="margin-top:0">Create API keys for the account in Alpaca (each sub account has its own keys), then add them here. Keys are encrypted and never shown again. The same account cannot be added twice.</p>
-      <div class="row"><label>Name<input name="label" placeholder="e.g. Sub account 2"></label><label>Type<select name="role"><option value="separate">Separate account</option><option value="sub">Sub account</option><option value="main">Master of sub accounts</option></select></label></div>
-      <div class="row"><label>API key id<input name="keyId" autocomplete="off" data-no-tr></label><label>Secret key<input name="secret" type="password" autocomplete="off"></label></div>
-      <label class="chk"><input type="checkbox" name="live"> Live account (real money). Leave unticked for an Alpaca paper account.</label>
-      <button>Add account</button><div class="err"></div></form>`;
+    ${ADD}`;
 
   // Chart
   const draw = () => { const pts = d.history?.points || []; if (pts.length) H.drawChart(H.$('#eqAll', view), pts.map(p => p.equity), { base: d.history.baseValue || pts[0].equity, dates: pts.map(p => p.t), time: ['1D', '1W'].includes(period), legend: false }); };
@@ -65,8 +76,7 @@ async function combined(view, q) {
   H.$$('[data-rm]', view).forEach(b => (b.onclick = async () => { if (!confirm('Remove this account from Brightolio? Nothing changes at Alpaca.')) return; try { await H.api('/alpaca/accounts/' + encodeURIComponent(b.dataset.rm), { method: 'DELETE' }); H.render(); } catch (e) { H.$('#accErr', view).textContent = e.message; } }));
   // An account's type decides how it is added up: a master is never added together with its sub accounts.
   H.$$('[data-role]', view).forEach(sel => (sel.onchange = async () => { try { await H.api('/combined/role', { method: 'PUT', body: { id: sel.dataset.role, role: sel.value } }); H.render(); } catch (e) { H.$('#accErr', view).textContent = e.message; } }));
-  const add = H.$('#addAcc', view);
-  H.act(H.$('button', add), async () => { const r = await H.api('/alpaca/accounts', { body: H.form(add) }); H.render.soon(800); return `Added ${r.accountNumber ? '…' + String(r.accountNumber).slice(-4) : r.id}`; });
+  wireAdd(view);
   // Groups
   const gf = H.$('#grpCard', view);
   H.act(H.$('button:not([type])', gf) || H.$('button', gf), async () => {

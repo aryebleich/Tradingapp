@@ -6,9 +6,10 @@
 //         until it approves and publishes Brightolio's app; admins always see it, to test)
 //   text  texting OPEN or APPLY to Brightolio's number answers with the same two links (off by default;
 //         needs a texting line: Twilio, or Telnyx with its keys and 10DLC registration)
-// Switches: Admin → Calls, texts & email → "Open an account on Alpaca".
+// Switches: Admin → Brokerage accounts → "How accounts are opened".
 import { siteGet, siteSet } from '../admin/site.js';
-import { oauthEnabled } from './connections.js';
+import { oauthEnabled, oauthEnv, oauthClientId, connectRedirectUri } from './connections.js';
+import { one } from '../core/db.js';
 
 export const ALPACA_SIGNUP_URL = 'https://app.alpaca.markets/signup';
 export const DEFAULTS = { web: true, text: false, connect: false };
@@ -36,7 +37,7 @@ export function textReply({ member = false } = {}) {
 // Who may start a Connect sign-in: admins always (to test), members once the owner turns it on.
 export const connectOpenFor = user => oauthEnabled() && (user?.role === 'admin' || settings().connect);
 
-// The owner's note on Alpaca Connect, sent only by the admin route (Admin → Calls, texts & email), so it is
+// The owner's note on Alpaca Connect, sent only by the admin route (Admin → Brokerage accounts), so it is
 // in no page file that members can load.
 export function adminNote({ redirectUri, clientId, env, linked, last }) {
   let why = ''; try { why = JSON.parse(last?.detail || '{}').reason || ''; } catch { /* no detail */ }
@@ -52,4 +53,10 @@ export function adminNote({ redirectUri, clientId, env, linked, last }) {
     facts: [`Return address to register at Alpaca: ${redirectUri}`, `Client ID in use: ${clientId}`, `Sign-ins are for ${env === 'paper' ? 'practice accounts' : 'real-money accounts'}. Linked now: ${linked}.`,
       ...(last ? [`Last sign-in: ${last.event === 'alpaca_oauth_connected' ? 'connected' : `not finished (${why || 'failed'})`}`] : [])],
   };
+}
+// The Connect settings and the note, for the two admin pages that show them.
+export async function adminSettings() {
+  const last = await one("SELECT event, detail, at FROM audit_log WHERE event IN ('alpaca_oauth_connected', 'alpaca_oauth_failed') ORDER BY id DESC LIMIT 1");
+  const linked = (await one("SELECT COUNT(*) n FROM credentials WHERE provider = 'alpaca_oauth'")).n;
+  return { ...settings(), connectReady: oauthEnabled(), setup: oauthEnabled() ? null : 'Linking works once the Alpaca Connect client secret is in Admin → Keys (ALPACA_OAUTH_CLIENT_SECRET).', last: last ? { at: last.at } : null, note: adminNote({ redirectUri: connectRedirectUri(), clientId: oauthClientId(), env: oauthEnv(), linked, last }) };
 }

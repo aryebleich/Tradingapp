@@ -98,7 +98,7 @@ test('members get no setup details: no key names, Admin pages or switches in the
   try { const r = await m.c('/alpaca/oauth/start'); assert.equal(r.status, 503); assert.doesNotMatch(r.body.error, /ALPACA_|SECRET|Admin/); } finally { process.env.ALPACA_OAUTH_CLIENT_SECRET = secret; }
   assert.equal((await m.c('/admin/comms')).status, 403);
   // The setup note is in no file a member's browser can load; the admin route sends it.
-  for (const f of ['alpaca-ui.js', 'pages/trading.js', 'pages/admin-ops.js', 'app.js']) assert.doesNotMatch(await (await realFetch(`${srv.base}/${f}`)).text(), /Publish app|unknown client/i, f);
+  for (const f of ['alpaca-ui.js', 'pages/trading.js', 'pages/admin-ops.js', 'pages/brokerage-admin.js', 'app.js']) assert.doesNotMatch(await (await realFetch(`${srv.base}/${f}`)).text(), /Publish app|unknown client/i, f);
   const a = await member('cn-admin@example.com'); await run("UPDATE users SET role = 'admin' WHERE id = ?", a.id); (await import('../src/core/auth.js')).AUTH_CACHE?.clear?.();
   assert.match((await a.c('/admin/comms')).body.alpacaSignup.note.title, /Publish/);
 });

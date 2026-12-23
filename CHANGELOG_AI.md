@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ACCT-01 Accounts section rebuilt, Brokerage accounts in Admin
+
+- Members: linking Alpaca is now the main card on Accounts, with Alpaca's authorization text and one button right under it. Before, one button opened a second one. The same card is used on All accounts (when nothing is linked), Alpaca account and step 2 of Open an account. API keys and the application inside Brightolio are folded below; nothing was removed.
+- Admin → Brokerage accounts: every account opened or linked through Brightolio, with search, filter, a live check at Alpaca with its status history, and Unlink (written to the audit log). No identity details, balances or keys are sent to the page.
+- Test the opening flow: checks of every connection, a preview of the page a new customer sees, and a test application (one click, or the full form) with a made-up person. It goes to Alpaca's sandbox only and is refused for any other address; without sandbox keys the form is checked and nothing is sent.
+- The "Open an account on Alpaca" switches moved there from Calls, texts & email.
+- ACCT-02, guided opening: "Open an account at Alpaca" now starts a helper. The customer fills in our own fields once, Alpaca's application opens beside the page, and each answer is copied with one tap; then Authorize. The details are encrypted in the browser, never sent to Brightolio, and deleted after 7 days, at sign-out or once linked. Social Security number, ID and password are typed only at Alpaca.
+
 ## 2026-12-23 · Claude · ALP-CONNECT-02 Alpaca Connect hardened
 
 - Fixed: a sign-in could fail with "link expired" at random. It was remembered by one of the two server processes, and Alpaca's answer could reach the other one. It is now in the database (a hash, used once, 10 minutes).
