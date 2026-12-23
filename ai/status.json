@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "BRK-STATE-01",
-      "state": "active",
-      "updated": "2026-12-23 13:38",
-      "lastSha": "838524f",
-      "next": "Schwab and TradeStation sign-in state in the database",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-23 13:39",
+      "lastSha": "BRK-STATE-01",
+      "next": "BRK-STATE-01 done; next EARNW-01",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "BRK-STATE-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-23 13:38",
-        "task": "Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -590,6 +580,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "BRK-STATE-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 13:39",
+        "task": "Schwab and TradeStation sign-ins keep their state in the database and finish only for the member who started them."
       },
       {
         "id": "ASSIST-01",
@@ -2090,6 +2089,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 13:39 UTC",
+      "assistant": "Claude",
+      "task": "BRK-STATE-01",
+      "state": "done",
+      "last_sha": "see git log (the BRK-STATE-01 commit). Taken over from Codex, whose branch ai/task-brk-state-01 holds only its note.",
+      "changed": "src/core/connect-state.js (new, shared with Alpaca Connect), src/ext/brokers.js, src/ext/routes.js, src/core/memo.js, public/pages/brokers.js.",
+      "checks": "npm test, clean check, npm audit (0), test/broker-signin.test.js.",
+      "blockers": "none. Not tried against the real Schwab or TradeStation, which need the owner's developer accounts.",
+      "next_action": "Claude or Codex takes EARNW-01 (warnings before an options order)."
+    },
+    {
       "at": "2026-12-23 10:06 UTC",
       "assistant": "Codex",
       "task": "BRK-STATE-01",
@@ -2187,17 +2197,6 @@
       "checks": "npm test, clean check, npm audit, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
       "blockers": "none.",
       "next_action": "Codex reviews src/trading/paperorders.js; Claude or Codex then takes STAGE-01 (order staging: several orders, one review)."
-    },
-    {
-      "at": "2026-12-22 18:27 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-15",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-15 commit on main).",
-      "changed": "Android 4.1: XrayScreen.kt (Portfolio X-ray from /api/portfolio-risk); /app#/riskview opens it; a Home link; Explore; features 21, 24 and 25.",
-      "checks": "Android unit tests and assembleRelease, shots 35 and 35b, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "native Signals and Backtest screens in the app (the scheduled app-work runs pick this up)."
     }
   ]
 }

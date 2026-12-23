@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| BRK-STATE-01 | Codex | active | ai/task-brk-state-01 | 2026-12-23 10:06 UTC | Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -46,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | BRK-STATE-01 | active | 2026-12-23 13:38 | 838524f | Schwab and TradeStation sign-in state in the database | — |
+| Claude | — | idle | 2026-12-23 13:39 | BRK-STATE-01 | BRK-STATE-01 done; next EARNW-01 | — |
 | Codex | BRK-STATE-01 | ready | 2026-12-23 10:06 | 3ae0552 | Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -56,7 +55,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| BRK-STATE-01 | active | P1 | Claude | Claude | 2026-12-23 13:38 | Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases. |
 | ASSIST-02 | ready | P1 | Claude | — | 2026-12-23 03:22 | The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | EARNW-01 | ready | P2 | Codex | — | — | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
@@ -117,6 +115,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| BRK-STATE-01 | done | P1 | Claude | Claude | 2026-12-23 13:39 | Schwab and TradeStation sign-ins keep their state in the database and finish only for the member who started them. |
 | ASSIST-01 | done | P1 | Claude | Claude | 2026-12-23 03:22 | Brightolio Assist on the website, plus the page script and contract for the app; behind Admin switches that start off. |
 | ACCT-03 | done | P1 | Claude | Claude | 2026-12-23 03:03 | Account-opening assistant, eight screens; behind an Admin switch that starts off. |
 | ACCT-01 | done | P1 | Claude | Claude | 2026-12-23 02:21 | Accounts section rebuilt around one Alpaca card with one button; Admin → Brokerage accounts with a test of the opening flow; a guided opening helper (ACCT-02). |
@@ -305,9 +304,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-22 23:44 UTC | STAGE-01 done, e2e fixed (18:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
-| AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 13:39 UTC · Claude · BRK-STATE-01 · done
+- **Last SHA:** see `git log` (the BRK-STATE-01 commit). Taken over from Codex, whose branch ai/task-brk-state-01 holds only its note.
+- **Changed:** src/core/connect-state.js (new, shared with Alpaca Connect), src/ext/brokers.js, src/ext/routes.js, src/core/memo.js, public/pages/brokers.js.
+- **Checks:** npm test, clean check, npm audit (0), test/broker-signin.test.js.
+- **Blockers:** none. Not tried against the real Schwab or TradeStation, which need the owner's developer accounts.
+- **Next action:** Claude or Codex takes EARNW-01 (warnings before an options order).
 
 ### 2026-12-23 10:06 UTC · Codex · BRK-STATE-01 · ready
 - **Last SHA:** 3ae0552

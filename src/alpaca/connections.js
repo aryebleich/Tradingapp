@@ -1,7 +1,8 @@
 // Which Alpaca account a user trades through, and the OAuth2 flow for linking an existing one.
 import { credRow } from '../core/memo.js';
 import { one, all, run, now } from '../core/db.js';
-import { encrypt, decrypt, randomToken, sha256 } from '../core/crypto.js';
+import { startState, finishState } from '../core/connect-state.js';
+import { encrypt, decrypt } from '../core/crypto.js';
 import { URLS, oauthClientId } from './http.js';
 import { Trading, isPaperAccountNumber } from './trading.js';
 
@@ -52,7 +53,6 @@ export const oauthEnv = () => (String(process.env.ALPACA_OAUTH_ENV || '').trim()
 export const oauthEnabled = () => !!(oauthClientId() && process.env.ALPACA_OAUTH_CLIENT_SECRET);
 const redirectUri = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '') + '/oauth/alpaca/callback';
 export const connectRedirectUri = redirectUri;
-const STATE_MS = 10 * 60e3;
 
 // Why a Connect sign-in did not finish. Only the code goes into the address bar; the page has the words
 // (public/alpaca-ui.js CONNECT_ERRORS), so a made-up link can't put its own text on our page.
@@ -71,22 +71,14 @@ export function connectErrorFrom(error, text = '') {
 }
 
 export async function oauthStartUrl(userId) {
-  const state = randomToken(24), env = oauthEnv();
-  await run('DELETE FROM connect_states WHERE created_at < ?', now() - STATE_MS);
-  await run('INSERT INTO connect_states (state_hash, user_id, env, created_at) VALUES (?,?,?,?)', sha256(state), userId, env, now());
+  const env = oauthEnv(), state = await startState(userId, env);
   const p = new URLSearchParams({ response_type: 'code', client_id: oauthClientId(), redirect_uri: redirectUri(), state, scope: 'account:write trading data', env });
   return `${URLS.oauthAuthorize()}?${p}`;
 }
 
-// Finishes a Connect sign-in. The browser must be signed in to Brightolio as the member who started it:
-// otherwise someone could send their own sign-in link to another person and get that person's account.
+// Finishes a Connect sign-in, only for the member who started it (src/core/connect-state.js).
 export async function oauthCallback({ state, code, error, errorText }, sessionUserId) {
-  const hash = sha256(String(state || ''));
-  const s = await one('SELECT * FROM connect_states WHERE state_hash = ?', hash);
-  if (!s || now() - s.created_at > STATE_MS) throw new ConnectError('expired');
-  if (!sessionUserId) throw new ConnectError('signin');
-  if (s.user_id !== sessionUserId) throw new ConnectError('other');
-  if (!(await run('DELETE FROM connect_states WHERE state_hash = ?', hash)).changes) throw new ConnectError('expired'); // used once
+  const s = await finishState(state, sessionUserId, ['live', 'paper']); if (s.why) throw new ConnectError(s.why);
   if (error) throw connectErrorFrom(error, errorText);
   if (!code) throw new ConnectError('failed', 'no_code');
   let r, d;
@@ -108,9 +100,9 @@ export async function oauthCallback({ state, code, error, errorText }, sessionUs
   try { a = await new Trading({ type: 'oauth', token: d.access_token, live }).account(); }
   catch (e) { if (e.alpacaStatus === 401 || e.alpacaStatus === 403) throw new ConnectError('noaccess', 'account_' + e.alpacaStatus); throw new ConnectError('busy', 'account'); }
   if (a?.account_number && isPaperAccountNumber(a.account_number) === live) throw new ConnectError('kind');
-  await saveCred(s.user_id, 'alpaca_oauth', { token: d.access_token, live, scope: d.scope, last4: String(a?.account_number || '').slice(-4), at: now() });
-  await run("UPDATE users SET alpaca_conn = 'oauth' WHERE id = ?", s.user_id);
-  return { userId: s.user_id, live };
+  await saveCred(s.userId, 'alpaca_oauth', { token: d.access_token, live, scope: d.scope, last4: String(a?.account_number || '').slice(-4), at: now() });
+  await run("UPDATE users SET alpaca_conn = 'oauth' WHERE id = ?", s.userId);
+  return { userId: s.userId, live };
 }
 
 // Forgets the member's Alpaca token here. Alpaca documents no way for an app to cancel a token itself.

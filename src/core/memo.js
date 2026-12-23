@@ -5,7 +5,8 @@
 // change is never hidden, whichever code made it. Other servers see a change within `ttl`.
 import { onWrite } from './db.js';
 
-export function tableCache({ tables, ttl = 60e3, max = 20000 }) {
+// missTtl: how long "no such row" is remembered. Short where another process may add the row.
+export function tableCache({ tables, ttl = 60e3, missTtl = ttl, max = 20000 }) {
   const m = new Map(); // key -> { v, owner, at }
   const watched = new Set(tables);
   onWrite((table, args) => {
@@ -18,7 +19,7 @@ export function tableCache({ tables, ttl = 60e3, max = 20000 }) {
   return {
     async get(key, owner, load) {
       const e = m.get(key);
-      if (e && Date.now() - e.at < ttl) return e.v;
+      if (e && Date.now() - e.at < (e.v == null ? missTtl : ttl)) return e.v;
       const v = await load();
       if (m.size >= max) m.clear();
       m.set(key, { v, owner: typeof owner === 'function' ? owner(v) : owner, at: Date.now() });
@@ -31,7 +32,8 @@ export function tableCache({ tables, ttl = 60e3, max = 20000 }) {
 
 // Brokerage credentials (encrypted blobs): looked up on most pages for the account list.
 import { one } from './db.js';
-const CREDS = tableCache({ tables: ['credentials'] });
+// A sign-in at a brokerage may finish on another process, so "not connected" is only believed for 2 seconds.
+const CREDS = tableCache({ tables: ['credentials'], missTtl: 2000 });
 export const credRow = (userId, provider) => CREDS.get(`${userId}|${provider}`, userId, () => one('SELECT blob FROM credentials WHERE user_id = ? AND provider = ?', userId, provider));
 
 // A value kept in the `cache` table (survives restarts) with an in-memory front: repeat reads within

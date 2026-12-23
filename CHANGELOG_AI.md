@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · BRK-STATE-01 safer Schwab and TradeStation sign-ins
+
+- Security: a Schwab or TradeStation sign-in only finishes in a browser signed in as the member who started it. Before, a signed-out browser could finish it, so a sign-in link sent to someone else could link that person's account to the sender.
+- Security: the Brokerages page shows only our own messages. Before, any text in the address appeared as an error there.
+- The sign-in state is in the database (hashed, used once, 10 minutes) through src/core/connect-state.js, shared with Alpaca Connect, so any server process can finish it.
+- A newly linked account shows within 2 seconds on every server process; "not connected" used to be remembered for up to a minute.
+
 ## 2026-12-23 · Claude · ASSIST-01 Brightolio Assist (off until switched on)
 
 - New page #/assist: the ten steps of Alpaca's process, what each asks, answers ready to copy, what only the member does, and jumps to sign-up, deposit and Connect.
