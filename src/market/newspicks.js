@@ -6,6 +6,7 @@
 // the password, the Elite plan and the step-up check. Positions are closed before the close (day
 // trades). Every day's picks and their
 // result are kept, so the real hit rate, losses included, is shown to everyone.
+import { pausedFor } from '../trading/pausedays.js';
 import { usdWhy } from '../trading/why.js';
 import { ELITE_NAME, tierOf } from '../billing/sale.js';
 import express from 'express';
@@ -100,7 +101,7 @@ export async function generate(t = now()) {
 }
 const todays = async day => (await all('SELECT * FROM newspicks_log WHERE day = ? ORDER BY rank', day)).map(r => ({ ...r, reasons: JSON.parse(r.reasons || '[]'), sources: JSON.parse(r.sources || '[]') }));
 // Places one member's allocation (approve or automatic). Every guard runs here, on the server.
-export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) {
+export async function placeFor(userId, s, picks, { source = 'newspicks', byHand = false } = {}) {
   const u = await one('SELECT * FROM users WHERE id = ?', userId); const day = nyTime().day;
   if (await killed(userId)) throw bad('The kill switch is on: no automatic orders.', 409);
   if (s.account !== 'paper' && !(s.live && ELITE(u))) throw bad(`Real-money picks need the live opt-in and the ${ELITE_NAME} plan.`, 403);
@@ -111,7 +112,7 @@ export async function placeFor(userId, s, picks, { source = 'newspicks' } = {}) 
   const prices = {}; for (const x of picks) prices[x.symbol] = await lastPrice(x.symbol, userId).catch(() => null);
   const a = allocate(picks, s, { cash: sum.cash, prices }), results = [];
   for (const o of a.orders) {
-    try { const r = await placeOrder(userId, s.account, { symbol: o.symbol, side: 'buy', notional: o.dollars, expectedPrice: o.price, why: `AI morning pick${(x => (x ? ` number ${x.rank}: ${(x.reasons || []).slice(0, 3).join('; ')}` : ''))(picks.find(x => x.symbol === o.symbol))}.` }, source); results.push({ ...o, ok: true, status: r.status });
+    try { const r = await placeOrder(userId, s.account, { symbol: o.symbol, side: 'buy', notional: o.dollars, expectedPrice: o.price, byHand, why: `AI morning pick${(x => (x ? ` number ${x.rank}: ${(x.reasons || []).slice(0, 3).join('; ')}` : ''))(picks.find(x => x.symbol === o.symbol))}.` }, source); results.push({ ...o, ok: true, status: r.status });
       await run("INSERT INTO newspicks_trades (user_id, day, account, symbol, dollars, entry, stop, status, at) VALUES (?,?,?,?,?,?,?, 'open', ?)", userId, day, s.account, o.symbol, o.dollars, r.price || o.price, o.stop, now()); }
     catch (e) { results.push({ ...o, ok: false, error: e.message }); }
   }
@@ -126,6 +127,7 @@ export async function runUsers(t = now()) {
   for (const { user_id: uid } of users) {
     const s = cleanSettings((await getSetting(uid, 'newspicks', {})) || {}); if (!s.enabled) continue;
     if (s.mode === 'approve') { if (!(await getSetting(uid, 'newspicks:told', null) === n.day)) { await setSetting(uid, 'newspicks:told', n.day); await notifyUser(uid, `Today's AI picks are ready for your approval: ${picks.map(p => p.symbol).join(', ')}. ${NOT_ADVICE}`).catch(() => {}); } continue; }
+    if (await pausedFor(uid, { t })) continue; // PAUSE-01
     try { await placeFor(uid, s, picks); done++; } catch (e) { await notifyUser(uid, `AI picks were not placed today: ${e.message}`).catch(() => {}); }
   }
   return done;
@@ -178,7 +180,7 @@ export const newspicksRouter = (() => {
     const s = cleanSettings((await getSetting(req.user.id, 'newspicks', {})) || {}), picks = await todays(nyTime().day);
     if (!isPaid(req.user) && s.account !== 'paper') throw Object.assign(bad('AI morning picks on a real account are part of the Pro plan; on the practice account they are free'), { status: 402, upgrade: true, feature: 'AI morning picks' });
     if (!picks.length) throw bad('No picks today yet. They are made at 9:00 New York time on trading days.', 409);
-    res.json(await placeFor(req.user.id, s, picks));
+    res.json(await placeFor(req.user.id, s, picks, { byHand: true }));
   }));
   return r;
 })();

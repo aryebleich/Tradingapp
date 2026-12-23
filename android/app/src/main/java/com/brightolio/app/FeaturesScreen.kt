@@ -52,7 +52,7 @@ object Features {
         F(3, "Order-staging baskets", P, "Rule-based baskets exist. Queueing hand-picked orders to send together is not built yet.", "/app#/orders"),
         F(4, "Pre-market and after-hours orders", B, "Limit orders, with the session's warning.", "@trade", true),
         F(5, "Position-size calculator", B, "Trade tools → Size.", "/app#/tradetools", true),
-        F(6, "Hotkeys", B, "Keyboard shortcuts on the website's active desk (a keyboard feature).", "/app#/active"),
+        F(6, "Hotkeys", B, "Keyboard shortcuts on the website's active desk (a keyboard feature).", "/app#/active?web=1"),
         F(7, "Level 2 and depth", P, "What the connected data gives. Full depth needs a data license.", "@trade", true),
         F(8, "Trade journal", P, "Performance → Journal: notes, tags and mood. Screenshots are not built yet.", "/app#/insights"),
         F(9, "Options payoff with what-if", P, "Payoff chart and scenarios in the app. Price, time and volatility sliders are not built yet.", "/app#/options", true),
@@ -65,13 +65,13 @@ object Features {
         F(16, "Monte Carlo", P, "Return projection in the backtest. Chance-of-ruin and drawdown odds are not built yet.", "/app#/backtest"),
         F(17, "Cost and slippage presets", P, "Cost and slippage numbers exist. Presets are not built yet.", "/app#/backtest"),
         F(18, "Drift timeline", B, "Strategy page → Reality Check → History. The app shows each strategy's Reality Check.", "/app#/strategies?web=1"),
-        F(19, "Pause automation on set dates", P, "The leveraged breakout skips event days. Other automations can't yet.", "/app#/levorb", true),
+        F(19, "Pause automation on set dates", B, "Your dates, Fed decision days and earnings days. Orders you place yourself are never blocked.", "@pause", true),
         F(20, "Intraday backtests", P, "15-minute bars for the opening-range strategy. 1- and 5-minute tests are not built yet.", "/app#/levorb", true),
-        F(21, "Portfolio X-ray", P, "Sectors and kinds. Effective exposure is in the order review, not yet on the portfolio page.", "/app#/riskview"),
+        F(21, "Portfolio X-ray", B, "What you really own (funds looked through, a 3x fund counts three times), kinds, risk numbers and market-fall scenarios.", "/app#/riskview"),
         F(22, "Leveraged ETF decay", B, "Trade tools → Decay: the holding calculator.", "/app#/tradetools", true),
         F(23, "Calendar tied to positions", P, "Earnings, yes. The economic calendar is partial.", "/app#/calendar"),
-        F(24, "Benchmarks", P, "SPY and others. A 60/40 benchmark is not built yet.", "/app#/insights?web=1"),
-        F(25, "Correlation heatmap", P, "\"Moves together\" checks. The heatmap is not built yet.", "/app#/riskview"),
+        F(24, "Benchmarks", B, "Portfolio X-ray compares today's holdings with the S&P 500 and 60% stocks, 40% bonds.", "/app#/riskview"),
+        F(25, "Correlation heatmap", B, "Which of your largest holdings move together, over the last year.", "/app#/riskview"),
         F(26, "Tax lots and harvesting", B, "Tax autopilot.", "/app#/taxpilot"),
         F(27, "Dividends", B, "Dividend income and the dividend calendar.", "/app#/dividends"),
         F(28, "\"Why did it buy this?\"", B, "One plain sentence for every automated trade, saved with the order.", "@why", true),
@@ -149,6 +149,7 @@ fun FeaturesScreen() {
                     "@coach" -> app.open(Screen.Coach)
                     "@settings" -> app.open(Screen.Settings)
                     "@scanner" -> app.open(Screen.Scanner)
+                    "@pause" -> app.open(Screen.Pause)
                     else -> open(f.target)
                 }
             }

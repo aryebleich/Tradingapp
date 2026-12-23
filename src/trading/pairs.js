@@ -7,6 +7,7 @@
 //   cointegration Engle-Granger: Dickey-Fuller t-statistic of the spread (more negative = stronger)
 //   half-life     how many days the spread takes to close half its gap (Ornstein-Uhlenbeck)
 // The backtest re-fits the hedge ratio every 21 days on past data only (no look-ahead).
+import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { one, all, run, now } from '../core/db.js';
 import { getBars, placeOrder, lastPrice, validSymbol, ACCOUNT_IDS } from './brokers.js';
@@ -118,9 +119,11 @@ export async function runPairBot(bot) {
   const o = JSON.parse(bot.params), st = JSON.parse(bot.state || '{}');
   const d = await loadPair(bot.a, bot.b, bot.user_id);
   const an = analyze(d, o);
-  const want = st.pos === 1 || st.pos === -1
+  let want = st.pos === 1 || st.pos === -1
     ? (Math.abs(an.z) < o.exitZ || Math.abs(an.z) > o.stopZ || (st.days || 0) >= o.maxDays || Math.sign(an.z) === st.pos ? 0 : st.pos)
     : an.z > o.entryZ ? -1 : an.z < -o.entryZ ? 1 : 0;
+  const paused = want && !st.pos && (await pausedFor(bot.user_id, { symbol: bot.a }) || await pausedFor(bot.user_id, { symbol: bot.b }));
+  if (paused) want = 0; // PAUSE-01: nothing new; an open pair still closes
   const why = `Pair ${bot.a} / ${bot.b}: the gap between them was ${an.z.toFixed(2)} standard deviations from normal. ${want ? `Past the entry level of ${o.entryZ}, so it bet on the gap closing.` : Math.abs(an.z) > o.stopZ ? `Past the stop level of ${o.stopZ}, so it closed.` : (st.days || 0) >= o.maxDays ? `It had held ${st.days} days, the longest allowed, so it closed.` : 'The gap had closed, so it closed the trade.'}`;
   const log = [];
   const order = async (symbol, side, qty) => {
@@ -144,7 +147,7 @@ export async function runPairBot(bot) {
     Object.assign(st, { pos: want, qa, qb, days: 0, since: today() });
   } else if (st.pos) st.days = (st.days || 0) + 1;
   st.lastZ = an.z;
-  const summary = log.length ? log.join(', ') : `No trade (z = ${an.z.toFixed(2)})`;
+  const summary = log.length ? log.join(', ') : paused ? `No trade: automation is paused today, ${paused.why}` : `No trade (z = ${an.z.toFixed(2)})`;
   await run('UPDATE pair_bots SET state = ?, last_run = ?, last_summary = ? WHERE id = ?', JSON.stringify(st), today(), summary, bot.id);
   return summary;
 }

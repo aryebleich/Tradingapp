@@ -59,8 +59,10 @@ async function commsPage(view, q) {
     <div class="inbox">${d.items.map(m => `<div class="msg ${m.direction}" data-id="${m.id}"><div class="row" style="justify-content:space-between"><span><span class="pill">${CH[m.channel] || m.channel}${m.direction === 'out' ? ' sent' : ''}</span> <b data-no-tr>${H.esc(m.name || '')} ${H.esc(m.party)}</b></span><span class="mu">${H.date(m.at)}</span></div>
       ${m.subject ? `<div><b>${H.esc(m.subject)}</b></div>` : ''}<div class="mbody" style="white-space:pre-wrap">${H.esc(m.body)}</div>${m.media ? `<audio controls preload="none" src="${H.esc(m.media)}.mp3"></audio>` : ''}
       ${m.direction === 'in' ? `<div class="row" style="gap:6px;margin-top:6px">${m.status === 'open' ? `<button class="small" data-reply="${m.id}">Reply</button><button class="small ghost" data-done="${m.id}">Done</button>` : '<span class="mu">Answered</span>'}${/^\+\d+$/.test(m.party) ? ` <a href="tel:${H.esc(m.party)}"><button class="small ghost" type="button">Call back</button></a>` : ''}</div><div class="replybox" hidden></div>` : ''}</div>`).join('') || '<p class="mu">Nothing waiting. 🎉</p>'}</div></div>
+  <section class="card" id="tgCard"></section>
   ${telnyxCard(tx)}
   <form class="card" id="newMsg"><h2>New message</h2><div class="row"><label>To (phone or email)<input name="to" required></label><label>Subject (email)<input name="subject"></label></div><label>Message<textarea name="body" rows="3" required></textarea></label><button>Send</button><div class="err"></div></form>
+  <p class="card">Opening accounts at Alpaca, Connect and the OPEN and APPLY texts are now in <a href="#/admin-brokerage">Brokerage accounts</a>.</p>
   <form class="card" id="ta"><h2>Apply by text</h2>
     <p class="mu" style="margin-top:0">Anyone who texts your number and is not a customer yet gets the brokerage application by text (photo of the ID and Social Security card, the missing details, a check of what we have, then the agreement); customers without a brokerage account start it by texting APPLY. Texting TALK reaches this inbox instead. ${d.apply.open ? `<b>${d.apply.open}</b> in progress.` : ''}</p>
     ${d.apply.brokerEnabled ? '' : '<p class="banner">Needs the Alpaca Broker API keys (Admin → Keys: BROKER_API_KEY and BROKER_API_SECRET). Until then texts go to the inbox.</p>'}
@@ -87,6 +89,7 @@ async function commsPage(view, q) {
     H.act(box.querySelector('[data-send]'), async () => { await H.api(`/admin/comms/${m.id}/reply`, { body: { body: box.querySelector('textarea').value, via: box.querySelector('[data-via]').value } }); H.render.soon(600); return 'Sent'; }, box.querySelector('.err'));
   }));
   wireTelnyx(view, tx);
+  import('../tg-card.js').then(m => m.tgCard(H.$('#tgCard', view), H)).catch(() => {});
   const nm = H.$('#newMsg', view); H.act(H.$('button', nm), async () => { await H.api('/admin/comms/send', { body: H.form(nm) }); nm.reset(); return 'Sent'; });
   const ta = H.$('#ta', view);
   H.act(H.$('button', ta), async () => { const v = H.form(ta); await H.api('/admin/comms/apply', { method: 'PUT', body: { enabled: !!v.enabled, aiRead: !!v.aiRead, aiAnyProvider: !!v.aiAnyProvider } }); H.render.soon(500); return 'Saved'; });
@@ -499,7 +502,7 @@ async function hostingPage(view) {
   H.$$('[data-deploy]', view).forEach(b => H.act(b, async () => (await H.api(`/admin/hosting/servers/${b.dataset.deploy}/deploy`, { body: {} })).message, out));
   H.$$('[data-switch]', view).forEach(b => (b.onclick = async () => {
     const s = d.servers.find(x => x.id === b.dataset.switch);
-    const c = await H.secureConfirm({ title: `Make ${s.name} the active server?`, html: `<p>Visitors are sent to ${H.esc(s.url)} and it takes over bots, scheduled trades and alerts. The other servers keep serving pages as backups.</p>`, okText: 'Switch' });
+    const c = await H.secureConfirm({ admin: true, title: `Make ${s.name} the active server?`, html: `<p>Visitors are sent to ${H.esc(s.url)} and it takes over bots, scheduled trades and alerts. The other servers keep serving pages as backups.</p>`, okText: 'Switch' });
     if (!c) return;
     try { const r = await H.api('/admin/hosting/switch', { body: { id: s.id, password: c.password, confirm: c.confirm } }); err.textContent = ''; out.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; H.render.soon(2500); }
     catch (x) { err.textContent = x.message; }
@@ -507,7 +510,7 @@ async function hostingPage(view) {
   H.$('#edgeForm', view).onsubmit = async e => {
     e.preventDefault();
     const eo = H.$('#eOut', view), ee = H.$('#eErr', view), domain = e.target.domain.value.trim();
-    const c = await H.secureConfirm({ title: 'Put the edge in front of your servers?', html: `<p>Visitors to ${H.esc(domain || 'the workers.dev address')} will go through the Cloudflare edge to the active server. You can update it again at any time.</p>`, okText: 'Set up' });
+    const c = await H.secureConfirm({ admin: true, title: 'Put the edge in front of your servers?', html: `<p>Visitors to ${H.esc(domain || 'the workers.dev address')} will go through the Cloudflare edge to the active server. You can update it again at any time.</p>`, okText: 'Set up' });
     if (!c) return;
     ee.textContent = ''; eo.innerHTML = '<p class="mu">Setting up… (up to a minute)</p>';
     try { const r = await H.api('/admin/hosting/edge', { body: { domain, password: c.password, confirm: c.confirm } }); eo.innerHTML = `<ul class="plain">${r.steps.map(x => `<li>✓ ${H.esc(x)}</li>`).join('')}</ul>`; H.render.soon(4000); }
@@ -580,7 +583,7 @@ async function databasePage(view) {
   }));
   H.$$('[data-restore]', view).forEach(btn => (btn.onclick = async () => {
     const name = btn.dataset.restore;
-    const c = await H.secureConfirm({ title: `Restore ${name}?`, word: 'RESTORE', okText: 'Restore', html: `<p>The app stops for about a minute, the current database is kept on the server (quantpocket.db.before-restore-…), and this backup becomes the live database. Anything saved after it was made is not in it.</p>` });
+    const c = await H.secureConfirm({ admin: true, title: `Restore ${name}?`, word: 'RESTORE', okText: 'Restore', html: `<p>The app stops for about a minute, the current database is kept on the server (quantpocket.db.before-restore-…), and this backup becomes the live database. Anything saved after it was made is not in it.</p>` });
     if (!c) return;
     try { const r = await H.adminUnlocked('/admin/server/restore', { body: { name, typed: String(c.typed || '').toUpperCase() } }); err.textContent = ''; out.innerHTML = `<p class="banner">${H.esc(r.message)}</p>`; }
     catch (x) { err.textContent = x.message; }

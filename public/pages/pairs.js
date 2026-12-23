@@ -1,3 +1,4 @@
+import { periodHtml } from '../period-check.js';
 import { unlockLabel } from '../paid-controls.js';
 // Pairs trading page: analysis, z-score chart, walk-forward backtest, scanner and pair bots.
 let H; // helpers from app.js
@@ -65,7 +66,7 @@ async function pairs(view, q) {
       <h3>Backtest ${r.backtest.from} to ${r.backtest.to} <span class="mu" style="font-weight:500">(hedge ratio re-fitted monthly on past data only, 0.05% cost per trade)</span></h3>
       <div class="tablewrap"><table><tr><th>Version</th><th>Return per year</th><th>Worst drop</th><th>Sharpe</th><th>Trades</th><th>Win rate</th></tr>
         ${[['Market-neutral (long + short)', r.backtest.neutral], ['Long only (buy the cheap one)', r.backtest.longOnly]].map(([n, b]) => `<tr><td>${n}</td><td class="${H.cls(b.m.cagr)}">${pc(b.m.cagr)}</td><td class="neg">-${b.m.dd.toFixed(1)}%</td><td>${f2(b.m.sharpe)}</td><td>${b.trades}</td><td>${b.winRate == null ? '-' : b.winRate.toFixed(0) + '%'}</td></tr>`).join('')}</table></div>
-      <canvas id="pc" style="height:200px"></canvas><p class="mu" style="font-size:12px">Colored: market-neutral. Grey: long only.</p>
+      <canvas id="pc" style="height:200px"></canvas><p class="mu" style="font-size:12px">Colored: market-neutral. Grey: long only.</p>${periodHtml(r.backtest.neutral.curve, { bench: r.backtest.longOnly.curve, benchName: 'Long only' })}
       <form id="botf" class="botf"><h3>Run this pair automatically</h3><div class="pairrow">
         <label>Account<select name="account">${H.accountOptions(accts, 'paper', paid)}</select></label>
         <label>Mode<select name="mode"><option value="long_only">Long only (no shorting)</option><option value="neutral">Market-neutral (needs margin)</option></select></label>

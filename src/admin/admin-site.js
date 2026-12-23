@@ -95,7 +95,7 @@ async function apply(req, changes) {
   return { ok: true, keys: Object.keys(changes), restart: Object.keys(changes).filter(S.needsRestart) };
 }
 // Saving keys needs the step-up too (the password again, 15 minutes: src/admin/server-admin.js).
-const stepUp = (req, res, next) => import('./server-admin.js').then(({ isUnlocked }) => (isUnlocked(req) ? next() : res.status(403).json({ error: 'Confirm your password to change keys.', adminUnlock: true }))).catch(next);
+const stepUp = (req, res, next) => import('./server-admin.js').then(({ isUnlocked, askUnlock }) => (isUnlocked(req) ? next() : askUnlock(req, res, 'Confirm your password to change keys.'))).catch(next);
 // Stripe: what is set, and one button that creates the plan prices, the webhook and the portal.
 const siteUrl = () => (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
 adminSiteRouter.get('/stripe', wrap(async (req, res) => {

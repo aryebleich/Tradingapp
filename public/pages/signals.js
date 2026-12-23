@@ -1,3 +1,4 @@
+import { tvGuide } from '../tv-setup.js';
 import { accountPlanSuffix, unlockLabel } from '../paid-controls.js';
 // Webhooks page: private URLs that turn TradingView / TrendSpider / Zapier alerts into orders,
 // with sizing and risk rules per webhook, a test sender and the signal log.
@@ -76,6 +77,7 @@ async function signals(view, q) {
       <div class="row" style="margin-top:12px"><button class="small ghost" data-test>Send test signal</button><a class="small" href="#/signals?edit=${h.id}"><button class="small ghost" type="button">Edit</button></a><button class="small ghost" data-rotate>New URL</button><button class="small ghost danger-t" data-del>Delete</button></div>
     </div>`).join('') || ''}</div>
   ${hooks.length < limit || editing ? hookForm(editing, paid) : `<div class="card upsellcard"><h2>You are using ${hooks.length} of ${limit} webhook${limit > 1 ? 's' : ''}</h2><p class="mu">${paid ? 'Delete one to create another.' : 'Pro includes 10 webhooks and can send alerts to your Alpaca account.'}</p>${paid ? '' : `<a href="#/funding"><button type="button">${H.esc(unlockLabel('More than one webhook'))}</button></a>`}</div>`}
+  <section class="card" id="tvs"></section>
   <div class="card"><h2>Alert message</h2><p class="mu" style="margin-top:0">In TradingView: create an alert, turn on <b>Webhook URL</b> and paste your URL, then use one of these as the message. Accepted actions are <code>buy</code>, <code>sell</code> and <code>exit</code>; size with <code>quantity</code> or <code>dollars</code>.</p>
     <div class="chips" id="tpls">${Object.keys(TEMPLATES).map((k, i) => `<button type="button" class="${i ? '' : 'on'}" data-t="${H.esc(k)}">${H.esc(k)}</button>`).join('')}</div>
     <pre id="tpl">${H.esc(TEMPLATES['TradingView strategy'])}</pre><button class="small ghost" id="copyTpl">Copy message</button>
@@ -87,6 +89,7 @@ async function signals(view, q) {
       <td><span class="pill ${STATUS[r.status]?.[1] || ''}">${STATUS[r.status]?.[0] || H.esc(r.status)}</span></td>
       <td class="mu" style="font-size:13px">${r.detail.error ? H.esc(r.detail.error) : (r.detail.results || []).map(x => `${H.esc(nm(x.account))}: ${x.ok ? `${x.side} ${x.qty != null ? +(+x.qty).toFixed(4) + ' sh' : H.money(x.notional)}${x.price ? ' @ ' + H.money(x.price) : ''}` : H.esc(x.error)}`).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No signals yet. Send a test signal from a webhook above.</td></tr>'}</table></div>`;
 
+  tvGuide(H.$('#tvs', view), H, hooks.find(h => h.url));
   // Webhook cards
   H.$$('[data-copy]', view).forEach(b => (b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = 'Copied'; } catch { b.previousElementSibling.select(); } setTimeout(() => (b.textContent = 'Copy URL'), 1500); }));
   H.$$('.hook', view).forEach(card => {

@@ -10,7 +10,7 @@ import express from 'express';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { requireUser, requireAdmin, confirmsIdentity, rateLimit } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsIdentity, adminSession, rateLimit } from '../core/auth.js';
 import { audit, all, one, db, dbFile, dbKind, persistentDisk, dbHealth } from '../core/db.js';
 import { verifyTotp, tryDecrypt } from '../core/crypto.js';
 import { ENV_GROUPS } from './site.js';
@@ -21,9 +21,25 @@ import { thisHost, standby, isActiveHost } from './hosting.js';
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 const UNLOCK_MS = 15 * 60e3;
 const unlocked = new Map(); // session hash -> time of the last confirmation
-export const isUnlocked = req => !!req.sessionHash && Date.now() - (unlocked.get(req.sessionHash) || 0) < UNLOCK_MS;
-export const lockAll = () => unlocked.clear();
-const needUnlock = (req, res, next) => (isUnlocked(req) ? next() : res.status(403).json({ error: 'Confirm your password to open the server and database settings.', adminUnlock: true }));
+// ADMIN-NOSTEPUP (owner's choice, Dec 22, 2026): a signed-in admin opens Keys, Database, Hosting, prices
+// and the other server settings with no second password or Google step. Every route here still needs
+// a signed-in admin (requireUser + requireAdmin), and every change is still written to the audit log.
+export const isUnlocked = req => adminSession(req) || (!!req.sessionHash && Date.now() - (unlocked.get(req.sessionHash) || 0) < UNLOCK_MS);
+export const lockAll = () => { unlocked.clear(); googleOk?.clear(); };
+// A fresh Google sign-in (src/core/google.js /auth/google/reauth) counts as the password for an admin
+// linked to Google. With 2FA on, the authenticator code is still asked within 10 minutes.
+const GOOGLE_MS = 10 * 60e3;
+const googleOk = new Map(); // session hash -> time of the Google re-confirm (2FA code still to come)
+const googlePending = req => !!req.sessionHash && Date.now() - (googleOk.get(req.sessionHash) || 0) < GOOGLE_MS;
+export async function googleConfirmed(req) {
+  if (req.user.totp_enabled) { googleOk.set(req.sessionHash, Date.now()); return 'code'; }
+  unlocked.set(req.sessionHash, Date.now());
+  await audit(req.user.id, 'admin_server_unlock', { google: true }, req.ip);
+  return 'ok';
+}
+// The one "confirm it is you first" answer (Database, Hosting, Keys, key changes): says whether Google can confirm.
+export const askUnlock = (req, res, error) => res.status(403).json({ error, adminUnlock: true, google: !!req.user?.google_sub, googleOk: googlePending(req) });
+const needUnlock = (req, res, next) => (isUnlocked(req) ? next() : askUnlock(req, res, 'Confirm your password to open the server and database settings.'));
 const dataDir = () => (dbFile ? path.dirname(dbFile) : null);
 const onVm = () => !!dbFile && persistentDisk();
 
@@ -90,18 +106,19 @@ export const serverAdminRouter = (() => {
   // Step-up: the password (and the 2FA code when it is on), at most 8 tries in 15 minutes.
   r.post('/unlock', async (req, res) => {
     if (!rateLimit('srvunlock:' + req.user.id, 8, 15 * 60e3)) throw bad('Too many attempts', 429);
-    if (!confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 403);
+    const viaGoogle = req.body?.google === true && googlePending(req);
+    if (!viaGoogle && !confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 403);
     if (req.user.totp_enabled && !verifyTotp(req.user.totp_secret, req.body?.code)) throw bad('Enter the code from your authenticator app', 403);
     if (!req.sessionHash) throw bad('Sign in again', 403);
-    unlocked.set(req.sessionHash, Date.now());
-    await audit(req.user.id, 'admin_server_unlock', null, req.ip);
+    unlocked.set(req.sessionHash, Date.now()); if (viaGoogle) googleOk.delete(req.sessionHash);
+    await audit(req.user.id, 'admin_server_unlock', viaGoogle ? { google: true } : null, req.ip);
     res.json({ ok: true, minutes: UNLOCK_MS / 60e3 });
   });
   r.post('/lock', (req, res) => { unlocked.delete(req.sessionHash); res.json({ ok: true }); });
   // Hosting shows the server's own numbers (no secrets, no data): admin only.
   r.get('/metrics', (req, res) => res.json(vmMetrics()));
   r.use(needUnlock);
-  r.get('/', async (req, res) => res.json({ database: await databaseStatus(), server: vmMetrics(), unlockedFor: Math.round((UNLOCK_MS - (Date.now() - unlocked.get(req.sessionHash))) / 1000) }));
+  r.get('/', async (req, res) => res.json({ database: await databaseStatus(), server: vmMetrics(), unlockedFor: null }));
   r.get('/keys', (req, res) => res.json(keyReport()));
   r.post('/backup', async (req, res) => {
     const b = await backupNow({ kind: 'manual' });

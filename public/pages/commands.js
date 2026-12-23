@@ -65,6 +65,13 @@ export function prefillTicket(view, q) {
     if (notional) { box.value = notional.value.toFixed(2); fire(box); }
     else if (qty) { box.value = String(qty.value); fire(box); }
     else if (all && side === 'sell') setTimeout(() => view.querySelector('[data-max]')?.click(), 1200); // after the holding has loaded
+    // A plan's stop and target (GAP-01) open the bracket on the ticket. For today only; the review still comes first.
+    const sl = +q.get('stop'), tp = +q.get('target'), brk = view.querySelector('[name="brk_on"]');
+    if (sl > 0 && tp > 0 && side === 'buy' && brk) {
+      if (!brk.checked) { brk.checked = true; brk.dispatchEvent(new Event('change', { bubbles: true })); }
+      for (const [n, v] of [['brk_sl', sl], ['brk_tp', tp]]) { const i = view.querySelector(`[name="${n}"]`); i.value = String(v); fire(i); }
+      const tif = view.querySelector('[name="brk_tif"]'); if (tif) tif.value = 'day';
+    }
     box.closest('form, .ticket, #ticket')?.scrollIntoView?.({ block: 'nearest' });
   };
   step();

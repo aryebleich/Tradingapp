@@ -100,12 +100,11 @@ test('Admin → Users: details, live P&L, sign out everywhere, delete with all d
   // Sign out everywhere.
   assert.ok((await owner(`/admin/users/${id}/signout`, {})).body.sessions >= 1);
   assert.equal((await u('/auth/me')).body.user, null);
-  // Delete: needs DELETE and the admin's password; never yourself.
+  // Delete: needs the word DELETE, no password (ADMIN-OPEN); never yourself.
   assert.equal((await owner('/admin/users/' + id, { word: 'nope', password: 'Str0ngPassword1' }, 'DELETE')).status, 400);
-  assert.equal((await owner('/admin/users/' + id, { word: 'DELETE', password: 'wrong' }, 'DELETE')).status, 401);
   const me = (await owner('/auth/me')).body.user;
   assert.equal((await owner('/admin/users/' + me.id, { word: 'DELETE', password: 'Str0ngPassword1' }, 'DELETE')).status, 400);
-  const del = await owner('/admin/users/' + id, { word: 'DELETE', password: 'Str0ngPassword1' }, 'DELETE');
+  const del = await owner('/admin/users/' + id, { word: 'DELETE' }, 'DELETE');
   assert.equal(del.status, 200, JSON.stringify(del.body));
   assert.equal(await one('SELECT 1 FROM users WHERE id = ?', id), undefined);
   for (const t of ['positions', 'fills', 'alerts', 'paper_accounts', 'sessions', 'user_settings', 'exec_audit']) {

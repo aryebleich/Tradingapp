@@ -12,7 +12,7 @@ on:
 jobs:
   e2e:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30 # a slow browser download (6 minutes on 2026-12-23) must not cut the tests off
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

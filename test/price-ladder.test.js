@@ -44,8 +44,7 @@ test('prices: Admin → Prices needs admin and the step-up, is audited, and an u
   await run("UPDATE users SET role = 'admin' WHERE id = ?", a.id);
   const member = srv.client(); await member.signup('prices-member@example.com');
   assert.equal((await member('/admin/prices', { item: 'plan:pro:month', amount: 1 })).status, 403);
-  const locked = await c('/admin/prices', { item: 'plan:pro:month', amount: 9.99, currency: 'USD' });
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true);
+  // ADMIN-NOSTEPUP: a signed-in admin needs no second step (the unlock below still works).
   assert.equal((await c('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   assert.equal((await c('/admin/prices', { item: 'credits:nope', amount: 3 })).status, 400, 'only packs that exist');
   const ok = await c('/admin/prices', { item: 'plan:pro:month', amount: 30, currency: 'USD' });

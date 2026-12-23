@@ -17,6 +17,7 @@ import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { telegramAdminRouter, telegramAdmins } from './src/messaging/telegram.js';
 import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/core/db.js';
 import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
 import * as auth from './src/core/auth.js';
@@ -73,11 +74,14 @@ import { taxRatesRouter } from './src/wealth/taxrates.js';
 import { commsAdminRouter, registerCalls, inboundSms } from './src/messaging/comms.js';
 import { statScanRouter } from './src/market/statscan.js';
 import { searchRouter } from './src/market/search.js';
-import { paperOrdersRouter, place as placePaperOrder, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
+import { bracketsRouter } from './src/trading/brackets.js';
+import { stagingRouter } from './src/trading/staging.js';
+import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/wealth/brief.js';
 import { taxPilotRouter } from './src/wealth/taxpilot.js';
+import { router as exportsRouter } from './src/wealth/exports.js';
 import { rulesRouter } from './src/trading/rules.js';
 import { combinedRouter } from './src/trading/consolidate.js';
 import { profilesRouter } from './src/trading/profiles.js';
@@ -108,7 +112,7 @@ import { codeRouter } from './src/trading/code.js';
 import * as N from './src/messaging/notify.js';
 import * as PAY from './src/billing/payments.js';
 import { router as alpacaRouter } from './src/routes/alpaca.js';
-import { oauthCallback, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
+import { oauthCallback, ConnectError, oauthEnabled, tradingFor } from './src/alpaca/connections.js';
 import { brokerEnabled } from './src/alpaca/broker.js';
 import { dataEnabled, snapshots as dataSnapshots } from './src/alpaca/data.js';
 import { router as googleRouter, appRouter as googleAppRouter, googleEnabled } from './src/core/google.js';
@@ -465,7 +469,7 @@ mountCommsWebhooks(app);
 // amounts and reasons only, no card or personal data) and an e-mail to the customer.
 const stripeDeps = {
   audit,
-  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); },
+  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); await telegramAdmins(subject, text).catch(() => {}); },
   emailUser: (to, subject, text) => N.sendEmail(to, subject, text),
 };
 // OpenAI webhooks (src/ai/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
@@ -629,6 +633,13 @@ app.post('/twilio/sms', async (req, res) => {
   // Everyone else without an account gets the sign-up by text (src/messaging/smssignup.js).
   const TA = await import('./src/messaging/textapply.js'), text = String(req.body.Body || '').trim();
   const media = [...Array(Math.min(4, +req.body.NumMedia || 0))].map((_, i) => ({ url: req.body['MediaUrl' + i], type: req.body['MediaContentType' + i] })).filter(m => m.url);
+  // ALP-SIGNUP: with "Open an account on Alpaca" by text on, OPEN or APPLY answers with Alpaca's sign-up
+  // and the Connect link instead of the application by text (src/alpaca/signup.js).
+  const AS = await import('./src/alpaca/signup.js');
+  if (AS.textOn() && AS.asksToOpen(text) && !(await TA.hasOpen(req.body.From)) && (!user || !(await one('SELECT 1 FROM broker_accounts WHERE user_id = ?', user.id)))) {
+    reply = auth.rateLimit('alpsignup:' + req.body.From, 10, 3600e3) ? AS.textReply({ member: !!user }) : 'Too many messages, try again later.';
+    return twiml(res, `<Message>${N.xml(reply)}</Message>`);
+  }
   // TALK reaches a person instead (the business inbox).
   const applying = !/^talk\b/i.test(text) && (await TA.hasOpen(req.body.From)
     || (TA.settings().enabled && brokerEnabled() && /^apply$/i.test(text) && (!user || !(await one('SELECT 1 FROM broker_accounts WHERE user_id = ?', user.id)))));
@@ -680,12 +691,19 @@ app.get(['/oauth/schwab/callback', '/oauth/tradestation/callback'], auth.session
 
 // OAuth2 redirect target after the user approves access in Alpaca.
 app.get('/oauth/alpaca/callback', auth.sessionMiddleware, async (req, res) => {
+  res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer');
+  const q = k => (typeof req.query[k] === 'string' ? req.query[k].slice(0, 2000) : '');
   try {
-    if (req.query.error) throw new Error(String(req.query.error_description || req.query.error));
-    const userId = await oauthCallback(String(req.query.state || ''), String(req.query.code || ''), req.user?.id);
-    await audit(userId, 'alpaca_oauth_connected', null, req.ip);
+    const r = await oauthCallback({ state: q('state'), code: q('code'), error: q('error'), errorText: q('error_description') }, req.user?.id);
+    await audit(r.userId, 'alpaca_oauth_connected', { live: r.live }, req.ip);
     res.redirect('/app#/account?connected=oauth');
-  } catch (e) { res.redirect('/app#/account?error=' + encodeURIComponent(e.message)); }
+  } catch (e) {
+    const code = e instanceof ConnectError ? e.code : 'failed';
+    // Only our code and Alpaca's one-word reason: never the address, the sign-in code or a token.
+    console.warn(`alpaca connect: ${code}${e.detail ? ` (${e.detail})` : e instanceof ConnectError ? '' : ` ${e.name}`}`);
+    if (req.user) await audit(req.user.id, 'alpaca_oauth_failed', { reason: code, detail: e.detail || null }, req.ip).catch(() => {});
+    res.redirect('/app#/account?error=' + code);
+  }
 });
 
 // Google Drive for the owner (Admin → README → Save to Drive): connect, then come back.
@@ -784,10 +802,11 @@ api.use(auth.sessionMiddleware);
 // Site-wide "Require two-factor sign-in" (Admin → Security, off by default; src/core/mfa-policy.js).
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 // A session flagged by the behavior check confirms itself before trading or moving money.
-api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all'], stepUpGuard);
+api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
+api.use('/open-assistant', (await import('./src/alpaca/assistant.js')).router); // ACCT-03
 api.use('/signals', signalsRouter);
 api.use('/library', strategiesRouter);
 api.use('/playbooks', auth.requireUser, playbooksRouter());
@@ -825,7 +844,7 @@ api.use('/public', trustPublicRouter);
 // added later can never be reached by a regular user. (The business books have their own gate:
 // only the currency converter there is for everyone.)
 api.use('/admin', auth.requireUser, auth.requireAdmin);
-// Admin → Security: "Require two-factor sign-in". Changing it needs the password step-up (Admin unlock)
+// Admin → Security: "Require two-factor sign-in". Changing it needs a signed-in admin (isUnlocked)
 // and goes to the audit log; the page shows who changed it and when.
 api.get('/admin/security/mfa-policy', async (req, res) => {
   const P = await import('./src/core/mfa-policy.js');
@@ -842,9 +861,9 @@ api.put('/admin/security/mfa-policy', async (req, res) => {
   } catch (e) { res.status(e.status || 400).json({ error: e.message, lockout: !!e.lockout }); }
 });
 // Admin → Security → Legal gates (src/core/legal-gates.js): off until the owner turns one on (no sign-off step).
-// Turning one on or off needs the password step-up and is written to the audit log.
+// Turning one on or off needs a signed-in admin and is written to the audit log.
 // Admin → Prices (src/billing/prices.js): every plan and credit price, its currency and effective date, entered
-// by the owner. A change needs the password step-up and goes to the audit log.
+// by the owner. A change needs a signed-in admin and goes to the audit log.
 const packIds = async () => (await import('./src/billing/credits.js')).config().packs.map(p => p.id);
 api.get('/admin/prices', async (req, res) => {
   const P = await import('./src/billing/prices.js');
@@ -912,13 +931,17 @@ api.use('/fundamentals', fundamentalsRouter);
 api.use('/instruments', instrumentsRouter);
 api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
+api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
+api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
 api.use('/comms', commsRouter);
 api.use('/admin/tools', toolsAdminRouter); // trading tools: AI kill switches and compliance log
 api.use('/tools', toolsRouter);          // planning tools and the AI explainers (the AI ones have kill switches)
 api.use('/statscan', statScanRouter);
 api.use('/search', searchRouter);
 api.use('/paper/orders', paperOrdersRouter);
+api.use('/brackets', bracketsRouter);
+api.use('/staging', stagingRouter); // order lists: several orders, one review (STAGE-01)
 api.use('/addons', addonsRouter);
 api.use('/altlive', altLiveRouter);
 api.use('/brief', briefRouter);
@@ -926,6 +949,7 @@ api.use('/brief', briefRouter);
 api.use('/mybrief', myBriefRouter);
 api.use('/taxpilot', taxPilotRouter);
 api.use('/rules', rulesRouter);
+api.use('/exports', exportsRouter); // EXPORT-01
 api.use('/combined', combinedRouter);
 api.use('/equalize', equalizeRouter);
 // Momentum Breakout (MB-01 to MB-05): paper only.
@@ -1036,7 +1060,7 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
   const plan = Object.hasOwn(PLANS, b.plan) ? b.plan : null, adviser = typeof b.adviser === 'boolean' ? b.adviser : null;
   if (plan || adviser !== null) {
     if (b.confirmed !== true) throw Object.assign(new Error('Confirm the preview first'), { status: 400 });
-    if (!auth.confirmsIdentity(req.user, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+    if (!auth.confirmsAdmin(req, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   }
   for (const [k, v] of [['previewPlan', plan], ['previewAdviser', adviser]]) {
     if (v !== null) await setSetting(req.user.id, k, v); else await run('DELETE FROM user_settings WHERE user_id = ? AND k = ?', req.user.id, k);
@@ -1059,6 +1083,9 @@ api.get('/config', async (req, res) => res.json({
   marketData: dataEnabled(), hotline: process.env.TWILIO_FROM || null, ...(await import('./src/messaging/textline.js').then(TL => ({ textLine: TL.lineOn() ? TL.lineNumber() : null, textLineLive: TL.liveByText() }))), broker: brokerEnabled(), oauth: oauthEnabled(), google: googleEnabled(), github: githubEnabled(), assistant: aiEnabled(), adviser: adviserFor(req.user), version: version(),
   // The Google Play listing, once the app is published there (ANDROID_PLAY_URL, or ANDROID_PLAY=1 for the standard address).
   androidPlay: playUrl(),
+  // ALP-SIGNUP: "Open a brokerage account" sends people to Alpaca's sign-up, then Connect.
+  alpacaSignup: (await import('./src/alpaca/signup.js')).settings().web,
+  openAssistant: (await import('./src/alpaca/signup.js')).settings().assistant,
 }));
 
 // Lets the landing page (also the GitHub Pages copy) show only sign-up options that work.
@@ -1152,7 +1179,7 @@ api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.use
 api.post('/orders', U, wrap(async (req, res) => {
   const a = acct(req);
   // Paper limit, stop and stop-limit orders wait for their price (src/trading/paperorders.js).
-  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type)) { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
+  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type) && req.body.order_class !== 'bracket') { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
   const r = await placeOrder(req.user.id, a, req.body, 'web');
   await audit(req.user.id, 'order', { ...r }, req.ip);
   res.json(r);
@@ -1175,7 +1202,7 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
     const r = await t.closeAllPositions(true);
     for (const x of Array.isArray(r) ? r : []) results.push({ symbol: x.symbol || x.body?.symbol, ok: !x.status || x.status < 300 });
   } else {
-    if (a === 'paper') await run("UPDATE paper_orders SET status = 'cancelled' WHERE user_id = ? AND status = 'open'", req.user.id);
+    if (a === 'paper') await cancelPaperOrders(req.user.id);
     const s = await accountSummary(req.user.id, a);
     for (const p of s.positions || []) {
       if (!p.qty) continue;
@@ -1189,6 +1216,7 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
 }));
 api.get('/quote/:symbol', U, wrap(async (req, res) => res.json({ symbol: req.params.symbol.toUpperCase(), price: await lastPrice(req.params.symbol, req.user.id) })));
 api.post('/paper/reset', U, async (req, res) => {
+  await cancelPaperOrders(req.user.id); // an order from before the reset must not trade the new balance
   await run("DELETE FROM positions WHERE user_id = ? AND account = 'paper'", req.user.id);
   await run("DELETE FROM fills WHERE user_id = ? AND account = 'paper'", req.user.id);
   await run("DELETE FROM equity_history WHERE user_id = ? AND account = 'paper'", req.user.id);
@@ -1265,7 +1293,7 @@ function schedulePlan(req, { preview = false } = {}) {
     if (close) throw Object.assign(new Error('A scheduled close is a market order'), { status: 400 });
     advancedOf({ type, side: b.side === 'sell' ? 'sell' : 'buy', qty: +b.qty, limit_price: limit, stop_price: adv.stop, trail_percent: adv.trailPct, trail_price: adv.trailPrice, ...(bracket ? { order_class: 'bracket', take_profit: { limit_price: adv.tp }, stop_loss: { stop_price: adv.sl, limit_price: adv.slLimit } } : {}) });
     if (account !== 'paper' && !String(account).startsWith('alpaca')) throw Object.assign(new Error('Stop, trailing-stop and bracket orders can be scheduled on Alpaca and practice accounts'), { status: 400 });
-    if (account === 'paper' && (bracket || type === 'trailing_stop')) throw Object.assign(new Error('Trailing-stop and bracket orders are available on Alpaca accounts; the practice account takes stop and stop-limit orders'), { status: 400 });
+    if (account === 'paper' && type === 'trailing_stop') throw Object.assign(new Error('Trailing-stop orders are available on Alpaca accounts; the practice account takes limit, stop, stop-limit and bracket orders'), { status: 400 });
   }
   const extended = type === 'limit' && !b.bracket && !!b.extended && !plan.tif ? 1 : 0;
   if ((type !== 'market' || bracket) && plan.tif) plan = { ...plan, tif: null, precision: plan.precision + ' Sent as a timed order, not an auction order (auction orders are market orders).' };
@@ -1705,8 +1733,8 @@ api.get('/admin/ai/status', U, auth.requireAdmin, wrap(async (req, res) => {
   res.json({ active: { setting: L.activeId() || 'auto', inUse: L.llmInfo(), providers: L.providers().map(p => ({ id: p.id, name: p.name, model: p.model || null })) }, warnings: K.report().warnings, webhook });
 }));
 // Admin → AI & privacy → AI usage and caps (AI-01, src/ai/usage.js): calls, tokens and estimated spend per
-// provider today and this month. A cap or rate change can let the app spend money, so it needs the password
-// step-up (Admin unlock) and is written to the audit log.
+// provider today and this month. A cap or rate change can let the app spend money, so it needs a
+// signed-in admin (isUnlocked) and is written to the audit log.
 api.get('/admin/ai/usage', U, auth.requireAdmin, wrap(async (req, res) => {
   const Us = await import('./src/ai/usage.js');
   res.json({ ...(await Us.summary()), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req) });

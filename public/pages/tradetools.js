@@ -78,7 +78,10 @@ async function decay(o) {
     `${d.mine.length ? `<p class="mu">You hold: ${d.mine.map(m => `<button type="button" class="small ghost" data-sym="${H.esc(m.symbol)}" data-from="${H.esc(m.since)}">${H.esc(m.symbol)}, ${m.days} day${m.days === 1 ? '' : 's'}</button>`).join(' ')}</p>` : ''}
      <div class="row"><label>Fund<select name="symbol" data-no-tr>${d.funds.map(f => `<option value="${H.esc(f.symbol)}"${f.symbol === 'TQQQ' ? ' selected' : ''}>${H.esc(f.symbol)} · ${f.leverage}× ${H.esc(f.underlying)}</option>`).join('')}</select></label>
      <label>First day<input type="date" name="from" value="${iso(Date.now() - 182 * 864e5)}" max="${iso(Date.now())}" required></label><label>Last day<input type="date" name="to" value="${iso(Date.now())}" max="${iso(Date.now())}"></label></div>`, 'Calculate')
+    + `<form class="card as-line" id="ttHold"><div><b>Longest-hold reminder</b><p class="mu">One message when a leveraged fund you own has been held this long. Nothing is sold. Leave it at 0 for none.</p></div><label>Days<input name="days" type="number" inputmode="numeric" min="0" max="365" step="1" value="${+d.remind || 0}"></label><button class="ghost">Save</button><div class="err"></div></form>`
     + disclaimer(BASE);
+  const hold = o.querySelector('#ttHold'); hold.onsubmit = e => e.preventDefault();
+  H.act(hold.querySelector('button'), async () => { const r = await H.api('/tools/decay/remind', { method: 'PUT', body: { days: +hold.days.value || 0 } }); return r.days ? 'Saved' : 'Reminder off'; });
   if (d.error) o.querySelector('.err').textContent = d.error;
   wire(o, async f => {
     const r = await H.api(`/tools/decay?symbol=${encodeURIComponent(f.symbol)}&from=${encodeURIComponent(f.from)}&to=${encodeURIComponent(f.to || '')}`);

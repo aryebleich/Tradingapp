@@ -3,6 +3,7 @@
 // changes anything: it reads an account, a list of models or one quote.
 // Values are never part of anything here; the tests receive the value and return ok or a short
 // reason with the value removed.
+import { URLS, oauthClientId } from '../alpaca/http.js';
 export const GROUPS = ['AI', 'Brokers', 'Market data', 'Payments', 'Email and SMS', 'Hosting and backups', 'GitHub', 'Sign-in', 'Giving', 'Settings and other'];
 
 // t(v, get): the request to make, with v the key's value and get(name) another key (a pair's other half).
@@ -30,7 +31,7 @@ const K = [
   ['ALPACA_OVERNIGHT_FEED', 'Brokers', 'Overnight stock data: sip (needs Algo Trader Plus) merges real-time SIP (9 PM-4 AM ET) with the ATS feed; unset keeps ALPACA_STOCK_FEED.', 'optional', null],
   ['ALPACA_ATS_FEED', 'Brokers', 'The ATS feed merged overnight: boats (default) or overnight.', 'optional', null],
   ['ALPACA_OAUTH_CLIENT_ID', 'Brokers', 'Alpaca OAuth: members connect their own Alpaca account.', 'optional', 'https://app.alpaca.markets/brokerage/apps/manage'],
-  ['ALPACA_OAUTH_CLIENT_SECRET', 'Brokers', 'Alpaca OAuth secret.', 'optional', 'https://app.alpaca.markets/brokerage/apps/manage'],
+  ['ALPACA_OAUTH_CLIENT_SECRET', 'Brokers', 'Alpaca OAuth secret.', 'optional', 'https://app.alpaca.markets/brokerage/apps/manage', alpacaConnectCheck],
   ['ALPACA_OAUTH_ENV', 'Brokers', 'Alpaca OAuth environment (paper or live).', 'optional', null],
   ['BROKER_API_KEY', 'Brokers', 'Alpaca Broker API: accounts Brightolio opens for members.', 'optional', 'https://broker-app.alpaca.markets/', (v, get) => ({ url: (get('BROKER_BASE_URL') || 'https://broker-api.sandbox.alpaca.markets').replace(/\/$/, '') + '/v1/clock', headers: { authorization: 'Basic ' + Buffer.from(`${v}:${get('BROKER_API_SECRET')}`).toString('base64') } })],
   ['BROKER_API_SECRET', 'Brokers', 'Alpaca Broker API secret.', 'optional', 'https://broker-app.alpaca.markets/'],
@@ -80,6 +81,7 @@ const K = [
   ['TELNYX_MESSAGING_PROFILE_ID', 'Email and SMS', 'The Telnyx messaging profile your numbers belong to (its webhook URL must be https://app.brightolio.com/api/comms/webhooks/sms).', 'optional', 'https://portal.telnyx.com/#/messaging', null],
   ['SMS_FROM_NUMBER', 'Email and SMS', 'Brightolio\'s own Telnyx number for the members\' text line (like +18455551234).', 'optional', null],
   ['TELNYX_CREDENTIAL_CONNECTION_ID', 'Email and SMS', 'Telnyx credential connection for the in-app softphone (calls).', 'optional', 'https://portal.telnyx.com/#/voice/connections', null],
+  ['TELEGRAM_BOT_TOKEN', 'Email and SMS', 'Telegram bot token from BotFather: your own updates in Telegram, free (turn them on in Calls, texts & email).', 'optional', 'https://t.me/BotFather', v => ({ url: `https://api.telegram.org/bot${v}/getMe`, okIf: j => j?.ok === true })],
   ['TWILIO_FROM', 'Email and SMS', 'The Twilio phone number messages come from.', 'optional', null],
   ['ADMIN_EMAIL', 'Email and SMS', 'Who is admin (and gets the admin notifications).', 'recommended', null],
   ['ADMIN_PHONE', 'Email and SMS', 'The admin\'s phone for urgent alerts.', 'optional', null],
@@ -112,6 +114,21 @@ const K = [
   ['ANDROID_CERT_SHA256', 'Settings and other', 'The Android app\'s signing fingerprint (links open in the app).', 'optional', null],
   ['ANDROID_APK_URL', 'Settings and other', 'Where the server fetches the Android app file from, instead of the GitHub release.', 'optional', null], ['ANDROID_PLAY', 'Settings and other', 'Set to 1 once the app is on Google Play: every download button then goes there.', 'optional', null], ['ANDROID_PLAY_URL', 'Settings and other', 'The Google Play page.', 'optional', null],
 ];
+// Alpaca Connect has no "is this secret right" call, so this asks for a token with a made-up code: nobody is
+// signed in and nothing is created. Alpaca refuses it either way; what it refuses (the app or the code) is the answer.
+function alpacaConnectCheck(v, get) {
+  return {
+    method: 'POST', url: URLS.oauthToken(), headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({ grant_type: 'authorization_code', code: 'brightolio-key-check', client_id: oauthClientId(), client_secret: v, redirect_uri: (get('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '') + '/oauth/alpaca/callback' }),
+    read: (status, text) => {
+      if (/redirect/i.test(text)) return { ok: false, message: 'Alpaca does not know this return address. Add it to the app at Alpaca: ' + (get('PUBLIC_URL') || '').replace(/\/$/, '') + '/oauth/alpaca/callback' };
+      if (/unknown.client/i.test(text)) return { ok: false, message: 'Alpaca does not know this app: turn on "Publish app" for it at Alpaca (Alpaca Connect), and check the client ID. The secret was not checked' };
+      if (/client|unauthori[sz]ed app|secret/i.test(text)) return { ok: false, message: 'Alpaca does not accept this client ID and secret together' };
+      if (/grant|\bcode\b/i.test(text)) return { ok: true, message: 'Alpaca accepts the client ID and secret' };
+      return { ok: null, message: `Alpaca's answer does not say (${status})` };
+    },
+  };
+}
 export const CATALOG = new Map(K.map(([name, group, what, need, url, test]) => [name, { name, group, what, need, url, test: test || null }]));
 // Names that hold a secret (the rest are plain settings, shown in full).
 export const isSecret = k => (/SECRET|TOKEN|PASSWORD|_KEY$|_KEY_|KEY_ID|_SID$|PAR_URL$/.test(k) && !/(BASE|TRADING|TOKEN)_URL$|^PUBLIC_URL$/.test(k))

@@ -39,6 +39,7 @@ async function daytrader(view) {
       ${t.level === 'hot' && !d.limits.kill ? '<p><a class="btn small" href="#/risk">Open risk controls (kill switch, cool-down)</a></p>' : ''}
     </section>
   </div>
+  <section class="card" id="dtGaps"><p class="mu">Loading gaps…</p></section>
   <section class="card" aria-labelledby="dtPlanH"><h2 id="dtPlanH">Today's plan</h2>
     ${d.block ? `<p class="banner warn">${esc(d.block)}</p>` : ''}
     <form id="dtPlan" class="grid2" style="gap:10px">
@@ -72,6 +73,7 @@ async function daytrader(view) {
   </section>`;
   H.api('/daycoach/ready').then(r => readyHtml(r, { links: true }), e => `<p class="err">${esc(e.message)}</p>`).then(h => { const el = H.$('#dtReady', view); if (el) el.innerHTML = h; });
   const say = (id, msg, err) => { const el = H.$(id, view); if (el) { el.textContent = msg; el.className = err ? 'err' : 'mu'; } };
+  import('../gap-plan.js').then(m => m.gapCard(H.$('#dtGaps', view), H)).catch(() => {});
   H.$('#dtPlan', view).onsubmit = async e => {
     e.preventDefault();
     const f = new FormData(e.target), body = { maxTrades: f.get('maxTrades'), maxLosers: f.get('maxLosers'), stopAt: f.get('stopAt'), setups: f.get('setups'), rule: f.get('rule'), hold: f.get('hold') === 'on' };

@@ -8,7 +8,9 @@ import { notifyUser } from '../messaging/notify-user.js';
 
 const TTL = () => (+process.env.ORDER_QUEUE_TTL_SEC || 120) * 1000;
 const WORKERS = () => +process.env.ORDER_WORKERS || 4;
-export const AUTOMATED = s => !['web', 'manual', 'sms', 'hotline', 'guard'].includes(String(s || '').split(':')[0]);
+// A resting practice order that reached its price ('paper-limit', 'paper-stop') fills now or tries again in a
+// minute (src/trading/paperorders.js); it never waits here, where it could look filled before it is.
+export const AUTOMATED = s => !['web', 'manual', 'sms', 'hotline', 'guard'].includes(String(s || '').split(':')[0]) && !/^paper-/.test(s || '');
 
 export async function enqueue(userId, account, order, source, reason) {
   const t = now();

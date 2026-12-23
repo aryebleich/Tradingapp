@@ -67,6 +67,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.launch
 import org.json.JSONObject
 
 enum class Tab(val label: String, val on: ImageVector, val off: ImageVector) {
@@ -100,6 +101,12 @@ sealed interface Screen {
     data object Coach : Screen
     data object Strategies : Screen
     data object Performance : Screen
+    data object Desk : Screen
+    data object Margin : Screen
+    data object Pause : Screen
+    data object Xray : Screen
+    data object Backtest : Screen
+    data object Signals : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -144,8 +151,32 @@ class AppState(val prefs: Prefs, user: JSONObject, val onSignOut: () -> Unit, va
     fun watching(s: String) = s.uppercase() in watch
     fun toggleWatch(s: String) {
         val u = s.uppercase()
-        if (u in watch) watch.remove(u) else watch.add(0, u)
+        val adding = u !in watch
+        if (adding) watch.add(0, u) else watch.remove(u)
         prefs.watchlist = watch.toList()
+        // The same change on the account's "My watchlist", so the website and other phones see it.
+        if (Api.token != null) io.launch {
+            runCatching {
+                if (adding) Api.post("/watchlists/main/assets", JSONObject().put("symbol", u))
+                else Api.call("DELETE", "/watchlists/main/assets/${java.net.URLEncoder.encode(u, "UTF-8")}")
+            }
+        }
+    }
+
+    private val io = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
+
+    /** Brings in the account's "My watchlist"; the first time, this phone's own symbols are added to it. */
+    suspend fun syncWatch() {
+        val server = Api.obj("/watchlists/main").optJSONArray("assets")?.objects().orEmpty().map { it.optString("symbol").uppercase() }.filter { it.isNotBlank() }
+        var merged = server
+        if (!prefs.watchSynced) {
+            for (x in WatchSync.toPush(watch.toList(), server)) runCatching { Api.post("/watchlists/main/assets", JSONObject().put("symbol", x)) }
+            merged = WatchSync.merge(watch.toList(), server + WatchSync.toPush(watch.toList(), server))
+            prefs.watchSynced = true
+        } else merged = WatchSync.merge(watch.toList(), server)
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Main) {
+            if (merged != watch.toList()) { watch.clear(); watch.addAll(merged); prefs.watchlist = merged }
+        }
     }
     fun saveWatch() { prefs.watchlist = watch.toList() }
 }
@@ -160,7 +191,7 @@ fun MainShell(app: AppState) {
     val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
     val ctxForWidget = androidx.compose.ui.platform.LocalContext.current.applicationContext
     LaunchedEffect(owner) {
-        owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; AccountWidget.refresh(ctxForWidget) }
+        owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; try { app.syncWatch() } catch (_: Exception) {}; AccountWidget.refresh(ctxForWidget) }
     }
     BackHandler(enabled = app.stack.isNotEmpty()) { app.back() }
     BackHandler(enabled = app.stack.isEmpty() && app.tab != Tab.Home) { app.tab = Tab.Home }
@@ -225,6 +256,12 @@ fun MainShell(app: AppState) {
                         Screen.Coach -> CoachScreen()
                         Screen.Strategies -> StrategiesScreen()
                         Screen.Performance -> PerformanceScreen()
+                        Screen.Desk -> DeskScreen()
+                        Screen.Margin -> MarginScreen()
+                        Screen.Pause -> PauseScreen()
+                        Screen.Xray -> XrayScreen()
+                        Screen.Backtest -> BacktestScreen()
+                        Screen.Signals -> SignalsScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }
@@ -320,3 +357,15 @@ fun web(): (String) -> Unit {
 
 /** The AppState when signed in, null on the sign-in screens. */
 val LocalAppOrNull = staticCompositionLocalOf<AppState?> { null }
+
+/** Merging the phone's watchlist with the account's "My watchlist" (up to 30 symbols there). */
+object WatchSync {
+    const val MAX = 30
+    /** The phone's symbols the account doesn't have yet, as many as fit. */
+    fun toPush(local: List<String>, server: List<String>): List<String> = local.map { it.uppercase() }.filter { it !in server }.distinct().take((MAX - server.size).coerceAtLeast(0))
+    /** The account's list is the truth; the phone's order is kept for the symbols both have, new ones after. */
+    fun merge(local: List<String>, server: List<String>): List<String> {
+        val s = server.map { it.uppercase() }.distinct()
+        return local.map { it.uppercase() }.filter { it in s }.distinct() + s.filter { it !in local.map { l -> l.uppercase() } }
+    }
+}

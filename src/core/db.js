@@ -730,6 +730,56 @@ CREATE TABLE IF NOT EXISTS paper_orders (
   filled_at INTEGER
 );
 CREATE INDEX IF NOT EXISTS paper_orders_open ON paper_orders(status, user_id);
+-- Orders added to a list, waiting for one review (STAGE-01).
+CREATE TABLE IF NOT EXISTS staged_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account TEXT NOT NULL,
+  body TEXT NOT NULL,
+  error TEXT,
+  unsure INTEGER NOT NULL DEFAULT 0,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS staged_orders_user ON staged_orders(user_id, account);
+-- Brokerage sign-ins under way (Alpaca Connect, Schwab, TradeStation; src/core/connect-state.js): in the database, so any server process can finish one.
+-- Only a hash of the state is kept; a row is used once and lives 10 minutes.
+CREATE TABLE IF NOT EXISTS connect_states (
+  state_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  env TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+-- The account-opening assistant (ACCT-03): which steps a member finished and when. No personal answers.
+CREATE TABLE IF NOT EXISTS open_flow (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  done TEXT NOT NULL,
+  submitted_at INTEGER, reminded_at INTEGER,
+  fund_amount REAL, fund_at INTEGER, landed_at INTEGER, landed_amount REAL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
+-- Scheduled exports (EXPORT-01): CSV files the member downloads in the app.
+CREATE TABLE IF NOT EXISTS export_files (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, from_day TEXT NOT NULL, to_day TEXT NOT NULL, data TEXT NOT NULL, at INTEGER NOT NULL,
+  UNIQUE (user_id, kind, from_day, to_day)
+);
+-- Reminders a member asked Brightolio Assist for (ASSIST-03): payday deposits and tax forms.
+CREATE TABLE IF NOT EXISTS assist_reminders (
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL, amount REAL, repeat TEXT NOT NULL, anchor TEXT NOT NULL,
+  next_on TEXT NOT NULL, by_text INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (user_id, kind)
+);
+-- Test applications an admin sent to Alpaca's sandbox (ACCT-01): made-up people, never a member's account.
+CREATE TABLE IF NOT EXISTS broker_tests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  account_id TEXT NOT NULL,
+  account_number TEXT,
+  status TEXT NOT NULL,
+  track TEXT,
+  created_at INTEGER NOT NULL
+);
 -- Practice futures positions (contracts) in the paper account.
 CREATE TABLE IF NOT EXISTS paper_futures (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1186,6 +1236,10 @@ const MIGRATIONS = [
   'ALTER TABLE fills ADD COLUMN why TEXT',
   'ALTER TABLE order_intents ADD COLUMN why TEXT',
   'ALTER TABLE paper_orders ADD COLUMN why TEXT',
+  // BRKT-01: a bracket's target and stop point at their entry and stay 'held' until it fills.
+  'ALTER TABLE paper_orders ADD COLUMN parent_id INTEGER',
+  'ALTER TABLE paper_orders ADD COLUMN role TEXT',
+  'CREATE INDEX IF NOT EXISTS paper_orders_parent ON paper_orders (parent_id)',
   'ALTER TABLE strategies ADD COLUMN freq TEXT',
   'ALTER TABLE strategies ADD COLUMN last_run_at INTEGER',
   'ALTER TABLE strategies ADD COLUMN public INTEGER NOT NULL DEFAULT 0',
@@ -1371,6 +1425,9 @@ const MIGRATIONS = [
   'ALTER TABLE breakout_trades ADD COLUMN realized REAL NOT NULL DEFAULT 0',
   'ALTER TABLE breakout_trades ADD COLUMN orig_shares REAL',
   'ALTER TABLE breakout_trades ADD COLUMN hh_high REAL',
+  // ASSIST-03: one message to a member who stopped partway, by text only with their tick.
+  'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
+  'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)

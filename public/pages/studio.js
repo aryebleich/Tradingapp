@@ -1,6 +1,7 @@
 // AI studio: the AI assistant (chat or voice, live market tools, strategy drafts you can backtest,
 // save and deploy), forecasts and trainable AI agents, and the Python code lab.
 
+import { periodHtml } from '../period-check.js';
 import { statArbPython } from './pairs.js';
 import * as WW from '../watchwords.js';
 import { SETUP_ASK, setupSteps, setupCardHtml } from '../setup-assistant.js';
@@ -73,6 +74,7 @@ async function assistant(view) {
     H.act(H.$('#dBt', box), async () => {
       const r = await H.api('/backtest', { body: { symbol: draft.symbol, entry: draft.entry, exit: draft.exit, sl: draft.sl, tp: draft.tp, ts: draft.ts } });
       H.$('#dOut', box).innerHTML = `<div class="stats"><div class="stat"><span>Return</span><b class="${H.cls(r.m.ret)}">${pc(r.m.ret)}</b></div><div class="stat"><span>Buy & hold</span><b>${pc(r.m.bh)}</b></div><div class="stat"><span>Max drawdown</span><b class="neg">-${r.m.dd.toFixed(1)}%</b></div><div class="stat"><span>Trades</span><b>${r.m.trades}</b></div></div><canvas class="chart" id="dCh" style="height:180px"></canvas>`;
+      H.$('#dOut', box).insertAdjacentHTML('beforeend', periodHtml(r.curve.map(p => p.eq), { bench: r.curve.map(p => p.bh), dates: r.curve.map(p => p.d) }));
       H.drawChart(H.$('#dCh', box), r.curve.map(p => p.eq), { compare: r.curve.map(p => p.bh) });
     });
     H.act(H.$('#dSave', box), async () => {

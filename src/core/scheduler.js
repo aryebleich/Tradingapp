@@ -1,4 +1,5 @@
 // Background jobs: scheduled orders, auto-trading bots, price alerts, equity snapshots, monthly fees.
+import { pausedFor } from '../trading/pausedays.js';
 import { ruleValues } from '../trading/why.js';
 import { one, all, run, now } from './db.js';
 import { nyTime, nextNyRun, extendedSession, stockSession, nextOpenAt, nextCloseAt } from './time.js';
@@ -164,9 +165,9 @@ export async function runScheduledOrders(t = now()) {
       await recordRun(o.id, 'sent', detail, t);
       await notifyUser(o.user_id, `Your ${label(o)} ran: ${detail}.${tail}`);
     } catch (e) {
-      // Recorded and notified, never retried blindly.
-      await recordRun(o.id, 'failed', part + e.message, t);
-      await notifyUser(o.user_id, `Your ${label(o)} failed: ${e.message}.${tail}`);
+      // Recorded and notified, never retried blindly. A day the member paused is a skip, not a failure.
+      await recordRun(o.id, e.paused ? 'skipped' : 'failed', part + e.message, t);
+      await notifyUser(o.user_id, `Your ${label(o)} ${e.paused ? 'was not sent' : 'failed'}: ${e.message.replace(/\.$/, '')}.${tail}`);
     }
   }
   return ran;
@@ -199,9 +200,9 @@ export async function runBots(t = now()) {
         const notional = +(s.cash * Math.min(b.size, 100) / 100 * 0.98).toFixed(2);
         if (notional >= 1) { await placeOrder(b.user_id, b.deployed, { symbol: b.symbol, side: 'buy', notional, why: `Rule bot "${b.name}": ${ruleValues(b.entry, bars.closes)}.` }, 'bot'); action = `bought $${notional}`; }
       }
-    } catch (e) { action = 'error: ' + e.message; }
+    } catch (e) { action = e.paused ? 'hold: ' + e.message : 'error: ' + e.message; }
     await run('UPDATE strategies SET last_action = ? WHERE id = ?', action, b.id);
-    if (action !== 'hold') await notify(b.user_id, `Bot "${b.name}" ${b.symbol}: ${action}`);
+    if (!action.startsWith('hold')) await notify(b.user_id, `Bot "${b.name}" ${b.symbol}: ${action}`);
   }
   return ran;
 }
@@ -297,6 +298,7 @@ async function hourly() {
   for (const c of users) await syncAlpacaFills(c.user_id).catch(e => console.warn('alpaca sync', c.user_id, e.message));
   for (const c of await all("SELECT user_id, provider FROM credentials WHERE provider LIKE 'alpaca:%'")) await syncAlpacaFills(c.user_id, c.provider).catch(e => console.warn('alpaca sync', c.user_id, c.provider, e.message));
   await refreshKyc();
+  await import('../alpaca/assistant.js').then(m => m.assistantHourly()).catch(e => console.warn('open assistant', e.message)); // ACCT-03
 }
 
 // active(): false on a standby server (Admin → Hosting), which then runs no jobs at all.

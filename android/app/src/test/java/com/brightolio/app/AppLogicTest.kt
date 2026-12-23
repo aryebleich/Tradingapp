@@ -144,7 +144,7 @@ class OrderFormTest {
         assertEquals(listOf("market", "limit", "stop", "stop_limit"), OrderForm.typesFor("paper"))
         assertEquals(5, OrderForm.typesFor("alpaca").size)
         assertEquals(listOf("market", "limit"), OrderForm.typesFor("schwab"))
-        assertTrue(OrderForm.bracketFor("alpaca-live") && !OrderForm.bracketFor("paper"))
+        assertTrue(OrderForm.bracketFor("alpaca-live") && OrderForm.bracketFor("alpaca-live", "sell") && OrderForm.bracketFor("paper") && !OrderForm.bracketFor("paper", "sell") && !OrderForm.bracketFor("schwab"))
     }
 
     @Test fun problems() {
@@ -421,5 +421,130 @@ class StrategiesAndPerformanceTest {
         val l = Briefing.lines(JSONObject("""{"session":{"state":"open","label":"Market open","minutesToClose":134},"positions":[{"symbol":"NVDA","pnlPct":18.4},{"symbol":"AAPL","pnlPct":-2.7}]}"""), JSONArray("[{}]"), hide = false)
         assertEquals(listOf("market", "approve", "holdings"), l.map { it.key }); assertEquals("Closes in 2 h 14 min", l[0].body); assertEquals("1 strategy is waiting for you", l[1].title)
         assertTrue(l[2].body.startsWith("NVDA +18.40%")); assertEquals("Amounts hidden", Briefing.lines(JSONObject("""{"positions":[{"symbol":"A","pnlPct":1}]}"""), null, true)[0].body)
+    }
+}
+
+class DeskMarginPauseTest {
+    @Test fun watchSync() {
+        assertEquals(listOf("SPY", "QQQ"), WatchSync.toPush(listOf("spy", "QQQ", "AAPL"), listOf("AAPL")))
+        assertEquals(emptyList<String>(), WatchSync.toPush(listOf("X"), (1..30).map { "S$it" }))
+        assertEquals(listOf("QQQ", "AAPL", "TSLA"), WatchSync.merge(listOf("QQQ", "GONE", "AAPL"), listOf("AAPL", "TSLA", "QQQ")))
+    }
+
+    @Test fun deskAndMargin() {
+        val v = Desk.parse(JSONObject("""{"session":{"state":"open","label":"Market open","minutesToClose":30},"killed":true,"money":{"equity":1000,"today":-5},"positions":[{"symbol":"SPY","qty":1,"pnlPct":2}],
+            "movers":{"gainers":[{"symbol":"A","pct":3}],"losers":[]},"engines":[{"id":"intraday","name":"AI intraday","on":true,"href":"bots/intraday"}]}"""))
+        assertTrue(v.killed); assertEquals("Market open · Closes in 30 min", v.session); assertEquals(1, v.gainers.size); assertEquals("paper", v.engines[0].account)
+        assertEquals(Screen.Desk, Native.screenFor("/app#/active")); assertNull(Native.screenFor("/app#/active?web=1")); assertEquals(Screen.Margin, Native.screenFor("/app#/margin"))
+        val m = Margin.parse(JSONObject("""{"equity":10000,"loan":0,"short":0,"cushionPct":70,"qualifies":{"margin":true,"shorting":false},"positions":[],"rules":{"explain":[["A","b"]]}}"""))
+        assertEquals("No borrowing", Margin.cushion(m).first); assertEquals(listOf("A" to "b"), m.rules)
+        assertEquals("Close to a margin call", Margin.cushion(m.copy(loan = 5000.0, cushionPct = 8.0)).first)
+        assertEquals("Thin cushion", Margin.cushion(m.copy(loan = 5000.0, cushionPct = 20.0)).first)
+    }
+
+    @Test fun pause() {
+        val v = Pause.parse(JSONObject("""{"settings":{"dates":[{"from":"2027-01-15","to":"2027-01-19","note":"Trip"}],"fomc":true,"earnings":"all"},"today":null,"next":[],"earningsReady":false,"max":30}"""))
+        assertNull(v.today); assertEquals("all", v.earnings); assertEquals("2027-01-15 to 2027-01-19", Pause.span(v.dates[0].from, v.dates[0].to)); assertEquals("2027-01-15", Pause.span("2027-01-15", "2027-01-15"))
+        val b = Pause.body(v.dates + Pause.Range("2027-02-01", "", ""), false, "stock")
+        assertEquals(2, b.getJSONArray("dates").length()); assertEquals("2027-02-01", b.getJSONArray("dates").getJSONObject(1).getString("to")); assertEquals(false, b.getBoolean("fomc")); assertEquals("stock", b.getString("earnings"))
+        assertTrue(Pause.validDay("2027-01-15")); assertTrue(!Pause.validDay("2027-02-30")); assertTrue(!Pause.validDay("Jan 5"))
+    }
+}
+
+class XrayTest {
+    @Test fun parse() {
+        val v = Xray.parse(JSONObject("""{"equity":1000,"loan":0,"shorts":[],"holdings":[{"symbol":"SPY"},{"symbol":"TQQQ"}],"byKind":[{"name":"Funds","pct":60}],
+          "concentration":{"warnings":["w"]},"risk":{"beta":1.2},"exposure":{"net":1500,"netPct":150,"funds":[{"symbol":"TQQQ","times":3,"tracks":"Nasdaq-100","value":250,"acts":750}],"groups":[{"name":"S&P 500","symbols":["SPY"],"acts":750,"pct":75}]},
+          "correlations":{"symbols":["SPY","TQQQ"],"matrix":[[null,0.9],[0.9,null]],"average":0.9,"closest":{"a":"SPY","b":"TQQQ","corr":0.9},"loosest":{"a":"SPY","b":"TQQQ","corr":0.9},"skipped":["X"]},
+          "benchmarks":{"days":252,"rows":[{"name":"60% stocks, 40% bonds","returnPct":8}]},"scenarios":[{"name":"Market falls 10%","loss":-150,"pct":-15}]}"""))
+        assertEquals(2, v.holdings); assertEquals(3.0, v.funds[0].times, 0.0); assertEquals(listOf("SPY"), v.groups[0].symbols)
+        assertNull(v.corr!!.matrix[0][0]); assertEquals(0.9, v.corr!!.matrix[0][1]!!, 0.0); assertEquals(listOf("X"), v.corr!!.skipped)
+        assertEquals(252, v.benchDays); assertEquals("60% stocks, 40% bonds", v.bench[0].name); assertEquals(listOf("w"), v.warnings)
+        val e = Xray.parse(JSONObject("""{"equity":0,"holdings":[],"shorts":[],"correlations":null,"benchmarks":null}"""))
+        assertNull(e.corr); assertTrue(e.bench.isEmpty()); assertEquals(0, e.holdings)
+        assertEquals(Screen.Xray, Native.screenFor("/app#/riskview"))
+    }
+
+    @Test fun words() {
+        assertEquals("Move almost as one", Xray.together(0.93)); assertEquals("Mostly independent", Xray.together(0.0))
+        assertEquals("Tend to move opposite", Xray.together(-0.5)); assertEquals("Not enough history", Xray.together(null))
+        assertTrue(Xray.LEVERAGED_NOTE.contains("lose most of their value"))
+        assertEquals("+21%", Xray.whole(21.4, true)); assertEquals("-14%", Xray.whole(-14.2, false)); assertEquals("–", Xray.whole(null, true))
+    }
+}
+
+class BacktestTest {
+    @Test fun bodyAndParse() {
+        val b = Backtest.body(" spy ", Backtest.PRESETS[1], "2021-01-01", "8", "")
+        assertEquals("SPY", b.getString("symbol")); assertEquals("RSI(14) < 30\nClose > SMA(200)", b.getString("entry")); assertEquals(8.0, b.getDouble("sl"), 0.0); assertEquals(0.0, b.getDouble("tp"), 0.0)
+        val r = Backtest.parse(JSONObject("""{"symbol":"SPY","holding":false,"m":{"ret":50,"bh":80,"dd":12,"trades":4,"win":50,"exposure":60},
+          "curve":[{"d":"2016-01-04","eq":10000,"bh":10000},{"d":"2016-01-05","eq":10100,"bh":10200}],
+          "trades":[{"entryDate":"2016-02-01","exitDate":"2016-03-01","pnlPct":2,"reason":"exit rule"},{"entryDate":"2017-02-01","exitDate":"2017-03-01","pnlPct":-1,"reason":"stop loss"}],
+          "projection":{"p5":-10,"median":5,"p95":20,"probLoss":30},"walkForward":{"beatRate":25,"folds":[{"from":"2017-01-02","to":"2018-01-02","ret":5,"bh":9}]}}"""))
+        assertEquals(2, r.curve.size); assertEquals("2017-02-01", r.recent[0].entryDate); assertEquals(30.0, r.probLoss!!, 0.0); assertEquals(1, r.folds.size)
+        assertTrue(Backtest.verdict(r).startsWith("Simply holding SPY did better, by 30 points"))
+        assertTrue(Backtest.verdict(r.copy(ret = 90.0)).contains("Past results don't predict"))
+        assertEquals("The rules never traded in this period.", Backtest.verdict(r.copy(trades = 0)))
+        val none = Backtest.parse(JSONObject("""{"m":{},"projection":null,"walkForward":null}"""))
+        assertNull(none.median); assertTrue(none.folds.isEmpty())
+        assertEquals(Screen.Backtest, Native.screenFor("/app#/backtest")); assertNull(Native.screenFor("/app#/backtest?web=1"))
+    }
+}
+
+class SignalsTest {
+    @Test fun parseAndWords() {
+        val v = Signals.parse(JSONObject("""{"day":"2026-12-23","total":9,"shown":3,"signals":[{"symbol":"NVDA","setup":"trend_pullback","setupName":"Pullback in a strong trend","win_rate":64.2,"avg_return":3.1,"samples":212,"entry":100,"stop":95,"target":110,"horizon":10}],
+          "auto":{"enabled":false,"account":"paper","perTradeUsd":500,"maxOpen":3,"minWinRate":60},"limits":{"signalAuto":"paper"},"trades":[{"symbol":"AMD","status":"target","qty":2,"entry":10,"exit_price":11,"account":"paper"}]}"""))
+        assertEquals(1, v.signals.size); assertEquals("Pullback in a strong trend", v.signals[0].setup); assertEquals(9, v.total); assertEquals("paper", v.autoAllowed)
+        assertEquals("Rose 64% of 212 past times within 10 trading days, by +3.10% on average.", Signals.record(v.signals[0]))
+        assertEquals("Risk \$5.00 to make \$10.00 a share (1 : 2.0)", Signals.ratio(v.signals[0]))
+        assertNull(Signals.ratio(v.signals[0].copy(stop = 101.0)))
+        assertEquals("Hit target", Signals.statusWord("target")); assertEquals("Not placed", Signals.statusWord("failed"))
+        val b = Signals.autoBody(v.auto, true)
+        assertEquals(true, b.getBoolean("enabled")); assertEquals("paper", b.getString("account")); assertEquals(3, b.getInt("maxOpen")); assertEquals(60.0, b.getDouble("minWinRate"), 0.0)
+        assertEquals(Screen.Signals, Native.screenFor("/app#/aisignals")); assertNull(Native.screenFor("/app#/signals"))
+        assertTrue(Signals.parse(JSONObject("{}")).signals.isEmpty())
+    }
+}
+
+class BracketTemplatesTest {
+    // The same cases give the same answers in public/bracket-core.js.
+    @Test fun matchesTheWebsite() {
+        val t = Brackets.Template("x", 2.0, 4.0, 0.5)
+        assertEquals(Brackets.Plan(98.0, 104.0, 250, false), Brackets.planOf(t, 100.0, "buy", 100000.0, 100000.0))
+        assertEquals(Brackets.Plan(98.0, 104.0, 10, true), Brackets.planOf(t, 100.0, "buy", 100000.0, 1000.0))
+        assertEquals(Brackets.Plan(0.51, 0.48, null, false), Brackets.planOf(t.copy(riskPct = 0.0), 0.5, "sell", 1.0, 1.0))
+        assertNull(Brackets.planOf(t, null, "buy", 1.0, 1.0))
+        val o = Brackets.outcome(100.0, 98.0, 104.0, 250.0, "buy")!!
+        assertEquals(500.0, o.loss, 1e-9); assertEquals(1000.0, o.gain, 1e-9); assertEquals(2.0, o.rr, 1e-9)
+        assertNull(Brackets.outcome(100.0, 101.0, 104.0, 1.0, "buy"))
+    }
+
+    @Test fun parse() {
+        val (list, examples) = Brackets.parse(JSONObject("""{"templates":[{"name":"Example: close","stopPct":2,"targetPct":4,"riskPct":0.5},{"name":"","stopPct":1,"targetPct":1}],"examples":true}"""))
+        assertEquals(1, list.size); assertTrue(examples)
+        assertEquals("Stop 2% · target 4% · risk 0.5% of the account", Brackets.describe(list[0]))
+    }
+}
+
+class EarningsSoonTest {
+    private val today = java.time.LocalDate.parse("2026-12-23")
+    private fun next(d: String, est: Boolean = false) = JSONObject().put("date", d).put("estimated", est)
+
+    @Test fun warns() {
+        assertEquals("NVDA reports earnings on Sat Dec 26 (in 3 days). Prices often jump or drop sharply after a report.",
+            EarningsSoon.warning("NVDA", next("2026-12-26"), "buy", false, false, today))
+        assertEquals("AAPL is expected to report earnings around Thu Dec 24 (tomorrow, an estimate). The price can gap past a stop overnight, so a stop can fill well past its price.",
+            EarningsSoon.warning("AAPL", next("2026-12-24", true), "buy", true, false, today))
+        assertTrue(EarningsSoon.warning("MSFT", next("2026-12-23"), "sell", false, false, today)!!.contains("(today)"))
+        assertTrue(EarningsSoon.warning("MSFT", next("2026-12-23"), "sell", false, false, today)!!.endsWith("either way."))
+    }
+
+    @Test fun quiet() {
+        assertNull(EarningsSoon.warning("NVDA", next("2027-01-05"), "buy", false, false, today))
+        assertNull(EarningsSoon.warning("NVDA", next("2026-12-20"), "buy", false, false, today))
+        assertNull(EarningsSoon.warning("BTC/USD", next("2026-12-24"), "buy", false, false, today))
+        assertNull(EarningsSoon.warning("NVDA", null, "buy", false, false, today))
+        assertNull(EarningsSoon.warning("NVDA", JSONObject().put("date", "soon"), "buy", false, false, today))
     }
 }

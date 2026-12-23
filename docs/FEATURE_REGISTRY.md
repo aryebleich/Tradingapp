@@ -12,18 +12,18 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 334 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 351 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 17 | 7 | 1 |
+| 1. Professional trading terminal | 31 | 8 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
-| 4. Automated trading ecosystem | 19 | 4 | 0 |
+| 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 18 | 3 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
-| 8. Advanced options trading | 11 | 2 | 1 |
+| 8. Advanced options trading | 12 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
 | 10. Global multi-asset platform | 6 | 8 | 0 |
 | 11. Brightolio Social | 3 | 4 | 7 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 334 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **188** | **104** | **42** |
+| **All** | **204** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -94,6 +94,21 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-23 | Leveraged ETF holding calculator (LEV-10) | done | src/trading/levdecay.js (the fund against its multiple of the index over chosen days, split into the daily reset and fees/tracking; the loss when the index ends flat for 1 day to 1 year at its own volatility; days held for the member's own funds; prices that don't fit together are refused), GET /api/tools/decay, #/tradetools?tab=decay; always with the risk note; test/levdecay.test.js | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-24 | Paper-to-live checklist (READY-01) | done | src/trading/readiness.js (20 finished paper trades, 30 days of keeping the plan, a daily loss limit, a size limit, the basics lesson, two-factor or a passkey), GET /api/daycoach/ready, #/daytrader, and the review of the first order on a real-money account (public/riskpreview.js); informs only, never blocks an order | A longest-hold reminder | Terminal | Free | — | 4/2 |
 | T-25 | Why did it trade? (EXPL-01) | done | src/trading/why.js (one sentence per automated order from the values it decided on, no AI; saved in order_intents, paper_orders and fills.why; a trade without one says so), GET /api/why, #/insights?tab=why, the Journal's "Why?", the week's automations on the Coach tab, and Reality Check's verdict history (src/rotation/reality.js verdictHistory) on #/strategy; test/why.test.js refuses an automated order without a reason | A longest-hold reminder | Terminal | Free | — | 4/2 |
+| T-26 | Bracket templates and practice brackets (BRKT-01) | done | public/bracket-core.js, public/pages/brackets.js (both tickets), src/trading/brackets.js, GET/PUT /api/brackets, src/trading/paperorders.js (entry, then a target and a stop where one cancels the other), test/brackets.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
+| T-27 | Order lists: several orders, one review (STAGE-01) | done | public/staging-core.js, public/pages/staging.js (both tickets), src/trading/staging.js (/api/staging: list, add, check, send), test/staging.test.js | Short-sale brackets on the practice account | Terminal | Free | — | 4/2 |
+| T-28 | (ACCT-01) Brokerage accounts: one Alpaca panel for members, Admin list and opening-flow test | done | public/alpaca-ui.js connectPanel (#/account, #/accounts, #/open-account), Admin → Brokerage accounts (#/admin-brokerage, public/pages/brokerage-admin.js, src/admin/brokerage.js), test/brokerage-admin.test.js | — | Terminal | Free | — | 4/2 |
+| T-29 | (ACCT-02) Guided account opening: the customer's details in our own fields, encrypted in their browser, handed to Alpaca's application one tap at a time, then Authorize | done | public/alpaca-open.js (#/open-account), test/alpaca-open.test.js | — | Terminal | Free | — | 4/2 |
+| T-30 | (ACCT-03) Account-opening assistant: eight screens from start to first trade, one reminder, deposit notice, step counts for Admin | done | public/open-assistant.js, public/photo-check.js (#/open-account), src/alpaca/assistant.js (/api/open-assistant), test/open-assistant.test.js | Off until the owner turns it on in Admin → Brokerage accounts | Terminal | Free | — | 5/3 |
+| T-31 | (ASSIST-01) Brightolio Assist: guides members through Alpaca's pages, explains every step and word, copies answers; the page script and contract for typing in the Android app | partial | public/assist.js (#/assist), public/assist-core.js, public/assist-page.js, src/alpaca/assistant.js (/explain), docs/ASSIST.md, test/assist.test.js, test/e2e/run.mjs | The Android screen; Alpaca's OK for typing | Terminal | Free | — | 5/4 |
+| T-32 | (ASSIST-03) Assist guides: two-factor, bank linking, payday deposits, tax forms, statements, transfers, options and crypto, support letter, Schwab and TradeStation; OPEN text link; one next-day message | done | public/assist-guides.js, public/assist-tools.js, public/assist.js, src/alpaca/assist-care.js (/api/open-assistant/reminders, /month, /text-ok), docs/ASSIST_PLAN.md, test/assist-care.test.js | — | Terminal | Free | — | 5/4 |
+| T-33 | (RISK-02) One inbox and push message a day per rule when a rule stops an automated order; the latest stops on Risk controls | done | src/trading/blocked.js, src/trading/risk.js, public/pages/analytics.js (#/risk), test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
+| T-34 | (LEV-11) Longest-hold reminder for leveraged ETFs; never sells | done | src/trading/levhold.js, public/pages/tradetools.js (#/tradetools), /api/tools/decay/remind, test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
+| T-35 | (EXPORT-01) Weekly or monthly CSV exports of trades, profit and loss, and open tax lots, kept in the app | done | src/wealth/exports.js (/api/exports), public/pages/taxes.js (#/tax), test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
+| T-36 | (TVPACK-01) TradingView set-up guide: messages for five strategies and a test on the practice account | done | public/tv-setup.js, public/pages/signals.js (#/signals), docs/research/tradingview-pack.md, test/automation-notices.test.js | — | Terminal | Free | — | 4/2 |
+| T-37 | (GAP-01) Gap list and opening-range plan (5, 15 or 30 minutes) with a stretched-from-VWAP note; fills the ticket, never sends | done | src/market/gapplan.js (/api/scanners/gaps, /gap-plan), public/gap-plan.js (#/daytrader), test/gapplan.test.js | — | Terminal | Free | — | 4/2 |
+| T-38 | (SIMCOST-01) Backtest cost presets and the odds of a 10, 20, 30 or 50% drop within a year | done | src/trading/engine.js, public/pages/labs.js (#/backtest), test/gapplan.test.js | — | Terminal | Free | — | 4/2 |
+| T-39 | (TG-01) The owner's updates in Telegram, with a chart for price alerts and a test picture; admins only, off by default | done | src/messaging/telegram.js (/api/admin/telegram), src/messaging/png-chart.js, public/tg-card.js (#/admin-comms), test/telegram.test.js | — | Terminal | Free | — | 3/2 |
+| T-40 | (WALK-01) "Did it hold up?" on seven backtest pages: the result in four periods, against the benchmark where there is one | done | public/period-check.js, public/levorb-core.js (daily equity), test/period-check.test.js | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -106,7 +121,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | A-05 | AI news interpretation | done | src/market/sentiment.js daily brief, #/news | — | AI | Pro | — | 4/2 |
 | A-06 | AI earnings analysis | done | src/market/intel.js earnings-call summaries, #/earnings | — | AI | Elite | — | 4/2 |
 | A-07 | AI options strategy analysis | done | src/trading/optionsdesk.js AI strategist, #/options | — | AI | Elite | — | 4/2 |
-| A-08 | AI risk detection | done | src/wealth/riskchecks.js (daily rule checks: own position limit, holdings that move together, earnings before an option expires, margin-call distance), GET /api/portfolio-risk/checks, the after-close alert (off by default), src/wealth/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview | — | AI | Elite | — | 4/3 |
+| A-08 | AI risk detection | done | src/wealth/riskchecks.js (daily rule checks: own position limit, holdings that move together, earnings before an option expires, margin-call distance), GET /api/portfolio-risk/checks, the after-close alert (off by default), src/wealth/portfoliorisk.js, src/tradetools/aiguard.js, #/riskview; XRAY-02: src/wealth/exposure.js (effective exposure, correlation heatmap, 60/40 benchmark; test/exposure.test.js) | — | AI | Elite | — | 4/3 |
 | A-09 | AI technical analysis | done | src/ai/chartcopilot.js, src/ai/chat.js technical_snapshot, #/chart | — | AI | Free | — | 4/2 |
 | A-10 | AI fundamental analysis | done | src/market/stock.js AI summary, #/analyze | — | AI | Pro | — | 4/2 |
 | A-11 | AI-generated daily market briefings | done | src/market/sentiment.js, src/market/newspicks.js, src/wealth/brief.js, public/aihonest.js (AIP-01: not-advice line, record with losses, method on #/newspicks and #/aifunds), #/brief | — | AI | Free | — | 4/2 |
@@ -171,6 +186,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AT-14 | Cloud-hosted trading bots | done | src/core/scheduler.js, src/core/jobs.js, src/trading/orderqueue.js | — | AutoTrade | Pro | — | 5/3 |
 | AT-15 | Automated trading schedules | done | src/trading/schedule-plan.js, #/schedule; runs on the server while signed out everywhere, listed with the real orders on #/orders and the Trade card (public/pages/when.js scheduledFor, SCHED-02) | — | AutoTrade | Free | — | 3/2 |
 | AT-16 | Emergency shutdown controls | done | src/trading/risk.js kill switch, #/risk | — | AutoTrade | Free | — | 5/1 |
+| AT-19 | Pause automation on chosen days (PAUSE-01) | done | src/trading/pausedays.js (own dates, Federal Reserve decision days, earnings days), checked in checkOrder for every source and by each rebalancer before it starts; GET and PUT /api/risk/pause; the card on #/risk; test/pausedays.test.js | — | AutoTrade | Free | — | 5/1 |
 | AT-17 | Strategy performance monitoring | done | src/wealth/insights.js by strategy, src/trading/playbooks.js history | — | AutoTrade | Pro | — | 4/2 |
 | AT-18 | Trading bot marketplace | partial | src/market/market.js, #/aimarket, #/sharedstrategies (free sharing) | Paid listings and revenue share wait for the legal switch (L-MP2) | Marketplace | Elite | legal | 4/4 |
 
@@ -260,6 +276,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | O-12 | Cash-secured put scanner | done | src/trading/options.js, #/optionslab | — | Scanner | Elite | — | 3/2 |
 | O-13 | Options risk management | done | src/trading/optionsdesk.js portfolio Greeks, src/trading/risk.js | — | Terminal | Pro | — | 4/2 |
 | O-14 | Volatility surface visualization | missing | — | A 3-D or heatmap surface of IV by strike and expiration | Terminal | Ultimate | — | 2/3 |
+| O-15 | (EARNW-01) Checks before an options order: earnings before expiry, implied against usual earnings move, days left, daily time decay in dollars; what-if sliders for price, time and volatility | done | src/trading/optioncheck.js, public/option-check.js, public/pages/optionsdesk.js, public/pages/optionslab.js, public/pages/trading.js, test/option-check.test.js | — | Terminal | Free | — | 5/2 |
 
 ## 9. Fundamental research terminal
 
@@ -452,7 +469,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AP-01 | Android application | done | android/ (MOBILE-03: native Home, Markets, Asset, Trade sheet, Activity, Watchlist, Search, Settings; android/play/ Play listing and guide), #/android | Version 3 (2026-12-20): touch charts, swipe-to-confirm orders, price alerts, app lock, targets API 36. 3.1 (MOBILE-04): package com.brightolio.app, Explore tiles for day trading, margin and leveraged ETFs, browser sign-in hand-off page. 3.2 (MOBILE-05): web features inside the app signed in, native sign-in (email, new account, reset, phone code, Google via /api/auth/google-app). 3.3 (MOBILE-06): stop, stop-limit, trailing-stop and bracket orders, candlestick charts with volume and moving averages, native scanner, day trading card Version 3.4 (2026-12-21, MOBILE-08): native Brokerages & accounts (live accounts from the web), Day trading hub, Sectors, Insider trades, Account & security; new app symbol. Version 3.5 (2026-12-21, MOBILE-09): native Trade tools (position size, reward:risk with a 2:1 check, leveraged decay), Options chain and contract (payoff today/halfway/expiry, order on Alpaca), S&P 500 plan (history, projection, auto-invest), Leveraged ETF trio and Leveraged breakout (switches, kill switch, real money with password). Version 3.6 (MOBILE-10): the RISK-01 risk preview in the native order review (POST /api/risk/preview, a stop to try, your rules' refusal shown first) and the LEV-10 leveraged ETF holding calculator in Trade tools → Decay (GET /api/tools/decay). Version 3.7 (MOBILE-11): the READY-01 "Before real money" checklist on the native Day trading hub and in the risk preview of a first real-money order (informs, never blocks), and the "Brightolio account" home-screen widget (account value, today's change, strategy status; amounts hidden with Hide amounts or the app lock). Version 3.8 (MOBILE-12): no vibration on any tap; Hide amounts only in Settings (the eye button left the Home screen); the day-trade counter removed (the pattern-day-trader rule ended); "All 59 features" in Explore (each of the owner's 59 features with its state and where it opens), and native "Why it traded" (GET /api/why, unsaved reasons shown muted, never invented) and "Weekly review" (GET /api/insights/coach). Version 3.9 (MOBILE-13): native Strategies (GET /api/library: Reality Check, last run, mode by hand / approve / by itself with a confirm naming the account; orders waiting for approval with Approve and Skip, POST /api/library/:id/approve), native Performance (GET /api/insights: time-weighted return chart, closed-trade stats, by weekday, by symbol) with the Journal (GET/PUT /api/insights/journal: note, tags, mood), and a "Today" briefing on Home (GET /api/active session, /api/library/pending, best and weakest holding). | Apps | Free | — | 4/1 |
+| AP-01 | Android application | done | android/ (MOBILE-03: native Home, Markets, Asset, Trade sheet, Activity, Watchlist, Search, Settings; android/play/ Play listing and guide), #/android | Version 3 (2026-12-20): touch charts, swipe-to-confirm orders, price alerts, app lock, targets API 36. 3.1 (MOBILE-04): package com.brightolio.app, Explore tiles for day trading, margin and leveraged ETFs, browser sign-in hand-off page. 3.2 (MOBILE-05): web features inside the app signed in, native sign-in (email, new account, reset, phone code, Google via /api/auth/google-app). 3.3 (MOBILE-06): stop, stop-limit, trailing-stop and bracket orders, candlestick charts with volume and moving averages, native scanner, day trading card Version 3.4 (2026-12-21, MOBILE-08): native Brokerages & accounts (live accounts from the web), Day trading hub, Sectors, Insider trades, Account & security; new app symbol. Version 3.5 (2026-12-21, MOBILE-09): native Trade tools (position size, reward:risk with a 2:1 check, leveraged decay), Options chain and contract (payoff today/halfway/expiry, order on Alpaca), S&P 500 plan (history, projection, auto-invest), Leveraged ETF trio and Leveraged breakout (switches, kill switch, real money with password). Version 3.6 (MOBILE-10): the RISK-01 risk preview in the native order review (POST /api/risk/preview, a stop to try, your rules' refusal shown first) and the LEV-10 leveraged ETF holding calculator in Trade tools → Decay (GET /api/tools/decay). Version 3.7 (MOBILE-11): the READY-01 "Before real money" checklist on the native Day trading hub and in the risk preview of a first real-money order (informs, never blocks), and the "Brightolio account" home-screen widget (account value, today's change, strategy status; amounts hidden with Hide amounts or the app lock). Version 3.8 (MOBILE-12): no vibration on any tap; Hide amounts only in Settings (the eye button left the Home screen); the day-trade counter removed (the pattern-day-trader rule ended); "All 59 features" in Explore (each of the owner's 59 features with its state and where it opens), and native "Why it traded" (GET /api/why, unsaved reasons shown muted, never invented) and "Weekly review" (GET /api/insights/coach). Version 3.9 (MOBILE-13): native Strategies (GET /api/library: Reality Check, last run, mode by hand / approve / by itself with a confirm naming the account; orders waiting for approval with Approve and Skip, POST /api/library/:id/approve), native Performance (GET /api/insights: time-weighted return chart, closed-trade stats, by weekday, by symbol) with the Journal (GET/PUT /api/insights/journal: note, tags, mood), and a "Today" briefing on Home (GET /api/active session, /api/library/pending, best and weakest holding). Version 4.0 (MOBILE-14): the watchlist syncs with the account's "My watchlist" (GET/POST/DELETE /api/watchlists/main; the phone's symbols are merged in once), native Active desk (GET /api/active: session, money, kill switch with confirm via POST /api/risk/kill, engines, positions with Sell, movers), native Margin center (GET /api/invest/margin: cushion in words, what the account qualifies for, margin-call prices, the rules) and native Pause automation (GET/PUT /api/risk/pause: your dates, Fed days, earnings days). Version 4.1 (MOBILE-15): native Portfolio X-ray (GET /api/portfolio-risk: what it acts like in a day, beta, swing, bad and worst day, warnings, what you really own with funds looked through, leveraged and inverse funds with the risk note, a correlation heatmap, today's holdings against the S&P 500 and 60/40, market-fall scenarios); /app#/riskview opens it, and Home's Portfolio mix links to it. Version 4.2 (MOBILE-16): native Backtest (POST /api/backtest with the six ready-made rules, a symbol, 10/5/3 years, optional stop and target: value against holding with a touch chart, an honest verdict, the chance range for next year, walk-forward parts and the latest trades); /app#/backtest opens it, and writing your own rules stays on the website. Version 4.3 (MOBILE-17): native AI signals (GET /api/aisignals: today's signals with their past record, entry, stop, target and risk to reward, Chart and Buy; automatic signal trades switched on or off for the practice account only, after a confirm, via PUT /api/aisignals/auto; recent signal trades); /app#/aisignals opens it. Version 4.4 (MOBILE-18): bracket templates on the order ticket (GET /api/brackets; the same planOf and outcome math as public/bracket-core.js): a tap fills the take-profit, stop-loss and, with a risk %, the shares, capped by cash; the loss at the stop and gain at the target in dollars; brackets now also on the practice account for buys. Version 4.5 (MOBILE-19): an earnings warning on the order ticket and its review when the company reports within 7 days (nextEarnings from GET /api/stock/:symbol/card; estimated dates say so; stop, trailing and bracket orders warn that a stop can gap past its price); none for crypto. | Apps | Free | — | 4/1 |
 | AP-02 | iPhone application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Safari with push and offline watchlists (APP-02); a native iPhone app is the later row NATIVE-01 | Apps | Free | — | 4/2 |
 | AP-03 | Windows application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Edge and Chrome (APP-02); a desktop wrapper is the later row NATIVE-01 | Apps | Free | — | 4/2 |
 | AP-04 | Mac application | partial | public/manifest.webmanifest, public/sw.js, public/pages/push.js install guide on #/android | Installable from Safari, Chrome and Edge (APP-02); a desktop wrapper is the later row NATIVE-01 | Apps | Free | — | 4/2 |
@@ -469,7 +486,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | ID | Feature | Status | Where | Missing to be professional | Product | Tier | Flag | V/E |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| SEC-01 | Two-factor authentication and passkeys | done | src/core/auth.js TOTP, src/core/security.js passkeys, src/core/mfa-policy.js, #/security, #/mfa | The code step also takes a passkey or a recovery code (TRUST-02) | Security | Free | — | 5/1 |
+| SEC-01 | Two-factor authentication and passkeys | done | src/core/auth.js TOTP, adminSession and confirmsAdmin (ADMIN-OPEN: no second confirmation inside Admin), src/core/security.js passkeys, src/core/mfa-policy.js, #/security, #/mfa | The code step also takes a passkey or a recovery code (TRUST-02) | Security | Free | — | 5/1 |
 | SEC-02 | Encrypted financial information | done | src/core/crypto.js (AES-256-GCM for broker keys at rest), src/core/keystore.js | — | Security | Free | — | 5/1 |
 | GIVE-01 | Giving with Daffy (the owner's donor-advised fund) | partial | src/wealth/daffy.js, src/core/keys-catalog.js (DAFFY_API_KEY secret, DAFFY_USERNAME shown), public/pages/giving-admin.js, #/admin-giving, docs/research/daffy.md | Giving from the site is behind the L-DAFFY switch (off); the device's Giving line; members' own Daffy keys | Security | Free | legal | 4/3 |
 | GIVE-02 | Members' own Daffy fund next to their portfolio | done | src/wealth/daffy.js connectMember/memberSummary/disconnectMember (the key checked with GET /users/me, stored AES-256-GCM encrypted in the member's settings, only the last 4 shown, a per-key cache, GET calls only), GET/POST/DELETE /api/wealth/daffy (audited), the Giving fund tab on #/wealth, test/daffy-member.test.js | Giving with a member's key (never; giving stays the owner's, behind L-DAFFY) | Portfolio | Free | — | 3/2 |
@@ -624,6 +641,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/brokers | T-14 |
 | #/account | P-01 |
 | #/open-account | P-01 |
+| #/assist | T-31 |
 | #/portfolio | P-02, P-03 |
 | #/funding | SEC-17 |
 | #/billing | SEC-17 |
@@ -646,6 +664,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-users | SEC-14 |
 | #/admin-admins | SEC-14 |
 | #/admin-support | SEC-18 |
+| #/admin-brokerage | T-28 |
 | #/admin-comms | SEC-18 |
 | #/admin-phone | A-16 |
 | #/admin-phoneaccts | A-16 |
@@ -683,6 +702,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | settings.js | AP-12 |
 | taxes.js | P-11 |
 | admin-ops.js | SEC-10 |
+| brokerage-admin.js | T-28 |
 | aichat.js | A-01 |
 | aitools.js | A-15 |
 | aitrade.js | A-04 |
@@ -753,6 +773,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | studio.js | A-01 |
 | tools.js | AT-09 |
 | tradetools.js | J-05 |
+| brackets.js | T-26 |
+| staging.js | T-27 |
 | posactions.js | T-20 |
 | posgroup.js | T-21 |
 | estimate-ui.js | P-18 |

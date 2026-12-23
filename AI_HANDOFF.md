@@ -19,7 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-21 19:00 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
+| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
+| ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -39,13 +40,14 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | B-04 | fixed | the AI loop | The loop named a task's branch only from its ID, so DEV-CYD (whose work is on ai/task-device) got a new ai/task-dev-cyd from a Codex run on 2026-11-30 11:39 (only a brief; left in place). Fixed: a row may name its branch in its text (scripts/ai-status.mjs branchFor) | Claude |
 | B-03 | medium | npm test | The number of tests that run varies between identical runs (698, 700, 702 on 2026-11-30) with 0 failed and 0 cancelled, so some test file sometimes registers fewer tests; likely the same cause as B-01. Until it's found, Claude's pushes also require at least 695 tests to run | Claude |
 | B-02 | low | the AI loop | Codex's loop runs hand rows back (QA-03, DATA-01, REV-02B) because GitHub won't let the workflows open pull requests; needs OWN-08, not code | Claude |
+| B-05 | low | #/trade (Alpaca ticket) | The page is 11 px wider than a 1280 px window; nothing is cut off. It was there before BRKT-01 | Claude |
 
 ## Assistants
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-22 03:11 | LOOK-01 | LOOK-01 done; next PAUSE-01 | — |
-| Codex | FREEZE-03 | active | 2026-12-22 08:56 | 81ab917 | Working on FREEZE-03 in GitHub Actions (run 51016179589). | — |
+| Claude | — | idle | 2026-12-23 21:46 | MOBILE-19 | MOBILE-19 done (Android 4.5) | — |
+| Codex | FREEZE-03 | active | 2026-12-23 22:59 | db96a25 | Working on FREEZE-03 in GitHub Actions (run 51458675762). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -54,24 +56,14 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-22 08:56 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
-| BRKT-01 | ready | P2 | Codex | — | — | Items 2 and 52. Saved bracket templates (stop %, target %, size by risk) filled in with one tap on both tickets, and bracket orders on the paper account (entry, then stop and target where one cancels the other). Done when a template fills the ticket and a paper bracket closes itself in tests. Source: docs/research/feature-list-59.md. |
-| PAUSE-01 | ready | P2 | Claude | — | — | Item 19. Pause all automation on chosen dates (own dates, FOMC days, earnings of what is held), next to the kill switch. Sells that protect a position still run. Done when bots, strategies and scanners all respect it in tests. Source: docs/research/feature-list-59.md. |
-| STAGE-01 | ready | P2 | Codex | — | — | Item 3. Order staging: add orders to a list, see the total cost and the risk preview for all of them, then send together with one review; each result listed. Every order goes through placeOrder. Source: docs/research/feature-list-59.md. Done when three staged orders send with one review and a refused one does not stop the rest. |
-| EARNW-01 | ready | P2 | Codex | — | — | Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent. |
-| XRAY-02 | ready | P2 | Claude | — | — | Items 21, 24 and 25. On the portfolio risk page: effective exposure with leveraged funds at their multiple, a correlation heatmap of the holdings, and a 60/40 benchmark. Source: docs/research/feature-list-59.md. Done when tested with known holdings and shown on phone and desktop. |
-| RISK-02 | ready | P3 | Codex | — | — | Item 45. An inbox and push message when a rule blocks an automated order, at most one per rule a day. Source: docs/research/feature-list-59.md. Done when a blocked bot order sends one message in tests. |
-| SIMCOST-01 | ready | P3 | Codex | — | — | Items 15 to 17. Backtests: cost presets (low, normal, thin stock), odds of a drawdown and of ruin from the simulation, walk-forward on every strategy page. Source: docs/research/feature-list-59.md. Done when the odds are tested against a known series. |
-| GAP-01 | ready | P3 | Codex | — | — | Item 52. Pre-market gap list with an opening-range (5, 15 or 30 minutes) bracket plan, and a note when the price is stretched past a chosen % from VWAP. Source: docs/research/feature-list-59.md. Done when a gap plan fills the ticket. |
-| EXPORT-01 | ready | P3 | Codex | — | — | Item 37. A weekly or monthly export of trades, P&L and tax lots to download in the app. No emails until the owner turns them on. Source: docs/research/feature-list-59.md. Done when a scheduled file can be downloaded. |
-| TVPACK-01 | ready | P3 | Codex | — | — | Item 36. TradingView set-up: copy-paste alert messages for common strategies, a step-by-step guide and a test button on the webhooks page. Source: docs/research/feature-list-59.md. Done when a test alert from the guide reaches the paper account. |
-| LEV-11 | ready | P3 | Codex | — | — | From LEV-10 (item 57): an optional longest-hold reminder for leveraged ETFs, sent once to the inbox when a holding passes the days the member chose. Never sells by itself. Done when one message is sent in tests. |
+| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-23 22:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | ALERT-04 | ready | P3 | Codex | — | — | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
+| ASSIST-02 | blocked | P1 | Claude | — | 2026-12-23 17:45 | Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
@@ -95,6 +87,15 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| WALK-01 | done | P3 | Claude | Claude | 2026-12-23 18:40 | A four-period check on the seven strategy pages without a walk-forward. |
+| TG-01 | done | P2 | Claude | Claude | 2026-12-23 18:20 | The owner's updates in Telegram, off by default. |
+| GAP-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Gap list and opening-range plan that fills the ticket. |
+| SIMCOST-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Cost presets and drop odds. Walk-forward on every strategy page moved to WALK-01. |
+| RISK-02 | done | P3 | Claude | Claude | 2026-12-23 16:41 | One message a day per rule when an automated order is stopped. |
+| LEV-11 | done | P3 | Claude | Claude | 2026-12-23 16:41 | Optional longest-hold reminder; never sells. |
+| EXPORT-01 | done | P3 | Claude | Claude | 2026-12-23 16:41 | Scheduled CSV files kept in the app. |
+| TVPACK-01 | done | P3 | Claude | Claude | 2026-12-23 16:41 | TradingView guide with a practice test. |
+| ASSIST-03 | done | P1 | Claude | Claude | 2026-12-23 16:18 | Two-factor plan and ten Assist helpers, behind the assistant switch; texts have their own switch. |
 | MOBILE-06 | done | P1 | Claude | Claude | 2026-12-21 18:30 | Owner request (chat): keep building toward a large professional trading app. Done: version 3.3 with stop, stop-limit, trailing-stop and bracket orders in the ticket, candlestick charts with volume and moving averages, a native market scanner (POST /api/scanners/run), and a day trading card on Home (GET /api/daycoach?lite=1). |
 | MOBILE-07 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): a more professional symbol and the 512 px Play icon. Done: a rising line ending in a bright point on navy to blue; android/play/icon-512.png, adaptive and monochrome launcher icons, splash, in-app logo, feature graphic, and the website favicon, icon-512 and share image. |
 | MOBILE-08 | done | P1 | Claude | Claude | 2026-12-21 19:10 | Owner request (chat): the app shows the real-money accounts connected on the web, and draws its sections itself. Done: version 3.4 with native Brokerages & accounts (connect Alpaca by sign-in or keys, the other brokerages, pick the account, live accounts in red), Day trading hub, Sectors, Insider trades and Account & security (password, two-factor, devices, delete account); website links to those paths open the native screens; accounts reload each time the app opens. |
@@ -103,6 +104,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-11 | done | P1 | Claude | Claude | 2026-12-22 00:40 | Owner request (chat, "Both"): the READY-01 checklist in the app and home-screen widgets. Done: version 3.7, "Before real money" on the Day trading hub (steps not done open where they are done) and in the order review's risk preview on a first real-money order (no links there, never blocks); the "Brightolio account" widget (value, today's change, ETF trio and breakout on/off, updated every 30 minutes and when the app opens; amounts hidden with Hide amounts or the app lock). |
 | MOBILE-12 | done | P1 | Claude | Claude | 2026-12-22 02:19 | Owner request (chat): no vibration on taps, the hide-amounts eye only in Settings, the ended PDT rule removed, and the 59 features in the app. Done: Android 3.8 without haptics; Hide amounts only in Settings; PDT counter, checks and src/trading/pdt.js removed on the web and in the app; Explore → All 59 features (state and where each opens), native Why it traded and Weekly review. The missing pieces stay as their own rows. |
 | MOBILE-13 | done | P1 | Claude | Claude | 2026-12-22 03:05 | Owner request (chat): "make it the best trading app in 2027 style". Done: Android 3.9 with native Strategies (Reality Check, mode with confirm, approve or skip today's orders), native Performance with the trade journal, and a Today briefing on Home. |
+| MOBILE-14 | done | P1 | Claude | Claude | 2026-12-22 16:00 | Owner request (chat): "continue to add features". Done: Android 4.0 with the watchlist synced to the account, and native Active desk, Margin center and Pause days. |
+| MOBILE-15 | done | P1 | Claude | Claude | 2026-12-22 18:27 | Owner request (chat): "continue to make better the app". Done: Android 4.1 with a native Portfolio X-ray (exposure, heatmap, 60/40). |
+| MOBILE-16 | done | P1 | Claude | Claude | 2026-12-22 21:49 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.2 with a native Backtest. |
+| MOBILE-17 | done | P1 | Claude | Claude | 2026-12-23 13:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.3 with native AI signals. |
+| MOBILE-18 | done | P1 | Claude | Claude | 2026-12-23 17:45 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.4 with bracket templates on the ticket. |
+| MOBILE-19 | done | P1 | Claude | Claude | 2026-12-23 21:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.5 with an earnings warning on the ticket. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -114,6 +121,17 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| EARNW-01 | done | P2 | Codex | Claude | 2026-12-23 13:47 | Checks before every options order: earnings before expiry, implied against usual move, days left, decay in dollars; what-if sliders. |
+| BRK-STATE-01 | done | P1 | Claude | Claude | 2026-12-23 13:39 | Schwab and TradeStation sign-ins keep their state in the database and finish only for the member who started them. |
+| ASSIST-01 | done | P1 | Claude | Claude | 2026-12-23 03:22 | Brightolio Assist on the website, plus the page script and contract for the app; behind Admin switches that start off. |
+| ACCT-03 | done | P1 | Claude | Claude | 2026-12-23 03:03 | Account-opening assistant, eight screens; behind an Admin switch that starts off. |
+| ACCT-01 | done | P1 | Claude | Claude | 2026-12-23 02:21 | Accounts section rebuilt around one Alpaca card with one button; Admin → Brokerage accounts with a test of the opening flow; a guided opening helper (ACCT-02). |
+| ALP-CONNECT-02 | done | P1 | Claude | Claude | 2026-12-23 01:09 | Alpaca Connect: sign-ins finish on any server process, only for the member who started; plain messages for every failure; the setup note is in Admin only. |
+| STAGE-01 | done | P2 | Codex | Claude | 2026-12-22 23:44 | Item 3. Order lists on both tickets: add orders, check them together, send with one review; a refused one does not stop the rest. |
+| ADMIN-OPEN | done | P0 | Claude | Claude | 2026-12-22 22:46 | The owner's request: no second password, code or Google question inside Admin. |
+| BRKT-01 | done | P2 | Codex | Claude | 2026-12-22 18:45 | Items 2 and 52 (the bracket part). Bracket templates on both tickets and bracket orders on the practice account; the kill switch no longer cancels a waiting practice stop. |
+| XRAY-02 | done | P2 | Claude | Claude | 2026-12-22 15:59 | Items 21, 24 and 25. Portfolio & risk: effective exposure, correlation heatmap, 60/40 benchmark; margin loans and shorts counted; the margin-call check fixed. |
+| PAUSE-01 | done | P2 | Claude | Claude | 2026-12-22 13:43 | Item 19. Pause all automation on chosen dates (own dates, Fed decision days, earnings), next to the kill switch; protective sells still run. |
 | LOOK-01 | done | P1 | Claude | Claude | 2026-12-22 03:11 | Owner request: use the whole site like a person, fix what is broken, 2027 look (with WATCH-01, watchlists for every account). |
 | PLAN-01 | done | P1 | Claude | Claude | 2026-12-22 03:20 | Owner request: one paid plan, Pro at $9.00 a month with every feature; the higher plans hidden. |
 | APPDL-01 | done | P1 | Claude | Claude | 2026-12-22 02:35 | Owner request: the Android download buttons go to our own address, which serves the latest release (or Google Play once it is set). No page links to a GitHub download. |
@@ -292,10 +310,192 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-21 23:37 UTC | READY-01 done (paper-to-live checklist); FIX-RISK01 fixed the failing end-to-end runs | PAUSE-01, then BRKT-01; FREEZE-03 from 2026-12-28 |
-| AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 18:40 UTC | TG-01 and WALK-01 done (13:37 run) | ALERT-04; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 21:46 UTC · Claude · MOBILE-19 · done
+- **Last SHA:** see `git log` (the MOBILE-19 commit on main).
+- **Changed:** Android 4.5: EarningsSoon in OrderForm.kt; the ticket and review show it (TradeSheet.kt).
+- **Checks:** Android unit tests and assembleRelease, shot 39, npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes.
+- **Next action:** the scheduled app-work list is finished. Next is the app's order lists (STAGE-01: GET/POST /api/staging, review then send) unless the owner picks something else.
+
+### 2026-12-23 18:40 UTC · Claude · WALK-01 · done
+- **Last SHA:** see `git log` (the WALK-01 commit).
+- **Changed:** public/period-check.js and seven strategy pages; public/levorb-core.js returns daily equity.
+- **Checks:** npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.
+- **Blockers:** none.
+- **Next action:** take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line.
+
+### 2026-12-23 18:20 UTC · Claude · TG-01 · done
+- **Last SHA:** see `git log` (the TG-01 commit).
+- **Changed:** src/messaging/telegram.js, png-chart.js, one hook in webpush.js, public/tg-card.js on Admin → Calls, texts & email.
+- **Checks:** npm test, clean check, tests against a fake Telegram, browser run at 390 and 1280 px. No real Telegram message was sent.
+- **Blockers:** none. The owner links their chat and turns it on.
+- **Next action:** take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it.
+
+### 2026-12-23 17:47 UTC · Claude · ASSIST-02 · blocked
+- **Last SHA:** none (no code yet; ai/task-assist-02 holds only the claim).
+- **Changed:** the row is blocked: it types into Alpaca's pages, and the owner was asked in the Claude chat on 2026-12-23 before anyone builds it.
+- **Checks:** none.
+- **Blockers:** the owner's yes in the Claude chat.
+- **Next action:** wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app.
+
+### 2026-12-23 17:45 UTC · Claude · MOBILE-18 · done
+- **Last SHA:** see `git log` (the MOBILE-18 commit on main).
+- **Changed:** Android 4.4: bracket templates on the order ticket (Brackets in OrderForm.kt, TradeSheet.kt); brackets on Paper for buys.
+- **Checks:** Android unit tests and assembleRelease, shot 38, npm test, clean-check.
+- **Blockers:** ASSIST-02 is blocked on the owner's yes (asked in the Claude chat).
+- **Next action:** a warning before a stock order when the company reports earnings within the next few days (the app's order ticket).
+
+### 2026-12-23 17:21 UTC · Codex · ASSIST-02 · ready
+- **Last SHA:** 19b8f4d
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take ASSIST-02 from ai/task-assist-02
+
+### 2026-12-23 16:50 UTC · Claude · GAP-01, SIMCOST-01 · done
+- **Last SHA:** see `git log` (the GAP-01 commit).
+- **Changed:** src/market/gapplan.js, public/gap-plan.js, the day trading hub, both tickets, engine.js, the backtest page, and the base close in extscan.js.
+- **Checks:** npm test, clean check, browser runs at 390 and 1280 px with sample prices.
+- **Blockers:** none.
+- **Next action:** take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it.
+
+### 2026-12-23 16:41 UTC · Claude · RISK-02, LEV-11, EXPORT-01, TVPACK-01 · done
+- **Last SHA:** see `git log` (the RISK-02 commit).
+- **Changed:** src/trading/blocked.js, levhold.js, src/wealth/exports.js, public/tv-setup.js and their pages.
+- **Checks:** npm test, clean check, browser runs at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** take GAP-01: the pre-market gap list with an opening-range bracket that fills the ticket.
+
+### 2026-12-23 16:18 UTC · Claude · ASSIST-03 · done
+- **Last SHA:** see `git log` (the ASSIST-03 commit).
+- **Changed:** public/assist-guides.js, assist-tools.js, assist.js, src/alpaca/assist-care.js, the OPEN reply, docs/ASSIST_PLAN.md; `pause` in the page script.
+- **Checks:** npm test, clean check, browser runs at 390 and 1280 px.
+- **Blockers:** none. The switches are the owner's.
+- **Next action:** the Android session adds `pause` to ASSIST-02 (docs/ASSIST.md, points 6 and 7).
+
+### 2026-12-23 13:46 UTC · Claude · MOBILE-17 · done
+- **Last SHA:** see `git log` (the MOBILE-17 commit on main).
+- **Changed:** Android 4.3: SignalsScreen.kt (GET /api/aisignals, paper-only auto switch); /app#/aisignals opens it.
+- **Checks:** Android unit tests and assembleRelease, shot 37, npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes in chat (typing into Alpaca's pages; see docs/ASSIST.md).
+- **Next action:** bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket, with paper bracket orders.
+### 2026-12-23 13:47 UTC · Claude · EARNW-01 · done
+- **Last SHA:** see `git log` (the EARNW-01 commit).
+- **Changed:** src/trading/optioncheck.js and public/option-check.js (new), POST /api/optdesk/precheck, the reviews on the Options desk, Options lab and Spread builder, sliders.
+- **Checks:** npm test, clean check, browser at 390 and 1280 px on all three pages (no page wider than the window).
+- **Blockers:** none. Item 23 (economic calendar tied to positions) stays partial.
+- **Next action:** Codex or Claude takes RISK-02 (one message when a rule blocks a bot's order).
+
+### 2026-12-23 13:39 UTC · Claude · BRK-STATE-01 · done
+- **Last SHA:** see `git log` (the BRK-STATE-01 commit). Taken over from Codex, whose branch ai/task-brk-state-01 holds only its note.
+- **Changed:** src/core/connect-state.js (new, shared with Alpaca Connect), src/ext/brokers.js, src/ext/routes.js, src/core/memo.js, public/pages/brokers.js.
+- **Checks:** npm test, clean check, npm audit (0), test/broker-signin.test.js.
+- **Blockers:** none. Not tried against the real Schwab or TradeStation, which need the owner's developer accounts.
+- **Next action:** Claude or Codex takes EARNW-01 (warnings before an options order).
+
+### 2026-12-23 10:06 UTC · Codex · BRK-STATE-01 · ready
+- **Last SHA:** 3ae0552
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01
+
+### 2026-12-23 03:22 UTC · Claude · ASSIST-01 · done
+- **Last SHA:** see `git log` (the ASSIST-01 commit).
+- **Changed:** public/assist.js, assist-core.js, assist-page.js, the /explain route, the typing switch, docs/ASSIST.md.
+- **Checks:** npm test, clean check, browser runs of the panel and of the page script on a stand-in for Alpaca.
+- **Blockers:** Alpaca's OK before typing is switched on (the owner asks).
+- **Next action:** the Android session builds ASSIST-02 from docs/ASSIST.md.
+
+### 2026-12-23 03:03 UTC · Claude · ACCT-03 · done
+- **Last SHA:** see `git log` (the ACCT-03 commit).
+- **Changed:** public/open-assistant.js, public/photo-check.js, src/alpaca/assistant.js, the open_flow table, the hourly job, the Admin switch and step counts.
+- **Checks:** npm test, clean check, a browser run of all eight screens against a stand-in for Alpaca at 1280 and 390 px.
+- **Blockers:** none. The switch is the owner's. The labels in Alpaca's own form could not be checked from here.
+- **Next action:** Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation).
+
+### 2026-12-23 02:21 UTC · Claude · ACCT-01 · done
+- **Last SHA:** see `git log` (the ACCT-01 commit).
+- **Changed:** public/alpaca-ui.js, the account pages, public/pages/brokerage-admin.js, src/admin/brokerage.js, the broker_tests table.
+- **Checks:** npm test, clean check, browser runs at 1280 and 390 px against a stand-in for Alpaca (link, unlink, checks, both kinds of test).
+- **Blockers:** none.
+- **Next action:** Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation).
+
+### 2026-12-23 01:09 UTC · Claude · ALP-CONNECT-02 · done
+- **Last SHA:** see `git log` (the ALP-CONNECT-02 commit).
+- **Changed:** src/alpaca/connections.js, http.js, src/routes/alpaca.js, the callback in server.js, the connect_states table, public/alpaca-ui.js, the Alpaca account page, the Admin note, docs/ALPACA_CONNECT.md.
+- **Checks:** npm test, clean check, a browser run with two server processes against a stand-in for Alpaca (error page, denied, approved, disconnect).
+- **Blockers:** Alpaca's review of the app (the owner's).
+- **Next action:** Claude takes BRK-STATE-01 (the same fix for Schwab and TradeStation).
+
+### 2026-12-22 23:44 UTC · Claude · STAGE-01 · done
+- **Last SHA:** see `git log` (the STAGE-01 commit).
+- **Changed:** src/trading/staging.js, public/staging-core.js, public/pages/staging.js, both tickets, the staged_orders table, test/e2e/run.mjs (no password in Admin).
+- **Checks:** npm test, clean check, npm audit, the desktop end-to-end run, both tickets used at 1280 and 390 px (the Alpaca one against the mock).
+- **Blockers:** none.
+- **Next action:** Codex reviews src/trading/staging.js; Claude or Codex then takes EARNW-01 (earnings before expiry, daily time decay).
+
+### 2026-12-22 22:46 UTC · Claude · ADMIN-OPEN · done
+- **Last SHA:** see `git log` (the ADMIN-OPEN commit).
+- **Changed:** src/core/auth.js (adminSession, confirmsAdmin), src/admin/server-admin.js (isUnlocked), the admin routes that asked for a password, secureConfirm in public/app.js.
+- **Checks:** npm test, clean check, all 29 admin pages opened at 1280 and 390 px with no question; members 403, visitors 401.
+- **Blockers:** none. Don't add a second confirmation to Admin again unless the owner asks.
+- **Next action:** Claude or Codex takes STAGE-01 (order staging: several orders, one review).
+
+### 2026-12-22 21:49 UTC · Claude · MOBILE-16 · done
+- **Last SHA:** see `git log` (the MOBILE-16 commit on main).
+- **Changed:** Android 4.2: BacktestScreen.kt (POST /api/backtest with the ready-made rules); /app#/backtest opens it.
+- **Checks:** Android unit tests and assembleRelease, shot 36, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** native Signals screen in the app (AI signals and alerts), then bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket.
+
+### 2026-12-22 18:45 UTC · Claude · BRKT-01 · done
+- **Last SHA:** see `git log` (the BRKT-01 commit).
+- **Changed:** src/trading/paperorders.js, src/trading/brackets.js, public/bracket-core.js, public/pages/brackets.js, both tickets, the kill-switch rule for waiting practice orders.
+- **Checks:** npm test, clean check, npm audit, both tickets used at 1280 and 390 px (the Alpaca one against the mock).
+- **Blockers:** none.
+- **Next action:** Codex reviews src/trading/paperorders.js; Claude or Codex then takes STAGE-01 (order staging: several orders, one review).
+
+### 2026-12-22 18:27 UTC · Claude · MOBILE-15 · done
+- **Last SHA:** see `git log` (the MOBILE-15 commit on main).
+- **Changed:** Android 4.1: XrayScreen.kt (Portfolio X-ray from /api/portfolio-risk); /app#/riskview opens it; a Home link; Explore; features 21, 24 and 25.
+- **Checks:** Android unit tests and assembleRelease, shots 35 and 35b, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** native Signals and Backtest screens in the app (the scheduled app-work runs pick this up).
+
+### 2026-12-22 15:59 UTC · Claude · XRAY-02 · done
+- **Last SHA:** see `git log` (the XRAY-02 commit).
+- **Changed:** src/wealth/exposure.js, src/wealth/portfoliorisk.js, #/riskview.
+- **Checks:** npm test, clean check, the page at 1280 and 390 px, light and dark.
+- **Blockers:** none.
+- **Next action:** Claude or Codex: BRKT-01 (saved bracket templates on both tickets, and bracket orders on the paper account).
+
+### 2026-12-22 16:00 UTC · Claude · MOBILE-14 · done
+- **Last SHA:** see `git log` (the MOBILE-14 commit on main).
+- **Changed:**
+  - Android 4.0: DeskScreens.kt (Active desk, Margin center, Pause days) and WatchSync with AppState.syncWatch in Shell.kt.
+  - /app#/active and /app#/margin open the native screens.
+- **Checks:** Android unit tests and assembleRelease, shots 32 to 34, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** Codex reviews MOBILE-12 to MOBILE-14 (the approve and kill-switch confirms, journal and pause saves, the watchlist merge).
+
+### 2026-12-22 13:43 UTC · Claude · PAUSE-01 · done
+- **Last SHA:** see `git log` (the PAUSE-01 commit).
+- **Changed:** src/trading/pausedays.js; checkOrder; every runner that rebalances or opens positions; the card on #/risk; the Fed calendar for 2027.
+- **Checks:** npm test, clean check, the card used at 1280 and 390 px; npm audit: no advisories.
+- **Blockers:** none.
+- **Next action:** Claude: XRAY-02 (portfolio risk page: effective exposure with leveraged funds at their multiple, correlation heatmap, 60/40 benchmark). A new automation that sells first and buys after must ask pausedFor() before it starts.
+
+### 2026-12-22 08:57 UTC · Codex · FREEZE-03 · ready
+- **Last SHA:** ab08607
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take FREEZE-03 from ai/task-freeze-03
 
 ### 2026-12-22 03:11 UTC · Claude · LOOK-01 · done
 - **Last SHA:** see `git log` (the LOOK-01 commit after PLAN-01).

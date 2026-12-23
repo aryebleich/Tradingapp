@@ -35,8 +35,7 @@ test('legal gates: admin + step-up only, audited; members never reach the switch
   await run("UPDATE users SET role = 'admin' WHERE id = ?", a.id);
   const member = srv.client(); await member.signup('gates-member@example.com');
   assert.equal((await member('/admin/security/legal-gates/copyTrading', { on: true }, 'PUT')).status, 403);
-  const locked = await c('/admin/security/legal-gates/copyTrading', { on: true }, 'PUT');
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true);
+  // ADMIN-NOSTEPUP: a signed-in admin needs no second step (the unlock below still works).
   assert.equal((await c('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   assert.equal((await c('/admin/security/legal-gates/nope', { on: true }, 'PUT')).status, 400);
   assert.equal((await c('/admin/security/legal-gates/paidIdeas', { on: 'yes' }, 'PUT')).status, 400);

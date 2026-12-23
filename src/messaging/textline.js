@@ -57,7 +57,7 @@ export const status = () => ({ ...settings(), number: lineNumber(), ready: !!ada
 export const isLineNumber = to => lineOn() && to === lineNumber();
 
 // ---------- opt-out list (keyed hash of the number only) ----------
-const phoneKey = phone => hmac(`textline:${normalizePhone(phone)}`);
+export const phoneKey = phone => hmac(`textline:${normalizePhone(phone)}`);
 export const optedOut = async phone => !!(await one('SELECT 1 AS x FROM sms_line_optout WHERE phone_key = ?', phoneKey(phone)));
 async function setOptOut(phone, out) {
   if (out) await run('INSERT INTO sms_line_optout (phone_key, at) VALUES (?,?) ON CONFLICT(phone_key) DO UPDATE SET at = excluded.at', phoneKey(phone), now());
@@ -78,6 +78,12 @@ export async function receiveLineSms(ev, a = getAdapter(), { drawer = false } = 
   if (kw === 'stop') { await setOptOut(peer, true); clog('info', 'line_opt_out', { provider: a.name }); return { outcome: 'opt_out', after: providerAnswers() ? [] : [say(STOPPED)] }; }
   if (kw === 'start') { await setOptOut(peer, false); return { outcome: 'opt_in', after: providerAnswers() ? [] : [say(STARTED)] }; }
   if (await optedOut(peer)) return { outcome: 'opted_out', after: [] }; // after STOP, silence until START
+  // ALP-SIGNUP: OPEN or APPLY answers with Alpaca's sign-up and the Connect link when the owner turned it on.
+  const AS = await import('../alpaca/signup.js');
+  if (AS.textOn() && AS.asksToOpen(ev.text)) {
+    if (!rateLimit(`textline:signup:${phoneKey(peer)}`, 10, 3600e3)) return { outcome: 'rate_limited', after: [] };
+    return { outcome: 'alpaca_signup', userId: user?.id, after: [say(AS.textReply({ member: !!user }))] };
+  }
   if (!user) {
     if (!rateLimit(`textline:stranger:${phoneKey(peer)}`, 3, 3600e3)) return { outcome: 'not_member', after: [] };
     return { outcome: 'not_member', after: [say(STRANGER)] };

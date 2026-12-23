@@ -12,6 +12,7 @@
 //      trade goes their way (to break-even after 1R, then trailing by 1R after 2R), and a trade
 //      closes at its target, its stop, or the end of its holding period.
 // Past results describe the past; signals are information, not advice.
+import { pausedFor } from '../trading/pausedays.js';
 import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -166,6 +167,7 @@ export async function runSignalTrades(t = now(), deps) {
       // Skip when the price already ran far from the signal's entry (more than half the way to target).
       if (p > s.entry + (s.target - s.entry) / 2 || p <= s.stop) continue;
       const qty = Math.floor(cfg.perTradeUsd / p); if (qty < 1) continue;
+      if (await pausedFor(u.id, { t, symbol: s.symbol })) continue; // PAUSE-01
       const risk = s.entry - s.stop;
       const id = Number((await run("INSERT INTO signal_trades (user_id, signal_id, account, symbol, qty, entry, stop, target, risk, status, opened_at, expires_day) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", u.id, s.id, cfg.account, s.symbol, qty, p, +(p - risk).toFixed(2), +(p + (s.target - s.entry)).toFixed(2), risk, 'opening', now(), addDays(day, s.horizon))).lastInsertRowid);
       try { await deps.placeOrder(u.id, cfg.account, { symbol: s.symbol, side: 'buy', qty, why: `AI signal: ${SETUPS[s.setup]?.name || s.setup}. In the past this setup rose ${s.win_rate}% of the time over ${s.samples} cases.` }, 'aisignal'); await run("UPDATE signal_trades SET status = 'open' WHERE id = ?", id); room--; n++; }

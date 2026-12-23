@@ -121,6 +121,10 @@ export const JOBS = [
   ['divscan', 1440, async t => (await import('../market/divscan.js')).runDivScan(t)],
   // Dividends received (DIV-01): every connected Alpaca account's DIV and DIVNRA activities, once a day.
   ['dividends', 1440, async () => (await import('../wealth/divtrack.js')).syncAll()],
+  // Scheduled exports (EXPORT-01): weekly on Saturday, monthly on the 1st, from 7:00 New York time.
+  ['exports', 60, async t => (await import('../wealth/exports.js')).runExports(t)],
+  // Longest-hold reminder for leveraged ETFs (LEV-11), opt-in.
+  ['levhold', 60, async t => (await import('../trading/levhold.js')).runHoldReminders(t), 'session'],
   // Opt-in reminder to rebalance, on January 15 and July 15.
   ['rebalremind', 1440, t => rebalanceReminders(t)],
   // Last month's books by email (opt-in), on the 1st.

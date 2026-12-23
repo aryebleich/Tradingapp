@@ -8,6 +8,7 @@
 //     them into rules, they are backtested on years of daily prices, then run as a bot.
 // The plan sets how many bots run at once, how often they check and whether they may use real
 // accounts (src/ai/aiplans.js). Every order goes through placeOrder, so risk controls always apply.
+import { pausedFor } from '../trading/pausedays.js';
 import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -304,6 +305,8 @@ export async function stepBot(b, deps, t = now()) {
   const lim = aiLimits(user);
   if (b.account !== 'paper' && !lim.botsLive) return 'paused: AI bots on real accounts need the Pro plan';
   if (!crypto(b.symbol) && !session(t).open) return 'waiting for the market to open';
+  // Regular buys and grids have no protective exit: they wait out a paused day. Scalping and rule bots go on, so their stops work.
+  if (b.kind === 'dca' || b.kind === 'grid') { const p = await pausedFor(b.user_id, { t, symbol: b.symbol }); if (p) return `paused today: ${p.why}`; }
   const plus = b.kind === 'dca' && (cfg.mix || cfg.method === 'value'), price = plus ? null : await deps.lastPrice(b.symbol, b.user_id);
   const order = async (side, o) => { const r = await deps.placeOrder(b.user_id, b.account, { symbol: b.symbol, side, ...o, why: `"${b.name}": ${o.why}.` }, 'aibot'); return r; };
   let note = 'no trade';
@@ -387,7 +390,7 @@ export async function runAiBots(t = now(), deps) {
     const claim = await run('UPDATE ai_bots SET last_run = ? WHERE id = ? AND (last_run IS ? OR last_run = ?)', t, b.id, b.last_run, b.last_run);
     if (!claim.changes) continue;
     let result;
-    try { result = await stepBot(b, deps, t); } catch (e) { result = 'error: ' + e.message.slice(0, 200); }
+    try { result = await stepBot(b, deps, t); } catch (e) { result = e.paused ? 'paused today, no new buys' : 'error: ' + e.message.slice(0, 200); }
     await run('UPDATE ai_bots SET last_result = ? WHERE id = ?', `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC · ${result}`, b.id);
     if (/^(bought|sold)/.test(result)) { const { notifyUser } = await import('../messaging/notify-user.js'); await notifyUser(b.user_id, `AI bot "${b.name}" ${result} ${b.symbol}`).catch(() => {}); }
     ran++;

@@ -4,7 +4,7 @@
 // confirmation, is written to the audit log, and moves the site version up: v0.1, v0.2, ...
 import express from 'express';
 import { audit, now } from '../core/db.js';
-import { confirmsIdentity } from '../core/auth.js';
+import { confirmsAdmin } from '../core/auth.js';
 import * as S from '../admin/site.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -51,7 +51,7 @@ upgradesRouter.post('/upgrades', wrap(async (req, res) => {
   const b = req.body || {}, kind = String(b.kind || ''), to = String(b.to || '');
   if (!KINDS.includes(kind)) throw bad('Pick an upgrade');
   if (String(b.typed || '').trim().toUpperCase() !== 'UPGRADE') throw bad('Type UPGRADE to confirm');
-  if (!confirmsIdentity(req.user, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+  if (!confirmsAdmin(req, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
   let what;
   if (kind === 'mode') {
     const on = to === 'adviser';

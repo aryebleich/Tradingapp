@@ -103,7 +103,7 @@ test('business mode, keys page and .env import (kept on this server, no Render s
 
   // Saving a key needs the password again (step-up), then works at once; secrets show their last 4
   // characters only; host-only names are refused.
-  assert.equal((await owner.call('/admin/site/env', { key: 'RESEND_API_KEY', value: 're_1234567890abcd' }, 'PUT')).status, 403);
+  // ADMIN-NOSTEPUP: a signed-in admin saves keys with no second step.
   assert.equal((await owner.call('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   assert.equal((await owner.call('/admin/site/env', { key: 'RESEND_API_KEY', value: 're_1234567890abcd' }, 'PUT')).status, 200);
   assert.equal(process.env.RESEND_API_KEY, 're_1234567890abcd');

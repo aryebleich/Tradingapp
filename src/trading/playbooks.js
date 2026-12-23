@@ -173,6 +173,7 @@ export async function runPlaybooks(t = now(), claim) {
       if (approve) await prepare(s, n.day); else await execute(s, s.userId, { kind: 'auto' });
       ran++;
     } catch (e) {
+      if (e.paused) { await log(s, s.userId, 'skipped', e.message).catch(() => {}); continue; }
       await log(s, s.userId, 'failed', `The rebalance failed: ${e.message}`).catch(() => {});
       await notifyUser(s.userId, `Brightolio: Playbook "${s.name}" could not rebalance: ${e.message}`).catch(() => {});
     }

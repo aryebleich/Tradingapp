@@ -4,7 +4,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { one, run, now, audit } from './db.js';
 import { hashSecret, randomToken, safeEqual, hmac } from './crypto.js';
-import { createSession, createUser, rateLimit, sessionMiddleware } from './auth.js';
+import { createSession, createUser, rateLimit, sessionMiddleware, requireAdmin } from './auth.js';
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const AUTH_URL = () => process.env.GOOGLE_AUTH_URL || 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -20,8 +20,9 @@ const STATE_MS = 60 * 60e3;
 // The state is signed by the server (no server memory), so a restart or a deploy while the user is
 // at Google does not break the sign-in. It is also kept in a cookie on this browser, so a callback
 // started in someone else's browser (login CSRF) is rejected.
-export function makeState(ref, t = now()) {
-  const body = Buffer.from(JSON.stringify({ n: crypto.randomBytes(16).toString('base64url'), r: ref || null, t })).toString('base64url');
+// `extra.a` marks an admin re-confirm for that user id (Admin → Keys), `extra.w` the page to go back to.
+export function makeState(ref, t = now(), extra = {}) {
+  const body = Buffer.from(JSON.stringify({ n: crypto.randomBytes(16).toString('base64url'), r: ref || null, t, ...(extra.a ? { a: extra.a, w: extra.w || null } : {}) })).toString('base64url');
   return `${body}.${hmac('gstate:' + body)}`;
 }
 export function readState(state, t = now()) {
@@ -29,7 +30,7 @@ export function readState(state, t = now()) {
   if (!body || !sig || !safeEqual(sig, hmac('gstate:' + body))) return null;
   let d; try { d = JSON.parse(Buffer.from(body, 'base64url').toString()); } catch { return null; }
   if (!(t - d.t < STATE_MS) || d.t > t + 60e3) return null;
-  return { nonce: d.n, ref: d.r, at: d.t };
+  return { nonce: d.n, ref: d.r, at: d.t, reauth: d.a || null, back: d.w || null };
 }
 function stateCookie(res, value, ms) {
   res.append('Set-Cookie', `${STATE_COOKIE}=${value}; Path=/auth/google; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(ms / 1000)}${process.env.NODE_ENV === 'production' ? '; Secure' : ''}`);
@@ -48,7 +49,7 @@ function claims(idToken, nonce) {
   if (!c.nonce || !safeEqual(c.nonce, nonce)) throw new Error('Google sign-in could not be verified. Please try again.');
   if (!c.sub || !c.email) throw new Error('Google did not share an email address.');
   if (c.email_verified !== true && c.email_verified !== 'true') throw new Error('Verify your Google email address first.');
-  return { sub: String(c.sub), email: String(c.email).trim().toLowerCase() };
+  return { sub: String(c.sub), email: String(c.email).trim().toLowerCase(), authTime: Number(c.auth_time) || null };
 }
 
 // Finds the account for this Google identity, links it to an existing account with the same
@@ -87,6 +88,33 @@ router.get('/', (req, res) => {
   res.redirect(`${AUTH_URL()}?${p}`);
 });
 
+// Admin re-confirm with Google (Admin → Keys, Database, Hosting) for an admin whose account is linked
+// to Google: a fresh Google sign-in to the same Google account (prompt=login, max_age=0) opens the
+// server settings for this session, the same 15 minutes as the password. It never signs anyone in.
+const ADMIN_PAGE = /^#\/admin(-[a-z]+)?$/;
+const backTo = (w, q = '') => '/app' + (ADMIN_PAGE.test(String(w || '')) ? w : '#/admin-keys') + q;
+router.get('/reauth', sessionMiddleware, (req, res) => {
+  const w = String(req.query.to || '');
+  if (!req.user) return fail(res, 'Sign in first.');
+  if (requireAdmin(req, { status: () => ({ json: () => {} }) }, () => true) !== true) return res.redirect('/app#/dashboard');
+  if (!googleEnabled() || !req.user.google_sub) return res.redirect(backTo(w, '?unlock=' + encodeURIComponent('This account is not linked to Google.')));
+  if (!rateLimit('greauth:' + req.user.id, 8, 15 * 60e3)) return res.redirect(backTo(w, '?unlock=' + encodeURIComponent('Too many attempts, try again in a few minutes.')));
+  const state = makeState(null, now(), { a: req.user.id, w: ADMIN_PAGE.test(w) ? w : null }), nonce = readState(state).nonce;
+  stateCookie(res, state, STATE_MS);
+  const p = new URLSearchParams({ response_type: 'code', client_id: process.env.GOOGLE_CLIENT_ID, redirect_uri: redirectUri(req), scope: 'openid email', state, nonce, prompt: 'login', max_age: '0', login_hint: req.user.email });
+  res.redirect(`${AUTH_URL()}?${p}`);
+});
+async function finishReauth(req, res, saved, idToken) {
+  const back = q => res.redirect(backTo(saved.back, '?unlock=' + encodeURIComponent(q)));
+  if (!req.user || req.user.id !== saved.reauth || !req.sessionHash) return back('Sign in again, then confirm with Google.');
+  const c = claims(idToken, saved.nonce);
+  if (!req.user.google_sub || c.sub !== req.user.google_sub) { await audit(req.user.id, 'admin_server_unlock_failed', { google: true }, req.ip); return back('That Google account is not the one linked to this sign-in.'); }
+  if (!c.authTime || now() - c.authTime * 1000 > 10 * 60e3) return back('Google did not ask you to sign in again. Please try once more.');
+  const { googleConfirmed } = await import('../admin/server-admin.js');
+  const r = await googleConfirmed(req);
+  return back(r === 'code' ? 'code' : 'ok');
+}
+
 router.get('/callback', sessionMiddleware, async (req, res) => {
   const state = String(req.query.state || ''), saved = readState(state);
   stateCookie(res, '', 0);
@@ -110,12 +138,13 @@ router.get('/callback', sessionMiddleware, async (req, res) => {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.id_token) throw new Error('Google did not accept the sign-in. Please try again.');
+    if (saved.reauth) { res.append('Set-Cookie', 'qp_gretry=; Path=/auth/google; Max-Age=0'); return await finishReauth(req, res, saved, d.id_token); }
     const { user, created } = await accountFor(claims(d.id_token, saved.nonce), saved.ref, req.ip);
     await createSession(res, req, user.id, !!user.totp_enabled);
     res.append('Set-Cookie', 'qp_gretry=; Path=/auth/google; Max-Age=0');
     await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true }, req.ip);
     res.redirect(user.totp_enabled ? '/app#/mfa' : created ? '/app#/dashboard?welcome=1' : '/app#/dashboard');
-  } catch (e) { fail(res, e.message); }
+  } catch (e) { saved.reauth ? res.redirect(backTo(saved.back, '?unlock=' + encodeURIComponent(e.message))) : fail(res, e.message); }
 });
 
 // Native "Continue with Google" in the Android app (Credential Manager), with no browser:

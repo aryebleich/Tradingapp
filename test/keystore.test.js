@@ -67,8 +67,7 @@ test('Admin → Keys: admin plus step-up for everything, never a value in any an
   if (ownerRow.role !== 'admin') { const { run } = await import('../src/core/db.js'); await run("UPDATE users SET role = 'admin' WHERE email = 'keys-owner@example.com'"); (await import('../src/core/auth.js')).AUTH_CACHE.clear(); }
   assert.equal((await member('/admin/keys')).status, 403, 'not for members');
   const locked = await owner('/admin/keys');
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true, 'asks for the step-up first');
-  assert.equal((await owner('/admin/keys/OPENAI_API_KEY', { value: 'sk-proj-SECRET-VALUE-zz99' }, 'PUT')).status, 403, 'no change without the step-up');
+  assert.notEqual(locked.body?.adminUnlock, true, 'ADMIN-NOSTEPUP: no second step for a signed-in admin');
   assert.equal((await owner('/admin/server/unlock', { password: 'wrong' })).status, 403);
   assert.equal((await owner('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
 
@@ -100,4 +99,19 @@ test('Admin → Keys: admin plus step-up for everything, never a value in any an
   const events = (await all("SELECT event, detail FROM audit_log WHERE event LIKE 'key_%' ORDER BY id")).map(r => r.event);
   for (const e of ['key_set', 'key_test', 'key_removed']) assert.ok(events.includes(e), e);
   assert.equal(JSON.stringify(await all("SELECT detail FROM audit_log WHERE event LIKE 'key_%'")).includes('SECRET-VALUE'), false, 'the audit log never holds a value');
+});
+
+test('Alpaca Connect: Test tells a wrong secret, a wrong return address and a good pair apart, and never shows the secret', async () => {
+  process.env.ALPACA_OAUTH_CLIENT_SECRET = 'connect-secret-value-123456';
+  try {
+    const { testSecret } = await import('../src/core/keystore.js');
+    let sent; const answer = (status, body) => async (url, o) => { sent = { url, o }; return new Response(JSON.stringify(body), { status }); };
+    const t = (status, body) => testSecret('ALPACA_OAUTH_CLIENT_SECRET', { fetchImpl: answer(status, body) });
+    assert.equal((await t(400, { error: 'invalid_grant' })).ok, true);
+    assert.equal(sent.o.method, 'POST'); assert.match(sent.url, /\/oauth\/token$/); assert.equal(sent.o.body.get('client_secret'), 'connect-secret-value-123456');
+    const bad = await t(401, { error: 'invalid_client', error_description: 'bad connect-secret-value-123456' });
+    assert.equal(bad.ok, false); assert.doesNotMatch(bad.message, /connect-secret-value/);
+    assert.equal((await t(400, { message: 'redirect_uri mismatch' })).ok, false);
+    assert.equal((await t(500, { message: 'try later' })).ok, null);
+  } finally { delete process.env.ALPACA_OAUTH_CLIENT_SECRET; }
 });

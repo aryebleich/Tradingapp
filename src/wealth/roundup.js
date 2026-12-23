@@ -2,6 +2,7 @@
 // change of each purchase (times a multiplier) in a fund you pick; brand mode invests a share of
 // what you spend at a company in that company's stock (coffee at Starbucks buys SBUX). Purchases
 // come from cards linked through Plaid, or from a statement CSV you upload. Buys are batched weekly.
+import { pausedFor } from '../trading/pausedays.js';
 import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -80,7 +81,7 @@ export async function syncPlaid(userId) {
 }
 
 // Weekly (or when enough is waiting): one buy per ticker, up to the weekly cap.
-export async function investPending(userId, t = now()) {
+export async function investPending(userId, t = now(), byHand = false) {
   const { settings: s } = await getSettings(userId);
   if (!s.active || await killed(userId)) return [];
   const pending = await all("SELECT * FROM roundup_tx WHERE user_id = ? AND status = 'pending' ORDER BY id", userId);
@@ -92,7 +93,7 @@ export async function investPending(userId, t = now()) {
   for (const [ticker, amount] of Object.entries(byTicker)) {
     let result;
     if (amount < 1) { result = 'under $1, carried over'; out.push({ ticker, amount, result }); continue; }
-    try { await placeOrder(userId, s.account, { symbol: ticker, side: 'buy', notional: +amount.toFixed(2), signalAt: t, why: `Round-ups: ${usdWhy(amount)} of spare change was ready to invest.` }, 'roundup'); result = `bought $${amount.toFixed(2)}`; }
+    try { await placeOrder(userId, s.account, { symbol: ticker, side: 'buy', notional: +amount.toFixed(2), signalAt: t, byHand, why: `Round-ups: ${usdWhy(amount)} of spare change was ready to invest.` }, 'roundup'); result = `bought $${amount.toFixed(2)}`; }
     catch (e) { result = 'failed: ' + e.message; }
     out.push({ ticker, amount: +amount.toFixed(2), result });
     const ok = result.startsWith('bought');
@@ -107,7 +108,7 @@ export async function runRoundups(t = now()) {
   let done = 0;
   for (const u of users) {
     try { if (plaidEnabled()) await syncPlaid(u.user_id); } catch (e) { console.warn('plaid sync', u.user_id, e.message); }
-    if (n.weekday === 'Mon' && stockSession(t)) {
+    if (n.weekday === 'Mon' && stockSession(t) && !await pausedFor(u.user_id, { t })) { // PAUSE-01
       const r = await investPending(u.user_id, t);
       if (r.length) { done++; await notifyUser(u.user_id, `Spend-based investing: ${r.map(x => `${x.ticker} ${x.result}`).join(', ')}`); }
     }
@@ -147,7 +148,7 @@ export const roundupRouter = (() => {
   });
   r.post('/invest', async (req, res) => {
     if (!rateLimit('roundinv:' + req.user.id, 10, 3600e3)) throw bad('Try again later', 429);
-    res.json({ orders: await investPending(req.user.id) });
+    res.json({ orders: await investPending(req.user.id, now(), true) });
   });
   r.post('/plaid/link-token', async (req, res) => {
     if (!isPaid(req.user)) throw Object.assign(bad('Linking your bank card is part of Pro (CSV import stays free)'), { status: 402, upgrade: true, feature: 'Linking your bank card' });

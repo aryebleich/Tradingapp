@@ -363,6 +363,15 @@ async function sectorPEs(userId) {
     return Object.fromEntries(Object.entries(groups).filter(([, v]) => v.length >= 3).map(([k, v]) => [k, r2(median(v), 1)]));
   });
 }
+// Only the report dates and the next one, for the check before an options order. Null when the symbol files nothing
+// with the SEC (funds, many foreign companies) and no calendar knows it.
+export async function earningsFacts(symbol) {
+  return cached(`earnfacts:${symbol}`, 6 * 3600e3, async () => {
+    const id = await cikOf(symbol), [subs, fh] = await Promise.all([id ? submissions(id.cik) : null, eventsEnabled() ? fhEarnings(symbol).catch(() => null) : null]);
+    const reports = reportDatesFrom(subs), next = nextEarnings(reports, fh?.next?.date || null);
+    return { reports, next: next && { ...next, when: fh?.next?.when || '' } };
+  });
+}
 // The whole stock page, built once and cached for 6 hours (prices refresh separately).
 export async function stockData(symbol, userId, { sector = true } = {}) {
   symbol = String(symbol || '').toUpperCase(); if (!SYM.test(symbol)) throw bad('Check the symbol');

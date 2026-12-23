@@ -31,6 +31,9 @@ import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Bolt
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.EventBusy
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.EventNote
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Insights
@@ -75,10 +78,11 @@ private data class Tool(val icon: ImageVector, val title: String, val path: Stri
 private val TOOLS = listOf(
     Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
-    Tool(Icons.Outlined.Bolt, "Signals", "/app#/signals"),
+    Tool(Icons.Outlined.Bolt, "AI signals", "", Screen.Signals),
+    Tool(Icons.Outlined.NotificationsActive, "Alerts to trades", "/app#/signals"),
     Tool(Icons.Outlined.AutoGraph, "Strategies", "", Screen.Strategies),
     Tool(Icons.Outlined.QueryStats, "Performance", "", Screen.Performance),
-    Tool(Icons.Outlined.Science, "Backtest", "/app#/backtest"),
+    Tool(Icons.Outlined.Science, "Backtest", "", Screen.Backtest),
     Tool(Icons.Outlined.Category, "Sectors", "", Screen.Sectors),
     Tool(Icons.Outlined.Insights, "Options", "/app#/options"),
     Tool(Icons.Outlined.PersonSearch, "Insiders", "", Screen.Insiders),
@@ -87,8 +91,10 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Savings, "Retirement", "/app#/retirement"),
     Tool(Icons.Outlined.RocketLaunch, "Leveraged ETF trio", "/app#/levtrio"),
     Tool(Icons.Outlined.NorthEast, "Leveraged breakout", "/app#/levorb"),
-    Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "/app#/margin"),
-    Tool(Icons.Outlined.Speed, "Active desk", "/app#/active"),
+    Tool(Icons.Outlined.PieChart, "Portfolio X-ray", "", Screen.Xray),
+    Tool(Icons.Outlined.AccountBalanceWallet, "Margin center", "", Screen.Margin),
+    Tool(Icons.Outlined.Speed, "Active desk", "", Screen.Desk),
+    Tool(Icons.Outlined.EventBusy, "Pause days", "", Screen.Pause),
     Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
     Tool(Icons.Outlined.QuestionAnswer, "Why it traded", "", Screen.Why),
     Tool(Icons.Outlined.EventNote, "Weekly review", "", Screen.Coach),

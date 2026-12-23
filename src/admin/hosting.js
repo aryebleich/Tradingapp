@@ -15,7 +15,7 @@
 import express from 'express';
 import { mainAddressReaches, mainAddressWarning, mainAddressHost } from './main-address.js';
 import { replica } from './replica.js';
-import { requireUser, requireAdmin, confirmsIdentity } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsAdmin } from '../core/auth.js';
 import { audit, now, one } from '../core/db.js';
 import { siteGet, siteSet } from './site.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
@@ -183,14 +183,14 @@ export const hostingRouter = (() => {
   });
   // Switching changes where every visitor goes: the admin's password is asked.
   r.post('/switch', async (req, res) => {
-    if (!confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+    if (!confirmsAdmin(req, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
     const out = await switchTo(String(req.body?.id || ''));
     await audit(req.user.id, 'hosting_switch', { to: out.active }, req.ip);
     res.json(out);
   });
   // Puts the Cloudflare edge in front (or updates it): changes where visitors go, so the password is asked.
   r.post('/edge', async (req, res) => {
-    if (!confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+    if (!confirmsAdmin(req, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
     const c = cfg();
     const fallback = (() => { try { return new URL(process.env.PUBLIC_URL || '').hostname; } catch { return ''; } })();
     const out = await setupEdge({ domain: req.body?.domain || fallback, servers: c.servers, active: c.active });

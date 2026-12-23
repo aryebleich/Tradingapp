@@ -212,7 +212,7 @@ export function startActivityStream(deps = {}) {
       } catch (e) {
         if (stopped) break;
         warn('stream dropped', { status: e.status ?? null, error: String(e.message).slice(0, 200) });
-        if (e.status === 401 || e.status === 403) wait = 60000; // bad keys: try rarely, not in a loop
+        if ([401, 403].includes(e.alpacaStatus ?? e.status)) wait = 60000; // bad keys: try rarely, not in a loop
       }
       if (stopped) break;
       if (Date.now() - since > 60e3) wait = 1000;

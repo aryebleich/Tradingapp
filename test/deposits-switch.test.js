@@ -58,8 +58,7 @@ test('deposits switch: only the owner turns it on (password step-up, audited); t
 
   const owner = srv.client(); const o = await owner.signup(OWNER);
   await run("UPDATE users SET role = 'admin' WHERE id = ?", o.id);
-  const locked = await owner('/admin/security/legal-gates/memberDeposits', { on: true }, 'PUT');
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true);
+  // ADMIN-NOSTEPUP: a signed-in admin needs no second step (the unlock below still works).
   assert.equal((await owner('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   const on = await owner('/admin/security/legal-gates/memberDeposits', { on: true }, 'PUT');
   assert.equal(on.status, 200, JSON.stringify(on.body)); assert.equal(on.body.gate.on, true); assert.equal(G.depositsAllowed(), true);

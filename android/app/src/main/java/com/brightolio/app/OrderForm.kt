@@ -16,7 +16,8 @@ object OrderForm {
         account.startsWith("alpaca") -> ALL
         else -> ALL.take(2)
     }
-    fun bracketFor(account: String) = account.startsWith("alpaca")
+    /** Alpaca takes brackets both ways; the practice account takes them on buys (BRKT-01). */
+    fun bracketFor(account: String, side: String = "buy") = account.startsWith("alpaca") || (account == "paper" && side == "buy")
 
     fun label(type: String) = when (type) {
         "market" -> "Market"; "limit" -> "Limit"; "stop" -> "Stop"; "stop_limit" -> "Stop limit"; "trailing_stop" -> "Trailing stop"; else -> type
@@ -75,5 +76,67 @@ object OrderForm {
             else -> type
         }
         return if (type == "market") p else "$p · ${if (gtc) "until cancelled" else "today only"}"
+    }
+}
+
+/** Saved bracket templates (GET/PUT /api/brackets), with the same math as public/bracket-core.js. */
+object Brackets {
+    data class Template(val name: String, val stopPct: Double, val targetPct: Double, val riskPct: Double)
+    data class Plan(val stop: Double, val target: Double, val qty: Int?, val capped: Boolean)
+    data class Outcome(val loss: Double, val gain: Double, val rr: Double)
+
+    fun parse(o: JSONObject): Pair<List<Template>, Boolean> = (o.optJSONArray("templates")?.objects().orEmpty().map {
+        Template(it.optString("name"), it.optDouble("stopPct", 0.0), it.optDouble("targetPct", 0.0), it.optDouble("riskPct", 0.0))
+    }.filter { it.name.isNotBlank() && it.stopPct > 0 && it.targetPct > 0 }) to o.optBoolean("examples")
+
+    /** Prices as an exchange takes them: cents, or four decimals under a dollar. */
+    fun tick(p: Double) = if (p < 1) Math.round(p * 1e4) / 1e4 else Math.round(p * 100) / 100.0
+
+    /** A template filled in at an entry price. Shares: the risk % of the account over the distance to the stop, never more than the money there is. */
+    fun planOf(t: Template, entry: Double?, side: String, equity: Double, money: Double): Plan? {
+        if (entry == null || entry <= 0) return null
+        val s = if (side == "sell") -1 else 1
+        val stop = tick(entry * (1 - s * t.stopPct / 100)); val target = tick(entry * (1 + s * t.targetPct / 100)); val per = Math.abs(entry - stop)
+        if (stop <= 0 || target <= 0 || per <= 0) return null
+        var qty: Int? = null; var capped = false
+        if (t.riskPct > 0 && equity > 0) {
+            qty = Math.floor(equity * t.riskPct / 100 / per + 1e-9).toInt()
+            val most = Math.floor(money / entry + 1e-9).toInt()
+            if (qty > most) { qty = maxOf(0, most); capped = true }
+        }
+        return Plan(stop, target, qty, capped)
+    }
+
+    /** What the bracket would lose at the stop and make at the target, before costs. */
+    fun outcome(entry: Double?, stop: Double?, target: Double?, qty: Double, side: String): Outcome? {
+        if (entry == null || stop == null || target == null) return null
+        val s = if (side == "sell") -1 else 1
+        val risk = (entry - stop) * s; val reward = (target - entry) * s
+        return if (risk > 0 && reward > 0 && qty > 0) Outcome(risk * qty, reward * qty, reward / risk) else null
+    }
+
+    fun describe(t: Template) = "Stop ${Fmt.qty(t.stopPct)}% · target ${Fmt.qty(t.targetPct)}%" + if (t.riskPct > 0) " · risk ${Fmt.qty(t.riskPct)}% of the account" else ""
+}
+
+/** A warning on the ticket when the company reports earnings soon (from GET /api/stock/:symbol/card nextEarnings). */
+object EarningsSoon {
+    const val DAYS = 7
+
+    /** The warning, or null: none for crypto, past dates, or reports more than [DAYS] days away. */
+    fun warning(symbol: String, next: JSONObject?, side: String, bracket: Boolean, stopType: Boolean, today: java.time.LocalDate = java.time.LocalDate.now(java.time.ZoneId.of("America/New_York"))): String? {
+        if (symbol.contains('/') || next == null) return null
+        val date = runCatching { java.time.LocalDate.parse(next.optString("date").take(10)) }.getOrNull() ?: return null
+        val days = java.time.temporal.ChronoUnit.DAYS.between(today, date)
+        if (days < 0 || days > DAYS) return null
+        val estimated = next.optBoolean("estimated")
+        val pretty = date.format(java.time.format.DateTimeFormatter.ofPattern("EEE MMM d", java.util.Locale.US))
+        val whenText = when (days) { 0L -> "today"; 1L -> "tomorrow"; else -> "in $days days" }
+        val head = if (estimated) "$symbol is expected to report earnings around $pretty ($whenText, an estimate)." else "$symbol reports earnings on $pretty ($whenText)."
+        val tail = when {
+            bracket || stopType -> " The price can gap past a stop overnight, so a stop can fill well past its price."
+            side == "buy" -> " Prices often jump or drop sharply after a report."
+            else -> " Prices often jump or drop sharply after a report, either way."
+        }
+        return head + tail
     }
 }

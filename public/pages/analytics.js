@@ -119,13 +119,40 @@ async function journal(view, head, account) {
   }));
 }
 
+// ---------- days automation is paused (PAUSE-01) ----------
+const dayText = d => new Date(d + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const spanText = x => dayText(x.from) + (x.to !== x.from ? ' to ' + dayText(x.to) : '');
+function pauseCard(box, P) {
+  const s = P.settings, mineToday = s.dates.some(x => x.from <= P.day && P.day <= x.to);
+  box.innerHTML = `<div class="card" id="pauseCard"><h2>Pause automation on chosen days ${P.today ? '<span class="pill warn">Paused today</span>' : ''}</h2>
+    <p class="mu">${P.today ? `Paused because ${H.esc(P.today)}. ` : ''}On these days your bots, strategies, scanners and scheduled buys open nothing new. Sells that close or protect a position still run, and you can always trade by hand.</p>
+    ${mineToday ? '' : '<p><button class="ghost" id="pzToday">Pause today</button></p>'}
+    <form id="pzAdd"><div class="row" style="align-items:flex-end"><label>First day<input type="date" name="from" min="${P.day}" required></label><label>Last day (optional)<input type="date" name="to" min="${P.day}"></label><label style="flex:1 1 200px">Note (optional)<input name="note" maxlength="60" placeholder="e.g. vacation"></label><button>Add dates</button></div><div class="err" role="alert"></div></form>
+    ${s.dates.length ? `<ul class="plain" id="pzList">${s.dates.map((x, i) => `<li class="row" style="align-items:center;justify-content:space-between;flex-wrap:nowrap"><span><b>${spanText(x)}</b>${x.note ? ` <span class="mu">${H.esc(x.note)}</span>` : ''}</span><button class="ghost small" data-del="${i}" aria-label="Remove ${H.esc(spanText(x))}">Remove</button></li>`).join('')}</ul>` : ''}
+    <form id="pzAuto"><label class="chk"><input type="checkbox" name="fomc" ${s.fomc ? 'checked' : ''}> Federal Reserve decision days</label>
+      <label>Earnings days<select name="earnings" ${P.earningsReady ? '' : 'disabled'}>${[['off', 'Keep trading'], ['stock', 'No new buys of the stock that reports'], ['all', 'Pause everything when a stock I hold reports']].map(([k, t]) => `<option value="${k}" ${s.earnings === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <p class="mu small-print">${P.earningsReady ? 'The pause covers the day of the report. Companies sometimes move the date.' : 'Earnings dates are not available on this site yet, so this choice is off.'}</p><div class="err" role="alert"></div></form>
+    ${P.next.length ? `<h3>Coming up</h3><div class="tablewrap"><table class="slim"><tr><th>Day</th><th>Why</th></tr>${P.next.map(x => `<tr><td>${spanText(x)}</td><td>${H.esc(x.why)}</td></tr>`).join('')}</table></div>` : ''}
+    <p class="mu small-print">Days run midnight to midnight, New York time. A portfolio or strategy that would rebalance on a paused day skips the whole rebalance, sells included, and runs the next time it is due.</p></div>`;
+  const save = async (next, err) => {
+    err.textContent = '';
+    try { pauseCard(box, await H.api('/risk/pause', { method: 'PUT', body: { ...s, ...next } })); } catch (e) { err.textContent = e.message; }
+  };
+  const add = H.$('#pzAdd', box), auto = H.$('#pzAuto', box), e1 = H.$('.err', add), e2 = H.$('.err', auto), now = H.$('#pzToday', box);
+  add.onsubmit = e => { e.preventDefault(); const v = H.form(add); save({ dates: [...s.dates, { from: v.from, to: v.to || v.from, note: v.note }] }, e1); };
+  if (now) now.onclick = () => save({ dates: [...s.dates, { from: P.day, to: P.day, note: '' }] }, e1);
+  H.$$('[data-del]', box).forEach(b => (b.onclick = () => save({ dates: s.dates.filter((_, i) => i !== +b.dataset.del) }, e1)));
+  auto.onchange = () => save({ fomc: auto.fomc.checked, earnings: auto.earnings.value }, e2);
+}
+
 // ---------- risk guardrails ----------
 async function risk(view) {
-  const [d, accts] = await Promise.all([H.api('/risk'), H.accounts()]), s = d.settings;
+  const [d, accts, P] = await Promise.all([H.api('/risk'), H.accounts(), H.api('/risk/pause')]), s = d.settings;
   view.innerHTML = `<div class="pagehead"><h1>Risk controls</h1><p class="mu">Limits checked on every order, whether you place it or a bot, alert, scanner, portfolio or followed channel does. Leave a field at 0 for no limit.</p></div>
   <div class="card killcard ${s.kill ? 'on' : ''}"><div><h2>Kill switch ${s.kill ? '<span class="pill warn">ON</span>' : ''}</h2>
     <p class="mu">${s.kill ? 'All automated trading and all new buys are stopped. You can still sell to close positions.' : 'One tap stops every bot, scanner, portfolio and mirrored signal, blocks new buys and cancels open Alpaca orders.'}</p></div>
     <button id="kill" class="${s.kill ? 'ghost' : 'danger'}">${s.kill ? 'Turn trading back on' : 'Stop all trading'}</button></div>
+  <div id="pz"></div>
   <form class="card" id="rk"><h2>Limits</h2>
     <div class="row"><label>Largest single buy ($)<input name="maxOrderUsd" type="number" min="0" value="${s.maxOrderUsd}"></label><label>Largest position (% of account)<input name="maxPositionPct" type="number" min="0" max="100" value="${s.maxPositionPct}"></label><label>Buys per day<input name="maxOrdersPerDay" type="number" min="0" value="${s.maxOrdersPerDay}"></label></div>
     <h3>Daily loss limit</h3><p class="mu small-print">After losing this much in a day, new buys stop until the next trading day. This is the protection we offer for day trading; we don't sell loss insurance.</p>
@@ -143,7 +170,9 @@ async function risk(view) {
     <div class="chips">${accts.filter(a => a.connected).map(a => `<label class="chk"><input type="checkbox" name="ga" value="${a.id}" ${s.guardAccounts.includes(a.id) ? 'checked' : ''}>${H.esc(H.acctLabel(a))}</label>`).join('')}</div>
     <button>Save limits</button><div class="err"></div></form>
   <div class="card"><h2>Today</h2><p>${d.ordersToday} buys placed today${s.maxOrdersPerDay ? ` of ${s.maxOrdersPerDay} allowed` : ''}.</p>
+    ${d.blocked?.length ? `<h3>Automated orders your rules stopped</h3><p class="mu small-print">The first stop by each rule every day. You get one inbox message for it.</p><div class="tablewrap"><table><tr><th>When</th><th>Rule</th><th>Order</th><th>Why</th></tr>${d.blocked.map(b => `<tr><td>${H.date(b.at)}</td><td>${H.esc(b.rule)}</td><td>${b.side === 'sell' ? 'Sell' : 'Buy'} <span data-no-tr>${H.esc(b.symbol)}</span></td><td>${H.esc(b.why)}</td></tr>`).join('')}</table></div>` : ''}
     <h3>Recent automatic sells</h3><div class="tablewrap"><table><tr><th>When</th><th>Account</th><th>Symbol</th><th>Result</th></tr>${d.guardRecent.map(g => `<tr><td>${H.date(g.at)}</td><td>${H.esc(g.account)}</td><td>${H.esc(g.symbol)}</td><td>${H.esc(g.result || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">None</td></tr>'}</table></div></div>`;
+  pauseCard(H.$('#pz', view), P);
   H.act(H.$('#kill', view), async () => {
     const on = !s.kill;
     if (on && !confirm('Stop all automated trading and block new buys now?')) return;

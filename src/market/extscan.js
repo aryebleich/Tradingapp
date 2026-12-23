@@ -29,7 +29,8 @@ export function extendedMovers(snaps, session, now = Date.now(), { limit = 25 } 
     const min = NY_OFFSET(t);
     const inPre = min >= 240 && min < 570, inAfter = min >= 960 && min < 1200;
     if (session === 'pre' ? !inPre : !inAfter) continue;
-    const base = session === 'pre' ? +s?.prevDailyBar?.c : +s?.dailyBar?.c;
+    // Before today's first daily bar exists, dailyBar is still yesterday's: that is the close to compare with.
+    const old = s?.dailyBar?.t && nyDay(Date.parse(s.dailyBar.t)) < today, base = session === 'pre' && !old ? +s?.prevDailyBar?.c : +s?.dailyBar?.c;
     if (!(base > 0)) continue;
     const pct = (px / base - 1) * 100;
     rows.push({ symbol, last: +px.toFixed(4), base: +base.toFixed(4), gapPct: +pct.toFixed(2), lastTradeAt: new Date(t).toISOString(), dayVolume: +s?.dailyBar?.v || 0 });

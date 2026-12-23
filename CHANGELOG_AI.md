@@ -4,6 +4,273 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · MOBILE-19 Earnings warning on the app's ticket (Android 4.5)
+
+- The order ticket and its review step warn when the company reports earnings within 7 days. The date comes from `nextEarnings` in GET /api/stock/:symbol/card; an estimated date is called an estimate.
+- Stop, trailing-stop and bracket orders get the extra line that a stop can gap past its price overnight. No warning for crypto, past dates or anything further out.
+- This finishes the four items of the scheduled app-work list: Signals and Backtest, Portfolio X-ray, bracket templates, earnings warning.
+- Tests: EarningsSoonTest (2); shot 39. A scheduled app-work run (Wednesday afternoon, not Shabbat or Yom Tov).
+
+## 2026-12-23 · Claude · WALK-01
+
+- CI: the browser test job may take 30 minutes instead of 20. A slow Chromium download had cut off a run in which every step so far had passed.
+- "Did it hold up?" now follows the backtest on the strategy library, portfolio builder, pairs, 3x ETF opening range, AI portfolios, AI bot builder and AI studio pages. It cuts the result into four equal periods, so one lucky stretch can't hide behind a good total. The Backtest, Playbooks and Momentum breakout pages already had a walk-forward check.
+- The text says what it can't show: whether the rules were picked because they fit this past.
+- The 3x ETF backtest now returns each day's equity for the whole test; its journal keeps only the last 400 days.
+- Security review of TG-01 and this change: no new route here; labels are escaped; npm audit reports 0 vulnerabilities.
+
+## 2026-12-23 · Claude · TG-01
+
+- Telegram updates for the owner, off by default (Admin → Calls, texts & email). Every update the app already sends by push, text or email also reaches the admin's own Telegram chat, and price alerts carry a chart drawn by our server from real prices.
+- A chat is linked with a one-time link that lasts 15 minutes. There is no public address: the admin page asks Telegram for the Start message.
+- A test button sends a message with a picture. If the chat blocks the bot, sending stops and the card says so.
+
+## 2026-12-23 · Claude · MOBILE-18 Bracket templates on the app's ticket (Android 4.4)
+
+- Order ticket: with take-profit and stop-loss on, your saved templates from GET /api/brackets (BRKT-01) show as chips. Until you save your own, the examples show, marked as examples.
+- A tap fills the take-profit and stop-loss from the entry (the limit price or the current price).
+- With a risk %, a tap also fills the shares, capped by the cash you have.
+- The ticket says what the bracket would lose at the stop and make at the target, before costs.
+- The math is a copy of public/bracket-core.js (planOf, outcome); BracketTemplatesTest checks the same cases.
+- Brackets now also work on the practice account for buys, as the website allows since BRKT-01.
+- Board: ASSIST-02 set to blocked until the owner says yes in chat. It types into Alpaca's pages, and the owner was asked first.
+- Tests: BracketTemplatesTest (2), an updated bracketFor case; shot 38. A scheduled app-work run.
+
+## 2026-12-23 · Claude · GAP-01, SIMCOST-01
+
+- Day trading hub: a list of today's gaps and an opening-range plan. Once the price is above the range high it works out shares, stop and target from the most the member wants to lose, and fills the order ticket. It never sends an order. A note shows when the price is stretched above VWAP.
+- Both order tickets accept a stop and a target from a plan and open as a bracket for today only.
+- Backtest: cost presets (low, normal, thin stock) and the chance of a 10, 20, 30 or 50% drop within a year.
+- Fix: before the day's first daily bar exists, the premarket list compared with the close of two days ago. It now uses the last close.
+- Not done: walk-forward on every strategy page (new row WALK-01).
+
+## 2026-12-23 · Claude · RISK-02, LEV-11, EXPORT-01, TVPACK-01
+
+- When a rule stops a bot, webhook or automated portfolio, the member gets one inbox and push message a day for that rule. Risk controls lists the latest stops.
+- Planning tools → Leveraged ETF holding: an optional reminder after a chosen number of days. It never sells.
+- Tax page: weekly or monthly files with trades, profit and loss, and open tax lots, made automatically and kept in the app. Nothing is emailed.
+- Alerts to trades: a four-step TradingView guide with ready messages for five strategies and a test that only ever reaches the practice account.
+
+## 2026-12-23 · Claude · ASSIST-03 Two-factor plan and ten Assist helpers (off until switched on)
+
+- #/assist is now a guide library with search: two-step sign-in, bank linking, payday deposits, tax forms, statements, transfers from another broker, options, crypto, support letter, Schwab, TradeStation. Each guide remembers its step.
+- Reminders the member asks for (payday, tax forms), one month in plain words from the linked account, and pasted statements read on the device.
+- Texting OPEN gives one link into the assistant while it is on. A signed-out member returns to that page after signing in.
+- One message the next day to a member who stopped partway. Texts have their own switch (off) and need the member's tick, a verified phone and no STOP.
+- The page script for the app stops completely on a page that asks for a sign-in code. Plan: docs/ASSIST_PLAN.md.
+
+## 2026-12-23 · Claude · MOBILE-17 AI signals in the app (Android 4.3)
+
+- Native AI signals screen (GET /api/aisignals):
+  - today's signals, each with its setup and its past record in words ("rose 64% of 212 past times within 10 trading days");
+  - entry, stop, target, and the risk against the reward per share;
+  - Chart and Buy buttons (Buy opens the normal order ticket);
+  - recent signal trades with their outcome.
+- Automatic signal trades: the app switches them on or off for the practice account only, after a confirm (PUT /api/aisignals/auto with the full settings). Real-account settings and amounts stay on the website.
+- /app#/aisignals opens it. In Explore, "AI signals" is native and "Alerts to trades" (webhooks, /app#/signals) stays a web page.
+- Tests: SignalsTest; shot 37. A scheduled app-work run (Wednesday morning, not Shabbat or Yom Tov).
+## 2026-12-23 · Claude · EARNW-01 checks before an options order
+
+- Every page that sends an options order (Options desk, Options lab, Spread builder) shows in its review: an earnings report before expiry, the move the options are priced for, the average and largest move of the last reports, days left, and the daily time decay in dollars. If the check fails, it says so.
+- The Options desk has what-if sliders for price, days and volatility. The Options lab, which had days and volatility, gets a price slider with the profit or loss at that point.
+- The Options lab uses the same order review as the rest of the app, with the real-money warning, instead of the browser's plain box.
+- Security: POST /api/optdesk/precheck needs a sign-in, takes 1 to 4 valid contracts on one stock, and allows 60 a minute.
+
+## 2026-12-23 · Claude · BRK-STATE-01 safer Schwab and TradeStation sign-ins
+
+- Security: a Schwab or TradeStation sign-in only finishes in a browser signed in as the member who started it. Before, a signed-out browser could finish it, so a sign-in link sent to someone else could link that person's account to the sender.
+- Security: the Brokerages page shows only our own messages. Before, any text in the address appeared as an error there.
+- The sign-in state is in the database (hashed, used once, 10 minutes) through src/core/connect-state.js, shared with Alpaca Connect, so any server process can finish it.
+- A newly linked account shows within 2 seconds on every server process; "not connected" used to be remembered for up to a minute.
+
+## 2026-12-23 · Claude · ASSIST-01 Brightolio Assist (off until switched on)
+
+- New page #/assist: the ten steps of Alpaca's process, what each asks, answers ready to copy, what only the member does, and jumps to sign-up, deposit and Connect.
+- "What does it mean?" explains 24 words from our own list. Other questions go to the AI, without personal numbers, and it never says what to answer.
+- The script the Android app will run on Alpaca's pages: it recognises the step and types only allowed answers into empty fields. It can't press, tick, submit, send or read out anything, and only counts private fields. Tested in a real browser on a stand-in page.
+- A second Admin switch, off, for typing in the app. docs/ASSIST.md has the contract for the Android app and the questions for Alpaca.
+
+## 2026-12-23 · Claude · ACCT-03 Account-opening assistant (off until switched on)
+
+- Eight screens: start, quick details, a few questions, private steps, submitted, link, fund, ready. It opens where the member left off.
+- Alpaca's pages can't be filled by another site (browsers forbid it), so each answer has a Copy button and Alpaca opens beside the page.
+- Details and answers stay encrypted in the browser. ID photos are checked for sharpness, light and glare on the device and sent nowhere. The server keeps only which step was done and when, and the deposit amount.
+- Alpaca's decision can't be seen before linking, so the member taps "I'm approved"; one reminder goes out after a day. Once a deposit is booked at Alpaca, the member is told once.
+- Matched to Alpaca's real pages (the owner's findings of 2026-12-23): the chat asks what Alpaca asks (employment, income, net worth, liquid assets, funding source); the identity check is a live selfie; deposits open Alpaca's ACH page directly, up to $50,000 a transfer.
+- Admin → Brokerage accounts: the switch (off), "try it yourself", and how many members reached each step.
+- Changed from the owner's draft: no promise to text on approval, no "most are approved quickly", and the amount is copied because Alpaca's deposit link takes no amount; the draft's questions on experience and goals are left out because Alpaca doesn't ask them.
+
+## 2026-12-23 · Claude · ACCT-01 Accounts section rebuilt, Brokerage accounts in Admin
+
+- Members: linking Alpaca is now the main card on Accounts, with Alpaca's authorization text and one button right under it. Before, one button opened a second one. The same card is used on All accounts (when nothing is linked), Alpaca account and step 2 of Open an account. API keys and the application inside Brightolio are folded below; nothing was removed.
+- Admin → Brokerage accounts: every account opened or linked through Brightolio, with search, filter, a live check at Alpaca with its status history, and Unlink (written to the audit log). No identity details, balances or keys are sent to the page.
+- Test the opening flow: checks of every connection, a preview of the page a new customer sees, and a test application (one click, or the full form) with a made-up person. It goes to Alpaca's sandbox only and is refused for any other address; without sandbox keys the form is checked and nothing is sent.
+- The "Open an account on Alpaca" switches moved there from Calls, texts & email.
+- ACCT-02, guided opening: "Open an account at Alpaca" now starts a helper. The customer fills in our own fields once, Alpaca's application opens beside the page, and each answer is copied with one tap; then Authorize. The details are encrypted in the browser, never sent to Brightolio, and deleted after 7 days, at sign-out or once linked. Social Security number, ID and password are typed only at Alpaca.
+
+## 2026-12-23 · Claude · ALP-CONNECT-02 Alpaca Connect hardened
+
+- Fixed: a sign-in could fail with "link expired" at random. It was remembered by one of the two server processes, and Alpaca's answer could reach the other one. It is now in the database (a hash, used once, 10 minutes).
+- Fixed (security): Alpaca's answer was accepted from a browser that wasn't signed in to Brightolio. Someone could have sent their own sign-in link to another person and got that person's account linked to theirs. Only the member who started can finish now.
+- Fixed: when Alpaca stopped accepting a member's key, our page signed the member out of Brightolio. It now asks them to connect with Alpaca again.
+- The account is read once before anything is saved; a sign-in without access, or for the wrong kind of account, is not linked.
+- Plain messages for every way a sign-in can fail, also when the member comes back from an error page at Alpaca. The page shows the account ending, live or paper, since when, Sign in again and Disconnect.
+- The setup at Alpaca is explained in Admin → Calls, texts & email → "Open an account on Alpaca".
+- Members see no setup details: the Alpaca pages no longer mention Alpaca's review, Admin or keys. The setup note is sent by the server to admins only.
+- Real-money behaviour is unchanged: sign-ins are still real money by default, and members still see Connect only when the owner turns it on.
+
+## 2026-12-23 · Claude · ALP-CONNECT-GATE Connect hidden from members until Alpaca approves
+
+- What: "Connect with Alpaca" shows for admins always (to test) and for members only once the owner ticks "Members can link their Alpaca account" (Admin → Calls, texts & email → Open an account on Alpaca; off by default). /api/alpaca/oauth/start refuses members while it is off. The texted reply leaves out the Connect link until then.
+- Why: Alpaca answers "unknown client" until it approves Brightolio's app, so members who tapped Connect landed on Alpaca's error page.
+- Tests: test/alpaca-signup.test.js covers it; alpaca.test.js turns it on; full suite 1,175 pass, 0 fail.
+- Rollback: revert this commit.
+
+---
+
+## 2026-12-22 · Claude · STAGE-01 order lists
+
+- Both order tickets have "Add to list". A list holds up to 20 orders per account, and nothing is sent by adding.
+- One review shows every order with its estimated value, which ones your own rules would refuse, cash after, the biggest positions, exposure with leveraged funds at their multiple, and the loss if every bracket stops out.
+- Sending: sells first, each through placeOrder with all the usual rules. A refused order stays in the list with the reason, and the others still go.
+- Fixed: after switching the quick ticket from Limit to Market, the hidden limit price stayed in the cost estimate and the guide.
+- Fixed: the end-to-end test still looked for the password field that ADMIN-OPEN removed; it now fails if Admin ever asks a signed-in admin for one.
+- Security review: see docs/SECURITY_REQUIREMENTS.md (STAGE-01); npm audit finds 0 vulnerabilities.
+
+## 2026-12-22 · Claude · ADMIN-OPEN no second confirmation in Admin
+
+- ADMIN-NOSTEPUP (the other session) opened the pages; this opens the actions that still asked: deleting a user, switching servers, the edge, upgrades, payroll and "View as".
+- The owner's request: once signed in as admin, every admin page and action opens with no password, authenticator code or Google question (Keys, Database, Hosting, Prices, Security, Giving, AI caps, Upgrades, deleting a user, payroll, "View as").
+- One rule on the server (adminSession in src/core/auth.js).
+- Admin → Keys: ALPACA_OAUTH_CLIENT_SECRET has a Test button. It asks Alpaca for a token with a made-up code, so it tells whether the client ID and secret are accepted without signing anyone in.
+- Fixed a test that depended on how busy the test machine was (/readyz).
+- Unchanged: members and visitors are refused, an API key is not an admin session, every change is in the audit log, key values are never shown, and deleting, restoring and upgrading still ask to confirm. Real-money trading keeps its own confirmations.
+- Security review: anyone who gets hold of a signed-in admin session now has all of Admin, so two-factor sign-in for admins is recommended.
+
+## 2026-12-22 · Claude · ADMIN-NOSTEPUP No second confirm step in Admin (commit bdd817b)
+
+- What: a signed-in admin opens Keys, Database, Hosting, Prices, sign-in security, legal gates and Giving with no second password or Google step (`isUnlocked` in src/admin/server-admin.js). Every Admin route still needs a signed-in admin, and every change is still audited. The "Confirm with Google instead" link is removed from the app.
+- Why: the owner signs in with Google, the Google re-confirm did not work for them, and they asked to use all of Admin once signed in.
+- Tests: step-up assertions updated; test/keys-google-confirm.test.js removed.
+- Rollback: revert bdd817b.
+
+---
+
+## 2026-12-22 · Claude · ALP-SIGNUP Open the account on Alpaca, then Connect (web and text)
+
+- What: "Open a brokerage account" now shows two steps: apply on Alpaca's own sign-up (https://app.alpaca.markets/signup), then create a Brightolio login and link the account with Alpaca Connect. By text, OPEN or APPLY answers with the same two links (Twilio route and Telnyx line). Switches in Admin → Calls, texts & email → "Open an account on Alpaca": web on by default, text off by default. Brightolio collects no account-opening details on this path. A member whose application already went through Brightolio's own form still sees it.
+- Why: the owner asked for customers to open accounts on Alpaca and link them through Connect, also by text, switched from Admin; Broker API (Brightolio's own form) needs a license.
+- Files: src/alpaca/signup.js (new), server.js, src/messaging/textline.js, src/messaging/comms.js, src/routes/alpaca.js, public/pages/trading.js, public/pages/admin-ops.js, test/e2e/run.mjs.
+- Tests: new test/alpaca-signup.test.js; full suite 1,169 pass, 0 fail.
+- Rollback: revert this commit, or untick both switches.
+
+---
+## 2026-12-22 · Claude · MOBILE-16 Backtest in the app (Android 4.2)
+
+- Native Backtest screen (POST /api/backtest, the same engine as the website):
+  - the six ready-made rules, each explained in a line; a symbol; 10, 5 or 3 years; optional stop loss and take profit;
+  - the result: value against simply holding, on a touch chart;
+  - a verdict that says plainly when holding did better;
+  - rules and holding returns, worst fall, trades, trades won and time in the market;
+  - the "next year, by chance" range (not a forecast), walk-forward parts and the latest trades.
+- /app#/backtest opens it and Explore links to it. Writing your own rules opens the website page (?web=1).
+- Tests: BacktestTest; shot 36. A scheduled app-work run (Tuesday, not Shabbat or Yom Tov).
+
+## 2026-12-22 · Claude · ALP-CONNECT-LIVE Alpaca Connect logins live by default
+
+- What: Connect logins now ask Alpaca for the live (real-money) account and store the token as live unless ALPACA_OAUTH_ENV is `paper` (`oauthEnv()` in `src/alpaca/connections.js`). Before, an unset value sent no env and stored the token as paper.
+- Why: the owner chose real money on and live Connect logins by default (Dec 22).
+- Tests: `test/alpaca-connect-id.test.js` covers it; full suite 1,165 pass, 0 fail.
+- Rollback: revert this commit, or set ALPACA_OAUTH_ENV=paper in Admin → Keys.
+
+---
+
+## 2026-12-22 · Claude · KEYS-GOOGLE Confirm with Google for Admin → Keys
+
+- What: an admin whose account is linked to Google can open Keys, Database and Hosting with a fresh Google sign-in to the same Google account (`/auth/google/reauth`, prompt=login, max_age=0, auth_time checked within 10 minutes) instead of the password. A Google-only admin (no password) must use it; before, such an admin passed with no proof. With 2FA on, the authenticator code is still asked. Every unlock is audited (`admin_server_unlock` with google: true).
+- Why: the owner signs in with Google and has no password, so the password re-check locked them out of Keys.
+- Tests: new `test/keys-google-confirm.test.js`; full suite 1,164 pass, 0 fail.
+- Rollback: revert this commit.
+
+---
+
+## 2026-12-22 · Claude · ALP-CONNECT-ID Alpaca Connect client ID in code
+
+- What: `src/alpaca/connections.js` now uses Brightolio's Alpaca Connect client ID (`5a37615e4d4741041fbe5b32ff98269f`, public, it goes in every authorize link) when ALPACA_OAUTH_CLIENT_ID is not set in Admin → Keys or the .env; a set value still wins. Connect stays off until ALPACA_OAUTH_CLIENT_SECRET is set (Admin → Keys or .env only; never in the repo).
+- Why: the owner asked for the client ID to be added through GitHub; the secret is still to come from Alpaca.
+- Tests: new `test/alpaca-connect-id.test.js`; alpaca, alpaca-ui, setuptasks pass.
+- Rollback: revert this commit.
+
+---
+
+## 2026-12-22 · Claude · ALP-OAUTH-DISCLOSURE Alpaca's authorize step before Connect
+
+- "Connect with Alpaca" now opens an "Authorize Brightolio" panel with Alpaca Connect's required wording, a link to the Terms, and Authorize / Cancel. Only Authorize sends the member to Alpaca's sign-in (unchanged /api/alpaca/oauth/start).
+- Why: Alpaca's Connect review asks for this text at the moment of connection, with a screenshot.
+- Files: public/alpaca-ui.js (OAUTH_DISCLOSURE), public/pages/trading.js, public/theme.css. No server change.
+- Checks: node --check on both files; full suite runs in CI on this push.
+- Rollback: revert this commit.
+
+## 2026-12-22 · Claude · BRKT-01 bracket templates and practice brackets
+
+- Both order tickets: saved templates (stop %, target %, shares by risk) fill the order with one tap. Up to 8 per member, edited on the ticket. The review shows the target, the stop and the loss at the stop.
+- Practice account: bracket orders (buy, market or limit, whole shares). The target and the stop are saved with the entry, open when it fills, and the first to fill cancels the other. Scheduled brackets work on the practice account too.
+- Shares sold by hand end the waiting exits, so they never sell shares bought later.
+- Fixed: the kill switch refused a waiting practice stop for good, which took the protection away. It now sells; buys stay blocked.
+- Fixed: a practice order placed by hand was refused for good when it filled on a paused day.
+- Fixed: when the server was very busy, a practice order could be marked filled before it was. It now tries again in a minute.
+- Fixed: "Reset practice account" left old orders waiting, which could trade the new balance.
+- Fixed: a practice limit order sent by an automation counted twice toward the daily order limit.
+- Fixed: the quick ticket's review could show the costs of the order typed just before.
+- Security review: /api/brackets needs sign-in and reads and writes only the member's own row; names are cleaned and escaped, numbers are bounded, and orders pass the same checks (placeOrder) as before.
+
+## 2026-12-22 · Claude · MOBILE-15 Portfolio X-ray in the app (Android 4.1)
+
+- New native screen built on XRAY-02 (GET /api/portfolio-risk):
+  - what the account acts like in a single day (a 3x fund counts three times; shorts and inverse funds count against);
+  - beta, swing per year, a bad day (1 in 20) and the worst day;
+  - the warnings, and "what you really own" with funds looked through;
+  - leveraged and inverse funds, with the same risk note as the website;
+  - a correlation heatmap with closest and loosest pairs in words;
+  - today's holdings against the S&P 500 and 60% stocks, 40% bonds;
+  - market-fall scenarios.
+- /app#/riskview opens it; also in Explore and on Home (Portfolio mix → X-ray).
+- The 59-feature list marks 21 (Portfolio X-ray), 24 (Benchmarks) and 25 (Correlation heatmap) as built.
+- Tests: XrayTest (2); shots 35 and 35b.
+
+## 2026-12-22 · Claude · XRAY-02 what a portfolio really acts like
+
+- Portfolio & risk: a new card counts leveraged funds at their daily multiple and inverse funds and shorts against, shows the result as a share of the account, and adds up holdings that follow the same index. The leveraged-fund risk note is always on it.
+- A heatmap shows how closely the ten largest holdings moved together over the last year.
+- Today's holdings, the S&P 500 and a 60/40 mix side by side (return, biggest drop, bumpiness).
+- Fixed: the daily margin check told every account it was not borrowing, so the margin-call warning never came.
+- Fixed: a margin loan and short positions were left out, so the total, the losses and the scenarios were wrong for those accounts.
+- Fixed: crypto trades at weekends, so its days were compared with the wrong stock-market days.
+- Fixed: the scenario table was cut off on computers.
+- Fixed: a load level pinned by a test or drill was recorded as real load, so shedding could stay on after it was released (this failed the reliability test on a busy machine).
+- Security review: no new route or input; the page still needs sign-in, names are escaped, and the raw returns stay on the server.
+
+## 2026-12-22 · Claude · MOBILE-14 watchlist sync, Active desk, Margin center and Pause days in the app (Android 4.0)
+
+- Watchlist: the app now uses the account's "My watchlist" (the one on Market overview). The first time, the phone's own symbols are added to it (up to 30). Adding or removing a star changes it on the account too; the order stays per phone.
+- Active desk (Explore, and links to #/active):
+  - the session, equity, today's change, cash and buying power;
+  - the kill switch, on or off after a confirm;
+  - the automatic engines, open positions with a Sell button, and today's biggest movers.
+- Margin center (Explore, and links to #/margin): the cushion above the maintenance requirement in words, what the account qualifies for, margin-call prices (an estimate) and the rules in plain words.
+- Pause days (Explore, the desk, and feature 19): your dates, Fed decision days and earnings days from PAUSE-01. Each change saves the whole setting, as PUT /api/risk/pause expects.
+- The 59-feature list marks feature 19 (pause automation on set dates) as built.
+- Tests: DeskMarginPauseTest (3); shots 32 to 34.
+- Rollback: revert the MOBILE-14 commit.
+
+## 2026-12-22 · Claude · PAUSE-01 pause automation on chosen days
+
+- Risk controls has a new card, next to the kill switch: pause today, chosen dates (with a note), Federal Reserve decision days, and earnings days (only the stock that reports, or everything when a held stock reports), with the coming paused days listed.
+- On a paused day bots, strategies, scanners, portfolios, webhooks, AI bots and funds, pairs, option income, leveraged ETF strategies, round-ups, dividend reinvesting, family plans and scheduled buys open nothing new. Stops, targets, end-of-day closes and scheduled closes still run, and so do orders placed or approved by hand.
+- A rebalance skips the whole day, sells included. A scheduled buy is recorded as skipped, with the reason.
+- The Fed calendar now covers 2027 (one list, src/trading/pausedays.js, also used by the rates page and the leveraged ETF breakout). It ended in December 2026, so the breakout would have stopped skipping decision days in January.
+- Security review: both routes need sign-in, touch only the member's own settings, check every date and are rate limited; notes are cut to 60 characters and escaped; changes go to the audit log.
+
 ## 2026-12-22 · Claude · LOOK-01 the site used like a person, and a 2027 look
 
 - The Margin center works again on brokerage accounts: since MOBILE-12 it failed for every account with $2,000 or more (a name left behind when the day-trader rule was removed). Every file was then checked for undefined names; no other was found.

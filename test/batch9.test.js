@@ -9,7 +9,7 @@ import { one, run } from '../src/core/db.js';
 
 const PW = 'Str0ngPassword';
 
-test('upgrades need the password and UPGRADE, are logged and move the version up', async () => {
+test('upgrades need the word UPGRADE and no password (ADMIN-OPEN), are logged and move the version up', async () => {
   const s = await serve();
   try {
     const owner = s.client(); await owner.signup('site-owner@example.com');
@@ -18,8 +18,8 @@ test('upgrades need the password and UPGRADE, are logged and move the version up
     let u = (await owner('/admin/site/upgrades')).body;
     assert.equal(u.version, 'v0.1'); assert.equal(u.render, undefined, 'no Render plan any more'); assert.equal(u.renderPlans, undefined);
     assert.equal((await owner('/admin/site/upgrades', { kind: 'github', to: 'pro', password: PW })).status, 400, 'needs UPGRADE');
-    assert.equal((await owner('/admin/site/upgrades', { kind: 'github', to: 'pro', password: 'wrong', typed: 'UPGRADE' })).status, 401);
-    let r = await owner('/admin/site/upgrades', { kind: 'github', to: 'pro', password: PW, typed: 'upgrade' });
+    assert.equal((await guest('/admin/site/upgrades', { kind: 'github', to: 'pro', password: PW, typed: 'UPGRADE' })).status, 403, 'a member is refused');
+    let r = await owner('/admin/site/upgrades', { kind: 'github', to: 'pro', typed: 'upgrade' });
     assert.equal(r.status, 200, JSON.stringify(r.body)); assert.equal(r.body.version, 'v0.2');
     // Adviser mode only with the registration statement.
     assert.equal((await owner('/admin/site/upgrades', { kind: 'mode', to: 'adviser', password: PW, typed: 'UPGRADE' })).status, 400);
@@ -38,13 +38,12 @@ test('upgrades need the password and UPGRADE, are logged and move the version up
   } finally { s.close(); }
 });
 
-test('"View as" a plan or the adviser site needs the password; it changes only what pages show', async () => {
+test('"View as" a plan or the adviser site needs a confirm and no password (ADMIN-OPEN); it changes only what pages show', async () => {
   const s = await serve();
   try {
     const owner = s.client(); await owner.signup('site-owner2@example.com');
     assert.equal((await owner('/admin/preview-plan', { adviser: true }, 'PUT')).status, 400, 'needs confirmation');
-    assert.equal((await owner('/admin/preview-plan', { adviser: true, confirmed: true, password: 'nope' }, 'PUT')).status, 401);
-    assert.equal((await owner('/admin/preview-plan', { adviser: true, confirmed: true, password: PW }, 'PUT')).status, 200);
+    assert.equal((await owner('/admin/preview-plan', { adviser: true, confirmed: true }, 'PUT')).status, 200);
     assert.equal((await owner('/auth/me')).body.user.previewAdviser, true);
     assert.equal((await owner('/config')).body.adviser, true, 'pages show the adviser site');
     assert.equal((await owner('/admin/site/mode')).body.adviser, false, 'the real mode is unchanged');

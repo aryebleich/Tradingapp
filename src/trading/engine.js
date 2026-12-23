@@ -117,18 +117,21 @@ export function rng(seed = 42) {
 export function projectAnnual(eq, { sims = 2000, days = 252, block = 10, seed = 7 } = {}) {
   const r = eq.slice(1).map((v, i) => v / eq[i] - 1);
   if (r.length < block * 3) return null;
-  const rand = rng(seed), out = [];
+  const rand = rng(seed), out = [], drops = [];
   for (let s = 0; s < sims; s++) {
-    let g = 1;
+    let g = 1, peak = 1, dd = 0;
     for (let d = 0; d < days;) {
       const st = Math.floor(rand() * (r.length - block));
-      for (let k = 0; k < block && d < days; k++, d++) g *= 1 + r[st + k];
+      for (let k = 0; k < block && d < days; k++, d++) { g *= 1 + r[st + k]; if (g > peak) peak = g; else dd = Math.max(dd, 1 - g / peak); }
     }
-    out.push((g - 1) * 100);
+    out.push((g - 1) * 100); drops.push(dd * 100);
   }
   out.sort((a, b) => a - b);
   const q = x => out[Math.min(out.length - 1, Math.floor(x * out.length))];
-  return { p5: q(0.05), p25: q(0.25), median: q(0.5), p75: q(0.75), p95: q(0.95), probLoss: out.filter(x => x < 0).length / out.length * 100, mean: out.reduce((a, b) => a + b, 0) / out.length };
+  // How often a simulated year fell this far from its high at some point (SIMCOST-01). Half gone counts as ruin.
+  const odds = Object.fromEntries([10, 20, 30, 50].map(x => [x, drops.filter(d => d >= x).length / drops.length * 100]));
+  drops.sort((a, b) => a - b);
+  return { odds, typicalDrop: drops[Math.floor(drops.length / 2)], p5: q(0.05), p25: q(0.25), median: q(0.5), p75: q(0.75), p95: q(0.95), probLoss: out.filter(x => x < 0).length / out.length * 100, mean: out.reduce((a, b) => a + b, 0) / out.length };
 }
 
 // Split history into rolling train/test windows; only the test (out-of-sample) segments count.

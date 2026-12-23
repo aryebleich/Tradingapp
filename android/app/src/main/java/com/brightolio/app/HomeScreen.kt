@@ -202,7 +202,12 @@ private fun Mix(a: Account, hidden: Boolean) {
         if ((a.cash ?: 0.0) > 0) add(Triple("Cash", a.cash ?: 0.0, Pal.faint))
     }
     Glass(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth()) {
-        Text("Portfolio mix", style = MaterialTheme.typography.titleMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Portfolio mix", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            val app = LocalApp.current
+            Text("X-ray", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(label = "Open Portfolio X-ray") { app.open(Screen.Xray) }.padding(horizontal = 8.dp, vertical = 4.dp))
+        }
         Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center) {

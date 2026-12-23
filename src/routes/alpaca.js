@@ -7,7 +7,7 @@ import { requireUser, rateLimit } from '../core/auth.js';
 import * as B from '../alpaca/broker.js';
 import * as D from '../alpaca/data.js';
 import { buildOrder, buildReplace, sellCheck, freeForSale } from '../alpaca/trading.js';
-import { connections, tradingFor, requireTrading, saveCred, oauthEnabled, oauthStartUrl, extraAlpaca, requireTradingFor } from '../alpaca/connections.js';
+import { connections, tradingFor, requireTrading, saveCred, oauthEnabled, oauthStartUrl, oauthDisconnect, extraAlpaca, requireTradingFor } from '../alpaca/connections.js';
 import { sseHandler, streamEnabled } from '../alpaca/stream.js';
 import { syncAlpacaFills, accountSummary, riskDeps } from '../trading/brokers.js';
 import { breaker, chaos } from '../core/reliability.js';
@@ -40,7 +40,8 @@ router.get('/status', async (req, res) => {
     active: t ? { type: t.type, live: t.live } : null,
     available: Object.keys(all),
     broker: { enabled: B.brokerEnabled(), plaid: !!(process.env.PLAID_CLIENT_ID && process.env.PLAID_SECRET), account: b ? { id: b.account_id, number: b.account_number, status: b.status, cryptoStatus: b.crypto_status, step: B.kycStep(b.status), updatedAt: b.updated_at } : null },
-    oauth: { enabled: oauthEnabled(), connected: !!all.oauth },
+    oauth: { enabled: (await import('../alpaca/signup.js')).connectOpenFor(req.user), connected: !!all.oauth, live: !!all.oauth?.live, last4: all.oauth?.last4 || null, at: all.oauth?.at || null },
+    signup: { web: (await import('../alpaca/signup.js')).settings().web, url: (await import('../alpaca/signup.js')).ALPACA_SIGNUP_URL },
     keys: { connected: !!all.keys, live: !!all.keys?.live },
     data: D.dataEnabled(), stream: streamEnabled(),
   });
@@ -53,10 +54,12 @@ router.post('/connection', async (req, res) => {
 });
 router.get('/oauth/start', async (req, res) => {
   if (!oauthEnabled()) throw Object.assign(new Error('Alpaca OAuth is not configured (ALPACA_OAUTH_CLIENT_ID / SECRET)'), { status: 503 });
-  res.json({ url: oauthStartUrl(req.user.id) });
+  if (!(await import('../alpaca/signup.js')).connectOpenFor(req.user)) throw Object.assign(new Error('Linking an Alpaca account is not open yet.'), { status: 503 });
+  if (!rateLimit('alpaca-connect:' + req.user.id, 10, 15 * 60e3)) throw Object.assign(new Error('Too many tries. Please wait a few minutes.'), { status: 429 });
+  res.set('Cache-Control', 'no-store').json({ url: await oauthStartUrl(req.user.id) });
 });
 router.delete('/oauth', async (req, res) => {
-  await run("DELETE FROM credentials WHERE user_id = ? AND provider = 'alpaca_oauth'", req.user.id);
+  if (await oauthDisconnect(req.user.id)) await audit(req.user.id, 'alpaca_oauth_disconnected', null, req.ip);
   res.json({ ok: true });
 });
 

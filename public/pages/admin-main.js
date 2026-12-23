@@ -102,7 +102,7 @@ export async function adminPage(view, tab) {
       $('[data-fresh]', box).onclick = () => draw(true);
       $('[data-signout]', box).onclick = async () => { try { const r = await api(`/admin/users/${id}/signout`, { body: {} }); err.textContent = ''; $('[data-signout]', box).textContent = `Signed out (${r.sessions})`; } catch (e) { err.textContent = e.message; } };
       if ($('[data-del]', box)) $('[data-del]', box).onclick = async () => {
-        const c = await secureConfirm({ title: `Delete ${u.email}?`, html: `<p>This deletes the account and all its data (strategies, bots, alerts, paper account, connections, settings) for good.${u.stripe_customer ? ' Their Stripe subscription is cancelled now.' : ''} Brokerage accounts at the broker are not closed. The security and order audit logs are kept.</p>`, word: 'DELETE', okText: 'Delete account' });
+        const c = await secureConfirm({ admin: true, title: `Delete ${u.email}?`, html: `<p>This deletes the account and all its data (strategies, bots, alerts, paper account, connections, settings) for good.${u.stripe_customer ? ' Their Stripe subscription is cancelled now.' : ''} Brokerage accounts at the broker are not closed. The security and order audit logs are kept.</p>`, word: 'DELETE', okText: 'Delete account' });
         if (!c) return;
         try {
           const r = await api('/admin/users/' + id, { method: 'DELETE', body: { word: c.typed, password: c.password, confirm: c.confirm } });

@@ -191,7 +191,7 @@ async function payroll(el) {
     err.textContent = '';
     try {
       const pv = await B('/payruns', { body: body() });
-      const c = await H.secureConfirm({ title: `Record payroll of ${money(pv.totals.gross)}?`, html: show(pv) + '<p class="mu">It goes into the books; then download the direct-deposit file for your bank.</p>', okText: 'Record payroll' });
+      const c = await H.secureConfirm({ admin: true, title: `Record payroll of ${money(pv.totals.gross)}?`, html: show(pv) + '<p class="mu">It goes into the books; then download the direct-deposit file for your bank.</p>', okText: 'Record payroll' });
       if (!c) return;
       await B('/payruns', { body: { ...body(), commit: true, password: c.password, confirm: c.confirm } }); H.render();
     } catch (e) { err.textContent = e.message; }

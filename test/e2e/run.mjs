@@ -101,7 +101,7 @@ console.log('Desktop (1360x900)');
     await q.close();
   });
   await step('open brokerage account (5 steps + ID upload)', async () => {
-    await p.goto(B + '/app#/account'); await p.waitForSelector('#onb');
+    await p.goto(B + '/app#/account'); await p.click('#applyBox > summary'); await p.waitForSelector('#onb');
     // 1 Contact
     await p.fill('[name=phone]', '+17185550100'); await p.fill('[name=street]', '1 Main St'); await p.fill('[name=city]', 'Brooklyn'); await p.selectOption('[name=state]', 'NY'); await p.fill('[name=postalCode]', '11211');
     await p.click('#next');
@@ -233,7 +233,7 @@ console.log('Desktop (1360x900)');
     await p.waitForSelector('text=Return if the price moves'); await p.waitForSelector('text=Time decay');
     await p.click('#place'); await p.waitForSelector('.optct .err:has-text("risk disclosure")');
     // Since BUG-005 the order goes through the app's order review first.
-    await p.check('#ack'); await p.click('#place'); await confirmDialog(p); await p.waitForSelector('.optct .ok');
+    await p.check('#ack'); await p.click('#place'); await p.waitForSelector('dialog[open] .optcheck'); await confirmDialog(p); await p.waitForSelector('.optct .ok');
     await p.click('[data-t=ai]'); await p.waitForSelector('#sf'); await p.click('#sf button'); await p.waitForSelector('text=Open in the Options lab');
     await p.screenshot({ path: path.join(OUT, 'options-desk.png'), fullPage: true });
     } finally { await oc.close(); }
@@ -252,12 +252,12 @@ console.log('Desktop (1360x900)');
     // Analytics replaces System health in the menu; System health is its last tab.
     await navTo(p, 'admin-analytics'); await p.waitForSelector('.antabs'); await p.waitForSelector('text=Website visits');
     await p.click('.antabs a[href="#/admin-system"] button'); await p.waitForSelector('text=Capacity plan');
-    // Upgrades: the version, each tab, and an upgrade behind the password and UPGRADE.
+    // Upgrades: the version, each tab, and an upgrade behind the word UPGRADE (no password: ADMIN-OPEN).
     await navTo(p, 'admin-upgrades'); await p.waitForSelector('.upgradehead .ver b');
     for (const t of ['alpaca', 'render', 'history', 'github']) { await p.goto(B + '/app#/admin-upgrades?tab=' + t); await p.waitForSelector('.upgradehead'); }
     const v0 = await p.textContent('.upgradehead .ver b');
     await p.click('[data-rec="github:pro"]'); await p.waitForSelector('dialog.secure');
-    await p.fill('dialog.secure [name=password]', 'Str0ngPassword'); await p.fill('dialog.secure [name=typed]', 'UPGRADE'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
+    if (await p.$('dialog.secure [name=password]')) throw new Error('Admin asks a signed-in admin for a password'); await p.fill('dialog.secure [name=typed]', 'UPGRADE'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
     await p.waitForFunction(v => document.querySelector('.upgradehead .ver b')?.textContent !== v, v0);
     await p.screenshot({ path: path.join(OUT, 'admin-upgrades.png'), fullPage: true });
     await p.goto(B + '/app#/admin-trust'); await p.waitForSelector('#tr'); await p.fill('#inc [name=title]', 'Test incident'); await p.click('#inc button'); await p.waitForSelector('[data-inc]');
@@ -269,9 +269,9 @@ console.log('Desktop (1360x900)');
     await p.goto(B + '/app#/admin-readme'); await p.waitForSelector('#rmView', { state: 'attached' }); if (await p.$('#rmText, #rmSave')) throw new Error('the private README still has an editor');
     await p.goto(B + '/app#/admin-system'); await p.waitForSelector('text=Setup problems customers ran into');
     // View as each plan from the header, then back to the owner view.
-    // A preview asks for the password and a tick first.
+    // A preview asks for a tick first, no password.
     await p.selectOption('#viewAs', 'plan:free'); await p.waitForSelector('dialog.secure');
-    await p.fill('dialog.secure [name=password]', 'Str0ngPassword'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
+    if (await p.$('dialog.secure [name=password]')) throw new Error('Admin asks a signed-in admin for a password'); await p.check('dialog.secure [name=ok]'); await p.click('dialog.secure button[value=yes]');
     await p.waitForSelector('#viewAs.on'); await p.waitForSelector('#nav a.upsell');
     await p.selectOption('#viewAs', ''); await p.waitForSelector('#viewAs:not(.on)'); await p.waitForFunction(() => !document.querySelector('#nav a.upsell'));
     await navTo(p, 'admin-users'); await p.fill('#userFind', 'desk'); await p.waitForTimeout(200);
@@ -292,12 +292,52 @@ console.log('Open account page (new visitor)');
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 850 } });
   const p = await ctx.newPage();
   const { step, done } = harness(p, 'open-account');
-  await step('create login, then the application starts', async () => {
+  // ALP-SIGNUP: the account is opened on Alpaca's site, then linked with Connect.
+  await step('Alpaca sign-up first, then create login, then link it', async () => {
     await p.goto(B + '/app#/open-account'); await p.waitForSelector('#oaReg');
+    await p.waitForSelector('#alpOpen a[href="https://app.alpaca.markets/signup"]');
     await p.fill('#oaReg [name=email]', 'newinvestor@example.com'); await p.fill('#oaReg [name=password]', 'Str0ngPassword'); await p.check('#oaReg [name=agree]');
-    await p.click('#oaReg button'); await p.waitForSelector('#onb'); await p.waitForSelector('text=Step 1 of 5');
-    if (await p.inputValue('[name=email]') !== 'newinvestor@example.com') throw new Error('email not carried over');
+    await p.click('#oaReg button'); await p.waitForSelector('text=Link it to Brightolio');
+    if (await p.$('#onb')) throw new Error("Brightolio's own application form should not show on this path");
     await p.screenshot({ path: path.join(OUT, 'open-account.png'), fullPage: true });
+  });
+  done(); await ctx.close();
+}
+
+// ---------- Brightolio Assist: the script the Android app runs on Alpaca's pages ----------
+console.log('Assist on a stand-in for Alpaca');
+{
+  const ctx = await browser.newContext(), p = await ctx.newPage(), { step, done } = harness(p, 'assist');
+  const form = `<h1>Basic info</h1><form id="f" onsubmit="window.sent=1;return false"><label>First name<input name="firstName"></label><label>Last name<input name="lastName" value="Typed"></label><label>Email<input type="email"></label>
+    <label>Social Security Number<input name="ssn" value="secret-value"></label><label>Password<input type="password"></label><label>Verification code<input name="code"></label><label>Legal signature<input name="sig"></label><label>I agree<input type="checkbox"></label><label>Passport<input name="pp"></label><label>ID<input type="file"></label>
+    <label>Date of birth<input name="dob" placeholder="MM/DD/YYYY"></label><label>Zip code<input name="zip"></label><label>Tax ID<input name="tax"></label><label>Amount<input name="amount"></label><label>Favourite colour<input name="c"></label>
+    <label>Employment status<select><option value="">Pick</option><option value="E">Employed</option><option value="U">Unemployed</option></select></label>
+    <label>Annual income<select id="inc"><option value="">Pick</option><option>$0 - $49,999</option><option>$50,000 - $100,000</option><option>$100,001 - $500,000</option></select></label>
+    <label>Net worth<select id="nw"><option value="">Pick</option><option>$20,000 - $49,999</option><option>$50,000 - $99,999</option></select></label><button>Submit</button></form>`;
+  await ctx.route('https://app.alpaca.markets/**', r => r.fulfill({ contentType: 'text/html', body: /deposit/.test(r.request().url()) ? '<h1>Deposit</h1><label>Amount<input name="amount"></label><button onclick="window.sent=1">Confirm</button>' : form }));
+  await ctx.route('https://evil.example/**', r => r.fulfill({ contentType: 'text/html', body: form }));
+  const script = await (await ctx.request.get(B + '/assist-page.js')).text(), call = cmd => p.evaluate(`(${script.slice(script.indexOf('(function'))})(${JSON.stringify(cmd)})`);
+  const values = { givenName: 'Ann', familyName: 'Lee', email: 'ann@example.com', dob: '1990-01-15', zip: '12207', employment: 'Employed', income: '$50k to $100k', worth: '$25k to $100k', amount: '500', ssn: '123456789', password: 'x', code: '123456' };
+  await step('looks without reading anything private', async () => {
+    await p.goto('https://app.alpaca.markets/onboarding'); const r = await call({ op: 'look' });
+    if (r.step !== 'basic' || r.private !== 8) throw new Error(JSON.stringify(r));
+    if (/secret-value|Typed|ssn|password/i.test(JSON.stringify(r))) throw new Error('something private came back');
+  });
+  await step('fills what was allowed, and only that', async () => {
+    const r = await call({ op: 'fill', values }), now = await p.evaluate(() => ({ v: [...document.querySelectorAll('input:not([type=file]),select')].map(e => e.type === 'checkbox' ? e.checked : e.value), sent: window.sent }));
+    const want = ['Ann', 'Typed', 'ann@example.com', 'secret-value', '', '', '', false, '', '01/15/1990', '12207', '', '', '', 'E', '$50,000 - $100,000', ''];
+    if (JSON.stringify(now.v) !== JSON.stringify(want) || now.sent) throw new Error(JSON.stringify(now));
+    if (!r.left.includes('worth')) throw new Error('a judgement call must be left to the member: ' + JSON.stringify(r));
+  });
+  await step('stops on a page that asks for a sign-in code', async () => {
+    await p.setContent('<h1>Two-factor authentication</h1><p>Enter the 6-digit code</p><label>Email<input type="email"></label><input name="otp" autocomplete="one-time-code">');
+    const l = await call({ op: 'look' }), f = await call({ op: 'fill', values });
+    if (!l.pause || f.ok || f.why !== 'code-page' || await p.inputValue('[type=email]')) throw new Error(JSON.stringify([l, f]));
+  });
+  await step('types a deposit amount but never confirms; does nothing on another site', async () => {
+    await p.goto('https://app.alpaca.markets/brokerage/funding/deposit/ach'); const r = await call({ op: 'fill', values });
+    if (r.step !== 'deposit' || await p.inputValue('[name=amount]') !== '500' || await p.evaluate(() => window.sent)) throw new Error(JSON.stringify(r));
+    await p.goto('https://evil.example/signup'); if ((await call({ op: 'fill', values })).ok || await p.inputValue('[name=firstName]')) throw new Error('filled on another site');
   });
   done(); await ctx.close();
 }
@@ -314,7 +354,7 @@ console.log('Phone (iPhone 13)');
     await unlockHighRisk(p);
   });
   await step('connect API keys from the menu', async () => {
-    await p.tap('#moreTab'); await p.waitForSelector('#nav.open'); await navTo(p, 'accounts', 'tap'); await p.tap('.hubtabs a[href="#/accounts/account"]'); await p.waitForSelector('#keysForm');
+    await p.tap('#moreTab'); await p.waitForSelector('#nav.open'); await navTo(p, 'accounts', 'tap'); await p.tap('.hubtabs a[href="#/accounts/account"]'); await p.tap('#keysBox > summary'); await p.waitForSelector('#keysForm');
     await p.fill('#keysForm [name=keyId]', 'PHONEKEY'); await p.fill('#keysForm [name=secret]', 'S'); await p.tap('#keysForm button'); await p.waitForSelector('#keysForm .ok');
   });
   await step('sticky Buy bar places an order', async () => {

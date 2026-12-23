@@ -3,6 +3,7 @@
 // the paper account, and (MB-10) the member's own brokerage account once live is turned on: behind the
 // Admin legal gate "Strategies trading real money", the password and a confirm. A day that opens new live
 // trades costs credits; exits always run. Every signal, order, veto and exit goes to the member's journal.
+import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { all, one, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit, confirmsIdentity } from '../core/auth.js';
@@ -151,6 +152,8 @@ export async function runAccount(userId, account, deps = {}, opts = {}) {
     const { shares, stop, entry } = sized(c, s, state), no = B.veto({ symbol: c.symbol, shares, price: entry }, state, s);
     await journal(userId, 'signal', c.symbol, { level: +c.level.toFixed(2), close: c.close, relVol: +c.relVol.toFixed(2), strength: +c.strength.toFixed(2), checks: c.reasons });
     if (no.length) { await journal(userId, 'veto', c.symbol, { why: no, ...tag }); out.vetoes.push({ symbol: c.symbol, why: no }); continue; }
+    // A day the member paused automation (PAUSE-01): exits above ran, nothing new is opened.
+    const paused = await pausedFor(userId, { symbol: c.symbol }); if (paused) { await journal(userId, 'hold', c.symbol, { why: `Automation is paused today: ${paused.why}`, ...tag }); out.held = paused.why; continue; }
     // Live: asked once, before the first new entry (the gate, the day's credits). A quiet hold is not journaled.
     if (opts.canEnter && allowed === null) { allowed = await opts.canEnter(); if (!allowed.ok) { if (!allowed.quiet) await journal(userId, 'hold', null, { why: allowed.why, ...tag }); out.held = allowed.why; break; } }
     try { out.entries.push(await enter(userId, account, c, s, state, { place, stops, today, tag })); }
@@ -177,7 +180,7 @@ const sized = (c, s, state) => {
 // The stop comes from the fill price (as the backtest does); the highest close and high start at the signal bar.
 async function enter(userId, account, c, s, state, { place, stops = null, today, tag = {}, by = 'run' }) {
   const { shares, entry } = sized(c, s, state);
-  const r = await place(userId, account, { symbol: c.symbol, side: 'buy', qty: shares, expectedPrice: entry }, SOURCE);
+  const r = await place(userId, account, { symbol: c.symbol, side: 'buy', qty: shares, expectedPrice: entry, byHand: by === 'scanner' }, SOURCE);
   const px = +(r?.price ?? entry), stop = B.firstStop(px, c.level, c.atr, s), risk = px - stop;
   const id = Number((await run('INSERT INTO breakout_trades (user_id, symbol, shares, orig_shares, entry, stop, init_stop, level, target, hh, hh_high, entry_day, status, opened_at, account) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)',
     userId, c.symbol, shares, shares, px, stop, stop, c.level, s.targetR > 0 ? px + s.targetR * risk : null, c.close, c.high ?? c.close, today, 'open', now(), account)).lastInsertRowid);

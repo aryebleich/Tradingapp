@@ -4,7 +4,8 @@ import express from 'express';
 import { extraAlpaca } from '../alpaca/connections.js';
 import { audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
-import { EXT, catalog, getExtCred, saveExtCred, removeExtCred, withExt, takeState } from './brokers.js';
+import { EXT, catalog, getExtCred, saveExtCred, removeExtCred, withExt } from './brokers.js';
+import { finishState } from '../core/connect-state.js';
 import { tradingFor } from '../alpaca/connections.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -47,7 +48,7 @@ router.post('/:id/start', async (req, res) => {
   const b = EXT[req.params.id];
   if (!b || b.kind !== 'oauth') throw bad('Unknown brokerage');
   if (!b.enabled()) throw bad(`${b.name} is not set up on this server yet`, 409);
-  res.json({ url: b.startUrl(req.user.id, { sim: !!req.body.sim }) });
+  res.json({ url: await b.startUrl(req.user.id, { sim: !!req.body.sim }) });
 });
 
 router.get('/:id/summary', async (req, res) => {
@@ -61,18 +62,25 @@ router.delete('/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
-// Redirect target after signing in at Schwab or TradeStation (mounted outside /api).
+// Redirect target after signing in at Schwab or TradeStation (mounted outside /api). A failure goes back as one
+// short code; the page has the words (public/pages/brokers.js WHY), so a made-up link can't put its text there.
 export async function oauthCallback(req, res) {
-  const id = req.path.split('/')[2], b = EXT[id];
-  try {
-    if (!b || b.kind !== 'oauth') throw new Error('Unknown brokerage');
-    if (req.query.error) throw new Error(String(req.query.error_description || req.query.error));
-    const st = takeState(String(req.query.state || ''));
-    if (!st || st.broker !== id) throw new Error('This sign-in link expired. Please connect again.');
-    if (req.user && req.user.id !== st.userId) throw new Error('Signed-in user changed during the brokerage sign-in.');
-    const c = await b.exchange(String(req.query.code || ''), st.opts);
-    await saveExtCred(st.userId, id, c);
-    await audit(st.userId, 'brokerage_connected', { broker: id, live: c.live }, req.ip);
-    res.redirect('/app#/brokers?connected=' + id);
-  } catch (e) { res.redirect('/app#/brokers?error=' + encodeURIComponent(e.message)); }
+  res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer');
+  const id = req.path.split('/')[2], b = EXT[id], q = k => (typeof req.query[k] === 'string' ? req.query[k].slice(0, 4000) : '');
+  const back = async (why, detail) => {
+    console.warn(`${id} sign-in: ${why}${detail ? ` (${detail})` : ''}`);
+    if (req.user) await audit(req.user.id, 'brokerage_connect_failed', { broker: id, reason: why }, req.ip).catch(() => {});
+    res.redirect('/app#/brokers?error=' + why);
+  };
+  if (!b || b.kind !== 'oauth') return back('failed');
+  const st = await finishState(q('state'), req.user?.id, [id, id + ':sim']);
+  if (st.why) return back(st.why);
+  if (q('error')) return back(q('error') === 'access_denied' ? 'denied' : 'failed');
+  if (!q('code')) return back('failed', 'no code');
+  let c;
+  try { c = await b.exchange(q('code'), { sim: st.env.endsWith(':sim') }); }
+  catch (e) { return back(e.why || (!e.http || e.http >= 500 || e.http === 429 ? 'busy' : 'failed'), e.http ? 'http ' + e.http : e.name); }
+  await saveExtCred(st.userId, id, c);
+  await audit(st.userId, 'brokerage_connected', { broker: id, live: c.live }, req.ip);
+  res.redirect('/app#/brokers?connected=' + id);
 }

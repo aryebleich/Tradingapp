@@ -5,6 +5,7 @@
 // By hand: preview, then confirm with the password. Daily: at the market open (New York, trading
 // days only), the trades either wait for one approval tap or, if the user chose it with their
 // password, are placed by themselves. Sells go first so their cash pays for the buys.
+import { pausedFor } from './pausedays.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
@@ -217,11 +218,11 @@ export async function preview(userId, s) {
   if (rows.length < 2) throw bad('Pick at least two accounts to equalize');
   return { ...planEqualize(rows, s), left };
 }
-async function place(userId, orders, source) {
+async function place(userId, orders, source, byHand = true) {
   const results = [];
   for (const o of [...orders].sort((a, b) => (a.side === 'sell' ? -1 : 1) - (b.side === 'sell' ? -1 : 1))) {
     try {
-      const body = { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.notional }), why: `Equalize accounts: brings ${o.symbol} in this account to the shared mix.` };
+      const body = { symbol: o.symbol, side: o.side, ...(o.qty ? { qty: o.qty } : { notional: o.notional }), why: `Equalize accounts: brings ${o.symbol} in this account to the shared mix.`, byHand };
       const r = await placeOrder(userId, o.account, body, source);
       results.push({ ...o, ok: true, status: r?.status || 'sent' });
     } catch (e) { results.push({ ...o, ok: false, error: e.message }); }
@@ -238,6 +239,7 @@ export async function runEqualize(t = now()) {
   for (const r of await all('SELECT * FROM equalize WHERE daily = 1')) {
     const s = parse(r), userId = r.user_id;
     if (s.lastRun && nyTime(s.lastRun).day === n.day) continue; // once a day
+    if (s.mode === 'auto' && await pausedFor(userId, { t })) continue;
     try {
       const t0 = await tradingFor(userId); const clock = t0 ? await t0.clock().catch(() => null) : null;
       if (clock && !clock.is_open) continue; // a market holiday: try again tomorrow
@@ -245,7 +247,7 @@ export async function runEqualize(t = now()) {
       await run('UPDATE equalize SET last_run = ? WHERE user_id = ?', now(), userId);
       if (!p.needed) continue;
       if (s.mode === 'auto') {
-        const res = await place(userId, p.orders, 'equalize');
+        const res = await place(userId, p.orders, 'equalize', false);
         await run('UPDATE equalize SET last_result = ?, pending = NULL WHERE user_id = ?', JSON.stringify(summary(res)), userId);
         await audit(userId, 'equalize_auto', { orders: res.length, failed: res.filter(x => !x.ok).length });
         await notifyUser(userId, `Equalize accounts: ${res.filter(x => x.ok).length} trades placed at the open so your accounts hold the same mix again${res.some(x => !x.ok) ? ` (${res.filter(x => !x.ok).length} could not be placed)` : ''}.`).catch(() => {});

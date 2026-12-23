@@ -71,7 +71,7 @@ test('the switch: admin + step-up, written to the audit log with who and when; r
   const member = srv.client(); await member.signup('mfa-member@example.com');
   assert.equal((await member('/admin/security/mfa-policy', { required: true }, 'PUT')).status, 403, 'members never reach it');
   const locked = await c('/admin/security/mfa-policy', { required: true, scope: 'all', graceDays: 7 }, 'PUT');
-  assert.equal(locked.status, 403); assert.equal(locked.body.adminUnlock, true, 'needs the password step-up first');
+  assert.notEqual(locked.body?.adminUnlock, true, 'ADMIN-NOSTEPUP: no second step for a signed-in admin');
   assert.equal((await c('/admin/server/unlock', { password: 'Str0ngPassword' })).status, 200);
   // No admin has two-factor or a passkey yet: refused, so nobody can be locked out.
   await run("UPDATE users SET totp_enabled = 0 WHERE role = 'admin'"); await run("DELETE FROM passkeys WHERE user_id IN (SELECT id FROM users WHERE role = 'admin')");

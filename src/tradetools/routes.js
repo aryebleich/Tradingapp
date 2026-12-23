@@ -48,11 +48,13 @@ toolsRouter.post('/rr', ...tool('rr', async (req, res) => {
 // Holding a leveraged ETF: the fund against its multiple of the index (LEV-10, src/trading/levdecay.js).
 toolsRouter.get('/decay', ...tool('decay', async (req, res) => {
   const L = await import('../trading/levdecay.js');
-  if (!req.query.symbol) return res.json({ funds: L.FUNDS, mine: await L.mine(req.user.id) });
+  if (!req.query.symbol) return res.json({ funds: L.FUNDS, mine: await L.mine(req.user.id), remind: await (await import('../trading/levhold.js')).holdDays(req.user.id) });
   const r = await L.decay(req.user.id, req.query);
   count('tool', 'decay:used');
   res.json({ ...r, disclosure: DISCLOSURE });
 }));
+
+toolsRouter.put('/decay/remind', ...tool('decay', async (req, res) => { res.json({ days: await (await import('../trading/levhold.js')).saveHold(req.user.id, req.body?.days) }); }));
 
 toolsRouter.get('/heatmap', ...tool('heatmap', async (req, res) => {
   const D = await import('../alpaca/data.js');

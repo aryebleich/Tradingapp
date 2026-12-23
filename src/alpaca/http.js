@@ -27,8 +27,9 @@ export function qs(params = {}) {
   return s ? '?' + s : '';
 }
 
+// Alpaca's 401 reaches our pages as 409: a 401 from us means "signed out of Brightolio", and the page would sign the member out.
 export class AlpacaError extends Error {
-  constructor(status, message, code) { super(message); this.status = status >= 500 ? 502 : status; this.alpacaStatus = status; this.code = code; }
+  constructor(status, message, code) { super(message); this.status = status >= 500 ? 502 : status === 401 ? 409 : status; this.alpacaStatus = status; this.code = code; }
 }
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -56,6 +57,7 @@ export async function request(base, path, { auth, method = 'GET', query, body, t
     try { data = text ? JSON.parse(text) : null; } catch { data = text; }
     if (!r.ok) {
       const msg = (data && (data.message || data.error)) || (typeof data === 'string' && data.slice(0, 200)) || r.statusText;
+      if (r.status === 401 && auth.bearer && base !== URLS.broker()) throw new AlpacaError(401, 'Alpaca no longer accepts this sign-in. Open Account → Alpaca account and connect with Alpaca again.', 'alpaca_reconnect');
       throw new AlpacaError(r.status, r.status === 401 || r.status === 403 ? `Alpaca refused the request (${r.status}): ${msg}` : msg, data?.code);
     }
     return data;
@@ -75,3 +77,9 @@ export async function paged(base, path, opts, key, maxPages = 20) {
   }
   return out ?? (key === 'bars' ? {} : []);
 }
+
+// Brightolio's Alpaca Connect app (submitted for Alpaca's review Dec 22, 2026). The client ID is public
+// (it appears in every authorize link), so it ships in code; Admin → Keys or the server .env still wins.
+// The client secret is never in the repo: it comes only from Admin → Keys or the server .env.
+export const ALPACA_CONNECT_CLIENT_ID = '5a37615e4d4741041fbe5b32ff98269f';
+export const oauthClientId = () => process.env.ALPACA_OAUTH_CLIENT_ID || ALPACA_CONNECT_CLIENT_ID;

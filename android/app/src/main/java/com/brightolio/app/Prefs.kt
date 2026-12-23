@@ -27,7 +27,7 @@ class Prefs private constructor(private val p: SharedPreferences) {
         set(v) = p.edit().putBoolean("lock", v).apply()
 
 
-    /** Hide amounts (for using the app in public); tap the eye on Home to show them again. */
+    /** Hide amounts (for using the app in public): Settings → Hide amounts. */
     var hideAmounts: Boolean
         get() = p.getBoolean("hide", false)
         set(v) = p.edit().putBoolean("hide", v).apply()
@@ -43,6 +43,11 @@ class Prefs private constructor(private val p: SharedPreferences) {
     var watchlist: List<String>
         get() = p.getString("watch", null)?.split(",")?.filter { it.isNotBlank() } ?: DEFAULT_WATCH
         set(v) = p.edit().putString("watch", v.distinct().joinToString(",")).apply()
+
+    /** Whether this phone's watchlist was merged once into the account's "My watchlist" (GET/POST /api/watchlists). */
+    var watchSynced: Boolean
+        get() = p.getBoolean("watchSynced", false)
+        set(v) = p.edit().putBoolean("watchSynced", v).apply()
 
     var recent: List<String>
         get() = p.getString("recent", null)?.split(",")?.filter { it.isNotBlank() } ?: emptyList()

@@ -1,12 +1,15 @@
 import { unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
 import * as TM from '../treemap.js';
-import { contactAlpacaButton, ALP_MARK } from '../alpaca-ui.js';
+import { openHelper, clearDetails } from '../alpaca-open.js';
+import { contactAlpacaButton, ALP_MARK, connectPanel, wireConnect, connectBanner } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
 // markets & news, option chains, watchlists, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import { riskSlot } from '../riskpreview.js';
+import { stageButton, stageSlot, wireStage } from './staging.js';
+import { templateRow, outcomeLine } from './brackets.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
 import * as TP from './tape.js';
@@ -130,38 +133,36 @@ const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
 const COUNTRIES = [['USA', 'United States'], ['CAN', 'Canada'], ['GBR', 'United Kingdom'], ['ISR', 'Israel'], ['MEX', 'Mexico'], ['IND', 'India'], ['DEU', 'Germany'], ['FRA', 'France'], ['AUS', 'Australia'], ['BRA', 'Brazil']];
 
 async function account(view, q) {
+  // Back from Alpaca to the account-opening assistant (ACCT-03).
+  try { if (sessionStorage.getItem('oas')) { sessionStorage.removeItem('oas'); if (q.get('connected')) return location.replace('#/open-account' + (H.me()?.role === 'admin' ? '?assistant=1' : '')); } } catch { /* no storage */ }
   const s = await A('/status');
   const me = H.me();
-  const banner = q.get('connected') ? '<div class="banner">Your Alpaca account is connected.</div>' : q.get('error') ? `<div class="banner err">${H.esc(q.get('error'))}</div>` : '';
-  const conn = s.active;
-  const label = { broker: 'Brokerage account (Broker API)', oauth: 'Alpaca account (OAuth)', keys: 'Alpaca API keys' };
-  view.innerHTML = `<h1>Alpaca account</h1>${banner}
-  <p class="mu" style="margin-top:-6px">Prefer another broker? <a href="#/brokers">Choose your brokerage</a>: Schwab, tastytrade, Tradier and TradeStation work too.</p>
-  <div class="card"><h2>Trading connection</h2>
-    ${conn ? `<p>Orders go to: <b>${label[conn.type]}</b> <span class="pill ${conn.live ? 'warn' : ''}">${conn.live ? 'LIVE MONEY' : conn.type === 'broker' ? 'Sandbox' : 'Paper'}</span></p>` : '<p class="mu">Nothing connected yet. Choose one of the options below.</p>'}
-    ${s.available.length > 1 ? `<div class="chips" id="connPick">${s.available.map(t => `<button data-t="${t}" class="${conn?.type === t ? 'on' : ''}">${label[t]}</button>`).join('')}</div>` : ''}
-  </div>
-  <div id="brokerBox"></div>
-  ${conn ? '<details class="card"><summary style="cursor:pointer"><b>Other ways to connect</b> <span class="mu">(existing Alpaca account or API keys)</span></summary><div style="margin-top:12px">' : ''}
-  <div class="grid">
-    <div class="card"><h2>Connect an existing Alpaca account</h2>
-      ${s.oauth.enabled ? (s.oauth.connected ? '<p class="pos">Connected with OAuth.</p><button class="ghost" id="oauthOff">Disconnect</button>' : '<p class="mu">Sign in at Alpaca and approve access. We never see your Alpaca password.</p><button id="oauthGo" class="alpbtn">' + ALP_MARK + '<span>Connect with Alpaca</span></button>') : '<p class="mu">OAuth is not configured on this server yet.</p>'}<div class="err"></div><p class="mu small-print" style="margin-top:12px">Questions about your Alpaca account itself (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>
-    <form class="card" id="keysForm"><h2>Use API keys</h2>
-      <p class="mu">${s.keys.connected ? `Keys saved (${s.keys.live ? '<b class="warn">live</b>' : 'paper'}). Enter new ones to replace them.` : 'From the Alpaca dashboard → API keys. Stored encrypted.'}</p>
-      <label>API key ID<input name="keyId" autocomplete="off" required></label><label>Secret key<input name="secret" type="password" autocomplete="off" required></label>
+  const banner = connectBanner(q, { connected: s.oauth.connected });
+  const conn = s.active, assist = me?.role === 'admin' || (H.cfg?.() || await H.api('/config').catch(() => null))?.openAssistant;
+  const label = { broker: 'Brokerage account opened here', oauth: 'Alpaca account', keys: 'Alpaca API keys' };
+  const mine = !!s.broker.account, apply = s.broker.enabled && !mine;
+  view.innerHTML = `<div class="pagehead"><div><h1>Alpaca account</h1><p class="mu">Link your Alpaca account to trade with your own money or on Alpaca's paper account.</p></div></div>${banner}
+  <div class="acct-flow">
+  ${mine ? '<div id="brokerBox"></div>' : ''}
+  ${connectPanel(s.oauth, { date: H.date })}
+  ${conn && (conn.type !== 'oauth' || s.available.length > 1) ? `<div class="card acct-line"><div><span class="mu">Orders go to</span> <b>${label[conn.type]}</b> <span class="pill ${conn.live ? 'warn' : ''}">${conn.live ? 'LIVE MONEY' : conn.type === 'broker' ? 'Sandbox' : 'Paper'}</span></div>
+    ${s.available.length > 1 ? `<div class="chips" id="connPick" role="group" aria-label="Send orders to">${s.available.map(t => `<button type="button" data-t="${t}" class="${conn?.type === t ? 'on' : ''}" aria-pressed="${conn?.type === t}">${label[t]}</button>`).join('')}</div>` : ''}</div>` : ''}
+  ${mine || s.oauth.connected ? '' : '<div class="card acct-line"><div><b>No Alpaca account yet?</b><br><span class="mu">Open one at Alpaca Securities LLC, member FINRA/SIPC. No commission on US stocks and ETFs.</span></div><a href="#/open-account"><button type="button" class="ghost">Open an account</button></a></div>'}
+  ${apply ? '<details class="card acct-more" id="applyBox"><summary>Apply inside Brightolio</summary><div id="brokerBox"></div></details>' : ''}
+  <details class="card acct-more" id="keysBox"><summary>Connect with API keys${s.keys.connected ? ` <span class="pill">Saved · ${s.keys.live ? 'live' : 'paper'}</span>` : ''}</summary>
+    <form id="keysForm"><p class="mu">${s.keys.connected ? 'Enter new keys to replace the saved ones.' : 'For advanced users: make keys in the Alpaca dashboard. They are stored encrypted.'}</p>
+      <div class="row"><label>API key ID<input name="keyId" autocomplete="off" required></label><label>Secret key<input name="secret" type="password" autocomplete="off" required></label></div>
       <label class="check"><input type="checkbox" name="live"> These are live (real money) keys</label>
-      <button>Save keys</button><div class="err"></div></form>
-  </div>${conn ? '</div></details>' : ''}
-  <div id="configBox"></div>`;
+      <button>Save keys</button><div class="err"></div></form></details>
+  <div id="configBox"></div>
+  ${assist ? '<a class="card acct-line" href="#/assist"><div><b>Brightolio Assist</b><br><span class="mu">Guided help with bank links, transfers, tax forms, statements and settings.</span></div><button type="button" class="ghost" tabindex="-1">Open</button></a>' : ''}
+  <div class="acct-foot"><p class="mu">Questions about your Alpaca account (approval, transfers, statements) go to Alpaca. Use another broker? <a href="#/brokers">See the other brokerages</a>.</p>${contactAlpacaButton()}</div></div>`;
   H.$$('#connPick button', view).forEach(b => (b.onclick = async () => { await A('/connection', { body: { type: b.dataset.t } }); H.updateBadge(true); H.render(); }));
-  if (H.$('#oauthGo', view)) H.act(H.$('#oauthGo', view), async () => { location.href = (await A('/oauth/start')).url; });
-  if (H.$('#oauthOff', view)) H.act(H.$('#oauthOff', view), async () => { await A('/oauth', { method: 'DELETE' }); H.updateBadge(true); H.render(); });
+  wireConnect(view, H);
   H.act(H.$('#keysForm button', view), async () => { const r = await A('/keys', { body: H.form(H.$('#keysForm', view)) }); H.updateBadge(true); H.render.soon(900); return 'Connected. Equity ' + usd(r.equity); });
 
   const box = H.$('#brokerBox', view);
-  if (!s.broker.enabled) box.innerHTML = '';
-  else if (!s.broker.account) renderOnboarding(box, me);
-  else await renderBrokerAccount(box);
+  if (mine) await renderBrokerAccount(box); else if (apply) renderOnboarding(box, me);
   if (conn && !(conn.type === 'broker' && s.broker.account?.status !== 'ACTIVE')) renderConfig(H.$('#configBox', view));
 }
 
@@ -191,9 +192,12 @@ async function pickDocs(input, kind, list) {
 }
 const docList = list => list.map((d, i) => `<div class="doc"><span>${H.esc(DOC_KINDS.find(k => k[0] === d.subType)?.[1] || d.subType)}: ${H.esc(d.name)} <span class="mu">(${Math.ceil(d.size / 1024)} KB)</span></span><button type="button" class="small ghost" data-rm="${i}">Remove</button></div>`).join('');
 
-function renderOnboarding(box, me) {
+const collectTest = ({ docKind, documents, ssn, ...rest }) => rest;
+// test (ACCT-01), { data, send }: made-up details and no file upload.
+function renderOnboarding(box, me, test = null) {
   const data = { email: me.email, citizenship: 'USA', countryOfBirth: 'USA', taxResidence: 'USA', fundingSource: 'employment_income', employmentStatus: 'EMPLOYED', docKind: 'passport', documents: [] };
   for (const [k] of DISCLOSURES) data[k] = 'no';
+  if (test) Object.assign(data, test.data);
   let step = 0;
   const STEPS = ['Contact', 'Identity', 'Disclosures', 'Agreements', 'Documents'];
   const sel = (name, opts) => `<select name="${name}">${opts.map(([v, t]) => `<option value="${v}" ${data[name] === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
@@ -221,9 +225,9 @@ function renderOnboarding(box, me) {
         <p style="font-size:14px">Read the <a href="https://alpaca.markets/disclosures" target="_blank" rel="noopener">Alpaca Customer Agreement and disclosures</a>${data.margin ? ', the Margin Agreement' : ''}${data.options ? ', the Options Agreement' : ''}${data.crypto ? ', the Crypto Agreement' : ''}.</p>
         <label class="check"><input type="checkbox" name="agreeCustomer" ${yes('agreeCustomer')} required> I have read and agree to the Alpaca agreements above and the Brightolio Terms. I certify the information I provided is true.</label>
         <p class="mu" style="font-size:12px">Your agreement is recorded with the time you submit and your IP address, as Alpaca requires.</p></fieldset>`,
-    () => `<p class="mu">Optional: adding a photo of your ID now can speed up approval. You can also upload later if Alpaca asks for it.</p>
+    () => `${test ? '<p class="mu">Customers can add a photo of their ID here. The test sends no file.</p><div id="docs"></div>' : `<p class="mu">Optional: adding a photo of your ID now can speed up approval. You can also upload later if Alpaca asks for it.</p>
       <div class="row"><label>Document${sel('docKind', DOC_KINDS)}</label><label>File (JPG, PNG or PDF, up to 5 MB)<input type="file" id="docFile" accept="image/jpeg,image/png,application/pdf" multiple></label></div>
-      <div id="docs">${docList(data.documents)}</div>
+      <div id="docs">${docList(data.documents)}</div>`}
       <h3>Review</h3><div class="kv">
         <span>Name</span><span>${val('givenName')} ${val('familyName')}</span><span>Date of birth</span><span>${val('dateOfBirth')}</span>
         <span>SSN</span><span>•••-••-${H.esc(String(data.ssn || '').replace(/\D/g, '').slice(-4))}</span><span>Address</span><span>${val('street')}, ${val('city')} ${val('state')} ${val('postalCode')}</span>
@@ -255,6 +259,7 @@ function renderOnboarding(box, me) {
       if (bad) { bad.focus(); throw new Error(`Check "${bad.closest('label')?.textContent.trim().split('\n')[0] || bad.name}"`); }
       save();
       if (step < last) { step++; draw(); return; }
+      if (test) return test.send(collectTest(data));
       if (!(await confirmBox('Submit application?', '<p>Your information will be sent to Alpaca for identity verification.</p>', 'Submit'))) return;
       const { docKind, documents, ...body } = data;
       await A('/broker/accounts', { body: { ...body, documents: documents.map(({ subType, mimeType, content }) => ({ subType, mimeType, content })) } });
@@ -320,9 +325,54 @@ async function renderBrokerAccount(box) {
   if (a.status === 'ACTIVE') await renderBanking(H.$('#achBox', box), H.$('#trBox', box));
 }
 
+// ALP-SIGNUP: the account is opened on Alpaca's own site, then linked back with Connect (no
+// application data passes through Brightolio).
+const ALPACA_SIGNUP = 'https://app.alpaca.markets/signup';
+function alpacaSteps(view, { me, s, preview = false, assistant = false }) {
+  const linked = s?.oauth?.connected;
+  const back = me ? connectBanner(new URLSearchParams(), { connected: linked }) : '';
+  const login = `<section class="card"><h2>Create your Brightolio login</h2><form class="auth" id="oaReg" style="max-width:none">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password (10+ chars, upper, lower, digit)<input name="password" type="password" autocomplete="new-password" required></label>
+        <label><input type="checkbox" name="agree" style="width:auto"> I agree to the <a href="/terms" target="_blank">Terms</a> and <a href="/privacy" target="_blank">Privacy Policy</a> and have read the <a href="/risk" target="_blank">Risk Disclosure</a></label>
+        <button>Create my Brightolio login</button><div class="err"></div>
+        <p class="mu">Already have a login? <a href="#/login">Sign in</a>, then come back to this page.</p></form></section>`;
+  view.innerHTML = `${preview ? '<p class="banner">Preview: this is the page a new customer sees. Nothing is created here.</p>' : ''}${back}
+    <div class="pagehead"><div><h1>Open a brokerage account</h1><p class="mu">US stocks and ETFs with no commission, at Alpaca Securities LLC (member FINRA/SIPC), Brightolio's broker partner. Two steps: open the account at Alpaca, then link it here.</p></div></div>
+    <ol class="acct-flow oa-steps">
+      <li><section class="card" id="alpOpen">${assistant ? `<h2>Open your brokerage account with Alpaca</h2><p class="mu">About 5 minutes, and Brightolio's assistant helps the whole way. Create your login first; it starts right after.</p>` : ''}</section></li>
+      <li>${me ? connectPanel(s?.oauth, { date: H.date, title: 'Link it to Brightolio' }) : login}</li></ol>
+    <div class="acct-foot"><p class="mu">Questions about your Alpaca account (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>`;
+  if (!assistant) (linked ? clearDetails() : Promise.resolve()).then(() => openHelper(H.$('#alpOpen', view), H, { url: ALPACA_SIGNUP, email: me?.email, button: `<button type="button" class="alpbtn">${ALP_MARK}<span>Open an account at Alpaca</span></button>`, next: () => H.$('.oa-steps > li:last-child', view).scrollIntoView({ block: 'start', behavior: 'smooth' }) }));
+  if (H.$('#oaReg button', view)) H.act(H.$('#oaReg button', view), async () => {
+    if (preview) return 'Preview only: no login was created.';
+    const f = H.form(H.$('#oaReg', view));
+    if (!f.agree) throw new Error('Please accept the Terms to continue');
+    let ref = null; try { ref = localStorage.getItem('qp_ref'); } catch {}
+    await H.api('/auth/register', { body: { ...f, ref } });
+    await H.refreshMe(); H.render();
+  });
+  wireConnect(view, H);
+}
+
+// The application form for the test page (public/pages/brokerage-admin.js).
+async function testApplication(view) { (await import('./brokerage-admin.js')).testForm(view, H, (box, test) => renderOnboarding(box, H.me(), test)); }
+
 // Public page for new customers: create the Brightolio login (if needed), then the application.
-async function openAccount(view) {
+async function openAccount(view, q) {
   const me = H.me();
+  if (me?.role === 'admin' && q?.get('test')) return testApplication(view);
+  if (me?.role === 'admin' && q?.get('preview')) return alpacaSteps(view, { me: null, s: null, preview: true });
+  const cfg = H.cfg?.() || await H.api('/config').catch(() => null);
+  if (me && (cfg?.openAssistant || (me.role === 'admin' && q?.get('assistant')))) {
+    const s = await A('/status');
+    if (!s.broker.account) return (await import('../open-assistant.js')).openAssistant(view, H, { url: ALPACA_SIGNUP, status: s });
+  }
+  if (cfg?.alpacaSignup !== false) {
+    const s = me ? await A('/status').catch(() => null) : null;
+    // A member whose application went through Brightolio's own form keeps seeing it here.
+    if (!s?.broker?.account) return alpacaSteps(view, { me, s, assistant: !me && !!cfg?.openAssistant });
+  }
   if (!me) {
     view.innerHTML = `<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs, plus options and crypto, at Alpaca Securities LLC (member FINRA/SIPC). Apply in about 3 minutes, all from Brightolio.</p></div>
       <form class="card auth" id="oaReg"><h2>1. Create your Brightolio login</h2>
@@ -600,6 +650,8 @@ export function sessionHtml(type, t = Date.now()) {
 
 function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
   const st = { side: q.get('side') === 'sell' ? 'sell' : 'buy', type: 'market', mode: 'qty', cls: 'simple' };
+  // A plan with a stop and a target (GAP-01) opens the ticket as a bracket, for today only.
+  if (kind === 'stock' && st.side === 'buy' && +q.get('stop') > 0 && +q.get('target') > 0) { st.cls = 'bracket'; st.fill = { p: { qty: +q.get('qty') || '', stop: +q.get('stop'), target: +q.get('target') }, limit: '', qty: '', tif: 'day' }; }
   const typesFor = { stock: [['market', 'Market'], ['limit', 'Limit'], ['stop', 'Stop'], ['stop_limit', 'Stop limit'], ['trailing_stop', 'Trailing stop']], crypto: [['market', 'Market'], ['limit', 'Limit'], ['stop_limit', 'Stop limit']], option: [['market', 'Market'], ['limit', 'Limit']] }[kind];
   const tifFor = { stock: [['day', 'Day'], ['gtc', 'Good till cancelled'], ['opg', 'Market on open'], ['cls', 'Market on close'], ['ioc', 'Immediate or cancel'], ['fok', 'Fill or kill']], crypto: [['gtc', 'Good till cancelled'], ['ioc', 'Immediate or cancel']], option: [['day', 'Day']] }[kind];
   const draw = () => {
@@ -618,10 +670,11 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         ${needStop ? '<label>Stop price<input name="stop_price" type="number" step="any" min="0" required></label>' : ''}
         ${t === 'trailing_stop' ? '<div class="row"><label>Trail %<input name="trail_percent" type="number" step="any" min="0"></label><label>or Trail $<input name="trail_price" type="number" step="any" min="0"></label></div>' : ''}
         <label>Time in force<select name="time_in_force">${tifFor.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
+        ${kind === 'stock' ? `<h3 class="brkh">Bracket templates</h3><div id="tkTpl"></div>` : ''}
         ${kind === 'stock' ? `<details ${st.cls !== 'simple' ? 'open' : ''}><summary class="mu" style="margin-top:10px;cursor:pointer">Advanced: bracket, OCO, OTO, extended hours</summary>
           <label>Order class<select name="order_class">${[['simple', 'Simple'], ['bracket', 'Bracket (entry + take-profit + stop-loss)'], ['oco', 'OCO (one cancels other)'], ['oto', 'OTO (one triggers other)']].map(([v, n]) => `<option value="${v}" ${v === st.cls ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
           ${st.cls !== 'simple' ? `<div class="row"><label>Take-profit limit<input name="take_profit_price" type="number" step="any" min="0"></label><label>Stop-loss stop<input name="stop_loss_price" type="number" step="any" min="0"></label></div>
-            <label>Stop-loss limit (optional)<input name="stop_loss_limit_price" type="number" step="any" min="0"></label>` : ''}
+            <label>Stop-loss limit (optional)<input name="stop_loss_limit_price" type="number" step="any" min="0"></label>${st.cls === 'bracket' ? '<p class="mu small-print" id="tkBrk" aria-live="polite"></p>' : ''}` : ''}
           ${t === 'limit' ? '<label class="check" style="margin-top:8px"><input type="checkbox" name="extended_hours"> Trade outside regular hours: pre-market, after hours and overnight (Day orders)</label>' : ''}
         </details>` : ''}
         ${kind === 'option' ? `<label>Position intent<select name="position_intent"><option value="">Automatic</option><option value="${st.side}_to_open">${st.side === 'buy' ? 'Buy' : 'Sell'} to open</option><option value="${st.side}_to_close">${st.side === 'buy' ? 'Buy' : 'Sell'} to close</option></select></label>` : ''}
@@ -631,7 +684,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
           ${acct ? `<span>Buying power</span><span>${usd(kind === 'option' ? acct.optionsBuyingPower ?? acct.buyingPower : kind === 'crypto' ? acct.nonMarginableBuyingPower ?? acct.cash : acct.buyingPower)}</span>` : ''}</div>
         ${kind === 'stock' ? whenHtml({ locked: !H.paid() ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
         ${st.side === 'buy' && kind === 'stock' ? '<div id="tkCard" class="qcard"></div>' : ''}
-        <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button><div class="err" id="tkErr"></div>
+        <button style="width:100%;margin-top:12px" class="${st.side === 'sell' ? 'danger' : 'buyact'}" id="review">${st.side === 'sell' ? 'Review sell order' : 'Review buy order'}</button>${kind === 'stock' ? `<div class="stage-add">${stageButton()}</div>` : ''}<div class="err" id="tkErr"></div>${kind === 'stock' ? stageSlot() : ''}
         ${hotkeyHint()}
         ${OD.toolsStrip(symbol)}
       </form>`;
@@ -643,7 +696,15 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     H.$$('[data-m]', box).forEach(b => (b.onclick = () => { st.mode = b.dataset.m; draw(); }));
     f.type.onchange = () => { st.type = f.type.value; draw(); };
     if (f.order_class) f.order_class.onchange = () => { st.cls = f.order_class.value; draw(); };
+    // One tap on a saved template (BRKT-01) turns the ticket into a bracket and fills it.
+    const side = () => st.side, entryPx = () => (st.type === 'limit' ? +f.limit_price?.value || null : lastPx());
+    if (H.$('#tkTpl', box)) templateRow(H.$('#tkTpl', box), { api: H.api, context: () => ({ entry: entryPx(), side: side(), equity: +acct?.equity || 0, money: Math.max(0, Math.min(+acct?.cash || 0, +acct?.buyingPower || 0)) }), onPick: p => {
+      st.fill = { p, limit: f.limit_price?.value || '', qty: f.qty?.value || '', tif: f.time_in_force.value };
+      st.cls = 'bracket'; st.mode = 'qty'; if (!['market', 'limit'].includes(st.type)) st.type = 'market'; draw();
+    } });
+    if (st.fill) { const { p, limit, qty, tif } = st.fill; st.fill = null; if (f.limit_price) f.limit_price.value = limit; f.qty.value = p.qty || qty; if (['day', 'gtc'].includes(tif)) f.time_in_force.value = tif; f.take_profit_price.value = p.target; f.stop_loss_price.value = p.stop; }
     const est = () => {
+      if (H.$('#tkBrk', box)) H.$('#tkBrk', box).textContent = outcomeLine({ entry: entryPx(), side: side(), stop: +f.stop_loss_price.value, target: +f.take_profit_price.value, qty: +f.qty?.value });
       const px = +f.limit_price?.value || +f.stop_price?.value || lastPx(), mult = kind === 'option' ? 100 : 1;
       H.$('#est', box).textContent = st.mode === 'notional' ? usd(+f.notional.value || 0) : px && +f.qty?.value ? `~${usd(px * f.qty.value * mult)}` : '-';
     };
@@ -671,6 +732,12 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
     // When: now, or scheduled through the Scheduled trades engine (market and limit orders).
     const account = H.state?.account || 'alpaca';
     const sched = kind === 'stock' ? wireWhen(box, { api: H.api, order: () => ({ account, symbol, side: st.side, qty: +f.qty?.value || undefined, notional: +f.notional?.value || undefined, orderType: st.type, limitPrice: +f.limit_price?.value || undefined }) }) : null;
+    if (kind === 'stock') wireStage(f, { api: H.api, account: () => account, reviewOrder: H.reviewOrder, onSent: () => onPlaced(),
+      order: () => {
+        const bad = [...f.querySelectorAll('input,select')].find(i => !i.checkValidity()); if (bad) { bad.focus(); throw new Error('Fill in the highlighted field'); }
+        if (sched && !sched.isNow()) throw new Error('A scheduled order can\'t go in the list. Set "When" to now, or use the Scheduled trades page.');
+        return { ...H.form(f), symbol, side: st.side, order_class: f.order_class?.value || 'simple' };
+      } });
     H.act(H.$('#review', box), async () => {
       const bad = [...f.querySelectorAll('input,select')].find(i => !i.checkValidity()); if (bad) { bad.focus(); throw new Error('Fill in the highlighted field'); }
       const o = { ...H.form(f), symbol, side: st.side, order_class: f.order_class?.value || 'simple' };
@@ -1079,7 +1146,8 @@ async function options(view, q) {
         ? { symbol: legs[0].symbol, side: legs[0].side, qty: f.qty * legs[0].ratio, type: f.type, limit_price: f.type === 'limit' ? f.limit_price : undefined, time_in_force: 'day' }
         : { order_class: 'mleg', qty: f.qty, type: f.type, limit_price: f.type === 'limit' ? f.limit_price : undefined, legs: legs.map(l => ({ symbol: l.symbol, side: l.side, ratio_qty: l.ratio })) };
       const desc = legs.map(l => `${l.side} ${l.ratio}× ${H.esc(l.symbol)}`).join('<br>');
-      if (!(await confirmBox('Review options order', `<p>${desc}</p><p><b>${f.qty} × ${f.type}${f.type === 'limit' ? ' @ ' + f.limit_price : ''}</b> · DAY</p><p class="mu">Options can expire worthless. Max loss on long options is the premium paid.</p>`, 'Place order'))) return;
+      const { optionCheck, checkHtml } = await import('../option-check.js'), check = await optionCheck(H.api, legs.map(l => ({ symbol: l.symbol, side: l.side, qty: l.ratio * f.qty })));
+      if (!(await confirmBox('Review options order', `<p>${desc}</p>${checkHtml(check)}<p><b>${f.qty} × ${f.type}${f.type === 'limit' ? ' @ ' + f.limit_price : ''}</b> · DAY</p><p class="mu">Options can expire worthless. Max loss on long options is the premium paid.</p>`, 'Place order'))) return;
       const r = await A('/orders', { body });
       legs.length = 0; setTimeout(drawBuilder, 1500);
       return `Order ${r.status}`;
@@ -1179,7 +1247,7 @@ async function calendar(view, q) {
     <div class="row cal-head"><a href="#/calendar?m=${shift(-1)}"><button type="button" class="ghost small" aria-label="Previous month">‹</button></a><h2 style="margin:0;min-width:180px;text-align:center">${H.esc(title)}</h2><a href="#/calendar?m=${shift(1)}"><button type="button" class="ghost small" aria-label="Next month">›</button></a>
       ${ym !== today.slice(0, 7) ? `<a href="#/calendar"><button type="button" class="ghost small">Today</button></a>` : ''}</div>
     <div class="cal-legend"><span><i class="ev earn held"></i>Earnings (you own it)</span><span><i class="ev earn"></i>Earnings</span><span><i class="ev ipo"></i>IPO</span><span><i class="ev div"></i>Dividend</span><span><i class="ev split"></i>Split or other action</span></div>
-    ${mon.enabled === false ? '<p class="banner">Earnings dates and IPOs appear once the owner adds a market-events key (Admin → Keys → FINNHUB_API_KEY).</p>' : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
+    ${mon.enabled === false ? `<p class="banner">${H.me()?.role === 'admin' ? 'Earnings dates and IPOs appear once FINNHUB_API_KEY is in Admin → Keys.' : 'Earnings dates and IPOs are not available right now.'}</p>` : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
     <div class="cal" dir="ltr">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-w">${d}</div>`).join('')}${cells.join('')}</div>
     <div id="calDay"></div>
     ${!conn ? '<p class="mu" style="font-size:12.5px">Connect an Alpaca account to add market holidays, early closes, dividends and splits.</p>' : ''}</div>

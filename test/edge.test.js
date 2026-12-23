@@ -47,10 +47,8 @@ test('Set up the edge: one token, then account, store, Worker, keep-warm, server
   let r = await api('/admin/hosting/edge', { domain: 'app.example.com', password: 'Str0ngPassword1' });
   assert.equal(r.status, 400); assert.match(r.body.error, /CLOUDFLARE_API_TOKEN/);
   process.env.CLOUDFLARE_API_TOKEN = 'cf-token';
-  // Wrong password: refused.
-  assert.equal((await api('/admin/hosting/edge', { domain: 'app.example.com', password: 'nope' })).status, 401);
   // No servers yet: says to add them with their own addresses.
-  r = await api('/admin/hosting/edge', { domain: 'app.example.com', password: 'Str0ngPassword1' });
+  r = await api('/admin/hosting/edge', { domain: 'app.example.com' }); // no password (ADMIN-OPEN)
   assert.equal(r.status, 400); assert.match(r.body.error, /Add your servers/);
 
   await api('/admin/hosting/servers', { id: 'oracle', kind: 'oracle-vm', url: 'https://1-2-3-4.sslip.io' });

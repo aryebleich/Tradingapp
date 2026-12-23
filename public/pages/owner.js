@@ -166,7 +166,7 @@ function alpacaHtml(d) {
 }
 
 // ---------- Upgrades: business mode, Alpaca and GitHub in one place ----------
-// Every upgrade asks for the password and the word UPGRADE, and moves the site version up.
+// Every upgrade asks for the word UPGRADE, and moves the site version up.
 const UP_TABS = [['mode', 'Business mode'], ['alpaca', 'Alpaca'], ['github', 'GitHub'], ['history', 'Version history']];
 async function upgrades(view, q) {
   const tab = UP_TABS.some(([k]) => k === q?.get('tab')) ? q.get('tab') : 'mode';
@@ -174,7 +174,7 @@ async function upgrades(view, q) {
   const sub = `<div class="chips" style="margin:6px 0 14px">${UP_TABS.map(([k, t]) => `<a href="#/admin-upgrades?tab=${k}"><button type="button" class="${k === tab ? 'on' : ''}">${t}</button></a>`).join('')}</div>`;
   const last = u.history[0];
   const head = `<h1>Admin</h1>${H.adminTabs('admin-upgrades')}<div class="card upgradehead"><div class="uphead"><div><h2 style="margin:0">Upgrades</h2>
-    <p class="mu" style="margin:4px 0 0">Every change to how the business runs, in one place. Each one asks for your password, is logged, and moves the site version up.</p></div>
+    <p class="mu" style="margin:4px 0 0">Every change to how the business runs, in one place. Each one asks you to confirm, is logged, and moves the site version up.</p></div>
     <div class="ver"><span class="mu">Site version</span><b>${H.esc(u.version)}</b>${last ? `<span class="mu" style="font-size:12px">${H.esc(last.what)} · ${H.date(last.at)}</span>` : ''}</div></div></div>${sub}`;
   const card = (p, current, act) => `<div class="card aplan ${current ? 'cur' : ''}"><div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">${H.esc(p.name)}</h3><span class="pill ${current ? 'pos' : ''}">${current ? 'Current' : p.price ? `$${p.price}/month` : 'Free'}</span></div><p class="mu">${H.esc(p.text)}</p>${current ? '' : act}</div>`;
   let body = '';
@@ -195,7 +195,7 @@ async function upgrades(view, q) {
 
   // Applies one upgrade after the password and UPGRADE check.
   const apply = async (payload, title, html) => {
-    const ok = await H.secureConfirm({ title, html, word: 'UPGRADE', okText: 'Upgrade' });
+    const ok = await H.secureConfirm({ admin: true, title, html, word: 'UPGRADE', okText: 'Upgrade' });
     if (!ok) return '';
     const r = await H.api('/admin/site/upgrades', { body: { ...payload, ...ok } });
     H.render.soon(900);
@@ -237,7 +237,7 @@ async function admins(view) {
 // Admin → Keys: every key the app knows, from the key store on this server (src/core/keystore.js).
 // Values are typed into a password field and never come back: the page shows the last 4 characters,
 // where each key comes from (Admin, the server .env, or missing), when it changed and by whom.
-// Everything here needs admin plus the password again (15 minutes), and is in the audit log.
+// Everything here needs a signed-in admin, and is in the audit log.
 const SRC = { admin: ['pos', 'Admin'], env: ['', 'Server .env'], missing: ['warn', 'Missing'] };
 const NEED = { required: ['neg', 'Required'], recommended: ['warn', 'Recommended'], optional: ['', 'Optional'] };
 function keyDialog(k) {
@@ -263,7 +263,7 @@ async function keys(view) {
     <td data-label="From"><span class="pill ${SRC[k.source][0]}">${SRC[k.source][1]}</span>${k.alsoInEnv ? '<div class="mu small">also in .env</div>' : ''}</td>
     <td data-label="Value" data-no-tr>${k.source === 'missing' ? '<span class="mu">-</span>' : k.secret ? `<code>••••${H.esc(k.last4)}</code>` : `<code>${H.esc(k.value)}</code>`}</td>
     <td data-label="Changed">${k.changedAt ? `${when(k.changedAt)}<div class="mu small" data-no-tr>${H.esc(k.changedBy || '')}</div>` : '<span class="mu">-</span>'}</td>
-    <td data-label="Check">${k.tested ? `<span class="pill ${k.tested.ok ? 'pos' : 'neg'}" title="${H.esc(k.tested.message || '')}">${k.tested.ok ? 'OK' : 'Failed'}</span><div class="mu small">${when(k.tested.at)}</div>` : '<span class="mu">-</span>'}</td>
+    <td data-label="Check">${k.tested ? `<span class="pill ${k.tested.ok ? 'pos' : k.tested.ok === false ? 'neg' : ''}" title="${H.esc(k.tested.message || '')}">${k.tested.ok ? 'OK' : k.tested.ok === false ? 'Failed' : 'Unclear'}</span><div class="mu small">${when(k.tested.at)}</div>` : '<span class="mu">-</span>'}</td>
     <td data-label="" class="keyacts">${k.envOnly ? '<span class="mu small">Server .env only</span>' : `<button class="small" data-set>${k.source === 'admin' ? 'Replace' : 'Add'}</button>
       ${k.testable && k.source !== 'missing' ? '<button class="small ghost" data-test>Test</button>' : ''}
       ${k.source === 'admin' ? '<button class="small ghost" data-copy title="Also write it into the server .env, so it survives a database restore">Copy to .env</button><button class="small ghost danger" data-del>Remove</button>' : ''}`}</td></tr>`;
@@ -275,7 +275,7 @@ async function keys(view) {
     ${d.missing.length ? `<p class="banner warn">Missing: ${d.missing.map(m => `<code data-no-tr>${H.esc(m.name)}</code>${m.need === 'required' ? ' (required)' : ''}`).join(', ')}</p>` : ''}
     <div class="row" style="gap:8px;align-items:center"><input id="kq" type="search" placeholder="Find a key (name or what it does)" aria-label="Find a key" style="flex:1;min-width:200px">
       <label class="chk"><input type="checkbox" id="kmiss"> Only missing</label></div>
-    <p class="mu small-print">Changing a key asks for your password once every 15 minutes, is written to the audit log and sends you a notification. "Copy to .env" also writes it into the server .env, so it survives restoring an older database.</p></div>
+    <p class="mu small-print">Changing a key is written to the audit log and sends you a notification. "Copy to .env" also writes it into the server .env, so it survives restoring an older database.</p></div>
   ${d.groups.map(g => `<div class="card tablewrap keygroup"><h2>${H.esc(g.name)} <span class="mu small">${g.keys.filter(k => k.source !== 'missing').length} of ${g.keys.length} set</span></h2>
     <table class="keys stack"><thead><tr><th>Key</th><th>Needed</th><th>From</th><th>Value</th><th>Changed</th><th>Check</th><th></th></tr></thead><tbody>${g.keys.map(row).join('')}</tbody></table></div>`).join('')}
   <form class="card" id="addKey"><h2>Add another key</h2><p class="mu" style="margin-top:0">Any setting name in capitals (A–Z, 0–9, _).</p><div class="row"><input name="key" placeholder="NAME_IN_CAPITALS" aria-label="Key name" data-no-tr autocomplete="off"><input name="value" type="password" autocomplete="new-password" placeholder="Value" aria-label="Value" data-no-tr><button>Add</button></div><div class="err"></div></form>`;
@@ -434,7 +434,7 @@ async function aiPrivacy(view) {
 }
 // AI usage and caps (AI-01, src/ai/usage.js): what each provider was used for today and this month, and the
 // monthly cap of each one billed per use ($0 = off; the free providers answer instead). Last on the page: it
-// loads after the rest. Changing a cap or rate asks for the password again.
+// loads after the rest. A change is audited.
 async function aiUsageCard(view) {
   const el = document.createElement('div'); el.className = 'card'; el.id = 'aiUsage'; view.append(el);
   const tok = n => (n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? (n / 1e3).toFixed(1) + 'k' : String(n));
@@ -562,9 +562,9 @@ async function phoneAccounts(view) {
 }
 
 // ---------- Admin → Security: "Require two-factor sign-in" (src/core/mfa-policy.js) ----------
-// Off by default. Changing it needs the password step-up (the page opens behind it) and is logged.
+// Off by default. A change is logged.
 // Admin → Prices: the owner enters every plan and credit price, its currency and the date it takes effect.
-// Nothing is priced until then (src/billing/prices.js); a change needs the password step-up and is audited.
+// Nothing is priced until then (src/billing/prices.js); a change is audited.
 const PRICE_LABELS = { 'plan:pro:month': 'Pro, monthly', 'plan:pro:year': 'Pro, yearly', 'plan:elite:month': 'Elite, monthly', 'plan:elite:year': 'Elite, yearly', 'plan:ultimate:month': 'Ultimate, monthly', 'plan:ultimate:year': 'Ultimate, yearly', 'plan:institutional:month': 'Institutional, from (a month)' };
 async function prices(view) {
   const d = await H.adminUnlocked('/admin/prices');
@@ -622,7 +622,7 @@ async function security(view) {
       <div class="row"><a class="btn" href="/api/admin/legal-packet?format=html" target="_blank" rel="noopener">Open the packet</a><button type="button" class="ghost" id="packetPrint">Print it</button></div></div>`);
     H.$('#packetPrint', view).onclick = () => { const w = window.open('/api/admin/legal-packet?format=html', '_blank'); if (w) w.addEventListener('load', () => w.print(), { once: true }); };
     view.insertAdjacentHTML('beforeend', `<div class="card" id="legalGates"><h2>Legal gates</h2>
-      <p class="mu" style="margin-top:0">Switches for parts of Brightolio that move real money or sell trade ideas. Each one is <b>off</b> until you turn it on here; no separate sign-off is needed. Turning one on or off asks for your password and is written to the log below. With a switch off, paper trading, paper copies, copies you approve trade by trade, free sharing and every member's own orders keep working.</p>
+      <p class="mu" style="margin-top:0">Switches for parts of Brightolio that move real money or sell trade ideas. Each one is <b>off</b> until you turn it on here; no separate sign-off is needed. Turning one on or off is written to the log below. With a switch off, paper trading, paper copies, copies you approve trade by trade, free sharing and every member's own orders keep working.</p>
       <ul class="plain">${lg.gates.map(g => `<li style="margin-bottom:10px"><label class="chk"><input type="checkbox" data-gate="${H.esc(g.id)}" ${g.on ? 'checked' : ''}> <b>${H.esc(g.title)}</b> <span class="pill ${g.on ? 'warn' : ''}">${g.on ? 'On' : 'Off'}</span>${g.ownerOnly ? ' <span class="pill">Owner only</span>' : ''}</label>
         <div class="mu small-print" data-no-fig>${H.esc(g.what)} Review item ${H.esc(g.review)}${g.rows.length ? `; registry rows ${H.esc(g.rows.join(', '))}` : ''}.${g.changedAt ? ` Last changed ${H.esc(when(g.changedAt))}.` : ''}</div></li>`).join('')}</ul>
       ${lg.adviser ? '' : '<p class="mu small-print">Copy trading and the performance fee also need registered-adviser mode (Admin → Upgrades → Business mode), which is off.</p>'}

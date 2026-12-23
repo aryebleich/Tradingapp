@@ -224,12 +224,18 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
     var result by remember { mutableStateOf<JSONObject?>(null) }
     val live = app.live
     val q = rememberLoaded(symbol, app.account, side, everyMs = 5000) { Repo.quote(symbol, app.account, side) }
-    val cash = rememberLoaded(app.account) { Api.obj("/account?account=${app.account}&light=1").num("cash") }
+    val acctLight = rememberLoaded(app.account) { Api.obj("/account?account=${app.account}&light=1") }
+    val cashNow = acctLight.data?.num("cash")
+    val templates = rememberLoaded("brackets") { Brackets.parse(Api.obj("/brackets")) }
+    val card = rememberLoaded("card", symbol) { if (symbol.contains('/')) null else Api.obj("/stock/${java.net.URLEncoder.encode(symbol, "UTF-8")}/card") }
+    var picked by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
     val quote = q.data
     val price = quote?.num("price")
     val held = quote?.optJSONObject("holding")?.num("available") ?: 0.0
     val types = OrderForm.typesFor(app.account)
-    LaunchedEffect(app.account) { if (type !in types) type = "market"; if (!OrderForm.bracketFor(app.account)) bracket = false }
+    LaunchedEffect(app.account) { if (type !in types) type = "market"; if (!OrderForm.bracketFor(app.account, side)) bracket = false }
+    LaunchedEffect(side) { if (!OrderForm.bracketFor(app.account, side)) bracket = false; picked = null; note = null }
     val byDollars = dollars && type == "market" && !bracket
     val amt = amount.toDoubleOrNull() ?: 0.0
     val lim = limit.toDoubleOrNull(); val stp = stop.toDoubleOrNull(); val trl = trail.toDoubleOrNull()
@@ -322,12 +328,38 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     if (OrderForm.needsStop(type)) priceRow(Field.Stop, "Stop price", stop, false)
                     if (OrderForm.needsLimit(type)) priceRow(Field.Limit, "Limit price", limit, false)
                     if (type == "trailing_stop") priceRow(Field.Trail, "Trail", trail, true)
-                    if (OrderForm.bracketFor(app.account) && (type == "market" || type == "limit")) {
+                    if (OrderForm.bracketFor(app.account, side) && (type == "market" || type == "limit")) {
                         Spacer(Modifier.height(8.dp))
                         Pill(if (bracket) "Take-profit and stop-loss: on" else "Add take-profit and stop-loss", bracket) { bracket = !bracket }
                         if (bracket) {
+                            val (list, examples) = templates.data ?: (emptyList<Brackets.Template>() to false)
+                            if (list.isNotEmpty()) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(if (examples) "Templates (examples: save your own on the website)" else "Your templates", style = MaterialTheme.typography.labelMedium, color = Pal.muted)
+                                Row(Modifier.horizontalScroll(rememberScrollState()).padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    for (tpl in list) Pill(tpl.name, picked == tpl.name) {
+                                        val entry = if (type == "limit") lim ?: price else price
+                                        val eq = acctLight.data?.num("equity") ?: 0.0
+                                        val plan = Brackets.planOf(tpl, entry, side, eq, cashNow ?: 0.0)
+                                        if (plan == null) { note = "Waiting for a price."; return@Pill }
+                                        picked = tpl.name; tp = fmt2(plan.target); sl = fmt2(plan.stop)
+                                        if (plan.qty != null && plan.qty > 0) { dollars = false; amount = plan.qty.toString() }
+                                        note = Brackets.describe(tpl) + when {
+                                            plan.qty == 0 -> ". Not enough cash for one share at this risk."
+                                            plan.capped -> ". Shares limited to the cash you have."
+                                            plan.qty != null -> ". ${plan.qty} shares."
+                                            else -> "."
+                                        }
+                                    }
+                                }
+                                note?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 4.dp)) }
+                            }
                             priceRow(Field.Tp, "Take-profit at", tp, false)
                             priceRow(Field.Sl, "Stop-loss at", sl, false)
+                            Brackets.outcome(if (type == "limit") lim else price, slv, tpv, amt, side)?.let { o ->
+                                Text("If it reaches the stop: about −${Fmt.money(o.loss)}. At the target: about +${Fmt.money(o.gain)} (1 : ${"%.1f".format(o.rr)}). Before costs; a stop can fill lower in a fast market.",
+                                    style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 6.dp))
+                            }
                         }
                     }
                     if (type != "market" || bracket) {
@@ -342,7 +374,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (byDollars && side == "buy") {
                             for (v in listOf(100, 500, 1000)) Pill("$${v}", false) { amount = v.toString(); focus = Field.Amount }
-                            cash.data?.takeIf { it > 1 }?.let { c -> Pill("Max", false) { amount = String.format(java.util.Locale.US, "%.2f", Math.floor(c * 100) / 100); focus = Field.Amount } }
+                            cashNow?.takeIf { it > 1 }?.let { c -> Pill("Max", false) { amount = String.format(java.util.Locale.US, "%.2f", Math.floor(c * 100) / 100); focus = Field.Amount } }
                         }
                         if (side == "sell" && held > 0) Pill("Sell all ${Fmt.qty(held)}", false) { dollars = false; amount = Fmt.qty(held); focus = Field.Amount }
                     }
@@ -362,6 +394,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     if (amt > 0 && problem != null) Text(problem, style = MaterialTheme.typography.bodySmall, color = Pal.down, modifier = Modifier.padding(top = 4.dp))
                     if (live) Text("This account uses real money.", color = Pal.live, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                     q.error?.let { Banner(it, Pal.down, Modifier.padding(top = 8.dp)) }
+                    Banner(EarningsSoon.warning(symbol, card.data?.optJSONObject("nextEarnings"), side, bracket, OrderForm.needsStop(type) || type == "trailing_stop"), Color(0xFFF59E0B), Modifier.padding(top = 8.dp))
                     Spacer(Modifier.height(12.dp))
                     GradientButton("Review order", enabled = valid) { step = Step.Review }
                 }
@@ -384,6 +417,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                         stop = if (bracket) slv else null,
                         target = if (bracket) tpv else null, modifier = Modifier.padding(top = 12.dp),
                     )
+                    Banner(EarningsSoon.warning(symbol, card.data?.optJSONObject("nextEarnings"), side, bracket, OrderForm.needsStop(type) || type == "trailing_stop"), Color(0xFFF59E0B), Modifier.padding(top = 12.dp))
                     if (live) Banner("This sends a real order with real money.", Pal.live, Modifier.padding(top = 12.dp))
                     Banner(err, Pal.down, Modifier.padding(top = 12.dp))
                     Spacer(Modifier.height(18.dp))

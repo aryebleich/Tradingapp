@@ -10,6 +10,7 @@
 // bought with a fixed dollar amount, with a stop and a target set in advance. The stop trails the
 // highest price since entry; a position is sold at the stop, at the target, or when the symbol drops
 // out of the top 2N or out of its uptrend. Past momentum does not promise future returns.
+import { pausedFor } from '../trading/pausedays.js';
 import { usdWhy } from '../trading/why.js';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
@@ -113,6 +114,7 @@ export async function runMomentum(t = now(), deps) {
     let room = plan.topN - held.size;
     for (const r of list.filter(x => x.rank != null && x.rank <= plan.topN && x.uptrend)) {
       if (room <= 0) break; if (held.has(r.symbol)) continue;
+      if (await pausedFor(u.id, { t, symbol: r.symbol })) continue; // PAUSE-01
       const p = await deps.lastPrice(r.symbol, u.id).catch(() => null); if (!p) continue;
       const qty = Math.floor(plan.perUsd / p); if (qty < 1) continue;
       const id = Number((await run("INSERT INTO momo_trades (user_id, universe, symbol, qty, entry, high, stop, target, status, opened_at) VALUES (?,?,?,?,?,?,?,?,?,?)",

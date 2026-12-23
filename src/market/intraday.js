@@ -8,6 +8,7 @@
 // a high-dividend stock over its ex-dividend date (the price usually drops by about the dividend on
 // that day, so this is no free money; the page says so). Paper is the default; a real account needs
 // the Elite plan, the password and the step-up check. Every order and its reason are logged.
+import { pausedFor } from '../trading/pausedays.js';
 import express from 'express';
 import { ELITE_NAME, tierOf } from '../billing/sale.js';
 import { requireUser, confirmsIdentity } from '../core/auth.js';
@@ -129,6 +130,7 @@ export async function runFor(userId, s, closes, { t = now(), exDates = {} } = {}
   if (!closing && s.enabled) {
     const sum = await accountSummary(userId, s.account).catch(() => null);
     for (const sym of watchList(s)) {
+      if (!pos[sym] && await pausedFor(userId, { t, symbol: sym })) { acted.push({ symbol: sym, skipped: 'Automation is paused today.' }); continue; }
       if (pos[sym]) continue; const c = closes[sym], d = decide(c, null, s); if (d.action !== 'buy') continue;
       const todayRows = await all('SELECT * FROM intraday_log WHERE user_id = ? AND at > ? ORDER BY id', userId, dayStart(t));
       const state = { killed: isKilled, minutes: n.minutes, tradesToday: todayRows.length, lastAt: todayRows.at(-1)?.at || null, nowAt: t, open: Object.keys(pos).length,

@@ -141,14 +141,15 @@ export async function testSecret(name, { fetchImpl = fetch } = {}) {
   const scrub = s => String(s || '').split(v).join('•••').replace(/[\w-]{24,}/g, '•••').slice(0, 160);
   let ok = false, message;
   try {
-    const r = await fetchImpl(req.url, { headers: req.headers || {}, signal: AbortSignal.timeout(12000) });
+    const r = await fetchImpl(req.url, { method: req.method || 'GET', body: req.body, headers: req.headers || {}, signal: AbortSignal.timeout(12000) });
     const j = await r.json().catch(() => null);
-    ok = r.ok && (!req.okIf || req.okIf(j));
-    message = ok ? `OK (${r.status})` : `Refused (${r.status})${j?.error?.message || j?.message || j?.error ? ': ' + scrub(j?.error?.message || j?.message || (typeof j?.error === 'string' ? j.error : '')) : ''}`;
+    const read = req.read?.(r.status, [j?.error, j?.error_description, j?.message, j?.code].filter(x => typeof x === 'string').join(' '));
+    ok = read ? read.ok : r.ok && (!req.okIf || req.okIf(j));
+    message = read ? read.message + (read.ok ? '' : `. Its answer: ${scrub(j?.error_description || j?.message || j?.error || r.status)}`) : ok ? `OK (${r.status})` : `Refused (${r.status})${j?.error?.message || j?.message || j?.error ? ': ' + scrub(j?.error?.message || j?.message || (typeof j?.error === 'string' ? j.error : '')) : ''}`;
   } catch (e) { message = 'No answer: ' + scrub(e.name === 'TimeoutError' ? 'timed out' : e.message); }
   if (store.has(name)) {
     const { run } = await dbm(), t = Date.now();
-    await run('UPDATE secrets SET tested_at = ?, test_ok = ?, test_msg = ? WHERE name = ?', t, ok ? 1 : 0, message, name);
+    await run('UPDATE secrets SET tested_at = ?, test_ok = ?, test_msg = ? WHERE name = ?', t, ok == null ? null : ok ? 1 : 0, message, name);
     Object.assign(meta.get(name) || {}, { testedAt: t, testOk: ok, testMsg: message });
   }
   return { ok, message };
@@ -202,8 +203,8 @@ export const keysRouter = (() => {
   }));
   // Admin plus step-up (the password, and 2FA when on: Admin → Database's unlock, 15 minutes).
   r.use(wrap(async (req, res, next) => {
-    const { isUnlocked } = await import('../admin/server-admin.js');
-    if (!isUnlocked(req)) return res.status(403).json({ error: 'Confirm your password to open Keys.', adminUnlock: true });
+    const { isUnlocked, askUnlock } = await import('../admin/server-admin.js');
+    if (!isUnlocked(req)) return askUnlock(req, res, 'Confirm your password to open Keys.');
     next();
   }));
   r.get('/', (req, res) => res.json(report()));

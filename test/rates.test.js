@@ -2,13 +2,15 @@
 // correlation of rate changes with sector returns.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { nextFomc, monthly, curve, correlation, FOMC_2026, SECTORS } from '../src/market/rates.js';
+import { nextFomc, monthly, curve, correlation, FOMC, SECTORS } from '../src/market/rates.js';
 
 test('the next Fed decision comes from the published calendar, and says so after it runs out', () => {
   assert.deepEqual(nextFomc(Date.parse('2026-11-22')), { date: '2026-12-09', days: 17, source: 'Federal Reserve FOMC calendar' });
   assert.equal(nextFomc(Date.parse('2026-12-09')).days, 0);
-  assert.equal(nextFomc(Date.parse('2026-12-10')).date, null);
-  assert.equal(FOMC_2026.length, 8);
+  assert.equal(nextFomc(Date.parse('2026-12-10')).date, '2027-01-27');
+  assert.equal(nextFomc(Date.parse('2029-01-01')).date, null);
+  assert.equal(FOMC.filter(d => d.startsWith('2026')).length, 8);
+  assert.deepEqual(FOMC.filter(d => d > '2027-09-01' && d < '2028'), ['2027-09-15', '2027-11-17']); // no decision in October 2027; December moved to November
 });
 
 test('month ends, the curve (10y − 2y) and its inversion', () => {

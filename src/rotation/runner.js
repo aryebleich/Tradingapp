@@ -1,5 +1,6 @@
 // A user's copy of a library strategy: walkdown with live data, placing the orders (by hand or
 // automatically each trading day), trailing stops, and the daily model return that Reality Check uses.
+import { pausedFor, pausedError } from '../trading/pausedays.js';
 import { one, all, run, now } from '../core/db.js';
 import { placeOrder, accountSummary, lastPrice, validSymbol } from '../trading/brokers.js';
 import { TEMPLATES, template } from './templates.js';
@@ -155,6 +156,8 @@ export async function walkdown(s, userId, { overrides, spec } = {}) {
 
 // Places the orders that move this strategy's holdings to today's targets: sells first, then buys.
 export async function execute(s, userId, { overrides, kind = 'manual' } = {}) {
+  // A paused day (PAUSE-01) stops the whole rebalance, not only its buys, so the plan is never left half done.
+  if (kind === 'auto') { const p = await pausedFor(userId); if (p) throw pausedError(p); }
   const w = await walkdown(s, userId, { overrides });
   if (w.capital?.error) throw bad(w.capital.error, 409);
   if (s.spec.kind === 'tree' && !w.complete) throw bad('Not every step could be decided today: ' + (w.sleeves.find(x => !x.ticker)?.error || 'a step needs a rule'));
@@ -163,7 +166,7 @@ export async function execute(s, userId, { overrides, kind = 'manual' } = {}) {
   for (const o of todo) {
     const side = o.delta > 0 ? 'buy' : 'sell', qty = Math.abs(o.delta);
     try {
-      const r = await placeOrder(userId, s.account, { symbol: o.ticker, side, qty, why: strategyWhy(s, w, o.ticker, side, { overrides }) }, `strategy:${s.id}`);
+      const r = await placeOrder(userId, s.account, { symbol: o.ticker, side, qty, why: strategyWhy(s, w, o.ticker, side, { overrides }), byHand: kind !== 'auto' }, `strategy:${s.id}`);
       holdings[o.ticker] = +((holdings[o.ticker] || 0) + (side === 'buy' ? qty : -qty)).toFixed(4);
       results.push({ ticker: o.ticker, side, qty, ok: true, price: r.price ?? null, status: r.status });
     } catch (e) {
@@ -204,7 +207,7 @@ export async function runAuto(t = now(), claim) {
     // Otherwise (and in "approve" mode) the orders are prepared and the user approves them.
     const approve = s.mode === 'approve' || (s.account !== 'paper' && s.templateId && !realCopyAllowed());
     try { if (approve) await prepare(s, n.day); else await execute(s, s.userId, { kind: 'auto' }); ran++; }
-    catch (e) { await run('INSERT INTO strategy_runs (strategy_id, user_id, kind, summary, at) SELECT id, user_id, ?, ?, ? FROM user_strategies WHERE id = ?', 'error', e.message.slice(0, 300), now(), s.id); }
+    catch (e) { await run('INSERT INTO strategy_runs (strategy_id, user_id, kind, summary, at) SELECT id, user_id, ?, ?, ? FROM user_strategies WHERE id = ?', e.paused ? 'skipped' : 'error', e.message.slice(0, 300), now(), s.id); }
   }
   return ran;
 }

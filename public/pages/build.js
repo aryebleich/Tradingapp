@@ -1,3 +1,4 @@
+import { periodHtml } from '../period-check.js';
 import { accountPlanSuffix, unlockLabel } from '../paid-controls.js';
 import { freshBadge } from '../fresh.js';
 import { levAllCard } from '../levall.js';
@@ -204,6 +205,7 @@ async function portfolios(view, q) {
         <div class="stat"><span>S&P 500 per year</span><b>${pc(st.spyCagr)}</b></div><div class="stat"><span>Max drawdown</span><b class="neg">-${(+st.maxDrawdown).toFixed(1)}%</b></div>
         <div class="stat"><span>Sharpe</span><b>${st.sharpe ?? '-'}</b></div><div class="stat"><span>Rebalances / turnover</span><b>${st.rebalances} / ${st.avgTurnover}%</b></div></div>
       <canvas class="chart" id="bkCh"></canvas><p class="mu small-print">Colored line: this portfolio, growth of $1. Grey: S&P 500 (SPY). ${r.symbolsUsed} symbols had data. Past results do not predict future returns.</p>
+      ${periodHtml(r.curve.map(c => c.eq), { bench: r.curve.map(c => c.spy), dates: r.curve.map(c => c.d), benchName: 'S&P 500' })}
       <h3>If you started today it would hold</h3><div class="tablewrap"><table><tr><th>Symbol</th><th>Weight</th></tr>${Object.entries(r.today).map(([k, w]) => `<tr><td>${H.esc(k)}</td><td>${(w * 100).toFixed(1)}%</td></tr>`).join('') || '<tr><td colspan="2" class="mu">Nothing passes the filters today (all cash)</td></tr>'}</table></div></div>`;
     H.drawChart(H.$('#bkCh', view), r.curve.map(c => c.eq), { base: 1, compare: r.curve.every(c => c.spy != null) ? r.curve.map(c => c.spy) : undefined });
   });

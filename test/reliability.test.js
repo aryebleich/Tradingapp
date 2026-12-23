@@ -32,7 +32,14 @@ test('load shedding keeps trading up; capacity planner and metrics', async () =>
   assert.ok(R.recommendedReplicas(open, { base: 2 }).replicas >= 6);
   // Saturday, with the test machine's own load held at zero (a busy CI runner would add "current load").
   R.forceLoad(0); try { assert.deepEqual(R.recommendedReplicas(Date.parse('2026-10-24T18:00:00Z'), { base: 2 }).reasons, ['normal']); } finally { R.forceLoad(null); }
-  assert.equal((await fetch(srv.base + '/readyz')).status, 200);
+  // Ready below 95% load, not ready above it (pinned: the test machine's own load must not decide).
+  try { for (const [l, want] of [[0.5, 200], [0.96, 503]]) { R.forceLoad(l); assert.equal((await fetch(srv.base + '/readyz')).status, want); } } finally { R.forceLoad(null); }
+});
+
+test('a pinned load leaves nothing behind when it is released, however long it was held', async () => {
+  const keep = [process.env.SHED_AT, process.env.SHED_SUSTAIN_MS]; process.env.SHED_AT = '0.85'; process.env.SHED_SUSTAIN_MS = '100'; R.forceLoad(0.9);
+  try { await new Promise(r => setTimeout(r, 1700)); assert.equal(R.shedding(), true); process.env.SHED_AT = '1.01'; R.forceLoad(null); assert.equal(R.shedding(), false); }
+  finally { R.forceLoad(null); process.env.SHED_AT = keep[0]; if (keep[1] == null) delete process.env.SHED_SUSTAIN_MS; else process.env.SHED_SUSTAIN_MS = keep[1]; }
 });
 
 test('circuit breaker queues automated orders during an outage, then the queue sends them', async () => {

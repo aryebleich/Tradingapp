@@ -148,12 +148,12 @@ export async function submit(user, agent, args, deps, token = null) {
     await deps.notify(user.id, `AI agent ${agent} wants to ${o.side} ${o.qty ? o.qty + ' ' : '$' + o.notional + ' of '}${o.symbol} on ${o.account}${o.reason ? ` (${o.reason.slice(0, 80)})` : ''}. Approve or reject in Agents & API.`).catch(() => {});
     return { id, status: 'pending', message: 'Waiting for the user\'s approval in Agents & API.' };
   }
-  return place(user, { ...o, est }, deps, await record('approved', { est, decided: now() }));
+  return place(user, { ...o, est, byHand: false }, deps, await record('approved', { est, decided: now() }));
 }
 
 async function place(user, o, deps, id) {
   try {
-    const order = { why: o.reason ? `The AI agent's stated reason: ${o.reason}` : 'Sent by your AI agent, which gave no reason.', symbol: o.symbol, side: o.side, qty: o.qty || undefined, notional: o.qty ? undefined : o.notional, allowShort: o.side === 'sell' && (await boundaries(user.id)).allowShort, ...(o.type === 'limit' ? { type: 'limit', limit_price: o.limit_price, time_in_force: 'day', extended_hours: o.extended } : {}) };
+    const order = { why: o.reason ? `The AI agent's stated reason: ${o.reason}` : 'Sent by your AI agent, which gave no reason.', byHand: o.byHand === true, symbol: o.symbol, side: o.side, qty: o.qty || undefined, notional: o.qty ? undefined : o.notional, allowShort: o.side === 'sell' && (await boundaries(user.id)).allowShort, ...(o.type === 'limit' ? { type: 'limit', limit_price: o.limit_price, time_in_force: 'day', extended_hours: o.extended } : {}) };
     const r = await deps.placeOrder(user.id, o.account, order, 'agent');
     const result = `${r.status || 'sent'}${r.price ? ' @ ' + Number(r.price).toFixed(2) : ''}`;
     await run("UPDATE agent_orders SET status = 'placed', result = ?, decided_at = ? WHERE id = ?", result, now(), id);
@@ -174,7 +174,7 @@ export async function decide(user, id, approve, deps) {
   if (o.account !== 'paper' && aiLimits(user).agentLive === 'off') throw upgrade('AI agent orders on real accounts', p => p.agentLive !== 'off');
   const claim = await run("UPDATE agent_orders SET status = 'approved' WHERE id = ? AND status = 'pending'", o.id);
   if (!claim.changes) throw bad('This order was decided already', 409);
-  return place(user, { ...o, est: o.est_usd, extended: !!o.extended }, deps, o.id);
+  return place(user, { ...o, est: o.est_usd, extended: !!o.extended, byHand: true }, deps, o.id);
 }
 
 // Market scan for agents: change, RSI and trend over a universe (up to 60 symbols).

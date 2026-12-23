@@ -3,6 +3,7 @@
 // backtested, deployed to an account with a dollar amount (and monthly contributions, optionally
 // pulled from the bank by ACH on an Alpaca brokerage account), shared with the community and
 // followed by others, who can keep receiving the creator's updates.
+import { pausedFor } from './pausedays.js';
 import { usdWhy } from './why.js';
 import express from 'express';
 import { publicName } from '../core/crypto.js';
@@ -61,7 +62,7 @@ export async function currentTargets(userId, spec) {
 
 // Moves a deployed basket to its target weights: sells first, then buys. The basket tracks its own
 // shares, so other positions in the same account are left alone.
-export async function rebalance(bk, { t = now(), contribute = 0 } = {}) {
+export async function rebalance(bk, { t = now(), contribute = 0, byHand = false } = {}) {
   const spec = JSON.parse(bk.spec), holdings = JSON.parse(bk.holdings || '{}'), log = [];
   const target = await currentTargets(bk.user_id, spec);
   const prices = {}; for (const s of new Set([...Object.keys(holdings), ...Object.keys(target)])) prices[s] = await lastPrice(s, bk.user_id).catch(() => null);
@@ -70,7 +71,7 @@ export async function rebalance(bk, { t = now(), contribute = 0 } = {}) {
   for (const [s, q] of Object.entries(holdings)) {
     const want = (target[s] || 0) * budget / (prices[s] || Infinity), sell = q - want;
     if (sell > 1e-6 && sell * (prices[s] || 0) >= 1) {
-      try { await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'sell', qty: +sell.toFixed(6), expectedPrice: prices[s], signalAt: t, why: target[s] ? `Rebalance of "${bk.name}": ${s} was above its ${(target[s] * 100).toFixed(1)}% share.` : `Rebalance of "${bk.name}": ${s} no longer passes its rules.` }, `basket:${bk.id}`); holdings[s] = +(q - sell).toFixed(6); log.push(`sold ${sell.toFixed(4)} ${s}`); }
+      try { await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'sell', qty: +sell.toFixed(6), expectedPrice: prices[s], signalAt: t, byHand, why: target[s] ? `Rebalance of "${bk.name}": ${s} was above its ${(target[s] * 100).toFixed(1)}% share.` : `Rebalance of "${bk.name}": ${s} no longer passes its rules.` }, `basket:${bk.id}`); holdings[s] = +(q - sell).toFixed(6); log.push(`sold ${sell.toFixed(4)} ${s}`); }
       catch (e) { log.push(`${s}: ${e.message}`); }
     }
     if (holdings[s] <= 1e-6) delete holdings[s];
@@ -79,7 +80,7 @@ export async function rebalance(bk, { t = now(), contribute = 0 } = {}) {
     if (!prices[s]) { log.push(`${s}: no price`); continue; }
     const have = (holdings[s] || 0) * prices[s], buy = w * budget - have;
     if (buy >= 1) {
-      try { const r = await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'buy', notional: +buy.toFixed(2), expectedPrice: prices[s], signalAt: t, why: `Rebalance of "${bk.name}": ${s} was ${usdWhy(buy)} below its ${(w * 100).toFixed(1)}% share.` }, `basket:${bk.id}`); holdings[s] = +((holdings[s] || 0) + (r.qty || buy / prices[s])).toFixed(6); log.push(`bought $${buy.toFixed(2)} ${s}`); }
+      try { const r = await placeOrder(bk.user_id, bk.account, { symbol: s, side: 'buy', notional: +buy.toFixed(2), expectedPrice: prices[s], signalAt: t, byHand, why: `Rebalance of "${bk.name}": ${s} was ${usdWhy(buy)} below its ${(w * 100).toFixed(1)}% share.` }, `basket:${bk.id}`); holdings[s] = +((holdings[s] || 0) + (r.qty || buy / prices[s])).toFixed(6); log.push(`bought $${buy.toFixed(2)} ${s}`); }
       catch (e) { log.push(`${s}: ${e.message}`); }
     }
   }
@@ -93,7 +94,7 @@ export async function runBaskets(t = now()) {
   const list = await all('SELECT b.*, u.plan, u.role, u.plan_status FROM baskets b JOIN users u ON u.id = b.user_id WHERE b.deployed = 1');
   let ran = 0;
   for (const bk of list) {
-    if (await killed(bk.user_id)) continue;
+    if (await killed(bk.user_id) || await pausedFor(bk.user_id, { t })) continue; // a paused day waits: due again tomorrow
     const spec = JSON.parse(bk.spec);
     const contribDue = bk.contribution > 0 && +n.day.slice(8) >= (bk.contrib_day || 1) && (bk.last_contrib || '').slice(0, 7) !== n.day.slice(0, 7);
     const rebalDue = !bk.last_rebalance || isRebalanceDay(spec.rebalance, bk.last_rebalance, n.day);
@@ -164,7 +165,7 @@ export const basketsRouter = (() => {
   r.post('/:id/rebalance', async (req, res) => {
     const b = await mine(req); if (!b.deployed) throw bad('Deploy the portfolio first');
     if (await killed(req.user.id)) throw bad('Kill switch is on', 409);
-    res.json(await rebalance(b));
+    res.json(await rebalance(b, { byHand: true }));
   });
   r.post('/:id/follow', async (req, res) => {
     const src = await one('SELECT * FROM baskets WHERE id = ? AND public = 1', +req.params.id); if (!src) throw bad('That portfolio is not shared', 404);

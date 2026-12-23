@@ -54,7 +54,7 @@ export function registerSchedule(own, kit) {
         <label id="tpcL" hidden>Trail %<input name="trailPercent" type="number" step="any" min="0"></label>
         <label id="tpdL" hidden>or Trail $<input name="trailPrice" type="number" step="any" min="0"></label>
         <label class="chk" id="exL" hidden><input type="checkbox" name="extended"> Extended hours (4:00–9:30 and 16:00–20:00, Alpaca)</label></div>
-      <div class="row"><label class="chk" id="brL"><input type="checkbox" name="bracket"> Bracket: attach a take-profit and a stop-loss (Alpaca, whole shares)</label>
+      <div class="row"><label class="chk" id="brL"><input type="checkbox" name="bracket"> Bracket: attach a take-profit and a stop-loss (practice or Alpaca account, whole shares; both end at that day's close)</label>
         <label class="brk" hidden>Take-profit price<input name="takeProfit" type="number" step="any"></label>
         <label class="brk" hidden>Stop-loss price<input name="stopLoss" type="number" step="any"></label>
         <label class="brk" hidden>Stop-loss limit (optional)<input name="stopLossLimit" type="number" step="any"></label></div>
