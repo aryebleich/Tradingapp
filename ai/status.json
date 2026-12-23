@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 17:45",
-      "lastSha": "MOBILE-18",
-      "next": "MOBILE-18 done (Android 4.4)",
+      "updated": "2026-12-23 18:20",
+      "lastSha": "TG-01",
+      "next": "TG-01 done; next WALK-01",
       "reset": null
     },
     {
@@ -329,6 +329,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TG-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 18:20",
+        "task": "The owner's updates in Telegram, off by default."
+      },
       {
         "id": "GAP-01",
         "state": "done",
@@ -2129,6 +2138,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 18:20 UTC",
+      "assistant": "Claude",
+      "task": "TG-01",
+      "state": "done",
+      "last_sha": "see git log (the TG-01 commit).",
+      "changed": "src/messaging/telegram.js, png-chart.js, one hook in webpush.js, public/tg-card.js on Admin → Calls, texts & email.",
+      "checks": "npm test, clean check, tests against a fake Telegram, browser run at 390 and 1280 px. No real Telegram message was sent.",
+      "blockers": "none. The owner links their chat and turns it on.",
+      "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
+    },
+    {
       "at": "2026-12-23 17:47 UTC",
       "assistant": "Claude",
       "task": "ASSIST-02",
@@ -2226,17 +2246,6 @@
       "checks": "npm test, clean check, npm audit (0), test/broker-signin.test.js.",
       "blockers": "none. Not tried against the real Schwab or TradeStation, which need the owner's developer accounts.",
       "next_action": "Claude or Codex takes EARNW-01 (warnings before an options order)."
-    },
-    {
-      "at": "2026-12-23 10:06 UTC",
-      "assistant": "Codex",
-      "task": "BRK-STATE-01",
-      "state": "ready",
-      "last_sha": "3ae0552",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take BRK-STATE-01 from ai/task-brk-state-01"
     }
   ]
 }

@@ -81,6 +81,7 @@ const K = [
   ['TELNYX_MESSAGING_PROFILE_ID', 'Email and SMS', 'The Telnyx messaging profile your numbers belong to (its webhook URL must be https://app.brightolio.com/api/comms/webhooks/sms).', 'optional', 'https://portal.telnyx.com/#/messaging', null],
   ['SMS_FROM_NUMBER', 'Email and SMS', 'Brightolio\'s own Telnyx number for the members\' text line (like +18455551234).', 'optional', null],
   ['TELNYX_CREDENTIAL_CONNECTION_ID', 'Email and SMS', 'Telnyx credential connection for the in-app softphone (calls).', 'optional', 'https://portal.telnyx.com/#/voice/connections', null],
+  ['TELEGRAM_BOT_TOKEN', 'Email and SMS', 'Telegram bot token from BotFather: your own updates in Telegram, free (turn them on in Calls, texts & email).', 'optional', 'https://t.me/BotFather', v => ({ url: `https://api.telegram.org/bot${v}/getMe`, okIf: j => j?.ok === true })],
   ['TWILIO_FROM', 'Email and SMS', 'The Twilio phone number messages come from.', 'optional', null],
   ['ADMIN_EMAIL', 'Email and SMS', 'Who is admin (and gets the admin notifications).', 'recommended', null],
   ['ADMIN_PHONE', 'Email and SMS', 'The admin\'s phone for urgent alerts.', 'optional', null],

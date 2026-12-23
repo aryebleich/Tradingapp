@@ -46,7 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 17:45 | MOBILE-18 | MOBILE-18 done (Android 4.4) | — |
+| Claude | — | idle | 2026-12-23 18:20 | TG-01 | TG-01 done; next WALK-01 | — |
 | Codex | ASSIST-02 | blocked | 2026-12-23 17:21 | 19b8f4d | Waits for the owner's yes in the Claude chat; don't start it before then | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -88,6 +88,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| TG-01 | done | P2 | Claude | Claude | 2026-12-23 18:20 | The owner's updates in Telegram, off by default. |
 | GAP-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Gap list and opening-range plan that fills the ticket. |
 | SIMCOST-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Cost presets and drop odds. Walk-forward on every strategy page moved to WALK-01. |
 | RISK-02 | done | P3 | Claude | Claude | 2026-12-23 16:41 | One message a day per rule when an automated order is stopped. |
@@ -312,6 +313,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 13:45 UTC | BRK-STATE-01 done (8:37 run) | EARNW-01; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 18:20 UTC · Claude · TG-01 · done
+- **Last SHA:** see `git log` (the TG-01 commit).
+- **Changed:** src/messaging/telegram.js, png-chart.js, one hook in webpush.js, public/tg-card.js on Admin → Calls, texts & email.
+- **Checks:** npm test, clean check, tests against a fake Telegram, browser run at 390 and 1280 px. No real Telegram message was sent.
+- **Blockers:** none. The owner links their chat and turns it on.
+- **Next action:** take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it.
 
 ### 2026-12-23 17:47 UTC · Claude · ASSIST-02 · blocked
 - **Last SHA:** none (no code yet; ai/task-assist-02 holds only the claim).

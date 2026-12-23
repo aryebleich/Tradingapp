@@ -16,6 +16,7 @@ const isSecretField = name => /_WEBHOOK_SECRET$/.test(name);
 
 // { ok: true } or { ok: false, message } for a value being saved under a name.
 export function checkFormat(name, value) {
+  if (name === 'TELEGRAM_BOT_TOKEN' && !/^\d+:[\w-]{20,}$/.test(String(value ?? '').trim())) return { ok: false, message: 'That does not look like a Telegram bot token. It is numbers, a colon, then a long code, from BotFather.' };
   const kind = kindOf(value);
   if (kind === 'whsec' && isApiKeyField(name)) {
     const target = name.replace(/_API_KEY$/, '_WEBHOOK_SECRET');

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · TG-01
+
+- Telegram updates for the owner, off by default (Admin → Calls, texts & email). Every update the app already sends by push, text or email also reaches the admin's own Telegram chat, and price alerts carry a chart drawn by our server from real prices.
+- A chat is linked with a one-time link that lasts 15 minutes. There is no public address: the admin page asks Telegram for the Start message.
+- A test button sends a message with a picture. If the chat blocks the bot, sending stops and the card says so.
+
 ## 2026-12-23 · Claude · MOBILE-18 Bracket templates on the app's ticket (Android 4.4)
 
 - Order ticket: with take-profit and stop-loss on, your saved templates from GET /api/brackets (BRKT-01) show as chips. Until you save your own, the examples show, marked as examples.

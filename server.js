@@ -17,6 +17,7 @@ import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { telegramAdminRouter, telegramAdmins } from './src/messaging/telegram.js';
 import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/core/db.js';
 import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
 import * as auth from './src/core/auth.js';
@@ -468,7 +469,7 @@ mountCommsWebhooks(app);
 // amounts and reasons only, no card or personal data) and an e-mail to the customer.
 const stripeDeps = {
   audit,
-  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); },
+  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); await telegramAdmins(subject, text).catch(() => {}); },
   emailUser: (to, subject, text) => N.sendEmail(to, subject, text),
 };
 // OpenAI webhooks (src/ai/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
@@ -932,6 +933,7 @@ api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
 api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
+api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
 api.use('/comms', commsRouter);
 api.use('/admin/tools', toolsAdminRouter); // trading tools: AI kill switches and compliance log
 api.use('/tools', toolsRouter);          // planning tools and the AI explainers (the AI ones have kill switches)
