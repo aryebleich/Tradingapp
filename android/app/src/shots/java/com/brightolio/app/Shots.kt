@@ -216,6 +216,7 @@ class Shots {
         list().performScrollToIndex(3)
         rule.waitForIdle(); shot("36-backtest")
     }
+    @Test fun signals() { app(true) { it.open(Screen.Signals) }; shot("37-ai-signals") }
     @Test fun scanner() { app(true) { it.open(Screen.Scanner) }; shot("11-scanner") }
     @Test fun home() { app(true) {}; shot("1-home-dark") }
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
@@ -309,6 +310,16 @@ object Fake {
             .put("trades", JSONArray(listOf(Triple("2024-11-06", "2025-04-04", -6.2), Triple("2025-05-12", "2025-12-02", 14.9), Triple("2026-01-15", "2026-03-10", 3.1)).map { (a, b, p) -> JSONObject().put("entryDate", a).put("exitDate", b).put("pnlPct", p).put("reason", if (p < 0) "exit rule" else "exit rule") }))
             .put("projection", JSONObject().put("p5", -14.8).put("median", 9.1).put("p95", 31.6).put("probLoss", 24.5))
             .put("walkForward", JSONObject().put("beatRate", 50).put("folds", JSONArray(listOf(Triple("2017-03-01", "2019-01-30", 12.4 to 18.1), Triple("2019-02-01", "2021-01-29", 31.0 to 29.2), Triple("2021-02-01", "2023-01-30", -3.1 to 2.4), Triple("2023-02-01", "2025-01-30", 41.2 to 38.8)).map { (a, b, r) -> JSONObject().put("from", a).put("to", b).put("ret", r.first).put("bh", r.second) })))
+        path == "/aisignals" -> JSONObject().put("day", "2026-12-23").put("total", 6).put("shown", 6)
+            .put("signals", JSONArray(listOf(
+                listOf("NVDA", "Pullback in a strong trend", 64.2, 3.1, 212, 128.4, 121.9, 141.4, 10),
+                listOf("COST", "Short-term oversold in an uptrend", 71.5, 1.8, 96, 912.0, 884.6, 952.0, 5),
+                listOf("XOM", "20-day breakout", 58.0, 2.4, 141, 118.2, 112.8, 128.9, 10)).map { r ->
+                JSONObject().put("symbol", r[0]).put("setupName", r[1]).put("win_rate", r[2]).put("avg_return", r[3]).put("samples", r[4]).put("entry", r[5]).put("stop", r[6]).put("target", r[7]).put("horizon", r[8]) }))
+            .put("auto", JSONObject().put("enabled", true).put("account", "paper").put("perTradeUsd", 1000).put("maxOpen", 5).put("minWinRate", 55))
+            .put("limits", JSONObject().put("signalAuto", "paper"))
+            .put("trades", JSONArray().put(JSONObject().put("symbol", "AMD").put("status", "target").put("qty", 7).put("entry", 141.2).put("exit_price", 152.9).put("account", "paper"))
+                .put(JSONObject().put("symbol", "PLTR").put("status", "open").put("qty", 12).put("entry", 79.4).put("account", "paper")))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)
             .put("qualifies", JSONObject().put("margin", true).put("shorting", true).put("note", "Practice account: margin rules are simulated, shorting has no minimum."))

@@ -106,6 +106,7 @@ sealed interface Screen {
     data object Pause : Screen
     data object Xray : Screen
     data object Backtest : Screen
+    data object Signals : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -260,6 +261,7 @@ fun MainShell(app: AppState) {
                         Screen.Pause -> PauseScreen()
                         Screen.Xray -> XrayScreen()
                         Screen.Backtest -> BacktestScreen()
+                        Screen.Signals -> SignalsScreen()
                         is Screen.Web -> WebScreen(s.path)
                     }
                 }

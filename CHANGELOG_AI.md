@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · MOBILE-17 AI signals in the app (Android 4.3)
+
+- Native AI signals screen (GET /api/aisignals):
+  - today's signals, each with its setup and its past record in words ("rose 64% of 212 past times within 10 trading days");
+  - entry, stop, target, and the risk against the reward per share;
+  - Chart and Buy buttons (Buy opens the normal order ticket);
+  - recent signal trades with their outcome.
+- Automatic signal trades: the app switches them on or off for the practice account only, after a confirm (PUT /api/aisignals/auto with the full settings). Real-account settings and amounts stay on the website.
+- /app#/aisignals opens it. In Explore, "AI signals" is native and "Alerts to trades" (webhooks, /app#/signals) stays a web page.
+- Tests: SignalsTest; shot 37. A scheduled app-work run (Wednesday morning, not Shabbat or Yom Tov).
+
 ## 2026-12-23 · Claude · ASSIST-01 Brightolio Assist (off until switched on)
 
 - New page #/assist: the ten steps of Alpaca's process, what each asks, answers ready to copy, what only the member does, and jumps to sign-up, deposit and Connect.

@@ -493,6 +493,15 @@
         "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.2 with a native Backtest."
       },
       {
+        "id": "MOBILE-17",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 13:46",
+        "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.3 with native AI signals."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -2090,6 +2099,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 13:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-17",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-17 commit on main).",
+      "changed": "Android 4.3: SignalsScreen.kt (GET /api/aisignals, paper-only auto switch); /app#/aisignals opens it.",
+      "checks": "Android unit tests and assembleRelease, shot 37, npm test, clean-check.",
+      "blockers": "ASSIST-02 waits for the owner's yes in chat (typing into Alpaca's pages; see docs/ASSIST.md).",
+      "next_action": "bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket, with paper bracket orders."
+    },
+    {
       "at": "2026-12-23 10:06 UTC",
       "assistant": "Codex",
       "task": "BRK-STATE-01",
@@ -2187,17 +2207,6 @@
       "checks": "npm test, clean check, npm audit, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
       "blockers": "none.",
       "next_action": "Codex reviews src/trading/paperorders.js; Claude or Codex then takes STAGE-01 (order staging: several orders, one review)."
-    },
-    {
-      "at": "2026-12-22 18:27 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-15",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-15 commit on main).",
-      "changed": "Android 4.1: XrayScreen.kt (Portfolio X-ray from /api/portfolio-risk); /app#/riskview opens it; a Home link; Explore; features 21, 24 and 25.",
-      "checks": "Android unit tests and assembleRelease, shots 35 and 35b, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "native Signals and Backtest screens in the app (the scheduled app-work runs pick this up)."
     }
   ]
 }

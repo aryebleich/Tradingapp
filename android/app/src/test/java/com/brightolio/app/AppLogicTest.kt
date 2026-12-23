@@ -490,3 +490,19 @@ class BacktestTest {
         assertEquals(Screen.Backtest, Native.screenFor("/app#/backtest")); assertNull(Native.screenFor("/app#/backtest?web=1"))
     }
 }
+
+class SignalsTest {
+    @Test fun parseAndWords() {
+        val v = Signals.parse(JSONObject("""{"day":"2026-12-23","total":9,"shown":3,"signals":[{"symbol":"NVDA","setup":"trend_pullback","setupName":"Pullback in a strong trend","win_rate":64.2,"avg_return":3.1,"samples":212,"entry":100,"stop":95,"target":110,"horizon":10}],
+          "auto":{"enabled":false,"account":"paper","perTradeUsd":500,"maxOpen":3,"minWinRate":60},"limits":{"signalAuto":"paper"},"trades":[{"symbol":"AMD","status":"target","qty":2,"entry":10,"exit_price":11,"account":"paper"}]}"""))
+        assertEquals(1, v.signals.size); assertEquals("Pullback in a strong trend", v.signals[0].setup); assertEquals(9, v.total); assertEquals("paper", v.autoAllowed)
+        assertEquals("Rose 64% of 212 past times within 10 trading days, by +3.10% on average.", Signals.record(v.signals[0]))
+        assertEquals("Risk \$5.00 to make \$10.00 a share (1 : 2.0)", Signals.ratio(v.signals[0]))
+        assertNull(Signals.ratio(v.signals[0].copy(stop = 101.0)))
+        assertEquals("Hit target", Signals.statusWord("target")); assertEquals("Not placed", Signals.statusWord("failed"))
+        val b = Signals.autoBody(v.auto, true)
+        assertEquals(true, b.getBoolean("enabled")); assertEquals("paper", b.getString("account")); assertEquals(3, b.getInt("maxOpen")); assertEquals(60.0, b.getDouble("minWinRate"), 0.0)
+        assertEquals(Screen.Signals, Native.screenFor("/app#/aisignals")); assertNull(Native.screenFor("/app#/signals"))
+        assertTrue(Signals.parse(JSONObject("{}")).signals.isEmpty())
+    }
+}
