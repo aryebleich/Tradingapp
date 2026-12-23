@@ -1109,6 +1109,7 @@ const MIGRATIONS = [
   // ALERT-02: percent-move and moving-average alerts, repeating with a quiet period, last fired.
   "ALTER TABLE alerts ADD COLUMN kind TEXT NOT NULL DEFAULT 'price'",
   'ALTER TABLE alerts ADD COLUMN repeat INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE alerts ADD COLUMN line TEXT', // ALERT-04: the two points of a watched trend line
   'ALTER TABLE alerts ADD COLUMN quiet_min INTEGER',
   'ALTER TABLE alerts ADD COLUMN last_fired_at INTEGER',
   'ALTER TABLE alerts ADD COLUMN fire_count INTEGER NOT NULL DEFAULT 0',

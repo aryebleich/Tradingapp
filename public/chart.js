@@ -8,6 +8,7 @@ import { canvasNote } from './i18n.js';
 import { freshBadge } from './fresh.js';
 import { INDICATORS, GROUPS, byId, compute } from './indicators.js';
 import * as CS from './chartsync.js';
+import { lineAt, cleanLine, sameLine } from './trendline.js';
 import { run as runScript, backtest as scriptBacktest, EXAMPLE as SCRIPT_EXAMPLE } from './script.js';
 let H;
 // Round price levels (1, 2, 2.5 or 5 × a power of ten) and their labels with just enough decimals.
@@ -300,16 +301,34 @@ async function chartPage(view, q) {
   }
   panels.forEach(p => (p.onPrice = price => { setActive(p.i); side(price); }));
   // ALERT-03: set or remove a price alert from the chart. The scheduler and the live stream send it.
-  panels.forEach(p => (p.onAlert = (price, near) => {
+  panels.forEach(p => (p.onAlert = (price, near, { moveTo = null, line = null } = {}) => {
     setActive(p.i);
     const box = H.$('.calert', p.el), sym = p.sym, last = p.bars.at(-1)?.c;
     const close = () => { box.hidden = true; box.innerHTML = ''; };
     box.hidden = false;
     if (!H.me()) { box.innerHTML = '<span>Sign in to set price alerts.</span> <button type="button" class="ghost" data-x>Close</button>'; H.$('[data-x]', box).onclick = close; return; }
-    if (near) {
-      box.innerHTML = `<span>Your alert: ${H.esc(sym)} ${near.op} ${fmt(near.price)}.</span> <button type="button" data-del>Delete alert</button> <button type="button" class="ghost" data-x>Cancel</button>`;
+    const fail = e => { H.$('.err', box)?.remove(); box.insertAdjacentHTML('beforeend', ` <span class="err" role="alert">${H.esc(e.message)}</span>`); };
+    const wire = (sel, fn) => { const b = H.$(sel, box); if (b) b.onclick = async () => { b.disabled = true; try { await fn(); } catch (e) { fail(e); b.disabled = false; } }; };
+    const done = text => { box.innerHTML = `<span role="status">${text}</span> <button type="button" class="ghost" data-x>Close</button>`; H.$('[data-x]', box).onclick = close; p.loadAlerts(); };
+    // ALERT-04: an alert on a drawn trend line.
+    if (line) {
+      const on = p.trends.find(a => sameLine(a.line, line)); let v = null, why = '';
+      try { cleanLine(line, sym); v = lineAt(line, Date.now(), sym); } catch (e) { why = e.message; }
+      const op = v == null || last == null ? 'above' : last < v ? 'above' : 'below';
+      box.innerHTML = on ? `<span>You have an alert when ${H.esc(sym)} crosses ${on.op} this line${v == null ? '' : ` (${fmt(v)} now)`}.</span> <button type="button" data-del>Delete alert</button> <button type="button" class="ghost" data-x>Close</button>`
+        : why ? `<span>${H.esc(why)}</span> <button type="button" class="ghost" data-px>Price alert instead</button> <button type="button" class="ghost" data-x>Close</button>`
+        : `<span>Alert me when ${H.esc(sym)} crosses ${op} this trend line. The line is at ${fmt(v)} now and keeps moving at the same slope.</span> <button type="button" data-set>Set alert</button> <button type="button" class="ghost" data-px>Price alert at ${fmt(price)}</button> <button type="button" class="ghost" data-x>Cancel</button> <span class="mu small-print">Deleting the drawing does not delete the alert.</span>`;
       H.$('[data-x]', box).onclick = close;
-      H.$('[data-del]', box).onclick = async () => { try { await H.api(`/alerts/${near.id}`, { method: 'DELETE' }); close(); p.loadAlerts(); } catch (e) { box.insertAdjacentHTML('beforeend', ` <span class="err">${H.esc(e.message)}</span>`); } };
+      wire('[data-px]', async () => p.onAlert(price, null));
+      wire('[data-del]', async () => { await H.api(`/alerts/${on.id}`, { method: 'DELETE' }); close(); p.loadAlerts(); });
+      wire('[data-set]', async () => { await H.api('/alerts', { method: 'POST', body: { symbol: sym, kind: 'trend', op, line } }); done(`Alert set: ${H.esc(sym)} crosses ${op} your trend line. It comes to your <a href="#/inbox">inbox</a>, then turns off.`); });
+      return;
+    }
+    if (near) {
+      box.innerHTML = `<label>Your alert: ${H.esc(sym)} ${near.op} ${fmt(near.price)}. Move it to $<input type="number" step="any" min="0" inputmode="decimal" value="${moveTo ?? near.price}" aria-label="New alert price"></label> <button type="button" data-move>Move alert</button> <button type="button" class="ghost" data-del>Delete alert</button> <button type="button" class="ghost" data-x>Cancel</button>`;
+      H.$('[data-x]', box).onclick = () => { close(); p.loadAlerts(); };
+      wire('[data-move]', async () => { const v = +H.$('input', box).value, r = await H.api(`/alerts/${near.id}`, { method: 'PUT', body: { price: v, op: CS.alertOp(v, last ?? v) } }); done(`Alert moved: ${H.esc(sym)} ${r.op} ${fmt(r.price)}.`); });
+      wire('[data-del]', async () => { await H.api(`/alerts/${near.id}`, { method: 'DELETE' }); close(); p.loadAlerts(); });
       return;
     }
     const opText = v => (last == null ? 'reaches' : CS.alertOp(v, last) === 'above' ? 'rises to' : 'falls to');
@@ -332,13 +351,14 @@ async function chartPage(view, q) {
 
 class Panel {
   constructor(el, i, cfg, tool, focus) {
-    Object.assign(this, { el, i, cfg, tool, focus, bars: [], view: { end: 0, n: 120 }, drag: null, temp: null, mouse: null });
+    Object.assign(this, { el, i, cfg, tool, focus, bars: [], view: { end: 0, n: 120 }, drag: null, temp: null, mouse: null, trends: [], moving: null });
     this.cv = H.$('canvas', el);
     const cv = this.cv;
     cv.addEventListener('wheel', e => { e.preventDefault(); const f = e.deltaY > 0 ? 1.15 : 0.87; this.view.n = Math.max(20, Math.min(this.bars.length, Math.round(this.view.n * f))); this.draw(); }, { passive: false });
     cv.addEventListener('pointerdown', e => this.down(e));
     cv.addEventListener('pointermove', e => this.move(e));
     cv.addEventListener('pointerup', e => this.up(e));
+    cv.addEventListener('pointercancel', () => { clearTimeout(this.lp); this.moving = this.drag = this.temp = null; this.cursor(); this.draw(); });
     cv.addEventListener('contextmenu', e => { e.preventDefault(); this.alertAt(e); });
     cv.addEventListener('pointerleave', () => { clearTimeout(this.lp); this.mouse = null; this.draw(); this.onCross?.(null); });
     this.cursor();
@@ -409,9 +429,9 @@ class Panel {
   }
   // ALERT-03: the member's active price alerts for this symbol, drawn as dashed lines.
   async loadAlerts() {
-    if (!H.me()) { this.alerts = []; return; }
+    if (!H.me()) { this.alerts = []; this.trends = []; return; }
     const sym = this.sym;
-    try { const l = await H.api('/alerts'); if (sym === this.sym) { this.alerts = CS.chartAlerts(l, sym); this.draw(); } } catch { /* the chart works without them */ }
+    try { const l = await H.api('/alerts'); if (sym === this.sym) { this.alerts = CS.chartAlerts(l, sym); this.trends = CS.trendAlerts(l, sym); this.moving = null; this.draw(); } } catch { /* the chart works without them */ }
   }
   // A right-click, a long-press or the alert tool: offer an alert at that price, or the alert under it.
   alertAt(e) {
@@ -419,7 +439,8 @@ class Panel {
     const m = this.pt(e), G = this.geom();
     if (m.y > G.priceH) return;
     this.lastAlert = Date.now(); this.drag = null; this.cursor();
-    this.onAlert?.(CS.alertPrice(G.P(m.y)), CS.nearAlert(this.alerts, m.y, G.Y));
+    const near = CS.nearAlert(this.alerts, m.y, G.Y), d = near ? null : this.drawings?.find(x => x.type === 'trend' && this.hits(x, m, G)) || this.trends.find(a => this.onRay(a, m, G))?.line;
+    this.onAlert?.(CS.alertPrice(G.P(m.y)), near, d ? { line: { a: d.a, b: d.b } } : {});
   }
   // Drawings live on the account (CHART-01); this device keeps a copy so a pane opens drawn at once.
   async syncDrawings(key) {
@@ -547,7 +568,8 @@ class Panel {
     }
     // drawings
     for (const d of [...(this.drawings || []), ...(this.temp ? [this.temp] : [])]) drawShape(g, G, d, b, C);
-    for (const a of this.alerts || []) drawAlert(g, G, a);
+    for (const a of this.alerts || []) drawAlert(g, G, this.moving?.id === a.id ? { ...a, op: 'move to', price: this.moving.price } : a);
+    for (const a of this.trends) drawTrendAlert(g, G, a, b, this.sym);
     g.restore();
     // last price tag
     const last = b.at(-1).c, ly = G.Y(last);
@@ -582,6 +604,9 @@ class Panel {
     const at = { t: this.bars[Math.max(0, Math.min(this.bars.length - 1, G.I(m.x)))].t, p: G.P(m.y) };
     if (e.pointerType === 'touch') { clearTimeout(this.lp); this.lpAt = m; this.lp = setTimeout(() => { this.temp = null; this.alertAt(e); }, 650); }
     if (tool === 'alert') { this.alertAt(e); return; }
+    // ALERT-04: grab an alert line and drag it to a new price; the box then asks before it is saved.
+    const grab = tool === 'none' && CS.nearAlert(this.alerts, m.y, G.Y, 6);
+    if (grab) { this.moving = { id: grab.id, alert: grab, from: m.y, price: grab.price, drag: true }; this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = 'ns-resize'; return; }
     if (tool === 'none') { this.drag = { x: m.x, end: this.view.end }; this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = 'grabbing'; return; }
     if (tool === 'trade') { this.onPrice?.(at.p); return; }
     if (tool === 'erase') { const k = this.hit(m, G); if (k >= 0) { this.drawings.splice(k, 1); this.saveDrawings(); this.draw(); } return; }
@@ -592,24 +617,28 @@ class Panel {
     const m = this.pt(e); this.mouse = m;
     if (this.lpAt && Math.hypot(m.x - this.lpAt.x, m.y - this.lpAt.y) > 8) { clearTimeout(this.lp); this.lpAt = null; }
     if (this.bars.length && this.onCross) { const G = this.geom(), i = Math.max(G.from, Math.min(G.to - 1, G.I(m.x))); this.onCross(this.bars[i]?.t ?? null); }
+    if (this.moving?.drag) { const G = this.geom(); if (Math.abs(m.y - this.moving.from) > 3) { this.moving.moved = true; this.moving.price = CS.alertPrice(G.P(Math.max(G.top, Math.min(G.priceH - 1, m.y)))); } this.draw(); return; }
+    if (!this.drag && !this.temp && this.bars.length && this.tool() === 'none' && this.alerts?.length && e.pointerType !== 'touch') this.cv.style.cursor = CS.nearAlert(this.alerts, m.y, this.geom().Y, 6) ? 'ns-resize' : 'grab';
     if (this.drag) { const G = this.geom(); this.view.end = Math.max(Math.min(this.view.n, this.bars.length), Math.min(this.bars.length, Math.round(this.drag.end - (m.x - this.drag.x) / G.bw))); }
     else if (this.temp) { const G = this.geom(); this.temp.b = { t: this.bars[Math.max(0, Math.min(this.bars.length - 1, G.I(m.x)))].t, p: G.P(m.y) }; }
     this.draw();
   }
   up() {
     clearTimeout(this.lp); this.lpAt = null;
+    if (this.moving?.drag) { const mv = this.moving; mv.drag = false; this.cursor(); if (mv.moved) this.onAlert?.(mv.price, mv.alert, { moveTo: mv.price }); else this.moving = null; this.draw(); return; }
     if (this.drag) { this.drag = null; this.cursor(); }
     if (this.temp) { if (this.temp.a.t !== this.temp.b.t || Math.abs(this.temp.a.p - this.temp.b.p) > 1e-9) { this.drawings.push(this.temp); this.saveDrawings(); } this.temp = null; this.draw(); }
   }
-  hit(m, G) {
+  hit(m, G) { return (this.drawings || []).findIndex(d => this.hits(d, m, G)); }
+  hits(d, m, G) {
     const xi = t => G.X(idx(this.bars, t));
-    return (this.drawings || []).findIndex(d => {
-      if (d.type === 'hline') return Math.abs(G.Y(d.a.p) - m.y) < 6;
-      const x1 = xi(d.a.t), x2 = xi(d.b.t), y1 = G.Y(d.a.p), y2 = G.Y(d.b.p);
-      if (d.type === 'trend') { const L = Math.hypot(x2 - x1, y2 - y1) || 1; return Math.abs((y2 - y1) * m.x - (x2 - x1) * m.y + x2 * y1 - y2 * x1) / L < 6 && m.x >= Math.min(x1, x2) - 6 && m.x <= Math.max(x1, x2) + 6; }
-      return m.x >= Math.min(x1, x2) && m.x <= Math.max(x1, x2) && m.y >= Math.min(y1, y2) - 6 && m.y <= Math.max(y1, y2) + 6;
-    });
+    if (d.type === 'hline') return Math.abs(G.Y(d.a.p) - m.y) < 6;
+    const x1 = xi(d.a.t), x2 = xi(d.b.t), y1 = G.Y(d.a.p), y2 = G.Y(d.b.p);
+    if (d.type === 'trend') { const L = Math.hypot(x2 - x1, y2 - y1) || 1; return Math.abs((y2 - y1) * m.x - (x2 - x1) * m.y + x2 * y1 - y2 * x1) / L < 6 && m.x >= Math.min(x1, x2) - 6 && m.x <= Math.max(x1, x2) + 6; }
+    return m.x >= Math.min(x1, x2) && m.x <= Math.max(x1, x2) && m.y >= Math.min(y1, y2) - 6 && m.y <= Math.max(y1, y2) + 6;
   }
+  // The dashed part of a trend-line alert, under the pointer.
+  onRay(a, m, G) { const i = Math.max(G.from, Math.min(G.to - 1, G.I(m.x))), t = this.bars[i]?.t, v = t >= a.line.a.t ? lineAt(a.line, t, this.sym) : null; return v != null && Math.abs(G.Y(v) - m.y) <= 8; }
 }
 // Co-pilot and automatic layers: shaded zones, dashed trendlines, pattern outlines with their name
 // and neckline, option open-interest strikes and short-volume spike days. Points are by date.
@@ -655,6 +684,12 @@ function drawAlert(g, G, a) {
   g.save(); g.strokeStyle = '#d97706'; g.fillStyle = '#d97706'; g.lineWidth = 1.2; g.setLineDash([6, 4]);
   g.beginPath(); g.moveTo(G.axisL, y); g.lineTo(G.w - G.axis, y); g.stroke(); g.setLineDash([]);
   g.textAlign = 'right'; g.fillText(`🔔 ${a.op} ${fmt(a.price)}`, G.w - G.axis - 4, y - 4); g.restore();
+}
+// The line a trend alert watches, from its first point to the newest bar (public/trendline.js: the server's own math).
+function drawTrendAlert(g, G, a, bars, sym) {
+  g.save(); g.beginPath(); g.rect(G.axisL, 0, G.w - G.axis - G.axisL, G.priceH); g.clip(); g.strokeStyle = '#d97706'; g.fillStyle = '#d97706'; g.lineWidth = 1.4; g.setLineDash([6, 4]); g.beginPath(); let end = null;
+  for (let i = Math.max(G.from, idx(bars, a.line.a.t)); i < G.to; i++) { const v = lineAt(a.line, bars[i].t, sym); if (v == null) break; const x = G.X(i), y = G.Y(v); end ? g.lineTo(x, y) : g.moveTo(x, y); end = { x, y }; }
+  g.stroke(); if (end) { g.textAlign = 'right'; g.fillText(`🔔 ${a.op} line`, end.x - 2, Math.max(12, Math.min(G.priceH - 4, end.y - 6))); } g.restore();
 }
 function drawShape(g, G, d, bars, C) {
   g.strokeStyle = C('--ac'); g.lineWidth = 1.5; g.fillStyle = C('--ac');

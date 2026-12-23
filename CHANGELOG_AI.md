@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ALERT-04
+
+- Chart: drag an alert line up or down to a new price. The box under the chart shows the new price and saves only after "Move alert".
+- Chart: right-click (or press and hold) a drawn trend line to be alerted when the price crosses it. The line keeps its slope and moves by trading day, so nights, weekends and holidays don't shift it. Crypto lines move by the clock. The page and the server share one file for this math.
+- Trend alerts fire on the live price and in the 5-minute check, once, then turn off.
+- Security review: a member can move only their own active price alerts; prices and line points are validated on the server; a moved alert can't fire at its old price from the other server process; no new secrets or HTML from input. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-23 · Claude · MOBILE-19 Earnings warning on the app's ticket (Android 4.5)
 
 - The order ticket and its review step warn when the company reports earnings within 7 days. The date comes from `nextEarnings` in GET /api/stock/:symbol/card; an estimated date is called an estimate.

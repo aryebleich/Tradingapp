@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| ALERT-04 | Claude | active | main | 2026-12-23 23:37 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-23 22:59 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,7 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | ALERT-04 | active | 2026-12-23 23:37 | MOBILE-19 | Drag alert lines, trend-line alerts | — |
+| Claude | — | idle | 2026-12-23 23:45 | ALERT-04 | ALERT-04 done; next HOME-02E | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -57,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| ALERT-04 | active | P3 | Claude | Claude | 2026-12-23 23:37 | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-23 22:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
@@ -88,6 +86,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| ALERT-04 | done | P3 | Claude | Claude | 2026-12-23 23:45 | Drag a chart alert to a new price; alerts on a drawn trend line. |
 | WALK-01 | done | P3 | Claude | Claude | 2026-12-23 18:40 | A four-period check on the seven strategy pages without a walk-forward. |
 | TG-01 | done | P2 | Claude | Claude | 2026-12-23 18:20 | The owner's updates in Telegram, off by default. |
 | GAP-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Gap list and opening-range plan that fills the ticket. |
@@ -311,9 +310,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 18:40 UTC | TG-01 and WALK-01 done (13:37 run) | ALERT-04; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 23:45 UTC | ALERT-04 done (18:37 run) | HOME-02E; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-23 23:45 UTC · Claude · ALERT-04 · done
+- **Last SHA:** see `git log` (the ALERT-04 commit).
+- **Changed:** public/trendline.js (new), public/chart.js, public/chartsync.js, src/market/price-alerts.js, src/market/streams.js, PUT /api/alerts/:id takes a price, alerts.line column.
+- **Checks:** npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with the mouse. Touch dragging uses the same pointer events but was not tried on a real phone.
+- **Blockers:** none. FREEZE-03 needs data from 2026-12-28, so it was left for then.
+- **Next action:** take HOME-02E: the AI high-dividend paper strategy from the dividend scanner.
 
 ### 2026-12-23 22:59 UTC · Codex · FREEZE-03 · ready
 - **Last SHA:** 114454a

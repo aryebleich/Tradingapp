@@ -97,6 +97,10 @@ export function chartAlerts(list, sym) {
     .filter(a => a && a.symbol === sym && (a.kind || 'price') === 'price' && +a.active === 1 && Number.isFinite(+a.price) && +a.price > 0)
     .map(a => ({ id: a.id, op: a.op === 'below' ? 'below' : 'above', price: +a.price }));
 }
+// Alerts on a drawn trend line (ALERT-04).
+export function trendAlerts(list, sym) {
+  return (Array.isArray(list) ? list : []).filter(a => a && a.symbol === sym && a.kind === 'trend' && +a.active === 1).flatMap(a => { try { const line = JSON.parse(a.line); return line?.a && line?.b ? [{ id: a.id, op: a.op === 'below' ? 'below' : 'above', line }] : []; } catch { return []; } });
+}
 // The alert line within px pixels of a point, if any (Y turns a price into a pixel row).
 export const nearAlert = (alerts, y, Y, px = 8) => (alerts || []).find(a => Math.abs(Y(a.price) - y) <= px) || null;
 // A clicked price, rounded to cents (4 significant digits under $1).

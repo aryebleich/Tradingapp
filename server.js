@@ -1384,11 +1384,11 @@ api.get('/alerts', U, async (req, res) => res.json(await all('SELECT * FROM aler
 api.post('/alerts', U, wrap(async (req, res) => {
   const a = (await import('./src/market/price-alerts.js')).parseAlert(req.body || {});
   if (Number((await one('SELECT COUNT(*) AS n FROM alerts WHERE user_id = ? AND active = 1', req.user.id))?.n || 0) >= 200) throw Object.assign(new Error('You have 200 active alerts; delete some first.'), { status: 400 });
-  await run('INSERT INTO alerts (user_id, symbol, op, price, kind, repeat, quiet_min, created_at) VALUES (?,?,?,?,?,?,?,?)', req.user.id, a.symbol, a.op, a.price, a.kind, a.repeat, a.quiet_min, now());
+  await run('INSERT INTO alerts (user_id, symbol, op, price, kind, repeat, quiet_min, line, created_at) VALUES (?,?,?,?,?,?,?,?,?)', req.user.id, a.symbol, a.op, a.price, a.kind, a.repeat, a.quiet_min, a.line ?? null, now());
   (await import('./src/market/streams.js')).resetAlertCache?.();
   res.json({ ok: true });
 }));
-api.put('/alerts/:id', U, wrap(async (req, res) => { await run('UPDATE alerts SET active = ? WHERE id = ? AND user_id = ?', req.body?.active === true ? 1 : 0, +req.params.id, req.user.id); (await import('./src/market/streams.js')).resetAlertCache?.(); res.json({ ok: true }); }));
+api.put('/alerts/:id', U, wrap(async (req, res) => { if (req.body?.price != null) { const r = await (await import('./src/market/price-alerts.js')).moveAlert(req.user.id, +req.params.id, req.body); (await import('./src/market/streams.js')).resetAlertCache?.(); return res.json(r); } await run('UPDATE alerts SET active = ? WHERE id = ? AND user_id = ?', req.body?.active === true ? 1 : 0, +req.params.id, req.user.id); (await import('./src/market/streams.js')).resetAlertCache?.(); res.json({ ok: true }); }));
 api.delete('/alerts/:id', U, async (req, res) => { await run('DELETE FROM alerts WHERE id = ? AND user_id = ?', +req.params.id, req.user.id); res.json({ ok: true }); });
 
 // --- integrations: Alpaca + QuantConnect keys are encrypted at rest ---

@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 351 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 352 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 31 | 8 | 1 |
+| 1. Professional trading terminal | 32 | 8 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 351 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **204** | **105** | **42** |
+| **All** | **205** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -109,6 +109,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-38 | (SIMCOST-01) Backtest cost presets and the odds of a 10, 20, 30 or 50% drop within a year | done | src/trading/engine.js, public/pages/labs.js (#/backtest), test/gapplan.test.js | — | Terminal | Free | — | 4/2 |
 | T-39 | (TG-01) The owner's updates in Telegram, with a chart for price alerts and a test picture; admins only, off by default | done | src/messaging/telegram.js (/api/admin/telegram), src/messaging/png-chart.js, public/tg-card.js (#/admin-comms), test/telegram.test.js | — | Terminal | Free | — | 3/2 |
 | T-40 | (WALK-01) "Did it hold up?" on seven backtest pages: the result in four periods, against the benchmark where there is one | done | public/period-check.js, public/levorb-core.js (daily equity), test/period-check.test.js | — | Terminal | Free | — | 4/2 |
+| T-41 | (ALERT-04) Drag a price alert on the chart to a new price; an alert when the price crosses a drawn trend line | done | public/trendline.js (line math, used by the page and the server), public/chart.js, src/market/price-alerts.js, test/trend-alerts.test.js | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 

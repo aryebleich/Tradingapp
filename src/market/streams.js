@@ -123,10 +123,10 @@ export async function checkTick(symbol, price, notify) {
   if (!(await import('../admin/hosting.js')).isActiveHost()) return;
   if (!(price > 0)) return 0;
   let n = 0;
-  // Plain price alerts fire on the tick; percent-move and moving-average alerts need daily bars and
+  // Plain price and trend-line alerts fire on the tick; percent-move and moving-average alerts need daily bars and
   // are checked every 5 minutes by the scheduler (src/market/price-alerts.js).
   const P = await import('./price-alerts.js');
-  for (const a of (await alertSymbols()).filter(x => x.symbol === symbol && x.active && (x.kind || 'price') === 'price' && !P.quiet(x))) {
+  for (const a of (await alertSymbols()).filter(x => x.symbol === symbol && x.active && ['price', 'trend'].includes(x.kind || 'price') && !P.quiet(x))) {
     const msg = P.evaluate(a, { px: +price }); if (!msg) continue;
     if (!(await P.claim(a))) continue;
     if (a.repeat) a.last_fired_at = Date.now(); else a.active = 0;

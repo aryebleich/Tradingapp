@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "ALERT-04",
-      "state": "active",
-      "updated": "2026-12-23 23:37",
-      "lastSha": "MOBILE-19",
-      "next": "Drag alert lines, trend-line alerts",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-23 23:45",
+      "lastSha": "ALERT-04",
+      "next": "ALERT-04 done; next HOME-02E",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "ALERT-04",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-23 23:37",
-        "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -321,6 +311,15 @@
       }
     ],
     "done": [
+      {
+        "id": "ALERT-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 23:45",
+        "task": "Drag a chart alert to a new price; alerts on a drawn trend line."
+      },
       {
         "id": "WALK-01",
         "state": "done",
@@ -2148,6 +2147,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 23:45 UTC",
+      "assistant": "Claude",
+      "task": "ALERT-04",
+      "state": "done",
+      "last_sha": "see git log (the ALERT-04 commit).",
+      "changed": "public/trendline.js (new), public/chart.js, public/chartsync.js, src/market/price-alerts.js, src/market/streams.js, PUT /api/alerts/:id takes a price, alerts.line column.",
+      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with the mouse. Touch dragging uses the same pointer events but was not tried on a real phone.",
+      "blockers": "none. FREEZE-03 needs data from 2026-12-28, so it was left for then.",
+      "next_action": "take HOME-02E: the AI high-dividend paper strategy from the dividend scanner."
+    },
+    {
       "at": "2026-12-23 22:59 UTC",
       "assistant": "Codex",
       "task": "FREEZE-03",
@@ -2245,17 +2255,6 @@
       "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "take GAP-01: the pre-market gap list with an opening-range bracket that fills the ticket."
-    },
-    {
-      "at": "2026-12-23 16:18 UTC",
-      "assistant": "Claude",
-      "task": "ASSIST-03",
-      "state": "done",
-      "last_sha": "see git log (the ASSIST-03 commit).",
-      "changed": "public/assist-guides.js, assist-tools.js, assist.js, src/alpaca/assist-care.js, the OPEN reply, docs/ASSIST_PLAN.md; pause in the page script.",
-      "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
-      "blockers": "none. The switches are the owner's.",
-      "next_action": "the Android session adds pause to ASSIST-02 (docs/ASSIST.md, points 6 and 7)."
     }
   ]
 }

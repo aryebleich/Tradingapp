@@ -113,7 +113,7 @@ export function watchAlerts(api, { every = 30000, enabled = () => true } = {}) {
   return () => { stopped = true; clearInterval(t); };
 }
 export const alertFired = safe(function alertFired(a) {
-  toast({ kind: 'alert', title: `Alert: ${a.symbol}`, body: `${a.op === 'below' ? 'Fell to' : 'Rose to'} ${a.price}`, href: `#/trade?symbol=${encodeURIComponent(a.symbol)}` });
+  toast({ kind: 'alert', title: `Alert: ${a.symbol}`, body: (a.kind || 'price') === 'price' ? `${a.op === 'below' ? 'Fell to' : 'Rose to'} ${a.price}` : a.kind === 'trend' ? `Crossed ${a.op === 'below' ? 'below' : 'above'} your trend line` : 'Your alert was reached', href: `#/trade?symbol=${encodeURIComponent(a.symbol)}` });
   outlineRows(a.symbol);
 });
 export const outlineRows = safe(function outlineRows(symbol, root = document) {
