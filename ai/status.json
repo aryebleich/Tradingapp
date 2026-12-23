@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "FREEZE-03",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-23 22:59",
-      "lastSha": "db96a25",
-      "next": "Working on FREEZE-03 in GitHub Actions (run 51458675762).",
+      "lastSha": "114454a",
+      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "FREEZE-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-23 22:59",
-        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "FREEZE-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-23 22:59",
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
       {
         "id": "GROW-08",
         "state": "ready",
@@ -2148,6 +2147,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 22:59 UTC",
+      "assistant": "Codex",
+      "task": "FREEZE-03",
+      "state": "ready",
+      "last_sha": "114454a",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
+    },
+    {
       "at": "2026-12-23 21:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-19",
@@ -2245,17 +2255,6 @@
       "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
       "blockers": "none. The switches are the owner's.",
       "next_action": "the Android session adds pause to ASSIST-02 (docs/ASSIST.md, points 6 and 7)."
-    },
-    {
-      "at": "2026-12-23 13:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-17",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-17 commit on main).",
-      "changed": "Android 4.3: SignalsScreen.kt (GET /api/aisignals, paper-only auto switch); /app#/aisignals opens it.",
-      "checks": "Android unit tests and assembleRelease, shot 37, npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes in chat (typing into Alpaca's pages; see docs/ASSIST.md).",
-      "next_action": "bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket, with paper bracket orders."
     }
   ]
 }
