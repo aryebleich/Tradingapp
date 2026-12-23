@@ -298,6 +298,7 @@ async function hourly() {
   for (const c of users) await syncAlpacaFills(c.user_id).catch(e => console.warn('alpaca sync', c.user_id, e.message));
   for (const c of await all("SELECT user_id, provider FROM credentials WHERE provider LIKE 'alpaca:%'")) await syncAlpacaFills(c.user_id, c.provider).catch(e => console.warn('alpaca sync', c.user_id, c.provider, e.message));
   await refreshKyc();
+  await import('../alpaca/assistant.js').then(m => m.assistantHourly()).catch(e => console.warn('open assistant', e.message)); // ACCT-03
 }
 
 // active(): false on a standby server (Admin → Hosting), which then runs no jobs at all.

@@ -17,7 +17,7 @@ const text = async (from, body) => {
 
 test('defaults: the web page path is on, the text path is off', async () => {
   await AS.saveSettings({ web: true, text: false });
-  assert.deepEqual(AS.settings(), { web: true, text: false, connect: false });
+  assert.deepEqual(AS.settings(), { web: true, text: false, connect: false, assistant: false });
   const cfg = await (await fetch(srv.base + '/api/config')).json();
   assert.equal(cfg.alpacaSignup, true);
   const c = srv.client(); await c.signup('signup-web@example.com');
@@ -46,7 +46,7 @@ test('the switches are admin only and audited', async () => {
   const a = srv.client(); await a.signup('signup-admin@example.com');
   await run("UPDATE users SET role = 'admin' WHERE email = 'signup-admin@example.com'"); (await import('../src/core/auth.js')).AUTH_CACHE?.clear?.();
   const r = await a('/admin/comms/alpaca-signup', { web: false, text: true }, 'PUT');
-  assert.equal(r.status, 200); assert.deepEqual(r.body, { web: false, text: true, connect: false });
+  assert.equal(r.status, 200); assert.deepEqual(r.body, { web: false, text: true, connect: false, assistant: false });
   assert.deepEqual((await a('/admin/comms')).body.alpacaSignup.web, false);
   await AS.saveSettings({ web: true, text: false });
 });

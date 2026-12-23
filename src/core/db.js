@@ -749,6 +749,14 @@ CREATE TABLE IF NOT EXISTS connect_states (
   env TEXT NOT NULL,
   created_at INTEGER NOT NULL
 );
+-- The account-opening assistant (ACCT-03): which steps a member finished and when. No personal answers.
+CREATE TABLE IF NOT EXISTS open_flow (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  done TEXT NOT NULL,
+  submitted_at INTEGER, reminded_at INTEGER,
+  fund_amount REAL, fund_at INTEGER, landed_at INTEGER, landed_amount REAL,
+  created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL
+);
 -- Test applications an admin sent to Alpaca's sandbox (ACCT-01): made-up people, never a member's account.
 CREATE TABLE IF NOT EXISTS broker_tests (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

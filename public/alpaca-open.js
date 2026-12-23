@@ -31,7 +31,7 @@ export async function clearDetails() { mem = null; try { await tx('readwrite', s
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // name, label, input attributes, required
-const FIELDS = [
+export const FIELDS = [
   ['givenName', 'Legal first name', 'autocomplete="given-name" maxlength="50"', 1], ['familyName', 'Legal last name', 'autocomplete="family-name" maxlength="50"', 1],
   ['email', 'Email', 'type="email" autocomplete="email" maxlength="120"', 1], ['phone', 'Mobile phone', 'type="tel" autocomplete="tel" maxlength="20"', 1],
   ['dob', 'Date of birth', 'type="date" autocomplete="bday"', 1], ['street', 'Home address (not a PO box)', 'autocomplete="address-line1" maxlength="100"', 1],
@@ -50,14 +50,14 @@ export function problem(v, today = new Date()) {
   if (!(d <= a) || d.getUTCFullYear() < 1900) return 'You must be 18 or older to open an account. Please check the date of birth';
   return '';
 }
-async function copy(text) {
+export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch {
     const t = Object.assign(document.createElement('textarea'), { value: text }); document.body.append(t); t.select();
     const ok = document.execCommand('copy'); t.remove(); return ok;
   }
 }
 // Alpaca's page in a window beside this one (a new tab on a phone). false: the browser blocked it.
-function openBeside(url) {
+export function openBeside(url) {
   const wide = screen.availWidth >= 1000, w = Math.min(760, Math.round(screen.availWidth * 0.55));
   const o = window.open(url, 'alpaca-signup', wide ? `popup,width=${w},height=${screen.availHeight - 60},left=${screen.availWidth - w},top=0` : '');
   if (o) { try { o.opener = null; } catch { /* already on Alpaca's site */ } }
@@ -99,7 +99,7 @@ export async function openHelper(box, H, o) {
     box.querySelector('[data-open]').onclick = async () => { const ok = openBeside(o.url); v = { ...v, opened: true }; await saveDetails(v); if (ok) draw(); else box.querySelector('[data-blocked]').hidden = false; };
     box.querySelectorAll('[data-copy]').forEach(b => (b.onclick = async () => {
       const a = list.find(x => x.k === b.dataset.copy), big = !!b.closest('.ao-next');
-      if (!(await copy(a.value))) { b.closest('.ao-next, li').querySelector('b').style.userSelect = 'all'; box.querySelector('[data-say]').textContent = 'Could not copy. Select the text instead.'; return; }
+      if (!(await copyText(a.value))) { b.closest('.ao-next, li').querySelector('b').style.userSelect = 'all'; box.querySelector('[data-say]').textContent = 'Could not copy. Select the text instead.'; return; }
       done.add(a.k); v = { ...v, done: [...done] }; await saveDetails(v); draw();
       box.querySelector('[data-say]').textContent = `${a.label} copied`; (big ? box.querySelector('.ao-next button') : box.querySelector(`li [data-copy="${a.k}"]`))?.focus({ preventScroll: true });
     }));

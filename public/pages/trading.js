@@ -133,6 +133,8 @@ const STATES = 'AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD M
 const COUNTRIES = [['USA', 'United States'], ['CAN', 'Canada'], ['GBR', 'United Kingdom'], ['ISR', 'Israel'], ['MEX', 'Mexico'], ['IND', 'India'], ['DEU', 'Germany'], ['FRA', 'France'], ['AUS', 'Australia'], ['BRA', 'Brazil']];
 
 async function account(view, q) {
+  // Back from Alpaca to the account-opening assistant (ACCT-03).
+  try { if (sessionStorage.getItem('oas')) { sessionStorage.removeItem('oas'); if (q.get('connected')) return location.replace('#/open-account' + (H.me()?.role === 'admin' ? '?assistant=1' : '')); } } catch { /* no storage */ }
   const s = await A('/status');
   const me = H.me();
   const banner = connectBanner(q, { connected: s.oauth.connected });
@@ -325,7 +327,7 @@ async function renderBrokerAccount(box) {
 // ALP-SIGNUP: the account is opened on Alpaca's own site, then linked back with Connect (no
 // application data passes through Brightolio).
 const ALPACA_SIGNUP = 'https://app.alpaca.markets/signup';
-function alpacaSteps(view, { me, s, preview = false }) {
+function alpacaSteps(view, { me, s, preview = false, assistant = false }) {
   const linked = s?.oauth?.connected;
   const back = me ? connectBanner(new URLSearchParams(), { connected: linked }) : '';
   const login = `<section class="card"><h2>Create your Brightolio login</h2><form class="auth" id="oaReg" style="max-width:none">
@@ -337,10 +339,10 @@ function alpacaSteps(view, { me, s, preview = false }) {
   view.innerHTML = `${preview ? '<p class="banner">Preview: this is the page a new customer sees. Nothing is created here.</p>' : ''}${back}
     <div class="pagehead"><div><h1>Open a brokerage account</h1><p class="mu">US stocks and ETFs with no commission, at Alpaca Securities LLC (member FINRA/SIPC), Brightolio's broker partner. Two steps: open the account at Alpaca, then link it here.</p></div></div>
     <ol class="acct-flow oa-steps">
-      <li><section class="card" id="alpOpen"></section></li>
+      <li><section class="card" id="alpOpen">${assistant ? `<h2>Open your brokerage account with Alpaca</h2><p class="mu">About 5 minutes, and Brightolio's assistant helps the whole way. Create your login first; it starts right after.</p>` : ''}</section></li>
       <li>${me ? connectPanel(s?.oauth, { date: H.date, title: 'Link it to Brightolio' }) : login}</li></ol>
     <div class="acct-foot"><p class="mu">Questions about your Alpaca account (approval, transfers, statements) go to Alpaca.</p>${contactAlpacaButton()}</div>`;
-  (linked ? clearDetails() : Promise.resolve()).then(() => openHelper(H.$('#alpOpen', view), H, { url: ALPACA_SIGNUP, email: me?.email, button: `<button type="button" class="alpbtn">${ALP_MARK}<span>Open an account at Alpaca</span></button>`, next: () => H.$('.oa-steps > li:last-child', view).scrollIntoView({ block: 'start', behavior: 'smooth' }) }));
+  if (!assistant) (linked ? clearDetails() : Promise.resolve()).then(() => openHelper(H.$('#alpOpen', view), H, { url: ALPACA_SIGNUP, email: me?.email, button: `<button type="button" class="alpbtn">${ALP_MARK}<span>Open an account at Alpaca</span></button>`, next: () => H.$('.oa-steps > li:last-child', view).scrollIntoView({ block: 'start', behavior: 'smooth' }) }));
   if (H.$('#oaReg button', view)) H.act(H.$('#oaReg button', view), async () => {
     if (preview) return 'Preview only: no login was created.';
     const f = H.form(H.$('#oaReg', view));
@@ -361,10 +363,14 @@ async function openAccount(view, q) {
   if (me?.role === 'admin' && q?.get('test')) return testApplication(view);
   if (me?.role === 'admin' && q?.get('preview')) return alpacaSteps(view, { me: null, s: null, preview: true });
   const cfg = H.cfg?.() || await H.api('/config').catch(() => null);
+  if (me && (cfg?.openAssistant || (me.role === 'admin' && q?.get('assistant')))) {
+    const s = await A('/status');
+    if (!s.broker.account) return (await import('../open-assistant.js')).openAssistant(view, H, { url: ALPACA_SIGNUP, status: s });
+  }
   if (cfg?.alpacaSignup !== false) {
     const s = me ? await A('/status').catch(() => null) : null;
     // A member whose application went through Brightolio's own form keeps seeing it here.
-    if (!s?.broker?.account) return alpacaSteps(view, { me, s });
+    if (!s?.broker?.account) return alpacaSteps(view, { me, s, assistant: !me && !!cfg?.openAssistant });
   }
   if (!me) {
     view.innerHTML = `<div class="hero"><h1>Open a brokerage account</h1><p class="mu">Commission-free US stocks and ETFs, plus options and crypto, at Alpaca Securities LLC (member FINRA/SIPC). Apply in about 3 minutes, all from Brightolio.</p></div>

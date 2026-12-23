@@ -29,11 +29,13 @@ async function page(view) {
       <div><h3>3. Send a test application</h3><p class="mu">Walk through the full form, or send one with the made-up details already filled in.</p><div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" id="baRun">Send a test</button><a href="#/open-account?test=1"><button type="button" class="ghost">Fill in the form</button></a></div><div class="err"></div></div>
     </div>
     <div id="baOut" aria-live="polite"></div></section>
+  ${d.funnel[0].n ? `<section class="card"><h2>Where people stop</h2><p class="mu">Members who reached each step of the assistant. Counts only.</p><ul class="ba-fun">${d.funnel.map(f => `<li><span>${H.esc(f.name)}</span><progress max="${d.funnel[0].n}" value="${Math.min(f.n, d.funnel[0].n)}"></progress><b>${f.n}</b></li>`).join('')}</ul></section>` : ''}
   <form class="card" id="alps"><h2>How accounts are opened</h2>
     <p class="mu" style="margin-top:0">Customers open the account on Alpaca's own site, then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
     ${s.setup ? `<p class="banner">${H.esc(s.setup)}</p>` : ''}
     <label class="check"><input type="checkbox" name="web" ${s.web !== false ? 'checked' : ''}> "Open a brokerage account" sends people to Alpaca's sign-up, then Connect (off: Brightolio's own application form)</label>
     <label class="check"><input type="checkbox" name="connect" ${s.connect ? 'checked' : ''}> Members can link their Alpaca account. Read the note below first. Admins always see it, to test.</label>
+    <label class="check"><input type="checkbox" name="assistant" ${s.assistant ? 'checked' : ''}> Account-opening assistant: eight guided screens from start to first trade, with one reminder and a deposit notice by text or email. Off by default; <a href="#/open-account?assistant=1">try it yourself</a>.</label>
     <label class="check"><input type="checkbox" name="text" ${s.text ? 'checked' : ''}> By text: OPEN or APPLY answers with Alpaca's sign-up link and the Connect link (needs a working texting line)</label>
     <button>Save</button><div class="err"></div>${note(s)}</form>`;
 
@@ -68,7 +70,7 @@ async function page(view) {
   });
   H.act(H.$('#baRun', view), async () => { await showTest(out, await H.api('/admin/brokerage/test', { body: {} }), H); return ''; });
   const alps = H.$('#alps', view);
-  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text, connect: !!v.connect } }); H.render.soon(500); return 'Saved'; });
+  H.act(H.$('button', alps), async () => { const v = H.form(alps); await H.api('/admin/comms/alpaca-signup', { method: 'PUT', body: { web: !!v.web, text: !!v.text, connect: !!v.connect, assistant: !!v.assistant } }); H.render.soon(500); return 'Saved'; });
 }
 
 // The note on Alpaca's side of the setup comes from the server, for admins only (src/alpaca/signup.js adminNote).

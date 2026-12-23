@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 02:21",
-      "lastSha": "ACCT-01",
-      "next": "ACCT-01 done; next BRK-STATE-01",
+      "updated": "2026-12-23 03:03",
+      "lastSha": "ACCT-03",
+      "next": "ACCT-03 done; next BRK-STATE-01",
       "reset": null
     },
     {
@@ -571,6 +571,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "ACCT-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 03:03",
+        "task": "Account-opening assistant, eight screens; behind an Admin switch that starts off."
       },
       {
         "id": "ACCT-01",
@@ -2053,6 +2062,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-23 03:03 UTC",
+      "assistant": "Claude",
+      "task": "ACCT-03",
+      "state": "done",
+      "last_sha": "see git log (the ACCT-03 commit).",
+      "changed": "public/open-assistant.js, public/photo-check.js, src/alpaca/assistant.js, the open_flow table, the hourly job, the Admin switch and step counts.",
+      "checks": "npm test, clean check, a browser run of all eight screens against a stand-in for Alpaca at 1280 and 390 px.",
+      "blockers": "none. The switch is the owner's. The labels in Alpaca's own form could not be checked from here.",
+      "next_action": "Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation)."
+    },
+    {
       "at": "2026-12-23 02:21 UTC",
       "assistant": "Claude",
       "task": "ACCT-01",
@@ -2150,17 +2170,6 @@
       "checks": "Android unit tests and assembleRelease, shots 32 to 34, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "Codex reviews MOBILE-12 to MOBILE-14 (the approve and kill-switch confirms, journal and pause saves, the watchlist merge)."
-    },
-    {
-      "at": "2026-12-22 13:43 UTC",
-      "assistant": "Claude",
-      "task": "PAUSE-01",
-      "state": "done",
-      "last_sha": "see git log (the PAUSE-01 commit).",
-      "changed": "src/trading/pausedays.js; checkOrder; every runner that rebalances or opens positions; the card on #/risk; the Fed calendar for 2027.",
-      "checks": "npm test, clean check, the card used at 1280 and 390 px; npm audit: no advisories.",
-      "blockers": "none.",
-      "next_action": "Claude: XRAY-02 (portfolio risk page: effective exposure with leveraged funds at their multiple, correlation heatmap, 60/40 benchmark). A new automation that sells first and buys after must ask pausedFor() before it starts."
     }
   ]
 }

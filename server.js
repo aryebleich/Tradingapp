@@ -804,6 +804,7 @@ api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/trans
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
+api.use('/open-assistant', (await import('./src/alpaca/assistant.js')).router); // ACCT-03
 api.use('/signals', signalsRouter);
 api.use('/library', strategiesRouter);
 api.use('/playbooks', auth.requireUser, playbooksRouter());
@@ -1080,6 +1081,7 @@ api.get('/config', async (req, res) => res.json({
   androidPlay: playUrl(),
   // ALP-SIGNUP: "Open a brokerage account" sends people to Alpaca's sign-up, then Connect.
   alpacaSignup: (await import('./src/alpaca/signup.js')).settings().web,
+  openAssistant: (await import('./src/alpaca/signup.js')).settings().assistant,
 }));
 
 // Lets the landing page (also the GitHub Pages copy) show only sign-up options that work.

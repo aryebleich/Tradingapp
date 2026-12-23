@@ -45,7 +45,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 02:21 | ACCT-01 | ACCT-01 done; next BRK-STATE-01 | — |
+| Claude | — | idle | 2026-12-23 03:03 | ACCT-03 | ACCT-03 done; next BRK-STATE-01 | — |
 | Codex | FREEZE-03 | ready | 2026-12-22 08:57 | ab08607 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -114,6 +114,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ACH-02 | done | P1 | Claude | Claude | 2026-12-17 21:35 | Owner request (chat, Alpaca Broker API prompt). Bank links by Plaid (processor token for Alpaca) besides typed numbers; every transfer with an Idempotency-Key; Alpaca's 403/409/422 and name-mismatch refusals in plain words; transfer statuses and reasons on #/broker. Sandbox first: BROKER_BASE_URL decides sandbox or live. |
 | GROW-02 | done | P1 | Claude | Claude | 2026-12-17 20:55 | Owner request (Claude Duet). Admin → Analytics → Funnel (src/admin/funnel.js): visit → sign-up → first paper trade → free trial → paid for the members who signed up in the period, with rates and the step to fix first. The fix: after the first practice trade, one dismissible card on Portfolio with what Pro adds, its price from Admin → Prices and the free trial (no countdown). Next: read the live funnel after a week and fix the step it names. |
 | RES-05 | done | 9 | Grok | Claude | 2026-12-17 19:05 | Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01. |
+| ACCT-03 | done | P1 | Claude | Claude | 2026-12-23 03:03 | Account-opening assistant, eight screens; behind an Admin switch that starts off. |
 | ACCT-01 | done | P1 | Claude | Claude | 2026-12-23 02:21 | Accounts section rebuilt around one Alpaca card with one button; Admin → Brokerage accounts with a test of the opening flow; a guided opening helper (ACCT-02). |
 | ALP-CONNECT-02 | done | P1 | Claude | Claude | 2026-12-23 01:09 | Alpaca Connect: sign-ins finish on any server process, only for the member who started; plain messages for every failure; the setup note is in Admin only. |
 | STAGE-01 | done | P2 | Codex | Claude | 2026-12-22 23:44 | Item 3. Order lists on both tickets: add orders, check them together, send with one review; a refused one does not stop the rest. |
@@ -303,6 +304,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | AI loop (.github/workflows/ai-loop.yml) | the same repo, ai/task-<id> then main | hourly | see Actions | Codex runs can't be asked until OWN-08 (no pull request) | Pick the next row by the chain (Claude → Grok → Codex) |
 
 ## Hand-offs
+
+### 2026-12-23 03:03 UTC · Claude · ACCT-03 · done
+- **Last SHA:** see `git log` (the ACCT-03 commit).
+- **Changed:** public/open-assistant.js, public/photo-check.js, src/alpaca/assistant.js, the open_flow table, the hourly job, the Admin switch and step counts.
+- **Checks:** npm test, clean check, a browser run of all eight screens against a stand-in for Alpaca at 1280 and 390 px.
+- **Blockers:** none. The switch is the owner's. The labels in Alpaca's own form could not be checked from here.
+- **Next action:** Claude takes BRK-STATE-01 (the sign-in fix for Schwab and TradeStation).
 
 ### 2026-12-23 02:21 UTC · Claude · ACCT-01 · done
 - **Last SHA:** see `git log` (the ACCT-01 commit).

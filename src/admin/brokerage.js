@@ -77,7 +77,7 @@ brokerageRouter.get('/', async (req, res) => {
   const accounts = await brokerageAccounts(), n = k => accounts.filter(a => a.kind === k).length;
   res.json({
     accounts, totals: { opened: n('opened'), active: accounts.filter(a => a.kind === 'opened' && a.status === 'ACTIVE').length, linked: n('linked'), keys: n('keys'), action: accounts.filter(a => a.action).length },
-    mode: brokerMode(), signup: await adminSettings(), tests: (await all('SELECT * FROM broker_tests ORDER BY id DESC LIMIT 5')).map(testRow),
+    mode: brokerMode(), signup: await adminSettings(), funnel: await (await import('../alpaca/assistant.js')).funnel(), tests: (await all('SELECT * FROM broker_tests ORDER BY id DESC LIMIT 5')).map(testRow),
   });
 });
 // Removes a member's Connect link from Brightolio. Nothing changes at Alpaca.

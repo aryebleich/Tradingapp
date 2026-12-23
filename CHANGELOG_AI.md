@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · ACCT-03 Account-opening assistant (off until switched on)
+
+- Eight screens: start, quick details, a few questions, private steps, submitted, link, fund, ready. It opens where the member left off.
+- Alpaca's pages can't be filled by another site (browsers forbid it), so each answer has a Copy button and Alpaca opens beside the page.
+- Details and answers stay encrypted in the browser. ID photos are checked for sharpness, light and glare on the device and sent nowhere. The server keeps only which step was done and when, and the deposit amount.
+- Alpaca's decision can't be seen before linking, so the member taps "I'm approved"; one reminder goes out after a day. Once a deposit is booked at Alpaca, the member is told once.
+- Admin → Brokerage accounts: the switch (off), "try it yourself", and how many members reached each step.
+- Changed from the owner's draft: no promise to text on approval, no "most are approved quickly", and the amount is copied because Alpaca has no known link that fills it in.
+
 ## 2026-12-23 · Claude · ACCT-01 Accounts section rebuilt, Brokerage accounts in Admin
 
 - Members: linking Alpaca is now the main card on Accounts, with Alpaca's authorization text and one button right under it. Before, one button opened a second one. The same card is used on All accounts (when nothing is linked), Alpaca account and step 2 of Open an account. API keys and the application inside Brightolio are folded below; nothing was removed.
