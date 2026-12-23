@@ -14,6 +14,19 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Automatic signal trades: the app switches them on or off for the practice account only, after a confirm (PUT /api/aisignals/auto with the full settings). Real-account settings and amounts stay on the website.
 - /app#/aisignals opens it. In Explore, "AI signals" is native and "Alerts to trades" (webhooks, /app#/signals) stays a web page.
 - Tests: SignalsTest; shot 37. A scheduled app-work run (Wednesday morning, not Shabbat or Yom Tov).
+## 2026-12-23 · Claude · EARNW-01 checks before an options order
+
+- Every page that sends an options order (Options desk, Options lab, Spread builder) shows in its review: an earnings report before expiry, the move the options are priced for, the average and largest move of the last reports, days left, and the daily time decay in dollars. If the check fails, it says so.
+- The Options desk has what-if sliders for price, days and volatility. The Options lab, which had days and volatility, gets a price slider with the profit or loss at that point.
+- The Options lab uses the same order review as the rest of the app, with the real-money warning, instead of the browser's plain box.
+- Security: POST /api/optdesk/precheck needs a sign-in, takes 1 to 4 valid contracts on one stock, and allows 60 a minute.
+
+## 2026-12-23 · Claude · BRK-STATE-01 safer Schwab and TradeStation sign-ins
+
+- Security: a Schwab or TradeStation sign-in only finishes in a browser signed in as the member who started it. Before, a signed-out browser could finish it, so a sign-in link sent to someone else could link that person's account to the sender.
+- Security: the Brokerages page shows only our own messages. Before, any text in the address appeared as an error there.
+- The sign-in state is in the database (hashed, used once, 10 minutes) through src/core/connect-state.js, shared with Alpaca Connect, so any server process can finish it.
+- A newly linked account shows within 2 seconds on every server process; "not connected" used to be remembered for up to a minute.
 
 ## 2026-12-23 · Claude · ASSIST-01 Brightolio Assist (off until switched on)
 

@@ -233,7 +233,7 @@ console.log('Desktop (1360x900)');
     await p.waitForSelector('text=Return if the price moves'); await p.waitForSelector('text=Time decay');
     await p.click('#place'); await p.waitForSelector('.optct .err:has-text("risk disclosure")');
     // Since BUG-005 the order goes through the app's order review first.
-    await p.check('#ack'); await p.click('#place'); await confirmDialog(p); await p.waitForSelector('.optct .ok');
+    await p.check('#ack'); await p.click('#place'); await p.waitForSelector('dialog[open] .optcheck'); await confirmDialog(p); await p.waitForSelector('.optct .ok');
     await p.click('[data-t=ai]'); await p.waitForSelector('#sf'); await p.click('#sf button'); await p.waitForSelector('text=Open in the Options lab');
     await p.screenshot({ path: path.join(OUT, 'options-desk.png'), fullPage: true });
     } finally { await oc.close(); }

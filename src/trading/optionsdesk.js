@@ -11,7 +11,7 @@
 //   AI: a strategist (outlook and budget in, ranked strategies built from the live chain out), a
 //   plain-English explanation of any contract, and a review of open positions (hold, close, roll).
 import express from 'express';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
 import { aiLimits, useQuota } from '../ai/aiplans.js';
 import * as D from '../alpaca/data.js';
 import { evidence } from '../ai/ai-evidence.js';
@@ -253,6 +253,15 @@ export const optionsDeskRouter = (() => {
     if (!c) throw bad('That contract is not trading now', 404);
     const side = req.query.side === 'sell' ? 'sell' : 'buy', qty = Math.min(500, Math.max(1, Math.round(+req.query.qty || 1)));
     res.json({ spot: ch.spot, contract: c, analysis: analyzeContract(c, ch.spot, { side, qty }) });
+  }));
+  // Checks before an order: earnings before expiry, days left, time decay (src/trading/optioncheck.js).
+  r.post('/precheck', wrap(async (req, res) => {
+    const list = Array.isArray(req.body?.legs) ? req.body.legs : [];
+    if (!list.length || list.length > 4) throw bad('Send 1 to 4 legs');
+    const legs = list.map(l => { const symbol = String(l?.symbol || '').toUpperCase(); if (!OCC.test(symbol)) throw bad('Not an option symbol'); return { symbol, side: l.side === 'sell' ? 'sell' : 'buy', qty: Math.min(5000, Math.max(1, Math.round(+l.qty || 1))) }; });
+    if (new Set(legs.map(l => D.parseOcc(l.symbol).root)).size > 1) throw bad('All legs must be on the same stock');
+    if (!rateLimit('optcheck:' + req.user.id, 60, 60e3)) throw bad('Too many checks. Please wait a moment.', 429);
+    res.json(await (await import('./optioncheck.js')).precheck(req.user.id, legs));
   }));
   r.get('/positions', wrap(async (req, res) => res.json(await positions(req.user.id, okAccount(String(req.query.account || 'paper'))))));
   r.post('/exercise', wrap(async (req, res) => {

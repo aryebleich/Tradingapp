@@ -9,9 +9,9 @@
 // Credentials are stored encrypted per user (credentials table, provider = broker id), including
 // refreshed access tokens. Base URLs can be overridden with *_BASE_URL for testing.
 import { credRow } from '../core/memo.js';
-import crypto from 'node:crypto';
 import { one, run, now } from '../core/db.js';
 import { encrypt, decrypt } from '../core/crypto.js';
+import { startState } from '../core/connect-state.js';
 
 const env = k => process.env[k];
 const appUrl = () => (env('PUBLIC_URL') || 'http://localhost:3000').replace(/\/$/, '');
@@ -120,14 +120,7 @@ const tasty = {
 };
 
 // ---------- OAuth brokers (redirect flow) ----------
-const states = new Map(); // state -> { userId, broker, at, opts }
-function oauthState(userId, broker, opts = {}) {
-  for (const [k, v] of states) if (now() - v.at > 10 * 60e3) states.delete(k);
-  const s = crypto.randomBytes(24).toString('base64url');
-  states.set(s, { userId, broker, at: now(), opts });
-  return s;
-}
-export function takeState(s) { const v = states.get(s); states.delete(s); return v && now() - v.at < 10 * 60e3 ? v : null; }
+// The state is in the database (src/core/connect-state.js), like Alpaca Connect.
 
 // ---------- Schwab ----------
 const schwabAuth = () => env('SCHWAB_AUTH_URL') || 'https://api.schwabapi.com/v1/oauth';
@@ -137,15 +130,15 @@ const schwab = {
   id: 'schwab', name: 'Charles Schwab', kind: 'oauth', shorts: true,
   about: 'Your Schwab brokerage account (stocks and ETFs). You sign in at Schwab; Schwab asks you to sign in again every 7 days.',
   enabled: () => !!(env('SCHWAB_APP_KEY') && env('SCHWAB_APP_SECRET')),
-  startUrl(userId) {
-    const p = new URLSearchParams({ client_id: env('SCHWAB_APP_KEY'), redirect_uri: `${appUrl()}/oauth/schwab/callback`, response_type: 'code', state: oauthState(userId, 'schwab') });
+  async startUrl(userId) {
+    const p = new URLSearchParams({ client_id: env('SCHWAB_APP_KEY'), redirect_uri: `${appUrl()}/oauth/schwab/callback`, response_type: 'code', state: await startState(userId, 'schwab') });
     return `${schwabAuth()}/authorize?${p}`;
   },
   async exchange(code) {
     const d = (await http(`${schwabAuth()}/token`, { method: 'POST', headers: { Authorization: schwabBasic() }, form: { grant_type: 'authorization_code', code, redirect_uri: `${appUrl()}/oauth/schwab/callback` } })).data;
     const c = { access: d.access_token, accessExp: now() + (d.expires_in || 1800) * 1000, refresh: d.refresh_token, refreshExp: now() + 7 * 86400e3, live: true };
     const accts = (await http(`${schwabBase()}/accounts/accountNumbers`, { headers: { Authorization: `Bearer ${c.access}` } })).data;
-    if (!arr(accts)[0]?.hashValue) throw bad('No Schwab account was shared');
+    if (!arr(accts)[0]?.hashValue) throw Object.assign(bad('No Schwab account was shared'), { why: 'noaccess' });
     return { ...c, account: accts[0].hashValue, accountNumber: String(accts[0].accountNumber).slice(-4) };
   },
   async token(c, save) {
@@ -181,8 +174,8 @@ const tradestation = {
   id: 'tradestation', name: 'TradeStation', kind: 'oauth', shorts: true,
   about: 'Stocks and ETFs at TradeStation, live or in its simulator. You sign in at TradeStation.',
   enabled: () => !!(env('TRADESTATION_CLIENT_ID') && env('TRADESTATION_CLIENT_SECRET')),
-  startUrl(userId, opts = {}) {
-    const p = new URLSearchParams({ response_type: 'code', client_id: env('TRADESTATION_CLIENT_ID'), audience: 'https://api.tradestation.com', redirect_uri: `${appUrl()}/oauth/tradestation/callback`, scope: 'openid offline_access profile MarketData ReadAccount Trade', state: oauthState(userId, 'tradestation', opts) });
+  async startUrl(userId, opts = {}) {
+    const p = new URLSearchParams({ response_type: 'code', client_id: env('TRADESTATION_CLIENT_ID'), audience: 'https://api.tradestation.com', redirect_uri: `${appUrl()}/oauth/tradestation/callback`, scope: 'openid offline_access profile MarketData ReadAccount Trade', state: await startState(userId, opts.sim ? 'tradestation:sim' : 'tradestation') });
     return `${tsAuth()}/authorize?${p}`;
   },
   async exchange(code, opts = {}) {
@@ -190,7 +183,7 @@ const tradestation = {
     const c = { access: d.access_token, accessExp: now() + (d.expires_in || 1200) * 1000, refresh: d.refresh_token, sim: !!opts.sim, live: !opts.sim };
     const a = (await http(`${tsBase(c)}/brokerage/accounts`, { headers: { Authorization: `Bearer ${c.access}` } })).data;
     const acct = arr(a?.Accounts).find(x => /Cash|Margin/i.test(x.AccountType)) || arr(a?.Accounts)[0];
-    if (!acct) throw bad('No TradeStation account was shared');
+    if (!acct) throw Object.assign(bad('No TradeStation account was shared'), { why: 'noaccess' });
     return { ...c, account: acct.AccountID };
   },
   async token(c, save) {

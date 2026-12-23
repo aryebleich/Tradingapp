@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "BRK-STATE-01",
-      "state": "active",
-      "updated": "2026-12-23 13:38",
-      "lastSha": "838524f",
-      "next": "Schwab and TradeStation sign-in state in the database",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-23 13:47",
+      "lastSha": "EARNW-01",
+      "next": "EARNW-01 done; next RISK-02",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "BRK-STATE-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-23 13:38",
-        "task": "Schwab and TradeStation sign-ins (src/ext/brokers.js oauthState, src/ext/routes.js oauthCallback) keep their state in one server process, and a signed-out browser can finish them. Done when: both use the connect_states table like Alpaca Connect, with tests for both cases."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -62,15 +52,6 @@
         "claimedBy": null,
         "updated": "2026-12-22 08:57",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
-        "id": "EARNW-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Items 9, 23, 51 and 56. Before an options order: a warning when earnings fall before expiry, days left with the daily time decay in dollars, the implied against the usual earnings move, and price, time and volatility sliders on the payoff. Source: docs/research/feature-list-59.md. Done when an option that expires after earnings shows the warning before it can be sent."
       },
       {
         "id": "RISK-02",
@@ -599,6 +580,24 @@
         "claimedBy": "Claude",
         "updated": "2026-12-17 19:05",
         "task": "Taken over from Codex. docs/research/data-licensing.md: Alpaca (free IEX + delayed SIP now), consolidated SIP (CT Plan about $0.90 a tape a member), Nasdaq Basic (about $1.00 a member for three feeds), TotalView Level II ($15), OPRA ($1.25), options-flow vendors (commercial license needed), with dated sources; the cheapest full real-time view fits a $20 plan, Level II and flow belong in a paid tier. Queued DATA-01."
+      },
+      {
+        "id": "EARNW-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 13:47",
+        "task": "Checks before every options order: earnings before expiry, implied against usual move, days left, decay in dollars; what-if sliders."
+      },
+      {
+        "id": "BRK-STATE-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 13:39",
+        "task": "Schwab and TradeStation sign-ins keep their state in the database and finish only for the member who started them."
       },
       {
         "id": "ASSIST-01",
@@ -2110,6 +2109,28 @@
       "next_action": "bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket, with paper bracket orders."
     },
     {
+      "at": "2026-12-23 13:47 UTC",
+      "assistant": "Claude",
+      "task": "EARNW-01",
+      "state": "done",
+      "last_sha": "see git log (the EARNW-01 commit).",
+      "changed": "src/trading/optioncheck.js and public/option-check.js (new), POST /api/optdesk/precheck, the reviews on the Options desk, Options lab and Spread builder, sliders.",
+      "checks": "npm test, clean check, browser at 390 and 1280 px on all three pages (no page wider than the window).",
+      "blockers": "none. Item 23 (economic calendar tied to positions) stays partial.",
+      "next_action": "Codex or Claude takes RISK-02 (one message when a rule blocks a bot's order)."
+    },
+    {
+      "at": "2026-12-23 13:39 UTC",
+      "assistant": "Claude",
+      "task": "BRK-STATE-01",
+      "state": "done",
+      "last_sha": "see git log (the BRK-STATE-01 commit). Taken over from Codex, whose branch ai/task-brk-state-01 holds only its note.",
+      "changed": "src/core/connect-state.js (new, shared with Alpaca Connect), src/ext/brokers.js, src/ext/routes.js, src/core/memo.js, public/pages/brokers.js.",
+      "checks": "npm test, clean check, npm audit (0), test/broker-signin.test.js.",
+      "blockers": "none. Not tried against the real Schwab or TradeStation, which need the owner's developer accounts.",
+      "next_action": "Claude or Codex takes EARNW-01 (warnings before an options order)."
+    },
+    {
       "at": "2026-12-23 10:06 UTC",
       "assistant": "Codex",
       "task": "BRK-STATE-01",
@@ -2185,28 +2206,6 @@
       "checks": "npm test, clean check, all 29 admin pages opened at 1280 and 390 px with no question; members 403, visitors 401.",
       "blockers": "none. Don't add a second confirmation to Admin again unless the owner asks.",
       "next_action": "Claude or Codex takes STAGE-01 (order staging: several orders, one review)."
-    },
-    {
-      "at": "2026-12-22 21:49 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-16",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-16 commit on main).",
-      "changed": "Android 4.2: BacktestScreen.kt (POST /api/backtest with the ready-made rules); /app#/backtest opens it.",
-      "checks": "Android unit tests and assembleRelease, shot 36, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "native Signals screen in the app (AI signals and alerts), then bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket."
-    },
-    {
-      "at": "2026-12-22 18:45 UTC",
-      "assistant": "Claude",
-      "task": "BRKT-01",
-      "state": "done",
-      "last_sha": "see git log (the BRKT-01 commit).",
-      "changed": "src/trading/paperorders.js, src/trading/brackets.js, public/bracket-core.js, public/pages/brackets.js, both tickets, the kill-switch rule for waiting practice orders.",
-      "checks": "npm test, clean check, npm audit, both tickets used at 1280 and 390 px (the Alpaca one against the mock).",
-      "blockers": "none.",
-      "next_action": "Codex reviews src/trading/paperorders.js; Claude or Codex then takes STAGE-01 (order staging: several orders, one review)."
     }
   ]
 }

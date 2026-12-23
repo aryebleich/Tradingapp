@@ -1143,7 +1143,8 @@ async function options(view, q) {
         ? { symbol: legs[0].symbol, side: legs[0].side, qty: f.qty * legs[0].ratio, type: f.type, limit_price: f.type === 'limit' ? f.limit_price : undefined, time_in_force: 'day' }
         : { order_class: 'mleg', qty: f.qty, type: f.type, limit_price: f.type === 'limit' ? f.limit_price : undefined, legs: legs.map(l => ({ symbol: l.symbol, side: l.side, ratio_qty: l.ratio })) };
       const desc = legs.map(l => `${l.side} ${l.ratio}× ${H.esc(l.symbol)}`).join('<br>');
-      if (!(await confirmBox('Review options order', `<p>${desc}</p><p><b>${f.qty} × ${f.type}${f.type === 'limit' ? ' @ ' + f.limit_price : ''}</b> · DAY</p><p class="mu">Options can expire worthless. Max loss on long options is the premium paid.</p>`, 'Place order'))) return;
+      const { optionCheck, checkHtml } = await import('../option-check.js'), check = await optionCheck(H.api, legs.map(l => ({ symbol: l.symbol, side: l.side, qty: l.ratio * f.qty })));
+      if (!(await confirmBox('Review options order', `<p>${desc}</p>${checkHtml(check)}<p><b>${f.qty} × ${f.type}${f.type === 'limit' ? ' @ ' + f.limit_price : ''}</b> · DAY</p><p class="mu">Options can expire worthless. Max loss on long options is the premium paid.</p>`, 'Place order'))) return;
       const r = await A('/orders', { body });
       legs.length = 0; setTimeout(drawBuilder, 1500);
       return `Order ${r.status}`;

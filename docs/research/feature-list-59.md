@@ -12,7 +12,7 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 6 | Hotkeys | Built | public/pages/hotkeys.js | — |
 | 7 | Level 2 and depth | Part | Only what the connected data gives; full depth needs a data license (OWN-06) | — |
 | 8 | Trade journal | Part | Notes, tags, mood and plan; no screenshots | JRNL-01 |
-| 9 | Options payoff with what-if sliders | Part | Payoff builder and Greeks exist; check price, time and volatility sliders | EARNW-01 |
+| 9 | Options payoff with what-if sliders | Done | Checks before every options order, and price, time and volatility sliders (EARNW-01) | EARNW-01 |
 | 10 | Price and indicator alerts | Built | AL-01, AL-03, AL-08 | — |
 | 11 | No-code strategy builder | Built | AT-01, AT-03, the strategy studio | — |
 | 12 | Multi-sleeve portfolios | Built | src/rotation (four sleeves at 25% each is a template) | — |
@@ -54,12 +54,12 @@ The owner sent a list of 59 features. Each one was looked up in docs/FEATURE_REG
 | 48 | More languages | Built | Hebrew and Spanish exist. New text stays English for now, by the owner's rule | — |
 | 49 | Referrals | Built | E-21 | — |
 | 50 | Onboarding quiz | Part | Onboarding exists; no risk profile. Recommending strategies to a person needs a legal look, so it would explain options, not recommend | QUIZ-01 |
-| 51 | Catalysts and earnings | Part | A warning exists for options already held; none before the order | EARNW-01 |
+| 51 | Catalysts and earnings | Done | Checks before every options order, and price, time and volatility sliders (EARNW-01) | EARNW-01 |
 | 52 | Gap and opening range | Part | Pre-market gaps are scanned; no one-click opening-range bracket or "no chase" note | GAP-01 |
 | 53 | Short selling | Built | src/trading/shortdesk.js: borrow, plan with a stop, squeeze score. Real short-interest data is licensed | — |
 | 54 | Swing pullbacks | Built | The pullback strategy (200-day average, exits) | — |
 | 55 | Relative strength and rotation | Built | Momentum ranking, sector rotation, auto-rebalance | — |
-| 56 | Short-dated options | Part | Time decay is shown; no warning by days left | EARNW-01 |
+| 56 | Short-dated options | Done | Checks before every options order, and price, time and volatility sliders (EARNW-01) | EARNW-01 |
 | 57 | Leveraged ETFs and index | Part | Entry gates in strategies and the holding calculator (LEV-10); no longest-hold reminder | LEV-11 |
 | 58 | High-frequency trading | Part | Pairs and mean reversion exist; the explainer is Grok's row | HOME-02F |
 | 59 | Risk asymmetry and sizing | Built now | Reward-to-risk rule, loss-at-the-stop rule, locked stops (RISK-01), tilt meter | RISK-01 |
