@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| WALK-01 | Claude | active | main | 2026-12-23 18:37 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -46,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 18:20 | TG-01 | TG-01 done; next WALK-01 | — |
+| Claude | WALK-01 | active | 2026-12-23 18:37 | TG-01 | Walk-forward check on the strategy pages without it | — |
 | Codex | ASSIST-02 | blocked | 2026-12-23 17:21 | 19b8f4d | Waits for the owner's yes in the Claude chat; don't start it before then | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -56,8 +57,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| WALK-01 | active | P3 | Claude | Claude | 2026-12-23 18:37 | Item 15. Show the walk-forward check (src/trading/engine.js `walkForward`) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-22 08:57 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
-| WALK-01 | ready | P3 | Codex | — | — | Item 15. Show the walk-forward check (src/trading/engine.js `walkForward`) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-23 18:20",
+      "task": "WALK-01",
+      "state": "active",
+      "updated": "2026-12-23 18:37",
       "lastSha": "TG-01",
-      "next": "TG-01 done; next WALK-01",
+      "next": "Walk-forward check on the strategy pages without it",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "WALK-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 18:37",
+        "task": "Item 15. Show the walk-forward check (src/trading/engine.js walkForward) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -43,15 +53,6 @@
         "claimedBy": null,
         "updated": "2026-12-22 08:57",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
-        "id": "WALK-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 15. Show the walk-forward check (src/trading/engine.js walkForward) on the strategy pages that lack it. Source: docs/research/feature-list-59.md. Done when every strategy page with a backtest shows out-of-sample results."
       },
       {
         "id": "GROW-08",
