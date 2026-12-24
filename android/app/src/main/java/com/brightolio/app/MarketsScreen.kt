@@ -49,6 +49,8 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.Apps
+import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -78,6 +80,8 @@ private data class Tool(val icon: ImageVector, val title: String, val path: Stri
 
 private val TOOLS = listOf(
     Tool(Icons.Outlined.Apps, "Everything", "", Screen.Catalog),
+    Tool(Icons.Outlined.AutoAwesome, "AI assistant", "", Screen.Assistant),
+    Tool(Icons.Outlined.CalendarMonth, "Calendar", "", Screen.Calendar),
     Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
     Tool(Icons.Outlined.Bolt, "AI signals", "", Screen.Signals),

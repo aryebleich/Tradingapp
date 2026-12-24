@@ -678,3 +678,34 @@ class CatalogTest {
         assertFalse(byKey.getValue("bots").native)
     }
 }
+
+class AssistantTest {
+    @Test fun readsAnAnswerWithItsEvidenceAndOrder() {
+        val m = Assistant.parse(JSONObject("""{"reply":"Ready.","evidence":{"confidenceText":"Fairly sure.","basis":["live quote"],"notAdvice":"Not advice."},"order":{"symbol":"aapl","side":"buy","qty":1,"type":"market","summary":"Buy 1 AAPL at market"}}"""))
+        assertEquals("Ready.", m.text)
+        assertEquals("Fairly sure. Based on: live quote. Not advice.", m.evidence)
+        assertEquals("AAPL", m.order?.symbol); assertFalse(m.order!!.live)
+        assertTrue(Assistant.parse(JSONObject("""{"reply":"x","order":{"symbol":"TSLA","side":"sell","live":true}}""")).order!!.live)
+        assertEquals("(no answer)", Assistant.parse(JSONObject("{}")).text)
+    }
+
+    @Test fun sendsTheLastTwenty() {
+        val list = (1..25).map { Assistant.Msg(if (it % 2 == 1) "user" else "assistant", "m$it") }
+        val a = Assistant.body(list).getJSONArray("messages")
+        assertEquals(20, a.length()); assertEquals("m25", a.getJSONObject(19).getString("content"))
+    }
+}
+
+class EventsTest {
+    @Test fun readsTheMonth() {
+        val m = Events.parse(JSONObject("""{"ym":"2026-12","enabled":true,"held":["AAPL"],"earnings":[{"date":"2026-12-08","symbol":"AAPL","when":"amc","epsEstimate":2.345},{"date":"2026-12-08","symbol":"MSFT"}],"ipos":[{"date":"2026-12-11","name":"Nova","symbol":"NOVA"}],"actions":[{"date":"2026-12-05","symbol":"KO","type":"Dividend","detail":"$0.51/sh"},{"date":"","symbol":"X","type":"Split"}],"tradingDays":[{"date":"2026-12-24","open":"09:30","close":"13:00"},{"date":"2026-12-23","open":"09:30","close":"16:00"}]}"""))
+        val dec8 = m.events.getValue("2026-12-08")
+        assertEquals(Events.Kind.EarnHeld, dec8[0].kind); assertEquals("AAPL earnings", dec8[0].title); assertEquals("amc · EPS est. $2.35", dec8[0].detail); assertEquals("1:00 PM", Events.clock("13:00"))
+        assertEquals(Events.Kind.Div, m.events.getValue("2026-12-05")[0].kind)
+        assertEquals(3, m.events.size)
+        assertTrue(Events.early(m, java.time.LocalDate.parse("2026-12-24")))
+        assertTrue(Events.closed(m, java.time.LocalDate.parse("2026-12-25")))
+        assertFalse(Events.closed(m, java.time.LocalDate.parse("2026-12-26")))
+        assertFalse(Events.closed(Events.parse(JSONObject("{}")), java.time.LocalDate.parse("2026-12-25")))
+    }
+}

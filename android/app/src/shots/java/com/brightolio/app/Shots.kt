@@ -281,6 +281,15 @@ class Shots {
     @Test fun settings() { app(true) { it.open(Screen.Settings) }; shot("7-settings") }
     @Test fun inbox() { app(true) { it.open(Screen.Inbox) }; rule.waitUntil(8000) { rule.onAllNodesWithText("2 unread").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("45-updates") }
     @Test fun catalog() { app(true) { it.open(Screen.Catalog) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Everything on Brightolio").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("46-everything") }
+    @Test fun assistant() {
+        Assistant.history.clear()
+        Assistant.history.add(Assistant.Msg("user", "Buy 1 AAPL with practice money"))
+        Assistant.history.add(Assistant.parse(JSONObject().put("reply", "AAPL is at $198.40. Here is the practice order; it is sent only when you press the button.")
+            .put("evidence", JSONObject().put("confidenceText", "Sure: a live quote.").put("basis", JSONArray(listOf("live quote"))).put("notAdvice", "Not investment advice."))
+            .put("order", JSONObject().put("symbol", "AAPL").put("side", "buy").put("qty", 1).put("type", "market").put("summary", "Buy 1 AAPL at market"))))
+        app(true) { it.open(Screen.Assistant) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Place practice order").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("47-assistant")
+    }
+    @Test fun calendar() { app(true) { it.open(Screen.Calendar) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("48-calendar") }
     @Test fun settingsKiosk() {
         app(true) { it.open(Screen.Settings) }
         rule.onNodeWithText("Terminal kiosk").performScrollTo()
@@ -387,6 +396,19 @@ object Fake {
             JSONObject().put("id", 8).put("kind", "orders").put("title", "Order filled: bought 10 AAPL").put("body", "Filled at $198.40 on the practice account.").put("link", "/app#/orders").put("at", java.time.Instant.now().minusSeconds(5400).toString()).put("read", false),
             JSONObject().put("id", 7).put("kind", "strategies").put("title", "Your S&P 500 plan rebalanced").put("body", "3 orders were placed on the practice account. Open the plan to see them.").put("link", "/app#/strategies").put("at", java.time.Instant.now().minusSeconds(86400 * 2).toString()).put("read", true),
         )))
+        path.startsWith("/events/month") -> {
+            val ym = java.time.YearMonth.now(); fun day(n: Int) = ym.atDay(n.coerceAtMost(ym.lengthOfMonth())).toString()
+            JSONObject().put("ym", ym.toString()).put("enabled", true).put("held", JSONArray(listOf("AAPL", "NVDA")))
+                .put("earnings", JSONArray(listOf(
+                    JSONObject().put("date", day(java.time.LocalDate.now().dayOfMonth)).put("symbol", "NVDA").put("when", "after close").put("epsEstimate", 0.81),
+                    JSONObject().put("date", day(java.time.LocalDate.now().dayOfMonth)).put("symbol", "MSFT").put("when", "after close").put("epsEstimate", 3.12),
+                    JSONObject().put("date", day(8)).put("symbol", "AAPL").put("when", "after close").put("epsEstimate", 2.35),
+                    JSONObject().put("date", day(15)).put("symbol", "JPM").put("when", "before open"),
+                )))
+                .put("ipos", JSONArray(listOf(JSONObject().put("date", day(11)).put("symbol", "NOVA").put("name", "Nova Robotics").put("exchange", "NASDAQ").put("price", "18-20"))))
+                .put("actions", JSONArray(listOf(JSONObject().put("date", day(5)).put("symbol", "KO").put("type", "Dividend").put("detail", "$0.51/sh"))))
+                .put("tradingDays", JSONArray((1..ym.lengthOfMonth()).map { ym.atDay(it) }.filter { it.dayOfWeek.value <= 5 && it.dayOfMonth != 25 }.map { JSONObject().put("date", it.toString()).put("open", "09:30").put("close", if (it.dayOfMonth == 24) "13:00" else "16:00") }))
+        }
         path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)

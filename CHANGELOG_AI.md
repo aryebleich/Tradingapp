@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-28 AI assistant and calendar in the Android app (Android 4.13)
+
+- AssistantScreen.kt: the website's AI assistant (#/ai) on a native screen. POST /api/ai/chat with the last 20 messages; each answer keeps the evidence line (how sure, based on, not advice). A practice order shows as a card and is sent only by its button (POST /api/ai/paper-order, which always goes to practice money); a real-money order is never sent from the chat: it opens the app's order ticket (Review, Confirm, step-up). Speech input through Android's own recognizer, suggestions, a new-chat button.
+- CalendarScreen.kt: Calendar & events (#/calendar) from GET /api/events/month: a month grid with a dot per kind (earnings, earnings you own, IPO, dividend, split), holidays and early closes from the connected Alpaca account, a day list that opens each stock.
+- Markets → AI assistant and Calendar; links to /app#/ai and /app#/calendar open them. AssistantTest (2), EventsTest; shots 47 and 48.
+
 ## 2026-12-24 · Claude · MOBILE-28 Every website feature in the Android app (Android 4.12, first step)
 
 - Owner request: "Inspect app.brightolio.com, take all features still doesn't exist, turn it on the Brightolio Android app".
