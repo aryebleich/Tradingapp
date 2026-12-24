@@ -998,6 +998,7 @@ api.use('/newspicks', newspicksRouter);
 api.use('/intraday', intradayRouter);
 api.use('/income', incomeRouter);
 api.use('/divscan', divscanRouter);
+api.use('/highdiv', (req, res, next) => import('./src/trading/highdiv.js').then(m => m.highdivRouter(req, res, next), next));
 api.use('/regime', regimeRouter);
 api.use('/momentum', momentumRouter);
 api.use('/active', activeRouter);

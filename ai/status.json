@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "HOME-02E",
-      "state": "active",
-      "updated": "2026-12-24 13:38",
-      "lastSha": "VON-01",
-      "next": "High-dividend paper strategy",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-24 13:43",
+      "lastSha": "HOME-02E",
+      "next": "HOME-02E done; next FREEZE-03 from 2026-12-28",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "HOME-02E",
-        "state": "active",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": "Claude",
-        "updated": "2026-12-24 13:38",
-        "task": "Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -321,6 +311,15 @@
       }
     ],
     "done": [
+      {
+        "id": "HOME-02E",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 13:43",
+        "task": "High-dividend paper strategy with monthly rebuilds and results by month."
+      },
       {
         "id": "VON-01",
         "state": "done",
@@ -2211,6 +2210,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 13:43 UTC",
+      "assistant": "Claude",
+      "task": "HOME-02E",
+      "state": "done",
+      "last_sha": "see git log (the HOME-02E commit).",
+      "changed": "src/trading/highdiv.js, public/pages/highdiv.js, job highdiv (30 minutes, trading days), four hdiv_ tables. Choices: one shared book for everyone, open to all plans, AI only explains.",
+      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with example data. The first live run is still to come: the first trading session after the deploy, from 10:30 New York.",
+      "blockers": "none.",
+      "next_action": "open #/strategies/highdiv after the first live run and check the list and prices look right; then FREEZE-03 from 2026-12-28."
+    },
+    {
       "at": "2026-12-24 03:23 UTC",
       "assistant": "Claude",
       "task": "VON-01",
@@ -2308,17 +2318,6 @@
       "checks": "Android unit tests and assembleRelease, shot 39, npm test, clean-check.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
       "next_action": "the scheduled app-work list is finished. Next is the app's order lists (STAGE-01: GET/POST /api/staging, review then send) unless the owner picks something else."
-    },
-    {
-      "at": "2026-12-23 18:40 UTC",
-      "assistant": "Claude",
-      "task": "WALK-01",
-      "state": "done",
-      "last_sha": "see git log (the WALK-01 commit).",
-      "changed": "public/period-check.js and seven strategy pages; public/levorb-core.js returns daily equity.",
-      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.",
-      "blockers": "none.",
-      "next_action": "take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line."
     }
   ]
 }

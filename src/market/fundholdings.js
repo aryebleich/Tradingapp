@@ -214,7 +214,7 @@ export function sectorBreakdown(rows, sicBy) {
   }
   return { classifiedPct: r2(classified, 1), sectors: [...m].map(([name, pct]) => ({ name, pct: r2(pct) })).filter(x => x.pct >= 0.01).sort((a, b) => (a.name === 'Not classified') - (b.name === 'Not classified') || b.pct - a.pct) };
 }
-async function sicFor(tickers) {
+export async function sicFor(tickers) {
   const map = await secCached('sec:cik', 7 * 864e5, async () => {
     const d = await secGet(`${secWww()}/files/company_tickers.json`), m = {};
     for (const r of Object.values(d)) m[r.ticker] = String(r.cik_str).padStart(10, '0');

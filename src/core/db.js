@@ -1434,6 +1434,12 @@ const MIGRATIONS = [
   // ASSIST-03: one message to a member who stopped partway, by text only with their tick.
   'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
   'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
+  // HOME-02E: the high-dividend paper strategy (src/trading/highdiv.js). One shared paper book for the whole site,
+  // its monthly runs, the daily value and each dividend or split counted once.
+  'CREATE TABLE IF NOT EXISTS hdiv_book (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1)',
+  'CREATE TABLE IF NOT EXISTS hdiv_runs (month TEXT PRIMARY KEY, day TEXT NOT NULL, picks TEXT NOT NULL, trades TEXT NOT NULL, costs REAL, note TEXT, ai INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS hdiv_nav (day TEXT PRIMARY KEY, equity REAL NOT NULL, cash REAL NOT NULL, divs REAL NOT NULL DEFAULT 0, spy REAL, schd REAL, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS hdiv_events (key TEXT PRIMARY KEY, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, counted TEXT)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)
