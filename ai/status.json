@@ -394,6 +394,24 @@
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
       },
       {
+        "id": "ERR-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 23:45",
+        "task": "The website half of ERR-01: browser errors reported and shown with the app's in Admin → Analytics → System health; one shared list for all server processes."
+      },
+      {
+        "id": "SEC-ERR",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 23:45",
+        "task": "Security: a huge crash report could keep the server busy for seconds; text is cut before it is cleaned."
+      },
+      {
         "id": "ERR-01",
         "state": "done",
         "priority": null,
@@ -2412,6 +2430,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 23:45 UTC",
+      "assistant": "Claude",
+      "task": "ERR-02, SEC-ERR",
+      "state": "done",
+      "last_sha": "see git log (cef1041 SEC-ERR, then the ERR-02 commit).",
+      "changed": "public/error-report.js, src/core/clienterrors.js (rows in client_errors; the answer's shape for the Android app is unchanged), the card in public/pages/protect.js.",
+      "checks": "npm test, clean check, npm audit (0); a real browser at 390 and 1280 px: errors made on purpose on a stock page and the homepage arrived in the Admin card, the email in one was removed, and Clear works.",
+      "chosen_without_asking": "the Android rows (MOBILE-33 to 35, 26, 27, PERF-05) stay with the Android session, which is working through them; FREEZE-03 needs data from 2026-12-28.",
+      "blockers": "none.",
+      "next_action": "open Admin → Analytics → System health and fix the most repeated website error."
+    },
+    {
       "at": "2026-12-24 23:08 UTC",
       "assistant": "Claude",
       "task": "MOBILE-32",
@@ -2510,18 +2540,6 @@
       "checks": "Android unit tests, 49 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none (OWN-14 for links on the Play Store copy).",
       "next_action": "continue MOBILE-28 with native Taxes (GET /api/tax…, #/tax and #/taxpilot), then Bots and Portfolios; each one adds its path to Native.screenFor so the catalog marks it \"App\"."
-    },
-    {
-      "at": "2026-12-24 20:06 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-02",
-      "state": "done",
-      "last_sha": "see git log (the PLAY-02 commit).",
-      "changed": ".github/workflows/android.yml (a separate \"play\" job), android/play/README.md.",
-      "checks": "npm test, clean check, npm audit (0); the push itself starts the first real upload.",
-      "result": "Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.",
-      "blockers": "none.",
-      "next_action": "FREEZE-03 from 2026-12-28."
     }
   ]
 }

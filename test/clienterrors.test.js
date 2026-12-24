@@ -33,12 +33,45 @@ test('a huge message costs nothing: it is cut before it is cleaned', () => {
 
 test('reports group by message, count members without keeping who they are, and drop unknown sources', async () => {
   await C.clearClientErrors();
-  assert.equal(C.noteClientError({ source: 'android', message: 'Index 5 out of bounds', fatal: true, version: '4.17.1' }, { user: 1 }), true);
-  C.noteClientError({ source: 'android', message: 'Index 9 out of bounds' }, { user: 2 });
-  C.noteClientError({ source: 'android', message: 'Index 9 out of bounds' }, { user: 2 });
-  assert.equal(C.noteClientError({ source: 'desktop', message: 'x' }), false);
-  const [g] = C.listClientErrors();
+  assert.equal(await C.noteClientError({ source: 'android', message: 'Index 5 out of bounds', fatal: true, version: '4.17.1' }, { user: 1 }), true);
+  await C.noteClientError({ source: 'android', message: 'Index 9 out of bounds' }, { user: 2 });
+  await C.noteClientError({ source: 'android', message: 'Index 9 out of bounds' }, { user: 2 });
+  assert.equal(await C.noteClientError({ source: 'desktop', message: 'x' }), false);
+  const [g] = await C.listClientErrors();
   assert.equal(g.count, 3); assert.equal(g.users, 2); assert.equal(g.fatal, true); assert.equal(g.userIds, undefined);
+});
+
+test('an error members keep hitting outlives a flood of made-up ones, and old kinds go after 30 days', async () => {
+  await C.clearClientErrors();
+  const t = Date.now(), day = 86400e3, words = n => [...String(n)].map(c => 'abcdefghij'[+c]).join('');
+  await C.noteClientError({ source: 'web', message: 'TypeError: real' }, { now: t - 2 * day }); await C.noteClientError({ source: 'web', message: 'TypeError: real' }, { now: t - 2 * day });
+  await C.noteClientError({ source: 'web', message: 'TypeError: ancient' }, { now: t - 31 * day });
+  for (let i = 0; i < 130; i++) await C.noteClientError({ source: 'web', message: 'made up ' + words(i) }, { now: t });
+  const list = await C.listClientErrors();
+  assert.equal(list.length, 100); assert.ok(list.some(g => g.message === 'TypeError: real')); assert.ok(!list.some(g => g.message === 'TypeError: ancient'));
+  await C.clearClientErrors();
+});
+
+test('reports sent at the same moment are all counted', async () => {
+  await Promise.all(Array.from({ length: 20 }, (_, i) => C.noteClientError({ source: 'web', message: 'TypeError: together' }, { user: i % 4 })));
+  const [g] = await C.listClientErrors(); assert.equal(g.count, 20); assert.equal(g.users, 4); await C.clearClientErrors();
+});
+
+test('the browser reports code mistakes once, with the page name but not the symbol, and nothing for server answers', async () => {
+  const B = await import('../public/error-report.js');
+  assert.equal(B.pageOf({ hash: '#/stock/AAPL?tab=news', pathname: '/app' }), '#/stock'); assert.equal(B.pageOf({ hash: '', pathname: '/about' }), '/about');
+  assert.equal(B.browserOf('Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/141.0.0.0 Mobile Safari/537.36'), 'Chrome 141 on Android');
+  assert.equal(B.browserOf('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Version/19.0 Mobile/15E148 Safari/604.1'), 'Safari 19 on iOS');
+  assert.equal(B.browserOf('Mozilla/5.0 (Windows NT 10.0) Chrome/141.0 Safari/537.36 Edg/141.0'), 'Edge 141 on Windows');
+  assert.equal(B.shortStack('at f (https://x.example/app.js?v=ab12:10:5)'), 'at f (/app.js:10:5)');
+  assert.equal(B.reportFor(Object.assign(new Error('Buying power is too low'), { status: 400 })), null);
+  assert.equal(B.reportFor(new Error('Not confirmed.')), null); assert.equal(B.reportFor(new TypeError('Failed to fetch')), null);
+  const on = {}, sent = [], win = { location: { hash: '#/stock/AAPL', pathname: '/app' }, navigator: { userAgent: '' }, document: { getElementById: () => ({ textContent: 'Brightolio 1.2' }) }, addEventListener: (k, f) => { on[k] = f; } };
+  B.install(win, r => sent.push(r));
+  const err = new TypeError('x is undefined'); on.error({ error: err }); on.error({ error: err }); on.unhandledrejection({ reason: err });
+  assert.equal(sent.length, 1); assert.equal(sent[0].where, '#/stock'); assert.equal(sent[0].version, 'Brightolio 1.2'); assert.ok(!JSON.stringify(sent[0]).includes('AAPL'));
+  for (let i = 0; i < 30; i++) on.error({ error: new TypeError('e' + i) });
+  assert.equal(sent.length, 8, 'at most 8 from one visit');
 });
 
 test('the app can report without signing in; only admins read the list', async () => {

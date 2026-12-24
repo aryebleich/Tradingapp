@@ -7,9 +7,11 @@
 // links are taken out before anything is kept, the user is kept only as a count of distinct
 // members, and each sender is rate limited. Browser noise that is not ours (extensions, "Script
 // error." from other sites, ResizeObserver warnings) is dropped.
+import crypto from 'node:crypto';
 import { siteGet, siteSet } from '../admin/site.js';
+import { all, run } from './db.js';
 
-const MAX_GROUPS = 100;
+const MAX_GROUPS = 100, KEEP_MS = 30 * 86400e3;
 const SOURCES = new Set(['web', 'android']);
 
 /** Takes out what could identify a person or open an account, and the query part of links. */
@@ -35,51 +37,55 @@ export const groupKey = (source, message) => source + ':' + message.replace(/\d+
 const NOISE = /ResizeObserver loop|^Script error\.?$|chrome-extension:|moz-extension:|safari-extension:|Non-Error promise rejection captured|AbortError|The user aborted a request|Load failed$|NetworkError when attempting|Failed to fetch$/i;
 export const isNoise = (message, stack = '') => !message || NOISE.test(message) || /(?:chrome|moz|safari)-extension:/.test(stack);
 
-let groups = null;
-const load = () => (groups ||= [...(siteGet('clientErrors', []) || [])]);
-let saveTimer = null;
-const save = () => { clearTimeout(saveTimer); saveTimer = setTimeout(() => siteSet('clientErrors', groups).catch(() => {}), 3000); saveTimer.unref?.(); };
+// One row per kind of error, added to in the database: the live server runs more than one process, and
+// a list kept in memory by each would overwrite the other's.
+/** Counts a member without keeping who: a one-way tag, different for every error, that is never shown. */
+const memberTag = (key, user) => crypto.createHmac('sha256', String(process.env.ENCRYPTION_KEY || 'client-errors')).update(key + '|' + user).digest('hex').slice(0, 16);
 
-/** Records one report; returns false when it was dropped (noise or a bad source). */
-export function noteClientError(body = {}, { user = null, now = Date.now() } = {}) {
+let moved = null;
+/** Reports kept the old way (one list in the site settings) move into the table once. */
+const moveOld = () => (moved ||= (async () => {
+  const old = siteGet('clientErrors', []) || [];
+  if (!old.length) return;
+  for (const g of old) await run('INSERT OR IGNORE INTO client_errors (key, source, message, count, first_at, at, page, version, device, stack, fatal) VALUES (?,?,?,?,?,?,?,?,?,?,?)', g.key, g.source, g.message, g.count, g.first, g.at, g.where || '', g.version || '', g.device || '', g.stack || '', g.fatal ? 1 : 0);
+  await siteSet('clientErrors', []);
+})().catch(() => { moved = null; }));
+
+/** Records one report; false when it was dropped (noise or a bad source). */
+export async function noteClientError(body = {}, { user = null, now = Date.now() } = {}) {
   const source = SOURCES.has(body.source) ? body.source : null;
   const message = scrub(body.message);
   const stack = scrubStack(body.stack);
   if (!source || isNoise(message, stack)) return false;
-  const list = load(), key = groupKey(source, message);
-  const where = scrub(body.where, 120), version = scrub(body.version, 40), device = scrub(body.device, 80);
-  let g = list.find(x => x.key === key);
-  if (!g) {
-    g = { key, source, message, count: 0, first: now, at: now, users: 0, userIds: [], where, version, device, stack, fatal: false };
-    list.unshift(g);
-  }
-  g.count++; g.at = now; g.message = message;
-  if (where) g.where = where;
-  if (version) g.version = version;
-  if (device) g.device = device;
-  if (stack) g.stack = stack;
-  if (body.fatal) g.fatal = true;
-  // Distinct members, counted with a short scrambled tag per member (never shown), at most 200.
-  if (user != null) {
-    const tag = (Math.imul(Number(user) || 0, 2654435761) >>> 0).toString(36);
-    if (!g.userIds.includes(tag) && g.userIds.length < 200) { g.userIds.push(tag); g.users = g.userIds.length; }
-  }
-  list.sort((a, b) => b.at - a.at);
-  list.length = Math.min(list.length, MAX_GROUPS);
-  save();
+  await moveOld();
+  const key = groupKey(source, message);
+  const { changes } = await run(`INSERT INTO client_errors (key, source, message, count, first_at, at, page, version, device, stack, fatal) VALUES (?,?,?,1,?,?,?,?,?,?,?)
+    ON CONFLICT(key) DO UPDATE SET count = count + 1, at = excluded.at, message = excluded.message, fatal = MAX(fatal, excluded.fatal),
+      page = COALESCE(NULLIF(excluded.page, ''), page), version = COALESCE(NULLIF(excluded.version, ''), version),
+      device = COALESCE(NULLIF(excluded.device, ''), device), stack = COALESCE(NULLIF(excluded.stack, ''), stack)`,
+  key, source, message, now, now, scrub(body.where, 120), scrub(body.version, 40), scrub(body.device, 80), stack, body.fatal ? 1 : 0);
+  if (user != null && changes) await run('INSERT OR IGNORE INTO client_error_members (key, tag) SELECT ?, ? WHERE (SELECT COUNT(*) FROM client_error_members WHERE key = ?) < 200', key, memberTag(key, user), key);
+  // Old kinds go after 30 days. Over the limit, one-off kinds go first, so a flood of made-up reports
+  // can't push out an error that members really keep hitting.
+  await run('DELETE FROM client_errors WHERE at < ? OR key IN (SELECT key FROM client_errors ORDER BY (count > 1) DESC, at DESC LIMIT -1 OFFSET ?)', now - KEEP_MS, MAX_GROUPS);
+  await run('DELETE FROM client_error_members WHERE key NOT IN (SELECT key FROM client_errors)');
   return true;
 }
 
-/** The owner's list, newest first, without the member tags. */
-export const listClientErrors = () => load().map(({ userIds, ...g }) => g).sort((a, b) => b.at - a.at);
-export async function clearClientErrors() { groups = []; await siteSet('clientErrors', []); }
+/** The owner's list, newest first; members only as a count. */
+export async function listClientErrors() {
+  await moveOld();
+  const rows = await all('SELECT e.*, (SELECT COUNT(*) FROM client_error_members m WHERE m.key = e.key) AS users FROM client_errors e ORDER BY e.at DESC');
+  return rows.map(({ first_at, page, fatal, ...g }) => ({ ...g, first: first_at, where: page || '', fatal: !!fatal }));
+}
+export async function clearClientErrors() { await moveOld(); await run('DELETE FROM client_error_members'); await run('DELETE FROM client_errors'); }
 
 /** Express handlers: the report (anyone, rate limited) and the owner's list. */
 export function clientErrorsHandler({ rateLimit }) {
-  return (req, res) => {
+  return async (req, res) => {
     const who = req.user?.id ? 'u' + req.user.id : 'ip' + req.ip;
-    if (!rateLimit('clienterr:' + who, 30, 600e3)) return res.status(429).json({ error: 'Too many reports' });
-    const kept = noteClientError(req.body || {}, { user: req.user?.id ?? null });
+    if (!rateLimit('clienterr:' + who, 30, 600e3) || !rateLimit('clienterr:all', 1500, 600e3)) return res.status(429).json({ error: 'Too many reports' });
+    const kept = await noteClientError(req.body || {}, { user: req.user?.id ?? null });
     res.json({ ok: true, kept });
   };
 }

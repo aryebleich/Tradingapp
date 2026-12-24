@@ -2,6 +2,7 @@
 // window.QP.api is '' when served by the app itself, or the app's URL on the GitHub Pages copy.
 import { backtest, projectAnnual, warmupFor, PRESETS, rng } from './engine.js';
 import { CHART_STATES, chartStates } from './chartstates.js';
+import './error-report.js'; // ERR-02
 
 const API = (window.QP && window.QP.api) ?? '';
 const standalone = window.QP?.standalone && !API;

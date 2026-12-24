@@ -1048,7 +1048,7 @@ api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => htmlCache.clear() }))
 api.use('/admin/site', adminSiteRouter);
 api.get('/admin/issues', (req, res) => res.json({ issues: listIssues() }));
 api.delete('/admin/issues', async (req, res) => { await clearIssues(); res.json({ ok: true }); });
-api.get('/admin/client-errors', async (req, res) => res.json({ errors: (await import('./src/core/clienterrors.js')).listClientErrors() }));
+api.get('/admin/client-errors', async (req, res) => res.json({ errors: await (await import('./src/core/clienterrors.js')).listClientErrors() }));
 api.delete('/admin/client-errors', async (req, res) => { await (await import('./src/core/clienterrors.js')).clearClientErrors(); res.json({ ok: true }); });
 api.use('/admin/phone-accounts', (req, res, next) => import('./src/messaging/phoneaccounts.js').then(m => m.phoneAccountsRouter(req, res, next), next));
 api.use('/tokens', tokensRouter);
