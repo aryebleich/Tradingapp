@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · VON-01 Vonage texts and pictures
+
+- The owner's updates (alerts, trades, account notices) can now arrive by text through Vonage's Messages API, and price alerts with a chart picture. Card in Admin → Calls, texts & email with the switch, a test text and a test picture.
+- The switch starts on, as the owner asked. Nothing is sent until VONAGE_API_KEY, VONAGE_API_SECRET and VONAGE_FROM_NUMBER are saved in Admin → Keys.
+- Only to an admin's own verified phone, at most 40 a day. Someone who texted STOP to the member text line gets none. If a picture is refused, the words are sent. Email alerts keep coming as a backup, and the same alert is not texted twice.
+- Built from Vonage's published code library and web search, because Vonage's documentation site is blocked from here. Tested against a stand-in server; no real message has been sent.
+- Security review: admin routes only; the secret is never logged or returned; Vonage's error text is never passed on; pictures sit under a random 192-bit address for one hour and hold only an unlabelled price line; a timed-out send is not retried. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-23 · Claude · SMS-CONSENT
 
 - The owner approved the texting wording for the carrier review (10DLC): Privacy says mobile numbers and texting consent are never sold or shared for marketing; Terms has a "Text messages (SMS)" section; Settings → Phone shows the short version next to "Send code".

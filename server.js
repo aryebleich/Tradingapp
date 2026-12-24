@@ -17,6 +17,7 @@ import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { vonageAdminRouter, vonageAdmins, pictureRoute } from './src/messaging/vonage.js';
 import { telegramAdminRouter, telegramAdmins } from './src/messaging/telegram.js';
 import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/core/db.js';
 import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
@@ -432,6 +433,7 @@ app.post('/internal/tick', async (req, res) => {
 });
 
 // What crawlers and AI tools may read (Admin → AI & privacy): AI crawlers blocked unless allowed.
+app.get('/media/chart/:file', (req, res, next) => pictureRoute(req, res).catch(next)); // a chart Vonage fetches (VON-01)
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(AIX.robotsTxt() + `Sitemap: ${PUBLIC_URL}/sitemap.xml\n`));
 app.get('/llms.txt', (req, res) => { const a = AIX.settings(); return a.llmsOn ? res.type('text/plain').send(SEO.llms(a.llms)) : res.status(404).type('text/plain').send('Not published.'); });
 // IndexNow key file (Admin → SEO → Announce pages): only the current key, nothing else.
@@ -469,7 +471,7 @@ mountCommsWebhooks(app);
 // amounts and reasons only, no card or personal data) and an e-mail to the customer.
 const stripeDeps = {
   audit,
-  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); await telegramAdmins(subject, text).catch(() => {}); },
+  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); await telegramAdmins(subject, text).catch(() => {}); await vonageAdmins(subject, text).catch(() => {}); },
   emailUser: (to, subject, text) => N.sendEmail(to, subject, text),
 };
 // OpenAI webhooks (src/ai/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
@@ -933,6 +935,7 @@ api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
 api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
+api.use('/admin/vonage', vonageAdminRouter); // the owner's updates by text and picture (VON-01)
 api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
 api.use('/comms', commsRouter);
 api.use('/admin/tools', toolsAdminRouter); // trading tools: AI kill switches and compliance log

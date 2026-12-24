@@ -697,3 +697,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-23 (WALK-01): pages with fixed rules get a period-by-period check, not one called "out-of-sample", because nothing is fitted there and that name would claim too much.
 - 2026-12-23 (ALERT-04): a dragged alert is saved only after "Move alert", so a slip of the finger can't change it. A trend alert keeps its own copy of the line, so deleting the drawing doesn't silently remove the alert.
 - 2026-12-23 (SMS-CONSENT): the pages promise no marketing texts. Any promotional text later needs new wording and its own consent first.
+- 2026-12-23 (VON-01): the Vonage switch starts on because the owner asked for it. The missing keys keep it silent, and it texts admins only, so members' texts still go through Twilio or Telnyx.
