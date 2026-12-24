@@ -290,6 +290,7 @@ class Shots {
         app(true) { it.open(Screen.Assistant) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Place practice order").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("47-assistant")
     }
     @Test fun calendar() { app(true) { it.open(Screen.Calendar) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("48-calendar") }
+    @Test fun dividends() { app(true) { it.open(Screen.Dividends) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Yearly income, expected").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("49-dividends") }
     @Test fun settingsKiosk() {
         app(true) { it.open(Screen.Settings) }
         rule.onNodeWithText("Terminal kiosk").performScrollTo()
@@ -409,6 +410,18 @@ object Fake {
                 .put("actions", JSONArray(listOf(JSONObject().put("date", day(5)).put("symbol", "KO").put("type", "Dividend").put("detail", "$0.51/sh"))))
                 .put("tradingDays", JSONArray((1..ym.lengthOfMonth()).map { ym.atDay(it) }.filter { it.dayOfWeek.value <= 5 && it.dayOfMonth != 25 }.map { JSONObject().put("date", it.toString()).put("open", "09:30").put("close", if (it.dayOfMonth == 24) "13:00" else "16:00") }))
         }
+        path.startsWith("/income") -> JSONObject().put("total", 1284.60).put("yieldOnValue", 1.11).put("drip", true).put("reminders", true).put("source", "Alpaca")
+            .put("rows", JSONArray(listOf(
+                JSONObject().put("symbol", "KO").put("qty", 120).put("dps", 2.04).put("yieldPct", 3.1).put("income", 244.8).put("nextEx", "2027-03-13").put("safety", JSONObject().put("score", 82).put("label", "Safe")),
+                JSONObject().put("symbol", "JNJ").put("qty", 40).put("dps", 5.2).put("yieldPct", 3.3).put("income", 208.0).put("nextEx", "2027-02-20").put("safety", JSONObject().put("score", 77).put("label", "Safe")),
+                JSONObject().put("symbol", "SCHD").put("qty", 200).put("dps", 2.66).put("yieldPct", 3.6).put("income", 532.0).put("nextEx", JSONObject.NULL),
+                JSONObject().put("symbol", "AAPL").put("qty", 30).put("dps", 1.04).put("yieldPct", 0.5).put("income", 31.2).put("safety", JSONObject().put("score", 64).put("label", "Fair")),
+                JSONObject().put("symbol", "NVDA").put("qty", 12).put("dps", 0.04).put("yieldPct", 0.03).put("income", 0.48),
+            )))
+            .put("monthly", JSONArray(listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec").mapIndexed { i, m ->
+                JSONObject().put("month", "$m 2027").put("income", listOf(61.2, 52.0, 194.2, 61.2, 52.0, 194.2, 61.2, 52.0, 194.2, 61.2, 52.0, 194.2)[i]).put("items", JSONArray(listOf(JSONObject().put("symbol", if (i % 3 == 2) "SCHD" else "KO"))))
+            }))
+            .put("calendar", JSONArray(listOf(JSONObject().put("ex_date", "2027-01-08").put("payable_date", "2027-01-22").put("symbol", "KO").put("rate", 0.51).put("amount", 61.2))))
         path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)

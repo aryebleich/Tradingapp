@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-28",
       "state": "active",
-      "updated": "2026-12-24 19:47",
+      "updated": "2026-12-24 20:10",
       "lastSha": "MOBILE-24",
-      "next": "Every website feature in the Android app",
+      "next": "Every website feature in the Android app (4.12 to 4.14 out)",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-24 19:47",
+        "updated": "2026-12-24 20:10",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
       }
     ],
@@ -2318,6 +2318,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 20:10 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-28",
+      "state": "in progress",
+      "last_sha": "see git log (the MOBILE-28 dividends commit on main).",
+      "changed": "Android 4.12: \"Everything on Brightolio\" (CatalogScreen.kt, all 109 pages of the website's menu, searchable, switched-off sections hidden; test/android-catalog.test.js keeps it in step). 4.13: native AI assistant (AssistantScreen.kt) and Calendar & events (CalendarScreen.kt). 4.14: Dividends & income (DividendsScreen.kt).",
+      "checks": "Android unit tests, 49 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none (OWN-14 for links on the Play Store copy).",
+      "next_action": "continue MOBILE-28 with native Taxes (GET /api/tax…, #/tax and #/taxpilot), then Bots and Portfolios; each one adds its path to Native.screenFor so the catalog marks it \"App\"."
+    },
+    {
       "at": "2026-12-24 19:44 UTC",
       "assistant": "Claude",
       "task": "VON-03",
@@ -2416,17 +2427,6 @@
       "checks": "the run's log and /healthz.",
       "blockers": "none.",
       "next_action": "the owner sends the test text from Admin, Calls, texts & email."
-    },
-    {
-      "at": "2026-12-24 13:45 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-25",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-25 kiosk commit on main; its message says MOBILE-24, the number another row took at the same time).",
-      "changed": "Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.",
-      "checks": "Android unit tests, 44 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes. A full device-owner kiosk (no unpin gesture) needs the terminal maker to provision the device: an owner item, not a task.",
-      "next_action": "MOBILE-24 (texted links open in the app with App Links, and the updates inbox in the app), then order lists in the app (STAGE-01)."
     }
   ]
 }

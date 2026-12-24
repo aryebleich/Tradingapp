@@ -56,6 +56,7 @@ object Native {
             "/app#/pause" -> Screen.Pause
             "/app#/ai" -> Screen.Assistant
             "/app#/calendar" -> Screen.Calendar
+            "/app#/dividends", "/app#/wealth/dividends" -> Screen.Dividends
             else -> null
         }
     }

@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-28 Dividends & income in the Android app (Android 4.14)
+
+- DividendsScreen.kt: the website's #/wealth/dividends from GET /api/income on the chosen account: expected yearly income (hidden with the amounts setting), yield, paying holdings, reinvesting; a 12-month bar chart you can tap; announced dividends coming up; each holding with its yield, next ex-date and safety score; the reminder switch (PUT /api/income/reminders). A note about the server's setup reads as one plain sentence, as on the website. Markets → Dividends; /app#/dividends opens it.
+- IncomeTest; shot 49. MOBILE-28 stays active: next native screens for the most used pages still on the website (Taxes and Tax autopilot, Bots, Portfolios).
+
 ## 2026-12-24 · Claude · MOBILE-28 AI assistant and calendar in the Android app (Android 4.13)
 
 - AssistantScreen.kt: the website's AI assistant (#/ai) on a native screen. POST /api/ai/chat with the last 20 messages; each answer keeps the evidence line (how sure, based on, not advice). A practice order shows as a card and is sent only by its button (POST /api/ai/paper-order, which always goes to practice money); a real-money order is never sent from the chat: it opens the app's order ticket (Review, Confirm, step-up). Speech input through Android's own recognizer, suggestions, a new-chat button.

@@ -709,3 +709,13 @@ class EventsTest {
         assertFalse(Events.closed(Events.parse(JSONObject("{}")), java.time.LocalDate.parse("2026-12-25")))
     }
 }
+
+class IncomeTest {
+    @Test fun readsTheIncomeReport() {
+        val r = Income.parse(JSONObject("""{"total":120.5,"yieldOnValue":1.2,"drip":false,"reminders":true,"rows":[{"symbol":"KO","qty":10,"dps":2,"yieldPct":3.1,"income":20,"nextEx":null,"safety":{"score":80,"label":"Safe"}},{"symbol":"TSLA","qty":1,"dps":null,"income":0}],"monthly":[{"month":"Jan 2027","income":5,"items":[{"symbol":"KO"}]}],"calendar":[],"calendarNote":"Upcoming ex-dividend dates need market data (Alpaca), which is not set up on this server.","source":"Alpaca","note":null}"""))
+        assertEquals(1, r.paying); assertNull(r.rows[0].nextEx); assertEquals(80, r.rows[0].safety?.score)
+        assertEquals("Upcoming dates are not available right now.", r.calendarNote)
+        assertEquals("Source of payments: Alpaca.", r.note)
+        assertEquals("KO", r.monthly[0].from); assertEquals("3.10%", Income.yld(3.1)); assertEquals("Jan 8", Income.day("2027-01-08"))
+    }
+}
