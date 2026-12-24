@@ -90,10 +90,16 @@ function client() {
 
 test('/healthz answers without a database query', async () => {
   const D = await import('../src/core/db.js'); process.env.DB_READ_STATS = '1';
-  await fetch(base + '/healthz'); D.resetDbStats(); // the first request of a process may refresh the site settings (shared middleware)
-  const r = await fetch(base + '/healthz'); const b = await r.json();
-  assert.equal(r.status, 200); assert.equal(b.ok, true); assert.ok('database' in b);
-  assert.equal(D.dbStats(50).top.length, 0, 'no statement ran');
+  await fetch(base + '/healthz'); // the first request of a process may refresh the site settings (shared middleware)
+  // The counter covers the whole process, so a background job can land in one try; a query by /healthz itself shows in all five.
+  let ran;
+  for (let i = 0; i < 5 && ran !== 0; i++) {
+    D.resetDbStats();
+    const r = await fetch(base + '/healthz'); const b = await r.json();
+    assert.equal(r.status, 200); assert.equal(b.ok, true); assert.ok('database' in b);
+    ran = D.dbStats(50).top.length;
+  }
+  assert.equal(ran, 0, 'no statement ran');
   delete process.env.DB_READ_STATS;
 });
 

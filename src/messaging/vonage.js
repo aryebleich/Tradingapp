@@ -14,6 +14,7 @@ import { secret, setSecret } from '../core/keystore.js';
 import { rateLimit } from '../core/auth.js';
 import { siteGet, siteSet, normalizePhone } from '../admin/site.js';
 import { publicUrl } from '../core/origin.js';
+import { hmac } from '../core/crypto.js';
 import { alertChart, chartOf } from './telegram.js';
 import { linePng } from './png-chart.js';
 
@@ -49,11 +50,22 @@ export const ready = () => isOn() && !missing().length;
 
 // ---------- Vonage's Messages API ----------
 const REASONS = { 401: 'Vonage does not accept the saved sign-in. Copy the application ID and its private key (or the API key and secret) from the Vonage dashboard into Keys again.', 402: 'The Vonage account is out of credit. Add credit in the Vonage dashboard.', 403: 'Vonage does not allow this number to send yet. Check that the campaign is approved and the number is linked to it.', 422: 'Vonage refused the message. Check that VONAGE_FROM_NUMBER is your Vonage number, that it can send pictures, and that its campaign is approved.', 429: 'Vonage asks for a short pause. Try again in a minute.' };
+// VON-03: every text names the address for its own delivery result, so nothing has to be set in the Vonage dashboard.
+// The address ends in a code only this server can make: good for one message and one week, and for a delivery result
+// only. Incoming texts always need Vonage's signature.
+const CODE_MS = 7 * 864e5;
+export function statusCode(t = now()) { const p = `${Math.floor(t / 1000).toString(36)}.${crypto.randomBytes(12).toString('hex')}`; return `${p}.${hmac('vonage-status:' + p)}`; }
+export function readCode(code, t = now()) {
+  const m = String(code || '').match(/^(([0-9a-z]{5,9})\.([0-9a-f]{24}))\.([\w-]{32})$/); if (!m) return null;
+  const want = Buffer.from(hmac('vonage-status:' + m[1])), age = t - parseInt(m[2], 36) * 1000;
+  return crypto.timingSafeEqual(want, Buffer.from(m[4])) && age > -60e3 && age < CODE_MS ? m[3] : null;
+}
+const statusTo = () => (/^https:/.test(publicUrl()) ? { webhook_url: `${publicUrl()}/api/vonage/status/${statusCode()}`, webhook_version: 'v1' } : {});
 async function send(to, message) {
   const k = keys(), Authorization = signIn(k); let r, j;
   try {
     r = await fetch(`${(process.env.VONAGE_API_URL || 'https://api.nexmo.com').replace(/\/$/, '')}/v1/messages`, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(12000),
-      headers: { Authorization, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ to: digits(to), from: digits(k.from), ...message }) });
+      headers: { Authorization, 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ to: digits(to), from: digits(k.from), ...message, ...statusTo() }) });
     j = await r.json().catch(() => null);
   } catch { throw fail('Vonage did not answer. Try again in a moment.', 502); } // it may have been sent: never retried
   if (r.ok) return { id: String(j?.message_uuid || '') };
@@ -131,12 +143,18 @@ async function reply(L, from, b) {
 }
 export function mountVonageHooks(app) { // before the JSON parser: the signature covers the exact bytes
   const raw = express.raw({ type: () => true, limit: '64kb' });
-  for (const kind of ['inbound', 'status']) app.post('/api/vonage/' + kind, raw, async (req, res) => {
+  for (const kind of ['inbound', 'status']) app.post(kind === 'status' ? ['/api/vonage/status', '/api/vonage/status/:code'] : '/api/vonage/inbound', raw, async (req, res) => {
     if (!rateLimit('vonage:hook:' + req.ip, 600, 60e3)) return res.status(429).end();
-    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), claims = verifyHook(body, req.headers.authorization);
-    if (!claims) return res.status(401).json({ error: 'bad signature' });
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), code = kind === 'status' ? readCode(req.params.code) : null;
+    if (!code && !verifyHook(body, req.headers.authorization)) return res.status(401).json({ error: 'bad signature' });
     let b; try { b = JSON.parse(body); } catch { return res.status(400).json({ error: 'bad payload' }); }
     const id = `vonage:${kind}:${String(b?.message_uuid || '').slice(0, 80)}:${String(b?.status || '').slice(0, 20)}`;
+    if (code) { // one code, one message
+      const uuid = String(b?.message_uuid || ''); if (!/^[\w-]{4,80}$/.test(uuid)) return res.status(400).json({ error: 'bad payload' });
+      const mine = `vonage:code:${code}:`; await run('INSERT OR IGNORE INTO comms_webhook_events (id, kind, at) VALUES (?,?,?)', mine + uuid, 'vonage', now());
+      const first = await one('SELECT id FROM comms_webhook_events WHERE id >= ? AND id < ? ORDER BY at, rowid LIMIT 1', mine, mine + '~');
+      if (first?.id !== mine + uuid) return res.status(401).json({ error: 'bad signature' });
+    }
     try {
       if (!(await run('INSERT OR IGNORE INTO comms_webhook_events (id, kind, at) VALUES (?,?,?)', id, 'vonage', now())).changes) return res.json({ received: true });
       if (kind === 'inbound') await inbound(b);
@@ -202,10 +220,10 @@ export async function card(userId) {
   const L = await import('./textline.js'), miss = missing(), on = isOn(), phone = await phoneOf(userId), n = await today(userId);
   const last = await one('SELECT status, reason, at FROM vonage_status WHERE user_id = ? ORDER BY at DESC LIMIT 1', userId), pub = publicKeyOf(), signed = !!secret('VONAGE_SIGNATURE_SECRET').trim(), app = !!keys().app;
   return { title: 'Vonage texts and pictures', on,
-    pills: [[on, on ? 'On' : 'Off'], [!miss.length, miss.length ? 'Keys missing' : `Keys saved (${keys().app && keys().pem.trim() ? 'application' : 'API key'})`], [!!phone, phone ? `To your phone ending ${phone.slice(-4)}` : 'Your phone is not verified'], [n < PER_DAY, `${n} of ${PER_DAY} texts today`], [signed, signed ? 'Incoming texts and delivery results on' : 'Signature secret missing'], [autoReply() && signed, autoReply() ? (signed ? 'Automatic replies on' : 'Automatic replies wait for the signature secret') : 'Automatic replies off'], ...(last ? [[!FINAL.has(last.status) || ['delivered', 'read'].includes(last.status), `Last text: ${last.status}${last.reason ? ' (' + last.reason + ')' : ''}`]] : [])],
+    pills: [[on, on ? 'On' : 'Off'], [!miss.length, miss.length ? 'Keys missing' : `Keys saved (${keys().app && keys().pem.trim() ? 'application' : 'API key'})`], [!!phone, phone ? `To your phone ending ${phone.slice(-4)}` : 'Your phone is not verified'], [n < PER_DAY, `${n} of ${PER_DAY} texts today`], [signed, signed ? 'Incoming texts on' : 'Incoming texts wait for the signature secret'], [autoReply() && signed, autoReply() ? (signed ? 'Automatic replies on' : 'Automatic replies wait for the signature secret') : 'Automatic replies off'], ...(last ? [[!FINAL.has(last.status) || ['delivered', 'read'].includes(last.status), `Last text: ${last.status}${last.reason ? ' (' + last.reason + ')' : ''}`]] : [])],
     about: `Your alerts, trades and account updates are also texted to your own verified phone. Price alerts come with a chart. Only admins get them, and Vonage charges your account for each one, so there is a limit of ${PER_DAY} a day. ${autoReply() ? `Automatic replies: members who text this number from their verified phone get prices, charts, news, their watchlist and balance. Orders need their PIN and use the practice account${L.liveByText() ? ' or, with LIVE, a real one' : ''}. Up to ${REPLIES_PER_DAY} replies a day in all.` : 'The number answers STOP, START and HELP; other texts are not read.'}`,
-    todo: miss.length ? `Nothing is sent yet. Save ${miss.join(', ')} in Keys.${miss.includes('VONAGE_APPLICATION_ID') ? (pub ? ' In' : ' First tap "Make the key pair". Then, in') + ' the Vonage dashboard, Applications: create one with Messages turned on, paste in the public key and the two addresses below, and link your number to it.' : ''}` : !phone ? 'Verify your own phone in Settings → Phone.' : !on ? 'Texts are off.' : signed ? '' : 'Save VONAGE_SIGNATURE_SECRET in Keys (Vonage dashboard, Settings) so STOP and HELP are answered and delivery results show here.',
-    copy: [...(pub ? [{ label: 'Public key (paste into the Vonage application)', value: pub }] : []), { label: 'Inbound URL', value: publicUrl() + '/api/vonage/inbound' }, { label: 'Status URL', value: publicUrl() + '/api/vonage/status' }],
+    todo: miss.length ? `Nothing is sent yet. Save ${miss.join(', ')} in Keys.${miss.includes('VONAGE_APPLICATION_ID') ? (pub ? ' In' : ' First tap "Make the key pair". Then, in') + ' the Vonage dashboard, Applications: create one with Messages turned on, paste in the public key and the two addresses below, and link your number to it.' : ''}` : !phone ? 'Verify your own phone in Settings → Phone.' : !on ? 'Texts are off.' : signed ? '' : 'Save VONAGE_SIGNATURE_SECRET in Keys (Vonage dashboard, Settings) so STOP and HELP are answered. Delivery results already show here without it.',
+    copy: [...(pub ? [{ label: 'Public key (paste into the Vonage application)', value: pub }] : []), { label: 'Inbound URL', value: publicUrl() + '/api/vonage/inbound' }, { label: 'Status URL (only for a Vonage application: each text already names its own)', value: publicUrl() + '/api/vonage/status' }],
     buttons: [...(!pub && !app ? [{ id: 'pair', label: 'Make the key pair', method: 'POST', path: '/admin/vonage/keypair', body: {} }] : []), ...(miss.length || !phone ? [] : [{ id: 'text', label: 'Send a test text', method: 'POST', path: '/admin/vonage/test', body: {} }, { id: 'pic', label: 'Send a test picture', method: 'POST', path: '/admin/vonage/test', body: { picture: true } }]),
       ...(on ? [{ id: 'auto', label: autoReply() ? 'Turn off automatic replies' : 'Turn on automatic replies', method: 'PUT', path: '/admin/vonage', body: { replies: !autoReply() } }] : []),
       { id: 'sw', label: on ? 'Turn off' : 'Turn on', method: 'PUT', path: '/admin/vonage', body: { on: !on } }] };

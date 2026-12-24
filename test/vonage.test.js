@@ -113,3 +113,17 @@ test('automatic replies: members only, by their verified phone, on practice mone
   await ask('STOP'); assert.equal(await ask('BAL'), ''); await ask('START'); await DB.run('UPDATE vonage_replies SET n = ?', V.REPLIES_PER_DAY); assert.equal(await ask('BAL'), ''); await DB.run('UPDATE vonage_replies SET n = 0');
   await A('/admin/vonage', { on: false }, 'PUT'); assert.equal(await ask('BAL'), '', 'the main switch stops replies too'); await A('/admin/vonage', { on: true }, 'PUT');
 });
+test('VON-03: each text names its own status address; its code works for that one message, without the signature secret', async () => {
+  const was = { u: process.env.PUBLIC_URL, s: process.env.VONAGE_SIGNATURE_SECRET }; process.env.PUBLIC_URL = 'https://app.example'; delete process.env.VONAGE_SIGNATURE_SECRET;
+  try {
+    await DB.run('DELETE FROM vonage_status'); await DB.run('DELETE FROM vonage_sent'); assert.equal((await A('/admin/vonage/test', {})).status, 200);
+    const m = sent.at(-1), p = new URL(m.webhook_url).pathname; assert.match(m.webhook_url, /^https:\/\/app\.example\/api\/vonage\/status\/[0-9a-z]+\.[0-9a-f]{24}\.[\w-]{32}$/); assert.equal(m.webhook_version, 'v1');
+    const { id } = await DB.one('SELECT id FROM vonage_status'), post = async (path, b) => (await fetch(srv.base + path, { method: 'POST', body: JSON.stringify(b) })).status, now = async () => (await DB.one('SELECT status FROM vonage_status WHERE id = ?', id)).status;
+    const ok = { message_uuid: id, status: 'delivered' };
+    for (const bad of ['/api/vonage/status', p.slice(0, -1) + (p.endsWith('A') ? 'B' : 'A'), '/api/vonage/status/' + V.statusCode(Date.now() - 8 * 864e5), p.replace('/status/', '/inbound/')]) { const s = await post(bad, ok); assert.ok(s >= 400 && s < 500, bad + ' ' + s); }
+    assert.equal(await now(), 'accepted'); assert.equal(await post(p, { status: 'delivered' }), 400);
+    assert.equal(await post(p, ok), 200); assert.equal(await now(), 'delivered');
+    assert.equal(await post(p, { message_uuid: 'another-message', status: 'rejected' }), 401, 'one code, one message'); assert.equal(await DB.one("SELECT id FROM vonage_status WHERE id = 'another-message'"), undefined);
+    assert.match(JSON.stringify((await A('/admin/vonage')).body.pills), /Last text: delivered/);
+  } finally { for (const [k, v] of [['PUBLIC_URL', was.u], ['VONAGE_SIGNATURE_SECRET', was.s]]) if (v === undefined) delete process.env[k]; else process.env[k] = v; }
+});

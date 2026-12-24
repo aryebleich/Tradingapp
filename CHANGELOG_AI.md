@@ -11,6 +11,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - CatalogScreen.kt: "Everything on Brightolio" (Markets → Everything), every website page under the website's own group names, searchable, native screens marked; the rest open the website's page inside the app, signed in. Sections the owner switched off (user.hide from /auth/me) are left out, as on the website.
 - The link reader also opens Positions, Markets, Account, Watchlists, News, Scanner and Pause natively.
 - test/android-catalog.test.js fails when the website's menu gains a page the app's list lacks, or names one differently. CatalogTest (2); shot 46.
+## 2026-12-24 · Claude · VON-03
+
+- Every Vonage text now names the address for its own delivery result (the Messages API's per-message `webhook_url`), so the status address no longer has to be set on Vonage's API Settings page. No setting in the Vonage account was changed.
+- Delivery results work before VONAGE_SIGNATURE_SECRET is saved: the address ends in a code only the server can make. Incoming texts still need the signature.
+- Security review: the code is an HMAC with the server's key, compared in constant time, good for one message and seven days, and can only record a delivery result. npm audit reports 0 vulnerabilities.
 
 ## 2026-12-24 · Claude · BUG-06 (B-01, B-03, B-05)
 
