@@ -47,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-24 13:43 | HOME-02E | HOME-02E done; next FREEZE-03 from 2026-12-28 | — |
+| Claude | — | idle | 2026-12-24 17:39 | VON-02 | VON-02 done; next FREEZE-03 from 2026-12-28 | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -87,6 +87,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| VON-02 | done | P1 | Claude | Claude | 2026-12-24 17:39 | Automatic replies on the Vonage number, with chart pictures. |
 | HOME-02E | done | P3 | Codex | Claude | 2026-12-24 13:43 | High-dividend paper strategy with monthly rebuilds and results by month. |
 | VON-01 | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign. |
 | SMS-CONSENT | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: texting wording live on Privacy, Terms and Settings → Phone. |
@@ -322,6 +323,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 13:43 UTC | HOME-02E done (8:37 run) | Check the first live list; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 17:39 UTC · Claude · VON-02 · done
+- **Last SHA:** see `git log` (the VON-02 commit).
+- **Changed:** src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.
+- **Checks:** npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.
+- **Blockers:** the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.
+- **Next action:** once the owner reports the first real text, read the delivery result on the Vonage card.
 
 ### 2026-12-24 16:35 UTC · Claude · VON-01 · done
 - **Last SHA:** no code change.

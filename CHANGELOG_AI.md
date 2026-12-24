@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · VON-02
+
+- The Vonage number now answers texts by itself. A member who texts from their verified phone gets the same commands as the other text line: prices, charts, news, watchlist, balance and practice orders with the PIN. "AAPL CHART" comes back as a picture when real prices are available.
+- On by the owner's request, with its own button on the Vonage card in Admin. Nothing is answered until the keys and the signature secret are saved.
+- Fix: symbols that make a text cost more are changed to plain ones.
+- Security review: only signed webhooks are read; an unverified phone gets one pointer and no account data; orders need the PIN and stay on the practice account unless the owner's legal gate is on; a repeated webhook can't place an order twice; text and PINs are not logged; limits per phone, per member and 300 replies a day. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-24 · Claude · MOBILE-25 Terminal kiosk (Android 4.10)
 
 - A scheduled app-work run (Thursday morning, not Shabbat or Yom Tov), from the MOBILE-23 hand-off (BRIGHTOLIO_DEVELOPMENT_CONTEXT: "a kiosk / locked-down mode for the terminals").

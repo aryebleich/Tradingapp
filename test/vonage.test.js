@@ -87,10 +87,29 @@ test('delivery results show on the card; a late "submitted" does not undo them',
   await hook('status', { message_uuid: id, to: '18455550100', status: 'rejected', error: { title: 'Rejected 18455550100', detail: 'No campaign' } }); await hook('status', { message_uuid: id, status: 'submitted' });
   assert.match(await pills(), /Last text: rejected \(Rejected \(number\): No campaign\)/);
 });
-test('STOP, START and HELP get one answer each and are obeyed; other texts get none', async () => {
+test('replies off: STOP, START and HELP get one answer each and are obeyed; other texts get none', async () => {
+  const o = (await A('/admin/vonage', { replies: false }, 'PUT')).body; assert.equal(o.on, true, 'the main switch stays'); assert.match(o.about, /other texts are not read/);
   let n = 0; const say = (text, id) => hook('inbound', { message_uuid: id || 'in-' + ++n, from: '18455550100', to: '18455550199', message_type: 'text', channel: 'sms', text });
   sent.length = 0; await say('hello'); assert.equal(sent.length, 0); await say('help'); assert.match(sent[0].text, /STOP to opt out/); assert.equal(sent[0].to, '18455550100');
   sent.length = 0; await say('Stop', 'same'); await say('Stop', 'same'); assert.equal(sent.length, 1, 'a repeated webhook is ignored'); await say('help'); assert.equal(sent.length, 1); await push(admin.id, { body: 'x' }); assert.equal(sent.length, 0, 'opted out');
   await say('START'); assert.match(sent[0].text, /back on/); await push(admin.id, { body: 'x' }); assert.equal(sent.length, 1);
   for (let i = 0; i < 5; i++) await say('help'); assert.ok(sent.length <= 2, 'replies are limited');
+});
+test('automatic replies: members only, by their verified phone, on practice money, within the limits', async () => {
+  let n = 0; const ask = async (text, from = '18455550101', o) => { sent.length = 0; assert.equal(await hook('inbound', { message_uuid: 'auto-' + ++n, from, to: '18455550199', message_type: 'text', channel: 'sms', text }, o), 200); await V.idle(); return sent.map(x => x.text || x.image?.caption).join('|'); };
+  assert.equal((await M('/admin/vonage', { replies: true }, 'PUT')).status, 403); assert.match((await A('/admin/vonage', { replies: true }, 'PUT')).body.pills.map(p => p[1]).join(), /Automatic replies on/);
+  await phone(member.id, '+18455550101');
+  assert.match(await ask('BAL'), /Paper: equity \$100,000/); assert.equal(sent[0].to, '18455550101'); assert.equal(sent.length, 1);
+  const help = await ask('help'); assert.match(help, /STOP to opt out/); assert.ok(/^[\x00-\x7f]*$/.test(help), 'plain characters only');
+  // Orders: never without the PIN, never on a real account, and a PIN is never logged.
+  assert.match(await ask('BUY 1 AAPL'), /needs your PIN/); const { hashSecret } = await import('../src/core/crypto.js'); await DB.run('UPDATE users SET pin_hash = ? WHERE id = ?', hashSecret('739154'), member.id);
+  assert.match(await ask('BUY 1 AAPL LIVE 739154'), /practice account for now/); assert.ok(!logs.join('\n').includes('739154'));
+  assert.match(await ask('AAPL CHART'), /AAPL/); assert.equal(sent.length, 1); assert.equal(sent[0].message_type, 'image'); refuse = b => b.channel === 'mms' && 403; await ask('CHART AAPL'); assert.deepEqual(sent.map(x => x.channel), ['sms'], 'no pictures: the words'); refuse = null;
+  assert.match(await ask('ALERT AAPL 250'), /alert you in the app when AAPL/);
+  // A phone nobody verified gets one pointer and no account data; the number never answers itself.
+  assert.match(await ask('BAL', '18455550177'), /texting line for members/); await phone(member.id, '+18455550101', 0); assert.doesNotMatch(await ask('BAL'), /equity/); await phone(member.id, '+18455550101'); assert.equal(await ask('BAL', '18455550199'), '');
+  // A repeated webhook does nothing; STOP silences replies; the day's limit holds.
+  await ask('BAL'); sent.length = 0; await hook('inbound', { message_uuid: 'auto-' + n, from: '18455550101', message_type: 'text', text: 'BAL' }); await V.idle(); assert.equal(sent.length, 0);
+  await ask('STOP'); assert.equal(await ask('BAL'), ''); await ask('START'); await DB.run('UPDATE vonage_replies SET n = ?', V.REPLIES_PER_DAY); assert.equal(await ask('BAL'), ''); await DB.run('UPDATE vonage_replies SET n = 0');
+  await A('/admin/vonage', { on: false }, 'PUT'); assert.equal(await ask('BAL'), '', 'the main switch stops replies too'); await A('/admin/vonage', { on: true }, 'PUT');
 });

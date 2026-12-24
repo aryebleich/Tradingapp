@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-24 13:43",
-      "lastSha": "HOME-02E",
-      "next": "HOME-02E done; next FREEZE-03 from 2026-12-28",
+      "updated": "2026-12-24 17:39",
+      "lastSha": "VON-02",
+      "next": "VON-02 done; next FREEZE-03 from 2026-12-28",
       "reset": null
     },
     {
@@ -312,6 +312,15 @@
       }
     ],
     "done": [
+      {
+        "id": "VON-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:39",
+        "task": "Automatic replies on the Vonage number, with chart pictures."
+      },
       {
         "id": "HOME-02E",
         "state": "done",
@@ -2220,6 +2229,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 17:39 UTC",
+      "assistant": "Claude",
+      "task": "VON-02",
+      "state": "done",
+      "last_sha": "see git log (the VON-02 commit).",
+      "changed": "src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.",
+      "checks": "npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.",
+      "blockers": "the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.",
+      "next_action": "once the owner reports the first real text, read the delivery result on the Vonage card."
+    },
+    {
       "at": "2026-12-24 16:35 UTC",
       "assistant": "Claude",
       "task": "VON-01",
@@ -2317,17 +2337,6 @@
       "checks": "Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
       "next_action": "MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal."
-    },
-    {
-      "at": "2026-12-23 23:45 UTC",
-      "assistant": "Claude",
-      "task": "ALERT-04",
-      "state": "done",
-      "last_sha": "see git log (the ALERT-04 commit).",
-      "changed": "public/trendline.js (new), public/chart.js, public/chartsync.js, src/market/price-alerts.js, src/market/streams.js, PUT /api/alerts/:id takes a price, alerts.line column.",
-      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with the mouse. Touch dragging uses the same pointer events but was not tried on a real phone.",
-      "blockers": "none. FREEZE-03 needs data from 2026-12-28, so it was left for then.",
-      "next_action": "take HOME-02E: the AI high-dividend paper strategy from the dividend scanner."
     }
   ]
 }
