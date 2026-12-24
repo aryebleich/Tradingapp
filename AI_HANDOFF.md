@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-24 | Claude | active | main | 2026-12-24 17:42 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-23 22:59 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -57,8 +56,9 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| MOBILE-24 | active | P2 | Claude | Claude | 2026-12-24 17:42 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-23 22:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
+| MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
@@ -87,6 +87,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
 | HOME-02E | done | P3 | Codex | Claude | 2026-12-24 13:43 | High-dividend paper strategy with monthly rebuilds and results by month. |
 | VON-01 | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign. |
 | SMS-CONSENT | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: texting wording live on Privacy, Terms and Settings → Phone. |
@@ -312,6 +313,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
 | OWN-12 | The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
+| OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
 
 ## Scheduled runs
 
@@ -322,6 +324,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 13:43 UTC | HOME-02E done (8:37 run) | Check the first live list; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 17:48 UTC · Claude · MOBILE-24 · done
+- **Last SHA:** see `git log` (the MOBILE-24 links commit on main).
+- **Changed:** Android 4.11: App Links (manifest filter with autoVerify for the site host, /app and /app/...), InboxScreen.kt (Links: the path to a screen; the Updates list from GET /api/inbox, mark read, Mark all read), a bell with the unread count on Home; openWeb names the browser so pages meant for it don't come back into the app.
+- **Checks:** Android unit tests (AppLinksTest), 45 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.
+- **Blockers:** OWN-14 (Google's app-signing fingerprint in ANDROID_CERT_SHA256) for the Play Store copy; the website already serves assetlinks.json.
+- **Next action:** order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together).
 
 ### 2026-12-24 16:35 UTC · Claude · VON-01 · done
 - **Last SHA:** no code change.

@@ -279,6 +279,7 @@ class Shots {
     @Test fun watchlist() { app(true) { it.open(Screen.Watchlist) }; shot("5-watchlist") }
     @Test fun account() { app(true) { it.tab = Tab.Account }; shot("6-account") }
     @Test fun settings() { app(true) { it.open(Screen.Settings) }; shot("7-settings") }
+    @Test fun inbox() { app(true) { it.open(Screen.Inbox) }; rule.waitUntil(8000) { rule.onAllNodesWithText("2 unread").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("45-updates") }
     @Test fun settingsKiosk() {
         app(true) { it.open(Screen.Settings) }
         rule.onNodeWithText("Terminal kiosk").performScrollTo()
@@ -379,6 +380,12 @@ object Fake {
             .put("trades", JSONArray().put(JSONObject().put("symbol", "AMD").put("status", "target").put("qty", 7).put("entry", 141.2).put("exit_price", 152.9).put("account", "paper"))
                 .put(JSONObject().put("symbol", "PLTR").put("status", "open").put("qty", 12).put("entry", 79.4).put("account", "paper")))
         path.endsWith("/card") && path.startsWith("/stock/") -> JSONObject().put("symbol", "NVDA").put("nextEarnings", JSONObject().put("date", java.time.LocalDate.now(java.time.ZoneId.of("America/New_York")).plusDays(2).toString()).put("estimated", false))
+        path == "/inbox/count" -> JSONObject().put("unread", 2)
+        path == "/inbox" -> JSONObject().put("unread", 2).put("more", false).put("messages", JSONArray(listOf(
+            JSONObject().put("id", 9).put("kind", "alerts").put("title", "NVDA rose above $142").put("body", "NVDA is at $142.49, above the $142.00 alert you set.").put("link", "/app#/chart?symbol=NVDA").put("at", java.time.Instant.now().minusSeconds(600).toString()).put("read", false),
+            JSONObject().put("id", 8).put("kind", "orders").put("title", "Order filled: bought 10 AAPL").put("body", "Filled at $198.40 on the practice account.").put("link", "/app#/orders").put("at", java.time.Instant.now().minusSeconds(5400).toString()).put("read", false),
+            JSONObject().put("id", 7).put("kind", "strategies").put("title", "Your S&P 500 plan rebalanced").put("body", "3 orders were placed on the practice account. Open the plan to see them.").put("link", "/app#/strategies").put("at", java.time.Instant.now().minusSeconds(86400 * 2).toString()).put("read", true),
+        )))
         path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)

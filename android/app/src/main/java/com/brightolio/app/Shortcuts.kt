@@ -20,6 +20,8 @@ object Shortcuts {
         data object Search : Go
         data object Watchlist : Go
         data class Asset(val symbol: String) : Go
+        /** An app link from a text, email or notification: a site path such as "/app#/strategies". */
+        data class Link(val path: String) : Go
     }
 
     private val SYMBOL = Regex("^[A-Z0-9.\\-]{1,12}(/[A-Z]{3,4})?$")
@@ -51,6 +53,7 @@ object Shortcuts {
             Go.Search -> app.open(Screen.Search)
             Go.Watchlist -> app.open(Screen.Watchlist)
             is Go.Asset -> app.asset(go.symbol)
+            is Go.Link -> Links.route(app, go.path)
         }
     }
 

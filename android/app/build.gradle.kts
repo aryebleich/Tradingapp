@@ -19,8 +19,10 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = versionNumber
-        versionName = "4.10.$versionNumber"
+        versionName = "4.11.$versionNumber"
         buildConfigField("String", "BASE_URL", "\"$appHost\"")
+        // The host Android verifies for App Links (links in texts and emails open the app).
+        manifestPlaceholders["appLinkHost"] = appHost.removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':')
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {

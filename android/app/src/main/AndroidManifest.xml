@@ -27,6 +27,15 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="brightolio" android:host="signin" />
             </intent-filter>
+            <!-- Brightolio links in texts, emails and notifications open here (App Links, verified by the site's
+                 /.well-known/assetlinks.json); Links.kt picks the screen. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="${appLinkHost}" android:path="/app" />
+                <data android:scheme="https" android:host="${appLinkHost}" android:pathPrefix="/app/" />
+            </intent-filter>
             <!-- App shortcuts (long-press the icon): explicit intents with brightolio://open?go=..., see Shortcuts.kt. -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>

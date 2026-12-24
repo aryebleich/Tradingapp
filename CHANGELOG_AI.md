@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-24 Texted links open the app, and Updates in the app (Android 4.11)
+
+- Owner request (via the board): "The messages should also be compatible with the android app". A scheduled app-work run (Thursday afternoon, not Shabbat or Yom Tov).
+- App Links: a verified intent filter for https://<site>/app and /app/… (the host from APP_HOST through a manifest placeholder). Links.pathOf accepts only https links on the site's own host; Links.target maps the path to a screen (Home, Activity, Updates, a stock from chart or analyze links, the order ticket from a trade link, the native screens, else the in-app web page). A link never orders: the ticket still needs Review and Confirm.
+- Updates: InboxScreen.kt reads GET /api/inbox, marks a message read when opened (POST /api/inbox/read), has Mark all read, and opens the message's link in the app. Home has a bell with the unread count (GET /api/inbox/count, every minute).
+- openWeb now names the browser (CustomTabsClient), so a page meant for the browser, such as the website sign-in, doesn't come back into the app.
+- Owner later OWN-14: Google's app-signing fingerprint in ANDROID_CERT_SHA256 for the Play Store copy. AppLinksTest (3); shot 45.
+
 ## 2026-12-24 · Claude · MOBILE-25 Terminal kiosk (Android 4.10)
 
 - A scheduled app-work run (Thursday morning, not Shabbat or Yom Tov), from the MOBILE-23 hand-off (BRIGHTOLIO_DEVELOPMENT_CONTEXT: "a kiosk / locked-down mode for the terminals").

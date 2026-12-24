@@ -621,3 +621,38 @@ class KioskTest {
         assertTrue(Kiosk.note(false, false).startsWith("For a Brightolio terminal"))
     }
 }
+
+class AppLinksTest {
+    private val base = "https://app.brightolio.com"
+
+    @Test fun onlyOurLinks() {
+        assertEquals("/app#/strategies", Links.pathOf("https://app.brightolio.com/app#/strategies", base))
+        assertEquals("/app#/trade?symbol=NVDA", Links.pathOf("https://APP.brightolio.com/app#/trade?symbol=NVDA", base))
+        assertEquals("/app", Links.pathOf("https://app.brightolio.com/app", base))
+        assertNull(Links.pathOf("http://app.brightolio.com/app#/x", base))
+        assertNull(Links.pathOf("https://evil.example/app#/x", base))
+        assertNull(Links.pathOf("https://app.brightolio.com.evil.example/app#/x", base))
+        assertNull(Links.pathOf("https://app.brightolio.com/apps", base))
+        assertNull(Links.pathOf(null, base))
+    }
+
+    @Test fun picksTheScreen() {
+        assertEquals(Links.Target.Tab(Tab.Home), Links.target("/app"))
+        assertEquals(Links.Target.Tab(Tab.Activity), Links.target("/app#/orders"))
+        assertEquals(Links.Target.Open(Screen.Inbox), Links.target("/app#/inbox"))
+        assertEquals(Links.Target.Asset("NVDA"), Links.target("/app#/chart?symbol=nvda"))
+        assertEquals(Links.Target.Trade("BTC/USD"), Links.target("/app#/trade?symbol=BTC%2FUSD"))
+        assertEquals(Links.Target.Tab(Tab.Home), Links.target("/app#/trade?symbol=%3Cscript%3E"))
+        assertEquals(Links.Target.Open(Screen.Strategies), Links.target("/app#/strategies"))
+        assertEquals(Links.Target.Open(Screen.Web("/app#/funding?ok=1")), Links.target("/app#/funding?ok=1"))
+    }
+
+    @Test fun readsTheInbox() {
+        val (list, unread) = Inbox.parse(JSONObject("""{"messages":[{"id":7,"kind":"alerts","title":"NVDA rose above $150","body":"Now $150.20","link":"/app#/chart?symbol=NVDA","at":"2026-12-24T15:00:00.000Z","read":false},{"id":6,"kind":"orders","title":"","body":"","link":"https://app.brightolio.com/app#/orders","at":"2026-12-24 14:00:00","read":true}],"more":false,"unread":1}"""))
+        assertEquals(1, unread); assertEquals(2, list.size)
+        assertEquals(1798124400000L, list[0].atMs); assertEquals("Brightolio", list[1].title); assertTrue(list[1].atMs != null)
+        assertEquals("Alert", Inbox.kindWord("alerts"))
+        assertEquals("/app#/chart?symbol=NVDA", Inbox.pathOfLink(list[0].link))
+        assertNull(Inbox.pathOfLink(""))
+    }
+}

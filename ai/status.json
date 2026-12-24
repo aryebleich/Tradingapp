@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-24",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-24 17:42",
-        "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -53,6 +43,24 @@
         "claimedBy": null,
         "updated": "2026-12-23 22:59",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
+      {
+        "id": "MOBILE-26",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app."
+      },
+      {
+        "id": "MOBILE-27",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
       },
       {
         "id": "GROW-08",
@@ -312,6 +320,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-24",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:48",
+        "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
+      },
       {
         "id": "HOME-02E",
         "state": "done",
@@ -2216,9 +2233,24 @@
     {
       "id": "OWN-11",
       "task": "AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task."
+    },
+    {
+      "id": "OWN-14",
+      "task": "Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to ANDROID_CERT_SHA256 in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-24 17:48 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-24",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-24 links commit on main).",
+      "changed": "Android 4.11: App Links (manifest filter with autoVerify for the site host, /app and /app/...), InboxScreen.kt (Links: the path to a screen; the Updates list from GET /api/inbox, mark read, Mark all read), a bell with the unread count on Home; openWeb names the browser so pages meant for it don't come back into the app.",
+      "checks": "Android unit tests (AppLinksTest), 45 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
+      "blockers": "OWN-14 (Google's app-signing fingerprint in ANDROID_CERT_SHA256) for the Play Store copy; the website already serves assetlinks.json.",
+      "next_action": "order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together)."
+    },
     {
       "at": "2026-12-24 16:35 UTC",
       "assistant": "Claude",
@@ -2317,17 +2349,6 @@
       "checks": "Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
       "next_action": "MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal."
-    },
-    {
-      "at": "2026-12-23 23:45 UTC",
-      "assistant": "Claude",
-      "task": "ALERT-04",
-      "state": "done",
-      "last_sha": "see git log (the ALERT-04 commit).",
-      "changed": "public/trendline.js (new), public/chart.js, public/chartsync.js, src/market/price-alerts.js, src/market/streams.js, PUT /api/alerts/:id takes a price, alerts.line column.",
-      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with the mouse. Touch dragging uses the same pointer events but was not tried on a real phone.",
-      "blockers": "none. FREEZE-03 needs data from 2026-12-28, so it was left for then.",
-      "next_action": "take HOME-02E: the AI high-dividend paper strategy from the dividend scanner."
     }
   ]
 }

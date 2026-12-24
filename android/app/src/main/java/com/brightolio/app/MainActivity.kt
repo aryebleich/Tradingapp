@@ -91,8 +91,10 @@ class MainActivity : FragmentActivity() {
 
     private fun readCode(i: Intent?) {
         val d = i?.data ?: return
-        if (d.scheme == "brightolio" && d.host == "signin") handoff.value = d.getQueryParameter("code")
-        else Shortcuts.parse(d.toString())?.let { Shortcuts.pending.value = it }
+        if (d.scheme == "brightolio" && d.host == "signin") { handoff.value = d.getQueryParameter("code"); return }
+        // An app shortcut, or a Brightolio link from a text, email or notification (App Links): the matching screen.
+        val go = Shortcuts.parse(d.toString()) ?: Links.pathOf(d.toString(), Api.base)?.let { Shortcuts.Go.Link(it) }
+        if (go != null) Shortcuts.pending.value = go
     }
 
     /** Fingerprint, face or the phone's own screen lock. A phone with no lock at all is let in. */
@@ -131,11 +133,18 @@ class MainActivity : FragmentActivity() {
 /** Opens a page of the website in the phone's browser tab, inside the app, in Brightolio's colours. */
 fun openWeb(ctx: Context, path: String) {
     val url = if (path.startsWith("http")) path else Api.base + path
+    // The app now opens Brightolio links itself (App Links), so a page meant for the browser (signing in
+    // on the website, for one) names the browser explicitly; otherwise Android would hand it back to the app.
+    val browser = androidx.browser.customtabs.CustomTabsClient.getPackageName(ctx, null)
     try {
-        CustomTabsIntent.Builder().setShowTitle(true)
+        val tab = CustomTabsIntent.Builder().setShowTitle(true)
             .setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().setToolbarColor(0xFF0B1120.toInt()).build())
-            .build().launchUrl(ctx, Uri.parse(url))
+            .build()
+        if (browser != null) tab.intent.setPackage(browser)
+        tab.launchUrl(ctx, Uri.parse(url))
     } catch (e: Exception) {
-        ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        val view = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        view.selector = Intent.makeMainSelectorActivity(Intent.ACTION_MAIN, Intent.CATEGORY_APP_BROWSER)
+        runCatching { ctx.startActivity(view) }
     }
 }
