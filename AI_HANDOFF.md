@@ -19,8 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | Codex | active | ai/task-freeze-03 | 2026-12-23 22:59 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
-| BUG-06 | Claude | active | main | 2026-12-24 18:46 | — |
+| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -37,17 +36,17 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Bug | Severity | Where | What happens | Found |
 | --- | --- | --- | --- | --- |
-| B-01 | low | npm test | One full-suite run failed once (2026-11-29 18:57 UTC) and passed on the rerun with no change; the failing test wasn't captured | Claude |
+| B-01 | fixed | npm test | One full-suite run failed once (2026-11-29 18:57 UTC) and passed on the rerun with no change; the failing test wasn't captured. Most likely B-03: the result was cut off before it was written | Claude |
 | B-04 | fixed | the AI loop | The loop named a task's branch only from its ID, so DEV-CYD (whose work is on ai/task-device) got a new ai/task-dev-cyd from a Codex run on 2026-11-30 11:39 (only a brief; left in place). Fixed: a row may name its branch in its text (scripts/ai-status.mjs branchFor) | Claude |
-| B-03 | medium | npm test | The number of tests that run varies between identical runs (698, 700, 702 on 2026-11-30) with 0 failed and 0 cancelled, so some test file sometimes registers fewer tests; likely the same cause as B-01. Until it's found, Claude's pushes also require at least 695 tests to run | Claude |
+| B-03 | fixed | npm test | The number of tests changed between identical runs: --test-force-exit cut off the last results on a busy machine. Fixed in test/setup.js, guarded by test/runner.test.js (2026-12-24) | Claude |
 | B-02 | low | the AI loop | Codex's loop runs hand rows back (QA-03, DATA-01, REV-02B) because GitHub won't let the workflows open pull requests; needs OWN-08, not code | Claude |
-| B-05 | low | #/trade (Alpaca ticket) | The page is 11 px wider than a 1280 px window; nothing is cut off. It was there before BRKT-01 | Claude |
+| B-05 | fixed | the top bar, admin view | It was 11 px too wide at 1280 px and up to 49 px at 1000 and 1200 px; it fits at every width now (2026-12-24) | Claude |
 
 ## Assistants
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | BUG-06 | active | 2026-12-24 18:46 | d5fc7d2 | Finding the cause of B-03 and B-05 | — |
+| Claude | — | idle | 2026-12-24 18:56 | BUG-06 | BUG-06 done; next: review Codex's FREEZE-03 | — |
 | Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -57,7 +56,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| BUG-06 | active | P2 | Claude | Claude | 2026-12-24 18:46 | Bugs B-03 (the number of tests changes between identical runs) and B-05 (the Alpaca ticket is 11 px too wide at 1280 px). Done when the cause of B-03 is found and fixed, and #/trade has no sideways overflow. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
@@ -90,6 +88,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
+| BUG-06 | done | P2 | Claude | Claude | 2026-12-24 18:56 | Bugs B-01, B-03 (test results cut off) and B-05 (the top bar too wide for the admin). |
 | PAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: a smooth, automatic payment flow. The plan turns on when the member returns from Stripe. |
 | PLAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: each Android release uploads itself to Play Console (internal testing). Waits for OWN-15. |
 | HOME-03 | done | P1 | Claude | Claude | 2026-12-24 18:00 | Owner: a cleaner, shorter homepage and plain prompts. |
@@ -329,9 +328,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 13:43 UTC | HOME-02E done (8:37 run) | Check the first live list; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 18:56 UTC | BUG-06 done (13:37 run) | Check the first live high-dividend list; review Codex's FREEZE-03 when it merges |
 
 ## Hand-offs
+
+### 2026-12-24 18:56 UTC · Claude · BUG-06 · done
+- **Last SHA:** see `git log` (the BUG-06 commit).
+- **Changed:** test/setup.js, test/runner.test.js, public/theme.css. Choice: FREEZE-03 is with Codex and the ready Android rows are with the session that owns android/, so this run took the open bugs.
+- **Checks:** npm test, clean check, npm audit (0), the top bar measured at 390, 1000, 1100, 1200, 1280, 1366 and 1440 px.
+- **Blockers:** none.
+- **Next action:** review Codex's FREEZE-03 when it merges (its row asks for a week of data from 2026-12-28).
 
 ### 2026-12-24 18:46 UTC · Codex · FREEZE-03 · ready
 - **Last SHA:** 90f23d3

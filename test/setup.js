@@ -6,6 +6,9 @@ process.env.DB_FILE = path.join(os.tmpdir(), `qp-test-${process.pid}-${Date.now(
 // The database and its journal files are removed when the process ends (they used to pile up in the
 // temp folder, gigabytes over many runs).
 { const db = process.env.DB_FILE; process.on('exit', () => { for (const f of [db, db + '-wal', db + '-shm', db + '-journal']) { try { fs.unlinkSync(f); } catch {} } }); }
+// B-03: with --test-force-exit a busy machine ended a test process before its last results were written, so the
+// list came out short (never a failure: that always shows in the exit code). Blocking writes deliver every result.
+process.stdout._handle?.setBlocking?.(true);
 process.env.FREE_DATA = 'off';
 // Live price streams never reach Alpaca's real servers from tests (an open connection would keep
 // the test process running after its tests end). A file can still point it at its own fake.

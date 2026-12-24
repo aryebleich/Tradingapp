@@ -918,6 +918,9 @@ header#top .closeall:hover:not(:disabled) { background: color-mix(in srgb, var(-
 [data-theme=dark] .serp-title { color: #8ab4f8; }
 .tips li { margin: 6px 0; }
 @media (max-width: 900px) { header#top #logout.hdrbtn { display: none; } }
+/* B-05: at laptop widths the admin's view menu gives way, so Sign out stays inside the window. */
+@media (min-width: 901px) and (max-width: 1399px) { header#top .viewas { width: 128px; min-width: 0; flex: 0 1 128px; text-overflow: ellipsis; } }
+@media (min-width: 901px) and (max-width: 1279px) { header#top .closeall .long { display: none; } }
 .logbox { max-height: 360px; overflow: auto; font-size: 12px; line-height: 1.45; background: var(--bg2, #0b1220); color: var(--tx); border: 1px solid var(--bd); border-radius: 10px; padding: 10px; white-space: pre-wrap; }
 .explain h3 { margin-top: 0; }
 /* Market overview */

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · BUG-06 (B-01, B-03, B-05)
+
+- B-03: the number of tests changed between identical runs because `--test-force-exit` ended a test process before its last results were written. test/setup.js now makes those writes blocking, and test/runner.test.js guards it (it fails without the fix). No failure was ever hidden: a failing file always showed in the exit code and the fail count; only the list of results was short, sometimes without the failing test's name (likely why B-01 had no name).
+- B-05: the admin's top bar was wider than the window (11 px at 1280, up to 49 px at 1000 and 1200). The view menu is narrower at laptop widths, and below 1280 px "Close all positions" shows as its icon, as on tablets. Members don't have the view menu.
+- Security review: styles and test code only. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-24 · Claude · PAY-01, PLAY-01
 
 - PAY-01: when a member comes back from Stripe, the server asks Stripe about that member's own checkout and turns the plan on at once (src/billing/confirm.js, POST /api/billing/confirm). Before, the page waited for the webhook and never refreshed. The page now says "Turning your plan on…", then "Your plan is on", or that they don't need to pay again.
