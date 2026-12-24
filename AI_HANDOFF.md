@@ -48,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | MOBILE-32 | — | 2026-12-24 22:56 | MOBILE-31 | Android app only. 4.20: weekly brief; next bots and AI agents with approvals | — |
-| Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
+| Codex | MOBILE-32 | active | 2026-12-24 23:28 | 3ba1968 | Working on MOBILE-32 in GitHub Actions (run 51686357637). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -58,7 +58,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | MOBILE-28 | active | P1 | Claude | Claude | 2026-12-24 21:47 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). |
-| MOBILE-32 | ready | P1 | Claude |  | 2026-12-24 22:17 | Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app. |
+| MOBILE-32 | active | P1 | Claude | Codex | 2026-12-24 23:28 | Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app. |
 | MOBILE-33 | ready | P2 | Claude |  | 2026-12-24 22:17 | Invite and earn native in the app, behind its Admin switch: the member's link, share sheet, invites and rewards. Rank 5. Done when the share sheet sends the member's link and the page is native. |
 | PERF-05 | ready | P2 | Claude |  | 2026-12-24 22:17 | App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
