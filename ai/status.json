@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-32",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-24 23:28",
-      "lastSha": "3ba1968",
-      "next": "Working on MOBILE-32 in GitHub Actions (run 51686357637).",
+      "lastSha": "d3d99228",
+      "next": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 21:47",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
-      },
-      {
-        "id": "MOBILE-32",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-24 23:28",
-        "task": "Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-32",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-24 23:28",
+        "task": "Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app."
+      },
       {
         "id": "MOBILE-33",
         "state": "ready",
@@ -2412,6 +2412,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 23:28 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-32",
+      "state": "ready",
+      "last_sha": "d3d99228",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32"
+    },
+    {
       "at": "2026-12-24 22:56 UTC",
       "assistant": "Claude",
       "task": "MOBILE-31",
@@ -2510,17 +2521,6 @@
       "checks": "npm test, clean check, npm audit (0). Not tested with a real text (the rules allow none from here).",
       "blockers": "VONAGE_SIGNATURE_SECRET for incoming texts, and the texting registration (10DLC).",
       "next_action": "after the owner's first test text, read \"Last text\" on the Vonage card."
-    },
-    {
-      "at": "2026-12-24 18:56 UTC",
-      "assistant": "Claude",
-      "task": "BUG-06",
-      "state": "done",
-      "last_sha": "see git log (the BUG-06 commit).",
-      "changed": "test/setup.js, test/runner.test.js, public/theme.css. Choice: FREEZE-03 is with Codex and the ready Android rows are with the session that owns android/, so this run took the open bugs.",
-      "checks": "npm test, clean check, npm audit (0), the top bar measured at 390, 1000, 1100, 1200, 1280, 1366 and 1440 px.",
-      "blockers": "none.",
-      "next_action": "review Codex's FREEZE-03 when it merges (its row asks for a week of data from 2026-12-28)."
     }
   ]
 }
