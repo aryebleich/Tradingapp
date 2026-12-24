@@ -16,9 +16,9 @@
       "name": "Codex",
       "task": "FREEZE-03",
       "state": "ready",
-      "updated": "2026-12-24 18:46",
-      "lastSha": "90f23d3",
-      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
+      "updated": "2026-12-24 23:28",
+      "lastSha": "d3d99228",
+      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03. (MOBILE-32 was finished by Claude in Android 4.21; ai/task-mobile-32 holds no work.)",
       "reset": null
     },
     {
@@ -2420,7 +2420,19 @@
       "changed": "Android 4.21: BotsScreen.kt (Approvals: the agent approval queue and the stop switch; My bots: on or off); Markets → Bots & AI agents; /app#/bots native.",
       "checks": "Android unit tests (BotsTest), 57 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
+      "note": "the AI loop's Codex run claimed MOBILE-32 at 23:28 while this was being built and released it with no changes (it could not open a pull request); the work is here, and ai/task-mobile-32 holds nothing.",
       "next_action": "MOBILE-33: Invite & earn native in the app (read the website's #/referrals page and its route; it stays behind its Admin switch, so show the server's \"off\" answer plainly), with Android's share sheet for the member's link."
+    },
+    {
+      "at": "2026-12-24 23:28 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-32",
+      "state": "ready",
+      "last_sha": "d3d99228",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32"
     },
     {
       "at": "2026-12-24 22:56 UTC",
@@ -2510,17 +2522,6 @@
       "result": "Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.",
       "blockers": "none.",
       "next_action": "FREEZE-03 from 2026-12-28."
-    },
-    {
-      "at": "2026-12-24 19:44 UTC",
-      "assistant": "Claude",
-      "task": "VON-03",
-      "state": "done",
-      "last_sha": "see git log (the VON-03 commit).",
-      "changed": "src/messaging/vonage.js, test/vonage.test.js.",
-      "checks": "npm test, clean check, npm audit (0). Not tested with a real text (the rules allow none from here).",
-      "blockers": "VONAGE_SIGNATURE_SECRET for incoming texts, and the texting registration (10DLC).",
-      "next_action": "after the owner's first test text, read \"Last text\" on the Vonage card."
     }
   ]
 }

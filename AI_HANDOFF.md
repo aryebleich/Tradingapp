@@ -48,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | MOBILE-33 | — | 2026-12-24 23:08 | MOBILE-32 | Android app only. 4.21: bots and agent approvals; next Invite & earn | — |
-| Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
+| Codex | FREEZE-03 | ready | 2026-12-24 23:28 | d3d99228 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03. (MOBILE-32 was finished by Claude in Android 4.21; ai/task-mobile-32 holds no work.) | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -351,7 +351,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Changed:** Android 4.21: BotsScreen.kt (Approvals: the agent approval queue and the stop switch; My bots: on or off); Markets → Bots & AI agents; /app#/bots native.
 - **Checks:** Android unit tests (BotsTest), 57 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.
 - **Blockers:** none.
+- **Note:** the AI loop's Codex run claimed MOBILE-32 at 23:28 while this was being built and released it with no changes (it could not open a pull request); the work is here, and ai/task-mobile-32 holds nothing.
 - **Next action:** MOBILE-33: Invite & earn native in the app (read the website's #/referrals page and its route; it stays behind its Admin switch, so show the server's "off" answer plainly), with Android's share sheet for the member's link.
+### 2026-12-24 23:28 UTC · Codex · MOBILE-32 · ready
+- **Last SHA:** d3d99228
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-32 from ai/task-mobile-32
 
 ### 2026-12-24 22:56 UTC · Claude · MOBILE-31 · done
 - **Last SHA:** see `git log` (the MOBILE-31 weekly brief commit on main).
