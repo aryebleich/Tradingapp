@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · VON-01 part 2: replies, delivery results, key pair
+
+- Two signed webhooks for the Vonage application: /api/vonage/inbound answers STOP, START and HELP, and /api/vonage/status records what happened to each text, so the Admin card shows "delivered" or the carrier's reason.
+- "Make the key pair" on the card creates the application's keys on the server. The private key goes straight into the encrypted key store; the card shows only the public key and the two addresses, with Copy buttons.
+- Security review: webhooks are refused without VONAGE_SIGNATURE_SECRET, or with a wrong signature, an old time or a changed body; repeats are ignored; replies are limited to 3 an hour per number; no phone number or message text is stored; numbers are blanked from carrier reasons; a saved private key is never replaced.
+
 ## 2026-12-24 · Claude · MOBILE-23 Terminal layout for the 4-inch terminal (Android 4.9)
 
 - Owner request (chat): continue with the terminal compact mode (BRIGHTOLIO_DEVELOPMENT_CONTEXT: the 4.0-inch terminal, 720 × 1280, larger touch targets, simpler navigation).

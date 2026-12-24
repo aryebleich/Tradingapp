@@ -1293,6 +1293,8 @@ const MIGRATIONS = [
   // The text line (src/messaging/textline.js): numbers that sent STOP, as a keyed hash only.
   // VON-01: chart pictures Vonage fetches (an hour each), and how many texts each admin got per day.
   'CREATE TABLE IF NOT EXISTS vonage_pictures (id TEXT PRIMARY KEY, png TEXT NOT NULL, exp INTEGER NOT NULL)',
+  // What Vonage said happened to each text (no phone number, no words); kept for a week.
+  'CREATE TABLE IF NOT EXISTS vonage_status (id TEXT PRIMARY KEY, user_id INTEGER, status TEXT NOT NULL, reason TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS vonage_sent (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))',
   'CREATE TABLE IF NOT EXISTS sms_line_optout (phone_key TEXT PRIMARY KEY, at INTEGER NOT NULL)',
   // Trading tools (src/tradetools): what each AI explainer was asked and answered, redacted, for compliance review.

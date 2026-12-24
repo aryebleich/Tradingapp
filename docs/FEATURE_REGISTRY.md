@@ -110,7 +110,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-39 | (TG-01) The owner's updates in Telegram, with a chart for price alerts and a test picture; admins only, off by default | done | src/messaging/telegram.js (/api/admin/telegram), src/messaging/png-chart.js, public/tg-card.js (#/admin-comms), test/telegram.test.js | — | Terminal | Free | — | 3/2 |
 | T-40 | (WALK-01) "Did it hold up?" on seven backtest pages: the result in four periods, against the benchmark where there is one | done | public/period-check.js, public/levorb-core.js (daily equity), test/period-check.test.js | — | Terminal | Free | — | 4/2 |
 | T-41 | (ALERT-04) Drag a price alert on the chart to a new price; an alert when the price crosses a drawn trend line | done | public/trendline.js (line math, used by the page and the server), public/chart.js, src/market/price-alerts.js, test/trend-alerts.test.js | — | Terminal | Free | — | 4/2 |
-| T-42 | (VON-01) The owner's updates by text and picture message through Vonage, to an admin's own verified phone, with a daily limit; switch on, idle until the keys are saved | done | src/messaging/vonage.js (/api/admin/vonage, /media/chart/:file), public/tg-card.js, test/vonage.test.js | — | Terminal | Free | — | 4/2 |
+| T-42 | (VON-01) The owner's updates by text and picture message through Vonage, to an admin's own verified phone, with a daily limit; switch on, idle until the keys are saved | done | src/messaging/vonage.js (/api/admin/vonage, /api/vonage/inbound, /api/vonage/status, /media/chart/:file), public/tg-card.js, test/vonage.test.js | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
 

@@ -63,6 +63,15 @@
         "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
       },
       {
+        "id": "MOBILE-24",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
+      },
+      {
         "id": "HOME-02E",
         "state": "ready",
         "priority": null,
@@ -2201,6 +2210,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 03:23 UTC",
+      "assistant": "Claude",
+      "task": "VON-01",
+      "state": "done (part 2)",
+      "last_sha": "see git log (the VON-01 part 2 commit).",
+      "changed": "src/messaging/vonage.js (signed webhooks, STOP/START/HELP, delivery results, key pair), public/tg-card.js, VONAGE_SIGNATURE_SECRET in the key catalog.",
+      "checks": "npm test, clean check, browser at 390 and 1280 px. Tested against a stand-in for Vonage only.",
+      "blockers": "owner: press \"Make the key pair\" in Admin → Calls, texts & email, create the Vonage application with the public key and the two addresses, then save its ID, the number and the signature secret in Keys.",
+      "next_action": "the Android session takes MOBILE-24 (texted links open in the app)."
+    },
+    {
       "at": "2026-12-24 03:10 UTC",
       "assistant": "Claude",
       "task": "MOBILE-23",
@@ -2298,17 +2318,6 @@
       "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.",
       "blockers": "none.",
       "next_action": "take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line."
-    },
-    {
-      "at": "2026-12-23 18:20 UTC",
-      "assistant": "Claude",
-      "task": "TG-01",
-      "state": "done",
-      "last_sha": "see git log (the TG-01 commit).",
-      "changed": "src/messaging/telegram.js, png-chart.js, one hook in webpush.js, public/tg-card.js on Admin → Calls, texts & email.",
-      "checks": "npm test, clean check, tests against a fake Telegram, browser run at 390 and 1280 px. No real Telegram message was sent.",
-      "blockers": "none. The owner links their chat and turns it on.",
-      "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
     }
   ]
 }

@@ -10,7 +10,7 @@ const fake = http.createServer(async (req, res) => {
   const chunks = []; for await (const c of req) chunks.push(c); const send = (s, j) => { res.writeHead(s, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(j)); };
   if (req.url.startsWith('/v2/stocks/bars')) return send(200, { bars: { AAPL: [1, 3, 2].map(c => ({ t: '2026-12-01T05:00:00Z', c })) } });
   const b = JSON.parse(Buffer.concat(chunks)), r = refuse?.(b); if (r) return send(r, { type: 'x', title: SECRET });
-  sent.push({ url: req.url, auth: req.headers.authorization, ...b }); send(202, { message_uuid: 'u' + sent.length });
+  sent.push({ url: req.url, auth: req.headers.authorization, ...b }); send(202, { message_uuid: 'uuid-' + sent.length });
 });
 before(async () => {
   await new Promise(r => fake.listen(0, '127.0.0.1', r)); process.env.VONAGE_API_URL = 'http://127.0.0.1:' + fake.address().port;
@@ -65,4 +65,32 @@ test('an application signs in with its private key, even pasted on one line', as
   assert.ok(crypto.verify('RSA-SHA256', Buffer.from(h + '.' + c), publicKey, Buffer.from(sig, 'base64url')));
   process.env.VONAGE_PRIVATE_KEY = 'broken'; const r = await A('/admin/vonage/test', {}); assert.equal(r.status, 409); assert.match(r.body.error, /can't be read/);
   const list = JSON.stringify((await A('/admin/keys')).body); assert.ok(!list.includes('broken'), 'the private key is never shown');
+});
+const SIG = 'signature-secret-for-tests-0123456789';
+const hook = async (kind, body, { key = SIG, iat = Math.floor(Date.now() / 1000), hash, alg = 'HS256' } = {}) => {
+  const raw = JSON.stringify(body), b = o => Buffer.from(JSON.stringify(o)).toString('base64url'), head = b({ alg, typ: 'JWT' }) + '.' + b({ iat, jti: 'j', payload_hash: hash ?? crypto.createHash('sha256').update(raw).digest('hex') });
+  return (await fetch(srv.base + '/api/vonage/' + kind, { method: 'POST', headers: { 'Content-Type': 'application/json', authorization: 'Bearer ' + head + '.' + crypto.createHmac('sha256', key).update(head).digest('base64url') }, body: raw })).status;
+};
+test('the key pair is made on the server, once, and only the public half is shown', async () => {
+  delete process.env.VONAGE_PRIVATE_KEY; delete process.env.VONAGE_APPLICATION_ID; assert.equal((await M('/admin/vonage/keypair', {})).status, 403);
+  const c = (await A('/admin/vonage/keypair', {})).body; assert.match(c.copy[0].value, /^-----BEGIN PUBLIC KEY-----/); assert.ok(!JSON.stringify(c).includes('PRIVATE KEY--')); assert.deepEqual(c.copy.slice(1).map(x => new URL(x.value).pathname), ['/api/vonage/inbound', '/api/vonage/status']);
+  assert.equal((await A('/admin/vonage/keypair', {})).status, 409, 'never replaced'); const K = await import('../src/core/keystore.js'); assert.equal(crypto.createPublicKey(V.readPem(K.secret('VONAGE_PRIVATE_KEY'))).export({ type: 'spki', format: 'pem' }).trim(), c.copy[0].value);
+  process.env.VONAGE_APPLICATION_ID = '11111111-2222-3333-4444-555555555555'; await push(admin.id, { body: 'Hello' }); assert.equal(sent.length, 1);
+});
+test('webhooks: only Vonage\'s signature counts', async () => {
+  const b = { message_uuid: 'aaaa-1', status: 'delivered' }; assert.equal(await hook('status', b), 401, 'no secret saved'); process.env.VONAGE_SIGNATURE_SECRET = SIG;
+  for (const o of [{ key: 'wrong' }, { iat: 1 }, { hash: 'x' }, { hash: '' }, { alg: 'none' }]) assert.equal(await hook('status', b, o), 401);
+  assert.equal((await fetch(srv.base + '/api/vonage/status', { method: 'POST', body: '{}' })).status, 401); assert.equal(await hook('status', b), 200);
+});
+test('delivery results show on the card; a late "submitted" does not undo them', async () => {
+  await DB.run('DELETE FROM vonage_status'); await A('/admin/vonage/test', {}); const { id } = await DB.one('SELECT id FROM vonage_status'), pills = async () => (await A('/admin/vonage')).body.pills.map(p => p[1]).join('|'); assert.match(await pills(), /Last text: accepted/);
+  await hook('status', { message_uuid: id, to: '18455550100', status: 'rejected', error: { title: 'Rejected 18455550100', detail: 'No campaign' } }); await hook('status', { message_uuid: id, status: 'submitted' });
+  assert.match(await pills(), /Last text: rejected \(Rejected \(number\): No campaign\)/);
+});
+test('STOP, START and HELP get one answer each and are obeyed; other texts get none', async () => {
+  let n = 0; const say = (text, id) => hook('inbound', { message_uuid: id || 'in-' + ++n, from: '18455550100', to: '18455550199', message_type: 'text', channel: 'sms', text });
+  sent.length = 0; await say('hello'); assert.equal(sent.length, 0); await say('help'); assert.match(sent[0].text, /STOP to opt out/); assert.equal(sent[0].to, '18455550100');
+  sent.length = 0; await say('Stop', 'same'); await say('Stop', 'same'); assert.equal(sent.length, 1, 'a repeated webhook is ignored'); await say('help'); assert.equal(sent.length, 1); await push(admin.id, { body: 'x' }); assert.equal(sent.length, 0, 'opted out');
+  await say('START'); assert.match(sent[0].text, /back on/); await push(admin.id, { body: 'x' }); assert.equal(sent.length, 1);
+  for (let i = 0; i < 5; i++) await say('help'); assert.ok(sent.length <= 2, 'replies are limited');
 });

@@ -19,6 +19,7 @@ export async function tgCard(el, H, from) {
 export async function buttonCard(el, H, path, from) {
   const c = from || await H.api(path).catch(() => null); if (!c || !el.isConnected) { if (!c) el.remove(); return; }
   el.innerHTML = `<h2>${H.esc(c.title)}</h2><p>${c.pills.map(([ok, t]) => `<span class="pill ${ok ? 'pos' : 'warn'}">${H.esc(t)}</span>`).join(' ')}</p><p class="mu">${H.esc(c.about)}</p>${c.todo ? `<p class="banner">${H.esc(c.todo)}</p>` : ''}
-    <div class="row">${c.buttons.map(b => `<button type="button" class="small ghost" data-b="${H.esc(b.id)}">${H.esc(b.label)}</button>`).join('')}</div><p role="status">${H.esc(c.note || '')}</p><div class="err" role="alert"></div>`;
+    <div class="row">${c.buttons.map(b => `<button type="button" class="small ghost" data-b="${H.esc(b.id)}">${H.esc(b.label)}</button>`).join('')}</div>${(c.copy || []).map((x, i) => `<label>${H.esc(x.label)}<textarea readonly rows="${x.value.includes('\n') ? 5 : 1}" data-no-tr dir="ltr" style="font-family:monospace;font-size:13px">${H.esc(x.value)}</textarea></label><button type="button" class="small ghost" data-copy="${i}">Copy</button>`).join('')}<p role="status">${H.esc(c.note || '')}</p><div class="err" role="alert"></div>`;
+  for (const b of el.querySelectorAll('[data-copy]')) H.act(b, async () => { await navigator.clipboard.writeText(c.copy[+b.dataset.copy].value); return 'Copied'; }, el.querySelector('.err'));
   for (const b of c.buttons) H.act(el.querySelector(`[data-b="${b.id}"]`), async () => { buttonCard(el, H, path, await H.api(b.path, { method: b.method, body: b.body })); return ''; }, el.querySelector('.err'));
 }

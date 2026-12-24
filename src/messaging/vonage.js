@@ -1,13 +1,14 @@
 // The owner's updates by text and picture message through Vonage (VON-01). The same updates that go to the app's
 // inbox, texted to an admin's own verified phone (Settings → Phone); a price alert comes with a chart.
 // The switch is on by default (the owner's choice, 2026-12-23), but nothing is sent until a sign-in and the sending
-// number are saved. It can never text anyone else: the only number ever used is the admin's own verified one.
+// number are saved. The only number it writes to by itself is the admin's own
+// verified one. Someone who texts the Vonage number STOP, START or HELP gets the one answer carriers require.
 // Each text costs money, so there is a daily limit, counted in the database (two server processes share it).
 import crypto from 'node:crypto';
 import express from 'express';
 import { one, all, run, now, audit } from '../core/db.js';
 import { nyTime } from '../core/time.js';
-import { secret } from '../core/keystore.js';
+import { secret, setSecret } from '../core/keystore.js';
 import { rateLimit } from '../core/auth.js';
 import { siteGet, siteSet, normalizePhone } from '../admin/site.js';
 import { publicUrl } from '../core/origin.js';
@@ -71,6 +72,64 @@ export async function pictureRoute(req, res) {
   res.type('png').send(Buffer.from(row.png, 'base64'));
 }
 
+// ---------- what Vonage tells us (webhooks) ----------
+// Vonage signs each webhook: a token in the Authorization header, HS256 with the account's signature secret, holding
+// the time and a hash of the body. Without the saved secret, or with a bad signature, everything is refused.
+export function verifyHook(raw, header, t = now()) {
+  const key = secret('VONAGE_SIGNATURE_SECRET').trim(), p = String(header || '').match(/^Bearer ([\w-]+)\.([\w-]+)\.([\w-]+)$/i); if (!key || !p) return null;
+  const want = crypto.createHmac('sha256', key).update(`${p[1]}.${p[2]}`).digest(), got = Buffer.from(p[3], 'base64url');
+  if (got.length !== want.length || !crypto.timingSafeEqual(got, want)) return null;
+  try {
+    const c = JSON.parse(Buffer.from(p[2], 'base64url')), alg = JSON.parse(Buffer.from(p[1], 'base64url')).alg;
+    const fresh = Math.abs(t / 1000 - c.iat) < 600, same = String(c.payload_hash || '').toLowerCase() === crypto.createHash('sha256').update(raw).digest('hex');
+    return alg === 'HS256' && fresh && same ? c : null;
+  } catch { return null; }
+}
+const FINAL = new Set(['delivered', 'read', 'rejected', 'undeliverable']);
+async function noteStatus(id, status, reason = null, userId = null) {
+  if (!/^[\w-]{4,80}$/.test(id)) return;
+  await run('DELETE FROM vonage_status WHERE at < ?', now() - 7 * 864e5);
+  // The webhook can come before the send returns, and "submitted" after "delivered": a final state stays.
+  await run(`INSERT INTO vonage_status (id, user_id, status, reason, at) VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET user_id = COALESCE(vonage_status.user_id, excluded.user_id),
+    status = CASE WHEN vonage_status.status IN ('delivered','read','rejected','undeliverable') OR excluded.status = 'accepted' THEN vonage_status.status ELSE excluded.status END, reason = COALESCE(excluded.reason, vonage_status.reason)`, id, userId, status, reason, now());
+}
+const REPLIES = { stop: 'Brightolio: you will get no more texts from us. Reply START to turn them back on.', start: 'Brightolio: texts are back on. Msg & data rates may apply. Reply HELP for help, STOP to opt out.', help: () => `Brightolio account updates by text. Message frequency varies. Msg & data rates may apply. Help: ${publicUrl()}/contact. Reply STOP to opt out.` };
+async function inbound(b) {
+  const from = '+' + digits(String(b.from || '')); if (!E164.test(from) || b.message_type !== 'text') return;
+  const word = (await import('../sms-voice/core.js')).keywordOf(b.text); if (!word) return; // anything else is not read or kept
+  const L = await import('./textline.js');
+  if (word === 'help' && await L.optedOut(from)) return; // after STOP, silence until START
+  if (word !== 'help') await L.setOptOut(from, word === 'stop');
+  if (!isOn() || missing().length || !rateLimit('vonage:reply:' + L.phoneKey(from), 3, 3600e3) || !rateLimit('vonage:replies', 60, 3600e3)) return;
+  const r = REPLIES[word]; await text(from, typeof r === 'function' ? r() : r).catch(e => console.warn(JSON.stringify({ src: 'vonage', event: 'reply_failed', reason: e.vonage || e.status || e.name })));
+}
+export function mountVonageHooks(app) { // before the JSON parser: the signature covers the exact bytes
+  const raw = express.raw({ type: () => true, limit: '64kb' });
+  for (const kind of ['inbound', 'status']) app.post('/api/vonage/' + kind, raw, async (req, res) => {
+    if (!rateLimit('vonage:hook:' + req.ip, 600, 60e3)) return res.status(429).end();
+    const body = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0), claims = verifyHook(body, req.headers.authorization);
+    if (!claims) return res.status(401).json({ error: 'bad signature' });
+    let b; try { b = JSON.parse(body); } catch { return res.status(400).json({ error: 'bad payload' }); }
+    const id = `vonage:${kind}:${String(b?.message_uuid || '').slice(0, 80)}:${String(b?.status || '').slice(0, 20)}`;
+    try {
+      if (!(await run('INSERT OR IGNORE INTO comms_webhook_events (id, kind, at) VALUES (?,?,?)', id, 'vonage', now())).changes) return res.json({ received: true });
+      if (kind === 'inbound') await inbound(b);
+      else if (/^[a-z_]{2,20}$/.test(b.status || '')) await noteStatus(String(b.message_uuid), b.status, b.error ? cut([b.error.title, b.error.detail].filter(x => typeof x === 'string').join(': ').replace(/\+?\d{7,}/g, '(number)'), 200) : null);
+      res.json({ received: true });
+    } catch { await run('DELETE FROM comms_webhook_events WHERE id = ?', id).catch(() => {}); res.status(500).json({ error: 'error' }); } // Vonage tries again
+  });
+}
+
+// ---------- the application's key pair ----------
+// Made here so the private key never leaves the server: it goes straight into the encrypted key store, and only the
+// public half is shown, to paste into Vonage. Never replaces a saved key.
+export async function makeKeyPair(user) {
+  if (secret('VONAGE_PRIVATE_KEY').trim()) throw fail('A private key is already saved. Remove VONAGE_PRIVATE_KEY in Keys first if you want a new pair.', 409);
+  const { privateKey } = await new Promise((ok, no) => crypto.generateKeyPair('rsa', { modulusLength: 2048 }, (e, publicKey, privateKey) => (e ? no(e) : ok({ privateKey }))));
+  await setSecret('VONAGE_PRIVATE_KEY', privateKey.export({ type: 'pkcs8', format: 'pem' }), user); await audit(user.id, 'vonage_keypair');
+}
+const publicKeyOf = () => { const k = readPem(secret('VONAGE_PRIVATE_KEY')); return k ? crypto.createPublicKey(k).export({ type: 'spki', format: 'pem' }).trim() : null; };
+
 // ---------- who gets it ----------
 async function phoneOf(userId) {
   const u = await one('SELECT phone, phone_verified, role FROM users WHERE id = ?', userId), p = normalizePhone(u?.phone);
@@ -93,9 +152,10 @@ async function deliver(userId, { title = '', body = '', url = '', kind = 'alerts
   const to = await phoneOf(userId); if (!to || !(await takeOne(userId))) return;
   const head = title && title !== 'Brightolio' && !String(body).startsWith(title) ? title + ': ' : '', link = /^\/[^/]/.test(url) && url !== '/app' ? '\n' + publicUrl() + url : '';
   const words = cut(`Brightolio: ${head}${body}`, 480) + link, png = await alertChart(body, kind).catch(() => null);
-  if (!png) { await text(to, words); return; }
+  const sent = async p => noteStatus((await p).id, 'accepted', null, userId);
+  if (!png) { await sent(text(to, words)); return; }
   // A number that can't send pictures still sends the words.
-  try { await picture(to, png, words + '\nPicture: recent daily closes.'); } catch (e) { if (![400, 403, 422].includes(e.vonage)) throw e; await text(to, words); }
+  try { await sent(picture(to, png, words + '\nPicture: recent daily closes.')); } catch (e) { if (![400, 403, 422].includes(e.vonage)) throw e; await sent(text(to, words)); }
 }
 // Notices for the owner that go by email to every admin address (a payment dispute).
 export async function vonageAdmins(title, body) { if (ready()) for (const u of await all("SELECT id FROM users WHERE role = 'admin' AND phone_verified = 1")) vonageNotice(u.id, { title, body, kind: 'account' }); }
@@ -105,7 +165,8 @@ export async function sendTest(userId, withPicture) {
   const to = await phoneOf(userId); if (!to) throw fail('Verify your own phone in Settings → Phone first. If you texted STOP before, text START.', 409);
   if (!(await takeOne(userId))) throw fail(`Today's limit of ${PER_DAY} texts is reached. Try again tomorrow.`, 429);
   const words = 'Brightolio test: messages reach this phone.' + (withPicture ? ' The chart is a made-up example.' : '') + ' Reply STOP to opt out.';
-  await (withPicture ? picture(to, linePng(Array.from({ length: 60 }, (_, i) => 100 + i * 0.4 + Math.sin(i / 4) * 5)), words) : text(to, words));
+  const r = await (withPicture ? picture(to, linePng(Array.from({ length: 60 }, (_, i) => 100 + i * 0.4 + Math.sin(i / 4) * 5)), words) : text(to, words));
+  await noteStatus(r.id, 'accepted', null, userId);
   return 'Vonage accepted it. If it doesn\'t arrive in a few minutes, the campaign may not be approved yet.';
 }
 
@@ -113,11 +174,13 @@ export async function sendTest(userId, withPicture) {
 // The words and buttons come from here, so no file a member's browser can load describes the set-up.
 export async function card(userId) {
   const miss = missing(), on = isOn(), phone = await phoneOf(userId), n = await today(userId);
+  const last = await one('SELECT status, reason, at FROM vonage_status WHERE user_id = ? ORDER BY at DESC LIMIT 1', userId), pub = publicKeyOf(), signed = !!secret('VONAGE_SIGNATURE_SECRET').trim(), app = !!keys().app;
   return { title: 'Vonage texts and pictures', on,
-    pills: [[on, on ? 'On' : 'Off'], [!miss.length, miss.length ? 'Keys missing' : `Keys saved (${keys().app && keys().pem.trim() ? 'application' : 'API key'})`], [!!phone, phone ? `To your phone ending ${phone.slice(-4)}` : 'Your phone is not verified'], [n < PER_DAY, `${n} of ${PER_DAY} texts today`]],
-    about: `Your alerts, trades and account updates are also texted to your own verified phone. Price alerts come with a chart. Only admins get them, and Vonage charges your account for each one, so there is a limit of ${PER_DAY} a day. Replies are not read here.`,
-    todo: miss.length ? `Nothing is sent yet. Save ${miss.join(', ')} in Keys.${miss.includes('VONAGE_APPLICATION_ID') ? ' In the Vonage dashboard, Applications: create one with Messages turned on, link your number to it, and generate its keys.' : ''}` : !phone ? 'Verify your own phone in Settings → Phone.' : on ? '' : 'Texts are off.',
-    buttons: [...(miss.length || !phone ? [] : [{ id: 'text', label: 'Send a test text', method: 'POST', path: '/admin/vonage/test', body: {} }, { id: 'pic', label: 'Send a test picture', method: 'POST', path: '/admin/vonage/test', body: { picture: true } }]),
+    pills: [[on, on ? 'On' : 'Off'], [!miss.length, miss.length ? 'Keys missing' : `Keys saved (${keys().app && keys().pem.trim() ? 'application' : 'API key'})`], [!!phone, phone ? `To your phone ending ${phone.slice(-4)}` : 'Your phone is not verified'], [n < PER_DAY, `${n} of ${PER_DAY} texts today`], [signed, signed ? 'Replies and delivery results on' : 'Signature secret missing'], ...(last ? [[!FINAL.has(last.status) || ['delivered', 'read'].includes(last.status), `Last text: ${last.status}${last.reason ? ' (' + last.reason + ')' : ''}`]] : [])],
+    about: `Your alerts, trades and account updates are also texted to your own verified phone. Price alerts come with a chart. Only admins get them, and Vonage charges your account for each one, so there is a limit of ${PER_DAY} a day. The Vonage number answers STOP, START and HELP; other replies are not read.`,
+    todo: miss.length ? `Nothing is sent yet. Save ${miss.join(', ')} in Keys.${miss.includes('VONAGE_APPLICATION_ID') ? (pub ? ' In' : ' First tap "Make the key pair". Then, in') + ' the Vonage dashboard, Applications: create one with Messages turned on, paste in the public key and the two addresses below, and link your number to it.' : ''}` : !phone ? 'Verify your own phone in Settings → Phone.' : !on ? 'Texts are off.' : signed ? '' : 'Save VONAGE_SIGNATURE_SECRET in Keys (Vonage dashboard, Settings) so STOP and HELP are answered and delivery results show here.',
+    copy: [...(pub ? [{ label: 'Public key (paste into the Vonage application)', value: pub }] : []), { label: 'Inbound URL', value: publicUrl() + '/api/vonage/inbound' }, { label: 'Status URL', value: publicUrl() + '/api/vonage/status' }],
+    buttons: [...(!pub && !app ? [{ id: 'pair', label: 'Make the key pair', method: 'POST', path: '/admin/vonage/keypair', body: {} }] : []), ...(miss.length || !phone ? [] : [{ id: 'text', label: 'Send a test text', method: 'POST', path: '/admin/vonage/test', body: {} }, { id: 'pic', label: 'Send a test picture', method: 'POST', path: '/admin/vonage/test', body: { picture: true } }]),
       { id: 'sw', label: on ? 'Turn off' : 'Turn on', method: 'PUT', path: '/admin/vonage', body: { on: !on } }] };
 }
 export const vonageAdminRouter = express.Router(); // mounted under /api/admin (signed-in admins only)
@@ -125,3 +188,4 @@ const go = f => async (req, res) => { if (!rateLimit('vonage:' + req.user.id, 30
 vonageAdminRouter.get('/', go(req => card(req.user.id)));
 vonageAdminRouter.put('/', go(async req => { if (typeof req.body?.on !== 'boolean') throw fail('Say on or off'); await siteSet(KEY, { on: req.body.on }); await audit(req.user.id, 'vonage_switch', req.body.on ? 'on' : 'off'); return card(req.user.id); }));
 vonageAdminRouter.post('/test', go(async req => { const note = await sendTest(req.user.id, req.body?.picture === true); return { ...(await card(req.user.id)), note }; }));
+vonageAdminRouter.post('/keypair', go(async req => { await makeKeyPair(req.user); return { ...(await card(req.user.id)), note: 'The private key is saved on the server. Copy the public key above into Vonage.' }; }));

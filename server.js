@@ -17,7 +17,7 @@ import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { vonageAdminRouter, vonageAdmins, pictureRoute } from './src/messaging/vonage.js';
+import { vonageAdminRouter, vonageAdmins, pictureRoute, mountVonageHooks } from './src/messaging/vonage.js';
 import { telegramAdminRouter, telegramAdmins } from './src/messaging/telegram.js';
 import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/core/db.js';
 import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
@@ -466,6 +466,7 @@ app.use((req, res, next) => {
 // Stripe needs the raw body for signature checks, so mount it before the JSON parser.
 // SMS and voice provider webhooks (flag comms_drawer, off by default): signature checked on the raw body.
 mountCommsWebhooks(app);
+mountVonageHooks(app); // STOP, START, HELP and delivery results from Vonage, signed (VON-01)
 
 // What the event handlers need beyond the database: the audit log, an alert to the owner (event ids,
 // amounts and reasons only, no card or personal data) and an e-mail to the customer.
