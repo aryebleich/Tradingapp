@@ -77,6 +77,9 @@ class MainActivity : FragmentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Terminal kiosk: pinned again whenever the app comes back, and the screen kept on if asked.
+        if (Kiosk.shouldPin(prefs.kiosk, Kiosk.pinned(this))) Kiosk.pin(this)
+        Kiosk.keepAwake(this, prefs.keepAwake)
         // Locked again after a minute in the background.
         if (stoppedAt > 0 && SystemClock.elapsedRealtime() - stoppedAt > 60_000) unlocked.value = false
     }

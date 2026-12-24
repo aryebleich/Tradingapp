@@ -611,3 +611,13 @@ class CompactTest {
         assertTrue(Compact.KEY_DP >= 48)
     }
 }
+
+class KioskTest {
+    @Test fun pinsAndExplains() {
+        assertTrue(Kiosk.shouldPin(kiosk = true, pinned = false))
+        assertFalse(Kiosk.shouldPin(kiosk = true, pinned = true))
+        assertFalse(Kiosk.shouldPin(kiosk = false, pinned = false))
+        assertTrue(Kiosk.note(true, true).contains("screen lock"))
+        assertTrue(Kiosk.note(false, false).startsWith("For a Brightolio terminal"))
+    }
+}

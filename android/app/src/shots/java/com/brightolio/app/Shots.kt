@@ -279,6 +279,11 @@ class Shots {
     @Test fun watchlist() { app(true) { it.open(Screen.Watchlist) }; shot("5-watchlist") }
     @Test fun account() { app(true) { it.tab = Tab.Account }; shot("6-account") }
     @Test fun settings() { app(true) { it.open(Screen.Settings) }; shot("7-settings") }
+    @Test fun settingsKiosk() {
+        app(true) { it.open(Screen.Settings) }
+        rule.onNodeWithText("Terminal kiosk").performScrollTo()
+        rule.waitForIdle(); shot("44-terminal-kiosk")
+    }
 }
 
 /** Made-up example data in the shapes the website's API answers with. */

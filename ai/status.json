@@ -592,6 +592,15 @@
         "task": "Owner request (chat): the terminal compact mode. Done: Android 4.9 with Settings → Layout and a terminal layout that fits the whole ticket on 360 × 640 dp."
       },
       {
+        "id": "MOBILE-24",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 13:45",
+        "task": "Owner plan (development context): a kiosk mode for the terminals. Done: Android 4.10 with screen pinning and Keep the screen on."
+      },
+      {
         "id": "MOBILE-05",
         "state": "done",
         "priority": null,
@@ -2211,6 +2220,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 13:45 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-24",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-24 commit on main).",
+      "changed": "Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.",
+      "checks": "Android unit tests, 44 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
+      "blockers": "ASSIST-02 waits for the owner's yes. A full device-owner kiosk (no unpin gesture) needs the terminal maker to provision the device: an owner item, not a task.",
+      "next_action": "order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together)."
+    },
+    {
       "at": "2026-12-24 03:23 UTC",
       "assistant": "Claude",
       "task": "VON-01",
@@ -2308,17 +2328,6 @@
       "checks": "Android unit tests and assembleRelease, shot 39, npm test, clean-check.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
       "next_action": "the scheduled app-work list is finished. Next is the app's order lists (STAGE-01: GET/POST /api/staging, review then send) unless the owner picks something else."
-    },
-    {
-      "at": "2026-12-23 18:40 UTC",
-      "assistant": "Claude",
-      "task": "WALK-01",
-      "state": "done",
-      "last_sha": "see git log (the WALK-01 commit).",
-      "changed": "public/period-check.js and seven strategy pages; public/levorb-core.js returns daily equity.",
-      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.",
-      "blockers": "none.",
-      "next_action": "take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line."
     }
   ]
 }

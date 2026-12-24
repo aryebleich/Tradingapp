@@ -32,6 +32,16 @@ class Prefs private constructor(private val p: SharedPreferences) {
         get() = runCatching { LayoutMode.valueOf(p.getString("layout", null) ?: "Auto") }.getOrDefault(LayoutMode.Auto)
         set(v) = p.edit().putString("layout", v.name).apply()
 
+    /** Settings → Terminal kiosk: pin Brightolio to the screen (Kiosk.kt). */
+    var kiosk: Boolean
+        get() = p.getBoolean("kiosk", false)
+        set(v) = p.edit().putBoolean("kiosk", v).apply()
+
+    /** Settings → Keep the screen on while Brightolio is open. */
+    var keepAwake: Boolean
+        get() = p.getBoolean("awake", false)
+        set(v) = p.edit().putBoolean("awake", v).apply()
+
     /** Hide amounts (for using the app in public): Settings → Hide amounts. */
     var hideAmounts: Boolean
         get() = p.getBoolean("hide", false)

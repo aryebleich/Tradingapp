@@ -38,6 +38,8 @@ import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SupportAgent
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -157,6 +159,10 @@ fun SettingsScreen() {
     val prefs = app.prefs
     var theme by remember { mutableStateOf(prefs.theme) }
     var lock by remember { mutableStateOf(prefs.appLock) }
+    var kiosk by remember { mutableStateOf(prefs.kiosk) }
+    var pinned by remember { mutableStateOf(Kiosk.pinned(ctx)) }
+    var kioskErr by remember { mutableStateOf<String?>(null) }
+    var awake by remember { mutableStateOf(prefs.keepAwake) }
     val canLock = remember {
         BiometricManager.from(ctx).canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL) == BiometricManager.BIOMETRIC_SUCCESS
     }
@@ -187,6 +193,15 @@ fun SettingsScreen() {
             Glass(Modifier.fillMaxWidth(), padding = 6.dp) {
                 Toggle(Icons.Outlined.Fingerprint, "App lock", if (canLock) "Ask for your fingerprint, face or screen lock when Brightolio opens." else "Set up a screen lock on your phone to use this.", lock, enabled = canLock) {
                     lock = it; prefs.appLock = it
+                }
+                Toggle(Icons.Outlined.PushPin, "Terminal kiosk", Kiosk.note(kiosk, pinned), kiosk) { on ->
+                    val act = ctx.findActivity() as? androidx.fragment.app.FragmentActivity ?: return@Toggle
+                    if (on) { kiosk = true; prefs.kiosk = true; Kiosk.pin(act); pinned = true }
+                    else Kiosk.confirm(act, ok = { kiosk = false; prefs.kiosk = false; Kiosk.unpin(act); pinned = false }, onError = { kioskErr = it })
+                }
+                Banner(kioskErr, Pal.down, Modifier.padding(horizontal = 12.dp))
+                Toggle(Icons.Outlined.LightMode, "Keep the screen on", "While Brightolio is open, for a counter terminal. Uses more battery.", awake) { on ->
+                    awake = on; prefs.keepAwake = on; ctx.findActivity()?.let { Kiosk.keepAwake(it, on) }
                 }
                 Toggle(Icons.Outlined.VisibilityOff, "Hide amounts", "Show dots instead of your balance, today's change and position values, here and on the home-screen widget.", app.hide) { app.hideAmounts(it) }
             }

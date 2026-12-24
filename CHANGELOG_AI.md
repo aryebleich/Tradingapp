@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-24 Terminal kiosk (Android 4.10)
+
+- A scheduled app-work run (Thursday morning, not Shabbat or Yom Tov), from the MOBILE-23 hand-off (BRIGHTOLIO_DEVELOPMENT_CONTEXT: "a kiosk / locked-down mode for the terminals").
+- Kiosk.kt: Settings → Terminal kiosk pins Brightolio with Android screen pinning (startLockTask), without device-admin rights. It is pinned again whenever the app comes back while the switch is on. Turning it off asks for the phone's fingerprint, face or screen lock. Android's own unpin gesture stays (and asks for the PIN when the phone is set to).
+- Settings → Keep the screen on (FLAG_KEEP_SCREEN_ON while Brightolio is open).
+- KioskTest; shot 44.
+
 ## 2026-12-23 · Claude · VON-01 part 2: replies, delivery results, key pair
 
 - Two signed webhooks for the Vonage application: /api/vonage/inbound answers STOP, START and HELP, and /api/vonage/status records what happened to each text, so the Admin card shows "delivered" or the carrier's reason.

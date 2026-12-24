@@ -118,6 +118,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-21 | done | P1 | Claude | Claude | 2026-12-24 02:38 | Owner request (chat): the latest Android technology. Done: Android 4.7 on Gradle 9.9 and AGP 9.5, Kotlin 2.5, Compose 2026.12, predictive back, tablet two-pane. |
 | MOBILE-22 | done | P2 | Claude | Claude | 2026-12-24 02:51 | Owner request (chat): the latest Android technology. Done: Android 4.8 with app shortcuts and profileinstaller. |
 | MOBILE-23 | done | P1 | Claude | Claude | 2026-12-24 03:10 | Owner request (chat): the terminal compact mode. Done: Android 4.9 with Settings → Layout and a terminal layout that fits the whole ticket on 360 × 640 dp. |
+| MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 13:45 | Owner plan (development context): a kiosk mode for the terminals. Done: Android 4.10 with screen pinning and Keep the screen on. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -321,6 +322,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 23:45 UTC | ALERT-04 done (18:37 run) | HOME-02E; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 13:45 UTC · Claude · MOBILE-24 · done
+- **Last SHA:** see `git log` (the MOBILE-24 commit on main).
+- **Changed:** Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.
+- **Checks:** Android unit tests, 44 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes. A full device-owner kiosk (no unpin gesture) needs the terminal maker to provision the device: an owner item, not a task.
+- **Next action:** order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together).
 
 ### 2026-12-24 03:23 UTC · Claude · VON-01 · done (part 2)
 - **Last SHA:** see `git log` (the VON-01 part 2 commit).
