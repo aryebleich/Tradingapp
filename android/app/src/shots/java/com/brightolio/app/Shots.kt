@@ -252,6 +252,24 @@ class Shots {
     @Test fun asset() { app(true) { it.open(Screen.Asset("NVDA")) }; shot("3-asset") }
     @Config(sdk = [34], qualifiers = "w1280dp-h800dp-xhdpi")
     @Test fun tabletTwoPane() { app(true) { it.open(Screen.Asset("NVDA")) }; rule.waitForIdle(); shot("41-tablet-two-pane") }
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun terminalHome() { app(true) {}; rule.waitForIdle(); shot("42-terminal-home") }
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun terminalTicket() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { account = "paper" }
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                CompactScope(true) {
+                    Backdrop {
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(top = 16.dp)) { OrderTicket("NVDA", "buy", onChange = {}, onClose = {}) }
+                    }
+                }
+            }
+        }
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Review order").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle(); shot("43-terminal-ticket")
+    }
     @Test fun liveAsset() {
         app(true) { it.open(Screen.Asset("NVDA")) }
         rule.waitUntil(15_000) { rule.onAllNodesWithText("Live", substring = true).fetchSemanticsNodes().isNotEmpty() }

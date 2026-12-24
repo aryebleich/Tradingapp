@@ -27,6 +27,11 @@ class Prefs private constructor(private val p: SharedPreferences) {
         set(v) = p.edit().putBoolean("lock", v).apply()
 
 
+    /** Settings → Layout: Automatic, Terminal (the 4-inch terminal and short screens) or Standard. */
+    var layout: LayoutMode
+        get() = runCatching { LayoutMode.valueOf(p.getString("layout", null) ?: "Auto") }.getOrDefault(LayoutMode.Auto)
+        set(v) = p.edit().putString("layout", v.name).apply()
+
     /** Hide amounts (for using the app in public): Settings → Hide amounts. */
     var hideAmounts: Boolean
         get() = p.getBoolean("hide", false)

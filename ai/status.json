@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-24 02:51",
-      "lastSha": "MOBILE-22",
-      "next": "MOBILE-22 done (Android 4.8)",
+      "updated": "2026-12-24 03:10",
+      "lastSha": "MOBILE-23",
+      "next": "MOBILE-23 done (Android 4.9)",
       "reset": null
     },
     {
@@ -553,6 +553,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 02:51",
         "task": "Owner request (chat): the latest Android technology. Done: Android 4.8 with app shortcuts and profileinstaller."
+      },
+      {
+        "id": "MOBILE-23",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 03:10",
+        "task": "Owner request (chat): the terminal compact mode. Done: Android 4.9 with Settings → Layout and a terminal layout that fits the whole ticket on 360 × 640 dp."
       },
       {
         "id": "MOBILE-05",
@@ -2174,6 +2183,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 03:10 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-23",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-23 commit on main).",
+      "changed": "Android 4.9: Compact.kt, Prefs.layout, Settings → Layout, Shell.kt (flush bar, CompactScope), Charts.kt (chart heights), TradeSheet.kt (pinned Review, one-line amount, 48 dp keys).",
+      "checks": "Android unit tests, 43 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), clean-check, the docs tests.",
+      "blockers": "ASSIST-02 waits for the owner's yes.",
+      "next_action": "a locked-down kiosk mode for the terminals (screen pinning with an admin exit), then order lists in the app (STAGE-01)."
+    },
+    {
       "at": "2026-12-24 02:51 UTC",
       "assistant": "Claude",
       "task": "MOBILE-22",
@@ -2271,17 +2291,6 @@
       "checks": "none.",
       "blockers": "the owner's yes in the Claude chat.",
       "next_action": "wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app."
-    },
-    {
-      "at": "2026-12-23 17:45 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-18",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-18 commit on main).",
-      "changed": "Android 4.4: bracket templates on the order ticket (Brackets in OrderForm.kt, TradeSheet.kt); brackets on Paper for buys.",
-      "checks": "Android unit tests and assembleRelease, shot 38, npm test, clean-check.",
-      "blockers": "ASSIST-02 is blocked on the owner's yes (asked in the Claude chat).",
-      "next_action": "a warning before a stock order when the company reports earnings within the next few days (the app's order ticket)."
     }
   ]
 }

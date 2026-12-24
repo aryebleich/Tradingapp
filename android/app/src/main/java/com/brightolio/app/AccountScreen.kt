@@ -171,6 +171,18 @@ fun SettingsScreen() {
                 }
                 Spacer(Modifier.height(12.dp))
                 Segmented(ThemeMode.entries, theme, { it.name }) { theme = it; app.onTheme(it) }
+                Spacer(Modifier.height(16.dp))
+                Text("Layout", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(8.dp))
+                Segmented(LayoutMode.entries, app.layout, { it.label }) { app.layout = it; prefs.layout = it }
+                Text(
+                    when (app.layout) {
+                        LayoutMode.Auto -> "Uses the terminal layout on short screens, like the 4-inch Brightolio terminal."
+                        LayoutMode.Terminal -> "Smaller big numbers and charts, a flush bottom bar and a shorter keypad, with large touch targets."
+                        LayoutMode.Standard -> "The full-size layout on every screen."
+                    },
+                    style = MaterialTheme.typography.bodySmall, color = Pal.muted, modifier = Modifier.padding(top = 8.dp),
+                )
             }
             Glass(Modifier.fillMaxWidth(), padding = 6.dp) {
                 Toggle(Icons.Outlined.Fingerprint, "App lock", if (canLock) "Ask for your fingerprint, face or screen lock when Brightolio opens." else "Set up a screen lock on your phone to use this.", lock, enabled = canLock) {

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-23 Terminal layout for the 4-inch terminal (Android 4.9)
+
+- Owner request (chat): continue with the terminal compact mode (BRIGHTOLIO_DEVELOPMENT_CONTEXT: the 4.0-inch terminal, 720 × 1280, larger touch targets, simpler navigation).
+- Compact.kt: Settings → Layout (Automatic, Terminal, Standard; Prefs.layout). Automatic uses it under 700 dp tall or under 340 dp wide. `LocalCompact` and `CompactScope` give smaller display and headline type; charts are about three quarters of their height.
+- The bottom bar sits flush on the bottom edge (60 dp, no floating margins); the content leaves room for it.
+- The order ticket: 48 dp keys, tighter spacing, the amount and its estimate on one line, and the Review button pinned under the scrolling ticket. The whole ticket fits on 360 × 640 dp. Touch targets stay 48 dp or more.
+- CompactTest; shots 42 (terminal home) and 43 (terminal ticket).
+
 ## 2026-12-23 · Claude · SMS-CONSENT
 
 - The owner approved the texting wording for the carrier review (10DLC): Privacy says mobile numbers and texting consent are never sold or shared for marketing; Terms has a "Text messages (SMS)" section; Settings → Phone shows the short version next to "Send code".

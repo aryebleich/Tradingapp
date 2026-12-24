@@ -3,6 +3,7 @@ package com.brightolio.app
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -595,5 +596,18 @@ class ShortcutsTest {
         assertNull(Shortcuts.parse("https://open?go=trade"))
         assertNull(Shortcuts.parse("brightolio://open?go=buy-everything"))
         assertNull(Shortcuts.parse(null))
+    }
+}
+
+class CompactTest {
+    @Test fun decides() {
+        assertTrue(Compact.decide(LayoutMode.Auto, 360f, 640f))   // the 4-inch terminal
+        assertFalse(Compact.decide(LayoutMode.Auto, 411f, 891f))  // a typical phone
+        assertTrue(Compact.decide(LayoutMode.Auto, 320f, 800f))   // very narrow
+        assertTrue(Compact.decide(LayoutMode.Terminal, 411f, 891f))
+        assertFalse(Compact.decide(LayoutMode.Standard, 360f, 640f))
+        assertEquals(165.6f, Compact.chart(androidx.compose.ui.unit.Dp(230f), true).value, 0.01f)
+        assertEquals(230f, Compact.chart(androidx.compose.ui.unit.Dp(230f), false).value, 0.01f)
+        assertTrue(Compact.KEY_DP >= 48)
     }
 }
