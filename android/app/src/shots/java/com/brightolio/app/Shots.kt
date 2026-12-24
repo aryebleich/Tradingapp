@@ -291,6 +291,7 @@ class Shots {
     }
     @Test fun calendar() { app(true) { it.open(Screen.Calendar) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("48-calendar") }
     @Test fun dividends() { app(true) { it.open(Screen.Dividends) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Yearly income, expected").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("49-dividends") }
+    @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun settingsKiosk() {
         app(true) { it.open(Screen.Settings) }
         rule.onNodeWithText("Terminal kiosk").performScrollTo()
@@ -422,6 +423,15 @@ object Fake {
                 JSONObject().put("month", "$m 2027").put("income", listOf(61.2, 52.0, 194.2, 61.2, 52.0, 194.2, 61.2, 52.0, 194.2, 61.2, 52.0, 194.2)[i]).put("items", JSONArray(listOf(JSONObject().put("symbol", if (i % 3 == 2) "SCHD" else "KO"))))
             }))
             .put("calendar", JSONArray(listOf(JSONObject().put("ex_date", "2027-01-08").put("payable_date", "2027-01-22").put("symbol", "KO").put("rate", 0.51).put("amount", 61.2))))
+        path.startsWith("/tax/books") -> JSONObject().put("quarters", JSONArray(listOf(1, 2, 3, 4).map { q -> JSONObject().put("q", q).put("due", listOf("2026-04-15", "2026-06-15", "2026-09-15", "2027-01-15")[q - 1]).put("estimatedTax", listOf(410.0, 655.5, 820.0, 1022.4)[q - 1]) }))
+        path == "/tax" -> JSONObject().put("shortTerm", 2140.5).put("longTerm", 3820.0).put("washSaleDisallowed", 86.2).put("net", 5960.5).put("estimatedTax", 1022.4).put("carryforward", 0)
+            .put("bracket", 0.24).put("ltRate", 0.15).put("stateRate", 0.05)
+            .put("harvest", JSONArray(listOf(JSONObject().put("symbol", "TSLA").put("unrealized", -640.0).put("note", "Selling would offset gains; wait 31 days before buying it back."))))
+            .put("rows", JSONArray(listOf(
+                JSONObject().put("symbol", "NVDA").put("qty", 10).put("acquired", "2025-03-04T15:00:00Z").put("sold", "2026-11-18T15:00:00Z").put("proceeds", 1420.0).put("cost", 980.0).put("gain", 440.0).put("longTerm", true),
+                JSONObject().put("symbol", "AMD").put("qty", 25).put("acquired", "2026-06-02T15:00:00Z").put("sold", "2026-10-09T15:00:00Z").put("proceeds", 3600.0).put("cost", 3200.0).put("gain", 400.0).put("longTerm", false),
+                JSONObject().put("symbol", "PLTR").put("qty", 40).put("acquired", "2026-08-12T15:00:00Z").put("sold", "2026-09-01T15:00:00Z").put("proceeds", 1100.0).put("cost", 1186.2).put("gain", -86.2).put("longTerm", false).put("washSale", true),
+            )))
         path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)

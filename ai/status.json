@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-28",
       "state": "active",
-      "updated": "2026-12-24 20:10",
+      "updated": "2026-12-24 21:47",
       "lastSha": "MOBILE-24",
-      "next": "Every website feature in the Android app (4.12 to 4.14 out)",
+      "next": "Every website feature in the Android app (4.12 to 4.15 out)",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-24 20:10",
+        "updated": "2026-12-24 21:47",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
       }
     ],
@@ -2327,6 +2327,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 21:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-28",
+      "state": "in progress",
+      "last_sha": "see git log (the MOBILE-28 taxes commit on main).",
+      "changed": "Android 4.15: Taxes (TaxScreen.kt) from /api/tax and /api/tax/books; Markets → Taxes; /app#/tax is native in the catalog.",
+      "checks": "Android unit tests (TaxTest), 50 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "continue MOBILE-28 with a native Bots screen (#/bots: the member's bots, on or off, last run), then Portfolios."
+    },
+    {
       "at": "2026-12-24 20:10 UTC",
       "assistant": "Claude",
       "task": "MOBILE-28",
@@ -2426,17 +2437,6 @@
       "checks": "npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.",
       "blockers": "none.",
       "next_action": "HOME-03, the shorter homepage."
-    },
-    {
-      "at": "2026-12-24 17:39 UTC",
-      "assistant": "Claude",
-      "task": "VON-02",
-      "state": "done",
-      "last_sha": "see git log (the VON-02 commit).",
-      "changed": "src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.",
-      "checks": "npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.",
-      "blockers": "the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.",
-      "next_action": "once the owner reports the first real text, read the delivery result on the Vonage card."
     }
   ]
 }

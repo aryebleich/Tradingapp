@@ -719,3 +719,14 @@ class IncomeTest {
         assertEquals("KO", r.monthly[0].from); assertEquals("3.10%", Income.yld(3.1)); assertEquals("Jan 8", Income.day("2027-01-08"))
     }
 }
+
+class TaxTest {
+    @Test fun readsTheTaxReport() {
+        val r = Tax.parse(JSONObject("""{"shortTerm":100,"longTerm":-20,"washSaleDisallowed":5,"net":80,"estimatedTax":19.2,"carryforward":0,"bracket":0.24,"ltRate":0.15,"stateRate":0.05,"ira":{"name":"Roth IRA","note":"No tax on gains."},"harvest":[],"rows":[{"symbol":"AMD","qty":2,"acquired":"2026-01-02T15:00:00Z","sold":"2026-03-04","proceeds":10,"cost":8,"gain":2,"longTerm":false,"washSale":true}]}"""),
+            JSONObject("""{"quarters":[{"q":1,"due":"2026-04-15","estimatedTax":4.8}]}"""))
+        assertEquals("This account is marked as a Roth IRA. No tax on gains.", r.ira)
+        assertTrue(r.sales[0].wash); assertEquals("Mar 4, 2026", Tax.date(r.sales[0].sold))
+        assertEquals(1, r.quarters.size); assertEquals("24%", Tax.rate(r.bracket)); assertEquals("5.0%", Tax.rate(r.stateRate, 1))
+        assertNull(Tax.parse(JSONObject("{}"), null).ira)
+    }
+}

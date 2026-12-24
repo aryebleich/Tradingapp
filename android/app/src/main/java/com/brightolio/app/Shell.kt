@@ -117,6 +117,7 @@ sealed interface Screen {
     data object Assistant : Screen
     data object Calendar : Screen
     data object Dividends : Screen
+    data object Tax : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -276,6 +277,7 @@ fun MainShell(app: AppState) {
                             Screen.Assistant -> AssistantScreen()
                             Screen.Calendar -> CalendarScreen()
                             Screen.Dividends -> DividendsScreen()
+                            Screen.Tax -> TaxScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }

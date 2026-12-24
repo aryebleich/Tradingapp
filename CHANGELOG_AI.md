@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-28 Taxes in the Android app (Android 4.15)
+
+- Scheduled app-work run (Thursday 4:42 PM New York, checked: not Shabbat or Yom Tov; its four listed items were done earlier, so it continued the board's next action).
+- TaxScreen.kt: the website's #/tax for the chosen account, this year and the three before: estimated tax, short- and long-term gains, net, wash-sale disallowed, carryforward, the rates used; the quarterly estimated payments (Form 1040-ES) from /api/tax/books; tax-loss harvesting ideas; every realized sale (term, wash sale). The website's planning wording is kept, and an IRA account shows the server's own note. Form 8949 and Schedule D files, the monthly books and QuickBooks stay on the website page, one tap away. Markets → Taxes; /app#/tax opens it.
+- TaxTest; shot 50.
+
 ## 2026-12-24 · Claude · MOBILE-28 Dividends & income in the Android app (Android 4.14)
 
 - DividendsScreen.kt: the website's #/wealth/dividends from GET /api/income on the chosen account: expected yearly income (hidden with the amounts setting), yield, paying holdings, reinvesting; a 12-month bar chart you can tap; announced dividends coming up; each holding with its yield, next ex-date and safety score; the reminder switch (PUT /api/income/reminders). A note about the server's setup reads as one plain sentence, as on the website. Markets → Dividends; /app#/dividends opens it.
