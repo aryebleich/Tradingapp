@@ -198,6 +198,9 @@ fun MainShell(app: AppState) {
     LaunchedEffect(owner) {
         owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; try { app.syncWatch() } catch (_: Exception) {}; AccountWidget.refresh(ctxForWidget) }
     }
+    // An app shortcut (long-press the icon) once the app is signed in and unlocked.
+    val shortcut = Shortcuts.pending.value
+    LaunchedEffect(shortcut) { shortcut?.let { Shortcuts.pending.value = null; Shortcuts.run(app, it) } }
     var backProgress by remember { mutableFloatStateOf(0f) }
     var backFromRight by remember { mutableStateOf(false) }
     PredictiveBackHandler(enabled = app.stack.isNotEmpty()) { events ->

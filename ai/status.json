@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-24 02:38",
-      "lastSha": "MOBILE-21",
-      "next": "MOBILE-21 done (Android 4.7)",
+      "updated": "2026-12-24 02:51",
+      "lastSha": "MOBILE-22",
+      "next": "MOBILE-22 done (Android 4.8)",
       "reset": null
     },
     {
@@ -544,6 +544,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 02:38",
         "task": "Owner request (chat): the latest Android technology. Done: Android 4.7 on Gradle 9.9 and AGP 9.5, Kotlin 2.5, Compose 2026.12, predictive back, tablet two-pane."
+      },
+      {
+        "id": "MOBILE-22",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 02:51",
+        "task": "Owner request (chat): the latest Android technology. Done: Android 4.8 with app shortcuts and profileinstaller."
       },
       {
         "id": "MOBILE-05",
@@ -2165,6 +2174,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 02:51 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-22",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-22 commit on main).",
+      "changed": "Android 4.8: Shortcuts.kt, res/xml/shortcuts.xml, shortcut icons, MainActivity and Shell.kt run a shortcut, AssetScreen adds the stock opened; profileinstaller.",
+      "checks": "Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
+      "blockers": "ASSIST-02 waits for the owner's yes.",
+      "next_action": "a compact mode for the 4-inch terminal (larger touch targets, a simpler bottom bar on screens under 640 dp tall), then order lists in the app (STAGE-01)."
+    },
+    {
       "at": "2026-12-24 02:38 UTC",
       "assistant": "Claude",
       "task": "MOBILE-21",
@@ -2262,17 +2282,6 @@
       "checks": "Android unit tests and assembleRelease, shot 38, npm test, clean-check.",
       "blockers": "ASSIST-02 is blocked on the owner's yes (asked in the Claude chat).",
       "next_action": "a warning before a stock order when the company reports earnings within the next few days (the app's order ticket)."
-    },
-    {
-      "at": "2026-12-23 17:21 UTC",
-      "assistant": "Codex",
-      "task": "ASSIST-02",
-      "state": "ready",
-      "last_sha": "19b8f4d",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take ASSIST-02 from ai/task-assist-02"
     }
   ]
 }

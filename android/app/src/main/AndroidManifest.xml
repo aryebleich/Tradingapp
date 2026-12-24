@@ -27,6 +27,8 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="brightolio" android:host="signin" />
             </intent-filter>
+            <!-- App shortcuts (long-press the icon): explicit intents with brightolio://open?go=..., see Shortcuts.kt. -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <!-- The home-screen widget: account value, today's change, strategies (AccountWidget.kt). -->
         <receiver android:name=".AccountWidget" android:exported="false" android:label="@string/widget_name">

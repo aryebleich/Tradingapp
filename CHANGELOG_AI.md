@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-22 App shortcuts and a faster start (Android 4.8)
+
+- Long-press the app icon: Trade, Search and Watchlist (res/xml/shortcuts.xml), and the stocks opened last, added as dynamic shortcuts (ShortcutManagerCompat.pushDynamicShortcut; the launcher keeps the most recent).
+- Shortcuts.kt: each is brightolio://open?go=..., sent as an explicit intent to MainActivity; there is no browsable filter, so a website can't send one. A shortcut only moves around the app (never orders), waits until the app is signed in and unlocked, and an asset symbol must pass the symbol check. ShortcutsTest.
+- profileinstaller: installs the libraries' ahead-of-time compile profiles (Compose ships its own) also for the downloaded APK, so the first start is faster.
+
 ## 2026-12-24 · Claude · MOBILE-21 Newest Android toolkit, predictive back, tablet two-pane (Android 4.7)
 
 - Toolkit: Gradle 9.9.4 (the Android workflow too), Android Gradle Plugin 9.5.3 with built-in Kotlin (the kotlin-android plugin and kotlinOptions are gone), Kotlin and the Compose compiler 2.5.0, Compose BOM 2026.12.00, compileSdk 37.2 (the new libraries need 37.1 or later; targetSdk stays 36), and current AndroidX (core 1.20, activity 1.13, lifecycle 2.11, biometric 1.4, credentials 1.6, browser 1.10, splash 1.2), coroutines 1.11, Robolectric 4.18.1.

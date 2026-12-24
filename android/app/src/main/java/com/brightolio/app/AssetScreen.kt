@@ -38,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,6 +71,8 @@ fun AssetScreen(symbol: String) {
 
     val q = quote.data
     val s = snap.data
+    val shortcutCtx = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(symbol) { Shortcuts.recent(shortcutCtx.applicationContext, symbol) }
     val live = rememberLive(listOf(symbol))[symbol]
     val price = live?.price ?: q?.num("price") ?: s?.price
     val series = bars.data.orEmpty()

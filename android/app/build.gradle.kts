@@ -19,7 +19,7 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = versionNumber
-        versionName = "4.7.$versionNumber"
+        versionName = "4.8.$versionNumber"
         buildConfigField("String", "BASE_URL", "\"$appHost\"")
     }
     buildFeatures { compose = true; buildConfig = true }
@@ -60,6 +60,8 @@ dependencies {
     implementation("androidx.browser:browser:1.10.0")
     // A splash screen on every Android version, fingerprint / face app lock, and in-app updates from Google Play.
     implementation("androidx.core:core-splashscreen:1.2.0")
+    // Installs the libraries' ahead-of-time compile profiles (Compose ships its own), also for the downloaded APK: a faster first start.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("androidx.fragment:fragment-ktx:1.9.2")
     implementation("androidx.biometric:biometric:1.4.0")
     // "Continue with Google" with the phone's account picker (GoogleSignIn.kt).

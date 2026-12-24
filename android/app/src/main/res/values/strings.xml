@@ -3,4 +3,10 @@
     <string name="app_name">Brightolio</string>
     <string name="widget_name">Brightolio account</string>
     <string name="widget_description">Account value, today\'s change and your strategies. Amounts are hidden when you hide them in the app or use the app lock.</string>
+    <string name="sc_trade">Trade</string>
+    <string name="sc_trade_long">Open the order ticket</string>
+    <string name="sc_search">Search</string>
+    <string name="sc_search_long">Search stocks and funds</string>
+    <string name="sc_watch">Watchlist</string>
+    <string name="sc_watch_long">Your watchlist</string>
 </resources>

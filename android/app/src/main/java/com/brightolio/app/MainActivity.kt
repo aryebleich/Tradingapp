@@ -89,6 +89,7 @@ class MainActivity : FragmentActivity() {
     private fun readCode(i: Intent?) {
         val d = i?.data ?: return
         if (d.scheme == "brightolio" && d.host == "signin") handoff.value = d.getQueryParameter("code")
+        else Shortcuts.parse(d.toString())?.let { Shortcuts.pending.value = it }
     }
 
     /** Fingerprint, face or the phone's own screen lock. A phone with no lock at all is let in. */

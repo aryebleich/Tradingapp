@@ -584,3 +584,16 @@ class LiveTest {
         assertEquals(listOf("AAPL", "BTC/USD", "NVDA"), LiveParse.symbolsParam(listOf("nvda", "AAPL", "btc/usd", "aapl", "bad symbol!")))
     }
 }
+
+class ShortcutsTest {
+    @Test fun parses() {
+        assertEquals(Shortcuts.Go.Trade, Shortcuts.parse("brightolio://open?go=trade"))
+        assertEquals(Shortcuts.Go.Watchlist, Shortcuts.parse("brightolio://open?go=watchlist"))
+        assertEquals(Shortcuts.Go.Asset("BTC/USD"), Shortcuts.parse(Shortcuts.assetLink("btc/usd")))
+        assertNull(Shortcuts.parse("brightolio://open?go=asset&symbol=DROP%20TABLE"))
+        assertNull(Shortcuts.parse("brightolio://signin?code=1"))
+        assertNull(Shortcuts.parse("https://open?go=trade"))
+        assertNull(Shortcuts.parse("brightolio://open?go=buy-everything"))
+        assertNull(Shortcuts.parse(null))
+    }
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press the app icon (MOBILE-22). Explicit intents to MainActivity only: no website can send these. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="trade" android:enabled="true" android:icon="@drawable/shortcut_trade"
+        android:shortcutShortLabel="@string/sc_trade" android:shortcutLongLabel="@string/sc_trade_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.brightolio.app"
+            android:targetClass="com.brightolio.app.MainActivity" android:data="brightolio://open?go=trade" />
+    </shortcut>
+    <shortcut android:shortcutId="search" android:enabled="true" android:icon="@drawable/shortcut_search"
+        android:shortcutShortLabel="@string/sc_search" android:shortcutLongLabel="@string/sc_search_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.brightolio.app"
+            android:targetClass="com.brightolio.app.MainActivity" android:data="brightolio://open?go=search" />
+    </shortcut>
+    <shortcut android:shortcutId="watchlist" android:enabled="true" android:icon="@drawable/shortcut_watch"
+        android:shortcutShortLabel="@string/sc_watch" android:shortcutLongLabel="@string/sc_watch_long">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.brightolio.app"
+            android:targetClass="com.brightolio.app.MainActivity" android:data="brightolio://open?go=watchlist" />
+    </shortcut>
+</shortcuts>
