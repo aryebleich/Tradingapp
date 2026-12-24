@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-30 Get started and the Learning center in the Android app (Android 4.18)
+
+- Rank 2 of docs/research/competitive-gap-2026-12-24.md: first-time investors are the group Robinhood and Public win most, and the app opened straight onto a full home screen.
+- Get started (GuideScreen in LearnScreen.kt), the website's five steps, native with animated steps: what brings you here; $100,000 of practice money explained; a first practice purchase ($100, $500 or $1,000 of SPY, QQQ, Apple or Microsoft) that always goes to the paper account through POST /api/orders; two-factor sign-in and the app lock; where to go next by goal, each opening its native screen. It opens by itself once on a phone whose practice account holds nothing, and can be skipped at any step.
+- Learning center (LearnScreen): lessons with their points and quizzes (GET /api/learn, answers checked by POST /api/learn/:id) and a searchable dictionary of 86 terms (Glossary.kt, generated from public/pages/glossary.js; a test keeps them word for word).
+- /app#/start and /app#/learn are native. GuideTest (2), a dictionary test in test/android-catalog.test.js; shots 53 and 54.
+
 ## 2026-12-24 · Claude · Competitive plan and ERR-01 crash reports (Android 4.17)
 
 - Owner request: make Brightolio one of the best trading apps, competing with Robinhood, Webull and Public; study the leaders, list the gaps, rank them and work through them. Then: this session does the Android app only; the website is another session's.

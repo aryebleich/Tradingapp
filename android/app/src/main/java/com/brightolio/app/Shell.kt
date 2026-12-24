@@ -120,6 +120,8 @@ sealed interface Screen {
     data object Dividends : Screen
     data object Tax : Screen
     data object AppErrors : Screen
+    data object Guide : Screen
+    data object Learn : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -210,6 +212,12 @@ fun MainShell(app: AppState) {
     // An app shortcut (long-press the icon) once the app is signed in and unlocked.
     val shortcut = Shortcuts.pending.value
     LaunchedEffect(shortcut) { shortcut?.let { Shortcuts.pending.value = null; Shortcuts.run(app, it) } }
+    // Get started (MOBILE-30) opens by itself once, while the practice account holds nothing yet.
+    LaunchedEffect(Unit) {
+        if (!app.prefs.guided) try {
+            if (Guide.shouldOpen(app.prefs.guided, Repo.account("paper").positions.size)) app.open(Screen.Guide) else app.prefs.guided = true
+        } catch (_: ApiException) {}
+    }
     var backProgress by remember { mutableFloatStateOf(0f) }
     var backFromRight by remember { mutableStateOf(false) }
     PredictiveBackHandler(enabled = app.stack.isNotEmpty()) { events ->
@@ -282,6 +290,8 @@ fun MainShell(app: AppState) {
                             Screen.Dividends -> DividendsScreen()
                             Screen.Tax -> TaxScreen()
                             Screen.AppErrors -> AppErrorsScreen()
+                            Screen.Guide -> GuideScreen()
+                            Screen.Learn -> LearnScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }

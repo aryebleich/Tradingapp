@@ -57,6 +57,8 @@ object Native {
             "/app#/ai" -> Screen.Assistant
             "/app#/calendar" -> Screen.Calendar
             "/app#/tax" -> Screen.Tax
+            "/app#/start" -> Screen.Guide
+            "/app#/learn" -> Screen.Learn
             "/app#/dividends", "/app#/wealth/dividends" -> Screen.Dividends
             else -> null
         }

@@ -100,7 +100,7 @@ class Shots {
     }
 
     private fun app(dark: Boolean, setup: (AppState) -> Unit) {
-        val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { welcomed = true; account = "paper"; hideAmounts = false }
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { welcomed = true; guided = true; account = "paper"; hideAmounts = false }
         rule.activity.actionBar?.hide()
         rule.setContent {
             BrightolioTheme(if (dark) ThemeMode.Dark else ThemeMode.Light) {
@@ -291,6 +291,8 @@ class Shots {
     }
     @Test fun calendar() { app(true) { it.open(Screen.Calendar) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("48-calendar") }
     @Test fun dividends() { app(true) { it.open(Screen.Dividends) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Yearly income, expected").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("49-dividends") }
+    @Test fun guide() { app(true) { it.open(Screen.Guide) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Welcome to Brightolio").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("53-get-started") }
+    @Test fun learn() { app(true) { it.open(Screen.Learn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Investing basics").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("54-learn") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
@@ -426,6 +428,10 @@ object Fake {
             }))
             .put("calendar", JSONArray(listOf(JSONObject().put("ex_date", "2027-01-08").put("payable_date", "2027-01-22").put("symbol", "KO").put("rate", 0.51).put("amount", 61.2))))
         path.startsWith("/tax/books") -> JSONObject().put("quarters", JSONArray(listOf(1, 2, 3, 4).map { q -> JSONObject().put("q", q).put("due", listOf("2026-04-15", "2026-06-15", "2026-09-15", "2027-01-15")[q - 1]).put("estimatedTax", listOf(410.0, 655.5, 820.0, 1022.4)[q - 1]) }))
+        path == "/learn" -> JSONObject().put("lessons", JSONArray()
+            .put(JSONObject().put("id", "basics").put("title", "Investing basics").put("minutes", 3).put("done", true).put("body", JSONArray().put("A diversified portfolio spreads risk.")).put("quiz", JSONArray().put(JSONObject().put("q", "What does diversification do?").put("a", JSONArray().put("Guarantees a profit").put("Spreads risk")))))
+            .put(JSONObject().put("id", "options").put("title", "Options: the risks").put("minutes", 4).put("done", false).put("body", JSONArray()).put("quiz", JSONArray()))
+            .put(JSONObject().put("id", "crypto").put("title", "Crypto: the risks").put("minutes", 3).put("done", false).put("body", JSONArray()).put("quiz", JSONArray())))
         path == "/admin/client-errors" -> JSONObject().put("errors", JSONArray()
             .put(JSONObject().put("source", "android").put("message", "IllegalStateException: chart has no points").put("count", 14).put("users", 9).put("at", System.currentTimeMillis() - 7 * 60_000).put("where", "Asset").put("version", "4.16.512").put("device", "Android 16 · Google Pixel 9").put("fatal", true).put("stack", "at ChartKt.draw (Chart.kt:88)"))
             .put(JSONObject().put("source", "web").put("message", "TypeError: x is undefined").put("count", 3).put("users", 2).put("at", System.currentTimeMillis() - 3 * 3600_000).put("where", "#/positions").put("device", "Chrome mobile")))

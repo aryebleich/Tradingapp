@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOBILE-30",
+      "task": "MOBILE-31",
       "state": "—",
-      "updated": "2026-12-24 22:23",
-      "lastSha": "ERR-01",
-      "next": "Android app only (owner). Crash reports shipped (4.17); next Get started and Learning native",
+      "updated": "2026-12-24 22:33",
+      "lastSha": "MOBILE-30",
+      "next": "Android app only. 4.18: Get started and Learning; next AI insights",
       "reset": null
     },
     {
@@ -45,15 +45,6 @@
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "MOBILE-30",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 22:17",
-        "task": "Get started and Learning center native in the Android app: a short first-run guide for new investors (paper account, first trade, how to read a stock page). Rank 2. Done when a new member sees the guide once and both pages are native."
-      },
       {
         "id": "MOBILE-31",
         "state": "ready",
@@ -393,6 +384,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-30",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 22:33",
+        "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
+      },
       {
         "id": "ERR-01",
         "state": "done",
@@ -2412,6 +2412,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 22:33 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-30",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-30 commit on main).",
+      "changed": "Android 4.18: LearnScreen.kt (GuideScreen: Get started in five steps, opening once while the practice account is empty; LearnScreen: lessons with quizzes and the dictionary), Glossary.kt (86 terms from public/pages/glossary.js); /app#/start and /app#/learn native.",
+      "checks": "Android unit tests (GuideTest), 54 screenshot tests, assembleRelease and bundleRelease, npm test (the dictionary test), clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-31: AI insights native in the app: today's AI picks with their evidence, the weekly brief and portfolio insights, each labelled information, not advice (read the website's #/aipicks, #/brief and the insights route first)."
+    },
+    {
       "at": "2026-12-24 22:23 UTC",
       "assistant": "Claude",
       "task": "ERR-01",
@@ -2511,17 +2522,6 @@
       "blockers": "OWN-07 for real cards, OWN-15 for Play uploads.",
       "found_after_the_push": "the upload step runs on pushes; Google Play refused the saved JSON (no client_email), see OWN-15.",
       "next_action": "after OWN-15, read the \"Upload to Google Play\" step of the next Android app run."
-    },
-    {
-      "at": "2026-12-24 17:48 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-24",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-24 links commit on main).",
-      "changed": "Android 4.11: App Links (manifest filter with autoVerify for the site host, /app and /app/...), InboxScreen.kt (Links: the path to a screen; the Updates list from GET /api/inbox, mark read, Mark all read), a bell with the unread count on Home; openWeb names the browser so pages meant for it don't come back into the app.",
-      "checks": "Android unit tests (AppLinksTest), 45 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
-      "blockers": "OWN-14 (Google's app-signing fingerprint in ANDROID_CERT_SHA256) for the Play Store copy; the website already serves assetlinks.json.",
-      "next_action": "order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together)."
     }
   ]
 }

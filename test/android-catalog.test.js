@@ -22,3 +22,15 @@ test('the Android catalog lists every page of the website menu, with the same na
   assert.deepEqual(missing, [], `add these website pages to Catalog.GROUPS in CatalogScreen.kt: ${missing.join(', ')}`);
   for (const [k, t] of pages) assert.equal(inApp.get(k), t, `the app names ${k} the way the website's menu does`);
 });
+
+// MOBILE-30: the app's dictionary (Glossary.kt) has every term of the website's (public/pages/glossary.js), word for word.
+test('the Android dictionary has every term the website explains', () => {
+  const js = fs.readFileSync('public/pages/glossary.js', 'utf8');
+  const i = js.indexOf('export const TERMS'), j = js.indexOf('{', i); let d = 0, k = j;
+  for (; k < js.length; k++) { if (js[k] === '{') d++; else if (js[k] === '}' && !--d) break; }
+  const TERMS = Function(`return (${js.slice(j, k + 1)})`)();
+  const kt = fs.readFileSync('android/app/src/main/java/com/brightolio/app/Glossary.kt', 'utf8');
+  const inApp = new Map([...kt.matchAll(/^\s*"((?:[^"\\]|\\.)*)" to "((?:[^"\\]|\\.)*)",$/gm)].map(m => [m[1].replace(/\\(.)/g, '$1'), m[2].replace(/\\(.)/g, '$1')]));
+  assert.ok(Object.keys(TERMS).length > 50);
+  for (const [t, def] of Object.entries(TERMS)) assert.equal(inApp.get(t), def, `Glossary.kt: "${t}" as the website words it`);
+});

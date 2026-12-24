@@ -782,3 +782,22 @@ class CrashesTest {
         assertEquals("just now", Crashes.ago(1000, 30_000)); assertEquals("2 h ago", Crashes.ago(0, 2 * 3600_000L)); assertEquals("3 d ago", Crashes.ago(0, 3 * 86_400_000L))
     }
 }
+
+class GuideTest {
+    @Test fun practicePurchaseIsAlwaysPaper() {
+        val o = Guide.order("SPY", 500)
+        assertEquals("paper", o.getString("account")); assertEquals("buy", o.getString("side")); assertEquals("market", o.getString("type")); assertEquals(500, o.getInt("notional"))
+        assertTrue(Guide.shouldOpen(false, 0)); assertFalse(Guide.shouldOpen(true, 0)); assertFalse(Guide.shouldOpen(false, 2))
+        assertEquals(3, Guide.next("grow").size); assertEquals("/app#/learn", Guide.next("unknown").first().path)
+        assertEquals(Screen.Guide, Native.screenFor("/app#/start")); assertEquals(Screen.Learn, Native.screenFor("/app#/learn"))
+    }
+
+    @Test fun lessonsAndDictionary() {
+        val l = Lessons.parse(org.json.JSONObject("""{"lessons":[{"id":"basics","title":"Investing basics","minutes":3,"body":["a"],"quiz":[{"q":"Q?","a":["x","y"]},{"q":"R?","a":["z"]}],"done":false}]}""")).single()
+        assertEquals(2, l.quiz.size); assertEquals(listOf("x", "y"), l.quiz[0].answers)
+        assertEquals("[1,-1]", Lessons.answers(mapOf(0 to 1), 2).getJSONArray("answers").toString())
+        assertTrue(Glossary.TERMS.size > 50)
+        assertEquals("sharpe", Glossary.search("sharpe").first().first)
+        assertEquals("CAGR", Glossary.title("cagr")); assertEquals("Max drawdown", Glossary.title("max drawdown"))
+    }
+}

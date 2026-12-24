@@ -51,6 +51,11 @@ class Prefs private constructor(private val p: SharedPreferences) {
         get() = p.getString("account", null) ?: "paper"
         set(v) = p.edit().putString("account", v).apply()
 
+    /** Get started has been shown (or skipped) on this phone (MOBILE-30). */
+    var guided: Boolean
+        get() = p.getBoolean("guided", false)
+        set(v) = p.edit().putBoolean("guided", v).apply()
+
     var welcomed: Boolean
         get() = p.getBoolean("welcomed", false)
         set(v) = p.edit().putBoolean("welcomed", v).apply()
