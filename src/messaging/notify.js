@@ -74,7 +74,7 @@ export function checkoutSubscription({ plan, interval = 'month', trialDays = 0, 
     ...(trialDays > 0 ? { 'subscription_data[trial_period_days]': String(trialDays) } : {}),
     allow_promotion_codes: 'true',
     'line_items[0][price]': price, 'line_items[0][quantity]': '1',
-    success_url: `${baseUrl}/app#/funding?ok=1`, cancel_url: `${baseUrl}/app#/funding`,
+    success_url: `${baseUrl}/app#/funding?plan=1`, cancel_url: `${baseUrl}/app#/funding`,
   }, idemKey('subscription', userId, plan, interval, trialDays, price, customer || email, idemWindow()));
 }
 

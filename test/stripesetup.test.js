@@ -29,6 +29,7 @@ const stripe = http.createServer((req, res) => {
     if (p.startsWith('/v1/billing_portal/configurations')) { let x = db.portals.find(o => o.id === p.split('/')[4]); if (!x) { x = { id: id('bpc'), metadata: { brightfolio: q['metadata[brightfolio]'] } }; db.portals.push(x); } x.body = q; return send(x); }
     // Like the real API (2025+): payment methods come from the dashboard, not the request.
     if (p === '/v1/checkout/sessions' && Object.keys(q).some(k => k.startsWith('payment_method_types'))) return send({ error: { message: 'The `payment_method_types` parameter is no longer supported when creating a Checkout Session.' } }, 400);
+    if (p.startsWith('/v1/checkout/sessions/')) return db.cs?.id === p.split('/')[4] ? send(db.cs) : send({ error: { message: 'No such session' } }, 404);
     if (p === '/v1/checkout/sessions') { db.sessions.push(q); return send({ id: id('cs'), url: 'https://checkout.stripe.example/pay' }); }
     if (p.startsWith('/v1/payment_intents/')) return send({ id: p.split('/')[3], latest_charge: { payment_method_details: { type: 'card', card: { funding: p.includes('credit') ? 'credit' : 'debit' } } } });
     if (p === '/v1/refunds') { db.refunds = [...(db.refunds || []), q.payment_intent]; return send({ id: id('re') }); }
@@ -105,7 +106,7 @@ test('customers can pay: checkout, then the signed webhook switches the plan on'
   assert.equal(c.status, 200, JSON.stringify(c.body)); assert.equal(c.body.url, 'https://checkout.stripe.example/pay');
   const sess = db.sessions.at(-1);
   assert.equal(sess['line_items[0][price]'], process.env.STRIPE_PRICE_PRO_YEARLY);
-  assert.equal(sess.success_url, 'https://pay.example/app#/funding?ok=1');
+  assert.equal(sess.success_url, 'https://pay.example/app#/funding?plan=1');
   assert.equal(sess['payment_method_types[0]'], undefined); // Stripe rejects it now; methods come from the dashboard
   const u = await one('SELECT id FROM users WHERE email = ?', 'payer@example.com');
   const ev = JSON.stringify({ id: 'evt_1', type: 'checkout.session.completed', livemode: false, data: { object: { id: 'cs_1', customer: 'cus_9', client_reference_id: String(u.id), amount_total: 53000, invoice: 'in_1', metadata: { kind: 'subscription', plan: 'pro', interval: 'year' } } } });
@@ -179,4 +180,27 @@ test('a plan with only a monthly price is enough: setup finishes and yearly is n
     assert.equal((await b('/billing/checkout', { plan: 'pro', interval: 'year' })).status, 409);
     assert.equal((await b('/billing/checkout', { plan: 'pro', interval: 'month' })).status, 200);
   } finally { if (y) process.env.STRIPE_PRICE_PRO_YEARLY = y; }
+});
+
+test('PAY-01: back from Stripe the plan is on without the webhook; only for the member who paid, and never from an ended subscription', async () => {
+  const buyer = client(), other = client();
+  await buyer('/auth/register', { email: 'buyer@example.com', password: 'Str0ngPassword1', agree: true });
+  await other('/auth/register', { email: 'other@example.com', password: 'Str0ngPassword1', agree: true });
+  assert.deepEqual((await buyer('/billing/confirm', {})).body, { on: false }, 'no checkout yet');
+  assert.equal((await buyer('/billing/checkout', { plan: 'pro', interval: 'month' })).status, 200);
+  const u = await one('SELECT id, checkout_session FROM users WHERE email = ?', 'buyer@example.com');
+  assert.match(u.checkout_session, /^cs_/);
+  const end = Math.floor(Date.now() / 1000) + 14 * 86400;
+  const session = (status, sub = {}, who = u.id) => (db.cs = { id: u.checkout_session, status, client_reference_id: String(who), customer: 'cus_buyer', metadata: { kind: 'subscription', plan: 'pro', interval: 'month' }, subscription: status === 'complete' ? { id: 'sub_b', status: 'trialing', current_period_end: end, items: { data: [{ price: { id: process.env.STRIPE_PRICE_PRO } }] }, ...sub } : null });
+  const plan = async () => (await one('SELECT plan FROM users WHERE id = ?', u.id)).plan;
+  for (const [status, sub, who] of [['open'], ['complete', { status: 'canceled' }], ['complete', { status: 'incomplete' }], ['complete', { pause_collection: { behavior: 'void' } }], ['complete', {}, u.id + 999]]) {
+    session(status, sub, who);
+    assert.deepEqual((await buyer('/billing/confirm', {})).body, { on: false }); assert.equal(await plan(), 'free');
+  }
+  session('complete');
+  assert.deepEqual((await other('/billing/confirm', {})).body, { on: false }, 'another member gets nothing from it');
+  assert.deepEqual((await buyer('/billing/confirm', {})).body, { on: true, plan: 'pro' });
+  const a = await one('SELECT plan, plan_status, plan_interval, stripe_customer, plan_renews, trial_used FROM users WHERE id = ?', u.id);
+  assert.deepEqual({ ...a }, { plan: 'pro', plan_status: 'trialing', plan_interval: 'month', stripe_customer: 'cus_buyer', plan_renews: end * 1000, trial_used: 1 });
+  assert.equal((await fetch(base + '/api/billing/confirm', { method: 'POST', headers: { 'X-Requested-With': 'qp' } })).status, 401);
 });

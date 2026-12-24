@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-24 18:00",
-      "lastSha": "HOME-03",
-      "next": "HOME-03 done; next FREEZE-03 from 2026-12-28",
+      "updated": "2026-12-24 18:26",
+      "lastSha": "PAY-01, PLAY-01",
+      "next": "PAY-01 and PLAY-01 done; next FREEZE-03 from 2026-12-28",
       "reset": null
     },
     {
@@ -328,6 +328,24 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 17:48",
         "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
+      },
+      {
+        "id": "PAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:26",
+        "task": "Owner: a smooth, automatic payment flow. The plan turns on when the member returns from Stripe."
+      },
+      {
+        "id": "PLAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:26",
+        "task": "Owner: each Android release uploads itself to Play Console (internal testing). Waits for OWN-15."
       },
       {
         "id": "HOME-03",
@@ -2264,9 +2282,24 @@
     {
       "id": "OWN-14",
       "task": "Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to ANDROID_CERT_SHA256 in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now."
+    },
+    {
+      "id": "OWN-15",
+      "task": "Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret PLAY_SERVICE_ACCOUNT_JSON. Steps for a phone: android/play/README.md, part 7."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-24 18:26 UTC",
+      "assistant": "Claude",
+      "task": "PAY-01, PLAY-01",
+      "state": "done",
+      "last_sha": "see git log (the PAY-01 commit).",
+      "changed": "src/billing/confirm.js, the plans page, android.yml and android/play/README.md (steps only; no app code).",
+      "checks": "npm test, clean check, npm audit (0), a browser run from Upgrade to \"Your plan is on\" with a fake Stripe and no webhook. The Play upload itself is untested until the secret is saved.",
+      "blockers": "OWN-07 for real cards, OWN-15 for Play uploads.",
+      "next_action": "after OWN-15, read the \"Upload to Google Play\" step of the next Android app run."
+    },
     {
       "at": "2026-12-24 17:48 UTC",
       "assistant": "Claude",
@@ -2365,17 +2398,6 @@
       "checks": "Android unit tests, 43 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), clean-check, the docs tests.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
       "next_action": "a locked-down kiosk mode for the terminals (screen pinning with an admin exit), then order lists in the app (STAGE-01)."
-    },
-    {
-      "at": "2026-12-24 03:06 UTC",
-      "assistant": "Claude",
-      "task": "VON-01",
-      "state": "done",
-      "last_sha": "see git log (the VON-01 commit).",
-      "changed": "src/messaging/vonage.js, its Admin card, three keys in the catalog, /media/chart/:file; also SMS-CONSENT (texting wording on the legal pages).",
-      "checks": "npm test, clean check, npm audit (0), browser at 390 and 1280 px. No real message was sent: the Vonage keys, number and campaign don't exist yet.",
-      "blockers": "owner: add Vonage credit, submit the campaign, buy and link a number, save VONAGE_APPLICATION_ID, VONAGE_PRIVATE_KEY and VONAGE_FROM_NUMBER, then press the two test buttons.",
-      "next_action": "take HOME-02E: the AI high-dividend paper strategy from the dividend scanner."
     }
   ]
 }

@@ -1436,6 +1436,7 @@ const MIGRATIONS = [
   // ASSIST-03: one message to a member who stopped partway, by text only with their tick.
   'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
   'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
+  'ALTER TABLE users ADD COLUMN checkout_session TEXT', // PAY-01: the member's last plan checkout at Stripe
   // HOME-02E: the high-dividend paper strategy (src/trading/highdiv.js). One shared paper book for the whole site,
   // its monthly runs, the daily value and each dividend or split counted once.
   'CREATE TABLE IF NOT EXISTS hdiv_book (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1)',

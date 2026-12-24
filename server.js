@@ -1559,9 +1559,12 @@ api.post('/billing/checkout', U, wrap(async (req, res) => {
     plan: req.body.plan, interval, trialDays: req.user.trial_used ? 0 : trialDaysFor(req.user, TRIAL_DAYS),
     email: req.user.email, customer: req.user.stripe_customer || undefined, userId: req.user.id, baseUrl: PUBLIC_URL,
   });
+  await (await import('./src/billing/confirm.js')).rememberCheckout(req.user.id, s.id);
   await audit(req.user.id, 'checkout_started', { plan: req.body.plan, interval }, req.ip);
   res.json({ url: s.url });
 }));
+// PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
+api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
 // Trial-end reminders by email (src/billing/trial-notice.js): off unless the member turns them on.
 api.put('/billing/trial-emails', U, wrap(async (req, res) => {
