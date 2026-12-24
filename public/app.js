@@ -1795,7 +1795,7 @@ routes.dashboard = async (view, q) => {
   view.innerHTML = `<div class="row dash-title"><h1>Portfolio ${src.pill}</h1>${switcher}</div>
   <div class="dash">
   ${action}
-  ${fresh ? `<div class="card onboard welcome-hero"><div><h2>Welcome! Let's get you started</h2><p class="mu" style="margin:0">A 2-minute guided setup: what you want to do, how practice money works, and your first practice purchase. Nothing uses real money.</p></div><a href="#/start"><button type="button">Start the guided setup</button></a></div>` : ''}
+  ${fresh ? `<div class="card onboard welcome-hero"><div><h2>Welcome</h2><p class="mu" style="margin:0">Take two minutes to set up and buy your first stock with practice money.</p></div><a href="#/start"><button type="button">Start the guided setup</button></a></div>` : ''}
   <div class="stats dash-kpis" style="--n:${kpis.length}">${kpis.join('')}</div>
   <section class="card dash-chart" aria-label="Portfolio value over time">
     <div class="chips dash-ranges" id="periods" role="group" aria-label="Time range">${HOME_RANGES.map(([k, t]) => `<button type="button" data-p="${k}" class="${k === range ? 'on' : ''}" aria-pressed="${k === range}">${t}</button>`).join('')}</div>

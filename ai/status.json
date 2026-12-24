@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "HOME-03",
-      "state": "active",
-      "updated": "2026-12-24 17:53",
-      "lastSha": "SECT-01",
-      "next": "Homepage: shorter and in plain words",
+      "task": null,
+      "state": "idle",
+      "updated": "2026-12-24 18:00",
+      "lastSha": "HOME-03",
+      "next": "HOME-03 done; next FREEZE-03 from 2026-12-28",
       "reset": null
     },
     {
@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "HOME-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-24 17:49",
-        "task": "Owner: a cleaner homepage with shorter text, and wording that sounds like a person wrote it."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -338,6 +328,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 17:48",
         "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
+      },
+      {
+        "id": "HOME-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:00",
+        "task": "Owner: a cleaner, shorter homepage and plain prompts."
       },
       {
         "id": "SECT-01",
@@ -2280,6 +2279,17 @@
       "next_action": "order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together)."
     },
     {
+      "at": "2026-12-24 18:00 UTC",
+      "assistant": "Claude",
+      "task": "HOME-03",
+      "state": "done",
+      "last_sha": "see git log (the HOME-03 commit).",
+      "changed": "scripts/home_en.py (the English homepage), scripts/home.py (now the Yiddish page and shared parts), prompts and placeholders in the app. Choice: Yiddish stays as it was.",
+      "checks": "npm test, clean check, npm audit (0), screenshots at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "check the first live list on #/strategies/highdiv; then FREEZE-03 from 2026-12-28."
+    },
+    {
       "at": "2026-12-24 17:53 UTC",
       "assistant": "Claude",
       "task": "SECT-01",
@@ -2366,17 +2376,6 @@
       "checks": "npm test, clean check, npm audit (0), browser at 390 and 1280 px. No real message was sent: the Vonage keys, number and campaign don't exist yet.",
       "blockers": "owner: add Vonage credit, submit the campaign, buy and link a number, save VONAGE_APPLICATION_ID, VONAGE_PRIVATE_KEY and VONAGE_FROM_NUMBER, then press the two test buttons.",
       "next_action": "take HOME-02E: the AI high-dividend paper strategy from the dividend scanner."
-    },
-    {
-      "at": "2026-12-24 02:51 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-22",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-22 commit on main).",
-      "changed": "Android 4.8: Shortcuts.kt, res/xml/shortcuts.xml, shortcut icons, MainActivity and Shell.kt run a shortcut, AssetScreen adds the stock opened; profileinstaller.",
-      "checks": "Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes.",
-      "next_action": "a compact mode for the 4-inch terminal (larger touch targets, a simpler bottom bar on screens under 640 dp tall), then order lists in the app (STAGE-01)."
     }
   ]
 }

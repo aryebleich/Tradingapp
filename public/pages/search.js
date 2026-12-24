@@ -21,7 +21,7 @@ export function initSearch(helpers, nav) {
 function open() {
   document.querySelector('dialog.search')?.remove();
   const d = document.createElement('dialog'); d.className = 'search';
-  d.innerHTML = `<form method="dialog"><input id="sq" type="search" placeholder="Search, or type a command: buy 10 AAPL, chart MSFT, dark mode…" autocomplete="off" aria-label="Search"><div id="sres" role="listbox"></div><p class="mu small-print skeys"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close · A trade command only opens the ticket; you review it before anything is sent.</p></form>`;
+  d.innerHTML = `<form method="dialog"><input id="sq" type="search" placeholder="Search, or type: buy 10 AAPL" autocomplete="off" aria-label="Search"><div id="sres" role="listbox"></div><p class="mu small-print skeys"><kbd>↑</kbd><kbd>↓</kbd> choose · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close · A trade command only opens the ticket; you review it before anything is sent.</p></form>`;
   document.body.append(d); d.showModal();
   const inp = d.querySelector('#sq'), res = d.querySelector('#sres');
   let tmr = null, seq = 0, first = null, sel = 0;

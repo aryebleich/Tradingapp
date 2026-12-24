@@ -37,7 +37,7 @@ async function security(view) {
     <label class="chk"><input type="checkbox" id="pkOnly" ${d.passkeyOnly ? 'checked' : ''} ${d.passkeys.length ? '' : 'disabled'}> Passkey only (turn off password sign-in)</label><div class="err" id="pkErr"></div>
     <p class="mu small-print">Two-factor codes are in <a href="#/settings">Settings</a>.</p></div>
   <div class="card"><h2>Help & support</h2><div class="chatlog" id="slog" style="min-height:120px"></div>
-    <form id="sask" class="chatin"><textarea name="q" rows="2" placeholder="Ask about sign-in, passkeys, transfers, billing..." aria-label="Message"></textarea><div class="chatbtns"><button>Send</button></div></form><div class="err"></div>
+    <form id="sask" class="chatin"><textarea name="q" rows="2" placeholder="What do you need help with?" aria-label="Message"></textarea><div class="chatbtns"><button>Send</button></div></form><div class="err"></div>
     <p class="mu small-print">The support agent never asks for passwords or codes. If you report a hacked account it locks the account and alerts our security team right away.</p></div>`;
   if (H.$('#lockNow', view)) H.act(H.$('#lockNow', view), async () => { if (!confirm('Lock your account now? Orders and withdrawals freeze immediately.')) return; await H.api('/security/lock', { body: { reason: 'locked from the Security page' } }); H.render(); });
   if (H.$('#unl', view)) H.act(H.$('#unl button', view), async () => { const r = await H.api('/security/unlock', { body: H.form(H.$('#unl', view)) }); later(1500); return r.note; });

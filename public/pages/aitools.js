@@ -15,7 +15,7 @@ async function page(view, q) {
   const run = (fn) => { const f = H.$('#atf', o), b = H.$('button', f); f.onsubmit = e => { e.preventDefault(); b.click(); }; H.act(b, async () => { H.$('#atr', o).innerHTML = await fn(H.form(f)); return ''; }); };
   if (tab === 'scenario') {
     o.innerHTML = form(`<h2>What happens to my holdings if…</h2><p class="mu" style="margin-top:0">Describe an event. The AI turns it into a move for each sector, and the moves are applied to your own holdings.</p>
-      <label>The event<textarea name="text" rows="2" required placeholder="The Fed cuts rates by half a point / Oil jumps 20% / A recession starts">${H.esc(q.get('text') || '')}</textarea></label>
+      <label>The event<textarea name="text" rows="2" required placeholder="Oil jumps 20%">${H.esc(q.get('text') || '')}</textarea></label>
       <div class="chips">${['The Fed cuts rates by half a point', 'A recession starts next quarter', 'Oil jumps 20%', 'A sharp tech sell-off', 'Inflation comes in hot'].map(x => `<button type="button" class="chip" data-ex="${H.esc(x)}">${H.esc(x)}</button>`).join('')}</div>`, 'Run the scenario');
     H.$$('[data-ex]', o).forEach(b => (b.onclick = () => { H.$('[name=text]', o).value = b.dataset.ex; }));
     run(async f => {
@@ -35,7 +35,7 @@ async function page(view, q) {
         ${r.sectors?.length ? `<h3>Sectors</h3><div class="chips">${r.sectors.map(s => `<span class="chip">${ARROW[s.direction]} ${H.esc(s.sector)}</span>`).join('')}</div>` : ''}${note(r)}</div>`;
     });
   } else if (tab === 'theme') {
-    o.innerHTML = form(`<h2>Build a watchlist from an idea</h2><label>The theme<input name="text" required placeholder="Companies that gain from GLP-1 weight-loss drugs" value="${H.esc(q.get('text') || '')}"></label>`, 'Find the companies');
+    o.innerHTML = form(`<h2>Build a watchlist from an idea</h2><label>The theme<input name="text" required placeholder="Companies that make weight-loss drugs" value="${H.esc(q.get('text') || '')}"></label>`, 'Find the companies');
     run(async f => {
       const r = await H.api('/aitools/theme', { body: { text: f.text } });
       const html = `<div class="card"><h2 style="margin-top:0">${H.esc(r.theme)}</h2>${r.companies.length ? `<div class="tablewrap"><table class="slim"><tr><th>Company</th><th>Exposure</th><th class="num">Price</th><th class="num">Today</th><th>Why</th></tr>${r.companies.map(c => `<tr><td><b data-no-tr>${H.esc(c.symbol)}</b> <span class="mu">${H.esc(c.name)}</span>${c.checked ? '' : ' <span class="pill warn" title="Market data was not available to confirm this ticker trades">not checked</span>'}</td><td>${H.esc(c.purity)}</td><td class="num">${c.price != null ? H.money(c.price) : '-'}</td><td class="num ${H.cls(c.changePct)}">${pct(c.changePct)}</td><td>${H.esc(c.why)}</td></tr>`).join('')}</table></div>

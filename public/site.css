@@ -755,3 +755,16 @@ section.dark .sub, section.dark .trust .feature p { color: #b6c4da; }
 .hero .cta .btn.outline.fx-beam { background: var(--grad); color: #fff; }
 .hero .demolink a, .hero .acctlink a { color: #93c5fd; } .hero .demolink a:hover, .hero .acctlink a:hover { color: #fff; }
 .hero .acctlink span { color: #a9b8d0; } html .hero .cta + ul.ticks { margin-top: 18px; }
+
+/* HOME-03: the shorter English homepage. */
+.features.do { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.features.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+a.feature { color: inherit; text-decoration: none; display: block; }
+a.feature:focus-visible { outline: 3px solid var(--ac); outline-offset: 3px; }
+h2.sec + .features { margin-top: 28px; }
+.more { margin: 24px 0 0; font-weight: 600; }
+.liblist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--bd); border-radius: 16px; background: var(--card); box-shadow: var(--shadow); }
+.liblist li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-top: 1px solid var(--bd); }
+.liblist li:first-child { border-top: 0; }
+.band.final p { margin: 8px 0 0; }
+@media (max-width: 860px) { .features.do, .features.three { grid-template-columns: 1fr; } .features.do .feature, .features.three .feature { display: grid; grid-template-columns: 42px 1fr; column-gap: 14px; } .features.do .ic, .features.three .ic { grid-row: 1 / span 2; margin: 0; } }

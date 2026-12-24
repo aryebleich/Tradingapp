@@ -157,7 +157,7 @@ async function research(view, q) {
   try { d = await H.api('/plain-research/screen'); } catch (e) { sOut.innerHTML = `<p class="err">${H.esc(e.message)}</p>`; return; }
   if (d.unavailable || !d.rows.length) { sOut.innerHTML = `<p class="mu">${H.esc(d.message || 'No company numbers right now.')}</p>`; return; }
   const PRESETS = { cheap: { pe: [0, 15] }, growing: { revenueGrowth: [15, null] }, profitable: { netMargin: [20, null] }, giants: { marketCap: [200, null] } };
-  sOut.innerHTML = `<form id="askF" class="row askscreen" role="search" aria-label="Ask the screen in plain words"><label style="flex:1 1 260px">Ask in plain words<input name="text" maxlength="300" placeholder="e.g. profitable tech companies under 20 times earnings"></label><button>Find</button></form>
+  sOut.innerHTML = `<form id="askF" class="row askscreen" role="search" aria-label="Ask the screen in plain words"><label style="flex:1 1 260px">Ask in plain words<input name="text" maxlength="300" placeholder="profitable tech stocks with a P/E under 20"></label><button>Find</button></form>
     <div id="askOut" aria-live="polite"></div>
     <p class="mu">${d.rows.length} large US companies, from their ${H.esc(String(d.year))} SEC filings and today's prices. Leave a box empty to ignore it.</p>
     <div class="chips" id="pre"><button type="button" data-p="cheap">Cheap vs. profits</button><button type="button" data-p="growing">Fast-growing sales</button><button type="button" data-p="profitable">Very profitable</button><button type="button" data-p="giants">The giants</button><button type="button" data-p="">Clear</button></div>

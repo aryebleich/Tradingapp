@@ -11,6 +11,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Updates: InboxScreen.kt reads GET /api/inbox, marks a message read when opened (POST /api/inbox/read), has Mark all read, and opens the message's link in the app. Home has a bell with the unread count (GET /api/inbox/count, every minute).
 - openWeb now names the browser (CustomTabsClient), so a page meant for the browser, such as the website sign-in, doesn't come back into the app.
 - Owner later OWN-14: Google's app-signing fingerprint in ANDROID_CERT_SHA256 for the Play Store copy. AppLinksTest (3); shot 45.
+## 2026-12-24 · Claude · HOME-03
+
+- The English homepage is rewritten in short, plain sentences (scripts/home_en.py). It has six "what you can do" cards, three steps, the strategies, the monthly S&P 500 plan with its calculator, the demo, what we won't do, security, pricing and ten questions.
+- Gone from the homepage: the moving feature strip, "Two ways", the product tour, the platform tiles, the number strip, the word list, the goal picker, the comparison cards, the webhook example, the sample text chat and the second feature grid. The features stay in the app and features.html still describes the main ones.
+- Kept: every risk note, "example, not a promise", prices from Admin, how to cancel, the plan comparison and the legal footer. Old links to parts of the page still work.
+- Prompts in the app are shorter and sound like something a person would type (assistant, chart, strategy builders, search, help). The welcome screens lost their emoji and filler.
+- Fix: the AI assistant, news and chart pages told members which server keys were missing. They now only say it isn't available.
+- The Yiddish homepage is unchanged.
+- Security review: static text only, no new routes or data. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-24 · Claude · SECT-01
 
 - New page: Admin, Sections. A switch for every section and every tab inside it (117 pages), saved the moment it is pressed. Three buttons set them all: only what the Alpaca video needs, everything off, everything on. Everything starts on, so nothing changed for members with this release.

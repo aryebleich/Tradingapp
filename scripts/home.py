@@ -56,7 +56,7 @@ def layout(title, desc, body, lang='en', home='index.html', banner=''):
 </main>
 <footer class="site"><div class="wrap">
   <div class="cols">
-    <div><a class="logo" href="{home}"><img src="favicon.svg" alt=""><b>Bright<span>olio</span></b></a><p style="max-width:320px">{T('Turn alerts and strategies into trades on your own brokerage account, from your browser, your phone, or a text message.')}</p>
+    <div><a class="logo" href="{home}"><img src="favicon.svg" alt=""><b>Bright<span>olio</span></b></a><p style="max-width:320px">{'Trade and invest on your own brokerage account, from your computer or your phone.' if lang == 'en' else T('Turn alerts and strategies into trades on your own brokerage account, from your browser, your phone, or a text message.')}</p>
       <p class="phoneline" data-phone hidden>{T('Text or call us:')} <a data-phone-link dir="ltr"></a></p></div>
     <div><b>{T('Product')}</b><a href="{home}#how">{T('How it works')}</a><a href="{home}#strategies">{T('Strategies')}</a><a href="{home}#reality">{T('Reality Check')}</a><a href="{home}#sp500">{T('S&amp;P 500')}</a><a href="{home}#pricing">{T('Pricing')}</a><a href="features.html">{T('All features')}</a><a data-srv="/stocks" href="features.html">{T('Company profiles')}</a><a data-app="#/register" href="app">{T('Create account')}</a></div>
     <div><b>{T('Company')}</b><a href="contact.html">{T('Contact &amp; support')}</a><a href="terms.html">{T('Terms of Service')}</a><a href="privacy.html">{T('Privacy Policy')}</a><a href="risk.html">{T('Risk Disclosure')}</a></div>
@@ -313,7 +313,17 @@ def panel(key, cls, inner, first):
 
 RISK = {'very high': 'neg', 'high': 'warn', 'medium': ''}
 
-def index(lang='en'):
+# The plan cards, the comparison rows and its column heads, in the current language.
+def pricing_parts():
+    cell = lambda v: (f'<td class="y" aria-label="{T("Included")}">&#10003;</td>' if v else f'<td class="n" aria-label="{T("Not included")}">&ndash;</td>') if isinstance(v, bool) else f'<td>{v if v.replace(",", "").isdigit() else T(v)}</td>'
+    matrix = ''.join(f'<tr><th scope="row">{T(r)}</th>{"".join(cell(v) for v in vs)}</tr>' for r, *vs in MATRIX)
+    plans = ''.join(f'''<div class="plan{' best' if best else ''}">{'<div class="ribbon">' + T('Recommended') + '</div>' if best else ''}<h3>{T(n)}</h3><p class="tag">{T(tg)}</p>
+      <div class="price"{f' data-plan="{n.lower()}" data-m="{pm}" data-y="{py or pm}"' if n != 'Starter' else ''}>{pm}<small{f' data-m="{T(sm)}" data-y="{T(sy)}"' if sy else ''}>{T(sm)}</small></div>{f'<p class="renew">{T("Same price each time it renews, until you cancel.")} <a href="#cancel">{T("How to cancel")}</a></p>' if n != 'Starter' else ''}
+      <ul>{''.join(f'<li>{T(x)}</li>' for x in feats_)}</ul><a class="btn{'' if best else ' ghost'}" data-app="#/register" href="app">{T(cta)}</a></div>''' for n, tg, pm, py, sm, sy, fee, feats_, cta, best in PLANS)
+    return plans, matrix, ''.join(f'<th scope="col">{T(p[0])}</th>' for p in PLANS)
+
+# The Yiddish homepage. The English one is scripts/home_en.py (HOME-03).
+def index(lang='yi'):
     LANG['cur'] = lang
     home = 'yi.html' if lang == 'yi' else 'index.html'
     chips = ''.join(tab(i, ic(k, 18) + f'<span>{T(c)}</span>', n == 0) for n, (i, c, k, t, d, b) in enumerate(INTENTS))
@@ -326,8 +336,6 @@ def index(lang='en'):
     lib = ''.join(f'<div class="libcard"><div class="lh"><b>{n}</b><span class="risk {RISK[r]}">{T(r + " risk")}</span></div><p>{T(tg)}</p><span class="reb">{T(rb)}</span></div>' for n, tg, rb, r in LIBRARY)
     diff = ''.join(f'<div class="diffcard"><span class="kicker">{T("Unlike")} {T(k)}</span><p class="was">{T(w)}</p><p class="now">{ic('up', 16)} {T(n)}</p></div>' for k, w, n in DIFFERENT)
     trust = ''.join(f'<div class="feature"><div class="ic">{ic(i)}</div><h3>{T(t)}</h3><p>{T(d)}</p></div>' for i, t, d in TRUST)
-    cell = lambda v: (f'<td class="y" aria-label="{T("Included")}">&#10003;</td>' if v else f'<td class="n" aria-label="{T("Not included")}">&ndash;</td>') if isinstance(v, bool) else f'<td>{v if v.replace(",", "").isdigit() else T(v)}</td>'
-    matrix = ''.join(f'<tr><th scope="row">{T(r)}</th>{"".join(cell(v) for v in vs)}</tr>' for r, *vs in MATRIX)
     learn = ''.join(f'<details class="learn"><summary><span class="ic">{ic(i, 18)}</span>{T(t)}</summary><p>{T(d)}</p></details>' for i, t, d in LEARN)
     faq = lambda items: ''.join(f'<details><summary>{T(q)}</summary><p>{T(a)}</p></details>' for q, a in items)
     # Structured data for search engines: only facts already on the page (name, address, logo, the FAQ).
@@ -337,9 +345,7 @@ def index(lang='en'):
     ldjson = _ld({'@context': 'https://schema.org', '@type': 'Organization', 'name': 'Brightolio', 'url': 'https://app.brightolio.com/', 'logo': 'https://app.brightolio.com/icon-512.png'}) + _ld({
         '@context': 'https://schema.org', '@type': 'FAQPage', 'inLanguage': lang,
         'mainEntity': [{'@type': 'Question', 'name': _strip(T(q)), 'acceptedAnswer': {'@type': 'Answer', 'text': _strip(T(a))}} for q, a in FAQ_AUTO + FAQ_ACCOUNT]})
-    plans = ''.join(f'''<div class="plan{' best' if best else ''}">{'<div class="ribbon">' + T('Recommended') + '</div>' if best else ''}<h3>{T(n)}</h3><p class="tag">{T(tg)}</p>
-      <div class="price"{f' data-plan="{n.lower()}" data-m="{pm}" data-y="{py or pm}"' if n != 'Starter' else ''}>{pm}<small{f' data-m="{T(sm)}" data-y="{T(sy)}"' if sy else ''}>{T(sm)}</small></div>{f'<p class="renew">{T("Same price each time it renews, until you cancel.")} <a href="#cancel">{T("How to cancel")}</a></p>' if n != 'Starter' else ''}
-      <ul>{''.join(f'<li>{T(x)}</li>' for x in feats_)}</ul><a class="btn{'' if best else ' ghost'}" data-app="#/register" href="app">{T(cta)}</a></div>''' for n, tg, pm, py, sm, sy, fee, feats_, cta, best in PLANS)
+    plans, matrix, heads = pricing_parts()
     body = f'''
 <section class="hero"><div class="wrap hero-grid">
   <div>
@@ -560,7 +566,7 @@ def index(lang='en'):
   {'' if ONE_PLAN else f'''<div class="toggle" id="billing"><button class="on" data-i="m">{T('Monthly')}</button><button data-i="y">{T('Yearly')} <em>{T('2 months free')}</em></button></div>'''}
   <div class="plans{' two' if ONE_PLAN else ''}">{plans}</div>
   <details class="matrix"><summary>{T('Compare all plans')}</summary>
-    <div class="mxwrap"><table><thead><tr><th scope="col">{T('Feature')}</th>{''.join(f'<th scope="col">{T(p[0])}</th>' for p in PLANS)}</tr></thead><tbody>{matrix}</tbody></table></div>
+    <div class="mxwrap"><table><thead><tr><th scope="col">{T('Feature')}</th>{heads}</tr></thead><tbody>{matrix}</tbody></table></div>
   </details>
   <div class="credits">
     <div><span class="kicker">{T('Credits')}</span><h3>{T('Every plan comes with monthly credits.')}</h3>
