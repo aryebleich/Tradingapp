@@ -324,7 +324,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-12 | The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 | OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
-| OWN-15 | Automatic Play uploads (PLAY-02): do the first upload by hand, turn on the Google Play Android Developer API, and invite the service account in Play Console. No key file is needed; the secret `PLAY_SERVICE_ACCOUNT_JSON` can be deleted. Steps: android/play/README.md, part 7. |
+| OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
 ## Scheduled runs
 
@@ -340,8 +340,9 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Last SHA:** see `git log` (the PLAY-02 commit).
 - **Changed:** .github/workflows/android.yml (a separate "play" job), android/play/README.md.
 - **Checks:** npm test, clean check, npm audit (0); the push itself starts the first real upload.
-- **Blockers:** whatever that run reports (OWN-15).
-- **Next action:** read the "play" job of the newest Android app run.
+- **Result:** Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.
+- **Blockers:** none.
+- **Next action:** FREEZE-03 from 2026-12-28.
 
 ### 2026-12-24 19:44 UTC · Claude · VON-03 · done
 - **Last SHA:** see `git log` (the VON-03 commit).

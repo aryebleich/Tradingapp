@@ -2322,7 +2322,7 @@
     },
     {
       "id": "OWN-15",
-      "task": "Automatic Play uploads (PLAY-02): do the first upload by hand, turn on the Google Play Android Developer API, and invite the service account in Play Console. No key file is needed; the secret PLAY_SERVICE_ACCOUNT_JSON can be deleted. Steps: android/play/README.md, part 7."
+      "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
@@ -2334,8 +2334,9 @@
       "last_sha": "see git log (the PLAY-02 commit).",
       "changed": ".github/workflows/android.yml (a separate \"play\" job), android/play/README.md.",
       "checks": "npm test, clean check, npm audit (0); the push itself starts the first real upload.",
-      "blockers": "whatever that run reports (OWN-15).",
-      "next_action": "read the \"play\" job of the newest Android app run."
+      "result": "Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.",
+      "blockers": "none.",
+      "next_action": "FREEZE-03 from 2026-12-28."
     },
     {
       "at": "2026-12-24 19:44 UTC",
