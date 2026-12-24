@@ -3,7 +3,7 @@
 import os, sys, html
 sys.path.insert(0, os.path.dirname(__file__))
 OUT = os.path.join(os.path.dirname(__file__), '..', 'public')
-UPDATED = 'November 3, 2026'
+UPDATED = 'December 23, 2026'
 
 from home import layout, index, PLATFORM, PLATFORM_IDS
 
@@ -28,7 +28,7 @@ TERMS = '''
 <h2>5. Acceptable use</h2>
 <p>Do not misuse the Service: no unlawful activity, market manipulation, attempts to access other accounts, scraping, reverse engineering, or overloading our systems. We may suspend accounts that violate these Terms.</p>
 <h2>6. Third-party services</h2>
-<p>The Service connects to Alpaca, QuantConnect, Twilio, Stripe and other providers. Their terms govern your use of their services, and we are not responsible for their availability or actions.</p>
+<p>The Service connects to Alpaca, QuantConnect, Twilio, Telnyx, Vonage, Stripe and other providers. Their terms govern your use of their services, and we are not responsible for their availability or actions.</p>
 <h2>7. Data and availability</h2>
 <p>Market data may be delayed, incomplete or inaccurate. Automated features run on a best-effort basis and may be delayed or fail to run, for example during outages or market closures. Do not rely on the Service as your only way to manage positions.</p>
 <h2>8. Disclaimers</h2>
@@ -39,7 +39,9 @@ TERMS = '''
 <p>You may close your account at any time from Settings. We may suspend or end access for violations or legal reasons. Sections that by their nature should survive termination will survive.</p>
 <h2>11. Changes</h2>
 <p>We may update these Terms. Material changes will be announced by email or in the app before they take effect.</p>
-<h2>12. Contact</h2>
+<h2>12. Text messages (SMS)</h2>
+<p>Brightolio texts are for members. When you add and verify your mobile number in Settings → Phone, you agree to get texts from Brightolio: sign-in and verification codes, the price alerts you set, and replies to the commands you text us (prices, charts, news, your watchlist, balances and practice orders). If you also choose text reminders while you open a brokerage account, we text you account-setup reminders, such as the step where you stopped. Texting our number is also how you ask for a reply. We do not send marketing texts. Message frequency varies with how you use the Service. Message and data rates may apply. Reply HELP for help or STOP to stop texts at any time; reply START to turn them back on. Carriers are not liable for delayed or undelivered messages. Consent to texts is not a condition of any purchase. Texts are information only, not investment advice.</p>
+<h2>13. Contact</h2>
 <p>Questions? Use the <a href="contact.html">contact page</a>.</p>
 '''
 PRIVACY = '''
@@ -60,7 +62,7 @@ PRIVACY = '''
 <h2>How we use it</h2>
 <p>To provide the Service, open and maintain your brokerage account with the broker you choose, secure your account, process payments and fees, send messages you request (such as SMS replies, alerts and password resets), comply with law, and improve the product. We do not sell personal information.</p>
 <h2>Who we share it with</h2>
-<p>Service providers that run parts of the Service on our behalf: hosting and database (Oracle Cloud), brokerages you choose to connect (Alpaca, Charles Schwab, tastytrade, Tradier, TradeStation), research (QuantConnect), messaging (Twilio, Resend), payments (Stripe, Helcim), sign-in (Google, if you use it) and AI (Anthropic: for the strategy builder, and for messages you send to the text and phone assistant). We may disclose information when required by law.</p>
+<p>Service providers that run parts of the Service on our behalf: hosting and database (Oracle Cloud), brokerages you choose to connect (Alpaca, Charles Schwab, tastytrade, Tradier, TradeStation), research (QuantConnect), messaging (Twilio, Telnyx, Vonage, Resend), payments (Stripe, Helcim), sign-in (Google, if you use it) and AI (Anthropic: for the strategy builder, and for messages you send to the text and phone assistant). We may disclose information when required by law.</p>
 <h2>AI and your data</h2>
 <p>When you use AI features, the text needed for that request is sent to the AI provider set up for the Service. Email addresses, phone numbers, Social Security and account numbers, and access keys are removed before anything is sent, and account balances are shared only with providers the site owner allows. If you do not want AI to see a request, do not use the AI features for it; everything else works without them.</p>
 <h2>Cookies</h2>
@@ -69,6 +71,7 @@ PRIVACY = '''
 <p>We keep your data while your account is open. When you delete your account we delete your data from our systems, except where we must keep records by law.</p>
 <h2>Your choices</h2>
 <p>From Settings you can download all your data (export) or permanently delete your account. You can also disconnect integrations and stop SMS at any time by replying STOP.</p>
+<p>Text messages: we share your mobile number only with the messaging providers that deliver your texts. We do not sell or share your mobile number, or your consent to receive texts, with third parties or affiliates for their marketing.</p>
 <h2>Security</h2>
 <p>Passwords and PINs are hashed with scrypt, API keys are encrypted, connections use HTTPS, and two-factor authentication is available. No system is perfectly secure, so please use a unique password and enable two-factor authentication.</p>
 <h2>Children</h2>

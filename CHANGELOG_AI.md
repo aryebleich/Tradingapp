@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-23 · Claude · SMS-CONSENT
+
+- The owner approved the texting wording for the carrier review (10DLC): Privacy says mobile numbers and texting consent are never sold or shared for marketing; Terms has a "Text messages (SMS)" section; Settings → Phone shows the short version next to "Send code".
+- From the December 17 draft on branch claude/10dlc-consent, plus Vonage named as a messaging provider, account-setup reminders covered, and the new date. The text is now in scripts/pages.py, so a page rebuild keeps it.
+- Security review: static text only; no new route, input or secret.
+
 ## 2026-12-24 · Claude · MOBILE-22 App shortcuts and a faster start (Android 4.8)
 
 - Long-press the app icon: Trade, Search and Watchlist (res/xml/shortcuts.xml), and the stocks opened last, added as dynamic shortcuts (ShortcutManagerCompat.pushDynamicShortcut; the launcher keeps the most recent).
