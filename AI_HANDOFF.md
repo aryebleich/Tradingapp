@@ -323,7 +323,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Last SHA:** see `git log` (the VON-01 commit).
 - **Changed:** src/messaging/vonage.js, its Admin card, three keys in the catalog, /media/chart/:file; also SMS-CONSENT (texting wording on the legal pages).
 - **Checks:** npm test, clean check, npm audit (0), browser at 390 and 1280 px. No real message was sent: the Vonage keys, number and campaign don't exist yet.
-- **Blockers:** owner: add Vonage credit, submit the campaign, buy and link a number, save the three keys, then press the two test buttons.
+- **Blockers:** owner: add Vonage credit, submit the campaign, buy and link a number, save VONAGE_APPLICATION_ID, VONAGE_PRIVATE_KEY and VONAGE_FROM_NUMBER, then press the two test buttons.
 - **Next action:** take HOME-02E: the AI high-dividend paper strategy from the dividend scanner.
 
 ### 2026-12-24 02:51 UTC · Claude · MOBILE-22 · done

@@ -2,6 +2,7 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
+import crypto from 'node:crypto';
 import { serve } from './client.js';
 
 const SECRET = 'TESTsecretTEST16', sent = [], logs = []; let refuse = null, srv, A, M, admin, member, V, W, DB;
@@ -23,7 +24,7 @@ const phone = (id, p, ok = 1) => DB.run('UPDATE users SET phone = ?, phone_verif
 
 test('on from the start, but nothing is sent until the keys and the number are saved', async () => {
   for (const [p, b, m] of [['', undefined], ['', { on: false }, 'PUT'], ['/test', {}]]) assert.equal((await M('/admin/vonage' + p, b, m)).status, 403);
-  await phone(admin.id, '+18455550100'); const c = (await A('/admin/vonage')).body; assert.equal(c.on, true); assert.match(c.todo, /Nothing is sent yet.*VONAGE_API_KEY, VONAGE_API_SECRET, VONAGE_FROM_NUMBER/);
+  await phone(admin.id, '+18455550100'); const c = (await A('/admin/vonage')).body; assert.equal(c.on, true); assert.match(c.todo, /Nothing is sent yet.*VONAGE_APPLICATION_ID, VONAGE_PRIVATE_KEY, VONAGE_FROM_NUMBER/);
   await push(admin.id, { body: 'x' }); assert.equal(sent.length, 0); assert.equal((await A('/admin/vonage/test', {})).status, 409);
   Object.assign(process.env, { VONAGE_API_KEY: 'abcd1234', VONAGE_API_SECRET: SECRET, VONAGE_FROM_NUMBER: '+1 (845) 555-0199' });
 });
@@ -45,7 +46,7 @@ test('a price alert comes with a chart, served for an hour under a random addres
   refuse = b => b.channel === 'mms' && 422; await push(admin.id, { body: 'Alert: AAPL is above 200' }); assert.deepEqual(sent.map(x => x.channel), ['sms'], 'the words still arrive'); refuse = null;
 });
 test('refusals are explained without the secret, and never break the caller', async () => {
-  for (const [s, re] of [[401, /key and secret/], [402, /out of credit/], [422, /campaign is approved/], [500, /refused the request \(500\)/]]) { refuse = () => s; const r = await A('/admin/vonage/test', {}); assert.equal(r.status, 502); assert.match(r.body.error, re); await push(admin.id, { body: 'x' }); }
+  for (const [s, re] of [[401, /saved sign-in/], [402, /out of credit/], [422, /campaign is approved/], [500, /refused the request \(500\)/]]) { refuse = () => s; const r = await A('/admin/vonage/test', {}); assert.equal(r.status, 502); assert.match(r.body.error, re); await push(admin.id, { body: 'x' }); }
   refuse = null; assert.ok(logs.some(l => /send_failed/.test(l))); assert.ok(!logs.join('\n').includes(SECRET)); assert.ok(!JSON.stringify((await A('/admin/vonage')).body).includes(SECRET));
   const t = await A('/admin/vonage/test', { picture: true }); assert.equal(t.status, 200); assert.match(t.body.note, /accepted/); assert.equal(sent.at(-1).message_type, 'image');
 });
@@ -54,4 +55,14 @@ test('one text per alert, a daily limit, and the switch', async () => {
   await DB.run('UPDATE vonage_sent SET n = ?', V.PER_DAY - 1); await push(admin.id, { body: 'last' }); assert.equal(sent.length, 1); await push(admin.id, { body: 'over' }); assert.equal(sent.length, 0); assert.equal((await A('/admin/vonage/test', {})).status, 429); await DB.run('DELETE FROM vonage_sent');
   assert.equal((await A('/admin/vonage', { on: 'yes' }, 'PUT')).status, 400); assert.equal((await A('/admin/vonage', { on: false }, 'PUT')).body.on, false); await push(admin.id, { body: 'x' }); assert.equal(sent.length, 0); assert.equal(await V.covers(admin.id), false); await A('/admin/vonage', { on: true }, 'PUT');
   await DB.run("UPDATE users SET role = 'user' WHERE id = ?", admin.id); await push(admin.id, { body: 'x' }); assert.equal(sent.length, 0, 'a former admin'); await DB.run("UPDATE users SET role = 'admin' WHERE id = ?", admin.id);
+});
+test('an application signs in with its private key, even pasted on one line', async () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 }), pem = privateKey.export({ type: 'pkcs8', format: 'pem' }), id = '11111111-2222-3333-4444-555555555555';
+  const K = await import('../src/core/key-format.js'), one = pem.replace(/\n/g, ''); for (const v of [pem, one, pem.replace(/\n/g, ' '), pem.replace(/\n/g, '\\n'), privateKey.export({ type: 'pkcs1', format: 'pem' })]) { assert.ok(V.readPem(v)); assert.equal(K.checkFormat('VONAGE_PRIVATE_KEY', v).ok, true); }
+  assert.equal(V.readPem('hello'), null); assert.equal(K.checkFormat('VONAGE_PRIVATE_KEY', 'hello').ok, false); assert.equal(K.checkFormat('VONAGE_APPLICATION_ID', 'abc').ok, false); assert.equal(K.checkFormat('VONAGE_APPLICATION_ID', id).ok, true);
+  delete process.env.VONAGE_API_KEY; delete process.env.VONAGE_API_SECRET; Object.assign(process.env, { VONAGE_APPLICATION_ID: id, VONAGE_PRIVATE_KEY: one }); await push(admin.id, { body: 'Hello' }); assert.equal(sent.length, 1);
+  const [h, c, sig] = sent[0].auth.replace('Bearer ', '').split('.'), claims = JSON.parse(Buffer.from(c, 'base64url')); assert.equal(JSON.parse(Buffer.from(h, 'base64url')).alg, 'RS256'); assert.equal(claims.application_id, id); assert.ok(claims.exp - claims.iat === 300 && claims.jti);
+  assert.ok(crypto.verify('RSA-SHA256', Buffer.from(h + '.' + c), publicKey, Buffer.from(sig, 'base64url')));
+  process.env.VONAGE_PRIVATE_KEY = 'broken'; const r = await A('/admin/vonage/test', {}); assert.equal(r.status, 409); assert.match(r.body.error, /can't be read/);
+  const list = JSON.stringify((await A('/admin/keys')).body); assert.ok(!list.includes('broken'), 'the private key is never shown');
 });
