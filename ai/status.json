@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-24 18:26",
-      "lastSha": "PAY-01, PLAY-01",
-      "next": "PAY-01 and PLAY-01 done; next FREEZE-03 from 2026-12-28",
+      "task": "BUG-06",
+      "state": "active",
+      "updated": "2026-12-24 18:46",
+      "lastSha": "d5fc7d2",
+      "next": "Finding the cause of B-03 and B-05",
       "reset": null
     },
     {
@@ -41,6 +41,15 @@
         "claimedBy": "Codex",
         "updated": "2026-12-24 18:46",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
+      {
+        "id": "BUG-06",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:46",
+        "task": "Bugs B-03 (the number of tests changes between identical runs) and B-05 (the Alpaca ticket is 11 px too wide at 1280 px). Done when the cause of B-03 is found and fixed, and #/trade has no sideways overflow."
       }
     ],
     "paused": [],
