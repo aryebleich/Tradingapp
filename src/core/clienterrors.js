@@ -14,7 +14,8 @@ const SOURCES = new Set(['web', 'android']);
 
 /** Takes out what could identify a person or open an account, and the query part of links. */
 export function scrub(text, max = 400) {
-  return String(text ?? '')
+  // Cut first: these patterns get slow on long text, and anyone can send a report.
+  return String(text ?? '').slice(0, max * 3)
     .replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, '[email]')
     .replace(/(https?:\/\/[^\s?#)]+)[?#][^\s)]*/g, '$1')
     .replace(/\b(?:Bearer|token|key|secret|password)[=: ]+\S+/gi, m => m.split(/[=: ]/)[0] + '=[hidden]')

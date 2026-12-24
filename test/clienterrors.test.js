@@ -25,6 +25,12 @@ test('nothing personal is kept: emails, numbers, tokens and link details are rem
   assert.equal(C.groupKey('android', 'Index 5 out of bounds'), C.groupKey('android', 'Index 7 out of bounds'));
 });
 
+test('a huge message costs nothing: it is cut before it is cleaned', () => {
+  const t0 = performance.now(), big = 'a'.repeat(190_000);
+  assert.ok(C.scrub(big).length <= 400); C.scrubStack(Array(12).fill(big).join('\n'));
+  assert.ok(performance.now() - t0 < 500, 'took ' + Math.round(performance.now() - t0) + ' ms');
+});
+
 test('reports group by message, count members without keeping who they are, and drop unknown sources', async () => {
   await C.clearClientErrors();
   assert.equal(C.noteClientError({ source: 'android', message: 'Index 5 out of bounds', fatal: true, version: '4.17.1' }, { user: 1 }), true);

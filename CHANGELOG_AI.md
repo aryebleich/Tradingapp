@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · SEC-ERR
+
+- Security fix in the crash reports (ERR-01): a very long message sent to POST /api/client-errors, which needs no sign-in, could keep the server busy for seconds. Text is now cut to a small size before it is cleaned. A test covers it.
+
 ## 2026-12-24 · Claude · MOBILE-32 Bots & AI agents in the Android app (Android 4.21)
 
 - Rank 4 of the competitive plan: Robinhood Agents and Public Agents launched with trade approval on by default. Brightolio's agents and approval queue were on the website only.
