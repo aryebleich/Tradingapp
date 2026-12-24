@@ -90,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
+| VON-03 | done | P1 | Claude | Claude | 2026-12-24 19:44 | Owner: set the Vonage status address from the server. Each text names its own; no dashboard page needed. |
 | BUG-06 | done | P2 | Claude | Claude | 2026-12-24 18:56 | Bugs B-01, B-03 (test results cut off) and B-05 (the top bar too wide for the admin). |
 | PAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: a smooth, automatic payment flow. The plan turns on when the member returns from Stripe. |
 | PLAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: each Android release uploads itself to Play Console (internal testing). Waits for OWN-15. |
@@ -333,6 +334,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 18:56 UTC | BUG-06 done (13:37 run) | Check the first live high-dividend list; review Codex's FREEZE-03 when it merges |
 
 ## Hand-offs
+
+### 2026-12-24 19:44 UTC · Claude · VON-03 · done
+- **Last SHA:** see `git log` (the VON-03 commit).
+- **Changed:** src/messaging/vonage.js, test/vonage.test.js.
+- **Checks:** npm test, clean check, npm audit (0). Not tested with a real text (the rules allow none from here).
+- **Blockers:** VONAGE_SIGNATURE_SECRET for incoming texts, and the texting registration (10DLC).
+- **Next action:** after the owner's first test text, read "Last text" on the Vonage card.
 
 ### 2026-12-24 18:56 UTC · Claude · BUG-06 · done
 - **Last SHA:** see `git log` (the BUG-06 commit).

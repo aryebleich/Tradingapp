@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · VON-03
+
+- Every Vonage text now names the address for its own delivery result (the Messages API's per-message `webhook_url`), so the status address no longer has to be set on Vonage's API Settings page. No setting in the Vonage account was changed.
+- Delivery results work before VONAGE_SIGNATURE_SECRET is saved: the address ends in a code only the server can make. Incoming texts still need the signature.
+- Security review: the code is an HMAC with the server's key, compared in constant time, good for one message and seven days, and can only record a delivery result. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-24 · Claude · BUG-06 (B-01, B-03, B-05)
 
 - B-03: the number of tests changed between identical runs because `--test-force-exit` ended a test process before its last results were written. test/setup.js now makes those writes blocking, and test/runner.test.js guards it (it fails without the fix). No failure was ever hidden: a failing file always showed in the exit code and the fail count; only the list of results was short, sometimes without the failing test's name (likely why B-01 had no name).
