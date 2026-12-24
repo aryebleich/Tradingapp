@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "FREEZE-03",
-      "state": "active",
+      "state": "ready",
       "updated": "2026-12-24 18:46",
-      "lastSha": "d5fc7d2",
-      "next": "Working on FREEZE-03 in GitHub Actions (run 51646622263).",
+      "lastSha": "90f23d3",
+      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
       "reset": null
     },
     {
@@ -34,15 +34,6 @@
   "queue": {
     "active": [
       {
-        "id": "FREEZE-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-24 18:46",
-        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
-      {
         "id": "BUG-06",
         "state": "active",
         "priority": null,
@@ -54,6 +45,15 @@
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "FREEZE-03",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-24 18:46",
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
+      },
       {
         "id": "MOBILE-26",
         "state": "ready",
@@ -2300,6 +2300,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 18:46 UTC",
+      "assistant": "Codex",
+      "task": "FREEZE-03",
+      "state": "ready",
+      "last_sha": "90f23d3",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
+    },
+    {
       "at": "2026-12-24 18:26 UTC",
       "assistant": "Claude",
       "task": "PAY-01, PLAY-01",
@@ -2398,17 +2409,6 @@
       "checks": "npm test, clean check, browser at 390 and 1280 px. Tested against a stand-in for Vonage only.",
       "blockers": "owner: press \"Make the key pair\" in Admin → Calls, texts & email, create the Vonage application with the public key and the two addresses, then save its ID, the number and the signature secret in Keys.",
       "next_action": "the Android session takes MOBILE-24 (texted links open in the app)."
-    },
-    {
-      "at": "2026-12-24 03:10 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-23",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-23 commit on main).",
-      "changed": "Android 4.9: Compact.kt, Prefs.layout, Settings → Layout, Shell.kt (flush bar, CompactScope), Charts.kt (chart heights), TradeSheet.kt (pinned Review, one-line amount, 48 dp keys).",
-      "checks": "Android unit tests, 43 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), clean-check, the docs tests.",
-      "blockers": "ASSIST-02 waits for the owner's yes.",
-      "next_action": "a locked-down kiosk mode for the terminals (screen pinning with an admin exit), then order lists in the app (STAGE-01)."
     }
   ]
 }

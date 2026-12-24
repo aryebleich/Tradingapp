@@ -48,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | BUG-06 | active | 2026-12-24 18:46 | d5fc7d2 | Finding the cause of B-03 and B-05 | — |
-| Codex | FREEZE-03 | active | 2026-12-24 18:46 | d5fc7d2 | Working on FREEZE-03 in GitHub Actions (run 51646622263). | — |
+| Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -57,8 +57,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | BUG-06 | active | P2 | Claude | Claude | 2026-12-24 18:46 | Bugs B-03 (the number of tests changes between identical runs) and B-05 (the Alpaca ticket is 11 px too wide at 1280 px). Done when the cause of B-03 is found and fixed, and #/trade has no sideways overflow. |
+| FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
@@ -332,6 +332,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 13:43 UTC | HOME-02E done (8:37 run) | Check the first live list; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 18:46 UTC · Codex · FREEZE-03 · ready
+- **Last SHA:** 90f23d3
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take FREEZE-03 from ai/task-freeze-03
 
 ### 2026-12-24 18:26 UTC · Claude · PAY-01, PLAY-01 · done
 - **Last SHA:** see `git log` (the PAY-01 commit).
