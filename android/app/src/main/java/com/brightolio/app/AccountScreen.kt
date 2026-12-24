@@ -3,6 +3,7 @@
 package com.brightolio.app
 
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -112,6 +113,7 @@ fun AccountScreen(pad: PaddingValues) {
         }
         item { Group("Money & trading", MONEY) { open(it) } }
         item { Group("Learn", LEARN) { open(it) } }
+        item { Group("Share", listOf(Link(Icons.Outlined.CardGiftcard, "Invite friends", "/app#/referrals"))) { app.open(Screen.Invite) } }
         item { Group("Help", HELP) { open(it) } }
         if (u.optString("role") == "admin") item {
             Group("Owner", listOf(Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"))) { app.open(Screen.AppErrors) }

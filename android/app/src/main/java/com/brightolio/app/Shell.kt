@@ -125,6 +125,7 @@ sealed interface Screen {
     data object AiPicks : Screen
     data object Brief : Screen
     data object Bots : Screen
+    data object Invite : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -298,6 +299,7 @@ fun MainShell(app: AppState) {
                             Screen.AiPicks -> AiPicksScreen()
                             Screen.Brief -> BriefScreen()
                             Screen.Bots -> BotsScreen()
+                            Screen.Invite -> InviteScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }

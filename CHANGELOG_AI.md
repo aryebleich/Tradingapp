@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-33 Invite & earn in the Android app (Android 4.22)
+
+- Rank 5 of the competitive plan: referrals are how Robinhood, Webull and Public grow; ours were on the website only.
+- InviteScreen.kt, the website's #/referrals (GET /api/referrals): the offer card worded exactly as on the website, naming only what Admin → Money settings give (no free-trial line without extra days, no reward line when the credit is $0); the invite link with Android's share sheet and Copy; joined, subscribed and credit earned; bonus milestones with progress to the next one. No money is paid out: a reward is a credit off the member's own next bill, as on the website. No countdowns or pressure.
+- Account → Share → Invite friends; /app#/referrals is native. InviteTest; shot 58.
+
 ## 2026-12-24 · Claude · MOBILE-32 Bots & AI agents in the Android app (Android 4.21)
 
 - Rank 4 of the competitive plan: Robinhood Agents and Public Agents launched with trade approval on by default. Brightolio's agents and approval queue were on the website only.

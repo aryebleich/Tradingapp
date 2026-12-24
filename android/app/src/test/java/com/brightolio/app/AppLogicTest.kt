@@ -857,3 +857,19 @@ class BotsTest {
         assertEquals(Screen.Bots, Native.screenFor("/app#/bots"))
     }
 }
+
+class InviteTest {
+    @Test fun offerNamesOnlyWhatAdminGives() {
+        val full = Invite.parse(org.json.JSONObject("""{"link":"https://x/?ref=ab","invited":4,"paying":2,"credit":20,"reward":10,"friendDays":30,
+            "milestones":[{"at":3,"bonus":25},{"at":10,"bonus":100}],"next":{"at":3,"bonus":25}}"""))
+        assertEquals("Give your friends 30 days free. Get \$10 for each one who subscribes.", Invite.headline(full))
+        assertTrue(Invite.body(full).contains("30-day free trial") && Invite.body(full).contains("taken off your next bill"))
+        assertEquals(2f / 3f, Invite.progress(full), 0.001f)
+        assertEquals("Backtest and automate your trading ideas with Brightolio: https://x/?ref=ab", Invite.message(full.link))
+        val none = Invite.parse(org.json.JSONObject("""{"link":"https://x/?ref=ab","invited":0,"paying":0,"credit":0,"reward":0,"friendDays":0,"milestones":[],"next":null}"""))
+        assertEquals("Share Brightolio with your friends.", Invite.headline(none))
+        assertEquals("Share your link.", Invite.body(none))
+        assertFalse(Invite.headline(none).contains("$")); assertEquals(1f, Invite.progress(none))
+        assertEquals(Screen.Invite, Native.screenFor("/app#/referrals"))
+    }
+}

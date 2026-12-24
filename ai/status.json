@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOBILE-33",
+      "task": "PERF-05",
       "state": "—",
-      "updated": "2026-12-24 23:08",
-      "lastSha": "MOBILE-32",
-      "next": "Android app only. 4.21: bots and agent approvals; next Invite & earn",
+      "updated": "2026-12-24 23:39",
+      "lastSha": "MOBILE-33",
+      "next": "Android app only. 4.22: Invite & earn; next the app speed check",
       "reset": null
     },
     {
@@ -45,15 +45,6 @@
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "MOBILE-33",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 22:17",
-        "task": "Invite and earn native in the app, behind its Admin switch: the member's link, share sheet, invites and rewards. Rank 5. Done when the share sheet sends the member's link and the page is native."
-      },
       {
         "id": "PERF-05",
         "state": "ready",
@@ -366,6 +357,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-33",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 23:39",
+        "task": "Invite & earn native in the Android app: the invite link with the share sheet, friends who joined and subscribed, credit and milestones; the offer only names what Admin → Money settings give. Done in Android 4.22."
+      },
       {
         "id": "MOBILE-32",
         "state": "done",
@@ -2412,6 +2412,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 23:39 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-33",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-33 commit on main).",
+      "changed": "Android 4.22: InviteScreen.kt (Invite & earn: link, share sheet, copy, stats, milestones); Account → Share → Invite friends; /app#/referrals native.",
+      "checks": "Android unit tests (InviteTest), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check. Android app workflows for 4.18 to 4.20 succeeded (Play upload).",
+      "blockers": "none.",
+      "next_action": "PERF-05: the app speed check: a Macrobenchmark-free check that runs in the screenshot tests (time to the first frame of Home with the fakes, and a frame-time budget while scrolling Markets), failing CI when it gets slower than a set budget; plus a Baseline Profile if the toolkit allows it offline."
+    },
+    {
       "at": "2026-12-24 23:08 UTC",
       "assistant": "Claude",
       "task": "MOBILE-32",
@@ -2510,18 +2521,6 @@
       "checks": "Android unit tests, 49 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none (OWN-14 for links on the Play Store copy).",
       "next_action": "continue MOBILE-28 with native Taxes (GET /api/tax…, #/tax and #/taxpilot), then Bots and Portfolios; each one adds its path to Native.screenFor so the catalog marks it \"App\"."
-    },
-    {
-      "at": "2026-12-24 20:06 UTC",
-      "assistant": "Claude",
-      "task": "PLAY-02",
-      "state": "done",
-      "last_sha": "see git log (the PLAY-02 commit).",
-      "changed": ".github/workflows/android.yml (a separate \"play\" job), android/play/README.md.",
-      "checks": "npm test, clean check, npm audit (0); the push itself starts the first real upload.",
-      "result": "Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.",
-      "blockers": "none.",
-      "next_action": "FREEZE-03 from 2026-12-28."
     }
   ]
 }
