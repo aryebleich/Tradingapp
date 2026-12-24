@@ -319,7 +319,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-12 | The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 | OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
-| OWN-15 | Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret `PLAY_SERVICE_ACCOUNT_JSON`. Steps for a phone: android/play/README.md, part 7. |
+| OWN-15 | Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret `PLAY_SERVICE_ACCOUNT_JSON`. A secret with that name is saved, but the 2026-12-24 run says the file has no `client_email`, so it isn't a service-account key: make a new JSON key and replace it. Until then the Android app run ends red at the Play step; the download on GitHub is fine. Steps for a phone: android/play/README.md, part 7. |
 
 ## Scheduled runs
 
@@ -336,6 +336,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Changed:** src/billing/confirm.js, the plans page, android.yml and android/play/README.md (steps only; no app code).
 - **Checks:** npm test, clean check, npm audit (0), a browser run from Upgrade to "Your plan is on" with a fake Stripe and no webhook. The Play upload itself is untested until the secret is saved.
 - **Blockers:** OWN-07 for real cards, OWN-15 for Play uploads.
+- **Found after the push:** the upload step runs on pushes; Google Play refused the saved JSON (no `client_email`), see OWN-15.
 - **Next action:** after OWN-15, read the "Upload to Google Play" step of the next Android app run.
 
 ### 2026-12-24 17:48 UTC · Claude · MOBILE-24 · done
