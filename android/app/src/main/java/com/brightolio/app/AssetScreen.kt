@@ -70,7 +70,8 @@ fun AssetScreen(symbol: String) {
 
     val q = quote.data
     val s = snap.data
-    val price = q?.num("price") ?: s?.price
+    val live = rememberLive(listOf(symbol))[symbol]
+    val price = live?.price ?: q?.num("price") ?: s?.price
     val series = bars.data.orEmpty()
     val closes = series.map { it.c }
     val baseline = if (range == Range.D1) s?.prevClose ?: closes.firstOrNull() else closes.firstOrNull()
@@ -104,7 +105,7 @@ fun AssetScreen(symbol: String) {
                     }
                     Spacer(Modifier.height(16.dp))
                     if (shownPrice == null && quote.error == null) Skeleton(Modifier.width(180.dp).height(44.dp))
-                    else RollingMoney(shownPrice, MaterialTheme.typography.displayMedium, format = { Fmt.price(it) })
+                    else Box(Modifier.tickFlash(if (scrub == null) price else null).padding(horizontal = 4.dp)) { RollingMoney(shownPrice, MaterialTheme.typography.displayMedium, format = { Fmt.price(it) }) }
                     Spacer(Modifier.height(6.dp))
                     AnimatedContent(scrub, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "assetSub") { sc ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -116,7 +117,11 @@ fun AssetScreen(symbol: String) {
                     }
                     val src = q?.optString("source")?.takeIf { it.isNotBlank() }
                     val fresh = q?.optJSONObject("freshness")?.optString("label")?.takeIf { it.isNotBlank() }
-                    if (src != null || fresh != null) Text(listOfNotNull(fresh, src).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Pal.faint, modifier = Modifier.padding(top = 6.dp))
+                    if (live?.price != null) Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+                        LiveDot(); Spacer(Modifier.width(6.dp))
+                        Text(listOfNotNull("Live", live.bid?.let { b -> live.ask?.let { a -> "bid ${Fmt.price(b)} · ask ${Fmt.price(a)}" } }, src).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Pal.faint)
+                    }
+                    else if (src != null || fresh != null) Text(listOfNotNull(fresh, src).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Pal.faint, modifier = Modifier.padding(top = 6.dp))
                 }
             }
             item {

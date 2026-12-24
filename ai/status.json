@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 23:45",
-      "lastSha": "ALERT-04",
-      "next": "ALERT-04 done; next HOME-02E",
+      "updated": "2026-12-24 02:08",
+      "lastSha": "MOBILE-20",
+      "next": "MOBILE-20 done (Android 4.6)",
       "reset": null
     },
     {
@@ -526,6 +526,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-23 21:46",
         "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.5 with an earnings warning on the ticket."
+      },
+      {
+        "id": "MOBILE-20",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 02:08",
+        "task": "Owner request (chat): the best trading app with the latest Android technology. Done: Android 4.6 with live streaming prices. Next: MOBILE-21 (newer toolkit, tablet and terminal layouts), MOBILE-22 (app shortcuts, faster start)."
       },
       {
         "id": "MOBILE-05",
@@ -2147,6 +2156,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 02:08 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-20",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-20 commit on main).",
+      "changed": "Android 4.6: Live.kt (the shared live stream), Api.openStream; the watchlist, stock page and ticket show live prices.",
+      "checks": "Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.",
+      "blockers": "ASSIST-02 waits for the owner's yes.",
+      "next_action": "MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal."
+    },
+    {
       "at": "2026-12-23 23:45 UTC",
       "assistant": "Claude",
       "task": "ALERT-04",
@@ -2244,17 +2264,6 @@
       "checks": "npm test, clean check, browser runs at 390 and 1280 px with sample prices.",
       "blockers": "none.",
       "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
-    },
-    {
-      "at": "2026-12-23 16:41 UTC",
-      "assistant": "Claude",
-      "task": "RISK-02, LEV-11, EXPORT-01, TVPACK-01",
-      "state": "done",
-      "last_sha": "see git log (the RISK-02 commit).",
-      "changed": "src/trading/blocked.js, levhold.js, src/wealth/exports.js, public/tv-setup.js and their pages.",
-      "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "take GAP-01: the pre-market gap list with an opening-range bracket that fills the ticket."
     }
   ]
 }

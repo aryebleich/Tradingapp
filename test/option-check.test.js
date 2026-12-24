@@ -37,7 +37,9 @@ test('an option that expires after earnings shows the warning, with the decay in
 });
 
 test('last days, unknown dates and a failed source are said plainly', async () => {
-  assert.equal((await check({ symbol: occ(TODAY, 'C', 110), side: 'buy', qty: 1 })).body.warnings.at(-1).title, 'Expires today');
+  // The contract stops trading at 20:00 UTC on its date: pin the clock to that morning, so the test holds at any hour.
+  const realNow = Date.now; Date.now = () => Date.parse(TODAY + 'T14:00:00Z');
+  try { assert.equal((await check({ symbol: occ(TODAY, 'C', 110), side: 'buy', qty: 1 })).body.warnings.at(-1).title, 'Expires today'); } finally { Date.now = realNow; }
   broken = true; const r = await check({ symbol: occ(day(37), 'C', 120, 'ZZZQ'), side: 'buy', qty: 1 }); broken = false;
   assert.equal(r.status, 200); assert.equal(r.body.decayText, null); assert.equal(r.body.warnings[0].title, 'Earnings date not found');
   assert.equal(await UI.optionCheck(async () => { throw new Error('x'); }, [{ symbol: 'A', side: 'buy' }]), null); assert.match(UI.checkHtml(null), /could not check/);

@@ -46,7 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 23:45 | ALERT-04 | ALERT-04 done; next HOME-02E | — |
+| Claude | — | idle | 2026-12-24 02:08 | MOBILE-20 | MOBILE-20 done (Android 4.6) | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -110,6 +110,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-17 | done | P1 | Claude | Claude | 2026-12-23 13:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.3 with native AI signals. |
 | MOBILE-18 | done | P1 | Claude | Claude | 2026-12-23 17:45 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.4 with bracket templates on the ticket. |
 | MOBILE-19 | done | P1 | Claude | Claude | 2026-12-23 21:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.5 with an earnings warning on the ticket. |
+| MOBILE-20 | done | P1 | Claude | Claude | 2026-12-24 02:08 | Owner request (chat): the best trading app with the latest Android technology. Done: Android 4.6 with live streaming prices. Next: MOBILE-21 (newer toolkit, tablet and terminal layouts), MOBILE-22 (app shortcuts, faster start). |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -313,6 +314,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 23:45 UTC | ALERT-04 done (18:37 run) | HOME-02E; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 02:08 UTC · Claude · MOBILE-20 · done
+- **Last SHA:** see `git log` (the MOBILE-20 commit on main).
+- **Changed:** Android 4.6: Live.kt (the shared live stream), Api.openStream; the watchlist, stock page and ticket show live prices.
+- **Checks:** Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes.
+- **Next action:** MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal.
 
 ### 2026-12-23 23:45 UTC · Claude · ALERT-04 · done
 - **Last SHA:** see `git log` (the ALERT-04 commit).

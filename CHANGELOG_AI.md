@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-20 Live streaming prices in the app (Android 4.6)
+
+- Owner request (chat): make the app the best trading app, with the latest Android technology.
+- Live.kt: one shared server-sent-events connection to GET /api/alpaca/stream for the whole app. Screens ask for symbols with `rememberLive`, which counts them, so the stream is reopened only when the set changes (debounced). It uses Kotlin StateFlow and `LifecycleStartEffect`, so it stops when the app is in the background. It reconnects with exponential backoff and jitter (1 s to 30 s), and stops when the server says live prices are off or the session is refused.
+- The stream is pure parsing (LiveParse: events, updates, merge, live change against yesterday's close), unit tested in LiveTest (3).
+- The watchlist rows, the stock page and the order ticket show the live price with a green or red flash on each tick. The stock page adds a live dot with bid and ask; the ticket adds the dot. The polling stays as the fallback.
+- Api.openStream: event-stream request with a 60-second read timeout (the server pings every 25 s). Shot 40.
+- Fixed a flaky web test (option-check: 'Expires today' failed between midnight and 8 AM UTC, because a contract stops at 20:00 UTC on its date); the test now pins its clock for that check.
+
 ## 2026-12-23 · Claude · MOBILE-19 follow-up: trend-line alerts read right in the app
 
 - ALERT-04 added trend-line alerts (kind "trend"). The app showed one as a fixed price ("AAPL above 336.74"); it now reads "AAPL crosses above a trend line you drew". TrendAlertTest.

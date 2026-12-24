@@ -67,6 +67,7 @@ fun HomeScreen(pad: PaddingValues) {
     val acct = rememberLoaded(app.account, app.version, everyMs = 30_000) { Repo.account(app.account) }
     val watch = app.watch.take(5)
     val snaps = rememberLoaded(watch.joinToString(), everyMs = 15_000) { Repo.snaps(watch) }
+    val live = rememberLive(watch)
     val sparks = rememberLoaded(watch.joinToString()) { runCatching { Repo.sparks(watch) }.getOrDefault(emptyMap()) }
     val news = rememberLoaded("home-news") { runCatching { Repo.news(limit = 4) }.getOrDefault(emptyList()) }
     var picking by remember { mutableStateOf(false) }
@@ -120,7 +121,7 @@ fun HomeScreen(pad: PaddingValues) {
             item {
                 Glass(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth(), padding = 8.dp) {
                     if (watch.isEmpty()) Empty(Icons.Outlined.StarOutline, "No symbols yet", "Tap the star on any stock or fund to follow it here.")
-                    for (s in watch) QuoteRow(s, snaps.data?.get(s), sparks.data?.get(s)) { app.asset(s) }
+                    for (s in watch) QuoteRow(s, LiveParse.withLive(snaps.data?.get(s), live[s]), sparks.data?.get(s)) { app.asset(s) }
                 }
             }
             val n = news.data.orEmpty()
@@ -255,7 +256,7 @@ fun QuoteRow(symbol: String, snap: Snap?, spark: List<Double>?, modifier: Modifi
         Column(horizontalAlignment = Alignment.End) {
             if (snap == null) { Skeleton(Modifier.width(64.dp).height(16.dp)); Spacer(Modifier.height(4.dp)); Skeleton(Modifier.width(48.dp).height(14.dp)) }
             else {
-                RollingMoney(snap.price, MaterialTheme.typography.titleMedium, format = { Fmt.price(it) })
+                Box(Modifier.tickFlash(snap.price).padding(horizontal = 4.dp)) { RollingMoney(snap.price, MaterialTheme.typography.titleMedium, format = { Fmt.price(it) }) }
                 Spacer(Modifier.height(2.dp))
                 ChangePill(snap.changePct)
             }

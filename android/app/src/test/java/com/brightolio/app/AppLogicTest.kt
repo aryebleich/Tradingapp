@@ -556,3 +556,31 @@ class TrendAlertTest {
         assertEquals("AAPL falls below \$100.00", a[0].copy(kind = "price", op = "below", price = 100.0).describe())
     }
 }
+
+class LiveTest {
+    @Test fun readsEvents() {
+        val r = LiveParse.Reader()
+        val lines = listOf("event: hello", "data: {\"live\":true}", "", ": ping", "", "data: [{\"symbol\":\"nvda\",\"price\":141.5},{\"symbol\":\"AAPL\",\"bid\":200.1,\"ask\":200.2}]", "")
+        val events = lines.mapNotNull { r.line(it) }
+        assertEquals(listOf("hello", "message"), events.map { it.name })
+        val ups = LiveParse.updates(events[1].data, 7)
+        assertEquals(Tick("NVDA", 141.5, null, null, 7), ups[0])
+        assertEquals(200.1, ups[1].bid!!, 1e-9)
+        assertTrue(LiveParse.updates("not json", 1).isEmpty())
+    }
+
+    @Test fun mergesAndRecomputes() {
+        val a = Tick("NVDA", 140.0, 139.9, 140.1, 1)
+        assertEquals(Tick("NVDA", 140.0, 139.8, 140.1, 2), LiveParse.merge(a, Tick("NVDA", null, 139.8, null, 2)))
+        val snap = Snap("NVDA", 138.0, 2.0, 1.47, null, null, null, 136.0, null)
+        val s = LiveParse.withLive(snap, Tick("NVDA", 142.8, null, null, 3))!!
+        assertEquals(142.8, s.price!!, 1e-9); assertEquals(6.8, s.change!!, 1e-9); assertEquals(5.0, s.changePct!!, 1e-9)
+        assertEquals(snap, LiveParse.withLive(snap, null))
+        assertEquals(99.0, LiveParse.withLive(null, Tick("X", 99.0, null, null, 1))!!.price!!, 1e-9)
+    }
+
+    @Test fun backoffAndSymbols() {
+        assertEquals(1000L, LiveParse.backoffMs(0, 0)); assertEquals(8000L, LiveParse.backoffMs(3, 0)); assertEquals(30_000L, LiveParse.backoffMs(9, 0))
+        assertEquals(listOf("AAPL", "BTC/USD", "NVDA"), LiveParse.symbolsParam(listOf("nvda", "AAPL", "btc/usd", "aapl", "bad symbol!")))
+    }
+}

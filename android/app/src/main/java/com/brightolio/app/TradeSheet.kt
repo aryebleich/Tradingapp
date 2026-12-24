@@ -231,7 +231,8 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
     var picked by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     val quote = q.data
-    val price = quote?.num("price")
+    val livePx = rememberLive(listOf(symbol))[symbol]?.price
+    val price = livePx ?: quote?.num("price")
     val held = quote?.optJSONObject("holding")?.num("available") ?: 0.0
     val types = OrderForm.typesFor(app.account)
     LaunchedEffect(app.account) { if (type !in types) type = "market"; if (!OrderForm.bracketFor(app.account, side)) bracket = false }
@@ -274,7 +275,10 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     }
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    RollingMoney(price, MaterialTheme.typography.titleLarge, format = { Fmt.price(it) })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (livePx != null) { LiveDot(); Spacer(Modifier.width(6.dp)) }
+                        Box(Modifier.tickFlash(price).padding(horizontal = 4.dp)) { RollingMoney(price, MaterialTheme.typography.titleLarge, format = { Fmt.price(it) }) }
+                    }
                     Tag(if (app.account == "paper") "Paper" else if (live) "Live money" else app.accountName, if (app.account == "paper") Pal.paper else if (live) Pal.live else Pal.muted)
                 }
             }
