@@ -827,3 +827,16 @@ class PicksTest {
         assertEquals(Screen.AiPicks, Native.screenFor("/app#/newspicks"))
     }
 }
+
+class BriefTest {
+    @Test fun readsTheWeekAndToday() {
+        val p = Brief.page(org.json.JSONObject("""{"thisWeek":"2026-12-21","email":true,"latest":{"week":"2026-12-21","headline":"H","paragraphs":["a","b"],"watch":["w"],"byAi":true,"data":{"netWorth":100,"netWorthChange":-5,"moneyIn":1,"moneyOut":2}},"past":[{"week":"2026-12-14","headline":"Old"}]}"""))
+        assertEquals("H", p.latest!!.headline); assertEquals(-5.0, p.latest!!.change!!, 1e-9); assertTrue(p.email); assertEquals("2026-12-14" to "Old", p.past.single())
+        assertNull(Brief.week(org.json.JSONObject()))
+        assertEquals("Week of December 21, 2026", Brief.weekOf("2026-12-21"))
+        val t = Brief.today(org.json.JSONObject("""{"empty":false,"lines":["x"],"rows":[{"symbol":"SPY","held":true,"weightPct":40,"price":600,"changePct":null,"sector":""}],"earnings":[{"symbol":"NVDA","date":"2027-01-08","when":"after close"}],"headlines":[]}"""))
+        assertNull(t.rows.single().change); assertEquals("NVDA · Jan 8 (after close)", t.earnings.single())
+        assertTrue(Brief.isOff(ApiException("Weekly money brief is switched off in Settings → Add-ons", 403))); assertFalse(Brief.isOff(ApiException("Admin only", 403)))
+        assertEquals(Screen.Brief, Native.screenFor("/app#/brief"))
+    }
+}

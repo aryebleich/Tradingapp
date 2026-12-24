@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOBILE-31",
-      "state": "active",
-      "updated": "2026-12-24 22:45",
-      "lastSha": "MOBILE-30",
-      "next": "Android app only. 4.19: AI morning picks; next the weekly brief",
+      "task": "MOBILE-32",
+      "state": "—",
+      "updated": "2026-12-24 22:56",
+      "lastSha": "MOBILE-31",
+      "next": "Android app only. 4.20: weekly brief; next bots and AI agents with approvals",
       "reset": null
     },
     {
@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 21:47",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
-      },
-      {
-        "id": "MOBILE-31",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-24 22:45",
-        "task": "Part 1 done in Android 4.19: AI morning picks native (record, picks with reasons and sources, approve on practice). Left: the weekly brief. AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu."
       }
     ],
     "paused": [],
@@ -384,6 +375,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-31",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 22:56",
+        "task": "AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice."
+      },
       {
         "id": "MOBILE-30",
         "state": "done",
@@ -2412,6 +2412,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 22:56 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-31",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-31 weekly brief commit on main).",
+      "changed": "Android 4.20: BriefScreen.kt (the weekly money brief and your holdings today); Markets → Weekly brief; /app#/brief native.",
+      "checks": "Android unit tests (BriefTest), 56 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-32: bots and AI agents native in the app with the approval queue (read the website's #/bots, #/aibots and the agent approval route first); approvals on by default, practice first, live behind the Admin switch."
+    },
+    {
       "at": "2026-12-24 22:45 UTC",
       "assistant": "Claude",
       "task": "MOBILE-31",
@@ -2510,17 +2521,6 @@
       "checks": "npm test, clean check, npm audit (0), the top bar measured at 390, 1000, 1100, 1200, 1280, 1366 and 1440 px.",
       "blockers": "none.",
       "next_action": "review Codex's FREEZE-03 when it merges (its row asks for a week of data from 2026-12-28)."
-    },
-    {
-      "at": "2026-12-24 18:46 UTC",
-      "assistant": "Codex",
-      "task": "FREEZE-03",
-      "state": "ready",
-      "last_sha": "90f23d3",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
     }
   ]
 }

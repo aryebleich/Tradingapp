@@ -294,6 +294,7 @@ class Shots {
     @Test fun guide() { app(true) { it.open(Screen.Guide) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Welcome to Brightolio").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("53-get-started") }
     @Test fun learn() { app(true) { it.open(Screen.Learn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Investing basics").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("54-learn") }
     @Test fun aiPicks() { app(true) { it.open(Screen.AiPicks) }; rule.waitUntil(8000) { rule.onAllNodesWithText("The AI's real record").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("55-ai-picks") }
+    @Test fun brief() { app(true) { it.open(Screen.Brief) }; rule.waitUntil(8000) { rule.onAllNodesWithText("To keep an eye on").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("56-weekly-brief") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
@@ -437,6 +438,15 @@ object Fake {
                 .put(JSONObject().put("rank", 1).put("symbol", "NVDA").put("score", 0.82).put("reasons", JSONArray().put("Pre-market up 2.1% on strong data-center orders.").put("Three positive headlines in the last 12 hours.")).put("sources", JSONArray().put(JSONObject().put("title", "Chip orders climb into year end").put("url", "https://example.com/a"))))
                 .put(JSONObject().put("rank", 2).put("symbol", "AMZN").put("score", 0.64).put("reasons", JSONArray().put("Holiday sales estimates raised.")).put("sources", JSONArray())))
             .put("history", JSONArray().put(JSONObject().put("day", "2026-12-23").put("symbol", "MSFT").put("rank", 1).put("ret", 1.24)).put(JSONObject().put("day", "2026-12-23").put("symbol", "TSLA").put("rank", 2).put("ret", -1.8)))
+        path == "/brief" -> JSONObject().put("thisWeek", "2026-12-21").put("email", false)
+            .put("latest", JSONObject().put("week", "2026-12-21").put("byAi", true).put("headline", "A quiet week: your net worth rose 1.2%, mostly from your S&P 500 fund")
+                .put("paragraphs", JSONArray().put("Your accounts ended the week at \$124,880, up \$1,480 since the last brief. Most of it came from SPY, which rose 1.9%.").put("You added \$500 to the practice account on Tuesday; no money left any account."))
+                .put("watch", JSONArray().put("NVDA reports earnings on January 8.").put("Cash is 21% of your accounts, more than usual for you."))
+                .put("data", JSONObject().put("netWorth", 124880).put("netWorthChange", 1480).put("moneyIn", 500).put("moneyOut", 0)))
+            .put("past", JSONArray().put(JSONObject().put("week", "2026-12-14").put("headline", "Tech pulled your accounts down 0.8%")))
+        path == "/mybrief" -> JSONObject().put("empty", false).put("lines", JSONArray().put("Biggest moves today: NVDA +2.1%, AAPL -0.6%."))
+            .put("rows", JSONArray().put(JSONObject().put("symbol", "SPY").put("held", true).put("weightPct", 42.4).put("price", 600.81).put("changePct", 0.4).put("sector", "Index fund")))
+            .put("earnings", JSONArray()).put("headlines", JSONArray()).put("note", "")
         path == "/learn" -> JSONObject().put("lessons", JSONArray()
             .put(JSONObject().put("id", "basics").put("title", "Investing basics").put("minutes", 3).put("done", true).put("body", JSONArray().put("A diversified portfolio spreads risk.")).put("quiz", JSONArray().put(JSONObject().put("q", "What does diversification do?").put("a", JSONArray().put("Guarantees a profit").put("Spreads risk")))))
             .put(JSONObject().put("id", "options").put("title", "Options: the risks").put("minutes", 4).put("done", false).put("body", JSONArray()).put("quiz", JSONArray()))

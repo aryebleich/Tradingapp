@@ -54,6 +54,7 @@ import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.WbSunny
+import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -85,6 +86,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Apps, "Everything", "", Screen.Catalog),
     Tool(Icons.Outlined.AutoAwesome, "AI assistant", "", Screen.Assistant),
     Tool(Icons.Outlined.WbSunny, "AI morning picks", "", Screen.AiPicks),
+    Tool(Icons.Outlined.Article, "Weekly brief", "", Screen.Brief),
     Tool(Icons.Outlined.CalendarMonth, "Calendar", "", Screen.Calendar),
     Tool(Icons.Outlined.Payments, "Dividends", "", Screen.Dividends),
     Tool(Icons.Outlined.Receipt, "Taxes", "", Screen.Tax),

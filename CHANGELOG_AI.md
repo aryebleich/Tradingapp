@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-31 done: the weekly money brief in the Android app (Android 4.20)
+
+- BriefScreen.kt, the website's #/brief: the week's brief (headline, paragraphs, "to keep an eye on", net worth and its change, money in and out; amounts hidden when Hide amounts is on), write this week's (POST /api/brief/write), the Monday email switch (PUT /api/brief/email; real emails stay behind their Admin switch on the server), earlier weeks (GET /api/brief/week/:week), and "Your holdings today" (GET /api/mybrief, free for everyone). When the add-on is off, the screen says so and still shows today's holdings.
+- Markets → Weekly brief; /app#/brief is native. BriefTest; shot 56. With 4.19's AI morning picks this closes MOBILE-31 (portfolio insights were already native as Performance).
+
 ## 2026-12-24 · Claude · MOBILE-31 AI morning picks in the Android app (Android 4.19)
 
 - Rank 3 of the competitive plan (AI insights; Robinhood and Public lead with AI that is labelled and approved).
