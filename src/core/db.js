@@ -1037,6 +1037,14 @@ CREATE TABLE IF NOT EXISTS levtrio_days (
 CREATE TABLE IF NOT EXISTS perf_days (
   day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (day, kind, key)
 );
+-- ERR-02 (src/core/clienterrors.js): errors from browsers and the Android app, one row per kind, kept 30 days.
+CREATE TABLE IF NOT EXISTS client_errors (
+  key TEXT PRIMARY KEY, source TEXT NOT NULL, message TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,
+  first_at INTEGER NOT NULL, at INTEGER NOT NULL, page TEXT, version TEXT, device TEXT, stack TEXT, fatal INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS client_error_members (
+  key TEXT NOT NULL REFERENCES client_errors(key) ON DELETE CASCADE, tag TEXT NOT NULL, PRIMARY KEY (key, tag)
+);
 -- GROW-07 (src/billing/retention.js): why members cancelled (optional, or 'skip'), and paused billing.
 CREATE TABLE IF NOT EXISTS cancel_reasons (
   id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, reason TEXT NOT NULL, note TEXT,

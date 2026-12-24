@@ -83,3 +83,4 @@ The master plan's section 19 (docs/research/master-plan.md), mapped to what is i
   - CI runs every suite when the database module changes (scripts/ci-select.mjs).
   - test/code-structure.test.js checks both guards, and checks that every src/ path named in workflows, deploy files and package scripts exists.
   - Modules move only with `npm run move` (docs/CODE_STRUCTURE.md). Between 09ca2e9 and b2fe239 (2026-12-03) the Grok guard did not match the moved encryption module; no AI loop run started in that window.
+- Error reports (ERR-01, ERR-02): POST /api/client-errors needs no sign-in (a broken sign-in must be reportable), so text is cut before it is cleaned, reports are limited per sender and in total, emails, numbers and tokens are removed, and members are kept only as a one-way tag per error. Admins only can read or clear the list.

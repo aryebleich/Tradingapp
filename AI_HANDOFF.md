@@ -96,6 +96,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
+| ERR-02 | done | P0 | Claude | Claude | 2026-12-24 23:45 | The website half of ERR-01: browser errors reported and shown with the app's in Admin → Analytics → System health; one shared list for all server processes. |
+| SEC-ERR | done | P0 | Claude | Claude | 2026-12-24 23:45 | Security: a huge crash report could keep the server busy for seconds; text is cut before it is cleaned. |
 | ERR-01 | done | P0 | Claude | Claude | 2026-12-24 22:23 | Crash reports from the Android app (docs/research/competitive-gap-2026-12-24.md, rank 1): a crash is saved on the phone and sent on the next start to POST /api/client-errors (no personal data, rate limited); admins read them grouped in the app (Account → App errors). Done in Android 4.17. A browser reporter is a note for the website session. |
 | MOBILE-29 | done | P1 | Claude | Claude | 2026-12-24 22:06 | Owner request ("Focus on positions additional features and add it to the app"): a native Positions tab in Activity with live prices, totals and the split, sort and filters, a panel per holding and Close part or all after a swipe (POST /api/orders). Done in Android 4.16. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
@@ -342,7 +344,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 18:56 UTC | BUG-06 done (13:37 run) | Check the first live high-dividend list; review Codex's FREEZE-03 when it merges |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 23:45 UTC | SEC-ERR, ERR-02 done (18:37 run) | Fix the most repeated error in Admin → Analytics → System health; check the first live high-dividend list |
 
 ## Hand-offs
 
@@ -352,6 +354,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests (InviteTest), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check. Android app workflows for 4.18 to 4.20 succeeded (Play upload).
 - **Blockers:** none.
 - **Next action:** PERF-05: the app speed check: a Macrobenchmark-free check that runs in the screenshot tests (time to the first frame of Home with the fakes, and a frame-time budget while scrolling Markets), failing CI when it gets slower than a set budget; plus a Baseline Profile if the toolkit allows it offline.
+
+### 2026-12-24 23:45 UTC · Claude · ERR-02, SEC-ERR · done
+- **Last SHA:** see `git log` (cef1041 SEC-ERR, then the ERR-02 commit).
+- **Changed:** public/error-report.js, src/core/clienterrors.js (rows in client_errors; the answer's shape for the Android app is unchanged), the card in public/pages/protect.js.
+- **Checks:** npm test, clean check, npm audit (0); a real browser at 390 and 1280 px: errors made on purpose on a stock page and the homepage arrived in the Admin card, the email in one was removed, and Clear works.
+- **Chosen without asking:** the Android rows (MOBILE-33 to 35, 26, 27, PERF-05) stay with the Android session, which is working through them; FREEZE-03 needs data from 2026-12-28.
+- **Blockers:** none.
+- **Next action:** open Admin → Analytics → System health and fix the most repeated website error.
 
 ### 2026-12-24 23:08 UTC · Claude · MOBILE-32 · done
 - **Last SHA:** see `git log` (the MOBILE-32 commit on main).

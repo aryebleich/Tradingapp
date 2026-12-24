@@ -192,5 +192,14 @@ async function system(view) {
     ${iss.length ? `<div class="tablewrap"><table class="slim"><tr><th>Last seen</th><th>What went wrong</th><th>Where</th><th class="num">Times</th></tr>${iss.map(i => `<tr><td class="nowrap">${new Date(i.at).toLocaleString()}</td><td data-no-tr>${H.esc(i.message)}</td><td class="mono" data-no-tr>${H.esc(i.path || '')}</td><td class="num">${i.count}</td></tr>`).join('')}</table></div>` : '<p class="ok" style="margin:0">Nothing to fix: no customer ran into a setup problem.</p>'}`;
   view.append(box);
   if (H.$('#issClear', box)) H.$('#issClear', box).onclick = async () => { await H.api('/admin/issues', { method: 'DELETE' }); H.render(); };
+  // ERR-02: mistakes in the code that members ran into, from browsers and the Android app (src/core/clienterrors.js).
+  const errs = (await H.api('/admin/client-errors').catch(() => ({ errors: [] }))).errors, eb = document.createElement('div'); eb.className = 'card'; eb.id = 'clientErrors';
+  eb.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Errors on members' screens</h2>${errs.length ? '<button type="button" class="ghost small" id="errClear">Clear the list</button>' : ''}</div>
+    <p class="mu" style="margin:6px 0 10px">Pages that broke in a browser or in the Android app, each kind once, kept 30 days. Emails, numbers and tokens are removed first, and members are only counted.</p>
+    ${errs.length ? errs.map(g => `<details class="cerr" data-k="${H.esc(g.key)}"><summary><span class="pill${g.fatal ? ' warn' : ''}">${g.source === 'android' ? 'App' : 'Web'}${g.fatal ? ' crash' : ''}</span> <b data-no-tr>${H.esc(g.message)}</b><br><span class="mu small-print">${g.count} ${g.count === 1 ? 'time' : 'times'} · ${g.users} ${g.users === 1 ? 'member' : 'members'} · last ${new Date(g.at).toLocaleString()}</span></summary><p class="mu small-print" data-no-tr>${[g.where, g.version, g.device].filter(Boolean).map(H.esc).join(' · ')}</p>${g.stack ? `<pre class="mono small-print" style="white-space:pre-wrap;overflow-wrap:anywhere" data-no-tr>${H.esc(g.stack)}</pre>` : ''}</details>`).join('') : '<p>No errors reported.</p>'}`;
+  const open = system.open ||= new Set(); // which ones are open stays the same through the 15-second refresh
+  for (const x of eb.querySelectorAll('.cerr')) { x.open = open.has(x.dataset.k); x.style.cssText = 'padding:10px 0;border-top:1px solid var(--line);overflow-wrap:anywhere'; x.addEventListener('toggle', () => open[x.open ? 'add' : 'delete'](x.dataset.k)); }
+  view.append(eb);
+  if (H.$('#errClear', eb)) H.$('#errClear', eb).onclick = async () => { await H.api('/admin/client-errors', { method: 'DELETE' }); H.render(); };
   const t = setInterval(() => location.hash === '#/admin-system' && H.render(), 15000); H.onLeave(() => clearInterval(t));
 }

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 357 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 358 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 357 features.
 | 16. Brightolio Enterprise | 15 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 16 | 8 | 1 |
-| **All** | **210** | **105** | **42** |
+| 19. Security and infrastructure | 17 | 8 | 1 |
+| **All** | **211** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -516,6 +516,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-20 | Security receipts for real-money orders and new keys | done | src/messaging/receipts.js (a push for every real-money order sent, filled or rejected, with who sent it and "Not you? lock your account"; a push for every new API key or AI-agent token; never the token itself; the paper account sends nothing), src/trading/brokers.js placeOrder, src/core/apiv1.js, src/ai/mcp.js, test/receipts.test.js | An in-app inbox of receipts; email once the owner turns real emails on | Security | Free | — | 4/1 |
 | SEC-21 | Freeze guard: no page left frozen, freezes reported | done | public/freeze-guard.js (a page still loading after 8 s shows "taking longer than usual" with Try again, Reload and Dashboard; long tasks of 200 ms or more and slow loads counted by page), src/core/client-perf.js (POST /api/client-perf, members only, 6 a minute, 8 KB; counts and times only; Admin → Hosting "Freezes and slow pages" with the slowest API routes) | — | Security | Free | — | 3/1 |
 | SEC-22 | (SECT-01) A switch for every section: any page or tab can be turned off by hand | done | src/admin/sections.js, public/sections.js, Admin → Sections (#/admin-sections, public/pages/sections.js), /api/admin/sections, setting sections_off, test/sections.test.js | — | Security | Free | — | 4/1 |
+| SEC-23 | (ERR-01, ERR-02) Errors on members' screens reported to the owner | done | public/error-report.js (browser), src/core/clienterrors.js, POST /api/client-errors, android Crashes.kt, Admin → Analytics → System health | — | Security | Free | — | 5/2 |
 
 ## Data sources and their terms
 

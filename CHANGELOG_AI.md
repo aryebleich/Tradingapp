@@ -10,6 +10,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - InviteScreen.kt, the website's #/referrals (GET /api/referrals): the offer card worded exactly as on the website, naming only what Admin → Money settings give (no free-trial line without extra days, no reward line when the credit is $0); the invite link with Android's share sheet and Copy; joined, subscribed and credit earned; bonus milestones with progress to the next one. No money is paid out: a reward is a credit off the member's own next bill, as on the website. No countdowns or pressure.
 - Account → Share → Invite friends; /app#/referrals is native. InviteTest; shot 58.
 
+## 2026-12-24 · Claude · ERR-02
+
+- Errors in the browser are reported too, on the homepage and in the app (public/error-report.js, loaded before the app, so a start that fails is reported). Only mistakes in the code are sent, once each and at most 8 per visit: the error, the file and line, the page's name, the version and the kind of browser. Not the symbol, what was typed or who the member is.
+- Admin → Analytics → System health has a card "Errors on members' screens" for the website and the Android app: times, members, last seen, and the details when opened.
+- Bug fixed in ERR-01: each of the live server's processes kept its own list and overwrote the other's, so reports were lost. They are now rows in the database (client_errors), counted together, kept 30 days; earlier reports move over.
+- Security review: members are counted with a one-way tag that differs per error; reports are limited per sender and in total; made-up one-off reports can't push out an error that repeats; everything in the Admin card is escaped. npm audit reports 0 vulnerabilities.
+
+## 2026-12-24 · Claude · SEC-ERR
+
+- Security fix in the crash reports (ERR-01): a very long message sent to POST /api/client-errors, which needs no sign-in, could keep the server busy for seconds. Text is now cut to a small size before it is cleaned. A test covers it.
+
 ## 2026-12-24 · Claude · MOBILE-32 Bots & AI agents in the Android app (Android 4.21)
 
 - Rank 4 of the competitive plan: Robinhood Agents and Public Agents launched with trade approval on by default. Brightolio's agents and approval queue were on the website only.

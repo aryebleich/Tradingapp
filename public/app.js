@@ -946,6 +946,7 @@ async function render(opts) {
     }
   }
   catch (e) {
+    window.qpReport?.(e); // ERR-02: a mistake in a page's code is reported, not only shown
     if (quiet) { view.remove(); return; }
     if (swap && (!view.isConnected || render.seq !== mine)) { view.remove(); return; }
     // The server stayed busy through the quiet retries: a calm note with a way to try again, not an error.
