@@ -79,6 +79,7 @@ fun TouchChart(
     description: String = "Price chart",
     onScrub: (Int?) -> Unit = {},
 ) {
+    val height = Compact.chart(height, LocalCompact.current)
     val p = Pal
     val up = (values.lastOrNull() ?: 0.0) >= (baseline ?: values.firstOrNull() ?: 0.0)
     val line = color ?: if (up) p.up else p.down
@@ -194,6 +195,7 @@ fun CandleChart(
     description: String = "Candlestick chart",
     onScrub: (Int?) -> Unit = {},
 ) {
+    val height = Compact.chart(height, LocalCompact.current)
     val p = Pal
     val shown = if (bars.size > 160) bars.takeLast(160) else bars
     val offset = bars.size - shown.size

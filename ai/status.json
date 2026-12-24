@@ -7,18 +7,18 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-23 21:46",
-      "lastSha": "MOBILE-19",
-      "next": "MOBILE-19 done (Android 4.5)",
+      "updated": "2026-12-24 18:26",
+      "lastSha": "PAY-01, PLAY-01",
+      "next": "PAY-01 and PLAY-01 done; next FREEZE-03 from 2026-12-28",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "FREEZE-03",
       "state": "active",
-      "updated": "2026-12-23 22:59",
-      "lastSha": "db96a25",
-      "next": "Working on FREEZE-03 in GitHub Actions (run 51458675762).",
+      "updated": "2026-12-24 18:46",
+      "lastSha": "d5fc7d2",
+      "next": "Working on FREEZE-03 in GitHub Actions (run 51646622263).",
       "reset": null
     },
     {
@@ -39,12 +39,30 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-23 22:59",
+        "updated": "2026-12-24 18:46",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-26",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app."
+      },
+      {
+        "id": "MOBILE-27",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
+      },
       {
         "id": "GROW-08",
         "state": "ready",
@@ -64,15 +82,6 @@
         "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
       },
       {
-        "id": "HOME-02E",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test."
-      },
-      {
         "id": "HOME-02F",
         "state": "ready",
         "priority": null,
@@ -80,15 +89,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
-      },
-      {
-        "id": "ALERT-04",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px."
       },
       {
         "id": "MB-08",
@@ -322,6 +322,96 @@
     ],
     "done": [
       {
+        "id": "MOBILE-24",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:48",
+        "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
+      },
+      {
+        "id": "PAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:26",
+        "task": "Owner: a smooth, automatic payment flow. The plan turns on when the member returns from Stripe."
+      },
+      {
+        "id": "PLAY-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:26",
+        "task": "Owner: each Android release uploads itself to Play Console (internal testing). Waits for OWN-15."
+      },
+      {
+        "id": "HOME-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 18:00",
+        "task": "Owner: a cleaner, shorter homepage and plain prompts."
+      },
+      {
+        "id": "SECT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:53",
+        "task": "Owner: a switch in Admin for every section of the app."
+      },
+      {
+        "id": "VON-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:39",
+        "task": "Automatic replies on the Vonage number, with chart pictures."
+      },
+      {
+        "id": "HOME-02E",
+        "state": "done",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 13:43",
+        "task": "High-dividend paper strategy with monthly rebuilds and results by month."
+      },
+      {
+        "id": "VON-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 03:06",
+        "task": "Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign."
+      },
+      {
+        "id": "SMS-CONSENT",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 03:06",
+        "task": "Owner request: texting wording live on Privacy, Terms and Settings → Phone."
+      },
+      {
+        "id": "ALERT-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-23 23:45",
+        "task": "Drag a chart alert to a new price; alerts on a drawn trend line."
+      },
+      {
         "id": "WALK-01",
         "state": "done",
         "priority": null,
@@ -527,6 +617,51 @@
         "claimedBy": "Claude",
         "updated": "2026-12-23 21:46",
         "task": "Owner request (chat, scheduled runs): continue the app. Done: Android 4.5 with an earnings warning on the ticket."
+      },
+      {
+        "id": "MOBILE-20",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 02:08",
+        "task": "Owner request (chat): the best trading app with the latest Android technology. Done: Android 4.6 with live streaming prices. Next: MOBILE-21 (newer toolkit, tablet and terminal layouts), MOBILE-22 (app shortcuts, faster start)."
+      },
+      {
+        "id": "MOBILE-21",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 02:38",
+        "task": "Owner request (chat): the latest Android technology. Done: Android 4.7 on Gradle 9.9 and AGP 9.5, Kotlin 2.5, Compose 2026.12, predictive back, tablet two-pane."
+      },
+      {
+        "id": "MOBILE-22",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 02:51",
+        "task": "Owner request (chat): the latest Android technology. Done: Android 4.8 with app shortcuts and profileinstaller."
+      },
+      {
+        "id": "MOBILE-23",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 03:10",
+        "task": "Owner request (chat): the terminal compact mode. Done: Android 4.9 with Settings → Layout and a terminal layout that fits the whole ticket on 360 × 640 dp."
+      },
+      {
+        "id": "MOBILE-25",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 13:45",
+        "task": "Owner plan (development context): a kiosk mode for the terminals. Done: Android 4.10 with screen pinning and Keep the screen on."
       },
       {
         "id": "MOBILE-05",
@@ -2144,118 +2279,127 @@
     {
       "id": "OWN-11",
       "task": "AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task."
+    },
+    {
+      "id": "OWN-14",
+      "task": "Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to ANDROID_CERT_SHA256 in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now."
+    },
+    {
+      "id": "OWN-15",
+      "task": "Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret PLAY_SERVICE_ACCOUNT_JSON. A secret with that name is saved, but the 2026-12-24 run says the file has no client_email, so it isn't a service-account key: make a new JSON key and replace it. Until then the Android app run ends red at the Play step; the download on GitHub is fine. Steps for a phone: android/play/README.md, part 7."
     }
   ],
   "handoffs": [
     {
-      "at": "2026-12-23 21:46 UTC",
+      "at": "2026-12-24 18:26 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-19",
+      "task": "PAY-01, PLAY-01",
       "state": "done",
-      "last_sha": "see git log (the MOBILE-19 commit on main).",
-      "changed": "Android 4.5: EarningsSoon in OrderForm.kt; the ticket and review show it (TradeSheet.kt).",
-      "checks": "Android unit tests and assembleRelease, shot 39, npm test, clean-check.",
+      "last_sha": "see git log (the PAY-01 commit).",
+      "changed": "src/billing/confirm.js, the plans page, android.yml and android/play/README.md (steps only; no app code).",
+      "checks": "npm test, clean check, npm audit (0), a browser run from Upgrade to \"Your plan is on\" with a fake Stripe and no webhook. The Play upload itself is untested until the secret is saved.",
+      "blockers": "OWN-07 for real cards, OWN-15 for Play uploads.",
+      "found_after_the_push": "the upload step runs on pushes; Google Play refused the saved JSON (no client_email), see OWN-15.",
+      "next_action": "after OWN-15, read the \"Upload to Google Play\" step of the next Android app run."
+    },
+    {
+      "at": "2026-12-24 17:48 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-24",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-24 links commit on main).",
+      "changed": "Android 4.11: App Links (manifest filter with autoVerify for the site host, /app and /app/...), InboxScreen.kt (Links: the path to a screen; the Updates list from GET /api/inbox, mark read, Mark all read), a bell with the unread count on Home; openWeb names the browser so pages meant for it don't come back into the app.",
+      "checks": "Android unit tests (AppLinksTest), 45 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
+      "blockers": "OWN-14 (Google's app-signing fingerprint in ANDROID_CERT_SHA256) for the Play Store copy; the website already serves assetlinks.json.",
+      "next_action": "order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together)."
+    },
+    {
+      "at": "2026-12-24 18:00 UTC",
+      "assistant": "Claude",
+      "task": "HOME-03",
+      "state": "done",
+      "last_sha": "see git log (the HOME-03 commit).",
+      "changed": "scripts/home_en.py (the English homepage), scripts/home.py (now the Yiddish page and shared parts), prompts and placeholders in the app. Choice: Yiddish stays as it was.",
+      "checks": "npm test, clean check, npm audit (0), screenshots at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "check the first live list on #/strategies/highdiv; then FREEZE-03 from 2026-12-28."
+    },
+    {
+      "at": "2026-12-24 17:53 UTC",
+      "assistant": "Claude",
+      "task": "SECT-01",
+      "state": "done",
+      "last_sha": "see git log (the SECT-01 commit).",
+      "changed": "Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).",
+      "checks": "npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.",
+      "blockers": "none.",
+      "next_action": "HOME-03, the shorter homepage."
+    },
+    {
+      "at": "2026-12-24 17:39 UTC",
+      "assistant": "Claude",
+      "task": "VON-02",
+      "state": "done",
+      "last_sha": "see git log (the VON-02 commit).",
+      "changed": "src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.",
+      "checks": "npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.",
+      "blockers": "the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.",
+      "next_action": "once the owner reports the first real text, read the delivery result on the Vonage card."
+    },
+    {
+      "at": "2026-12-24 16:35 UTC",
+      "assistant": "Claude",
+      "task": "VON-01",
+      "state": "done",
+      "last_sha": "no code change.",
+      "changed": "a server setting. Reason for running oracle-migrate.yml set-env: the owner asked for VONAGE_FROM_NUMBER to be set this way, knowing the number shows in the public run. Only that one setting changes; the server restarts once.",
+      "checks": "the run's log and /healthz.",
+      "blockers": "none.",
+      "next_action": "the owner sends the test text from Admin, Calls, texts & email."
+    },
+    {
+      "at": "2026-12-24 13:45 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-25",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-25 kiosk commit on main; its message says MOBILE-24, the number another row took at the same time).",
+      "changed": "Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.",
+      "checks": "Android unit tests, 44 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
+      "blockers": "ASSIST-02 waits for the owner's yes. A full device-owner kiosk (no unpin gesture) needs the terminal maker to provision the device: an owner item, not a task.",
+      "next_action": "MOBILE-24 (texted links open in the app with App Links, and the updates inbox in the app), then order lists in the app (STAGE-01)."
+    },
+    {
+      "at": "2026-12-24 13:43 UTC",
+      "assistant": "Claude",
+      "task": "HOME-02E",
+      "state": "done",
+      "last_sha": "see git log (the HOME-02E commit).",
+      "changed": "src/trading/highdiv.js, public/pages/highdiv.js, job highdiv (30 minutes, trading days), four hdiv_ tables. Choices: one shared book for everyone, open to all plans, AI only explains.",
+      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with example data. The first live run is still to come: the first trading session after the deploy, from 10:30 New York.",
+      "blockers": "none.",
+      "next_action": "open #/strategies/highdiv after the first live run and check the list and prices look right; then FREEZE-03 from 2026-12-28."
+    },
+    {
+      "at": "2026-12-24 03:23 UTC",
+      "assistant": "Claude",
+      "task": "VON-01",
+      "state": "done (part 2)",
+      "last_sha": "see git log (the VON-01 part 2 commit).",
+      "changed": "src/messaging/vonage.js (signed webhooks, STOP/START/HELP, delivery results, key pair), public/tg-card.js, VONAGE_SIGNATURE_SECRET in the key catalog.",
+      "checks": "npm test, clean check, browser at 390 and 1280 px. Tested against a stand-in for Vonage only.",
+      "blockers": "owner: press \"Make the key pair\" in Admin → Calls, texts & email, create the Vonage application with the public key and the two addresses, then save its ID, the number and the signature secret in Keys.",
+      "next_action": "the Android session takes MOBILE-24 (texted links open in the app)."
+    },
+    {
+      "at": "2026-12-24 03:10 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-23",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-23 commit on main).",
+      "changed": "Android 4.9: Compact.kt, Prefs.layout, Settings → Layout, Shell.kt (flush bar, CompactScope), Charts.kt (chart heights), TradeSheet.kt (pinned Review, one-line amount, 48 dp keys).",
+      "checks": "Android unit tests, 43 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), clean-check, the docs tests.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
-      "next_action": "the scheduled app-work list is finished. Next is the app's order lists (STAGE-01: GET/POST /api/staging, review then send) unless the owner picks something else."
-    },
-    {
-      "at": "2026-12-23 18:40 UTC",
-      "assistant": "Claude",
-      "task": "WALK-01",
-      "state": "done",
-      "last_sha": "see git log (the WALK-01 commit).",
-      "changed": "public/period-check.js and seven strategy pages; public/levorb-core.js returns daily equity.",
-      "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px on six of the seven pages. AI studio was not opened in the browser, because its draft needs an AI answer.",
-      "blockers": "none.",
-      "next_action": "take ALERT-04: drag an alert line on #/chart to move its price, then alerts on a drawn trend line."
-    },
-    {
-      "at": "2026-12-23 18:20 UTC",
-      "assistant": "Claude",
-      "task": "TG-01",
-      "state": "done",
-      "last_sha": "see git log (the TG-01 commit).",
-      "changed": "src/messaging/telegram.js, png-chart.js, one hook in webpush.js, public/tg-card.js on Admin → Calls, texts & email.",
-      "checks": "npm test, clean check, tests against a fake Telegram, browser run at 390 and 1280 px. No real Telegram message was sent.",
-      "blockers": "none. The owner links their chat and turns it on.",
-      "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
-    },
-    {
-      "at": "2026-12-23 17:47 UTC",
-      "assistant": "Claude",
-      "task": "ASSIST-02",
-      "state": "blocked",
-      "last_sha": "none (no code yet; ai/task-assist-02 holds only the claim).",
-      "changed": "the row is blocked: it types into Alpaca's pages, and the owner was asked in the Claude chat on 2026-12-23 before anyone builds it.",
-      "checks": "none.",
-      "blockers": "the owner's yes in the Claude chat.",
-      "next_action": "wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app."
-    },
-    {
-      "at": "2026-12-23 17:45 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-18",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-18 commit on main).",
-      "changed": "Android 4.4: bracket templates on the order ticket (Brackets in OrderForm.kt, TradeSheet.kt); brackets on Paper for buys.",
-      "checks": "Android unit tests and assembleRelease, shot 38, npm test, clean-check.",
-      "blockers": "ASSIST-02 is blocked on the owner's yes (asked in the Claude chat).",
-      "next_action": "a warning before a stock order when the company reports earnings within the next few days (the app's order ticket)."
-    },
-    {
-      "at": "2026-12-23 17:21 UTC",
-      "assistant": "Codex",
-      "task": "ASSIST-02",
-      "state": "ready",
-      "last_sha": "19b8f4d",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take ASSIST-02 from ai/task-assist-02"
-    },
-    {
-      "at": "2026-12-23 16:50 UTC",
-      "assistant": "Claude",
-      "task": "GAP-01, SIMCOST-01",
-      "state": "done",
-      "last_sha": "see git log (the GAP-01 commit).",
-      "changed": "src/market/gapplan.js, public/gap-plan.js, the day trading hub, both tickets, engine.js, the backtest page, and the base close in extscan.js.",
-      "checks": "npm test, clean check, browser runs at 390 and 1280 px with sample prices.",
-      "blockers": "none.",
-      "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
-    },
-    {
-      "at": "2026-12-23 16:41 UTC",
-      "assistant": "Claude",
-      "task": "RISK-02, LEV-11, EXPORT-01, TVPACK-01",
-      "state": "done",
-      "last_sha": "see git log (the RISK-02 commit).",
-      "changed": "src/trading/blocked.js, levhold.js, src/wealth/exports.js, public/tv-setup.js and their pages.",
-      "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "take GAP-01: the pre-market gap list with an opening-range bracket that fills the ticket."
-    },
-    {
-      "at": "2026-12-23 16:18 UTC",
-      "assistant": "Claude",
-      "task": "ASSIST-03",
-      "state": "done",
-      "last_sha": "see git log (the ASSIST-03 commit).",
-      "changed": "public/assist-guides.js, assist-tools.js, assist.js, src/alpaca/assist-care.js, the OPEN reply, docs/ASSIST_PLAN.md; pause in the page script.",
-      "checks": "npm test, clean check, browser runs at 390 and 1280 px.",
-      "blockers": "none. The switches are the owner's.",
-      "next_action": "the Android session adds pause to ASSIST-02 (docs/ASSIST.md, points 6 and 7)."
-    },
-    {
-      "at": "2026-12-23 13:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-17",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-17 commit on main).",
-      "changed": "Android 4.3: SignalsScreen.kt (GET /api/aisignals, paper-only auto switch); /app#/aisignals opens it.",
-      "checks": "Android unit tests and assembleRelease, shot 37, npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes in chat (typing into Alpaca's pages; see docs/ASSIST.md).",
-      "next_action": "bracket templates from GET /api/brackets (BRKT-01) on the app's order ticket, with paper bracket orders."
+      "next_action": "a locked-down kiosk mode for the terminals (screen pinning with an admin exit), then order lists in the app (STAGE-01)."
     }
   ]
 }

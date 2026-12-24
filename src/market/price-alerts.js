@@ -2,10 +2,11 @@
 // from the previous close or from today's open, or a cross of a moving average of daily closes. An
 // alert fires once (then turns off), or repeats with a quiet period so it never fires again within
 // that time. Every alert reaches the member through notify (inbox, push, then text or email).
-import { all, run, now } from '../core/db.js';
+import { all, one, run, now } from '../core/db.js';
 import { nyTime } from '../core/time.js';
+import { cleanLine, lineAt } from '../../public/trendline.js';
 
-export const KINDS = { price: 'Price', pct_close: 'Move from the previous close', pct_open: 'Move from today\'s open', sma: 'Moving average' };
+export const KINDS = { price: 'Price', pct_close: 'Move from the previous close', pct_open: 'Move from today\'s open', sma: 'Moving average', trend: 'Trend line' };
 export const SMA_DAYS = [20, 50, 200];
 export const QUIET_MIN = { min: 15, max: 7 * 1440, dflt: 1440 };
 
@@ -17,13 +18,15 @@ export function parseAlert(b = {}) {
   const kind = Object.hasOwn(KINDS, b.kind || 'price') ? (b.kind || 'price') : null;
   if (!kind) throw bad('Pick what the alert watches.');
   if (!['above', 'below'].includes(b.op)) throw bad('Pick above or below (up or down).');
-  const v = +(kind === 'sma' ? (b.price || b.days) : b.price);
+  // ALERT-04: a line drawn on the chart; price keeps where the line was when the alert was set.
+  const line = kind === 'trend' ? cleanLine(b.line, symbol) : null;
+  const v = line ? +lineAt(line, now(), symbol).toFixed(4) : +(kind === 'sma' ? (b.price || b.days) : b.price);
   if (kind === 'price' && !(v > 0 && v < 1e7)) throw bad('Enter a price above 0.');
   if (kind.startsWith('pct') && !(v >= 0.1 && v <= 100)) throw bad('Enter a move between 0.1% and 100%.');
   if (kind === 'sma' && !SMA_DAYS.includes(v)) throw bad(`Pick a ${SMA_DAYS.join(', ')}-day average.`);
   const repeat = b.repeat === true || b.repeat === 'on' || b.repeat === '1' ? 1 : 0;
   const q = Math.round(+b.quiet_min || QUIET_MIN.dflt);
-  return { symbol, kind, op: b.op, price: v, repeat, quiet_min: repeat ? Math.min(Math.max(q, QUIET_MIN.min), QUIET_MIN.max) : null };
+  return { symbol, kind, op: b.op, price: v, repeat, quiet_min: repeat ? Math.min(Math.max(q, QUIET_MIN.min), QUIET_MIN.max) : null, ...(line ? { line: JSON.stringify(line) } : {}) };
 }
 
 const f2 = x => (+x).toFixed(2);
@@ -32,6 +35,10 @@ export function evaluate(a, ctx) {
   const { px } = ctx, kind = a.kind || 'price';
   if (!(px > 0)) return null;
   if (kind === 'price') return (a.op === 'above' ? px >= a.price : px <= a.price) ? `${a.symbol} is ${f2(px)} (${a.op} ${a.price})` : null;
+  if (kind === 'trend') {
+    let v = null; try { v = lineAt(JSON.parse(a.line), ctx.t ?? now(), a.symbol); } catch { /* an unreadable line never fires */ }
+    return v && (a.op === 'above' ? px >= v : px <= v) ? `${a.symbol} is ${f2(px)}, ${a.op} your trend line (${f2(v)} now)` : null;
+  }
   if (kind === 'pct_close' || kind === 'pct_open') {
     const base = kind === 'pct_close' ? ctx.prevClose : ctx.open;
     if (!(base > 0)) return null;
@@ -52,15 +59,24 @@ export function contextFrom(bars, px, t = now()) {
   const today = nyTime(t).day, done = bars.filter(b => nyTime(b.t).day < today), cur = bars.find(b => nyTime(b.t).day === today);
   const closes = done.map(b => b.c), sma = {};
   for (const n of SMA_DAYS) if (closes.length >= n) sma[n] = closes.slice(-n).reduce((s, x) => s + x, 0) / n;
-  return { px, prevClose: closes.at(-1) ?? null, open: cur?.o ?? null, sma };
+  return { px, t, prevClose: closes.at(-1) ?? null, open: cur?.o ?? null, sma };
 }
 
 // A one-time alert turns off; a repeating one waits out its quiet period. The UPDATE is the claim,
-// so two servers (or the tick and the 5-minute check) never send the same alert twice.
+// so two servers (or the tick and the 5-minute check) never send the same alert twice. It also checks the price, so an
+// alert that was just moved on the chart (ALERT-04) can't fire at its old price from another server's copy of the list.
 export async function claim(a, t = now()) {
-  if (!a.repeat) return (await run('UPDATE alerts SET active = 0, last_fired_at = ?, fire_count = COALESCE(fire_count, 0) + 1 WHERE id = ? AND active = 1', t, a.id)).changes > 0;
+  if (!a.repeat) return (await run('UPDATE alerts SET active = 0, last_fired_at = ?, fire_count = COALESCE(fire_count, 0) + 1 WHERE id = ? AND active = 1 AND price = ?', t, a.id, a.price)).changes > 0;
   const since = t - (a.quiet_min || QUIET_MIN.dflt) * 60e3;
-  return (await run('UPDATE alerts SET last_fired_at = ?, fire_count = COALESCE(fire_count, 0) + 1 WHERE id = ? AND active = 1 AND (last_fired_at IS NULL OR last_fired_at <= ?)', t, a.id, since)).changes > 0;
+  return (await run('UPDATE alerts SET last_fired_at = ?, fire_count = COALESCE(fire_count, 0) + 1 WHERE id = ? AND active = 1 AND price = ? AND (last_fired_at IS NULL OR last_fired_at <= ?)', t, a.id, a.price, since)).changes > 0;
+}
+// A price alert moved to a new price; it is armed again at once.
+export async function moveAlert(userId, id, { price, op } = {}) {
+  const bad = (m, status) => Object.assign(new Error(m), { status }), a = await one('SELECT * FROM alerts WHERE id = ? AND user_id = ?', id, userId);
+  if (!a || !a.active) throw bad('That alert is no longer on.', 404); if ((a.kind || 'price') !== 'price') throw bad('Only a price alert can be moved.', 400);
+  const n = parseAlert({ symbol: a.symbol, kind: 'price', op, price });
+  if (!(await run("UPDATE alerts SET price = ?, op = ?, last_fired_at = NULL WHERE id = ? AND user_id = ? AND active = 1 AND price = ?", n.price, n.op, id, userId, a.price)).changes) throw bad('That alert just went off or changed. Look again.', 409);
+  return { ok: true, id, price: n.price, op: n.op };
 }
 export const quiet = (a, t = now()) => !!(a.repeat && a.last_fired_at && t - a.last_fired_at < (a.quiet_min || QUIET_MIN.dflt) * 60e3);
 
@@ -72,7 +88,7 @@ export async function runPriceAlerts({ lastPrice, dailyBars, notify, t = now() }
     const key = a.symbol + ':' + (a.user_id);
     if (!ctxs.has(key)) {
       const px = await lastPrice(a.symbol, a.user_id).catch(() => null);
-      const needBars = list.some(x => x.symbol === a.symbol && (x.kind || 'price') !== 'price');
+      const needBars = list.some(x => x.symbol === a.symbol && !['price', 'trend'].includes(x.kind || 'price'));
       const bars = needBars && px ? await dailyBars(a.symbol, 320, a.user_id).catch(() => []) : [];
       ctxs.set(key, px ? contextFrom(bars, px, t) : null);
     }

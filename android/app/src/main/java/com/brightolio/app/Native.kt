@@ -49,6 +49,7 @@ object Native {
             "/app#/riskview" -> Screen.Xray
             "/app#/backtest" -> Screen.Backtest
             "/app#/aisignals" -> Screen.Signals
+            "/app#/inbox" -> Screen.Inbox
             else -> null
         }
     }

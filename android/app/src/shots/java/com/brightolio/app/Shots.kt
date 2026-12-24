@@ -62,6 +62,14 @@ class Shots {
                         val path = target.substringBefore("?").removePrefix("/api")
                         val q = target.substringAfter("?", "").split("&").mapNotNull { it.split("=", limit = 2).takeIf { p -> p.size == 2 } }
                             .associate { (k, v) -> k to URLDecoder.decode(v, "UTF-8") }
+                        if (path == "/alpaca/stream") {
+                            // A short live stream: hello, one burst of prices, then the stream ends (the app reconnects).
+                            val ev = "event: hello\ndata: {\"live\":true,\"source\":\"Test feed\"}\n\ndata: " + JSONArray(q["symbols"].orEmpty().split(",").filter { it.isNotBlank() }.map { s -> JSONObject().put("symbol", s).put("price", Fake.price(s) * 1.004).put("bid", Fake.price(s) * 1.0035).put("ask", Fake.price(s) * 1.0045) }) + "\n\n"
+                            val o = c.getOutputStream()
+                            o.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n".toByteArray()); o.write(ev.toByteArray()); o.flush()
+                            Thread.sleep(1500)
+                            return@use
+                        }
                         val body = Fake.answer(path, q).toString().toByteArray()
                         val o = c.getOutputStream()
                         o.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
@@ -242,17 +250,48 @@ class Shots {
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
     @Test fun markets() { app(true) { it.tab = Tab.Markets }; shot("2-markets") }
     @Test fun asset() { app(true) { it.open(Screen.Asset("NVDA")) }; shot("3-asset") }
+    @Config(sdk = [34], qualifiers = "w1280dp-h800dp-xhdpi")
+    @Test fun tabletTwoPane() { app(true) { it.open(Screen.Asset("NVDA")) }; rule.waitForIdle(); shot("41-tablet-two-pane") }
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun terminalHome() { app(true) {}; rule.waitForIdle(); shot("42-terminal-home") }
+    @Config(sdk = [34], qualifiers = "w360dp-h640dp-xhdpi")
+    @Test fun terminalTicket() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication()).apply { account = "paper" }
+        bare {
+            val app = remember { AppState(prefs, JSONObject(), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) {
+                CompactScope(true) {
+                    Backdrop {
+                        androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.statusBarsPadding().padding(top = 16.dp)) { OrderTicket("NVDA", "buy", onChange = {}, onClose = {}) }
+                    }
+                }
+            }
+        }
+        rule.waitUntil(8000) { rule.onAllNodesWithText("Review order").fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle(); shot("43-terminal-ticket")
+    }
+    @Test fun liveAsset() {
+        app(true) { it.open(Screen.Asset("NVDA")) }
+        rule.waitUntil(15_000) { rule.onAllNodesWithText("Live", substring = true).fetchSemanticsNodes().isNotEmpty() }
+        rule.waitForIdle(); shot("40-live-price")
+    }
     @Test fun activity() { app(true) { it.tab = Tab.Activity }; shot("4-activity") }
     @Test fun watchlist() { app(true) { it.open(Screen.Watchlist) }; shot("5-watchlist") }
     @Test fun account() { app(true) { it.tab = Tab.Account }; shot("6-account") }
     @Test fun settings() { app(true) { it.open(Screen.Settings) }; shot("7-settings") }
+    @Test fun inbox() { app(true) { it.open(Screen.Inbox) }; rule.waitUntil(8000) { rule.onAllNodesWithText("2 unread").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("45-updates") }
+    @Test fun settingsKiosk() {
+        app(true) { it.open(Screen.Settings) }
+        rule.onNodeWithText("Terminal kiosk").performScrollTo()
+        rule.waitForIdle(); shot("44-terminal-kiosk")
+    }
 }
 
 /** Made-up example data in the shapes the website's API answers with. */
 object Fake {
     private val px = mapOf("SPY" to 598.42, "QQQ" to 521.10, "DIA" to 441.07, "IWM" to 229.55, "BTC/USD" to 101_250.0, "ETH/USD" to 3_912.4,
         "AAPL" to 251.33, "MSFT" to 448.70, "NVDA" to 141.92, "TSLA" to 421.06, "AMZN" to 226.65, "GOOGL" to 191.41, "META" to 610.22, "AMD" to 128.8, "PLTR" to 79.3, "COIN" to 289.9)
-    private fun price(s: String) = px[s] ?: 100.0
+    fun price(s: String) = px[s] ?: 100.0
     private fun pct(s: String) = ((s.hashCode() % 500) / 100.0)
 
     fun answer(path: String, q: Map<String, String>): Any = when {
@@ -341,6 +380,12 @@ object Fake {
             .put("trades", JSONArray().put(JSONObject().put("symbol", "AMD").put("status", "target").put("qty", 7).put("entry", 141.2).put("exit_price", 152.9).put("account", "paper"))
                 .put(JSONObject().put("symbol", "PLTR").put("status", "open").put("qty", 12).put("entry", 79.4).put("account", "paper")))
         path.endsWith("/card") && path.startsWith("/stock/") -> JSONObject().put("symbol", "NVDA").put("nextEarnings", JSONObject().put("date", java.time.LocalDate.now(java.time.ZoneId.of("America/New_York")).plusDays(2).toString()).put("estimated", false))
+        path == "/inbox/count" -> JSONObject().put("unread", 2)
+        path == "/inbox" -> JSONObject().put("unread", 2).put("more", false).put("messages", JSONArray(listOf(
+            JSONObject().put("id", 9).put("kind", "alerts").put("title", "NVDA rose above $142").put("body", "NVDA is at $142.49, above the $142.00 alert you set.").put("link", "/app#/chart?symbol=NVDA").put("at", java.time.Instant.now().minusSeconds(600).toString()).put("read", false),
+            JSONObject().put("id", 8).put("kind", "orders").put("title", "Order filled: bought 10 AAPL").put("body", "Filled at $198.40 on the practice account.").put("link", "/app#/orders").put("at", java.time.Instant.now().minusSeconds(5400).toString()).put("read", false),
+            JSONObject().put("id", 7).put("kind", "strategies").put("title", "Your S&P 500 plan rebalanced").put("body", "3 orders were placed on the practice account. Open the plan to see them.").put("link", "/app#/strategies").put("at", java.time.Instant.now().minusSeconds(86400 * 2).toString()).put("read", true),
+        )))
         path == "/brackets" -> JSONObject().put("examples", false).put("templates", JSONArray().put(JSONObject().put("name", "Swing").put("stopPct", 4).put("targetPct", 10).put("riskPct", 1)).put(JSONObject().put("name", "Tight").put("stopPct", 1.5).put("targetPct", 3).put("riskPct", 0.5)))
         path == "/invest/margin" -> JSONObject().put("equity", 115447.8).put("cash", -18200.0).put("long", 133647.8).put("short", 0).put("loan", 18200.0)
             .put("maintenance", 40094.3).put("cushion", 75353.5).put("cushionPct", 65.3)

@@ -3,6 +3,7 @@ package com.brightolio.app
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -546,5 +547,112 @@ class EarningsSoonTest {
         assertNull(EarningsSoon.warning("BTC/USD", next("2026-12-24"), "buy", false, false, today))
         assertNull(EarningsSoon.warning("NVDA", null, "buy", false, false, today))
         assertNull(EarningsSoon.warning("NVDA", JSONObject().put("date", "soon"), "buy", false, false, today))
+    }
+}
+
+class TrendAlertTest {
+    @Test fun wording() {
+        val a = Parse.alerts(org.json.JSONArray("""[{"id":1,"symbol":"AAPL","op":"above","price":336.74,"kind":"trend","line":"{\"a\":{\"t\":1,\"p\":300},\"b\":{\"t\":2,\"p\":310}}","active":1}]"""))
+        assertEquals("AAPL crosses above a trend line you drew", a[0].describe())
+        assertEquals("AAPL falls below \$100.00", a[0].copy(kind = "price", op = "below", price = 100.0).describe())
+    }
+}
+
+class LiveTest {
+    @Test fun readsEvents() {
+        val r = LiveParse.Reader()
+        val lines = listOf("event: hello", "data: {\"live\":true}", "", ": ping", "", "data: [{\"symbol\":\"nvda\",\"price\":141.5},{\"symbol\":\"AAPL\",\"bid\":200.1,\"ask\":200.2}]", "")
+        val events = lines.mapNotNull { r.line(it) }
+        assertEquals(listOf("hello", "message"), events.map { it.name })
+        val ups = LiveParse.updates(events[1].data, 7)
+        assertEquals(Tick("NVDA", 141.5, null, null, 7), ups[0])
+        assertEquals(200.1, ups[1].bid!!, 1e-9)
+        assertTrue(LiveParse.updates("not json", 1).isEmpty())
+    }
+
+    @Test fun mergesAndRecomputes() {
+        val a = Tick("NVDA", 140.0, 139.9, 140.1, 1)
+        assertEquals(Tick("NVDA", 140.0, 139.8, 140.1, 2), LiveParse.merge(a, Tick("NVDA", null, 139.8, null, 2)))
+        val snap = Snap("NVDA", 138.0, 2.0, 1.47, null, null, null, 136.0, null)
+        val s = LiveParse.withLive(snap, Tick("NVDA", 142.8, null, null, 3))!!
+        assertEquals(142.8, s.price!!, 1e-9); assertEquals(6.8, s.change!!, 1e-9); assertEquals(5.0, s.changePct!!, 1e-9)
+        assertEquals(snap, LiveParse.withLive(snap, null))
+        assertEquals(99.0, LiveParse.withLive(null, Tick("X", 99.0, null, null, 1))!!.price!!, 1e-9)
+    }
+
+    @Test fun backoffAndSymbols() {
+        assertEquals(1000L, LiveParse.backoffMs(0, 0)); assertEquals(8000L, LiveParse.backoffMs(3, 0)); assertEquals(30_000L, LiveParse.backoffMs(9, 0))
+        assertEquals(listOf("AAPL", "BTC/USD", "NVDA"), LiveParse.symbolsParam(listOf("nvda", "AAPL", "btc/usd", "aapl", "bad symbol!")))
+    }
+}
+
+class ShortcutsTest {
+    @Test fun parses() {
+        assertEquals(Shortcuts.Go.Trade, Shortcuts.parse("brightolio://open?go=trade"))
+        assertEquals(Shortcuts.Go.Watchlist, Shortcuts.parse("brightolio://open?go=watchlist"))
+        assertEquals(Shortcuts.Go.Asset("BTC/USD"), Shortcuts.parse(Shortcuts.assetLink("btc/usd")))
+        assertNull(Shortcuts.parse("brightolio://open?go=asset&symbol=DROP%20TABLE"))
+        assertNull(Shortcuts.parse("brightolio://signin?code=1"))
+        assertNull(Shortcuts.parse("https://open?go=trade"))
+        assertNull(Shortcuts.parse("brightolio://open?go=buy-everything"))
+        assertNull(Shortcuts.parse(null))
+    }
+}
+
+class CompactTest {
+    @Test fun decides() {
+        assertTrue(Compact.decide(LayoutMode.Auto, 360f, 640f))   // the 4-inch terminal
+        assertFalse(Compact.decide(LayoutMode.Auto, 411f, 891f))  // a typical phone
+        assertTrue(Compact.decide(LayoutMode.Auto, 320f, 800f))   // very narrow
+        assertTrue(Compact.decide(LayoutMode.Terminal, 411f, 891f))
+        assertFalse(Compact.decide(LayoutMode.Standard, 360f, 640f))
+        assertEquals(165.6f, Compact.chart(androidx.compose.ui.unit.Dp(230f), true).value, 0.01f)
+        assertEquals(230f, Compact.chart(androidx.compose.ui.unit.Dp(230f), false).value, 0.01f)
+        assertTrue(Compact.KEY_DP >= 48)
+    }
+}
+
+class KioskTest {
+    @Test fun pinsAndExplains() {
+        assertTrue(Kiosk.shouldPin(kiosk = true, pinned = false))
+        assertFalse(Kiosk.shouldPin(kiosk = true, pinned = true))
+        assertFalse(Kiosk.shouldPin(kiosk = false, pinned = false))
+        assertTrue(Kiosk.note(true, true).contains("screen lock"))
+        assertTrue(Kiosk.note(false, false).startsWith("For a Brightolio terminal"))
+    }
+}
+
+class AppLinksTest {
+    private val base = "https://app.brightolio.com"
+
+    @Test fun onlyOurLinks() {
+        assertEquals("/app#/strategies", Links.pathOf("https://app.brightolio.com/app#/strategies", base))
+        assertEquals("/app#/trade?symbol=NVDA", Links.pathOf("https://APP.brightolio.com/app#/trade?symbol=NVDA", base))
+        assertEquals("/app", Links.pathOf("https://app.brightolio.com/app", base))
+        assertNull(Links.pathOf("http://app.brightolio.com/app#/x", base))
+        assertNull(Links.pathOf("https://evil.example/app#/x", base))
+        assertNull(Links.pathOf("https://app.brightolio.com.evil.example/app#/x", base))
+        assertNull(Links.pathOf("https://app.brightolio.com/apps", base))
+        assertNull(Links.pathOf(null, base))
+    }
+
+    @Test fun picksTheScreen() {
+        assertEquals(Links.Target.Tab(Tab.Home), Links.target("/app"))
+        assertEquals(Links.Target.Tab(Tab.Activity), Links.target("/app#/orders"))
+        assertEquals(Links.Target.Open(Screen.Inbox), Links.target("/app#/inbox"))
+        assertEquals(Links.Target.Asset("NVDA"), Links.target("/app#/chart?symbol=nvda"))
+        assertEquals(Links.Target.Trade("BTC/USD"), Links.target("/app#/trade?symbol=BTC%2FUSD"))
+        assertEquals(Links.Target.Tab(Tab.Home), Links.target("/app#/trade?symbol=%3Cscript%3E"))
+        assertEquals(Links.Target.Open(Screen.Strategies), Links.target("/app#/strategies"))
+        assertEquals(Links.Target.Open(Screen.Web("/app#/funding?ok=1")), Links.target("/app#/funding?ok=1"))
+    }
+
+    @Test fun readsTheInbox() {
+        val (list, unread) = Inbox.parse(JSONObject("""{"messages":[{"id":7,"kind":"alerts","title":"NVDA rose above $150","body":"Now $150.20","link":"/app#/chart?symbol=NVDA","at":"2026-12-24T15:00:00.000Z","read":false},{"id":6,"kind":"orders","title":"","body":"","link":"https://app.brightolio.com/app#/orders","at":"2026-12-24 14:00:00","read":true}],"more":false,"unread":1}"""))
+        assertEquals(1, unread); assertEquals(2, list.size)
+        assertEquals(1798124400000L, list[0].atMs); assertEquals("Brightolio", list[1].title); assertTrue(list[1].atMs != null)
+        assertEquals("Alert", Inbox.kindWord("alerts"))
+        assertEquals("/app#/chart?symbol=NVDA", Inbox.pathOfLink(list[0].link))
+        assertNull(Inbox.pathOfLink(""))
     }
 }

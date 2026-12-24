@@ -17,6 +17,7 @@ import compression from 'compression';
 import path from 'node:path';
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { vonageAdminRouter, vonageAdmins, pictureRoute, mountVonageHooks } from './src/messaging/vonage.js';
 import { telegramAdminRouter, telegramAdmins } from './src/messaging/telegram.js';
 import { one, all, run, now, audit, persistentDb, needsHostedDb, schemaReport, dbStats, resetDbStats, dbKind, persistentDisk, dbHealth } from './src/core/db.js';
 import { encrypt, hashSecret, verifySecret, safeEqual, publicName } from './src/core/crypto.js';
@@ -432,6 +433,7 @@ app.post('/internal/tick', async (req, res) => {
 });
 
 // What crawlers and AI tools may read (Admin → AI & privacy): AI crawlers blocked unless allowed.
+app.get('/media/chart/:file', (req, res, next) => pictureRoute(req, res).catch(next)); // a chart Vonage fetches (VON-01)
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(AIX.robotsTxt() + `Sitemap: ${PUBLIC_URL}/sitemap.xml\n`));
 app.get('/llms.txt', (req, res) => { const a = AIX.settings(); return a.llmsOn ? res.type('text/plain').send(SEO.llms(a.llms)) : res.status(404).type('text/plain').send('Not published.'); });
 // IndexNow key file (Admin → SEO → Announce pages): only the current key, nothing else.
@@ -464,12 +466,13 @@ app.use((req, res, next) => {
 // Stripe needs the raw body for signature checks, so mount it before the JSON parser.
 // SMS and voice provider webhooks (flag comms_drawer, off by default): signature checked on the raw body.
 mountCommsWebhooks(app);
+mountVonageHooks(app); // STOP, START, HELP and delivery results from Vonage, signed (VON-01)
 
 // What the event handlers need beyond the database: the audit log, an alert to the owner (event ids,
 // amounts and reasons only, no card or personal data) and an e-mail to the customer.
 const stripeDeps = {
   audit,
-  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); await telegramAdmins(subject, text).catch(() => {}); },
+  alertOwner: async (subject, text) => { for (const to of auth.allAdminEmails()) await N.sendEmail(to, subject, text).catch(() => {}); await telegramAdmins(subject, text).catch(() => {}); await vonageAdmins(subject, text).catch(() => {}); },
   emailUser: (to, subject, text) => N.sendEmail(to, subject, text),
 };
 // OpenAI webhooks (src/ai/openai-webhook.js): no login, CSRF-exempt, the raw body checked against the
@@ -933,6 +936,8 @@ api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
 api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
+api.use('/admin/sections', (await import('./src/admin/sections.js')).sectionsAdminRouter); // SECT-01
+api.use('/admin/vonage', vonageAdminRouter); // the owner's updates by text and picture (VON-01)
 api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
 api.use('/comms', commsRouter);
 api.use('/admin/tools', toolsAdminRouter); // trading tools: AI kill switches and compliance log
@@ -994,6 +999,7 @@ api.use('/newspicks', newspicksRouter);
 api.use('/intraday', intradayRouter);
 api.use('/income', incomeRouter);
 api.use('/divscan', divscanRouter);
+api.use('/highdiv', (req, res, next) => import('./src/trading/highdiv.js').then(m => m.highdivRouter(req, res, next), next));
 api.use('/regime', regimeRouter);
 api.use('/momentum', momentumRouter);
 api.use('/active', activeRouter);
@@ -1384,11 +1390,11 @@ api.get('/alerts', U, async (req, res) => res.json(await all('SELECT * FROM aler
 api.post('/alerts', U, wrap(async (req, res) => {
   const a = (await import('./src/market/price-alerts.js')).parseAlert(req.body || {});
   if (Number((await one('SELECT COUNT(*) AS n FROM alerts WHERE user_id = ? AND active = 1', req.user.id))?.n || 0) >= 200) throw Object.assign(new Error('You have 200 active alerts; delete some first.'), { status: 400 });
-  await run('INSERT INTO alerts (user_id, symbol, op, price, kind, repeat, quiet_min, created_at) VALUES (?,?,?,?,?,?,?,?)', req.user.id, a.symbol, a.op, a.price, a.kind, a.repeat, a.quiet_min, now());
+  await run('INSERT INTO alerts (user_id, symbol, op, price, kind, repeat, quiet_min, line, created_at) VALUES (?,?,?,?,?,?,?,?,?)', req.user.id, a.symbol, a.op, a.price, a.kind, a.repeat, a.quiet_min, a.line ?? null, now());
   (await import('./src/market/streams.js')).resetAlertCache?.();
   res.json({ ok: true });
 }));
-api.put('/alerts/:id', U, wrap(async (req, res) => { await run('UPDATE alerts SET active = ? WHERE id = ? AND user_id = ?', req.body?.active === true ? 1 : 0, +req.params.id, req.user.id); (await import('./src/market/streams.js')).resetAlertCache?.(); res.json({ ok: true }); }));
+api.put('/alerts/:id', U, wrap(async (req, res) => { if (req.body?.price != null) { const r = await (await import('./src/market/price-alerts.js')).moveAlert(req.user.id, +req.params.id, req.body); (await import('./src/market/streams.js')).resetAlertCache?.(); return res.json(r); } await run('UPDATE alerts SET active = ? WHERE id = ? AND user_id = ?', req.body?.active === true ? 1 : 0, +req.params.id, req.user.id); (await import('./src/market/streams.js')).resetAlertCache?.(); res.json({ ok: true }); }));
 api.delete('/alerts/:id', U, async (req, res) => { await run('DELETE FROM alerts WHERE id = ? AND user_id = ?', +req.params.id, req.user.id); res.json({ ok: true }); });
 
 // --- integrations: Alpaca + QuantConnect keys are encrypted at rest ---
@@ -1553,9 +1559,12 @@ api.post('/billing/checkout', U, wrap(async (req, res) => {
     plan: req.body.plan, interval, trialDays: req.user.trial_used ? 0 : trialDaysFor(req.user, TRIAL_DAYS),
     email: req.user.email, customer: req.user.stripe_customer || undefined, userId: req.user.id, baseUrl: PUBLIC_URL,
   });
+  await (await import('./src/billing/confirm.js')).rememberCheckout(req.user.id, s.id);
   await audit(req.user.id, 'checkout_started', { plan: req.body.plan, interval }, req.ip);
   res.json({ url: s.url });
 }));
+// PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
+api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).
 // Trial-end reminders by email (src/billing/trial-notice.js): off unless the member turns them on.
 api.put('/billing/trial-emails', U, wrap(async (req, res) => {

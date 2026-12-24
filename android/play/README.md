@@ -113,16 +113,29 @@ on the website.
    (friends, family, early members). They must accept the invite and keep the app for 14 days. Then
    Dashboard → "Apply for production access" and answer Google's questions about the test.
 
-### 7. Automatic uploads from GitHub (optional, recommended)
-1. Google Cloud Console → create a project → IAM → Service accounts → **Create service account** →
-   Keys → Add key → JSON (downloads a file).
-2. Play Console → Users and permissions → **Invite new user** → the service account's email → grant
-   **Release apps to testing tracks** (and **Release to production** when you are ready).
-3. GitHub → Secrets → add `PLAY_SERVICE_ACCOUNT_JSON` = the whole JSON file's contents.
-4. Repository variable `PLAY_TRACK` = `internal` (default), later `beta` or `production`.
-5. From then on: Actions → Android app → Run workflow → tick **Upload to Google Play**. Pushes still only
-   build and refresh the direct download, so nothing reaches Play by accident. Release notes come from
-   `whatsnew/whatsnew-en-US`; every build gets a new version code automatically.
+### 7. Automatic uploads from GitHub
+Do this once. It works in Chrome on an Android phone (menu ⋮ → Desktop site makes the pages easier to use).
+Step 6 has to be done first: Google takes the first upload only by hand.
+1. **Turn on the API:** open https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com,
+   pick your project (or create one) and tap **Enable**.
+2. **Make the service account:** open https://console.cloud.google.com/iam-admin/serviceaccounts →
+   **Create service account** → name it `play-upload` → Create → skip the optional roles → Done.
+   Copy its email address.
+3. **Get its key:** tap the account → **Keys** → Add key → Create new key → **JSON**. A file downloads to
+   the phone. Treat it like a password: don't send it to anyone or paste it in a chat.
+4. **Let it in:** Play Console → **Users and permissions** → Invite new user → paste the email → App
+   permissions → add Brightolio → tick **Release apps to testing tracks** (and "View app information") → Invite.
+5. **Save it on GitHub:** open the file, copy all of it, then open
+   https://github.com/aryebleich/Tradingapp/settings/secrets/actions → **New repository secret** → name
+   `PLAY_SERVICE_ACCOUNT_JSON` → paste → Add secret. Then delete the file from the phone.
+
+`ANDROID_KEY_PASSWORD` must be set too (step 2). From then on every new release on `main` goes to
+**Internal testing** by itself, with the notes in `whatsnew/whatsnew-en-US` and a new version code.
+- Pushes never go further than internal testing. To send a build to another track, set the repository
+  variable `PLAY_TRACK` (`beta` or `production`) and run Actions → Android app with **Upload to Google Play** ticked.
+- While the app is still a draft in Play Console, Google takes only draft releases: set the variable
+  `PLAY_STATUS` to `draft`, and remove it once the app is approved.
+- To stop the automatic uploads, set the variable `PLAY_AUTO` to `off`.
 
 ### 8. Go to production
 Play Console → Production → Create new release → **Add from library** (pick the tested build) → rollout to

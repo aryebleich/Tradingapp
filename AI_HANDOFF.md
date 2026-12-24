@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-22 08:57 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
+| FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-23 22:59 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -46,8 +46,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-23 21:46 | MOBILE-19 | MOBILE-19 done (Android 4.5) | — |
-| Codex | FREEZE-03 | active | 2026-12-23 22:59 | db96a25 | Working on FREEZE-03 in GitHub Actions (run 51458675762). | — |
+| Claude | — | idle | 2026-12-24 18:26 | PAY-01, PLAY-01 | PAY-01 and PLAY-01 done; next FREEZE-03 from 2026-12-28 | — |
+| Codex | FREEZE-03 | active | 2026-12-24 18:46 | d5fc7d2 | Working on FREEZE-03 in GitHub Actions (run 51646622263). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -56,12 +56,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-23 22:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| FREEZE-03 | active | P2 | Claude | Codex | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
+| MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
+| MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
-| HOME-02E | ready | P3 | Codex | — | — | Split from HOME-02. An AI high-dividend paper strategy from the dividend scanner (dividend safety first), rebalanced monthly, with live paper results. Done when it runs on paper with a results table and a test. |
 | HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
-| ALERT-04 | ready | P3 | Codex | — | — | Chart alerts part 2: drag an alert line on #/chart to move its price (PUT the new price through parseAlert), and an alert when the price crosses a drawn trend line. Done when tested at 390 and 1280 px. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | ASSIST-02 | blocked | P1 | Claude | — | 2026-12-23 17:45 | Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
@@ -87,6 +87,16 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
+| PAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: a smooth, automatic payment flow. The plan turns on when the member returns from Stripe. |
+| PLAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: each Android release uploads itself to Play Console (internal testing). Waits for OWN-15. |
+| HOME-03 | done | P1 | Claude | Claude | 2026-12-24 18:00 | Owner: a cleaner, shorter homepage and plain prompts. |
+| SECT-01 | done | P1 | Claude | Claude | 2026-12-24 17:53 | Owner: a switch in Admin for every section of the app. |
+| VON-02 | done | P1 | Claude | Claude | 2026-12-24 17:39 | Automatic replies on the Vonage number, with chart pictures. |
+| HOME-02E | done | P3 | Codex | Claude | 2026-12-24 13:43 | High-dividend paper strategy with monthly rebuilds and results by month. |
+| VON-01 | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign. |
+| SMS-CONSENT | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: texting wording live on Privacy, Terms and Settings → Phone. |
+| ALERT-04 | done | P3 | Claude | Claude | 2026-12-23 23:45 | Drag a chart alert to a new price; alerts on a drawn trend line. |
 | WALK-01 | done | P3 | Claude | Claude | 2026-12-23 18:40 | A four-period check on the seven strategy pages without a walk-forward. |
 | TG-01 | done | P2 | Claude | Claude | 2026-12-23 18:20 | The owner's updates in Telegram, off by default. |
 | GAP-01 | done | P3 | Claude | Claude | 2026-12-23 16:50 | Gap list and opening-range plan that fills the ticket. |
@@ -110,6 +120,11 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-17 | done | P1 | Claude | Claude | 2026-12-23 13:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.3 with native AI signals. |
 | MOBILE-18 | done | P1 | Claude | Claude | 2026-12-23 17:45 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.4 with bracket templates on the ticket. |
 | MOBILE-19 | done | P1 | Claude | Claude | 2026-12-23 21:46 | Owner request (chat, scheduled runs): continue the app. Done: Android 4.5 with an earnings warning on the ticket. |
+| MOBILE-20 | done | P1 | Claude | Claude | 2026-12-24 02:08 | Owner request (chat): the best trading app with the latest Android technology. Done: Android 4.6 with live streaming prices. Next: MOBILE-21 (newer toolkit, tablet and terminal layouts), MOBILE-22 (app shortcuts, faster start). |
+| MOBILE-21 | done | P1 | Claude | Claude | 2026-12-24 02:38 | Owner request (chat): the latest Android technology. Done: Android 4.7 on Gradle 9.9 and AGP 9.5, Kotlin 2.5, Compose 2026.12, predictive back, tablet two-pane. |
+| MOBILE-22 | done | P2 | Claude | Claude | 2026-12-24 02:51 | Owner request (chat): the latest Android technology. Done: Android 4.8 with app shortcuts and profileinstaller. |
+| MOBILE-23 | done | P1 | Claude | Claude | 2026-12-24 03:10 | Owner request (chat): the terminal compact mode. Done: Android 4.9 with Settings → Layout and a terminal layout that fits the whole ticket on 360 × 640 dp. |
+| MOBILE-25 | done | P2 | Claude | Claude | 2026-12-24 13:45 | Owner plan (development context): a kiosk mode for the terminals. Done: Android 4.10 with screen pinning and Keep the screen on. |
 | MOBILE-05 | done | P1 | Claude | Claude | 2026-12-21 16:00 | Owner request (chat): the app should never need the website to sign in, and should do everything in the app. Done: every web feature opens inside the app already signed in (WebScreen.kt, the app's session as the web view's cookie); native sign-in by email, new account, reset link, phone code and Google (Credential Manager, POST /api/auth/google-app). Version 3.2. |
 | MOBILE-04 | done | P1 | Claude | Claude | 2026-12-20 21:00 | Owner requests (chat): Explore tiles for the new web features, the name spelled Brightolio everywhere in the app (com.brightolio.app), and a fix for sign-in that kept loading. Done: version 3.1 released from main. |
 | MOBILE-03 | done | P1 | Claude | Claude | 2026-12-20 12:00 | Owner request (chat): a powerful native Android app for Google Play with a modern design, smooth touch and most web features. Done: Android app v3 (Compose): new design system, home, markets, asset pages with touch charts, trade ticket with swipe to confirm, watchlist, orders, alerts, settings, app lock, splash, in-app updates, target SDK 36, Play listing and screenshots in android/play/. |
@@ -303,6 +318,8 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-10 | Open pull requests #86 (docs: the professional trading roadmap and 2026 industry trends) and #68 (assistant usage-limit hand-offs): review them and merge or close them when it suits. The assistants leave both open and unchanged. |
 | OWN-12 | The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
+| OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
+| OWN-15 | Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret `PLAY_SERVICE_ACCOUNT_JSON`. A secret with that name is saved, but the 2026-12-24 run says the file has no `client_email`, so it isn't a service-account key: make a new JSON key and replace it. Until then the Android app run ends red at the Play step; the download on GitHub is fine. Steps for a phone: android/play/README.md, part 7. |
 
 ## Scheduled runs
 
@@ -310,9 +327,119 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-23 18:40 UTC | TG-01 and WALK-01 done (13:37 run) | ALERT-04; FREEZE-03 from 2026-12-28 |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 13:43 UTC | HOME-02E done (8:37 run) | Check the first live list; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 18:26 UTC · Claude · PAY-01, PLAY-01 · done
+- **Last SHA:** see `git log` (the PAY-01 commit).
+- **Changed:** src/billing/confirm.js, the plans page, android.yml and android/play/README.md (steps only; no app code).
+- **Checks:** npm test, clean check, npm audit (0), a browser run from Upgrade to "Your plan is on" with a fake Stripe and no webhook. The Play upload itself is untested until the secret is saved.
+- **Blockers:** OWN-07 for real cards, OWN-15 for Play uploads.
+- **Found after the push:** the upload step runs on pushes; Google Play refused the saved JSON (no `client_email`), see OWN-15.
+- **Next action:** after OWN-15, read the "Upload to Google Play" step of the next Android app run.
+
+### 2026-12-24 17:48 UTC · Claude · MOBILE-24 · done
+- **Last SHA:** see `git log` (the MOBILE-24 links commit on main).
+- **Changed:** Android 4.11: App Links (manifest filter with autoVerify for the site host, /app and /app/...), InboxScreen.kt (Links: the path to a screen; the Updates list from GET /api/inbox, mark read, Mark all read), a bell with the unread count on Home; openWeb names the browser so pages meant for it don't come back into the app.
+- **Checks:** Android unit tests (AppLinksTest), 45 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.
+- **Blockers:** OWN-14 (Google's app-signing fingerprint in ANDROID_CERT_SHA256) for the Play Store copy; the website already serves assetlinks.json.
+- **Next action:** order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together).
+### 2026-12-24 18:00 UTC · Claude · HOME-03 · done
+- **Last SHA:** see `git log` (the HOME-03 commit).
+- **Changed:** scripts/home_en.py (the English homepage), scripts/home.py (now the Yiddish page and shared parts), prompts and placeholders in the app. Choice: Yiddish stays as it was.
+- **Checks:** npm test, clean check, npm audit (0), screenshots at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** check the first live list on #/strategies/highdiv; then FREEZE-03 from 2026-12-28.
+
+### 2026-12-24 17:53 UTC · Claude · SECT-01 · done
+- **Last SHA:** see `git log` (the SECT-01 commit).
+- **Changed:** Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).
+- **Checks:** npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.
+- **Blockers:** none.
+- **Next action:** HOME-03, the shorter homepage.
+
+### 2026-12-24 17:39 UTC · Claude · VON-02 · done
+- **Last SHA:** see `git log` (the VON-02 commit).
+- **Changed:** src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.
+- **Checks:** npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.
+- **Blockers:** the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.
+- **Next action:** once the owner reports the first real text, read the delivery result on the Vonage card.
+
+### 2026-12-24 16:35 UTC · Claude · VON-01 · done
+- **Last SHA:** no code change.
+- **Changed:** a server setting. Reason for running oracle-migrate.yml set-env: the owner asked for VONAGE_FROM_NUMBER to be set this way, knowing the number shows in the public run. Only that one setting changes; the server restarts once.
+- **Checks:** the run's log and /healthz.
+- **Blockers:** none.
+- **Next action:** the owner sends the test text from Admin, Calls, texts & email.
+
+### 2026-12-24 13:45 UTC · Claude · MOBILE-25 · done
+- **Last SHA:** see `git log` (the MOBILE-25 kiosk commit on main; its message says MOBILE-24, the number another row took at the same time).
+- **Changed:** Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.
+- **Checks:** Android unit tests, 44 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes. A full device-owner kiosk (no unpin gesture) needs the terminal maker to provision the device: an owner item, not a task.
+- **Next action:** MOBILE-24 (texted links open in the app with App Links, and the updates inbox in the app), then order lists in the app (STAGE-01).
+### 2026-12-24 13:43 UTC · Claude · HOME-02E · done
+- **Last SHA:** see `git log` (the HOME-02E commit).
+- **Changed:** src/trading/highdiv.js, public/pages/highdiv.js, job `highdiv` (30 minutes, trading days), four hdiv_ tables. Choices: one shared book for everyone, open to all plans, AI only explains.
+- **Checks:** npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with example data. The first live run is still to come: the first trading session after the deploy, from 10:30 New York.
+- **Blockers:** none.
+- **Next action:** open #/strategies/highdiv after the first live run and check the list and prices look right; then FREEZE-03 from 2026-12-28.
+
+### 2026-12-24 03:23 UTC · Claude · VON-01 · done (part 2)
+- **Last SHA:** see `git log` (the VON-01 part 2 commit).
+- **Changed:** src/messaging/vonage.js (signed webhooks, STOP/START/HELP, delivery results, key pair), public/tg-card.js, VONAGE_SIGNATURE_SECRET in the key catalog.
+- **Checks:** npm test, clean check, browser at 390 and 1280 px. Tested against a stand-in for Vonage only.
+- **Blockers:** owner: press "Make the key pair" in Admin → Calls, texts & email, create the Vonage application with the public key and the two addresses, then save its ID, the number and the signature secret in Keys.
+- **Next action:** the Android session takes MOBILE-24 (texted links open in the app).
+
+### 2026-12-24 03:10 UTC · Claude · MOBILE-23 · done
+- **Last SHA:** see `git log` (the MOBILE-23 commit on main).
+- **Changed:** Android 4.9: Compact.kt, Prefs.layout, Settings → Layout, Shell.kt (flush bar, CompactScope), Charts.kt (chart heights), TradeSheet.kt (pinned Review, one-line amount, 48 dp keys).
+- **Checks:** Android unit tests, 43 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), clean-check, the docs tests.
+- **Blockers:** ASSIST-02 waits for the owner's yes.
+- **Next action:** a locked-down kiosk mode for the terminals (screen pinning with an admin exit), then order lists in the app (STAGE-01).
+### 2026-12-24 03:06 UTC · Claude · VON-01 · done
+- **Last SHA:** see `git log` (the VON-01 commit).
+- **Changed:** src/messaging/vonage.js, its Admin card, three keys in the catalog, /media/chart/:file; also SMS-CONSENT (texting wording on the legal pages).
+- **Checks:** npm test, clean check, npm audit (0), browser at 390 and 1280 px. No real message was sent: the Vonage keys, number and campaign don't exist yet.
+- **Blockers:** owner: add Vonage credit, submit the campaign, buy and link a number, save VONAGE_APPLICATION_ID, VONAGE_PRIVATE_KEY and VONAGE_FROM_NUMBER, then press the two test buttons.
+- **Next action:** take HOME-02E: the AI high-dividend paper strategy from the dividend scanner.
+
+### 2026-12-24 02:51 UTC · Claude · MOBILE-22 · done
+- **Last SHA:** see `git log` (the MOBILE-22 commit on main).
+- **Changed:** Android 4.8: Shortcuts.kt, res/xml/shortcuts.xml, shortcut icons, MainActivity and Shell.kt run a shortcut, AssetScreen adds the stock opened; profileinstaller.
+- **Checks:** Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes.
+- **Next action:** a compact mode for the 4-inch terminal (larger touch targets, a simpler bottom bar on screens under 640 dp tall), then order lists in the app (STAGE-01).
+
+### 2026-12-24 02:38 UTC · Claude · MOBILE-21 · done
+- **Last SHA:** see `git log` (the MOBILE-21 commit on main).
+- **Changed:** android/build.gradle.kts and app/build.gradle.kts (toolkit), .github/workflows/android.yml (Gradle 9.9.4), Shell.kt (predictive back, two-pane), auto-mirrored icons.
+- **Checks:** Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease with Gradle 9.9.4, npm test, clean-check.
+- **Blockers:** none. Local builds here need Gradle 9.9.4 (the old 8.14 can't run AGP 9).
+- **Next action:** MOBILE-22: app shortcuts (Trade, Search, Watchlist) and a baseline profile for a faster start.
+
+### 2026-12-24 02:08 UTC · Claude · MOBILE-20 · done
+- **Last SHA:** see `git log` (the MOBILE-20 commit on main).
+- **Changed:** Android 4.6: Live.kt (the shared live stream), Api.openStream; the watchlist, stock page and ticket show live prices.
+- **Checks:** Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.
+- **Blockers:** ASSIST-02 waits for the owner's yes.
+- **Next action:** MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal.
+
+### 2026-12-23 23:45 UTC · Claude · ALERT-04 · done
+- **Last SHA:** see `git log` (the ALERT-04 commit).
+- **Changed:** public/trendline.js (new), public/chart.js, public/chartsync.js, src/market/price-alerts.js, src/market/streams.js, PUT /api/alerts/:id takes a price, alerts.line column.
+- **Checks:** npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with the mouse. Touch dragging uses the same pointer events but was not tried on a real phone.
+- **Blockers:** none. FREEZE-03 needs data from 2026-12-28, so it was left for then.
+- **Next action:** take HOME-02E: the AI high-dividend paper strategy from the dividend scanner.
+
+### 2026-12-23 22:59 UTC · Codex · FREEZE-03 · ready
+- **Last SHA:** 114454a
+- **Changed:** see the commits
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take FREEZE-03 from ai/task-freeze-03
 
 ### 2026-12-23 21:46 UTC · Claude · MOBILE-19 · done
 - **Last SHA:** see `git log` (the MOBILE-19 commit on main).

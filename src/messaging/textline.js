@@ -59,7 +59,7 @@ export const isLineNumber = to => lineOn() && to === lineNumber();
 // ---------- opt-out list (keyed hash of the number only) ----------
 export const phoneKey = phone => hmac(`textline:${normalizePhone(phone)}`);
 export const optedOut = async phone => !!(await one('SELECT 1 AS x FROM sms_line_optout WHERE phone_key = ?', phoneKey(phone)));
-async function setOptOut(phone, out) {
+export async function setOptOut(phone, out) {
   if (out) await run('INSERT INTO sms_line_optout (phone_key, at) VALUES (?,?) ON CONFLICT(phone_key) DO UPDATE SET at = excluded.at', phoneKey(phone), now());
   else await run('DELETE FROM sms_line_optout WHERE phone_key = ?', phoneKey(phone));
 }

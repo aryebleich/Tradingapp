@@ -1109,6 +1109,7 @@ const MIGRATIONS = [
   // ALERT-02: percent-move and moving-average alerts, repeating with a quiet period, last fired.
   "ALTER TABLE alerts ADD COLUMN kind TEXT NOT NULL DEFAULT 'price'",
   'ALTER TABLE alerts ADD COLUMN repeat INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE alerts ADD COLUMN line TEXT', // ALERT-04: the two points of a watched trend line
   'ALTER TABLE alerts ADD COLUMN quiet_min INTEGER',
   'ALTER TABLE alerts ADD COLUMN last_fired_at INTEGER',
   'ALTER TABLE alerts ADD COLUMN fire_count INTEGER NOT NULL DEFAULT 0',
@@ -1290,6 +1291,13 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS sms_consent (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, thread_key TEXT NOT NULL, status TEXT NOT NULL, source TEXT NOT NULL, last_inbound_at INTEGER, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, thread_key))',
   'CREATE TABLE IF NOT EXISTS comms_webhook_events (id TEXT PRIMARY KEY, kind TEXT NOT NULL, at INTEGER NOT NULL)',
   // The text line (src/messaging/textline.js): numbers that sent STOP, as a keyed hash only.
+  // VON-01: chart pictures Vonage fetches (an hour each), and how many texts each admin got per day.
+  'CREATE TABLE IF NOT EXISTS vonage_pictures (id TEXT PRIMARY KEY, png TEXT NOT NULL, exp INTEGER NOT NULL)',
+  // What Vonage said happened to each text (no phone number, no words); kept for a week.
+  'CREATE TABLE IF NOT EXISTS vonage_status (id TEXT PRIMARY KEY, user_id INTEGER, status TEXT NOT NULL, reason TEXT, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS vonage_sent (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))',
+  // VON-02: how many automatic replies went out each day, for the whole number.
+  'CREATE TABLE IF NOT EXISTS vonage_replies (day TEXT PRIMARY KEY, n INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sms_line_optout (phone_key TEXT PRIMARY KEY, at INTEGER NOT NULL)',
   // Trading tools (src/tradetools): what each AI explainer was asked and answered, redacted, for compliance review.
   'CREATE TABLE IF NOT EXISTS ai_compliance_log (id INTEGER PRIMARY KEY, tool TEXT NOT NULL, user_ref TEXT NOT NULL, prompt TEXT, output TEXT, outcome TEXT NOT NULL, reason TEXT, model TEXT, at INTEGER NOT NULL)',
@@ -1428,6 +1436,13 @@ const MIGRATIONS = [
   // ASSIST-03: one message to a member who stopped partway, by text only with their tick.
   'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
   'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
+  'ALTER TABLE users ADD COLUMN checkout_session TEXT', // PAY-01: the member's last plan checkout at Stripe
+  // HOME-02E: the high-dividend paper strategy (src/trading/highdiv.js). One shared paper book for the whole site,
+  // its monthly runs, the daily value and each dividend or split counted once.
+  'CREATE TABLE IF NOT EXISTS hdiv_book (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1)',
+  'CREATE TABLE IF NOT EXISTS hdiv_runs (month TEXT PRIMARY KEY, day TEXT NOT NULL, picks TEXT NOT NULL, trades TEXT NOT NULL, costs REAL, note TEXT, ai INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS hdiv_nav (day TEXT PRIMARY KEY, equity REAL NOT NULL, cash REAL NOT NULL, divs REAL NOT NULL DEFAULT 0, spy REAL, schd REAL, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS hdiv_events (key TEXT PRIMARY KEY, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, counted TEXT)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)

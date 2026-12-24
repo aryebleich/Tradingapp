@@ -7,6 +7,7 @@ let h, routes, $, $$, accountOptions, accounts, act, api, esc, form, isPaid, mon
 const alertText = a => {
   const k = a.kind || 'price', S = `<b>${esc(a.symbol)}</b>`;
   if (k === 'price') return `${S} ${a.op} ${money(a.price)}`;
+  if (k === 'trend') return `${S} crosses ${a.op} a <a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">trend line</a> you drew (${money(a.price)} when set)`;
   if (k === 'sma') return `${S} crosses ${a.op} its ${+a.price}-day average`;
   return `${S} ${a.op === 'above' ? 'up' : 'down'} ${+a.price}% from ${k === 'pct_close' ? "yesterday's close" : "today's open"}`;
 };
@@ -72,7 +73,7 @@ export function registerSchedule(own, kit) {
         <td class="nowrap">${o.active ? `<button class="small ghost" data-e="${o.id}">Edit</button> <button class="small ghost" data-p="${o.id}" data-v="${o.paused ? 0 : 1}">${o.paused ? 'Resume' : 'Pause'}</button> <button class="small ghost" data-c="${o.id}">Cancel</button>` : ''}</td></tr>`).join('')}
     </table></div>
     <form class="card" id="al"><h2>Price alerts</h2>
-      <p class="mu" style="margin-top:0">A price, a percent move from yesterday's close or today's open, or a cross of a moving average. Alerts arrive in your <a href="#/inbox">inbox</a>, as a push on devices that turned it on, and by text or email.</p>
+      <p class="mu" style="margin-top:0">A price, a percent move from yesterday's close or today's open, or a cross of a moving average. For a trend line, draw it on the <a href="#/chart">chart</a>, then right-click it or press and hold. Alerts arrive in your <a href="#/inbox">inbox</a>, as a push on devices that turned it on, and by text or email.</p>
       <div class="row al-row"><label>Symbol<input name="symbol" value="AAPL" autocapitalize="characters"></label>
         <label>Watch<select name="kind" id="alKind"><option value="price">Price</option><option value="pct_close">Move from yesterday's close</option><option value="pct_open">Move from today's open</option><option value="sma">Moving average</option></select></label>
         <label><span id="alOpL">When price is</span><select name="op" id="alOp"><option value="above">above</option><option value="below">below</option></select></label>

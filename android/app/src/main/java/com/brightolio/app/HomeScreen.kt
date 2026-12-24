@@ -37,7 +37,10 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -67,6 +70,8 @@ fun HomeScreen(pad: PaddingValues) {
     val acct = rememberLoaded(app.account, app.version, everyMs = 30_000) { Repo.account(app.account) }
     val watch = app.watch.take(5)
     val snaps = rememberLoaded(watch.joinToString(), everyMs = 15_000) { Repo.snaps(watch) }
+    val inboxCount = rememberLoaded("inboxCount", app.version, app.stack.size, everyMs = 60_000) { runCatching { Api.obj("/inbox/count").optInt("unread") }.getOrNull() }
+    val live = rememberLive(watch)
     val sparks = rememberLoaded(watch.joinToString()) { runCatching { Repo.sparks(watch) }.getOrDefault(emptyMap()) }
     val news = rememberLoaded("home-news") { runCatching { Repo.news(limit = 4) }.getOrDefault(emptyList()) }
     var picking by remember { mutableStateOf(false) }
@@ -80,6 +85,12 @@ fun HomeScreen(pad: PaddingValues) {
         LazyColumn(state = list, contentPadding = pad, modifier = Modifier.fillMaxSize()) {
             item {
                 TabHeader(greeting(), "Brightolio") {
+                    val unread = inboxCount.data ?: 0
+                    IconButton(onClick = { app.open(Screen.Inbox) }) {
+                        BadgedBox(badge = { if (unread > 0) Badge { Text(if (unread > 99) "99+" else unread.toString()) } }) {
+                            Icon(Icons.Outlined.Notifications, if (unread > 0) "Updates, $unread unread" else "Updates")
+                        }
+                    }
                     IconButton(onClick = { app.open(Screen.Search) }) { Icon(Icons.Outlined.Search, "Search") }
                 }
             }
@@ -120,7 +131,7 @@ fun HomeScreen(pad: PaddingValues) {
             item {
                 Glass(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth(), padding = 8.dp) {
                     if (watch.isEmpty()) Empty(Icons.Outlined.StarOutline, "No symbols yet", "Tap the star on any stock or fund to follow it here.")
-                    for (s in watch) QuoteRow(s, snaps.data?.get(s), sparks.data?.get(s)) { app.asset(s) }
+                    for (s in watch) QuoteRow(s, LiveParse.withLive(snaps.data?.get(s), live[s]), sparks.data?.get(s)) { app.asset(s) }
                 }
             }
             val n = news.data.orEmpty()
@@ -255,7 +266,7 @@ fun QuoteRow(symbol: String, snap: Snap?, spark: List<Double>?, modifier: Modifi
         Column(horizontalAlignment = Alignment.End) {
             if (snap == null) { Skeleton(Modifier.width(64.dp).height(16.dp)); Spacer(Modifier.height(4.dp)); Skeleton(Modifier.width(48.dp).height(14.dp)) }
             else {
-                RollingMoney(snap.price, MaterialTheme.typography.titleMedium, format = { Fmt.price(it) })
+                Box(Modifier.tickFlash(snap.price).padding(horizontal = 4.dp)) { RollingMoney(snap.price, MaterialTheme.typography.titleMedium, format = { Fmt.price(it) }) }
                 Spacer(Modifier.height(2.dp))
                 ChangePill(snap.changePct)
             }

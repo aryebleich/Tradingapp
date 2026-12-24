@@ -43,7 +43,7 @@ import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.material.icons.automirrored.outlined.ShowChart
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
@@ -196,7 +196,7 @@ private data class Slide(val icon: ImageVector, val title: String, val body: Str
 
 private val SLIDES = listOf(
     Slide(Icons.Outlined.School, "Practice first", "Start with a \$100,000 paper account. Try ideas, learn how orders work and build confidence with no real money."),
-    Slide(Icons.Outlined.ShowChart, "Every move, at your fingertips", "Live quotes, touch charts you can drag through, market movers, news and company profiles in plain words."),
+    Slide(Icons.AutoMirrored.Outlined.ShowChart, "Every move, at your fingertips", "Live quotes, touch charts you can drag through, market movers, news and company profiles in plain words."),
     Slide(Icons.Outlined.NotificationsActive, "Alerts that watch for you", "Set a price or a daily move and Brightolio tells you when it happens, so you don't have to stare at the screen."),
     Slide(Icons.Outlined.Lock, "Your broker, your money", "Trade on the brokerage account you choose. Real-money orders are always clearly marked, with a review before anything is sent."),
 )

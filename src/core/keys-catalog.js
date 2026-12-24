@@ -82,6 +82,13 @@ const K = [
   ['SMS_FROM_NUMBER', 'Email and SMS', 'Brightolio\'s own Telnyx number for the members\' text line (like +18455551234).', 'optional', null],
   ['TELNYX_CREDENTIAL_CONNECTION_ID', 'Email and SMS', 'Telnyx credential connection for the in-app softphone (calls).', 'optional', 'https://portal.telnyx.com/#/voice/connections', null],
   ['TELEGRAM_BOT_TOKEN', 'Email and SMS', 'Telegram bot token from BotFather: your own updates in Telegram, free (turn them on in Calls, texts & email).', 'optional', 'https://t.me/BotFather', v => ({ url: `https://api.telegram.org/bot${v}/getMe`, okIf: j => j?.ok === true })],
+  // Vonage (src/messaging/vonage.js): the owner's own updates by text and picture message.
+  ['VONAGE_APPLICATION_ID', 'Email and SMS', 'Vonage: your own updates by text, with chart pictures. The ID of a Vonage application with Messages turned on (Applications in the dashboard).', 'optional', 'https://dashboard.nexmo.com/applications', null],
+  ['VONAGE_PRIVATE_KEY', 'Email and SMS', 'That application\'s private key: make it with "Make the key pair" in Calls, texts & email, or paste all of the private.key file Vonage downloads.', 'optional', 'https://dashboard.nexmo.com/applications', null],
+  ['VONAGE_API_KEY', 'Email and SMS', 'Vonage API key: only needed when no application is saved.', 'optional', 'https://dashboard.nexmo.com/', (v, get) => get('VONAGE_API_SECRET') ? ({ url: 'https://rest.nexmo.com/account/get-balance', headers: { authorization: 'Basic ' + Buffer.from(`${v}:${get('VONAGE_API_SECRET')}`).toString('base64') } }) : null],
+  ['VONAGE_API_SECRET', 'Email and SMS', 'Vonage API secret, next to the API key.', 'optional', 'https://dashboard.nexmo.com/', (v, get) => get('VONAGE_API_KEY') ? ({ url: 'https://rest.nexmo.com/account/get-balance', headers: { authorization: 'Basic ' + Buffer.from(`${get('VONAGE_API_KEY')}:${v}`).toString('base64') } }) : null],
+  ['VONAGE_SIGNATURE_SECRET', 'Email and SMS', 'Vonage signature secret (dashboard, Settings). Checks that replies and delivery results really come from Vonage; without it they are refused.', 'optional', 'https://dashboard.nexmo.com/settings', null],
+  ['VONAGE_FROM_NUMBER', 'Email and SMS', 'Your Vonage number that texts come from (like +18455551234).', 'optional', null],
   ['TWILIO_FROM', 'Email and SMS', 'The Twilio phone number messages come from.', 'optional', null],
   ['ADMIN_EMAIL', 'Email and SMS', 'Who is admin (and gets the admin notifications).', 'recommended', null],
   ['ADMIN_PHONE', 'Email and SMS', 'The admin\'s phone for urgent alerts.', 'optional', null],

@@ -40,6 +40,22 @@ function helcimPay(checkoutToken, ledgerId) {
   });
 }
 
+// PAY-01: back from Stripe. The server asks Stripe whether the payment went through; a few tries, then a plain message.
+let turning = false;
+async function turnOn(view) {
+  if (turning) return;
+  turning = true;
+  try {
+    for (const wait of [0, 2000, 3000, 5000, 8000]) {
+      await new Promise(r => setTimeout(r, wait));
+      if (!view.isConnected || !$('#planOn', view)) return;
+      const r = await api('/billing/confirm', { body: {} }).catch(() => null);
+      if (r?.on) { await h.refreshMe(); h.setCfg(null); if ($('#planOn', view)) render(); return; }
+    }
+    const b = $('#planOn', view); if (b) b.textContent = 'Your payment is still being confirmed. Your plan turns on by itself as soon as it is; you don\'t need to pay again.';
+  } finally { turning = false; }
+}
+
 export function registerBilling(own, kit) {
   setup(kit);
   own.funding = own.billing = async (view, q) => {
@@ -54,7 +70,8 @@ export function registerBilling(own, kit) {
     const draw = () => {
       view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1>Plans & billing</h1>${h.me().plan !== 'free' ? '<div class="row"><button class="ghost" id="cancelPause">Cancel or pause</button><button class="ghost" id="portal">Manage billing</button></div>' : ''}</div>
       ${h.me().planStatus === 'paused' ? '<div class="banner" role="status">Your plan is paused: no charge, and the account uses the free plan until billing resumes. <a href="#" id="pausedOpen">Resume or see the date</a></div>' : ''}
-      ${q.get('ok') ? '<div class="banner">Thank you! Your plan is being activated. It can take a few seconds to show here.</div>' : ''}
+      ${q.get('plan') ? `<div class="banner" id="planOn" role="status">${paid && h.me().plan !== 'free' ? 'Thank you! Your plan is on.' : 'Thank you! Turning your plan on…'}</div>` : ''}
+      ${q.get('ok') ? '<div class="banner">Thank you! Your payment is being processed. It shows in your billing history below.</div>' : ''}
       ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here.</div>' : ''}
       ${h.me().plan !== 'free' ? `<div class="banner">You are on <b>${esc(h.cfg().plans[h.me().plan]?.name || h.me().plan)}</b>${h.me().planInterval === 'year' ? ' (yearly)' : ''}. ${esc(status)}</div>` : trial ? `<div class="banner">Every paid plan starts with a <b>${days}-day free trial</b>. You won't be charged until it ends, and you can cancel anytime.</div>` : ''}
       ${h.me().planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${h.me().trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
@@ -106,6 +123,7 @@ export function registerBilling(own, kit) {
       </div>
       <div class="card tablewrap"><h2>Billing history</h2><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr>
         ${ledger.map(l => `<tr><td>${date(l.at)}</td><td>${esc(l.kind.replace(/_/g, ' '))}</td><td>${money(l.amount)}</td><td>${esc(l.status)}</td><td>${esc(l.memo || '')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><b>Nothing billed yet.</b><span>Charges, refunds and credit purchases show here.</span></div></td></tr>'}</table></div>`;
+      if (q.get('plan') && !(paid && h.me().plan !== 'free')) turnOn(view);
       $$('#interval button', view).forEach(b => (b.onclick = () => { yearly = b.dataset.i === 'year'; draw(); }));
       // Members who already pay switch in the billing portal (one subscription, prorated), never a second checkout.
       const ic = $('#instContact', view); if (ic) ic.onclick = () => { location.href = '/contact'; };

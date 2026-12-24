@@ -9,10 +9,11 @@ name: Android app
 # Repository variable APP_URL: the site's address (the scheduler uses the same one).
 # Google Play (installs and updates like any other app): the same run builds an Android App Bundle
 # (brightolio.aab), signed with the same key as the upload key. Add the repository secret
-# PLAY_SERVICE_ACCOUNT_JSON (a Google Cloud service account with release rights in Play Console);
-# a build is uploaded to the Play track in the PLAY_TRACK variable (default: internal) only when the
-# workflow is run by hand with "Upload to Google Play" ticked. Pushes build, test and refresh the
-# download only, so nothing reaches Play by accident.
+# PLAY_SERVICE_ACCOUNT_JSON (a Google Cloud service account with release rights in Play Console) and
+# every new release on main uploads itself to Play's internal testing track (owner, 2026-12-24). Pushes
+# never go further than internal testing. A run by hand with "Upload to Google Play" ticked uses the
+# track in the PLAY_TRACK variable instead (default: internal). Set the PLAY_AUTO variable to off to stop
+# the automatic uploads (not 0: GitHub reads an unset variable as equal to '0').
 # The app talks to APP_URL; when it is empty or not a brightolio.com address it uses the main
 # address, https://app.brightolio.com (the Oracle server).
 # The very first upload has to be done by hand in Play Console (Google's rule); see android/play/.
@@ -69,7 +70,7 @@ jobs:
           if [ -n "${ONE_TIME_KEY:-}" ]; then echo "::warning::This build has a one-time key: its fingerprints change with every build until ANDROID_KEY_PASSWORD is set."; fi
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
       - name: Build and sign
         env:
           APP_URL_VAR: ${{ vars.APP_URL }}
@@ -106,18 +107,21 @@ jobs:
         id: play
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          WANT: ${{ github.event_name == 'workflow_dispatch' && inputs.play }}
+          WANT: ${{ (github.event_name == 'push' && vars.PLAY_AUTO != 'off') || (github.event_name == 'workflow_dispatch' && inputs.play) }}
         run: |
-          if [ "$WANT" != "true" ]; then echo "::notice::Google Play upload skipped: run this workflow by hand with 'Upload to Google Play' ticked to publish there."; exit 0; fi
+          if [ "$WANT" != "true" ]; then echo "::notice::Google Play upload skipped (PLAY_AUTO is off, or this run was started by hand without 'Upload to Google Play')."; exit 0; fi
           if [ -n "$PLAY_JSON" ] && [ "$ONE_TIME_KEY" != "1" ]; then echo "ready=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Google Play upload skipped: add the PLAY_SERVICE_ACCOUNT_JSON secret (and ANDROID_KEY_PASSWORD) to publish there."; fi
+      # A failed upload never stops the download or the signing-key step; the last step of the job reports it.
       - name: Upload to Google Play
+        id: upload
         if: steps.play.outputs.ready == '1'
+        continue-on-error: true
         uses: r0adkll/upload-google-play@v1
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.brightolio.app
           releaseFiles: android/brightolio.aab
-          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          track: ${{ github.event_name == 'workflow_dispatch' && vars.PLAY_TRACK || 'internal' }}
           status: ${{ vars.PLAY_STATUS || 'completed' }}
           whatsNewDirectory: android/play/whatsnew
       - name: Keep the signing key and fingerprint
@@ -128,3 +132,8 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Android: signing key (password in the ANDROID_KEY_PASSWORD secret) and its fingerprint"
           git pull --rebase origin main && git push origin HEAD:main
+      - name: Did Google Play take it?
+        if: steps.upload.outcome == 'failure'
+        run: |
+          echo "::error::Google Play refused the upload; the reason is in the 'Upload to Google Play' step. The download on GitHub is fine. Common causes: the first upload has to be done by hand, the service account isn't invited in Play Console, or the app is still a draft there (set the PLAY_STATUS variable to draft)."
+          exit 1

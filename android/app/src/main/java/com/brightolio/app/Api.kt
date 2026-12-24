@@ -115,6 +115,24 @@ object Api {
         }
     }
 
+    /**
+     * An open server-sent events stream (Live). The read timeout is longer than the server's 25-second
+     * ping, so a quiet but healthy stream is kept and a dead one is noticed.
+     */
+    fun openStream(path: String): HttpURLConnection {
+        val c = URL(base + "/api" + path).openConnection() as HttpURLConnection
+        c.connectTimeout = 15000
+        c.readTimeout = 60000
+        c.instanceFollowRedirects = false
+        c.setRequestProperty("Accept", "text/event-stream")
+        c.setRequestProperty("X-Requested-With", "qp")
+        c.setRequestProperty("User-Agent", "BrightolioAndroid/" + BuildConfig.VERSION_NAME)
+        token?.let { c.setRequestProperty("Cookie", "$COOKIE=$it") }
+        val status = try { c.responseCode } catch (e: IOException) { c.disconnect(); throw e }
+        if (status >= 400) { c.disconnect(); throw ApiException("Live prices are not available ($status)", status) }
+        return c
+    }
+
     suspend fun obj(path: String): JSONObject = call("GET", path) as? JSONObject ?: JSONObject()
     suspend fun arr(path: String): JSONArray = call("GET", path) as? JSONArray ?: JSONArray()
     suspend fun post(path: String, body: JSONObject = JSONObject()): JSONObject = call("POST", path, body) as? JSONObject ?: JSONObject()

@@ -68,8 +68,12 @@ export async function checkLink(userId) {
 }
 
 // ---------- sending ----------
-async function chartFor(body, kind) {
-  const sym = kind === 'alerts' && String(body).match(/^Alert: ([A-Z][A-Z0-9.]{0,9}(?:\/[A-Z]{3,4})?) /)?.[1]; if (!sym) return null;
+// The chart for a price alert, or null (also used by src/messaging/vonage.js).
+export async function alertChart(body, kind) {
+  const sym = kind === 'alerts' && String(body).match(/^Alert: ([A-Z][A-Z0-9.]{0,9}(?:\/[A-Z]{3,4})?) /)?.[1]; return sym ? chartOf(sym) : null;
+}
+// Recent daily closes of one symbol as a picture, or null.
+export async function chartOf(sym) {
   const D = await import('../alpaca/data.js'); if (!D.dataEnabled()) return null; // real prices or no picture
   const bars = (await D.bars(sym, { timeframe: '1Day', start: new Date(now() - 100 * 864e5).toISOString(), limit: 200 }))[sym] || [];
   return linePng(bars.slice(-60).map(b => b.c));
@@ -86,7 +90,7 @@ async function deliver(userId, { title = '', body = '', url = '', kind = 'alerts
   if ((await one('SELECT role FROM users WHERE id = ?', userId))?.role !== 'admin') return; // a former admin gets nothing
   const head = title && title !== 'Brightolio' && !String(body).startsWith(title) ? title + '\n' : '', link = /^\/[^/]/.test(url) && url !== '/app' ? '\n' + publicUrl() + url : '', text = cut(head + body, 850) + link;
   try {
-    const png = await chartFor(body, kind).catch(() => null);
+    const png = await alertChart(body, kind).catch(() => null);
     if (png) await sendPhoto(v.chat.id, png, text + '\nPicture: recent daily closes.'); else await sendText(v.chat.id, text);
   } catch (e) { if (e.telegram === 403) await save(userId, { ...v, chat: { ...v.chat, blocked: true } }); throw e; }
 }

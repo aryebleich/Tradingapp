@@ -4,6 +4,122 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · PAY-01, PLAY-01
+
+- PAY-01: when a member comes back from Stripe, the server asks Stripe about that member's own checkout and turns the plan on at once (src/billing/confirm.js, POST /api/billing/confirm). Before, the page waited for the webhook and never refreshed. The page now says "Turning your plan on…", then "Your plan is on", or that they don't need to pay again.
+- The webhook is unchanged and still handles renewals, failed payments, cancellations and the billing history.
+- PLAY-01: each new Android release on main uploads itself to Google Play's internal testing track once PLAY_SERVICE_ACCOUNT_JSON is saved. Pushes never go past internal testing. A refused upload turns the run red without blocking the download. The first run showed that GitHub reads an unset variable as equal to '0', which skipped every automatic upload; the stop word is now `off`. The setup steps for a phone are in android/play/README.md.
+- Checked: one paid plan, Pro, at $9 a month, no yearly price, live since 2026-12-22 (PLAN-01).
+- Security review: the checkout id is kept on the server, so a browser can't name someone else's payment. The member, the payment kind and a running subscription are all checked, and an ended or paused one isn't switched back on. The Play key is only read from the GitHub secret. npm audit reports 0 vulnerabilities.
+
+## 2026-12-24 · Claude · MOBILE-24 Texted links open the app, and Updates in the app (Android 4.11)
+
+- Owner request (via the board): "The messages should also be compatible with the android app". A scheduled app-work run (Thursday afternoon, not Shabbat or Yom Tov).
+- App Links: a verified intent filter for https://<site>/app and /app/… (the host from APP_HOST through a manifest placeholder). Links.pathOf accepts only https links on the site's own host; Links.target maps the path to a screen (Home, Activity, Updates, a stock from chart or analyze links, the order ticket from a trade link, the native screens, else the in-app web page). A link never orders: the ticket still needs Review and Confirm.
+- Updates: InboxScreen.kt reads GET /api/inbox, marks a message read when opened (POST /api/inbox/read), has Mark all read, and opens the message's link in the app. Home has a bell with the unread count (GET /api/inbox/count, every minute).
+- openWeb now names the browser (CustomTabsClient), so a page meant for the browser, such as the website sign-in, doesn't come back into the app.
+- Owner later OWN-14: Google's app-signing fingerprint in ANDROID_CERT_SHA256 for the Play Store copy. AppLinksTest (3); shot 45.
+## 2026-12-24 · Claude · HOME-03
+
+- The English homepage is rewritten in short, plain sentences (scripts/home_en.py). It has six "what you can do" cards, three steps, the strategies, the monthly S&P 500 plan with its calculator, the demo, what we won't do, security, pricing and ten questions.
+- Gone from the homepage: the moving feature strip, "Two ways", the product tour, the platform tiles, the number strip, the word list, the goal picker, the comparison cards, the webhook example, the sample text chat and the second feature grid. The features stay in the app and features.html still describes the main ones.
+- Kept: every risk note, "example, not a promise", prices from Admin, how to cancel, the plan comparison and the legal footer. Old links to parts of the page still work.
+- Prompts in the app are shorter and sound like something a person would type (assistant, chart, strategy builders, search, help). The welcome screens lost their emoji and filler.
+- Fix: the AI assistant, news and chart pages told members which server keys were missing. They now only say it isn't available.
+- The Yiddish homepage is unchanged.
+- Security review: static text only, no new routes or data. npm audit reports 0 vulnerabilities.
+
+## 2026-12-24 · Claude · SECT-01
+
+- New page: Admin, Sections. A switch for every section and every tab inside it (117 pages), saved the moment it is pressed. Three buttons set them all: only what the Alpaca video needs, everything off, everything on. Everything starts on, so nothing changed for members with this release.
+- A section that is off leaves the menu, tabs, search, related links and the phone's bottom bar, for admins too, so a recording shows what members see. Its address shows a short "Not available right now" page to members; admins can still open it.
+- Home, Plans & billing, Settings and Security & help are always on: members cancel, delete their account and lock it there.
+- Only pages are hidden. Saved data, open orders, running bots, alerts and scheduled trades are not touched.
+- Security review: the switches are read and changed by admins only, with a rate limit and an audit entry; only known section names are accepted; the member's browser gets page names and no setup wording. npm audit reports 0 vulnerabilities.
+
+## 2026-12-24 · Claude · VON-02
+
+- The Vonage number now answers texts by itself. A member who texts from their verified phone gets the same commands as the other text line: prices, charts, news, watchlist, balance and practice orders with the PIN. "AAPL CHART" comes back as a picture when real prices are available.
+- On by the owner's request, with its own button on the Vonage card in Admin. Nothing is answered until the keys and the signature secret are saved.
+- Fix: symbols that make a text cost more are changed to plain ones.
+- Security review: only signed webhooks are read; an unverified phone gets one pointer and no account data; orders need the PIN and stay on the practice account unless the owner's legal gate is on; a repeated webhook can't place an order twice; text and PINs are not logged; limits per phone, per member and 300 replies a day. npm audit reports 0 vulnerabilities.
+
+## 2026-12-24 · Claude · MOBILE-25 Terminal kiosk (Android 4.10)
+
+- A scheduled app-work run (Thursday morning, not Shabbat or Yom Tov), from the MOBILE-23 hand-off (BRIGHTOLIO_DEVELOPMENT_CONTEXT: "a kiosk / locked-down mode for the terminals").
+- Kiosk.kt: Settings → Terminal kiosk pins Brightolio with Android screen pinning (startLockTask), without device-admin rights. It is pinned again whenever the app comes back while the switch is on. Turning it off asks for the phone's fingerprint, face or screen lock. Android's own unpin gesture stays (and asks for the PIN when the phone is set to).
+- Settings → Keep the screen on (FLAG_KEEP_SCREEN_ON while Brightolio is open).
+- KioskTest; shot 44.
+## 2026-12-24 · Claude · HOME-02E
+
+- New page: Strategies, High dividend. Fixed rules pick up to 15 stocks from the dividend scanner on the first trading day of each month. Safety of the dividend comes before its size, with at most 3 stocks from one sector.
+- One shared $10,000 paper book, so everyone sees the same record. Results by month, dividends, trading costs and the largest fall, beside the S&P 500 fund (SPY) and a dividend fund (SCHD) bought at the same moment.
+- Every monthly change is listed with its reason. When an AI service is set up it writes the note for the month; the rules choose the stocks.
+- "Buy on practice account" copies the current list once to the member's own practice account.
+- Without fresh dividend data, prices or sectors there is no trade, and the month is tried again.
+- Security review: sign-in required, rate limits, the amount is checked on the server, the copy can only use the practice account, all SQL uses parameters, all text on the page is escaped, no new secrets. npm audit reports 0 vulnerabilities.
+
+## 2026-12-23 · Claude · VON-01 part 2: replies, delivery results, key pair
+
+- Two signed webhooks for the Vonage application: /api/vonage/inbound answers STOP, START and HELP, and /api/vonage/status records what happened to each text, so the Admin card shows "delivered" or the carrier's reason.
+- "Make the key pair" on the card creates the application's keys on the server. The private key goes straight into the encrypted key store; the card shows only the public key and the two addresses, with Copy buttons.
+- Security review: webhooks are refused without VONAGE_SIGNATURE_SECRET, or with a wrong signature, an old time or a changed body; repeats are ignored; replies are limited to 3 an hour per number; no phone number or message text is stored; numbers are blanked from carrier reasons; a saved private key is never replaced.
+
+## 2026-12-24 · Claude · MOBILE-23 Terminal layout for the 4-inch terminal (Android 4.9)
+
+- Owner request (chat): continue with the terminal compact mode (BRIGHTOLIO_DEVELOPMENT_CONTEXT: the 4.0-inch terminal, 720 × 1280, larger touch targets, simpler navigation).
+- Compact.kt: Settings → Layout (Automatic, Terminal, Standard; Prefs.layout). Automatic uses it under 700 dp tall or under 340 dp wide. `LocalCompact` and `CompactScope` give smaller display and headline type; charts are about three quarters of their height.
+- The bottom bar sits flush on the bottom edge (60 dp, no floating margins); the content leaves room for it.
+- The order ticket: 48 dp keys, tighter spacing, the amount and its estimate on one line, and the Review button pinned under the scrolling ticket. The whole ticket fits on 360 × 640 dp. Touch targets stay 48 dp or more.
+- CompactTest; shots 42 (terminal home) and 43 (terminal ticket).
+## 2026-12-23 · Claude · VON-01 Vonage texts and pictures
+
+- The owner's updates (alerts, trades, account notices) can now arrive by text through Vonage's Messages API, and price alerts with a chart picture. Card in Admin → Calls, texts & email with the switch, a test text and a test picture.
+- The switch starts on, as the owner asked. Nothing is sent until VONAGE_FROM_NUMBER and a sign-in are saved in Admin → Keys: VONAGE_APPLICATION_ID with VONAGE_PRIVATE_KEY (what Vonage recommends, a signed token valid for 5 minutes), or VONAGE_API_KEY with VONAGE_API_SECRET.
+- Only to an admin's own verified phone, at most 40 a day. Someone who texted STOP to the member text line gets none. If a picture is refused, the words are sent. Email alerts keep coming as a backup, and the same alert is not texted twice.
+- Built from Vonage's published code library and web search, because Vonage's documentation site is blocked from here. Tested against a stand-in server; no real message has been sent.
+- Security review: admin routes only; the secret is never logged or returned; Vonage's error text is never passed on; pictures sit under a random 192-bit address for one hour and hold only an unlabelled price line; a timed-out send is not retried. npm audit reports 0 vulnerabilities.
+
+## 2026-12-23 · Claude · SMS-CONSENT
+
+- The owner approved the texting wording for the carrier review (10DLC): Privacy says mobile numbers and texting consent are never sold or shared for marketing; Terms has a "Text messages (SMS)" section; Settings → Phone shows the short version next to "Send code".
+- From the December 17 draft on branch claude/10dlc-consent, plus Vonage named as a messaging provider, account-setup reminders covered, and the new date. The text is now in scripts/pages.py, so a page rebuild keeps it.
+- Security review: static text only; no new route, input or secret.
+
+## 2026-12-24 · Claude · MOBILE-22 App shortcuts and a faster start (Android 4.8)
+
+- Long-press the app icon: Trade, Search and Watchlist (res/xml/shortcuts.xml), and the stocks opened last, added as dynamic shortcuts (ShortcutManagerCompat.pushDynamicShortcut; the launcher keeps the most recent).
+- Shortcuts.kt: each is brightolio://open?go=..., sent as an explicit intent to MainActivity; there is no browsable filter, so a website can't send one. A shortcut only moves around the app (never orders), waits until the app is signed in and unlocked, and an asset symbol must pass the symbol check. ShortcutsTest.
+- profileinstaller: installs the libraries' ahead-of-time compile profiles (Compose ships its own) also for the downloaded APK, so the first start is faster.
+
+## 2026-12-24 · Claude · MOBILE-21 Newest Android toolkit, predictive back, tablet two-pane (Android 4.7)
+
+- Toolkit: Gradle 9.9.4 (the Android workflow too), Android Gradle Plugin 9.5.3 with built-in Kotlin (the kotlin-android plugin and kotlinOptions are gone), Kotlin and the Compose compiler 2.5.0, Compose BOM 2026.12.00, compileSdk 37.2 (the new libraries need 37.1 or later; targetSdk stays 36), and current AndroidX (core 1.20, activity 1.13, lifecycle 2.11, biometric 1.4, credentials 1.6, browser 1.10, splash 1.2), coroutines 1.11, Robolectric 4.18.1.
+- The screenshot tests are added as a Kotlin source folder (AGP 9 no longer reads Kotlin from java.srcDir).
+- Predictive back: PredictiveBackHandler scales and shifts the open screen with the back swipe; letting go part-way cancels.
+- Large screens (840 dp and wider): the screen stack opens in a second pane beside the tabs. Shot 41 (tablet).
+- Icons with a direction use the auto-mirrored versions, ready for right-to-left languages.
+
+## 2026-12-24 · Claude · MOBILE-20 Live streaming prices in the app (Android 4.6)
+
+- Owner request (chat): make the app the best trading app, with the latest Android technology.
+- Live.kt: one shared server-sent-events connection to GET /api/alpaca/stream for the whole app. Screens ask for symbols with `rememberLive`, which counts them, so the stream is reopened only when the set changes (debounced). It uses Kotlin StateFlow and `LifecycleStartEffect`, so it stops when the app is in the background. It reconnects with exponential backoff and jitter (1 s to 30 s), and stops when the server says live prices are off or the session is refused.
+- The stream is pure parsing (LiveParse: events, updates, merge, live change against yesterday's close), unit tested in LiveTest (3).
+- The watchlist rows, the stock page and the order ticket show the live price with a green or red flash on each tick. The stock page adds a live dot with bid and ask; the ticket adds the dot. The polling stays as the fallback.
+- Api.openStream: event-stream request with a 60-second read timeout (the server pings every 25 s). Shot 40.
+- Fixed a flaky web test (option-check: 'Expires today' failed between midnight and 8 AM UTC, because a contract stops at 20:00 UTC on its date); the test now pins its clock for that check.
+
+## 2026-12-23 · Claude · MOBILE-19 follow-up: trend-line alerts read right in the app
+
+- ALERT-04 added trend-line alerts (kind "trend"). The app showed one as a fixed price ("AAPL above 336.74"); it now reads "AAPL crosses above a trend line you drew". TrendAlertTest.
+
+## 2026-12-23 · Claude · ALERT-04
+
+- Chart: drag an alert line up or down to a new price. The box under the chart shows the new price and saves only after "Move alert".
+- Chart: right-click (or press and hold) a drawn trend line to be alerted when the price crosses it. The line keeps its slope and moves by trading day, so nights, weekends and holidays don't shift it. Crypto lines move by the clock. The page and the server share one file for this math.
+- Trend alerts fire on the live price and in the 5-minute check, once, then turn off.
+- Security review: a member can move only their own active price alerts; prices and line points are validated on the server; a moved alert can't fire at its old price from the other server process; no new secrets or HTML from input. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-23 · Claude · MOBILE-19 Earnings warning on the app's ticket (Android 4.5)
 
 - The order ticket and its review step warn when the company reports earnings within 7 days. The date comes from `nextEarnings` in GET /api/stock/:symbol/card; an estimated date is called an estimate.

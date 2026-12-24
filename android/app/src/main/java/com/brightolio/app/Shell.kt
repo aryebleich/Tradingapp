@@ -1,6 +1,11 @@
 package com.brightolio.app
 
+import androidx.activity.BackEventCompat
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -107,6 +112,7 @@ sealed interface Screen {
     data object Xray : Screen
     data object Backtest : Screen
     data object Signals : Screen
+    data object Inbox : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -124,6 +130,7 @@ class AppState(val prefs: Prefs, user: JSONObject, val onSignOut: () -> Unit, va
     var accounts by mutableStateOf(listOf(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true)))
     var account by mutableStateOf(prefs.account)
     var hide by mutableStateOf(prefs.hideAmounts)
+    var layout by mutableStateOf(prefs.layout)
     val watch = mutableStateListOf<String>().apply { addAll(prefs.watchlist) }
 
     /** Bumped after an order or an alert change, so the screens that show them reload. */
@@ -193,11 +200,80 @@ fun MainShell(app: AppState) {
     LaunchedEffect(owner) {
         owner.repeatOnLifecycle(androidx.lifecycle.Lifecycle.State.RESUMED) { try { app.loadAccounts() } catch (_: ApiException) {}; try { app.syncWatch() } catch (_: Exception) {}; AccountWidget.refresh(ctxForWidget) }
     }
-    BackHandler(enabled = app.stack.isNotEmpty()) { app.back() }
+    // An app shortcut (long-press the icon) once the app is signed in and unlocked.
+    val shortcut = Shortcuts.pending.value
+    LaunchedEffect(shortcut) { shortcut?.let { Shortcuts.pending.value = null; Shortcuts.run(app, it) } }
+    var backProgress by remember { mutableFloatStateOf(0f) }
+    var backFromRight by remember { mutableStateOf(false) }
+    PredictiveBackHandler(enabled = app.stack.isNotEmpty()) { events ->
+        try {
+            events.collect { e -> backFromRight = e.swipeEdge == BackEventCompat.EDGE_RIGHT; backProgress = e.progress }
+            backProgress = 0f; app.back()
+        } catch (e: CancellationException) { backProgress = 0f; throw e }
+    }
     BackHandler(enabled = app.stack.isEmpty() && app.tab != Tab.Home) { app.tab = Tab.Home }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
+        val compact = Compact.decide(app.layout, maxWidth.value, maxHeight.value)
+        CompactScope(compact) {
         val wide = maxWidth >= 600.dp
+        val twoPane = maxWidth >= 840.dp && app.stack.isNotEmpty()
+        // Screens over the tabs; on large screens, beside them. The Android back swipe previews going back:
+        // the screen shrinks and follows the finger, and letting go part-way cancels it (predictive back).
+        val stackHost: @Composable (Modifier) -> Unit = { m ->
+            Box(m.graphicsLayer {
+                val p = backProgress
+                if (p > 0f) {
+                    scaleX = 1f - 0.08f * p; scaleY = 1f - 0.08f * p
+                    translationX = (if (backFromRight) -1f else 1f) * size.width * 0.05f * p
+                    shape = RoundedCornerShape((28 * p).dp); clip = true
+                }
+            }) {
+                AnimatedContent(
+                    app.stack.lastOrNull(),
+                    transitionSpec = {
+                        if (app.forward) (slideInHorizontally(tween(320)) { it } + fadeIn(tween(200))) togetherWith (slideOutHorizontally(tween(320)) { -it / 4 } + fadeOut(tween(220)))
+                        else (slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(200))) togetherWith (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(220)))
+                    },
+                    label = "stack",
+                ) { s ->
+                    if (s != null) Backdrop {
+                        when (s) {
+                            is Screen.Asset -> AssetScreen(s.symbol)
+                            Screen.Search -> SearchScreen()
+                            Screen.Watchlist -> WatchlistScreen()
+                            Screen.News -> NewsScreen(null)
+                            Screen.Settings -> SettingsScreen()
+                            Screen.Scanner -> ScannerScreen()
+                            Screen.Brokers -> BrokersScreen()
+                            Screen.DayTrading -> DayTradingScreen()
+                            Screen.Sectors -> SectorsScreen()
+                            Screen.Insiders -> InsidersScreen()
+                            Screen.Security -> SecurityScreen()
+                            Screen.TradeTools -> TradeToolsScreen()
+                            Screen.Options -> OptionsScreen()
+                            is Screen.OptionContract -> OptionContractScreen(s.symbol)
+                            Screen.Sp500 -> Sp500Screen()
+                            Screen.LevTrio -> LevTrioScreen()
+                            Screen.LevOrb -> LevOrbScreen()
+                            Screen.Features -> FeaturesScreen()
+                            Screen.Why -> WhyScreen()
+                            Screen.Coach -> CoachScreen()
+                            Screen.Strategies -> StrategiesScreen()
+                            Screen.Performance -> PerformanceScreen()
+                            Screen.Desk -> DeskScreen()
+                            Screen.Margin -> MarginScreen()
+                            Screen.Pause -> PauseScreen()
+                            Screen.Xray -> XrayScreen()
+                            Screen.Backtest -> BacktestScreen()
+                            Screen.Signals -> SignalsScreen()
+                            Screen.Inbox -> InboxScreen()
+                            is Screen.Web -> WebScreen(s.path)
+                        }
+                    }
+                }
+            }
+        }
         Backdrop {
             Row(Modifier.fillMaxSize()) {
                 if (wide) SideRail(app)
@@ -208,7 +284,7 @@ fun MainShell(app: AppState) {
                         label = "tabs",
                     ) { t ->
                         holder.SaveableStateProvider(t.name) {
-                            val pad = PaddingValues(bottom = if (wide) 24.dp else 112.dp)
+                            val pad = PaddingValues(bottom = if (wide) 24.dp else if (compact) (Compact.BAR_DP + 16).dp else 112.dp)
                             Box(Modifier.fillMaxSize().widthIn(max = 840.dp)) {
                                 when (t) {
                                     Tab.Home -> HomeScreen(pad)
@@ -220,65 +296,35 @@ fun MainShell(app: AppState) {
                         }
                     }
                 }
+                if (twoPane) {
+                    Box(Modifier.fillMaxHeight().width(1.dp).background(Pal.stroke))
+                    stackHost(Modifier.weight(1.15f).fillMaxHeight())
+                }
             }
             if (!wide) BottomBar(app, Modifier.align(Alignment.BottomCenter))
 
-            // Screens over the tabs.
-            AnimatedContent(
-                app.stack.lastOrNull(),
-                transitionSpec = {
-                    if (app.forward) (slideInHorizontally(tween(320)) { it } + fadeIn(tween(200))) togetherWith (slideOutHorizontally(tween(320)) { -it / 4 } + fadeOut(tween(220)))
-                    else (slideInHorizontally(tween(300)) { -it / 4 } + fadeIn(tween(200))) togetherWith (slideOutHorizontally(tween(300)) { it } + fadeOut(tween(220)))
-                },
-                label = "stack",
-            ) { s ->
-                if (s != null) Backdrop {
-                    when (s) {
-                        is Screen.Asset -> AssetScreen(s.symbol)
-                        Screen.Search -> SearchScreen()
-                        Screen.Watchlist -> WatchlistScreen()
-                        Screen.News -> NewsScreen(null)
-                        Screen.Settings -> SettingsScreen()
-                        Screen.Scanner -> ScannerScreen()
-                        Screen.Brokers -> BrokersScreen()
-                        Screen.DayTrading -> DayTradingScreen()
-                        Screen.Sectors -> SectorsScreen()
-                        Screen.Insiders -> InsidersScreen()
-                        Screen.Security -> SecurityScreen()
-                        Screen.TradeTools -> TradeToolsScreen()
-                        Screen.Options -> OptionsScreen()
-                        is Screen.OptionContract -> OptionContractScreen(s.symbol)
-                        Screen.Sp500 -> Sp500Screen()
-                        Screen.LevTrio -> LevTrioScreen()
-                        Screen.LevOrb -> LevOrbScreen()
-                        Screen.Features -> FeaturesScreen()
-                        Screen.Why -> WhyScreen()
-                        Screen.Coach -> CoachScreen()
-                        Screen.Strategies -> StrategiesScreen()
-                        Screen.Performance -> PerformanceScreen()
-                        Screen.Desk -> DeskScreen()
-                        Screen.Margin -> MarginScreen()
-                        Screen.Pause -> PauseScreen()
-                        Screen.Xray -> XrayScreen()
-                        Screen.Backtest -> BacktestScreen()
-                        Screen.Signals -> SignalsScreen()
-                        is Screen.Web -> WebScreen(s.path)
-                    }
-                }
-            }
+            if (!twoPane) stackHost(Modifier.fillMaxSize())
         }
         app.ticket?.let { TradeSheet(it) { app.ticket = null } }
+        }
     }
 }
 
 @Composable
 private fun BottomBar(app: AppState, modifier: Modifier) {
     val p = Pal
-    val shape = RoundedCornerShape(28.dp)
-    Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
+    val compact = LocalCompact.current
+    // Terminal layout: a flush bar along the bottom edge (no floating margins), still 48 dp+ touch targets.
+    val shape = if (compact) RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp) else RoundedCornerShape(28.dp)
+    val bg = if (p.dark) Color(0xFF111A31) else Color.White
+    Box(
+        (if (compact) modifier.fillMaxWidth().clip(shape).background(bg).navigationBarsPadding() else modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
         Row(
-            Modifier.widthIn(max = 520.dp).fillMaxWidth().height(68.dp).shadow(24.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
-                .clip(shape).background(if (p.dark) Color(0xFF111A31) else Color.White).border(1.dp, p.stroke, shape).padding(horizontal = 6.dp),
+            (if (compact) Modifier.fillMaxWidth().height(Compact.BAR_DP.dp).border(1.dp, p.stroke, shape)
+            else Modifier.widthIn(max = 520.dp).fillMaxWidth().height(68.dp).shadow(24.dp, shape, ambientColor = Color.Black, spotColor = Color.Black)
+                .clip(shape).background(bg).border(1.dp, p.stroke, shape)).padding(horizontal = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             NavItem(app, Tab.Home, Modifier.weight(1f))

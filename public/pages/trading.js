@@ -479,7 +479,7 @@ async function trade(view, q) {
   view.innerHTML = `<h1>Trade</h1>
     ${FX.tapeHtml()}
     <form id="search" class="tsearch" role="search" autocomplete="off"><div class="tsbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>
-      <input name="q" placeholder="Search stocks, ETFs and crypto: AAPL, Apple, BTC…" aria-label="Symbol or company" role="combobox" aria-expanded="false" aria-controls="symList" aria-autocomplete="list" spellcheck="false" dir="ltr" autocomplete="off">
+      <input name="q" placeholder="Search a stock, ETF or coin" aria-label="Symbol or company" role="combobox" aria-expanded="false" aria-controls="symList" aria-autocomplete="list" spellcheck="false" dir="ltr" autocomplete="off">
       <button type="button" class="ghost tsclear" id="tsClear" aria-label="Clear" hidden>×</button><kbd class="tskey" aria-hidden="true">/</kbd>
       <button type="submit">Go</button></div><ul id="symList" class="tslist" role="listbox" hidden></ul></form>
   <div class="cols tradegrid">

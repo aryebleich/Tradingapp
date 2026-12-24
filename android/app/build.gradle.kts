@@ -1,6 +1,5 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -13,14 +12,17 @@ val versionNumber: Int = (System.getenv("VERSION_CODE") ?: "1").toIntOrNull() ?:
 
 android {
     namespace = "com.brightolio.app"
-    compileSdk = 36
+    // Android 37.2 APIs: the newest Compose and AndroidX libraries need at least 37.1 to compile.
+    compileSdk { version = release(37) { minorApiLevel = 2 } }
     defaultConfig {
         applicationId = "com.brightolio.app"
         minSdk = 24
         targetSdk = 36
         versionCode = versionNumber
-        versionName = "4.5.$versionNumber"
+        versionName = "4.11.$versionNumber"
         buildConfigField("String", "BASE_URL", "\"$appHost\"")
+        // The host Android verifies for App Links (links in texts and emails open the app).
+        manifestPlaceholders["appLinkHost"] = appHost.removePrefix("https://").removePrefix("http://").substringBefore('/').substringBefore(':')
     }
     buildFeatures { compose = true; buildConfig = true }
     buildTypes {
@@ -37,44 +39,45 @@ android {
         // java.time on Android 7 (API 24-25) too.
         isCoreLibraryDesugaringEnabled = true
     }
-    kotlinOptions { jvmTarget = "17" }
     testOptions {
         unitTests.isReturnDefaultValues = true
         unitTests.isIncludeAndroidResources = shots
     }
     // Screenshots of the real screens (Robolectric, a local fake API): `gradle -Pshots testDebugUnitTest --tests '*Shots*'`.
     // Kept out of the normal build so CI does not download the Robolectric Android images.
-    if (shots) sourceSets["test"].java.srcDir("src/shots/java")
+    if (shots) sourceSets["test"].kotlin.directories.add("src/shots/java")
 }
 
 dependencies {
-    val bom = platform("androidx.compose:compose-bom:2024.10.01")
+    val bom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(bom)
-    implementation("androidx.core:core-ktx:1.13.1")
-    implementation("androidx.activity:activity-compose:1.9.3")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.core:core-ktx:1.20.0")
+    implementation("androidx.activity:activity-compose:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.11.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.1")
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.material:material-icons-extended")
-    implementation("androidx.browser:browser:1.8.0")
+    implementation("androidx.browser:browser:1.10.0")
     // A splash screen on every Android version, fingerprint / face app lock, and in-app updates from Google Play.
-    implementation("androidx.core:core-splashscreen:1.0.1")
-    implementation("androidx.fragment:fragment-ktx:1.8.5")
-    implementation("androidx.biometric:biometric:1.1.0")
+    implementation("androidx.core:core-splashscreen:1.2.0")
+    // Installs the libraries' ahead-of-time compile profiles (Compose ships its own), also for the downloaded APK: a faster first start.
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    implementation("androidx.fragment:fragment-ktx:1.9.2")
+    implementation("androidx.biometric:biometric:1.4.0")
     // "Continue with Google" with the phone's account picker (GoogleSignIn.kt).
-    implementation("androidx.credentials:credentials:1.3.0")
-    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
-    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.2.1")
     implementation("com.google.android.play:app-update-ktx:2.1.0")
-    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     testImplementation("junit:junit:4.13.2")
     // The real org.json on the JVM (Android's copy is only a stub in unit tests), for the parsing tests.
     testImplementation("org.json:json:20240303")
     if (shots) {
-        testImplementation("org.robolectric:robolectric:4.14.1")
+        testImplementation("org.robolectric:robolectric:4.18.1")
         testImplementation("androidx.compose.ui:ui-test-junit4")
         debugImplementation("androidx.compose.ui:ui-test-manifest")
     }

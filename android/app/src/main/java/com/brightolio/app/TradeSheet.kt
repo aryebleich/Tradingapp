@@ -102,7 +102,7 @@ fun Keypad(decimal: Boolean = true, modifier: Modifier = Modifier, onKey: (Strin
         for (r in rows) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             for (k in r) {
                 Box(
-                    Modifier.weight(1f).height(56.dp).clip(RoundedCornerShape(16.dp))
+                    Modifier.weight(1f).height(if (LocalCompact.current) Compact.KEY_DP.dp else 56.dp).clip(RoundedCornerShape(16.dp))
                         .then(if (k.isEmpty()) Modifier else Modifier.pressable(scaleTo = 0.9f, label = if (k == "⌫") "Delete" else k) { onKey(k) }),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -231,7 +231,8 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
     var picked by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     val quote = q.data
-    val price = quote?.num("price")
+    val livePx = rememberLive(listOf(symbol))[symbol]?.price
+    val price = livePx ?: quote?.num("price")
     val held = quote?.optJSONObject("holding")?.num("available") ?: 0.0
     val types = OrderForm.typesFor(app.account)
     LaunchedEffect(app.account) { if (type !in types) type = "market"; if (!OrderForm.bracketFor(app.account, side)) bracket = false }
@@ -262,7 +263,10 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
         if (targetState.ordinal > initialState.ordinal) (slideInHorizontally { it / 3 } + fadeIn()) togetherWith (slideOutHorizontally { -it / 3 } + fadeOut())
         else (slideInHorizontally { -it / 3 } + fadeIn()) togetherWith (slideOutHorizontally { it / 3 } + fadeOut())
     }, label = "ticket") { st ->
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 16.dp).navigationBarsPadding()) {
+        // Terminal layout: the Review button stays pinned under the scrolling ticket, so it is always in reach.
+        val pinReview = LocalCompact.current && st == Step.Edit
+        Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
+        Column(Modifier.weight(1f, fill = false).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = if (pinReview) 8.dp else 16.dp)) {
             // Header: the symbol, its live price and the account.
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f).pressable(enabled = st == Step.Edit, label = "Change symbol", onClick = onChange), verticalAlignment = Alignment.CenterVertically) {
@@ -274,44 +278,48 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     }
                 }
                 Column(horizontalAlignment = Alignment.End) {
-                    RollingMoney(price, MaterialTheme.typography.titleLarge, format = { Fmt.price(it) })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (livePx != null) { LiveDot(); Spacer(Modifier.width(6.dp)) }
+                        Box(Modifier.tickFlash(price).padding(horizontal = 4.dp)) { RollingMoney(price, MaterialTheme.typography.titleLarge, format = { Fmt.price(it) }) }
+                    }
                     Tag(if (app.account == "paper") "Paper" else if (live) "Live money" else app.accountName, if (app.account == "paper") Pal.paper else if (live) Pal.live else Pal.muted)
                 }
             }
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(if (LocalCompact.current) 8.dp else 16.dp))
             when (st) {
                 Step.Edit -> {
                     val upC = Pal.up; val downC = Pal.down
                     Segmented(listOf("buy", "sell"), side, { it.replaceFirstChar { c -> c.uppercase() } }, accent = { if (it == "buy") upC else downC }) { side = it; err = null }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(if (LocalCompact.current) 6.dp else 12.dp))
                     // Order type: every type the account takes, in one swipeable row.
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (t in types) Pill(OrderForm.label(t), type == t) { type = t; err = null }
                     }
                     if (type == "market" && !bracket) {
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(if (LocalCompact.current) 4.dp else 10.dp))
                         Segmented(listOf(true, false), dollars, { if (it) "Dollars" else "Shares" }, Modifier.fillMaxWidth()) { dollars = it; amount = "" }
                     }
-                    Spacer(Modifier.height(18.dp))
+                    val tight = LocalCompact.current
+                    Spacer(Modifier.height(if (tight) 10.dp else 18.dp))
                     // The amount being typed, large.
                     val amountActive = focus == Field.Amount
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (amountActive) sideColor.copy(alpha = 0.08f) else Color.Transparent)
-                            .pressable(scaleTo = 0.99f) { focus = Field.Amount }.padding(vertical = 12.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            (if (byDollars) "$" else "") + amount.ifEmpty { "0" } + (if (!byDollars) " sh" else ""),
-                            style = numStyle(46.sp, FontWeight.Bold), color = if (amount.isEmpty()) Pal.faint else MaterialTheme.colorScheme.onSurface, maxLines = 1,
-                        )
-                        Text(
-                            when {
-                                estimate == null -> if (byDollars) "Amount in dollars" else "Number of shares"
-                                byDollars -> "≈ ${Fmt.qty(Math.round(estimate * 10000) / 10000.0)} shares"
-                                else -> "≈ ${Fmt.money(estimate)}"
-                            },
-                            style = MaterialTheme.typography.bodyMedium, color = Pal.muted,
-                        )
+                    val amountText = (if (byDollars) "$" else "") + amount.ifEmpty { "0" } + (if (!byDollars) " sh" else "")
+                    val estimateText = when {
+                        estimate == null -> if (byDollars) "Amount in dollars" else "Number of shares"
+                        byDollars -> "≈ ${Fmt.qty(Math.round(estimate * 10000) / 10000.0)} shares"
+                        else -> "≈ ${Fmt.money(estimate)}"
+                    }
+                    val amountBox = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(if (amountActive) sideColor.copy(alpha = 0.08f) else Color.Transparent)
+                        .pressable(scaleTo = 0.99f) { focus = Field.Amount }
+                    if (tight) {
+                        // Terminal layout: the amount and its estimate on one line.
+                        Row(amountBox.padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(amountText, style = numStyle(34.sp, FontWeight.Bold), color = if (amount.isEmpty()) Pal.faint else MaterialTheme.colorScheme.onSurface, maxLines = 1, modifier = Modifier.weight(1f))
+                            Text(estimateText, style = MaterialTheme.typography.bodySmall, color = Pal.muted, maxLines = 2)
+                        }
+                    } else Column(amountBox.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(amountText, style = numStyle(46.sp, FontWeight.Bold), color = if (amount.isEmpty()) Pal.faint else MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                        Text(estimateText, style = MaterialTheme.typography.bodyMedium, color = Pal.muted)
                     }
                     // The prices this type needs; tap one and the keypad types into it.
                     val priceRow = @Composable { f: Field, label: String, value: String, suffix: Boolean ->
@@ -369,7 +377,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                             Pill("Until cancelled", gtc) { gtc = true }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (LocalCompact.current) 4.dp else 10.dp))
                     // Quick amounts.
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (byDollars && side == "buy") {
@@ -378,7 +386,7 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                         }
                         if (side == "sell" && held > 0) Pill("Sell all ${Fmt.qty(held)}", false) { dollars = false; amount = Fmt.qty(held); focus = Field.Amount }
                     }
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(if (LocalCompact.current) 4.dp else 10.dp))
                     Keypad(decimal = true) { k ->
                         when (focus) {
                             Field.Amount -> amount = KeyInput.press(amount, k, decimals = if (byDollars) 2 else if (bracket) 0 else 6, maxLen = 10)
@@ -389,14 +397,14 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                             Field.Sl -> sl = KeyInput.press(sl, k, decimals = 4, maxLen = 10)
                         }
                     }
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(if (LocalCompact.current) 6.dp else 12.dp))
                     Text(OrderForm.explain(type, side) + if (bracket) " The take-profit and stop-loss orders wait together; when one fills, the other is cancelled." else "", style = MaterialTheme.typography.bodySmall, color = Pal.muted)
                     if (amt > 0 && problem != null) Text(problem, style = MaterialTheme.typography.bodySmall, color = Pal.down, modifier = Modifier.padding(top = 4.dp))
                     if (live) Text("This account uses real money.", color = Pal.live, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold)
                     q.error?.let { Banner(it, Pal.down, Modifier.padding(top = 8.dp)) }
                     Banner(EarningsSoon.warning(symbol, card.data?.optJSONObject("nextEarnings"), side, bracket, OrderForm.needsStop(type) || type == "trailing_stop"), Color(0xFFF59E0B), Modifier.padding(top = 8.dp))
-                    Spacer(Modifier.height(12.dp))
-                    GradientButton("Review order", enabled = valid) { step = Step.Review }
+                    Spacer(Modifier.height(if (LocalCompact.current) 6.dp else 12.dp))
+                    if (!pinReview) GradientButton("Review order", enabled = valid) { step = Step.Review }
                 }
                 Step.Review -> {
                     val what = if (byDollars) "${Fmt.money(amt)} of $symbol" else "${Fmt.qty(amt)} shares of $symbol"
@@ -458,6 +466,8 @@ internal fun OrderTicket(symbol: String, side0: String, onChange: () -> Unit, on
                     }
                 }
             }
+        }
+        if (pinReview) GradientButton("Review order", Modifier.padding(horizontal = 20.dp).padding(bottom = 12.dp), enabled = valid) { step = Step.Review }
         }
     }
 }

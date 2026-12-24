@@ -61,7 +61,7 @@ export function registerLabs(own, kit) {
     <h1>Backtest</h1>
     ${h.cfg().marketData ? '' : '<div class="banner">No market-data key on the server: backtests use synthetic prices until you connect Alpaca in Settings.</div>'}
     <div class="card"><h2>Describe a strategy in plain English ${h.cfg().ai ? `<span class="pill">AI · ${esc(h.cfg().aiModel?.free ? 'free' : 'Claude')}</span>` : ''}</h2>
-      <div class="row"><label style="flex:4">Idea<input id="idea" placeholder="Buy AAPL when RSI drops below 30 in an uptrend, 8% stop loss"></label><button id="build">Build rules</button></div><div class="err"></div><p id="explain" class="mu"></p></div>
+      <div class="row"><label style="flex:4">Idea<input id="idea" placeholder="Buy AAPL when RSI is under 30, stop at 8%"></label><button id="build">Build rules</button></div><div class="err"></div><p id="explain" class="mu"></p></div>
     <form class="card" id="bt">
       <div class="row">
         <label>Symbol<input name="symbol" value="${esc(s.symbol)}"></label>

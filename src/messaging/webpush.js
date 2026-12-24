@@ -76,6 +76,8 @@ export async function pushToUser(userId, { title = 'Brightolio', body = '', url 
   if (save) await import('./inbox.js').then(I => I.saveMessage(userId, { title, body, url, kind })).catch(e => console.warn(JSON.stringify({ src: 'inbox', event: 'save_failed', reason: e.message, userId })));
   // TG-01: an admin with a linked chat gets it in Telegram too (off by default; never holds up the caller).
   if (save) await import('./telegram.js').then(T => T.telegramNotice(userId, { title, body, url, kind })).catch(() => {});
+  // VON-01: and by text to an admin's own verified phone, once the Vonage keys are saved.
+  if (save) await import('./vonage.js').then(V => V.vonageNotice(userId, { title, body, url, kind })).catch(() => {});
   // Account notices (billing, the brokerage application) go to devices that take alerts.
   const pk = kind === 'account' ? 'alerts' : kind;
   const subs = (await all('SELECT * FROM push_subs WHERE user_id = ?', userId).catch(() => [])).filter(s => String(s.kinds || '').split(',').includes(pk));
