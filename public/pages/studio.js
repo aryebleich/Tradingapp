@@ -38,17 +38,17 @@ export function md(src) {
 }
 
 // ---------- AI assistant ----------
-const SUGGEST = ['Help me set up my account', 'What is the price of AAPL right now?', 'How did SPY move this year?', 'Buy 1 share of AAPL with practice money', 'Did my practice orders fill? What is my buying power?', 'What do I hold in my real account?', 'How does NVDA look technically?', 'Build a strategy that buys QQQ dips in an uptrend', 'Explain the Sharpe ratio simply'];
+const SUGGEST = ['Help me set up my account', 'AAPL price?', 'How is SPY doing this year?', 'Buy 1 AAPL with practice money', 'Did my orders fill?', 'What do I own?', 'Is NVDA in an uptrend?', 'Make a strategy that buys QQQ on dips', 'What is a Sharpe ratio?'];
 async function assistant(view) {
   const [st, accts] = await Promise.all([H.api('/ai/status'), H.accounts()]);
   let msgs = []; try { msgs = JSON.parse(sessionStorage.getItem('qp_chat') || '[]'); } catch {}
   let draft = null, speak = false;
   try { speak = localStorage.getItem('qp_speak') === '1'; } catch {}
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  view.innerHTML = `<div class="pagehead"><h1>AI assistant</h1><p class="mu" style="margin:4px 0 0">Ask in plain words: prices right now, how a price moved, practice trades (you press the button to send them), whether your orders filled, your buying power, and your real account's balances. It can also explain ideas or design a strategy with you. ${st.ai ? '' : '<b>Basic mode:</b> set a free AI key on the server (GROQ_API_KEY or GEMINI_API_KEY) for the full assistant.'}</p></div>
+  view.innerHTML = `<div class="pagehead"><h1>AI assistant</h1><p class="mu" style="margin:4px 0 0">Ask about a price, your orders or your balance. It can set up a practice trade too, and you press the button to send it.${st.ai ? '' : ' Some answers are limited right now.'}</p></div>
   <div class="chatwrap"><div class="card chat"><div id="log" class="chatlog"></div>
     <div class="chips" id="sugg">${SUGGEST.map(s => `<button type="button">${H.esc(s)}</button>`).join('')}</div>
-    <form id="ask" class="chatin fx-beam fx-focus"><textarea name="q" rows="2" placeholder="Ask anything, or describe a strategy..." aria-label="Message"></textarea>
+    <form id="ask" class="chatin fx-beam fx-focus"><textarea name="q" rows="2" placeholder="Type a question" aria-label="Message"></textarea>
       <div class="chatbtns">${Rec ? '<button type="button" class="ghost" id="mic" title="Speak">🎤</button>' : ''}<button type="button" class="ghost ${speak ? 'on' : ''}" id="spk" title="Read answers aloud">🔊</button><button id="send">Send</button></div></form>
     <div class="err" id="chatErr"></div><p class="mu small-print">Information and education, not investment advice. It never places real-money orders. Practice orders are sent only when you press the button.</p></div>
     <div id="orderBox"></div><div id="draftBox"></div><div id="liveSet"></div></div>`;
@@ -56,7 +56,7 @@ async function assistant(view) {
   const save = () => { try { sessionStorage.setItem('qp_chat', JSON.stringify(msgs.slice(-30))); } catch {} };
   const draw = () => {
     log.innerHTML = msgs.length ? msgs.map(m => `<div class="msg ${m.role}">${m.setup ? setupHtml() : m.role === 'user' ? H.esc(m.content) : md(m.content)}${m.sources?.length ? `<div class="mu srcs">Sources: ${m.sources.map(s => `<a href="${H.esc(H.safeUrl(s.url))}" target="_blank" rel="noopener">${H.esc(s.title || new URL(s.url).hostname)}</a>`).join(' · ')}</div>` : ''}${m.role === 'assistant' ? H.evidenceHtml(m.evidence) : ''}</div>`).join('')
-      : '<div class="mu" style="padding:12px">Start with a question, or tap a suggestion.</div>';
+      : '<div class="mu" style="padding:12px">Ask something, or tap one of these.</div>';
     log.scrollTop = log.scrollHeight;
     // The setup card's language picker changes the language at once (ONB-01).
     H.$$('.setup-lang', log).forEach(s => (s.onchange = async () => { await setLang(s.value); draw(); }));
@@ -178,8 +178,8 @@ async function assistant(view) {
 // check it again. Alerts only, never orders. At the end of the page so nothing above it moves.
 function watchCard(view) {
   const el = document.createElement('div'); el.className = 'card'; el.id = 'watchw';
-  el.innerHTML = `<h2>Watch in plain words</h2><p class="mu small-print">Tell it what to watch for; it messages you when it happens. It only alerts, it never trades.</p>
-    <form id="wwf" class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><label style="flex:1 1 280px">What should it watch?<input name="text" maxlength="200" placeholder="e.g. tell me if NVDA closes under its 50-day average"></label><button>Read it</button></form>
+  el.innerHTML = `<h2>Watch in plain words</h2><p class="mu small-print">Type what to watch for and we\'ll message you when it happens. It only alerts, it never trades.</p>
+    <form id="wwf" class="row" style="gap:8px;align-items:end;flex-wrap:wrap"><label style="flex:1 1 280px">What should it watch?<input name="text" maxlength="200" placeholder="tell me if NVDA closes under its 50-day average"></label><button>Read it</button></form>
     <div id="wwOut" aria-live="polite"></div>`;
   view.append(el);
   const f = H.$('#wwf', el), out = H.$('#wwOut', el);

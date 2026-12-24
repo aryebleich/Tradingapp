@@ -113,7 +113,7 @@ async function aibots(view, q) {
   };
   if (tab === 'builder') {
     body.innerHTML = `<form class="card" id="nl"><h2>Describe your strategy</h2><p class="mu" style="margin-top:0">${KIND_HELP.rule} Daily prices; the bot decides once a day in the last half hour of the session.</p>
-      <textarea name="text" rows="3" placeholder="Buy AAPL when 14-day RSI crosses below 30 and institutional volume spikes, sell when RSI goes above 70, stop loss 5%">${H.esc(q.get('text') || '')}</textarea>
+      <textarea name="text" rows="3" placeholder="Buy AAPL when RSI drops under 30, sell over 70, stop at 5%">${H.esc(q.get('text') || '')}</textarea>
       <div class="chips">${['Buy SPY when the price crosses above the 50-day SMA, sell when it crosses below', 'Buy QQQ when 2-day RSI crosses below 10, sell when RSI is above 70, stop loss 6%', 'Buy $500 of NVDA when it drops 4% in a day, take profit 8%, sell after 10 days'].map(x => `<button type="button" class="small ghost" data-ex="${H.esc(x)}">${H.esc(x.slice(0, 48))}…</button>`).join('')}</div>
       <button>Read my rules</button><div class="err"></div></form><div id="nlOut"></div>`;
     const f = H.$('#nl', body);
@@ -207,7 +207,7 @@ async function intel(view, q) {
   const d = await H.api('/intel'), lim = d.limits;
   const sym = (q.get('symbol') || '').toUpperCase();
   view.innerHTML = head('Market intelligence', 'The data professionals read, turned into plain answers: earnings calls, unusual options activity, dark-pool volume and whale wallets.') + `
-  <form class="card row" id="askF" style="align-items:flex-end"><label style="flex:1">Ask<input name="q" placeholder="e.g. unusual options on NVDA · dark pool activity in AAPL · my whale wallets" value="${H.esc(q.get('q') || '')}"></label><button>Ask</button></form><div id="askOut"></div>
+  <form class="card row" id="askF" style="align-items:flex-end"><label style="flex:1">Ask<input name="q" placeholder="unusual options on NVDA" value="${H.esc(q.get('q') || '')}"></label><button>Ask</button></form><div id="askOut"></div>
   <div class="grid">
     <form class="card" id="flowF"><h2>Unusual options flow</h2><p class="mu" style="margin-top:0">Contracts trading far above their open interest, with the premium paid. ${{ realtime: 'Real time', delayed: 'Updated every 15 minutes', eod: 'End of day' }[lim.optionsFlow]} on your plan.</p>
       <div class="row"><label>Symbol<input name="symbol" value="${H.esc(sym || 'SPY')}" data-no-tr></label><button>Show</button></div><div class="err"></div><div id="flowOut"></div></form>

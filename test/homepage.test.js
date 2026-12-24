@@ -30,13 +30,22 @@ for (const f of ['index.html', 'yi.html']) {
   });
 }
 
-test('every sentence of the old homepage is still on the new one (English and Yiddish)', () => {
-  const gold = JSON.parse(fs.readFileSync(path.join(root, 'test/golden/homepage-v1-sentences.json'), 'utf8')).sentences;
-  for (const f of ['index.html', 'yi.html']) {
-    const cur = text(read(f)), missing = gold[f].filter(x => !cur.includes(x));
-    assert.deepEqual(missing, [], `${f}: ${missing.length} sentence(s) of the old homepage are gone`);
-    assert.ok(gold[f].length > 250, 'the golden list is not empty');
-  }
+test('every sentence of the Yiddish homepage is still there', () => {
+  const gold = JSON.parse(fs.readFileSync(path.join(root, 'test/golden/homepage-v1-sentences.json'), 'utf8')).sentences['yi.html'];
+  const cur = text(read('yi.html'));
+  assert.deepEqual(gold.filter(x => !cur.includes(x)), []); assert.ok(gold.length > 250, 'the golden list is not empty');
+});
+
+test('the English homepage is short and in plain words (HOME-03)', () => {
+  const h = read('index.html'), main = text(/<main>([\s\S]*?)<\/main>/.exec(h)[1].replace(/<details class="matrix">[\s\S]*?<\/details>/, ''));
+  assert.ok(main.split(' ').length < 1300, `${main.split(' ').length} words`);
+  // Stock phrases that read as machine-written.
+  const bad = /\b(seamless|unlock|elevate|empower|effortless|supercharge|game.?chang|cutting.edge|revolutioni|harness|leverage your|robust|all-in-one|in your hands|on autopilot|wealth that builds|not just)\w*/i;
+  assert.doesNotMatch(main, bad); assert.doesNotMatch(main.replace(/<em>—<\/em>|credits —/g, '').replace(/ — (?=\/month|credits|$)/g, ''), /\w — \w/);
+  // The facts that must stay.
+  for (const s of ['Nobody can promise that', 'high risk and reset daily', 'can lose money very fast', 'Examples, not a promise', 'Investing involves risk, including possible loss of principal', '$100,000 of practice money']) assert.ok(text(h).includes(s), s);
+  // Every address other pages link to still lands on its section.
+  for (const id of ['platform', 'how', 'strategies', 'reality', 'sp500', 'trust', 'pricing', 'faq', 'demo', 'cancel']) assert.ok(h.includes(`id="${id}"`), id);
 });
 
 test('every page carries the layout layer; the old homepage copies and the flag system are gone', async () => {

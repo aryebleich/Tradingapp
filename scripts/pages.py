@@ -6,6 +6,7 @@ OUT = os.path.join(os.path.dirname(__file__), '..', 'public')
 UPDATED = 'December 23, 2026'
 
 from home import layout, index, PLATFORM, PLATFORM_IDS
+from home_en import index_en
 
 def doc(title, desc, content, dated=True):
     return layout(f'{title} | Brightolio', desc, f'<article class="doc"><h1>{title}</h1>' + (f'<p class="mu">Last updated {UPDATED}</p>' if dated else '') + f'{content}</article>')
@@ -236,7 +237,7 @@ FEATURES = ('<p class="lead">Ten parts of one platform. Every one of them works 
   + '<p class="mu" style="margin-top:32px">Before trading with real money, read the <a href="risk.html">risk disclosure</a>.</p>')
 
 files = {
- 'index.html': index('en'),
+ 'index.html': index_en(),
  'yi.html': index('yi').replace('&rarr;', '&larr;'),
  'terms.html': doc('Terms of Service', 'The terms that govern your use of Brightolio.', TERMS),
  'privacy.html': doc('Privacy Policy', 'What Brightolio collects, why, and your choices.', PRIVACY),

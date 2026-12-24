@@ -23,7 +23,7 @@ async function list(view, q) {
   view.innerHTML = `<h1>Playbooks</h1>${tabs('mine')}
   <p class="mu" style="margin-top:-4px">A Playbook is a set of blocks: what to hold, how to weight it, and rules that change it. Build one, backtest it, then run it on the practice account first.</p>
   <form class="card" id="ai"><h2>Describe an idea</h2><p class="mu">The AI builder turns your words into a Playbook you can edit. It is checked and backtested before you can save it.</p>
-    <textarea name="prompt" rows="3" style="width:100%" placeholder="e.g. Hold QQQ and XLV equally while SPY is above its 200-day average, otherwise BIL. Rebalance monthly."></textarea>
+    <textarea name="prompt" rows="3" style="width:100%" placeholder="Hold QQQ while SPY is above its 200-day average, otherwise BIL"></textarea>
     <div class="row"><button>Build it</button><a href="#/playbook?new=1"><button type="button" class="ghost">Start from blank</button></a></div><div class="err"></div><div id="aiOut"></div></form>
   <div class="card tablewrap"><table><tr><th>Playbook</th><th>Status</th><th>Backtest (CAGR / max drop)</th><th>Last run</th><th></th></tr>
     ${rows.map(p => `<tr><td><a href="#/playbook?id=${p.id}">${H.esc(p.name)}</a>${p.aiGenerated ? ' <span class="pill">AI-generated</span>' : ''}<br><span class="mu small">v${p.version} · ${H.esc(m.rebalances[p.playbook.rebalance] || '')}</span></td>

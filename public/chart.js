@@ -88,8 +88,8 @@ async function loadBars(symbol, tf) {
     const d = await H.api(`/alpaca/data/bars?symbols=${encodeURIComponent(symbol)}&timeframe=${tf}&start=${start}&limit=5000`);
     const rows = d[symbol] || Object.values(d)[0];
     if (rows?.length) return { bars: rows.map(r => ({ t: Date.parse(r.t), o: r.o, h: r.h, l: r.l, c: r.c, v: r.v || 0 })), ohlc: true, source: 'Alpaca' };
-  } catch (e) { if (tf !== '1Day') throw new Error('Intraday charts need the market-data source on the server'); }
-  if (tf !== '1Day') throw new Error('Intraday charts need the market-data source on the server');
+  } catch (e) { if (tf !== '1Day') throw new Error('Intraday charts aren\'t available right now'); }
+  if (tf !== '1Day') throw new Error('Intraday charts aren\'t available right now');
   const p = (await H.api(`/code/prices?symbols=${encodeURIComponent(symbol)}&start=${start.slice(0, 10)}`))[symbol];
   return { bars: p.close.map((c, i) => ({ t: Date.parse(p.dates[i]), o: p.close[i - 1] ?? c, h: Math.max(c, p.close[i - 1] ?? c), l: Math.min(c, p.close[i - 1] ?? c), c, v: 0 })), ohlc: false, synthetic: p.source === 'synthetic', source: p.source };
 }
@@ -126,7 +126,7 @@ async function chartPage(view, q) {
       <select id="rpSpeed" aria-label="Speed"><option value="1000">1×</option><option value="500">2×</option><option value="200" selected>5×</option><option value="100">10×</option></select><span class="mu small-print" id="rpAt"></span><button type="button" class="small ghost" id="rpExit">Exit replay</button></div>
     <div class="chips studies" id="studies"></div>
     <div class="chips inds">${Object.entries(IND).map(([k, t]) => `<label class="chk"${k === 'oil' ? ` title="${H.esc(OI_LINE_NOTE)}"` : ''}><input type="checkbox" data-ind="${k}" ${cfg.ind[k] ? 'checked' : ''}>${t}</label>`).join('')}</div>
-    <form class="copilot" id="cpForm"><span class="cp-ic" aria-hidden="true">✦</span><input id="cpQ" maxlength="500" autocomplete="off" placeholder="Ask the chart: &quot;Highlight head-and-shoulders patterns from the last quarter and short volume spikes&quot;" aria-label="Ask the chart co-pilot"><button>Ask</button><button type="button" class="ghost small" id="cpClear" hidden>Clear</button></form>
+    <form class="copilot" id="cpForm"><span class="cp-ic" aria-hidden="true">✦</span><input id="cpQ" maxlength="500" autocomplete="off" placeholder="Ask about this chart, like &quot;where did volume spike?&quot;" aria-label="Ask the chart co-pilot"><button>Ask</button><button type="button" class="ghost small" id="cpClear" hidden>Clear</button></form>
     <div class="copilot-out mu" id="cpOut" hidden></div>
     <div class="chartgrid l${cfg.layout}" id="grid"></div>
     <div class="card scriptcard" id="scCard" hidden><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Brightolio Script <span class="mu small-print">Pine-style syntax</span></h2><select id="scSaved" aria-label="Saved scripts"><option value="">Saved scripts…</option></select></div>
@@ -295,7 +295,7 @@ async function chartPage(view, q) {
           el.innerHTML = `<div class="lv ask" data-p="${d.quote.ap}"><span>Ask</span><span>${d.quote.ap}</span><span>${d.quote.as ?? ""}</span></div><div class="lv bid" data-p="${d.quote.bp}"><span>Bid</span><span>${d.quote.bp}</span><span>${d.quote.bs ?? ""}</span></div><p class="small-print">Full depth (Level II) for stocks needs a paid data feed; crypto shows the full book.</p>`;
         } else el.textContent = 'No quote right now.';
         H.$$('[data-p]', el).forEach(x => (x.onclick = () => (H.$('[name=limit]', sideEl).value = x.dataset.p)));
-      } catch (e) { el.textContent = /market-data|key|401|403|503/i.test(e.message) ? 'Live quotes need the market-data source on the server.' : e.message; clearInterval(timer); }
+      } catch (e) { el.textContent = /market-data|key|401|403|503/i.test(e.message) ? 'Live quotes aren\'t available right now.' : e.message; clearInterval(timer); }
     };
     dom(); timer = setInterval(dom, 3000);
   }
