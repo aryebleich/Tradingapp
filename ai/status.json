@@ -340,6 +340,15 @@
         "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
       },
       {
+        "id": "PLAY-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 20:06",
+        "task": "Owner: the Google Play upload signs in without a stored key."
+      },
+      {
         "id": "VON-03",
         "state": "done",
         "priority": null,
@@ -2313,10 +2322,21 @@
     },
     {
       "id": "OWN-15",
-      "task": "Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret PLAY_SERVICE_ACCOUNT_JSON. A secret with that name is saved, but the 2026-12-24 run says the file has no client_email, so it isn't a service-account key: make a new JSON key and replace it. Until then the Android app run ends red at the Play step; the download on GitHub is fine. Steps for a phone: android/play/README.md, part 7."
+      "task": "Automatic Play uploads (PLAY-02): do the first upload by hand, turn on the Google Play Android Developer API, and invite the service account in Play Console. No key file is needed; the secret PLAY_SERVICE_ACCOUNT_JSON can be deleted. Steps: android/play/README.md, part 7."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-24 20:06 UTC",
+      "assistant": "Claude",
+      "task": "PLAY-02",
+      "state": "done",
+      "last_sha": "see git log (the PLAY-02 commit).",
+      "changed": ".github/workflows/android.yml (a separate \"play\" job), android/play/README.md.",
+      "checks": "npm test, clean check, npm audit (0); the push itself starts the first real upload.",
+      "blockers": "whatever that run reports (OWN-15).",
+      "next_action": "read the \"play\" job of the newest Android app run."
+    },
     {
       "at": "2026-12-24 19:44 UTC",
       "assistant": "Claude",
@@ -2416,17 +2436,6 @@
       "checks": "the run's log and /healthz.",
       "blockers": "none.",
       "next_action": "the owner sends the test text from Admin, Calls, texts & email."
-    },
-    {
-      "at": "2026-12-24 13:45 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-25",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-25 kiosk commit on main; its message says MOBILE-24, the number another row took at the same time).",
-      "changed": "Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.",
-      "checks": "Android unit tests, 44 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes. A full device-owner kiosk (no unpin gesture) needs the terminal maker to provision the device: an owner item, not a task.",
-      "next_action": "MOBILE-24 (texted links open in the app with App Links, and the updates inbox in the app), then order lists in the app (STAGE-01)."
     }
   ]
 }

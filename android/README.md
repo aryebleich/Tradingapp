@@ -41,7 +41,7 @@ Everything else opens the website in a browser tab inside the app.
   signed with the same key and phones would have to uninstall the old app first.
 - `cert-sha256.txt` is the signing certificate's fingerprint (served at `/.well-known/assetlinks.json`).
 - Google Play: every build also makes `brightolio.aab` (signed with the same key, used as the Play
-  upload key). With the `PLAY_SERVICE_ACCOUNT_JSON` secret every release
+  upload key). Once Play Console is set up, every release
   on `main` is uploaded to Play's internal testing track; the one-time owner steps are in `play/README.md`. With Play
   App Signing, add Google's app-signing certificate SHA-256 (Play Console → App integrity) to
   `ANDROID_CERT_SHA256` in Admin → Keys, next to this key's, comma-separated, so sign-in links keep opening the app.

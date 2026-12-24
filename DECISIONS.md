@@ -705,3 +705,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-24 (PAY-01): the return from Stripe confirms the plan with Stripe itself; the webhook stays the main path and the only writer of the billing history.
 - 2026-12-24 (PLAY-01): the owner asked for every Android release to reach Play Console by itself. Automatic uploads are fixed to internal testing; closed testing or production still takes a run by hand.
 - 2026-12-24 (VON-03): the status address goes with each text instead of into the Vonage account's settings. It needs no dashboard page and changes nothing else in the account.
+- 2026-12-24 (PLAY-02): Google Play uploads use keyless sign-in, limited to this repository, instead of a service-account key kept as a secret.
