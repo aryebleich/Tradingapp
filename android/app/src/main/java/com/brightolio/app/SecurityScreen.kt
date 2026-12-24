@@ -21,7 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Devices
-import androidx.compose.material.icons.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -165,7 +165,7 @@ private fun TwoFactorCard(on: Boolean, hasPassword: Boolean, onDone: suspend () 
             s == null -> SoftButton("Set up two-factor", Modifier.fillMaxWidth(), enabled = !act.busy) { act.run { setup = Api.post("/auth/totp/setup"); null } }
             else -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("Add Brightolio to your authenticator app, then type the code it shows.", style = MaterialTheme.typography.bodyMedium)
-                SoftButton("Open authenticator app", Modifier.fillMaxWidth(), icon = Icons.Outlined.OpenInNew) {
+                SoftButton("Open authenticator app", Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.OpenInNew) {
                     runCatching { ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(s.optString("uri")))) }.onFailure { act.error = "No authenticator app found. Copy the key instead." }
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {

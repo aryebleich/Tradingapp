@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-21 Newest Android toolkit, predictive back, tablet two-pane (Android 4.7)
+
+- Toolkit: Gradle 9.9.4 (the Android workflow too), Android Gradle Plugin 9.5.3 with built-in Kotlin (the kotlin-android plugin and kotlinOptions are gone), Kotlin and the Compose compiler 2.5.0, Compose BOM 2026.12.00, compileSdk 37.2 (the new libraries need 37.1 or later; targetSdk stays 36), and current AndroidX (core 1.20, activity 1.13, lifecycle 2.11, biometric 1.4, credentials 1.6, browser 1.10, splash 1.2), coroutines 1.11, Robolectric 4.18.1.
+- The screenshot tests are added as a Kotlin source folder (AGP 9 no longer reads Kotlin from java.srcDir).
+- Predictive back: PredictiveBackHandler scales and shifts the open screen with the back swipe; letting go part-way cancels.
+- Large screens (840 dp and wider): the screen stack opens in a second pane beside the tabs. Shot 41 (tablet).
+- Icons with a direction use the auto-mirrored versions, ready for right-to-left languages.
+
 ## 2026-12-24 · Claude · MOBILE-20 Live streaming prices in the app (Android 4.6)
 
 - Owner request (chat): make the app the best trading app, with the latest Android technology.

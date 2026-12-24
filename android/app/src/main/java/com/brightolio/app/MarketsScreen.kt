@@ -34,7 +34,7 @@ import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.EventBusy
 import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.material.icons.outlined.EventNote
+import androidx.compose.material.icons.automirrored.outlined.EventNote
 import androidx.compose.material.icons.outlined.QuestionAnswer
 import androidx.compose.material.icons.outlined.Insights
 import androidx.compose.material.icons.outlined.QueryStats
@@ -97,7 +97,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.EventBusy, "Pause days", "", Screen.Pause),
     Tool(Icons.Outlined.Timer, "Day trading hub", "", Screen.DayTrading),
     Tool(Icons.Outlined.QuestionAnswer, "Why it traded", "", Screen.Why),
-    Tool(Icons.Outlined.EventNote, "Weekly review", "", Screen.Coach),
+    Tool(Icons.AutoMirrored.Outlined.EventNote, "Weekly review", "", Screen.Coach),
 )
 
 @Composable

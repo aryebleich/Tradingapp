@@ -31,7 +31,7 @@ import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Fingerprint
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.MenuBook
+import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RocketLaunch
 import androidx.compose.material.icons.outlined.School
@@ -69,7 +69,7 @@ private val MONEY = listOf(
 private val LEARN = listOf(
     Link(Icons.Outlined.RocketLaunch, "Get started (guided setup)", "/app#/start"),
     Link(Icons.Outlined.School, "Short lessons", "/app#/learn"),
-    Link(Icons.Outlined.MenuBook, "S&P 500 plan", "/app#/sp500"),
+    Link(Icons.AutoMirrored.Outlined.MenuBook, "S&P 500 plan", "/app#/sp500"),
 )
 private val HELP = listOf(
     Link(Icons.Outlined.Security, "Account & security", "/app#/security"),

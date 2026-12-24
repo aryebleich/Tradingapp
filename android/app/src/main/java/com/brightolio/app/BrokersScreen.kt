@@ -18,7 +18,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBalance
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Key
-import androidx.compose.material.icons.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Login
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -166,7 +166,7 @@ private fun AlpacaCard(status: JSONObject?, accounts: List<JSONObject>?, onChang
         Text("Commission-free stocks, ETFs, options and crypto, with fractional shares. Sign in to the Alpaca account you have, or connect it with API keys.", style = MaterialTheme.typography.bodySmall, color = Pal.muted)
         Spacer(Modifier.height(12.dp))
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (oauth) SoftButton(if (connected) "Sign in again" else "Sign in with Alpaca", Modifier.fillMaxWidth(), icon = Icons.Outlined.Login) {
+            if (oauth) SoftButton(if (connected) "Sign in again" else "Sign in with Alpaca", Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.Login) {
                 act.run { open(Api.obj("/alpaca/oauth/start").optString("url")); null }
             }
             SoftButton(if (keys) "Hide API keys" else "Connect with API keys", Modifier.fillMaxWidth(), icon = Icons.Outlined.Key) { keys = !keys }
@@ -263,7 +263,7 @@ private fun BrokerCard(b: Brokerage, onDisconnect: () -> Unit, onChange: () -> U
                     Checkbox(sim, { sim = it }); Spacer(Modifier.width(4.dp))
                     Text("Use the TradeStation simulator", style = MaterialTheme.typography.bodyMedium)
                 }
-                SoftButton("Sign in with ${b.name}", Modifier.fillMaxWidth(), icon = Icons.Outlined.Login) {
+                SoftButton("Sign in with ${b.name}", Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.Login) {
                     act.run { open(Api.post("/brokerages/${b.id}/start", JSONObject().put("sim", sim)).optString("url")); null }
                 }
             }

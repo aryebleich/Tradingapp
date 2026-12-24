@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.application") version "8.10.1" apply false
-    id("org.jetbrains.kotlin.android") version "2.0.21" apply false
-    id("org.jetbrains.kotlin.plugin.compose") version "2.0.21" apply false
+    // Android Gradle Plugin 9 compiles Kotlin itself (built-in Kotlin); the Compose compiler plugin pins the Kotlin version.
+    id("com.android.application") version "9.5.3" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.5.0" apply false
 }

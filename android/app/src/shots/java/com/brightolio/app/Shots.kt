@@ -250,6 +250,8 @@ class Shots {
     @Test fun homeLight() { app(false) {}; shot("1b-home-light") }
     @Test fun markets() { app(true) { it.tab = Tab.Markets }; shot("2-markets") }
     @Test fun asset() { app(true) { it.open(Screen.Asset("NVDA")) }; shot("3-asset") }
+    @Config(sdk = [34], qualifiers = "w1280dp-h800dp-xhdpi")
+    @Test fun tabletTwoPane() { app(true) { it.open(Screen.Asset("NVDA")) }; rule.waitForIdle(); shot("41-tablet-two-pane") }
     @Test fun liveAsset() {
         app(true) { it.open(Screen.Asset("NVDA")) }
         rule.waitUntil(15_000) { rule.onAllNodesWithText("Live", substring = true).fetchSemanticsNodes().isNotEmpty() }

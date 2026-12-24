@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": null,
       "state": "idle",
-      "updated": "2026-12-24 02:08",
-      "lastSha": "MOBILE-20",
-      "next": "MOBILE-20 done (Android 4.6)",
+      "updated": "2026-12-24 02:38",
+      "lastSha": "MOBILE-21",
+      "next": "MOBILE-21 done (Android 4.7)",
       "reset": null
     },
     {
@@ -535,6 +535,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 02:08",
         "task": "Owner request (chat): the best trading app with the latest Android technology. Done: Android 4.6 with live streaming prices. Next: MOBILE-21 (newer toolkit, tablet and terminal layouts), MOBILE-22 (app shortcuts, faster start)."
+      },
+      {
+        "id": "MOBILE-21",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 02:38",
+        "task": "Owner request (chat): the latest Android technology. Done: Android 4.7 on Gradle 9.9 and AGP 9.5, Kotlin 2.5, Compose 2026.12, predictive back, tablet two-pane."
       },
       {
         "id": "MOBILE-05",
@@ -2156,6 +2165,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 02:38 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-21",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-21 commit on main).",
+      "changed": "android/build.gradle.kts and app/build.gradle.kts (toolkit), .github/workflows/android.yml (Gradle 9.9.4), Shell.kt (predictive back, two-pane), auto-mirrored icons.",
+      "checks": "Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease with Gradle 9.9.4, npm test, clean-check.",
+      "blockers": "none. Local builds here need Gradle 9.9.4 (the old 8.14 can't run AGP 9).",
+      "next_action": "MOBILE-22: app shortcuts (Trade, Search, Watchlist) and a baseline profile for a faster start."
+    },
+    {
       "at": "2026-12-24 02:08 UTC",
       "assistant": "Claude",
       "task": "MOBILE-20",
@@ -2253,17 +2273,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take ASSIST-02 from ai/task-assist-02"
-    },
-    {
-      "at": "2026-12-23 16:50 UTC",
-      "assistant": "Claude",
-      "task": "GAP-01, SIMCOST-01",
-      "state": "done",
-      "last_sha": "see git log (the GAP-01 commit).",
-      "changed": "src/market/gapplan.js, public/gap-plan.js, the day trading hub, both tickets, engine.js, the backtest page, and the base close in extscan.js.",
-      "checks": "npm test, clean check, browser runs at 390 and 1280 px with sample prices.",
-      "blockers": "none.",
-      "next_action": "take WALK-01: list the strategy pages with a backtest and add the walk-forward check to the ones without it."
     }
   ]
 }

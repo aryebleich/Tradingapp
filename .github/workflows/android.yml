@@ -69,7 +69,7 @@ jobs:
           if [ -n "${ONE_TIME_KEY:-}" ]; then echo "::warning::This build has a one-time key: its fingerprints change with every build until ANDROID_KEY_PASSWORD is set."; fi
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.9.4'
       - name: Build and sign
         env:
           APP_URL_VAR: ${{ vars.APP_URL }}
