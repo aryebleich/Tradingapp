@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "SECT-01",
+      "task": "HOME-03",
       "state": "active",
-      "updated": "2026-12-24 17:49",
-      "lastSha": "VON-02",
-      "next": "Section switches in Admin, then the homepage (HOME-03)",
+      "updated": "2026-12-24 17:53",
+      "lastSha": "SECT-01",
+      "next": "Homepage: shorter and in plain words",
       "reset": null
     },
     {
@@ -33,15 +33,6 @@
   ],
   "queue": {
     "active": [
-      {
-        "id": "SECT-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-24 17:49",
-        "task": "Owner: a switch in Admin for every section of the app, so any page can be turned off by hand (before the Alpaca video)."
-      },
       {
         "id": "HOME-03",
         "state": "active",
@@ -330,6 +321,15 @@
       }
     ],
     "done": [
+      {
+        "id": "SECT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:53",
+        "task": "Owner: a switch in Admin for every section of the app."
+      },
       {
         "id": "VON-02",
         "state": "done",
@@ -2247,6 +2247,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 17:53 UTC",
+      "assistant": "Claude",
+      "task": "SECT-01",
+      "state": "done",
+      "last_sha": "see git log (the SECT-01 commit).",
+      "changed": "Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).",
+      "checks": "npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.",
+      "blockers": "none.",
+      "next_action": "HOME-03, the shorter homepage."
+    },
+    {
       "at": "2026-12-24 17:39 UTC",
       "assistant": "Claude",
       "task": "VON-02",
@@ -2344,17 +2355,6 @@
       "checks": "Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease with Gradle 9.9.4, npm test, clean-check.",
       "blockers": "none. Local builds here need Gradle 9.9.4 (the old 8.14 can't run AGP 9).",
       "next_action": "MOBILE-22: app shortcuts (Trade, Search, Watchlist) and a baseline profile for a faster start."
-    },
-    {
-      "at": "2026-12-24 02:08 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-20",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-20 commit on main).",
-      "changed": "Android 4.6: Live.kt (the shared live stream), Api.openStream; the watchlist, stock page and ticket show live prices.",
-      "checks": "Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes.",
-      "next_action": "MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal."
     }
   ]
 }

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · SECT-01
+
+- New page: Admin, Sections. A switch for every section and every tab inside it (117 pages), saved the moment it is pressed. Three buttons set them all: only what the Alpaca video needs, everything off, everything on. Everything starts on, so nothing changed for members with this release.
+- A section that is off leaves the menu, tabs, search, related links and the phone's bottom bar, for admins too, so a recording shows what members see. Its address shows a short "Not available right now" page to members; admins can still open it.
+- Home, Plans & billing, Settings and Security & help are always on: members cancel, delete their account and lock it there.
+- Only pages are hidden. Saved data, open orders, running bots, alerts and scheduled trades are not touched.
+- Security review: the switches are read and changed by admins only, with a rate limit and an audit entry; only known section names are accepted; the member's browser gets page names and no setup wording. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-24 · Claude · VON-02
 
 - The Vonage number now answers texts by itself. A member who texts from their verified phone gets the same commands as the other text line: prices, charts, news, watchlist, balance and practice orders with the PIN. "AAPL CHART" comes back as a picture when real prices are available.

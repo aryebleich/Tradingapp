@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| SECT-01 | Claude | active | main | 2026-11-30 14:09 UTC | UX-02: start the design refresh with Market Overview and Home (contrast and spacing tokens in light and dark, one purpose per page, the key numbers above the fold on desktop, stacked on phones) |
 | HOME-03 | Claude | active | main | 2026-12-24 17:49 | — |
 | MOBILE-24 | Claude | active | main | 2026-12-24 17:42 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-23 22:59 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
@@ -49,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | SECT-01 | active | 2026-12-24 17:49 | VON-02 | Section switches in Admin, then the homepage (HOME-03) | — |
+| Claude | HOME-03 | active | 2026-12-24 17:53 | SECT-01 | Homepage: shorter and in plain words | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -59,7 +58,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| SECT-01 | active | P1 | Claude | Claude | 2026-12-24 17:49 | Owner: a switch in Admin for every section of the app, so any page can be turned off by hand (before the Alpaca video). |
 | HOME-03 | active | P1 | Claude | Claude | 2026-12-24 17:49 | Owner: a cleaner homepage with shorter text, and wording that sounds like a person wrote it. |
 | MOBILE-24 | active | P2 | Claude | Claude | 2026-12-24 17:42 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-23 22:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
@@ -91,6 +89,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| SECT-01 | done | P1 | Claude | Claude | 2026-12-24 17:53 | Owner: a switch in Admin for every section of the app. |
 | VON-02 | done | P1 | Claude | Claude | 2026-12-24 17:39 | Automatic replies on the Vonage number, with chart pictures. |
 | HOME-02E | done | P3 | Codex | Claude | 2026-12-24 13:43 | High-dividend paper strategy with monthly rebuilds and results by month. |
 | VON-01 | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign. |
@@ -327,6 +326,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 13:43 UTC | HOME-02E done (8:37 run) | Check the first live list; FREEZE-03 from 2026-12-28 |
 
 ## Hand-offs
+
+### 2026-12-24 17:53 UTC · Claude · SECT-01 · done
+- **Last SHA:** see `git log` (the SECT-01 commit).
+- **Changed:** Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).
+- **Checks:** npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.
+- **Blockers:** none.
+- **Next action:** HOME-03, the shorter homepage.
 
 ### 2026-12-24 17:39 UTC · Claude · VON-02 · done
 - **Last SHA:** see `git log` (the VON-02 commit).

@@ -936,6 +936,7 @@ api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
 api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
+api.use('/admin/sections', (await import('./src/admin/sections.js')).sectionsAdminRouter); // SECT-01
 api.use('/admin/vonage', vonageAdminRouter); // the owner's updates by text and picture (VON-01)
 api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
 api.use('/comms', commsRouter);
