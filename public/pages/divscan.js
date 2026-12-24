@@ -63,6 +63,6 @@ async function divscan(view, q) {
     ${pages > 1 && !d.limited ? `<p class="row" style="gap:8px;align-items:center">${page > 0 ? '<button type="button" class="small ghost" data-dpage="-1">Previous</button>' : ''}<span class="mu">Page ${page + 1} of ${pages}</span>${page + 1 < pages ? '<button type="button" class="small ghost" data-dpage="1">Next</button>' : ''}</p>` : ''}
     <p class="mu small-print">Quick safety uses the payout ratio, growth, two years of payments and last year's profit, for every company at once. Open a stock for the full five-part score with free cash flow and debt. Yields use the last 12 months of regular dividends and today's price.</p>
     <p class="mu small-print">${H.esc(d.note)}</p></div>`
-    + H.related([['wealth/dividends', 'Your dividends and income'], ['wealth?tab=drip', 'Reinvest dividends'], ['scanner/valuescan', 'Growth at a price'], ['learn', 'Learn about dividends']]);
+    + H.related([['wealth/dividends', 'Your dividends and income'], ['strategies/highdiv', 'High dividend paper strategy'], ['wealth?tab=drip', 'Reinvest dividends'], ['scanner/valuescan', 'Growth at a price'], ['learn', 'Learn about dividends']]);
   H.$$('[data-dpage]', out).forEach(b => (b.onclick = () => go({ ...params, page: String(Math.max(0, page + +b.dataset.dpage)) })));
 }

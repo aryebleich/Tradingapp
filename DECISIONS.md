@@ -698,3 +698,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-23 (ALERT-04): a dragged alert is saved only after "Move alert", so a slip of the finger can't change it. A trend alert keeps its own copy of the line, so deleting the drawing doesn't silently remove the alert.
 - 2026-12-23 (SMS-CONSENT): the pages promise no marketing texts. Any promotional text later needs new wording and its own consent first.
 - 2026-12-23 (VON-01): the Vonage switch starts on because the owner asked for it. The missing keys keep it silent, and it texts admins only, so members' texts still go through Twilio or Telnyx.
+- 2026-12-24 (HOME-02E): one shared paper book instead of one per member, so the record can't be restarted to look better. The AI explains and never picks. Dividends are booked on the ex-dividend date and wait in cash until the next monthly rebuild; the two comparison funds put theirs back in at once.

@@ -548,7 +548,7 @@ const HUBS = {
   wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income'], ['divreceived', 'Dividends received']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
   invest: ['Futures, bonds & more', [['invest', 'Futures, funds & savings'], ['alpaca-tools', 'Bonds, rates & crypto'], ['tokenized', 'Tokenized securities']]],
-  strategies: ['Strategies', [['strategies', 'Strategy library'], ['playbooks', 'Playbooks'], ['backtest', 'Backtest'], ['breakout', 'Momentum breakout'], ['levorb', 'Leveraged ETF breakout']]],
+  strategies: ['Strategies', [['strategies', 'Strategy library'], ['playbooks', 'Playbooks'], ['backtest', 'Backtest'], ['breakout', 'Momentum breakout'], ['levorb', 'Leveraged ETF breakout'], ['highdiv', 'High dividend']]],
   bots: ['Bots', [['bots', 'My bots'], ['aibots', 'AI bots'], ['agents', 'Forecasts & AI agents'], ['intraday', 'AI intraday']]],
   signals: ['Alerts & signals', [['signals', 'Alerts to trades'], ['aisignals', 'AI signals'], ['fleet', 'Signal fleet'], ['newspicks', 'AI morning picks']]],
   pairs: ['Pairs & stat arb', [['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['livepairs', 'Live ratio'], ['ofi', 'Order flow (OFI) lab']]],
@@ -589,7 +589,7 @@ function hubTabs(page) {
 // never links to itself). The strategy and Playbook pages also link their own backtest, bot and
 // Marketplace listing at the top (relatedHtml from the page files).
 const R = {
-  strategies: ['strategies', 'Strategy library'], playbooks: ['strategies/playbooks', 'Playbooks'], backtest: ['strategies/backtest', 'Backtest'], breakout: ['strategies/breakout', 'Momentum breakout'], levorb: ['strategies/levorb', 'Leveraged ETF breakout'], bots: ['bots', 'My bots'],
+  strategies: ['strategies', 'Strategy library'], playbooks: ['strategies/playbooks', 'Playbooks'], backtest: ['strategies/backtest', 'Backtest'], breakout: ['strategies/breakout', 'Momentum breakout'], levorb: ['strategies/levorb', 'Leveraged ETF breakout'], highdiv: ['strategies/highdiv', 'High dividend strategy'], bots: ['bots', 'My bots'],
   aibots: ['bots/aibots', 'AI bots'], agents: ['bots/agents', 'Forecasts & AI agents'], schedule: ['schedule', 'Scheduled trades'], signals: ['signals', 'Alerts to trades'],
   aisignals: ['signals/aisignals', 'AI signals'], fleet: ['signals/fleet', 'Signal fleet'], risk: ['riskview/risk', 'Risk controls'], riskview: ['riskview', 'Portfolio & risk'],
   margin: ['riskview/margin', 'Margin center'], short: ['short', 'Short selling'], mStrat: ['marketplace/sharedstrategies', 'Shared strategies'], mBots: ['marketplace/aimarket', 'AI strategy marketplace'],
@@ -605,7 +605,7 @@ const R = {
 const RELATED = (() => {
   const g = (keys, list) => Object.fromEntries(keys.map(k => [k, list]));
   return {
-    ...g(['strategies', 'playbooks', 'backtest', 'breakout', 'levorb'], ['strategies', 'playbooks', 'backtest', 'breakout', 'levorb', 'bots', 'mStrat', 'risk']),
+    ...g(['strategies', 'playbooks', 'backtest', 'breakout', 'levorb', 'highdiv'], ['strategies', 'playbooks', 'backtest', 'breakout', 'levorb', 'highdiv', 'bots', 'mStrat', 'risk']),
     ...g(['bots', 'aibots', 'agents'], ['bots', 'aibots', 'strategies', 'backtest', 'mBots', 'risk', 'schedule']),
     ...g(['signals', 'aisignals', 'fleet'], ['signals', 'aisignals', 'fleet', 'mChan', 'traders', 'risk']),
     ...g(['pairs', 'statarb'], ['backtest', 'bots', 'code', 'risk']),
@@ -2222,6 +2222,7 @@ lazyRoutes(() => import('./pages/sponsored.js'), 'registerSponsored', shared, ["
 lazyRoutes(() => import('./pages/aitrade.js'), 'registerAiTrade', shared, ["agenthub", "aibots", "aisignals", "intel"]);
 lazyRoutes(() => import('./pages/invest.js'), 'registerInvest', shared, ["analyze", "lowcost", "earnings", "leaders", "short", "margin", "aifunds"]);
 lazyRoutes(() => import('./pages/stock.js'), 'registerStock', shared, ["compare", "valuescan", "rates"]);
+lazyRoutes(() => import('./pages/highdiv.js'), 'registerHighdiv', shared, ["highdiv"]);
 lazyRoutes(() => import('./pages/divscan.js'), 'registerDivscan', shared, ["divscan"]);
 lazyRoutes(() => import('./pages/divreceived.js'), 'registerDivreceived', shared, ["divreceived"]);
 lazyRoutes(() => import('./pages/regime.js'), 'registerRegime', shared, ["regime"]);

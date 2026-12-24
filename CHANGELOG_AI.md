@@ -4,12 +4,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
-## 2026-12-24 · Claude · MOBILE-24 Terminal kiosk (Android 4.10)
+## 2026-12-24 · Claude · MOBILE-25 Terminal kiosk (Android 4.10)
 
 - A scheduled app-work run (Thursday morning, not Shabbat or Yom Tov), from the MOBILE-23 hand-off (BRIGHTOLIO_DEVELOPMENT_CONTEXT: "a kiosk / locked-down mode for the terminals").
 - Kiosk.kt: Settings → Terminal kiosk pins Brightolio with Android screen pinning (startLockTask), without device-admin rights. It is pinned again whenever the app comes back while the switch is on. Turning it off asks for the phone's fingerprint, face or screen lock. Android's own unpin gesture stays (and asks for the PIN when the phone is set to).
 - Settings → Keep the screen on (FLAG_KEEP_SCREEN_ON while Brightolio is open).
 - KioskTest; shot 44.
+## 2026-12-24 · Claude · HOME-02E
+
+- New page: Strategies, High dividend. Fixed rules pick up to 15 stocks from the dividend scanner on the first trading day of each month. Safety of the dividend comes before its size, with at most 3 stocks from one sector.
+- One shared $10,000 paper book, so everyone sees the same record. Results by month, dividends, trading costs and the largest fall, beside the S&P 500 fund (SPY) and a dividend fund (SCHD) bought at the same moment.
+- Every monthly change is listed with its reason. When an AI service is set up it writes the note for the month; the rules choose the stocks.
+- "Buy on practice account" copies the current list once to the member's own practice account.
+- Without fresh dividend data, prices or sectors there is no trade, and the month is tried again.
+- Security review: sign-in required, rate limits, the amount is checked on the server, the copy can only use the practice account, all SQL uses parameters, all text on the page is escaped, no new secrets. npm audit reports 0 vulnerabilities.
 
 ## 2026-12-23 · Claude · VON-01 part 2: replies, delivery results, key pair
 
