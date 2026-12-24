@@ -2219,6 +2219,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 16:35 UTC",
+      "assistant": "Claude",
+      "task": "VON-01",
+      "state": "done",
+      "last_sha": "no code change.",
+      "changed": "a server setting. Reason for running oracle-migrate.yml set-env: the owner asked for VONAGE_FROM_NUMBER to be set this way, knowing the number shows in the public run. Only that one setting changes; the server restarts once.",
+      "checks": "the run's log and /healthz.",
+      "blockers": "none.",
+      "next_action": "the owner sends the test text from Admin, Calls, texts & email."
+    },
+    {
       "at": "2026-12-24 13:45 UTC",
       "assistant": "Claude",
       "task": "MOBILE-25",
@@ -2316,17 +2327,6 @@
       "checks": "npm test, clean check, npm audit (0), browser runs at 390 and 1280 px with the mouse. Touch dragging uses the same pointer events but was not tried on a real phone.",
       "blockers": "none. FREEZE-03 needs data from 2026-12-28, so it was left for then.",
       "next_action": "take HOME-02E: the AI high-dividend paper strategy from the dividend scanner."
-    },
-    {
-      "at": "2026-12-23 22:59 UTC",
-      "assistant": "Codex",
-      "task": "FREEZE-03",
-      "state": "ready",
-      "last_sha": "114454a",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
     }
   ]
 }

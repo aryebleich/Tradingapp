@@ -322,6 +322,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
+### 2026-12-24 16:35 UTC · Claude · VON-01 · done
+- **Last SHA:** no code change.
+- **Changed:** a server setting. Reason for running oracle-migrate.yml set-env: the owner asked for VONAGE_FROM_NUMBER to be set this way, knowing the number shows in the public run. Only that one setting changes; the server restarts once.
+- **Checks:** the run's log and /healthz.
+- **Blockers:** none.
+- **Next action:** the owner sends the test text from Admin, Calls, texts & email.
+
 ### 2026-12-24 13:45 UTC · Claude · MOBILE-25 · done
 - **Last SHA:** see `git log` (the MOBILE-25 kiosk commit on main; its message says MOBILE-24, the number another row took at the same time).
 - **Changed:** Android 4.10: Kiosk.kt, Prefs (kiosk, keepAwake), MainActivity (pin again on start), Settings switches.
