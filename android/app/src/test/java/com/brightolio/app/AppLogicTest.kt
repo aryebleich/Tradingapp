@@ -730,3 +730,36 @@ class TaxTest {
         assertNull(Tax.parse(JSONObject("{}"), null).ira)
     }
 }
+
+class HoldingsTest {
+    private val list = listOf(
+        Position("AAPL", 10.0, 150.0, 200.0, 2000.0, 500.0, 20.0),
+        Position("TSLA", 5.0, 300.0, 200.0, 1000.0, -500.0, -10.0),
+        Position("SPY", -2.0, 500.0, 450.0, -900.0, 100.0, null),
+        Position("ZERO", 0.0, 1.0, 1.0, 0.0, 0.0, null),
+    )
+
+    @Test fun livePricesMoveValueAndGain() {
+        val rows = Holdings.rows(list, mapOf("AAPL" to Tick("AAPL", 210.0, null, null, 0L)))
+        assertEquals(3, rows.size)
+        val aapl = rows.first { it.symbol == "AAPL" }
+        assertEquals(2100.0, aapl.value, 1e-9); assertEquals(600.0, aapl.pnl!!, 1e-9); assertEquals(40.0, aapl.pnlPct!!, 1e-9)
+        val spy = rows.first { it.symbol == "SPY" }
+        assertTrue(spy.short); assertEquals(100.0, spy.pnl!!, 1e-9)
+        assertEquals(100.0, rows.sumOf { it.weight }, 1e-6)
+    }
+
+    @Test fun sortFilterTotalsAndClose() {
+        val rows = Holdings.rows(list)
+        assertEquals(listOf("AAPL", "TSLA", "SPY"), Holdings.arrange(rows, Holdings.Sort.Value, Holdings.Filter.All).map { it.symbol })
+        assertEquals(listOf("AAPL", "SPY"), Holdings.arrange(rows, Holdings.Sort.Gain, Holdings.Filter.Winners).map { it.symbol })
+        assertEquals(listOf("TSLA"), Holdings.arrange(rows, Holdings.Sort.Name, Holdings.Filter.Losers).map { it.symbol })
+        val t = Holdings.totals(rows, 500.0, 2600.0)
+        assertEquals(100.0, t.pnl, 1e-9); assertEquals(10.0, t.day!!, 1e-9)
+        assertEquals(2.5, Holdings.closeQty(10.0, 25), 1e-9); assertEquals(5.0, Holdings.closeQty(-5.0, 100), 1e-9); assertEquals(0.33, Holdings.closeQty(1.0, 33), 1e-9); assertEquals(0.333333, Holdings.closeQty(1.0 / 3, 100) - 0.0000003333, 1e-6)
+        val buyBack = Holdings.closeOrder("paper", rows.first { it.symbol == "SPY" }, 50)
+        assertEquals("buy", buyBack.getString("side")); assertEquals(1.0, buyBack.getDouble("qty"), 1e-9); assertEquals("market", buyBack.getString("type"))
+        assertEquals("sell", Holdings.closeOrder("paper", rows.first(), 100).getString("side"))
+        assertEquals(50.0, rows.first { it.symbol == "TSLA" }.breakEven!!, 1e-9)
+    }
+}

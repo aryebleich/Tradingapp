@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-29 Positions in the Android app (Android 4.16)
+
+- Owner request: "Focus on positions additional features and add it to the app". The website's Positions page has totals, sorting and filters, live prices, close (all, a quantity or a percent), close later, strategy groups and portfolio actions; the app had only the short list on Home.
+- PositionsScreen.kt, the first tab of Activity: totals (holdings value, today, total gain and percent, cash, positions, cost) with a bar of how the account is split (five largest and Other); sort by value, today, gain $, gain % or A–Z and show winners or losers; live prices (the shared stream) move each value and gain; tap a holding for its market value, share of holdings, cost basis, today, gain and the move needed to break even, with Buy more, Sell, Chart and Close.
+- Close: 25, 50, 75% or all, the shares, estimated proceeds and the gain locked in, the real-money banner on a live account, then a swipe; the order goes through POST /api/orders (sell a long, buy back a short, market), so the server's checks and the step-up guard apply. Close all, close later and the portfolio actions (add cash evenly, trim all, equalize) stay on the website for now.
+- Home → Your positions → All opens the tab. HoldingsTest (2); shot 51.
+
 ## 2026-12-24 · Claude · MOBILE-28 Taxes in the Android app (Android 4.15)
 
 - Scheduled app-work run (Thursday 4:42 PM New York, checked: not Shabbat or Yom Tov; its four listed items were done earlier, so it continued the board's next action).

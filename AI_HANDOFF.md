@@ -47,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-28 | active | 2026-12-24 21:47 | MOBILE-24 | Every website feature in the Android app (4.12 to 4.15 out) | — |
+| Claude | MOBILE-28 | active | 2026-12-24 22:06 | MOBILE-29 | Positions shipped (4.16); next native Bots, then Portfolios | — |
 | Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -89,6 +89,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-29 | done | P1 | Claude | Claude | 2026-12-24 22:06 | Owner request ("Focus on positions additional features and add it to the app"): a native Positions tab in Activity with live prices, totals and the split, sort and filters, a panel per holding and Close part or all after a swipe (POST /api/orders). Done in Android 4.16. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
 | PLAY-02 | done | P1 | Claude | Claude | 2026-12-24 20:06 | Owner: the Google Play upload signs in without a stored key. |
 | VON-03 | done | P1 | Claude | Claude | 2026-12-24 19:44 | Owner: set the Vonage status address from the server. Each text names its own; no dashboard page needed. |
@@ -335,6 +336,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 18:56 UTC | BUG-06 done (13:37 run) | Check the first live high-dividend list; review Codex's FREEZE-03 when it merges |
 
 ## Hand-offs
+
+### 2026-12-24 22:06 UTC · Claude · MOBILE-29 · done
+- **Last SHA:** see `git log` (the MOBILE-29 positions commit on main).
+- **Changed:** Android 4.16: PositionsScreen.kt (Activity → Positions: live prices, totals and the split bar, sort and winners or losers, a panel per holding, Close 25/50/75/100% after a swipe through POST /api/orders); Home → Your positions → All.
+- **Checks:** Android unit tests (HoldingsTest), 51 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** positions round two in the app: Close all (with the website's confirmation), Close later (POST the website's close-later route) and Add cash evenly / Trim all / Equalize from posactions.js; then MOBILE-28 continues with Bots.
 
 ### 2026-12-24 21:47 UTC · Claude · MOBILE-28 · in progress
 - **Last SHA:** see `git log` (the MOBILE-28 taxes commit on main).

@@ -49,7 +49,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private enum class ActTab(val label: String) { Orders("Orders"), Alerts("Alerts") }
+private enum class ActTab(val label: String) { Positions("Positions"), Orders("Orders"), Alerts("Alerts") }
 
 private val WHEN = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.US)
 
@@ -57,21 +57,25 @@ private val WHEN = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.US)
 fun ActivityScreen(pad: PaddingValues) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
-    var tab by rememberSaveable { mutableStateOf(ActTab.Orders) }
+    var tab by rememberSaveable { mutableStateOf(ActTab.Positions) }
+    val acct = rememberLoaded("pos", app.account, app.version, everyMs = 30_000) { Repo.account(app.account) }
+    val live = rememberLive(if (tab == ActTab.Positions) acct.data?.positions?.map { it.symbol }.orEmpty() else emptyList())
+    val pos = rememberPositionsState()
     val orders = rememberLoaded(app.account, app.version, everyMs = 20_000) { Repo.orders(app.account) }
     val alerts = rememberLoaded(app.version) { Repo.alerts() }
     var cancelling by remember { mutableStateOf<Order?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
 
     PullToRefreshBox(
-        isRefreshing = (orders.busy && orders.data != null) || (alerts.busy && alerts.data != null),
-        onRefresh = { orders.refresh(); alerts.refresh() }, modifier = Modifier.fillMaxSize(),
+        isRefreshing = (orders.busy && orders.data != null) || (alerts.busy && alerts.data != null) || (acct.busy && acct.data != null),
+        onRefresh = { orders.refresh(); alerts.refresh(); acct.refresh() }, modifier = Modifier.fillMaxSize(),
     ) {
         LazyColumn(contentPadding = pad, modifier = Modifier.fillMaxSize()) {
             item { TabHeader("Activity", if (app.account == "paper") "Paper account" else app.accountName) }
             item { Segmented(ActTab.entries, tab, { it.label }, Modifier.padding(horizontal = 20.dp, vertical = 8.dp)) { tab = it } }
             item { Banner(note, Pal.up, Modifier.padding(horizontal = 20.dp)) }
-            if (tab == ActTab.Orders) {
+            if (tab == ActTab.Positions) positionsItems(app, acct, live, pos)
+            else if (tab == ActTab.Orders) {
                 val list = orders.data
                 when {
                     list == null && orders.error == null -> item { Box(Modifier.padding(20.dp)) { SkeletonRows(5) } }
@@ -118,6 +122,7 @@ fun ActivityScreen(pad: PaddingValues) {
             }
         }
     }
+    pos.closing?.let { r -> ClosePositionSheet(r) { msg -> pos.closing = null; if (msg != null) { note = msg; acct.refresh(); orders.refresh() } } }
     cancelling?.let { o ->
         AlertDialog(
             onDismissRequest = { cancelling = null },

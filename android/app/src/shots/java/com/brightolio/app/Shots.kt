@@ -292,6 +292,7 @@ class Shots {
     @Test fun calendar() { app(true) { it.open(Screen.Calendar) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("48-calendar") }
     @Test fun dividends() { app(true) { it.open(Screen.Dividends) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Yearly income, expected").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("49-dividends") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
+    @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
     @Test fun settingsKiosk() {
         app(true) { it.open(Screen.Settings) }
         rule.onNodeWithText("Terminal kiosk").performScrollTo()

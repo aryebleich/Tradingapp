@@ -112,7 +112,7 @@ fun HomeScreen(pad: PaddingValues) {
             val a = acct.data
             if (a != null && (a.positions.isNotEmpty() || (a.cash ?: 0.0) > 0)) item { Mix(a, app.hide) }
             item { DayCard() }
-            item { SectionTitle("Your positions", Modifier.padding(horizontal = 20.dp)) }
+            item { SectionTitle("Your positions", Modifier.padding(horizontal = 20.dp), action = if (a?.positions?.isNotEmpty() == true) "All" else null) { app.stack.clear(); app.tab = Tab.Activity } }
             when {
                 a == null && acct.error == null -> item { Box(Modifier.padding(20.dp)) { SkeletonRows(3) } }
                 a == null -> item { Box(Modifier.padding(20.dp)) { Problem(acct.error ?: "", acct::refresh) } }

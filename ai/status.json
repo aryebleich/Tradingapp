@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-28",
       "state": "active",
-      "updated": "2026-12-24 21:47",
-      "lastSha": "MOBILE-24",
-      "next": "Every website feature in the Android app (4.12 to 4.15 out)",
+      "updated": "2026-12-24 22:06",
+      "lastSha": "MOBILE-29",
+      "next": "Positions shipped (4.16); next native Bots, then Portfolios",
       "reset": null
     },
     {
@@ -330,6 +330,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-29",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 22:06",
+        "task": "Owner request (\"Focus on positions additional features and add it to the app\"): a native Positions tab in Activity with live prices, totals and the split, sort and filters, a panel per holding and Close part or all after a swipe (POST /api/orders). Done in Android 4.16."
+      },
       {
         "id": "MOBILE-24",
         "state": "done",
@@ -2327,6 +2336,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 22:06 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-29",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-29 positions commit on main).",
+      "changed": "Android 4.16: PositionsScreen.kt (Activity → Positions: live prices, totals and the split bar, sort and winners or losers, a panel per holding, Close 25/50/75/100% after a swipe through POST /api/orders); Home → Your positions → All.",
+      "checks": "Android unit tests (HoldingsTest), 51 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "positions round two in the app: Close all (with the website's confirmation), Close later (POST the website's close-later route) and Add cash evenly / Trim all / Equalize from posactions.js; then MOBILE-28 continues with Bots."
+    },
+    {
       "at": "2026-12-24 21:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-28",
@@ -2426,17 +2446,6 @@
       "checks": "npm test, clean check, npm audit (0), screenshots at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "check the first live list on #/strategies/highdiv; then FREEZE-03 from 2026-12-28."
-    },
-    {
-      "at": "2026-12-24 17:53 UTC",
-      "assistant": "Claude",
-      "task": "SECT-01",
-      "state": "done",
-      "last_sha": "see git log (the SECT-01 commit).",
-      "changed": "Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).",
-      "checks": "npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.",
-      "blockers": "none.",
-      "next_action": "HOME-03, the shorter homepage."
     }
   ]
 }
