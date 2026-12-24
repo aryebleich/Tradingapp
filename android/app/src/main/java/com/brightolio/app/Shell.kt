@@ -1,5 +1,6 @@
 package com.brightolio.app
 
+import androidx.compose.runtime.SideEffect
 import androidx.activity.BackEventCompat
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.PredictiveBackHandler
@@ -118,6 +119,7 @@ sealed interface Screen {
     data object Calendar : Screen
     data object Dividends : Screen
     data object Tax : Screen
+    data object AppErrors : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -242,6 +244,7 @@ fun MainShell(app: AppState) {
                     },
                     label = "stack",
                 ) { s ->
+                    SideEffect { Crashes.where = s?.let { it::class.simpleName } ?: app.tab.name.lowercase() }
                     if (s != null) Backdrop {
                         when (s) {
                             is Screen.Asset -> AssetScreen(s.symbol)
@@ -278,6 +281,7 @@ fun MainShell(app: AppState) {
                             Screen.Calendar -> CalendarScreen()
                             Screen.Dividends -> DividendsScreen()
                             Screen.Tax -> TaxScreen()
+                            Screen.AppErrors -> AppErrorsScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }

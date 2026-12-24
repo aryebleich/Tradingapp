@@ -291,6 +291,7 @@ class Shots {
     }
     @Test fun calendar() { app(true) { it.open(Screen.Calendar) }; rule.waitUntil(8000) { rule.onAllNodesWithText("NVDA earnings", substring = true).fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("48-calendar") }
     @Test fun dividends() { app(true) { it.open(Screen.Dividends) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Yearly income, expected").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("49-dividends") }
+    @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
     @Test fun settingsKiosk() {
@@ -425,6 +426,9 @@ object Fake {
             }))
             .put("calendar", JSONArray(listOf(JSONObject().put("ex_date", "2027-01-08").put("payable_date", "2027-01-22").put("symbol", "KO").put("rate", 0.51).put("amount", 61.2))))
         path.startsWith("/tax/books") -> JSONObject().put("quarters", JSONArray(listOf(1, 2, 3, 4).map { q -> JSONObject().put("q", q).put("due", listOf("2026-04-15", "2026-06-15", "2026-09-15", "2027-01-15")[q - 1]).put("estimatedTax", listOf(410.0, 655.5, 820.0, 1022.4)[q - 1]) }))
+        path == "/admin/client-errors" -> JSONObject().put("errors", JSONArray()
+            .put(JSONObject().put("source", "android").put("message", "IllegalStateException: chart has no points").put("count", 14).put("users", 9).put("at", System.currentTimeMillis() - 7 * 60_000).put("where", "Asset").put("version", "4.16.512").put("device", "Android 16 · Google Pixel 9").put("fatal", true).put("stack", "at ChartKt.draw (Chart.kt:88)"))
+            .put(JSONObject().put("source", "web").put("message", "TypeError: x is undefined").put("count", 3).put("users", 2).put("at", System.currentTimeMillis() - 3 * 3600_000).put("where", "#/positions").put("device", "Chrome mobile")))
         path == "/tax" -> JSONObject().put("shortTerm", 2140.5).put("longTerm", 3820.0).put("washSaleDisallowed", 86.2).put("net", 5960.5).put("estimatedTax", 1022.4).put("carryforward", 0)
             .put("bracket", 0.24).put("ltRate", 0.15).put("stateRate", 0.05)
             .put("harvest", JSONArray(listOf(JSONObject().put("symbol", "TSLA").put("unrealized", -640.0).put("note", "Selling would offset gains; wait 31 days before buying it back."))))

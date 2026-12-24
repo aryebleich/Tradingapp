@@ -1,5 +1,6 @@
 package com.brightolio.app
 
+import androidx.lifecycle.lifecycleScope
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -48,6 +49,8 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         Api.init(this)
+        Crashes.install(this)
+        Crashes.sendPending(this, lifecycleScope)
         prefs = Prefs.of(this)
         readCode(intent)
         setContent {

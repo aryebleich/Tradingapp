@@ -2,6 +2,7 @@
 
 package com.brightolio.app
 
+import androidx.compose.material.icons.outlined.BugReport
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -112,6 +113,9 @@ fun AccountScreen(pad: PaddingValues) {
         item { Group("Money & trading", MONEY) { open(it) } }
         item { Group("Learn", LEARN) { open(it) } }
         item { Group("Help", HELP) { open(it) } }
+        if (u.optString("role") == "admin") item {
+            Group("Owner", listOf(Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"))) { app.open(Screen.AppErrors) }
+        }
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {
                 SoftButton("Sign out", Modifier.fillMaxWidth(), icon = Icons.AutoMirrored.Outlined.Logout, tint = Pal.down) {

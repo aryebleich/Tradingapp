@@ -763,3 +763,22 @@ class HoldingsTest {
         assertEquals(50.0, rows.first { it.symbol == "TSLA" }.breakEven!!, 1e-9)
     }
 }
+
+class CrashesTest {
+    @Test fun reportKeepsOnlyTheCodePath() {
+        val e = RuntimeException("wrapper", IllegalStateException("chart has no points"))
+        val r = Crashes.reportOf(e, "Asset", "4.17.1", "Android 16 · Pixel")
+        assertEquals("android", r.getString("source"))
+        assertEquals("IllegalStateException: chart has no points", r.getString("message"))
+        assertTrue(r.getBoolean("fatal"))
+        assertEquals("Asset", r.getString("where"))
+        assertTrue(r.getString("stack").lines().size <= 12)
+    }
+
+    @Test fun parsesTheOwnersList() {
+        val o = org.json.JSONObject("""{"errors":[{"source":"android","message":"Boom","count":3,"users":2,"at":0,"fatal":true}]}""")
+        val g = Crashes.parse(o).single()
+        assertEquals(3, g.count); assertTrue(g.fatal)
+        assertEquals("just now", Crashes.ago(1000, 30_000)); assertEquals("2 h ago", Crashes.ago(0, 2 * 3600_000L)); assertEquals("3 d ago", Crashes.ago(0, 3 * 86_400_000L))
+    }
+}

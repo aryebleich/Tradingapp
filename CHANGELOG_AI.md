@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · Competitive plan and ERR-01 crash reports (Android 4.17)
+
+- Owner request: make Brightolio one of the best trading apps, competing with Robinhood, Webull and Public; study the leaders, list the gaps, rank them and work through them. Then: this session does the Android app only; the website is another session's.
+- docs/research/competitive-gap-2026-12-24.md: what the three lead on (simple design, AI agents with approvals and "not advice" labels, speed, new products), where users complain (outages without explanation, support, account holds), Brightolio's gaps (74 of 109 website pages not native in the app, no crash reports, no first-run guide, no app speed budget), ranked as ERR-01, MOBILE-30 to MOBILE-35 and PERF-05; OWN-16 for plans in the app (Google Play billing).
+- ERR-01: Crashes.kt saves a crash (the error, the app's own stack lines, the screen's name, version, phone model) before the app closes and sends it on the next start; src/core/clienterrors.js keeps it grouped by message with emails, numbers, tokens and link details removed and members only counted; POST /api/client-errors is rate limited and works before sign-in; admins read the list in Account → App errors. A website error reporter I had started was removed again at the owner's word (the website is another session's).
+- CrashesTest, test/clienterrors.test.js; shot 52.
+
 ## 2026-12-24 · Claude · MOBILE-29 Positions in the Android app (Android 4.16)
 
 - Owner request: "Focus on positions additional features and add it to the app". The website's Positions page has totals, sorting and filters, live prices, close (all, a quantity or a percent), close later, strategy groups and portfolio actions; the app had only the short list on Home.

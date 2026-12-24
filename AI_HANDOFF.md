@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| ERR-01 | Claude | active | main | 2026-12-24 22:17 | — |
 | MOBILE-28 | Claude | active | main | 2026-12-24 21:47 UTC | continue MOBILE-28 with a native Bots screen (#/bots: the member's bots, on or off, last run), then Portfolios. |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
@@ -48,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | ERR-01 | active | 2026-12-24 22:17 | MOBILE-29 | Competitive plan written; building error monitoring (rank 1) | — |
+| Claude | MOBILE-30 | — | 2026-12-24 22:23 | ERR-01 | Android app only (owner). Crash reports shipped (4.17); next Get started and Learning native | — |
 | Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -58,15 +57,14 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| ERR-01 | active | P0 | Claude | Claude | 2026-12-24 22:17 | Error monitoring (docs/research/competitive-gap-2026-12-24.md, rank 1): browsers and the Android app report errors to POST /api/client-errors (no personal data, rate limited), grouped by message in Admin with counts and last seen. Done when a thrown error on the website and an app crash both show in Admin. |
 | MOBILE-28 | active | P1 | Claude | Claude | 2026-12-24 21:47 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). |
 | MOBILE-30 | ready | P1 | Claude |  | 2026-12-24 22:17 | Get started and Learning center native in the Android app: a short first-run guide for new investors (paper account, first trade, how to read a stock page). Rank 2. Done when a new member sees the guide once and both pages are native. |
 | MOBILE-31 | ready | P1 | Claude |  | 2026-12-24 22:17 | AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu. |
 | MOBILE-32 | ready | P1 | Claude |  | 2026-12-24 22:17 | Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app. |
-| MOBILE-33 | ready | P2 | Codex |  | 2026-12-24 22:17 | Invite and earn native in the app, behind its Admin switch: the member's link, share sheet, invites and rewards. Rank 5. Done when the share sheet sends the member's link and the page is native. |
-| PERF-05 | ready | P2 | Codex |  | 2026-12-24 22:17 | Page-speed check in CI: the main website pages load in under 1 second on an emulated phone (Playwright, throttled); a report and a budget that fails the check when exceeded. Rank 6. Done when CI reports load times for the main pages and fails over budget. |
+| MOBILE-33 | ready | P2 | Claude |  | 2026-12-24 22:17 | Invite and earn native in the app, behind its Admin switch: the member's link, share sheet, invites and rewards. Rank 5. Done when the share sheet sends the member's link and the page is native. |
+| PERF-05 | ready | P2 | Claude |  | 2026-12-24 22:17 | App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
-| MOBILE-35 | ready | P2 | Codex |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
+| MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
@@ -98,6 +96,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| ERR-01 | done | P0 | Claude | Claude | 2026-12-24 22:23 | Crash reports from the Android app (docs/research/competitive-gap-2026-12-24.md, rank 1): a crash is saved on the phone and sent on the next start to POST /api/client-errors (no personal data, rate limited); admins read them grouped in the app (Account → App errors). Done in Android 4.17. A browser reporter is a note for the website session. |
 | MOBILE-29 | done | P1 | Claude | Claude | 2026-12-24 22:06 | Owner request ("Focus on positions additional features and add it to the app"): a native Positions tab in Activity with live prices, totals and the split, sort and filters, a panel per holding and Close part or all after a swipe (POST /api/orders). Done in Android 4.16. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
 | PLAY-02 | done | P1 | Claude | Claude | 2026-12-24 20:06 | Owner: the Google Play upload signs in without a stored key. |
@@ -346,6 +345,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 18:56 UTC | BUG-06 done (13:37 run) | Check the first live high-dividend list; review Codex's FREEZE-03 when it merges |
 
 ## Hand-offs
+
+### 2026-12-24 22:23 UTC · Claude · ERR-01 · done
+- **Last SHA:** see `git log` (the ERR-01 commit on main).
+- **Changed:** docs/research/competitive-gap-2026-12-24.md (the plan against Robinhood, Webull and Public, ranked); Android 4.17: Crashes.kt (a crash is saved and sent on the next start, Account → App errors for admins); src/core/clienterrors.js with POST /api/client-errors and GET/DELETE /api/admin/client-errors.
+- **Checks:** Android unit tests (CrashesTest), 52 screenshot tests, assembleRelease and bundleRelease, npm test (test/clienterrors.test.js), clean-check.
+- **Blockers:** none. Scope: the owner said this session does the Android app only; the website belongs to another session (a browser error reporter could use the same POST /api/client-errors with source "web").
+- **Next action:** MOBILE-30: native Get started and Learning center in the app, with a one-time first-run guide for new investors.
 
 ### 2026-12-24 22:06 UTC · Claude · MOBILE-29 · done
 - **Last SHA:** see `git log` (the MOBILE-29 positions commit on main).

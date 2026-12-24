@@ -803,6 +803,9 @@ api.use(auth.csrfGuard);
 // Only API calls look up the session; static files and pages skip the database round trip.
 api.use(auth.sessionMiddleware);
 // Site-wide "Require two-factor sign-in" (Admin → Security, off by default; src/core/mfa-policy.js).
+// Error monitoring (ERR-01): browsers and the Android app report their errors here, signed in or not
+// (before the sign-in checks that follow, so a broken sign-in can still be reported).
+api.post('/client-errors', (req, res, next) => import('./src/core/clienterrors.js').then(m => m.clientErrorsHandler({ rateLimit: auth.rateLimit })(req, res), next));
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
@@ -1045,6 +1048,8 @@ api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => htmlCache.clear() }))
 api.use('/admin/site', adminSiteRouter);
 api.get('/admin/issues', (req, res) => res.json({ issues: listIssues() }));
 api.delete('/admin/issues', async (req, res) => { await clearIssues(); res.json({ ok: true }); });
+api.get('/admin/client-errors', async (req, res) => res.json({ errors: (await import('./src/core/clienterrors.js')).listClientErrors() }));
+api.delete('/admin/client-errors', async (req, res) => { await (await import('./src/core/clienterrors.js')).clearClientErrors(); res.json({ ok: true }); });
 api.use('/admin/phone-accounts', (req, res, next) => import('./src/messaging/phoneaccounts.js').then(m => m.phoneAccountsRouter(req, res, next), next));
 api.use('/tokens', tokensRouter);
 api.use('/wealth', wealthRouter);
