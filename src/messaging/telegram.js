@@ -70,7 +70,10 @@ export async function checkLink(userId) {
 // ---------- sending ----------
 // The chart for a price alert, or null (also used by src/messaging/vonage.js).
 export async function alertChart(body, kind) {
-  const sym = kind === 'alerts' && String(body).match(/^Alert: ([A-Z][A-Z0-9.]{0,9}(?:\/[A-Z]{3,4})?) /)?.[1]; if (!sym) return null;
+  const sym = kind === 'alerts' && String(body).match(/^Alert: ([A-Z][A-Z0-9.]{0,9}(?:\/[A-Z]{3,4})?) /)?.[1]; return sym ? chartOf(sym) : null;
+}
+// Recent daily closes of one symbol as a picture, or null.
+export async function chartOf(sym) {
   const D = await import('../alpaca/data.js'); if (!D.dataEnabled()) return null; // real prices or no picture
   const bars = (await D.bars(sym, { timeframe: '1Day', start: new Date(now() - 100 * 864e5).toISOString(), limit: 200 }))[sym] || [];
   return linePng(bars.slice(-60).map(b => b.c));

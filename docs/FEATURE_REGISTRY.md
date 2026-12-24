@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 354 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 355 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 354 features.
 | 16. Brightolio Enterprise | 13 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 15 | 8 | 1 |
-| **All** | **207** | **105** | **42** |
+| 19. Security and infrastructure | 16 | 8 | 1 |
+| **All** | **208** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -110,7 +110,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-39 | (TG-01) The owner's updates in Telegram, with a chart for price alerts and a test picture; admins only, off by default | done | src/messaging/telegram.js (/api/admin/telegram), src/messaging/png-chart.js, public/tg-card.js (#/admin-comms), test/telegram.test.js | — | Terminal | Free | — | 3/2 |
 | T-40 | (WALK-01) "Did it hold up?" on seven backtest pages: the result in four periods, against the benchmark where there is one | done | public/period-check.js, public/levorb-core.js (daily equity), test/period-check.test.js | — | Terminal | Free | — | 4/2 |
 | T-41 | (ALERT-04) Drag a price alert on the chart to a new price; an alert when the price crosses a drawn trend line | done | public/trendline.js (line math, used by the page and the server), public/chart.js, src/market/price-alerts.js, test/trend-alerts.test.js | — | Terminal | Free | — | 4/2 |
-| T-42 | (VON-01) The owner's updates by text and picture message through Vonage, to an admin's own verified phone, with a daily limit; switch on, idle until the keys are saved | done | src/messaging/vonage.js (/api/admin/vonage, /api/vonage/inbound, /api/vonage/status, /media/chart/:file), public/tg-card.js, test/vonage.test.js | — | Terminal | Free | — | 4/2 |
+| T-42 | (VON-01) The owner's updates by text and picture message through Vonage, to an admin's own verified phone, with a daily limit; automatic replies to members' texts (VON-02); switch on, idle until the keys are saved | done | src/messaging/vonage.js (/api/admin/vonage, /api/vonage/inbound, /api/vonage/status, /media/chart/:file), public/tg-card.js, test/vonage.test.js | — | Terminal | Free | — | 4/2 |
 | T-43 | (HOME-02E) High-dividend paper strategy: one shared $10,000 paper book, dividend safety before yield, rebuilt monthly, with results by month against SPY and SCHD | done | src/trading/highdiv.js, #/strategies/highdiv (public/pages/highdiv.js), /api/highdiv, tables hdiv_book, hdiv_runs, hdiv_nav, hdiv_events, test/highdiv.test.js | — | Terminal | Free | — | 4/2 |
 
 ## 2. Brightolio AI
@@ -513,6 +513,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-19 | Owner requests to the AI team (Ask AI) | done | src/ai/ai-requests.js, src/ai/ai-requests-file.js, Admin → AI team → Ask AI (#/admin-agents), ai/requests.md, .github/workflows/ai-requests.yml | — | Security | Free | — | 4/2 |
 | SEC-20 | Security receipts for real-money orders and new keys | done | src/messaging/receipts.js (a push for every real-money order sent, filled or rejected, with who sent it and "Not you? lock your account"; a push for every new API key or AI-agent token; never the token itself; the paper account sends nothing), src/trading/brokers.js placeOrder, src/core/apiv1.js, src/ai/mcp.js, test/receipts.test.js | An in-app inbox of receipts; email once the owner turns real emails on | Security | Free | — | 4/1 |
 | SEC-21 | Freeze guard: no page left frozen, freezes reported | done | public/freeze-guard.js (a page still loading after 8 s shows "taking longer than usual" with Try again, Reload and Dashboard; long tasks of 200 ms or more and slow loads counted by page), src/core/client-perf.js (POST /api/client-perf, members only, 6 a minute, 8 KB; counts and times only; Admin → Hosting "Freezes and slow pages" with the slowest API routes) | — | Security | Free | — | 3/1 |
+| SEC-22 | (SECT-01) A switch for every section: any page or tab can be turned off by hand | done | src/admin/sections.js, public/sections.js, Admin → Sections (#/admin-sections, public/pages/sections.js), /api/admin/sections, setting sections_off, test/sections.test.js | — | Security | Free | — | 4/1 |
 
 ## Data sources and their terms
 
@@ -678,6 +679,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-upgrades | E-02 |
 | #/admin-readme | D-06 |
 | #/admin-seo | SEC-18 |
+| #/admin-sections | SEC-22 |
 | #/admin-strategies | SO-10 |
 | #/admin-trust | SEC-10 |
 | #/admin-agents | A-18 |
@@ -758,6 +760,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | breakout.js | MB-01 |
 | levorb.js | LEV-01 |
 | highdiv.js | T-43 |
+| sections.js | SEC-22 |
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |

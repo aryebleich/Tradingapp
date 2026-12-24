@@ -1296,6 +1296,8 @@ const MIGRATIONS = [
   // What Vonage said happened to each text (no phone number, no words); kept for a week.
   'CREATE TABLE IF NOT EXISTS vonage_status (id TEXT PRIMARY KEY, user_id INTEGER, status TEXT NOT NULL, reason TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS vonage_sent (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))',
+  // VON-02: how many automatic replies went out each day, for the whole number.
+  'CREATE TABLE IF NOT EXISTS vonage_replies (day TEXT PRIMARY KEY, n INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sms_line_optout (phone_key TEXT PRIMARY KEY, at INTEGER NOT NULL)',
   // Trading tools (src/tradetools): what each AI explainer was asked and answered, redacted, for compliance review.
   'CREATE TABLE IF NOT EXISTS ai_compliance_log (id INTEGER PRIMARY KEY, tool TEXT NOT NULL, user_ref TEXT NOT NULL, prompt TEXT, output TEXT, outcome TEXT NOT NULL, reason TEXT, model TEXT, at INTEGER NOT NULL)',

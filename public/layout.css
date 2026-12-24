@@ -438,3 +438,18 @@ html.lv2 .inds .chk { flex: 0 0 auto; white-space: nowrap; align-items: center; 
 html.lv2[data-theme="dark"] header#top .brand span { background: linear-gradient(135deg, #60a5fa, #22d3ee); -webkit-background-clip: text; background-clip: text; }
 @media (prefers-color-scheme: dark) { html.lv2:not([data-theme="light"]) header#top .brand span { background: linear-gradient(135deg, #60a5fa, #22d3ee); -webkit-background-clip: text; background-clip: text; } }
 html.lv2 #view .dash-title { margin-bottom: var(--s3); }
+
+/* SECT-01: links to a switched-off section, and Admin → Sections. */
+.secoff { display: none !important; }
+#tabs a[hidden] { display: none; }
+.secplain { color: inherit; text-decoration: none; cursor: default; }
+.secgroups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; align-items: start; }
+.secgroups > .card { margin: 0; }
+.secrow { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; border-top: 1px solid var(--bd); }
+.secrow > :first-child { flex: 1; min-width: 0; }
+.secrow small { display: block; line-height: 1.35; }
+.secrow > a { font-size: 13px; padding: 10px 4px; }
+.secrow:has(> details[open]) { align-items: flex-start; }
+.secrow input:disabled { opacity: .5; cursor: not-allowed; }
+.secgrp > summary { cursor: pointer; padding: 6px 0; }
+.secrow.sub { padding-inline-start: 14px; }

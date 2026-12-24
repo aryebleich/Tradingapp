@@ -19,6 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
+| HOME-03 | Claude | active | main | 2026-12-24 17:49 | — |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-23 22:59 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -46,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-24 13:43 | HOME-02E | HOME-02E done; next FREEZE-03 from 2026-12-28 | — |
+| Claude | HOME-03 | active | 2026-12-24 17:53 | SECT-01 | Homepage: shorter and in plain words | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -56,6 +57,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
+| HOME-03 | active | P1 | Claude | Claude | 2026-12-24 17:49 | Owner: a cleaner homepage with shorter text, and wording that sounds like a person wrote it. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-23 22:59 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
@@ -88,6 +90,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
+| SECT-01 | done | P1 | Claude | Claude | 2026-12-24 17:53 | Owner: a switch in Admin for every section of the app. |
+| VON-02 | done | P1 | Claude | Claude | 2026-12-24 17:39 | Automatic replies on the Vonage number, with chart pictures. |
 | HOME-02E | done | P3 | Codex | Claude | 2026-12-24 13:43 | High-dividend paper strategy with monthly rebuilds and results by month. |
 | VON-01 | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign. |
 | SMS-CONSENT | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: texting wording live on Privacy, Terms and Settings → Phone. |
@@ -331,6 +335,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests (AppLinksTest), 45 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.
 - **Blockers:** OWN-14 (Google's app-signing fingerprint in ANDROID_CERT_SHA256) for the Play Store copy; the website already serves assetlinks.json.
 - **Next action:** order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together).
+### 2026-12-24 17:53 UTC · Claude · SECT-01 · done
+- **Last SHA:** see `git log` (the SECT-01 commit).
+- **Changed:** Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).
+- **Checks:** npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.
+- **Blockers:** none.
+- **Next action:** HOME-03, the shorter homepage.
+
+### 2026-12-24 17:39 UTC · Claude · VON-02 · done
+- **Last SHA:** see `git log` (the VON-02 commit).
+- **Changed:** src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.
+- **Checks:** npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.
+- **Blockers:** the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.
+- **Next action:** once the owner reports the first real text, read the delivery result on the Vonage card.
 
 ### 2026-12-24 16:35 UTC · Claude · VON-01 · done
 - **Last SHA:** no code change.

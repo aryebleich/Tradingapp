@@ -6,6 +6,7 @@ import { one, all, run, now, audit, tx } from './db.js';
 import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTotp } from './crypto.js';
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '../messaging/notify.js';
 import { PLANS } from '../trading/fees.js';
+import { sectionsOff } from '../admin/sections.js'; // SECT-01
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
 const noteEmailError = msg => siteSet('emailError', { msg: String(msg).slice(0, 300), at: now() }).catch(() => {});
@@ -116,7 +117,7 @@ export const requireUser = (req, res, next) => req.user ? next() : res.status(40
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: 'Admin only' });
 
 export const publicUser = u => u && ({
-  id: u.id, email: u.email, role: u.role, totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
+  id: u.id, email: u.email, role: u.role, hide: sectionsOff(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
   previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
 });
 
@@ -434,7 +435,7 @@ router.post('/reset', async (req, res) => {
 router.get('/export', requireUser, async (req, res) => {
   const id = req.user.id, t = sql => all(sql, id);
   const data = {
-    profile: publicUser(req.user),
+    profile: { ...publicUser(req.user), hide: undefined },
     strategies: await t('SELECT * FROM strategies WHERE user_id = ?'),
     fills: await t('SELECT * FROM fills WHERE user_id = ?'),
     positions: await t('SELECT * FROM positions WHERE user_id = ?'),

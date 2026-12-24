@@ -32,10 +32,10 @@ function open() {
   const render = (q, server) => {
     // "go to portfolio", "open orders", "show me news": the page words count, the verb does not.
     const ql = q.toLowerCase(), words = ql.replace(/^(go\s*to|goto|open|show(\s+me)?|take me to)\s+(the\s+|my\s+)?/, '').split(/\s+/).filter(Boolean);
-    const pg = !q ? [] : pages.filter(p => words.every(w => p.words.includes(w))).slice(0, 8);
+    const pg = !q ? [] : pages.filter(p => !H.hrefOff?.(p.k) && words.every(w => p.words.includes(w))).slice(0, 8);
     const terms = q.length < 2 ? [] : Object.entries(TERMS).filter(([k]) => k.toLowerCase().includes(ql)).slice(0, 4);
-    const sec = (title, rows) => (rows.length ? `<h4>${title}</h4>${rows.join('')}` : '');
-    const row = (url, main, sub) => `<a href="${H.esc(url)}" class="sitem" role="option"><b>${main}</b>${sub ? `<span class="mu">${sub}</span>` : ''}</a>`;
+    const sec = (title, all, rows = all.filter(Boolean)) => (rows.length ? `<h4>${title}</h4>${rows.join('')}` : '');
+    const row = (url, main, sub) => H.hrefOff?.(url) ? '' : `<a href="${H.esc(url)}" class="sitem" role="option"><b>${main}</b>${sub ? `<span class="mu">${sub}</span>` : ''}</a>`;
     const cmds = parseCommand(q);
     res.innerHTML = sec('Do', cmds.map(c => (c.kind === 'theme' ? `<a href="#" class="sitem scmd" role="option" data-theme-set="${H.esc(c.theme)}"><b>${H.esc(c.label)}</b><span class="mu">${H.esc(c.sub)}</span></a>` : row(c.url, `<span class="scmd-ic" aria-hidden="true">${c.kind === 'trade' ? '⇄' : '→'}</span>${H.esc(c.label)}`, H.esc(c.sub)).replace('class="sitem"', 'class="sitem scmd"'))))
       + sec('Pages', pg.map(p => row('#/' + p.k, H.esc(p.t), H.esc(p.g))))

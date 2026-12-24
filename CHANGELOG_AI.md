@@ -11,6 +11,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Updates: InboxScreen.kt reads GET /api/inbox, marks a message read when opened (POST /api/inbox/read), has Mark all read, and opens the message's link in the app. Home has a bell with the unread count (GET /api/inbox/count, every minute).
 - openWeb now names the browser (CustomTabsClient), so a page meant for the browser, such as the website sign-in, doesn't come back into the app.
 - Owner later OWN-14: Google's app-signing fingerprint in ANDROID_CERT_SHA256 for the Play Store copy. AppLinksTest (3); shot 45.
+## 2026-12-24 · Claude · SECT-01
+
+- New page: Admin, Sections. A switch for every section and every tab inside it (117 pages), saved the moment it is pressed. Three buttons set them all: only what the Alpaca video needs, everything off, everything on. Everything starts on, so nothing changed for members with this release.
+- A section that is off leaves the menu, tabs, search, related links and the phone's bottom bar, for admins too, so a recording shows what members see. Its address shows a short "Not available right now" page to members; admins can still open it.
+- Home, Plans & billing, Settings and Security & help are always on: members cancel, delete their account and lock it there.
+- Only pages are hidden. Saved data, open orders, running bots, alerts and scheduled trades are not touched.
+- Security review: the switches are read and changed by admins only, with a rate limit and an audit entry; only known section names are accepted; the member's browser gets page names and no setup wording. npm audit reports 0 vulnerabilities.
+
+## 2026-12-24 · Claude · VON-02
+
+- The Vonage number now answers texts by itself. A member who texts from their verified phone gets the same commands as the other text line: prices, charts, news, watchlist, balance and practice orders with the PIN. "AAPL CHART" comes back as a picture when real prices are available.
+- On by the owner's request, with its own button on the Vonage card in Admin. Nothing is answered until the keys and the signature secret are saved.
+- Fix: symbols that make a text cost more are changed to plain ones.
+- Security review: only signed webhooks are read; an unverified phone gets one pointer and no account data; orders need the PIN and stay on the practice account unless the owner's legal gate is on; a repeated webhook can't place an order twice; text and PINs are not logged; limits per phone, per member and 300 replies a day. npm audit reports 0 vulnerabilities.
 
 ## 2026-12-24 · Claude · MOBILE-25 Terminal kiosk (Android 4.10)
 

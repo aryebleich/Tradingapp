@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-24 13:43",
-      "lastSha": "HOME-02E",
-      "next": "HOME-02E done; next FREEZE-03 from 2026-12-28",
+      "task": "HOME-03",
+      "state": "active",
+      "updated": "2026-12-24 17:53",
+      "lastSha": "SECT-01",
+      "next": "Homepage: shorter and in plain words",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "HOME-03",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:49",
+        "task": "Owner: a cleaner homepage with shorter text, and wording that sounds like a person wrote it."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -328,6 +338,24 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 17:48",
         "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
+      },
+      {
+        "id": "SECT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:53",
+        "task": "Owner: a switch in Admin for every section of the app."
+      },
+      {
+        "id": "VON-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:39",
+        "task": "Automatic replies on the Vonage number, with chart pictures."
       },
       {
         "id": "HOME-02E",
@@ -2252,6 +2280,28 @@
       "next_action": "order lists in the app (STAGE-01: GET/POST /api/staging; review the list, then send it together)."
     },
     {
+      "at": "2026-12-24 17:53 UTC",
+      "assistant": "Claude",
+      "task": "SECT-01",
+      "state": "done",
+      "last_sha": "see git log (the SECT-01 commit).",
+      "changed": "Admin → Sections, src/admin/sections.js, public/sections.js, the menu, tabs, search and links in public/app.js. A new menu entry or tab also needs its line in src/admin/sections.js (test/sections.test.js says so).",
+      "checks": "npm test, clean check, npm audit (0), browser runs as admin and as member at 390 and 1280 px with every choice.",
+      "blockers": "none.",
+      "next_action": "HOME-03, the shorter homepage."
+    },
+    {
+      "at": "2026-12-24 17:39 UTC",
+      "assistant": "Claude",
+      "task": "VON-02",
+      "state": "done",
+      "last_sha": "see git log (the VON-02 commit).",
+      "changed": "src/messaging/vonage.js (automatic replies through textline.js), chartOf in telegram.js, table vonage_replies.",
+      "checks": "npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.",
+      "blockers": "the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.",
+      "next_action": "once the owner reports the first real text, read the delivery result on the Vonage card."
+    },
+    {
       "at": "2026-12-24 16:35 UTC",
       "assistant": "Claude",
       "task": "VON-01",
@@ -2327,28 +2377,6 @@
       "checks": "Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), npm test, clean-check.",
       "blockers": "ASSIST-02 waits for the owner's yes.",
       "next_action": "a compact mode for the 4-inch terminal (larger touch targets, a simpler bottom bar on screens under 640 dp tall), then order lists in the app (STAGE-01)."
-    },
-    {
-      "at": "2026-12-24 02:38 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-21",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-21 commit on main).",
-      "changed": "android/build.gradle.kts and app/build.gradle.kts (toolkit), .github/workflows/android.yml (Gradle 9.9.4), Shell.kt (predictive back, two-pane), auto-mirrored icons.",
-      "checks": "Android unit tests, 41 screenshot tests, assembleRelease and bundleRelease with Gradle 9.9.4, npm test, clean-check.",
-      "blockers": "none. Local builds here need Gradle 9.9.4 (the old 8.14 can't run AGP 9).",
-      "next_action": "MOBILE-22: app shortcuts (Trade, Search, Watchlist) and a baseline profile for a faster start."
-    },
-    {
-      "at": "2026-12-24 02:08 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-20",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-20 commit on main).",
-      "changed": "Android 4.6: Live.kt (the shared live stream), Api.openStream; the watchlist, stock page and ticket show live prices.",
-      "checks": "Android unit tests, all screenshot tests, assembleRelease, npm test, clean-check.",
-      "blockers": "ASSIST-02 waits for the owner's yes.",
-      "next_action": "MOBILE-21: newer Kotlin and Compose, predictive back, a navigation rail on wide screens and a compact mode for the 4-inch terminal."
     }
   ]
 }

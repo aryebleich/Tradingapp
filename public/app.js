@@ -7,6 +7,7 @@ import { accountPlanSuffix, unlockLabel } from './paid-controls.js';
 //   index.html, yi.html, terms.html ...   the public website; site.js, site.css, chartstates.js
 //   sw.js              keeps files on the device so repeat visits open at once
 // Brightolio single-page client. Hash routes, no framework.
+import { isOff, watchLinks, OFF_PAGE } from './sections.js'; // SECT-01
 import { withShedRetry, SHED_TEXT, fetchWithin } from './shed-retry.js';
 import { guardRender, startFreezeGuard } from './freeze-guard.js';
 import { chartStates, RICH_STATES, richStates, blendedColors } from './chartstates.js';
@@ -570,6 +571,18 @@ const pageOf = route => { const [h, t] = route.split('/'); return t && HUBS[h]?.
 const PARENT = { playbook: 'strategies', strategy: 'strategies', luach: 'extras' };
 const entryOf = route => { const [h, t] = route.split('/'); return t && HUBS[h] ? h : PARENT[route] || route; };
 const hubHref = (h, k) => (k === h ? `#/${h}` : `#/${h}/${k}`);
+// SECT-01: sections the site has switched off (ME.hide). A menu entry goes when all of its tabs are off,
+// and opens its first tab that is on.
+const pageOff = k => isOff(ME?.hide, k);
+const entryOff = k => (HUBS[k] ? HUBS[k][1].every(([t]) => pageOff(t)) : pageOff(k));
+const firstOn = k => (HUBS[k] ? HUBS[k][1].find(([t]) => !pageOff(t))?.[0] || k : k);
+const hrefOff = href => { const [r] = String(href).replace(/^#?\/?/, '').split('?'); return !!r && (HUBS[r] ? entryOff(r) : pageOff(pageOf(r))); };
+// A menu list without its switched-off entries; a small heading goes when nothing is left under it.
+const menuItems = items => items.filter(([k], i) => {
+  if (k != null) return !entryOff(k);
+  for (const [x] of items.slice(i + 1)) { if (x == null) return false; if (!entryOff(x)) return true; }
+  return false;
+});
 // The browser title of each screen (tabs, history, screen readers: WCAG 2.4.2): its menu or tab name,
 // else the text of its heading. Admin pages use their tab names.
 const PAGE_TITLES = { login: 'Sign in', 'login-phone': 'Sign in by phone', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password', mfa: 'Two-factor code', verify: 'Verify your email', start: 'Get started', playbook: 'Playbook', strategy: 'Strategy', extras: 'My tools', luach: 'Luach' };
@@ -581,7 +594,7 @@ function pageTitle(view, page) {
 // The tab strip of a merged page (add-on tabs leave it while the add-on is off).
 function hubTabs(page) {
   const h = HUBS[page] ? page : MERGED_INTO[page]; if (!h) return '';
-  const [label, tabs] = HUBS[h], list = tabs.filter(([k]) => !(ADDON_PAGES[k] && ME?.addons?.[ADDON_PAGES[k]] === false));
+  const [label, tabs] = HUBS[h], list = tabs.filter(([k]) => !pageOff(k) && !(ADDON_PAGES[k] && ME?.addons?.[ADDON_PAGES[k]] === false));
   if (list.length < 2) return '';
   return `<nav class="hubtabs chips" aria-label="${esc(label)}">${list.map(([k, t]) => `<a href="${hubHref(h, k)}"${k === page ? ' aria-current="page" class="on"' : ''}>${esc(t)}</a>`).join('')}</nav>`;
 }
@@ -634,7 +647,7 @@ const RELATED = (() => {
 })();
 // One "Related" row. Each item is [route, label]; a route of the current page or its tab is left out.
 const relatedHtml = (items, here) => {
-  const list = items.filter(([href]) => pageOf(href) !== here && href !== here);
+  const list = items.filter(([href]) => pageOf(href) !== here && href !== here && !hrefOff(href));
   return list.length ? `<nav class="related" aria-label="Related"><span>Related</span>${list.map(([href, t]) => `<a href="#/${href}">${esc(t)}</a>`).join('')}</nav>` : '';
 };
 // The day trading chip (DAY-02) on the pages where orders are placed: the tilt level, day trades left on real
@@ -739,7 +752,7 @@ const ICONS = {
   brief: '<path d="M5 3h10l4 4v14H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/>', taxpilot: '<path d="M12 3v18M17 7.5c0-1.9-2.2-3-5-3s-5 1.1-5 3 2.2 2.7 5 3.3 5 1.4 5 3.5-2.2 3.2-5 3.2-5-1.3-5-3.2"/>',
   'admin-brokerage': '<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 20h18"/>',
   'admin-comms': '<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
-  'admin-hosting': '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>', 'admin-strategies': '<path d="M12 3v18M5 8h14M7 13h10M9 18h6"/>', 'admin-seo': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 12l2-2 2 2 2-3"/>', 'admin-agents': '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4"/><circle cx="12" cy="12" r="1.5"/>', 'admin-data': '<path d="M3 12h4l3-7 4 14 3-7h4"/><circle cx="12" cy="12" r="0.5"/>', 'admin-trust': '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  'admin-sections': '<rect x="3" y="5" width="18" height="6" rx="3"/><circle cx="18" cy="8" r="1.2"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="6" cy="16" r="1.2"/>', 'admin-hosting': '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/>', 'admin-strategies': '<path d="M12 3v18M5 8h14M7 13h10M9 18h6"/>', 'admin-seo': '<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 12l2-2 2 2 2-3"/>', 'admin-agents': '<path d="M8 8l-5 4 5 4M16 8l5 4-5 4"/><circle cx="12" cy="12" r="1.5"/>', 'admin-data': '<path d="M3 12h4l3-7 4 14 3-7h4"/><circle cx="12" cy="12" r="0.5"/>', 'admin-trust': '<path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/>',
   invest: '<path d="M4 19h16M6 16V9M10 16V5M14 16v-6M18 16V7"/>',
   rules: '<path d="M4 6h16M4 12h10M4 18h6"/><path d="M17 14l2 2 3-4"/>',
   start: '<path d="M5 21V4h11l-2 4 2 4H5"/>',
@@ -768,6 +781,13 @@ const onLeave = fn => cleanups.push(fn);
 // quiet: the same page drawn again in the background with fresh data (live refresh); the page on
 // screen stays until the new one is ready, then they swap at the same scroll position.
 // Reloads the signed-in user (plan, settings) after a change saved on any page.
+// The switched-off sections, asked for again at most every 3 minutes while the app stays open.
+let hideAt = Date.now();
+function freshHide() {
+  if (Date.now() - hideAt < 180e3) return;
+  const at = hideAt = Date.now();
+  api('/auth/me').then(r => { if (ME && r.user && JSON.stringify(ME.hide) !== JSON.stringify(r.user.hide)) { ME.hide = r.user.hide; if (!userBusySince(at)) render({ quiet: true }); } }).catch(() => {});
+}
 const refreshMe = async () => { ME = (await api('/auth/me')).user; noticeBanners(); };
 // The page's outline shown while a new page loads (it keeps the footer at the bottom too).
 // Beginner guides ("How this page works") on the more advanced pages: the small text file loads once
@@ -816,6 +836,8 @@ async function render(opts) {
   // A page that was merged into another: its old address opens its tab there (bookmarks keep working).
   if (MERGED_INTO[route]) { location.replace(`#/${MERGED_INTO[route]}/${route}${q !== undefined ? '?' + q : ''}`); return; }
   const page = pageOf(route), entry = entryOf(route);
+  if (ME && !PREFETCH) freshHide();
+  if (ME && ME.role !== 'admin' && HUBS[route] && pageOff(route) && !entryOff(route)) { location.replace(hubHref(route, firstOn(route))); return; }
   if (PREFETCH && route === 'pf-wait') return; // the hidden copy waits until it is told to start
   // Each render gets a fresh container: requests still in flight from the previous page then
   // write into a detached element instead of overwriting the page the user moved to.
@@ -867,6 +889,7 @@ async function render(opts) {
   }
   if (!quiet) setMenu(false); // a background refresh leaves an open phone menu open
   $$('#tabs a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === entry || ((route === '' || route === 'start') && a.dataset.r === 'dashboard')));
+  if (ME) { const t = $$('#tabs a[data-r]'); t.forEach(a => (a.hidden = pageOff(a.dataset.r))); $('#tabs').style.gridTemplateColumns = ME.hide?.length ? `repeat(${t.filter(a => !a.hidden).length + 1}, minmax(0, 1fr))` : ''; if (pageOff('inbox')) $('#inboxBtn').hidden = true; }
   if (ME) {
     // Signing in for the Android app: back to the app once signed in here.
     if (sessionStorage.getItem('qp_next') === 'handoff') { sessionStorage.removeItem('qp_next'); location.href = '/api/auth/app-handoff'; return; }
@@ -881,12 +904,13 @@ async function render(opts) {
     const START = await import('./pages/start.js').then(m => m.startDone()).catch(() => true);
     // The menu is built again only when something in it changes (page, plan, add-ons, trading mode):
     // a background refresh of the page never rebuilds it, so a tap on the menu is never lost.
-    const navKey = JSON.stringify([route === 'start', ME.role, ME.plan, ME.planStatus, ME.previewPlan, ME.previewAdviser, ME.addons, ME.email, ME.trialUsed, START, state.account, TOOL_KEYS.some(k => EXTRAS[k])]);
+    const navKey = JSON.stringify([route === 'start', ME.role, ME.plan, ME.planStatus, ME.previewPlan, ME.previewAdviser, ME.addons, ME.email, ME.trialUsed, ME.hide, START, state.account, TOOL_KEYS.some(k => EXTRAS[k])]);
     if (render.navKey !== navKey || !$('#nav').firstElementChild) {
     render.navKey = navKey;
-    const link = ([k, t]) => k == null ? `<div class="navsub">${esc(t)}</div>` : `<a href="#/${k}" class="${k === entry ? 'on' : ''}">${icon(k)}${t}</a>`;
-    const core = [...CORE.filter(([k]) => k !== 'start' || ((!START || route === 'start') && helpOn())), ...(TOOL_KEYS.some(k => EXTRAS[k]) ? [['extras', 'My tools']] : [])];
-    $('#nav').innerHTML = `<div class="navcore">${core.map(link).join('')}</div>` + groups.map(([g, items]) => { const list = items.filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
+    const link = ([k, t]) => k == null ? `<div class="navsub">${esc(t)}</div>` : `<a href="${hubHref(k, firstOn(k))}" data-e="${k}" class="${k === entry ? 'on' : ''}">${icon(k)}${t}</a>`;
+    const core = [...menuItems(CORE).filter(([k]) => k !== 'start' || ((!START || route === 'start') && helpOn())), ...(TOOL_KEYS.some(k => EXTRAS[k]) && !pageOff('extras') ? [['extras', 'My tools']] : [])];
+    $('#nav').innerHTML = `<div class="navcore">${core.map(link).join('')}</div>` + groups.map(([g, items]) => { const list = menuItems(items).filter(([k]) => !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false)), open = opened.includes(g) || list.some(([k]) => k === entry);
+      if (!list.length) return '';
       return `<button type="button" class="grp sec" data-g="${esc(g)}" aria-expanded="${open}"><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span><span class="gname">${g}</span><span class="gcount" aria-hidden="true">${list.filter(([k]) => k != null).length}</span></button><div class="grpbody" ${open ? '' : 'hidden'}>${list.map(link).join('')}</div>`; }).join('')
       + (isPaid(ME) ? '' : `<a href="#/funding" class="upsell">${icon('star')}${ME.trialUsed ? 'Upgrade to Pro' : 'Try Pro free for 14 days'}</a>`)
       + `<div class="grp">${esc(ME.email)}</div><a href="#" id="navLogout">${icon('account')}Sign out</a>`
@@ -896,7 +920,7 @@ async function render(opts) {
     $('#navLogout').onclick = e => { e.preventDefault(); $('#logout').click(); };
     }
     // Moving to another page only moves the highlight and opens its group: the menu is not rebuilt (PERF-03).
-    for (const a of $$('#nav a[href^="#/"]:not(.upsell)')) a.classList.toggle('on', a.getAttribute('href') === '#/' + entry);
+    for (const a of $$('#nav a[href^="#/"]:not(.upsell)')) a.classList.toggle('on', a.dataset.e === entry);
     const curBody = $('#nav a.on')?.closest('.grpbody');
     if (curBody?.hidden) { curBody.hidden = false; curBody.previousElementSibling?.setAttribute('aria-expanded', 'true'); }
     updateBadge(); refreshTopPnl();
@@ -906,7 +930,9 @@ async function render(opts) {
     await loadPrefs();
     // The page's "i" joins its title as soon as the title is drawn (the observer above adds it), not
     // only once the page has loaded all its data: on a slow phone that could take many seconds.
-    if (!PREFETCH && ME) INFO_ROUTE = { view, route: ownerOnly(page) || !routes[page] ? 'dashboard' : page };
+    if (!PREFETCH && ME && (ME.role === 'admin' || !pageOff(page))) INFO_ROUTE = { view, route: ownerOnly(page) || !routes[page] ? 'dashboard' : page };
+    // A section that is off: a short page instead. Admins can still open it by its address.
+    if (ME && ME.role !== 'admin' && pageOff(page)) { view.innerHTML = OFF_PAGE; document.title = 'Brightolio'; if (swap) show(); return; }
     // Owner pages open only for admins (the server refuses their data to anyone else too).
     try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
@@ -1015,7 +1041,7 @@ function prefetchAll() {
   const light = lightData();
   if (light && navigator.connection?.saveData && !topVisited(1).length) return skip();
   const all = light ? [...CORE.slice(0, 5).map(([k]) => k), ...topVisited(6)] : [...CORE, ...groups.flatMap(g => g[1])].map(([k]) => k);
-  const list = [...new Set(all)].filter(k => routes[k] && !PF_SKIP.has(k) && !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false));
+  const list = [...new Set(all)].filter(k => routes[k] && !PF_SKIP.has(k) && !pageOff(k) && !(ADDON_PAGES[k] && ME.addons?.[ADDON_PAGES[k]] === false));
   if (!list.length) return skip();
   frame.dataset.used = '1';
   const bar = document.createElement('div'); bar.id = 'pfbar'; bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Loading your data'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100');
@@ -1753,7 +1779,7 @@ routes.dashboard = async (view, q) => {
   const fresh = !START && state.account === 'paper' && src.positions.length === 0;
   // Toward the first trade, then the first strategy: the trade step jumps to the ticket on this page.
   const steps = [[src.positions.length > 0 || state.account !== 'paper', 'Place your first paper trade', '#/dashboard', '#ticket'], [!!localStorage.getItem('qp_seen_strategies'), 'Try a ready-made strategy', '#/strategies'],
-    [!!sessionStorage.getItem('qp_strategy'), 'Backtest a strategy', '#/strategies/backtest'], [ME.totpEnabled, 'Turn on two-factor login', '#/settings'], [ME.phoneVerified && ME.hasPin, 'Add your phone and PIN for SMS', '#/settings']];
+    [!!sessionStorage.getItem('qp_strategy'), 'Backtest a strategy', '#/strategies/backtest'], [ME.totpEnabled, 'Turn on two-factor login', '#/settings'], [ME.phoneVerified && ME.hasPin, 'Add your phone and PIN for SMS', '#/settings']].filter(s => !hrefOff(s[2]));
   const hidden = P.onboardHidden || !!localStorage.getItem('qp_onboard_done');
   const trialCard = trialAfterFirstTrade(src);
   const done = steps.filter(x => x[0]).length, todo = !fresh && steps.length - done > 1 && !hidden;
@@ -1843,6 +1869,7 @@ routes.dashboard = async (view, q) => {
     onLeave(() => clearInterval(t));
   }
   wireQuickTicket($('#ticket', view), view, a);
+  if (pageOff('trade')) $('#ticket', view)?.classList.add('secoff'); // SECT-01
   if ($('#reset', view)) act($('#reset', view), async () => { if (confirm('Reset paper account to $100,000?')) { await api('/paper/reset', { body: {} }); render(); } });
   const orders = (await api('/orders?account=' + state.account).catch(() => [])).slice(0, 10);
   if (!$('#orders', view)) return;
@@ -1991,7 +2018,7 @@ function wireQuickTicket(t, view, a) {
 const ADMIN_GROUPS = [
   ['Owner: people', [['admin', 'Overview'], ['admin-users', 'Users'], ['admin-admins', 'Admins'], ['admin-support', 'Support inbox'], ['admin-brokerage', 'Brokerage accounts'], ['admin-comms', 'Calls, texts & email'], ['admin-phone', 'Phone line'], ['admin-phoneaccts', 'Phone & text accounts']]],
   ['Owner: money', [['admin-money', 'Money & fees'], ['admin-prices', 'Prices'], ['admin-giving', 'Giving'], ['admin-sponsored', 'Sponsored news'], ['admin-upgrades', 'Upgrades']]],
-  ['Owner: site & content', [['admin-readme', 'Overview'], ['admin-seo', 'SEO'], ['admin-strategies', 'Original strategies'], ['admin-trust', 'Trust']]],
+  ['Owner: site & content', [['admin-readme', 'Overview'], ['admin-sections', 'Sections'], ['admin-seo', 'SEO'], ['admin-strategies', 'Original strategies'], ['admin-trust', 'Trust']]],
   ['Owner: technical', [['admin-agents', 'AI team'], ['admin-ai', 'AI & privacy'], ['admin-routing', 'Routing'], ['admin-keys', 'Keys'], ['admin-security', 'Security'], ['admin-data', 'Market data'], ['admin-hosting', 'Hosting'], ['admin-database', 'Database'], ['admin-analytics', 'Analytics'], ['admin-setup', 'Setup']]],
 ];
 const ADMIN_TABS = ADMIN_GROUPS.flatMap(([, t]) => t);
@@ -2002,7 +2029,7 @@ const adminNav = () => ['Admin', [...ADMIN_GROUPS, BIZ_NAV].flatMap(([g, items])
 const adminGroup = k => (ADMIN_GROUPS.find(([, t]) => t.some(([x]) => x === k)) || ADMIN_GROUPS[0])[1];
 // Pages with their own module (owner.js, protect.js) draw themselves under the same tabs.
 const adminTabs = current => `<div class="chips admintabs">${adminGroup(current).map(([k, t]) => `<a href="#/${k}"><button type="button" class="${k === current ? 'on' : ''}">${t}</button></a>`).join('')}</div>`;
-for (const [k] of ADMIN_TABS.filter(([k]) => !['admin-system', 'admin-analytics', 'admin-trust', 'admin-data', 'admin-comms', 'admin-brokerage', 'admin-upgrades', 'admin-admins', 'admin-keys'].includes(k))) routes[k] = view => (ME?.role === 'admin' ? adminPage(view, k) : routes.dashboard(view, new URLSearchParams()));
+for (const [k] of ADMIN_TABS.filter(([k]) => !['admin-system', 'admin-analytics', 'admin-trust', 'admin-data', 'admin-comms', 'admin-brokerage', 'admin-upgrades', 'admin-admins', 'admin-keys', 'admin-sections'].includes(k))) routes[k] = view => (ME?.role === 'admin' ? adminPage(view, k) : routes.dashboard(view, new URLSearchParams()));
 
 lazyRoutes(() => import('./pages/strategies.js'), 'registerStrategies', { accounts, accountOptions, acctLabel, $, $$, esc, money, cls, date, api, form, act, render, drawChart, onLeave, me: () => ME }, ["strategies", "strategy"]);
 registerBrokers(routes, { $, $$, esc, money, api, form, act, render, accounts });
@@ -2077,15 +2104,17 @@ lazyRoutes(() => import('./pages/analytics-admin.js'), 'registerAnalyticsAdmin',
 lazyRoutes(() => import('./pages/giving-admin.js'), 'registerGivingAdmin', shared, ['admin-giving']); // Daffy (src/wealth/daffy.js)
 lazyRoutes(() => import('./pages/brokerage-admin.js'), 'registerBrokerageAdmin', shared, ['admin-brokerage']); // ACCT-01
 lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["admin-data", "admin-comms", "admin-strategies", "admin-seo", "admin-agents", "admin-hosting", "admin-database"]);
+lazyRoutes(() => import('./pages/sections.js'), 'registerSections', { ...shared, redrawMenu: () => { render.navKey = null; render({ quiet: true }); } }, ['admin-sections']); // SECT-01
+watchLinks(hrefOff, () => !!ME?.hide?.length);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
-initSearch(shared, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
+initSearch({ ...shared, hrefOff }, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
   ...items.filter(([k]) => HUBS[k]).map(([k, t]) => [`${g} › ${t}`, HUBS[k][1].map(([x, xt]) => [hubHref(k, x).slice(2), x === k ? t : xt])])])]);
 // My tools: the optional features that have a page.
 routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view, q, shared);
 // Home: the My day card, when switched on.
 { const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (EXTRAS.myday && view.isConnected) (await import('./pages/extras.js')).myDayCard(shared, view).catch(() => {}); }; }
 // Home: the AI's read of why the P/L moved today (on unless the owner switched it off).
-{ const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (view.isConnected) (await import('./pages/pnlwhy.js')).pnlWhyCard(shared, view).catch(() => {}); }; }
+{ const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (pageOff('ai')) $('[data-slot=pnlwhy]', view)?.remove(); else if (view.isConnected) (await import('./pages/pnlwhy.js')).pnlWhyCard(shared, view).catch(() => {}); }; }
 // Home on the paper account: "Share my paper results" (GROW-06), a picture and a link marked paper, percentages unless the member chooses dollars.
 { const home = routes.dashboard; routes.dashboard = async (view, q) => { await home(view, q); if (!view.isConnected || state.account !== 'paper' || view.querySelector('.sharebtn')) return;
   const h1 = view.querySelector('h1'); if (!h1) return; const m = await import('./sharecard.js'); const row = document.createElement('div'); row.className = 'sharerow'; row.append(m.shareButton(shared, 'Share my paper results', { kind: 'paper' })); h1.after(row); }; }
@@ -2144,7 +2173,7 @@ function addGear(view, route) {
   const movedCards = $$('.card', view).filter(c => MOVED[(c.querySelector('h2')?.textContent || '').trim()]);
   if (movedCards.length) {
     const note = document.createElement('div'); note.className = 'card';
-    note.innerHTML = `<h2>Settings in their own pages</h2><p class="mu" style="margin-top:0">These are set where you use them: open the page and tap the gear next to its title.</p><ul class="plain movedlist">${movedCards.map(c => { const t = c.querySelector('h2').textContent.trim(), [k, n] = MOVED[t]; return `<li><a href="#/${k}">${esc(t)}</a> <span class="mu">on ${esc(n)}</span></li>`; }).join('')}</ul>`;
+    note.innerHTML = `<h2>Settings in their own pages</h2><p class="mu" style="margin-top:0">These are set where you use them: open the page and tap the gear next to its title.</p><ul class="plain movedlist">${movedCards.filter(c => !hrefOff(MOVED[c.querySelector('h2').textContent.trim()][0])).map(c => { const t = c.querySelector('h2').textContent.trim(), [k, n] = MOVED[t]; return `<li><a href="#/${k}">${esc(t)}</a> <span class="mu">on ${esc(n)}</span></li>`; }).join('')}</ul>`;
     movedCards.forEach(c => c.remove());
     (movedCards[0]?.parentElement || view).prepend(note);
     view.prepend(note);
