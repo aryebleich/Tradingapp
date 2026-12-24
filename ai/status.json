@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-24 18:56",
-      "lastSha": "BUG-06",
-      "next": "BUG-06 done; next: review Codex's FREEZE-03",
+      "task": "MOBILE-28",
+      "state": "active",
+      "updated": "2026-12-24 19:47",
+      "lastSha": "MOBILE-24",
+      "next": "Every website feature in the Android app",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "MOBILE-28",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 19:47",
+        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
+      }
+    ],
     "paused": [],
     "ready": [
       {
