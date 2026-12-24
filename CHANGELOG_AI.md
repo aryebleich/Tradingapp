@@ -11,6 +11,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - The bottom bar sits flush on the bottom edge (60 dp, no floating margins); the content leaves room for it.
 - The order ticket: 48 dp keys, tighter spacing, the amount and its estimate on one line, and the Review button pinned under the scrolling ticket. The whole ticket fits on 360 × 640 dp. Touch targets stay 48 dp or more.
 - CompactTest; shots 42 (terminal home) and 43 (terminal ticket).
+## 2026-12-23 · Claude · VON-01 Vonage texts and pictures
+
+- The owner's updates (alerts, trades, account notices) can now arrive by text through Vonage's Messages API, and price alerts with a chart picture. Card in Admin → Calls, texts & email with the switch, a test text and a test picture.
+- The switch starts on, as the owner asked. Nothing is sent until VONAGE_FROM_NUMBER and a sign-in are saved in Admin → Keys: VONAGE_APPLICATION_ID with VONAGE_PRIVATE_KEY (what Vonage recommends, a signed token valid for 5 minutes), or VONAGE_API_KEY with VONAGE_API_SECRET.
+- Only to an admin's own verified phone, at most 40 a day. Someone who texted STOP to the member text line gets none. If a picture is refused, the words are sent. Email alerts keep coming as a backup, and the same alert is not texted twice.
+- Built from Vonage's published code library and web search, because Vonage's documentation site is blocked from here. Tested against a stand-in server; no real message has been sent.
+- Security review: admin routes only; the secret is never logged or returned; Vonage's error text is never passed on; pictures sit under a random 192-bit address for one hour and hold only an unlabelled price line; a timed-out send is not retried. npm audit reports 0 vulnerabilities.
 
 ## 2026-12-23 · Claude · SMS-CONSENT
 

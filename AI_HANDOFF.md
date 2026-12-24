@@ -47,6 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
 | Claude | — | idle | 2026-12-24 03:10 | MOBILE-23 | MOBILE-23 done (Android 4.9) | — |
+| Claude | — | idle | 2026-12-24 03:06 | VON-01 | VON-01 done; next HOME-02E | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -86,6 +87,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| VON-01 | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: Vonage texts and picture messages to the owner's phone; switch on, waiting for the keys, number and campaign. |
+| SMS-CONSENT | done | P1 | Claude | Claude | 2026-12-24 03:06 | Owner request: texting wording live on Privacy, Terms and Settings → Phone. |
 | ALERT-04 | done | P3 | Claude | Claude | 2026-12-23 23:45 | Drag a chart alert to a new price; alerts on a drawn trend line. |
 | WALK-01 | done | P3 | Claude | Claude | 2026-12-23 18:40 | A four-period check on the seven strategy pages without a walk-forward. |
 | TG-01 | done | P2 | Claude | Claude | 2026-12-23 18:20 | The owner's updates in Telegram, off by default. |
@@ -324,6 +327,12 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests, 43 screenshot tests, assembleRelease and bundleRelease (Gradle 9.9.4), clean-check, the docs tests.
 - **Blockers:** ASSIST-02 waits for the owner's yes.
 - **Next action:** a locked-down kiosk mode for the terminals (screen pinning with an admin exit), then order lists in the app (STAGE-01).
+### 2026-12-24 03:06 UTC · Claude · VON-01 · done
+- **Last SHA:** see `git log` (the VON-01 commit).
+- **Changed:** src/messaging/vonage.js, its Admin card, three keys in the catalog, /media/chart/:file; also SMS-CONSENT (texting wording on the legal pages).
+- **Checks:** npm test, clean check, npm audit (0), browser at 390 and 1280 px. No real message was sent: the Vonage keys, number and campaign don't exist yet.
+- **Blockers:** owner: add Vonage credit, submit the campaign, buy and link a number, save VONAGE_APPLICATION_ID, VONAGE_PRIVATE_KEY and VONAGE_FROM_NUMBER, then press the two test buttons.
+- **Next action:** take HOME-02E: the AI high-dividend paper strategy from the dividend scanner.
 
 ### 2026-12-24 02:51 UTC · Claude · MOBILE-22 · done
 - **Last SHA:** see `git log` (the MOBILE-22 commit on main).

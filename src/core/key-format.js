@@ -17,6 +17,8 @@ const isSecretField = name => /_WEBHOOK_SECRET$/.test(name);
 // { ok: true } or { ok: false, message } for a value being saved under a name.
 export function checkFormat(name, value) {
   if (name === 'TELEGRAM_BOT_TOKEN' && !/^\d+:[\w-]{20,}$/.test(String(value ?? '').trim())) return { ok: false, message: 'That does not look like a Telegram bot token. It is numbers, a colon, then a long code, from BotFather.' };
+  if (name === 'VONAGE_PRIVATE_KEY' && !/-----BEGIN (RSA )?PRIVATE KEY-----[\s\S]{200,}-----END (RSA )?PRIVATE KEY-----/.test(String(value ?? ''))) return { ok: false, message: 'That does not look like a private key. Open the private.key file and paste all of it, from BEGIN to END.' };
+  if (name === 'VONAGE_APPLICATION_ID' && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(String(value ?? '').trim())) return { ok: false, message: 'That does not look like a Vonage application ID. It is letters and numbers in five parts joined by dashes.' };
   const kind = kindOf(value);
   if (kind === 'whsec' && isApiKeyField(name)) {
     const target = name.replace(/_API_KEY$/, '_WEBHOOK_SECRET');
