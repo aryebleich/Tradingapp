@@ -9,16 +9,7 @@
       "state": "idle",
       "updated": "2026-12-24 03:10",
       "lastSha": "MOBILE-23",
-      "next": "MOBILE-23 done (Android 4.9)",
-      "reset": null
-    },
-    {
-      "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-24 03:06",
-      "lastSha": "VON-01",
-      "next": "VON-01 done; next HOME-02E",
+      "next": "MOBILE-23 done (Android 4.9); VON-01 done, next HOME-02E",
       "reset": null
     },
     {

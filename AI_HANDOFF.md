@@ -46,8 +46,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | — | idle | 2026-12-24 03:10 | MOBILE-23 | MOBILE-23 done (Android 4.9) | — |
-| Claude | — | idle | 2026-12-24 03:06 | VON-01 | VON-01 done; next HOME-02E | — |
+| Claude | — | idle | 2026-12-24 03:10 | MOBILE-23 | MOBILE-23 done (Android 4.9); VON-01 done, next HOME-02E | — |
 | Codex | FREEZE-03 | ready | 2026-12-23 22:59 | 114454a | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
