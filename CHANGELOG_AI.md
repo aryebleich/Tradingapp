@@ -8,7 +8,7 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - PAY-01: when a member comes back from Stripe, the server asks Stripe about that member's own checkout and turns the plan on at once (src/billing/confirm.js, POST /api/billing/confirm). Before, the page waited for the webhook and never refreshed. The page now says "Turning your plan on…", then "Your plan is on", or that they don't need to pay again.
 - The webhook is unchanged and still handles renewals, failed payments, cancellations and the billing history.
-- PLAY-01: each new Android release on main uploads itself to Google Play's internal testing track once PLAY_SERVICE_ACCOUNT_JSON is saved. Pushes never go past internal testing. A refused upload turns the run red without blocking the download. The setup steps for a phone are in android/play/README.md.
+- PLAY-01: each new Android release on main uploads itself to Google Play's internal testing track once PLAY_SERVICE_ACCOUNT_JSON is saved. Pushes never go past internal testing. A refused upload turns the run red without blocking the download. The first run showed that GitHub reads an unset variable as equal to '0', which skipped every automatic upload; the stop word is now `off`. The setup steps for a phone are in android/play/README.md.
 - Checked: one paid plan, Pro, at $9 a month, no yearly price, live since 2026-12-22 (PLAN-01).
 - Security review: the checkout id is kept on the server, so a browser can't name someone else's payment. The member, the payment kind and a running subscription are all checked, and an ended or paused one isn't switched back on. The Play key is only read from the GitHub secret. npm audit reports 0 vulnerabilities.
 

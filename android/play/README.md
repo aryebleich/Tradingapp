@@ -135,7 +135,7 @@ Step 6 has to be done first: Google takes the first upload only by hand.
   variable `PLAY_TRACK` (`beta` or `production`) and run Actions → Android app with **Upload to Google Play** ticked.
 - While the app is still a draft in Play Console, Google takes only draft releases: set the variable
   `PLAY_STATUS` to `draft`, and remove it once the app is approved.
-- To stop the automatic uploads, set the variable `PLAY_AUTO` to `0`.
+- To stop the automatic uploads, set the variable `PLAY_AUTO` to `off`.
 
 ### 8. Go to production
 Play Console → Production → Create new release → **Add from library** (pick the tested build) → rollout to

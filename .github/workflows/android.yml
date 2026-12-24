@@ -12,8 +12,8 @@ name: Android app
 # PLAY_SERVICE_ACCOUNT_JSON (a Google Cloud service account with release rights in Play Console) and
 # every new release on main uploads itself to Play's internal testing track (owner, 2026-12-24). Pushes
 # never go further than internal testing. A run by hand with "Upload to Google Play" ticked uses the
-# track in the PLAY_TRACK variable instead (default: internal). Set the PLAY_AUTO variable to 0 to stop
-# the automatic uploads.
+# track in the PLAY_TRACK variable instead (default: internal). Set the PLAY_AUTO variable to off to stop
+# the automatic uploads (not 0: GitHub reads an unset variable as equal to '0').
 # The app talks to APP_URL; when it is empty or not a brightolio.com address it uses the main
 # address, https://app.brightolio.com (the Oracle server).
 # The very first upload has to be done by hand in Play Console (Google's rule); see android/play/.
@@ -107,9 +107,9 @@ jobs:
         id: play
         env:
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          WANT: ${{ (github.event_name == 'push' && vars.PLAY_AUTO != '0') || (github.event_name == 'workflow_dispatch' && inputs.play) }}
+          WANT: ${{ (github.event_name == 'push' && vars.PLAY_AUTO != 'off') || (github.event_name == 'workflow_dispatch' && inputs.play) }}
         run: |
-          if [ "$WANT" != "true" ]; then echo "::notice::Google Play upload skipped (PLAY_AUTO is 0, or this run was started by hand without 'Upload to Google Play')."; exit 0; fi
+          if [ "$WANT" != "true" ]; then echo "::notice::Google Play upload skipped (PLAY_AUTO is off, or this run was started by hand without 'Upload to Google Play')."; exit 0; fi
           if [ -n "$PLAY_JSON" ] && [ "$ONE_TIME_KEY" != "1" ]; then echo "ready=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Google Play upload skipped: add the PLAY_SERVICE_ACCOUNT_JSON secret (and ANDROID_KEY_PASSWORD) to publish there."; fi
       # A failed upload never stops the download or the signing-key step; the last step of the job reports it.
       - name: Upload to Google Play
