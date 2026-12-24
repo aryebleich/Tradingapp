@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOBILE-32",
+      "task": "MOBILE-33",
       "state": "—",
-      "updated": "2026-12-24 22:56",
-      "lastSha": "MOBILE-31",
-      "next": "Android app only. 4.20: weekly brief; next bots and AI agents with approvals",
+      "updated": "2026-12-24 23:08",
+      "lastSha": "MOBILE-32",
+      "next": "Android app only. 4.21: bots and agent approvals; next Invite & earn",
       "reset": null
     },
     {
@@ -45,15 +45,6 @@
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "MOBILE-32",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 22:17",
-        "task": "Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app."
-      },
       {
         "id": "MOBILE-33",
         "state": "ready",
@@ -375,6 +366,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-32",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 23:08",
+        "task": "Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21."
+      },
       {
         "id": "MOBILE-31",
         "state": "done",
@@ -2412,6 +2412,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 23:08 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-32",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-32 commit on main).",
+      "changed": "Android 4.21: BotsScreen.kt (Approvals: the agent approval queue and the stop switch; My bots: on or off); Markets → Bots & AI agents; /app#/bots native.",
+      "checks": "Android unit tests (BotsTest), 57 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-33: Invite & earn native in the app (read the website's #/referrals page and its route; it stays behind its Admin switch, so show the server's \"off\" answer plainly), with Android's share sheet for the member's link."
+    },
+    {
       "at": "2026-12-24 22:56 UTC",
       "assistant": "Claude",
       "task": "MOBILE-31",
@@ -2510,17 +2521,6 @@
       "checks": "npm test, clean check, npm audit (0). Not tested with a real text (the rules allow none from here).",
       "blockers": "VONAGE_SIGNATURE_SECRET for incoming texts, and the texting registration (10DLC).",
       "next_action": "after the owner's first test text, read \"Last text\" on the Vonage card."
-    },
-    {
-      "at": "2026-12-24 18:56 UTC",
-      "assistant": "Claude",
-      "task": "BUG-06",
-      "state": "done",
-      "last_sha": "see git log (the BUG-06 commit).",
-      "changed": "test/setup.js, test/runner.test.js, public/theme.css. Choice: FREEZE-03 is with Codex and the ready Android rows are with the session that owns android/, so this run took the open bugs.",
-      "checks": "npm test, clean check, npm audit (0), the top bar measured at 390, 1000, 1100, 1200, 1280, 1366 and 1440 px.",
-      "blockers": "none.",
-      "next_action": "review Codex's FREEZE-03 when it merges (its row asks for a week of data from 2026-12-28)."
     }
   ]
 }

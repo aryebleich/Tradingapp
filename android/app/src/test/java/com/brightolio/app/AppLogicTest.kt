@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertFalse(byKey.getValue("bots").native)
+        assertTrue(byKey.getValue("bots").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -838,5 +838,22 @@ class BriefTest {
         assertNull(t.rows.single().change); assertEquals("NVDA · Jan 8 (after close)", t.earnings.single())
         assertTrue(Brief.isOff(ApiException("Weekly money brief is switched off in Settings → Add-ons", 403))); assertFalse(Brief.isOff(ApiException("Admin only", 403)))
         assertEquals(Screen.Brief, Native.screenFor("/app#/brief"))
+    }
+}
+
+class BotsTest {
+    @Test fun approvalsAndBots() {
+        val p = Bots.agent(org.json.JSONObject("""{"boundaries":{"paused":true},"effective":{"paper":"approve","alpaca":"off"},
+            "orders":[{"id":7,"agent":"Claude","account":"paper","symbol":"MSFT","side":"buy","notional":250,"type":"market","status":"pending"},
+                      {"id":8,"agent":"","account":"alpaca","symbol":"AAPL","side":"sell","qty":3,"type":"limit","limit_price":190.5,"status":"pending"},
+                      {"id":6,"account":"paper","symbol":"TSLA","side":"sell","qty":2,"type":"market","status":"rejected"}]}"""))
+        assertTrue(p.paused); assertEquals(2, p.pending.size); assertEquals(1, p.decided.size)
+        assertEquals("Buy \$250.00 of MSFT at the market price", p.pending[0].describe())
+        assertEquals("Sell 3 AAPL at \$190.50 or better", p.pending[1].describe())
+        assertTrue(p.pending[1].live); assertFalse(p.pending[0].live); assertEquals("AI agent", p.pending[1].agent)
+        assertEquals("Ask me first", Bots.mode(p.modes["paper"])); assertEquals("Off", Bots.mode("off"))
+        val b = Bots.bots(org.json.JSONObject("""{"bots":[{"id":3,"name":"W","kind":"dca","account":"paper","symbol":"SPY","active":1,"every_min":10080,"last_run":0}]}""")).single()
+        assertTrue(b.active); assertNull(b.lastRun); assertEquals("daily", Bots.every(b.everyMin)); assertEquals("every 30 min", Bots.every(30))
+        assertEquals(Screen.Bots, Native.screenFor("/app#/bots"))
     }
 }

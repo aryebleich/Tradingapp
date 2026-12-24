@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-32 Bots & AI agents in the Android app (Android 4.21)
+
+- Rank 4 of the competitive plan: Robinhood Agents and Public Agents launched with trade approval on by default. Brightolio's agents and approval queue were on the website only.
+- BotsScreen.kt, two tabs. Approvals: the stop-every-agent switch (POST /api/agent/stop) with each account's mode (off, ask me first, automatic); each order an agent drafted, in plain words ("Buy $250.00 of MSFT at the market price"), with the agent, practice or real money, the estimate and the agent's reason; Approve or Reject (POST /api/agent/orders/:id/approve or reject). The server checks the plan, the boundaries, the risk controls and the kill switch again before placing; a real-money approval shows a second "real money" question first. My bots: each AI bot with its kind, symbol, how often, practice or real money and last run, switched on or off (PUT /api/aibots/:id; the server refuses real accounts the plan does not include). Building, backtesting and limits stay on the full page.
+- Markets → Bots & AI agents; /app#/bots is native. BotsTest; shot 57.
+
 ## 2026-12-24 · Claude · MOBILE-31 done: the weekly money brief in the Android app (Android 4.20)
 
 - BriefScreen.kt, the website's #/brief: the week's brief (headline, paragraphs, "to keep an eye on", net worth and its change, money in and out; amounts hidden when Hide amounts is on), write this week's (POST /api/brief/write), the Monday email switch (PUT /api/brief/email; real emails stay behind their Admin switch on the server), earlier weeks (GET /api/brief/week/:week), and "Your holdings today" (GET /api/mybrief, free for everyone). When the add-on is off, the screen says so and still shows today's holdings.

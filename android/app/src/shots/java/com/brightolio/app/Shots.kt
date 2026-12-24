@@ -295,6 +295,7 @@ class Shots {
     @Test fun learn() { app(true) { it.open(Screen.Learn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Investing basics").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("54-learn") }
     @Test fun aiPicks() { app(true) { it.open(Screen.AiPicks) }; rule.waitUntil(8000) { rule.onAllNodesWithText("The AI's real record").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("55-ai-picks") }
     @Test fun brief() { app(true) { it.open(Screen.Brief) }; rule.waitUntil(8000) { rule.onAllNodesWithText("To keep an eye on").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("56-weekly-brief") }
+    @Test fun bots() { app(true) { it.open(Screen.Bots) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Waiting for you").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("57-bots-agents") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
@@ -447,6 +448,12 @@ object Fake {
         path == "/mybrief" -> JSONObject().put("empty", false).put("lines", JSONArray().put("Biggest moves today: NVDA +2.1%, AAPL -0.6%."))
             .put("rows", JSONArray().put(JSONObject().put("symbol", "SPY").put("held", true).put("weightPct", 42.4).put("price", 600.81).put("changePct", 0.4).put("sector", "Index fund")))
             .put("earnings", JSONArray()).put("headlines", JSONArray()).put("note", "")
+        path == "/agent" -> JSONObject().put("boundaries", JSONObject().put("paused", false)).put("effective", JSONObject().put("paper", "approve"))
+            .put("orders", JSONArray()
+                .put(JSONObject().put("id", 7).put("agent", "Claude").put("account", "paper").put("symbol", "MSFT").put("side", "buy").put("notional", 250).put("type", "market").put("est_usd", 250).put("reason", "Pulled back 4% to its 50-day average while earnings estimates rose.").put("status", "pending").put("created_at", 0))
+                .put(JSONObject().put("id", 6).put("agent", "ChatGPT").put("account", "paper").put("symbol", "TSLA").put("side", "sell").put("qty", 2).put("type", "limit").put("limit_price", 455.0).put("reason", "").put("status", "rejected").put("created_at", 0)))
+        path == "/aibots" -> JSONObject().put("bots", JSONArray()
+            .put(JSONObject().put("id", 3).put("name", "Weekly S&P 500").put("kind", "dca").put("account", "paper").put("symbol", "SPY").put("active", 1).put("every_min", 10080).put("last_run", System.currentTimeMillis() - 3600_000).put("last_result", "Bought \$50 of SPY")))
         path == "/learn" -> JSONObject().put("lessons", JSONArray()
             .put(JSONObject().put("id", "basics").put("title", "Investing basics").put("minutes", 3).put("done", true).put("body", JSONArray().put("A diversified portfolio spreads risk.")).put("quiz", JSONArray().put(JSONObject().put("q", "What does diversification do?").put("a", JSONArray().put("Guarantees a profit").put("Spreads risk")))))
             .put(JSONObject().put("id", "options").put("title", "Options: the risks").put("minutes", 4).put("done", false).put("body", JSONArray()).put("quiz", JSONArray()))

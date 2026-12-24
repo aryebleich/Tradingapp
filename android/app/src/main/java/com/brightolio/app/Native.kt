@@ -59,6 +59,7 @@ object Native {
             "/app#/tax" -> Screen.Tax
             "/app#/start" -> Screen.Guide
             "/app#/brief" -> Screen.Brief
+            "/app#/bots" -> Screen.Bots
             "/app#/newspicks", "/app#/signals/newspicks" -> Screen.AiPicks
             "/app#/learn" -> Screen.Learn
             "/app#/dividends", "/app#/wealth/dividends" -> Screen.Dividends
