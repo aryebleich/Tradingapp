@@ -340,6 +340,15 @@
         "task": "Owner request (\"The massages should also be compatible with the android app\"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone."
       },
       {
+        "id": "PLAY-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 20:06",
+        "task": "Owner: the Google Play upload signs in without a stored key."
+      },
+      {
         "id": "VON-03",
         "state": "done",
         "priority": null,
@@ -2313,7 +2322,7 @@
     },
     {
       "id": "OWN-15",
-      "task": "Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret PLAY_SERVICE_ACCOUNT_JSON. A secret with that name is saved, but the 2026-12-24 run says the file has no client_email, so it isn't a service-account key: make a new JSON key and replace it. Until then the Android app run ends red at the Play step; the download on GitHub is fine. Steps for a phone: android/play/README.md, part 7."
+      "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
@@ -2327,6 +2336,18 @@
       "checks": "Android unit tests, 49 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none (OWN-14 for links on the Play Store copy).",
       "next_action": "continue MOBILE-28 with native Taxes (GET /api/tax…, #/tax and #/taxpilot), then Bots and Portfolios; each one adds its path to Native.screenFor so the catalog marks it \"App\"."
+    },
+    {
+      "at": "2026-12-24 20:06 UTC",
+      "assistant": "Claude",
+      "task": "PLAY-02",
+      "state": "done",
+      "last_sha": "see git log (the PLAY-02 commit).",
+      "changed": ".github/workflows/android.yml (a separate \"play\" job), android/play/README.md.",
+      "checks": "npm test, clean check, npm audit (0); the push itself starts the first real upload.",
+      "result": "Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.",
+      "blockers": "none.",
+      "next_action": "FREEZE-03 from 2026-12-28."
     },
     {
       "at": "2026-12-24 19:44 UTC",
@@ -2416,17 +2437,6 @@
       "checks": "npm test, clean check, npm audit (0), a fake Vonage server. No real text has been sent or received.",
       "blockers": "the owner's Vonage steps: the application or its keys, the signature secret, and the 10DLC campaign.",
       "next_action": "once the owner reports the first real text, read the delivery result on the Vonage card."
-    },
-    {
-      "at": "2026-12-24 16:35 UTC",
-      "assistant": "Claude",
-      "task": "VON-01",
-      "state": "done",
-      "last_sha": "no code change.",
-      "changed": "a server setting. Reason for running oracle-migrate.yml set-env: the owner asked for VONAGE_FROM_NUMBER to be set this way, knowing the number shows in the public run. Only that one setting changes; the server restarts once.",
-      "checks": "the run's log and /healthz.",
-      "blockers": "none.",
-      "next_action": "the owner sends the test text from Admin, Calls, texts & email."
     }
   ]
 }

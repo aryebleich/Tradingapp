@@ -8,6 +8,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 - DividendsScreen.kt: the website's #/wealth/dividends from GET /api/income on the chosen account: expected yearly income (hidden with the amounts setting), yield, paying holdings, reinvesting; a 12-month bar chart you can tap; announced dividends coming up; each holding with its yield, next ex-date and safety score; the reminder switch (PUT /api/income/reminders). A note about the server's setup reads as one plain sentence, as on the website. Markets → Dividends; /app#/dividends opens it.
 - IncomeTest; shot 49. MOBILE-28 stays active: next native screens for the most used pages still on the website (Taxes and Tax autopilot, Bots, Portfolios).
+## 2026-12-24 · Claude · PLAY-02
+
+- The Google Play upload signs in without a stored key (Workload Identity Federation). The PLAY_SERVICE_ACCOUNT_JSON secret is no longer used and can be deleted.
+- Security review: the upload runs in its own job. Only that job can ask for a Google sign-in, it can't write to the repository, and the third-party upload step is pinned to an exact commit. npm audit reports 0 vulnerabilities.
 
 ## 2026-12-24 · Claude · MOBILE-28 AI assistant and calendar in the Android app (Android 4.13)
 
@@ -2149,7 +2153,6 @@ Free users see the required plan beside gated brokerage choices, scanner saves a
 - Added an explicit Codex model using the existing OpenAI key and Responses streaming. It uses the existing chat permissions and leaves Auto's provider routing as before.
 - Verified with a local OpenAI fixture. No release tag. Revert the task commit to remove the option.
 
-
 ## 2026-11-25: Claude Code and Codex handoff
 
 - Added the shared contributor instructions, Claude Code entry point, and the checkpoint and task queue in [AI_HANDOFF.md](AI_HANDOFF.md).
@@ -2336,7 +2339,6 @@ Decision: the fix saves the provider, the status, OpenAI's error code and a reda
 - **Tests**:
   - `test/keystore.test.js`: the read order, encryption at rest (not in the database file), the refresh across workers, the refused names, admin plus step-up, no value in any answer or the audit log, and the encrypted copy request.
   - Owner, security and Stripe setup tests were updated for the step-up.
-
 
 ## 2026-11-23: One disclaimer, the mobile website and the Android app
 
@@ -2550,7 +2552,6 @@ Also fixed: the early "i" no longer reaches the hidden copy that a same-page red
 | app.brightolio.com /, /app, /app.html, /app.js, /styles.css, /sw.js | raw JSON 503 | **200**, HTML/JS/CSS, 0.07–0.45 s |
 | /api/news, /api/insights, /api/market/overview (signed out) | 503 | 401 (sign-in needed), never 503 |
 
-
 ## 2026-11-23: Google sign-in works again: everything on app.brightolio.com
 
 Google refused sign-ins because the server called itself 138-2-233-183.sslip.io. Now the server's
@@ -2561,7 +2562,6 @@ redirect loop on app.brightolio.com from the first version (16:56–17:09 UTC) i
 sign-in check (Google accepts https://app.brightolio.com/auth/google/callback from every address),
 verify with a paper trade. `npm test`: 492 pass, 0 fail. Lasting fix: point the Cloudflare record
 at 138.2.233.183 (MIGRATION_ORACLE.md).
-
 
 ## 2026-11-23: Finishing the move to Oracle Cloud (Phase 1 now, merge after Turso's reset)
 
@@ -2592,7 +2592,6 @@ clean for deploy/vm and scripts; actionlint clean for the workflows changed.
 **Rollback:** restore a backup (Admin → Database, or oracle-migrate `restore`); a bad deploy goes
 back to the previous image automatically (post-deploy.yml).
 
-
 ## 2026-11-23: Move to Oracle Cloud Always Free (app, database, keys)
 
 **Why:** Turso refused every SQL read after the monthly read limit, which took production down. The
@@ -2622,7 +2621,6 @@ show values). `npm test`: 486 pass, 0 fail. shellcheck and actionlint clean.
 
 **Rollback:** oracle-migrate.yml step `rollback` (the VM goes back to Turso); going back to Render:
 MIGRATION_ORACLE.md → "Going back to Render".
-
 
 ## 2026-11-22: The four-phase job: summary
 

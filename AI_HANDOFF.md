@@ -90,6 +90,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
 | MOBILE-24 | done | P2 | Claude | Claude | 2026-12-24 17:48 | Owner request ("The massages should also be compatible with the android app"). For the session that owns android/: links in texts (https://app.brightolio.com/app#/…) open in the app instead of the browser (App Links; assetlinks.json is already served), and the member's updates (GET /api/inbox) can be read in the app. Done when a texted link opens the right screen in the app and the updates list works on a phone. |
+| PLAY-02 | done | P1 | Claude | Claude | 2026-12-24 20:06 | Owner: the Google Play upload signs in without a stored key. |
 | VON-03 | done | P1 | Claude | Claude | 2026-12-24 19:44 | Owner: set the Vonage status address from the server. Each text names its own; no dashboard page needed. |
 | BUG-06 | done | P2 | Claude | Claude | 2026-12-24 18:56 | Bugs B-01, B-03 (test results cut off) and B-05 (the top bar too wide for the admin). |
 | PAY-01 | done | P1 | Claude | Claude | 2026-12-24 18:26 | Owner: a smooth, automatic payment flow. The plan turns on when the member returns from Stripe. |
@@ -323,7 +324,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-12 | The backup server (SEC-09) runs and is copied every 30 minutes (made by Claude through Oracle's API, 2026-12-14). Left for the owner, none blocking: (1) set the variable ORACLE_STANDBY_HOST to the backup's new IP (the oracle-standby runs show it in a warning; until then each run looks it up through Oracle's API, about a minute longer); (2) delete the secret ORACLE_STANDBY_SSH_KEY (it holds a key the backup does not use; the main key works); (3) billing: the account runs more ARM CPUs than the Always Free allowance (4 CPUs / 24 GB) because of another project's instance, so Oracle may charge for the excess: check Billing → Cost analysis. Optional: a short DNS TTL for app.brightolio.com. |
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 | OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
-| OWN-15 | Automatic Play uploads (PLAY-01): make the first upload by hand, create the service account, invite it in Play Console and save its JSON as the GitHub secret `PLAY_SERVICE_ACCOUNT_JSON`. A secret with that name is saved, but the 2026-12-24 run says the file has no `client_email`, so it isn't a service-account key: make a new JSON key and replace it. Until then the Android app run ends red at the Play step; the download on GitHub is fine. Steps for a phone: android/play/README.md, part 7. |
+| OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
 ## Scheduled runs
 
@@ -341,6 +342,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests, 49 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.
 - **Blockers:** none (OWN-14 for links on the Play Store copy).
 - **Next action:** continue MOBILE-28 with native Taxes (GET /api/tax…, #/tax and #/taxpilot), then Bots and Portfolios; each one adds its path to Native.screenFor so the catalog marks it "App".
+### 2026-12-24 20:06 UTC · Claude · PLAY-02 · done
+- **Last SHA:** see `git log` (the PLAY-02 commit).
+- **Changed:** .github/workflows/android.yml (a separate "play" job), android/play/README.md.
+- **Checks:** npm test, clean check, npm audit (0); the push itself starts the first real upload.
+- **Result:** Android app run 51659462089 signed in without a key and Google Play accepted the release on internal testing.
+- **Blockers:** none.
+- **Next action:** FREEZE-03 from 2026-12-28.
 
 ### 2026-12-24 19:44 UTC · Claude · VON-03 · done
 - **Last SHA:** see `git log` (the VON-03 commit).

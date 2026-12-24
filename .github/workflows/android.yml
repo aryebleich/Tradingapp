@@ -8,8 +8,9 @@ name: Android app
 # same key, so phones update in place. Without the secret the app is signed with a one-time key.
 # Repository variable APP_URL: the site's address (the scheduler uses the same one).
 # Google Play (installs and updates like any other app): the same run builds an Android App Bundle
-# (brightolio.aab), signed with the same key as the upload key. Add the repository secret
-# PLAY_SERVICE_ACCOUNT_JSON (a Google Cloud service account with release rights in Play Console) and
+# (brightolio.aab), signed with the same key as the upload key. The "play" job signs in to Google without a
+# stored key: GitHub's own token for this repository is exchanged for a short-lived one (Workload Identity
+# Federation, limited to this repository in Google Cloud), for a service account invited in Play Console. So
 # every new release on main uploads itself to Play's internal testing track (owner, 2026-12-24). Pushes
 # never go further than internal testing. A run by hand with "Upload to Google Play" ticked uses the
 # track in the PLAY_TRACK variable instead (default: internal). Set the PLAY_AUTO variable to off to stop
@@ -24,7 +25,7 @@ on:
   workflow_dispatch:
     inputs:
       play:
-        description: 'Upload to Google Play too (needs PLAY_SERVICE_ACCOUNT_JSON)'
+        description: 'Upload to Google Play too'
         type: boolean
         default: false
 permissions:
@@ -34,6 +35,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    outputs:
+      play: ${{ steps.play.outputs.ready }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -103,27 +106,22 @@ jobs:
         run: |
           gh release delete android-latest --yes --cleanup-tag 2>/dev/null || true
           gh release create android-latest android/brightolio.apk android/brightolio.aab --title "Brightolio for Android" --notes "Install: open this file on your Android phone and allow installing from your browser. Native Brightolio app, build ${{ github.run_number }}." --latest=false
-      - name: Is Google Play set up?
+      - name: Does this build go to Google Play?
         id: play
         env:
-          PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           WANT: ${{ (github.event_name == 'push' && vars.PLAY_AUTO != 'off') || (github.event_name == 'workflow_dispatch' && inputs.play) }}
         run: |
           if [ "$WANT" != "true" ]; then echo "::notice::Google Play upload skipped (PLAY_AUTO is off, or this run was started by hand without 'Upload to Google Play')."; exit 0; fi
-          if [ -n "$PLAY_JSON" ] && [ "$ONE_TIME_KEY" != "1" ]; then echo "ready=1" >> "$GITHUB_OUTPUT"; else echo "::notice::Google Play upload skipped: add the PLAY_SERVICE_ACCOUNT_JSON secret (and ANDROID_KEY_PASSWORD) to publish there."; fi
-      # A failed upload never stops the download or the signing-key step; the last step of the job reports it.
-      - name: Upload to Google Play
-        id: upload
+          if [ "${ONE_TIME_KEY:-}" = "1" ]; then echo "::notice::Google Play upload skipped: add the ANDROID_KEY_PASSWORD secret, so every version has the same key."; exit 0; fi
+          echo "ready=1" >> "$GITHUB_OUTPUT"
+      - name: Hand the bundle to the Google Play job
         if: steps.play.outputs.ready == '1'
-        continue-on-error: true
-        uses: r0adkll/upload-google-play@v1
+        uses: actions/upload-artifact@v7
         with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.brightolio.app
-          releaseFiles: android/brightolio.aab
-          track: ${{ github.event_name == 'workflow_dispatch' && vars.PLAY_TRACK || 'internal' }}
-          status: ${{ vars.PLAY_STATUS || 'completed' }}
-          whatsNewDirectory: android/play/whatsnew
+          name: play-bundle
+          path: android/brightolio.aab
+          if-no-files-found: error
+          retention-days: 3
       - name: Keep the signing key and fingerprint
         if: env.ONE_TIME_KEY != '1'
         run: |
@@ -132,8 +130,39 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Android: signing key (password in the ANDROID_KEY_PASSWORD secret) and its fingerprint"
           git pull --rebase origin main && git push origin HEAD:main
-      - name: Did Google Play take it?
-        if: steps.upload.outcome == 'failure'
+  # Its own job, so only these few steps can sign in to Google, and they can't write to the repository.
+  play:
+    needs: build
+    if: needs.build.outputs.play == '1'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: play-bundle
+          path: bundle
+      - name: Sign in to Google
+        id: auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/49412417324/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: brightolio-upload@astral-robot-512514-v6.iam.gserviceaccount.com
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJson: ${{ steps.auth.outputs.credentials_file_path }}
+          packageName: com.brightolio.app
+          releaseFiles: bundle/brightolio.aab
+          track: ${{ github.event_name == 'workflow_dispatch' && vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}
+          whatsNewDirectory: android/play/whatsnew
+      - name: What to check
+        if: failure()
         run: |
-          echo "::error::Google Play refused the upload; the reason is in the 'Upload to Google Play' step. The download on GitHub is fine. Common causes: the first upload has to be done by hand, the service account isn't invited in Play Console, or the app is still a draft there (set the PLAY_STATUS variable to draft)."
-          exit 1
+          echo "::error::The build did not reach Google Play; the reason is in the step above. The download on GitHub is fine. Common causes: the first upload has to be done by hand, the service account isn't invited in Play Console, or the app is still a draft there (set the PLAY_STATUS variable to draft)."

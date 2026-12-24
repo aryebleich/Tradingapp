@@ -114,20 +114,13 @@ on the website.
    Dashboard → "Apply for production access" and answer Google's questions about the test.
 
 ### 7. Automatic uploads from GitHub
-Do this once. It works in Chrome on an Android phone (menu ⋮ → Desktop site makes the pages easier to use).
-Step 6 has to be done first: Google takes the first upload only by hand.
-1. **Turn on the API:** open https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com,
-   pick your project (or create one) and tap **Enable**.
-2. **Make the service account:** open https://console.cloud.google.com/iam-admin/serviceaccounts →
-   **Create service account** → name it `play-upload` → Create → skip the optional roles → Done.
-   Copy its email address.
-3. **Get its key:** tap the account → **Keys** → Add key → Create new key → **JSON**. A file downloads to
-   the phone. Treat it like a password: don't send it to anyone or paste it in a chat.
-4. **Let it in:** Play Console → **Users and permissions** → Invite new user → paste the email → App
-   permissions → add Brightolio → tick **Release apps to testing tracks** (and "View app information") → Invite.
-5. **Save it on GitHub:** open the file, copy all of it, then open
-   https://github.com/aryebleich/Tradingapp/settings/secrets/actions → **New repository secret** → name
-   `PLAY_SERVICE_ACCOUNT_JSON` → paste → Add secret. Then delete the file from the phone.
+No key file is needed. The workflow signs in to Google as this repository (Workload Identity Federation), as the
+service account named in `.github/workflows/android.yml`. Three things have to be true, once:
+1. **The first upload is done by hand** (step 6): Google's rule.
+2. **The API is on** in that Google Cloud project:
+   https://console.cloud.google.com/apis/library/androidpublisher.googleapis.com → **Enable**.
+3. **The service account is invited:** Play Console → **Users and permissions** → Invite new user → its email →
+   App permissions → add Brightolio → tick **Release apps to testing tracks** and "View app information" → Invite.
 
 `ANDROID_KEY_PASSWORD` must be set too (step 2). From then on every new release on `main` goes to
 **Internal testing** by itself, with the notes in `whatsnew/whatsnew-en-US` and a new version code.
