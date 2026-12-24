@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": null,
-      "state": "idle",
-      "updated": "2026-12-24 17:39",
+      "task": "SECT-01",
+      "state": "active",
+      "updated": "2026-12-24 17:49",
       "lastSha": "VON-02",
-      "next": "VON-02 done; next FREEZE-03 from 2026-12-28",
+      "next": "Section switches in Admin, then the homepage (HOME-03)",
       "reset": null
     },
     {
@@ -33,6 +33,24 @@
   ],
   "queue": {
     "active": [
+      {
+        "id": "SECT-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:49",
+        "task": "Owner: a switch in Admin for every section of the app, so any page can be turned off by hand (before the Alpaca video)."
+      },
+      {
+        "id": "HOME-03",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 17:49",
+        "task": "Owner: a cleaner homepage with shorter text, and wording that sounds like a person wrote it."
+      },
       {
         "id": "MOBILE-24",
         "state": "active",
