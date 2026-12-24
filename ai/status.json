@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOBILE-28",
+      "task": "ERR-01",
       "state": "active",
-      "updated": "2026-12-24 22:06",
+      "updated": "2026-12-24 22:17",
       "lastSha": "MOBILE-29",
-      "next": "Positions shipped (4.16); next native Bots, then Portfolios",
+      "next": "Competitive plan written; building error monitoring (rank 1)",
       "reset": null
     },
     {
@@ -34,6 +34,15 @@
   "queue": {
     "active": [
       {
+        "id": "ERR-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 22:17",
+        "task": "Error monitoring (docs/research/competitive-gap-2026-12-24.md, rank 1): browsers and the Android app report errors to POST /api/client-errors (no personal data, rate limited), grouped by message in Admin with counts and last seen. Done when a thrown error on the website and an app crash both show in Admin."
+      },
+      {
         "id": "MOBILE-28",
         "state": "active",
         "priority": null,
@@ -45,6 +54,69 @@
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-30",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "Get started and Learning center native in the Android app: a short first-run guide for new investors (paper account, first trade, how to read a stock page). Rank 2. Done when a new member sees the guide once and both pages are native."
+      },
+      {
+        "id": "MOBILE-31",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu."
+      },
+      {
+        "id": "MOBILE-32",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app."
+      },
+      {
+        "id": "MOBILE-33",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "Invite and earn native in the app, behind its Admin switch: the member's link, share sheet, invites and rewards. Rank 5. Done when the share sheet sends the member's link and the page is native."
+      },
+      {
+        "id": "PERF-05",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "Page-speed check in CI: the main website pages load in under 1 second on an emulated phone (Playwright, throttled); a report and a budget that fails the check when exceeded. Rank 6. Done when CI reports load times for the main pages and fails over budget."
+      },
+      {
+        "id": "MOBILE-34",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations."
+      },
+      {
+        "id": "MOBILE-35",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-24 22:17",
+        "task": "Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively."
+      },
       {
         "id": "FREEZE-03",
         "state": "ready",
@@ -2328,6 +2400,10 @@
     {
       "id": "OWN-14",
       "task": "Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to ANDROID_CERT_SHA256 in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now."
+    },
+    {
+      "id": "OWN-16",
+      "task": "Choose how the Android app sells plans (docs/research/competitive-gap-2026-12-24.md): Google Play requires its own billing for digital subscriptions bought in the app, with country exceptions. Until then the app opens the website page for plans and takes no payment."
     },
     {
       "id": "OWN-15",
