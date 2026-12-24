@@ -50,6 +50,10 @@ object Native {
             "/app#/backtest" -> Screen.Backtest
             "/app#/aisignals" -> Screen.Signals
             "/app#/inbox" -> Screen.Inbox
+            "/app#/watchlists" -> Screen.Watchlist
+            "/app#/news" -> Screen.News
+            "/app#/scanner" -> Screen.Scanner
+            "/app#/pause" -> Screen.Pause
             else -> null
         }
     }

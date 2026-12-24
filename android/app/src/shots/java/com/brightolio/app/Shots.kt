@@ -280,6 +280,7 @@ class Shots {
     @Test fun account() { app(true) { it.tab = Tab.Account }; shot("6-account") }
     @Test fun settings() { app(true) { it.open(Screen.Settings) }; shot("7-settings") }
     @Test fun inbox() { app(true) { it.open(Screen.Inbox) }; rule.waitUntil(8000) { rule.onAllNodesWithText("2 unread").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("45-updates") }
+    @Test fun catalog() { app(true) { it.open(Screen.Catalog) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Everything on Brightolio").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("46-everything") }
     @Test fun settingsKiosk() {
         app(true) { it.open(Screen.Settings) }
         rule.onNodeWithText("Terminal kiosk").performScrollTo()

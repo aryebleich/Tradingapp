@@ -656,3 +656,25 @@ class AppLinksTest {
         assertNull(Inbox.pathOfLink(""))
     }
 }
+
+class CatalogTest {
+    @Test fun everyPageOnceAndSwitchedOffLeftOut() {
+        val keys = Catalog.ALL.map { it.key }
+        assertTrue(keys.size > 100)
+        assertEquals(keys.size, keys.toSet().size)
+        val hide = Catalog.hidden(JSONObject("""{"hide":["bots","options"]}"""))
+        val shown = Catalog.visible(hide).flatMap { it.pages }.map { it.key }
+        assertFalse("bots" in shown); assertFalse("options" in shown); assertTrue("aibots" in shown)
+        assertTrue(Catalog.isOff(hide, "optionschain"))
+        assertEquals(emptySet<String>(), Catalog.hidden(null))
+    }
+
+    @Test fun searchAndNative() {
+        val hits = Catalog.visible(emptySet(), "tax").flatMap { it.pages }.map { it.key }
+        assertTrue("tax" in hits && "taxpilot" in hits)
+        assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
+        val byKey = Catalog.ALL.associateBy { it.key }
+        assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
+        assertFalse(byKey.getValue("bots").native)
+    }
+}

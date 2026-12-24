@@ -70,7 +70,9 @@ object Links {
         val route = path.substringBefore('?')
         return when (route) {
             "/app", "/app#", "/app#/", "/app#/dashboard" -> Target.Tab(Tab.Home)
-            "/app#/orders" -> Target.Tab(Tab.Activity)
+            "/app#/orders", "/app#/positions" -> Target.Tab(Tab.Activity)
+            "/app#/markets" -> Target.Tab(Tab.Markets)
+            "/app#/account" -> Target.Tab(Tab.Account)
             "/app#/inbox" -> Target.Open(Screen.Inbox)
             "/app#/chart", "/app#/analyze" -> symbolOf(path)?.let { Target.Asset(it) } ?: Target.Tab(Tab.Markets)
             "/app#/trade" -> symbolOf(path)?.let { Target.Trade(it) } ?: Target.Tab(Tab.Home)

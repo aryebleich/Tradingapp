@@ -48,6 +48,7 @@ import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Timer
+import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -76,6 +77,7 @@ private enum class MoverTab(val label: String) { Gainers("Gainers"), Losers("Los
 private data class Tool(val icon: ImageVector, val title: String, val path: String, val native: Screen? = null)
 
 private val TOOLS = listOf(
+    Tool(Icons.Outlined.Apps, "Everything", "", Screen.Catalog),
     Tool(Icons.Outlined.Checklist, "All 59 features", "", Screen.Features),
     Tool(Icons.Outlined.Radar, "Scanner", "", Screen.Scanner),
     Tool(Icons.Outlined.Bolt, "AI signals", "", Screen.Signals),

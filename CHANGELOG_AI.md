@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-28 Every website feature in the Android app (Android 4.12, first step)
+
+- Owner request: "Inspect app.brightolio.com, take all features still doesn't exist, turn it on the Brightolio Android app".
+- Compared the website's menu (CORE, NAV and HUBS in public/app.js: 109 pages) with the app: 30 had native screens, the rest were reachable only from a few hub links or not at all.
+- CatalogScreen.kt: "Everything on Brightolio" (Markets → Everything), every website page under the website's own group names, searchable, native screens marked; the rest open the website's page inside the app, signed in. Sections the owner switched off (user.hide from /auth/me) are left out, as on the website.
+- The link reader also opens Positions, Markets, Account, Watchlists, News, Scanner and Pause natively.
+- test/android-catalog.test.js fails when the website's menu gains a page the app's list lacks, or names one differently. CatalogTest (2); shot 46.
+
 ## 2026-12-24 · Claude · BUG-06 (B-01, B-03, B-05)
 
 - B-03: the number of tests changed between identical runs because `--test-force-exit` ended a test process before its last results were written. test/setup.js now makes those writes blocking, and test/runner.test.js guards it (it fails without the fix). No failure was ever hidden: a failing file always showed in the exit code and the fail count; only the list of results was short, sometimes without the failing test's name (likely why B-01 had no name).
