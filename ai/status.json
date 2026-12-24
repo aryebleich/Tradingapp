@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "FREEZE-03",
-      "state": "ready",
-      "updated": "2026-12-23 22:59",
-      "lastSha": "114454a",
-      "next": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03",
+      "state": "active",
+      "updated": "2026-12-24 18:46",
+      "lastSha": "d5fc7d2",
+      "next": "Working on FREEZE-03 in GitHub Actions (run 51646622263).",
       "reset": null
     },
     {
@@ -32,18 +32,19 @@
     }
   ],
   "queue": {
-    "active": [],
-    "paused": [],
-    "ready": [
+    "active": [
       {
         "id": "FREEZE-03",
-        "state": "ready",
+        "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-23 22:59",
+        "claimedBy": "Codex",
+        "updated": "2026-12-24 18:46",
         "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
-      },
+      }
+    ],
+    "paused": [],
+    "ready": [
       {
         "id": "MOBILE-26",
         "state": "ready",
