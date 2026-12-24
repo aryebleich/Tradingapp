@@ -293,6 +293,7 @@ class Shots {
     @Test fun dividends() { app(true) { it.open(Screen.Dividends) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Yearly income, expected").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("49-dividends") }
     @Test fun guide() { app(true) { it.open(Screen.Guide) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Welcome to Brightolio").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("53-get-started") }
     @Test fun learn() { app(true) { it.open(Screen.Learn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Investing basics").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("54-learn") }
+    @Test fun aiPicks() { app(true) { it.open(Screen.AiPicks) }; rule.waitUntil(8000) { rule.onAllNodesWithText("The AI's real record").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("55-ai-picks") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
@@ -428,6 +429,14 @@ object Fake {
             }))
             .put("calendar", JSONArray(listOf(JSONObject().put("ex_date", "2027-01-08").put("payable_date", "2027-01-22").put("symbol", "KO").put("rate", 0.51).put("amount", 61.2))))
         path.startsWith("/tax/books") -> JSONObject().put("quarters", JSONArray(listOf(1, 2, 3, 4).map { q -> JSONObject().put("q", q).put("due", listOf("2026-04-15", "2026-06-15", "2026-09-15", "2027-01-15")[q - 1]).put("estimatedTax", listOf(410.0, 655.5, 820.0, 1022.4)[q - 1]) }))
+        path == "/newspicks" -> JSONObject().put("day", "2026-12-24").put("dataEnabled", true).put("placedToday", false)
+            .put("settings", JSONObject().put("enabled", true).put("mode", "approve").put("account", "paper").put("live", false).put("budget", 500).put("perStock", 200).put("maxPicks", 3))
+            .put("record", JSONObject().put("days", 42).put("picks", 118).put("hitRate", 54).put("losses", 54).put("avg", 0.31).put("worst", -2.84).put("best", 3.12))
+            .put("evidence", JSONObject().put("confidenceText", "How sure: medium. Built on news headlines, prices before the open.").put("notAdvice", "Information, not advice. Past results do not promise future returns."))
+            .put("picks", JSONArray()
+                .put(JSONObject().put("rank", 1).put("symbol", "NVDA").put("score", 0.82).put("reasons", JSONArray().put("Pre-market up 2.1% on strong data-center orders.").put("Three positive headlines in the last 12 hours.")).put("sources", JSONArray().put(JSONObject().put("title", "Chip orders climb into year end").put("url", "https://example.com/a"))))
+                .put(JSONObject().put("rank", 2).put("symbol", "AMZN").put("score", 0.64).put("reasons", JSONArray().put("Holiday sales estimates raised.")).put("sources", JSONArray())))
+            .put("history", JSONArray().put(JSONObject().put("day", "2026-12-23").put("symbol", "MSFT").put("rank", 1).put("ret", 1.24)).put(JSONObject().put("day", "2026-12-23").put("symbol", "TSLA").put("rank", 2).put("ret", -1.8)))
         path == "/learn" -> JSONObject().put("lessons", JSONArray()
             .put(JSONObject().put("id", "basics").put("title", "Investing basics").put("minutes", 3).put("done", true).put("body", JSONArray().put("A diversified portfolio spreads risk.")).put("quiz", JSONArray().put(JSONObject().put("q", "What does diversification do?").put("a", JSONArray().put("Guarantees a profit").put("Spreads risk")))))
             .put(JSONObject().put("id", "options").put("title", "Options: the risks").put("minutes", 4).put("done", false).put("body", JSONArray()).put("quiz", JSONArray()))

@@ -801,3 +801,29 @@ class GuideTest {
         assertEquals("CAGR", Glossary.title("cagr")); assertEquals("Max drawdown", Glossary.title("max drawdown"))
     }
 }
+
+class PicksTest {
+    private val json = org.json.JSONObject("""{"day":"2026-12-24","placedToday":false,"dataEnabled":true,
+        "settings":{"enabled":true,"mode":"approve","account":"paper","live":false,"budget":500},
+        "record":{"days":3,"picks":9,"hitRate":56,"losses":4,"avg":0.2,"worst":-1.5,"best":2.0,"note":""},
+        "evidence":{"confidenceText":"How sure: medium.","notAdvice":"Information, not advice."},
+        "picks":[{"rank":1,"symbol":"NVDA","score":0.8,"ret":null,"reasons":["a","b"],"sources":[{"title":"T","url":"https://x.test"}]}],
+        "history":[{"day":"2026-12-23","symbol":"MSFT","rank":1,"ret":1.2}]}""")
+
+    @Test fun parsesAndApprovesOnlyOnPractice() {
+        val d = Picks.parse(json)
+        assertEquals("NVDA", d.picks.single().symbol); assertEquals(2, d.picks.single().reasons.size); assertNull(d.picks.single().ret)
+        assertEquals(56.0, d.record.hitRate!!, 1e-9); assertEquals("Information, not advice.", d.notAdvice)
+        assertTrue(d.canApprove)
+        val live = Picks.parse(org.json.JSONObject(json.toString()).put("settings", org.json.JSONObject().put("enabled", true).put("mode", "approve").put("account", "alpaca-live").put("live", true)))
+        assertFalse(live.canApprove)
+        assertFalse(Picks.parse(org.json.JSONObject(json.toString()).put("placedToday", true)).canApprove)
+    }
+
+    @Test fun turningOnFromTheAppKeepsRealMoneyOff() {
+        val s = Picks.settings(org.json.JSONObject().put("enabled", false).put("account", "alpaca").put("live", true).put("password", "x").put("budget", 900), true)
+        assertTrue(s.getBoolean("enabled")); assertEquals("paper", s.getString("account")); assertFalse(s.getBoolean("live")); assertFalse(s.has("password"))
+        assertEquals(900, s.getInt("budget")); assertEquals("approve", s.getString("mode"))
+        assertEquals(Screen.AiPicks, Native.screenFor("/app#/newspicks"))
+    }
+}

@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-24 · Claude · MOBILE-31 AI morning picks in the Android app (Android 4.19)
+
+- Rank 3 of the competitive plan (AI insights; Robinhood and Public lead with AI that is labelled and approved).
+- AiPicksScreen.kt, the website's #/newspicks: the AI's real record first (hit rate, losing picks, average, worst and best day), today's ranked picks with their reasons and sources (sources open in the browser), the confidence line, past picks with their results, and "Information, not advice" at the top.
+- In the app, picks run with practice money only: the switch saves the practice account with real money off (PUT /api/newspicks/settings), and "Approve and place today's picks" shows only for the practice account (POST /api/newspicks/approve, step-up and kill switch on the server). Budget, picks a day and real money stay on the full page (password, plan and Admin switches).
+- Markets → AI morning picks; /app#/newspicks is native. PicksTest (2); shot 55.
+
 ## 2026-12-24 · Claude · MOBILE-30 Get started and the Learning center in the Android app (Android 4.18)
 
 - Rank 2 of docs/research/competitive-gap-2026-12-24.md: first-time investors are the group Robinhood and Public win most, and the app opened straight onto a full home screen.

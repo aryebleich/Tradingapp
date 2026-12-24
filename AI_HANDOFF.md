@@ -20,6 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-28 | Claude | active | main | 2026-12-24 21:47 UTC | continue MOBILE-28 with a native Bots screen (#/bots: the member's bots, on or off, last run), then Portfolios. |
+| MOBILE-31 | Claude | active | main | 2026-12-24 22:45 UTC | finish MOBILE-31 with the weekly brief native (read the website's #/brief page and its route; it is an add-on, so show the upgrade note when the server says so). |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-31 | — | 2026-12-24 22:33 | MOBILE-30 | Android app only. 4.18: Get started and Learning; next AI insights | — |
+| Claude | MOBILE-31 | active | 2026-12-24 22:45 | MOBILE-30 | Android app only. 4.19: AI morning picks; next the weekly brief | — |
 | Codex | FREEZE-03 | ready | 2026-12-24 18:46 | 90f23d3 | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -58,7 +59,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | MOBILE-28 | active | P1 | Claude | Claude | 2026-12-24 21:47 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). |
-| MOBILE-31 | ready | P1 | Claude |  | 2026-12-24 22:17 | AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu. |
+| MOBILE-31 | active | P1 | Claude | Claude | 2026-12-24 22:45 | Part 1 done in Android 4.19: AI morning picks native (record, picks with reasons and sources, approve on practice). Left: the weekly brief. AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu. |
 | MOBILE-32 | ready | P1 | Claude |  | 2026-12-24 22:17 | Bots and AI agents native in the app: list, on or off, last run, the approval queue (approve or reject), paper first; live stays behind the Admin switch. Rank 4. Done when a member can approve or reject a pending agent trade in the app. |
 | MOBILE-33 | ready | P2 | Claude |  | 2026-12-24 22:17 | Invite and earn native in the app, behind its Admin switch: the member's link, share sheet, invites and rewards. Rank 5. Done when the share sheet sends the member's link and the page is native. |
 | PERF-05 | ready | P2 | Claude |  | 2026-12-24 22:17 | App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget. |
@@ -345,6 +346,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 18:56 UTC | BUG-06 done (13:37 run) | Check the first live high-dividend list; review Codex's FREEZE-03 when it merges |
 
 ## Hand-offs
+
+### 2026-12-24 22:45 UTC · Claude · MOBILE-31 · in progress
+- **Last SHA:** see `git log` (the MOBILE-31 commit on main).
+- **Changed:** Android 4.19: AiPicksScreen.kt (AI morning picks: record, today's picks with reasons and sources, past picks, approve with practice money); Markets → AI morning picks; /app#/newspicks native.
+- **Checks:** Android unit tests (PicksTest), 55 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** finish MOBILE-31 with the weekly brief native (read the website's #/brief page and its route; it is an add-on, so show the upgrade note when the server says so).
 
 ### 2026-12-24 22:33 UTC · Claude · MOBILE-30 · done
 - **Last SHA:** see `git log` (the MOBILE-30 commit on main).

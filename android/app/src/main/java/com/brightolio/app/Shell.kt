@@ -122,6 +122,7 @@ sealed interface Screen {
     data object AppErrors : Screen
     data object Guide : Screen
     data object Learn : Screen
+    data object AiPicks : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -292,6 +293,7 @@ fun MainShell(app: AppState) {
                             Screen.AppErrors -> AppErrorsScreen()
                             Screen.Guide -> GuideScreen()
                             Screen.Learn -> LearnScreen()
+                            Screen.AiPicks -> AiPicksScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }

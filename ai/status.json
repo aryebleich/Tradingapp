@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "MOBILE-31",
-      "state": "—",
-      "updated": "2026-12-24 22:33",
+      "state": "active",
+      "updated": "2026-12-24 22:45",
       "lastSha": "MOBILE-30",
-      "next": "Android app only. 4.18: Get started and Learning; next AI insights",
+      "next": "Android app only. 4.19: AI morning picks; next the weekly brief",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 21:47",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
+      },
+      {
+        "id": "MOBILE-31",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-24 22:45",
+        "task": "Part 1 done in Android 4.19: AI morning picks native (record, picks with reasons and sources, approve on practice). Left: the weekly brief. AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu."
       }
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "MOBILE-31",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 22:17",
-        "task": "AI insights native in the app: today's AI picks with their evidence, the weekly brief, portfolio insights, each labelled information, not advice. Rank 3. Done when the three open natively from Home and the AI menu."
-      },
       {
         "id": "MOBILE-32",
         "state": "ready",
@@ -2412,6 +2412,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-24 22:45 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-31",
+      "state": "in progress",
+      "last_sha": "see git log (the MOBILE-31 commit on main).",
+      "changed": "Android 4.19: AiPicksScreen.kt (AI morning picks: record, today's picks with reasons and sources, past picks, approve with practice money); Markets → AI morning picks; /app#/newspicks native.",
+      "checks": "Android unit tests (PicksTest), 55 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "finish MOBILE-31 with the weekly brief native (read the website's #/brief page and its route; it is an add-on, so show the upgrade note when the server says so)."
+    },
+    {
       "at": "2026-12-24 22:33 UTC",
       "assistant": "Claude",
       "task": "MOBILE-30",
@@ -2510,18 +2521,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take FREEZE-03 from ai/task-freeze-03"
-    },
-    {
-      "at": "2026-12-24 18:26 UTC",
-      "assistant": "Claude",
-      "task": "PAY-01, PLAY-01",
-      "state": "done",
-      "last_sha": "see git log (the PAY-01 commit).",
-      "changed": "src/billing/confirm.js, the plans page, android.yml and android/play/README.md (steps only; no app code).",
-      "checks": "npm test, clean check, npm audit (0), a browser run from Upgrade to \"Your plan is on\" with a fake Stripe and no webhook. The Play upload itself is untested until the secret is saved.",
-      "blockers": "OWN-07 for real cards, OWN-15 for Play uploads.",
-      "found_after_the_push": "the upload step runs on pushes; Google Play refused the saved JSON (no client_email), see OWN-15.",
-      "next_action": "after OWN-15, read the \"Upload to Google Play\" step of the next Android app run."
     }
   ]
 }
