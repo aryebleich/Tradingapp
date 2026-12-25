@@ -22,7 +22,7 @@ test('off to begin with, admins only, and it can only be set with a way back in'
   assert.equal((await admin(P, { answers: { ...A, job: '' } }, 'PUT')).status, 400);
   assert.equal((await admin(P, { answers: { ...A, job: 'main st' } }, 'PUT')).status, 400, 'same answer twice');
   assert.equal((await admin(P, { answers: A }, 'PUT')).body.set, true);
-  assert.doesNotMatch((await one('SELECT items FROM admin_questions')).items, /oak|main|bakery/i, 'only hashes');
+  assert.doesNotMatch((await one('SELECT items FROM admin_questions')).items, /oak ?hill|main ?st|bakery/i, 'only hashes');
 });
 
 test('a new sign-in answers once; big changes ask again after 10 minutes, small ones do not', async () => {

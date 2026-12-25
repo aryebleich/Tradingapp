@@ -1460,6 +1460,7 @@ const MIGRATIONS = [
   'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
   'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
   'ALTER TABLE users ADD COLUMN checkout_session TEXT', // PAY-01: the member's last plan checkout at Stripe
+  'ALTER TABLE users ADD COLUMN pending_plan TEXT', // PAY-03: a plan's first bank payment that has not cleared (src/billing/bankpay.js)
   // HOME-02E: the high-dividend paper strategy (src/trading/highdiv.js). One shared paper book for the whole site,
   // its monthly runs, the daily value and each dividend or split counted once.
   'CREATE TABLE IF NOT EXISTS hdiv_book (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1)',

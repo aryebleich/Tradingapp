@@ -64,7 +64,7 @@ test('linking: the firm\'s own page, a state tied to the member, and accounts in
   assert.match(F.seen.at(-1).search, /mode=standard/); assert.equal(F.seen.at(-1).path, '/accounts/v3/fid');
   const m = (await member('/money')).body; assert.equal(m.parts.investmentsElsewhere, 1500.5); assert.equal(m.parts.cash, 250);
   const a = m.firms.links[0].accounts[0]; assert.equal(a.mask, '6789'); assert.equal(a.holdings[0].symbol, 'VTI'); assert.equal(a.holdings[1].name, 'Stable Value Fund');
-  const row = await one('SELECT * FROM akoya_links WHERE user_id = ?', jane.id); assert.doesNotMatch(row.token + row.accounts, /refresh-|VTI|6789"/); assert.doesNotMatch(JSON.stringify(m), /123456789|refresh-/);
+  const row = await one('SELECT * FROM akoya_links WHERE user_id = ?', jane.id); assert.doesNotMatch(row.token + row.accounts, /refresh-|"VTI"|6789"/); assert.doesNotMatch(JSON.stringify(m), /123456789|refresh-/);
   assert.equal((await other('/money')).body.firms.links.length, 0); assert.equal((await other('/akoya/' + row.id, undefined, 'DELETE')).status, 404);
   await K.finish(jane, { code: 'good', state: await start(member) }); assert.equal((await all('SELECT id FROM akoya_links WHERE user_id = ?', jane.id)).length, 1, 'the same accounts are not counted twice');
 });

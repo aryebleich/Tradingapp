@@ -1,4 +1,5 @@
 // Accounts, sessions, TOTP two-factor, lockout, rate limits, CSRF guard.
+import { pendingView } from '../billing/bankpay.js'; // PAY-03
 import { tableCache } from './memo.js';
 import express from 'express';
 import crypto from 'node:crypto';
@@ -143,7 +144,7 @@ export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? que
 
 export const publicUser = u => u && ({
   id: u.id, email: u.email, role: u.role, hide: sectionsOff(), beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
-  previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
+  previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, pendingPlan: pendingView(u), planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
 });
 
 export const router = express.Router();
