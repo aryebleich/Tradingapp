@@ -710,3 +710,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-25 (HOME-02F): Brightolio doesn't offer or advertise high-frequency trading. It teaches why speed is out of reach with a simulator, and points members to slower styles.
 - 2026-12-25 (SEC-ADMIN): sign-up still doesn't ask members to confirm their email; only admin access needs a proven address.
 - 2026-12-25 (BETA-01, ACCT-01): the beta notice starts on, because the owner asked for it to be shown. Account labels are hints with their reasons; removing an account stays a decision by hand.
+- 2026-12-25 (SEC-ADMIN): the owner must never be locked out of Admin, so no code takes admin access away by itself. Only an admin does, by hand.

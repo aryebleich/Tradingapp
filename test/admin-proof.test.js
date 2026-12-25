@@ -31,9 +31,11 @@ test('a proven address still gives it: Google sign-in, or a reset link opened fr
   assert.equal(adminByEmail({ email: 'stranger@example.com', email_verified: 1 }), false);
 });
 
-test('an unproven look-alike that already got admin loses it; other admins keep theirs', async () => {
+test('the owner is never locked out: an account that is already an admin keeps it, proven or not', async () => {
   process.env.NODE_ENV = 'production';
-  const fake = await signup('bossperson+old@gmail.com'); await run("UPDATE users SET role = 'admin' WHERE id = ?", fake.id); assert.equal(await fake.role(), 'user');
-  assert.ok(await one("SELECT id FROM audit_log WHERE user_id = ? AND event = 'admin_unproven_removed'", fake.id));
-  const made = await signup('helper@example.com'); await run("UPDATE users SET role = 'admin' WHERE id = ?", made.id); assert.equal(await made.role(), 'admin', 'made admin by hand');
+  for (const email of ['bossperson+old@gmail.com', 'helper@example.com']) {
+    const u = await signup(email); await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
+    for (let i = 0; i < 2; i++) assert.equal(await u.role(), 'admin', email);
+    assert.equal((await u.get('/admin/sections')).status, 200);
+  }
 });

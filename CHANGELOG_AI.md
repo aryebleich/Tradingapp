@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · SEC-ADMIN: never locked out
+
+- An account that is already an admin is never demoted automatically (the first version did that to unproven look-alike addresses). Account check lists any account it was taken from, and any admin worth a look; Make admin gives it back.
+
 ## 2026-12-25 · Claude · BETA-01 and ACCT-01
 
 - BETA-01: members see that Brightolio is in beta: a message that can be closed (app, sign-in, sign-up, homepage), a Beta tag next to the logo and a line in the welcome emails. One switch, Admin → Sections → Beta notice, removes all of it (src/admin/beta.js).

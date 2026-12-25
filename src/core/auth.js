@@ -75,7 +75,6 @@ export async function sessionMiddleware(req, res, next) {
       // ADMIN_EMAIL counts on every visit, so an account made before it was set becomes admin too.
       await freshSite();
       if (u && u.role !== 'admin' && (adminByEmail(u) || (u.phone_verified && isAdminPhone(u.phone)))) { await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id); u.role = 'admin'; }
-      else if (u && !(u.phone_verified && isAdminPhone(u.phone)) && await lookalikeAdmin(u)) { await run("UPDATE users SET role = 'user' WHERE id = ?", u.id); u.role = 'user'; await audit(u.id, 'admin_unproven_removed', null, req.ip); }
       // "View as plan": the owner sees the app (menus, limits, upgrade prompts) exactly as a user on that plan would.
       // A stale or damaged saved value (or a plan that no longer exists) is ignored, never an error.
       if (u?.role === 'admin') {
@@ -119,12 +118,8 @@ export const isAdminEmail = email => !!email && (isOwner(canonicalEmail(email)) 
 // or a password-reset link opened from the mailbox. Sign-up doesn't confirm addresses, so without this anyone
 // could type an admin's address (Gmail also has many spellings of one address). Tests and local copies skip it.
 export const adminByEmail = u => !!u && isAdminEmail(u.email) && (!!u.email_verified || !!u.google_sub || process.env.NODE_ENV !== 'production');
-/** An unproven account that got admin from a spelling of an address whose real owner has a proven account. */
-async function lookalikeAdmin(u) {
-  if (process.env.NODE_ENV !== 'production' || u.role !== 'admin' || u.email_verified || u.google_sub || !isAdminEmail(u.email)) return false;
-  const want = canonicalEmail(u.email);
-  return (await all("SELECT email FROM users WHERE id != ? AND role = 'admin' AND (email_verified = 1 OR google_sub IS NOT NULL)", u.id)).some(x => canonicalEmail(x.email) === want);
-}
+// An account that is already an admin is never demoted by itself (the owner, 2026-12-25: never locked out);
+// Admin → Users → Account check points out the ones to look at.
 
 export const requireUser = (req, res, next) => req.user ? next() : res.status(401).json({ error: 'Not signed in' });
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: 'Admin only' });

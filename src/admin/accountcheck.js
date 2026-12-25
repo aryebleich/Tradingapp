@@ -39,7 +39,7 @@ export async function accountCheck(now = Date.now()) {
   const count = async sql => new Map((await all(sql).catch(() => [])).map(r => [r.user_id, r.n]));
   const [users, events, brokers, tokens, fills, papers, sessions] = await Promise.all([
     all('SELECT id, email, role, plan, plan_status, stripe_customer, google_sub, github_id, email_verified, phone, phone_verified, totp_enabled, created_at FROM users ORDER BY id DESC LIMIT 2000'),
-    all("SELECT user_id, event, detail, ip, at FROM audit_log WHERE event IN ('register', 'google_linked', 'github_linked', 'sms_signup', 'hotline_signup') OR (event LIKE 'login%' AND event != 'login_failed' AND at > ?) ORDER BY id DESC LIMIT 50000", now - 180 * DAY),
+    all("SELECT user_id, event, detail, ip, at FROM audit_log WHERE event IN ('register', 'google_linked', 'github_linked', 'sms_signup', 'hotline_signup', 'admin_unproven_removed') OR (event LIKE 'login%' AND event != 'login_failed' AND at > ?) ORDER BY id DESC LIMIT 50000", now - 180 * DAY),
     count('SELECT user_id, COUNT(*) n FROM credentials GROUP BY user_id'), count('SELECT user_id, COUNT(*) n FROM api_tokens GROUP BY user_id'),
     count('SELECT user_id, COUNT(*) n FROM fills GROUP BY user_id'), count('SELECT user_id, COUNT(*) n FROM paper_orders GROUP BY user_id'),
     all('SELECT user_id, COUNT(*) n, COUNT(DISTINCT ip) nets FROM sessions WHERE expires_at > ? AND mfa_pending = 0 GROUP BY user_id', now).then(r => new Map(r.map(x => [x.user_id, x]))),
@@ -64,10 +64,12 @@ export async function accountCheck(now = Date.now()) {
     return { id: u.id, email: u.email, how, joined: u.created_at, lastSignIn: logins[0]?.at || null, label: j.label, labelText: LABELS[j.label], why: j.why };
   });
   // Every admin and every account linked to Google: what it can reach, and anything that needs a look.
-  const safety = users.filter(u => u.role === 'admin' || u.google_sub).slice(0, 200).map(u => {
+  const removed = u => u.role !== 'admin' && (by.get(u.id) || []).some(e => e.event === 'admin_unproven_removed');
+  const safety = users.filter(u => u.role === 'admin' || u.google_sub || removed(u)).slice(0, 200).map(u => {
     const s = sessions.get(u.id), look = [], admin = u.role === 'admin', keys = tokens.get(u.id) || 0;
     if (admin && !isAdminEmail(u.email) && !(u.phone_verified && isAdminPhone(u.phone))) look.push('Is an admin but is not on the admin list. Remove admin access if you did not give it.');
     else if (admin && !adminByEmail(u) && !(u.phone_verified && isAdminPhone(u.phone))) look.push('Has admin access, but never proved it owns this address. If it is not yours, remove admin access.');
+    if (removed(u)) look.push('Admin access was taken off this account on December 25, because it never proved it owns the address. If it is yours, press Make admin in the list below.');
     if (admin && !u.totp_enabled) look.push('No two-factor code. Turn it on in Settings → Sign-in and security.');
     if (spellings.get(canonicalEmail(u.email)) > 1) look.push('Another account uses a different spelling of the same address.');
     if (s?.nets > 3) look.push(`Signed in from ${s.nets} different networks. If that is not you, use Details → Sign out everywhere.`);
