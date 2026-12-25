@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-37",
-      "state": "active",
-      "updated": "2026-12-25 19:51",
-      "lastSha": "849063c",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 51839237621).",
+      "state": "ready",
+      "updated": "2026-12-25 19:52",
+      "lastSha": "65843c80",
+      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-37",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-25 19:51",
-        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-37",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-25 19:52",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -2546,6 +2545,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 19:52 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "65843c80",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-25 18:05 UTC",
       "assistant": "Claude",
       "task": "EXEC-02",
@@ -2644,17 +2654,6 @@
       "checks": "npm test, clean check; the list at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "MOBILE-36, or EXEC-02."
-    },
-    {
-      "at": "2026-12-25 16:50 UTC",
-      "assistant": "Claude",
-      "task": "SEC-27",
-      "state": "done",
-      "last_sha": "see git log (the SEC-27 commit).",
-      "changed": "src/admin/adminquestions.js, public/pages/admin-ask.js, requireAdmin in src/core/auth.js, the Google re-confirm in src/core/google.js. No code takes admin access away by itself any more.",
-      "checks": "npm test, clean check; the card and the question at 390 and 1280 px.",
-      "blockers": "none. The owner types the answers in Admin; until then nothing is asked.",
-      "next_action": "MOBILE-36 (the beta notice in the Android app), or EXEC-02."
     }
   ]
 }
