@@ -922,3 +922,35 @@ class BetaTest {
         assertFalse(Beta.closed(Beta.Notice("Beta", "A new text."), Beta.key(n)))
     }
 }
+
+class TopBarTest {
+    private fun acct(id: String) = JSONObject().put("id", id).put("connected", true)
+    @Test fun scopesFollowTheWebsite() {
+        assertEquals(listOf("view"), TopBar.scopes(listOf(acct("paper")), null).map { it.key })
+        val g = JSONArray("""[{"id":3,"name":"Retirement","accounts":["alpaca","alpaca2"]}]""")
+        val s = TopBar.scopes(listOf(acct("paper"), acct("alpaca"), acct("alpaca2")), g)
+        assertEquals(listOf("view", "all", "g:3"), s.map { it.key })
+        assertTrue(s[1].sub.contains("2 Alpaca accounts")); assertEquals("group · 2 accounts", s[2].sub)
+    }
+    @Test fun figureFromCombined() {
+        val d = JSONObject("""{"live":true,"group":{"name":"Retirement"},"totals":{"equity":1000.5,"dayPl":-12,"dayPlPct":-1.2},"accounts":[{"counted":true},{"counted":false}]}""")
+        assertEquals(TopBar.Figure("Retirement", 1000.5, -12.0, -1.2, true, 1), TopBar.figure("g:3", d))
+        assertEquals("All accounts", TopBar.figure("all", d)?.label)
+        assertNull(TopBar.figure("all", JSONObject("{}"))); assertNull(TopBar.figure("all", null))
+    }
+    @Test fun ownerView() {
+        val v = TopBar.views(JSONObject("""{"plans":{"free":{"name":"Free"},"pro":{"name":"Pro"}}}"""))
+        assertEquals(listOf("", "plan:free", "plan:pro", "mode:software", "mode:adviser"), v.map { it.key })
+        assertEquals("View as Pro", v[2].title)
+        assertEquals("", TopBar.current(JSONObject("""{"previewPlan":null,"previewAdviser":null}""")))
+        assertEquals("plan:pro", TopBar.current(JSONObject("""{"previewPlan":"pro"}""")))
+        assertEquals("mode:adviser", TopBar.current(JSONObject("""{"previewAdviser":true}""")))
+        assertEquals("mode:software", TopBar.current(JSONObject("""{"previewAdviser":false}""")))
+        assertEquals("Owner view: previewing the Pro plan", TopBar.label(JSONObject("""{"previewPlan":"pro"}""")))
+        // Back to the owner view: no password. A preview: confirmed, with the password twice, as the website sends.
+        assertEquals("""{"plan":null}""", TopBar.body("", "x").toString())
+        val b = TopBar.body("mode:adviser", "pw")
+        assertEquals(true, b.getBoolean("adviser")); assertTrue(b.getBoolean("confirmed")); assertEquals("pw", b.getString("password")); assertEquals("pw", b.getString("confirm"))
+        assertEquals("pro", TopBar.body("plan:pro", "").getString("plan"))
+    }
+}

@@ -8,6 +8,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -156,15 +158,37 @@ private fun Hero(acct: Loaded<Account>, onPick: () -> Unit) {
     var scrub by remember { mutableStateOf<Int?>(null) }
     val hist = a?.history.orEmpty().let { h -> if (range == HistRange.ALL || h.size < 2) h else h.filter { it.first >= System.currentTimeMillis() - range.days * 86_400_000L }.ifEmpty { h.takeLast(2) } }
     val values = hist.map { it.second }
-    val shown = scrub?.let { values.getOrNull(it) } ?: a?.equity
+    // "Choose what this shows" (MOBILE-37): all accounts or a group instead of the account in view.
+    val sc = app.hdrScope
+    val comb = rememberLoaded(sc, app.version, everyMs = 30_000) { if (sc == "view") null else TopBar.figure(sc, Api.obj("/combined?view=" + java.net.URLEncoder.encode(sc, "UTF-8") + "&history=0")) }
+    val fig = comb.data.takeIf { sc != "view" }
+    val shown = fig?.value ?: scrub?.let { values.getOrNull(it) } ?: a?.equity
     Column(Modifier.padding(horizontal = 20.dp)) {
         Row(Modifier.clip(RoundedCornerShape(12.dp)).pressable(label = "Change account", onClick = onPick).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(if (app.account == "paper") "Practice portfolio" else app.accountName, style = MaterialTheme.typography.labelLarge, color = Pal.muted)
-            Spacer(Modifier.width(6.dp))
-            Tag(if (app.account == "paper") "Paper" else if (app.live) "Live money" else "Test money", if (app.account == "paper") Pal.paper else if (app.live) Pal.live else Pal.muted)
+            if (fig != null) {
+                Text(fig.label, style = MaterialTheme.typography.labelLarge, color = Pal.muted)
+                Spacer(Modifier.width(6.dp))
+                Tag(if (fig.live) "Live money" else "Test money", if (fig.live) Pal.live else Pal.muted)
+            } else {
+                Text(if (app.account == "paper") "Practice portfolio" else app.accountName, style = MaterialTheme.typography.labelLarge, color = Pal.muted)
+                Spacer(Modifier.width(6.dp))
+                Tag(if (app.account == "paper") "Paper" else if (app.live) "Live money" else "Test money", if (app.account == "paper") Pal.paper else if (app.live) Pal.live else Pal.muted)
+            }
             Icon(Icons.Filled.KeyboardArrowDown, null, tint = Pal.muted)
         }
         Spacer(Modifier.height(4.dp))
+        if (fig != null) {
+            RollingMoney(fig.value, MaterialTheme.typography.displayLarge, hidden = app.hide)
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ChangePill(fig.todayPct)
+                Spacer(Modifier.width(8.dp))
+                Text(if (app.hide) "Today" else "${Fmt.signed(fig.today)} today", style = MaterialTheme.typography.bodyMedium.merge(Num), color = Pal.muted)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text("Adds up ${fig.accounts} account${if (fig.accounts == 1) "" else "s"}; real money and test money are never added together. Tap the name to change.", style = MaterialTheme.typography.bodySmall, color = Pal.faint)
+            return@Column
+        }
         if (a == null && acct.error == null) Skeleton(Modifier.width(220.dp).height(48.dp))
         else RollingMoney(shown, MaterialTheme.typography.displayLarge, hidden = app.hide)
         Spacer(Modifier.height(6.dp))
@@ -279,7 +303,7 @@ fun QuoteRow(symbol: String, snap: Snap?, spark: List<Double>?, modifier: Modifi
 private fun AccountSheet(onClose: () -> Unit) {
     val app = LocalApp.current
     ModalBottomSheet(onDismissRequest = onClose, containerColor = MaterialTheme.colorScheme.surface) {
-        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
+        Column(Modifier.padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding().verticalScroll(rememberScrollState())) {
             Text("Which account?", style = MaterialTheme.typography.headlineSmall)
             Spacer(Modifier.height(12.dp))
             for (a in app.accounts) {
@@ -300,6 +324,7 @@ private fun AccountSheet(onClose: () -> Unit) {
                     }
                 }
             }
+            ScopeChoices(onPicked = onClose)
             Spacer(Modifier.height(10.dp))
             val open = web()
             SoftButton("Connect a brokerage", Modifier.fillMaxWidth()) { open("/app#/brokers"); onClose() }

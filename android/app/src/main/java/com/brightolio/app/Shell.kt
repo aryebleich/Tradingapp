@@ -145,6 +145,9 @@ class AppState(val prefs: Prefs, user: JSONObject, val onSignOut: () -> Unit, va
     var accounts by mutableStateOf(listOf(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true)))
     var account by mutableStateOf(prefs.account)
     var hide by mutableStateOf(prefs.hideAmounts)
+    /** What Home's total value and today's change show (TopBar.scopes). */
+    var hdrScope by mutableStateOf(prefs.hdrScope)
+    fun scope(k: String) { hdrScope = k; prefs.hdrScope = k }
     var layout by mutableStateOf(prefs.layout)
     val watch = mutableStateListOf<String>().apply { addAll(prefs.watchlist) }
 

@@ -51,6 +51,11 @@ class Prefs private constructor(private val p: SharedPreferences) {
         get() = p.getString("account", null) ?: "paper"
         set(v) = p.edit().putString("account", v).apply()
 
+    /** What Home's total shows: "view" (the account in view), "all" or "g:<group id>" (MOBILE-37). */
+    var hdrScope: String
+        get() = p.getString("hdrScope", null) ?: "view"
+        set(v) = p.edit().putString("hdrScope", v).apply()
+
     /** The beta notice this member closed on this phone (Beta.key of its text, MOBILE-36). */
     var betaClosed: String?
         get() = p.getString("betaClosed", null)

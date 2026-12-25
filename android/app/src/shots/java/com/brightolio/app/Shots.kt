@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -268,6 +270,20 @@ class Shots {
     @Test fun brief() { app(true) { it.open(Screen.Brief) }; rule.waitUntil(8000) { rule.onAllNodesWithText("To keep an eye on").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("56-weekly-brief") }
     @Test fun bots() { app(true) { it.open(Screen.Bots) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Waiting for you").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("57-bots-agents") }
     @Test fun invite() { app(true) { it.open(Screen.Invite) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Bonus milestones").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("58-invite") }
+    @Test fun homeAll() {
+        try {
+            app(true) { it.accounts = listOf(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true), JSONObject().put("id", "alpaca").put("name", "Alpaca paper").put("connected", true)); it.scope("all") }
+            rule.waitUntil(8000) { rule.onAllNodesWithText("All accounts").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("63-home-all-accounts")
+        } finally { Prefs.of(RuntimeEnvironment.getApplication()).hdrScope = "view" }
+    }
+    @Test fun ownerView() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication())
+        bare {
+            val app = remember { AppState(prefs, JSONObject().put("email", "you@example.com").put("role", "admin").put("plan", "pro"), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.surface).statusBarsPadding().padding(top = 16.dp)) { OwnerViewChoices {} } }
+        }
+        rule.waitUntil(8000) { rule.onAllNodesWithText("View as Pro").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("64-owner-view")
+    }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
@@ -291,6 +307,10 @@ object Fake {
     private fun pct(s: String) = ((s.hashCode() % 500) / 100.0)
 
     fun answer(path: String, q: Map<String, String>): Any = when {
+        path == "/combined/groups" -> JSONArray().put(JSONObject().put("id", 1).put("name", "Long-term").put("accounts", JSONArray().put("alpaca")))
+        path == "/combined" -> JSONObject().put("view", "all").put("live", false).put("totals", JSONObject().put("equity", 148_210.55).put("dayPl", 612.40).put("dayPlPct", 0.41))
+            .put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("counted", true)).put(JSONObject().put("id", "alpaca2").put("counted", true)))
+        path == "/config" -> JSONObject().put("plans", JSONObject().put("free", JSONObject().put("name", "Free")).put("pro", JSONObject().put("name", "Pro")).put("elite", JSONObject().put("name", "Elite")))
         path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))
         path == "/accounts" -> JSONArray().put(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true))

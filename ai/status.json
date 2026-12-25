@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-25 17:17",
-      "lastSha": "923dd55",
-      "next": "Android app only. 4.25: beta notice (MOBILE-36); next the top bar and footer",
+      "updated": "2026-12-25 17:47",
+      "lastSha": null,
+      "next": "Android app only. 4.26: top bar (Choose what this shows, Owner view); next part 3",
       "reset": null
     },
     {
@@ -2546,6 +2546,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 17:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 2 done)",
+      "last_sha": "see git log (the MOBILE-37 part 2 commit on main).",
+      "changed": "Android 4.26: TopBar.kt (Choose what this shows on Home; Owner view for admins), Prefs.hdrScope, AppState.hdrScope, the account sheet and Account → Owner.",
+      "checks": "Android unit tests (TopBarTest), 64 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 3: native How to earn, Accounts, Research & news and Stock & fund analyzer screens (today they open the website page inside the app)."
+    },
+    {
       "at": "2026-12-25 17:31 UTC",
       "assistant": "Claude",
       "task": "PAY-04",
@@ -2643,18 +2654,6 @@
       "checks": "npm test, clean check; homepage, sign-in, sign-up, app and both Admin pages at 390 and 1280 px, with the switch on and off.",
       "blockers": "none. The live members can't be read from a coding session, so the owner reads the result in Admin → Users.",
       "next_action": "MOBILE-36 (the notice in the Android app), or EXEC-02."
-    },
-    {
-      "at": "2026-12-25 13:40 UTC",
-      "assistant": "Claude",
-      "task": "HOME-02F",
-      "state": "done",
-      "last_sha": "see git log (the HOME-02F commit).",
-      "changed": "public/speedlab-core.js, public/pages/speedlab.js, docs/research/hft.md; the page follows the Order flow lab's switch in Admin → Sections. Taken over from Grok (not started). MOBILE-28's row got its missing \"Done when\" (its hand-back had made test/ai-status.test.js fail).",
-      "checks": "npm test, clean check, npm audit (0); the page at 390 and 1280 px.",
-      "chosen_without_asking": "the page opens from the Order flow lab and search instead of a new menu tab, because a new tab also needs a line in the Android app's catalog, which its session owns.",
-      "blockers": "none.",
-      "next_action": "EXEC-02, or FREEZE-03 from 2026-12-28."
     }
   ]
 }

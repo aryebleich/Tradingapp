@@ -44,6 +44,7 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -89,6 +90,8 @@ fun AccountScreen(pad: PaddingValues) {
     val open = web()
     val scope = rememberCoroutineScope()
     val u = app.user
+    var ownerView by remember { mutableStateOf(false) }
+    if (ownerView) OwnerViewSheet { ownerView = false }
     val who = u.optString("email").takeUnless { it.isBlank() || it.endsWith("@phone.invalid") } ?: u.optString("phone")
     val plan = u.optString("plan").ifBlank { "free" }.replaceFirstChar { it.uppercase() }
     LazyColumn(contentPadding = pad, modifier = Modifier.fillMaxSize()) {
@@ -121,8 +124,9 @@ fun AccountScreen(pad: PaddingValues) {
             Group("Owner", listOf(
                 Link(Icons.Outlined.AdminPanelSettings, "Admin", "native:admin"),
                 Link(Icons.Outlined.Group, "Users", "native:users"),
+                Link(Icons.Outlined.Visibility, TopBar.label(u), "native:view"),
                 Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"),
-            )) { when (it) { "native:admin" -> app.open(Screen.Admin); "native:users" -> app.open(Screen.AdminUsers); else -> app.open(Screen.AppErrors) } }
+            )) { when (it) { "native:admin" -> app.open(Screen.Admin); "native:users" -> app.open(Screen.AdminUsers); "native:view" -> ownerView = true; else -> app.open(Screen.AppErrors) } }
         }
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {

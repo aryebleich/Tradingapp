@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · MOBILE-37 part 2: the website's top bar in the Android app (Android 4.26)
+
+- TopBar.kt. "Choose what this shows": the account sheet on Home (tap the account name) now also chooses what Home's total value and today's change show: the account in view, all accounts (with Alpaca accounts connected) or a group, as the website's header chip, from GET /api/combined and /api/combined/groups. The server never adds real and test money together, and Home says so. The choice is kept on the phone.
+- Owner view for admins under Account → Owner: the owner view, each plan from GET /api/config, software only and registered adviser. A preview asks for the password and a confirmation (PUT /api/admin/preview-plan, the same body as the website) and goes through the admin security question; going back needs neither. The row shows which preview is on.
+- The footer part was already in the app: Terms, Privacy, Risk Disclosure, Support and the risk notice at the bottom of Account, worded as the website's footer (LegalTest).
+- TopBarTest; shots 63 (Home, all accounts) and 64 (Owner view).
+
 ## 2026-12-25 · Claude · PAY-04
 
 - UPGRADE by text answers with a one-time link to the Pro checkout, with card, bank or whatever Stripe shows. It costs no text credit.
