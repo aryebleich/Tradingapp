@@ -63,6 +63,7 @@ export const JOBS = [
     const { all, run, now } = await import('./db.js'); const M = await import('../wealth/money.js');
     let n = 0;
     for (const u of await all('SELECT DISTINCT user_id FROM money_items')) { await M.refreshAll(u.user_id); n++; }
+    const A = await import('../wealth/akoya.js'); for (const u of await A.akoyaUsers()) { await A.refreshAkoya(u); n++; } // AKO-01
     for (const w of await all('SELECT * FROM crypto_wallets')) { const a = await M.walletAmount(w.chain, w.address).catch(() => null); if (a != null) { await run('UPDATE crypto_wallets SET amount = ?, checked_at = ? WHERE id = ?', a, now(), w.id); n++; } }
     return n;
   }],

@@ -309,6 +309,8 @@ html.lv2 .notice-banner, .notice-banner { display: flex; gap: 10px; align-items:
 .notice-banner button { min-width: 32px; }
 .beta-bar { display: flex; gap: 10px; align-items: center; justify-content: center; padding: 8px 16px; text-align: center; font-size: 13.5px; line-height: 1.4; background: color-mix(in srgb, var(--ac, #2563eb) 12%, var(--bg, #fff)); color: var(--tx, #111); border-bottom: 1px solid var(--bd, #ddd); }
 html.lv2 .askcard form { display: grid; gap: 12px; max-width: 520px; } html.lv2 .askcard form button { justify-self: start; } html.lv2 .askcard .row { gap: 8px; }
+html.lv2 #firms .firmacct { padding: 8px 0; border-top: 1px solid var(--bd); } html.lv2 #firms div.firmacct, html.lv2 #firms .firmacct summary { display: flex; gap: 12px; justify-content: space-between; align-items: center; }
+html.lv2 #firms .firmacct summary { cursor: pointer; min-height: 32px; } html.lv2 #firms .firmacct summary > span { flex: 1; min-width: 0; overflow-wrap: anywhere; } html.lv2 #firms .firmpick { gap: 8px; flex-wrap: wrap; }
 .beta-bar button { min-width: 32px; flex: none; } .betatag { margin-inline-start: 6px; font-size: 11px; font-weight: 600; }
 html.lv2 .acsafe { padding: 10px 0; border-top: 1px solid var(--bd); overflow-wrap: anywhere; }
 

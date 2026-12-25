@@ -510,6 +510,13 @@ CREATE TABLE IF NOT EXISTS money_items (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS money_items_user ON money_items(user_id);
+-- AKO-01 (src/wealth/akoya.js): firms linked through Akoya. Tokens and accounts are encrypted; lock_at lets one
+-- process refresh at a time (a refresh token works once).
+CREATE TABLE IF NOT EXISTS akoya_links (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, provider TEXT NOT NULL, name TEXT NOT NULL,
+  token TEXT NOT NULL, accounts TEXT, status TEXT NOT NULL DEFAULT 'new', lock_at INTEGER NOT NULL DEFAULT 0, refreshed_at INTEGER, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS akoya_links_user ON akoya_links(user_id);
 CREATE TABLE IF NOT EXISTS money_tx (
   id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,

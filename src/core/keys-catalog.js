@@ -47,6 +47,10 @@ const K = [
   ['PLAID_CLIENT_ID', 'Brokers', 'Plaid: bank links for All my money.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
   ['PLAID_SECRET', 'Brokers', 'Plaid secret.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
   ['PLAID_ENV', 'Brokers', 'Plaid environment (sandbox, development, production).', 'optional', null],
+  ['AKOYA_CLIENT_ID', 'Brokers', 'Akoya: members link investment accounts at other firms, view only. In the Data Recipient Hub, add the redirect address: this site, then /oauth/akoya/callback.', 'optional', 'https://recipient.ddp.akoya.com/'],
+  ['AKOYA_CLIENT_SECRET', 'Brokers', 'Akoya client secret (sandbox and production have their own).', 'optional', 'https://recipient.ddp.akoya.com/'],
+  ['AKOYA_ENV', 'Brokers', 'Akoya environment: sandbox (test accounts, admins only) or production.', 'optional', null],
+  ['AKOYA_PROVIDERS', 'Brokers', 'Akoya firms to offer, as id=Name, separated by commas. The IDs are under Data Providers in the Hub.', 'optional', null],
   // Market data
   ['FINNHUB_API_KEY', 'Market data', 'Finnhub (free): quotes, news, earnings.', 'optional', 'https://finnhub.io/dashboard', v => ({ url: `https://finnhub.io/api/v1/quote?symbol=AAPL&token=${encodeURIComponent(v)}` })],
   ['TWELVEDATA_API_KEY', 'Market data', 'Twelve Data (free): prices and history.', 'optional', 'https://twelvedata.com/account/api-keys', v => ({ url: `https://api.twelvedata.com/quote?symbol=AAPL&apikey=${encodeURIComponent(v)}`, okIf: j => !j?.code })],

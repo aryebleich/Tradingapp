@@ -485,6 +485,7 @@ router.get('/export', requireUser, async (req, res) => {
 // Everything of one user, in one transaction (also used by Admin → Users → Delete).
 export const KEEP_ON_DELETE = ['audit_log', 'exec_audit']; // security log and the hash-chained order log
 export async function deleteUserData(userId) {
+  await import('../wealth/akoya.js').then(m => m.revokeAll(userId)).catch(() => {}); // AKO-01: linked firms stop sharing
   // Every table that holds a user_id, found at run time so new features are never left behind
   // (hosted libSQL does not always enforce ON DELETE CASCADE). The security audit log and the
   // order audit chain are kept, as records the law can require.

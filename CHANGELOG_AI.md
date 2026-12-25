@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · AKO-01
+
+- All my money → Investments at other firms: members link accounts at firms such as Fidelity through Akoya on the firm's own page. Balances and holdings, view only, in the net worth; refresh, reconnect and unlink. Off until the switch (Legal gates) and the production keys are in.
+- Fixed on the way: the QuickBooks and Google Drive return pages never read the sign-in, so connecting always ended with "Not signed in".
+- Akoya's documentation site can't be opened from the build machine, so the addresses and fields come from search results over it, and the tests use a stand-in. Check once against Akoya's sandbox.
+- Tests: test/akoya.test.js. Rollback: turn the switch off, or revert the commit; the table akoya_links can stay.
+
 ## 2026-12-25 · Claude · SEC-28
 
 - Sign-in hardening after a security inspection: a password reset by text no longer marks the email as proven (it could make a look-alike address an admin) and its code is no longer accepted as an emailed link; five tries a phone; two-factor can't be switched off by setting it up again; wrong passwords from a stranger no longer block Google, passkey, text-code or known-address sign-in; Google or GitHub proving an address removes what a stranger left on the account.
