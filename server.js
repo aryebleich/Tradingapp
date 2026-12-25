@@ -272,6 +272,8 @@ app.get('/internal/capacity', (req, res) => {
   if (tok && !safeEqual(req.headers.authorization || '', `Bearer ${tok}`)) return res.status(401).end();
   res.json(recommendedReplicas());
 });
+// Where to report a security problem (RFC 9116, SEC-28).
+app.get('/.well-known/security.txt', (req, res) => { const base = (process.env.PUBLIC_URL || 'https://app.brightolio.com').replace(/\/$/, ''); res.type('text/plain').send(`Contact: ${base}/contact\nExpires: ${new Date(Date.now() + 180 * 864e5).toISOString()}\nPreferred-Languages: en, yi\nCanonical: ${base}/.well-known/security.txt\n`); });
 // Android app: Digital Asset Links (the app opens the site without a browser address bar) and the
 // download (Google Play, or the latest release from this server: src/core/androidapp.js).
 app.get('/.well-known/assetlinks.json', async (req, res) => {

@@ -402,6 +402,15 @@
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
       },
       {
+        "id": "SEC-28",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:45",
+        "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
+      },
+      {
         "id": "ACCT-02",
         "state": "done",
         "priority": null,
@@ -2492,6 +2501,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 16:36 UTC",
+      "assistant": "Claude",
+      "task": "SEC-28",
+      "state": "done",
+      "last_sha": "see git log (the SEC-28 commit)",
+      "changed": "sign-in hardening after the owner's security inspection (src/core/auth.js, src/core/google.js, src/admin/github.js, src/messaging/notify.js, server.js), security.txt, read-only permissions in five workflows, two package updates",
+      "checks": "npm test, clean check, test/signin-hardening.test.js",
+      "blockers": "none",
+      "next_action": "Codex reviews SEC-28, then takes the first ready row"
+    },
+    {
       "at": "2026-12-25 16:45 UTC",
       "assistant": "Claude",
       "task": "ACCT-02",
@@ -2592,17 +2612,6 @@
       "blockers": "none.",
       "note": "the AI loop's Codex run claimed MOBILE-32 at 23:28 while this was being built and released it with no changes (it could not open a pull request); the work is here, and ai/task-mobile-32 holds nothing.",
       "next_action": "MOBILE-33: Invite & earn native in the app (read the website's #/referrals page and its route; it stays behind its Admin switch, so show the server's \"off\" answer plainly), with Android's share sheet for the member's link."
-    },
-    {
-      "at": "2026-12-24 23:28 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-32",
-      "state": "ready",
-      "last_sha": "d3d99228",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32"
     }
   ]
 }

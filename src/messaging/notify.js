@@ -12,7 +12,8 @@ export async function sendSms(to, body) {
   if (!twilioEnabled()) {
     const TL = await import('./textline.js');
     if (TL.lineOn()) return TL.sendLineSms(to, body);
-    console.log(`[sms disabled] to ${to}: ${body}`); return { simulated: true };
+    console.log(process.env.NODE_ENV === 'production' ? '[sms disabled] one text not sent' : `[sms disabled] to ${to}: ${body}`); // it may hold a sign-in code
+    return { simulated: true };
   }
   const sid = env('TWILIO_ACCOUNT_SID');
   const r = await fetch(`${(env('TWILIO_API_URL') || 'https://api.twilio.com').replace(/\/$/, '')}/2010-04-01/Accounts/${sid}/Messages.json`, {
@@ -123,7 +124,7 @@ export const emailEnabled = () => !!env('RESEND_API_KEY');
 export async function sendEmail(to, subject, text) {
   // Accounts opened by phone have a placeholder address until the user adds a real one.
   if (/\.invalid$/i.test(String(to))) return { skipped: true };
-  if (!emailEnabled()) { console.log(`[email disabled] to ${to}: ${subject}\n${text}`); return { simulated: true }; }
+  if (!emailEnabled()) { console.log(process.env.NODE_ENV === 'production' ? `[email disabled] not sent: ${subject}` : `[email disabled] to ${to}: ${subject}\n${text}`); return { simulated: true }; }
   const r = await fetch(`${(env('RESEND_API_URL') || 'https://api.resend.com').replace(/\/$/, '')}/emails`, {
     method: 'POST',
     headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' },

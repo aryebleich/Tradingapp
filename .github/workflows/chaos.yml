@@ -8,6 +8,8 @@ on:
       fail_rate: { description: 'Share of broker calls that fail (0-1)', default: '0.2' }
   schedule:
     - cron: '17 6 * * 1'
+permissions:
+  contents: read
 jobs:
   drill:
     runs-on: ubuntu-24.04

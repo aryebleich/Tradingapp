@@ -3,9 +3,9 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { one, run, now, audit } from './db.js';
-import { hashSecret, randomToken, safeEqual, hmac } from './crypto.js';
+import { safeEqual, hmac } from './crypto.js';
 import { fromReq } from './signupfrom.js';
-import { createSession, createUser, rateLimit, sessionMiddleware } from './auth.js';
+import { claimAccount, createSession, createUser, rateLimit, sessionMiddleware } from './auth.js';
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const AUTH_URL = () => process.env.GOOGLE_AUTH_URL || 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -62,10 +62,7 @@ async function accountFor({ sub, email }, ref, ip, from) {
   if (u) {
     // Someone could have registered this email with a password before its owner arrived. Google has
     // now proven ownership, so an unconfirmed account's password and sessions are discarded.
-    if (!u.email_verified) {
-      await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', hashSecret(randomToken()), u.id);
-      await run('DELETE FROM sessions WHERE user_id = ?', u.id);
-    }
+    if (!u.email_verified) await claimAccount(u);
     await run('UPDATE users SET google_sub = ?, email_verified = 1, verify_hash = NULL WHERE id = ?', sub, u.id);
     await audit(u.id, 'google_linked', null, ip);
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };
@@ -172,7 +169,6 @@ appRouter.post('/', async (req, res) => {
     if (!r.ok) throw new Error('Google did not accept the sign-in. Please try again.');
     // The nonce inside the token is the signed one the app asked for.
     const { user, created } = await accountFor(claims(idToken, nonce), null, req.ip, fromReq(req));
-    if (user.locked_until > now()) return res.status(423).json({ error: 'Account temporarily locked after failed attempts' });
     await createSession(res, req, user.id, !!user.totp_enabled);
     await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true, via: 'android', created }, req.ip);
     res.json(user.totp_enabled ? { mfaRequired: true, token: res.locals.sessionToken } : { token: res.locals.sessionToken, user: { id: user.id, email: user.email }, created });
