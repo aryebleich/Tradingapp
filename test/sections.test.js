@@ -59,7 +59,7 @@ test('unknown sections and choices are refused', async () => {
 });
 
 test('detail pages follow the page they open from', () => {
-  assert.equal(isOff(['strategies'], 'strategy'), true); assert.equal(isOff(['playbooks'], 'playbook'), true);
+  assert.equal(isOff(['strategies'], 'strategy'), true); assert.equal(isOff(['ofi'], 'speedlab'), true); assert.equal(isOff(['playbooks'], 'playbook'), true);
   assert.equal(isOff(['account'], 'open-account'), true); assert.equal(isOff([], 'ai'), false); assert.equal(isOff(undefined, 'ai'), false);
 });
 

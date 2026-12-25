@@ -108,6 +108,6 @@ async function ofiPage(view, q) {
       + `<p class="small-print">Thresholds from the in-sample part only (the first ${Math.round(a.thresholds.split / a.ticks * 100)}%): buy above ${n(a.thresholds.hi, 2)}, sell below ${n(a.thresholds.lo, 2)}. Costs per change of position: ${n(a.costs.fee * 1e4, 2)} bp fee plus ${a.costs.slip} tick(s) of ${a.costs.tick}.</p>`
       + `<div class="grid">${seg(a.inSample, 'In-sample')}${seg(a.outOfSample, 'Out-of-sample')}</div>`
       + `<p class="mu small-print">${H.esc(O.NOTE)} Fills at the mid plus a fixed slippage are optimistic; queue position, latency and partial fills are ignored.</p>`
-      + H.related([['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['backtest', 'Backtest']]);
+      + H.related([['speedlab', 'Speed lab: why high-frequency trading is so hard'], ['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['backtest', 'Backtest']]);
   }
 }

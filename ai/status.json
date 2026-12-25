@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "HOME-02F",
-        "state": "active",
-        "priority": null,
-        "suggested": "Grok",
-        "claimedBy": "Claude",
-        "updated": "2026-12-25 13:38",
-        "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -89,6 +79,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app."
+      },
+      {
+        "id": "EXEC-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": null,
+        "task": "From HOME-02F: on Execution & routing (#/insights/execution), show what a member's own past orders paid in spread and what a limit order at the middle price would have paid, only where the quote at that moment is known. Done when it shows on the page with a test and says how many orders could not be checked."
       },
       {
         "id": "MOBILE-27",
@@ -392,6 +391,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 22:33",
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
+      },
+      {
+        "id": "HOME-02F",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 13:40",
+        "task": "High-frequency trading for retail: docs/research/hft.md and the simulator #/speedlab (made-up prices, never places orders)."
       },
       {
         "id": "ERR-02",
@@ -2430,6 +2438,18 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 13:40 UTC",
+      "assistant": "Claude",
+      "task": "HOME-02F",
+      "state": "done",
+      "last_sha": "see git log (the HOME-02F commit).",
+      "changed": "public/speedlab-core.js, public/pages/speedlab.js, docs/research/hft.md; the page follows the Order flow lab's switch in Admin → Sections. Taken over from Grok (not started). MOBILE-28's row got its missing \"Done when\" (its hand-back had made test/ai-status.test.js fail).",
+      "checks": "npm test, clean check, npm audit (0); the page at 390 and 1280 px.",
+      "chosen_without_asking": "the page opens from the Order flow lab and search instead of a new menu tab, because a new tab also needs a line in the Android app's catalog, which its session owns.",
+      "blockers": "none.",
+      "next_action": "EXEC-02, or FREEZE-03 from 2026-12-28."
+    },
+    {
       "at": "2026-12-25 13:50 UTC",
       "assistant": "Claude",
       "task": "PERF-05",
@@ -2529,17 +2549,6 @@
       "checks": "Android unit tests (GuideTest), 54 screenshot tests, assembleRelease and bundleRelease, npm test (the dictionary test), clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-31: AI insights native in the app: today's AI picks with their evidence, the weekly brief and portfolio insights, each labelled information, not advice (read the website's #/aipicks, #/brief and the insights route first)."
-    },
-    {
-      "at": "2026-12-24 22:23 UTC",
-      "assistant": "Claude",
-      "task": "ERR-01",
-      "state": "done",
-      "last_sha": "see git log (the ERR-01 commit on main).",
-      "changed": "docs/research/competitive-gap-2026-12-24.md (the plan against Robinhood, Webull and Public, ranked); Android 4.17: Crashes.kt (a crash is saved and sent on the next start, Account → App errors for admins); src/core/clienterrors.js with POST /api/client-errors and GET/DELETE /api/admin/client-errors.",
-      "checks": "Android unit tests (CrashesTest), 52 screenshot tests, assembleRelease and bundleRelease, npm test (test/clienterrors.test.js), clean-check.",
-      "blockers": "none. Scope: the owner said this session does the Android app only; the website belongs to another session (a browser error reporter could use the same POST /api/client-errors with source \"web\").",
-      "next_action": "MOBILE-30: native Get started and Learning center in the app, with a one-time first-run guide for new investors."
     }
   ]
 }

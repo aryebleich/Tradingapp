@@ -371,7 +371,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AC-07 | Interactive examinations | partial | src/trading/lessons.js (questions before high-risk instruments) | Quizzes per course with a score | Academy | Free | — | 3/2 |
 | AC-08 | AI financial tutor | partial | #/ai (explains) | A tutor mode that teaches and quizzes, within the AI caps | Academy | Pro | — | 4/2 |
 | AC-09 | Practice trading accounts | done | the paper account | — | Academy | Free | — | 5/1 |
-| AC-10 | Educational market simulations | partial | #/ofi lab sample, #/sp500 projection | Guided scenarios on the paper account (a crash, a rally) | Academy | Free | — | 3/3 |
+| AC-10 | Educational market simulations | partial | #/ofi lab sample, #/sp500 projection, #/speedlab (HOME-02F: public/speedlab-core.js, public/pages/speedlab.js) | Guided scenarios on the paper account (a crash, a rally) | Academy | Free | — | 3/3 |
 | AC-11 | Professional instructor marketplace | missing | — | Instructors publish courses (MK-07) | Academy | Pro | — | 2/4 |
 | AC-12 | Course completion certificates | missing | — | A certificate page per finished course (not a license or credential) | Academy | Free | — | 2/2 |
 | AC-13 | How investing can earn money (the earn path) | done | #/earn (public/pages/earn.js): growth, index funds, dividends, interest, time and trading, each with its risks and a link to try it on paper | — | Academy | Free | — | 4/1 |
@@ -620,6 +620,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/statarb | AT-02 |
 | #/livepairs | AT-02 |
 | #/ofi | AC-10 |
+| #/speedlab | AC-10 |
 | #/marketplace | MK-02 |
 | #/traders | SO-06 |
 | #/aimarket | AT-18, MK-03 |
@@ -754,6 +755,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | luach.js | N-03 |
 | money.js | P-04 |
 | ofilab.js | AC-10 |
+| speedlab.js | AC-10 |
 | optionsdesk.js | O-01 |
 | optionslab.js | O-06 |
 | orderdesk.js | T-09 |

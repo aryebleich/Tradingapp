@@ -19,7 +19,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| HOME-02F | Claude | active | main | 2026-12-25 13:38 | — |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-25 06:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
@@ -58,12 +57,12 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| HOME-02F | active | P3 | Grok | Claude | 2026-12-25 13:38 | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-25 06:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
+| EXEC-02 | ready | P3 | Claude | — | — | From HOME-02F: on Execution & routing (#/insights/execution), show what a member's own past orders paid in spread and what a limit order at the middle price would have paid, only where the quote at that moment is known. Done when it shows on the page with a test and says how many orders could not be checked. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
@@ -97,6 +96,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
+| HOME-02F | done | P3 | Grok | Claude | 2026-12-25 13:40 | High-frequency trading for retail: docs/research/hft.md and the simulator #/speedlab (made-up prices, never places orders). |
 | ERR-02 | done | P0 | Claude | Claude | 2026-12-24 23:45 | The website half of ERR-01: browser errors reported and shown with the app's in Admin → Analytics → System health; one shared list for all server processes. |
 | SEC-ERR | done | P0 | Claude | Claude | 2026-12-24 23:45 | Security: a huge crash report could keep the server busy for seconds; text is cut before it is cleaned. |
 | ERR-01 | done | P0 | Claude | Claude | 2026-12-24 22:23 | Crash reports from the Android app (docs/research/competitive-gap-2026-12-24.md, rank 1): a crash is saved on the phone and sent on the next start to POST /api/client-errors (no personal data, rate limited); admins read them grouped in the app (Account → App errors). Done in Android 4.17. A browser reporter is a note for the website session. |
@@ -345,9 +345,19 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 23:45 UTC | SEC-ERR, ERR-02 done (18:37 run) | Fix the most repeated error in Admin → Analytics → System health; check the first live high-dividend list |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-25 13:40 UTC · Claude · HOME-02F · done
+- **Last SHA:** see `git log` (the HOME-02F commit).
+- **Changed:** public/speedlab-core.js, public/pages/speedlab.js, docs/research/hft.md; the page follows the Order flow lab's switch in Admin → Sections. Taken over from Grok (not started). MOBILE-28's row got its missing "Done when" (its hand-back had made test/ai-status.test.js fail).
+- **Checks:** npm test, clean check, npm audit (0); the page at 390 and 1280 px.
+- **Chosen without asking:** the page opens from the Order flow lab and search instead of a new menu tab, because a new tab also needs a line in the Android app's catalog, which its session owns.
+- **Blockers:** none.
+- **Next action:** EXEC-02, or FREEZE-03 from 2026-12-28.
+
+
 
 ### 2026-12-25 13:50 UTC · Claude · PERF-05 · done
 - **Last SHA:** see `git log` (the PERF-05 commit on main).

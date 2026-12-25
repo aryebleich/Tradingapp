@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · HOME-02F
+
+- Speed lab (#/speedlab, from the Order flow lab and search): a simulated market maker that shows why high-frequency trading doesn't work from home. Set your speed, spread and fees; see what the spread earns, what faster traders take, and the same days at other speeds. Made-up prices; it never places orders.
+- docs/research/hft.md: what HFT is, why retail can't compete on speed, and what is realistic.
+- Security review: runs only in the browser, no new route, inputs are numbers held to fixed ranges. npm audit reports 0 vulnerabilities.
+
 ## 2026-12-25 · Claude · PERF-05 the Android app speed check and faster tabs (Android 4.23)
 
 - Speed.kt (the screenshot tests' source set) with FakeApi.kt (the fake server, moved out of Shots.kt and shared): opens Home, Markets, Activity, a stock page and Home again, measures the time until each one's data is in and drawn and counts its API calls, against budgets (1 s and 8 to 12 calls a screen; 6 s for the first start on the build machine). It writes android/app/build/speed.md. The Android app workflow runs it before publishing and before Google Play ("App speed check"), and puts the table in the run summary. Over budget fails the run.

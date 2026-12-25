@@ -568,7 +568,7 @@ const MERGED_INTO = Object.fromEntries(Object.entries(HUBS).flatMap(([h, [, tabs
 const pageOf = route => { const [h, t] = route.split('/'); return t && HUBS[h]?.[1].some(([k]) => k === t) ? t : route; };
 // The menu entry a route belongs to: "bots/aibots" and "bots" are both under Bots.
 // Detail pages open from a list and belong under it in the menu (one Playbook under Strategies).
-const PARENT = { playbook: 'strategies', strategy: 'strategies', luach: 'extras' };
+const PARENT = { playbook: 'strategies', strategy: 'strategies', luach: 'extras', speedlab: 'pairs' };
 const entryOf = route => { const [h, t] = route.split('/'); return t && HUBS[h] ? h : PARENT[route] || route; };
 const hubHref = (h, k) => (k === h ? `#/${h}` : `#/${h}/${k}`);
 // SECT-01: sections the site has switched off (ME.hide). A menu entry goes when all of its tabs are off,
@@ -585,7 +585,7 @@ const menuItems = items => items.filter(([k], i) => {
 });
 // The browser title of each screen (tabs, history, screen readers: WCAG 2.4.2): its menu or tab name,
 // else the text of its heading. Admin pages use their tab names.
-const PAGE_TITLES = { login: 'Sign in', 'login-phone': 'Sign in by phone', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password', mfa: 'Two-factor code', verify: 'Verify your email', start: 'Get started', playbook: 'Playbook', strategy: 'Strategy', extras: 'My tools', luach: 'Luach' };
+const PAGE_TITLES = { login: 'Sign in', 'login-phone': 'Sign in by phone', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password', mfa: 'Two-factor code', verify: 'Verify your email', start: 'Get started', playbook: 'Playbook', strategy: 'Strategy', extras: 'My tools', luach: 'Luach', speedlab: 'Speed lab' };
 function pageTitle(view, page) {
   const named = PAGE_TITLES[page] || CORE.find(([k]) => k === page)?.[1] || HUBS[page]?.[0] || Object.values(HUBS).flatMap(h => h[1]).find(([k]) => k === page)?.[1] || NAV.flatMap(g => g[1]).find(([k]) => k === page)?.[1];
   const h = $('h1', view), own = h ? [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim() : '';
@@ -2108,7 +2108,7 @@ lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["a
 lazyRoutes(() => import('./pages/sections.js'), 'registerSections', { ...shared, redrawMenu: () => { render.navKey = null; render({ quiet: true }); } }, ['admin-sections']); // SECT-01
 watchLinks(hrefOff, () => !!ME?.hide?.length);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
-initSearch({ ...shared, hrefOff }, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
+initSearch({ ...shared, hrefOff }, [['Main', [...CORE, ['extras', 'My tools'], ['speedlab', 'Speed lab']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
   ...items.filter(([k]) => HUBS[k]).map(([k, t]) => [`${g} › ${t}`, HUBS[k][1].map(([x, xt]) => [hubHref(k, x).slice(2), x === k ? t : xt])])])]);
 // My tools: the optional features that have a page.
 routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view, q, shared);
@@ -2261,6 +2261,7 @@ lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["co
 lazyRoutes(() => import('./pages/daytrader.js'), 'registerDayTrader', KIT, ["daytrader"]);
 lazyRoutes(() => import('./pages/levtrio.js'), 'registerLevTrio', KIT, ["levtrio"]);
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
+lazyRoutes(() => import('./pages/speedlab.js'), 'registerSpeedLab', shared, ['speedlab']); // HOME-02F
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);
 
 // Static files are cached for instant repeat visits (sw.js); pages and data always come fresh.
