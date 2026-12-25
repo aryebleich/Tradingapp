@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-25 16:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "EXEC-02",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 18:00",
+        "task": "From HOME-02F: on Execution & routing (#/insights/execution), show what a member's own past orders paid in spread and what a limit order at the middle price would have paid, only where the quote at that moment is known. Done when it shows on the page with a test and says how many orders could not be checked."
       }
     ],
     "paused": [],
@@ -89,15 +98,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app."
-      },
-      {
-        "id": "EXEC-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": null,
-        "task": "From HOME-02F: on Execution & routing (#/insights/execution), show what a member's own past orders paid in spread and what a limit order at the middle price would have paid, only where the quote at that moment is known. Done when it shows on the page with a test and says how many orders could not be checked."
       },
       {
         "id": "MOBILE-27",
