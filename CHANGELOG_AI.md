@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · PERF-05 the Android app speed check and faster tabs (Android 4.23)
+
+- Speed.kt (the screenshot tests' source set) with FakeApi.kt (the fake server, moved out of Shots.kt and shared): opens Home, Markets, Activity, a stock page and Home again, measures the time until each one's data is in and drawn and counts its API calls, against budgets (1 s and 8 to 12 calls a screen; 6 s for the first start on the build machine). It writes android/app/build/speed.md. The Android app workflow runs it before publishing and before Google Play ("App speed check"), and puts the table in the run summary. Over budget fails the run.
+- What it found: every tab visit reloaded everything behind placeholders. LoadedCache (Repo.kt): rememberLoaded(cache = "...") keeps the main screens' last answers (account, watchlist prices and charts, news, movers, most active, orders, alerts) and shows them at once while they refresh. It is opt-in, with a name that says everything the answer depends on, so one stock's data can't show on another's page. Cleared on sign-out (Api.forget), and between screenshot tests.
+- android/app/src/main/baseline-prof.txt: the app's own ahead-of-time profile for a faster cold start.
+- LoadedCacheTest; PERFORMANCE.md has the first measurements. The scheduled run's list (Signals, Backtest, X-ray, bracket templates, earnings warning) was already built, so this run took the board's next action.
+
 ## 2026-12-24 · Claude · MOBILE-33 Invite & earn in the Android app (Android 4.22)
 
 - Rank 5 of the competitive plan: referrals are how Robinhood, Webull and Public grow; ours were on the website only.

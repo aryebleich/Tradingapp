@@ -46,6 +46,7 @@ object Api {
     fun forget() {
         token = null
         store?.clear()
+        LoadedCache.clear()
     }
 
     fun remember(t: String) {

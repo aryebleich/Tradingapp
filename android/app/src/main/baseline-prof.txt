@@ -1,0 +1,5 @@
+# The app's ahead-of-time profile (PERF-05). Android compiles these classes and methods when the app is
+# installed, so the first starts don't run them interpreted. Compose and the other libraries ship their own;
+# profileinstaller installs them all, also for the APK downloaded outside Google Play.
+HSPLcom/brightolio/app/**->**(**)**
+Lcom/brightolio/app/**;

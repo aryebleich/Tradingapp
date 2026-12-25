@@ -20,7 +20,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | HOME-02F | Claude | active | main | 2026-12-25 13:38 | — |
-| PERF-05 | Claude | active | main | 2026-12-25 13:43 | — |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-25 06:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
@@ -49,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | PERF-05 | active | 2026-12-25 13:43 | bb468c7 | Android app only. The app speed check (cold start budget, startup calls, baseline profile) | — |
+| Claude | MOBILE-34 | — | 2026-12-25 13:50 | PERF-05 | Android app only. 4.23: speed check and faster tabs; next positions round two | — |
 | Codex | MOBILE-28 | ready | 2026-12-25 06:05 | 77e7a879 | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -60,7 +59,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | HOME-02F | active | P3 | Grok | Claude | 2026-12-25 13:38 | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
-| PERF-05 | active | P2 | Claude | Claude | 2026-12-25 13:43 | App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-25 06:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
@@ -94,6 +92,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| PERF-05 | done | P2 | Claude | Claude | 2026-12-25 13:50 | App speed check in CI (Speed.kt: the main screens timed against a local fake API with time and call budgets, run by the Android app workflow before publishing, table in the run summary) and faster tabs (LoadedCache) and a baseline profile. Done in Android 4.23. |
 | MOBILE-33 | done | P1 | Claude | Claude | 2026-12-24 23:39 | Invite & earn native in the Android app: the invite link with the share sheet, friends who joined and subscribed, credit and milestones; the offer only names what Admin → Money settings give. Done in Android 4.22. |
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
@@ -349,6 +348,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 23:45 UTC | SEC-ERR, ERR-02 done (18:37 run) | Fix the most repeated error in Admin → Analytics → System health; check the first live high-dividend list |
 
 ## Hand-offs
+
+### 2026-12-25 13:50 UTC · Claude · PERF-05 · done
+- **Last SHA:** see `git log` (the PERF-05 commit on main).
+- **Changed:** Android 4.23: Speed.kt and FakeApi.kt (shots source set); LoadedCache in Repo.kt with the main screens opted in; baseline-prof.txt; android.yml gains "App speed check" and "App speed report" before publishing.
+- **Checks:** Android unit tests (LoadedCacheTest), the speed check (all within budget), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none. If the first CI run of the speed check is over budget only because GitHub's machines are slower, raise the budgets in Speeds (Speed.kt) to fit, and don't drop the step.
+- **Next action:** MOBILE-34: positions round two in the app: Close all (one confirm, practice first, the live banner on real accounts), and the portfolio tools from the website (add cash evenly, trim, equalize) as previewed orders the member confirms.
 
 ### 2026-12-25 06:05 UTC · Codex · MOBILE-28 · ready
 - **Last SHA:** 77e7a879

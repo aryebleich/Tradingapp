@@ -67,13 +67,13 @@ private val MIX = listOf(Color(0xFF2F6BFF), Color(0xFF13B5D6), Color(0xFF8B5CF6)
 @Composable
 fun HomeScreen(pad: PaddingValues) {
     val app = LocalApp.current
-    val acct = rememberLoaded(app.account, app.version, everyMs = 30_000) { Repo.account(app.account) }
+    val acct = rememberLoaded(app.account, app.version, everyMs = 30_000, cache = "account:${app.account}") { Repo.account(app.account) }
     val watch = app.watch.take(5)
-    val snaps = rememberLoaded(watch.joinToString(), everyMs = 15_000) { Repo.snaps(watch) }
+    val snaps = rememberLoaded(watch.joinToString(), everyMs = 15_000, cache = "snaps:${watch.joinToString()}") { Repo.snaps(watch) }
     val inboxCount = rememberLoaded("inboxCount", app.version, app.stack.size, everyMs = 60_000) { runCatching { Api.obj("/inbox/count").optInt("unread") }.getOrNull() }
     val live = rememberLive(watch)
-    val sparks = rememberLoaded(watch.joinToString()) { runCatching { Repo.sparks(watch) }.getOrDefault(emptyMap()) }
-    val news = rememberLoaded("home-news") { runCatching { Repo.news(limit = 4) }.getOrDefault(emptyList()) }
+    val sparks = rememberLoaded(watch.joinToString(), cache = "sparks:${watch.joinToString()}") { runCatching { Repo.sparks(watch) }.getOrDefault(emptyMap()) }
+    val news = rememberLoaded("home-news", cache = "home-news") { runCatching { Repo.news(limit = 4) }.getOrDefault(emptyList()) }
     var picking by remember { mutableStateOf(false) }
     val list = rememberLazyListState()
 

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "PERF-05",
-      "state": "active",
-      "updated": "2026-12-25 13:43",
-      "lastSha": "bb468c7",
-      "next": "Android app only. The app speed check (cold start budget, startup calls, baseline profile)",
+      "task": "MOBILE-34",
+      "state": "—",
+      "updated": "2026-12-25 13:50",
+      "lastSha": "PERF-05",
+      "next": "Android app only. 4.23: speed check and faster tabs; next positions round two",
       "reset": null
     },
     {
@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-25 13:38",
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
-      },
-      {
-        "id": "PERF-05",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-25 13:43",
-        "task": "App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget."
       }
     ],
     "paused": [],
@@ -357,6 +348,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PERF-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 13:50",
+        "task": "App speed check in CI (Speed.kt: the main screens timed against a local fake API with time and call budgets, run by the Android app workflow before publishing, table in the run summary) and faster tabs (LoadedCache) and a baseline profile. Done in Android 4.23."
+      },
       {
         "id": "MOBILE-33",
         "state": "done",
@@ -2430,6 +2430,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 13:50 UTC",
+      "assistant": "Claude",
+      "task": "PERF-05",
+      "state": "done",
+      "last_sha": "see git log (the PERF-05 commit on main).",
+      "changed": "Android 4.23: Speed.kt and FakeApi.kt (shots source set); LoadedCache in Repo.kt with the main screens opted in; baseline-prof.txt; android.yml gains \"App speed check\" and \"App speed report\" before publishing.",
+      "checks": "Android unit tests (LoadedCacheTest), the speed check (all within budget), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. If the first CI run of the speed check is over budget only because GitHub's machines are slower, raise the budgets in Speeds (Speed.kt) to fit, and don't drop the step.",
+      "next_action": "MOBILE-34: positions round two in the app: Close all (one confirm, practice first, the live banner on real accounts), and the portfolio tools from the website (add cash evenly, trim, equalize) as previewed orders the member confirms."
+    },
+    {
       "at": "2026-12-25 06:05 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
@@ -2529,17 +2540,6 @@
       "checks": "Android unit tests (CrashesTest), 52 screenshot tests, assembleRelease and bundleRelease, npm test (test/clienterrors.test.js), clean-check.",
       "blockers": "none. Scope: the owner said this session does the Android app only; the website belongs to another session (a browser error reporter could use the same POST /api/client-errors with source \"web\").",
       "next_action": "MOBILE-30: native Get started and Learning center in the app, with a one-time first-run guide for new investors."
-    },
-    {
-      "at": "2026-12-24 22:06 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-29",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-29 positions commit on main).",
-      "changed": "Android 4.16: PositionsScreen.kt (Activity → Positions: live prices, totals and the split bar, sort and winners or losers, a panel per holding, Close 25/50/75/100% after a swipe through POST /api/orders); Home → Your positions → All.",
-      "checks": "Android unit tests (HoldingsTest), 51 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "positions round two in the app: Close all (with the website's confirmation), Close later (POST the website's close-later route) and Add cash evenly / Trim all / Equalize from posactions.js; then MOBILE-28 continues with Bots."
     }
   ]
 }

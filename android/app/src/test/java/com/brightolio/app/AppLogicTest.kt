@@ -873,3 +873,15 @@ class InviteTest {
         assertEquals(Screen.Invite, Native.screenFor("/app#/referrals"))
     }
 }
+
+class LoadedCacheTest {
+    @Test fun keepsTheLastAnswersAndForgetsOnSignOut() {
+        LoadedCache.clear()
+        LoadedCache.put("account:paper", "A"); LoadedCache.put("orders:paper", listOf(1))
+        assertEquals("A", LoadedCache.get("account:paper")); assertEquals(listOf(1), LoadedCache.get("orders:paper"))
+        LoadedCache.put("account:paper", null); assertNull(LoadedCache.get("account:paper"))
+        repeat(100) { LoadedCache.put("k$it", it) }
+        assertEquals(80, LoadedCache.size()); assertNull(LoadedCache.get("k0")); assertEquals(99, LoadedCache.get("k99"))
+        LoadedCache.put("x", 1); Api.forget(); assertEquals(0, LoadedCache.size())
+    }
+}

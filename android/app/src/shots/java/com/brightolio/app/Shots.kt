@@ -45,45 +45,8 @@ class Shots {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val out = File(System.getProperty("user.dir")).let { if (File(it, "app").exists()) it else it.parentFile }.resolve("play/screenshots").apply { mkdirs() }
 
-    /** A tiny local HTTP server: one answer per connection, then close. */
-    private lateinit var server: ServerSocket
-
-    @Before fun start() {
-        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
-        thread(isDaemon = true) {
-            while (!server.isClosed) {
-                val sock = runCatching { server.accept() }.getOrNull() ?: break
-                thread(isDaemon = true) {
-                    sock.use { c ->
-                        val r = c.getInputStream().bufferedReader()
-                        val line = r.readLine() ?: return@use
-                        while (true) { val h = r.readLine() ?: break; if (h.isEmpty()) break }
-                        val target = line.split(" ").getOrElse(1) { "/" }
-                        val path = target.substringBefore("?").removePrefix("/api")
-                        val q = target.substringAfter("?", "").split("&").mapNotNull { it.split("=", limit = 2).takeIf { p -> p.size == 2 } }
-                            .associate { (k, v) -> k to URLDecoder.decode(v, "UTF-8") }
-                        if (path == "/alpaca/stream") {
-                            // A short live stream: hello, one burst of prices, then the stream ends (the app reconnects).
-                            val ev = "event: hello\ndata: {\"live\":true,\"source\":\"Test feed\"}\n\ndata: " + JSONArray(q["symbols"].orEmpty().split(",").filter { it.isNotBlank() }.map { s -> JSONObject().put("symbol", s).put("price", Fake.price(s) * 1.004).put("bid", Fake.price(s) * 1.0035).put("ask", Fake.price(s) * 1.0045) }) + "\n\n"
-                            val o = c.getOutputStream()
-                            o.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n".toByteArray()); o.write(ev.toByteArray()); o.flush()
-                            Thread.sleep(1500)
-                            return@use
-                        }
-                        val body = Fake.answer(path, q).toString().toByteArray()
-                        val o = c.getOutputStream()
-                        o.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
-                        o.write(body); o.flush()
-                    }
-                }
-            }
-        }
-        Api.init(RuntimeEnvironment.getApplication())
-        Api.base = "http://127.0.0.1:${server.localPort}"
-        Api.remember("example-session")
-    }
-
-    @After fun stop() { server.close() }
+    @Before fun start() = FakeApi.start()
+    @After fun stop() = FakeApi.stop()
 
     private fun settle(ms: Long = 2500) {
         val end = System.currentTimeMillis() + ms
