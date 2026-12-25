@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · MOBILE-36 the beta notice in the Android app (Android 4.25)
+
+- Asked for by the owner through the website session (BETA-01 on the website). Beta.kt reads user.beta from GET /api/auth/me and, before sign-in, beta from GET /api/public/features. It shows the text as a message the member can close: on Home, and on the sign-in and sign-up screen under the logo. Closing is remembered on the phone for that text, so a new text shows again. The label is a tag next to "Brightolio". When the server sends null, nothing shows, so the one switch in Admin → Sections removes it in the app too. Nothing of the notice is written into the app.
+- The app's User-Agent stays BrightolioAndroid/<version>; Admin → Users uses it to tell app accounts from website ones.
+- BetaTest; shots 61 (sign-in) and 62 (Home), with the switch on; the other shots show it off.
+
 ## 2026-12-25 · Claude · MOBILE-37 part 1: Admin in the Android app (Android 4.24)
 
 - Owner request, sent from another session: compare the website with the app, add what the app is missing, and draw the web-view pages natively. The gap list: about 70 member pages still open as website pages, and Admin and My business were not in the app at all. Admin comes first.

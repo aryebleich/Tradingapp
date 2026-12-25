@@ -909,3 +909,16 @@ class AdminTest {
         assertEquals(35, Admin.GROUPS.sumOf { it.pages.size })
     }
 }
+
+class BetaTest {
+    @Test fun showsWhatTheServerSendsAndNothingWhenOff() {
+        val on = Beta.parse(JSONObject("""{"email":"a@b.c","beta":{"label":"Beta","text":"Brightolio is in beta."}}"""))
+        assertEquals(Beta.Notice("Beta", "Brightolio is in beta."), on)
+        assertNull(Beta.parse(JSONObject("""{"beta":null}"""))); assertNull(Beta.parse(JSONObject("{}"))); assertNull(Beta.parse(null))
+        assertNull(Beta.parse(JSONObject("""{"beta":{"label":"Beta","text":"  "}}""")))
+        assertEquals("Beta", Beta.parse(JSONObject("""{"beta":{"text":"x"}}"""))?.label)
+        val n = on!!
+        assertFalse(Beta.closed(n, null)); assertTrue(Beta.closed(n, Beta.key(n)))
+        assertFalse(Beta.closed(Beta.Notice("Beta", "A new text."), Beta.key(n)))
+    }
+}

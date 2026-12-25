@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-25 16:47",
-      "lastSha": "ebc978b",
-      "next": "Android app only. Website parity: 4.24 Admin and Users; next the top bar and footer",
+      "updated": "2026-12-25 17:17",
+      "lastSha": "923dd55",
+      "next": "Android app only. 4.25: beta notice (MOBILE-36); next the top bar and footer",
       "reset": null
     },
     {
@@ -62,15 +62,6 @@
         "claimedBy": null,
         "updated": "2026-12-24 22:17",
         "task": "Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations."
-      },
-      {
-        "id": "MOBILE-36",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-25 16:10",
-        "task": "Beta notice in the Android app: show user.beta ({label, text}) from GET /api/auth/me as a message that can be closed, and nothing when it is null, so the Admin switch removes it there too. Done when the app shows and hides it with the switch."
       },
       {
         "id": "MOBILE-35",
@@ -366,6 +357,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MOBILE-36",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 17:17",
+        "task": "Beta notice in the Android app: the server's text as a closable message on Home and sign-in or sign-up, and the label as a tag next to the name; gone when the Admin switch is off. Done in Android 4.25."
+      },
       {
         "id": "PERF-05",
         "state": "done",
@@ -2524,6 +2524,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 17:17 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-36",
+      "state": "done",
+      "last_sha": "see git log (the MOBILE-36 commit on main).",
+      "changed": "Android 4.25: Beta.kt (the notice and the tag), Prefs.betaClosed, Brand and TabHeader take the tag, Home and SignIn show the message.",
+      "checks": "Android unit tests (BetaTest), 62 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 2: the live/paper switch and \"Choose what this shows\" for the total and today's change at the top of Home, Owner view for admins, and Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
+    },
+    {
       "at": "2026-12-25 16:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2622,17 +2633,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
-    },
-    {
-      "at": "2026-12-24 23:39 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-33",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-33 commit on main).",
-      "changed": "Android 4.22: InviteScreen.kt (Invite & earn: link, share sheet, copy, stats, milestones); Account → Share → Invite friends; /app#/referrals native.",
-      "checks": "Android unit tests (InviteTest), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check. Android app workflows for 4.18 to 4.20 succeeded (Play upload).",
-      "blockers": "none.",
-      "next_action": "PERF-05: the app speed check: a Macrobenchmark-free check that runs in the screenshot tests (time to the first frame of Home with the fakes, and a frame-time budget while scrolling Markets), failing CI when it gets slower than a set budget; plus a Baseline Profile if the toolkit allows it offline."
     }
   ]
 }

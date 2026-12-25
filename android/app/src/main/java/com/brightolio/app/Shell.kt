@@ -414,10 +414,13 @@ private fun SideRail(app: AppState) {
 
 /** The top of every tab: a large title, and actions on the right. */
 @Composable
-fun TabHeader(title: String, subtitle: String? = null, actions: @Composable () -> Unit = {}) {
+fun TabHeader(title: String, subtitle: String? = null, beta: Beta.Notice? = null, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelMedium, color = Pal.muted)
+            if (subtitle != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = Pal.muted)
+                if (beta != null) BetaTag(beta, Modifier.padding(start = 8.dp))
+            }
             Text(title, style = MaterialTheme.typography.headlineLarge)
         }
         actions()

@@ -84,7 +84,7 @@ fun HomeScreen(pad: PaddingValues) {
     ) {
         LazyColumn(state = list, contentPadding = pad, modifier = Modifier.fillMaxSize()) {
             item {
-                TabHeader(greeting(), "Brightolio") {
+                TabHeader(greeting(), "Brightolio", beta = Beta.parse(app.user)) {
                     val unread = inboxCount.data ?: 0
                     IconButton(onClick = { app.open(Screen.Inbox) }) {
                         BadgedBox(badge = { if (unread > 0) Badge { Text(if (unread > 99) "99+" else unread.toString()) } }) {
@@ -94,6 +94,7 @@ fun HomeScreen(pad: PaddingValues) {
                     IconButton(onClick = { app.open(Screen.Search) }) { Icon(Icons.Outlined.Search, "Search") }
                 }
             }
+            item { BetaMessage(Beta.parse(app.user), app.prefs, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
             item { Hero(acct, onPick = { picking = true }) }
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween) {

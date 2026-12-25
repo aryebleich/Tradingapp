@@ -48,7 +48,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-25 16:47 | ebc978b | Android app only. Website parity: 4.24 Admin and Users; next the top bar and footer | — |
+| Claude | MOBILE-37 | active | 2026-12-25 17:17 | 923dd55 | Android app only. 4.25: beta notice (MOBILE-36); next the top bar and footer | — |
 | Codex | MOBILE-28 | ready | 2026-12-25 06:05 | 77e7a879 | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -61,7 +61,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-37 | active | P1 | Claude | Claude | 2026-12-25 16:47 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-25 06:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
-| MOBILE-36 | ready | P2 | Claude |  | 2026-12-25 16:10 | Beta notice in the Android app: show `user.beta` ({label, text}) from GET /api/auth/me as a message that can be closed, and nothing when it is null, so the Admin switch removes it there too. Done when the app shows and hides it with the switch. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
@@ -94,6 +93,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-36 | done | P2 | Claude | Claude | 2026-12-25 17:17 | Beta notice in the Android app: the server's text as a closable message on Home and sign-in or sign-up, and the label as a tag next to the name; gone when the Admin switch is off. Done in Android 4.25. |
 | PERF-05 | done | P2 | Claude | Claude | 2026-12-25 13:50 | App speed check in CI (Speed.kt: the main screens timed against a local fake API with time and call budgets, run by the Android app workflow before publishing, table in the run summary) and faster tabs (LoadedCache) and a baseline profile. Done in Android 4.23. |
 | MOBILE-33 | done | P1 | Claude | Claude | 2026-12-24 23:39 | Invite & earn native in the Android app: the invite link with the share sheet, friends who joined and subscribed, credit and milestones; the offer only names what Admin → Money settings give. Done in Android 4.22. |
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
@@ -359,6 +359,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-25 17:17 UTC · Claude · MOBILE-36 · done
+- **Last SHA:** see `git log` (the MOBILE-36 commit on main).
+- **Changed:** Android 4.25: Beta.kt (the notice and the tag), Prefs.betaClosed, Brand and TabHeader take the tag, Home and SignIn show the message.
+- **Checks:** Android unit tests (BetaTest), 62 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 2: the live/paper switch and "Choose what this shows" for the total and today's change at the top of Home, Owner view for admins, and Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account.
 
 ### 2026-12-25 16:47 UTC · Claude · MOBILE-37 · active (part 1 of 7 done)
 - **Last SHA:** see `git log` (the MOBILE-37 Admin commit on main).

@@ -173,6 +173,14 @@ class Shots {
     }
     @Test fun welcome() { bare { Welcome {} }; shot("9-welcome") }
     @Test fun signIn() { bare { SignIn(null) {} }; shot("10-sign-in") }
+    @Test fun signInBeta() {
+        Fake.beta = true
+        try { bare { SignIn(null) {} }; rule.waitUntil(8000) { rule.onAllNodesWithText("BETA").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("61-beta-sign-in") } finally { Fake.beta = false }
+    }
+    @Test fun homeBeta() {
+        Prefs.of(RuntimeEnvironment.getApplication()).betaClosed = null
+        app(true) { it.user = JSONObject(it.user.toString()).put("beta", Fake.BETA) }; shot("62-beta-home")
+    }
 
     @Test fun brokers() { app(true) { it.open(Screen.Brokers) }; shot("12-brokers") }
     @Test fun dayTrading() { app(true) { it.open(Screen.DayTrading) }; shot("13-day-trading") }
@@ -277,9 +285,13 @@ object Fake {
     private val px = mapOf("SPY" to 598.42, "QQQ" to 521.10, "DIA" to 441.07, "IWM" to 229.55, "BTC/USD" to 101_250.0, "ETH/USD" to 3_912.4,
         "AAPL" to 251.33, "MSFT" to 448.70, "NVDA" to 141.92, "TSLA" to 421.06, "AMZN" to 226.65, "GOOGL" to 191.41, "META" to 610.22, "AMD" to 128.8, "PLTR" to 79.3, "COIN" to 289.9)
     fun price(s: String) = px[s] ?: 100.0
+    /** The beta notice as the server sends it (src/admin/beta.js), for the shots with the switch on. */
+    val BETA: JSONObject get() = JSONObject().put("label", "Beta").put("text", "Brightolio is in beta, so some things may change or not work right. Check your orders with your broker, and tell us about any problem.")
+    @Volatile var beta = false
     private fun pct(s: String) = ((s.hashCode() % 500) / 100.0)
 
     fun answer(path: String, q: Map<String, String>): Any = when {
+        path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))
         path == "/accounts" -> JSONArray().put(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true))
             .put(JSONObject().put("id", "alpaca").put("name", "Alpaca").put("connected", true).put("live", true))

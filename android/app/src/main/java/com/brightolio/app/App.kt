@@ -180,13 +180,16 @@ private fun UpdateBar(ready: Boolean, onUpdate: () -> Unit, modifier: Modifier) 
 
 /** The logo and name. */
 @Composable
-fun Brand(modifier: Modifier = Modifier, size: Int = 84) {
+fun Brand(modifier: Modifier = Modifier, size: Int = 84, beta: Beta.Notice? = null) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(size.dp).clip(RoundedCornerShape((size * 0.3).dp)).background(Brush.linearGradient(listOf(Color(0xFF0A1433), Color(0xFF1E4FD8)))), contentAlignment = Alignment.Center) {
             Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize((size * 1.6).dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text("Brightolio", style = MaterialTheme.typography.headlineMedium)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Brightolio", style = MaterialTheme.typography.headlineMedium)
+            if (beta != null) BetaTag(beta, Modifier.padding(start = 10.dp))
+        }
     }
 }
 
@@ -250,6 +253,10 @@ private const val SLOW = "Brightolio is taking too long to answer. Check your co
 /** Every way to sign in, in the app: email, a new account, a reset link, a text code and Google. */
 @Composable
 internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
+    val signCtx = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { Prefs.of(signCtx) }
+    // The beta notice before sign-in (MOBILE-36): from the server, so the Admin switch removes it here too.
+    val beta = rememberLoaded("beta") { runCatching { Beta.parse(Api.obj("/public/features")) }.getOrNull() }.data
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var mode by rememberSaveable { mutableStateOf(Mode.SignIn) }
@@ -284,7 +291,8 @@ internal fun SignIn(initialError: String?, onSignedIn: () -> Unit) {
             verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                Brand()
+                Brand(beta = beta)
+                BetaMessage(beta, prefs, Modifier.padding(top = 12.dp))
                 Spacer(Modifier.height(8.dp))
                 Text(
                     when (mode) {
