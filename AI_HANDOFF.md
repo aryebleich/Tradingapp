@@ -59,6 +59,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | --- | --- | --- | --- | --- | --- | --- |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-25 06:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
+| MOBILE-36 | ready | P2 | Claude |  | 2026-12-25 16:10 | Beta notice in the Android app: show `user.beta` ({label, text}) from GET /api/auth/me as a message that can be closed, and nothing when it is null, so the Admin switch removes it there too. Done when the app shows and hides it with the switch. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
@@ -96,6 +97,9 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
+| SEC-ADMIN | done | P0 | Claude | Claude | 2026-12-25 16:10 | Admin access by address needs a proven address (Google, GitHub or a reset link). |
+| BETA-01 | done | P1 | Claude | Claude | 2026-12-25 16:10 | Beta notice for members, one switch in Admin → Sections removes all of it. The app reads `beta` from /api/auth/me. |
+| ACCT-01 | done | P1 | Claude | Claude | 2026-12-25 16:10 | Admin → Users → Account check: real or test sign-ups, admin and Google accounts. |
 | HOME-02F | done | P3 | Grok | Claude | 2026-12-25 13:40 | High-frequency trading for retail: docs/research/hft.md and the simulator #/speedlab (made-up prices, never places orders). |
 | ERR-02 | done | P0 | Claude | Claude | 2026-12-24 23:45 | The website half of ERR-01: browser errors reported and shown with the app's in Admin → Analytics → System health; one shared list for all server processes. |
 | SEC-ERR | done | P0 | Claude | Claude | 2026-12-24 23:45 | Security: a huge crash report could keep the server busy for seconds; text is cut before it is cleaned. |
@@ -348,6 +352,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-25 16:10 UTC · Claude · BETA-01 and ACCT-01 · done
+- **Last SHA:** see `git log` (the BETA-01 commit; SEC-ADMIN is 3b5949b).
+- **Changed:** src/admin/beta.js, src/admin/accountcheck.js, src/core/auth.js, Admin → Sections and Admin → Users. The Claude line above stays the Android session's.
+- **Checks:** npm test, clean check; homepage, sign-in, sign-up, app and both Admin pages at 390 and 1280 px, with the switch on and off.
+- **Blockers:** none. The live members can't be read from a coding session, so the owner reads the result in Admin → Users.
+- **Next action:** MOBILE-36 (the notice in the Android app), or EXEC-02.
 
 ### 2026-12-25 13:40 UTC · Claude · HOME-02F · done
 - **Last SHA:** see `git log` (the HOME-02F commit).

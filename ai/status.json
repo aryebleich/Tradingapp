@@ -54,6 +54,15 @@
         "task": "Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations."
       },
       {
+        "id": "MOBILE-36",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-25 16:10",
+        "task": "Beta notice in the Android app: show user.beta ({label, text}) from GET /api/auth/me as a message that can be closed, and nothing when it is null, so the Admin switch removes it there too. Done when the app shows and hides it with the switch."
+      },
+      {
         "id": "MOBILE-35",
         "state": "ready",
         "priority": null,
@@ -391,6 +400,33 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 22:33",
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
+      },
+      {
+        "id": "SEC-ADMIN",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:10",
+        "task": "Admin access by address needs a proven address (Google, GitHub or a reset link)."
+      },
+      {
+        "id": "BETA-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:10",
+        "task": "Beta notice for members, one switch in Admin → Sections removes all of it. The app reads beta from /api/auth/me."
+      },
+      {
+        "id": "ACCT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:10",
+        "task": "Admin → Users → Account check: real or test sign-ups, admin and Google accounts."
       },
       {
         "id": "HOME-02F",
@@ -2438,6 +2474,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 16:10 UTC",
+      "assistant": "Claude",
+      "task": "BETA-01 and ACCT-01",
+      "state": "done",
+      "last_sha": "see git log (the BETA-01 commit; SEC-ADMIN is 3b5949b).",
+      "changed": "src/admin/beta.js, src/admin/accountcheck.js, src/core/auth.js, Admin → Sections and Admin → Users. The Claude line above stays the Android session's.",
+      "checks": "npm test, clean check; homepage, sign-in, sign-up, app and both Admin pages at 390 and 1280 px, with the switch on and off.",
+      "blockers": "none. The live members can't be read from a coding session, so the owner reads the result in Admin → Users.",
+      "next_action": "MOBILE-36 (the notice in the Android app), or EXEC-02."
+    },
+    {
       "at": "2026-12-25 13:40 UTC",
       "assistant": "Claude",
       "task": "HOME-02F",
@@ -2538,17 +2585,6 @@
       "checks": "Android unit tests (PicksTest), 55 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "finish MOBILE-31 with the weekly brief native (read the website's #/brief page and its route; it is an add-on, so show the upgrade note when the server says so)."
-    },
-    {
-      "at": "2026-12-24 22:33 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-30",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-30 commit on main).",
-      "changed": "Android 4.18: LearnScreen.kt (GuideScreen: Get started in five steps, opening once while the practice account is empty; LearnScreen: lessons with quizzes and the dictionary), Glossary.kt (86 terms from public/pages/glossary.js); /app#/start and /app#/learn native.",
-      "checks": "Android unit tests (GuideTest), 54 screenshot tests, assembleRelease and bundleRelease, npm test (the dictionary test), clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-31: AI insights native in the app: today's AI picks with their evidence, the weekly brief and portfolio insights, each labelled information, not advice (read the website's #/aipicks, #/brief and the insights route first)."
     }
   ]
 }

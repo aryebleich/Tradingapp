@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 358 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 360 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 358 features.
 | 16. Brightolio Enterprise | 15 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 17 | 8 | 1 |
-| **All** | **211** | **105** | **42** |
+| 19. Security and infrastructure | 19 | 8 | 1 |
+| **All** | **213** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -517,6 +517,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-21 | Freeze guard: no page left frozen, freezes reported | done | public/freeze-guard.js (a page still loading after 8 s shows "taking longer than usual" with Try again, Reload and Dashboard; long tasks of 200 ms or more and slow loads counted by page), src/core/client-perf.js (POST /api/client-perf, members only, 6 a minute, 8 KB; counts and times only; Admin → Hosting "Freezes and slow pages" with the slowest API routes) | — | Security | Free | — | 3/1 |
 | SEC-22 | (SECT-01) A switch for every section: any page or tab can be turned off by hand | done | src/admin/sections.js, public/sections.js, Admin → Sections (#/admin-sections, public/pages/sections.js), /api/admin/sections, setting sections_off, test/sections.test.js | — | Security | Free | — | 4/1 |
 | SEC-23 | (ERR-01, ERR-02) Errors on members' screens reported to the owner | done | public/error-report.js (browser), src/core/clienterrors.js, POST /api/client-errors, android Crashes.kt, Admin → Analytics → System health | — | Security | Free | — | 5/2 |
+| SEC-24 | (ACCT-01, SEC-ADMIN) Account check: which sign-ups look real or like tests, and a safety check of admin and Google accounts | done | src/admin/accountcheck.js, public/pages/accountcheck.js, GET /api/admin/users/check, Admin → Users, src/core/auth.js (adminByEmail), test/beta-accounts.test.js, test/admin-proof.test.js | — | Security | Free | — | 4/1 |
+| SEC-25 | (BETA-01) Beta notice for members, with one switch in Admin that removes it everywhere | done | src/admin/beta.js, public/app.js (betaBanner), public/site.js, Admin → Sections, test/beta-accounts.test.js | — | Security | Free | — | 4/1 |
 
 ## Data sources and their terms
 
@@ -670,7 +672,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/halal | S-18 |
 | #/luach | N-03 |
 | #/admin | SEC-18 |
-| #/admin-users | SEC-14 |
+| #/admin-users | SEC-14, SEC-24 |
 | #/admin-admins | SEC-14 |
 | #/admin-support | SEC-18 |
 | #/admin-brokerage | T-28 |
@@ -683,7 +685,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-upgrades | E-02 |
 | #/admin-readme | D-06 |
 | #/admin-seo | SEC-18 |
-| #/admin-sections | SEC-22 |
+| #/admin-sections | SEC-22, SEC-25 |
 | #/admin-strategies | SO-10 |
 | #/admin-trust | SEC-10 |
 | #/admin-agents | A-18 |
@@ -766,6 +768,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | levorb.js | LEV-01 |
 | highdiv.js | T-43 |
 | sections.js | SEC-22 |
+| accountcheck.js | SEC-24 |
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |

@@ -939,6 +939,7 @@ api.use('/taxrates', taxRatesRouter);
 api.use('/admin/comms', commsAdminRouter);
 api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
+const { betaNotice } = await import('./src/admin/beta.js'); // BETA-01
 api.use('/admin/sections', (await import('./src/admin/sections.js')).sectionsAdminRouter); // SECT-01
 api.use('/admin/vonage', vonageAdminRouter); // the owner's updates by text and picture (VON-01)
 api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
@@ -1096,11 +1097,12 @@ api.get('/config', async (req, res) => res.json({
   androidPlay: playUrl(),
   // ALP-SIGNUP: "Open a brokerage account" sends people to Alpaca's sign-up, then Connect.
   alpacaSignup: (await import('./src/alpaca/signup.js')).settings().web,
+  beta: betaNotice(), // BETA-01: the beta notice, or null
   openAssistant: (await import('./src/alpaca/signup.js')).settings().assistant,
 }));
 
 // Lets the landing page (also the GitHub Pages copy) show only sign-up options that work.
-api.get('/public/features', (req, res) => res.json({ version: version(), google: googleEnabled(), github: githubEnabled(), adviser: adviserFor(req.user), phone: N.twilioEnabled() ? process.env.TWILIO_FROM : null, ai: aiEnabled() }));
+api.get('/public/features', (req, res) => res.json({ version: version(), google: googleEnabled(), github: githubEnabled(), adviser: adviserFor(req.user), phone: N.twilioEnabled() ? process.env.TWILIO_FROM : null, ai: aiEnabled(), beta: betaNotice() }));
 // Public, rate-limited demo backtest used by the landing page (also from the GitHub Pages copy).
 api.post('/public/backtest', async (req, res) => {
   if (!auth.rateLimit('pub:' + req.ip, 20, 600e3)) return res.status(429).json({ error: 'Demo limit reached - create a free account for unlimited backtests' });

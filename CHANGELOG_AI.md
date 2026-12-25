@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · BETA-01 and ACCT-01
+
+- BETA-01: members see that Brightolio is in beta: a message that can be closed (app, sign-in, sign-up, homepage), a Beta tag next to the logo and a line in the welcome emails. One switch, Admin → Sections → Beta notice, removes all of it (src/admin/beta.js).
+- ACCT-01: Admin → Users → Account check sorts sign-ups into Looks real, Not sure and Looks like a test, with the reasons, and lists every admin and Google account with anything that needs a look (src/admin/accountcheck.js). Read only: it never locks or deletes.
+
 ## 2026-12-25 · Claude · SEC-ADMIN
 
 - Security fix: an address on the admin list gives admin access only when the account has proven it owns the address (Google or GitHub sign-in, or a password-reset link opened from the mailbox). Accounts made admin by hand, or by a verified phone, are unchanged. An email that an admin types onto a phone account starts unproven.

@@ -56,6 +56,7 @@ export const adminUsersRouter = (() => {
     const sum = k => r2(users.reduce((x, u) => x + (u[k] || 0), 0));
     res.json({ users: users.map(u => ({ ...u, email: emails[u.userId] })).sort((a, b) => (b.total || 0) - (a.total || 0)), count: users.length, equity: sum('equity'), today: sum('today'), open: sum('open'), realized: sum('realized'), total: sum('total') });
   });
+  r.get('/check', async (req, res) => res.set('Cache-Control', 'no-store').json(await (await import('./accountcheck.js')).accountCheck())); // ACCT-01
   r.get('/:id', async (req, res) => {
     const u = await one('SELECT id, email, plan, plan_status, plan_renews, role, totp_enabled, phone, phone_verified, stripe_customer, created_at, referred_by FROM users WHERE id = ?', +req.params.id);
     if (!u) throw bad('No such user', 404);

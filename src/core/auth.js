@@ -7,6 +7,7 @@ import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTot
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '../messaging/notify.js';
 import { PLANS } from '../trading/fees.js';
 import { sectionsOff } from '../admin/sections.js'; // SECT-01
+import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
 const noteEmailError = msg => siteSet('emailError', { msg: String(msg).slice(0, 300), at: now() }).catch(() => {});
@@ -129,7 +130,7 @@ export const requireUser = (req, res, next) => req.user ? next() : res.status(40
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: 'Admin only' });
 
 export const publicUser = u => u && ({
-  id: u.id, email: u.email, role: u.role, hide: sectionsOff(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
+  id: u.id, email: u.email, role: u.role, hide: sectionsOff(), beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
   previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
 });
 
@@ -170,7 +171,7 @@ router.post('/register', async (req, res) => {
   const id = await createUser({ email, password, ref: req.body.ref });
   await audit(id, 'register', null, req.ip);
   // No confirmation step: the account works at once. A welcome email points to the first steps.
-  sendEmail(email, 'Welcome to Brightolio', `Your account is ready, with a $100,000 paper account to practice.\n\nGet started: ${appUrl(req)}/app#/dashboard\n\nIf you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('welcome email', e.message));
+  sendEmail(email, 'Welcome to Brightolio', `Your account is ready, with a $100,000 paper account to practice.\n\nGet started: ${appUrl(req)}/app#/dashboard${betaLine()}\n\nIf you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('welcome email', e.message));
   await createSession(res, req, id, false);
   res.json({ user: publicUser(await one('SELECT * FROM users WHERE id = ?', id)) });
 });

@@ -709,3 +709,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-24 (ERR-02): error monitoring stays on our own server instead of an outside service, so no member data goes to a third party. Only mistakes in the code are sent, never server answers or offline errors.
 - 2026-12-25 (HOME-02F): Brightolio doesn't offer or advertise high-frequency trading. It teaches why speed is out of reach with a simulator, and points members to slower styles.
 - 2026-12-25 (SEC-ADMIN): sign-up still doesn't ask members to confirm their email; only admin access needs a proven address.
+- 2026-12-25 (BETA-01, ACCT-01): the beta notice starts on, because the owner asked for it to be shown. Account labels are hints with their reasons; removing an account stays a decision by hand.

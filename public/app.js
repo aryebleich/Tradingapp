@@ -135,6 +135,25 @@ function noticeBanners() {
   }
   mfaBanner();
   trialBanner();
+  betaBanner();
+}
+// BETA-01: the beta notice and the tag next to the logo, while the server says so (one switch in Admin removes both).
+// Closing the message keeps it closed on this device; the tag stays.
+let BETA_CFG = null; // the same notice for sign-in and sign-up
+function betaBanner() {
+  const b = ME ? ME.beta : BETA_CFG, brand = $('#top .brand'); let shut = false;
+  try { shut = localStorage.getItem('qp_beta_closed') === '1'; } catch {}
+  let tag = $('.betatag'), bar = $('#betaBar');
+  if (!b) { tag?.remove(); bar?.remove(); return; }
+  if (!tag && brand) { tag = document.createElement('span'); tag.className = 'pill betatag'; brand.append(tag); }
+  if (tag) { tag.textContent = b.label; tag.title = b.text; }
+  if (shut) { bar?.remove(); return; }
+  if (bar) return;
+  bar = document.createElement('div'); bar.id = 'betaBar'; bar.className = 'beta-bar'; bar.setAttribute('role', 'status');
+  const t = document.createElement('span'), x = document.createElement('button'); t.textContent = b.text;
+  x.type = 'button'; x.className = 'small ghost'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
+  x.onclick = () => { bar.remove(); try { localStorage.setItem('qp_beta_closed', '1'); } catch {} };
+  bar.append(t, x); document.body.prepend(bar);
 }
 // The free trial ends in 3 days or less (src/billing/trial-notice.js): the date and the price, and one tap to
 // the billing portal to keep or cancel it. No countdown.
@@ -786,7 +805,8 @@ let hideAt = Date.now();
 function freshHide() {
   if (Date.now() - hideAt < 180e3) return;
   const at = hideAt = Date.now();
-  api('/auth/me').then(r => { if (ME && r.user && JSON.stringify(ME.hide) !== JSON.stringify(r.user.hide)) { ME.hide = r.user.hide; if (!userBusySince(at)) render({ quiet: true }); } }).catch(() => {});
+  api('/auth/me').then(r => { if (ME && r.user) { ME.beta = r.user.beta; betaBanner(); }
+    if (ME && r.user && JSON.stringify(ME.hide) !== JSON.stringify(r.user.hide)) { ME.hide = r.user.hide; if (!userBusySince(at)) render({ quiet: true }); } }).catch(() => {});
 }
 const refreshMe = async () => { ME = (await api('/auth/me')).user; noticeBanners(); };
 // The page's outline shown while a new page loads (it keeps the footer at the bottom too).
@@ -841,7 +861,7 @@ async function render(opts) {
   if (PREFETCH && route === 'pf-wait') return; // the hidden copy waits until it is told to start
   // Each render gets a fresh container: requests still in flight from the previous page then
   // write into a detached element instead of overwriting the page the user moved to.
-  if (!render.ver) render.ver = (CFG ? Promise.resolve(CFG) : api('/config').catch(() => null)).then(c => { const v = c?.version; if (v && $('#siteVer')) $('#siteVer').textContent = 'Brightolio ' + v; });
+  if (!render.ver) render.ver = (CFG ? Promise.resolve(CFG) : api('/config').catch(() => null)).then(c => { BETA_CFG = c?.beta || null; betaBanner(); const v = c?.version; if (v && $('#siteVer')) $('#siteVer').textContent = 'Brightolio ' + v; });
   const view = document.createElement('div');
   // Re-drawing the same page (after pressing a button, saving, switching a tab) keeps the page on
   // screen until the new one is ready, at the same scroll position: nothing flashes empty and the

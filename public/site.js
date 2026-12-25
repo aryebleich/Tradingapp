@@ -165,6 +165,8 @@ if (!standalone) {
     if (f.google) document.querySelectorAll('[data-google]').forEach(el => { el.hidden = false; if (el.tagName === 'A') el.href = `${API}/auth/google${ref ? '?ref=' + ref : ''}`; });
     if (f.github) document.querySelectorAll('[data-github]').forEach(el => { el.hidden = false; el.href = `${API}/auth/github${ref ? '?ref=' + ref : ''}`; });
     if (f.google || f.github) document.querySelectorAll('[data-oauth]').forEach(el => { el.hidden = false; });
+    // BETA-01: the beta notice, while it is switched on.
+    if (f.beta) { const b = document.createElement('div'), t = document.createElement('div'); b.className = 'beta-bar'; b.setAttribute('role', 'status'); t.textContent = f.beta.text; b.append(t); document.body.prepend(b); }
     // Registered-adviser mode shows the performance fee on the plans.
     if (f.adviser) document.querySelectorAll('[data-adviser]').forEach(el => { el.hidden = false; });
     if (f.phone) document.querySelectorAll('[data-phone]').forEach(el => {
