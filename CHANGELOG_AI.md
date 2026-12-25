@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · SEC-27
+
+- Security questions in front of Admin: first school, childhood street, first job. An admin saves the answers in Admin (scrypt hashes only). Admin then asks one after each sign-in, and again before a big change (keys, admins and members, prices, Stripe, live money, sign-in rules, the server) when the last answer is over 10 minutes old.
+- Never a lock-out: accounts without saved answers, or without Google sign-in, are not asked; a fresh Google sign-in always counts as an answer. Five wrong answers pause answering for 15 minutes.
+
 ## 2026-12-25 · Claude · SEC-ADMIN: never locked out
 
 - An account that is already an admin is never demoted automatically (the first version did that to unproven look-alike addresses). Account check lists any account it was taken from, and any admin worth a look; Make admin gives it back.

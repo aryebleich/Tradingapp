@@ -940,6 +940,7 @@ api.use('/admin/comms', commsAdminRouter);
 api.use('/admin/brokerage', (await import('./src/admin/brokerage.js')).brokerageRouter); // ACCT-01
 api.use('/admin/sms-voice', smsVoiceAdminRouter);
 const { betaNotice } = await import('./src/admin/beta.js'); // BETA-01
+api.use('/admin/secret-questions', (await import('./src/admin/adminquestions.js')).adminQuestionsRouter); // SEC-27
 api.use('/admin/sections', (await import('./src/admin/sections.js')).sectionsAdminRouter); // SECT-01
 api.use('/admin/vonage', vonageAdminRouter); // the owner's updates by text and picture (VON-01)
 api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default

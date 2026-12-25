@@ -203,6 +203,11 @@ async function apiCall(path, opts = {}, retried) {
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
   if (r.status === 402 && d.upgrade) showUpgrade(d.feature);
   if (r.status === 403 && d.mfaSetupRequired && location.hash !== '#/security') location.hash = '#/security';
+  // SEC-27: the owner's pages may ask a security question first; then the request runs again.
+  if (r.status === 403 && d.adminQuestion && !retried && !PREFETCH) {
+    const m = await import('./pages/admin-ask.js');
+    if (await m.askQuestion(d.adminQuestion, (opts.method || (opts.body ? 'POST' : 'GET')) !== 'GET', answer => apiCall('/admin/secret-questions/answer', { body: { answer } }, true))) return apiCall(path, opts, true);
+  }
   // Speed bump: read the risk notice (a 10-second wait), then the order is sent again once.
   if (d.needsAck && !retried && await riskNotice(d.needsAck)) { await api('/learn/ack/' + d.needsAck, { body: {} }); return apiCall(path, opts, true); }
   if (d.needsLesson && confirm(d.error + ' Open the lesson now?')) location.hash = '#/learn';
@@ -955,6 +960,7 @@ async function render(opts) {
     if (ME && ME.role !== 'admin' && pageOff(page)) { view.innerHTML = OFF_PAGE; document.title = 'Brightolio'; if (swap) show(); return; }
     // Owner pages open only for admins (the server refuses their data to anyone else too).
     try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    if (!PREFETCH && !quiet && ME?.role === 'admin' && /^admin/.test(page)) import('./pages/admin-ask.js').then(m => m.questionCard(view, api, page === 'admin-security')).catch(() => {});
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
       if (!view.isConnected) return; // the user moved to another page meanwhile

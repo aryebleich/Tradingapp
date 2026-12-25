@@ -711,3 +711,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-25 (SEC-ADMIN): sign-up still doesn't ask members to confirm their email; only admin access needs a proven address.
 - 2026-12-25 (BETA-01, ACCT-01): the beta notice starts on, because the owner asked for it to be shown. Account labels are hints with their reasons; removing an account stays a decision by hand.
 - 2026-12-25 (SEC-ADMIN): the owner must never be locked out of Admin, so no code takes admin access away by itself. Only an admin does, by hand.
+- 2026-12-25 (SEC-27): the owner chose the three questions, asking at sign-in and before big changes, and Google as the way back in. This replaces the no-second-step rule of 2026-12-22 for admins who saved answers. Answers are typed only in Admin, never in a chat or the repository.

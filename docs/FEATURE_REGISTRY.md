@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 360 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 361 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 360 features.
 | 16. Brightolio Enterprise | 15 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 19 | 8 | 1 |
-| **All** | **213** | **105** | **42** |
+| 19. Security and infrastructure | 20 | 8 | 1 |
+| **All** | **214** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -519,6 +519,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-23 | (ERR-01, ERR-02) Errors on members' screens reported to the owner | done | public/error-report.js (browser), src/core/clienterrors.js, POST /api/client-errors, android Crashes.kt, Admin → Analytics → System health | — | Security | Free | — | 5/2 |
 | SEC-24 | (ACCT-01, SEC-ADMIN) Account check: which sign-ups look real or like tests, and a safety check of admin and Google accounts | done | src/admin/accountcheck.js, public/pages/accountcheck.js, GET /api/admin/users/check, Admin → Users, src/core/auth.js (adminByEmail), test/beta-accounts.test.js, test/admin-proof.test.js | — | Security | Free | — | 4/1 |
 | SEC-25 | (BETA-01) Beta notice for members, with one switch in Admin that removes it everywhere | done | src/admin/beta.js, public/app.js (betaBanner), public/site.js, Admin → Sections, test/beta-accounts.test.js | — | Security | Free | — | 4/1 |
+| SEC-27 | Security questions in front of Admin: asked after sign-in and before big changes, with Google as the way back in | done | src/admin/adminquestions.js, public/pages/admin-ask.js, /api/admin/secret-questions, Admin → Security, tables admin_questions and admin_confirms, test/admin-questions.test.js | — | Security | Free | — | 4/2 |
 
 ## Data sources and their terms
 
@@ -694,7 +695,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/admin-routing | E-08 |
 | #/admin-giving | GIVE-01 |
 | #/admin-keys | SEC-02 |
-| #/admin-security | SEC-01 |
+| #/admin-security | SEC-01, SEC-27 |
 | #/admin-data | SEC-16, T-01 |
 | #/admin-hosting | SEC-09 |
 | #/admin-database | SEC-07 |
@@ -769,6 +770,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | highdiv.js | T-43 |
 | sections.js | SEC-22 |
 | accountcheck.js | SEC-24 |
+| admin-ask.js | SEC-27 |
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
 | push.js | AL-12, AP-02 |

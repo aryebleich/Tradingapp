@@ -97,6 +97,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
+| SEC-27 | done | P0 | Claude | Claude | 2026-12-25 16:50 | Security questions in front of Admin (owner request), Google as the way back in. |
 | SEC-ADMIN | done | P0 | Claude | Claude | 2026-12-25 16:10 | Admin access by address needs a proven address (Google, GitHub or a reset link). |
 | BETA-01 | done | P1 | Claude | Claude | 2026-12-25 16:10 | Beta notice for members, one switch in Admin → Sections removes all of it. The app reads `beta` from /api/auth/me. |
 | ACCT-01 | done | P1 | Claude | Claude | 2026-12-25 16:10 | Admin → Users → Account check: real or test sign-ups, admin and Google accounts. |
@@ -352,6 +353,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-25 16:50 UTC · Claude · SEC-27 · done
+- **Last SHA:** see `git log` (the SEC-27 commit).
+- **Changed:** src/admin/adminquestions.js, public/pages/admin-ask.js, requireAdmin in src/core/auth.js, the Google re-confirm in src/core/google.js. No code takes admin access away by itself any more.
+- **Checks:** npm test, clean check; the card and the question at 390 and 1280 px.
+- **Blockers:** none. The owner types the answers in Admin; until then nothing is asked.
+- **Next action:** MOBILE-36 (the beta notice in the Android app), or EXEC-02.
 
 ### 2026-12-25 16:10 UTC · Claude · BETA-01 and ACCT-01 · done
 - **Last SHA:** see `git log` (the BETA-01 commit; SEC-ADMIN is 3b5949b).

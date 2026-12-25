@@ -1037,6 +1037,14 @@ CREATE TABLE IF NOT EXISTS levtrio_days (
 CREATE TABLE IF NOT EXISTS perf_days (
   day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (day, kind, key)
 );
+-- SEC-27 (src/admin/adminquestions.js): an admin's security questions (scrypt hashes) and when each session last answered.
+CREATE TABLE IF NOT EXISTS admin_questions (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, items TEXT NOT NULL, set_at INTEGER NOT NULL,
+  fails INTEGER NOT NULL DEFAULT 0, fail_at INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS admin_confirms (
+  session_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, at INTEGER NOT NULL
+);
 -- ERR-02 (src/core/clienterrors.js): errors from browsers and the Android app, one row per kind, kept 30 days.
 CREATE TABLE IF NOT EXISTS client_errors (
   key TEXT PRIMARY KEY, source TEXT NOT NULL, message TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,

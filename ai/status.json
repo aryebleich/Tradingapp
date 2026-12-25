@@ -402,6 +402,15 @@
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
       },
       {
+        "id": "SEC-27",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:50",
+        "task": "Security questions in front of Admin (owner request), Google as the way back in."
+      },
+      {
         "id": "SEC-ADMIN",
         "state": "done",
         "priority": null,
@@ -2474,6 +2483,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 16:50 UTC",
+      "assistant": "Claude",
+      "task": "SEC-27",
+      "state": "done",
+      "last_sha": "see git log (the SEC-27 commit).",
+      "changed": "src/admin/adminquestions.js, public/pages/admin-ask.js, requireAdmin in src/core/auth.js, the Google re-confirm in src/core/google.js. No code takes admin access away by itself any more.",
+      "checks": "npm test, clean check; the card and the question at 390 and 1280 px.",
+      "blockers": "none. The owner types the answers in Admin; until then nothing is asked.",
+      "next_action": "MOBILE-36 (the beta notice in the Android app), or EXEC-02."
+    },
+    {
       "at": "2026-12-25 16:10 UTC",
       "assistant": "Claude",
       "task": "BETA-01 and ACCT-01",
@@ -2574,17 +2594,6 @@
       "checks": "Android unit tests (BriefTest), 56 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-32: bots and AI agents native in the app with the approval queue (read the website's #/bots, #/aibots and the agent approval route first); approvals on by default, practice first, live behind the Admin switch."
-    },
-    {
-      "at": "2026-12-24 22:45 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-31",
-      "state": "in progress",
-      "last_sha": "see git log (the MOBILE-31 commit on main).",
-      "changed": "Android 4.19: AiPicksScreen.kt (AI morning picks: record, today's picks with reasons and sources, past picks, approve with practice money); Markets → AI morning picks; /app#/newspicks native.",
-      "checks": "Android unit tests (PicksTest), 55 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "finish MOBILE-31 with the weekly brief native (read the website's #/brief page and its route; it is an add-on, so show the upgrade note when the server says so)."
     }
   ]
 }

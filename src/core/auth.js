@@ -7,6 +7,7 @@ import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTot
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '../messaging/notify.js';
 import { PLANS } from '../trading/fees.js';
 import { sectionsOff } from '../admin/sections.js'; // SECT-01
+import { questionGate } from '../admin/adminquestions.js'; // SEC-27
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
@@ -122,7 +123,8 @@ export const adminByEmail = u => !!u && isAdminEmail(u.email) && (!!u.email_veri
 // Admin → Users → Account check points out the ones to look at.
 
 export const requireUser = (req, res, next) => req.user ? next() : res.status(401).json({ error: 'Not signed in' });
-export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: 'Admin only' });
+// An admin with saved security questions answers one first (SEC-27); without them this is the plain check.
+export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? questionGate(req, res, next) : res.status(403).json({ error: 'Admin only' });
 
 export const publicUser = u => u && ({
   id: u.id, email: u.email, role: u.role, hide: sectionsOff(), beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
