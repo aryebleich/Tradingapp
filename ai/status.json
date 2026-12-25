@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-25 16:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "EXEC-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-25 18:00",
-        "task": "From HOME-02F: on Execution & routing (#/insights/execution), show what a member's own past orders paid in spread and what a limit order at the middle price would have paid, only where the quote at that moment is known. Done when it shows on the page with a test and says how many orders could not be checked."
       }
     ],
     "paused": [],
@@ -419,6 +410,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-25 16:45",
         "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
+      },
+      {
+        "id": "EXEC-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 18:05",
+        "task": "What past orders paid in spread, on Execution & routing."
       },
       {
         "id": "PAY-04",
@@ -2546,6 +2546,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 18:05 UTC",
+      "assistant": "Claude",
+      "task": "EXEC-02",
+      "state": "done",
+      "last_sha": "see git log (the EXEC-02 commit).",
+      "changed": "src/trading/spreadpaid.js, GET /api/exec/spread, the card in public/pages/protect.js.",
+      "checks": "npm test, clean check, test/spread-paid.test.js; the page at 390 and 1280 px. The route needs a sign-in and reads only the member's own log.",
+      "blockers": "none.",
+      "next_action": "from 2026-12-28, take FREEZE-03: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
+    },
+    {
       "at": "2026-12-25 17:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2644,17 +2655,6 @@
       "checks": "npm test, clean check; the card and the question at 390 and 1280 px.",
       "blockers": "none. The owner types the answers in Admin; until then nothing is asked.",
       "next_action": "MOBILE-36 (the beta notice in the Android app), or EXEC-02."
-    },
-    {
-      "at": "2026-12-25 16:10 UTC",
-      "assistant": "Claude",
-      "task": "BETA-01 and ACCT-01",
-      "state": "done",
-      "last_sha": "see git log (the BETA-01 commit; SEC-ADMIN is 3b5949b).",
-      "changed": "src/admin/beta.js, src/admin/accountcheck.js, src/core/auth.js, Admin → Sections and Admin → Users. The Claude line above stays the Android session's.",
-      "checks": "npm test, clean check; homepage, sign-in, sign-up, app and both Admin pages at 390 and 1280 px, with the switch on and off.",
-      "blockers": "none. The live members can't be read from a coding session, so the owner reads the result in Admin → Users.",
-      "next_action": "MOBILE-36 (the notice in the Android app), or EXEC-02."
     }
   ]
 }

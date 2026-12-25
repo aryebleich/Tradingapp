@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · EXEC-02
+
+- Execution & routing has a new card, "What you paid in spread": each fill against the middle of the bid and ask recorded when the order was sent, brokerage and practice orders apart, and how many filled orders could not be checked and why.
+- An order counts only with a recorded bid and ask, a quote under a minute old, a gap of 5% or less and a fill within a minute. Nothing is estimated for the rest.
+- Reads the existing execution log; no new table. Tests: test/spread-paid.test.js.
+
 ## 2026-12-25 · Claude · MOBILE-37 part 2: the website's top bar in the Android app (Android 4.26)
 
 - TopBar.kt. "Choose what this shows": the account sheet on Home (tap the account name) now also chooses what Home's total value and today's change show: the account in view, all accounts (with Alpaca accounts connected) or a group, as the website's header chip, from GET /api/combined and /api/combined/groups. The server never adds real and test money together, and Home says so. The choice is kept on the phone.

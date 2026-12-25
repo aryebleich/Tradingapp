@@ -66,14 +66,28 @@ async function execution(view) {
   <div class="card"><h2>Your brokerages, scored</h2><div class="tablewrap"><table><tr><th>Brokerage</th><th>Score</th><th>Price</th><th>Fill rate</th><th>Speed</th><th>Status</th><th>Orders measured</th></tr>
     ${d.venues.map(v => `<tr><td>${H.esc(v.venue)}</td><td><b>${v.score}</b></td><td>${v.priceScore}</td><td>${v.fillScore}</td><td>${v.speedScore}</td><td>${v.breaker === 'open' ? '<span class="pill warn">unavailable</span>' : '<span class="pill ok">ok</span>'}</td><td>${v.basedOn}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">Connect a brokerage to compare</td></tr>'}</table></div>
     <p class="mu small-print">Quotes come from ${d.quoteFeed === 'sip' ? 'the consolidated feed (NBBO)' : "the free IEX feed, one exchange's quote rather than the full NBBO; set ALPACA_STOCK_FEED=sip on the server for the NBBO"}.</p></div>
+  <div class="card" id="sp"><h2>What you paid in spread</h2><p class="mu">Loading…</p></div>
   <div class="card"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Execution log</h2><span class="row" style="gap:6px"><button class="ghost small" id="ver">Verify chain</button><a href="/api/exec/export"><button type="button" class="ghost small">Download</button></a></span></div><div class="err" id="vOut"></div>
     <div class="tablewrap"><table><tr><th>When</th><th>Event</th><th>Order</th><th>Bid / ask</th><th>Price</th><th>Improvement</th><th>Fingerprint</th></tr>
     ${d.log.map(x => { const v = x.data, qt = v.quote || {}; return `<tr><td>${H.date(x.at)}</td><td>${H.esc(v.event)}</td><td>${H.esc(v.side || '')} ${H.esc(v.symbol || '')} · ${H.esc(v.venue || v.from || '')}${v.reason ? `<div class="mu small-print">${H.esc(v.reason)}</div>` : ''}</td><td>${qt.bid || qt.ask ? `${qt.bid ?? '-'} / ${qt.ask ?? '-'}` : qt.last ? 'last ' + qt.last : '-'}</td><td>${v.price ?? '-'}</td><td>${v.improvementBps != null ? v.improvementBps + ' bps' : '-'}</td><td class="mono" data-no-tr title="${H.esc(x.hash)}">${x.hash.slice(0, 10)}…</td></tr>`; }).join('') || '<tr><td colspan="7" class="mu">No orders yet</td></tr>'}</table></div></div>
   <div class="card"><h2>Order queue</h2><p class="mu">When a brokerage is down or the market is very busy, orders from your bots and alerts wait here for up to two minutes instead of failing.</p>
     <div class="tablewrap"><table><tr><th>When</th><th>Order</th><th>Source</th><th>Status</th><th>Result</th></tr>${q.map(x => { const o = JSON.parse(x.payload); return `<tr><td>${H.date(x.created_at)}</td><td>${H.esc(o.side)} ${H.esc(o.symbol)} · ${H.esc(x.account)}</td><td>${H.esc(x.source)}</td><td>${H.esc(x.status)}</td><td class="small-print">${H.esc(x.result || x.reason || '')}</td></tr>`; }).join('') || '<tr><td colspan="5" class="mu">Nothing queued</td></tr>'}</table></div></div>`;
+  H.api('/exec/spread').then(s => spreadCard(H.$('#sp', view), s)).catch(() => H.$('#sp', view)?.remove());
   const f = H.$('#rt', view);
   H.act(H.$('button', f), async () => { const x = H.form(f); await H.api('/exec/routing', { method: 'PUT', body: { directOnly: x.directOnly, failover: x.failover, weights: { price: x.price, fillRate: x.fillRate, speed: x.speed } } }); later(500); return 'Saved'; });
   H.act(H.$('#ver', view), async () => { const r = await H.api('/exec/verify'); if (!r.ok) throw new Error(`Chain broken at entry ${r.brokenAt}`); return `All ${r.entries} entries check out.`; }, H.$('#vOut', view));
+}
+
+// EXEC-02: what past orders cost against the middle of the bid and ask when each was sent.
+function spreadCard(el, s) {
+  if (!el) return;
+  const sum = (t, x) => (x.orders ? `<div class="stat"><span>${t}</span><b>${H.money(Math.abs(x.cost))} ${x.cost < 0 ? 'better' : 'worse'}</b><span class="mu">than the middle price, over ${x.orders} ${x.orders === 1 ? 'order' : 'orders'} (${Math.abs(x.bps / 100).toFixed(3)}%)</span></div>` : '');
+  const n = s.brokerage.orders + s.practice.orders, off = s.notChecked.reduce((t, x) => t + x.n, 0), px = v => '$' + (+v).toFixed(v < 1 ? 4 : 2);
+  el.innerHTML = `<h2>What you paid in spread</h2><p class="mu">The spread is the gap between the bid and the ask. A market order usually pays about half of it. This compares each of your fills with the middle price at the moment you sent the order.</p>
+    ${n ? `<div class="stats">${sum('Brokerage orders', s.brokerage)}${sum('Practice orders (simulated)', s.practice)}</div>` : `<p>${s.filled ? 'None of your filled orders could be checked yet.' : 'No filled orders yet. This fills in after your first trade.'}</p>`}
+    ${off ? `<p class="mu">${off} of ${s.filled} filled ${s.filled === 1 ? 'order' : 'orders'} could not be checked:</p><ul class="mu">${s.notChecked.map(x => `<li>${x.n}: ${H.esc(x.why)}</li>`).join('')}</ul>` : n ? `<p class="mu">All ${s.filled} filled orders could be checked.</p>` : ''}
+    ${s.orders.length ? `<div class="tablewrap"><table><tr><th>When</th><th>Order</th><th>Bid / ask</th><th>You got</th><th>Limit at the middle</th><th>Difference</th></tr>${s.orders.map(x => `<tr><td>${H.date(x.at)}</td><td>${H.esc(x.side)} ${H.esc(x.symbol)} · ${H.esc(x.venue)}</td><td>${px(x.bid)} / ${px(x.ask)}</td><td>${px(x.price)}</td><td>${px(x.mid)}</td><td>${x.cost < 0 ? H.money(-x.cost) + ' better' : x.cost > 0 ? H.money(x.cost) + ' worse' : 'Same'}</td></tr>`).join('')}</table></div>
+    <p class="mu small-print">A limit order at the middle price can wait, and it may never fill while the price moves away, so the difference is not a sure saving.${s.partial ? ' Based on your most recent orders.' : ''}</p>` : ''}`;
 }
 
 // ---------- lessons ----------
