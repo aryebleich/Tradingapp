@@ -123,6 +123,20 @@ export const adminByEmail = u => !!u && isAdminEmail(u.email) && (!!u.email_veri
 // An account that is already an admin is never demoted by itself (the owner, 2026-12-25: never locked out);
 // Admin → Users → Account check points out the ones to look at.
 
+/** Google or GitHub just proved who owns the address of an account nobody had proven. Someone else may have opened it
+ *  first, so every way in they could have left behind goes (SEC-28). An account that is already an admin only loses
+ *  its password and sessions, as before. */
+export async function claimAccount(u) {
+  await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', hashSecret(randomToken()), u.id);
+  await run('DELETE FROM sessions WHERE user_id = ?', u.id);
+  await run('DELETE FROM app_handoffs WHERE user_id = ?', u.id);
+  if (u.role === 'admin') return;
+  await run('UPDATE users SET totp_enabled = 0, totp_secret = NULL, phone = NULL, phone_verified = 0, phone_code = NULL, pin_hash = NULL, reset_hash = NULL, reset_expires = NULL WHERE id = ?', u.id);
+  await run('DELETE FROM passkeys WHERE user_id = ?', u.id);
+  await run('DELETE FROM api_tokens WHERE user_id = ?', u.id);
+  await run("DELETE FROM user_settings WHERE user_id = ? AND k IN ('passkeyOnly', 'recoveryCodes')", u.id);
+}
+
 export const requireUser = (req, res, next) => req.user ? next() : res.status(401).json({ error: 'Not signed in' });
 // An admin with saved security questions answers one first (SEC-27); without them this is the plain check.
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? questionGate(req, res, next) : res.status(403).json({ error: 'Admin only' });
@@ -174,10 +188,14 @@ router.post('/register', async (req, res) => {
   res.json({ user: publicUser(await one('SELECT * FROM users WHERE id = ?', id)) });
 });
 
+const knownAddress = async (id, ip) => !!await one("SELECT 1 FROM audit_log WHERE user_id = ? AND ip = ? AND event IN ('login', 'register') LIMIT 1", id, ip)
+  && (await one("SELECT COUNT(*) n FROM audit_log WHERE user_id = ? AND ip = ? AND event = 'login_failed' AND at > ?", id, ip, now() - LOCK_MS)).n < MAX_FAILS;
 router.post('/login', async (req, res) => {
   if (!rateLimit('login:' + req.ip, 20, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try later' });
   const u = await userByEmail(req.body.email);
-  if (u && u.locked_until > now()) return res.status(423).json({ error: 'Account temporarily locked after failed attempts' });
+  // Wrong passwords pause password sign-in only, and not from an address this account has signed in from before,
+  // unless the wrong ones came from there too. A stranger's guesses can't keep the owner out (SEC-28).
+  if (u && u.locked_until > now() && !await knownAddress(u.id, req.ip)) return res.status(423).json({ error: 'Too many wrong passwords. Wait 15 minutes, or sign in with Google or a passkey.' });
   // Hash against a dummy when the email is unknown so response time does not reveal registered emails.
   if (!verifySecret(String(req.body.password || ''), u?.pass_hash || DUMMY_HASH) || !u) {
     if (u) {
@@ -245,7 +263,6 @@ router.post('/phone/verify', async (req, res) => {
   phoneCodes.delete(phone);
   const u = await one('SELECT * FROM users WHERE id = ?', p.userId);
   if (!u) return res.status(400).json({ error: 'Account not found' });
-  if (u.locked_until > now()) return res.status(423).json({ error: 'Account temporarily locked after failed attempts' });
   // The code proved the number belongs to this person: link it if the account has none yet.
   if (!u.phone || u.phone === phone) {
     await run('UPDATE users SET phone = NULL WHERE phone = ? AND id != ? AND phone_verified = 0', phone, u.id);
@@ -319,6 +336,8 @@ router.delete('/notice', requireUser, async (req, res) => {
 });
 
 router.post('/totp/setup', requireUser, async (req, res) => {
+  // Setting it up again would switch it off without the password (SEC-28): turn it off first, which asks for it.
+  if (req.user.totp_enabled) return res.status(409).json({ error: 'Two-factor sign-in is already on. Turn it off first to set up a new device.' });
   const secret = newTotpSecret();
   await run('UPDATE users SET totp_secret = ?, totp_enabled = 0 WHERE id = ?', secret, req.user.id);
   const uri = `otpauth://totp/Brightolio:${encodeURIComponent(req.user.email)}?secret=${secret}&issuer=Brightolio`;
@@ -428,15 +447,18 @@ router.post('/reset', async (req, res) => {
   // A link token, or a texted code together with the phone number it was sent to.
   let u;
   if (req.body.phone) {
-    if (!rateLimit('resetcode:' + req.ip, 10, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try later' });
+    if (!rateLimit('resetcode:' + req.ip, 10, 15 * 60e3) || !rateLimit('resetphone:' + normalizePhone(req.body.phone), 5, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try later' });
     u = await one('SELECT * FROM users WHERE phone = ? AND phone_verified = 1 AND reset_hash = ? AND reset_expires > ?', normalizePhone(req.body.phone), sha256('sms:' + String(req.body.code || '').trim()), now());
     if (!u) return res.status(400).json({ error: 'Wrong or expired code' });
   } else {
-    u = await one('SELECT * FROM users WHERE reset_hash = ? AND reset_expires > ?', sha256(String(req.body.token || '')), now());
+    if (!rateLimit('resetlink:' + req.ip, 20, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try later' });
+    // A texted code is stored as "sms:<code>" and only counts together with its phone number, above.
+    const token = String(req.body.token || '');
+    u = token.startsWith('sms:') ? null : await one('SELECT * FROM users WHERE reset_hash = ? AND reset_expires > ?', sha256(token), now());
     if (!u) return res.status(400).json({ error: 'This link is invalid or expired' });
   }
   if (!validPassword(req.body.password)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
-  await run('UPDATE users SET pass_hash = ?, password_set = 1, reset_hash = NULL, reset_expires = NULL, failed_logins = 0, locked_until = 0, email_verified = 1 WHERE id = ?', hashSecret(req.body.password), u.id);
+  await run('UPDATE users SET pass_hash = ?, password_set = 1, reset_hash = NULL, reset_expires = NULL, failed_logins = 0, locked_until = 0, email_verified = CASE WHEN ? THEN 1 ELSE email_verified END WHERE id = ?', hashSecret(req.body.password), req.body.phone ? 0 : 1, u.id); // a text proves the phone, never the email (SEC-28)
   await run('DELETE FROM sessions WHERE user_id = ?', u.id);
   await audit(u.id, 'password_reset', null, req.ip);
   res.json({ ok: true });

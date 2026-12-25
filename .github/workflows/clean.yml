@@ -4,6 +4,8 @@ name: Clean code and README
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   clean:
     runs-on: ubuntu-24.04

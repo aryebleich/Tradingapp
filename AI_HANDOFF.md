@@ -99,6 +99,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
+| SEC-28 | done | P0 | Claude | Claude | 2026-12-25 16:45 | Security inspection (owner request): sign-in hardening, with the owner's ways in kept open. |
 | ACCT-02 | done | P1 | Claude | Claude | 2026-12-25 16:45 | Admin → Users: real person, tester or bot, and app or website, on every account. |
 | SEC-27 | done | P0 | Claude | Claude | 2026-12-25 16:50 | Security questions in front of Admin (owner request), Google as the way back in. |
 | SEC-ADMIN | done | P0 | Claude | Claude | 2026-12-25 16:10 | Admin access by address needs a proven address (Google, GitHub or a reset link). |
@@ -363,6 +364,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
 - **Blockers:** none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.
 - **Next action:** MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, "Choose what this shows" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account.
+
+### 2026-12-25 16:36 UTC · Claude · SEC-28 · done
+- **Last SHA:** see `git log` (the SEC-28 commit)
+- **Changed:** sign-in hardening after the owner's security inspection (src/core/auth.js, src/core/google.js, src/admin/github.js, src/messaging/notify.js, server.js), security.txt, read-only permissions in five workflows, two package updates
+- **Checks:** npm test, clean check, test/signin-hardening.test.js
+- **Blockers:** none
+- **Next action:** Codex reviews SEC-28, then takes the first ready row
 
 ### 2026-12-25 16:45 UTC · Claude · ACCT-02 · done
 - **Last SHA:** see `git log` (the ACCT-02 commit).

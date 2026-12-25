@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 361 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 362 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -34,8 +34,8 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 361 features.
 | 16. Brightolio Enterprise | 15 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
-| 19. Security and infrastructure | 20 | 8 | 1 |
-| **All** | **214** | **105** | **42** |
+| 19. Security and infrastructure | 21 | 8 | 1 |
+| **All** | **215** | **105** | **42** |
 
 ### The 20 biggest gaps
 
@@ -520,6 +520,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | SEC-24 | (ACCT-01, ACCT-02, SEC-ADMIN) Account check: real person, tester or bot, made in the app or on the website, and a safety check of admin and Google accounts | done | src/admin/accountcheck.js, src/core/signupfrom.js, public/pages/accountcheck.js, GET /api/admin/users/check, Admin → Users, src/core/auth.js (adminByEmail), test/beta-accounts.test.js, test/admin-proof.test.js | — | Security | Free | — | 4/1 |
 | SEC-25 | (BETA-01) Beta notice for members, with one switch in Admin that removes it everywhere | done | src/admin/beta.js, public/app.js (betaBanner), public/site.js, Admin → Sections, test/beta-accounts.test.js | — | Security | Free | — | 4/1 |
 | SEC-27 | Security questions in front of Admin: asked after sign-in and before big changes, with Google as the way back in | done | src/admin/adminquestions.js, public/pages/admin-ask.js, /api/admin/secret-questions, Admin → Security, tables admin_questions and admin_confirms, test/admin-questions.test.js | — | Security | Free | — | 4/2 |
+| SEC-28 | Sign-in hardening: proven addresses, reset codes, two-factor and lockout, with the owner's ways in kept open | done | src/core/auth.js (claimAccount), src/core/google.js, src/admin/github.js, src/messaging/notify.js, /.well-known/security.txt, test/signin-hardening.test.js | — | Security | Free | — | 5/2 |
 
 ## Data sources and their terms
 

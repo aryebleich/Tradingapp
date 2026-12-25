@@ -3,9 +3,9 @@
 // OAuth Apps); the callback URL is PUBLIC_URL/auth/github/callback.
 import express from 'express';
 import { one, run, audit } from '../core/db.js';
-import { hashSecret, randomToken, safeEqual } from '../core/crypto.js';
+import { safeEqual } from '../core/crypto.js';
 import { fromReq } from '../core/signupfrom.js';
-import { createSession, createUser, rateLimit, sessionMiddleware } from '../core/auth.js';
+import { claimAccount, createSession, createUser, rateLimit, sessionMiddleware } from '../core/auth.js';
 import { makeState, readState } from '../core/google.js';
 
 export const githubEnabled = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
@@ -44,10 +44,7 @@ async function accountFor({ id, email }, ref, ip, from) {
   u = await one('SELECT * FROM users WHERE email = ?', email);
   if (u) {
     // Same rule as Google: an unconfirmed password account with this email loses its password and sessions.
-    if (!u.email_verified) {
-      await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', hashSecret(randomToken()), u.id);
-      await run('DELETE FROM sessions WHERE user_id = ?', u.id);
-    }
+    if (!u.email_verified) await claimAccount(u);
     await run('UPDATE users SET github_id = ?, email_verified = 1, verify_hash = NULL WHERE id = ?', id, u.id);
     await audit(u.id, 'github_linked', null, ip);
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };

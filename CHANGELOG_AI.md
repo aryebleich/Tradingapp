@@ -14,6 +14,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - SEC-27 security questions: ApiException now carries the server's JSON. AdminAsk asks the server's question when an Admin call answers 403 with adminQuestion, sends the answer and tries the call once more; calls that arrive together share one dialog.
 - AdminTest; shots 59 and 60.
 
+## 2026-12-25 · Claude · SEC-28
+
+- Sign-in hardening after a security inspection: a password reset by text no longer marks the email as proven (it could make a look-alike address an admin) and its code is no longer accepted as an emailed link; five tries a phone; two-factor can't be switched off by setting it up again; wrong passwords from a stranger no longer block Google, passkey, text-code or known-address sign-in; Google or GitHub proving an address removes what a stranger left on the account.
+- Codes, recipients and message texts stay out of the production log. /.well-known/security.txt. Five workflows now run read-only. @simplewebauthn/server 14.2 and @anthropic-ai/sdk 1.25.
+- Tests: test/signin-hardening.test.js. Rollback: revert the commit; no database change.
+
 ## 2026-12-25 · Claude · ACCT-02
 
 - Admin → Users shows on every account who most likely opened it (Real person, Tester, Bot, Not sure) and with what (Android app, Website, a program, text or phone call). App or website is recorded at sign-up from now on (src/core/signupfrom.js); older accounts get a guess from their first 10 minutes, or Unknown. The search box finds them by these words.
