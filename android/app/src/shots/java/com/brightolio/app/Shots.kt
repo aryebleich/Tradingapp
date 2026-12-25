@@ -260,6 +260,8 @@ class Shots {
     @Test fun brief() { app(true) { it.open(Screen.Brief) }; rule.waitUntil(8000) { rule.onAllNodesWithText("To keep an eye on").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("56-weekly-brief") }
     @Test fun bots() { app(true) { it.open(Screen.Bots) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Waiting for you").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("57-bots-agents") }
     @Test fun invite() { app(true) { it.open(Screen.Invite) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Bonus milestones").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("58-invite") }
+    @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
+    @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
@@ -412,6 +414,24 @@ object Fake {
         path == "/mybrief" -> JSONObject().put("empty", false).put("lines", JSONArray().put("Biggest moves today: NVDA +2.1%, AAPL -0.6%."))
             .put("rows", JSONArray().put(JSONObject().put("symbol", "SPY").put("held", true).put("weightPct", 42.4).put("price", 600.81).put("changePct", 0.4).put("sector", "Index fund")))
             .put("earnings", JSONArray()).put("headlines", JSONArray()).put("note", "")
+        path == "/admin/summary" -> JSONObject().put("funnel", JSONObject().put("mrr", 1240).put("arr", 14880).put("revenue30", 1310).put("conversion", 4.2)
+                .put("signups", 312).put("connected", 88).put("traded", 141).put("trialing", 9).put("paying", 13))
+            .put("pendingTransfers", JSONArray()).put("feesDue", JSONArray())
+            .put("users", JSONArray()
+                .put(JSONObject().put("id", 4).put("email", "dana@example.com").put("nickname", "QuietOtter").put("plan", "pro").put("role", "user").put("totp_enabled", 1).put("phone_verified", 1).put("google", 1).put("created_at", 1766620800000))
+                .put(JSONObject().put("id", 3).put("email", "test+3@example.com").put("nickname", "SwiftHeron").put("plan", "free").put("role", "user").put("totp_enabled", 0).put("phone_verified", 0).put("google", 0).put("created_at", 1766534400000))
+                .put(JSONObject().put("id", 2).put("email", "zx81kq@mail.example").put("nickname", "BoldLynx").put("plan", "free").put("role", "user").put("totp_enabled", 0).put("phone_verified", 0).put("google", 0).put("created_at", 1766448000000))
+                .put(JSONObject().put("id", 1).put("email", "you@example.com").put("nickname", "Owner").put("plan", "ultimate").put("role", "admin").put("totp_enabled", 1).put("phone_verified", 1).put("google", 1).put("created_at", 1764547200000)))
+        path == "/admin/messages" -> JSONArray().put(JSONObject().put("id", 1).put("status", "open")).put(JSONObject().put("id", 2).put("status", "closed"))
+        path == "/admin/users/check" -> JSONObject().put("about", "A best guess at who opened each account. These are hints, not proof.")
+            .put("stats", JSONArray().put(JSONArray().put("Real people").put(2)).put(JSONArray().put("Testers").put(1)).put(JSONArray().put("Bots").put(1)).put(JSONArray().put("Not sure").put(0)))
+            .put("filters", JSONArray().put(JSONArray().put("").put("All")).put(JSONArray().put("real").put("Real person")).put(JSONArray().put("unsure").put("Not sure")).put(JSONArray().put("test").put("Tester")).put(JSONArray().put("bot").put("Bot")))
+            .put("rows", JSONArray()
+                .put(JSONObject().put("id", 4).put("label", "real").put("labelText", "Real person").put("made", "Android app").put("how", "Google").put("why", JSONArray().put("Signed in on 6 days")))
+                .put(JSONObject().put("id", 3).put("label", "test").put("labelText", "Tester").put("made", "Website").put("how", "Email and password").put("why", JSONArray().put("A test address")))
+                .put(JSONObject().put("id", 2).put("label", "bot").put("labelText", "Bot").put("made", "Website").put("how", "Email and password").put("why", JSONArray().put("Never signed in again")))
+                .put(JSONObject().put("id", 1).put("label", "real").put("labelText", "Real person").put("made", "Website").put("how", "Google").put("why", JSONArray())))
+            .put("safetyTitle", "Admin and Google accounts").put("safetyOk", "Nothing to look at").put("safety", JSONArray())
         path == "/referrals" -> JSONObject().put("code", "a1b2c3d4").put("link", "https://app.brightolio.com/?ref=a1b2c3d4").put("invited", 4).put("paying", 2).put("credit", 20).put("reward", 10).put("friendDays", 30)
             .put("milestones", JSONArray().put(JSONObject().put("at", 3).put("bonus", 25)).put(JSONObject().put("at", 10).put("bonus", 100)).put(JSONObject().put("at", 25).put("bonus", 300)))
             .put("next", JSONObject().put("at", 3).put("bonus", 25))

@@ -3,6 +3,8 @@
 package com.brightolio.app
 
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
@@ -116,7 +118,11 @@ fun AccountScreen(pad: PaddingValues) {
         item { Group("Share", listOf(Link(Icons.Outlined.CardGiftcard, "Invite friends", "/app#/referrals"))) { app.open(Screen.Invite) } }
         item { Group("Help", HELP) { open(it) } }
         if (u.optString("role") == "admin") item {
-            Group("Owner", listOf(Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"))) { app.open(Screen.AppErrors) }
+            Group("Owner", listOf(
+                Link(Icons.Outlined.AdminPanelSettings, "Admin", "native:admin"),
+                Link(Icons.Outlined.Group, "Users", "native:users"),
+                Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"),
+            )) { when (it) { "native:admin" -> app.open(Screen.Admin); "native:users" -> app.open(Screen.AdminUsers); else -> app.open(Screen.AppErrors) } }
         }
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {

@@ -21,7 +21,8 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlin.random.Random
 
-class ApiException(message: String, val status: Int) : Exception(message)
+/** A failed call: the server's message, the HTTP status, and its JSON answer when there is one (for example the Admin security question). */
+class ApiException(message: String, val status: Int, val data: JSONObject? = null) : Exception(message)
 
 /** The Brightolio API over HTTPS. The session token is kept encrypted with a key in the Android Keystore. */
 object Api {
@@ -70,7 +71,7 @@ object Api {
             }
             if (r.status >= 400) {
                 val msg = (parsed as? JSONObject)?.optString("error").orEmpty()
-                throw ApiException(msg.ifBlank { "Something went wrong (${r.status})" }, r.status)
+                throw ApiException(msg.ifBlank { "Something went wrong (${r.status})" }, r.status, parsed as? JSONObject)
             }
             return@withContext parsed
         }

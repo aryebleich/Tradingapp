@@ -885,3 +885,27 @@ class LoadedCacheTest {
         LoadedCache.put("x", 1); Api.forget(); assertEquals(0, LoadedCache.size())
     }
 }
+
+class AdminTest {
+    @Test fun usersSearchLabelsAndTheQuestion() {
+        val sum = JSONObject("""{"funnel":{"mrr":1240,"arr":14880,"revenue30":1310,"conversion":4.2,"signups":312,"paying":13},"pendingTransfers":[],
+            "users":[{"id":4,"email":"dana@example.com","nickname":"QuietOtter","plan":"pro","role":"user","totp_enabled":1,"google":1,"created_at":1},
+                     {"id":2,"email":"zx81@mail.example","nickname":"BoldLynx","plan":"free","role":"admin","totp_enabled":0,"google":0,"created_at":1}]}""")
+        val o = Admin.overview(sum, org.json.JSONArray("""[{"status":"open"},{"status":"closed"}]"""))
+        assertEquals(1240.0, o.mrr, 0.0); assertEquals(2, o.users); assertEquals(1, o.openSupport); assertEquals("Paying" to 13, o.funnel.last())
+        val users = Admin.users(sum); assertTrue(users[0].twoFactor && users[0].google); assertEquals("Pro", Admin.planName(users[0].plan))
+        val c = Admin.check(JSONObject("""{"about":"Hints.","stats":[["Real people",1]],"filters":[["","All"],["bot","Bot"]],
+            "rows":[{"id":4,"label":"real","labelText":"Real person","made":"Android app","why":[]},{"id":2,"label":"bot","labelText":"Bot","made":"Website","why":["Never again"]}],"safety":[]}"""))
+        assertEquals("Real people" to "1", c.stats.single()); assertEquals(2, c.filters.size)
+        assertEquals(listOf(2L), Admin.filter(users, c.rows, "", "bot").map { it.id })
+        assertEquals(listOf(4L), Admin.filter(users, c.rows, "android", "").map { it.id })
+        assertEquals(listOf(4L), Admin.filter(users, c.rows, "otter real", "").map { it.id })
+        assertEquals(listOf(2L), Admin.filter(users, c.rows, "admin", "").map { it.id })
+        assertEquals(2, Admin.filter(users, c.rows, "  ", "").size)
+        val q = AdminAsk.questionOf(ApiException("Answer your security question first.", 403, JSONObject("""{"adminQuestion":{"title":"Open Admin","question":"Your first pet?","ok":"Continue"}}""")))
+        assertEquals("Your first pet?", q?.question); assertEquals("Open Admin", q?.title)
+        assertNull(AdminAsk.questionOf(ApiException("Forbidden", 403))); assertNull(AdminAsk.questionOf(ApiException("x", 400, JSONObject("""{"adminQuestion":{}}"""))))
+        assertEquals(Screen.AdminUsers, Native.screenFor("/app#/admin-users")); assertEquals(Screen.Admin, Admin.screenOf("admin"))
+        assertEquals(35, Admin.GROUPS.sumOf { it.pages.size })
+    }
+}

@@ -5,11 +5,11 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "MOBILE-34",
-      "state": "—",
-      "updated": "2026-12-25 13:50",
-      "lastSha": "PERF-05",
-      "next": "Android app only. 4.23: speed check and faster tabs; next positions round two",
+      "task": "MOBILE-37",
+      "state": "active",
+      "updated": "2026-12-25 16:47",
+      "lastSha": "ebc978b",
+      "next": "Android app only. Website parity: 4.24 Admin and Users; next the top bar and footer",
       "reset": null
     },
     {
@@ -32,7 +32,17 @@
     }
   ],
   "queue": {
-    "active": [],
+    "active": [
+      {
+        "id": "MOBILE-37",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:47",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      }
+    ],
     "paused": [],
     "ready": [
       {
@@ -2492,6 +2502,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 16:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 1 of 7 done)",
+      "last_sha": "see git log (the MOBILE-37 Admin commit on main).",
+      "changed": "Android 4.24: AdminScreen.kt (Admin hub with every Admin and My business page, Overview and Users native, the SEC-27 question dialog); Api.kt (ApiException carries the JSON); test/android-catalog.test.js (Admin list in step with the website).",
+      "checks": "Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.",
+      "next_action": "MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, \"Choose what this shows\" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
+    },
+    {
       "at": "2026-12-25 16:45 UTC",
       "assistant": "Claude",
       "task": "ACCT-02",
@@ -2592,17 +2613,6 @@
       "blockers": "none.",
       "note": "the AI loop's Codex run claimed MOBILE-32 at 23:28 while this was being built and released it with no changes (it could not open a pull request); the work is here, and ai/task-mobile-32 holds nothing.",
       "next_action": "MOBILE-33: Invite & earn native in the app (read the website's #/referrals page and its route; it stays behind its Admin switch, so show the server's \"off\" answer plainly), with Android's share sheet for the member's link."
-    },
-    {
-      "at": "2026-12-24 23:28 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-32",
-      "state": "ready",
-      "last_sha": "d3d99228",
-      "changed": "see the commits",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32"
     }
   ]
 }

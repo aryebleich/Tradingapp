@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · MOBILE-37 part 1: Admin in the Android app (Android 4.24)
+
+- Owner request, sent from another session: compare the website with the app, add what the app is missing, and draw the web-view pages natively. The gap list: about 70 member pages still open as website pages, and Admin and My business were not in the app at all. Admin comes first.
+- AdminScreen.kt: Account → Owner → Admin and Users (admins only; the server checks every call).
+  - The Admin hub lists every page of the website's Admin and My business menus, in their order. Overview and Users are native; the other pages open the website's page inside the app, signed in. test/android-catalog.test.js fails when the website's Admin gains a page the app doesn't list.
+  - The Overview shows revenue (MRR, run rate, 30 days, conversion), users, open support, deposits to transfer and the signup funnel.
+  - Users: search by email, nickname, label or app; label filters; the per-account labels (real person, tester, bot, not sure; Android app or website) and the account check with the admin and Google accounts safety list (ACCT-01/02); Load live P&L across users (read only); Details (plan, sessions, AI credits, accounts, practice account, the user's real-money P&L); Make admin, Remove admin and Sign out everywhere, each behind a confirm. Plan changes and deleting an account stay on the website's page, linked.
+- SEC-27 security questions: ApiException now carries the server's JSON. AdminAsk asks the server's question when an Admin call answers 403 with adminQuestion, sends the answer and tries the call once more; calls that arrive together share one dialog.
+- AdminTest; shots 59 and 60.
+
 ## 2026-12-25 · Claude · ACCT-02
 
 - Admin → Users shows on every account who most likely opened it (Real person, Tester, Bot, Not sure) and with what (Android app, Website, a program, text or phone call). App or website is recorded at sign-up from now on (src/core/signupfrom.js); older accounts get a guess from their first 10 minutes, or Unknown. The search box finds them by these words.

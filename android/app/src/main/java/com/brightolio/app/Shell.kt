@@ -126,6 +126,8 @@ sealed interface Screen {
     data object Brief : Screen
     data object Bots : Screen
     data object Invite : Screen
+    data object Admin : Screen
+    data object AdminUsers : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -300,6 +302,8 @@ fun MainShell(app: AppState) {
                             Screen.Brief -> BriefScreen()
                             Screen.Bots -> BotsScreen()
                             Screen.Invite -> InviteScreen()
+                            Screen.Admin -> AdminScreen()
+                            Screen.AdminUsers -> AdminUsersScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }
