@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 362 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 363 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 362 features.
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 18 | 3 | 0 |
+| 6. Complete portfolio management | 18 | 4 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 12 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 362 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **215** | **105** | **42** |
+| **All** | **215** | **106** | **42** |
 
 ### The 20 biggest gaps
 
@@ -46,23 +46,23 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 1 | I-03 | Congressional stock trading tracker | partial | 4/2 |
 | 2 | I-05 | SEC filings monitor | partial | 4/2 |
 | 3 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 4 | N-03 | Economic calendars | partial | 4/2 |
-| 5 | F-02 | Balance sheets | partial | 4/2 |
-| 6 | F-03 | Income statements | partial | 4/2 |
-| 7 | F-04 | Cash flow statements | partial | 4/2 |
-| 8 | AC-08 | AI financial tutor | partial | 4/2 |
-| 9 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 10 | AP-02 | iPhone application | partial | 4/2 |
-| 11 | AP-03 | Windows application | partial | 4/2 |
-| 12 | AP-04 | Mac application | partial | 4/2 |
-| 13 | SEC-06 | DDoS protection | partial | 4/2 |
-| 14 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 15 | SEC-11 | Market data validation | partial | 4/2 |
-| 16 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 17 | D-07 | API usage dashboards | missing | 3/2 |
-| 18 | T-04 | Custom drawing tools | partial | 3/2 |
-| 19 | T-10 | One-click trading | partial | 3/2 |
-| 20 | T-13 | Extended-hours trading | partial | 3/2 |
+| 4 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
+| 5 | N-03 | Economic calendars | partial | 4/2 |
+| 6 | F-02 | Balance sheets | partial | 4/2 |
+| 7 | F-03 | Income statements | partial | 4/2 |
+| 8 | F-04 | Cash flow statements | partial | 4/2 |
+| 9 | AC-08 | AI financial tutor | partial | 4/2 |
+| 10 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 11 | AP-02 | iPhone application | partial | 4/2 |
+| 12 | AP-03 | Windows application | partial | 4/2 |
+| 13 | AP-04 | Mac application | partial | 4/2 |
+| 14 | SEC-06 | DDoS protection | partial | 4/2 |
+| 15 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 16 | SEC-11 | Market data validation | partial | 4/2 |
+| 17 | SO-12 | Paper trading competitions | missing | 3/2 |
+| 18 | D-07 | API usage dashboards | missing | 3/2 |
+| 19 | T-04 | Custom drawing tools | partial | 3/2 |
+| 20 | T-10 | One-click trading | partial | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -239,6 +239,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-19 | Fund picker for a goal | partial | src/wealth/fundpicker.js (rules over the fund table: fit to the goal, minimum, yearly cost, index first, overlap with holdings; the reasons for each pick and why the others ranked lower), POST /api/fundpicker, the picker card on #/lowcost, test/fundpicker.test.js | An AI paragraph that explains the picks in plain words (with AI-04 sources); more funds (short-term bond funds) | Portfolio | Free | legal | 3/2 |
 | P-20 | Dividends received (from Alpaca) | done | src/wealth/divtrack.js (DIV-01: GET /v2/account/activities/DIV and /DIVNRA paged by page_token = the last id, saved by id in dividend_activities so re-runs add nothing, status changes (executed, correct, canceled) updated in place; DIVNRA linked to its dividend by parent_id, else by symbol and day; daily job 'dividends' plus a sync a minute after start; rate limits waited out 1-30 s; optional live stream GET /v2beta1/events/activities for the site keys (ALPACA_ACTIVITY_STREAM=1) with reconnects; GET /api/divtrack, POST /api/divtrack/refresh 4 a minute, the member's own account only, the site account for admins), public/pages/divreceived.js (#/wealth/divreceived: the table, totals by year and month, Refresh now), test/divtrack.test.js | — | Portfolio | Free | — | 4/2 |
 | P-21 | Bank linking, deposits and withdrawals for brokerage accounts (ACH-02) | done | src/routes/alpaca.js /broker/ach (typed numbers, or Plaid Link → Alpaca processor token; the Plaid item's token kept encrypted and removed with the bank), /broker/transfers (ACH in and out with an Idempotency-Key per transfer, Alpaca's 403/409/422 and name-mismatch refusals in plain words, frozen withdrawals when the account is locked), src/alpaca/broker.js idemKey/bankError, the Bank accounts and Transfers cards on #/broker (public/pages/trading.js: statuses and reasons), test/ach-plaid.test.js, test/alpaca.test.js | — | Portfolio | Free | — | 4/2 |
+| P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | src/wealth/akoya.js, public/pages/firms.js, /api/akoya, /oauth/akoya/callback, #/money | Built and tested against a stand-in; the owner's Akoya account, keys and agreement, then the switch (OWN-17, Legal gates L-AKO1) | Portfolio | Free | legal | 4/2 |
 
 ## 7. Financial news and intelligence center
 
@@ -645,7 +646,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/diversify | P-06 |
 | #/tax | P-11 |
 | #/taxpilot | P-10 |
-| #/money | P-04 |
+| #/money | P-04, P-22 |
 | #/private | P-04 |
 | #/currencies | M-05 |
 | #/retirement | P-12 |
@@ -757,6 +758,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | instruments.js | M-04 |
 | invest.js | M-04 |
 | luach.js | N-03 |
+| firms.js | P-22 |
 | money.js | P-04 |
 | ofilab.js | AC-10 |
 | speedlab.js | AC-10 |

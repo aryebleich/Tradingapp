@@ -78,6 +78,7 @@ import { searchRouter } from './src/market/search.js';
 import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
+import { akoyaRouter, akoyaCallback } from './src/wealth/akoya.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/wealth/brief.js';
@@ -712,12 +713,12 @@ app.get('/oauth/alpaca/callback', auth.sessionMiddleware, async (req, res) => {
 });
 
 // Google Drive for the owner (Admin → README → Save to Drive): connect, then come back.
-app.get('/oauth/google-drive/start', auth.requireUser, auth.requireAdmin, async (req, res) => {
+app.get('/oauth/google-drive/start', auth.sessionMiddleware, auth.requireUser, auth.requireAdmin, async (req, res) => {
   const D = await import('./src/admin/drive.js');
   if (!D.driveReady()) return res.redirect('/app#/admin-readme?drive=' + encodeURIComponent('Set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in Admin → Keys first'));
   res.redirect(D.authUrl(req.user.id));
 });
-app.get('/oauth/google-drive/callback', auth.requireUser, auth.requireAdmin, async (req, res) => {
+app.get('/oauth/google-drive/callback', auth.sessionMiddleware, auth.requireUser, auth.requireAdmin, async (req, res) => {
   const D = await import('./src/admin/drive.js');
   try {
     if (req.query.error) throw new Error(String(req.query.error) === 'access_denied' ? 'Drive access was not allowed' : String(req.query.error));
@@ -727,8 +728,9 @@ app.get('/oauth/google-drive/callback', auth.requireUser, auth.requireAdmin, asy
   } catch (e) { res.redirect('/app#/admin-readme?drive=' + encodeURIComponent(e.message)); }
 });
 
+app.get('/oauth/akoya/callback', auth.sessionMiddleware, akoyaCallback); // AKO-01
 // QuickBooks Online (Taxes → bookkeeping): connect, then come back to the tax page.
-app.get('/oauth/quickbooks/callback', auth.requireUser, async (req, res) => {
+app.get('/oauth/quickbooks/callback', auth.sessionMiddleware, auth.requireUser, async (req, res) => {
   try {
     if (req.query.error) throw new Error(String(req.query.error) === 'access_denied' ? 'QuickBooks access was not allowed' : String(req.query.error));
     await qboFinish(req.user.id, { code: String(req.query.code || ''), state: String(req.query.state || ''), realmId: String(req.query.realmId || '') });
@@ -847,6 +849,7 @@ api.use('/news', sentimentRouter);
 api.use('/values', valuesRouter);
 api.use('/alts', altsRouter);
 api.use('/money', moneyRouter);
+api.use('/akoya', akoyaRouter); // AKO-01
 api.use('/public', trustPublicRouter);
 // Everything under /api/admin is for admins only: one gate in front of it all, so a page or route
 // added later can never be reached by a regular user. (The business books have their own gate:

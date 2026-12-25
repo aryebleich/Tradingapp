@@ -100,6 +100,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
 | SEC-28 | done | P0 | Claude | Claude | 2026-12-25 16:45 | Security inspection (owner request): sign-in hardening, with the owner's ways in kept open. |
+| AKO-01 | done | P1 | Claude | Claude | 2026-12-25 16:49 | Investments at other firms through Akoya, view only, behind a switch that is off. |
 | ACCT-02 | done | P1 | Claude | Claude | 2026-12-25 16:45 | Admin → Users: real person, tester or bot, and app or website, on every account. |
 | SEC-27 | done | P0 | Claude | Claude | 2026-12-25 16:50 | Security questions in front of Admin (owner request), Google as the way back in. |
 | SEC-ADMIN | done | P0 | Claude | Claude | 2026-12-25 16:10 | Admin access by address needs a proven address (Google, GitHub or a reset link). |
@@ -346,6 +347,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 | OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
 | OWN-16 | Choose how the Android app sells plans (docs/research/competitive-gap-2026-12-24.md): Google Play requires its own billing for digital subscriptions bought in the app, with country exceptions. Until then the app opens the website page for plans and takes no payment. |
+| OWN-17 | Akoya (AKO-01): (1) sign up at Akoya's Data Recipient Hub and make an app with the redirect address https://app.brightolio.com/oauth/akoya/callback; (2) Admin → Keys: AKOYA_CLIENT_ID, AKOYA_CLIENT_SECRET, AKOYA_ENV = sandbox, then try it on All my money (only admins see the test accounts); (3) ask Akoya for production access (security review, signed agreement, price); (4) put in the production keys, AKOYA_ENV = production and AKOYA_PROVIDERS, add a line about it to the Privacy page, then Admin → Security → Legal gates → Investments at other firms. |
 | OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
 ## Scheduled runs
@@ -364,6 +366,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
 - **Blockers:** none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.
 - **Next action:** MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, "Choose what this shows" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account.
+
+### 2026-12-25 16:49 UTC · Claude · AKO-01 · done
+- **Last SHA:** see `git log` (the AKO-01 commit).
+- **Changed:** src/wealth/akoya.js, public/pages/firms.js, the money page; session reading on the QuickBooks and Google Drive return pages.
+- **Checks:** npm test, clean check, test/akoya.test.js; link, refuse and unlink in a browser at 390 and 1280 px against a stand-in for Akoya.
+- **Blockers:** none for the code; real use waits for OWN-17.
+- **Next action:** when the sandbox keys are in, link the test firm once and compare the field names with normalize() in src/wealth/akoya.js.
 
 ### 2026-12-25 16:36 UTC · Claude · SEC-28 · done
 - **Last SHA:** see `git log` (the SEC-28 commit)

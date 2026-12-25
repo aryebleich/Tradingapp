@@ -7,6 +7,7 @@ import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { encrypt, tryDecrypt } from '../core/crypto.js';
 import { plaid, plaidEnabled } from './roundup.js';
+import { akoyaView, refreshAkoya } from './akoya.js'; // AKO-01
 import { accountSummary, lastPrice } from '../trading/brokers.js';
 import { accountsFor } from '../ext/routes.js';
 
@@ -59,7 +60,8 @@ const KIND = { depository: 'cash', credit: 'credit', loan: 'loan', investment: '
 export async function overview(user) {
   const items = (await all('SELECT id, institution, accounts, refreshed_at FROM money_items WHERE user_id = ? ORDER BY id', user.id)).map(i => ({ id: i.id, institution: i.institution, refreshedAt: i.refreshed_at, accounts: JSON.parse(i.accounts || '[]') }));
   const sums = { cash: 0, credit: 0, loan: 0, mortgage: 0, investment: 0, other: 0 };
-  for (const it of items) for (const a of it.accounts) sums[a.type === 'loan' && a.subtype === 'mortgage' ? 'mortgage' : KIND[a.type] || 'other'] += +a.balance || 0;
+  const firms = await akoyaView(user), counted = firms && !firms.test ? firms.links : []; // test accounts are never part of the net worth
+  for (const it of [...items, ...counted]) for (const a of it.accounts) if (a.type !== 'insurance') sums[a.type === 'loan' && a.subtype === 'mortgage' ? 'mortgage' : KIND[a.type] || 'other'] += +a.balance || 0;
   const wallets = [];
   for (const w of await all('SELECT * FROM crypto_wallets WHERE user_id = ? ORDER BY id', user.id)) {
     const px = await cryptoPrice(CHAINS[w.chain].symbol, user.id);
@@ -80,7 +82,7 @@ export async function overview(user) {
   };
   const assets = r2(parts.brokerage + parts.cash + parts.investmentsElsewhere + parts.crypto + parts.private);
   const debts = r2(parts.creditCards + parts.loans + parts.mortgages);
-  return { plaid: plaidEnabled(), items, wallets, brokerage, parts, assets, debts, netWorth: r2(assets + debts), cashflow: await cashflow(user.id) };
+  return { plaid: plaidEnabled(), firms, items, wallets, brokerage, parts, assets, debts, netWorth: r2(assets + debts), cashflow: await cashflow(user.id) };
 }
 // Money in and out by month for the last six months, and where the money went.
 export async function cashflow(userId) {
@@ -117,7 +119,7 @@ export const moneyRouter = (() => {
     await refreshItem(await one('SELECT * FROM money_items WHERE id = ?', id)).catch(() => {});
     res.json({ id });
   });
-  r.post('/refresh', async (req, res) => { await refreshAll(req.user.id); res.json(await overview(req.user)); });
+  r.post('/refresh', async (req, res) => { await Promise.all([refreshAll(req.user.id), refreshAkoya(req.user)]); res.json(await overview(req.user)); });
   r.delete('/banks/:id', async (req, res) => {
     const it = await one('SELECT * FROM money_items WHERE id = ? AND user_id = ?', +req.params.id, req.user.id);
     if (!it) throw bad('Not found', 404);

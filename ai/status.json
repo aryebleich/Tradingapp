@@ -421,6 +421,15 @@
         "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
       },
       {
+        "id": "AKO-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:49",
+        "task": "Investments at other firms through Akoya, view only, behind a switch that is off."
+      },
+      {
         "id": "ACCT-02",
         "state": "done",
         "priority": null,
@@ -2505,6 +2514,10 @@
       "task": "Choose how the Android app sells plans (docs/research/competitive-gap-2026-12-24.md): Google Play requires its own billing for digital subscriptions bought in the app, with country exceptions. Until then the app opens the website page for plans and takes no payment."
     },
     {
+      "id": "OWN-17",
+      "task": "Akoya (AKO-01): (1) sign up at Akoya's Data Recipient Hub and make an app with the redirect address https://app.brightolio.com/oauth/akoya/callback; (2) Admin → Keys: AKOYA_CLIENT_ID, AKOYA_CLIENT_SECRET, AKOYA_ENV = sandbox, then try it on All my money (only admins see the test accounts); (3) ask Akoya for production access (security review, signed agreement, price); (4) put in the production keys, AKOYA_ENV = production and AKOYA_PROVIDERS, add a line about it to the Privacy page, then Admin → Security → Legal gates → Investments at other firms."
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
@@ -2520,6 +2533,17 @@
       "checks": "Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.",
       "next_action": "MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, \"Choose what this shows\" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
+    },
+    {
+      "at": "2026-12-25 16:49 UTC",
+      "assistant": "Claude",
+      "task": "AKO-01",
+      "state": "done",
+      "last_sha": "see git log (the AKO-01 commit).",
+      "changed": "src/wealth/akoya.js, public/pages/firms.js, the money page; session reading on the QuickBooks and Google Drive return pages.",
+      "checks": "npm test, clean check, test/akoya.test.js; link, refuse and unlink in a browser at 390 and 1280 px against a stand-in for Akoya.",
+      "blockers": "none for the code; real use waits for OWN-17.",
+      "next_action": "when the sandbox keys are in, link the test firm once and compare the field names with normalize() in src/wealth/akoya.js."
     },
     {
       "at": "2026-12-25 16:36 UTC",
@@ -2609,18 +2633,6 @@
       "checks": "Android unit tests (InviteTest), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check. Android app workflows for 4.18 to 4.20 succeeded (Play upload).",
       "blockers": "none.",
       "next_action": "PERF-05: the app speed check: a Macrobenchmark-free check that runs in the screenshot tests (time to the first frame of Home with the fakes, and a frame-time budget while scrolling Markets), failing CI when it gets slower than a set budget; plus a Baseline Profile if the toolkit allows it offline."
-    },
-    {
-      "at": "2026-12-24 23:45 UTC",
-      "assistant": "Claude",
-      "task": "ERR-02, SEC-ERR",
-      "state": "done",
-      "last_sha": "see git log (cef1041 SEC-ERR, then the ERR-02 commit).",
-      "changed": "public/error-report.js, src/core/clienterrors.js (rows in client_errors; the answer's shape for the Android app is unchanged), the card in public/pages/protect.js.",
-      "checks": "npm test, clean check, npm audit (0); a real browser at 390 and 1280 px: errors made on purpose on a stock page and the homepage arrived in the Admin card, the email in one was removed, and Clear works.",
-      "chosen_without_asking": "the Android rows (MOBILE-33 to 35, 26, 27, PERF-05) stay with the Android session, which is working through them; FREEZE-03 needs data from 2026-12-28.",
-      "blockers": "none.",
-      "next_action": "open Admin → Analytics → System health and fix the most repeated website error."
     }
   ]
 }
