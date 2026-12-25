@@ -6,10 +6,10 @@
     {
       "name": "Claude",
       "task": "PERF-05",
-      "state": "—",
-      "updated": "2026-12-24 23:39",
-      "lastSha": "MOBILE-33",
-      "next": "Android app only. 4.22: Invite & earn; next the app speed check",
+      "state": "active",
+      "updated": "2026-12-25 13:43",
+      "lastSha": "bb468c7",
+      "next": "Android app only. The app speed check (cold start budget, startup calls, baseline profile)",
       "reset": null
     },
     {
@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-25 13:38",
         "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
+      },
+      {
+        "id": "PERF-05",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 13:43",
+        "task": "App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget."
       }
     ],
     "paused": [],
@@ -53,15 +62,6 @@
         "claimedBy": null,
         "updated": "2026-12-25 06:05",
         "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
-      },
-      {
-        "id": "PERF-05",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 22:17",
-        "task": "App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget."
       },
       {
         "id": "MOBILE-34",
