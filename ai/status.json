@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-28",
-      "state": "active",
-      "updated": "2026-12-25 06:04",
-      "lastSha": "bb468c7",
-      "next": "Working on MOBILE-28 in GitHub Actions (run 51736555340).",
+      "state": "ready",
+      "updated": "2026-12-25 06:05",
+      "lastSha": "77e7a879",
+      "next": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-28",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-25 06:04",
-        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-28",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-25 06:05",
+        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
+      },
       {
         "id": "PERF-05",
         "state": "ready",
@@ -2430,6 +2429,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 06:05 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-28",
+      "state": "ready",
+      "last_sha": "77e7a879",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
+    },
+    {
       "at": "2026-12-24 23:39 UTC",
       "assistant": "Claude",
       "task": "MOBILE-33",
@@ -2529,17 +2539,6 @@
       "checks": "Android unit tests (HoldingsTest), 51 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "positions round two in the app: Close all (with the website's confirmation), Close later (POST the website's close-later route) and Add cash evenly / Trim all / Equalize from posactions.js; then MOBILE-28 continues with Bots."
-    },
-    {
-      "at": "2026-12-24 21:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-28",
-      "state": "in progress",
-      "last_sha": "see git log (the MOBILE-28 taxes commit on main).",
-      "changed": "Android 4.15: Taxes (TaxScreen.kt) from /api/tax and /api/tax/books; Markets → Taxes; /app#/tax is native in the catalog.",
-      "checks": "Android unit tests (TaxTest), 50 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "continue MOBILE-28 with a native Bots screen (#/bots: the member's bots, on or off, last run), then Portfolios."
     }
   ]
 }
