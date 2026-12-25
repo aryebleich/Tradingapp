@@ -14,11 +14,11 @@
     },
     {
       "name": "Codex",
-      "task": "MOBILE-28",
-      "state": "ready",
-      "updated": "2026-12-25 06:05",
-      "lastSha": "77e7a879",
-      "next": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28",
+      "task": "MOBILE-37",
+      "state": "active",
+      "updated": "2026-12-25 19:51",
+      "lastSha": "849063c",
+      "next": "Working on MOBILE-37 in GitHub Actions (run 51839237621).",
       "reset": null
     },
     {
@@ -38,8 +38,8 @@
         "state": "active",
         "priority": null,
         "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-25 16:47",
+        "claimedBy": "Codex",
+        "updated": "2026-12-25 19:51",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
