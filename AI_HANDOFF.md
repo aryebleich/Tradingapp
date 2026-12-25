@@ -100,6 +100,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
 | SEC-28 | done | P0 | Claude | Claude | 2026-12-25 16:45 | Security inspection (owner request): sign-in hardening, with the owner's ways in kept open. |
+| PAY-03 | done | P1 | Claude | Claude | 2026-12-25 17:09 | Bank payments at checkout: Pro and credits only when the money arrives. |
 | AKO-01 | done | P1 | Claude | Claude | 2026-12-25 16:49 | Investments at other firms through Akoya, view only, behind a switch that is off. |
 | ACCT-02 | done | P1 | Claude | Claude | 2026-12-25 16:45 | Admin → Users: real person, tester or bot, and app or website, on every account. |
 | SEC-27 | done | P0 | Claude | Claude | 2026-12-25 16:50 | Security questions in front of Admin (owner request), Google as the way back in. |
@@ -359,6 +360,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-25 17:09 UTC · Claude · PAY-03 · done
+- **Last SHA:** see `git log` (the PAY-03 commit).
+- **Changed:** src/billing/bankpay.js, the Stripe webhook in server.js, src/billing/confirm.js, src/billing/stripe-events.js, Plans & billing.
+- **Checks:** npm test, clean check, test/bank-payments.test.js against a stand-in for Stripe; the messages at 390 and 1280 px.
+- **Blockers:** none. Bank payments are switched on in the Stripe dashboard by the owner.
+- **Next action:** Codex reviews PAY-03, mainly the order of Stripe's events in server.js.
 
 ### 2026-12-25 16:47 UTC · Claude · MOBILE-37 · active (part 1 of 7 done)
 - **Last SHA:** see `git log` (the MOBILE-37 Admin commit on main).

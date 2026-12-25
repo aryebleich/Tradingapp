@@ -50,6 +50,7 @@ async function turnOn(view) {
       await new Promise(r => setTimeout(r, wait));
       if (!view.isConnected || !$('#planOn', view)) return;
       const r = await api('/billing/confirm', { body: {} }).catch(() => null);
+      if (r?.pending) { await h.refreshMe(); if ($('#planOn', view)) render(); return; } // PAY-03: a bank payment
       if (r?.on) { await h.refreshMe(); h.setCfg(null); if ($('#planOn', view)) render(); return; }
     }
     const b = $('#planOn', view); if (b) b.textContent = 'Your payment is still being confirmed. Your plan turns on by itself as soon as it is; you don\'t need to pay again.';
@@ -63,16 +64,17 @@ export function registerBilling(own, kit) {
     const [ledger, fees, pay, accts, cr, aip] = await Promise.all([api('/ledger'), api('/fees'), api('/funding/methods').catch(() => ({ methods: [], fee: {} })), accounts(), api('/credits').catch(() => null), api('/aiplans').catch(() => null)]);
     let yearly = q.get('interval') === 'year';
     const days = h.cfg().trialDays || 14, trial = !h.me().trialUsed, paid = isPaid(h.me());
-    const status = h.me().planStatus === 'trialing' ? `Free trial · renews ${h.me().planRenews ? new Date(h.me().planRenews).toLocaleDateString() : ''}` : h.me().planStatus === 'past_due' ? 'Payment failed - update your card' : h.me().planRenews ? `Renews ${new Date(h.me().planRenews).toLocaleDateString()}` : '';
+    const status = h.me().planStatus === 'trialing' ? `Free trial · renews ${h.me().planRenews ? new Date(h.me().planRenews).toLocaleDateString() : ''}` : h.me().planStatus === 'past_due' ? 'Payment failed: check your card or bank account' : h.me().planRenews ? `Renews ${new Date(h.me().planRenews).toLocaleDateString()}` : '';
     // The plans on sale (a member's own older plan comes along marked legacy); yearly shows only when a yearly price is set.
     const plans = Object.fromEntries(Object.entries(h.cfg().plans).filter(([, p]) => !p.legacy)), hasYearly = Object.entries(plans).some(([k, p]) => k !== 'free' && p.yearly > 0);
     if (!hasYearly) yearly = false;
     const draw = () => {
       view.innerHTML = `<div class="row" style="justify-content:space-between;align-items:center"><h1>Plans & billing</h1>${h.me().plan !== 'free' ? '<div class="row"><button class="ghost" id="cancelPause">Cancel or pause</button><button class="ghost" id="portal">Manage billing</button></div>' : ''}</div>
       ${h.me().planStatus === 'paused' ? '<div class="banner" role="status">Your plan is paused: no charge, and the account uses the free plan until billing resumes. <a href="#" id="pausedOpen">Resume or see the date</a></div>' : ''}
-      ${q.get('plan') ? `<div class="banner" id="planOn" role="status">${paid && h.me().plan !== 'free' ? 'Thank you! Your plan is on.' : 'Thank you! Turning your plan on…'}</div>` : ''}
+      ${h.me().pendingPlan?.state === 'processing' ? `<div class="banner" role="status"><b>Your bank payment is on its way.</b> It can take up to 4 business days. Your plan turns on by itself when it clears; please don't pay again. <button class="small ghost" id="bankPortal">Manage billing</button></div>` : h.me().pendingPlan?.state === 'failed' && !paid ? '<div class="banner warn" role="alert"><b>Your bank payment didn\'t go through.</b> Your plan was not turned on and nothing more will be taken. You can try again below with a card or another bank account.</div>' : ''}
+      ${q.get('plan') && !h.me().pendingPlan ? `<div class="banner" id="planOn" role="status">${paid && h.me().plan !== 'free' ? 'Thank you! Your plan is on.' : 'Thank you! Turning your plan on…'}</div>` : ''}
       ${q.get('ok') ? '<div class="banner">Thank you! Your payment is being processed. It shows in your billing history below.</div>' : ''}
-      ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here.</div>' : ''}
+      ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here. If you paid from your bank account, they are added when the payment clears, which can take up to 4 business days.</div>' : ''}
       ${h.me().plan !== 'free' ? `<div class="banner">You are on <b>${esc(h.cfg().plans[h.me().plan]?.name || h.me().plan)}</b>${h.me().planInterval === 'year' ? ' (yearly)' : ''}. ${esc(status)}</div>` : trial ? `<div class="banner">Every paid plan starts with a <b>${days}-day free trial</b>. You won't be charged until it ends, and you can cancel anytime.</div>` : ''}
       ${h.me().planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${h.me().trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
       <div class="billing-toggle" ${hasYearly ? '' : 'hidden'}><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
@@ -123,6 +125,7 @@ export function registerBilling(own, kit) {
       </div>
       <div class="card tablewrap"><h2>Billing history</h2><table><tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th><th>Note</th></tr>
         ${ledger.map(l => `<tr><td>${date(l.at)}</td><td>${esc(l.kind.replace(/_/g, ' '))}</td><td>${money(l.amount)}</td><td>${esc(l.status)}</td><td>${esc(l.memo || '')}</td></tr>`).join('') || '<tr><td colspan="5"><div class="empty"><b>Nothing billed yet.</b><span>Charges, refunds and credit purchases show here.</span></div></td></tr>'}</table></div>`;
+      if ($('#bankPortal', view)) act($('#bankPortal', view), async () => { location.href = (await api('/billing/portal', { body: {} })).url; }, $('#planErr', view));
       if (q.get('plan') && !(paid && h.me().plan !== 'free')) turnOn(view);
       $$('#interval button', view).forEach(b => (b.onclick = () => { yearly = b.dataset.i === 'year'; draw(); }));
       // Members who already pay switch in the billing portal (one subscription, prorated), never a second checkout.

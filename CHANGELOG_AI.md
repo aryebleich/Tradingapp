@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · PAY-03
+
+- Bank payments (ACH) at Stripe Checkout: Pro turns on when the payment succeeds, not when it starts; credit packs are added when it succeeds; a refused payment gives nothing, cancels the subscription and tells the member once. Plans & billing shows a payment that is on its way or failed, and a second checkout is refused while one is clearing.
+- The failed-payment message fits cards and banks. Checkout sends no list of payment methods, so bank payment appears when it is switched on in Stripe.
+- Tests: test/bank-payments.test.js. Rollback: revert the commit; the column users.pending_plan can stay.
+
 ## 2026-12-25 · Claude · MOBILE-37 part 1: Admin in the Android app (Android 4.24)
 
 - Owner request, sent from another session: compare the website with the app, add what the app is missing, and draw the web-view pages natively. The gap list: about 70 member pages still open as website pages, and Admin and My business were not in the app at all. Admin comes first.

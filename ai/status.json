@@ -421,6 +421,15 @@
         "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
       },
       {
+        "id": "PAY-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 17:09",
+        "task": "Bank payments at checkout: Pro and credits only when the money arrives."
+      },
+      {
         "id": "AKO-01",
         "state": "done",
         "priority": null,
@@ -2524,6 +2533,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 17:09 UTC",
+      "assistant": "Claude",
+      "task": "PAY-03",
+      "state": "done",
+      "last_sha": "see git log (the PAY-03 commit).",
+      "changed": "src/billing/bankpay.js, the Stripe webhook in server.js, src/billing/confirm.js, src/billing/stripe-events.js, Plans & billing.",
+      "checks": "npm test, clean check, test/bank-payments.test.js against a stand-in for Stripe; the messages at 390 and 1280 px.",
+      "blockers": "none. Bank payments are switched on in the Stripe dashboard by the owner.",
+      "next_action": "Codex reviews PAY-03, mainly the order of Stripe's events in server.js."
+    },
+    {
       "at": "2026-12-25 16:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2622,17 +2642,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
-    },
-    {
-      "at": "2026-12-24 23:39 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-33",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-33 commit on main).",
-      "changed": "Android 4.22: InviteScreen.kt (Invite & earn: link, share sheet, copy, stats, milestones); Account → Share → Invite friends; /app#/referrals native.",
-      "checks": "Android unit tests (InviteTest), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check. Android app workflows for 4.18 to 4.20 succeeded (Play upload).",
-      "blockers": "none.",
-      "next_action": "PERF-05: the app speed check: a Macrobenchmark-free check that runs in the screenshot tests (time to the first frame of Home with the fakes, and a frame-time budget while scrolling Markets), failing CI when it gets slower than a set budget; plus a Baseline Profile if the toolkit allows it offline."
     }
   ]
 }

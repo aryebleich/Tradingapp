@@ -78,6 +78,7 @@ import { searchRouter } from './src/market/search.js';
 import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
+import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { akoyaRouter, akoyaCallback } from './src/wealth/akoya.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
@@ -509,21 +510,36 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
     // A late event never overwrites newer state (for example "updated" after "deleted").
     if (await SE.isStale(ev)) { await SE.finishEvent(ev); return res.json({ received: true, ignored: 'stale' }); }
     // Stripe retries deliveries, so every ledger write is keyed by a Stripe id (unique index ledger_ref).
-    if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'subscription') {
+    const PAID_LATER = 'checkout.session.async_payment_succeeded', paidNow = ev.type === 'checkout.session.completed' || ev.type === PAID_LATER;
+    if (paidNow && o.metadata?.kind === 'subscription' && BP.isUnpaid(o)) {
+      await BP.startPending(o, Object.hasOwn(PLANS, o.metadata.plan) ? o.metadata.plan : 'free'); // PAY-03: a bank payment has only started
+    } else if (ev.type === PAID_LATER && o.metadata?.kind === 'subscription' && !(await BP.stillOn(o.subscription))) {
+      await BP.clearPending(+o.client_reference_id); // cancelled while the money was moving: the payment is kept in the history, no plan
+      await run('INSERT OR IGNORE INTO ledger (user_id, kind, amount, status, ref, memo, at) VALUES (?,?,?,?,?,?,?)', +o.client_reference_id, 'subscription', o.amount_total / 100, 'paid', o.invoice || o.id, 'Plan payment (cancelled before it cleared)', now());
+    } else if (ev.type === PAID_LATER && o.metadata?.kind === 'subscription' && await BP.settled(+o.client_reference_id, o)) {
+      // invoice.paid came first and already turned the plan on, with the exact renewal date.
+    } else if (paidNow && o.metadata?.kind === 'subscription') {
       const plan = Object.hasOwn(PLANS, o.metadata.plan) ? o.metadata.plan : 'free';
       // A trial checkout charges $0 now; the first real charge arrives later as invoice.paid.
       const trialing = !(o.amount_total > 0);
       const M = await import('./src/admin/measures.js'); // plan history for churn and conversion (MEAS-01)
-      await M.trackPlans('id = ?', [+o.client_reference_id], () => run('UPDATE users SET plan = ?, plan_status = ?, plan_interval = ?, stripe_customer = ?, plan_renews = ?, trial_used = 1 WHERE id = ?',
+      await M.trackPlans('id = ?', [+o.client_reference_id], () => run('UPDATE users SET plan = ?, plan_status = ?, plan_interval = ?, stripe_customer = ?, plan_renews = ?, trial_used = 1, pending_plan = NULL WHERE id = ?',
         plan, trialing ? 'trialing' : 'active', o.metadata.interval === 'year' ? 'year' : 'month', o.customer, now() + (trialing ? TRIAL_DAYS : 31) * 86400e3, +o.client_reference_id));
       if (!trialing) await run('INSERT OR IGNORE INTO ledger (user_id, kind, amount, status, ref, memo, at) VALUES (?,?,?,?,?,?,?)', +o.client_reference_id, 'subscription', o.amount_total / 100, 'paid', o.invoice || o.id, `${PLANS[plan].name} plan`, now());
     } else if (ev.type === 'invoice.paid' && o.amount_paid > 0) {
       const u = await one('SELECT * FROM users WHERE stripe_customer = ?', o.customer);
       if (u) {
+        const first = BP.pendingOf(u); // PAY-03: the plan's first bank payment cleared
+        if (first && first.invoice === o.id && !first.failed) {
+          const M = await import('./src/admin/measures.js');
+          await M.trackPlans('id = ?', [u.id], () => run('UPDATE users SET plan = ?, plan_status = ?, plan_interval = ?, trial_used = 1, pending_plan = NULL WHERE id = ?', first.plan, 'active', first.interval, u.id)); u.plan = first.plan;
+        }
         await run("UPDATE users SET plan_status = 'active', plan_renews = ? WHERE id = ?", (o.lines?.data?.[0]?.period?.end ?? 0) * 1000 || now() + 31 * 86400e3, u.id);
         await run('INSERT OR IGNORE INTO ledger (user_id, kind, amount, status, ref, memo, at) VALUES (?,?,?,?,?,?,?)', u.id, 'subscription', o.amount_paid / 100, 'paid', o.id, `${PLANS[u.plan]?.name || 'Plan'} ${o.billing_reason === 'subscription_cycle' ? 'renewal' : 'payment'}`, now());
         await rewardReferral(u);
       }
+    } else if (ev.type.startsWith('customer.subscription.') && await BP.held(o)) {
+      // PAY-03: this subscription's first bank payment has not cleared (or failed), so it changes no plan.
     } else if (ev.type === 'customer.subscription.updated' || ev.type === 'customer.subscription.created') {
       // The plan comes from the price the customer pays now (a switch in the customer portal changes
       // the price, not the metadata saved at checkout); the metadata is the fallback.
@@ -537,8 +553,12 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
         o.status, ended ? 1 : 0, plan, byPrice?.interval || null, (o.current_period_end ?? o.items?.data?.[0]?.current_period_end) ? (o.current_period_end ?? o.items.data[0].current_period_end) * 1000 : null, o.customer));
       // GROW-07: a pause in effect shows as 'paused' (free features until billing resumes); the portal's cancel feedback is kept.
       const RT = await import('./src/billing/retention.js'); await RT.syncPause(o); await RT.fromStripe(o);
-    } else if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'credits') {
-      // A credit pack: added once per checkout session, only when the payment went through.
+    } else if (ev.type === 'checkout.session.async_payment_failed' && o.metadata?.kind === 'subscription') {
+      await BP.failFirst(+o.client_reference_id, o.subscription, stripeDeps);
+    } else if (ev.type === 'checkout.session.async_payment_failed' && o.metadata?.kind === 'credits') {
+      await BP.failCredits(o, stripeDeps);
+    } else if (paidNow && o.metadata?.kind === 'credits') {
+      // A credit pack: added once per checkout session, only when the payment went through (a bank payment: days later).
       if (o.payment_status === 'paid') await CR.grant(+o.client_reference_id, +o.metadata.credits, 'purchase', `${(+o.metadata.credits).toLocaleString('en-US')} credits pack`, `stripe:${o.id}`);
     } else if (ev.type === 'checkout.session.completed' && o.metadata?.kind === 'deposit') {
       const id = +o.metadata.ledger_id;
@@ -1565,6 +1585,7 @@ api.post('/billing/checkout', U, wrap(async (req, res) => {
   if (req.user.plan !== 'free' && req.user.stripe_customer && ['active', 'trialing', 'past_due'].includes(req.user.plan_status)) {
     throw Object.assign(new Error('You already have a plan. Change it in Manage billing, so you are never charged twice.'), { status: 409, portal: true });
   }
+  if (BP.pendingView(req.user)?.state === 'processing') throw Object.assign(new Error('Your bank payment is on its way. Your plan turns on when it clears; please don\'t pay again.'), { status: 409 });
   if (!N.stripeEnabled()) throw new Error('Payments are not configured (STRIPE_SECRET_KEY)');
   const interval = req.body.interval === 'year' ? 'year' : 'month';
   await (await import('./src/billing/stripesetup.js')).checkPlanPrice(req.body.plan, interval);
