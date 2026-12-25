@@ -368,6 +368,7 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Changed:** src/messaging/paytexts.js, src/billing/checkout.js, payText in src/messaging/vonage.js, cardPng in src/messaging/png-chart.js, the UPGRADE command, Plans & billing, Admin → Calls, texts & email.
 - **Checks:** npm test, clean check, test/paytexts.test.js against stand-ins for Stripe and Vonage; the screens at 390 and 1280 px. No real text was sent.
 - **Blockers:** none for the code; the switches wait for OWN-18.
+- **Also fixed after it:** a news pop-up covered the order button on phones; that was the end-to-end failure on main.
 - **Next action:** Codex reviews PAY-04, mainly readEvent() in src/messaging/paytexts.js.
 
 ### 2026-12-25 17:17 UTC · Claude · MOBILE-36 · done

@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · FIX: news pop-up over the order button on phones
+
+- A news pop-up covered "Review order" and the Buy bar on phones for 12 seconds. It now sits above the bar while one is showing (public/theme.css). This was also the end-to-end failure on main since e675ed0; test/e2e/run.mjs checks it every run.
+
 ## 2026-12-25 · Claude · PAY-04
 
 - UPGRADE by text answers with a one-time link to the Pro checkout, with card, bank or whatever Stripe shows. It costs no text credit.
