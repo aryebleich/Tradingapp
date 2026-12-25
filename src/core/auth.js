@@ -8,6 +8,7 @@ import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '.
 import { PLANS } from '../trading/fees.js';
 import { sectionsOff } from '../admin/sections.js'; // SECT-01
 import { questionGate } from '../admin/adminquestions.js'; // SEC-27
+import { fromReq } from './signupfrom.js'; // ACCT-02
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
@@ -166,7 +167,7 @@ router.post('/register', async (req, res) => {
   if (!validPassword(password)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
   if (await one('SELECT id FROM users WHERE email = ?', email)) return res.status(409).json({ error: 'Email already registered' });
   const id = await createUser({ email, password, ref: req.body.ref });
-  await audit(id, 'register', null, req.ip);
+  await audit(id, 'register', fromReq(req), req.ip);
   // No confirmation step: the account works at once. A welcome email points to the first steps.
   sendEmail(email, 'Welcome to Brightolio', `Your account is ready, with a $100,000 paper account to practice.\n\nGet started: ${appUrl(req)}/app#/dashboard${betaLine()}\n\nIf you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('welcome email', e.message));
   await createSession(res, req, id, false);

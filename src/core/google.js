@@ -4,6 +4,7 @@ import express from 'express';
 import crypto from 'node:crypto';
 import { one, run, now, audit } from './db.js';
 import { hashSecret, randomToken, safeEqual, hmac } from './crypto.js';
+import { fromReq } from './signupfrom.js';
 import { createSession, createUser, rateLimit, sessionMiddleware } from './auth.js';
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
@@ -54,7 +55,7 @@ function claims(idToken, nonce) {
 
 // Finds the account for this Google identity, links it to an existing account with the same
 // email, or creates a new one. Returns { user, created }.
-async function accountFor({ sub, email }, ref, ip) {
+async function accountFor({ sub, email }, ref, ip, from) {
   let u = await one('SELECT * FROM users WHERE google_sub = ?', sub);
   if (u) return { user: u, created: false };
   u = await one('SELECT * FROM users WHERE email = ?', email);
@@ -70,7 +71,7 @@ async function accountFor({ sub, email }, ref, ip) {
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };
   }
   const id = await createUser({ email, ref, googleSub: sub, verified: true });
-  await audit(id, 'register', { google: true }, ip);
+  await audit(id, 'register', { google: true, ...from }, ip);
   return { user: await one('SELECT * FROM users WHERE id = ?', id), created: true };
 }
 
@@ -141,7 +142,7 @@ router.get('/callback', sessionMiddleware, async (req, res) => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.id_token) throw new Error('Google did not accept the sign-in. Please try again.');
     if (saved.reauth) { res.append('Set-Cookie', 'qp_gretry=; Path=/auth/google; Max-Age=0'); return await finishReauth(req, res, saved, d.id_token); }
-    const { user, created } = await accountFor(claims(d.id_token, saved.nonce), saved.ref, req.ip);
+    const { user, created } = await accountFor(claims(d.id_token, saved.nonce), saved.ref, req.ip, fromReq(req));
     await createSession(res, req, user.id, !!user.totp_enabled);
     res.append('Set-Cookie', 'qp_gretry=; Path=/auth/google; Max-Age=0');
     await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true }, req.ip);
@@ -170,7 +171,7 @@ appRouter.post('/', async (req, res) => {
     const r = await fetch(`${TOKENINFO_URL()}?id_token=${encodeURIComponent(idToken)}`, { signal: AbortSignal.timeout(10e3) });
     if (!r.ok) throw new Error('Google did not accept the sign-in. Please try again.');
     // The nonce inside the token is the signed one the app asked for.
-    const { user, created } = await accountFor(claims(idToken, nonce), null, req.ip);
+    const { user, created } = await accountFor(claims(idToken, nonce), null, req.ip, fromReq(req));
     if (user.locked_until > now()) return res.status(423).json({ error: 'Account temporarily locked after failed attempts' });
     await createSession(res, req, user.id, !!user.totp_enabled);
     await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true, via: 'android', created }, req.ip);

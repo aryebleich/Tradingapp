@@ -402,6 +402,15 @@
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
       },
       {
+        "id": "ACCT-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:45",
+        "task": "Admin → Users: real person, tester or bot, and app or website, on every account."
+      },
+      {
         "id": "SEC-27",
         "state": "done",
         "priority": null,
@@ -2483,6 +2492,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-25 16:45 UTC",
+      "assistant": "Claude",
+      "task": "ACCT-02",
+      "state": "done",
+      "last_sha": "see git log (the ACCT-02 commit).",
+      "changed": "src/core/signupfrom.js, src/admin/accountcheck.js, the Users list. The app is known by its own User-Agent (BrightolioAndroid/ and BrightolioApp/), so keep those names in android/.",
+      "checks": "npm test, clean check; the list at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "MOBILE-36, or EXEC-02."
+    },
+    {
       "at": "2026-12-25 16:50 UTC",
       "assistant": "Claude",
       "task": "SEC-27",
@@ -2583,17 +2603,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32"
-    },
-    {
-      "at": "2026-12-24 22:56 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-31",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-31 weekly brief commit on main).",
-      "changed": "Android 4.20: BriefScreen.kt (the weekly money brief and your holdings today); Markets → Weekly brief; /app#/brief native.",
-      "checks": "Android unit tests (BriefTest), 56 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-32: bots and AI agents native in the app with the approval queue (read the website's #/bots, #/aibots and the agent approval route first); approvals on by default, practice first, live behind the Admin switch."
     }
   ]
 }

@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · ACCT-02
+
+- Admin → Users shows on every account who most likely opened it (Real person, Tester, Bot, Not sure) and with what (Android app, Website, a program, text or phone call). App or website is recorded at sign-up from now on (src/core/signupfrom.js); older accounts get a guess from their first 10 minutes, or Unknown. The search box finds them by these words.
+
 ## 2026-12-25 · Claude · SEC-27
 
 - Security questions in front of Admin: first school, childhood street, first job. An admin saves the answers in Admin (scrypt hashes only). Admin then asks one after each sign-in, and again before a big change (keys, admins and members, prices, Stripe, live money, sign-in rules, the server) when the last answer is over 10 minutes old.
