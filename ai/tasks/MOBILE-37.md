@@ -5,3 +5,5 @@ Owner request (from another session, 2026-12-25): the app gets everything the we
 Rules: AGENTS.md. One branch for this task: ai/task-mobile-37. Every assistant continues from here and adds to Progress.
 
 ## Progress
+
+### 2026-12-25 19:52 UTC · codex starts (run 51839237621), taken over from claude
