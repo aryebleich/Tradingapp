@@ -54,7 +54,7 @@ phoneAccountsRouter.post('/:id/email', wrap(async (req, res) => {
   const u = await account(req.params.id), email = String(req.body?.email || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120 || placeholder(email)) throw bad('Enter a valid email address');
   if (await one('SELECT 1 FROM users WHERE email = ? AND id != ?', email, u.id)) throw bad('Another account already uses that email');
-  await run('UPDATE users SET email = ? WHERE id = ?', email, u.id);
+  await run('UPDATE users SET email = ?, email_verified = 0 WHERE id = ?', email, u.id);
   await setPasswordEmail(u.id, email);
   await audit(req.user.id, 'admin_set_email', { user: u.id }, req.ip);
   res.json({ ok: true });

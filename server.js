@@ -1792,7 +1792,7 @@ api.get('/admin/measures', U, auth.requireAdmin, wrap(async (req, res) => {
 }));
 // Change a user's plan (e.g. a free Pro account for a friend) or admin role.
 api.post('/admin/users/:id', U, auth.requireAdmin, wrap(async (req, res) => {
-  const u = await one('SELECT id, email, role FROM users WHERE id = ?', +req.params.id);
+  const u = await one('SELECT id, email, role, email_verified, google_sub FROM users WHERE id = ?', +req.params.id);
   if (!u) throw Object.assign(new Error('No such user'), { status: 404 });
   const { plan, role } = req.body || {};
   if (plan !== undefined) {
@@ -1802,7 +1802,7 @@ api.post('/admin/users/:id', U, auth.requireAdmin, wrap(async (req, res) => {
   }
   if (role !== undefined) {
     if (!['user', 'admin'].includes(role)) throw new Error('Unknown role');
-    if (role === 'user' && (u.id === req.user.id || auth.isAdminEmail(u.email))) throw new Error(u.id === req.user.id ? 'You cannot remove your own admin access' : 'This address is on the admin list; remove it under Admin → Admins first');
+    if (role === 'user' && (u.id === req.user.id || auth.adminByEmail(u))) throw new Error(u.id === req.user.id ? 'You cannot remove your own admin access' : 'This address is on the admin list; remove it under Admin → Admins first');
     await run('UPDATE users SET role = ? WHERE id = ?', role, u.id);
   }
   await audit(req.user.id, 'admin_user_update', { user: u.id, plan, role }, req.ip);

@@ -73,7 +73,8 @@ export async function sessionMiddleware(req, res, next) {
       const u = row.u && { ...row.u }; // a copy: the "view as plan" preview changes it per request
       // ADMIN_EMAIL counts on every visit, so an account made before it was set becomes admin too.
       await freshSite();
-      if (u && u.role !== 'admin' && (isAdminEmail(u.email) || (u.phone_verified && isAdminPhone(u.phone)))) { await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id); u.role = 'admin'; }
+      if (u && u.role !== 'admin' && (adminByEmail(u) || (u.phone_verified && isAdminPhone(u.phone)))) { await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id); u.role = 'admin'; }
+      else if (u && !(u.phone_verified && isAdminPhone(u.phone)) && await lookalikeAdmin(u)) { await run("UPDATE users SET role = 'user' WHERE id = ?", u.id); u.role = 'user'; await audit(u.id, 'admin_unproven_removed', null, req.ip); }
       // "View as plan": the owner sees the app (menus, limits, upgrade prompts) exactly as a user on that plan would.
       // A stale or damaged saved value (or a plan that no longer exists) is ignored, never an error.
       if (u?.role === 'admin') {
@@ -113,6 +114,17 @@ export const adminEmails = () => String(process.env.ADMIN_EMAIL || '').split(/[,
 export const allAdminEmails = () => [...new Set([...adminEmails(), ...addedAdminEmails()].map(e => e.trim().toLowerCase()))];
 export const isAdminEmail = email => !!email && (isOwner(canonicalEmail(email)) || allAdminEmails().map(canonicalEmail).includes(canonicalEmail(email)));
 
+// An address counts for admin access only once it is proven to be that person's: a Google or GitHub sign-in,
+// or a password-reset link opened from the mailbox. Sign-up doesn't confirm addresses, so without this anyone
+// could type an admin's address (Gmail also has many spellings of one address). Tests and local copies skip it.
+export const adminByEmail = u => !!u && isAdminEmail(u.email) && (!!u.email_verified || !!u.google_sub || process.env.NODE_ENV !== 'production');
+/** An unproven account that got admin from a spelling of an address whose real owner has a proven account. */
+async function lookalikeAdmin(u) {
+  if (process.env.NODE_ENV !== 'production' || u.role !== 'admin' || u.email_verified || u.google_sub || !isAdminEmail(u.email)) return false;
+  const want = canonicalEmail(u.email);
+  return (await all("SELECT email FROM users WHERE id != ? AND role = 'admin' AND (email_verified = 1 OR google_sub IS NOT NULL)", u.id)).some(x => canonicalEmail(x.email) === want);
+}
+
 export const requireUser = (req, res, next) => req.user ? next() : res.status(401).json({ error: 'Not signed in' });
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? next() : res.status(403).json({ error: 'Admin only' });
 
@@ -129,7 +141,7 @@ const DUMMY_HASH = hashSecret('timing-equalizer');
 // hash is of a random secret nobody knows, so password sign-in stays impossible until one is set.
 export async function createUser({ email, password, ref, googleSub = null, verified = false }) {
   // Admin is whoever matches ADMIN_EMAIL; outside production the first account also qualifies.
-  const admin = isAdminEmail(email) || (!adminEmails().length && process.env.NODE_ENV !== 'production' && !await one('SELECT id FROM users LIMIT 1'));
+  const admin = adminByEmail({ email, email_verified: verified, google_sub: googleSub }) || (!adminEmails().length && process.env.NODE_ENV !== 'production' && !await one('SELECT id FROM users LIMIT 1'));
   // Referral: ?ref=CODE on the sign-up link credits whoever invited this user once they pay.
   const referrer = /^[a-z0-9]{6,12}$/.test(String(ref || '')) ? await one('SELECT id FROM users WHERE ref_code = ?', ref) : null;
   const r = await run('INSERT INTO users (email, pass_hash, password_set, google_sub, email_verified, role, created_at, ref_code, referred_by) VALUES (?,?,?,?,?,?,?,?,?)',
@@ -212,8 +224,8 @@ router.post('/phone/start', async (req, res) => {
     // next visit), or a new one the owner adds an email to later.
     const emails = allAdminEmails();
     u = await one("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")
-      || (emails.length ? await one(`SELECT id FROM users WHERE email IN (${emails.map(() => '?').join(',')}) ORDER BY id LIMIT 1`, ...emails) : null)
-      || (await all('SELECT id, email FROM users ORDER BY id LIMIT 500')).find(x => isAdminEmail(x.email));
+      || (emails.length ? await one(`SELECT id FROM users WHERE email_verified = 1 AND email IN (${emails.map(() => '?').join(',')}) ORDER BY id LIMIT 1`, ...emails) : null)
+      || (await all('SELECT id, email, email_verified, google_sub FROM users ORDER BY id LIMIT 500')).find(adminByEmail);
     if (!u) { const id = await createUser({ email: `owner.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid`, verified: true }); await run("UPDATE users SET role = 'admin' WHERE id = ?", id); u = { id }; }
   }
   // Same answer whether or not the number has an account, so the form cannot reveal who signed up.

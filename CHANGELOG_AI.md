@@ -4,6 +4,10 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · SEC-ADMIN
+
+- Security fix: an address on the admin list gives admin access only when the account has proven it owns the address (Google or GitHub sign-in, or a password-reset link opened from the mailbox). Accounts made admin by hand, or by a verified phone, are unchanged. An email that an admin types onto a phone account starts unproven.
+
 ## 2026-12-25 · Claude · HOME-02F
 
 - Speed lab (#/speedlab, from the Order flow lab and search): a simulated market maker that shows why high-frequency trading doesn't work from home. Set your speed, spread and fees; see what the spread earns, what faster traders take, and the same days at other speeds. Made-up prices; it never places orders.
