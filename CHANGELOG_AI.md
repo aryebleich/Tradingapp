@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-25 · Claude · PAY-04
+
+- UPGRADE by text answers with a one-time link to the Pro checkout, with card, bank or whatever Stripe shows. It costs no text credit.
+- Picture texts for payments: a bank payment started, a receipt when a payment arrives, a link when one fails; renewals too, except "started", which Stripe doesn't report to us for a renewal. A picture text to the owner when a member pays or a payment fails.
+- Admin → Calls, texts & email → Payment texts has two switches, both off. Members tick "Text me about my payments" on Plans & billing or on the link's page.
+- Tests: test/paytexts.test.js. Rollback: turn the switches off, or revert the commit; the tables pay_links and pay_text_log and the column users.pay_texts can stay.
+
 ## 2026-12-25 · Claude · MOBILE-36 the beta notice in the Android app (Android 4.25)
 
 - Asked for by the owner through the website session (BETA-01 on the website). Beta.kt reads user.beta from GET /api/auth/me and, before sign-in, beta from GET /api/public/features. It shows the text as a message the member can close: on Home, and on the sign-in and sign-up screen under the logo. Closing is remembered on the phone for that text, so a new text shows again. The label is a tag next to "Brightolio". When the server sends null, nothing shows, so the one switch in Admin → Sections removes it in the app too. Nothing of the notice is written into the app.

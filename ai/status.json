@@ -421,6 +421,15 @@
         "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
       },
       {
+        "id": "PAY-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 17:31",
+        "task": "Owner request: pay by text (UPGRADE) and payment picture texts, behind two switches that are off."
+      },
+      {
         "id": "PAY-03",
         "state": "done",
         "priority": null,
@@ -2527,11 +2536,26 @@
       "task": "Akoya (AKO-01): (1) sign up at Akoya's Data Recipient Hub and make an app with the redirect address https://app.brightolio.com/oauth/akoya/callback; (2) Admin → Keys: AKOYA_CLIENT_ID, AKOYA_CLIENT_SECRET, AKOYA_ENV = sandbox, then try it on All my money (only admins see the test accounts); (3) ask Akoya for production access (security review, signed agreement, price); (4) put in the production keys, AKOYA_ENV = production and AKOYA_PROVIDERS, add a line about it to the Privacy page, then Admin → Security → Legal gates → Investments at other firms."
     },
     {
+      "id": "OWN-18",
+      "task": "Payments by bank and by text (PAY-03, PAY-04): (1) in Stripe, check that the live webhook has checkout.session.async_payment_succeeded and checkout.session.async_payment_failed, then switch on ACH Direct Debit under Payment methods; (2) Admin → Calls, texts & email → Payment texts: turn on the texts to you once the Vonage campaign is approved; (3) for texts to members, first widen the campaign to member payment texts and add payment updates to the list of texts on the Privacy and Terms pages."
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-25 17:31 UTC",
+      "assistant": "Claude",
+      "task": "PAY-04",
+      "state": "done",
+      "last_sha": "see git log (the PAY-04 commit).",
+      "changed": "src/messaging/paytexts.js, src/billing/checkout.js, payText in src/messaging/vonage.js, cardPng in src/messaging/png-chart.js, the UPGRADE command, Plans & billing, Admin → Calls, texts & email.",
+      "checks": "npm test, clean check, test/paytexts.test.js against stand-ins for Stripe and Vonage; the screens at 390 and 1280 px. No real text was sent.",
+      "blockers": "none for the code; the switches wait for OWN-18.",
+      "next_action": "Codex reviews PAY-04, mainly readEvent() in src/messaging/paytexts.js."
+    },
     {
       "at": "2026-12-25 17:17 UTC",
       "assistant": "Claude",
@@ -2631,17 +2655,6 @@
       "chosen_without_asking": "the page opens from the Order flow lab and search instead of a new menu tab, because a new tab also needs a line in the Android app's catalog, which its session owns.",
       "blockers": "none.",
       "next_action": "EXEC-02, or FREEZE-03 from 2026-12-28."
-    },
-    {
-      "at": "2026-12-25 13:50 UTC",
-      "assistant": "Claude",
-      "task": "PERF-05",
-      "state": "done",
-      "last_sha": "see git log (the PERF-05 commit on main).",
-      "changed": "Android 4.23: Speed.kt and FakeApi.kt (shots source set); LoadedCache in Repo.kt with the main screens opted in; baseline-prof.txt; android.yml gains \"App speed check\" and \"App speed report\" before publishing.",
-      "checks": "Android unit tests (LoadedCacheTest), the speed check (all within budget), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none. If the first CI run of the speed check is over budget only because GitHub's machines are slower, raise the budgets in Speeds (Speed.kt) to fit, and don't drop the step.",
-      "next_action": "MOBILE-34: positions round two in the app: Close all (one confirm, practice first, the live banner on real accounts), and the portfolio tools from the website (add cash evenly, trim, equalize) as previewed orders the member confirms."
     }
   ]
 }

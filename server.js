@@ -78,6 +78,8 @@ import { searchRouter } from './src/market/search.js';
 import { bracketsRouter } from './src/trading/brackets.js';
 import { stagingRouter } from './src/trading/staging.js';
 import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOrders, TYPES as PAPER_TYPES } from './src/trading/paperorders.js';
+import { startCheckout } from './src/billing/checkout.js';
+import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { akoyaRouter, akoyaCallback } from './src/wealth/akoya.js';
 import { addonsRouter } from './src/billing/addons.js';
@@ -138,7 +140,7 @@ import { aiPlanTable } from './src/ai/aiplans.js';
 import { notifyUser as notifyAgentUser } from './src/messaging/notify-user.js';
 import { wealthRouter } from './src/wealth/wealth.js';
 import { news as alpacaNews } from './src/alpaca/data.js';
-import { settings as moneySettings, referralReward, nextMilestone, trialDaysFor } from './src/billing/revenue.js';
+import { settings as moneySettings, referralReward, nextMilestone } from './src/billing/revenue.js';
 import { nodeStatus } from './src/core/runtime-check.js';
 import { loadSite, freshSite, applySavedEnv, adviserFor, normalizePhone, siteGet, siteSet } from './src/admin/site.js';
 import { version } from './src/billing/upgrades.js';
@@ -594,6 +596,7 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
     await SE.tagLivemode(ev);   // test-mode payments stay out of revenue reports
     await SE.commitOrder(ev);   // remember how far this subscription / customer's invoices have got
     await SE.finishEvent(ev);
+    PT.payNotice(ev); // PAY-04: picture texts, after everything is saved
   } catch (e) {
     await SE.failEvent(ev).catch(() => {}); // Stripe will deliver it again
     logStripe('error', 'webhook_failed', { eventId: ev.id, eventType: ev.type, livemode: !!ev.livemode, reason: e.name });
@@ -645,6 +648,8 @@ app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
+app.get('/pay/:token', (req, res, next) => PT.payPage(req, res).catch(next)); // PAY-04: the one-time UPGRADE link
+app.post('/pay/:token', (req, res, next) => PT.payStart(req, res).catch(next));
 
 // ---------- Twilio: SMS + voice hotline (validated by Twilio signature, not session) ----------
 const twiml = (res, body) => res.type('text/xml').send(`<?xml version="1.0" encoding="UTF-8"?><Response>${body}</Response>`);
@@ -967,6 +972,7 @@ api.use('/admin/sms-voice', smsVoiceAdminRouter);
 const { betaNotice } = await import('./src/admin/beta.js'); // BETA-01
 api.use('/admin/secret-questions', (await import('./src/admin/adminquestions.js')).adminQuestionsRouter); // SEC-27
 api.use('/admin/sections', (await import('./src/admin/sections.js')).sectionsAdminRouter); // SECT-01
+api.use('/admin/paytexts', PT.payTextsAdmin); // PAY-04
 api.use('/admin/vonage', vonageAdminRouter); // the owner's updates by text and picture (VON-01)
 api.use('/admin/telegram', telegramAdminRouter); // the owner's updates in Telegram (TG-01), off by default
 api.use('/comms', commsRouter);
@@ -1578,25 +1584,8 @@ api.get('/portfolio/fundamentals', U, wrap(async (req, res) => {
 }));
 
 // --- billing, funding, fees ---
-api.post('/billing/checkout', U, wrap(async (req, res) => {
-  if (!ON_SALE.includes(req.body.plan)) throw new Error('Pick a paid plan');
-  // A member who already pays changes plan in the billing portal (one subscription, prorated). A second
-  // checkout would start a second subscription next to the first, and both would be charged.
-  if (req.user.plan !== 'free' && req.user.stripe_customer && ['active', 'trialing', 'past_due'].includes(req.user.plan_status)) {
-    throw Object.assign(new Error('You already have a plan. Change it in Manage billing, so you are never charged twice.'), { status: 409, portal: true });
-  }
-  if (BP.pendingView(req.user)?.state === 'processing') throw Object.assign(new Error('Your bank payment is on its way. Your plan turns on when it clears; please don\'t pay again.'), { status: 409 });
-  if (!N.stripeEnabled()) throw new Error('Payments are not configured (STRIPE_SECRET_KEY)');
-  const interval = req.body.interval === 'year' ? 'year' : 'month';
-  await (await import('./src/billing/stripesetup.js')).checkPlanPrice(req.body.plan, interval);
-  const s = await N.checkoutSubscription({
-    plan: req.body.plan, interval, trialDays: req.user.trial_used ? 0 : trialDaysFor(req.user, TRIAL_DAYS),
-    email: req.user.email, customer: req.user.stripe_customer || undefined, userId: req.user.id, baseUrl: PUBLIC_URL,
-  });
-  await (await import('./src/billing/confirm.js')).rememberCheckout(req.user.id, s.id);
-  await audit(req.user.id, 'checkout_started', { plan: req.body.plan, interval }, req.ip);
-  res.json({ url: s.url });
-}));
+api.post('/billing/checkout', U, wrap(async (req, res) => res.json({ url: await startCheckout(req.user, { plan: req.body.plan, interval: req.body.interval, ip: req.ip }) }))); // src/billing/checkout.js
+api.use('/billing/texts', PT.payTextsRouter); // PAY-04
 // PAY-01: back from Stripe. Asks Stripe about this member's own checkout, so the plan is on even when the webhook is late.
 api.post('/billing/confirm', U, wrap(async (req, res) => res.json(await (await import('./src/billing/confirm.js')).confirmCheckout(req.user.id))));
 // Self-service: change card, switch or cancel plan, download invoices (Stripe Billing Portal).

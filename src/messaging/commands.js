@@ -30,9 +30,9 @@ const NAMES = { apple: 'AAPL', microsoft: 'MSFT', tesla: 'TSLA', amazon: 'AMZN',
 // Words that pick the account: LIVE / ALPACA, or another connected brokerage.
 const ACCOUNT_WORDS = { LIVE: 'alpaca', ALPACA: 'alpaca', TRADIER: 'tradier', TASTYTRADE: 'tastytrade', SCHWAB: 'schwab', TRADESTATION: 'tradestation' };
 const ACCOUNT_NAMES = { paper: 'Paper', alpaca: 'Alpaca', tradier: 'Tradier', tastytrade: 'tastytrade', schwab: 'Schwab', tradestation: 'TradeStation' };
-export const KNOWN = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'DCA', 'ORDERS', 'CANCEL', 'BOTS', 'PAUSE', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'MY', 'CODE'];
+export const KNOWN = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'DCA', 'ORDERS', 'CANCEL', 'BOTS', 'PAUSE', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'UPGRADE', 'MY', 'CODE'];
 // Commands that work on every plan, including Starter (free).
-export const FREE_COMMANDS = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'MY', 'CODE'];
+export const FREE_COMMANDS = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'UPGRADE', 'MY', 'CODE'];
 const money = x => '$' + (+x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function normalize(text) {
@@ -42,7 +42,7 @@ export function normalize(text) {
 }
 
 // pinVerified lets the voice hotline (which checks the PIN up front) skip the trailing PIN.
-export async function handleCommand(user, text, { pinVerified = false, liveAllowed = true, line = false } = {}) {
+export async function handleCommand(user, text, { pinVerified = false, liveAllowed = true, line = false, voice = false } = {}) {
   const t = normalize(text).split(' ');
   const cmd = t[0];
   const word = t.find(x => ACCOUNT_WORDS[x]);
@@ -141,11 +141,12 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       const list = await all('SELECT symbol, op, price FROM alerts WHERE user_id = ? AND active = 1 ORDER BY id DESC LIMIT 10', user.id);
       return list.length ? 'Your alerts:\n' + list.map(a => `${a.symbol} ${a.op} ${money(a.price)}`).join('\n') : 'No alerts yet. Text ALERT AAPL 250 to add one.';
     }
+    case 'UPGRADE': return voice ? 'You can upgrade in the app, under Plans and billing.' : (await import('./paytexts.js')).upgradeReply(user); // PAY-04
     case 'PLAN': {
       const { PLANS } = await import('../trading/fees.js'), { config } = await import('../billing/credits.js');
       const plan = isPaid(user) ? user.plan : 'free', p = PLANS[plan] || PLANS.free;
       const st = await one('SELECT monthly_left + bought AS left FROM credit_state WHERE user_id = ?', user.id).catch(() => null);
-      return `Your plan: ${p.name}.\nBy text: prices, charts, earnings, news, company info, watchlist, alerts and your own trades${plan === 'free' ? '' : ', plus recurring buys, bots and questions in your own words'}.\nEach reply uses 1 credit (${config().monthly[plan] ?? 0} a month on ${p.name}${st?.left != null ? `; ${st.left} left now` : ''}).${plan === 'free' ? '\nUpgrade in the app under Plans & billing.' : ''}`;
+      return `Your plan: ${p.name}.\nBy text: prices, charts, earnings, news, company info, watchlist, alerts and your own trades${plan === 'free' ? '' : ', plus recurring buys, bots and questions in your own words'}.\nEach reply uses 1 credit (${config().monthly[plan] ?? 0} a month on ${p.name}${st?.left != null ? `; ${st.left} left now` : ''}).${plan === 'free' ? ((await import('./paytexts.js')).membersOn() ? '\nText UPGRADE for a link to Pro.' : '\nUpgrade in the app under Plans & billing.') : ''}`;
     }
     case 'MY': case 'CODE': {
       if (cmd === 'MY' && args[1] !== 'CODE') return 'Unknown command. Text HELP for the list.';

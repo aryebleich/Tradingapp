@@ -61,7 +61,7 @@ export function registerBilling(own, kit) {
   setup(kit);
   own.funding = own.billing = async (view, q) => {
     h.cfg() || h.setCfg(await api('/config'));
-    const [ledger, fees, pay, accts, cr, aip] = await Promise.all([api('/ledger'), api('/fees'), api('/funding/methods').catch(() => ({ methods: [], fee: {} })), accounts(), api('/credits').catch(() => null), api('/aiplans').catch(() => null)]);
+    const [pt, ledger, fees, pay, accts, cr, aip] = await Promise.all([api('/billing/texts').catch(() => null), api('/ledger'), api('/fees'), api('/funding/methods').catch(() => ({ methods: [], fee: {} })), accounts(), api('/credits').catch(() => null), api('/aiplans').catch(() => null)]);
     let yearly = q.get('interval') === 'year';
     const days = h.cfg().trialDays || 14, trial = !h.me().trialUsed, paid = isPaid(h.me());
     const status = h.me().planStatus === 'trialing' ? `Free trial · renews ${h.me().planRenews ? new Date(h.me().planRenews).toLocaleDateString() : ''}` : h.me().planStatus === 'past_due' ? 'Payment failed: check your card or bank account' : h.me().planRenews ? `Renews ${new Date(h.me().planRenews).toLocaleDateString()}` : '';
@@ -76,6 +76,7 @@ export function registerBilling(own, kit) {
       ${q.get('ok') ? '<div class="banner">Thank you! Your payment is being processed. It shows in your billing history below.</div>' : ''}
       ${q.get('credits') ? '<div class="banner">Thank you! Your credits are being added. It can take a few seconds to show here. If you paid from your bank account, they are added when the payment clears, which can take up to 4 business days.</div>' : ''}
       ${h.me().plan !== 'free' ? `<div class="banner">You are on <b>${esc(h.cfg().plans[h.me().plan]?.name || h.me().plan)}</b>${h.me().planInterval === 'year' ? ' (yearly)' : ''}. ${esc(status)}</div>` : trial ? `<div class="banner">Every paid plan starts with a <b>${days}-day free trial</b>. You won't be charged until it ends, and you can cancel anytime.</div>` : ''}
+      ${pt?.show ? `<label class="chk"><input type="checkbox" id="payTexts" ${pt.on ? 'checked' : ''} ${pt.phone || pt.on ? '' : 'disabled'}> <span>Text me about my payments (started, receipt, or a problem). Msg & data rates may apply. Reply STOP to stop.${pt.phone ? '' : ' <a href="#/settings">Add your phone first</a>.'}</span></label>` : ''}
       ${h.me().planStatus === 'trialing' ? `<label class="chk"><input type="checkbox" id="trialEmails" ${h.me().trialEmails ? 'checked' : ''}> Email me 3 days and 1 day before my trial ends</label>` : ''}
       <div class="billing-toggle" ${hasYearly ? '' : 'hidden'}><div class="seg" id="interval"><button data-i="month" class="${yearly ? '' : 'on'}">Monthly</button><button data-i="year" class="${yearly ? 'on' : ''}">Yearly <span class="save">2 months free</span></button></div></div>
       <div class="plans ${Object.keys(plans).length < 3 ? 'two' : ''}">${Object.entries(plans).map(([k, p]) => {
@@ -130,6 +131,7 @@ export function registerBilling(own, kit) {
       $$('#interval button', view).forEach(b => (b.onclick = () => { yearly = b.dataset.i === 'year'; draw(); }));
       // Members who already pay switch in the billing portal (one subscription, prorated), never a second checkout.
       const ic = $('#instContact', view); if (ic) ic.onclick = () => { location.href = '/contact'; };
+      const ptx = $('#payTexts', view); if (ptx) ptx.onchange = async () => { await api('/billing/texts', { method: 'PUT', body: { on: ptx.checked } }).then(r => { pt.on = r.on; }).catch(() => { ptx.checked = !ptx.checked; }); }; // PAY-04
       const te = $('#trialEmails', view); if (te) te.onchange = async () => { await api('/billing/trial-emails', { method: 'PUT', body: { on: te.checked } }).catch(() => { te.checked = !te.checked; }); h.me().trialEmails = te.checked; };
       $$('[data-plan]', view).forEach(b => act(b, async () => { location.href = subscribed() ? (await api('/billing/portal', { body: {} })).url : (await api('/billing/checkout', { body: { plan: b.dataset.plan, interval: yearly ? 'year' : 'month' } })).url; }, $('#planErr', view)));
       $$('[data-pack]', view).forEach(b => act(b, async () => { location.href = (await api('/credits/buy', { body: { pack: b.dataset.pack } })).url; }, $('#credErr', view)));

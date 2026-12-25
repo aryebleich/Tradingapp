@@ -280,7 +280,7 @@ export function registerHotline(app, { twilioOk, twiml }) {
       const { interpret, toCommand } = await import('../ai/assistant.js');
       const r = await interpret(u, text), cmd = toCommand(r);
       if (cmd && /^(BUY|SELL|DCA|CANCEL|PAUSE)\b/.test(normalize(cmd))) reply = 'To trade, press 4 from the main menu. Every trade needs your PIN.';
-      else if (cmd && KNOWN.includes(normalize(cmd).split(' ')[0])) reply = await handleCommand(u, cmd + (e === 'live' ? ' LIVE' : ''));
+      else if (cmd && KNOWN.includes(normalize(cmd).split(' ')[0])) reply = await handleCommand(u, cmd + (e === 'live' ? ' LIVE' : ''), { voice: true });
       else reply = r.reply || reply;
     } catch (x) { console.warn('hotline ai', x.message); }
     await audit(u.id, 'hotline_ai', { text }, req.body.From);
