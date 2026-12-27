@@ -1323,6 +1323,10 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS pay_links (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS pay_text_log (id TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL)',
   'ALTER TABLE users ADD COLUMN pay_texts INTEGER NOT NULL DEFAULT 0',
+  // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
+  'ALTER TABLE users ADD COLUMN signup_from TEXT',
+  'ALTER TABLE users ADD COLUMN web_at INTEGER',
+  'ALTER TABLE users ADD COLUMN app_at INTEGER',
   // VON-02: how many automatic replies went out each day, for the whole number.
   'CREATE TABLE IF NOT EXISTS vonage_replies (day TEXT PRIMARY KEY, n INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sms_line_optout (phone_key TEXT PRIMARY KEY, at INTEGER NOT NULL)',

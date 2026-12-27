@@ -67,7 +67,7 @@ async function accountFor({ sub, email }, ref, ip, from) {
     await audit(u.id, 'google_linked', null, ip);
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };
   }
-  const id = await createUser({ email, ref, googleSub: sub, verified: true });
+  const id = await createUser({ email, ref, googleSub: sub, verified: true, ...from });
   await audit(id, 'register', { google: true, ...from }, ip);
   return { user: await one('SELECT * FROM users WHERE id = ?', id), created: true };
 }

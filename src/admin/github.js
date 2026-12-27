@@ -49,7 +49,7 @@ async function accountFor({ id, email }, ref, ip, from) {
     await audit(u.id, 'github_linked', null, ip);
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };
   }
-  const uid = await createUser({ email, ref, verified: true });
+  const uid = await createUser({ email, ref, verified: true, ...from });
   await run('UPDATE users SET github_id = ? WHERE id = ?', id, uid);
   await audit(uid, 'register', { github: true, ...from }, ip);
   return { user: await one('SELECT * FROM users WHERE id = ?', uid), created: true };

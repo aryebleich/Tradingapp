@@ -283,7 +283,7 @@ function act(btn, fn, out) {
 }
 
 let ME = null, CFG = null;
-try { if (new URLSearchParams(location.search).get('next') === 'handoff') sessionStorage.setItem('qp_next', 'handoff'); } catch {}
+try { if (new URLSearchParams(location.search).get('next') === 'handoff') { sessionStorage.setItem('qp_next', 'handoff'); document.cookie = `qp_from=app; Path=/; Max-Age=900; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`; } } catch {}
 // The user's display preferences (Settings → Portfolio numbers), loaded once after sign-in.
 const PREFS = { portfolio: { mode: 'live', hideToday: false }, chart: { mode: 'gainloss', color: '#2563eb' }, loaded: false };
 async function loadPrefs() {
