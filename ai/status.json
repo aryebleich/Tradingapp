@@ -412,6 +412,15 @@
         "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
       },
       {
+        "id": "ACCT-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-27 17:50",
+        "task": "Owner request: Admin Overview splits users by type and by app, website or both; recorded at sign-up."
+      },
+      {
         "id": "EXEC-02",
         "state": "done",
         "priority": null,
@@ -2557,6 +2566,17 @@
       "next_action": "MOBILE-37 part 3 continued: native Research & news (the website's #/research hub: plain-language research, news & sentiment), then the Stock & fund analyzer (#/analyze)."
     },
     {
+      "at": "2026-12-27 17:50 UTC",
+      "assistant": "Claude",
+      "task": "ACCT-04",
+      "state": "done",
+      "last_sha": "see git log (the ACCT-04 commit).",
+      "changed": "src/core/signupfrom.js, createUser and the session check in src/core/auth.js, src/admin/accountcheck.js, public/pages/accountcheck.js, admin-main.js.",
+      "checks": "npm test, clean check, test/beta-accounts.test.js; both Admin screens at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "Android: show uses / usesText from GET /api/admin/users/check (label unsure is now idle), and GET /api/admin/users/split on the Admin overview."
+    },
+    {
       "at": "2026-12-27 16:13 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
@@ -2644,17 +2664,6 @@
       "checks": "npm test, clean check, test/bank-payments.test.js against a stand-in for Stripe; the messages at 390 and 1280 px.",
       "blockers": "none. Bank payments are switched on in the Stripe dashboard by the owner.",
       "next_action": "Codex reviews PAY-03, mainly the order of Stripe's events in server.js."
-    },
-    {
-      "at": "2026-12-25 16:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 1 of 7 done)",
-      "last_sha": "see git log (the MOBILE-37 Admin commit on main).",
-      "changed": "Android 4.24: AdminScreen.kt (Admin hub with every Admin and My business page, Overview and Users native, the SEC-27 question dialog); Api.kt (ApiException carries the JSON); test/android-catalog.test.js (Admin list in step with the website).",
-      "checks": "Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.",
-      "next_action": "MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, \"Choose what this shows\" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
     }
   ]
 }

@@ -74,7 +74,7 @@ export async function handleSignup(from, text) {
   if (await one('SELECT 1 FROM users WHERE email = ?', p.email)) return `${p.email} already has a Brightolio account. To use it by text, sign in at ${site()}/app and add this phone in Settings → Phone. Or reply with a different email.`;
   const referrer = p.code ? await userByRefNum(p.code) : null;
   if (p.code && !referrer) return `We could not find referral code ${p.code}. Check it and send your email again, or send just your email to sign up without a code.`;
-  const id = await createUser({ email: p.email, ref: referrer?.ref_code || null });
+  const id = await createUser({ email: p.email, ref: referrer?.ref_code || null, from: 'text' });
   await run('UPDATE users SET phone = NULL WHERE phone = ? AND phone_verified = 0', phone);
   await run('UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?', phone, id);
   await audit(id, 'sms_signup', { referred: !!referrer }, phone);

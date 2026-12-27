@@ -388,7 +388,7 @@ async function submit(a, phone, meta) {
     return 'Sorry, the brokerage could not take the application right now. Reply AGREE in a few minutes to try again, or apply in the Brightolio app.';
   }
   if (!u) {
-    const id = await createUser({ email: `p${phone.replace(/\D/g, '')}.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid` });
+    const id = await createUser({ email: `p${phone.replace(/\D/g, '')}.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid`, from: 'text' });
     await run('UPDATE users SET phone = NULL WHERE phone = ? AND phone_verified = 0', phone);
     await run('UPDATE users SET phone = ?, phone_verified = 1 WHERE id = ?', phone, id);
     u = { id };

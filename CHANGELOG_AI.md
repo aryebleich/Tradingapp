@@ -10,6 +10,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - Groups are made, changed and deleted in the app (POST, PUT, DELETE /api/combined/groups). Adding API keys, an account's type and Equalize accounts (which moves money) stay on the website page, one tap away.
 - Reached from Account → Money & trading, from the account sheet on Home, and from every "/app#/accounts" link. AccountsTest; shot 66.
 
+## 2026-12-27 · Claude · ACCT-04
+
+- Admin → Overview splits every account by type (real person, signed up only, tester, bot, admin) and by app only, website only or both. Each number opens Admin → Users filtered to it, which has the same two lists.
+- Where an account was opened is saved at sign-up, for every way to sign up, with its first website and app use. A sign-up in the phone's browser that the app started counts as the app.
+- "Not sure" and "likely" are gone. Older accounts are worked out once from stored records.
+- Tests: test/beta-accounts.test.js. Rollback: revert; the three columns on users can stay.
+
 ## 2026-12-27 · Claude · MOBILE-37 part 3: How to earn in the Android app (Android 4.27)
 
 - EarnScreen.kt: the website's "How investing can earn money" page (#/earn) as a native screen: the six honest ways, what can go wrong with each, the "try it" links (which open the app's own screens where it has them), "Before real money" and the education-not-advice line. No return figures or promises, as on the website.

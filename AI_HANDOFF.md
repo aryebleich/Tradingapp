@@ -99,6 +99,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
 | SEC-28 | done | P0 | Claude | Claude | 2026-12-25 16:45 | Security inspection (owner request): sign-in hardening, with the owner's ways in kept open. |
+| ACCT-04 | done | P1 | Claude | Claude | 2026-12-27 17:50 | Owner request: Admin Overview splits users by type and by app, website or both; recorded at sign-up. |
 | EXEC-02 | done | P3 | Claude | Claude | 2026-12-25 18:05 | What past orders paid in spread, on Execution & routing. |
 | PAY-04 | done | P1 | Claude | Claude | 2026-12-25 17:31 | Owner request: pay by text (UPGRADE) and payment picture texts, behind two switches that are off. |
 | PAY-03 | done | P1 | Claude | Claude | 2026-12-25 17:09 | Bank payments at checkout: Pro and credits only when the money arrives. |
@@ -369,6 +370,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 - **Checks:** Android unit tests (AccountsTest), 66 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
 - **Blockers:** none.
 - **Next action:** MOBILE-37 part 3 continued: native Research & news (the website's #/research hub: plain-language research, news & sentiment), then the Stock & fund analyzer (#/analyze).
+
+### 2026-12-27 17:50 UTC · Claude · ACCT-04 · done
+- **Last SHA:** see `git log` (the ACCT-04 commit).
+- **Changed:** src/core/signupfrom.js, createUser and the session check in src/core/auth.js, src/admin/accountcheck.js, public/pages/accountcheck.js, admin-main.js.
+- **Checks:** npm test, clean check, test/beta-accounts.test.js; both Admin screens at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** Android: show `uses` / `usesText` from GET /api/admin/users/check (label `unsure` is now `idle`), and GET /api/admin/users/split on the Admin overview.
 
 ### 2026-12-27 16:13 UTC · Codex · MOBILE-28 · ready
 - **Last SHA:** ee8c66ca
