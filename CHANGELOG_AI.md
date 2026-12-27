@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · MOBILE-37 part 3: All accounts in the Android app (Android 4.28)
+
+- AccountsScreen.kt: the website's All accounts page (#/accounts) as a native screen, from GET /api/combined: real or paper money (never added together), the views (all accounts and each group), total value, today, open profit, cash, buying power, the value line by period, each account with Counted / Duplicate / Master / Not added and why, its share, Open (switches the app to it) and Remove for accounts added with their own keys (confirmed; nothing changes at Alpaca), and the holdings across the accounts.
+- Groups are made, changed and deleted in the app (POST, PUT, DELETE /api/combined/groups). Adding API keys, an account's type and Equalize accounts (which moves money) stay on the website page, one tap away.
+- Reached from Account → Money & trading, from the account sheet on Home, and from every "/app#/accounts" link. AccountsTest; shot 66.
+
 ## 2026-12-27 · Claude · MOBILE-37 part 3: How to earn in the Android app (Android 4.27)
 
 - EarnScreen.kt: the website's "How investing can earn money" page (#/earn) as a native screen: the six honest ways, what can go wrong with each, the "try it" links (which open the app's own screens where it has them), "Before real money" and the education-not-advice line. No return figures or promises, as on the website.

@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-27 13:46",
+      "updated": "2026-12-27 17:47",
       "lastSha": null,
-      "next": "Android app only. 4.27: How to earn native; next Accounts, Research & news, analyzer",
+      "next": "Android app only. 4.28: All accounts native; next Research & news and the analyzer",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-27 13:46",
+        "updated": "2026-12-27 17:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2546,6 +2546,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-27 17:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 3: All accounts done)",
+      "last_sha": "see git log (the MOBILE-37 All accounts commit on main).",
+      "changed": "Android 4.28: AccountsScreen.kt, Screen.Accounts, Native \"/app#/accounts\", links from Account and the Home account sheet.",
+      "checks": "Android unit tests (AccountsTest), 66 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 3 continued: native Research & news (the website's #/research hub: plain-language research, news & sentiment), then the Stock & fund analyzer (#/analyze)."
+    },
+    {
       "at": "2026-12-27 16:13 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
@@ -2644,17 +2655,6 @@
       "checks": "Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.",
       "next_action": "MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, \"Choose what this shows\" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
-    },
-    {
-      "at": "2026-12-25 16:49 UTC",
-      "assistant": "Claude",
-      "task": "AKO-01",
-      "state": "done",
-      "last_sha": "see git log (the AKO-01 commit).",
-      "changed": "src/wealth/akoya.js, public/pages/firms.js, the money page; session reading on the QuickBooks and Google Drive return pages.",
-      "checks": "npm test, clean check, test/akoya.test.js; link, refuse and unlink in a browser at 390 and 1280 px against a stand-in for Akoya.",
-      "blockers": "none for the code; real use waits for OWN-17.",
-      "next_action": "when the sandbox keys are in, link the test firm once and compare the field names with normalize() in src/wealth/akoya.js."
     }
   ]
 }

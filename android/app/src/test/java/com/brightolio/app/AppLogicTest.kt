@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -952,5 +952,26 @@ class TopBarTest {
         val b = TopBar.body("mode:adviser", "pw")
         assertEquals(true, b.getBoolean("adviser")); assertTrue(b.getBoolean("confirmed")); assertEquals("pw", b.getString("password")); assertEquals("pw", b.getString("confirm"))
         assertEquals("pro", TopBar.body("plan:pro", "").getString("plan"))
+    }
+}
+
+class AccountsTest {
+    @Test fun parsesTheCombinedView() {
+        val d = JSONObject("""{"live":false,"totals":{"count":1,"equity":100,"dayPl":1,"dayPlPct":1,"unrealized":5,"cash":20,"buyingPower":40,
+            "positions":[{"symbol":"SPY","qty":2,"value":80,"weight":80,"pnl":5,"pnlPct":6.6,"accounts":["alpaca"]}]},
+            "groups":[{"id":3,"name":"Kids","accounts":["alpaca:2"]}],"history":{"baseValue":90,"points":[{"t":1,"equity":90},{"t":2,"equity":null},{"t":3,"equity":100}]},
+            "accounts":[{"id":"alpaca","label":"Main","counted":true,"equity":100,"share":100,"positions":1},
+                        {"id":"alpaca:2","label":"Old","counted":false,"why":"Paper account (not added to real money)","number":null,"positions":null},
+                        {"id":"alpaca:3","label":"Omni","counted":false,"why":"Master (omnibus) account: its value is the sum of its sub accounts."}]}""")
+        val v = Accounts.parse(d)
+        assertEquals(1, v.totals.count); assertEquals(100.0, v.totals.equity!!, 0.0)
+        assertEquals(listOf(90.0, 100.0), v.points); assertEquals(90.0, v.base!!, 0.0)
+        assertEquals(Accounts.Group("3", "Kids", listOf("alpaca:2")), v.groups.single())
+        assertEquals(1, v.holdings.single().accounts)
+        assertNull(v.accounts[1].number); assertNull(v.accounts[1].positions)
+        assertEquals(listOf("Counted", "Not added", "Master · not added"), v.accounts.map { Accounts.status(it) })
+        assertEquals("Duplicate · not added", Accounts.status(v.accounts[1].copy(why = "the same Alpaca account")))
+        assertFalse(Accounts.removable("alpaca")); assertTrue(Accounts.removable("alpaca:2"))
+        assertEquals("""{"name":"Kids","accounts":["alpaca:2"]}""", Accounts.groupBody(" Kids ", listOf("alpaca:2")).toString())
     }
 }

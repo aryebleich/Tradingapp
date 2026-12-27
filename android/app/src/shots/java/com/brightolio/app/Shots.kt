@@ -284,6 +284,7 @@ class Shots {
         }
         rule.waitUntil(8000) { rule.onAllNodesWithText("View as Pro").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("64-owner-view")
     }
+    @Test fun accounts() { app(true) { it.open(Screen.Accounts) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Long-term").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("66-all-accounts") }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -309,8 +310,14 @@ object Fake {
 
     fun answer(path: String, q: Map<String, String>): Any = when {
         path == "/combined/groups" -> JSONArray().put(JSONObject().put("id", 1).put("name", "Long-term").put("accounts", JSONArray().put("alpaca")))
-        path == "/combined" -> JSONObject().put("view", "all").put("live", false).put("totals", JSONObject().put("equity", 148_210.55).put("dayPl", 612.40).put("dayPlPct", 0.41))
-            .put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("counted", true)).put(JSONObject().put("id", "alpaca2").put("counted", true)))
+        path == "/combined" -> JSONObject().put("view", "all").put("live", false)
+            .put("totals", JSONObject().put("count", 2).put("equity", 148_210.55).put("dayPl", 612.40).put("dayPlPct", 0.41).put("unrealized", 9_830.12).put("cash", 21_400.0).put("buyingPower", 42_800.0)
+                .put("positions", JSONArray().put(JSONObject().put("symbol", "NVDA").put("qty", 120).put("value", 41_220.0).put("weight", 27.8).put("pnl", 6_410.0).put("pnlPct", 18.4).put("accounts", JSONArray().put("alpaca").put("alpaca:2")))
+                    .put(JSONObject().put("symbol", "SPY").put("qty", 80).put("value", 46_900.0).put("weight", 31.6).put("pnl", 3_120.0).put("pnlPct", 7.1).put("accounts", JSONArray().put("alpaca")))))
+            .put("groups", JSONArray().put(JSONObject().put("id", 1).put("name", "Long-term").put("accounts", JSONArray().put("alpaca"))))
+            .put("history", JSONObject().put("baseValue", 140_000).put("points", JSONArray().apply { for (i in 0 until 30) put(JSONObject().put("t", i).put("equity", 140_000 + i * 270 + (i % 5) * 400)) }))
+            .put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("label", "Alpaca paper").put("number", "…4821").put("counted", true).put("equity", 101_300.0).put("dayPl", 420.0).put("dayPlPct", 0.42).put("share", 68.3).put("positions", 6))
+                .put(JSONObject().put("id", "alpaca:2").put("label", "Sub account 2").put("number", "…9310").put("counted", true).put("equity", 46_910.55).put("dayPl", 192.4).put("dayPlPct", 0.41).put("share", 31.7).put("positions", 3)))
         path == "/config" -> JSONObject().put("plans", JSONObject().put("free", JSONObject().put("name", "Free")).put("pro", JSONObject().put("name", "Pro")).put("elite", JSONObject().put("name", "Elite")))
         path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))

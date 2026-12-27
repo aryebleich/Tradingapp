@@ -127,6 +127,7 @@ sealed interface Screen {
     data object Bots : Screen
     data object Invite : Screen
     data object Earn : Screen
+    data object Accounts : Screen
     data object Admin : Screen
     data object AdminUsers : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
@@ -307,6 +308,7 @@ fun MainShell(app: AppState) {
                             Screen.Bots -> BotsScreen()
                             Screen.Invite -> InviteScreen()
                             Screen.Earn -> EarnScreen()
+                            Screen.Accounts -> AccountsScreen()
                             Screen.Admin -> AdminScreen()
                             Screen.AdminUsers -> AdminUsersScreen()
                             is Screen.Web -> WebScreen(s.path)
