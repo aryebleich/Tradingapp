@@ -412,6 +412,15 @@
         "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
       },
       {
+        "id": "SNAP-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-27 18:41",
+        "task": "Owner request: more brokers through SnapTrade for Pro members, orders confirmed one by one. Built and tested against a stand-in; switch off (OWN-19)."
+      },
+      {
         "id": "ACCT-04",
         "state": "done",
         "priority": null,
@@ -2549,11 +2558,26 @@
       "task": "Payments by bank and by text (PAY-03, PAY-04): (1) in Stripe, check that the live webhook has checkout.session.async_payment_succeeded and checkout.session.async_payment_failed, then switch on ACH Direct Debit under Payment methods; (2) Admin → Calls, texts & email → Payment texts: turn on the texts to you once the Vonage campaign is approved; (3) for texts to members, first widen the campaign to member payment texts and add payment updates to the list of texts on the Privacy and Terms pages."
     },
     {
+      "id": "OWN-19",
+      "task": "SnapTrade (SNAP-01): (1) in the SnapTrade dashboard make a Commercial test key and save SNAPTRADE_CLIENT_ID and SNAPTRADE_CONSUMER_KEY in Admin → Keys; (2) Admin → Brokerage accounts → More brokers: tap Check the keys, and set the webhook address shown there in the dashboard; (3) link one of your own brokers on Brokerages and place one small order; (4) for members: SnapTrade's production approval and billing, a line on the Privacy page, the production keys, then the switch in Admin → Security → Legal gates."
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-27 18:41 UTC",
+      "assistant": "Claude",
+      "task": "SNAP-01",
+      "state": "done",
+      "last_sha": "see git log (the SNAP-01 commit on main).",
+      "changed": "src/ext/snaptrade.js, public/pages/snap.js, /api/snaptrade, /webhooks/snaptrade, the review step in placeOrder() and in app.js, Admin → Brokerage accounts card, legal gate snapTrade.",
+      "checks": "npm test, clean-check, signatures compared with SnapTrade's SDK, pages at 390 and 1280 px.",
+      "blockers": "none for the code; real use waits for OWN-19.",
+      "next_action": "(the Android rows) in the app, open the address from POST /api/snaptrade/start in a Chrome tab (broker sign-ins often refuse web views). It comes back to https://app.brightolio.com/app?snap=…&status=…&connection_id=…, which the app's links already catch: pass those three to POST /api/snaptrade/finish as state, status, connection (202 {wait} means ask again after 2 seconds). GET /api/accounts leaves these accounts out; ?all=1 includes them with manual: true. An order there answers 409 with snapReview: show it, then send the same order again with snapConfirm = snapReview.token."
+    },
     {
       "at": "2026-12-27 17:47 UTC",
       "assistant": "Claude",
@@ -2653,17 +2677,6 @@
       "checks": "Android unit tests (BetaTest), 62 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 2: the live/paper switch and \"Choose what this shows\" for the total and today's change at the top of Home, Owner view for admins, and Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
-    },
-    {
-      "at": "2026-12-25 17:09 UTC",
-      "assistant": "Claude",
-      "task": "PAY-03",
-      "state": "done",
-      "last_sha": "see git log (the PAY-03 commit).",
-      "changed": "src/billing/bankpay.js, the Stripe webhook in server.js, src/billing/confirm.js, src/billing/stripe-events.js, Plans & billing.",
-      "checks": "npm test, clean check, test/bank-payments.test.js against a stand-in for Stripe; the messages at 390 and 1280 px.",
-      "blockers": "none. Bank payments are switched on in the Stripe dashboard by the owner.",
-      "next_action": "Codex reviews PAY-03, mainly the order of Stripe's events in server.js."
     }
   ]
 }

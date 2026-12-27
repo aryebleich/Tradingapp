@@ -32,6 +32,8 @@ export const GATES = {
     what: 'When a licensed real-time feed (consolidated SIP prices) is in use, members answer the exchanges\' non-professional questions and sign before they see it, and each member\'s use is counted per month and feed for the usage report (Admin → Market data). Off: no questions and no counting; the free IEX feed and 15-minute delayed prices never need them. Turn on only with a signed data agreement (OWN-06).' },
   linkedInvestments: { review: 'L-AKO1', title: 'Investments at other firms (Akoya)', rows: ['P-22'],
     what: 'Members link accounts at firms such as Fidelity through Akoya, view only, on All my money. Needs your signed Akoya agreement, the AKOYA_ keys with AKOYA_ENV set to production, and a line about Akoya on the Privacy page. Off: members see nothing of it; you can still try it with test accounts.' },
+  snapTrade: { review: 'L-SNAP1', title: 'More brokers (SnapTrade)', rows: ['T-44'], needs: ['SNAPTRADE_CLIENT_ID', 'SNAPTRADE_CONSUMER_KEY'],
+    what: "Pro members link brokers such as Fidelity, Robinhood or Webull through SnapTrade, to view or to trade; every order needs the member's own confirmation. Turns on only once both SnapTrade keys are saved. Before members use it: SnapTrade's production approval, its billing, and a line about SnapTrade on the Privacy page. Off: only admins see the card, for testing." },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };
@@ -57,6 +59,7 @@ export function legalGates() {
 export async function setLegalGate(admin, id, on) {
   if (!Object.hasOwn(GATES, id)) throw Object.assign(new Error('Unknown legal gate'), { status: 400 });
   if (typeof on !== 'boolean') throw Object.assign(new Error('Say on or off'), { status: 400 });
+  if (on && GATES[id].needs?.some(k => !process.env[k])) throw Object.assign(new Error('Save these keys first in Admin → Keys: ' + GATES[id].needs.join(', ')), { status: 409 });
   if (GATES[id].ownerOnly && !isOwner((await import('./auth.js')).canonicalEmail(admin?.email || ''))) throw Object.assign(new Error('Only the owner can change this switch'), { status: 403 });
   const s = { ...stored(), [id]: { on, at: Date.now(), by: admin?.email || null } };
   await siteSet('legalGates', s);

@@ -36,7 +36,7 @@ function bars(canvas, rows) {
 
 // ---------- insights + journal ----------
 async function insights(view, q) {
-  const accts = await H.accounts(), account = q.get('account') || H.state.account || 'paper', tab = q.get('tab') || 'overview';
+  const accts = await H.accounts(false, true), account = q.get('account') || H.state.account || 'paper', tab = q.get('tab') || 'overview';
   const head = `<div class="pagehead row" style="justify-content:space-between;align-items:flex-end"><div><h1>Insights</h1><p class="mu">How your trading is really going: time-weighted return, profit by symbol and by strategy, your journal, and how live fills compare with the prices your signals expected.</p></div>${acctPicker(accts, account)}</div>
     ${tabsHtml([['overview', 'Overview'], ['journal', 'Journal'], ['why', 'Why it traded'], ['coach', 'Coach'], ['execution', 'Live vs expected']], tab)}`;
   if (tab === 'journal') return journal(view, head, account);

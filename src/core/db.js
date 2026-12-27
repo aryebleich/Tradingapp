@@ -1323,6 +1323,16 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS pay_links (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)',
   'CREATE TABLE IF NOT EXISTS pay_text_log (id TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL)',
   'ALTER TABLE users ADD COLUMN pay_texts INTEGER NOT NULL DEFAULT 0',
+  // SNAP-01 (src/ext/snaptrade.js): each member's random ID and encrypted secret at SnapTrade, linked brokers and accounts,
+  // order reviews (only a hash of the token), webhook messages seen, members to delete there, members billed per month.
+  'CREATE TABLE IF NOT EXISTS snap_users (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, uid TEXT NOT NULL UNIQUE, secret TEXT NOT NULL, client TEXT NOT NULL, synced_at INTEGER, unpaid_at INTEGER, created_at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS snap_conns (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, slug TEXT, broker TEXT NOT NULL, trade INTEGER NOT NULL DEFAULT 0, disabled INTEGER NOT NULL DEFAULT 0, confirmed INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS snap_conns_user ON snap_conns(user_id)',
+  'CREATE TABLE IF NOT EXISTS snap_accounts (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, conn_id TEXT NOT NULL, account_id TEXT NOT NULL, name TEXT NOT NULL, mask TEXT, paper INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL, UNIQUE (user_id, account_id))',
+  'CREATE TABLE IF NOT EXISTS snap_previews (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, trade_id TEXT, body TEXT NOT NULL, sent TEXT NOT NULL, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
   // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
   'ALTER TABLE users ADD COLUMN signup_from TEXT',
   'ALTER TABLE users ADD COLUMN web_at INTEGER',

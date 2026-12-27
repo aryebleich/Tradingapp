@@ -2388,3 +2388,8 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 @media (max-width: 480px) { .brkrow { grid-template-columns: 1fr 1fr 1fr; } .brkrow label:first-child { grid-column: 1 / -1; } }
 /* Admin → Overview, users by type: on a phone each type is a card, so its empty places are left out. */
 @media (max-width: 900px) { #userSplit td.zero { display: none; } }
+/* SNAP-01: linked brokers and the order review */
+.snapcard { margin-top: 16px; } .snapcard form { display: grid; gap: 12px; max-width: 520px; } .snapcard form button { justify-self: start; }
+.snapacc { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; margin: 0; display: grid; gap: 8px; } .snapacc legend { padding: 0 6px; font-size: 13px; }
+.snaplink { border-top: 1px solid var(--bd); padding: 14px 0; } .snapacct { padding: 8px 0; } .snapopen { align-items: center; font-size: 14px; padding: 4px 0; }
+.snapreview dl { margin: 0; } .snapreview dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--bd); } .snapreview dt { color: var(--mu); } .snapreview dd { margin: 0; font-weight: 600; text-align: end; }

@@ -26,7 +26,7 @@ export async function gather(user, t = now()) {
   const weekAgo = new Date(t - 7 * DAY).toISOString().slice(0, 10);
   // Brokerage accounts: value now and a week ago (daily snapshots).
   const accounts = [], holdings = [];
-  for (const a of await accountsFor(user.id).catch(() => [])) {
+  for (const a of await accountsFor(user.id, { manual: true }).catch(() => [])) {
     if (a.connected === false) continue;
     const s = await accountSummary(user.id, a.id).catch(() => null); if (!s) continue;
     const then = await one('SELECT equity FROM equity_history WHERE user_id = ? AND account = ? AND day <= ? ORDER BY day DESC LIMIT 1', user.id, a.id, weekAgo);

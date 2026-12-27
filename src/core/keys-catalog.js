@@ -44,6 +44,8 @@ const K = [
   ['SCHWAB_APP_SECRET', 'Brokers', 'Charles Schwab app secret.', 'optional', 'https://developer.schwab.com/'],
   ['TRADESTATION_CLIENT_ID', 'Brokers', 'TradeStation: members connect their account.', 'optional', 'https://developer.tradestation.com/'],
   ['TRADESTATION_CLIENT_SECRET', 'Brokers', 'TradeStation client secret.', 'optional', 'https://developer.tradestation.com/'],
+  ['SNAPTRADE_CLIENT_ID', 'Brokers', 'SnapTrade client ID (a Commercial key): Pro members link more brokers. Then set the webhook address shown in Admin → Brokerage accounts.', 'optional', 'https://dashboard.snaptrade.com/'],
+  ['SNAPTRADE_CONSUMER_KEY', 'Brokers', 'SnapTrade consumer key, from the same key as the client ID.', 'optional', 'https://dashboard.snaptrade.com/'],
   ['PLAID_CLIENT_ID', 'Brokers', 'Plaid: bank links for All my money.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
   ['PLAID_SECRET', 'Brokers', 'Plaid secret.', 'optional', 'https://dashboard.plaid.com/developers/keys'],
   ['PLAID_ENV', 'Brokers', 'Plaid environment (sandbox, development, production).', 'optional', null],

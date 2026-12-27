@@ -114,7 +114,7 @@ export const deskRouter = (() => {
     const sess = session(), fresh = DS.PROVIDERS[q.source] ? DS.freshness(q.source, sess.open || symbol.includes('/')) : { level: 'unknown', label: DS.FRESH_LABELS.unknown };
     res.json({ symbol, price: q.price, source: DS.PROVIDERS[q.source]?.name || q.source, sourceId: q.source, latencyMs: ms, freshness: fresh, bid, ask, bidSize, askSize, feed: nb?.feed || null, holding: await holding(req.user.id, account, symbol), session: session(),
       // A limit or stop order is valued at its own price.
-      costs: qty ? costs({ side, qty, price: +req.query.price > 0 ? +req.query.price : q.price, bid, ask, type: req.query.type || 'market' }) : null, fees: fees(), orderLatency: await latencies(req.user.id) });
+      costs: qty ? costs({ side, qty, price: +req.query.price > 0 ? +req.query.price : q.price, bid, ask, type: req.query.type || 'market' }) : null, ...(/^snap:/.test(String(req.query.account || '')) ? { brokerFees: true } : {}), fees: fees(), orderLatency: await latencies(req.user.id) });
   });
   return r;
 })();

@@ -209,6 +209,12 @@ async function apiCall(path, opts = {}, retried) {
     if (await m.askQuestion(d.adminQuestion, (opts.method || (opts.body ? 'POST' : 'GET')) !== 'GET', answer => apiCall('/admin/secret-questions/answer', { body: { answer } }, true))) return apiCall(path, opts, true);
   }
   // Speed bump: read the risk notice (a 10-second wait), then the order is sent again once.
+  // SNAP-01: this account's orders are sent only after the member confirms the broker's review of that exact order.
+  if (r.status === 409 && d.snapReview && !PREFETCH) {
+    const snapConfirm = await (await import('./pages/snap.js')).confirmOrder(d.snapReview, esc);
+    if (!snapConfirm) throw new Error('The order was not sent.');
+    return apiCall(path, { ...opts, body: { ...opts.body, snapConfirm } }, retried);
+  }
   if (d.needsAck && !retried && await riskNotice(d.needsAck)) { await api('/learn/ack/' + d.needsAck, { body: {} }); return apiCall(path, opts, true); }
   if (d.needsLesson && confirm(d.error + ' Open the lesson now?')) location.hash = '#/learn';
   // Step-up: the session must confirm it is the account holder before trading or moving money.
@@ -316,9 +322,10 @@ document.body.classList.toggle('nohelp', !helpOn());
 let EXTRAS = {};
 const TOOL_KEYS = ['goals', 'family', 'replay', 'coach', 'explain', 'autopsy', 'promises', 'crowd', 'shailos', 'statement'];
 const loadExtras = async () => { EXTRAS = (await api('/extras').catch(() => null))?.on || EXTRAS; };
-async function accounts(force) {
-  if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) { ACCTS = { at: Date.now(), list: await api('/accounts').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) }; if (typeof drawModeBtn === 'function') drawModeBtn(); }
-  return ACCTS.list;
+// all: also the accounts where the member confirms every order (SNAP-01). Pickers for automations leave those out.
+async function accounts(force, all) {
+  if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) { ACCTS = { at: Date.now(), list: await api('/accounts?all=1').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) }; if (typeof drawModeBtn === 'function') drawModeBtn(); }
+  return all ? ACCTS.list : ACCTS.list.filter(a => !a.manual);
 }
 const acctLabel = a => (a.id === 'paper' ? 'Paper account' : `${a.name}${a.live ? ' (live)' : a.id === 'alpaca' ? '' : ' (test)'}`);
 const accountOptions = (list, selected, paid = true) => list.filter(a => a.connected || a.id === selected || a.id === 'alpaca')
@@ -885,7 +892,7 @@ async function render(opts) {
     // A new page starts at the top instead of keeping the previous page's scroll position.
     scrollTo(0, 0);
   }
-  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist') keepNext(); location.hash = '#/login'; return; }
+  if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
   if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
   // Signed in, the legal links live at the bottom of the menu: the page has no footer that could move.
   document.body.classList.toggle('signedin', !!ME); document.body.classList.toggle('signedout', !ME);
@@ -1287,7 +1294,7 @@ async function refreshTopPnl(force) {
   try {
     let f;
     if (scope === 'view') {
-      const list = await accounts().catch(() => []), acc = list.find(x => x.id === state.account);
+      const list = await accounts(false, true).catch(() => []), acc = list.find(x => x.id === state.account);
       f = hdrFigure('view', await api('/account?light=1&account=' + encodeURIComponent(state.account)), acc ? acctLabel(acc) : 'This account');
     } else {
       const d = await api('/combined?view=' + encodeURIComponent(scope) + '&history=0');
@@ -1326,7 +1333,7 @@ async function updateBadge(force) {
   if (!force && Date.now() - badgeAt < 60e3) return;
   badgeAt = Date.now();
   // Any brokerage the user connected (Alpaca, Schwab, tastytrade, Tradier, TradeStation).
-  const list = (await api('/accounts').catch(() => [])).filter(a => a.id !== 'paper' && a.connected), b = $('#connBadge');
+  const list = (await api('/accounts?all=1').catch(() => [])).filter(a => a.id !== 'paper' && a.connected), b = $('#connBadge');
   b.onclick = () => { location.hash = '#/brokers'; }; b.style.cursor = 'pointer'; b.title = 'Choose your brokerage';
   if (!list.length) { b.textContent = 'No brokerage connected'; b.className = 'pill'; return; }
   const live = list.some(a => a.live), first = list.find(a => a.live) || list[0];
@@ -1761,7 +1768,7 @@ async function homeAlpaca(view) {
 // The account switcher in the title row: every account you can trade, and (with several Alpaca
 // accounts) all of them together and your groups, which open the All accounts page.
 async function homeSwitcher() {
-  const list = (await accounts()).filter(a => a.id === 'paper' || a.connected);
+  const list = (await accounts(false, true)).filter(a => a.id === 'paper' || a.connected);
   const alp = list.filter(a => /^alpaca/.test(a.id));
   const groups = alp.length > 1 ? await api('/combined/groups').catch(() => []) : [];
   const opts = list.map(a => `<option value="${esc(a.id)}" ${a.id === state.account ? 'selected' : ''}>${esc(acctLabel(a))}</option>`).join('')
@@ -1975,7 +1982,7 @@ function wireQuickTicket(t, view, a) {
     $('#qHold', t).innerHTML = OD.holdingLine(d.holding, sym, st.side);
     const ov = $('#qOvn', t); if (ov && ov.dataset.k !== sym + '|' + state.account) { ov.dataset.k = sym + '|' + state.account; ov.innerHTML = ''; OD.fillOvernight(ov, api, sym, state.account); }
     $('#qGuide', t).innerHTML = OD.guide(st.type, st.side, d.price, f.limit_price, f.stop_price);
-    $('#qCost', t).innerHTML = OD.costBox(d.costs, st.side);
+    $('#qCost', t).innerHTML = OD.costBox(d.costs, st.side, d.brokerFees);
     $('#qBear', t).innerHTML = st.side === 'sell' && !(d.holding?.qty > 0) ? OD.bearishAlternatives(sym) : '';
     const all = $('#sellAll', t); if (all) all.onclick = () => { t.qty.value = d.holding.available ?? d.holding.qty; t.notional.value = ''; schedule(); };
     B.refresh();
@@ -2067,7 +2074,7 @@ lazyRoutes(() => import('./pages/signals.js'), 'registerSignals', { accounts, ac
 // app itself downloads much less, and nobody downloads pages they cannot open (owner pages, the
 // business books). Each area's file is cached by the browser after the first time.
 // The page to open after signing in: only these two, so a link can't choose another.
-const NEXT_OK = /^#\/(assist|open-account)(\?[\w=&-]{0,80})?$/;
+const NEXT_OK = /^#\/(assist|open-account|brokers)(\?[\w=&-]{0,80})?$/;
 function keepNext() { if (NEXT_OK.test(location.hash)) sessionStorage.setItem('qp_next_page', location.hash); }
 function lazyRoutes(load, fn, helpers, keys) {
   let loading = null; const own = {};
@@ -2299,6 +2306,8 @@ if (!PREFETCH) { pfFrameEarly(); setTimeout(() => prefetchAll(), 3000); }
   // Remember an invite code from a referral link (/app?ref=CODE) for sign-up.
   const ref = new URLSearchParams(location.search).get('ref');
   if (ref && /^[a-z0-9]{6,12}$/.test(ref)) { try { localStorage.setItem('qp_ref', ref); } catch {} }
+  // Back from linking a broker (SNAP-01): the Brokerages page finishes it.
+  if (location.search.includes('snap=')) await import('./pages/snap.js').then(m => m.takeReturn()).catch(() => {});
   // Language: chosen in Settings → Language.
   await startI18n().catch(e => console.warn('i18n', e));
   // Signed in: the language saved to the account wins over this device's choice (it is saved there whenever it changes).

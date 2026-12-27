@@ -16,7 +16,7 @@ export async function livePnl(userId) {
   const hit = cache.get(userId);
   if (hit && Date.now() - hit.at < 5 * 60e3) return hit.v;
   const { accountsFor } = await import('../ext/routes.js');
-  const accounts = (await accountsFor(userId).catch(() => [])).filter(a => a.connected && a.live);
+  const accounts = (await accountsFor(userId, { manual: true }).catch(() => [])).filter(a => a.connected && a.live);
   const rows = [];
   for (const a of accounts) {
     const fills = await all('SELECT symbol, side, qty, price, at FROM fills WHERE user_id = ? AND account = ? ORDER BY at', userId, a.id);
@@ -40,7 +40,7 @@ async function liveUserIds() {
   const out = [];
   for (const { user_id } of rows) {
     const { accountsFor } = await import('../ext/routes.js');
-    if ((await accountsFor(user_id).catch(() => [])).some(a => a.connected && a.live)) out.push(user_id);
+    if ((await accountsFor(user_id, { manual: true }).catch(() => [])).some(a => a.connected && a.live)) out.push(user_id);
   }
   return out;
 }
@@ -63,7 +63,7 @@ export const adminUsersRouter = (() => {
     if (!u) throw bad('No such user', 404);
     const { accountsFor } = await import('../ext/routes.js');
     const [accounts, sessions, lastLogin, credits, paper] = await Promise.all([
-      accountsFor(u.id).catch(() => []), one('SELECT COUNT(*) n FROM sessions WHERE user_id = ?', u.id),
+      accountsFor(u.id, { manual: true }).catch(() => []), one('SELECT COUNT(*) n FROM sessions WHERE user_id = ?', u.id),
       one("SELECT * FROM audit_log WHERE user_id = ? AND event LIKE 'login%' AND event != 'login_failed' ORDER BY id DESC LIMIT 1", u.id).catch(() => null),
       one('SELECT monthly_left + bought AS balance FROM credit_state WHERE user_id = ?', u.id).catch(() => null),
       accountSummary(u.id, 'paper').catch(() => null),

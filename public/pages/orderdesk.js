@@ -46,14 +46,14 @@ export function guide(type, side, px, limit, stop) {
     ${type === 'trailing_stop' ? '' : `<div class="og-pic">${orderPicture(type, side, px, limit, stop)}</div>`}
     <dl class="og-facts"><div><dt>Use it when</dt><dd>${esc(t.when)}</dd></div><div><dt>Watch out</dt><dd>${esc(t.risk)}</dd></div></dl></div>`;
 }
-export function costBox(c, side) {
+export function costBox(c, side, ownFees = false) { // ownFees: the broker sets the commission and says it in the next step (SNAP-01)
   if (!c) return '<p class="mu small-print">Enter a quantity to see what the trade costs.</p>';
   const row = (k, v, tip = '') => `<span${tip ? ` title="${esc(tip)}"` : ''}>${k}</span><span class="num">${v}</span>`;
-  return `<div class="kv costs">${row('Order value', usd(c.value))}${row('Commission', c.commission ? usd(c.commission) : '$0.00 (commission-free)')}
+  return `<div class="kv costs">${row('Order value', usd(c.value))}${row('Commission', ownFees ? 'Your broker\'s estimate comes next' : c.commission ? usd(c.commission) : '$0.00 (commission-free)')}
     ${side === 'sell' ? row('SEC + FINRA fees', usd(c.regulatory, 4), 'Regulatory fees on sales: SEC Section 31 and the FINRA trading activity fee') : ''}
     ${c.spread != null ? row('Spread', `${usd(c.spread, 4)} (${c.spreadBps} bps)`, 'The gap between the best bid and ask') : ''}
     ${c.halfSpread ? row('Crossing the spread', usd(c.halfSpread)) : ''}${c.slippage ? row('Expected slippage', usd(c.slippage), 'Fast markets and large orders can fill a little worse than the quote') : ''}
-    ${row('<b>Estimated total cost</b>', `<b>${usd(c.total)}</b>`)}</div>`;
+    ${row(ownFees ? '<b>Cost before commission</b>' : '<b>Estimated total cost</b>', `<b>${usd(c.total)}</b>`)}</div>`;
 }
 // The review step (UX-02 trust): the costs and fees, and the price with its source and time, shown
 // before "Place order", not only in the ticket above it.
@@ -133,7 +133,7 @@ export function priceLine(pi) {
 export function reviewCosts(d, side) {
   if (!d?.costs) return '<p class="mu small-print rv-src">Costs could not be estimated yet. Commission and fees are shown in the ticket once there is a price.</p>';
   const at = new Date(d.at || Date.now()).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
-  return `<h3 class="rv-h">Costs and fees</h3>${costBox(d.costs, side)}
+  return `<h3 class="rv-h">Costs and fees</h3>${costBox(d.costs, side, d.brokerFees)}
     <p class="mu small-print rv-src">Price ${usd(d.price)} · ${esc(d.source || 'source unknown')} · as of ${at}. An estimate: the fill price can differ.</p>`;
 }
 export function holdingLine(h, symbol, side) {

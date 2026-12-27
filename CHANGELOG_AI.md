@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · SNAP-01: more brokers through SnapTrade (switch off)
+
+- Owner request: the SnapTrade integration. src/ext/snaptrade.js signs its own requests (compared with SnapTrade's SDK on seven calls: all match), links brokers for Pro members, reads balances, holdings and orders, and removes links. Brokerages has a "More brokers" card (public/pages/snap.js).
+- Orders: the ticket sends the order, the server runs the guardrails, asks the broker what it would cost and answers with a review; the member confirms, and exactly that order is sent once. View-only links, fractions, stops, more than is held, and every automation are refused with the reason.
+- These accounts show in the account switcher, Trade, Positions, Orders, Chart and All my money, not in the pickers for strategies.
+- Admin → Brokerage accounts shows the next steps, a check of the keys, members this month and the bill to expect. Legal gate "More brokers (SnapTrade)" is off and cannot be turned on without both keys; until then only admins see the card.
+- Tests: test/snaptrade.test.js (a fake SnapTrade that checks every signature). Pages looked at on 390 and 1280 px. Not tried with the real SnapTrade: no keys yet.
+- Rollback: turn the switch off, or revert the commit; the new tables can stay.
+
 ## 2026-12-27 · Claude · MOBILE-37 part 3: All accounts in the Android app (Android 4.28)
 
 - AccountsScreen.kt: the website's All accounts page (#/accounts) as a native screen, from GET /api/combined: real or paper money (never added together), the views (all accounts and each group), total value, today, open profit, cash, buying power, the value line by period, each account with Counted / Duplicate / Master / Not added and why, its share, Open (switches the app to it) and Remove for accounts added with their own keys (confirmed; nothing changes at Alpaca), and the holdings across the accounts.

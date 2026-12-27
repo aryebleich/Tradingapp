@@ -99,6 +99,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
 | SEC-28 | done | P0 | Claude | Claude | 2026-12-25 16:45 | Security inspection (owner request): sign-in hardening, with the owner's ways in kept open. |
+| SNAP-01 | done | P1 | Claude | Claude | 2026-12-27 18:41 | Owner request: more brokers through SnapTrade for Pro members, orders confirmed one by one. Built and tested against a stand-in; switch off (OWN-19). |
 | ACCT-04 | done | P1 | Claude | Claude | 2026-12-27 17:50 | Owner request: Admin Overview splits users by type and by app, website or both; recorded at sign-up. |
 | EXEC-02 | done | P3 | Claude | Claude | 2026-12-25 18:05 | What past orders paid in spread, on Execution & routing. |
 | PAY-04 | done | P1 | Claude | Claude | 2026-12-25 17:31 | Owner request: pay by text (UPGRADE) and payment picture texts, behind two switches that are off. |
@@ -352,6 +353,7 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-16 | Choose how the Android app sells plans (docs/research/competitive-gap-2026-12-24.md): Google Play requires its own billing for digital subscriptions bought in the app, with country exceptions. Until then the app opens the website page for plans and takes no payment. |
 | OWN-17 | Akoya (AKO-01): (1) sign up at Akoya's Data Recipient Hub and make an app with the redirect address https://app.brightolio.com/oauth/akoya/callback; (2) Admin → Keys: AKOYA_CLIENT_ID, AKOYA_CLIENT_SECRET, AKOYA_ENV = sandbox, then try it on All my money (only admins see the test accounts); (3) ask Akoya for production access (security review, signed agreement, price); (4) put in the production keys, AKOYA_ENV = production and AKOYA_PROVIDERS, add a line about it to the Privacy page, then Admin → Security → Legal gates → Investments at other firms. |
 | OWN-18 | Payments by bank and by text (PAY-03, PAY-04): (1) in Stripe, check that the live webhook has checkout.session.async_payment_succeeded and checkout.session.async_payment_failed, then switch on ACH Direct Debit under Payment methods; (2) Admin → Calls, texts & email → Payment texts: turn on the texts to you once the Vonage campaign is approved; (3) for texts to members, first widen the campaign to member payment texts and add payment updates to the list of texts on the Privacy and Terms pages. |
+| OWN-19 | SnapTrade (SNAP-01): (1) in the SnapTrade dashboard make a Commercial test key and save SNAPTRADE_CLIENT_ID and SNAPTRADE_CONSUMER_KEY in Admin → Keys; (2) Admin → Brokerage accounts → More brokers: tap Check the keys, and set the webhook address shown there in the dashboard; (3) link one of your own brokers on Brokerages and place one small order; (4) for members: SnapTrade's production approval and billing, a line on the Privacy page, the production keys, then the switch in Admin → Security → Legal gates. |
 | OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
 ## Scheduled runs
@@ -363,6 +365,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-27 18:41 UTC · Claude · SNAP-01 · done
+- **Last SHA:** see `git log` (the SNAP-01 commit on main).
+- **Changed:** src/ext/snaptrade.js, public/pages/snap.js, /api/snaptrade, /webhooks/snaptrade, the review step in placeOrder() and in app.js, Admin → Brokerage accounts card, legal gate snapTrade.
+- **Checks:** npm test, clean-check, signatures compared with SnapTrade's SDK, pages at 390 and 1280 px.
+- **Blockers:** none for the code; real use waits for OWN-19.
+- **Next action:** (the Android rows) in the app, open the address from POST /api/snaptrade/start in a Chrome tab (broker sign-ins often refuse web views). It comes back to https://app.brightolio.com/app?snap=…&status=…&connection_id=…, which the app's links already catch: pass those three to POST /api/snaptrade/finish as state, status, connection (202 {wait} means ask again after 2 seconds). GET /api/accounts leaves these accounts out; ?all=1 includes them with manual: true. An order there answers 409 with snapReview: show it, then send the same order again with snapConfirm = snapReview.token.
 
 ### 2026-12-27 17:47 UTC · Claude · MOBILE-37 · active (part 3: All accounts done)
 - **Last SHA:** see `git log` (the MOBILE-37 All accounts commit on main).

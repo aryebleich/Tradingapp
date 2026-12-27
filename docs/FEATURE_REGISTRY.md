@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 363 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 364 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 34 | 8 | 1 |
+| 1. Professional trading terminal | 34 | 9 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 363 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **215** | **106** | **42** |
+| **All** | **215** | **107** | **42** |
 
 ### The 20 biggest gaps
 
@@ -43,26 +43,26 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 
 | # | ID | Feature | Status | V/E |
 | --- | --- | --- | --- | --- |
-| 1 | I-03 | Congressional stock trading tracker | partial | 4/2 |
-| 2 | I-05 | SEC filings monitor | partial | 4/2 |
-| 3 | I-16 | Economic intelligence dashboard | partial | 4/2 |
-| 4 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
-| 5 | N-03 | Economic calendars | partial | 4/2 |
-| 6 | F-02 | Balance sheets | partial | 4/2 |
-| 7 | F-03 | Income statements | partial | 4/2 |
-| 8 | F-04 | Cash flow statements | partial | 4/2 |
-| 9 | AC-08 | AI financial tutor | partial | 4/2 |
-| 10 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 11 | AP-02 | iPhone application | partial | 4/2 |
-| 12 | AP-03 | Windows application | partial | 4/2 |
-| 13 | AP-04 | Mac application | partial | 4/2 |
-| 14 | SEC-06 | DDoS protection | partial | 4/2 |
-| 15 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 16 | SEC-11 | Market data validation | partial | 4/2 |
-| 17 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 18 | D-07 | API usage dashboards | missing | 3/2 |
-| 19 | T-04 | Custom drawing tools | partial | 3/2 |
-| 20 | T-10 | One-click trading | partial | 3/2 |
+| 1 | T-44 | More brokers through SnapTrade (SNAP-01): members link a broker on SnapTrade's page to view or trade; every order is reviewed with the broker's estimate and confirmed | partial | 4/2 |
+| 2 | I-03 | Congressional stock trading tracker | partial | 4/2 |
+| 3 | I-05 | SEC filings monitor | partial | 4/2 |
+| 4 | I-16 | Economic intelligence dashboard | partial | 4/2 |
+| 5 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
+| 6 | N-03 | Economic calendars | partial | 4/2 |
+| 7 | F-02 | Balance sheets | partial | 4/2 |
+| 8 | F-03 | Income statements | partial | 4/2 |
+| 9 | F-04 | Cash flow statements | partial | 4/2 |
+| 10 | AC-08 | AI financial tutor | partial | 4/2 |
+| 11 | AL-06 | Portfolio risk alerts | partial | 4/2 |
+| 12 | AP-02 | iPhone application | partial | 4/2 |
+| 13 | AP-03 | Windows application | partial | 4/2 |
+| 14 | AP-04 | Mac application | partial | 4/2 |
+| 15 | SEC-06 | DDoS protection | partial | 4/2 |
+| 16 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 17 | SEC-11 | Market data validation | partial | 4/2 |
+| 18 | SO-12 | Paper trading competitions | missing | 3/2 |
+| 19 | D-07 | API usage dashboards | missing | 3/2 |
+| 20 | T-04 | Custom drawing tools | partial | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -112,6 +112,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-41 | (ALERT-04) Drag a price alert on the chart to a new price; an alert when the price crosses a drawn trend line | done | public/trendline.js (line math, used by the page and the server), public/chart.js, src/market/price-alerts.js, test/trend-alerts.test.js | — | Terminal | Free | — | 4/2 |
 | T-42 | (VON-01) The owner's updates by text and picture message through Vonage, to an admin's own verified phone, with a daily limit; automatic replies to members' texts (VON-02); delivery results at an address each text names itself (VON-03); switch on, idle until the keys are saved | done | src/messaging/vonage.js (/api/admin/vonage, /api/vonage/inbound, /api/vonage/status, /media/chart/:file), public/tg-card.js, test/vonage.test.js | — | Terminal | Free | — | 4/2 |
 | T-43 | (HOME-02E) High-dividend paper strategy: one shared $10,000 paper book, dividend safety before yield, rebuilt monthly, with results by month against SPY and SCHD | done | src/trading/highdiv.js, #/strategies/highdiv (public/pages/highdiv.js), /api/highdiv, tables hdiv_book, hdiv_runs, hdiv_nav, hdiv_events, test/highdiv.test.js | — | Terminal | Free | — | 4/2 |
+| T-44 | More brokers through SnapTrade (SNAP-01): members link a broker on SnapTrade's page to view or trade; every order is reviewed with the broker's estimate and confirmed | partial | src/ext/snaptrade.js, public/pages/snap.js, /api/snaptrade, /webhooks/snaptrade, #/brokers, test/snaptrade.test.js | Built and tested against a stand-in; the owner's keys, a test link and SnapTrade's production approval, then the switch (OWN-19, Legal gates L-SNAP1) | Terminal | Pro | legal | 4/2 |
 
 ## 2. Brightolio AI
 
@@ -785,6 +786,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | search.js | F-14 |
 | signals.js | AT-11 |
 | simple.js | AC-01 |
+| snap.js | T-44 |
 | social.js | SO-06 |
 | sp500.js | P-15 |
 | sponsored.js | N-01 |

@@ -222,6 +222,7 @@ export const catalog = () => Object.values(EXT).map(b => ({ id: b.id, name: b.na
 
 // Calls an adapter method with the user's stored credentials; refreshed tokens are saved back.
 export async function withExt(userId, id, fn) {
+  if (/^snap:/.test(String(id))) return fn(...await (await import('./snaptrade.js')).adapter(userId, id), () => {}); // SNAP-01
   const b = EXT[id];
   if (!b) throw bad('Unknown brokerage');
   const c = await getExtCred(userId, id);

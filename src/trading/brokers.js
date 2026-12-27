@@ -14,15 +14,16 @@ import { breaker, chaos, isOutage, shedding } from '../core/reliability.js';
 import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
+import { isSnap, gateOrder, review as snapReview, send as snapSend } from '../ext/snaptrade.js';
 import { tradingSession } from '../market/market-calendar.js';
 
 // Every account a user can trade: the paper simulator, Alpaca, and the other brokerages.
 // Account ids: the paper account, the primary Alpaca connection, extra Alpaca accounts
 // ("alpaca:2", "alpaca:3", ...) and the other brokerages. includes() accepts the extra ones too.
-class AccountIds extends Array { includes(a) { return super.includes(a) || isExtraAlpaca(a); } }
+class AccountIds extends Array { includes(a) { return super.includes(a) || isExtraAlpaca(a) || isSnap(a); } }
 export const ACCOUNT_IDS = AccountIds.from(['paper', 'alpaca', ...EXT_IDS]);
 export const isAlpaca = a => a === 'alpaca' || isExtraAlpaca(a);
-export const isExt = a => EXT_IDS.includes(a);
+export const isExt = a => EXT_IDS.includes(a) || isSnap(a);
 
 export const DATA = (process.env.ALPACA_DATA_URL || 'https://data.alpaca.markets') + '/v2';
 
@@ -226,6 +227,8 @@ const needMargin = () => Object.assign(new Error("Short selling needs margin. Sw
 // A push receipt for every real-money order (src/messaging/receipts.js); never blocks or fails the order.
 const receipt = (userId, o) => { if (o.account !== 'paper') import('../messaging/receipts.js').then(R => R.orderReceipt(userId, o)).catch(() => {}); };
 export async function placeOrder(userId, account, order, source = 'manual') {
+  // SNAP-01: these accounts take only an order the member reviewed and confirmed (src/ext/snaptrade.js).
+  if (isSnap(account)) order = await gateOrder(userId, account, order, source);
   const symbol = String(order.symbol || '').trim().toUpperCase();
   const side = order.side === 'sell' ? 'sell' : 'buy';
   let q = +order.qty, n = +order.notional;
@@ -242,6 +245,10 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   // Guardrails first (account lock, limits, speed bumps, daily loss stop, kill switch), for every source.
   const chk = await checkOrder(userId, account, { symbol, side, qty: q, notional: n, byHand: order.byHand === true, ...(order.order_class === 'bracket' ? { entry: +order.limit_price || 0, stopLoss: +order.stop_loss?.stop_price || 0, takeProfit: +order.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(userId));
   if (chk?.resize) { if (chk.resize.notional) { n = chk.resize.notional; q = 0; } else { q = chk.resize.qty; n = 0; } }
+  if (isSnap(account)) {
+    if (order.snapPreview && chk?.resize) throw Object.assign(new Error('Your risk limits now allow less than this order. Review it again.'), { status: 409 });
+    if (!order.snapPreview) await snapReview(userId, account, { ...order, symbol, side, qty: q, notional: n }, s => lastPrice(s, userId)); // always stops here, with the review
+  }
   // During a surge, automated orders wait in the queue so manual trading and risk controls stay fast.
   if (AUTOMATED(source) && !order._fromQueue && shedding()) return enqueue(userId, account, { ...order, symbol, side }, source, 'server under heavy load');
   const ref = crypto.randomUUID(), quote = await quoteAt(symbol, D_ENABLED() ? null : await lastPrice(symbol, userId).catch(() => null));
@@ -358,6 +365,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   const intent = (brokerId, acct) => (expected || source !== 'web') && brokerId
     ? run('INSERT INTO order_intents (user_id, account, broker_order_id, symbol, side, expected_price, signal_at, source, why, at) VALUES (?,?,?,?,?,?,?,?,?,?)', userId, acct, String(brokerId), symbol, side, expected, signalAt, source, cleanWhy(order.why), now()).catch(() => {}) : null;
   if (adv && isExt(account)) throw bad400('Stop, trailing-stop and bracket orders are available on Alpaca and practice accounts here');
+  if (isSnap(account)) { const r = await snapSend(userId, account, order.snapPreview); await intent(r.id, account); return r; }
   if (isExt(account)) {
     return withExt(userId, account, async (b, c, save) => {
       // Other brokerages take whole shares. A sell beyond what is held opens a short; a buy
