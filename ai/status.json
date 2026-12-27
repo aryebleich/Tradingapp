@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-27 17:47",
+      "updated": "2026-12-27 21:47",
       "lastSha": null,
-      "next": "Android app only. 4.28: All accounts native; next Research & news and the analyzer",
+      "next": "Android app only. 4.29: Research & news native; next the Stock & fund analyzer",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-27 17:47",
+        "updated": "2026-12-27 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2577,6 +2577,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-27 21:47 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 3: Research & news done)",
+      "last_sha": "see git log (the MOBILE-37 Research & news commit on main).",
+      "changed": "Android 4.29: ResearchScreen.kt (object Plain; the name Research was already taken by the Sectors and Insiders parsing), Screen.Research(symbol), Native \"/app#/research\", Markets → Research & news.",
+      "checks": "Android unit tests (ResearchTest), 67 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze), then part 4 (Admin → Support inbox, Admins, Money & fees native)."
+    },
+    {
       "at": "2026-12-27 19:50 UTC",
       "assistant": "Claude",
       "task": "BTOOL-01",
@@ -2674,17 +2685,6 @@
       "checks": "npm test, clean check, test/spread-paid.test.js; the page at 390 and 1280 px. The route needs a sign-in and reads only the member's own log.",
       "blockers": "none.",
       "next_action": "from 2026-12-28, take FREEZE-03: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
-    },
-    {
-      "at": "2026-12-25 17:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 2 done)",
-      "last_sha": "see git log (the MOBILE-37 part 2 commit on main).",
-      "changed": "Android 4.26: TopBar.kt (Choose what this shows on Home; Owner view for admins), Prefs.hdrScope, AppState.hdrScope, the account sheet and Account → Owner.",
-      "checks": "Android unit tests (TopBarTest), 64 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 3: native How to earn, Accounts, Research & news and Stock & fund analyzer screens (today they open the website page inside the app)."
     }
   ]
 }

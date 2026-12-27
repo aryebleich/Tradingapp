@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -973,5 +973,29 @@ class AccountsTest {
         assertEquals("Duplicate · not added", Accounts.status(v.accounts[1].copy(why = "the same Alpaca account")))
         assertFalse(Accounts.removable("alpaca")); assertTrue(Accounts.removable("alpaca:2"))
         assertEquals("""{"name":"Kids","accounts":["alpaca:2"]}""", Accounts.groupBody(" Kids ", listOf("alpaca:2")).toString())
+    }
+}
+
+class ResearchTest {
+    private val sc = Plain.screen(JSONObject("""{"year":"2025","sectors":["Tech","Banks"],
+        "criteria":[{"id":"marketCap","name":"Size","unit":"${'$'}B","scale":1e9,"about":"a"},{"id":"pe","name":"P/E","unit":"x","about":"b"}],
+        "rows":[{"symbol":"BIG","sector":"Tech","marketCap":3.0e12,"pe":40},{"symbol":"BANK","sector":"Banks","marketCap":5.0e11,"pe":11},{"symbol":"NOPE","sector":"Tech","marketCap":1e9,"pe":null}]}"""))
+    @Test fun screensAsTheServerDoes() {
+        assertEquals(3, Plain.apply(sc, emptyMap(), null).size)
+        assertEquals(listOf("BIG", "BANK"), Plain.apply(sc, mapOf("marketCap" to (200.0 to null)), null).map { it.symbol }) // billions, as shown
+        assertEquals(listOf("BANK"), Plain.apply(sc, mapOf("pe" to (0.0 to 15.0)), null).map { it.symbol }) // a missing number never passes a filter
+        assertEquals(listOf("BIG", "NOPE"), Plain.apply(sc, emptyMap(), "Tech").map { it.symbol })
+        val (f, sector) = Plain.asked(JSONObject("""{"filters":{"pe":[null,20],"marketCap":[100,null]},"sector":"Tech"}"""))
+        assertEquals(null to 20.0, f["pe"]); assertEquals(100.0 to null, f["marketCap"]); assertEquals("Tech", sector)
+    }
+    @Test fun filingNewsAndCost() {
+        val withAi = Plain.filing(JSONObject("""{"company":"X","form":"10-K","filed":"2026-02-01","period":"2025-12-31","url":"https://sec.gov/x","summary":{"plain":"P","business":"B","risks":["r1"],"numbers":[],"watch":["w"]}}"""))
+        assertEquals("P", withAi.plain); assertEquals(listOf("r1"), withAi.risks); assertTrue(withAi.excerpts.isEmpty())
+        val noAi = Plain.filing(JSONObject("""{"company":"X","summary":null,"note":"AI summaries are off","excerpts":{"business":"Makes things","riskFactors":"","mdna":"Grew"}}"""))
+        assertNull(noAi.plain); assertEquals(listOf("The business" to "Makes things…", "Management's discussion" to "Grew…"), noAi.excerpts)
+        assertEquals("No recent news found.", Plain.news(JSONObject("""{"items":[]}""")).message)
+        assertEquals(listOf("a" to listOf(1, 2)), Plain.news(JSONObject("""{"items":[{"n":1,"headline":"h"}],"summary":{"points":[{"text":"a","refs":[1,2]}]}}""")).points)
+        assertEquals("AI summary: costs 2 credits · you have 1,400", Plain.costText(2, 1400.0)); assertEquals("", Plain.costText(0, 5.0))
+        assertTrue(Plain.safe("https://sec.gov")); assertFalse(Plain.safe("javascript:alert(1)"))
     }
 }

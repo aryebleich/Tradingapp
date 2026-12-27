@@ -63,6 +63,7 @@ object Native {
             "/app#/referrals" -> Screen.Invite
             "/app#/earn" -> Screen.Earn
             "/app#/accounts" -> Screen.Accounts
+            "/app#/research" -> Screen.Research(Regex("[?&]symbol=([A-Za-z0-9.\\-]{1,12})").find(path)?.groupValues?.get(1)?.uppercase())
             "/app#/admin" -> Screen.Admin
             "/app#/admin-users" -> Screen.AdminUsers
             "/app#/newspicks", "/app#/signals/newspicks" -> Screen.AiPicks

@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · MOBILE-37 part 3: Research & news in the Android app (Android 4.29)
+
+- ResearchScreen.kt (object Plain): the website's Plain-language research page (#/research) as a native screen. Look up a company: its news in short, each point numbered to its headline, every headline opening its source; and the latest 10-K or 10-Q in plain words, an AI summary that costs credits, so it runs only when the member taps Summarize, with the cost and balance from GET /api/credits shown first, as on the website. Without AI on the server, the opening lines of each section with the note.
+- Find stocks by the numbers (GET /api/plain-research/screen): presets, sectors, min and max for each number (the same filtering as the server's applyCriteria, tested), and Ask in plain words (POST /api/plain-research/ask), whose filters are shown and can be changed. A stock passing a screen is not a recommendation. Tapping a company looks it up.
+- Opens from Markets → Research & news and every "/app#/research" link (with ?symbol=). ResearchTest; shot 67.
+
 ## 2026-12-27 · Claude · BTOOL-01 part 3: orders by text and Telegram, automatic journal, verified results (switches off)
 
 - Orders by text: with the switch on, an order on a real account answers with the broker's estimate. CONFIRM and the PIN, from the same place and within four minutes, sends it once. Practice orders work as before. The legal gate "Real-money orders by text" still applies on the Telnyx line and in Telegram.

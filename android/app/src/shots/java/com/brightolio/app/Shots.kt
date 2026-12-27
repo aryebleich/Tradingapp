@@ -285,6 +285,7 @@ class Shots {
         rule.waitUntil(8000) { rule.onAllNodesWithText("View as Pro").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("64-owner-view")
     }
     @Test fun accounts() { app(true) { it.open(Screen.Accounts) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Long-term").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("66-all-accounts") }
+    @Test fun research() { app(true) { it.open(Screen.Research("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("News in short").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("67-research") }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -319,6 +320,19 @@ object Fake {
             .put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("label", "Alpaca paper").put("number", "…4821").put("counted", true).put("equity", 101_300.0).put("dayPl", 420.0).put("dayPlPct", 0.42).put("share", 68.3).put("positions", 6))
                 .put(JSONObject().put("id", "alpaca:2").put("label", "Sub account 2").put("number", "…9310").put("counted", true).put("equity", 46_910.55).put("dayPl", 192.4).put("dayPlPct", 0.41).put("share", 31.7).put("positions", 3)))
         path == "/config" -> JSONObject().put("plans", JSONObject().put("free", JSONObject().put("name", "Free")).put("pro", JSONObject().put("name", "Pro")).put("elite", JSONObject().put("name", "Elite")))
+        path == "/credits" -> JSONObject().put("costs", JSONObject().put("filing", 2)).put("balance", JSONObject().put("total", 140))
+        path.startsWith("/plain-research/news/") -> JSONObject().put("items", JSONArray()
+                .put(JSONObject().put("n", 1).put("headline", "NVIDIA unveils its next data-center chip").put("source", "Benzinga").put("url", "https://example.com/1").put("at", "2026-12-26T14:00:00Z"))
+                .put(JSONObject().put("n", 2).put("headline", "Chip stocks rise as cloud spending grows").put("source", "Reuters").put("url", "https://example.com/2").put("at", "2026-12-24T10:00:00Z")))
+            .put("summary", JSONObject().put("points", JSONArray().put(JSONObject().put("text", "NVIDIA showed a new data-center chip.").put("refs", JSONArray().put(1))).put(JSONObject().put("text", "Chip makers rose with cloud spending.").put("refs", JSONArray().put(2)))))
+        path == "/plain-research/screen" -> JSONObject().put("year", "2025").put("sectors", JSONArray().put("Technology").put("Financials"))
+            .put("criteria", JSONArray().put(JSONObject().put("id", "marketCap").put("name", "Company size (market value)").put("unit", "\$B").put("scale", 1e9).put("about", "What the whole company is worth."))
+                .put(JSONObject().put("id", "pe").put("name", "Price / earnings (P/E)").put("unit", "x").put("about", "Dollars paid for \$1 of yearly profit."))
+                .put(JSONObject().put("id", "netMargin").put("name", "Profit margin").put("unit", "%").put("about", "Profit from every \$100 of sales."))
+                .put(JSONObject().put("id", "revenueGrowth").put("name", "Sales growth (last year)").put("unit", "%").put("about", "Sales growth.")))
+            .put("rows", JSONArray().put(JSONObject().put("symbol", "NVDA").put("name", "NVIDIA").put("sector", "Technology").put("marketCap", 3.4e12).put("pe", 48.2).put("netMargin", 55.0).put("revenueGrowth", 114.0))
+                .put(JSONObject().put("symbol", "JPM").put("name", "JPMorgan Chase").put("sector", "Financials").put("marketCap", 6.8e11).put("pe", 12.1).put("netMargin", 31.0).put("revenueGrowth", 9.0)))
+            .put("source", JSONObject().put("name", "SEC EDGAR company filings (XBRL frames)").put("url", "https://www.sec.gov/edgar/search/"))
         path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))
         path == "/accounts" -> JSONArray().put(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true))
