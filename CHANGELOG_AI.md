@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · MOBILE-37 part 3: the Stock & fund analyzer in the Android app (Android 4.30); ASSIST-02 skipped
+
+- The owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the app. ASSIST-02 moved to later; nobody starts it unless the owner asks again.
+- AnalyzeScreen.kt: the website's analyzer overview (#/analyze) as a native screen, from GET /api/invest/analyze/:symbol: price, one-year change, trend and volatility; fundamentals with the website's explanations (a fund's yearly cost per $10,000, what it tracks, minimum and management; a company's P/E, P/B, P/S, earnings per share, growth, margin, return on equity and size); technical analysis (averages, RSI, 52-week range, 1, 3 and 6 months, MACD) with its notes; earnings against expectations, the next report and each quarter's Beat, Missed or In line. Trade, Chart, Research and Compare from the top; information, not a recommendation.
+- Markets → Stock & fund analyzer and every "/app#/analyze" link (with ?symbol=); the other analyzer sections (compare, earnings) open the website's page. AnalyzeTest; shot 68. This finishes MOBILE-37 part 3.
+
 ## 2026-12-27 · Claude · MOBILE-37 part 3: Research & news in the Android app (Android 4.29)
 
 - ResearchScreen.kt (object Plain): the website's Plain-language research page (#/research) as a native screen. Look up a company: its news in short, each point numbered to its headline, every headline opening its source; and the latest 10-K or 10-Q in plain words, an AI summary that costs credits, so it runs only when the member taps Summarize, with the cost and balance from GET /api/credits shown first, as on the website. Without AI on the server, the opening lines of each section with the note.

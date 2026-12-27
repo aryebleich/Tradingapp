@@ -91,6 +91,7 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.Article, "Weekly brief", "", Screen.Brief),
     Tool(Icons.Outlined.SmartToy, "Bots & AI agents", "", Screen.Bots),
     Tool(Icons.Outlined.ManageSearch, "Research & news", "", Screen.Research()),
+    Tool(Icons.Outlined.Insights, "Stock & fund analyzer", "", Screen.Analyze()),
     Tool(Icons.Outlined.CalendarMonth, "Calendar", "", Screen.Calendar),
     Tool(Icons.Outlined.Payments, "Dividends", "", Screen.Dividends),
     Tool(Icons.Outlined.Receipt, "Taxes", "", Screen.Tax),

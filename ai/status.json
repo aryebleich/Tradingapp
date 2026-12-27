@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-27 21:47",
+      "updated": "2026-12-27 22:38",
       "lastSha": null,
-      "next": "Android app only. 4.29: Research & news native; next the Stock & fund analyzer",
+      "next": "Android app only. 4.30: the analyzer native (part 3 done); next part 4, Admin pages",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-27 21:47",
+        "updated": "2026-12-27 22:38",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2573,6 +2573,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-27 22:38 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 3 done)",
+      "last_sha": "see git log (the MOBILE-37 analyzer commit on main).",
+      "changed": "Android 4.30: AnalyzeScreen.kt, Screen.Analyze(symbol), Native \"/app#/analyze\", Markets → Stock & fund analyzer.",
+      "checks": "Android unit tests (AnalyzeTest), 68 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 4: Admin → Support inbox, Admins and Money & fees native in the app (today they open the website's page inside the app)."
+    },
+    {
       "at": "2026-12-27 22:36 UTC",
       "assistant": "Claude",
       "task": "ASSIST-02",
@@ -2670,17 +2681,6 @@
       "checks": "Android unit tests, 65 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 3 continued: a native Accounts screen (the website's #/accounts: all accounts, groups, the Alpaca account, other brokerages), then Research & news and the Stock & fund analyzer."
-    },
-    {
-      "at": "2026-12-25 19:52 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "last_sha": "65843c80",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
     }
   ]
 }

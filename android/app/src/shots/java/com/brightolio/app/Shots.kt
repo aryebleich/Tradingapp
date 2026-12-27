@@ -286,6 +286,7 @@ class Shots {
     }
     @Test fun accounts() { app(true) { it.open(Screen.Accounts) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Long-term").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("66-all-accounts") }
     @Test fun research() { app(true) { it.open(Screen.Research("NVDA")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("News in short").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("67-research") }
+    @Test fun analyze() { app(true) { it.open(Screen.Analyze("AAPL")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Apple Inc.").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("68-analyzer") }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -333,6 +334,16 @@ object Fake {
             .put("rows", JSONArray().put(JSONObject().put("symbol", "NVDA").put("name", "NVIDIA").put("sector", "Technology").put("marketCap", 3.4e12).put("pe", 48.2).put("netMargin", 55.0).put("revenueGrowth", 114.0))
                 .put(JSONObject().put("symbol", "JPM").put("name", "JPMorgan Chase").put("sector", "Financials").put("marketCap", 6.8e11).put("pe", 12.1).put("netMargin", 31.0).put("revenueGrowth", 9.0)))
             .put("source", JSONObject().put("name", "SEC EDGAR company filings (XBRL frames)").put("url", "https://www.sec.gov/edgar/search/"))
+        path.startsWith("/invest/analyze/") -> JSONObject()
+            .put("profile", JSONObject().put("name", "Apple Inc.").put("company", JSONObject().put("industry", "Consumer electronics"))
+                .put("ratios", JSONObject().put("pe", 31.4).put("pb", 47.2).put("ps", 8.3).put("netMargin", 24.3).put("marketCap", 3.6e12).put("capClass", JSONObject().put("name", "Mega cap").put("about", "Over \$200 billion.")))
+                .put("fundamentals", JSONObject().put("eps", 6.42).put("revenueGrowth", 4.9).put("epsGrowth", 10.2).put("netIncome", 9.7e10).put("equity", 6.2e10)))
+            .put("technical", JSONObject().put("price", 236.4).put("change1y", 21.6).put("trend", "Uptrend").put("volatility", 24).put("sma50", 228.1).put("sma200", 214.9).put("rsi14", 61)
+                .put("rangePos", 82).put("low52", 168.2).put("high52", 251.3).put("change1m", 3.1).put("change3m", 8.4).put("change6m", 12.0).put("macd", 1.82).put("macdSignal", 1.4)
+                .put("notes", JSONArray().put("Above its 200-day average: the long trend is up.").put("RSI is 61: neither overbought nor oversold.")))
+            .put("earnings", JSONObject().put("available", true).put("next", JSONObject().put("date", "2027-01-29").put("when", "after the close").put("epsEstimate", 2.35).put("revenueEstimate", 1.24e11))
+                .put("score", JSONObject().put("summary", "Beat expectations in 4 of the last 4 quarters."))
+                .put("history", JSONArray().put(JSONObject().put("period", "Q4 2026").put("estimate", 1.6).put("eps", 1.64).put("surprisePct", 2.5)).put(JSONObject().put("period", "Q3 2026").put("estimate", 1.43).put("eps", 1.46).put("surprisePct", 2.1))))
         path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))
         path == "/accounts" -> JSONArray().put(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true))

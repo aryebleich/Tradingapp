@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -997,5 +997,25 @@ class ResearchTest {
         assertEquals(listOf("a" to listOf(1, 2)), Plain.news(JSONObject("""{"items":[{"n":1,"headline":"h"}],"summary":{"points":[{"text":"a","refs":[1,2]}]}}""")).points)
         assertEquals("AI summary: costs 2 credits · you have 1,400", Plain.costText(2, 1400.0)); assertEquals("", Plain.costText(0, 5.0))
         assertTrue(Plain.safe("https://sec.gov")); assertFalse(Plain.safe("javascript:alert(1)"))
+    }
+}
+
+class AnalyzeTest {
+    @Test fun aCompany() {
+        val r = Analyze.parse("X", JSONObject("""{"profile":{"company":{"name":"X Corp","industry":"Software"},"ratios":{"pe":20.04,"marketCap":2.5e11,"capClass":{"name":"Large cap","about":"big"}},
+            "fundamentals":{"netIncome":10,"equity":40,"revenueGrowth":-3.25}},"technical":{"price":10,"change1y":5,"trend":"Up","notes":["n1"]},"earnings":{"available":false,"note":"No data"}}"""))
+        assertEquals("X Corp", r.name); assertEquals("Software · Large cap", r.about); assertFalse(r.isFund)
+        val f = r.fundamentals.associate { it.label to it.value }
+        assertEquals("20", f["P/E (price / earnings)"]); assertEquals("25%", f["Return on equity"]); assertEquals("-3.3%", f["Revenue growth"]); assertEquals("\$250B", f["Market value"])
+        assertEquals("-", f["P/B (price / book)"]); assertEquals(listOf("n1"), r.notes)
+        assertFalse(r.earnings.available); assertEquals("No data", r.earnings.note)
+    }
+    @Test fun aFundAndEarnings() {
+        val r = Analyze.parse("VOO", JSONObject("""{"profile":{"name":"Vanguard S&P 500","etf":{"expenseRatio":0.03,"index":"S&P 500"}},"technical":null,
+            "earnings":{"available":true,"next":{"date":"2027-01-29","epsEstimate":2.35,"revenueEstimate":1.24e11},"history":[{"quarter":4,"year":2026,"estimate":1.6,"eps":1.5},{"period":"Q3","estimate":1,"eps":1}]}}"""))
+        assertTrue(r.isFund); assertNull(r.technical)
+        assertEquals(Analyze.Line("Yearly cost", "0.03%", "\$3 a year per \$10,000"), r.fundamentals[0]); assertEquals("S&P 500", r.fundamentals[1].value)
+        assertEquals("Next report: 2027-01-29 · analysts expect EPS \$2.35 and revenue \$124B", r.earnings.next)
+        assertEquals(listOf("Q4 2026" to "Missed", "Q3" to "In line"), r.earnings.history.map { it.period to it.result })
     }
 }
