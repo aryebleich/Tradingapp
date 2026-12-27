@@ -1,6 +1,7 @@
 // The leveraged ETF trio (#/levtrio, LEV-08): three leveraged ETFs a day, bought at 9:35 and sold at 15:30 ET,
 // each with a 7% trailing stop that Brightolio runs; a stopped fund is replaced with a different one. Paper by
 // default. Data: /api/levtrio (src/trading/levtrio.js).
+import { reviewPlan } from './orderplan.js';
 let H;
 export function registerLevTrio(routes, helpers) { H = helpers; Object.assign(routes, { levtrio }); }
 
@@ -41,6 +42,11 @@ async function levtrio(view) {
       <label class="chk2" style="grid-column:1/-1"><input type="checkbox" name="understood"> I understand leveraged ETFs can lose a lot in one day, a gap can sell below the stop, and real money is at risk.</label>
       <div><button>Use this account</button> <span id="ltLiveMsg" class="err" role="status"></span></div></form>` : '<p class="mu">Connect a brokerage account under Accounts first.</p>') : ''}
   </section>` : ''}
+  ${d.own ? `<section class="card"><h2>With your own broker</h2>
+    <p class="mu">You review and confirm the buys and the sales. We send a notice when a fund falls ${ru.trailPct}% from its high and again at 3:30 PM; nothing is sold until you confirm, so a price can fall further first.</p>
+    ${d.own.positions.length ? `<ul class="ablist">${d.own.positions.map(p => `<li><div><b data-no-tr>${esc(p.symbol)}</b><span class="mu">${p.qty} shares, bought at about ${money(p.entry)}</span></div><div class="num"><b>Stop ${money(p.high * (1 - p.trail / 100))}</b></div></li>`).join('')}</ul><button type="button" id="ltOwnSell">Review the sale</button><div class="err" role="status"></div>` : ''}
+    ${d.paperDays < d.paperNeeded ? `<p>Opens after ${d.paperNeeded} finished paper days, so you see how the rules behave first. <b>${d.paperDays} of ${d.paperNeeded}</b> done.</p>` : d.own.accounts.length && d.own.positions.length < 3 ? `<form id="ltOwn" class="grid2" style="gap:10px;margin-top:10px"><label>Account<select name="account">${d.own.accounts.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('')}</select></label><label>Amount in dollars<input name="dollars" type="number" min="50" step="1" inputmode="decimal" required></label>
+      <label class="chk2" style="grid-column:1/-1"><input type="checkbox" name="understood"> I understand leveraged ETFs can lose a lot in one day, and that I have to confirm each sale myself.</label><div style="grid-column:1/-1"><button>Review today's buys</button><div class="err" role="status"></div></div></form>` : ''}</section>` : ''}
   <section class="card"><h2>Today</h2>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:10px">
       <button type="button" id="ltRun" ${S && S.phase !== 'idle' ? 'disabled' : ''}>Pick and buy now</button>
@@ -65,6 +71,9 @@ async function levtrio(view) {
   }; };
   act('#ltRun', '/levtrio/run', `Buy three leveraged ETFs now on the ${d.account === 'paper' ? 'paper' : 'REAL-MONEY'} account? They close at 3:30 PM or at their trailing stop.`);
   act('#ltClose', '/levtrio/close', 'Close every position from today\'s run now?');
+  const go = async (path, body) => { reviewPlan(H, await H.api('/levtrio-own/' + path, { body }), { done: () => levtrio(view) }); return ''; };
+  if (H.$('#ltOwnSell', view)) H.act(H.$('#ltOwnSell', view), () => go('sell', {}));
+  if (H.$('#ltOwn', view)) H.act(H.$('#ltOwn button', view), () => { const f = H.$('#ltOwn', view); return go('buy', { account: f.account.value, dollars: +f.dollars.value, understood: f.understood.checked }); });
   const lf = H.$('#ltLive', view);
   if (lf) lf.onsubmit = async e => {
     e.preventDefault(); const m = H.$('#ltLiveMsg', view);

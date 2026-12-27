@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 366 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 367 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 36 | 9 | 1 |
+| 1. Professional trading terminal | 37 | 9 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 366 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **217** | **107** | **42** |
+| **All** | **218** | **107** | **42** |
 
 ### The 20 biggest gaps
 
@@ -115,6 +115,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-44 | More brokers through SnapTrade (SNAP-01): members link a broker on SnapTrade's page to view or trade; every order is reviewed with the broker's estimate and confirmed | partial | src/ext/snaptrade.js, public/pages/snap.js, /api/snaptrade, /webhooks/snaptrade, #/brokers, test/snaptrade.test.js | Built and tested against a stand-in; the owner's keys, a test link and SnapTrade's production approval, then the switch (OWN-19, Legal gates L-SNAP1) | Terminal | Pro | legal | 4/2 |
 | T-45 | Tools across brokers (BTOOL-01): every linked broker on one screen with one total, stocks with crypto and one move alert on everything held, the 30-day dividend and earnings calendar, idle cash with a weekly notice; each behind its own switch | done | src/ext/brokertools.js, src/admin/brokertools.js, public/pages/allbrokers.js, /api/broker-tools, /api/admin/broker-tools, test/brokertools.test.js | — | Portfolio | Pro | member | 4/2 |
 | T-46 | Bright Cash (BTOOL-01): cash from a list of positions the member put in order, shown with the expected costs and confirmed once; a notice when cash is under their level; the money stays at their own broker | done | src/trading/brightcash.js, src/trading/orderplan.js, public/pages/orderplan.js, /api/broker-tools/cash, /api/order-plans, table order_plans, test/brokertools.test.js | — | Portfolio | Pro | member | 4/2 |
+| T-47 | Rebalance, tax-loss finder and strategies (the leveraged ETF trio included) on a member's own broker (BTOOL-01): orders are prepared, the member reviews and confirms; each behind its own switch | done | src/trading/orderplan.js, src/trading/rules.js, src/wealth/taxpilot.js, src/rotation/ownbroker.js, src/trading/levtrio-own.js, /api/levtrio-own, test/ownbroker.test.js | — | Portfolio | Pro | member | 4/2 |
 
 ## 2. Brightolio AI
 

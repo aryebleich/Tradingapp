@@ -48,8 +48,8 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-27 19:50",
-        "task": "Owner request: ten tools across linked brokers and Bright Cash, each behind its own switch (off). Part 1 done (one screen, crypto, calendar, idle cash, Bright Cash). Next: rebalance, tax-loss finder, strategies on own brokers; then text and Telegram orders, automatic journal, leaderboard. Done when all eleven work, are tested and have a switch."
+        "updated": "2026-12-27 20:50",
+        "task": "Owner request: ten tools across linked brokers and Bright Cash, each behind its own switch (off). Parts 1 and 2 done (one screen, crypto, calendar, idle cash, Bright Cash, rebalance, tax losses, strategies). Next: text and Telegram orders, automatic journal, verified leaderboard. Done when all eleven work, are tested and have a switch."
       }
     ],
     "paused": [],
@@ -2577,15 +2577,15 @@
   ],
   "handoffs": [
     {
-      "at": "2026-12-27 19:50 UTC",
+      "at": "2026-12-27 20:50 UTC",
       "assistant": "Claude",
       "task": "BTOOL-01",
-      "state": "active (part 1 done)",
-      "last_sha": "see git log (the BTOOL-01 commit on main).",
-      "changed": "src/ext/brokertools.js, src/admin/brokertools.js, src/trading/orderplan.js, src/trading/brightcash.js, public/pages/allbrokers.js, public/pages/orderplan.js, Admin → Brokerage accounts.",
+      "state": "active (parts 1 and 2 done)",
+      "last_sha": "see git log (the newest BTOOL-01 commit on main).",
+      "changed": "src/ext/brokertools.js, src/admin/brokertools.js, src/trading/orderplan.js, brightcash.js, rules.js, levtrio-own.js, src/wealth/taxpilot.js, src/rotation/ownbroker.js, and their pages.",
       "checks": "npm test, clean-check, pages at 390 and 1280 px.",
       "blockers": "none.",
-      "next_action": "part 2: rebalance, tax-loss finder and strategies on members' own brokers, all ending in makePlan() (src/trading/orderplan.js). For the Android rows: #/allbrokers and #/brightcash are in the catalog and open as web pages."
+      "next_action": "part 3: orders by text and Telegram, the automatic journal and the verified leaderboard. For the Android rows: #/allbrokers and #/brightcash are in the catalog and open as web pages."
     },
     {
       "at": "2026-12-27 18:41 UTC",

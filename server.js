@@ -90,6 +90,7 @@ import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/wealth/brief.js';
 import { taxPilotRouter } from './src/wealth/taxpilot.js';
+import { trioOwnRouter } from './src/trading/levtrio-own.js';
 import { router as exportsRouter } from './src/wealth/exports.js';
 import { rulesRouter } from './src/trading/rules.js';
 import { combinedRouter } from './src/trading/consolidate.js';
@@ -1001,6 +1002,7 @@ api.use('/brief', briefRouter);
 // Your holdings today (AITOOLS-05, src/wealth/mybrief.js): free, the member's own practice holdings and watchlist.
 api.use('/mybrief', myBriefRouter);
 api.use('/taxpilot', taxPilotRouter);
+api.use('/levtrio-own', trioOwnRouter);
 api.use('/rules', rulesRouter);
 api.use('/exports', exportsRouter); // EXPORT-01
 api.use('/combined', combinedRouter);

@@ -1,6 +1,7 @@
 // Strategy library: library, today's walkdown with typed-in values,
 // orders, rule editor, backtest, Reality Check, automation settings.
 import { periodHtml } from '../period-check.js';
+import { reviewPlan } from './orderplan.js';
 let H; // helpers from app.js
 
 export function registerStrategies(routes, helpers) {
@@ -23,7 +24,7 @@ const where = to => (!to ? '-' : to.startsWith('@') ? `BUY ${to.slice(1)}` : `St
 
 async function library(view) {
   try { localStorage.setItem('qp_seen_strategies', '1'); } catch {}
-  const [tpls, mine, accts, plans, community] = await Promise.all([H.api('/library/templates'), H.api('/library'), H.accounts(), H.api('/library/plans'), H.api('/library/community').catch(() => [])]);
+  const [tpls, mine, accts, plans, community] = await Promise.all([H.api('/library/templates'), H.api('/library'), H.accounts(false, true), H.api('/library/plans'), H.api('/library/community').catch(() => [])]);
   accName = a => H.acctLabel(accts.find(x => x.id === a) || { id: a, name: a });
   const slotCount = t => (t.slots ? `${t.slots.filter(x => x.kind === 'lev').length} leveraged + ${t.slots.filter(x => x.kind === 'etf').length} ETF/stock tickers` : 'Your list of ETFs and stocks, and a list of leveraged ETFs');
   view.innerHTML = `
@@ -65,7 +66,8 @@ const rcPill = r => { const [t, c] = RC[r.status] || [r.status, '']; return `<sp
 async function detail(view, q) {
   const id = q.get('id');
   if (!id) return library(view, q); // #/strategy with no id: the library, not a request for strategy "null" (SWEEP-01)
-  const [s, accts] = await Promise.all([H.api('/library/' + encodeURIComponent(id)), H.accounts()]);
+  const [s, base] = await Promise.all([H.api('/library/' + encodeURIComponent(id)), H.accounts()]), accts = [...base, ...(s.own || [])], own = /^snap:/.test(s.account);
+  const review = async body => { reviewPlan(H, await H.api(`/library/${id}/review`, { body }), { done: () => H.render() }); return ''; };
   accName = a => H.acctLabel(accts.find(x => x.id === a) || { id: a, name: a });
   // The rules you edit (with your ticker slots); the engine runs them once every slot has a ticker.
   let spec = JSON.parse(JSON.stringify(s.design || s.spec)), overrides = {}, last = null;
@@ -79,9 +81,9 @@ async function detail(view, q) {
     <div class="seg" id="modeSeg"><button data-m="manual" class="${s.mode === 'manual' ? 'on' : ''}">By hand</button><button data-m="approve" class="${s.mode === 'approve' ? 'on' : ''}">Approve each trade</button><button data-m="auto" class="${s.mode === 'auto' ? 'on' : ''}">Automatic</button></div></div>
   <nav class="related" aria-label="Related"><span>Related</span><button type="button" class="link" data-go="#bt">Backtest it</button><button type="button" class="link" data-go="#settings">Run it as a bot</button>${s.public ? '<a href="#/marketplace/sharedstrategies">Find it in the Marketplace</a>' : '<button type="button" class="link" data-go="#settings">Share it in the Marketplace</button>'}<a href="#/bots">My bots</a><a href="#/riskview/risk">Risk controls for automated trading</a></nav>
     ${s.autoRealAllowed ? '' : `<p class="banner" style="font-size:13px">${s.account !== 'paper' && s.mode === 'auto' ? '<b>On this real account, each rebalance waits for your approval.</b> ' : ''}Ready-made strategies run automatically on the paper account. On a real account choose <b>Approve each trade</b>: on every rebalance day Brightolio works out the orders, tells you by text or email, and you approve them with one tap (or follow it by hand).</p>`}
-  ${s.state?.pending ? `<div class="card approvebox" id="pending"><h2>Waiting for your approval</h2><p class="mu" style="margin-top:0">Prepared ${H.date(s.state.pending.at)} for ${accName(s.account)}. Approving places these orders now, at current prices. They expire at the close.</p>
+  ${s.state?.pending ? `<div class="card approvebox" id="pending"><h2>Waiting for your approval</h2><p class="mu" style="margin-top:0">Prepared ${H.date(s.state.pending.at)} for ${accName(s.account)}. ${own ? 'You see every order with its cost before you confirm.' : 'Approving places these orders now, at current prices.'} They expire at the close.</p>
     <ul class="cal-list">${s.state.pending.orders.map(o => `<li><b>${o.side.toUpperCase()}</b> ${o.qty} <b data-no-tr>${H.esc(o.ticker)}</b>${o.price ? ` <span class="mu">about ${H.money(o.price)}</span>` : ''}</li>`).join('')}</ul>
-    <div class="row" style="gap:8px"><button id="approveGo">Approve and place orders</button><button class="ghost" id="approveSkip" type="button">Skip today</button></div><div class="err"></div></div>` : ''}
+    <div class="row" style="gap:8px"><button id="approveGo">${own ? 'Review the orders' : 'Approve and place orders'}</button><button class="ghost" id="approveSkip" type="button">Skip today</button></div><div class="err"></div></div>` : ''}
   ${spec.note ? `<div class="banner">${H.esc(spec.note)}</div>` : ''}
   ${tickersCard()}
   <div class="sgrid">
@@ -107,6 +109,7 @@ async function detail(view, q) {
         <label class="chk2"><input type="checkbox" name="public" ${s.public ? 'checked' : ''} ${lim.publish ? '' : 'disabled'}> Publish to the community${lim.publish ? '' : ' (Pro plan)'}</label>
         <label>Description for others (optional)<textarea name="notes" rows="2" maxlength="1000">${H.esc(s.notes || '')}</textarea></label>
         <p class="mu" style="font-size:12px;margin-top:-4px">Publishing shows the name, description, rules and tickers. Never your account, money or results in your account.</p>
+        ${s.own?.length ? '<p class="mu" style="font-size:12px">On a broker account you linked, you confirm every order. We prepare them and send you a notice.</p>' : ''}
         <button>Save settings</button><div class="err"></div>
         <p class="mu" style="font-size:12px">Automatic mode trades on each rebalance day at this time, using today's prices as the close. The recorded backtests had no stops except where noted; adding one changes the results.</p></form>
       <div class="card" id="reality"></div>
@@ -144,8 +147,9 @@ async function detail(view, q) {
       ${last.orders.map(x => `<tr><td><b>${H.esc(x.ticker)}</b></td><td>${(x.weight * 100).toFixed(1)}%</td><td>${H.money(x.dollars)}</td><td>${f2(x.price)}</td><td>${x.shares}</td><td>${x.have}</td>
         <td><span class="pill ${x.action === 'BUY' ? 'pos' : x.action === 'SELL' ? 'neg' : ''}">${x.action}${x.delta ? ' ' + Math.abs(x.delta) : ''}</span></td><td class="mu">${last.stops[x.ticker] ? `${last.stops[x.ticker].stopPct}%` : '-'}</td></tr>`).join('') || '<tr><td colspan="8" class="mu">No position today: stay in cash.</td></tr>'}</table></div>
       <p class="mu" style="font-size:12px">Stop column: suggested trailing stop ≈ 3.5 × the ticker's daily volatility (6%–35%).</p>
-      <button id="exec" ${act.length && !c.error ? '' : 'disabled'}>Place ${act.length} order${act.length === 1 ? '' : 's'} now</button><div class="err"></div>`;
+      <button id="exec" ${act.length && !c.error ? '' : 'disabled'}>${own ? 'Review' : 'Place'} ${act.length} order${act.length === 1 ? '' : 's'}${own ? '' : ' now'}</button><div class="err"></div>`;
     H.act(H.$('#exec', o), async () => {
+      if (own) return review({ overrides });
       if (!confirm(`Place ${act.length} order(s) in your ${accName(s.account)}?${s.account !== 'paper' ? ' These are real orders.' : ''}`)) return '';
       const r = await H.api(`/library/${id}/execute`, { body: { overrides } });
       H.render.soon(1500);
@@ -379,6 +383,7 @@ async function detail(view, q) {
   }));
   if (H.$('#pending', view)) {
     const ask = approve => async () => {
+      if (approve && own) return review({});
       if (approve && !confirm(`Place ${s.state.pending.orders.length} order(s) in your ${accName(s.account)} now?`)) return '';
       const r = await H.api('/library/' + id + '/approve', { body: { approve } });
       H.render.soon(1200);

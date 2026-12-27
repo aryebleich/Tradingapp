@@ -15,7 +15,7 @@ export const QUESTIONS = [
 ];
 const FRESH_MS = 10 * 60e3, TRIES = 5, TRY_MS = 15 * 60e3;
 // The changes that ask again: keys, admins and members, prices and fees, Stripe, live money, sign-in rules, the server.
-const BIG = /^\/admin\/(?:users|prices|security|server|hosting|ledger|assess-fees|daffy|keys|phone-accounts|brokerage\/linked|vonage\/keypair|secret-questions|site\/(?:admins|mode|stripe|env|money|ria|fees|credits|drive|upgrades))(?:\/|$)/i;
+const BIG = /^\/admin\/(?:users|prices|security|server|hosting|ledger|assess-fees|daffy|keys|phone-accounts|broker-tools|brokerage\/linked|vonage\/keypair|secret-questions|site\/(?:admins|mode|stripe|env|money|ria|fees|credits|drive|upgrades))(?:\/|$)/i;
 const EASY = /^\/admin\/(?:keys\/[^/]+\/test|server\/(?:unlock|lock))\/?$/i;
 // Read by the Android app, which has no question screen: error reports only.
 const OPEN = /^\/admin\/(?:client-errors|secret-questions)(?:\/|$)/i;

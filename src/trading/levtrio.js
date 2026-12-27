@@ -234,7 +234,8 @@ export const levTrioRouter = (() => {
     const c = await configFor(req.user.id), day = nyTime().day, S = await loadDay(req.user.id, day);
     const past = (await all('SELECT day, state FROM levtrio_days WHERE user_id = ? AND day < ? ORDER BY day DESC LIMIT 20', req.user.id, day)).map(x => { const s = JSON.parse(x.state); return { day: x.day, account: s.account, picks: s.positions.map(p => ({ symbol: p.symbol, status: p.status, pnl: p.pnl ?? null })), pnl: r2(s.positions.reduce((a, p) => a + (p.pnl || 0), 0)) }; });
     const accounts = legalGate('liveStrategies') ? (await (await import('../ext/routes.js')).accountsFor(req.user.id).catch(() => [])).filter(a => a.connected && a.id !== 'paper').map(a => ({ id: a.id, name: a.name, live: !!a.live })) : [];
-    res.json({ config: c, account: accountFor(c), gate: legalGate('liveStrategies'), accounts, paperDays: await paperDays(req.user.id), paperNeeded: PAPER_DAYS, today: S, past, rules: { buyAt: '9:35', sellAt: '15:30', lastBuy: '15:20', trailPct: c.trailPct, picks: PICKS }, risk: RISK_NOTE });
+    const own = await (await import('./levtrio-own.js')).ownView(req.user.id);
+    res.json({ own, config: c, account: accountFor(c), gate: legalGate('liveStrategies'), accounts, paperDays: await paperDays(req.user.id), paperNeeded: PAPER_DAYS, today: S, past, rules: { buyAt: '9:35', sellAt: '15:30', lastBuy: '15:20', trailPct: c.trailPct, picks: PICKS }, risk: RISK_NOTE });
   }));
   r.get('/preview', limit('preview', 20, 60e3), wrap(async (req, res) => {
     const day = nyTime().day, S = await loadDay(req.user.id, day), D = depsFor(req.user.id, 'paper');

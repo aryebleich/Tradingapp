@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · BTOOL-01 part 2: rebalance, tax losses and strategies on members' own brokers (switches off)
+
+- Rules across accounts can include a linked broker: Rebalance shows every order across all accounts of the rule and sends them after one confirm. The older one-tap approve never sends to a linked broker.
+- Tax-saving autopilot also looks at linked brokers (retirement accounts left out): the member ticks the holdings, sees the estimated loss, and the 31-day guard follows.
+- Strategies can use a linked broker in "Approve each trade": the orders are prepared, a notice goes out, the member confirms. A trailing stop there sends a notice and prepares the sale. The leveraged ETF trio works the same way, after 20 finished paper days.
+- Buys use only cash that is already there; the rest comes in a second review.
+- Tests: test/ownbroker.test.js. Pages looked at on 390 and 1280 px.
+- Rollback: the three switches in Admin → Brokerage accounts → Tools across brokers, or revert the commit.
+
 ## 2026-12-27 · Claude · BTOOL-01 part 1: Every broker, Bright Cash (switches off)
 
 - Owner request: ten tools on top of the SnapTrade link, and cash from a list of stocks ("Bright Cash"). Part 1: every broker on one screen (free shows one broker, Pro all), stocks with crypto and one move alert on everything held, the 30-day dividend and earnings calendar, idle cash, and Bright Cash.

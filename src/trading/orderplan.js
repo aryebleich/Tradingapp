@@ -7,7 +7,8 @@ import { one, all, run, now, audit } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { encrypt, tryDecrypt, randomToken } from '../core/crypto.js';
 import { isOutage } from '../core/reliability.js';
-import { isSnap } from '../ext/snaptrade.js';
+import { isSnap, snapAccounts } from '../ext/snaptrade.js';
+import { toolFor } from '../admin/brokertools.js';
 import { placeOrder, accountSummary, lastPrice, riskDeps, isExt, validSymbol } from './brokers.js';
 import { checkOrder } from './risk.js';
 import { costs } from './desk.js';
@@ -17,6 +18,21 @@ const r2 = x => Math.round((+x || 0) * 100) / 100;
 export const MAX_ORDERS = 15, PLAN_MS = 4 * 60e3;
 const after = new Map(); // kind → what to record once the member's orders were sent
 export const onSent = (kind, fn) => after.set(kind, fn);
+
+/** The linked broker accounts (SnapTrade) where this member can trade with one of the tools. Empty while its switch is off. */
+export async function ownAccounts(userId, tool) { return toolFor(tool, await one('SELECT id, role FROM users WHERE id = ?', userId)) ? (await snapAccounts(userId)).filter(a => !a.viewOnly) : []; }
+export const SHORT = 'This account has cash for only part of the buys.', LATER = 'Some buys need the money from these sales. Come back for the rest once your broker shows that cash.';
+/** Buys only with cash that is there now: a broker refuses a buy that counts on a sale it has not seen. cash: { account: dollars } */
+export function fitCash(orders, cash) {
+  const left = { ...cash }, out = [], later = [];
+  for (const o of orders) {
+    if (o.side === 'sell') { out.push(o); continue; }
+    const q = Math.min(o.qty, o.price > 0 ? Math.floor(Math.max(0, left[o.account] || 0) * 0.99 / o.price + 1e-9) : 0);
+    if (q >= 1) { out.push({ ...o, qty: q }); left[o.account] -= q * o.price; }
+    if (o.qty - q >= 1) later.push({ ...o, qty: o.qty - q });
+  }
+  return { orders: out, later };
+}
 
 async function reviewOne(userId, acct, o, deps) {
   const row = { account: o.account, accountName: acct.name, live: !!acct.live, symbol: o.symbol, side: o.side, qty: o.qty, note: o.note || null, why: o.why || null };

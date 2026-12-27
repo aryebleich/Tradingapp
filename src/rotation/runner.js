@@ -12,6 +12,8 @@ import { strategyWhy, usdWhy } from '../trading/why.js';
 import { sendSms, sendEmail } from '../messaging/notify.js';
 import { notifyUser as notifyAccount } from '../messaging/notify-user.js';
 import { realCopyAllowed } from '../core/legal-gates.js';
+import { isSnap } from '../ext/snaptrade.js';
+const own = () => import('./ownbroker.js'); // a member's own broker: every order waits for their confirm (BTOOL-01)
 
 export { ACCOUNT_IDS as ACCOUNTS } from '../trading/brokers.js';
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
@@ -156,6 +158,7 @@ export async function walkdown(s, userId, { overrides, spec } = {}) {
 
 // Places the orders that move this strategy's holdings to today's targets: sells first, then buys.
 export async function execute(s, userId, { overrides, kind = 'manual' } = {}) {
+  if (isSnap(s.account)) throw bad('Review these orders first.', 409);
   // A paused day (PAUSE-01) stops the whole rebalance, not only its buys, so the plan is never left half done.
   if (kind === 'auto') { const p = await pausedFor(userId); if (p) throw pausedError(p); }
   const w = await walkdown(s, userId, { overrides });
@@ -201,11 +204,11 @@ export async function runAuto(t = now(), claim) {
   const rows = (await all("SELECT * FROM user_strategies WHERE mode IN ('auto', 'approve') AND COALESCE(template_id, '') != 'playbook'")).map(parse);
   let ran = 0;
   for (const s of rows) {
-    if (!s.ready || n.minutes < s.runAt || n.minutes > 960 || !isRebalanceDay(s.spec, n.day)) continue;
+    if (!s.ready || n.minutes < s.runAt || n.minutes > 960 || !(isRebalanceDay(s.spec, n.day) || s.state.unfinished)) continue;
     if (!await claim(`strategy:${s.id}:${n.day}`)) continue;
     // Ready-made strategies trade real accounts by themselves only in registered-adviser mode.
     // Otherwise (and in "approve" mode) the orders are prepared and the user approves them.
-    const approve = s.mode === 'approve' || (s.account !== 'paper' && s.templateId && !realCopyAllowed());
+    const approve = isSnap(s.account) || s.mode === 'approve' || (s.account !== 'paper' && s.templateId && !realCopyAllowed());
     try { if (approve) await prepare(s, n.day); else await execute(s, s.userId, { kind: 'auto' }); ran++; }
     catch (e) { await run('INSERT INTO strategy_runs (strategy_id, user_id, kind, summary, at) SELECT id, user_id, ?, ?, ? FROM user_strategies WHERE id = ?', e.paused ? 'skipped' : 'error', e.message.slice(0, 300), now(), s.id); }
   }
@@ -217,11 +220,12 @@ export async function runAuto(t = now(), claim) {
 // skips them. They expire at the close. This is how the ready-made strategies follow real accounts
 // in software-only mode: the user decides every trade.
 export async function prepare(s, day) {
+  if (isSnap(s.account)) await (await own()).needOwn(s.userId, s.account);
   const w = await walkdown(s, s.userId);
   if (w.capital?.error) throw bad(w.capital.error, 409);
   const orders = w.orders.filter(o => o.delta !== 0).map(o => ({ ticker: o.ticker, side: o.delta > 0 ? 'buy' : 'sell', qty: Math.abs(o.delta), price: o.price ?? null }));
   const summary = orders.length ? orders.map(o => `${o.side.toUpperCase()} ${o.qty} ${o.ticker}`).join(', ') : 'No change: holdings already match the targets';
-  await run('UPDATE user_strategies SET state = ? WHERE id = ?', JSON.stringify({ ...s.state, pending: orders.length ? { day, orders, at: now() } : undefined }), s.id);
+  await run('UPDATE user_strategies SET state = ? WHERE id = ?', JSON.stringify({ ...s.state, pending: orders.length ? { day, orders, at: now() } : undefined, ...(orders.length ? {} : { unfinished: undefined }) }), s.id);
   await run('INSERT INTO strategy_runs (strategy_id, user_id, kind, summary, at) VALUES (?,?,?,?,?)', s.id, s.userId, orders.length ? 'ready' : 'no change', orders.length ? `Ready for your approval: ${summary}` : summary, now());
   if (orders.length) await notifyAccount(s.userId, `Brightolio: "${s.name}" is ready to rebalance: ${summary}. Approve or skip it in the app before the close today (Strategies).`).catch(() => {});
   return { orders, summary };
@@ -252,7 +256,9 @@ export async function checkStops(t = now()) {
       const px = await lastPrice(tk, raw.user_id).catch(() => null);
       if (!px) continue;
       if (px > (highs[tk] || 0)) { highs[tk] = px; changed = true; }
-      if (px <= highs[tk] * (1 - s.stopPct / 100)) {
+      if (px <= highs[tk] * (1 - s.stopPct / 100) && isSnap(s.account)) {
+        if ((await own()).stopWaits(s, tk, q, px, n.day)) { changed = true; hits++; await notifyAccount(raw.user_id, `Brightolio: ${tk} in "${s.name}" fell ${s.stopPct}% from its high, to about $${px.toFixed(2)}. Nothing is sold until you confirm: open the strategy and tap Review the orders.`).catch(() => {}); }
+      } else if (px <= highs[tk] * (1 - s.stopPct / 100)) {
         try {
           await placeOrder(raw.user_id, s.account, { symbol: tk, side: 'sell', qty: q, why: `"${s.name}" trailing stop: ${tk} was at ${usdWhy(px)}, ${s.stopPct}% or more below its high of ${usdWhy(highs[tk])}.` }, `strategy:${s.id}:stop`);
           delete holdings[tk]; delete highs[tk]; changed = true; hits++;
