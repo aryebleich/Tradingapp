@@ -92,6 +92,7 @@ export const JOBS = [
   ['scanners', 1, t => runScanners(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('../market/stock.js')).runValueAlerts()],
+  ['brokertools', 60, async t => (await import('../ext/brokertools.js')).runBrokerTools(t)], // BTOOL-01
   ['reminders', 15, async t => (await import('../wealth/income.js')).runReminders(t)],
   // AI morning news picks: picks at 9:00, members at 9:35, stops and the close (New York time).
   ['newspicks', 5, async t => (await import('../market/newspicks.js')).tick(t), 'tradingDay'],

@@ -10,7 +10,8 @@ const srv = await serve(); after(() => srv.close());
 const admin = srv.client(); await admin.signup('sections-owner@example.com'); // the first account is the owner
 const member = srv.client(); await member.signup('sections-member@example.com');
 const app = fs.readFileSync('public/app.js', 'utf8');
-const hide = async c => (await c('/auth/me')).body.user.hide;
+// The two pages with their own switches (BTOOL-01, test/brokertools.test.js) are left out here.
+const hide = async c => (await c('/auth/me')).body.user.hide.filter(p => !['allbrokers', 'brightcash'].includes(p));
 
 test('the switches are the same sections as the menu, tab by tab', () => {
   const grab = (name, end) => { const i = app.indexOf(`const ${name} = `); return new Function(`return ${app.slice(i + `const ${name} = `.length, app.indexOf(end, i) + end.length - 1)}`)(); };
@@ -42,7 +43,7 @@ test('the pages people need to cancel, lock or delete an account stay on', async
   assert.equal((await admin('/admin/sections', { pages: ['funding'], on: false }, 'PUT')).status, 400);
   await admin('/admin/sections', { preset: 'none' }, 'PUT');
   const off = await hide(member);
-  assert.equal(off.length, PAGES.length - 4); for (const k of Object.keys(ALWAYS)) assert.ok(!off.includes(k), k);
+  assert.equal(off.length, PAGES.length - 6); for (const k of Object.keys(ALWAYS)) assert.ok(!off.includes(k), k);
 });
 
 test('the video choice keeps the connect and order pages; all on clears it', async () => {

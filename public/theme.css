@@ -2393,3 +2393,16 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .snapacc { border: 1px solid var(--bd); border-radius: 12px; padding: 10px 14px; margin: 0; display: grid; gap: 8px; } .snapacc legend { padding: 0 6px; font-size: 13px; }
 .snaplink { border-top: 1px solid var(--bd); padding: 14px 0; } .snapacct { padding: 8px 0; } .snapopen { align-items: center; font-size: 14px; padding: 4px 0; }
 .snapreview dl { margin: 0; } .snapreview dl div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--bd); } .snapreview dt { color: var(--mu); } .snapreview dd { margin: 0; font-weight: 600; text-align: end; }
+/* BTOOL-01: every broker on one screen, Bright Cash and the review of a list of orders */
+.abbig { font-size: 34px; font-weight: 700; margin: 2px 0; font-variant-numeric: tabular-nums; }
+.absplit { display: flex; gap: 2px; height: 12px; margin-top: 16px; border-radius: 6px; overflow: hidden; } .absplit i { min-width: 3px; }
+.ab-stocks { background: #2563eb; } .ab-crypto { background: #d97706; } .ab-other { background: #7c3aed; } .ab-cash { background: #0f9488; }
+.ablegend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin: 10px 0 0; font-size: 13.5px; } .ablegend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; }
+.ablist, .planrows, .bclist { list-style: none; padding: 0; margin: 0 0 10px; }
+.ablist li, .planrows li, .bclist li { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 11px 0; border-top: 1px solid var(--bd); } .ablist li:first-child, .planrows li:first-child, .bclist li:first-child { border-top: 0; }
+.ablist li > div, .planrows li > div, .bclist li > div:first-child { min-width: 0; overflow-wrap: anywhere; } .ablist span, .planrows span:not([data-no-tr]), .bclist li > div:first-child span { display: block; font-size: 13px; }
+.ablist .num, .planrows .num { text-align: end; flex: none; font-variant-numeric: tabular-nums; }
+.abpct { display: flex; align-items: center; gap: 6px; } .abpct input { width: 110px; } .abalert, .bcgo { align-items: flex-end; gap: 12px; flex-wrap: wrap; } .abalert .err, .abalert .ok, .bcgo .err, .bcgo .ok, .bcgo > .mu, .abalert > .mu { flex-basis: 100%; }
+.bcbtn { display: flex; gap: 6px; flex: none; } .btrow { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--bd); }
+.planreview { width: min(560px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto; } .planreview dl { margin: 0; } .planreview dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--bd); } .planreview dt { color: var(--mu); } .planreview dd { margin: 0; font-weight: 600; text-align: end; }
+@media (max-width: 560px) { .bclist li { flex-wrap: wrap; } }

@@ -237,7 +237,7 @@ export async function review(userId, account, o, lastPrice) {
   await run('INSERT INTO snap_previews (id, user_id, account, trade_id, body, sent, exp) VALUES (?,?,?,?,?,?,?)', sha256(token), userId, account, trade, JSON.stringify(body), JSON.stringify(sent), now() + PREVIEW_MS);
   const cost = qty * price;
   throw bad('Review this order and confirm it. Nothing was sent.', 409, { snapReview: { token, broker: nameOf(a.row), live: !a.row.paper, symbol: o.symbol, side: o.side, qty, type: body.type, tif: sent.time_in_force === 'GTC' ? 'Good till canceled' : 'Today only', limit,
-    price: usd(price), amount: usd(cost), fees: fees == null ? null : usd(fees), fx: fx ? usd(fx) : null, total: fees == null ? null : usd(o.side === 'buy' ? cost + fees + (fx || 0) : cost - fees - (fx || 0)), cash: cash == null ? null : usd(cash), note, minutes: 4 } });
+    price: usd(price), amount: usd(cost), fees: fees == null ? null : usd(fees), fx: fx ? usd(fx) : null, total: fees == null ? null : usd(o.side === 'buy' ? cost + fees + (fx || 0) : cost - fees - (fx || 0)), cash: cash == null ? null : usd(cash), note, minutes: 4, raw: { amount: cost, fees: fees == null ? null : fees + (fx || 0) } } });
 }
 /** Sends the order the member confirmed. Each review works once, so a double tap can't buy twice. */
 export async function send(userId, account, preview) {

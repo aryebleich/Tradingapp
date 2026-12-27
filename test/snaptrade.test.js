@@ -1,41 +1,12 @@
 // SNAP-01: more brokers through SnapTrade, against a fake SnapTrade that checks every request's signature.
 import test, { after } from 'node:test';
 import assert from 'node:assert/strict';
-import http from 'node:http';
-import crypto from 'node:crypto';
 import { serve } from './client.js';
 import { one, all, run, now } from '../src/core/db.js';
 import { siteSet } from '../src/admin/site.js';
+import { KEY, mac, id, F, fake } from './snapfake.js';
 import * as S from '../src/ext/snaptrade.js';
 
-const KEY = 'consumer-key-very-secret', mac = t => crypto.createHmac('sha256', KEY).update(t).digest('base64');
-const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const F = { users: {}, conns: {}, accounts: {}, calls: [], placed: 0, impact: 200, bad: 0, place: 'EXECUTED', down: false };
-const fake = http.createServer(async (req, res) => {
-  let raw = ''; for await (const c of req) raw += c;
-  const u = new URL(req.url, 'http://x'), q = u.searchParams, body = raw ? JSON.parse(raw) : null, say = (s, d) => res.writeHead(s, { 'Content-Type': 'application/json' }).end(JSON.stringify(d));
-  F.calls.push([req.method, u.pathname, body]);
-  if (req.headers.signature !== S.signature(body, u.pathname, u.search.slice(1), KEY) || q.get('clientId') !== 'CID') { F.bad++; return say(401, { detail: 'Invalid signature' }); }
-  if (F.down) return say(503, {});
-  const me = q.get('userId'), acct = u.pathname.match(/^\/accounts\/([^/]+)\/(.*)$/);
-  if (u.pathname === '/brokerages') return say(200, [['VANGUARD', 'Vanguard', false], ['ALPACA', 'Alpaca', true], ['WEBULL', 'Webull', true], ['FIDELITY', 'Fidelity', false], ['OLD', 'Old', true, false]].map(([slug, name, t, on = true]) => ({ slug, name, allows_trading: t, enabled: on })));
-  if (u.pathname === '/snapTrade/partners') return say(200, { name: 'Test partner' });
-  if (u.pathname === '/snapTrade/registerUser') { F.users[body.userId] = 'sec-' + body.userId; return say(200, { userId: body.userId, userSecret: F.users[body.userId] }); }
-  if (u.pathname === '/snapTrade/deleteUser') { delete F.users[me]; return say(200, { status: 'deleted' }); }
-  if (!F.users[me] || q.get('userSecret') !== F.users[me]) return say(401, { detail: 'no such user' });
-  if (u.pathname === '/snapTrade/login') return say(200, { redirectURI: 'https://app.snaptrade.com/portal?x=1' });
-  if (u.pathname === '/authorizations') return say(200, F.conns[me] || []);
-  if (u.pathname === '/accounts/all') return say(200, { results: F.accounts[me] || [] });
-  if (u.pathname.startsWith('/connection/')) { F.conns[me] = F.conns[me].filter(c => !u.pathname.endsWith(c.id)); return say(200, {}); }
-  if (u.pathname === '/trade/impact') return F.impact === 200 ? say(200, { trade: { id: id(900) }, trade_impacts: [{ estimated_commission: 1.5, remaining_cash: 700 }], combined_remaining_balance: { cash: 700 } }) : say(F.impact, { detail: 'Impact is not supported' });
-  if (u.pathname.startsWith('/trade/')) { F.placed++; return F.place ? say(200, { brokerage_order_id: 'ord-' + F.placed, status: F.place, execution_price: '101.25' }) : say(504, {}); }
-  if (acct?.[2] === 'balances/v2') return say(200, { net_value: { amount: '5000.00', currency: 'USD' }, cash: [{ currency: 'USD', amount: '1000.00' }], buying_power: [{ currency: 'USD', amount: '900.00' }] });
-  if (acct?.[2] === 'positions/all') return say(200, { results: [{ instrument: { kind: 'stock', symbol: 'AAPL' }, units: '5', price: '200', cost_basis: '150' }, { instrument: { kind: 'option', symbol: 'AAPL  270115C00200000', multiplier: '100' }, units: '1', price: '2', cost_basis: '1' }] });
-  if (acct?.[2] === 'orders/all') return say(200, { results: [{ brokerage_order_id: 'o1', status: 'PENDING', order_type: { kind: 'limit', limit_price: '90' }, total_quantity: '2', legs: [{ action: 'BUY', instrument: { kind: 'stock', symbol: 'MSFT' } }] }] });
-  if (acct?.[2] === 'symbols') return say(200, [{ id: id(501), symbol: body.substring + 'X' }, ...(body.substring === 'ZZZZ' ? [] : [{ id: id(500), symbol: body.substring, currency: { code: 'USD' } }])]);
-  if (acct?.[2] === 'trading/cancel') return say(200, { brokerage_order_id: body.brokerage_order_id });
-  say(404, {});
-}).listen(0); await new Promise(r => fake.once('listening', r));
 process.env.SNAPTRADE_API_URL = `http://127.0.0.1:${fake.address().port}`;
 const srv = await serve(); after(() => { srv.close(); fake.close(); });
 const admin = srv.client(); await admin.signup('snap-owner@example.com');

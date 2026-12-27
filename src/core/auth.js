@@ -8,6 +8,7 @@ import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTot
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '../messaging/notify.js';
 import { PLANS } from '../trading/fees.js';
 import { sectionsOff } from '../admin/sections.js'; // SECT-01
+import { pagesHidden } from '../admin/brokertools.js'; // BTOOL-01
 import { questionGate } from '../admin/adminquestions.js'; // SEC-27
 import { fromReq, noteUse } from './signupfrom.js'; // ACCT-02, ACCT-04
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
@@ -143,7 +144,7 @@ export const requireUser = (req, res, next) => req.user ? next() : res.status(40
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? questionGate(req, res, next) : res.status(403).json({ error: 'Admin only' });
 
 export const publicUser = u => u && ({
-  id: u.id, email: u.email, role: u.role, hide: sectionsOff(), beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
+  id: u.id, email: u.email, role: u.role, hide: [...sectionsOff(), ...pagesHidden(u)], beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
   previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, pendingPlan: pendingView(u), planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
 });
 

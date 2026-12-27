@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-27 17:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "BTOOL-01",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-27 19:50",
+        "task": "Owner request: ten tools across linked brokers and Bright Cash, each behind its own switch (off). Part 1 done (one screen, crypto, calendar, idle cash, Bright Cash). Next: rebalance, tax-loss finder, strategies on own brokers; then text and Telegram orders, automatic journal, leaderboard. Done when all eleven work, are tested and have a switch."
       }
     ],
     "paused": [],
@@ -2568,6 +2577,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-27 19:50 UTC",
+      "assistant": "Claude",
+      "task": "BTOOL-01",
+      "state": "active (part 1 done)",
+      "last_sha": "see git log (the BTOOL-01 commit on main).",
+      "changed": "src/ext/brokertools.js, src/admin/brokertools.js, src/trading/orderplan.js, src/trading/brightcash.js, public/pages/allbrokers.js, public/pages/orderplan.js, Admin → Brokerage accounts.",
+      "checks": "npm test, clean-check, pages at 390 and 1280 px.",
+      "blockers": "none.",
+      "next_action": "part 2: rebalance, tax-loss finder and strategies on members' own brokers, all ending in makePlan() (src/trading/orderplan.js). For the Android rows: #/allbrokers and #/brightcash are in the catalog and open as web pages."
+    },
+    {
       "at": "2026-12-27 18:41 UTC",
       "assistant": "Claude",
       "task": "SNAP-01",
@@ -2666,17 +2686,6 @@
       "blockers": "none for the code; the switches wait for OWN-18.",
       "also_fixed_after_it": "a news pop-up covered the order button on phones; that was the end-to-end failure on main.",
       "next_action": "Codex reviews PAY-04, mainly readEvent() in src/messaging/paytexts.js."
-    },
-    {
-      "at": "2026-12-25 17:17 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-36",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-36 commit on main).",
-      "changed": "Android 4.25: Beta.kt (the notice and the tag), Prefs.betaClosed, Brand and TabHeader take the tag, Home and SignIn show the message.",
-      "checks": "Android unit tests (BetaTest), 62 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 2: the live/paper switch and \"Choose what this shows\" for the total and today's change at the top of Home, Owner view for admins, and Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
     }
   ]
 }

@@ -31,6 +31,7 @@ async function page(view) {
     <div id="baOut" aria-live="polite"></div></section>
   ${d.funnel[0].n ? `<section class="card"><h2>Where people stop</h2><p class="mu">Members who reached each step of the assistant. Counts only.</p><ul class="ba-fun">${d.funnel.map(f => `<li><span>${H.esc(f.name)}</span><progress max="${d.funnel[0].n}" value="${Math.min(f.n, d.funnel[0].n)}"></progress><b>${f.n}</b></li>`).join('')}</ul></section>` : ''}
   <section class="card" id="snapAdm" hidden></section>
+  <section class="card" id="btAdm" hidden></section>
   <form class="card" id="alps"><h2>How accounts are opened</h2>
     <p class="mu" style="margin-top:0">Customers open the account on Alpaca's own site, then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
     ${s.setup ? `<p class="banner">${H.esc(s.setup)}</p>` : ''}
@@ -49,6 +50,12 @@ async function page(view) {
     if (x.button) H.act(H.$('button', snap), async () => { drawSnap(await H.api('/admin/snaptrade/test', { body: {} })); return ''; });
   };
   H.api('/admin/snaptrade').then(x => snap.isConnected && drawSnap(x)).catch(() => {});
+
+  const bt = H.$('#btAdm', view), drawTools = x => { // BTOOL-01
+    bt.hidden = false; bt.innerHTML = `<h2>${H.esc(x.title)}</h2><p class="mu">${H.esc(x.about)}</p>${x.tools.map(t => `<div class="btrow"><label class="check"><input type="checkbox" data-t="${H.esc(t.id)}" ${t.on ? 'checked' : ''}> <span><b>${H.esc(t.name)}</b>${t.tag ? ` <span class="pill warn">${H.esc(t.tag)}</span>` : ''}<br><span class="mu">${H.esc(t.what)}</span></span></label><a href="${H.esc(t.page)}">Open</a></div>`).join('')}<div class="err" role="status"></div>`;
+    H.$$('[data-t]', bt).forEach(c => { c.onchange = async () => { c.disabled = true; try { drawTools(await H.api('/admin/broker-tools/' + c.dataset.t, { method: 'PUT', body: { on: c.checked } })); H.$('.err', bt).className = 'ok'; H.$('.ok', bt).textContent = 'Saved'; } catch (e) { c.checked = !c.checked; c.disabled = false; H.$('.err', bt).textContent = e.message; } }; });
+  };
+  H.api('/admin/broker-tools').then(x => bt.isConnected && drawTools(x)).catch(() => {});
 
   const rows = H.$('#baRows', view), q = H.$('#baQ', view), k = H.$('#baK', view);
   const draw = () => {

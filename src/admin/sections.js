@@ -45,7 +45,7 @@ export const SECTIONS = [
     ['money', 'All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
     ['retirement', 'Retirement & IRAs']]],
   ['Account & help', [
-    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages']]],
+    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]],
     ['referrals', 'Invite & earn'], ['learn', 'Learning center'],
     ['security', 'Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
     ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],

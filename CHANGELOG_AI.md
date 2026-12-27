@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · BTOOL-01 part 1: Every broker, Bright Cash (switches off)
+
+- Owner request: ten tools on top of the SnapTrade link, and cash from a list of stocks ("Bright Cash"). Part 1: every broker on one screen (free shows one broker, Pro all), stocks with crypto and one move alert on everything held, the 30-day dividend and earnings calendar, idle cash, and Bright Cash.
+- src/trading/orderplan.js is the shared review: a list of up to 15 orders, checked and priced (the broker's own estimate in SnapTrade accounts), confirmed once, sent once, sales before buys. The next tools use it too.
+- Admin → Brokerage accounts → Tools across brokers has one switch for each, all off; admins see the tools to test them. Pages that have nothing switched on are not in members' menus.
+- Tests: test/brokertools.test.js; test/snapfake.js is the shared stand-in for SnapTrade. Pages looked at on 390 and 1280 px.
+- Rollback: switches off, or revert the commit; the new tables can stay.
+
 ## 2026-12-27 · Claude · SNAP-01: more brokers through SnapTrade (switch off)
 
 - Owner request: the SnapTrade integration. src/ext/snaptrade.js signs its own requests (compared with SnapTrade's SDK on seven calls: all match), links brokers for Pro members, reads balances, holdings and orders, and removes links. Brokerages has a "More brokers" card (public/pages/snap.js).

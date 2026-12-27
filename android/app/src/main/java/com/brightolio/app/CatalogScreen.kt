@@ -165,6 +165,8 @@ object Catalog {
             P("accounts", "All accounts"),
             P("account", "Alpaca account"),
             P("brokers", "Other brokerages"),
+            P("allbrokers", "Every broker"),
+            P("brightcash", "Bright Cash"),
             P("referrals", "Invite & earn"),
             P("learn", "Learning center"),
             P("security", "Security & help"),

@@ -81,6 +81,9 @@ import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOr
 import { startCheckout } from './src/billing/checkout.js';
 import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
+import { brokerToolsRouter } from './src/ext/brokertools.js';
+import { toolsAdmin, setTool } from './src/admin/brokertools.js';
+import { planRouter } from './src/trading/orderplan.js';
 import { snapRouter, snapWebhook, snapAdmin } from './src/ext/snaptrade.js';
 import { akoyaRouter, akoyaCallback } from './src/wealth/akoya.js';
 import { addonsRouter } from './src/billing/addons.js';
@@ -878,6 +881,8 @@ api.use('/alts', altsRouter);
 api.use('/money', moneyRouter);
 api.use('/akoya', akoyaRouter); // AKO-01
 api.use('/snaptrade', snapRouter); // SNAP-01
+api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
+api.use('/order-plans', planRouter);
 api.use('/public', trustPublicRouter);
 // Everything under /api/admin is for admins only: one gate in front of it all, so a page or route
 // added later can never be reached by a regular user. (The business books have their own gate:
@@ -931,6 +936,8 @@ api.get('/admin/daffy', async (req, res) => {
   const D = await import('./src/wealth/daffy.js'), G = await import('./src/core/legal-gates.js');
   res.json({ ...(await D.summary()), givingOn: G.legalGate('daffyGiving'), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), min: D.MIN_DONATION });
 });
+api.get('/admin/broker-tools', async (req, res) => res.json(toolsAdmin())); // BTOOL-01
+api.put('/admin/broker-tools/:id', async (req, res) => res.json(await setTool(req.user, req.params.id, req.body?.on, req.ip)));
 api.get('/admin/snaptrade', async (req, res) => res.json(await snapAdmin())); // SNAP-01
 api.post('/admin/snaptrade/test', async (req, res) => res.json(await snapAdmin({ test: true })));
 api.get('/admin/daffy/charities', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).searchCharities(req.query.q)));

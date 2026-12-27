@@ -33,7 +33,7 @@ export function monthlyForecast(holdings, payments, from = new Date()) {
 // Yearly dividend per share from the last 12 months of payments.
 export const yearlyDps = (payments, symbol) => r2(payments.filter(p => p.symbol === symbol).reduce((a, p) => a + (+p.rate || 0), 0), 4);
 
-async function payments(symbols, from, to) {
+export async function payments(symbols, from, to) {
   if (!D.dataEnabled() || !symbols.length) return null;
   const out = [];
   for (let i = 0; i < symbols.length; i += 25) {

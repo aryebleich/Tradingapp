@@ -590,7 +590,7 @@ const HUBS = {
   riskview: ['Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
   tax: ['Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
   money: ['All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
-  accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages']]],
+  accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]],
   security: ['Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
 };
 // Old address → the merged page that now holds it (#/aibots → #/bots/aibots).
@@ -669,7 +669,7 @@ const RELATED = (() => {
     retirement: ['wealth', 'tax'], schedule: ['sp500', 'bots', 'risk'],
     ...g(['money', 'private', 'currencies'], ['accounts', 'spend']), spend: ['money', 'sp500'],
     ...g(['invest', 'alpaca-tools', 'tokenized'], ['options', 'money']),
-    ...g(['accounts', 'brokers', 'account'], ['funding', 'money', 'security']),
+    ...g(['accounts', 'brokers', 'account', 'allbrokers', 'brightcash'], ['funding', 'money', 'security']),
     ...g(['text', 'hotline'], ['security', 'settings']), ...g(['security', 'protection'], ['learn', 'settings']),
     chart: ['options', 'scanner', 'watchlists', 'analyze'], watchlists: ['scanner', 'chart', 'research'], calendar: ['analyze', 'research'],
     tradetools: ['riskview', 'risk', 'chart'], workspace: ['chart', 'watchlists'], values: ['portfolios', 'risk'], learn: ['security', 'wealth'],
@@ -2128,6 +2128,7 @@ registerProtect(routes, shared);
 lazyRoutes(() => import('./pages/owner.js'), 'registerOwner', shared, ["admin-upgrades", "admin-prices", "admin-business", "admin-alpaca", "admin-money", "admin-phone", "admin-phoneaccts", "admin-ai", "admin-readme", "admin-admins", "admin-keys", "admin-security"]);
 lazyRoutes(() => import('./pages/alts.js'), 'registerAlts', shared, ["private"]);
 lazyRoutes(() => import('./pages/money.js'), 'registerMoney', shared, ["money"]);
+lazyRoutes(() => import('./pages/allbrokers.js'), 'registerAllBrokers', shared, ["allbrokers", "brightcash"]); // BTOOL-01
 lazyRoutes(() => import('./pages/rules.js'), 'registerRules', shared, ["rules"]);
 lazyRoutes(() => import('./pages/trust-admin.js'), 'registerTrustAdmin', shared, ["admin-trust"]);
 lazyRoutes(() => import('./pages/luach.js'), 'registerLuach', shared, ["luach"]);
