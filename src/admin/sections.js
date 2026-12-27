@@ -4,6 +4,7 @@
 // The list is the same as the menu in public/app.js (test/sections.test.js compares the two).
 import express from 'express';
 import { siteGet, siteSet } from './site.js';
+import { betaView, setBeta } from './beta.js'; // BETA-01
 import { audit } from '../core/db.js';
 import { rateLimit } from '../core/auth.js';
 
@@ -72,7 +73,7 @@ const NOTES = {
 function view(note) {
   const off = new Set(sectionsOff()), row = ([k, name]) => ({ key: k, name, on: !off.has(k), locked: ALWAYS[k] ? `Always on: ${ALWAYS[k]}` : null, note: NOTES[k] || null });
   return {
-    title: 'Sections', total: PAGES.length, offCount: off.size, ...(note ? { note } : {}),
+    beta: betaView(), title: 'Sections', total: PAGES.length, offCount: off.size, ...(note ? { note } : {}),
     about: 'Switch any section on or off. An off section disappears from the menu, tabs, search and links for everyone, you included, and nothing in it is deleted. Members see the change within a few minutes, or at once when they reload. Open still works for you here, so you can keep working on a section while it is off.',
     state: off.size ? `${off.size} of ${PAGES.length} pages are off` : 'Every section is on',
     presets: [
@@ -94,7 +95,12 @@ const go = f => async (req, res) => {
 sectionsAdminRouter.get('/', go(() => view()));
 // { pages: [...], on: true|false } switches those pages; { preset: 'all' | 'none' | 'video' } sets all of them.
 sectionsAdminRouter.put('/', go(async req => {
-  const { pages, on, preset } = req.body || {}; let off;
+  const { pages, on, preset, beta } = req.body || {}; let off;
+  if (beta !== undefined) {
+    if (typeof beta !== 'boolean') throw fail('Unknown choice');
+    await setBeta(beta); await audit(req.user.id, 'beta_notice', JSON.stringify({ on: beta }), req.ip);
+    return view();
+  }
   if (preset !== undefined) {
     if (!['all', 'none', 'video'].includes(preset)) throw fail('Unknown choice');
     off = preset === 'all' ? [] : PAGES.filter(k => preset === 'none' || !VIDEO.has(k));

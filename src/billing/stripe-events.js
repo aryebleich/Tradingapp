@@ -12,6 +12,7 @@
 // Reference: https://docs.stripe.com/webhooks (duplicate events, ordering, retries, signatures) and
 // https://docs.stripe.com/api/events/types (event objects).
 import { run, one, all, now } from '../core/db.js';
+import { pendingOf, failFirst } from './bankpay.js';
 import { declineMessage, keyMode, stripeGet, logStripe } from './stripe-client.js';
 
 const STALE_MS = 2 * 60e3; // a claim that was never finished (the process died) can be taken over after this
@@ -97,7 +98,7 @@ export async function handleExtra(ev, deps = {}) {
       const e = o.last_payment_error || {};
       const row = await one('SELECT memo, user_id, status FROM ledger WHERE id = ?', id);
       if (!row || !['pending', 'processing'].includes(row.status)) return 'ignored';
-      await run('UPDATE ledger SET memo = ? WHERE id = ?', `${baseMemo(row.memo)}${NOTE}last attempt declined: ${declineMessage(e.code, e.decline_code)}`.slice(0, 240), id);
+      await run('UPDATE ledger SET memo = ? WHERE id = ?', `${baseMemo(row.memo)}${NOTE}last attempt declined: ${e.payment_method?.type === 'us_bank_account' ? "Your bank didn't complete the payment. Please check the bank account or use a card." : declineMessage(e.code, e.decline_code)}`.slice(0, 240), id);
       await audit(row.user_id, 'payment_declined', { ledger_id: id, code: e.code || null, decline_code: e.decline_code || null });
       return 'noted';
     }
@@ -138,14 +139,17 @@ export async function handleExtra(ev, deps = {}) {
       return rows.length ? 'disputed' : 'no_ledger_row';
     }
     case 'invoice.payment_failed': {
-      const u = o.customer ? await one('SELECT id, email, plan_status FROM users WHERE stripe_customer = ?', o.customer) : null;
+      const u = o.customer ? await one('SELECT id, email, plan_status, pending_plan FROM users WHERE stripe_customer = ?', o.customer) : null;
       if (!u) return 'ignored';
+      const first = pendingOf(u); // PAY-03: a plan's first bank payment ends here, whichever event comes first
+      if (first && first.invoice === o.id) return failFirst(u.id, first.sub, deps);
       // Stripe retries the payment by itself (Smart Retries); the plan is only downgraded when the
       // subscription ends (customer.subscription.updated / deleted), as before.
       await run("UPDATE users SET plan_status = 'past_due' WHERE id = ? AND plan_status IN ('active', 'trialing')", u.id);
       await audit(u.id, 'plan_payment_failed', { attempt: o.attempt_count || null });
-      await import('../messaging/webpush.js').then(W => W.pushToUser(u.id, { title: 'Payment problem', body: 'We could not charge your card for your Brightolio plan. Update your payment method in Plans & billing; Stripe will try again automatically.', url: '/app#/funding', kind: 'account' })).catch(() => {});
-      if (deps.emailUser) await deps.emailUser(u.email, 'We could not charge your card', 'We could not charge your card for your Brightolio plan. Please update your payment method in Funding > Manage billing. Stripe will try the payment again automatically.').catch(() => {});
+      const problem = `The payment for your Brightolio plan didn't go through. Please check your card or bank account in Plans & billing > Manage billing.${o.next_payment_attempt ? ' We will try the payment again automatically.' : ''}`;
+      await import('../messaging/webpush.js').then(W => W.pushToUser(u.id, { title: 'Payment problem', body: problem, url: '/app#/funding', kind: 'account' })).catch(() => {});
+      if (deps.emailUser) await deps.emailUser(u.email, "Your plan payment didn't go through", problem).catch(() => {});
       return 'past_due';
     }
   }

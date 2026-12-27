@@ -8,6 +8,8 @@ on:
     - cron: '*/10 * * * *'
     - cron: '15 21 * * 1-5'
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   tick:
     runs-on: ubuntu-24.04

@@ -19,7 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-28 | Claude | active | main | 2026-12-24 21:47 UTC | continue MOBILE-28 with a native Bots screen (#/bots: the member's bots, on or off, last run), then Portfolios. |
+| MOBILE-37 | Claude | active | main | 2026-12-27 13:46 UTC | MOBILE-37 part 3 continued: a native Accounts screen (the website's #/accounts: all accounts, groups, the Alpaca account, other brokerages), then Research & news and the Stock & fund analyzer. |
+| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-25 06:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,8 +48,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | PERF-05 | — | 2026-12-24 23:39 | MOBILE-33 | Android app only. 4.22: Invite & earn; next the app speed check | — |
-| Codex | MOBILE-28 | active | 2026-12-25 06:04 | bb468c7 | Working on MOBILE-28 in GitHub Actions (run 51736555340). | — |
+| Claude | MOBILE-37 | active | 2026-12-27 13:46 | — | Android app only. 4.27: How to earn native; next Accounts, Research & news, analyzer | — |
+| Codex | MOBILE-28 | active | 2026-12-27 16:13 | 41ce59a | Working on MOBILE-28 in GitHub Actions (run 52135787267). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -57,8 +58,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| MOBILE-28 | active | P1 | Claude | Codex | 2026-12-25 06:04 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). |
-| PERF-05 | ready | P2 | Claude |  | 2026-12-24 22:17 | App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget. |
+| MOBILE-37 | active | P1 | Claude | Claude | 2026-12-27 13:46 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
+| MOBILE-28 | active | P1 | Claude | Codex | 2026-12-27 16:13 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | FREEZE-03 | ready | P2 | Claude | — | 2026-12-24 18:46 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
@@ -66,7 +67,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
-| HOME-02F | ready | P3 | Grok | — | — | Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
 | ASSIST-02 | blocked | P1 | Claude | — | 2026-12-23 17:45 | Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
@@ -92,10 +92,23 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MOBILE-36 | done | P2 | Claude | Claude | 2026-12-25 17:17 | Beta notice in the Android app: the server's text as a closable message on Home and sign-in or sign-up, and the label as a tag next to the name; gone when the Admin switch is off. Done in Android 4.25. |
+| PERF-05 | done | P2 | Claude | Claude | 2026-12-25 13:50 | App speed check in CI (Speed.kt: the main screens timed against a local fake API with time and call budgets, run by the Android app workflow before publishing, table in the run summary) and faster tabs (LoadedCache) and a baseline profile. Done in Android 4.23. |
 | MOBILE-33 | done | P1 | Claude | Claude | 2026-12-24 23:39 | Invite & earn native in the Android app: the invite link with the share sheet, friends who joined and subscribed, credit and milestones; the offer only names what Admin → Money settings give. Done in Android 4.22. |
 | MOBILE-32 | done | P1 | Claude | Claude | 2026-12-24 23:08 | Bots & AI agents native in the Android app: the approval queue (approve or reject each agent order, real money asks twice), the stop-every-agent switch, and My bots on or off. Done in Android 4.21. |
 | MOBILE-31 | done | P1 | Claude | Claude | 2026-12-24 22:56 | AI insights native in the Android app: AI morning picks (4.19: the real record, picks with reasons and sources, approve with practice money) and the weekly money brief with today's holdings (4.20); portfolio insights were already native (Performance). All labelled information, not advice. |
 | MOBILE-30 | done | P1 | Claude | Claude | 2026-12-24 22:33 | Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18. |
+| SEC-28 | done | P0 | Claude | Claude | 2026-12-25 16:45 | Security inspection (owner request): sign-in hardening, with the owner's ways in kept open. |
+| EXEC-02 | done | P3 | Claude | Claude | 2026-12-25 18:05 | What past orders paid in spread, on Execution & routing. |
+| PAY-04 | done | P1 | Claude | Claude | 2026-12-25 17:31 | Owner request: pay by text (UPGRADE) and payment picture texts, behind two switches that are off. |
+| PAY-03 | done | P1 | Claude | Claude | 2026-12-25 17:09 | Bank payments at checkout: Pro and credits only when the money arrives. |
+| AKO-01 | done | P1 | Claude | Claude | 2026-12-25 16:49 | Investments at other firms through Akoya, view only, behind a switch that is off. |
+| ACCT-02 | done | P1 | Claude | Claude | 2026-12-25 16:45 | Admin → Users: real person, tester or bot, and app or website, on every account. |
+| SEC-27 | done | P0 | Claude | Claude | 2026-12-25 16:50 | Security questions in front of Admin (owner request), Google as the way back in. |
+| SEC-ADMIN | done | P0 | Claude | Claude | 2026-12-25 16:10 | Admin access by address needs a proven address (Google, GitHub or a reset link). |
+| BETA-01 | done | P1 | Claude | Claude | 2026-12-25 16:10 | Beta notice for members, one switch in Admin → Sections removes all of it. The app reads `beta` from /api/auth/me. |
+| ACCT-01 | done | P1 | Claude | Claude | 2026-12-25 16:10 | Admin → Users → Account check: real or test sign-ups, admin and Google accounts. |
+| HOME-02F | done | P3 | Grok | Claude | 2026-12-25 13:40 | High-frequency trading for retail: docs/research/hft.md and the simulator #/speedlab (made-up prices, never places orders). |
 | ERR-02 | done | P0 | Claude | Claude | 2026-12-24 23:45 | The website half of ERR-01: browser errors reported and shown with the app's in Admin → Analytics → System health; one shared list for all server processes. |
 | SEC-ERR | done | P0 | Claude | Claude | 2026-12-24 23:45 | Security: a huge crash report could keep the server busy for seconds; text is cut before it is cleaned. |
 | ERR-01 | done | P0 | Claude | Claude | 2026-12-24 22:23 | Crash reports from the Android app (docs/research/competitive-gap-2026-12-24.md, rank 1): a crash is saved on the phone and sent on the next start to POST /api/client-errors (no personal data, rate limited); admins read them grouped in the app (Account → App errors). Done in Android 4.17. A browser reporter is a note for the website session. |
@@ -336,6 +349,8 @@ Things only the owner can do, whenever it suits. **None of them blocks a task:**
 | OWN-11 | AI spend caps (AI-01): providers billed per use (Claude, ChatGPT, Grok) now start at a $0 monthly cap, so if the app used one of them, its AI features use the free providers (Groq, Gemini, OpenRouter) instead, or stop if none is set. To keep Claude or ChatGPT: Admin → AI & privacy → AI usage and caps, set a cap and, for ChatGPT, its real rate. Nothing blocks a task. |
 | OWN-14 | Links in texts and emails open the Play Store copy of the app (MOBILE-24): add Google's app-signing certificate SHA-256 (Play Console → Test and release → App integrity) to `ANDROID_CERT_SHA256` in Admin → Keys, next to the upload key's, comma-separated. Until then those links open the website, as now. |
 | OWN-16 | Choose how the Android app sells plans (docs/research/competitive-gap-2026-12-24.md): Google Play requires its own billing for digital subscriptions bought in the app, with country exceptions. Until then the app opens the website page for plans and takes no payment. |
+| OWN-17 | Akoya (AKO-01): (1) sign up at Akoya's Data Recipient Hub and make an app with the redirect address https://app.brightolio.com/oauth/akoya/callback; (2) Admin → Keys: AKOYA_CLIENT_ID, AKOYA_CLIENT_SECRET, AKOYA_ENV = sandbox, then try it on All my money (only admins see the test accounts); (3) ask Akoya for production access (security review, signed agreement, price); (4) put in the production keys, AKOYA_ENV = production and AKOYA_PROVIDERS, add a line about it to the Privacy page, then Admin → Security → Legal gates → Investments at other firms. |
+| OWN-18 | Payments by bank and by text (PAY-03, PAY-04): (1) in Stripe, check that the live webhook has checkout.session.async_payment_succeeded and checkout.session.async_payment_failed, then switch on ACH Direct Debit under Payment methods; (2) Admin → Calls, texts & email → Payment texts: turn on the texts to you once the Vonage campaign is approved; (3) for texts to members, first widen the campaign to member payment texts and add payment updates to the list of texts on the Privacy and Terms pages. |
 | OWN-15 | Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret `PLAY_SERVICE_ACCOUNT_JSON` and its key in Google Cloud. |
 
 ## Scheduled runs
@@ -344,9 +359,125 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-24 23:45 UTC | SEC-ERR, ERR-02 done (18:37 run) | Fix the most repeated error in Admin → Analytics → System health; check the first live high-dividend list |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-27 13:46 UTC · Claude · MOBILE-37 · active (part 3: How to earn done)
+- **Last SHA:** see `git log` (the MOBILE-37 How to earn commit on main). Taken back from the Codex loop, which had made no change.
+- **Changed:** Android 4.27: EarnScreen.kt, Screen.Earn, Native "/app#/earn", Account → Learn; test/android-catalog.test.js checks the wording against public/pages/earn.js.
+- **Checks:** Android unit tests, 65 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 3 continued: a native Accounts screen (the website's #/accounts: all accounts, groups, the Alpaca account, other brokerages), then Research & news and the Stock & fund analyzer.
+
+### 2026-12-25 19:52 UTC · Codex · MOBILE-37 · ready
+- **Last SHA:** 65843c80
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-37 from ai/task-mobile-37
+
+### 2026-12-25 18:05 UTC · Claude · EXEC-02 · done
+- **Last SHA:** see `git log` (the EXEC-02 commit).
+- **Changed:** src/trading/spreadpaid.js, GET /api/exec/spread, the card in public/pages/protect.js.
+- **Checks:** npm test, clean check, test/spread-paid.test.js; the page at 390 and 1280 px. The route needs a sign-in and reads only the member's own log.
+- **Blockers:** none.
+- **Next action:** from 2026-12-28, take FREEZE-03: read Admin → Hosting "Last 7 days" and fix its "Fix first" page.
+
+### 2026-12-25 17:47 UTC · Claude · MOBILE-37 · active (part 2 done)
+- **Last SHA:** see `git log` (the MOBILE-37 part 2 commit on main).
+- **Changed:** Android 4.26: TopBar.kt (Choose what this shows on Home; Owner view for admins), Prefs.hdrScope, AppState.hdrScope, the account sheet and Account → Owner.
+- **Checks:** Android unit tests (TopBarTest), 64 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 3: native How to earn, Accounts, Research & news and Stock & fund analyzer screens (today they open the website page inside the app).
+
+### 2026-12-25 17:31 UTC · Claude · PAY-04 · done
+- **Last SHA:** see `git log` (the PAY-04 commit).
+- **Changed:** src/messaging/paytexts.js, src/billing/checkout.js, payText in src/messaging/vonage.js, cardPng in src/messaging/png-chart.js, the UPGRADE command, Plans & billing, Admin → Calls, texts & email.
+- **Checks:** npm test, clean check, test/paytexts.test.js against stand-ins for Stripe and Vonage; the screens at 390 and 1280 px. No real text was sent.
+- **Blockers:** none for the code; the switches wait for OWN-18.
+- **Also fixed after it:** a news pop-up covered the order button on phones; that was the end-to-end failure on main.
+- **Next action:** Codex reviews PAY-04, mainly readEvent() in src/messaging/paytexts.js.
+
+### 2026-12-25 17:17 UTC · Claude · MOBILE-36 · done
+- **Last SHA:** see `git log` (the MOBILE-36 commit on main).
+- **Changed:** Android 4.25: Beta.kt (the notice and the tag), Prefs.betaClosed, Brand and TabHeader take the tag, Home and SignIn show the message.
+- **Checks:** Android unit tests (BetaTest), 62 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 2: the live/paper switch and "Choose what this shows" for the total and today's change at the top of Home, Owner view for admins, and Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account.
+
+### 2026-12-25 17:09 UTC · Claude · PAY-03 · done
+- **Last SHA:** see `git log` (the PAY-03 commit).
+- **Changed:** src/billing/bankpay.js, the Stripe webhook in server.js, src/billing/confirm.js, src/billing/stripe-events.js, Plans & billing.
+- **Checks:** npm test, clean check, test/bank-payments.test.js against a stand-in for Stripe; the messages at 390 and 1280 px.
+- **Blockers:** none. Bank payments are switched on in the Stripe dashboard by the owner.
+- **Next action:** Codex reviews PAY-03, mainly the order of Stripe's events in server.js.
+
+### 2026-12-25 16:47 UTC · Claude · MOBILE-37 · active (part 1 of 7 done)
+- **Last SHA:** see `git log` (the MOBILE-37 Admin commit on main).
+- **Changed:** Android 4.24: AdminScreen.kt (Admin hub with every Admin and My business page, Overview and Users native, the SEC-27 question dialog); Api.kt (ApiException carries the JSON); test/android-catalog.test.js (Admin list in step with the website).
+- **Checks:** Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.
+- **Next action:** MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, "Choose what this shows" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account.
+
+### 2026-12-25 16:49 UTC · Claude · AKO-01 · done
+- **Last SHA:** see `git log` (the AKO-01 commit).
+- **Changed:** src/wealth/akoya.js, public/pages/firms.js, the money page; session reading on the QuickBooks and Google Drive return pages.
+- **Checks:** npm test, clean check, test/akoya.test.js; link, refuse and unlink in a browser at 390 and 1280 px against a stand-in for Akoya.
+- **Blockers:** none for the code; real use waits for OWN-17.
+- **Next action:** when the sandbox keys are in, link the test firm once and compare the field names with normalize() in src/wealth/akoya.js.
+
+### 2026-12-25 16:36 UTC · Claude · SEC-28 · done
+- **Last SHA:** see `git log` (the SEC-28 commit)
+- **Changed:** sign-in hardening after the owner's security inspection (src/core/auth.js, src/core/google.js, src/admin/github.js, src/messaging/notify.js, server.js), security.txt, read-only permissions in five workflows, two package updates
+- **Checks:** npm test, clean check, test/signin-hardening.test.js
+- **Blockers:** none
+- **Next action:** Codex reviews SEC-28, then takes the first ready row
+
+### 2026-12-25 16:45 UTC · Claude · ACCT-02 · done
+- **Last SHA:** see `git log` (the ACCT-02 commit).
+- **Changed:** src/core/signupfrom.js, src/admin/accountcheck.js, the Users list. The app is known by its own User-Agent (BrightolioAndroid/ and BrightolioApp/), so keep those names in android/.
+- **Checks:** npm test, clean check; the list at 390 and 1280 px.
+- **Blockers:** none.
+- **Next action:** MOBILE-36, or EXEC-02.
+
+### 2026-12-25 16:50 UTC · Claude · SEC-27 · done
+- **Last SHA:** see `git log` (the SEC-27 commit).
+- **Changed:** src/admin/adminquestions.js, public/pages/admin-ask.js, requireAdmin in src/core/auth.js, the Google re-confirm in src/core/google.js. No code takes admin access away by itself any more.
+- **Checks:** npm test, clean check; the card and the question at 390 and 1280 px.
+- **Blockers:** none. The owner types the answers in Admin; until then nothing is asked.
+- **Next action:** MOBILE-36 (the beta notice in the Android app), or EXEC-02.
+
+### 2026-12-25 16:10 UTC · Claude · BETA-01 and ACCT-01 · done
+- **Last SHA:** see `git log` (the BETA-01 commit; SEC-ADMIN is 3b5949b).
+- **Changed:** src/admin/beta.js, src/admin/accountcheck.js, src/core/auth.js, Admin → Sections and Admin → Users. The Claude line above stays the Android session's.
+- **Checks:** npm test, clean check; homepage, sign-in, sign-up, app and both Admin pages at 390 and 1280 px, with the switch on and off.
+- **Blockers:** none. The live members can't be read from a coding session, so the owner reads the result in Admin → Users.
+- **Next action:** MOBILE-36 (the notice in the Android app), or EXEC-02.
+
+### 2026-12-25 13:40 UTC · Claude · HOME-02F · done
+- **Last SHA:** see `git log` (the HOME-02F commit).
+- **Changed:** public/speedlab-core.js, public/pages/speedlab.js, docs/research/hft.md; the page follows the Order flow lab's switch in Admin → Sections. Taken over from Grok (not started). MOBILE-28's row got its missing "Done when" (its hand-back had made test/ai-status.test.js fail).
+- **Checks:** npm test, clean check, npm audit (0); the page at 390 and 1280 px.
+- **Chosen without asking:** the page opens from the Order flow lab and search instead of a new menu tab, because a new tab also needs a line in the Android app's catalog, which its session owns.
+- **Blockers:** none.
+- **Next action:** EXEC-02, or FREEZE-03 from 2026-12-28.
+
+
+
+### 2026-12-25 13:50 UTC · Claude · PERF-05 · done
+- **Last SHA:** see `git log` (the PERF-05 commit on main).
+- **Changed:** Android 4.23: Speed.kt and FakeApi.kt (shots source set); LoadedCache in Repo.kt with the main screens opted in; baseline-prof.txt; android.yml gains "App speed check" and "App speed report" before publishing.
+- **Checks:** Android unit tests (LoadedCacheTest), the speed check (all within budget), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none. If the first CI run of the speed check is over budget only because GitHub's machines are slower, raise the budgets in Speeds (Speed.kt) to fit, and don't drop the step.
+- **Next action:** MOBILE-34: positions round two in the app: Close all (one confirm, practice first, the live banner on real accounts), and the portfolio tools from the website (add cash evenly, trim, equalize) as previewed orders the member confirms.
+
+### 2026-12-25 06:05 UTC · Codex · MOBILE-28 · ready
+- **Last SHA:** 77e7a879
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-28 from ai/task-mobile-28
 
 ### 2026-12-24 23:39 UTC · Claude · MOBILE-33 · done
 - **Last SHA:** see `git log` (the MOBILE-33 commit on main).

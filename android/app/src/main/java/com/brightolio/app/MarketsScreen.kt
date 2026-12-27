@@ -121,12 +121,12 @@ fun MarketsScreen(pad: PaddingValues) {
     val app = LocalApp.current
     val open = web()
     val syms = INDEXES.map { it.first }
-    val idx = rememberLoaded("idx", everyMs = 20_000) { Repo.snaps(syms) }
-    val idxSparks = rememberLoaded("idxs") { runCatching { Repo.sparks(syms) }.getOrDefault(emptyMap()) }
-    val movers = rememberLoaded("movers", everyMs = 60_000) { Repo.movers() }
-    val actives = rememberLoaded("actives") { runCatching { Repo.actives() }.getOrDefault(emptyList()) }
-    val activeSnaps = rememberLoaded(actives.data?.joinToString()) { actives.data?.let { Repo.snaps(it) } ?: emptyMap() }
-    val news = rememberLoaded("mnews") { runCatching { Repo.news(limit = 10) }.getOrDefault(emptyList()) }
+    val idx = rememberLoaded("idx", everyMs = 20_000, cache = "snaps:${syms.joinToString()}") { Repo.snaps(syms) }
+    val idxSparks = rememberLoaded("idxs", cache = "sparks:${syms.joinToString()}") { runCatching { Repo.sparks(syms) }.getOrDefault(emptyMap()) }
+    val movers = rememberLoaded("movers", everyMs = 60_000, cache = "movers") { Repo.movers() }
+    val actives = rememberLoaded("actives", cache = "actives") { runCatching { Repo.actives() }.getOrDefault(emptyList()) }
+    val activeSnaps = rememberLoaded(actives.data?.joinToString(), cache = "snaps:${actives.data?.joinToString()}") { actives.data?.let { Repo.snaps(it) } ?: emptyMap() }
+    val news = rememberLoaded("mnews", cache = "markets-news") { runCatching { Repo.news(limit = 10) }.getOrDefault(emptyList()) }
     var tab by rememberSaveable { mutableStateOf(MoverTab.Gainers) }
 
     PullToRefreshBox(isRefreshing = idx.busy && idx.data != null, onRefresh = { idx.refresh(); idxSparks.refresh(); movers.refresh(); actives.refresh(); news.refresh() }, modifier = Modifier.fillMaxSize()) {

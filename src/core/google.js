@@ -3,8 +3,9 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { one, run, now, audit } from './db.js';
-import { hashSecret, randomToken, safeEqual, hmac } from './crypto.js';
-import { createSession, createUser, rateLimit, sessionMiddleware, requireAdmin } from './auth.js';
+import { safeEqual, hmac } from './crypto.js';
+import { fromReq } from './signupfrom.js';
+import { claimAccount, createSession, createUser, rateLimit, sessionMiddleware } from './auth.js';
 
 export const googleEnabled = () => !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 const AUTH_URL = () => process.env.GOOGLE_AUTH_URL || 'https://accounts.google.com/o/oauth2/v2/auth';
@@ -54,23 +55,20 @@ function claims(idToken, nonce) {
 
 // Finds the account for this Google identity, links it to an existing account with the same
 // email, or creates a new one. Returns { user, created }.
-async function accountFor({ sub, email }, ref, ip) {
+async function accountFor({ sub, email }, ref, ip, from) {
   let u = await one('SELECT * FROM users WHERE google_sub = ?', sub);
   if (u) return { user: u, created: false };
   u = await one('SELECT * FROM users WHERE email = ?', email);
   if (u) {
     // Someone could have registered this email with a password before its owner arrived. Google has
     // now proven ownership, so an unconfirmed account's password and sessions are discarded.
-    if (!u.email_verified) {
-      await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', hashSecret(randomToken()), u.id);
-      await run('DELETE FROM sessions WHERE user_id = ?', u.id);
-    }
+    if (!u.email_verified) await claimAccount(u);
     await run('UPDATE users SET google_sub = ?, email_verified = 1, verify_hash = NULL WHERE id = ?', sub, u.id);
     await audit(u.id, 'google_linked', null, ip);
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };
   }
   const id = await createUser({ email, ref, googleSub: sub, verified: true });
-  await audit(id, 'register', { google: true }, ip);
+  await audit(id, 'register', { google: true, ...from }, ip);
   return { user: await one('SELECT * FROM users WHERE id = ?', id), created: true };
 }
 
@@ -96,7 +94,7 @@ const backTo = (w, q = '') => '/app' + (ADMIN_PAGE.test(String(w || '')) ? w : '
 router.get('/reauth', sessionMiddleware, (req, res) => {
   const w = String(req.query.to || '');
   if (!req.user) return fail(res, 'Sign in first.');
-  if (requireAdmin(req, { status: () => ({ json: () => {} }) }, () => true) !== true) return res.redirect('/app#/dashboard');
+  if (req.user.role !== 'admin') return res.redirect('/app#/dashboard');
   if (!googleEnabled() || !req.user.google_sub) return res.redirect(backTo(w, '?unlock=' + encodeURIComponent('This account is not linked to Google.')));
   if (!rateLimit('greauth:' + req.user.id, 8, 15 * 60e3)) return res.redirect(backTo(w, '?unlock=' + encodeURIComponent('Too many attempts, try again in a few minutes.')));
   const state = makeState(null, now(), { a: req.user.id, w: ADMIN_PAGE.test(w) ? w : null }), nonce = readState(state).nonce;
@@ -110,6 +108,8 @@ async function finishReauth(req, res, saved, idToken) {
   const c = claims(idToken, saved.nonce);
   if (!req.user.google_sub || c.sub !== req.user.google_sub) { await audit(req.user.id, 'admin_server_unlock_failed', { google: true }, req.ip); return back('That Google account is not the one linked to this sign-in.'); }
   if (!c.authTime || now() - c.authTime * 1000 > 10 * 60e3) return back('Google did not ask you to sign in again. Please try once more.');
+  // SEC-27: the way back in for an admin who forgot a security answer.
+  if (req.user.role === 'admin') await (await import('../admin/adminquestions.js')).passQuestions(req, 'google');
   const { googleConfirmed } = await import('../admin/server-admin.js');
   const r = await googleConfirmed(req);
   return back(r === 'code' ? 'code' : 'ok');
@@ -139,7 +139,7 @@ router.get('/callback', sessionMiddleware, async (req, res) => {
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.id_token) throw new Error('Google did not accept the sign-in. Please try again.');
     if (saved.reauth) { res.append('Set-Cookie', 'qp_gretry=; Path=/auth/google; Max-Age=0'); return await finishReauth(req, res, saved, d.id_token); }
-    const { user, created } = await accountFor(claims(d.id_token, saved.nonce), saved.ref, req.ip);
+    const { user, created } = await accountFor(claims(d.id_token, saved.nonce), saved.ref, req.ip, fromReq(req));
     await createSession(res, req, user.id, !!user.totp_enabled);
     res.append('Set-Cookie', 'qp_gretry=; Path=/auth/google; Max-Age=0');
     await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true }, req.ip);
@@ -168,8 +168,7 @@ appRouter.post('/', async (req, res) => {
     const r = await fetch(`${TOKENINFO_URL()}?id_token=${encodeURIComponent(idToken)}`, { signal: AbortSignal.timeout(10e3) });
     if (!r.ok) throw new Error('Google did not accept the sign-in. Please try again.');
     // The nonce inside the token is the signed one the app asked for.
-    const { user, created } = await accountFor(claims(idToken, nonce), null, req.ip);
-    if (user.locked_until > now()) return res.status(423).json({ error: 'Account temporarily locked after failed attempts' });
+    const { user, created } = await accountFor(claims(idToken, nonce), null, req.ip, fromReq(req));
     await createSession(res, req, user.id, !!user.totp_enabled);
     await audit(user.id, user.totp_enabled ? 'login_google_ok' : 'login', { google: true, via: 'android', created }, req.ip);
     res.json(user.totp_enabled ? { mfaRequired: true, token: res.locals.sessionToken } : { token: res.locals.sessionToken, user: { id: user.id, email: user.email }, created });

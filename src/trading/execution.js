@@ -129,6 +129,7 @@ export function execRouter({ accounts }) {
     const tot = weights.price + weights.fillRate + weights.speed || 1; weights = Object.fromEntries(Object.entries(weights).map(([k, v]) => [k, +(v / tot).toFixed(3)]));
     res.json(await setSetting(req.user.id, 'routing', { mode: 'best', directOnly: !!b.directOnly, failover: b.failover !== false, weights }));
   });
+  r.get('/spread', async (req, res) => res.json(await (await import('./spreadpaid.js')).spreadPaid(req.user.id))); // EXEC-02
   r.get('/verify', async (req, res) => res.json(await verifyChain(req.user.id)));
   r.get('/export', async (req, res) => {
     const rows = await all('SELECT id, kind, data, prev_hash, hash, at FROM exec_audit WHERE user_id = ? ORDER BY id', req.user.id);

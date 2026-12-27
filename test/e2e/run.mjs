@@ -379,7 +379,11 @@ console.log('Phone (iPhone 13)');
   });
   await step('options leg bar', async () => {
     await p.goto(B + '/app#/optionschain?underlying=AAPL'); await p.waitForSelector('.chain'); await p.tap('td.pick[data-side=buy] >> nth=0');
-    await p.waitForSelector('#legBar:not([hidden])'); await p.tap('#legGo'); await p.waitForTimeout(600); await p.tap('#of button'); await confirmDialog(p, true); await p.waitForSelector('#of .ok');
+    await p.waitForSelector('#legBar:not([hidden])');
+    // A news pop-up may arrive at any time: it must sit above the order bar, never on it.
+    const over = await p.evaluate(() => { const t = document.createElement('div'); t.className = 'newstoast in'; t.textContent = 'News'; t.style.transition = 'none'; document.body.append(t); const d = t.getBoundingClientRect().bottom - document.querySelector('#legBar').getBoundingClientRect().top; t.remove(); return d; });
+    if (over > 0) throw new Error('news pop-up covers the order bar by ' + over + 'px');
+    await p.tap('#legGo'); await p.waitForTimeout(600); await p.tap('#of button'); await confirmDialog(p, true); await p.waitForSelector('#of .ok');
   });
   await step('menu opens above everything and closes', async () => {
     await p.tap('#moreTab'); await p.waitForTimeout(400); await p.screenshot({ path: path.join(OUT, 'phone-menu.png') });

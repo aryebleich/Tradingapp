@@ -2,7 +2,7 @@
 // mode, and every environment value (API keys), kept on this server (the Admin key store and the server .env).
 import express from 'express';
 import { one, all, run, audit } from '../core/db.js';
-import { requireUser, requireAdmin, confirmsIdentity, adminEmails, allAdminEmails, canonicalEmail } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsIdentity, adminByEmail, adminEmails, allAdminEmails, canonicalEmail } from '../core/auth.js';
 import * as S from './site.js';
 import { upgradesRouter, bump } from '../billing/upgrades.js';
 import { fromRoot } from '../core/paths.js';
@@ -31,7 +31,7 @@ adminSiteRouter.post('/admins', wrap(async (req, res) => {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw bad('Enter a valid email');
     if (!allAdminEmails().map(canonicalEmail).includes(canonicalEmail(e))) await S.siteSet('adminEmails', [...S.addedAdminEmails(), e]);
     // An existing account with this address becomes admin at once.
-    for (const u of await all('SELECT id, email FROM users')) if (canonicalEmail(u.email) === canonicalEmail(e)) await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
+    for (const u of await all('SELECT id, email, email_verified, google_sub FROM users')) if (canonicalEmail(u.email) === canonicalEmail(e) && adminByEmail(u)) await run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
   }
   if (phone) {
     const p = S.normalizePhone(phone);

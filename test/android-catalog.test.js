@@ -34,3 +34,26 @@ test('the Android dictionary has every term the website explains', () => {
   assert.ok(Object.keys(TERMS).length > 50);
   for (const [t, def] of Object.entries(TERMS)) assert.equal(inApp.get(t), def, `Glossary.kt: "${t}" as the website words it`);
 });
+
+// MOBILE-37: the app's Admin (AdminScreen.kt) lists every page of the website's Admin and "My business" menus.
+test('the Android Admin lists every page of the website Admin menu', () => {
+  const kt = fs.readFileSync('android/app/src/main/java/com/brightolio/app/AdminScreen.kt', 'utf8');
+  const inApp = new Set([...kt.matchAll(/Page\("([a-z0-9-]+)", "/g)].map(m => m[1]));
+  const pages = [...literal('ADMIN_GROUPS').flatMap(([, items]) => items), ...literal('BIZ_NAV')[1]].map(([k]) => k);
+  assert.ok(pages.length > 30);
+  const missing = pages.filter(k => !inApp.has(k));
+  assert.deepEqual(missing, [], `add these Admin pages to Admin.GROUPS in AdminScreen.kt: ${missing.join(', ')}`);
+});
+
+test('the Android How to earn screen has the website wording, word for word', async () => {
+  const { WAYS } = await import('../public/pages/earn.js');
+  const kt = fs.readFileSync(new URL('../android/app/src/main/java/com/brightolio/app/EarnScreen.kt', import.meta.url), 'utf8');
+  const has = s => kt.includes(JSON.stringify(s));
+  for (const w of WAYS) {
+    for (const s of [w.id, w.title, w.how, w.risk]) assert.ok(has(s), `EarnScreen.kt is missing: ${s}`);
+    for (const [r, t] of w.try) assert.ok(kt.includes(`${JSON.stringify(r)} to ${JSON.stringify(t)}`), `EarnScreen.kt is missing the link ${r}`);
+  }
+  assert.equal((kt.match(/^\s+Way\("/gm) || []).length, WAYS.length, 'the app lists the same number of ways');
+  const web = fs.readFileSync(new URL('../public/pages/earn.js', import.meta.url), 'utf8').replace(/\\'/g, "'");
+  for (const m of [...kt.matchAll(/^\s+"([^"]+)",$/gm), ...kt.matchAll(/const val (?:INTRO|FINE) = "([^"]+)"/g)]) assert.ok(web.includes(m[1]), `the website no longer says: ${m[1]}`);
+});

@@ -93,15 +93,38 @@ class Loaded<T> {
 }
 
 /**
+ * The last answer of the main screens' loads, kept in memory (PERF-05): coming back to a tab shows it at once
+ * and refreshes it quietly, instead of loading placeholders on every visit. Only loads that pass a [cache]
+ * name use it; the name must say everything the answer depends on (for example "account:paper"). Cleared on
+ * sign-out (Api.forget).
+ */
+object LoadedCache {
+    private const val MAX = 80
+    private val m = object : LinkedHashMap<String, Any>(MAX, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Any>?) = size > MAX
+    }
+    @Synchronized fun get(key: String): Any? = m[key]
+    @Synchronized fun put(key: String, v: Any?) { if (v == null) m.remove(key) else m[key] = v }
+    @Synchronized fun clear() = m.clear()
+    @Synchronized fun size() = m.size
+}
+
+/**
  * Loads [block] when [keys] change, and again every [everyMs] while the screen is on top and the app is
- * open (0: never). Pull-to-refresh calls [Loaded.refresh].
+ * open (0: never). Pull-to-refresh calls [Loaded.refresh]. With [cache], the last answer under that name is
+ * shown at once while it reloads (see [LoadedCache]).
  */
 @Composable
-fun <T> rememberLoaded(vararg keys: Any?, everyMs: Long = 0, block: suspend () -> T): Loaded<T> {
-    val l = remember(*keys) { Loaded<T>() }
+fun <T> rememberLoaded(vararg keys: Any?, everyMs: Long = 0, cache: String? = null, block: suspend () -> T): Loaded<T> {
+    val l = remember(*keys) {
+        Loaded<T>().also { fresh ->
+            @Suppress("UNCHECKED_CAST")
+            if (cache != null) (LoadedCache.get(cache) as T?)?.let { fresh.data = it }
+        }
+    }
     LaunchedEffect(l, l.n) {
         l.busy = true
-        try { l.data = block(); l.error = null }
+        try { l.data = block(); l.error = null; if (cache != null) LoadedCache.put(cache, l.data) }
         catch (e: CancellationException) { throw e }
         catch (e: ApiException) { l.error = e.message }
         catch (e: Exception) { l.error = "Something went wrong loading this. Try again." }
@@ -113,7 +136,7 @@ fun <T> rememberLoaded(vararg keys: Any?, everyMs: Long = 0, block: suspend () -
             owner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
                 while (true) {
                     delay(everyMs)
-                    try { l.data = block(); l.error = null } catch (e: CancellationException) { throw e } catch (_: Exception) {}
+                    try { l.data = block(); l.error = null; if (cache != null) LoadedCache.put(cache, l.data) } catch (e: CancellationException) { throw e } catch (_: Exception) {}
                 }
             }
         }

@@ -3,6 +3,8 @@
 package com.brightolio.app
 
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.biometric.BiometricManager
 import androidx.compose.foundation.background
@@ -36,12 +38,14 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SupportAgent
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.PushPin
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +76,7 @@ private val MONEY = listOf(
 )
 private val LEARN = listOf(
     Link(Icons.Outlined.RocketLaunch, "Get started (guided setup)", "/app#/start"),
+    Link(Icons.Outlined.Savings, "How investing can earn money", "/app#/earn"),
     Link(Icons.Outlined.School, "Short lessons", "/app#/learn"),
     Link(Icons.AutoMirrored.Outlined.MenuBook, "S&P 500 plan", "/app#/sp500"),
 )
@@ -87,6 +92,8 @@ fun AccountScreen(pad: PaddingValues) {
     val open = web()
     val scope = rememberCoroutineScope()
     val u = app.user
+    var ownerView by remember { mutableStateOf(false) }
+    if (ownerView) OwnerViewSheet { ownerView = false }
     val who = u.optString("email").takeUnless { it.isBlank() || it.endsWith("@phone.invalid") } ?: u.optString("phone")
     val plan = u.optString("plan").ifBlank { "free" }.replaceFirstChar { it.uppercase() }
     LazyColumn(contentPadding = pad, modifier = Modifier.fillMaxSize()) {
@@ -116,7 +123,12 @@ fun AccountScreen(pad: PaddingValues) {
         item { Group("Share", listOf(Link(Icons.Outlined.CardGiftcard, "Invite friends", "/app#/referrals"))) { app.open(Screen.Invite) } }
         item { Group("Help", HELP) { open(it) } }
         if (u.optString("role") == "admin") item {
-            Group("Owner", listOf(Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"))) { app.open(Screen.AppErrors) }
+            Group("Owner", listOf(
+                Link(Icons.Outlined.AdminPanelSettings, "Admin", "native:admin"),
+                Link(Icons.Outlined.Group, "Users", "native:users"),
+                Link(Icons.Outlined.Visibility, TopBar.label(u), "native:view"),
+                Link(Icons.Outlined.BugReport, "App errors (crash reports)", "native:errors"),
+            )) { when (it) { "native:admin" -> app.open(Screen.Admin); "native:users" -> app.open(Screen.AdminUsers); "native:view" -> ownerView = true; else -> app.open(Screen.AppErrors) } }
         }
         item {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 12.dp)) {

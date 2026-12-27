@@ -58,11 +58,11 @@ fun ActivityScreen(pad: PaddingValues) {
     val app = LocalApp.current
     val scope = rememberCoroutineScope()
     var tab by rememberSaveable { mutableStateOf(ActTab.Positions) }
-    val acct = rememberLoaded("pos", app.account, app.version, everyMs = 30_000) { Repo.account(app.account) }
+    val acct = rememberLoaded("pos", app.account, app.version, everyMs = 30_000, cache = "account:${app.account}") { Repo.account(app.account) }
     val live = rememberLive(if (tab == ActTab.Positions) acct.data?.positions?.map { it.symbol }.orEmpty() else emptyList())
     val pos = rememberPositionsState()
-    val orders = rememberLoaded(app.account, app.version, everyMs = 20_000) { Repo.orders(app.account) }
-    val alerts = rememberLoaded(app.version) { Repo.alerts() }
+    val orders = rememberLoaded(app.account, app.version, everyMs = 20_000, cache = "orders:${app.account}") { Repo.orders(app.account) }
+    val alerts = rememberLoaded(app.version, cache = "alerts") { Repo.alerts() }
     var cancelling by remember { mutableStateOf<Order?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
 

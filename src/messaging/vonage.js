@@ -2,7 +2,7 @@
 // inbox, texted to an admin's own verified phone (Settings → Phone); a price alert comes with a chart.
 // The switch is on by default (the owner's choice, 2026-12-23), but nothing is sent until a sign-in and the sending
 // number are saved. The only number it writes to by itself is the admin's own
-// verified one. Someone who texts the Vonage number STOP, START or HELP gets the one answer carriers require. With
+// verified one, and, when the owner turns it on, a member who asked for payment updates (paytexts.js). Someone who texts the Vonage number STOP, START or HELP gets the one answer carriers require. With
 // automatic replies on (VON-02), a member's verified phone also gets the same commands as the other text line
 // (textline.js, commands.js): orders need the PIN and stay on the practice account unless the owner's legal gate is on.
 // Each text costs money, so there is a daily limit, counted in the database (two server processes share it).
@@ -175,14 +175,15 @@ export async function makeKeyPair(user) {
 const publicKeyOf = () => { const k = readPem(secret('VONAGE_PRIVATE_KEY')); return k ? crypto.createPublicKey(k).export({ type: 'spki', format: 'pem' }).trim() : null; };
 
 // ---------- who gets it ----------
-async function phoneOf(userId) {
+// PAY-04: a member can also be texted, but only about their own payments and only when they asked (paytexts.js).
+async function phoneOf(userId, { member = false } = {}) {
   const u = await one('SELECT phone, phone_verified, role FROM users WHERE id = ?', userId), p = normalizePhone(u?.phone);
-  if (u?.role !== 'admin' || !u.phone_verified || !E164.test(p)) return null;
+  if (!u || (u.role !== 'admin' && !member) || !u.phone_verified || !E164.test(p)) return null;
   return (await (await import('./textline.js')).optedOut(p)) ? null : p; // STOP covers every Brightolio number
 }
 // True when this member's updates go by Vonage, so notify-user.js doesn't text the same alert a second time.
 export const covers = async userId => ready() && !!(await phoneOf(userId));
-const takeOne = async (userId, t = now()) => (await run('INSERT INTO vonage_sent (user_id, day, n) VALUES (?,?,1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1 WHERE n < ?', userId, nyTime(t).day, PER_DAY)).changes > 0;
+const takeOne = async (userId, t = now(), max = PER_DAY) => (await run('INSERT INTO vonage_sent (user_id, day, n) VALUES (?,?,1) ON CONFLICT(user_id, day) DO UPDATE SET n = n + 1 WHERE n < ?', userId, nyTime(t).day, max)).changes > 0;
 const today = async userId => (await one('SELECT n FROM vonage_sent WHERE user_id = ? AND day = ?', userId, nyTime(now()).day))?.n || 0;
 
 const busy = new Set();
@@ -200,6 +201,14 @@ async function deliver(userId, { title = '', body = '', url = '', kind = 'alerts
   if (!png) { await sent(text(to, words)); return; }
   // A number that can't send pictures still sends the words.
   try { await sent(picture(to, png, words + '\nPicture: recent daily closes.')); } catch (e) { if (![400, 403, 422].includes(e.vonage)) throw e; await sent(text(to, words)); }
+}
+// PAY-04: one payment message with its picture. Counted in the person's daily limit, and a member's also in the number's.
+export const MEMBER_PER_DAY = 6;
+export async function payText(userId, words, png, { member = false } = {}) {
+  if (!ready()) return false;
+  const to = await phoneOf(userId, { member }); if (!to || !(await takeOne(userId, now(), member ? MEMBER_PER_DAY : PER_DAY)) || (member && !(await takeReply()))) return false;
+  let r; try { r = await picture(to, png, words); } catch (e) { if (![400, 403, 422].includes(e.vonage)) throw e; r = await text(to, words); }
+  await noteStatus(r.id, 'accepted', null, userId); return true;
 }
 // Notices for the owner that go by email to every admin address (a payment dispute).
 export async function vonageAdmins(title, body) { if (ready()) for (const u of await all("SELECT id FROM users WHERE role = 'admin' AND phone_verified = 1")) vonageNotice(u.id, { title, body, kind: 'account' }); }

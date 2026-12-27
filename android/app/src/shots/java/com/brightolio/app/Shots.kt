@@ -12,6 +12,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.ui.unit.dp
 import org.json.JSONArray
@@ -45,45 +47,8 @@ class Shots {
     @get:Rule val rule = createAndroidComposeRule<ComponentActivity>()
     private val out = File(System.getProperty("user.dir")).let { if (File(it, "app").exists()) it else it.parentFile }.resolve("play/screenshots").apply { mkdirs() }
 
-    /** A tiny local HTTP server: one answer per connection, then close. */
-    private lateinit var server: ServerSocket
-
-    @Before fun start() {
-        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
-        thread(isDaemon = true) {
-            while (!server.isClosed) {
-                val sock = runCatching { server.accept() }.getOrNull() ?: break
-                thread(isDaemon = true) {
-                    sock.use { c ->
-                        val r = c.getInputStream().bufferedReader()
-                        val line = r.readLine() ?: return@use
-                        while (true) { val h = r.readLine() ?: break; if (h.isEmpty()) break }
-                        val target = line.split(" ").getOrElse(1) { "/" }
-                        val path = target.substringBefore("?").removePrefix("/api")
-                        val q = target.substringAfter("?", "").split("&").mapNotNull { it.split("=", limit = 2).takeIf { p -> p.size == 2 } }
-                            .associate { (k, v) -> k to URLDecoder.decode(v, "UTF-8") }
-                        if (path == "/alpaca/stream") {
-                            // A short live stream: hello, one burst of prices, then the stream ends (the app reconnects).
-                            val ev = "event: hello\ndata: {\"live\":true,\"source\":\"Test feed\"}\n\ndata: " + JSONArray(q["symbols"].orEmpty().split(",").filter { it.isNotBlank() }.map { s -> JSONObject().put("symbol", s).put("price", Fake.price(s) * 1.004).put("bid", Fake.price(s) * 1.0035).put("ask", Fake.price(s) * 1.0045) }) + "\n\n"
-                            val o = c.getOutputStream()
-                            o.write("HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n".toByteArray()); o.write(ev.toByteArray()); o.flush()
-                            Thread.sleep(1500)
-                            return@use
-                        }
-                        val body = Fake.answer(path, q).toString().toByteArray()
-                        val o = c.getOutputStream()
-                        o.write("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: ${body.size}\r\nConnection: close\r\n\r\n".toByteArray())
-                        o.write(body); o.flush()
-                    }
-                }
-            }
-        }
-        Api.init(RuntimeEnvironment.getApplication())
-        Api.base = "http://127.0.0.1:${server.localPort}"
-        Api.remember("example-session")
-    }
-
-    @After fun stop() { server.close() }
+    @Before fun start() = FakeApi.start()
+    @After fun stop() = FakeApi.stop()
 
     private fun settle(ms: Long = 2500) {
         val end = System.currentTimeMillis() + ms
@@ -210,6 +175,14 @@ class Shots {
     }
     @Test fun welcome() { bare { Welcome {} }; shot("9-welcome") }
     @Test fun signIn() { bare { SignIn(null) {} }; shot("10-sign-in") }
+    @Test fun signInBeta() {
+        Fake.beta = true
+        try { bare { SignIn(null) {} }; rule.waitUntil(8000) { rule.onAllNodesWithText("BETA").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("61-beta-sign-in") } finally { Fake.beta = false }
+    }
+    @Test fun homeBeta() {
+        Prefs.of(RuntimeEnvironment.getApplication()).betaClosed = null
+        app(true) { it.user = JSONObject(it.user.toString()).put("beta", Fake.BETA) }; shot("62-beta-home")
+    }
 
     @Test fun brokers() { app(true) { it.open(Screen.Brokers) }; shot("12-brokers") }
     @Test fun dayTrading() { app(true) { it.open(Screen.DayTrading) }; shot("13-day-trading") }
@@ -297,6 +270,23 @@ class Shots {
     @Test fun brief() { app(true) { it.open(Screen.Brief) }; rule.waitUntil(8000) { rule.onAllNodesWithText("To keep an eye on").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("56-weekly-brief") }
     @Test fun bots() { app(true) { it.open(Screen.Bots) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Waiting for you").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("57-bots-agents") }
     @Test fun invite() { app(true) { it.open(Screen.Invite) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Bonus milestones").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("58-invite") }
+    @Test fun homeAll() {
+        try {
+            app(true) { it.accounts = listOf(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true), JSONObject().put("id", "alpaca").put("name", "Alpaca paper").put("connected", true)); it.scope("all") }
+            rule.waitUntil(8000) { rule.onAllNodesWithText("All accounts").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("63-home-all-accounts")
+        } finally { Prefs.of(RuntimeEnvironment.getApplication()).hdrScope = "view" }
+    }
+    @Test fun ownerView() {
+        val prefs = Prefs.of(RuntimeEnvironment.getApplication())
+        bare {
+            val app = remember { AppState(prefs, JSONObject().put("email", "you@example.com").put("role", "admin").put("plan", "pro"), {}, {}) }
+            CompositionLocalProvider(LocalApp provides app) { androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().background(androidx.compose.material3.MaterialTheme.colorScheme.surface).statusBarsPadding().padding(top = 16.dp)) { OwnerViewChoices {} } }
+        }
+        rule.waitUntil(8000) { rule.onAllNodesWithText("View as Pro").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("64-owner-view")
+    }
+    @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
+    @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
+    @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
     @Test fun appErrors() { app(true) { it.open(Screen.AppErrors) }; rule.waitUntil(8000) { rule.onAllNodesWithText("CRASH").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("52-app-errors") }
     @Test fun tax() { app(true) { it.open(Screen.Tax) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Short-term gains").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("50-taxes") }
     @Test fun positions() { app(true) { it.tab = Tab.Activity }; rule.waitUntil(8000) { rule.onAllNodesWithText("Holdings").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("51-positions") }
@@ -312,9 +302,17 @@ object Fake {
     private val px = mapOf("SPY" to 598.42, "QQQ" to 521.10, "DIA" to 441.07, "IWM" to 229.55, "BTC/USD" to 101_250.0, "ETH/USD" to 3_912.4,
         "AAPL" to 251.33, "MSFT" to 448.70, "NVDA" to 141.92, "TSLA" to 421.06, "AMZN" to 226.65, "GOOGL" to 191.41, "META" to 610.22, "AMD" to 128.8, "PLTR" to 79.3, "COIN" to 289.9)
     fun price(s: String) = px[s] ?: 100.0
+    /** The beta notice as the server sends it (src/admin/beta.js), for the shots with the switch on. */
+    val BETA: JSONObject get() = JSONObject().put("label", "Beta").put("text", "Brightolio is in beta, so some things may change or not work right. Check your orders with your broker, and tell us about any problem.")
+    @Volatile var beta = false
     private fun pct(s: String) = ((s.hashCode() % 500) / 100.0)
 
     fun answer(path: String, q: Map<String, String>): Any = when {
+        path == "/combined/groups" -> JSONArray().put(JSONObject().put("id", 1).put("name", "Long-term").put("accounts", JSONArray().put("alpaca")))
+        path == "/combined" -> JSONObject().put("view", "all").put("live", false).put("totals", JSONObject().put("equity", 148_210.55).put("dayPl", 612.40).put("dayPlPct", 0.41))
+            .put("accounts", JSONArray().put(JSONObject().put("id", "alpaca").put("counted", true)).put(JSONObject().put("id", "alpaca2").put("counted", true)))
+        path == "/config" -> JSONObject().put("plans", JSONObject().put("free", JSONObject().put("name", "Free")).put("pro", JSONObject().put("name", "Pro")).put("elite", JSONObject().put("name", "Elite")))
+        path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
         path == "/auth/me" -> JSONObject().put("user", JSONObject().put("email", "you@example.com").put("plan", "pro"))
         path == "/accounts" -> JSONArray().put(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true))
             .put(JSONObject().put("id", "alpaca").put("name", "Alpaca").put("connected", true).put("live", true))
@@ -449,6 +447,24 @@ object Fake {
         path == "/mybrief" -> JSONObject().put("empty", false).put("lines", JSONArray().put("Biggest moves today: NVDA +2.1%, AAPL -0.6%."))
             .put("rows", JSONArray().put(JSONObject().put("symbol", "SPY").put("held", true).put("weightPct", 42.4).put("price", 600.81).put("changePct", 0.4).put("sector", "Index fund")))
             .put("earnings", JSONArray()).put("headlines", JSONArray()).put("note", "")
+        path == "/admin/summary" -> JSONObject().put("funnel", JSONObject().put("mrr", 1240).put("arr", 14880).put("revenue30", 1310).put("conversion", 4.2)
+                .put("signups", 312).put("connected", 88).put("traded", 141).put("trialing", 9).put("paying", 13))
+            .put("pendingTransfers", JSONArray()).put("feesDue", JSONArray())
+            .put("users", JSONArray()
+                .put(JSONObject().put("id", 4).put("email", "dana@example.com").put("nickname", "QuietOtter").put("plan", "pro").put("role", "user").put("totp_enabled", 1).put("phone_verified", 1).put("google", 1).put("created_at", 1766620800000))
+                .put(JSONObject().put("id", 3).put("email", "test+3@example.com").put("nickname", "SwiftHeron").put("plan", "free").put("role", "user").put("totp_enabled", 0).put("phone_verified", 0).put("google", 0).put("created_at", 1766534400000))
+                .put(JSONObject().put("id", 2).put("email", "zx81kq@mail.example").put("nickname", "BoldLynx").put("plan", "free").put("role", "user").put("totp_enabled", 0).put("phone_verified", 0).put("google", 0).put("created_at", 1766448000000))
+                .put(JSONObject().put("id", 1).put("email", "you@example.com").put("nickname", "Owner").put("plan", "ultimate").put("role", "admin").put("totp_enabled", 1).put("phone_verified", 1).put("google", 1).put("created_at", 1764547200000)))
+        path == "/admin/messages" -> JSONArray().put(JSONObject().put("id", 1).put("status", "open")).put(JSONObject().put("id", 2).put("status", "closed"))
+        path == "/admin/users/check" -> JSONObject().put("about", "A best guess at who opened each account. These are hints, not proof.")
+            .put("stats", JSONArray().put(JSONArray().put("Real people").put(2)).put(JSONArray().put("Testers").put(1)).put(JSONArray().put("Bots").put(1)).put(JSONArray().put("Not sure").put(0)))
+            .put("filters", JSONArray().put(JSONArray().put("").put("All")).put(JSONArray().put("real").put("Real person")).put(JSONArray().put("unsure").put("Not sure")).put(JSONArray().put("test").put("Tester")).put(JSONArray().put("bot").put("Bot")))
+            .put("rows", JSONArray()
+                .put(JSONObject().put("id", 4).put("label", "real").put("labelText", "Real person").put("made", "Android app").put("how", "Google").put("why", JSONArray().put("Signed in on 6 days")))
+                .put(JSONObject().put("id", 3).put("label", "test").put("labelText", "Tester").put("made", "Website").put("how", "Email and password").put("why", JSONArray().put("A test address")))
+                .put(JSONObject().put("id", 2).put("label", "bot").put("labelText", "Bot").put("made", "Website").put("how", "Email and password").put("why", JSONArray().put("Never signed in again")))
+                .put(JSONObject().put("id", 1).put("label", "real").put("labelText", "Real person").put("made", "Website").put("how", "Google").put("why", JSONArray())))
+            .put("safetyTitle", "Admin and Google accounts").put("safetyOk", "Nothing to look at").put("safety", JSONArray())
         path == "/referrals" -> JSONObject().put("code", "a1b2c3d4").put("link", "https://app.brightolio.com/?ref=a1b2c3d4").put("invited", 4).put("paying", 2).put("credit", 20).put("reward", 10).put("friendDays", 30)
             .put("milestones", JSONArray().put(JSONObject().put("at", 3).put("bonus", 25)).put(JSONObject().put("at", 10).put("bonus", 100)).put(JSONObject().put("at", 25).put("bonus", 300)))
             .put("next", JSONObject().put("at", 3).put("bonus", 25))

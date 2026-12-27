@@ -3,7 +3,7 @@
 //   live P&L  for every connected real-money account: equity, today's change, open (unrealized)
 //             P&L from the broker, and realized P&L from the account's own fills (FIFO)
 import express from 'express';
-import { requireUser, requireAdmin, confirmsAdmin, isAdminEmail, deleteUserData } from '../core/auth.js';
+import { requireUser, requireAdmin, confirmsAdmin, adminByEmail, deleteUserData } from '../core/auth.js';
 import { one, all, run, audit } from '../core/db.js';
 import { accountSummary } from '../trading/brokers.js';
 import { realizedGains } from '../wealth/tax.js';
@@ -56,6 +56,7 @@ export const adminUsersRouter = (() => {
     const sum = k => r2(users.reduce((x, u) => x + (u[k] || 0), 0));
     res.json({ users: users.map(u => ({ ...u, email: emails[u.userId] })).sort((a, b) => (b.total || 0) - (a.total || 0)), count: users.length, equity: sum('equity'), today: sum('today'), open: sum('open'), realized: sum('realized'), total: sum('total') });
   });
+  r.get('/check', async (req, res) => res.set('Cache-Control', 'no-store').json(await (await import('./accountcheck.js')).accountCheck())); // ACCT-01
   r.get('/:id', async (req, res) => {
     const u = await one('SELECT id, email, plan, plan_status, plan_renews, role, totp_enabled, phone, phone_verified, stripe_customer, created_at, referred_by FROM users WHERE id = ?', +req.params.id);
     if (!u) throw bad('No such user', 404);
@@ -81,10 +82,10 @@ export const adminUsersRouter = (() => {
   });
   // Deleting: the admin's password (or email for Google-only admins) and the word DELETE.
   r.delete('/:id', async (req, res) => {
-    const u = await one('SELECT id, email, role, stripe_customer FROM users WHERE id = ?', +req.params.id);
+    const u = await one('SELECT id, email, role, stripe_customer, email_verified, google_sub FROM users WHERE id = ?', +req.params.id);
     if (!u) throw bad('No such user', 404);
     if (u.id === req.user.id) throw bad('You cannot delete your own account here; use Settings → Delete account');
-    if (u.role === 'admin' || isAdminEmail(u.email)) throw bad('Remove admin access first (Admin → Users, or Admin → Admins)');
+    if (u.role === 'admin' || adminByEmail(u)) throw bad('Remove admin access first (Admin → Users, or Admin → Admins)');
     if (String(req.body?.word || '').trim().toUpperCase() !== 'DELETE') throw bad('Type DELETE to confirm');
     if (!confirmsAdmin(req, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
     // Stop billing first: any Stripe subscription is cancelled now.

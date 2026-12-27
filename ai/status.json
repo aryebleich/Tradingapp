@@ -5,20 +5,20 @@
   "assistants": [
     {
       "name": "Claude",
-      "task": "PERF-05",
-      "state": "—",
-      "updated": "2026-12-24 23:39",
-      "lastSha": "MOBILE-33",
-      "next": "Android app only. 4.22: Invite & earn; next the app speed check",
+      "task": "MOBILE-37",
+      "state": "active",
+      "updated": "2026-12-27 13:46",
+      "lastSha": null,
+      "next": "Android app only. 4.27: How to earn native; next Accounts, Research & news, analyzer",
       "reset": null
     },
     {
       "name": "Codex",
       "task": "MOBILE-28",
       "state": "active",
-      "updated": "2026-12-25 06:04",
-      "lastSha": "bb468c7",
-      "next": "Working on MOBILE-28 in GitHub Actions (run 51736555340).",
+      "updated": "2026-12-27 16:13",
+      "lastSha": "41ce59a",
+      "next": "Working on MOBILE-28 in GitHub Actions (run 52135787267).",
       "reset": null
     },
     {
@@ -34,26 +34,26 @@
   "queue": {
     "active": [
       {
+        "id": "MOBILE-37",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-27 13:46",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
         "id": "MOBILE-28",
         "state": "active",
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Codex",
-        "updated": "2026-12-25 06:04",
-        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends)."
+        "updated": "2026-12-27 16:13",
+        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
       }
     ],
     "paused": [],
     "ready": [
-      {
-        "id": "PERF-05",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 22:17",
-        "task": "App speed check in CI: cold start and the main screens (Home, Markets, Activity, a stock page) open in under 1 second, measured with Macrobenchmark or timed shots, with a budget that fails the check. Rank 6. Done when CI reports the times and fails over budget."
-      },
       {
         "id": "MOBILE-34",
         "state": "ready",
@@ -116,15 +116,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
-      },
-      {
-        "id": "HOME-02F",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Grok",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Split from HOME-02. High-frequency trading for retail: a research note (what HFT is, why retail can't compete on speed, what is realistic), then a paper simulator of a simple market-making strategy with fees and latency. Done when docs/research/hft.md is on main and the simulator row is queued."
       },
       {
         "id": "MB-08",
@@ -358,6 +349,24 @@
     ],
     "done": [
       {
+        "id": "MOBILE-36",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 17:17",
+        "task": "Beta notice in the Android app: the server's text as a closable message on Home and sign-in or sign-up, and the label as a tag next to the name; gone when the Admin switch is off. Done in Android 4.25."
+      },
+      {
+        "id": "PERF-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 13:50",
+        "task": "App speed check in CI (Speed.kt: the main screens timed against a local fake API with time and call budgets, run by the Android app workflow before publishing, table in the run summary) and faster tabs (LoadedCache) and a baseline profile. Done in Android 4.23."
+      },
+      {
         "id": "MOBILE-33",
         "state": "done",
         "priority": null,
@@ -392,6 +401,105 @@
         "claimedBy": "Claude",
         "updated": "2026-12-24 22:33",
         "task": "Get started and the Learning center native in the Android app: the five-step guide for new investors (a first practice purchase on the paper account, two-factor and the app lock), opening once while the practice account is empty; lessons with quizzes and the dictionary. Done in Android 4.18."
+      },
+      {
+        "id": "SEC-28",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:45",
+        "task": "Security inspection (owner request): sign-in hardening, with the owner's ways in kept open."
+      },
+      {
+        "id": "EXEC-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 18:05",
+        "task": "What past orders paid in spread, on Execution & routing."
+      },
+      {
+        "id": "PAY-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 17:31",
+        "task": "Owner request: pay by text (UPGRADE) and payment picture texts, behind two switches that are off."
+      },
+      {
+        "id": "PAY-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 17:09",
+        "task": "Bank payments at checkout: Pro and credits only when the money arrives."
+      },
+      {
+        "id": "AKO-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:49",
+        "task": "Investments at other firms through Akoya, view only, behind a switch that is off."
+      },
+      {
+        "id": "ACCT-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:45",
+        "task": "Admin → Users: real person, tester or bot, and app or website, on every account."
+      },
+      {
+        "id": "SEC-27",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:50",
+        "task": "Security questions in front of Admin (owner request), Google as the way back in."
+      },
+      {
+        "id": "SEC-ADMIN",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:10",
+        "task": "Admin access by address needs a proven address (Google, GitHub or a reset link)."
+      },
+      {
+        "id": "BETA-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:10",
+        "task": "Beta notice for members, one switch in Admin → Sections removes all of it. The app reads beta from /api/auth/me."
+      },
+      {
+        "id": "ACCT-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 16:10",
+        "task": "Admin → Users → Account check: real or test sign-ups, admin and Google accounts."
+      },
+      {
+        "id": "HOME-02F",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-25 13:40",
+        "task": "High-frequency trading for retail: docs/research/hft.md and the simulator #/speedlab (made-up prices, never places orders)."
       },
       {
         "id": "ERR-02",
@@ -2424,122 +2532,129 @@
       "task": "Choose how the Android app sells plans (docs/research/competitive-gap-2026-12-24.md): Google Play requires its own billing for digital subscriptions bought in the app, with country exceptions. Until then the app opens the website page for plans and takes no payment."
     },
     {
+      "id": "OWN-17",
+      "task": "Akoya (AKO-01): (1) sign up at Akoya's Data Recipient Hub and make an app with the redirect address https://app.brightolio.com/oauth/akoya/callback; (2) Admin → Keys: AKOYA_CLIENT_ID, AKOYA_CLIENT_SECRET, AKOYA_ENV = sandbox, then try it on All my money (only admins see the test accounts); (3) ask Akoya for production access (security review, signed agreement, price); (4) put in the production keys, AKOYA_ENV = production and AKOYA_PROVIDERS, add a line about it to the Privacy page, then Admin → Security → Legal gates → Investments at other firms."
+    },
+    {
+      "id": "OWN-18",
+      "task": "Payments by bank and by text (PAY-03, PAY-04): (1) in Stripe, check that the live webhook has checkout.session.async_payment_succeeded and checkout.session.async_payment_failed, then switch on ACH Direct Debit under Payment methods; (2) Admin → Calls, texts & email → Payment texts: turn on the texts to you once the Vonage campaign is approved; (3) for texts to members, first widen the campaign to member payment texts and add payment updates to the list of texts on the Privacy and Terms pages."
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
     {
-      "at": "2026-12-24 23:39 UTC",
+      "at": "2026-12-27 13:46 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-33",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-33 commit on main).",
-      "changed": "Android 4.22: InviteScreen.kt (Invite & earn: link, share sheet, copy, stats, milestones); Account → Share → Invite friends; /app#/referrals native.",
-      "checks": "Android unit tests (InviteTest), 58 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check. Android app workflows for 4.18 to 4.20 succeeded (Play upload).",
+      "task": "MOBILE-37",
+      "state": "active (part 3: How to earn done)",
+      "last_sha": "see git log (the MOBILE-37 How to earn commit on main). Taken back from the Codex loop, which had made no change.",
+      "changed": "Android 4.27: EarnScreen.kt, Screen.Earn, Native \"/app#/earn\", Account → Learn; test/android-catalog.test.js checks the wording against public/pages/earn.js.",
+      "checks": "Android unit tests, 65 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
-      "next_action": "PERF-05: the app speed check: a Macrobenchmark-free check that runs in the screenshot tests (time to the first frame of Home with the fakes, and a frame-time budget while scrolling Markets), failing CI when it gets slower than a set budget; plus a Baseline Profile if the toolkit allows it offline."
+      "next_action": "MOBILE-37 part 3 continued: a native Accounts screen (the website's #/accounts: all accounts, groups, the Alpaca account, other brokerages), then Research & news and the Stock & fund analyzer."
     },
     {
-      "at": "2026-12-24 23:45 UTC",
-      "assistant": "Claude",
-      "task": "ERR-02, SEC-ERR",
-      "state": "done",
-      "last_sha": "see git log (cef1041 SEC-ERR, then the ERR-02 commit).",
-      "changed": "public/error-report.js, src/core/clienterrors.js (rows in client_errors; the answer's shape for the Android app is unchanged), the card in public/pages/protect.js.",
-      "checks": "npm test, clean check, npm audit (0); a real browser at 390 and 1280 px: errors made on purpose on a stock page and the homepage arrived in the Admin card, the email in one was removed, and Clear works.",
-      "chosen_without_asking": "the Android rows (MOBILE-33 to 35, 26, 27, PERF-05) stay with the Android session, which is working through them; FREEZE-03 needs data from 2026-12-28.",
-      "blockers": "none.",
-      "next_action": "open Admin → Analytics → System health and fix the most repeated website error."
-    },
-    {
-      "at": "2026-12-24 23:08 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-32",
-      "state": "done",
-      "last_sha": "see git log (the MOBILE-32 commit on main).",
-      "changed": "Android 4.21: BotsScreen.kt (Approvals: the agent approval queue and the stop switch; My bots: on or off); Markets → Bots & AI agents; /app#/bots native.",
-      "checks": "Android unit tests (BotsTest), 57 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "note": "the AI loop's Codex run claimed MOBILE-32 at 23:28 while this was being built and released it with no changes (it could not open a pull request); the work is here, and ai/task-mobile-32 holds nothing.",
-      "next_action": "MOBILE-33: Invite & earn native in the app (read the website's #/referrals page and its route; it stays behind its Admin switch, so show the server's \"off\" answer plainly), with Android's share sheet for the member's link."
-    },
-    {
-      "at": "2026-12-24 23:28 UTC",
+      "at": "2026-12-25 19:52 UTC",
       "assistant": "Codex",
-      "task": "MOBILE-32",
+      "task": "MOBILE-37",
       "state": "ready",
-      "last_sha": "d3d99228",
-      "changed": "see the commits",
+      "last_sha": "65843c80",
+      "changed": "see the commits (taken over from Claude)",
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-32 from ai/task-mobile-32"
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
     },
     {
-      "at": "2026-12-24 22:56 UTC",
+      "at": "2026-12-25 18:05 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-31",
+      "task": "EXEC-02",
       "state": "done",
-      "last_sha": "see git log (the MOBILE-31 weekly brief commit on main).",
-      "changed": "Android 4.20: BriefScreen.kt (the weekly money brief and your holdings today); Markets → Weekly brief; /app#/brief native.",
-      "checks": "Android unit tests (BriefTest), 56 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "last_sha": "see git log (the EXEC-02 commit).",
+      "changed": "src/trading/spreadpaid.js, GET /api/exec/spread, the card in public/pages/protect.js.",
+      "checks": "npm test, clean check, test/spread-paid.test.js; the page at 390 and 1280 px. The route needs a sign-in and reads only the member's own log.",
       "blockers": "none.",
-      "next_action": "MOBILE-32: bots and AI agents native in the app with the approval queue (read the website's #/bots, #/aibots and the agent approval route first); approvals on by default, practice first, live behind the Admin switch."
+      "next_action": "from 2026-12-28, take FREEZE-03: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
     },
     {
-      "at": "2026-12-24 22:45 UTC",
+      "at": "2026-12-25 17:47 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-31",
-      "state": "in progress",
-      "last_sha": "see git log (the MOBILE-31 commit on main).",
-      "changed": "Android 4.19: AiPicksScreen.kt (AI morning picks: record, today's picks with reasons and sources, past picks, approve with practice money); Markets → AI morning picks; /app#/newspicks native.",
-      "checks": "Android unit tests (PicksTest), 55 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
+      "task": "MOBILE-37",
+      "state": "active (part 2 done)",
+      "last_sha": "see git log (the MOBILE-37 part 2 commit on main).",
+      "changed": "Android 4.26: TopBar.kt (Choose what this shows on Home; Owner view for admins), Prefs.hdrScope, AppState.hdrScope, the account sheet and Account → Owner.",
+      "checks": "Android unit tests (TopBarTest), 64 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
-      "next_action": "finish MOBILE-31 with the weekly brief native (read the website's #/brief page and its route; it is an add-on, so show the upgrade note when the server says so)."
+      "next_action": "MOBILE-37 part 3: native How to earn, Accounts, Research & news and Stock & fund analyzer screens (today they open the website page inside the app)."
     },
     {
-      "at": "2026-12-24 22:33 UTC",
+      "at": "2026-12-25 17:31 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-30",
+      "task": "PAY-04",
       "state": "done",
-      "last_sha": "see git log (the MOBILE-30 commit on main).",
-      "changed": "Android 4.18: LearnScreen.kt (GuideScreen: Get started in five steps, opening once while the practice account is empty; LearnScreen: lessons with quizzes and the dictionary), Glossary.kt (86 terms from public/pages/glossary.js); /app#/start and /app#/learn native.",
-      "checks": "Android unit tests (GuideTest), 54 screenshot tests, assembleRelease and bundleRelease, npm test (the dictionary test), clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-31: AI insights native in the app: today's AI picks with their evidence, the weekly brief and portfolio insights, each labelled information, not advice (read the website's #/aipicks, #/brief and the insights route first)."
+      "last_sha": "see git log (the PAY-04 commit).",
+      "changed": "src/messaging/paytexts.js, src/billing/checkout.js, payText in src/messaging/vonage.js, cardPng in src/messaging/png-chart.js, the UPGRADE command, Plans & billing, Admin → Calls, texts & email.",
+      "checks": "npm test, clean check, test/paytexts.test.js against stand-ins for Stripe and Vonage; the screens at 390 and 1280 px. No real text was sent.",
+      "blockers": "none for the code; the switches wait for OWN-18.",
+      "also_fixed_after_it": "a news pop-up covered the order button on phones; that was the end-to-end failure on main.",
+      "next_action": "Codex reviews PAY-04, mainly readEvent() in src/messaging/paytexts.js."
     },
     {
-      "at": "2026-12-24 22:23 UTC",
+      "at": "2026-12-25 17:17 UTC",
       "assistant": "Claude",
-      "task": "ERR-01",
+      "task": "MOBILE-36",
       "state": "done",
-      "last_sha": "see git log (the ERR-01 commit on main).",
-      "changed": "docs/research/competitive-gap-2026-12-24.md (the plan against Robinhood, Webull and Public, ranked); Android 4.17: Crashes.kt (a crash is saved and sent on the next start, Account → App errors for admins); src/core/clienterrors.js with POST /api/client-errors and GET/DELETE /api/admin/client-errors.",
-      "checks": "Android unit tests (CrashesTest), 52 screenshot tests, assembleRelease and bundleRelease, npm test (test/clienterrors.test.js), clean-check.",
-      "blockers": "none. Scope: the owner said this session does the Android app only; the website belongs to another session (a browser error reporter could use the same POST /api/client-errors with source \"web\").",
-      "next_action": "MOBILE-30: native Get started and Learning center in the app, with a one-time first-run guide for new investors."
+      "last_sha": "see git log (the MOBILE-36 commit on main).",
+      "changed": "Android 4.25: Beta.kt (the notice and the tag), Prefs.betaClosed, Brand and TabHeader take the tag, Home and SignIn show the message.",
+      "checks": "Android unit tests (BetaTest), 62 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 2: the live/paper switch and \"Choose what this shows\" for the total and today's change at the top of Home, Owner view for admins, and Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
     },
     {
-      "at": "2026-12-24 22:06 UTC",
+      "at": "2026-12-25 17:09 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-29",
+      "task": "PAY-03",
       "state": "done",
-      "last_sha": "see git log (the MOBILE-29 positions commit on main).",
-      "changed": "Android 4.16: PositionsScreen.kt (Activity → Positions: live prices, totals and the split bar, sort and winners or losers, a panel per holding, Close 25/50/75/100% after a swipe through POST /api/orders); Home → Your positions → All.",
-      "checks": "Android unit tests (HoldingsTest), 51 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "positions round two in the app: Close all (with the website's confirmation), Close later (POST the website's close-later route) and Add cash evenly / Trim all / Equalize from posactions.js; then MOBILE-28 continues with Bots."
+      "last_sha": "see git log (the PAY-03 commit).",
+      "changed": "src/billing/bankpay.js, the Stripe webhook in server.js, src/billing/confirm.js, src/billing/stripe-events.js, Plans & billing.",
+      "checks": "npm test, clean check, test/bank-payments.test.js against a stand-in for Stripe; the messages at 390 and 1280 px.",
+      "blockers": "none. Bank payments are switched on in the Stripe dashboard by the owner.",
+      "next_action": "Codex reviews PAY-03, mainly the order of Stripe's events in server.js."
     },
     {
-      "at": "2026-12-24 21:47 UTC",
+      "at": "2026-12-25 16:47 UTC",
       "assistant": "Claude",
-      "task": "MOBILE-28",
-      "state": "in progress",
-      "last_sha": "see git log (the MOBILE-28 taxes commit on main).",
-      "changed": "Android 4.15: Taxes (TaxScreen.kt) from /api/tax and /api/tax/books; Markets → Taxes; /app#/tax is native in the catalog.",
-      "checks": "Android unit tests (TaxTest), 50 screenshot tests, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "continue MOBILE-28 with a native Bots screen (#/bots: the member's bots, on or off, last run), then Portfolios."
+      "task": "MOBILE-37",
+      "state": "active (part 1 of 7 done)",
+      "last_sha": "see git log (the MOBILE-37 Admin commit on main).",
+      "changed": "Android 4.24: AdminScreen.kt (Admin hub with every Admin and My business page, Overview and Users native, the SEC-27 question dialog); Api.kt (ApiException carries the JSON); test/android-catalog.test.js (Admin list in step with the website).",
+      "checks": "Android unit tests (AdminTest), 60 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Plans & billing stays the website's page in the app until OWN-16 decides Google Play billing.",
+      "next_action": "MOBILE-37 part 2 (with MOBILE-36): the top bar in the app: the beta notice (user.beta from GET /api/auth/me, closable, gone when the Admin switch is off), the live/paper switch, \"Choose what this shows\" for the total and today's change, and Owner view for admins; plus Terms, Privacy, Risk Disclosure, Support and the trading risk notice at the bottom of Account."
+    },
+    {
+      "at": "2026-12-25 16:49 UTC",
+      "assistant": "Claude",
+      "task": "AKO-01",
+      "state": "done",
+      "last_sha": "see git log (the AKO-01 commit).",
+      "changed": "src/wealth/akoya.js, public/pages/firms.js, the money page; session reading on the QuickBooks and Google Drive return pages.",
+      "checks": "npm test, clean check, test/akoya.test.js; link, refuse and unlink in a browser at 390 and 1280 px against a stand-in for Akoya.",
+      "blockers": "none for the code; real use waits for OWN-17.",
+      "next_action": "when the sandbox keys are in, link the test firm once and compare the field names with normalize() in src/wealth/akoya.js."
+    },
+    {
+      "at": "2026-12-25 16:36 UTC",
+      "assistant": "Claude",
+      "task": "SEC-28",
+      "state": "done",
+      "last_sha": "see git log (the SEC-28 commit)",
+      "changed": "sign-in hardening after the owner's security inspection (src/core/auth.js, src/core/google.js, src/admin/github.js, src/messaging/notify.js, server.js), security.txt, read-only permissions in five workflows, two package updates",
+      "checks": "npm test, clean check, test/signin-hardening.test.js",
+      "blockers": "none",
+      "next_action": "Codex reviews SEC-28, then takes the first ready row"
     }
   ]
 }

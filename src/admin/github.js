@@ -3,8 +3,9 @@
 // OAuth Apps); the callback URL is PUBLIC_URL/auth/github/callback.
 import express from 'express';
 import { one, run, audit } from '../core/db.js';
-import { hashSecret, randomToken, safeEqual } from '../core/crypto.js';
-import { createSession, createUser, rateLimit, sessionMiddleware } from '../core/auth.js';
+import { safeEqual } from '../core/crypto.js';
+import { fromReq } from '../core/signupfrom.js';
+import { claimAccount, createSession, createUser, rateLimit, sessionMiddleware } from '../core/auth.js';
 import { makeState, readState } from '../core/google.js';
 
 export const githubEnabled = () => !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET);
@@ -37,23 +38,20 @@ async function identity(token) {
 
 // Finds the account for this GitHub user, links it to an account with the same verified email, or
 // creates a new one. Returns { user, created }.
-async function accountFor({ id, email }, ref, ip) {
+async function accountFor({ id, email }, ref, ip, from) {
   let u = await one('SELECT * FROM users WHERE github_id = ?', id);
   if (u) return { user: u, created: false };
   u = await one('SELECT * FROM users WHERE email = ?', email);
   if (u) {
     // Same rule as Google: an unconfirmed password account with this email loses its password and sessions.
-    if (!u.email_verified) {
-      await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', hashSecret(randomToken()), u.id);
-      await run('DELETE FROM sessions WHERE user_id = ?', u.id);
-    }
+    if (!u.email_verified) await claimAccount(u);
     await run('UPDATE users SET github_id = ?, email_verified = 1, verify_hash = NULL WHERE id = ?', id, u.id);
     await audit(u.id, 'github_linked', null, ip);
     return { user: await one('SELECT * FROM users WHERE id = ?', u.id), created: false };
   }
   const uid = await createUser({ email, ref, verified: true });
   await run('UPDATE users SET github_id = ? WHERE id = ?', id, uid);
-  await audit(uid, 'register', { github: true }, ip);
+  await audit(uid, 'register', { github: true, ...from }, ip);
   return { user: await one('SELECT * FROM users WHERE id = ?', uid), created: true };
 }
 
@@ -88,7 +86,7 @@ router.get('/callback', sessionMiddleware, async (req, res) => {
     });
     const d = await r.json().catch(() => ({}));
     if (!r.ok || !d.access_token) throw new Error('GitHub did not accept the sign-in. Please try again.');
-    const { user, created } = await accountFor(await identity(d.access_token), saved.ref, req.ip);
+    const { user, created } = await accountFor(await identity(d.access_token), saved.ref, req.ip, fromReq(req));
     await createSession(res, req, user.id, !!user.totp_enabled);
     await audit(user.id, user.totp_enabled ? 'login_github_ok' : 'login', { github: true }, req.ip);
     res.redirect(user.totp_enabled ? '/app#/mfa' : created ? '/app#/dashboard?welcome=1' : '/app#/dashboard');

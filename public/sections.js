@@ -1,6 +1,6 @@
 // SECT-01: which pages of the app are off (ME.hide, sent by the server), and taking links to them away.
 // Detail pages follow the page they open from.
-const PART_OF = { playbook: 'playbooks', strategy: 'strategies', luach: 'extras', optionschain: 'options', assist: 'account', 'open-account': 'account' };
+const PART_OF = { playbook: 'playbooks', strategy: 'strategies', luach: 'extras', optionschain: 'options', assist: 'account', 'open-account': 'account', speedlab: 'ofi' };
 export const isOff = (hide, page) => !!hide?.length && hide.includes(PART_OF[page] || page);
 
 // A link to a page that is off: hidden when it stands on its own, plain text when it is part of a sentence.

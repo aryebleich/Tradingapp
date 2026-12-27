@@ -31,6 +31,7 @@ export async function memberReply(user, body, { from = null, liveAllowed = true,
   const text = String(body || '');
   if (!isPaid(user) && !FREE_COMMANDS.includes(normalize(text).split(' ')[0]) && !isLookup(text)) return 'Questions in your own words, recurring buys and bots by text are part of Brightolio Pro. On your plan: any ticker (AAPL), AAPL CHART, AAPL INFO, WATCH AAPL, ALERT AAPL 250, BAL, PLAN. Text HELP for all.';
   if (!rateLimit('sms:' + user.id, 30, 3600e3)) return 'Too many messages, try again later.';
+  if (normalize(text) === 'UPGRADE') { await audit(user.id, 'sms_command', { cmd: 'UPGRADE' }, from); return handleCommand(user, 'UPGRADE'); } // PAY-04: asking to pay never costs a credit
   if (!(await CR.trySpend(user, 'sms', { memo: 'reply' }))) return 'You are out of credits for text replies. Buy a credit pack in the app under Plans & billing.';
   let reply;
   try { reply = await smsReply(user, text, { liveAllowed, line }); } catch (e) { reply = 'Error: ' + e.message; }

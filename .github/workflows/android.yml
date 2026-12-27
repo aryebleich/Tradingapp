@@ -93,6 +93,17 @@ jobs:
           cp app/build/outputs/bundle/release/app-release.aab brightolio.aab
           jarsigner -keystore release.keystore -storepass:env KEY_PASS -keypass:env KEY_PASS -sigalg SHA256withRSA -digestalg SHA-256 brightolio.aab brightfolio
           jarsigner -verify brightolio.aab >/dev/null && ls -l brightolio.aab
+      # PERF-05: the main screens open against a local fake API within their time and API-call budgets;
+      # over budget fails here, before the download is published or anything goes to Google Play. The table
+      # of times goes to the run's summary. (Robolectric is only downloaded for this step.)
+      - name: App speed check
+        run: |
+          cd android
+          gradle --no-daemon -Pshots testDebugUnitTest --tests 'com.brightolio.app.Speed'
+      - name: App speed report
+        if: always()
+        run: |
+          if [ -f android/app/build/speed.md ]; then cat android/app/build/speed.md >> "$GITHUB_STEP_SUMMARY"; cat android/app/build/speed.md; fi
       - name: Unit test reports
         if: failure()
         uses: actions/upload-artifact@v7

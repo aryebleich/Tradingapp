@@ -4,6 +4,107 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · MOBILE-37 part 3: How to earn in the Android app (Android 4.27)
+
+- EarnScreen.kt: the website's "How investing can earn money" page (#/earn) as a native screen: the six honest ways, what can go wrong with each, the "try it" links (which open the app's own screens where it has them), "Before real money" and the education-not-advice line. No return figures or promises, as on the website.
+- The wording is the website's, generated from public/pages/earn.js; a new test in test/android-catalog.test.js fails when the two differ.
+- Reached from Account → Learn and from every "/app#/earn" link. The Codex loop had re-labelled MOBILE-37 on 2026-12-25 without changes; taken back.
+- Shot 65.
+
+## 2026-12-25 · Claude · EXEC-02
+
+- Execution & routing has a new card, "What you paid in spread": each fill against the middle of the bid and ask recorded when the order was sent, brokerage and practice orders apart, and how many filled orders could not be checked and why.
+- An order counts only with a recorded bid and ask, a quote under a minute old, a gap of 5% or less and a fill within a minute. Nothing is estimated for the rest.
+- Reads the existing execution log; no new table. Tests: test/spread-paid.test.js.
+
+## 2026-12-25 · Claude · MOBILE-37 part 2: the website's top bar in the Android app (Android 4.26)
+
+- TopBar.kt. "Choose what this shows": the account sheet on Home (tap the account name) now also chooses what Home's total value and today's change show: the account in view, all accounts (with Alpaca accounts connected) or a group, as the website's header chip, from GET /api/combined and /api/combined/groups. The server never adds real and test money together, and Home says so. The choice is kept on the phone.
+- Owner view for admins under Account → Owner: the owner view, each plan from GET /api/config, software only and registered adviser. A preview asks for the password and a confirmation (PUT /api/admin/preview-plan, the same body as the website) and goes through the admin security question; going back needs neither. The row shows which preview is on.
+- The footer part was already in the app: Terms, Privacy, Risk Disclosure, Support and the risk notice at the bottom of Account, worded as the website's footer (LegalTest).
+- TopBarTest; shots 63 (Home, all accounts) and 64 (Owner view).
+
+## 2026-12-25 · Claude · FIX: news pop-up over the order button on phones
+
+- A news pop-up covered "Review order" and the Buy bar on phones for 12 seconds. It now sits above the bar while one is showing (public/theme.css). This was also the end-to-end failure on main since e675ed0; test/e2e/run.mjs checks it every run.
+
+## 2026-12-25 · Claude · PAY-04
+
+- UPGRADE by text answers with a one-time link to the Pro checkout, with card, bank or whatever Stripe shows. It costs no text credit.
+- Picture texts for payments: a bank payment started, a receipt when a payment arrives, a link when one fails; renewals too, except "started", which Stripe doesn't report to us for a renewal. A picture text to the owner when a member pays or a payment fails.
+- Admin → Calls, texts & email → Payment texts has two switches, both off. Members tick "Text me about my payments" on Plans & billing or on the link's page.
+- Tests: test/paytexts.test.js. Rollback: turn the switches off, or revert the commit; the tables pay_links and pay_text_log and the column users.pay_texts can stay.
+
+## 2026-12-25 · Claude · MOBILE-36 the beta notice in the Android app (Android 4.25)
+
+- Asked for by the owner through the website session (BETA-01 on the website). Beta.kt reads user.beta from GET /api/auth/me and, before sign-in, beta from GET /api/public/features. It shows the text as a message the member can close: on Home, and on the sign-in and sign-up screen under the logo. Closing is remembered on the phone for that text, so a new text shows again. The label is a tag next to "Brightolio". When the server sends null, nothing shows, so the one switch in Admin → Sections removes it in the app too. Nothing of the notice is written into the app.
+- The app's User-Agent stays BrightolioAndroid/<version>; Admin → Users uses it to tell app accounts from website ones.
+- BetaTest; shots 61 (sign-in) and 62 (Home), with the switch on; the other shots show it off.
+
+## 2026-12-25 · Claude · PAY-03
+
+- Bank payments (ACH) at Stripe Checkout: Pro turns on when the payment succeeds, not when it starts; credit packs are added when it succeeds; a refused payment gives nothing, cancels the subscription and tells the member once. Plans & billing shows a payment that is on its way or failed, and a second checkout is refused while one is clearing.
+- The failed-payment message fits cards and banks. Checkout sends no list of payment methods, so bank payment appears when it is switched on in Stripe.
+- Tests: test/bank-payments.test.js. Rollback: revert the commit; the column users.pending_plan can stay.
+
+## 2026-12-25 · Claude · MOBILE-37 part 1: Admin in the Android app (Android 4.24)
+
+- Owner request, sent from another session: compare the website with the app, add what the app is missing, and draw the web-view pages natively. The gap list: about 70 member pages still open as website pages, and Admin and My business were not in the app at all. Admin comes first.
+- AdminScreen.kt: Account → Owner → Admin and Users (admins only; the server checks every call).
+  - The Admin hub lists every page of the website's Admin and My business menus, in their order. Overview and Users are native; the other pages open the website's page inside the app, signed in. test/android-catalog.test.js fails when the website's Admin gains a page the app doesn't list.
+  - The Overview shows revenue (MRR, run rate, 30 days, conversion), users, open support, deposits to transfer and the signup funnel.
+  - Users: search by email, nickname, label or app; label filters; the per-account labels (real person, tester, bot, not sure; Android app or website) and the account check with the admin and Google accounts safety list (ACCT-01/02); Load live P&L across users (read only); Details (plan, sessions, AI credits, accounts, practice account, the user's real-money P&L); Make admin, Remove admin and Sign out everywhere, each behind a confirm. Plan changes and deleting an account stay on the website's page, linked.
+- SEC-27 security questions: ApiException now carries the server's JSON. AdminAsk asks the server's question when an Admin call answers 403 with adminQuestion, sends the answer and tries the call once more; calls that arrive together share one dialog.
+- AdminTest; shots 59 and 60.
+
+## 2026-12-25 · Claude · AKO-01
+
+- All my money → Investments at other firms: members link accounts at firms such as Fidelity through Akoya on the firm's own page. Balances and holdings, view only, in the net worth; refresh, reconnect and unlink. Off until the switch (Legal gates) and the production keys are in.
+- Fixed on the way: the QuickBooks and Google Drive return pages never read the sign-in, so connecting always ended with "Not signed in".
+- Akoya's documentation site can't be opened from the build machine, so the addresses and fields come from search results over it, and the tests use a stand-in. Check once against Akoya's sandbox.
+- Tests: test/akoya.test.js. Rollback: turn the switch off, or revert the commit; the table akoya_links can stay.
+
+## 2026-12-25 · Claude · SEC-28
+
+- Sign-in hardening after a security inspection: a password reset by text no longer marks the email as proven (it could make a look-alike address an admin) and its code is no longer accepted as an emailed link; five tries a phone; two-factor can't be switched off by setting it up again; wrong passwords from a stranger no longer block Google, passkey, text-code or known-address sign-in; Google or GitHub proving an address removes what a stranger left on the account.
+- Codes, recipients and message texts stay out of the production log. /.well-known/security.txt. Five workflows now run read-only. @simplewebauthn/server 14.2 and @anthropic-ai/sdk 1.25.
+- Tests: test/signin-hardening.test.js. Rollback: revert the commit; no database change.
+
+## 2026-12-25 · Claude · ACCT-02
+
+- Admin → Users shows on every account who most likely opened it (Real person, Tester, Bot, Not sure) and with what (Android app, Website, a program, text or phone call). App or website is recorded at sign-up from now on (src/core/signupfrom.js); older accounts get a guess from their first 10 minutes, or Unknown. The search box finds them by these words.
+
+## 2026-12-25 · Claude · SEC-27
+
+- Security questions in front of Admin: first school, childhood street, first job. An admin saves the answers in Admin (scrypt hashes only). Admin then asks one after each sign-in, and again before a big change (keys, admins and members, prices, Stripe, live money, sign-in rules, the server) when the last answer is over 10 minutes old.
+- Never a lock-out: accounts without saved answers, or without Google sign-in, are not asked; a fresh Google sign-in always counts as an answer. Five wrong answers pause answering for 15 minutes.
+
+## 2026-12-25 · Claude · SEC-ADMIN: never locked out
+
+- An account that is already an admin is never demoted automatically (the first version did that to unproven look-alike addresses). Account check lists any account it was taken from, and any admin worth a look; Make admin gives it back.
+
+## 2026-12-25 · Claude · BETA-01 and ACCT-01
+
+- BETA-01: members see that Brightolio is in beta: a message that can be closed (app, sign-in, sign-up, homepage), a Beta tag next to the logo and a line in the welcome emails. One switch, Admin → Sections → Beta notice, removes all of it (src/admin/beta.js).
+- ACCT-01: Admin → Users → Account check sorts sign-ups into Looks real, Not sure and Looks like a test, with the reasons, and lists every admin and Google account with anything that needs a look (src/admin/accountcheck.js). Read only: it never locks or deletes.
+
+## 2026-12-25 · Claude · SEC-ADMIN
+
+- Security fix: an address on the admin list gives admin access only when the account has proven it owns the address (Google or GitHub sign-in, or a password-reset link opened from the mailbox). Accounts made admin by hand, or by a verified phone, are unchanged. An email that an admin types onto a phone account starts unproven.
+
+## 2026-12-25 · Claude · HOME-02F
+
+- Speed lab (#/speedlab, from the Order flow lab and search): a simulated market maker that shows why high-frequency trading doesn't work from home. Set your speed, spread and fees; see what the spread earns, what faster traders take, and the same days at other speeds. Made-up prices; it never places orders.
+- docs/research/hft.md: what HFT is, why retail can't compete on speed, and what is realistic.
+- Security review: runs only in the browser, no new route, inputs are numbers held to fixed ranges. npm audit reports 0 vulnerabilities.
+
+## 2026-12-25 · Claude · PERF-05 the Android app speed check and faster tabs (Android 4.23)
+
+- Speed.kt (the screenshot tests' source set) with FakeApi.kt (the fake server, moved out of Shots.kt and shared): opens Home, Markets, Activity, a stock page and Home again, measures the time until each one's data is in and drawn and counts its API calls, against budgets (1 s and 8 to 12 calls a screen; 6 s for the first start on the build machine). It writes android/app/build/speed.md. The Android app workflow runs it before publishing and before Google Play ("App speed check"), and puts the table in the run summary. Over budget fails the run.
+- What it found: every tab visit reloaded everything behind placeholders. LoadedCache (Repo.kt): rememberLoaded(cache = "...") keeps the main screens' last answers (account, watchlist prices and charts, news, movers, most active, orders, alerts) and shows them at once while they refresh. It is opt-in, with a name that says everything the answer depends on, so one stock's data can't show on another's page. Cleared on sign-out (Api.forget), and between screenshot tests.
+- android/app/src/main/baseline-prof.txt: the app's own ahead-of-time profile for a faster cold start.
+- LoadedCacheTest; PERFORMANCE.md has the first measurements. The scheduled run's list (Signals, Backtest, X-ray, bracket templates, earnings warning) was already built, so this run took the board's next action.
+
 ## 2026-12-24 · Claude · MOBILE-33 Invite & earn in the Android app (Android 4.22)
 
 - Rank 5 of the competitive plan: referrals are how Robinhood, Webull and Public grow; ours were on the website only.

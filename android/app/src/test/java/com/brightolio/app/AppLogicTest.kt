@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -871,5 +871,86 @@ class InviteTest {
         assertEquals("Share your link.", Invite.body(none))
         assertFalse(Invite.headline(none).contains("$")); assertEquals(1f, Invite.progress(none))
         assertEquals(Screen.Invite, Native.screenFor("/app#/referrals"))
+    }
+}
+
+class LoadedCacheTest {
+    @Test fun keepsTheLastAnswersAndForgetsOnSignOut() {
+        LoadedCache.clear()
+        LoadedCache.put("account:paper", "A"); LoadedCache.put("orders:paper", listOf(1))
+        assertEquals("A", LoadedCache.get("account:paper")); assertEquals(listOf(1), LoadedCache.get("orders:paper"))
+        LoadedCache.put("account:paper", null); assertNull(LoadedCache.get("account:paper"))
+        repeat(100) { LoadedCache.put("k$it", it) }
+        assertEquals(80, LoadedCache.size()); assertNull(LoadedCache.get("k0")); assertEquals(99, LoadedCache.get("k99"))
+        LoadedCache.put("x", 1); Api.forget(); assertEquals(0, LoadedCache.size())
+    }
+}
+
+class AdminTest {
+    @Test fun usersSearchLabelsAndTheQuestion() {
+        val sum = JSONObject("""{"funnel":{"mrr":1240,"arr":14880,"revenue30":1310,"conversion":4.2,"signups":312,"paying":13},"pendingTransfers":[],
+            "users":[{"id":4,"email":"dana@example.com","nickname":"QuietOtter","plan":"pro","role":"user","totp_enabled":1,"google":1,"created_at":1},
+                     {"id":2,"email":"zx81@mail.example","nickname":"BoldLynx","plan":"free","role":"admin","totp_enabled":0,"google":0,"created_at":1}]}""")
+        val o = Admin.overview(sum, org.json.JSONArray("""[{"status":"open"},{"status":"closed"}]"""))
+        assertEquals(1240.0, o.mrr, 0.0); assertEquals(2, o.users); assertEquals(1, o.openSupport); assertEquals("Paying" to 13, o.funnel.last())
+        val users = Admin.users(sum); assertTrue(users[0].twoFactor && users[0].google); assertEquals("Pro", Admin.planName(users[0].plan))
+        val c = Admin.check(JSONObject("""{"about":"Hints.","stats":[["Real people",1]],"filters":[["","All"],["bot","Bot"]],
+            "rows":[{"id":4,"label":"real","labelText":"Real person","made":"Android app","why":[]},{"id":2,"label":"bot","labelText":"Bot","made":"Website","why":["Never again"]}],"safety":[]}"""))
+        assertEquals("Real people" to "1", c.stats.single()); assertEquals(2, c.filters.size)
+        assertEquals(listOf(2L), Admin.filter(users, c.rows, "", "bot").map { it.id })
+        assertEquals(listOf(4L), Admin.filter(users, c.rows, "android", "").map { it.id })
+        assertEquals(listOf(4L), Admin.filter(users, c.rows, "otter real", "").map { it.id })
+        assertEquals(listOf(2L), Admin.filter(users, c.rows, "admin", "").map { it.id })
+        assertEquals(2, Admin.filter(users, c.rows, "  ", "").size)
+        val q = AdminAsk.questionOf(ApiException("Answer your security question first.", 403, JSONObject("""{"adminQuestion":{"title":"Open Admin","question":"Your first pet?","ok":"Continue"}}""")))
+        assertEquals("Your first pet?", q?.question); assertEquals("Open Admin", q?.title)
+        assertNull(AdminAsk.questionOf(ApiException("Forbidden", 403))); assertNull(AdminAsk.questionOf(ApiException("x", 400, JSONObject("""{"adminQuestion":{}}"""))))
+        assertEquals(Screen.AdminUsers, Native.screenFor("/app#/admin-users")); assertEquals(Screen.Admin, Admin.screenOf("admin"))
+        assertEquals(35, Admin.GROUPS.sumOf { it.pages.size })
+    }
+}
+
+class BetaTest {
+    @Test fun showsWhatTheServerSendsAndNothingWhenOff() {
+        val on = Beta.parse(JSONObject("""{"email":"a@b.c","beta":{"label":"Beta","text":"Brightolio is in beta."}}"""))
+        assertEquals(Beta.Notice("Beta", "Brightolio is in beta."), on)
+        assertNull(Beta.parse(JSONObject("""{"beta":null}"""))); assertNull(Beta.parse(JSONObject("{}"))); assertNull(Beta.parse(null))
+        assertNull(Beta.parse(JSONObject("""{"beta":{"label":"Beta","text":"  "}}""")))
+        assertEquals("Beta", Beta.parse(JSONObject("""{"beta":{"text":"x"}}"""))?.label)
+        val n = on!!
+        assertFalse(Beta.closed(n, null)); assertTrue(Beta.closed(n, Beta.key(n)))
+        assertFalse(Beta.closed(Beta.Notice("Beta", "A new text."), Beta.key(n)))
+    }
+}
+
+class TopBarTest {
+    private fun acct(id: String) = JSONObject().put("id", id).put("connected", true)
+    @Test fun scopesFollowTheWebsite() {
+        assertEquals(listOf("view"), TopBar.scopes(listOf(acct("paper")), null).map { it.key })
+        val g = JSONArray("""[{"id":3,"name":"Retirement","accounts":["alpaca","alpaca2"]}]""")
+        val s = TopBar.scopes(listOf(acct("paper"), acct("alpaca"), acct("alpaca2")), g)
+        assertEquals(listOf("view", "all", "g:3"), s.map { it.key })
+        assertTrue(s[1].sub.contains("2 Alpaca accounts")); assertEquals("group · 2 accounts", s[2].sub)
+    }
+    @Test fun figureFromCombined() {
+        val d = JSONObject("""{"live":true,"group":{"name":"Retirement"},"totals":{"equity":1000.5,"dayPl":-12,"dayPlPct":-1.2},"accounts":[{"counted":true},{"counted":false}]}""")
+        assertEquals(TopBar.Figure("Retirement", 1000.5, -12.0, -1.2, true, 1), TopBar.figure("g:3", d))
+        assertEquals("All accounts", TopBar.figure("all", d)?.label)
+        assertNull(TopBar.figure("all", JSONObject("{}"))); assertNull(TopBar.figure("all", null))
+    }
+    @Test fun ownerView() {
+        val v = TopBar.views(JSONObject("""{"plans":{"free":{"name":"Free"},"pro":{"name":"Pro"}}}"""))
+        assertEquals(listOf("", "plan:free", "plan:pro", "mode:software", "mode:adviser"), v.map { it.key })
+        assertEquals("View as Pro", v[2].title)
+        assertEquals("", TopBar.current(JSONObject("""{"previewPlan":null,"previewAdviser":null}""")))
+        assertEquals("plan:pro", TopBar.current(JSONObject("""{"previewPlan":"pro"}""")))
+        assertEquals("mode:adviser", TopBar.current(JSONObject("""{"previewAdviser":true}""")))
+        assertEquals("mode:software", TopBar.current(JSONObject("""{"previewAdviser":false}""")))
+        assertEquals("Owner view: previewing the Pro plan", TopBar.label(JSONObject("""{"previewPlan":"pro"}""")))
+        // Back to the owner view: no password. A preview: confirmed, with the password twice, as the website sends.
+        assertEquals("""{"plan":null}""", TopBar.body("", "x").toString())
+        val b = TopBar.body("mode:adviser", "pw")
+        assertEquals(true, b.getBoolean("adviser")); assertTrue(b.getBoolean("confirmed")); assertEquals("pw", b.getString("password")); assertEquals("pw", b.getString("confirm"))
+        assertEquals("pro", TopBar.body("plan:pro", "").getString("plan"))
     }
 }

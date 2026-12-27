@@ -30,6 +30,8 @@ export const GATES = {
     what: "Lets a member place orders on their own connected brokerage account by texting Brightolio's Telnyx number (BUY 5 AAPL LIVE 1234, with their PIN). Off: every order by text goes to the practice (paper) account, and look-ups, watchlists, alerts and balances still work." },
   dataLicensing: { review: 'L-DATA1', title: 'Licensed real-time market data', rows: ['DATA-01'],
     what: 'When a licensed real-time feed (consolidated SIP prices) is in use, members answer the exchanges\' non-professional questions and sign before they see it, and each member\'s use is counted per month and feed for the usage report (Admin → Market data). Off: no questions and no counting; the free IEX feed and 15-minute delayed prices never need them. Turn on only with a signed data agreement (OWN-06).' },
+  linkedInvestments: { review: 'L-AKO1', title: 'Investments at other firms (Akoya)', rows: ['P-22'],
+    what: 'Members link accounts at firms such as Fidelity through Akoya, view only, on All my money. Needs your signed Akoya agreement, the AKOYA_ keys with AKOYA_ENV set to production, and a line about Akoya on the Privacy page. Off: members see nothing of it; you can still try it with test accounts.' },
   daffyGiving: { review: 'L-DAFFY', title: 'Giving through Daffy from the site', rows: ['GIVE-01'],
     what: "Donations from the owner's Daffy fund made from Admin → Giving (real charitable money). Reading the fund, its donations and charities works with this off." },
 };

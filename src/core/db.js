@@ -510,6 +510,13 @@ CREATE TABLE IF NOT EXISTS money_items (
   created_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS money_items_user ON money_items(user_id);
+-- AKO-01 (src/wealth/akoya.js): firms linked through Akoya. Tokens and accounts are encrypted; lock_at lets one
+-- process refresh at a time (a refresh token works once).
+CREATE TABLE IF NOT EXISTS akoya_links (
+  id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, provider TEXT NOT NULL, name TEXT NOT NULL,
+  token TEXT NOT NULL, accounts TEXT, status TEXT NOT NULL DEFAULT 'new', lock_at INTEGER NOT NULL DEFAULT 0, refreshed_at INTEGER, created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS akoya_links_user ON akoya_links(user_id);
 CREATE TABLE IF NOT EXISTS money_tx (
   id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -1037,6 +1044,14 @@ CREATE TABLE IF NOT EXISTS levtrio_days (
 CREATE TABLE IF NOT EXISTS perf_days (
   day TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (day, kind, key)
 );
+-- SEC-27 (src/admin/adminquestions.js): an admin's security questions (scrypt hashes) and when each session last answered.
+CREATE TABLE IF NOT EXISTS admin_questions (
+  user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, items TEXT NOT NULL, set_at INTEGER NOT NULL,
+  fails INTEGER NOT NULL DEFAULT 0, fail_at INTEGER NOT NULL DEFAULT 0
+);
+CREATE TABLE IF NOT EXISTS admin_confirms (
+  session_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, at INTEGER NOT NULL
+);
 -- ERR-02 (src/core/clienterrors.js): errors from browsers and the Android app, one row per kind, kept 30 days.
 CREATE TABLE IF NOT EXISTS client_errors (
   key TEXT PRIMARY KEY, source TEXT NOT NULL, message TEXT NOT NULL, count INTEGER NOT NULL DEFAULT 0,
@@ -1304,6 +1319,10 @@ const MIGRATIONS = [
   // What Vonage said happened to each text (no phone number, no words); kept for a week.
   'CREATE TABLE IF NOT EXISTS vonage_status (id TEXT PRIMARY KEY, user_id INTEGER, status TEXT NOT NULL, reason TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS vonage_sent (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, day TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (user_id, day))',
+  // PAY-04 (src/messaging/paytexts.js): the one-time UPGRADE links (only a hash is kept), each payment's texts sent once.
+  'CREATE TABLE IF NOT EXISTS pay_links (hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, exp INTEGER NOT NULL, used INTEGER NOT NULL DEFAULT 0)',
+  'CREATE TABLE IF NOT EXISTS pay_text_log (id TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL)',
+  'ALTER TABLE users ADD COLUMN pay_texts INTEGER NOT NULL DEFAULT 0',
   // VON-02: how many automatic replies went out each day, for the whole number.
   'CREATE TABLE IF NOT EXISTS vonage_replies (day TEXT PRIMARY KEY, n INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS sms_line_optout (phone_key TEXT PRIMARY KEY, at INTEGER NOT NULL)',
@@ -1445,6 +1464,7 @@ const MIGRATIONS = [
   'ALTER TABLE open_flow ADD COLUMN rescued_at INTEGER',
   'ALTER TABLE open_flow ADD COLUMN text_ok INTEGER',
   'ALTER TABLE users ADD COLUMN checkout_session TEXT', // PAY-01: the member's last plan checkout at Stripe
+  'ALTER TABLE users ADD COLUMN pending_plan TEXT', // PAY-03: a plan's first bank payment that has not cleared (src/billing/bankpay.js)
   // HOME-02E: the high-dividend paper strategy (src/trading/highdiv.js). One shared paper book for the whole site,
   // its monthly runs, the daily value and each dividend or split counted once.
   'CREATE TABLE IF NOT EXISTS hdiv_book (id INTEGER PRIMARY KEY CHECK (id = 1), json TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 1)',

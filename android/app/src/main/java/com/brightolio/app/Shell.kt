@@ -126,6 +126,9 @@ sealed interface Screen {
     data object Brief : Screen
     data object Bots : Screen
     data object Invite : Screen
+    data object Earn : Screen
+    data object Admin : Screen
+    data object AdminUsers : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -143,6 +146,9 @@ class AppState(val prefs: Prefs, user: JSONObject, val onSignOut: () -> Unit, va
     var accounts by mutableStateOf(listOf(JSONObject().put("id", "paper").put("name", "Paper account").put("connected", true)))
     var account by mutableStateOf(prefs.account)
     var hide by mutableStateOf(prefs.hideAmounts)
+    /** What Home's total value and today's change show (TopBar.scopes). */
+    var hdrScope by mutableStateOf(prefs.hdrScope)
+    fun scope(k: String) { hdrScope = k; prefs.hdrScope = k }
     var layout by mutableStateOf(prefs.layout)
     val watch = mutableStateListOf<String>().apply { addAll(prefs.watchlist) }
 
@@ -300,6 +306,9 @@ fun MainShell(app: AppState) {
                             Screen.Brief -> BriefScreen()
                             Screen.Bots -> BotsScreen()
                             Screen.Invite -> InviteScreen()
+                            Screen.Earn -> EarnScreen()
+                            Screen.Admin -> AdminScreen()
+                            Screen.AdminUsers -> AdminUsersScreen()
                             is Screen.Web -> WebScreen(s.path)
                         }
                     }
@@ -410,10 +419,13 @@ private fun SideRail(app: AppState) {
 
 /** The top of every tab: a large title, and actions on the right. */
 @Composable
-fun TabHeader(title: String, subtitle: String? = null, actions: @Composable () -> Unit = {}) {
+fun TabHeader(title: String, subtitle: String? = null, beta: Beta.Notice? = null, actions: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 20.dp, end = 12.dp, top = 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.labelMedium, color = Pal.muted)
+            if (subtitle != null) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(subtitle, style = MaterialTheme.typography.labelMedium, color = Pal.muted)
+                if (beta != null) BetaTag(beta, Modifier.padding(start = 8.dp))
+            }
             Text(title, style = MaterialTheme.typography.headlineLarge)
         }
         actions()

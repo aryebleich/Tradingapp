@@ -576,6 +576,8 @@ table.keys td.val { font-family: ui-monospace, Menlo, Consolas, monospace; font-
 .newstoast .nt-off { margin: 0; min-height: 0; padding: 3px 8px; font-size: 12px; }
 html[dir="rtl"] .newstoast { left: auto; right: 20px; border-left: 1px solid var(--bd); border-right: 4px solid var(--ac); }
 @media (max-width: 900px) { .newstoast { left: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); } html[dir="rtl"] .newstoast { right: 16px; } }
+/* A pop-up never covers the order button: it sits above the bar while one is showing. */
+@media (max-width: 900px) { body:has(.actionbar:not([hidden])) .newstoast { bottom: calc(140px + env(safe-area-inset-bottom)); } }
 @media (prefers-reduced-motion: reduce) { .newstoast { transition: none; } }
 
 /* ---------- wealth builder ---------- */

@@ -135,6 +135,25 @@ function noticeBanners() {
   }
   mfaBanner();
   trialBanner();
+  betaBanner();
+}
+// BETA-01: the beta notice and the tag next to the logo, while the server says so (one switch in Admin removes both).
+// Closing the message keeps it closed on this device; the tag stays.
+let BETA_CFG = null; // the same notice for sign-in and sign-up
+function betaBanner() {
+  const b = ME ? ME.beta : BETA_CFG, brand = $('#top .brand'); let shut = false;
+  try { shut = localStorage.getItem('qp_beta_closed') === '1'; } catch {}
+  let tag = $('.betatag'), bar = $('#betaBar');
+  if (!b) { tag?.remove(); bar?.remove(); return; }
+  if (!tag && brand) { tag = document.createElement('span'); tag.className = 'pill betatag'; brand.append(tag); }
+  if (tag) { tag.textContent = b.label; tag.title = b.text; }
+  if (shut) { bar?.remove(); return; }
+  if (bar) return;
+  bar = document.createElement('div'); bar.id = 'betaBar'; bar.className = 'beta-bar'; bar.setAttribute('role', 'status');
+  const t = document.createElement('span'), x = document.createElement('button'); t.textContent = b.text;
+  x.type = 'button'; x.className = 'small ghost'; x.textContent = '×'; x.setAttribute('aria-label', 'Close');
+  x.onclick = () => { bar.remove(); try { localStorage.setItem('qp_beta_closed', '1'); } catch {} };
+  bar.append(t, x); document.body.prepend(bar);
 }
 // The free trial ends in 3 days or less (src/billing/trial-notice.js): the date and the price, and one tap to
 // the billing portal to keep or cancel it. No countdown.
@@ -184,6 +203,11 @@ async function apiCall(path, opts = {}, retried) {
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
   if (r.status === 402 && d.upgrade) showUpgrade(d.feature);
   if (r.status === 403 && d.mfaSetupRequired && location.hash !== '#/security') location.hash = '#/security';
+  // SEC-27: the owner's pages may ask a security question first; then the request runs again.
+  if (r.status === 403 && d.adminQuestion && !retried && !PREFETCH) {
+    const m = await import('./pages/admin-ask.js');
+    if (await m.askQuestion(d.adminQuestion, (opts.method || (opts.body ? 'POST' : 'GET')) !== 'GET', answer => apiCall('/admin/secret-questions/answer', { body: { answer } }, true))) return apiCall(path, opts, true);
+  }
   // Speed bump: read the risk notice (a 10-second wait), then the order is sent again once.
   if (d.needsAck && !retried && await riskNotice(d.needsAck)) { await api('/learn/ack/' + d.needsAck, { body: {} }); return apiCall(path, opts, true); }
   if (d.needsLesson && confirm(d.error + ' Open the lesson now?')) location.hash = '#/learn';
@@ -568,7 +592,7 @@ const MERGED_INTO = Object.fromEntries(Object.entries(HUBS).flatMap(([h, [, tabs
 const pageOf = route => { const [h, t] = route.split('/'); return t && HUBS[h]?.[1].some(([k]) => k === t) ? t : route; };
 // The menu entry a route belongs to: "bots/aibots" and "bots" are both under Bots.
 // Detail pages open from a list and belong under it in the menu (one Playbook under Strategies).
-const PARENT = { playbook: 'strategies', strategy: 'strategies', luach: 'extras' };
+const PARENT = { playbook: 'strategies', strategy: 'strategies', luach: 'extras', speedlab: 'pairs' };
 const entryOf = route => { const [h, t] = route.split('/'); return t && HUBS[h] ? h : PARENT[route] || route; };
 const hubHref = (h, k) => (k === h ? `#/${h}` : `#/${h}/${k}`);
 // SECT-01: sections the site has switched off (ME.hide). A menu entry goes when all of its tabs are off,
@@ -585,7 +609,7 @@ const menuItems = items => items.filter(([k], i) => {
 });
 // The browser title of each screen (tabs, history, screen readers: WCAG 2.4.2): its menu or tab name,
 // else the text of its heading. Admin pages use their tab names.
-const PAGE_TITLES = { login: 'Sign in', 'login-phone': 'Sign in by phone', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password', mfa: 'Two-factor code', verify: 'Verify your email', start: 'Get started', playbook: 'Playbook', strategy: 'Strategy', extras: 'My tools', luach: 'Luach' };
+const PAGE_TITLES = { login: 'Sign in', 'login-phone': 'Sign in by phone', register: 'Create your account', forgot: 'Reset your password', reset: 'Choose a new password', mfa: 'Two-factor code', verify: 'Verify your email', start: 'Get started', playbook: 'Playbook', strategy: 'Strategy', extras: 'My tools', luach: 'Luach', speedlab: 'Speed lab' };
 function pageTitle(view, page) {
   const named = PAGE_TITLES[page] || CORE.find(([k]) => k === page)?.[1] || HUBS[page]?.[0] || Object.values(HUBS).flatMap(h => h[1]).find(([k]) => k === page)?.[1] || NAV.flatMap(g => g[1]).find(([k]) => k === page)?.[1];
   const h = $('h1', view), own = h ? [...h.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join(' ').replace(/\s+/g, ' ').trim() : '';
@@ -786,7 +810,8 @@ let hideAt = Date.now();
 function freshHide() {
   if (Date.now() - hideAt < 180e3) return;
   const at = hideAt = Date.now();
-  api('/auth/me').then(r => { if (ME && r.user && JSON.stringify(ME.hide) !== JSON.stringify(r.user.hide)) { ME.hide = r.user.hide; if (!userBusySince(at)) render({ quiet: true }); } }).catch(() => {});
+  api('/auth/me').then(r => { if (ME && r.user) { ME.beta = r.user.beta; betaBanner(); }
+    if (ME && r.user && JSON.stringify(ME.hide) !== JSON.stringify(r.user.hide)) { ME.hide = r.user.hide; if (!userBusySince(at)) render({ quiet: true }); } }).catch(() => {});
 }
 const refreshMe = async () => { ME = (await api('/auth/me')).user; noticeBanners(); };
 // The page's outline shown while a new page loads (it keeps the footer at the bottom too).
@@ -841,7 +866,7 @@ async function render(opts) {
   if (PREFETCH && route === 'pf-wait') return; // the hidden copy waits until it is told to start
   // Each render gets a fresh container: requests still in flight from the previous page then
   // write into a detached element instead of overwriting the page the user moved to.
-  if (!render.ver) render.ver = (CFG ? Promise.resolve(CFG) : api('/config').catch(() => null)).then(c => { const v = c?.version; if (v && $('#siteVer')) $('#siteVer').textContent = 'Brightolio ' + v; });
+  if (!render.ver) render.ver = (CFG ? Promise.resolve(CFG) : api('/config').catch(() => null)).then(c => { BETA_CFG = c?.beta || null; betaBanner(); const v = c?.version; if (v && $('#siteVer')) $('#siteVer').textContent = 'Brightolio ' + v; });
   const view = document.createElement('div');
   // Re-drawing the same page (after pressing a button, saving, switching a tab) keeps the page on
   // screen until the new one is ready, at the same scroll position: nothing flashes empty and the
@@ -935,6 +960,7 @@ async function render(opts) {
     if (ME && ME.role !== 'admin' && pageOff(page)) { view.innerHTML = OFF_PAGE; document.title = 'Brightolio'; if (swap) show(); return; }
     // Owner pages open only for admins (the server refuses their data to anyone else too).
     try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    if (!PREFETCH && !quiet && ME?.role === 'admin' && /^admin/.test(page)) import('./pages/admin-ask.js').then(m => m.questionCard(view, api, page === 'admin-security')).catch(() => {});
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
       if (!view.isConnected) return; // the user moved to another page meanwhile
@@ -2108,7 +2134,7 @@ lazyRoutes(() => import('./pages/admin-ops.js'), 'registerAdminOps', shared, ["a
 lazyRoutes(() => import('./pages/sections.js'), 'registerSections', { ...shared, redrawMenu: () => { render.navKey = null; render({ quiet: true }); } }, ['admin-sections']); // SECT-01
 watchLinks(hrefOff, () => !!ME?.hide?.length);
 // Search lists every tab of a merged page too, under its new address and "Group › Entry".
-initSearch({ ...shared, hrefOff }, [['Main', [...CORE, ['extras', 'My tools']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
+initSearch({ ...shared, hrefOff }, [['Main', [...CORE, ['extras', 'My tools'], ['speedlab', 'Speed lab']]], ...NAV.flatMap(([g, items]) => [[g, items.filter(([k]) => !HUBS[k])],
   ...items.filter(([k]) => HUBS[k]).map(([k, t]) => [`${g} › ${t}`, HUBS[k][1].map(([x, xt]) => [hubHref(k, x).slice(2), x === k ? t : xt])])])]);
 // My tools: the optional features that have a page.
 routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view, q, shared);
@@ -2261,6 +2287,7 @@ lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["co
 lazyRoutes(() => import('./pages/daytrader.js'), 'registerDayTrader', KIT, ["daytrader"]);
 lazyRoutes(() => import('./pages/levtrio.js'), 'registerLevTrio', KIT, ["levtrio"]);
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
+lazyRoutes(() => import('./pages/speedlab.js'), 'registerSpeedLab', shared, ['speedlab']); // HOME-02F
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);
 
 // Static files are cached for instant repeat visits (sw.js); pages and data always come fresh.
