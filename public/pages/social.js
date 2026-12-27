@@ -23,15 +23,32 @@ async function traders(view, q) {
   <div class="card"><div class="tablewrap"><table><tr><th>#</th><th>Trader</th><th class="num">Return ${P[period]}</th><th class="num">Largest drop</th><th class="num">1 year</th><th class="num">Trades (90 days)</th><th class="num">Followers</th><th></th></tr>
   ${top.traders.map((t, i) => `<tr><td>${i + 1}</td><td><a href="#/traders?h=${t.handle}"><b>${H.esc(t.name)}</b></a><br><small class="mu">${H.esc(t.account)}${t.bio ? ' · ' + H.esc(t.bio.slice(0, 60)) : ''}</small></td><td class="num">${pc(t.perf[period].ret)}</td><td class="num">${pc(t.perf[period].drawdown)}</td><td class="num">${pc(t.perf.y1.ret)}</td><td class="num">${t.trades90}</td><td class="num">${t.followers}</td><td><a href="#/traders?h=${t.handle}"><button type="button" class="small ghost">View</button></a></td></tr>`).join('') || `<tr><td colspan="8" class="mu">No public profiles with at least 20 days of history yet. Be the first: switch yours on below.</td></tr>`}
   </table></div><p class="mu small-print">Past results are not a promise of future results. Copying someone is your own decision; check what you are buying.</p></div>
+  <div class="card" id="verified" hidden></div>
   <form class="card" id="myProf"><h2>My public profile</h2>
     <label class="chk"><input type="checkbox" name="on" ${me.on ? 'checked' : ''}> Show my profile in Top traders as <b data-no-tr>${H.esc(me.name)}</b></label>
     <div class="row"><label>Account to show<select name="account">${H.accountOptions(accts, me.account || 'paper')}</select></label><label style="flex:3">About me (280 characters)<input name="bio" maxlength="280" value="${H.esc(me.bio || '')}" placeholder="e.g. Long-term dividend investor"></label></div>
     <button>Save</button><span class="ok"></span><div class="err"></div>
     <p class="mu small-print">Shown: returns, largest drop, holding weights in %, and your trades one day later. Never shown: your name, email, dollar amounts or open orders. To let others mirror your trades as you make them, create a public channel in <a href="#/fleet">Signal fleet</a>.</p></form>`;
+  verified(H.$('#verified', view), period);
   const f = H.$('#myProf', view);
   H.act(H.$('button', f), async () => { const v = H.form(f); await H.api('/profiles/me', { method: 'PUT', body: { on: !!v.on, account: v.account, bio: v.bio } }); return 'Saved'; }, H.$('.ok', f));
 }
 
+// BTOOL-01: results read from members' own brokers, for members who chose to show them.
+async function verified(el, period) {
+  const draw = d => {
+    if (!d?.available || !el.isConnected) return; el.hidden = false; const m = d.me;
+    el.innerHTML = `<h2>Verified results</h2><p class="mu">Read from members' own brokers, not typed in. Percentages only, three days late.</p>
+      ${d.list.length ? `<div class="tablewrap" tabindex="0" role="region" aria-label="Verified results"><table><tr><th>#</th><th>Member</th><th class="num">Return ${P[period]}</th><th class="num">Largest drop</th><th class="num">Days checked</th></tr>
+        ${d.list.map((t, i) => `<tr><td>${i + 1}</td><td data-no-tr><b>${H.esc(t.name)}</b></td><td class="num">${pc(t.ret)}</td><td class="num">${pc(t.drop)}</td><td class="num">${+t.days}${t.skipped ? `<br><small class="mu">${+t.skipped} left out</small>` : ''}</td></tr>`).join('')}</table></div>` : `<p>Nobody has ${+d.minDays} checked trading days yet.</p>`}
+      <h3>Show my results</h3>${m.on ? `<p>You take part as <b data-no-tr>${H.esc(m.name)}</b>. ${+m.days} trading day${m.days === 1 ? '' : 's'} checked so far; you appear after ${+d.minDays}, with at least $${+d.minValue} in your accounts.</p><button type="button" class="ghost" id="vOff">Stop showing my results</button>`
+        : m.accounts ? `<label class="chk"><input type="checkbox" id="vOk"> <span>Show the return, the largest drop and the days checked for all my real accounts together (${+m.accounts}), as <b data-no-tr>${H.esc(m.name)}</b></span></label><button type="button" id="vOn">Take part</button>` : '<p>Link a real brokerage account on <a href="#/brokers">Brokerages</a> to take part.</p>'}<div class="err"></div>
+      <p class="mu small-print">Never shown: your name, amounts, brokers or holdings. You can stop at any time and your line disappears at once. Your record is kept, so coming back can't wipe out a bad stretch. ${H.esc(d.note)}</p>`;
+    const set = on => async () => { draw(await H.api('/verified', { method: 'PUT', body: { on, agreed: on && H.$('#vOk', el).checked, period } })); return ''; };
+    if (H.$('#vOn', el)) H.act(H.$('#vOn', el), set(true)); if (H.$('#vOff', el)) H.act(H.$('#vOff', el), set(false));
+  };
+  draw(await H.api('/verified?period=' + period).catch(() => null));
+}
 async function profile(view, handle) {
   let t; try { t = await H.api('/profiles/' + encodeURIComponent(handle)); } catch (e) { view.innerHTML = `<div class="card"><p>${H.esc(e.message)}</p><a href="#/traders">← Top traders</a></div>`; return; }
   const accts = await H.accounts();

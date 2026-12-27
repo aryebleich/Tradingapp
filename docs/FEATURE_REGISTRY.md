@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 367 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 371 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 37 | 9 | 1 |
+| 1. Professional trading terminal | 41 | 9 | 1 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 367 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **218** | **107** | **42** |
+| **All** | **222** | **107** | **42** |
 
 ### The 20 biggest gaps
 
@@ -116,6 +116,10 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-45 | Tools across brokers (BTOOL-01): every linked broker on one screen with one total, stocks with crypto and one move alert on everything held, the 30-day dividend and earnings calendar, idle cash with a weekly notice; each behind its own switch | done | src/ext/brokertools.js, src/admin/brokertools.js, public/pages/allbrokers.js, /api/broker-tools, /api/admin/broker-tools, test/brokertools.test.js | — | Portfolio | Pro | member | 4/2 |
 | T-46 | Bright Cash (BTOOL-01): cash from a list of positions the member put in order, shown with the expected costs and confirmed once; a notice when cash is under their level; the money stays at their own broker | done | src/trading/brightcash.js, src/trading/orderplan.js, public/pages/orderplan.js, /api/broker-tools/cash, /api/order-plans, table order_plans, test/brokertools.test.js | — | Portfolio | Pro | member | 4/2 |
 | T-47 | Rebalance, tax-loss finder and strategies (the leveraged ETF trio included) on a member's own broker (BTOOL-01): orders are prepared, the member reviews and confirms; each behind its own switch | done | src/trading/orderplan.js, src/trading/rules.js, src/wealth/taxpilot.js, src/rotation/ownbroker.js, src/trading/levtrio-own.js, /api/levtrio-own, test/ownbroker.test.js | — | Portfolio | Pro | member | 4/2 |
+| T-48 | Orders by text on a real account, reviewed first (BTOOL-01): BUY 5 AAPL and the broker answers with the broker's estimate; CONFIRM and the PIN within four minutes sends it; off until the owner's switch | done | src/messaging/confirm-order.js, src/messaging/commands.js, src/messaging/member-text.js, test/brokertools3.test.js | — | Terminal | Free | member | 4/2 |
+| T-49 | Brightolio in Telegram for members (BTOOL-01): link a chat in Settings, then prices, alerts, balances and orders with the same commands and PIN; off until the owner's switch | done | src/messaging/telegram-members.js, src/messaging/telegram.js, public/pages/settings.js, /api/telegram, /webhooks/telegram, test/brokertools3.test.js | — | Terminal | Free | member | 4/2 |
+| T-50 | Automatic journal (BTOOL-01): trades made at linked brokers are added every day, with a review of the week on Sunday; the AI gets counts, never amounts; off until the owner's switch | done | src/wealth/autojournal.js, public/pages/analytics.js, /api/auto-journal, test/brokertools3.test.js | — | Portfolio | Pro | member | 4/2 |
+| T-51 | Verified results (BTOOL-01): members who join show percentages from all their real accounts together, deposits taken out, three days late, under an alias; off until the owner's switch | done | src/trading/verified.js, public/pages/social.js, /api/verified, tables verified_days and verified_members, test/brokertools3.test.js | — | Social | Free | member | 4/2 |
 
 ## 2. Brightolio AI
 

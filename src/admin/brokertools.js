@@ -14,6 +14,10 @@ export const TOOLS = {
   rebalance: { name: 'Rebalance in one tap', open: '#/rules', orders: true, what: 'Rules across accounts can include linked brokers. The member sees every order across all of them and confirms once.' },
   taxLoss: { name: 'Tax-loss finder for every broker', open: '#/taxpilot', orders: true, what: 'The tax autopilot also looks at linked brokers. The member picks the sales, sees the costs and confirms.' },
   ownStrategies: { name: 'Strategies on a member\'s own broker', open: '#/strategies', orders: true, what: 'Strategies and the leveraged ETF trio can use a linked broker. Brightolio prepares the orders and sends a notice; the member confirms each time.' },
+  textTrade: { name: 'Orders by text, confirmed twice', open: '#/settings', orders: true, what: 'BUY 5 AAPL WEBULL by text answers with the broker\'s estimate. Only CONFIRM and the PIN, within four minutes, sends it. On the Telnyx line it also needs "Real-money orders by text" on under Security.' },
+  telegramTrade: { name: 'Brightolio in Telegram', open: '#/settings', orders: true, what: 'Members link their own Telegram chat in Settings and use the same commands there, free. Needs the bot token in Keys. Real orders also need "Real-money orders by text" on under Security. After a new bot token, turn this off and on again.' },
+  journal: { name: 'Automatic journal', open: '#/insights?tab=journal', what: 'Pro members who switch it on get the trades from their linked brokers in the journal every day, and a review of the week on Sunday. The AI gets counts, never amounts.' },
+  leaderboard: { name: 'Verified results', open: '#/traders', what: 'Members who join show percentages from all their real accounts together, with deposits taken out, three days late, under their alias. Needs 20 trading days before anyone appears.' },
 };
 const stored = () => { const v = siteGet(KEY, {}); return v && typeof v === 'object' ? v : {}; };
 export const toolOn = id => Object.hasOwn(TOOLS, id) && stored()[id] === true;
@@ -27,6 +31,10 @@ export function toolsAdmin() {
 }
 export async function setTool(admin, id, on, ip) {
   if (!Object.hasOwn(TOOLS, id) || typeof on !== 'boolean') throw bad('Unknown switch');
+  if (id === 'telegramTrade') { // the bot's messages come to this site only while the switch is on
+    const T = await import('../messaging/telegram.js'); if (on && !T.hasToken()) throw bad('Save TELEGRAM_BOT_TOKEN in Keys first.', 409);
+    await (await import('../messaging/telegram-members.js')).setHook(on);
+  }
   await siteSet(KEY, { ...stored(), [id]: on }); await audit(admin.id, 'broker_tool', { id, on }, ip);
   return toolsAdmin();
 }

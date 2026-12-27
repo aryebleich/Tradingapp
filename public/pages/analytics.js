@@ -98,6 +98,26 @@ async function coachTab(view, head, account) {
     <p class="mu small-print">${H.esc(d.note)}</p></div>`;
   wireTabs(view, 'insights', '&account=' + encodeURIComponent(account)); H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=coach&account=${e.target.value}`);
 }
+// BTOOL-01: trades from linked brokers in the journal, and the week in review. Shown only while it is available.
+async function autoJournal(el) {
+  const draw = d => {
+    if (!d?.available || !el.isConnected) return; el.hidden = false;
+    const none = d.paid && !d.accounts.length;
+    el.innerHTML = `<h2>Trades from your brokers</h2><p class="mu">Trades you make at a linked broker, in its own app too, are added here once a day. On Sunday you get a short review of your week.</p>
+      ${!d.paid ? '<p><a href="#/funding">This is part of Pro</a></p>' : none ? '<p>Link a broker first on <a href="#/brokers">Brokerages</a>.</p>' : ''}
+      <label class="chk"><input type="checkbox" id="ajOn" ${d.on ? 'checked' : ''} ${!d.on && (!d.paid || none) ? 'disabled' : ''}> Add trades from ${d.accounts.length ? H.esc(d.accounts.map(a => a.name).join(', ')) : 'my brokers'}</label>
+      ${d.on ? `<label class="chk"><input type="checkbox" id="ajWeek" ${d.weekly ? 'checked' : ''}> Send me the weekly review</label><p class="mu">${d.syncedAt ? `Last read ${H.date(d.syncedAt)}.` : ''}${d.failed ? ' One account could not be read. It is tried again tomorrow.' : ''} Pick the account at the top to see its trades.</p><button type="button" class="ghost" id="ajNow">Read now</button>` : ''}
+      ${d.review ? `<h3>Your week</h3><p>${H.esc(d.review.base)}</p><p>${H.esc(d.review.text)}</p>` : ''}<span class="ok"></span><div class="err"></div>
+      <p class="mu small-print">Brokers update their trade list once a day, so today's trades can show tomorrow. ${d.review?.by === 'ai' ? 'The review was written by AI from counts and habits, without your dollar amounts. It can be wrong. ' : ''}A look back at your own trades, not advice.</p>`;
+    const err = H.$('.err', el), ok = H.$('.ok', el), put = async c => {
+      err.textContent = ''; ok.textContent = 'Working…'; c.disabled = true;
+      try { const r = await H.api('/auto-journal', { method: 'PUT', body: { on: H.$('#ajOn', el).checked, weekly: H.$('#ajWeek', el)?.checked !== false } }); draw(r); H.$('.ok', el).textContent = r.first ? `${r.first.added} trades added` : 'Saved'; } catch (e) { draw(d); H.$('.err', el).textContent = e.message; }
+    };
+    for (const s of ['#ajOn', '#ajWeek']) { const c = H.$(s, el); if (c) c.onchange = () => put(c); }
+    const b = H.$('#ajNow', el); if (b) H.act(b, async () => { const r = await H.api('/auto-journal/sync', { body: {} }); draw(r); H.$('.ok', el).textContent = `${r.added} new trades`; return ''; }, ok);
+  };
+  draw(await H.api('/auto-journal').catch(() => null));
+}
 async function journal(view, head, account) {
   const d = await H.api('/insights/journal?account=' + encodeURIComponent(account));
   view.innerHTML = `${head}<div class="card"><h2>Trade journal</h2><p class="mu">Every closed trade is logged automatically with its entry, exit, holding time and the strategy that opened it. Add what you were thinking and tags like <i>FOMO</i> or <i>earnings</i> to find your patterns.</p>
@@ -108,9 +128,11 @@ async function journal(view, head, account) {
       <td class="jn"><input class="note" value="${H.esc(t.note)}" placeholder="What happened?" aria-label="Note"><input class="tags" value="${H.esc(t.tags)}" placeholder="tags, comma separated" aria-label="Tags">
         <select class="mood" aria-label="How you felt"><option value="">Mood</option>${(d.moods || []).map(m => `<option value="${m}" ${t.mood === m ? 'selected' : ''}>${m === 'fomo' ? 'FOMO' : m}</option>`).join('')}</select><input class="plan" value="${H.esc(t.plan || '')}" placeholder="The plan (entry, stop, target)" aria-label="Plan"></td></tr>`).join('') || '<tr><td colspan="8" class="mu">No closed trades yet. Trades appear here automatically.</td></tr>'}
     </table></div><div class="err" id="jErr"></div><p class="mu small-print">Your notes, moods and plans are private to you.</p></div>
+    <div class="card" id="autoJ" hidden></div>
     ${d.stats?.byMood?.length ? `<div class="card"><h2>By mood</h2><div class="tablewrap" tabindex="0" role="region" aria-label="By mood"><table><tr><th>Mood</th><th>Trades</th><th>Win rate</th><th>P/L</th></tr>${d.stats.byMood.map(r => `<tr><td>${H.esc(r.key === 'fomo' ? 'FOMO' : r.key)}</td><td>${r.trades}</td><td>${r.winRate}%</td><td class="${H.cls(r.pnl)}">${H.money(r.pnl)}</td></tr>`).join('')}</table></div><p class="mu small-print">From the moods you noted on closed trades.</p></div>` : ''}`;
   wireTabs(view, 'insights', '&account=' + encodeURIComponent(account));
   H.$('#acct', view).onchange = e => (location.hash = `#/insights?tab=journal&account=${e.target.value}`);
+  autoJournal(H.$('#autoJ', view));
   H.$('#jFind', view).oninput = e => { const s = e.target.value.trim().toLowerCase(); H.$$('#jt tr[data-f]', view).forEach(tr => (tr.hidden = !!s && !tr.dataset.text.includes(s))); };
   H.$$('#jt tr[data-f] input, #jt tr[data-f] select', view).forEach(i => (i.onchange = async () => {
     const tr = i.closest('tr');

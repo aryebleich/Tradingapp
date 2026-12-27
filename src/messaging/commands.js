@@ -4,6 +4,7 @@ import { verifySecret } from '../core/crypto.js';
 import { accountSummary, placeOrder, lastPrice } from '../trading/brokers.js';
 import { nextRunAfter } from '../core/scheduler.js';
 import { isPaid } from '../trading/fees.js';
+import { confirmOn, brokerWords, reviewByText, confirmByText } from './confirm-order.js';
 import { performance, earnings, chartText, earningsText } from '../market/events.js';
 
 // The command list. On the Telnyx text line (src/messaging/textline.js) orders go to the practice
@@ -30,9 +31,9 @@ const NAMES = { apple: 'AAPL', microsoft: 'MSFT', tesla: 'TSLA', amazon: 'AMZN',
 // Words that pick the account: LIVE / ALPACA, or another connected brokerage.
 const ACCOUNT_WORDS = { LIVE: 'alpaca', ALPACA: 'alpaca', TRADIER: 'tradier', TASTYTRADE: 'tastytrade', SCHWAB: 'schwab', TRADESTATION: 'tradestation' };
 const ACCOUNT_NAMES = { paper: 'Paper', alpaca: 'Alpaca', tradier: 'Tradier', tastytrade: 'tastytrade', schwab: 'Schwab', tradestation: 'TradeStation' };
-export const KNOWN = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'DCA', 'ORDERS', 'CANCEL', 'BOTS', 'PAUSE', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'UPGRADE', 'MY', 'CODE'];
+export const KNOWN = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'CONFIRM', 'DCA', 'ORDERS', 'CANCEL', 'BOTS', 'PAUSE', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'UPGRADE', 'MY', 'CODE'];
 // Commands that work on every plan, including Starter (free).
-export const FREE_COMMANDS = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'UPGRADE', 'MY', 'CODE'];
+export const FREE_COMMANDS = ['HELP', 'MENU', '?', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'PRICE', 'QUOTE', 'CHART', 'EARNINGS', 'NEWS', 'INFO', 'BUY', 'SELL', 'CONFIRM', 'WATCH', 'UNWATCH', 'LIST', 'ALERT', 'ALERTS', 'PLAN', 'UPGRADE', 'MY', 'CODE'];
 const money = x => '$' + (+x).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function normalize(text) {
@@ -42,12 +43,15 @@ export function normalize(text) {
 }
 
 // pinVerified lets the voice hotline (which checks the PIN up front) skip the trailing PIN.
-export async function handleCommand(user, text, { pinVerified = false, liveAllowed = true, line = false, voice = false } = {}) {
+export async function handleCommand(user, text, { pinVerified = false, liveAllowed = true, line = false, voice = false, via = null } = {}) {
   const t = normalize(text).split(' ');
   const cmd = t[0];
-  const word = t.find(x => ACCOUNT_WORDS[x]);
-  const args = t.filter(x => !ACCOUNT_WORDS[x]);
-  const account = word ? ACCOUNT_WORDS[word] : 'paper';
+  // BTOOL-01: by text or Telegram, a real order is reviewed first and sent only after CONFIRM; linked brokers have words too.
+  const twoSteps = confirmOn(user, via), own = twoSteps && ['BUY', 'SELL', 'BAL', 'BALANCE', 'POS', 'POSITIONS', 'DCA'].includes(cmd) ? await brokerWords(user) : {};
+  const word = t.find(x => ACCOUNT_WORDS[x] || Object.hasOwn(own, x)), mine = word && own[word];
+  const args = t.filter(x => !ACCOUNT_WORDS[x] && !Object.hasOwn(own, x));
+  const account = mine ? mine.id : word ? ACCOUNT_WORDS[word] : 'paper', accountName = mine ? mine.name : ACCOUNT_NAMES[account];
+  if (mine?.many) return `You linked more than one account there. Add its last digits: ${Object.keys(own).filter(k => k.startsWith(word + '-')).join(' or ')}.`;
   // Placing your own orders by text works on every plan; recurring buys (DCA) on a real account are automation (Pro).
   if (account !== 'paper' && !isPaid(user) && cmd === 'DCA') return 'Recurring buys on a brokerage account are part of Pro. Try it free for 14 days in the app under Plans & billing.';
   const pinOk = () => pinVerified || (user.pin_hash && verifySecret(args[args.length - 1], user.pin_hash));
@@ -62,10 +66,10 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
   if (look) return lookup(user, look.sym, look.what);
 
   switch (cmd) {
-    case 'HELP': case 'MENU': case '?': return helpText({ live: liveAllowed, line });
+    case 'HELP': case 'MENU': case '?': return helpText({ live: liveAllowed, line }) + (twoSteps && liveAllowed ? '\nReal accounts: BUY 5 AAPL and the broker, for example WEBULL. You get a review first; CONFIRM and your PIN sends it.' : '');
     case 'BAL': case 'BALANCE': {
       const s = await accountSummary(user.id, account);
-      return `${ACCOUNT_NAMES[account]}: equity ${money(s.equity)}, cash ${money(s.cash)}`;
+      return `${accountName}: equity ${money(s.equity)}, cash ${money(s.cash)}`;
     }
     case 'POS': case 'POSITIONS': {
       const s = await accountSummary(user.id, account);
@@ -75,8 +79,13 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       if (!args[1]) return 'Usage: PRICE AAPL';
       return `${args[1]} ${money(await lastPrice(args[1], user.id))}`;
     }
+    case 'CONFIRM': return twoSteps ? (liveAllowed ? confirmByText(user, via, args[1]) : LIVE_OFF) : 'There is no order waiting.';
     case 'BUY': case 'SELL': {
       if (account !== 'paper' && !liveAllowed) return LIVE_OFF;
+      if (twoSteps) {
+        const odd = args.slice(3).find(x => /[A-Z]/.test(x)); if (odd && isTicker(args[2])) return `"${odd}" is not one of your linked accounts, so nothing was sent.${Object.keys(own).length ? ` Yours: ${Object.keys(own).join(', ')}.` : ''}`;
+        if (account !== 'paper') return args[1] && args[2] ? reviewByText(user, via, account, cmd.toLowerCase(), args[1], args[2]) : `Write it like this: ${cmd} 5 AAPL ${word}`;
+      }
       if (!pinOk()) return needPin;
       const [, amt, sym] = args;
       if (!amt || !sym) return 'Usage: BUY 5 AAPL 1234 or BUY $100 AAPL 1234';
@@ -85,6 +94,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       return `${r.side.toUpperCase()} ${r.symbol}: ${r.status}${r.price ? ' @ ' + money(r.price) : ''} (${r.broker})`;
     }
     case 'DCA': {
+      if (mine) return 'You confirm every order in that account yourself, so recurring buys are not possible there.';
       if (account !== 'paper' && !liveAllowed) return LIVE_OFF;
       if (!pinOk()) return needPin;
       const [, amt, sym, freq = 'WEEKLY'] = args;

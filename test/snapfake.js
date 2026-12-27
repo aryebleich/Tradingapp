@@ -6,7 +6,7 @@ import { signature } from '../src/ext/snaptrade.js';
 export const KEY = 'consumer-key-very-secret';
 export const mac = t => crypto.createHmac('sha256', KEY).update(t).digest('base64');
 export const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-export const F = { users: {}, conns: {}, accounts: {}, calls: [], placed: 0, impact: 200, bad: 0, place: 'EXECUTED', down: false, hold: null, cash: '1000.00' };
+export const F = { users: {}, conns: {}, accounts: {}, calls: [], placed: 0, impact: 200, bad: 0, place: 'EXECUTED', down: false, hold: null, tx: [], cash: '1000.00' };
 export const fake = http.createServer(async (req, res) => {
   let raw = ''; for await (const c of req) raw += c;
   const u = new URL(req.url, 'http://x'), q = u.searchParams, body = raw ? JSON.parse(raw) : null, say = (s, d) => res.writeHead(s, { 'Content-Type': 'application/json' }).end(JSON.stringify(d));
@@ -28,6 +28,7 @@ export const fake = http.createServer(async (req, res) => {
   if (acct?.[2] === 'balances/v2') return say(200, { net_value: { amount: '5000.00', currency: 'USD' }, cash: [{ currency: 'USD', amount: F.cash }], buying_power: [{ currency: 'USD', amount: '900.00' }] });
   if (acct?.[2] === 'positions/all') return say(200, { results: F.hold ? F.hold.map(([symbol, units, price, cost]) => ({ instrument: { kind: 'stock', symbol }, units: String(units), price: String(price), cost_basis: String(cost) })) : [{ instrument: { kind: 'stock', symbol: 'AAPL' }, units: '5', price: '200', cost_basis: '150' }, { instrument: { kind: 'option', symbol: 'AAPL  270115C00200000', multiplier: '100' }, units: '1', price: '2', cost_basis: '1' }] });
   if (acct?.[2] === 'orders/all') return say(200, { results: [{ brokerage_order_id: 'o1', status: 'PENDING', order_type: { kind: 'limit', limit_price: '90' }, total_quantity: '2', legs: [{ action: 'BUY', instrument: { kind: 'stock', symbol: 'MSFT' } }] }] });
+  if (acct?.[2] === 'transactions') { const r = F.tx.filter(x => x.date >= q.get('startDate') && x.date.slice(0, 10) <= q.get('endDate')); return say(200, { data: r, pagination: { offset: 0, limit: 1000, total: r.length } }); }
   if (acct?.[2] === 'symbols') return say(200, [{ id: id(501), symbol: body.substring + 'X' }, ...(body.substring === 'ZZZZ' ? [] : [{ id: id(500), symbol: body.substring, currency: { code: 'USD' } }])]);
   if (acct?.[2] === 'trading/cancel') return say(200, { brokerage_order_id: body.brokerage_order_id });
   say(404, {});

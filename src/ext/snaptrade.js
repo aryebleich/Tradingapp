@@ -9,6 +9,7 @@
 import express from 'express';
 import crypto from 'node:crypto';
 import { all, one, run, now, audit } from '../core/db.js';
+import { nyTime } from '../core/time.js';
 import { requireUser, rateLimit } from '../core/auth.js';
 import { encrypt, tryDecrypt, sha256, safeEqual, randomToken } from '../core/crypto.js';
 import { startState, finishState } from '../core/connect-state.js';
@@ -186,6 +187,21 @@ async function readOrders({ user, path }) {
     return { id: text(o.brokerage_order_id, 120), symbol: o.legs?.length > 1 ? symOf(leg.instrument) + ' +' + (o.legs.length - 1) : symOf(leg.instrument), side: /SELL/i.test(leg.action) ? 'sell' : 'buy', qty: num(o.total_quantity) ?? num(leg.total_quantity),
       status, price: num(o.execution_price) ?? num(leg.execution_price), limit: num(o.order_type?.limit_price), at: o.time_placed || o.time_updated || null, canCancel: ['open', 'partially filled'].includes(status) };
   });
+}
+/** The account's money and share movements from one day to another, oldest first (BTOOL-01). SnapTrade refreshes them once a day. */
+export async function transactions(userId, account, from, to) {
+  const a = await need(userId, account), out = [];
+  for (let offset = 0; offset < 10000; offset += 1000) {
+    const d = await call('GET', a.path + '/transactions', { user: a.user, query: { startDate: from, endDate: to, offset: String(offset), limit: '1000' }, wait: 30000 }), rows = Array.isArray(d?.data) ? d.data : null;
+    if (!rows) throw bad(BUSY, 502);
+    out.push(...rows); if (rows.length < 1000 || out.length >= (num(d.pagination?.total) ?? Infinity)) break;
+  }
+  return out.reverse().map(x => {
+    let at = Date.parse(x?.date || ''); if (!Number.isFinite(at)) return null;
+    const plain = at % 864e5 === 0, day = plain ? new Date(at).toISOString().slice(0, 10) : nyTime(at).day; if (plain) at += 16 * 36e5; // only a date: midday in New York
+    const i = x.instrument, cur = text(x.priced_in?.symbol || x.priced_in?.currency || x.priced_in?.code, 5), usdOnly = !cur || cur === 'USD';
+    return { type: text(x.type, 40).toUpperCase(), day, at, symbol: usdOnly && i && (SHARES.has(i.kind) || i.kind === 'crypto') ? symOf(i) : null, qty: num(x.units) ?? 0, price: num(x.price) ?? 0, amount: num(x.amount) ?? 0 };
+  }).filter(Boolean);
 }
 /** withExt() for a SnapTrade account: the same shape as the other brokers' adapters. */
 export async function adapter(userId, account) {

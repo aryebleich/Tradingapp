@@ -20,7 +20,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | Claude | active | main | 2026-12-27 17:47 UTC | MOBILE-37 part 3 continued: native Research & news (the website's #/research hub: plain-language research, news & sentiment), then the Stock & fund analyzer (#/analyze). |
-| BTOOL-01 | Claude | active | main | 2026-12-27 20:50 UTC | part 3: orders by text and Telegram, the automatic journal and the verified leaderboard. For the Android rows: #/allbrokers and #/brightcash are in the catalog and open as web pages. |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-27 16:13 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
@@ -60,7 +59,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | active | P1 | Claude | Claude | 2026-12-27 17:47 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
-| BTOOL-01 | active | P1 | Claude | Claude | 2026-12-27 20:50 | Owner request: ten tools across linked brokers and Bright Cash, each behind its own switch (off). Parts 1 and 2 done (one screen, crypto, calendar, idle cash, Bright Cash, rebalance, tax losses, strategies). Next: text and Telegram orders, automatic journal, verified leaderboard. Done when all eleven work, are tested and have a switch. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-27 16:13 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
@@ -94,6 +92,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| BTOOL-01 | done | P1 | Claude | Claude | 2026-12-27 19:50 | Owner request: ten tools across linked brokers and Bright Cash, each behind its own switch (off): one screen, crypto, calendar, idle cash, Bright Cash, rebalance, tax losses, strategies, text and Telegram orders, automatic journal, verified results. Done and tested against stand-ins; the owner tries each and turns it on (OWN-19). |
 | MOBILE-36 | done | P2 | Claude | Claude | 2026-12-25 17:17 | Beta notice in the Android app: the server's text as a closable message on Home and sign-in or sign-up, and the label as a tag next to the name; gone when the Admin switch is off. Done in Android 4.25. |
 | PERF-05 | done | P2 | Claude | Claude | 2026-12-25 13:50 | App speed check in CI (Speed.kt: the main screens timed against a local fake API with time and call budgets, run by the Android app workflow before publishing, table in the run summary) and faster tabs (LoadedCache) and a baseline profile. Done in Android 4.23. |
 | MOBILE-33 | done | P1 | Claude | Claude | 2026-12-24 23:39 | Invite & earn native in the Android app: the invite link with the share sheet, friends who joined and subscribed, credit and milestones; the offer only names what Admin → Money settings give. Done in Android 4.22. |
@@ -368,7 +367,14 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 ## Hand-offs
 
-### 2026-12-27 20:50 UTC · Claude · BTOOL-01 · active (parts 1 and 2 done)
+### 2026-12-27 19:50 UTC · Claude · BTOOL-01 · done
+- **Last SHA:** see `git log` (the newest BTOOL-01 commit on main).
+- **Changed:** part 3: src/messaging/confirm-order.js, telegram-members.js, telegram.js, commands.js, src/wealth/autojournal.js, src/trading/verified.js, and their cards on Settings, Insights and Top traders.
+- **Checks:** npm test, clean-check, pages at 390 and 1280 px. The real SnapTrade, Telegram and phone networks were not called.
+- **Blockers:** none. Every switch is off until the owner turns it on.
+- **Next action:** FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under "Fix first".
+
+### 2026-12-27 19:20 UTC · Claude · BTOOL-01 · active (parts 1 and 2 done)
 - **Last SHA:** see `git log` (the newest BTOOL-01 commit on main).
 - **Changed:** src/ext/brokertools.js, src/admin/brokertools.js, src/trading/orderplan.js, brightcash.js, rules.js, levtrio-own.js, src/wealth/taxpilot.js, src/rotation/ownbroker.js, and their pages.
 - **Checks:** npm test, clean-check, pages at 390 and 1280 px.

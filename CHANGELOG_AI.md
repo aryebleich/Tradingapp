@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · BTOOL-01 part 3: orders by text and Telegram, automatic journal, verified results (switches off)
+
+- Orders by text: with the switch on, an order on a real account answers with the broker's estimate. CONFIRM and the PIN, from the same place and within four minutes, sends it once. Practice orders work as before. The legal gate "Real-money orders by text" still applies on the Telnyx line and in Telegram.
+- Telegram: members link their own chat with a one-time link in Settings and use the same commands, free. Messages arrive at one signed address, only while the switch is on. Messages that end in a PIN are deleted from the chat.
+- Automatic journal: trades made at linked brokers come into Insights, Journal once a day, each one once. A review of the week goes out on Sunday; the AI gets counts and habits, never amounts, brokers or symbols.
+- Verified results on Top traders: joined on purpose, all real accounts together, deposits and withdrawals taken out, three days late, percentages under the public alias.
+- Not tried against the real SnapTrade, Telegram or phone networks yet; the tests use stand-ins.
+- Tests: test/brokertools3.test.js. Pages looked at on 390 and 1280 px.
+- Rollback: the four switches in Admin → Brokerage accounts → Tools across brokers, or revert the commit.
+
 ## 2026-12-27 · Claude · BTOOL-01 part 2: rebalance, tax losses and strategies on members' own brokers (switches off)
 
 - Rules across accounts can include a linked broker: Rebalance shows every order across all accounts of the rule and sends them after one confirm. The older one-tap approve never sends to a linked broker.

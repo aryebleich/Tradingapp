@@ -84,6 +84,9 @@ import * as BP from './src/billing/bankpay.js'; // PAY-03
 import { brokerToolsRouter } from './src/ext/brokertools.js';
 import { toolsAdmin, setTool } from './src/admin/brokertools.js';
 import { planRouter } from './src/trading/orderplan.js';
+import { journalRouter } from './src/wealth/autojournal.js';
+import { verifiedRouter } from './src/trading/verified.js';
+import { telegramRouter, telegramHook } from './src/messaging/telegram-members.js';
 import { snapRouter, snapWebhook, snapAdmin } from './src/ext/snaptrade.js';
 import { akoyaRouter, akoyaCallback } from './src/wealth/akoya.js';
 import { addonsRouter } from './src/billing/addons.js';
@@ -500,6 +503,7 @@ app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), asy
   res.json({ received: true });
   setImmediate(() => W.processEvent(ev).catch(() => {}));
 });
+app.post('/webhooks/telegram', express.raw({ type: '*/*', limit: '100kb' }), telegramHook); // BTOOL-01
 app.post('/webhooks/snaptrade', express.raw({ type: '*/*', limit: '200kb' }), snapWebhook); // SNAP-01
 app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
   const raw = req.body.toString('utf8');
@@ -884,6 +888,9 @@ api.use('/akoya', akoyaRouter); // AKO-01
 api.use('/snaptrade', snapRouter); // SNAP-01
 api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
 api.use('/order-plans', planRouter);
+api.use('/auto-journal', journalRouter);
+api.use('/verified', verifiedRouter);
+api.use('/telegram', telegramRouter);
 api.use('/public', trustPublicRouter);
 // Everything under /api/admin is for admins only: one gate in front of it all, so a page or route
 // added later can never be reached by a regular user. (The business books have their own gate:
