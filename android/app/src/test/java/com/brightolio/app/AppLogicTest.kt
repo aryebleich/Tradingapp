@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 

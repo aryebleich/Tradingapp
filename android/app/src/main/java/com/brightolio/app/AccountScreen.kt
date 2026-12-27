@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.RocketLaunch
+import androidx.compose.material.icons.outlined.Savings
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
@@ -75,6 +76,7 @@ private val MONEY = listOf(
 )
 private val LEARN = listOf(
     Link(Icons.Outlined.RocketLaunch, "Get started (guided setup)", "/app#/start"),
+    Link(Icons.Outlined.Savings, "How investing can earn money", "/app#/earn"),
     Link(Icons.Outlined.School, "Short lessons", "/app#/learn"),
     Link(Icons.AutoMirrored.Outlined.MenuBook, "S&P 500 plan", "/app#/sp500"),
 )

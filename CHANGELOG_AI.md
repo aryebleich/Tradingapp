@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · MOBILE-37 part 3: How to earn in the Android app (Android 4.27)
+
+- EarnScreen.kt: the website's "How investing can earn money" page (#/earn) as a native screen: the six honest ways, what can go wrong with each, the "try it" links (which open the app's own screens where it has them), "Before real money" and the education-not-advice line. No return figures or promises, as on the website.
+- The wording is the website's, generated from public/pages/earn.js; a new test in test/android-catalog.test.js fails when the two differ.
+- Reached from Account → Learn and from every "/app#/earn" link. The Codex loop had re-labelled MOBILE-37 on 2026-12-25 without changes; taken back.
+- Shot 65.
+
 ## 2026-12-25 · Claude · EXEC-02
 
 - Execution & routing has a new card, "What you paid in spread": each fill against the middle of the bid and ask recorded when the order was sent, brokerage and practice orders apart, and how many filled orders could not be checked and why.
