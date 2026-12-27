@@ -96,6 +96,7 @@ export const JOBS = [
   ['autojournal', 30, async t => (await import('../wealth/autojournal.js')).runJournal(t)],
   ['verified', 30, async t => (await import('../trading/verified.js')).runVerified(t)],
   ['accountwatch', 15, async t => (await import('../wealth/accountwatch.js')).runWatch(t), 'tradingDay'], // WATCH-01
+  ['debitcard', 30, async t => (await import('../ext/debitcard.js')).runCards(t)], // CARD-01, test mode only
   ['reminders', 15, async t => (await import('../wealth/income.js')).runReminders(t)],
   // AI morning news picks: picks at 9:00, members at 9:35, stops and the close (New York time).
   ['newspicks', 5, async t => (await import('../market/newspicks.js')).tick(t), 'tradingDay'],

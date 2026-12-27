@@ -68,6 +68,9 @@ const K = [
   // Payments
   ['STRIPE_SECRET_KEY', 'Payments', 'Stripe: plans, credit packs and card deposits.', 'recommended', 'https://dashboard.stripe.com/apikeys', v => ({ url: 'https://api.stripe.com/v1/balance', headers: bearer(v) })],
   ['STRIPE_WEBHOOK_SECRET', 'Payments', 'Stripe webhook signing secret: payments are only counted after Stripe confirms them here.', 'recommended', 'https://dashboard.stripe.com/webhooks'],
+  ['STRIPE_ISSUING_TEST_KEY', 'Payments', 'Test debit card (Stripe Issuing): the secret key from Stripe\'s test mode, sk_test_ or rk_test_. A live key is refused.', 'optional', 'https://dashboard.stripe.com/test/apikeys'],
+  ['STRIPE_ISSUING_PUBLISHABLE_KEY', 'Payments', 'Test debit card: the publishable key from test mode (pk_test_). It lets Stripe show the card number.', 'optional', 'https://dashboard.stripe.com/test/apikeys'],
+  ['STRIPE_ISSUING_WEBHOOK_SECRET', 'Payments', 'Test debit card: the signing secret of the test webhook shown in Admin → Brokerage accounts.', 'optional', 'https://dashboard.stripe.com/test/webhooks'],
   ['STRIPE_PORTAL_CONFIG', 'Payments', 'Stripe customer portal configuration.', 'optional', null],
   ['VAPID_PUBLIC_KEY', 'Email and SMS', 'Web Push public key (made by the app the first time a member turns on notifications).', 'optional', null], ['VAPID_PRIVATE_KEY', 'Email and SMS', 'Web Push private key (made by the app; never shown).', 'optional', null],
   ['STRIPE_PRICE_PRO', 'Payments', 'Stripe price for Pro (monthly).', 'optional', null], ['STRIPE_PRICE_PRO_YEARLY', 'Payments', 'Stripe price for Pro (yearly).', 'optional', null],

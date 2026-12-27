@@ -32,6 +32,7 @@ async function page(view) {
   ${d.funnel[0].n ? `<section class="card"><h2>Where people stop</h2><p class="mu">Members who reached each step of the assistant. Counts only.</p><ul class="ba-fun">${d.funnel.map(f => `<li><span>${H.esc(f.name)}</span><progress max="${d.funnel[0].n}" value="${Math.min(f.n, d.funnel[0].n)}"></progress><b>${f.n}</b></li>`).join('')}</ul></section>` : ''}
   <section class="card" id="snapAdm" hidden></section>
   <section class="card" id="btAdm" hidden></section>
+  <section class="card" id="dcAdm" hidden></section>
   <form class="card" id="alps"><h2>How accounts are opened</h2>
     <p class="mu" style="margin-top:0">Customers open the account on Alpaca's own site, then link it to Brightolio with Alpaca Connect. Brightolio never collects their account details on this path.</p>
     ${s.setup ? `<p class="banner">${H.esc(s.setup)}</p>` : ''}
@@ -50,6 +51,14 @@ async function page(view) {
     if (x.button) H.act(H.$('button', snap), async () => { drawSnap(await H.api('/admin/snaptrade/test', { body: {} })); return ''; });
   };
   H.api('/admin/snaptrade').then(x => snap.isConnected && drawSnap(x)).catch(() => {});
+
+  const dc = H.$('#dcAdm', view), drawCard = x => { // CARD-01; the words come from the server
+    dc.hidden = false; dc.innerHTML = `<div class="ba-tools"><h2>${H.esc(x.title)}</h2><span class="pill ${x.tone}">${H.esc(x.state)}</span></div>${x.next.length ? `<ol>${x.next.map(t => `<li>${H.esc(t)}</li>`).join('')}</ol>` : ''}
+      <table class="slim">${x.facts.map(([k, v]) => `<tr><td>${H.esc(k)}</td><td class="num"><b>${H.esc(String(v))}</b></td></tr>`).join('')}</table>${x.test ? `<p class="${x.test.ok ? 'ok' : 'err'}" role="status">${H.esc(x.test.text)}</p>` : ''}
+      ${x.button ? `<div class="row" style="gap:8px"><button type="button" class="ghost">${H.esc(x.button)}</button><a href="${H.esc(x.page)}"><button type="button" class="ghost">Open the card page</button></a></div><div class="err"></div>` : ''}<h3>Before real cards</h3><ul>${x.needs.map(t => `<li>${H.esc(t)}</li>`).join('')}</ul>`;
+    if (x.button) H.act(H.$('button', dc), async () => { drawCard(await H.api('/admin/debit-card/test', { body: {} })); return ''; });
+  };
+  H.api('/admin/debit-card').then(x => dc.isConnected && drawCard(x)).catch(() => {});
 
   const bt = H.$('#btAdm', view), drawTools = x => { // BTOOL-01
     bt.hidden = false; bt.innerHTML = `<h2>${H.esc(x.title)}</h2><p class="mu">${H.esc(x.about)}</p>${x.tools.map(t => `<div class="btrow"><label class="check"><input type="checkbox" data-t="${H.esc(t.id)}" ${t.on ? 'checked' : ''}> <span><b>${H.esc(t.name)}</b>${t.tag ? ` <span class="pill warn">${H.esc(t.tag)}</span>` : ''}<br><span class="mu">${H.esc(t.what)}</span></span></label><a href="${H.esc(t.page)}">Open</a></div>`).join('')}<div class="err" role="status"></div>`;

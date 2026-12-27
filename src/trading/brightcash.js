@@ -49,6 +49,25 @@ async function view(user) {
     list: s.list.map(x => { const a = accts.find(y => y.id === x.account), p = data.get(x.account)?.positions.find(y => y.symbol === x.symbol); return { ...x, accountName: a?.name || 'Account not linked', qty: p ? +p.qty : 0, value: p ? r2(p.value) : 0 }; }),
     history: await planHistory(user.id, 'cash', 5) };
 }
+/** The sales that raise this amount, ready to review. Nothing is sold until the member confirms. practiceOnly: the test debit card (CARD-01). */
+export async function reviewSales(user, amount, { kind = 'cash', title = null, practiceOnly = false } = {}) {
+  const s = await load(user.id), accts = await accountsOf(user.id); if (!s.list.length) throw bad('Add at least one position to your list first.', 409);
+  const mine = s.list.filter(x => accts.some(a => a.id === x.account) && (!practiceOnly || x.account === 'paper'));
+  if (!mine.length && practiceOnly) throw bad('The test card refills only from your practice account. Put practice positions on your Bright Cash list first. Nothing is ever sold in a real account for it.', 409);
+  if (mine.some(x => accts.find(a => a.id === x.account).live) && !isPaid(user)) throw bad('Bright Cash with a real account is part of Pro. You can try it with your practice account.', 402, { upgrade: true, feature: 'Bright Cash' });
+  const data = await read(user.id, [...new Set(mine.map(x => x.account))]), down = [...data.entries()].find(([, d]) => d.error);
+  if (down) throw bad(`${accts.find(a => a.id === down[0]).name}: ${down[1].error}`, 409);
+  // Sized at today's price: some brokers report yesterday's with the holdings.
+  const rows = await Promise.all(mine.map(async x => {
+    const q = data.get(x.account).positions.find(y => y.symbol === x.symbol), qty = +q?.qty || 0; if (!qty) return { ...x, qty: 0 };
+    const price = await lastPrice(x.symbol, user.id).catch(() => 0) || +q.price || 0, cost = Number.isFinite(q.pnl) && +q.price > 0 ? q.price - q.pnl / qty : null;
+    return { ...x, qty, price, pnl: cost == null ? null : (price - cost) * qty };
+  })), p = planSales(rows, amount);
+  if (!p.orders.length) throw bad('Nothing on your list can be sold right now. Accounts that take whole shares need at least one.', 409);
+  if (p.orders.length > MAX_ORDERS) throw bad('That amount needs too many sales at once. Ask for less, or put larger positions first.', 409);
+  const gain = p.orders.every(o => o.gain != null) ? r2(p.orders.reduce((x, o) => x + o.gain, 0)) : null;
+  return makePlan(user.id, kind, title || `Raise ${'$' + amount.toLocaleString('en-US')}`, p.orders.map(o => ({ account: o.account, symbol: o.symbol, side: 'sell', qty: o.qty, price: o.price, why: 'Bright Cash: you asked for cash and confirmed this sale from your own list.' })), { amount, raised: p.raised, short: p.short, gain, settles: settles() });
+}
 export const cashRouter = (() => { // mounted under /api/broker-tools/cash
   const r = express.Router();
   r.get('/', async (req, res) => res.json(await view(req.user)));
@@ -70,21 +89,7 @@ export const cashRouter = (() => { // mounted under /api/broker-tools/cash
   });
   r.post('/review', async (req, res) => {
     const amount = r2(req.body?.amount); if (!(amount >= 1 && amount <= 1e6)) throw bad('Enter an amount from $1 to $1,000,000');
-    const s = await load(req.user.id), accts = await accountsOf(req.user.id); if (!s.list.length) throw bad('Add at least one position to your list first.', 409);
-    const mine = s.list.filter(x => accts.some(a => a.id === x.account));
-    if (mine.some(x => accts.find(a => a.id === x.account).live) && !isPaid(req.user)) throw bad('Bright Cash with a real account is part of Pro. You can try it with your practice account.', 402, { upgrade: true, feature: 'Bright Cash' });
-    const data = await read(req.user.id, [...new Set(mine.map(x => x.account))]), down = [...data.entries()].find(([, d]) => d.error);
-    if (down) throw bad(`${accts.find(a => a.id === down[0]).name}: ${down[1].error}`, 409);
-    // Sized at today's price: some brokers report yesterday's with the holdings.
-    const rows = await Promise.all(mine.map(async x => {
-      const q = data.get(x.account).positions.find(y => y.symbol === x.symbol), qty = +q?.qty || 0; if (!qty) return { ...x, qty: 0 };
-      const price = await lastPrice(x.symbol, req.user.id).catch(() => 0) || +q.price || 0, cost = Number.isFinite(q.pnl) && +q.price > 0 ? q.price - q.pnl / qty : null;
-      return { ...x, qty, price, pnl: cost == null ? null : (price - cost) * qty };
-    })), p = planSales(rows, amount);
-    if (!p.orders.length) throw bad('Nothing on your list can be sold right now. Accounts that take whole shares need at least one.', 409);
-    if (p.orders.length > MAX_ORDERS) throw bad('That amount needs too many sales at once. Ask for less, or put larger positions first.', 409);
-    const gain = p.orders.every(o => o.gain != null) ? r2(p.orders.reduce((x, o) => x + o.gain, 0)) : null;
-    res.json(await makePlan(req.user.id, 'cash', `Raise ${'$' + amount.toLocaleString('en-US')}`, p.orders.map(o => ({ account: o.account, symbol: o.symbol, side: 'sell', qty: o.qty, price: o.price, why: 'Bright Cash: you asked for cash and confirmed this sale from your own list.' })), { amount, raised: p.raised, short: p.short, gain, settles: settles() }));
+    res.json(await reviewSales(req.user, amount));
   });
   return r;
 })();

@@ -1333,6 +1333,16 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS order_plans (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL, meta TEXT NOT NULL, state TEXT NOT NULL, results TEXT, exp INTEGER NOT NULL, sent_at INTEGER, created_at INTEGER NOT NULL)', // BTOOL-01
   'CREATE INDEX IF NOT EXISTS order_plans_user ON order_plans(user_id, kind, sent_at)',
   'CREATE TABLE IF NOT EXISTS bright_cash (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, list TEXT NOT NULL, floor REAL NOT NULL DEFAULT 0, account TEXT, warned_at INTEGER, updated_at INTEGER NOT NULL)',
+  // CARD-01 (src/ext/debitcard.js): the test debit card. Amounts are whole cents; no card number is ever stored.
+  'CREATE TABLE IF NOT EXISTS card_accounts (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, holder TEXT NOT NULL, state TEXT NOT NULL, daily INTEGER NOT NULL, low INTEGER NOT NULL DEFAULT 0, warned_at INTEGER, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS card_cards (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, last4 TEXT NOT NULL, exp TEXT NOT NULL, state TEXT NOT NULL, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS card_cards_user ON card_cards(user_id)',
+  'CREATE TABLE IF NOT EXISTS card_auths (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, card_id TEXT NOT NULL, asked INTEGER NOT NULL, held INTEGER NOT NULL, state TEXT NOT NULL, ok INTEGER NOT NULL, why TEXT, merchant TEXT, event TEXT, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS card_auths_user ON card_auths(user_id, at)',
+  'CREATE TABLE IF NOT EXISTS card_ledger (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, amount INTEGER NOT NULL, ref TEXT NOT NULL UNIQUE, auth TEXT, memo TEXT, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS card_ledger_user ON card_ledger(user_id)',
+  'CREATE TABLE IF NOT EXISTS card_deposits (id TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, amount INTEGER NOT NULL, source TEXT NOT NULL, state TEXT NOT NULL, ready TEXT NOT NULL, pi TEXT UNIQUE, at INTEGER NOT NULL, done_at INTEGER)',
+  'CREATE INDEX IF NOT EXISTS card_deposits_user ON card_deposits(user_id, state)',
   'CREATE TABLE IF NOT EXISTS verified_members (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, on_list INTEGER NOT NULL DEFAULT 0, last_day TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS verified_days (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, flow REAL NOT NULL DEFAULT 0, PRIMARY KEY (user_id, account, day))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',

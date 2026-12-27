@@ -590,7 +590,7 @@ const HUBS = {
   riskview: ['Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
   tax: ['Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
   money: ['All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
-  accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash']]],
+  accounts: ['Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
   security: ['Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
 };
 // Old address → the merged page that now holds it (#/aibots → #/bots/aibots).
@@ -669,7 +669,7 @@ const RELATED = (() => {
     retirement: ['wealth', 'tax'], schedule: ['sp500', 'bots', 'risk'],
     ...g(['money', 'private', 'currencies'], ['accounts', 'spend']), spend: ['money', 'sp500'],
     ...g(['invest', 'alpaca-tools', 'tokenized'], ['options', 'money']),
-    ...g(['accounts', 'brokers', 'account', 'allbrokers', 'brightcash'], ['funding', 'money', 'security']),
+    ...g(['accounts', 'brokers', 'account', 'allbrokers', 'brightcash', 'debitcard'], ['funding', 'money', 'security']),
     ...g(['text', 'hotline'], ['security', 'settings']), ...g(['security', 'protection'], ['learn', 'settings']),
     chart: ['options', 'scanner', 'watchlists', 'analyze'], watchlists: ['scanner', 'chart', 'research'], calendar: ['analyze', 'research'],
     tradetools: ['riskview', 'risk', 'chart'], workspace: ['chart', 'watchlists'], values: ['portfolios', 'risk'], learn: ['security', 'wealth'],
@@ -2295,6 +2295,7 @@ lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["co
 lazyRoutes(() => import('./pages/daytrader.js'), 'registerDayTrader', KIT, ["daytrader"]);
 lazyRoutes(() => import('./pages/levtrio.js'), 'registerLevTrio', KIT, ["levtrio"]);
 lazyRoutes(() => import('./pages/marketreplay.js'), 'registerMarketReplay', shared, ['marketreplay']); // REPLAY-01
+lazyRoutes(() => import('./pages/debitcard.js'), 'registerDebitCard', shared, ['debitcard']); // CARD-01
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
 lazyRoutes(() => import('./pages/speedlab.js'), 'registerSpeedLab', shared, ['speedlab']); // HOME-02F
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);

@@ -168,6 +168,7 @@ object Catalog {
             P("brokers", "Other brokerages"),
             P("allbrokers", "Every broker"),
             P("brightcash", "Bright Cash"),
+            P("debitcard", "Test card"),
             P("referrals", "Invite & earn"),
             P("learn", "Learning center"),
             P("security", "Security & help"),

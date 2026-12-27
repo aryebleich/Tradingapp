@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · CARD-01: Brightolio debit card, a test build
+
+- Accounts → Test card (#/accounts/debitcard): a virtual Visa card with pretend money on Stripe Issuing's test mode. Up to three cards, lock, close, a daily limit, a low-balance notice, and a pretend purchase.
+- Every purchase is checked against the balance before Stripe answers the shop. The app gives itself 1.4 seconds; no answer in time is a decline.
+- Money in: a test bank transfer, or a refill from the member's Bright Cash list. Refills sell practice positions only, after the member confirms, and the money moves on the settlement day. The practice account keeps its cash too in this test.
+- Test keys only: a live key, card or webhook event is refused in code. Off for members until the owner's switch (Legal gates), and it needs its own keys (OWN-20).
+- Before real cards: Stripe's approval of a consumer prepaid program, a bank partner, identity checks and a legal review (L-CARD1). The clear and glowing card is on hold.
+- Tests: test/debitcard.test.js, against a stand-in for Stripe; not tried with real test keys yet.
+- Rollback: turn the switch off or remove the test key; or revert the commit.
+
 ## 2026-12-27 · Claude · REPLAY-01 and WATCH-01: market replay, account alerts and a daily report
 
 - Market replay (Chart → Market replay, #/chart/marketreplay): a past day plays bar by bar and the member buys and sells with pretend money, then sees the result against holding. "Surprise me" hides the stock and the day until the end. The practice stays in the browser; no order is placed or stored.

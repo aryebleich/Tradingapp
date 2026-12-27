@@ -2414,3 +2414,9 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .rpstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; } .rpstats dt { color: var(--mu); font-size: 13px; } .rpstats dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rpres { border-top: 1px solid var(--bd); padding-top: 12px; } .rpres h3 { margin: 0 0 6px; }
 @media (max-width: 480px) { .rptrade button { flex: 1 1 44%; } }
+/* Test debit card (CARD-01) */
+.dcbal { display: block; font-size: 34px; line-height: 1.2; font-variant-numeric: tabular-nums; } .dchead { display: flex; justify-content: space-between; align-items: center; gap: 12px; } .dchead h2 { margin: 0; } .dchead button { margin: 0; }
+.dccards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 18px; margin-top: 12px; }
+.dccard { position: relative; aspect-ratio: 1.586; max-width: 340px; border-radius: 16px; padding: 18px; color: #fff; background: linear-gradient(135deg, #172554, #1d4ed8); display: grid; grid-template: auto 1fr auto / 1fr auto; align-items: end; } .dccard.off { background: #475569; }
+.dcname { font-weight: 700; font-size: 18px; align-self: start; } .dctest { align-self: start; font-size: 12px; font-weight: 700; border: 1px solid #fff; border-radius: 6px; padding: 1px 7px; } .dcnum { grid-column: 1 / -1; font-size: 18px; letter-spacing: .04em; min-height: 26px; margin-bottom: 8px; } .dcexp { display: flex; gap: 18px; } .dcexp span { min-width: 44px; min-height: 22px; } .dcvisa { font-weight: 800; font-size: 20px; }
+.dcbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .dcbtns button { margin: 0; min-height: 40px; } .dcgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 16px; align-items: start; }

@@ -367,6 +367,15 @@
         "task": "Owner request (add features): account alerts before a limit trips and a report after the close, both off until a member turns them on (registry AL-06, J-10, AL-14)"
       },
       {
+        "id": "CARD-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-27 23:43",
+        "task": "Owner request: Visa debit card test build on Stripe Issuing, test keys only, switch off. Built and tested against a stand-in; the owner adds test keys (OWN-20). The clear and glowing card is on hold (registry P-23)"
+      },
+      {
         "id": "FREEZE-04",
         "state": "done",
         "priority": null,
@@ -2594,11 +2603,26 @@
       "task": "SnapTrade (SNAP-01): (1) in the SnapTrade dashboard make a Commercial test key and save SNAPTRADE_CLIENT_ID and SNAPTRADE_CONSUMER_KEY in Admin → Keys; (2) Admin → Brokerage accounts → More brokers: tap Check the keys, and set the webhook address shown there in the dashboard; (3) link one of your own brokers on Brokerages and place one small order; (4) for members: SnapTrade's production approval and billing, a line on the Privacy page, the production keys, then the switch in Admin → Security → Legal gates."
     },
     {
+      "id": "OWN-20",
+      "task": "Test debit card (CARD-01): (1) in Stripe, switch to test mode and turn on Issuing; (2) save the test keys as STRIPE_ISSUING_TEST_KEY and STRIPE_ISSUING_PUBLISHABLE_KEY in Admin → Keys; (3) add the test webhook shown in Admin → Brokerage accounts, make it the real-time authorization address in Issuing settings (decline when no answer comes), and save its secret as STRIPE_ISSUING_WEBHOOK_SECRET; (4) add test money to the Issuing balance and try a purchase on the card page. For real cards later: ask Stripe sales for the consumer prepaid program (private preview, with a bank partner's approval), then the legal review in L-CARD1."
+    },
+    {
       "id": "OWN-15",
       "task": "Automatic Play uploads work since 2026-12-24 (PLAY-02): the first release reached internal testing. Left, optional: delete the unused GitHub secret PLAY_SERVICE_ACCOUNT_JSON and its key in Google Cloud."
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-27 23:43 UTC",
+      "assistant": "Claude",
+      "task": "CARD-01",
+      "state": "done",
+      "last_sha": "see git log (the CARD-01 commit on main).",
+      "changed": "src/ext/debitcard.js, src/core/card-gate.js, public/pages/debitcard.js, /api/debit-card, /webhooks/stripe-issuing, the Admin → Brokerage accounts card, legal gate debitCard, reviewSales() in brightcash.js.",
+      "checks": "npm test, clean-check, pages at 390 and 1280 px. Stripe was a stand-in; not tried with real test keys yet.",
+      "blockers": "none for the code; trying it for real waits for OWN-20.",
+      "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
+    },
     {
       "at": "2026-12-27 23:13 UTC",
       "assistant": "Claude",
@@ -2697,17 +2721,6 @@
       "checks": "Android unit tests (AccountsTest), 66 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 3 continued: native Research & news (the website's #/research hub: plain-language research, news & sentiment), then the Stock & fund analyzer (#/analyze)."
-    },
-    {
-      "at": "2026-12-27 17:50 UTC",
-      "assistant": "Claude",
-      "task": "ACCT-04",
-      "state": "done",
-      "last_sha": "see git log (the ACCT-04 commit).",
-      "changed": "src/core/signupfrom.js, createUser and the session check in src/core/auth.js, src/admin/accountcheck.js, public/pages/accountcheck.js, admin-main.js.",
-      "checks": "npm test, clean check, test/beta-accounts.test.js; both Admin screens at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "Android: show uses / usesText from GET /api/admin/users/check (label unsure is now idle), and GET /api/admin/users/split on the Admin overview."
     }
   ]
 }

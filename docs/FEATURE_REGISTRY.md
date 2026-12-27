@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 371 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 372 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 371 features.
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 18 | 4 | 0 |
+| 6. Complete portfolio management | 18 | 5 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 12 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 371 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **227** | **104** | **40** |
+| **All** | **227** | **105** | **40** |
 
 ### The 20 biggest gaps
 
@@ -48,21 +48,21 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 3 | I-05 | SEC filings monitor | partial | 4/2 |
 | 4 | I-16 | Economic intelligence dashboard | partial | 4/2 |
 | 5 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
-| 6 | N-03 | Economic calendars | partial | 4/2 |
-| 7 | F-02 | Balance sheets | partial | 4/2 |
-| 8 | F-03 | Income statements | partial | 4/2 |
-| 9 | F-04 | Cash flow statements | partial | 4/2 |
-| 10 | AC-08 | AI financial tutor | partial | 4/2 |
-| 11 | AP-02 | iPhone application | partial | 4/2 |
-| 12 | AP-03 | Windows application | partial | 4/2 |
-| 13 | AP-04 | Mac application | partial | 4/2 |
-| 14 | SEC-06 | DDoS protection | partial | 4/2 |
-| 15 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 16 | SEC-11 | Market data validation | partial | 4/2 |
-| 17 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 18 | D-07 | API usage dashboards | missing | 3/2 |
-| 19 | T-04 | Custom drawing tools | partial | 3/2 |
-| 20 | T-10 | One-click trading | partial | 3/2 |
+| 6 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | 4/2 |
+| 7 | N-03 | Economic calendars | partial | 4/2 |
+| 8 | F-02 | Balance sheets | partial | 4/2 |
+| 9 | F-03 | Income statements | partial | 4/2 |
+| 10 | F-04 | Cash flow statements | partial | 4/2 |
+| 11 | AC-08 | AI financial tutor | partial | 4/2 |
+| 12 | AP-02 | iPhone application | partial | 4/2 |
+| 13 | AP-03 | Windows application | partial | 4/2 |
+| 14 | AP-04 | Mac application | partial | 4/2 |
+| 15 | SEC-06 | DDoS protection | partial | 4/2 |
+| 16 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 17 | SEC-11 | Market data validation | partial | 4/2 |
+| 18 | SO-12 | Paper trading competitions | missing | 3/2 |
+| 19 | D-07 | API usage dashboards | missing | 3/2 |
+| 20 | T-04 | Custom drawing tools | partial | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -248,6 +248,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-20 | Dividends received (from Alpaca) | done | src/wealth/divtrack.js (DIV-01: GET /v2/account/activities/DIV and /DIVNRA paged by page_token = the last id, saved by id in dividend_activities so re-runs add nothing, status changes (executed, correct, canceled) updated in place; DIVNRA linked to its dividend by parent_id, else by symbol and day; daily job 'dividends' plus a sync a minute after start; rate limits waited out 1-30 s; optional live stream GET /v2beta1/events/activities for the site keys (ALPACA_ACTIVITY_STREAM=1) with reconnects; GET /api/divtrack, POST /api/divtrack/refresh 4 a minute, the member's own account only, the site account for admins), public/pages/divreceived.js (#/wealth/divreceived: the table, totals by year and month, Refresh now), test/divtrack.test.js | — | Portfolio | Free | — | 4/2 |
 | P-21 | Bank linking, deposits and withdrawals for brokerage accounts (ACH-02) | done | src/routes/alpaca.js /broker/ach (typed numbers, or Plaid Link → Alpaca processor token; the Plaid item's token kept encrypted and removed with the bank), /broker/transfers (ACH in and out with an Idempotency-Key per transfer, Alpaca's 403/409/422 and name-mismatch refusals in plain words, frozen withdrawals when the account is locked), src/alpaca/broker.js idemKey/bankError, the Bank accounts and Transfers cards on #/broker (public/pages/trading.js: statuses and reasons), test/ach-plaid.test.js, test/alpaca.test.js | — | Portfolio | Free | — | 4/2 |
 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | src/wealth/akoya.js, public/pages/firms.js, /api/akoya, /oauth/akoya/callback, #/money | Built and tested against a stand-in; the owner's Akoya account, keys and agreement, then the switch (OWN-17, Legal gates L-AKO1) | Portfolio | Free | legal | 4/2 |
+| P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | src/ext/debitcard.js, src/core/card-gate.js, public/pages/debitcard.js, /api/debit-card, /webhooks/stripe-issuing, #/debitcard, test/debitcard.test.js, tables card_accounts, card_cards, card_auths, card_ledger and card_deposits | Test keys only; real cards need Stripe's approval of a consumer prepaid program and a legal review (OWN-20, L-CARD1) | Portfolio | Free | legal | 4/2 |
 
 ## 7. Financial news and intelligence center
 
@@ -663,6 +664,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/accounts | P-01 |
 | #/allbrokers | T-45 |
 | #/brightcash | T-46 |
+| #/debitcard | P-23 |
 | #/brokers | T-14 |
 | #/account | P-01 |
 | #/open-account | P-01 |
@@ -798,6 +800,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | signals.js | AT-11 |
 | simple.js | AC-01 |
 | snap.js | T-44 |
+| debitcard.js | P-23 |
 | allbrokers.js | T-45 |
 | orderplan.js | T-46 |
 | social.js | SO-06 |
