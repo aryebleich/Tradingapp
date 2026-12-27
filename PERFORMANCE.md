@@ -135,3 +135,7 @@ Measured in Chromium with a 4x CPU slowdown (about a mid-range phone). Each of t
 - **The cold start on a phone.** android/app/src/main/baseline-prof.txt is the app's own ahead-of-time profile: Android compiles the app's code at install instead of running it interpreted on the first starts (Compose ships its own; profileinstaller installs both, also for the downloaded APK).
 - **Seen, left as it is:** a new install copies the phone's watchlist to the account once, one call per symbol (6 with the defaults). It runs in the background and doesn't hold up the screen.
 
+## 2026-12-27: when a data provider hangs (FREEZE-04)
+
+- Test: a local server whose data provider accepts requests and never answers, opened over HTTP/2 as in production. Before: /api/market/overview 42 s, /api/stock/:symbol/card 39 to 43 s, /api/desk/quote 44 s, others 30 s. After, once the outage is 25 seconds old: 113 of 136 member pages settle within 9 s; the slowest are /api/desk/quote and /api/market/overview/world (16 to 24 s, in the background).
+- Still open: those two ask several kinds of data one after the other.

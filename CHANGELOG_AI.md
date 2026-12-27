@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · FREEZE-04: pages stay usable when a data provider stalls
+
+- Every page was opened in a real browser as an admin and as a free member (over 3,000 page views with tabs): no crash, no broken text, no sideways scrolling.
+- With the market-data provider hanging, requests waited 30 seconds and later ones waited again; some pages took up to 45 seconds. Now a wait is at most 8 to 12 seconds and is not repeated; after two of them, requests fail at once for 10 seconds and then one request checks again (src/core/gate.js; one gate per kind of data, one for SEC filings).
+- Measured while the provider hangs: 113 of 136 member pages finish loading within 9 seconds. Before, almost none did.
+- Fixed: a stock card or stock page that failed to load was kept for 3 to 6 hours, and a real company showed "no SEC filings" when the SEC list could not be read. Incomplete answers are now tried again after a minute.
+- People who ask for the same stock at the same moment share one load.
+- The status page checks a real market price every five minutes.
+- Tests: test/data-gate.test.js. Rollback: revert the commit.
+
 ## 2026-12-27 · Claude · MOBILE-37 part 3: the Stock & fund analyzer in the Android app (Android 4.30); ASSIST-02 skipped
 
 - The owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the app. ASSIST-02 moved to later; nobody starts it unless the owner asks again.

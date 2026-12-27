@@ -311,12 +311,16 @@ export function range52(closes) { const c = closes.slice(-252); return c.length 
 
 // ---------- loading (cached) ----------
 const cache = new Map();
-async function cached(key, ttl, fn) {
-  const hit = cache.get(key); if (hit && Date.now() - hit.at < ttl) return hit.v;
-  const v = await fn(); cache.set(key, { at: Date.now(), v }); if (cache.size > 2000) cache.delete(cache.keys().next().value); return v;
+// partial(v): the answer lacks something because a source was down. It is kept for one minute only, never for hours (FREEZE-04).
+async function cached(key, ttl, fn, partial = () => false) {
+  const hit = cache.get(key); if (hit && Date.now() - hit.at < (hit.part ? 60e3 : ttl)) return hit.v;
+  if (loading.has(key)) return loading.get(key); // everyone who asks while it loads shares one load
+  const p = (async () => { const v = await fn(); cache.set(key, { at: Date.now(), v, part: partial(v) }); if (cache.size > 2000) cache.delete(cache.keys().next().value); return v; })().finally(() => loading.delete(key));
+  loading.set(key, p); return p;
 }
+const loading = new Map();
 async function cikOf(symbol) {
-  const map = await tickerCiks().catch(() => ({}));
+  const map = await tickerCiks(); // when the SEC's list can't be read this fails: "not in the list" would be a wrong answer
   const hit = map[symbol] || map[symbol.replace('.', '-')]; return hit ? { cik: String(hit.cik).padStart(10, '0'), name: hit.name } : null;
 }
 export const companyFacts = cik => secCompanyFacts(cik, 2 * DAY); // trimmed (src/market/institutions.js)
@@ -361,24 +365,26 @@ async function sectorPEs(userId) {
       }));
     }
     return Object.fromEntries(Object.entries(groups).filter(([, v]) => v.length >= 3).map(([k, v]) => [k, r2(median(v), 1)]));
-  });
+  }, v => !Object.keys(v).length);
 }
 // Only the report dates and the next one, for the check before an options order. Null when the symbol files nothing
 // with the SEC (funds, many foreign companies) and no calendar knows it.
 export async function earningsFacts(symbol) {
   return cached(`earnfacts:${symbol}`, 6 * 3600e3, async () => {
-    const id = await cikOf(symbol), [subs, fh] = await Promise.all([id ? submissions(id.cik) : null, eventsEnabled() ? fhEarnings(symbol).catch(() => null) : null]);
+    let down = false; const id = await cikOf(symbol).catch(() => { down = true; return null; }), [subs, fh] = await Promise.all([id ? submissions(id.cik).catch(e => { if (!eventsEnabled()) throw e; down = true; return null; }) : null, eventsEnabled() ? fhEarnings(symbol).catch(() => null) : null]);
+    if (down && !fh?.next) throw new Error('Earnings dates are not readable now');
     const reports = reportDatesFrom(subs), next = nextEarnings(reports, fh?.next?.date || null);
-    return { reports, next: next && { ...next, when: fh?.next?.when || '' } };
-  });
+    return { partial: down, reports, next: next && { ...next, when: fh?.next?.when || '' } };
+  }, v => v.partial);
 }
 // The whole stock page, built once and cached for 6 hours (prices refresh separately).
 export async function stockData(symbol, userId, { sector = true } = {}) {
   symbol = String(symbol || '').toUpperCase(); if (!SYM.test(symbol)) throw bad('Check the symbol');
   return cached(`stock:${symbol}`, 6 * 3600e3, async () => {
-    const id = await cikOf(symbol);
+    let down = false; const id = await cikOf(symbol).catch(() => { down = true; return null; });
     const [px, series] = await Promise.all([lastPrice(symbol, userId).catch(() => null), ohlcv(symbol, userId).catch(() => null)]);
-    if (!id) return { symbol, kind: 'fund-or-foreign', name: symbol, price: px, series, note: 'No SEC company filings for this symbol (funds and many foreign companies do not file them). Valuation and fundamentals are not available.' };
+    if (down) return { symbol, partial: true, kind: 'fund-or-foreign', name: symbol, price: px, series, note: 'Company filings can\'t be read right now. Try again in a minute.' };
+    if (!id) return { symbol, partial: px == null && !series, kind: 'fund-or-foreign', name: symbol, price: px, series, note: 'No SEC company filings for this symbol (funds and many foreign companies do not file them). Valuation and fundamentals are not available.' };
     const [factsDoc, subs] = await Promise.all([companyFacts(id.cik), submissions(id.cik).catch(() => null)]);
     const facts = factsDoc.facts, st = statements(facts), q = quarterlySeries(facts);
     const ttmEps = q.length >= 4 ? r2(q.slice(-4).reduce((s, x) => s + x.value, 0), 2) : null;
@@ -399,12 +405,12 @@ export async function stockData(symbol, userId, { sector = true } = {}) {
     const lastRow = st.rows.at(-1), retained = lastRow ? annualSeries(facts, ['RetainedEarningsAccumulatedDeficit']).find(x => x.year === lastRow.year)?.value ?? null : null;
     const mcap = price > 0 && lastRow?.shares > 0 ? price * lastRow.shares : null, sicN = +String(subs?.sic || '').slice(0, 2);
     const models = { multiples: { eps: val.pe > 0 && price > 0 ? r2(price / val.pe) : null, ownPE: val.avg5, sectorPE: val.sectorPE, price }, dcf: { ...dcfDefaults(st.rows), price }, piotroski: piotroski(st.rows), altman: altman(lastRow, { marketCap: mcap, retained, financial: sicN >= 60 && sicN <= 67 }), dcfNote: DCF_NOTE, healthNote: HEALTH_NOTE };
-    return { symbol, kind: 'stock', models, name: factsDoc.entityName || id.name, sector: subs?.sicDescription || null, sic: subs?.sic || null, exchange: subs?.exchanges?.[0] || null, price, statements: st, ratios: rt, valuation: val, earnings: earn, dividends: div, series: { full: !!series?.full, source: series?.source || null }, range52: range52(closes), at: Date.now() };
-  });
+    return { symbol, partial: price == null || !series, kind: 'stock', models, name: factsDoc.entityName || id.name, sector: subs?.sicDescription || null, sic: subs?.sic || null, exchange: subs?.exchanges?.[0] || null, price, statements: st, ratios: rt, valuation: val, earnings: earn, dividends: div, series: { full: !!series?.full, source: series?.source || null }, range52: range52(closes), at: Date.now() };
+  }, v => v.partial);
 }
 async function headlines(symbol) {
   if (!D.dataEnabled()) return [];
-  return cached(`news:${symbol}`, 30 * 60e3, async () => ((await D.news({ symbols: [symbol], limit: 3 }).catch(() => null)) || []).map(n => ({ title: n.headline, url: n.url, at: n.created_at, source: n.source })));
+  return cached(`news:${symbol}`, 30 * 60e3, async () => ((await D.news({ symbols: [symbol], limit: 3 })) || []).map(n => ({ title: n.headline, url: n.url, at: n.created_at, source: n.source }))).catch(() => []);
 }
 const CARD_TTL = 3 * 3600e3;
 // Start with a small set from the existing large-stock universe until per-symbol traffic is measured.
@@ -412,12 +418,14 @@ const PRECOMPUTED_CARDS = UNIVERSE.slice(0, 4);
 
 async function loadCard(symbol, userId, { requireMarketBars = false } = {}) {
   const s = await stockData(symbol, userId, { sector: true });
+  if (s.partial && s.kind !== 'stock' && s.note.includes("right now")) throw new Error('Company filings are not readable now');
   if (requireMarketBars && (s.kind !== 'stock' || !s.series?.full || !(s.range52?.high > 0))) {
     throw new Error('Stock card data is incomplete');
   }
   const sr = s.kind === 'stock' ? strengthsRisks({ ratios: s.ratios, val: s.valuation, div: s.dividends }) : null;
   const about = s.kind === 'stock' ? `${s.name}${s.sector ? ` · ${s.sector}` : ''}${s.exchange ? ` · listed on ${s.exchange}` : ''}.` : 'A fund, or a company without US SEC filings: no company figures to show. Its cost and holdings are on its fund page.';
-  return buildCard({ symbol, name: s.name, about, sector: s.sector, val: s.valuation, div: s.dividends, earn: { last: s.earnings?.last, next: s.earnings?.next }, range52: s.range52, headlines: await headlines(symbol), sr, etf: s.kind !== 'stock' });
+  const card = buildCard({ symbol, name: s.name, about, sector: s.sector, val: s.valuation, div: s.dividends, earn: { last: s.earnings?.last, next: s.earnings?.next }, range52: s.range52, headlines: await headlines(symbol), sr, etf: s.kind !== 'stock' });
+  return s.partial ? { ...card, partial: true } : card;
 }
 
 const stockCardKey = symbol => `stock-card:${symbol}`;
@@ -432,7 +440,11 @@ export async function cardFor(symbol, userId) {
     const card = await readDbCache(stockCardKey(symbol), CARD_TTL).catch(() => null);
     if (card) return card;
   }
-  return cached(`card:${symbol}`, CARD_TTL, () => loadCard(symbol, userId).catch(() => buildCard({ symbol, name: symbol })));
+  // A card that failed to load is tried again after a minute, not kept for three hours (FREEZE-04).
+  const p = cached(`card:${symbol}`, CARD_TTL, async () => { try { return await loadCard(symbol, userId); } catch { return { ...buildCard({ symbol, name: symbol }), partial: true }; } }, c => c.partial);
+  // The page gets a short card after six seconds; the full one keeps loading for the next visit.
+  let timer; const short = new Promise(r => { timer = setTimeout(() => r({ ...buildCard({ symbol, name: symbol }), partial: true }), 6000); });
+  return Promise.race([p, short]).finally(() => clearTimeout(timer));
 }
 
 // Run on the active leader, independently of the trading scheduler. The database cache lets
