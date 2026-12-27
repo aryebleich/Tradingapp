@@ -85,6 +85,8 @@ import { brokerToolsRouter } from './src/ext/brokertools.js';
 import { toolsAdmin, setTool } from './src/admin/brokertools.js';
 import { planRouter } from './src/trading/orderplan.js';
 import { journalRouter } from './src/wealth/autojournal.js';
+import { watchRouter } from './src/wealth/accountwatch.js';
+import { replayRouter } from './src/trading/marketreplay.js';
 import { verifiedRouter } from './src/trading/verified.js';
 import { telegramRouter, telegramHook } from './src/messaging/telegram-members.js';
 import { snapRouter, snapWebhook, snapAdmin } from './src/ext/snaptrade.js';
@@ -889,6 +891,8 @@ api.use('/snaptrade', snapRouter); // SNAP-01
 api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
 api.use('/order-plans', planRouter);
 api.use('/auto-journal', journalRouter);
+api.use('/account-watch', watchRouter); // WATCH-01
+api.use('/market-replay', replayRouter); // REPLAY-01
 api.use('/verified', verifiedRouter);
 api.use('/telegram', telegramRouter);
 api.use('/public', trustPublicRouter);

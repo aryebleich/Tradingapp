@@ -575,7 +575,7 @@ const HUBS = {
   scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
   ai: ['AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
-  chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
+  chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)'], ['marketreplay', 'Market replay']]],
   text: ['Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]],
   wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income'], ['divreceived', 'Dividends received']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
@@ -2294,6 +2294,7 @@ lazyRoutes(() => import('./pages/momentum.js'), 'registerMomentum', shared, ["mo
 lazyRoutes(() => import('./pages/congress.js'), 'registerCongress', shared, ["congress"]);
 lazyRoutes(() => import('./pages/daytrader.js'), 'registerDayTrader', KIT, ["daytrader"]);
 lazyRoutes(() => import('./pages/levtrio.js'), 'registerLevTrio', KIT, ["levtrio"]);
+lazyRoutes(() => import('./pages/marketreplay.js'), 'registerMarketReplay', shared, ['marketreplay']); // REPLAY-01
 lazyRoutes(() => import('./pages/ofilab.js'), 'registerOfiLab', shared, ["ofi"]);
 lazyRoutes(() => import('./pages/speedlab.js'), 'registerSpeedLab', shared, ['speedlab']); // HOME-02F
 lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["diversify", "newspicks", "intraday", "dividends", "passive", "active"]);

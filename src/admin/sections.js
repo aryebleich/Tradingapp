@@ -20,7 +20,7 @@ export const SECTIONS = [
     ['calendar', 'Calendar & events']]],
   ['Trade tools', [
     ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'],
-    ['chart', 'Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
+    ['chart', 'Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)'], ['marketreplay', 'Market replay']]],
     ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
     ['short', 'Short selling'], ['tradetools', 'Planning tools'],
     ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],

@@ -26,6 +26,8 @@ const G = {
   optionslab: ['Options lab', 'Builds option strategies from ready templates and draws what you would make or lose at different stock prices on the expiration date.',
     ['Pick a template, such as a covered call (earn income on shares you own).', 'Look at the payoff chart: above the line is profit, below is loss.', 'Change the strike or date and watch the break-even price move.'],
     'The chart is a what-if, not a forecast. Losses on some strategies can be large; the lab shows the maximum loss where there is one.'],
+  marketreplay: ['Market replay', 'Pick a stock and a past day. The chart plays forward bar by bar and you decide when to buy and sell, with pretend money. At the end you see how you did against simply holding. In the journal, Replay shows one of your own trades on its chart.', 
+    ['Pick a symbol and a day, or press Surprise me.', 'Press Play, or go one bar at a time.', 'Buy and sell when you think it is right, then look at the result.'], 'Nothing here places an order or touches your accounts.'],
   chart: ['Reading a chart', 'Each bar or candle shows a period: where the price opened, its high, its low and where it closed.',
     ['Choose the time range at the top (one day, a month, a year...).', 'Add an indicator such as a moving average: the average price over the last days, which smooths out the noise.', 'Volume under the chart shows how many shares changed hands.', 'To be told when the price gets somewhere, right-click or long-press that price (or pick the 🔔 tool): your alert shows as a dashed line.'],
     'Patterns on a chart describe the past. They do not guarantee where the price goes next.'],

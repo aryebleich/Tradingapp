@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-27 · Claude · REPLAY-01 and WATCH-01: market replay, account alerts and a daily report
+
+- Market replay (Chart → Market replay, #/chart/marketreplay): a past day plays bar by bar and the member buys and sells with pretend money, then sees the result against holding. "Surprise me" hides the stock and the day until the end. The practice stays in the browser; no order is placed or stored.
+- Insights, Journal: "Replay" on a closed trade shows it on the chart of its time, with the best and worst moment while it was held.
+- Risk controls: "Account alerts and daily report". A notice when an account falls a chosen % from its high, one position grows too large, or a day's loss nears the member's own daily limit; each one once, until the account recovers. After the close, a short report (Pro). Both are off until the member turns them on. They go to the inbox and to notifications, never by email or text. Members who switched on the pause for chosen holy days get none then.
+- Tests: test/market-replay.test.js. Pages looked at on 390 and 1280 px. Prices came from a stand-in; not tried with the live data provider yet.
+- Rollback: Admin → Sections hides Market replay; or revert the commit.
+
 ## 2026-12-27 · Claude · FREEZE-04: pages stay usable when a data provider stalls
 
 - Every page was opened in a real browser as an admin and as a free member (over 3,000 page views with tabs): no crash, no broken text, no sideways scrolling.

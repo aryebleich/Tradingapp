@@ -2406,3 +2406,11 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .bcbtn { display: flex; gap: 6px; flex: none; } .btrow { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--bd); }
 .planreview { width: min(560px, calc(100vw - 24px)); max-height: 90dvh; overflow: auto; } .planreview dl { margin: 0; } .planreview dl div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--bd); } .planreview dt { color: var(--mu); } .planreview dd { margin: 0; font-weight: 600; text-align: end; }
 @media (max-width: 560px) { .bclist li { flex-wrap: wrap; } }
+/* Market replay (REPLAY-01) */
+.rpform { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; } .rpform label { flex: 1 1 130px; max-width: 220px; margin: 0; } .rpform p { flex: 1 1 100%; margin: 0; }
+.rphead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; } .rphead h2 { margin: 0; } .rpprice { margin-inline-start: auto; font-size: 20px; font-variant-numeric: tabular-nums; }
+.rpcv { display: block; width: 100%; height: clamp(240px, 46vh, 420px); margin-top: 10px; } .rpnow { margin: 6px 0; font-variant-numeric: tabular-nums; }
+.rpctl, .rptrade { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; } .rpctl[hidden], .rptrade[hidden] { display: none; } .rpctl button, .rptrade button { min-height: 44px; margin: 0; } .rpspeed { display: flex; align-items: center; gap: 8px; margin: 0 0 0 auto; } .rpspeed select { width: auto; margin: 0; }
+.rpstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; } .rpstats dt { color: var(--mu); font-size: 13px; } .rpstats dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rpres { border-top: 1px solid var(--bd); padding-top: 12px; } .rpres h3 { margin: 0 0 6px; }
+@media (max-width: 480px) { .rptrade button { flex: 1 1 44%; } }

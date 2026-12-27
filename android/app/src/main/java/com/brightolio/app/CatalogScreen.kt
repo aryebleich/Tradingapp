@@ -88,6 +88,7 @@ object Catalog {
             P("active", "Active trading desk"),
             P("chart", "Chart"),
             P("workspace", "Workspace (several charts)"),
+            P("marketreplay", "Market replay"),
             P("options", "Options desk"),
             P("optionslab", "Options lab"),
             P("short", "Short selling"),

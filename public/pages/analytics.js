@@ -123,7 +123,7 @@ async function journal(view, head, account) {
   view.innerHTML = `${head}<div class="card"><h2>Trade journal</h2><p class="mu">Every closed trade is logged automatically with its entry, exit, holding time and the strategy that opened it. Add what you were thinking and tags like <i>FOMO</i> or <i>earnings</i> to find your patterns.</p>
     <div class="row"><input id="jFind" placeholder="Filter by symbol, tag or note" style="max-width:320px"></div>
     <div class="tablewrap"><table id="jt"><tr><th>Closed</th><th>Symbol</th><th>Qty</th><th>Entry → exit</th><th>P/L</th><th>Held</th><th>Opened by</th><th>Notes</th></tr>
-    ${d.trips.map(t => `<tr data-f="${t.exitFill}" data-text="${H.esc(`${t.symbol} ${t.tags} ${t.note} ${t.source}`.toLowerCase())}"><td>${H.date(t.closedAt)}</td><td>${H.esc(t.symbol)}</td><td>${+t.qty}</td><td>${H.money(t.entry)} → ${H.money(t.exit)}</td>
+    ${d.trips.map(t => `<tr data-f="${t.exitFill}" data-text="${H.esc(`${t.symbol} ${t.tags} ${t.note} ${t.source}`.toLowerCase())}"><td>${H.date(t.closedAt)}</td><td>${H.esc(t.symbol)}${/^[A-Z.]{1,7}$|\//.test(t.symbol) ? `<br><a class="small-print" href="#/chart/marketreplay?trade=${+t.exitFill}" aria-label="Replay this ${H.esc(t.symbol)} trade">Replay</a>` : ''}</td><td>${+t.qty}</td><td>${H.money(t.entry)} → ${H.money(t.exit)}</td>
       <td class="${H.cls(t.pnl)}">${H.money(t.pnl)} <span class="small-print">${pc(t.pnlPct)}</span></td><td>${t.holdDays < 1 ? Math.round(t.holdDays * 24) + ' h' : t.holdDays + ' d'}</td><td>${H.esc(t.source)}${t.whyIn || t.whyOut ? `<details class="jwhy"><summary>Why?</summary><p><b>Opened:</b> ${H.esc(t.whyIn)}</p><p><b>Closed:</b> ${H.esc(t.whyOut)}</p></details>` : ''}</td>
       <td class="jn"><input class="note" value="${H.esc(t.note)}" placeholder="What happened?" aria-label="Note"><input class="tags" value="${H.esc(t.tags)}" placeholder="tags, comma separated" aria-label="Tags">
         <select class="mood" aria-label="How you felt"><option value="">Mood</option>${(d.moods || []).map(m => `<option value="${m}" ${t.mood === m ? 'selected' : ''}>${m === 'fomo' ? 'FOMO' : m}</option>`).join('')}</select><input class="plan" value="${H.esc(t.plan || '')}" placeholder="The plan (entry, stop, target)" aria-label="Plan"></td></tr>`).join('') || '<tr><td colspan="8" class="mu">No closed trades yet. Trades appear here automatically.</td></tr>'}
@@ -167,6 +167,20 @@ function pauseCard(box, P) {
   auto.onchange = () => save({ fomc: auto.fomc.checked, earnings: auto.earnings.value }, e2);
 }
 
+// ---------- account alerts and the daily report (WATCH-01) ----------
+function watchCard(box, w) {
+  if (!box) return; const s = w.settings, one = w.accounts.length === 1;
+  box.innerHTML = `<form class="card" id="awForm"><h2>Account alerts and daily report</h2><p class="mu">Checked every 15 minutes while the market is open. Messages go to your inbox, and to your devices if notifications are on. Nothing is bought or sold.</p>
+    <label class="chk"><input type="checkbox" name="on" ${s.on ? 'checked' : ''}> Tell me when an account needs a look</label>
+    <div class="row"><label>It falls this % from its high<input name="dropPct" type="number" min="0" max="90" step="0.5" value="${s.dropPct}"></label><label>One position grows past (% of account)<input name="posPct" type="number" min="0" max="100" value="${s.posPct}"></label><label>A day's loss uses this % of my daily loss limit<input name="lossPct" type="number" min="0" max="99" value="${s.lossPct}"></label></div>
+    <p class="mu small-print">Use 0 to skip one. ${w.hasLossLimit ? '' : 'The last one needs a daily loss limit, which you set below. '}Taking money out also counts as a fall.</p>
+    <label class="chk"><input type="checkbox" name="report" ${s.report && w.paid ? 'checked' : ''} ${w.paid ? '' : 'disabled'}> Send me a report after the market closes${w.paid ? '' : ' (part of <a href="#/funding">Pro</a>)'}</label>
+    <fieldset class="roboq"><legend>Accounts</legend><div class="chips">${w.accounts.map(a => `<label class="chk"><input type="checkbox" name="awAcct" value="${H.esc(a.id)}" ${one || s.accounts.includes(a.id) ? 'checked' : ''}>${H.esc(a.name)}</label>`).join('')}</div></fieldset>
+    <button>Save alerts</button><div class="err" role="status"></div></form>`;
+  const f = H.$('#awForm', box);
+  H.act(H.$('button', f), async () => { await H.api('/account-watch', { method: 'PUT', body: { on: f.on.checked, report: f.report.checked, dropPct: f.dropPct.value, posPct: f.posPct.value, lossPct: f.lossPct.value, accounts: H.$$('[name=awAcct]:checked', f).map(i => i.value) } }); return 'Saved'; });
+}
+
 // ---------- risk guardrails ----------
 async function risk(view) {
   const [d, accts, P] = await Promise.all([H.api('/risk'), H.accounts(), H.api('/risk/pause')]), s = d.settings;
@@ -175,6 +189,7 @@ async function risk(view) {
     <p class="mu">${s.kill ? 'All automated trading and all new buys are stopped. You can still sell to close positions.' : 'One tap stops every bot, scanner, portfolio and mirrored signal, blocks new buys and cancels open Alpaca orders.'}</p></div>
     <button id="kill" class="${s.kill ? 'ghost' : 'danger'}">${s.kill ? 'Turn trading back on' : 'Stop all trading'}</button></div>
   <div id="pz"></div>
+  <div id="aw"></div>
   <form class="card" id="rk"><h2>Limits</h2>
     <div class="row"><label>Largest single buy ($)<input name="maxOrderUsd" type="number" min="0" value="${s.maxOrderUsd}"></label><label>Largest position (% of account)<input name="maxPositionPct" type="number" min="0" max="100" value="${s.maxPositionPct}"></label><label>Buys per day<input name="maxOrdersPerDay" type="number" min="0" value="${s.maxOrdersPerDay}"></label></div>
     <h3>Daily loss limit</h3><p class="mu small-print">After losing this much in a day, new buys stop until the next trading day. This is the protection we offer for day trading; we don't sell loss insurance.</p>
@@ -195,6 +210,7 @@ async function risk(view) {
     ${d.blocked?.length ? `<h3>Automated orders your rules stopped</h3><p class="mu small-print">The first stop by each rule every day. You get one inbox message for it.</p><div class="tablewrap"><table><tr><th>When</th><th>Rule</th><th>Order</th><th>Why</th></tr>${d.blocked.map(b => `<tr><td>${H.date(b.at)}</td><td>${H.esc(b.rule)}</td><td>${b.side === 'sell' ? 'Sell' : 'Buy'} <span data-no-tr>${H.esc(b.symbol)}</span></td><td>${H.esc(b.why)}</td></tr>`).join('')}</table></div>` : ''}
     <h3>Recent automatic sells</h3><div class="tablewrap"><table><tr><th>When</th><th>Account</th><th>Symbol</th><th>Result</th></tr>${d.guardRecent.map(g => `<tr><td>${H.date(g.at)}</td><td>${H.esc(g.account)}</td><td>${H.esc(g.symbol)}</td><td>${H.esc(g.result || '')}</td></tr>`).join('') || '<tr><td colspan="4" class="mu">None</td></tr>'}</table></div></div>`;
   pauseCard(H.$('#pz', view), P);
+  H.api('/account-watch').then(w => watchCard(H.$('#aw', view), w)).catch(() => {});
   H.act(H.$('#kill', view), async () => {
     const on = !s.kill;
     if (on && !confirm('Stop all automated trading and block new buys now?')) return;

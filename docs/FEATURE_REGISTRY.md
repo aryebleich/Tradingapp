@@ -16,7 +16,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 371 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 41 | 9 | 1 |
+| 1. Professional trading terminal | 42 | 9 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -29,13 +29,13 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 371 features.
 | 11. Brightolio Social | 3 | 4 | 7 |
 | 12. Brightolio Marketplace | 0 | 5 | 8 |
 | 13. Brightolio Academy | 2 | 9 | 2 |
-| 14. Professional trade journal | 8 | 3 | 2 |
-| 15. Advanced alerts and monitoring | 12 | 3 | 1 |
+| 14. Professional trade journal | 10 | 2 | 1 |
+| 15. Advanced alerts and monitoring | 14 | 1 | 1 |
 | 16. Brightolio Enterprise | 15 | 13 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **222** | **107** | **42** |
+| **All** | **227** | **104** | **40** |
 
 ### The 20 biggest gaps
 
@@ -53,16 +53,16 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 8 | F-03 | Income statements | partial | 4/2 |
 | 9 | F-04 | Cash flow statements | partial | 4/2 |
 | 10 | AC-08 | AI financial tutor | partial | 4/2 |
-| 11 | AL-06 | Portfolio risk alerts | partial | 4/2 |
-| 12 | AP-02 | iPhone application | partial | 4/2 |
-| 13 | AP-03 | Windows application | partial | 4/2 |
-| 14 | AP-04 | Mac application | partial | 4/2 |
-| 15 | SEC-06 | DDoS protection | partial | 4/2 |
-| 16 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 17 | SEC-11 | Market data validation | partial | 4/2 |
-| 18 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 19 | D-07 | API usage dashboards | missing | 3/2 |
-| 20 | T-04 | Custom drawing tools | partial | 3/2 |
+| 11 | AP-02 | iPhone application | partial | 4/2 |
+| 12 | AP-03 | Windows application | partial | 4/2 |
+| 13 | AP-04 | Mac application | partial | 4/2 |
+| 14 | SEC-06 | DDoS protection | partial | 4/2 |
+| 15 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 16 | SEC-11 | Market data validation | partial | 4/2 |
+| 17 | SO-12 | Paper trading competitions | missing | 3/2 |
+| 18 | D-07 | API usage dashboards | missing | 3/2 |
+| 19 | T-04 | Custom drawing tools | partial | 3/2 |
+| 20 | T-10 | One-click trading | partial | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -85,7 +85,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-14 | Multi-broker order execution | done | src/ext/brokers.js, src/trading/brokers.js, #/brokers | — | Terminal | Free | — | 5/4 |
 | T-15 | Customizable trading workspaces | done | public/app.js workspace, #/workspace | Saved to the account (today partly per device) | Terminal | Pro | — | 3/2 |
 | T-16 | Trading hotkeys and the price ladder | done | public/pages/ladder.js (LADDER-01: price ladder on both Trade pages, best bid and ask for stocks with the feed named, the full crypto book grouped per row, a click fills the ticket with a limit order and never sends it, held still while pointed at or tapped), public/pages/hotkeys.js (Buy, Sell, Cancel all, Close all; set up on #/active, off by default, practice money first, real money only with its own switch and always through the review and the server step-up), public/pages/commands.js and public/pages/search.js (the Ctrl+K command bar) | US stock depth (Level II) needs a licensed feed (OWN-06); pinning the ladder beside the ticket | Terminal | Elite | — | 4/2 |
-| T-17 | Market replay | missing | — | Replay a past session bar by bar on the chart with paper orders | Terminal | Elite | — | 3/4 |
+| T-17 | Market replay | done | src/trading/marketreplay.js, public/pages/marketreplay.js, public/replay-core.js (REPLAY-01: a past day bar by bar with pretend money, "Surprise me"), #/chart/marketreplay; the chart's own Replay button | 1-minute bars; short selling and options in the practice | Terminal | Free | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
 | T-19 | Live-UI effects | done | public/fx.js (styles at the end of public/theme.css; the landing beam in public/site.css): gradient border beam (AI input, order tickets, Place order, the landing page's main button), price flash, ticker tape with live dot (#/trade), count-up KPIs (Home), skeleton shimmer, watchlist sparklines, top-right toasts (fills, rejections, alerts), "go to …" in Ctrl+K | — | Terminal | Free | — | 3/2 |
 | T-20 | Positions toolbar: Add cash evenly and Trim all positions | done | public/pages/posactions.js, public/pages/trading.js (toolbar next to Equalize positions), src/trading/equalize.js planSpread, POST /api/equalize/spread/preview and /run (POS-02: a percentage or a dollar amount, cash only and never margin, trades under $1.00 skipped and listed, holdings to include, whole shares, leveraged ETFs flagged with their risk note, password to place) | — | Terminal | Free | — | 4/2 |
@@ -398,8 +398,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | J-07 | Best-performing strategies | done | src/wealth/insights.js P/L by strategy | — | Portfolio | Free | — | 3/1 |
 | J-08 | Time-of-day performance | done | src/wealth/insights.js tripStats byHour and byWeekday, #/insights overview | — | Portfolio | Pro | — | 4/2 |
 | J-09 | AI performance coaching | partial | src/core/extras.js coach | An AI review with the data it used and its confidence | AI | Elite | — | 4/3 |
-| J-10 | Daily trading reports | partial | src/wealth/brief.js (weekly) | An end-of-day report (opt-in) | Portfolio | Pro | — | 3/2 |
-| J-11 | Historical trade replay | missing | — | A trade drawn on the chart of its day | Portfolio | Elite | — | 3/3 |
+| J-10 | Daily trading reports | done | src/wealth/accountwatch.js (WATCH-01: after the close, opt-in), src/wealth/brief.js (weekly) | — | Portfolio | Pro | — | 3/2 |
+| J-11 | Historical trade replay | done | src/trading/marketreplay.js `tradeReplay` (REPLAY-01), Replay in #/insights?tab=journal | Options trades | Portfolio | Free | member | 3/3 |
 | J-12 | Personalized trading improvement plans | missing | — | A plan from J-06 and J-09 with goals the member sets | AI | Elite | — | 3/3 |
 | J-13 | Day trading hub: tilt meter, day plan, review, achievements (DAY-01) | done | #/daytrader (public/pages/daytrader.js), /api/daycoach (src/trading/daycoach.js): the tilt meter (quick re-entries and bigger size after a loss, far more trades than usual, a loss streak, the loss limit used), the day plan (most trades, stop after N losers, no new buys after a time, setups, one rule) enforced on buys from every source when the member turns on "Hold me to this plan" (src/trading/risk.js checkOrder; selling never blocked), no day-trade counter (the pattern-day-trader rule ended June 4, 2026 under the FINRA 4210 amendment; its counter, checks and src/trading/pdt.js were removed on 2026-12-22), the end-of-day review, 10 achievements for discipline only and a plan-kept streak, the ten day-trader problems with links to what helps (docs/research/daytrader-pains.md); the chip on #/trade and #/active with the tilt level and the plan's limit (DAY-02, addDayChip in public/app.js, GET /api/daycoach?lite=1, no broker calls); test/daycoach.test.js | — | Portfolio | Free | — | 5/3 |
 
@@ -412,7 +412,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | AL-03 | Technical indicator alerts | done | src/market/scanner.js rules, src/trading/scripts.js alerts | — | Scanner | Pro | — | 4/2 |
 | AL-04 | Options activity alerts | missing | — | Alerts on unusual flow for watched symbols (S-08 data) | Scanner | Elite | licensed | 3/3 |
 | AL-05 | News alerts | done | src/market/event-alerts.js (a job every 10 minutes), /api/event-alerts, the News and volume alerts card on #/schedule | Alerts on AI-detected events (AL-09) | Scanner | Pro | member | 4/2 |
-| AL-06 | Portfolio risk alerts | partial | src/trading/risk.js limits | Alerts on drawdown, concentration and margin before limits trip | Portfolio | Pro | — | 4/2 |
+| AL-06 | Portfolio risk alerts | done | src/wealth/accountwatch.js (WATCH-01: fall from the high, one large position, near the daily loss limit), #/risk; src/trading/risk.js limits | An alert on margin use | Portfolio | Free | — | 4/2 |
 | AL-07 | Insider transaction alerts | done | src/market/event-alerts.js filingAlerts (kinds insider and congress: a new open-market Form 4 buy or sale, or a new House PTR trade, on a watched symbol; once per filing, works without market data), test/filing-alerts.test.js; the alerts card on the Alerts page | Senate trades (I-03S) | Intelligence | Pro | delayed | 3/2 |
 | AL-08 | Custom conditional alerts | done | src/trading/scripts.js, src/market/scanner.js | — | Scanner | Pro | — | 4/2 |
 | AL-09 | AI-generated event alerts | partial | src/ai/aisignals.js | Alerts with the AI's reason and confidence (A-18) | AI | Elite | — | 3/3 |
@@ -421,7 +421,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | TEXT-01 | Stock texting on Brightolio's own number (Telnyx) | done | src/messaging/textline.js (the number in Admin → Keys as SMS_FROM_NUMBER; Telnyx webhook POST /api/comms/webhooks/sms routes texts to that number here, src/sms-voice/core.js), src/messaging/member-text.js (the same commands as the Twilio hotline: quotes, CHART, NEWS, EARNINGS, WATCH/LIST, ALERT/ALERTS, BAL, POS, ORDERS, paper BUY/SELL with the SMS PIN, DCA, BOTS, PAUSE), Admin → Calls, texts & email "Turn the text line on" (PUT /api/admin/sms-voice/line, audited, off by default), #/schedule Text commands shows the number; members only on a verified phone (texts from anyone else still go to the owner's message drawer when COMMS-FROM gave it the number), STOP/START/HELP (opt-out list stores a hash only), rate limits per member and for the line, site texts (alerts) go out from the line when Twilio is off; orders by text stay on paper unless the Admin legal gate liveByText (L-TXT1) is on | Telnyx 10DLC registration before carriers deliver reliably | Scanner | Pro | legal | 4/2 |
 | AL-12 | Mobile push notifications | done | src/messaging/webpush.js (VAPID, RFC 8291), public/sw.js, Settings → Notifications (public/pages/push.js), src/messaging/notify-user.js | — | Apps | Free | — | 5/2 |
 | AL-13 | Webhook integrations | done | src/trading/signals.js | — | Developer Cloud | Free | — | 4/2 |
-| AL-14 | Automated daily reports | partial | src/wealth/brief.js weekly | A daily report option (J-10) | Portfolio | Pro | — | 3/2 |
+| AL-14 | Automated daily reports | done | src/wealth/accountwatch.js (WATCH-01), src/wealth/brief.js weekly | — | Portfolio | Pro | — | 3/2 |
 | AL-15 | In-app inbox | done | src/messaging/inbox.js (INBOX-02: also what used to go only by email or text: the weekly brief and monthly books (reports), the brokerage application steps, a failed plan payment and the trial-end reminder for every trialing member (account), Reality Check and scheduled-trade results; GET/PUT /api/inbox/prefs and "Choose what the inbox keeps" on #/inbox mute alerts, reports or account notices, never order receipts; every message sent to a member's devices is saved first, push or no push: alerts, order receipts, new-key notices, reports; links inside the app only; the latest 300 kept; GET /api/inbox, /api/inbox/count, POST /api/inbox/read, only the member's own, rate limited), src/messaging/webpush.js pushToUser, public/pages/inbox.js (#/inbox: All, Unread, Alerts, Orders, Reports, mark read, older pages), the bell with the unread count in the top bar (public/app.js), test/inbox.test.js | — | Scanner | Free | — | 4/2 |
 
 ## 16. Brightolio Enterprise
@@ -632,6 +632,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/pairs | AT-02 |
 | #/statarb | AT-02 |
 | #/livepairs | AT-02 |
+| #/marketreplay | T-17, J-11 |
 | #/ofi | AC-10 |
 | #/speedlab | AC-10 |
 | #/marketplace | MK-02 |
@@ -770,6 +771,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | luach.js | N-03 |
 | firms.js | P-22 |
 | money.js | P-04 |
+| marketreplay.js | T-17, J-11 |
 | ofilab.js | AC-10 |
 | speedlab.js | AC-10 |
 | optionsdesk.js | O-01 |
