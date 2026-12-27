@@ -349,6 +349,15 @@
     ],
     "done": [
       {
+        "id": "FREEZE-04",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-27 23:03",
+        "task": "Owner request (make sure the website is reliable): every page crawled with the data provider working and hanging; waits capped at 8 to 12 s, a gate per kind of data that fails at once during an outage, incomplete stock pages kept one minute instead of hours, market prices on the status page"
+      },
+      {
         "id": "BTOOL-01",
         "state": "done",
         "priority": null,
@@ -2573,6 +2582,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-27 23:03 UTC",
+      "assistant": "Claude",
+      "task": "FREEZE-04",
+      "state": "done",
+      "last_sha": "see git log (the FREEZE-04 commit on main).",
+      "changed": "src/core/gate.js (new), src/alpaca/data.js and http.js, src/market/institutions.js, src/market/stock.js, src/admin/trust.js, test/data-gate.test.js.",
+      "checks": "npm test, clean-check, a browser crawl of every page as admin (1280 px) and free member (390 px) with the data provider working and hanging.",
+      "blockers": "none.",
+      "next_action": "REPLAY-01: a market replay page (registry T-17) that also replays a member's own closed trade (J-11)."
+    },
+    {
       "at": "2026-12-27 22:38 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2670,17 +2690,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
-    },
-    {
-      "at": "2026-12-27 13:46 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 3: How to earn done)",
-      "last_sha": "see git log (the MOBILE-37 How to earn commit on main). Taken back from the Codex loop, which had made no change.",
-      "changed": "Android 4.27: EarnScreen.kt, Screen.Earn, Native \"/app#/earn\", Account → Learn; test/android-catalog.test.js checks the wording against public/pages/earn.js.",
-      "checks": "Android unit tests, 65 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 3 continued: a native Accounts screen (the website's #/accounts: all accounts, groups, the Alpaca account, other brokerages), then Research & news and the Stock & fund analyzer."
     }
   ]
 }
