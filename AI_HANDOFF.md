@@ -22,7 +22,6 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | MOBILE-37 | Claude | active | main | 2026-12-27 21:47 UTC | MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze), then part 4 (Admin → Support inbox, Admins, Money & fees native). |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-27 16:13 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
-| ASSIST-02 | Claude | blocked | ai/task-assist-02 | 2026-12-23 17:47 UTC | wait for the owner's yes; then Claude builds it from docs/ASSIST.md (points 1 to 7) in the app. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
 | DEV-CYD | Claude | blocked | ai/task-device | 2026-12-06 18:45 UTC | Owner: say when to merge ai/task-device (OWN-09); then Claude merges it, the owner runs docs/device/bench-test.md, and Claude starts OTA (part 6) |
@@ -68,10 +67,10 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
 | BRK-01 | ready | P3 | Grok | — | — | Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
-| ASSIST-02 | blocked | P1 | Claude | — | 2026-12-23 17:45 | Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab. |
 | TEXT-01 | blocked | 1 | Claude | Claude | 2026-12-17 03:06 | Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on. |
 | DEVICE-01 | blocked | 9 | Grok | Claude | 2026-12-15 13:45 | Owner item 2. Trading device (card and payment hardware, money transmission; behind an off-by-default switch): a research note in docs/research/ with a hardware and compliance plan for a single-app terminal (fingerprint and face approval of trades, tap or swipe a debit card to fund the brokerage cash, background AI), then a software prototype in paper mode only, behind an Admin switch. Nothing live. Done when the research note and the paper prototype (off by default) are in. |
 | DEV-CYD | blocked | 2 | Claude | Claude | 2026-12-06 18:45 | Device stream (branch ai/task-device; the owner's ESP32-2432S028R "Cheap Yellow Display", blank). Part 1 research (docs/device/board-research.md), Part 2 bring-up firmware in device/esp32-cyd/ (blink test, touch test with calibration, then the minimum app: paper portfolio value, 5-symbol watchlist, paper "Buy 1 share" with a confirm step), Part 3 Admin → Devices → Flash (Web Serial and esptool-js, SHA-256 before and after, a firmware registry with stable and beta, Recover, audit log, a revocable token per device, OTA later), Part 4 device routes (register, watchlist prices, paper trade through src/trading/risk.js, token and rate limit). Paper only. Done when the owner's bench test (docs/device/bench-test.md) passes each step and the flashing page writes and verifies a build. |
+| ASSIST-02 | later | P3 | Claude | — | 2026-12-27 22:36 | The owner said to skip it (2026-12-27, in the Claude chat): no Alpaca Assist browser screen in the Android app. Not to be started unless the owner asks again. docs/ASSIST.md stays as the design. |
 | DEV-BIO | later | 20 | Claude | — | — | Fingerprint and face approval of trades on a device: needs a board with that hardware (the CYD has neither) and a legal review of biometric data. Research only until both. Done when the research note names the hardware and the legal review is written. |
 | DEV-CARD | later | 20 | Claude | — | — | Tap or swipe a debit card to fund the brokerage cash: needs a certified card reader, a payment processor and a legal review (money transmission, PCI DSS). Nothing built until then. Done when the research note and the legal review are written. |
 | REPLAY-01 | later | 40 | Claude | — | — | Phase 3 (registry T-17, AT-05). Market replay: a past session bar by bar on the chart with paper orders. Done when a replayed session can be traded on paper in the e2e tests. See docs/FEATURE_REGISTRY.md. |
@@ -366,6 +365,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-27 22:36 UTC · Claude · ASSIST-02 · later
+- **Last SHA:** see `git log`.
+- **Changed:** the owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the Android app. The row moves to later; nobody starts it unless the owner asks again.
+- **Checks:** npm run ai:status, the board tests.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze).
 
 ### 2026-12-27 21:47 UTC · Claude · MOBILE-37 · active (part 3: Research & news done)
 - **Last SHA:** see `git log` (the MOBILE-37 Research & news commit on main).

@@ -129,15 +129,6 @@
     ],
     "blocked": [
       {
-        "id": "ASSIST-02",
-        "state": "blocked",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-23 17:45",
-        "task": "Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab."
-      },
-      {
         "id": "TEXT-01",
         "state": "blocked",
         "priority": 1,
@@ -166,6 +157,15 @@
       }
     ],
     "later": [
+      {
+        "id": "ASSIST-02",
+        "state": "later",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-27 22:36",
+        "task": "The owner said to skip it (2026-12-27, in the Claude chat): no Alpaca Assist browser screen in the Android app. Not to be started unless the owner asks again. docs/ASSIST.md stays as the design."
+      },
       {
         "id": "DEV-BIO",
         "state": "later",
@@ -2485,10 +2485,6 @@
   },
   "blockers": [
     {
-      "id": "ASSIST-02",
-      "task": "Waits for the owner's yes in the Claude chat (asked 2026-12-23: it types into Alpaca's pages). Don't start it before then. The Assist browser screen in the Android app, following docs/ASSIST.md. For the session that owns android/. The typing switch stays off until Alpaca agrees. Done when: the app fills a stand-in Alpaca page after one tap, never touches a private field or button, and Connect still opens in the browser tab."
-    },
-    {
       "id": "TEXT-01",
       "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on."
     },
@@ -2576,6 +2572,17 @@
     }
   ],
   "handoffs": [
+    {
+      "at": "2026-12-27 22:36 UTC",
+      "assistant": "Claude",
+      "task": "ASSIST-02",
+      "state": "later",
+      "last_sha": "see git log.",
+      "changed": "the owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the Android app. The row moves to later; nobody starts it unless the owner asks again.",
+      "checks": "npm run ai:status, the board tests.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze)."
+    },
     {
       "at": "2026-12-27 21:47 UTC",
       "assistant": "Claude",
@@ -2674,17 +2681,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
-    },
-    {
-      "at": "2026-12-25 18:05 UTC",
-      "assistant": "Claude",
-      "task": "EXEC-02",
-      "state": "done",
-      "last_sha": "see git log (the EXEC-02 commit).",
-      "changed": "src/trading/spreadpaid.js, GET /api/exec/spread, the card in public/pages/protect.js.",
-      "checks": "npm test, clean check, test/spread-paid.test.js; the page at 390 and 1280 px. The route needs a sign-in and reads only the member's own log.",
-      "blockers": "none.",
-      "next_action": "from 2026-12-28, take FREEZE-03: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
     }
   ]
 }
