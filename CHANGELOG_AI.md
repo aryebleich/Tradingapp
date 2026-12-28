@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · GROW-08 creator program and BRK-01 broker perks (both off)
+
+- **Creator program** (#/creators): rules, a draft check that flags promises and a missing paid label, the member's link once an admin approves them, and a record of every post. Creators earn the same plan credit as Invite & earn and nothing per trade, deposit or account. Admin → Money & fees lists creators and posts. Off for members behind the legal gate "Creator program" (L-CRE1).
+- **What your brokers offer** on Every broker: interest on cash, IRA match, currencies and foreign exchanges, with a yearly estimate for the member's own cash. Off behind its switch in Admin → Brokerage accounts. No rate is built in: published lists disagree, so an admin copies each broker's terms with the link and date, and a rate is hidden after 45 days.
+- Research: docs/research/creator-program.md, docs/research/broker-perks.md.
+- Tests: test/creators.test.js, test/perks.test.js. Rollback: revert the commit; the two new tables can stay.
+
 ## 2026-12-28 · Claude · MOBILE-37 part 4 done: Money & fees in the Android app (Android 4.34)
 
 - AdminMoneyScreen (AdminPagesScreen.kt): Admin → Money & fees as a native screen: monthly recurring revenue and performance fees due and collected, Assess performance fees now, Fees due with Collected or Waive, card deposits awaiting brokerage transfer with Mark transferred. Each is confirmed first and only records what was done by hand (POST /api/admin/ledger/:id, as the website's buttons); no money moves from the app.

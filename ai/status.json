@@ -46,6 +46,15 @@
     "paused": [],
     "ready": [
       {
+        "id": "TREND-06",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-28 18:43",
+        "task": "Panel alerts: tell a member when a stock enters one of their saved panels (TREND-05), at most one notice per stock a day, off until they switch it on. Done when the alert works from src/market/panels.js with tests."
+      },
+      {
         "id": "MOBILE-28",
         "state": "ready",
         "priority": null,
@@ -89,24 +98,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
-      },
-      {
-        "id": "GROW-08",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Grok",
-        "claimedBy": null,
-        "updated": null,
-        "task": "From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist."
-      },
-      {
-        "id": "BRK-01",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Grok",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
       },
       {
         "id": "MB-08",
@@ -348,6 +339,24 @@
       }
     ],
     "done": [
+      {
+        "id": "GROW-08",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 18:43",
+        "task": "From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist."
+      },
+      {
+        "id": "BRK-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Grok",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 18:43",
+        "task": "Broker perks (interest on cash, IRA match, currencies, foreign exchanges): research what connected brokers offer; a read-only panel behind an Admin switch that is off by default. Done when a research note and an off-by-default panel exist."
+      },
       {
         "id": "TREND-05",
         "state": "done",
@@ -2653,6 +2662,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 18:43 UTC",
+      "assistant": "Claude",
+      "task": "GROW-08 and BRK-01",
+      "state": "done",
+      "last_sha": "see git log (the GROW-08 and BRK-01 commit on main).",
+      "changed": "src/billing/creators.js, public/creators.js, src/ext/perks.js (new), Admin → Money & fees and Brokerage accounts, two research notes. Both features are off for members.",
+      "checks": "npm test, clean-check, npm audit, the new pages and admin cards at 390 and 1280 px. The research comes from search summaries, not the original pages.",
+      "blockers": "none. The creator program needs a legal review before its switch goes on.",
+      "next_action": "TREND-06: alerts when a stock enters a saved panel, starting from runSpec in src/market/panels.js."
+    },
+    {
       "at": "2026-12-28 17:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2750,17 +2770,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
-    },
-    {
-      "at": "2026-12-27 23:43 UTC",
-      "assistant": "Claude",
-      "task": "CARD-01",
-      "state": "done",
-      "last_sha": "see git log (the CARD-01 commit on main).",
-      "changed": "src/ext/debitcard.js, src/core/card-gate.js, public/pages/debitcard.js, /api/debit-card, /webhooks/stripe-issuing, the Admin → Brokerage accounts card, legal gate debitCard, reviewSales() in brightcash.js.",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px. Stripe was a stand-in; not tried with real test keys yet.",
-      "blockers": "none for the code; trying it for real waits for OWN-20.",
-      "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
     }
   ]
 }

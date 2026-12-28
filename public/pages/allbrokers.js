@@ -26,10 +26,24 @@ async function every(view, q) {
     <section class="card"><h2>Holdings</h2>${t.holdings.length ? (on.crypto ? group('stocks', 'Stocks and funds') + group('crypto', 'Crypto') + group('other', 'Options and other') : table(t.holdings.slice(0, 200))) : '<p class="mu">No holdings yet.</p>'}
       ${on.crypto && t.holdings.length ? `<form id="abAl" class="row abalert"><label>Alert me when anything here moves<span class="abpct"><input name="pct" type="number" min="1" max="50" step="0.5" value="5" inputmode="decimal"> % in a day</span></label><button>Set alerts</button><div class="err" role="status"></div></form>` : ''}</section>`);
   const $ = s => H.$(s, view);
+  if (on.brokerPerks) { const el = document.createElement('section'); el.className = 'card'; el.id = 'abPerks'; view.append(el); perks(el, pick).catch(e => { el.innerHTML = `<h2>What brokers offer</h2><p class="err">${esc(e.message)}</p>`; }); }
   if ($('#abRef')) $('#abRef').onclick = () => H.render();
   H.$$('[data-pick]', view).forEach(b => { b.onclick = () => { location.hash = '#/accounts/allbrokers?account=' + encodeURIComponent(b.dataset.pick); }; });
   if ($('#abIdle')) $('#abIdle').onchange = async e => { const o = e.target.closest('section').querySelector('[role=status]'); try { const r = await H.api('/broker-tools/idle', { method: 'PUT', body: { on: e.target.checked } }); o.className = 'ok'; o.textContent = r.on ? 'On. We look once a week.' : 'Off.'; } catch (x) { e.target.checked = !e.target.checked; o.className = 'err'; o.textContent = x.message; } };
   if ($('#abAl')) H.act($('#abAl button'), async () => { const r = await H.api('/broker-tools/alerts', { body: { pct: $('#abAl').pct.value } }); return r.added ? `${r.added / 2} holding${r.added === 2 ? '' : 's'} covered, up and down.${r.left ? ' Some did not fit: 200 alerts is the most.' : ''} Change them under Alerts.` : 'Everything here already has a move alert.'; }, $('#abAl .err'));
+}
+
+// BRK-01: what brokers offer (src/ext/perks.js), and what an amount of cash would earn at each rate.
+async function perks(el, pick) {
+  const { esc, money } = H, d = await H.api('/broker-tools/perks' + (pick ? '?account=' + encodeURIComponent(pick) : '')); if (!el.isConnected) return;
+  const total = d.mine.reduce((s, m) => s + Math.max(0, m.cash || 0), 0), day = x => new Date(x + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  if (!d.rows.length) { el.innerHTML = '<h2>What brokers offer</h2><p class="mu">No broker\'s terms have been checked yet.</p>'; return; }
+  el.innerHTML = `<h2>What brokers offer</h2>${d.mine.length ? `<h3>Your cash today</h3><ul class="ablist">${d.mine.map(m => `<li><div><b>${esc(m.name)}</b><span class="mu">${money(m.cash)} in cash</span></div><div class="num">${m.yearly == null ? '<span class="mu">Rate not checked</span>' : `<b>about ${money(m.yearly)}</b><span class="mu">a year</span>`}</div></li>`).join('')}</ul>` : ''}
+    <label class="pk-amt">Try an amount<span class="abpct">$ <input name="amt" type="number" min="0" max="100000000" step="100" inputmode="decimal" value="${Math.round(total) || 10000}"></span></label>
+    <div class="pk-grid">${d.rows.map(r => `<article class="pn" data-pk="${esc(r.id)}"><h3 data-no-tr>${esc(r.name)}</h3><dl>${r.old ? '<dt>Rates</dt><dd class="mu">Hidden until we check them again</dd>' : `<dt>Interest on cash</dt><dd>${r.apy == null ? '<span class="mu">Not listed</span>' : `<b>${r.apy}% a year</b>${r.from ? `, on cash above ${money(r.from)}` : ''}<span class="mu" data-est></span>`}${r.needs ? `<span class="mu">${esc(r.needs)}</span>` : ''}</dd>${r.ira == null ? '' : `<dt>IRA match</dt><dd><b>${r.ira}%</b>${r.iraNeeds ? `<span class="mu">${esc(r.iraNeeds)}</span>` : ''}</dd>`}`}
+      ${r.currencies ? `<dt>Currencies</dt><dd>${esc(r.currencies)}</dd>` : ''}${r.foreign ? `<dt>Foreign exchanges</dt><dd>${esc(r.foreign)}</dd>` : ''}</dl><p class="mu small-print">Checked ${day(r.checked)} · <a href="${esc(H.safeUrl(r.url))}" target="_blank" rel="noopener noreferrer">Broker's page</a></p></article>`).join('')}</div><p class="mu small-print">${esc(d.note)}</p>`;
+  const amt = H.$('[name=amt]', el), est = () => d.rows.forEach(r => { const o = H.$(`[data-pk="${r.id}"] [data-est]`, el), v = Math.max(0, +amt.value || 0); if (o) o.textContent = `About ${money(Math.max(0, v - (r.from || 0)) * r.apy / 100)} a year on ${money(v)}`; });
+  amt.oninput = est; est();
 }
 
 async function cash(view) {

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 376 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 378 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 376 features.
 | 3. Advanced market scanners | 16 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 19 | 5 | 0 |
+| 6. Complete portfolio management | 19 | 6 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 12 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 376 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 15 | 13 | 5 |
+| 16. Brightolio Enterprise | 15 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 22 | 8 | 1 |
-| **All** | **231** | **105** | **40** |
+| **All** | **231** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -49,20 +49,20 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 4 | I-16 | Economic intelligence dashboard | partial | 4/2 |
 | 5 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | 4/2 |
 | 6 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | 4/2 |
-| 7 | N-03 | Economic calendars | partial | 4/2 |
-| 8 | F-02 | Balance sheets | partial | 4/2 |
-| 9 | F-03 | Income statements | partial | 4/2 |
-| 10 | F-04 | Cash flow statements | partial | 4/2 |
-| 11 | AC-08 | AI financial tutor | partial | 4/2 |
-| 12 | AP-02 | iPhone application | partial | 4/2 |
-| 13 | AP-03 | Windows application | partial | 4/2 |
-| 14 | AP-04 | Mac application | partial | 4/2 |
-| 15 | SEC-06 | DDoS protection | partial | 4/2 |
-| 16 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 17 | SEC-11 | Market data validation | partial | 4/2 |
-| 18 | SO-12 | Paper trading competitions | missing | 3/2 |
-| 19 | D-07 | API usage dashboards | missing | 3/2 |
-| 20 | T-04 | Custom drawing tools | partial | 3/2 |
+| 7 | P-25 | What your brokers offer (BRK-01): interest on cash, IRA match, currencies, foreign exchanges | partial | 4/2 |
+| 8 | N-03 | Economic calendars | partial | 4/2 |
+| 9 | F-02 | Balance sheets | partial | 4/2 |
+| 10 | F-03 | Income statements | partial | 4/2 |
+| 11 | F-04 | Cash flow statements | partial | 4/2 |
+| 12 | AC-08 | AI financial tutor | partial | 4/2 |
+| 13 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | 4/2 |
+| 14 | AP-02 | iPhone application | partial | 4/2 |
+| 15 | AP-03 | Windows application | partial | 4/2 |
+| 16 | AP-04 | Mac application | partial | 4/2 |
+| 17 | SEC-06 | DDoS protection | partial | 4/2 |
+| 18 | SEC-08 | Disaster recovery | partial | 4/2 |
+| 19 | SEC-11 | Market data validation | partial | 4/2 |
+| 20 | SO-12 | Paper trading competitions | missing | 3/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -252,6 +252,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | src/wealth/akoya.js, public/pages/firms.js, /api/akoya, /oauth/akoya/callback, #/money | Built and tested against a stand-in; the owner's Akoya account, keys and agreement, then the switch (OWN-17, Legal gates L-AKO1) | Portfolio | Free | legal | 4/2 |
 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | src/ext/debitcard.js, src/core/card-gate.js, public/pages/debitcard.js, /api/debit-card, /webhooks/stripe-issuing, #/debitcard, test/debitcard.test.js, tables card_accounts, card_cards, card_auths, card_ledger and card_deposits | Test keys only; real cards need Stripe's approval of a consumer prepaid program and a legal review (OWN-20, L-CARD1) | Portfolio | Free | legal | 4/2 |
 | P-24 | Intraday margin meter (MARGIN-02) | done | src/trading/margin-room.js, GET /api/invest/margin/room, public/margin-room.js on #/daytrader and #/margin: room before an intraday margin deficit, the lowest of the day, and what one order would do; test/margin-room.test.js | — | Portfolio | Free | — | 4/2 |
+| P-25 | What your brokers offer (BRK-01): interest on cash, IRA match, currencies, foreign exchanges | partial | src/ext/perks.js, GET /api/broker-tools/perks, /api/admin/broker-perks, #/allbrokers, #/admin-brokerage; test/perks.test.js | Off by default; an admin fills in each broker's terms, then the switch | Portfolio | Free | — | 4/2 |
 
 ## 7. Financial news and intelligence center
 
@@ -464,6 +465,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-30 | Watchlists for every account (WATCH-01) | done | src/market/watchlists.js (/api/watchlists: My watchlist is the one on Market overview; up to 20 lists of 50), #/watchlists shows Alpaca lists beside them; each price with its source and a 30-day trend; test/watchlists.test.js | The fix of the worst page once a week of real data is in (FREEZE-03) | Enterprise | Free | — | 4/2 |
 | E-31 | Plan turns on when the member returns from Stripe (PAY-01) | done | src/billing/confirm.js, src/billing/bankpay.js (PAY-03: a first payment from a bank turns the plan on only when it clears), test/bank-payments.test.js, src/billing/checkout.js and src/messaging/paytexts.js (PAY-04: UPGRADE by text and payment picture texts, switches off), /pay, /api/billing/texts, /api/admin/paytexts, test/paytexts.test.js, /api/billing/confirm, public/pages/billing.js, users.checkout_session, test/stripesetup.test.js | The owner's live Stripe steps (OWN-07) | Enterprise | Free | — | 4/2 |
 | E-32 | Android releases upload themselves to Play internal testing (PLAY-01) | done | .github/workflows/android.yml, android/play/README.md; signs in to Google without a stored key | The owner's Play service account (OWN-15) | Enterprise | Free | — | 4/2 |
+| E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | src/billing/creators.js, public/creators.js, public/pages/creators-admin.js, /api/creators, /api/admin/creators, #/creators, #/admin-money, tables creators and creator_posts; test/creators.test.js | needs-legal-review, off by default (L-CRE1) | Enterprise | Free | legal | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
@@ -673,6 +675,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | #/account | P-01 |
 | #/open-account | P-01 |
 | #/assist | T-31 |
+| #/creators | E-33 |
 | #/portfolio | P-02, P-03 |
 | #/funding | SEC-17 |
 | #/billing | SEC-17 |
@@ -735,6 +738,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | taxes.js | P-11 |
 | admin-ops.js | SEC-10 |
 | brokerage-admin.js | T-28 |
+| creators-admin.js | E-33 |
 | aichat.js | A-01 |
 | aitools.js | A-15 |
 | aitrade.js | A-04 |

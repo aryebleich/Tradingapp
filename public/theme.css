@@ -2434,3 +2434,9 @@ body.confirming #nav, body.confirming #tabs, body.confirming #top { display: non
 .pn { border: 1px solid var(--bd); border-radius: 12px; padding: 12px; min-width: 0; } .pn-new { margin-bottom: 12px; border-color: var(--ac); }
 .pn-head { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; } .pn-head h3 { margin: 0; overflow-wrap: anywhere; } .pn-act { display: flex; gap: 4px; } .pn-rule { margin: 6px 0; font-size: 13.5px; }
 @media (max-width: 640px) { .pn-t th, .pn-t td { padding-left: 4px; padding-right: 4px; font-size: 12.5px; } .pn-t th { font-size: 10px; letter-spacing: 0; } .pn { padding: 10px; } }
+/* BRK-01: what brokers offer */
+.pk-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 12px 0; } .pk-amt { max-width: 260px; }
+.pk-grid h3 { margin: 0 0 6px; } .pk-grid dl { margin: 0; } .pk-grid dt { color: var(--mu); font-size: 12.5px; margin-top: 8px; } .pk-grid dd { margin: 0; overflow-wrap: anywhere; } .pk-grid dd .mu { display: block; font-size: 12.5px; }
+#pkAdm details { border-top: 1px solid var(--bd); padding: 10px 0; } #pkAdm summary { cursor: pointer; }
+/* GROW-08 */
+#crAdm .ablist li { flex-wrap: wrap; } #crAdm .ablist .row { flex: none; gap: 8px; } #crAdm .ablist button { white-space: nowrap; }

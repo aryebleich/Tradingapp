@@ -11,6 +11,7 @@ export const TOOLS = {
   crypto: { name: 'Stocks and crypto together', page: 'allbrokers', what: 'Splits the total into stocks, crypto and cash, and sets one move alert on everything a member holds.' },
   calendar: { name: 'Dividend and earnings calendar', page: 'allbrokers', what: 'The next 30 days for everything a member holds, at every broker.' },
   idleCash: { name: 'Idle cash alert', page: 'allbrokers', what: 'Shows uninvested cash at each broker. A weekly notice goes only to members who switch it on.' },
+  brokerPerks: { name: 'What your brokers offer', page: 'allbrokers', what: 'Interest on cash, IRA match, currencies and foreign exchanges, by broker, with an estimate for the member\'s own cash. Shows only what you filled in under "What brokers offer".' },
   brightCash: { name: 'Bright Cash', page: 'brightcash', orders: true, what: 'A member keeps a list of what to sell first. When they need cash they see the sales, confirm, and the money stays at their own broker.' },
   rebalance: { name: 'Rebalance in one tap', open: '#/rules', orders: true, what: 'Rules across accounts can include linked brokers. The member sees every order across all of them and confirms once.' },
   taxLoss: { name: 'Tax-loss finder for every broker', open: '#/taxpilot', orders: true, what: 'The tax autopilot also looks at linked brokers. The member picks the sales, sees the costs and confirms.' },
