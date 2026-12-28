@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-28 20:21",
+      "updated": "2026-12-28 21:46",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. The website session has WS-01. 4.35: the email flows (reset link, code screen) match the website; next part 5, Messages and calls",
+      "next": "Android session: MOBILE-37. The website session has WS-01. 4.36: Messages and calls native (part 5 done); next part 6, My business",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-28 20:21",
+        "updated": "2026-12-28 21:46",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2689,6 +2689,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 21:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 5 done)",
+      "last_sha": "see git log (the Android 4.36 Messages and calls commit on main).",
+      "changed": "Android 4.36: CommsScreen.kt (texts kept in memory only and never acknowledged, call history), Screen.Comms, Account → Messages for members with a number, Api.cookieHeader for the live stream.",
+      "checks": "Android unit tests (CommsTest), 74 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Not tried with a real number: the text line is off until the owner turns it on (TEXT-01).",
+      "next_action": "MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices)."
+    },
+    {
       "at": "2026-12-28 20:41 UTC",
       "assistant": "Claude",
       "task": "WS-01",
@@ -2786,17 +2797,6 @@
       "checks": "npm test, clean-check, npm audit (0), the Day trading hub and Margin center at 390 and 1280 px. Not tried with a real Alpaca margin account.",
       "blockers": "none.",
       "next_action": "TREND-05: panels from a sentence, starting from src/market/askscreen.js."
-    },
-    {
-      "at": "2026-12-28 13:48 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (part 4, first half)",
-      "last_sha": "see git log (the MOBILE-37 Support inbox and Admins commit on main).",
-      "changed": "Android 4.33: AdminPagesScreen.kt (Support inbox, Admins), Screen.SupportInbox and Screen.Admins, Native and Admin.screenOf routes. Taken back from the Codex loop, which had changed nothing.",
-      "checks": "Android unit tests (AdminPagesTest), 70 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 4, second half: Admin → Money & fees native in the app (public/pages/admin-main.js 'admin-money' plus owner.js moneyExtras)."
     }
   ]
 }

@@ -3,6 +3,7 @@
 package com.brightolio.app
 
 import androidx.compose.material.icons.outlined.BugReport
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.CardGiftcard
@@ -95,6 +96,8 @@ fun AccountScreen(pad: PaddingValues) {
     val scope = rememberCoroutineScope()
     val u = app.user
     var ownerView by remember { mutableStateOf(false) }
+    // Messages and calls is listed only for members who were given a number (GET /api/comms/status).
+    val comms = rememberLoaded("comms-on") { runCatching { Comms.status(Api.obj("/comms/status")).enabled }.getOrDefault(false) }
     if (ownerView) OwnerViewSheet { ownerView = false }
     val who = u.optString("email").takeUnless { it.isBlank() || it.endsWith("@phone.invalid") } ?: u.optString("phone")
     val plan = u.optString("plan").ifBlank { "free" }.replaceFirstChar { it.uppercase() }
@@ -123,6 +126,7 @@ fun AccountScreen(pad: PaddingValues) {
         item { Group("Money & trading", MONEY) { open(it) } }
         item { Group("Learn", LEARN) { open(it) } }
         item { Group("Share", listOf(Link(Icons.Outlined.CardGiftcard, "Invite friends", "/app#/referrals"))) { app.open(Screen.Invite) } }
+        if (comms.data == true) item { Group("Messages", listOf(Link(Icons.Outlined.Forum, "Messages and calls", "native:comms"))) { app.open(Screen.Comms) } }
         item { Group("Help", HELP) { open(it) } }
         if (u.optString("role") == "admin") item {
             Group("Owner", listOf(

@@ -31,6 +31,9 @@ object Api {
     var base: String = BuildConfig.BASE_URL
         internal set
     private const val COOKIE = "qp_sid"
+
+    /** The session cookie header for a long-lived stream (CommsScreen), or null when signed out. */
+    fun cookieHeader(): String? = token?.let { "$COOKIE=$it" }
     private var store: TokenStore? = null
 
     @Volatile

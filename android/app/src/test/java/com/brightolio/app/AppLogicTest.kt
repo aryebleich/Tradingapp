@@ -1067,3 +1067,27 @@ class ResetTest {
         assertTrue(Reset.sentNote("a@b.co", JSONObject().put("unavailable", true)).startsWith("Password emails are not working"))
     }
 }
+
+class CommsTest {
+    @Test fun numbersLikeTheWebsite() {
+        assertEquals("+18455551234", Comms.toE164("845 555 1234")); assertEquals("+18455551234", Comms.toE164("1 (845) 555-1234"))
+        assertEquals("+447700900123", Comms.toE164("+44 7700 900123")); assertNull(Comms.toE164("555 1234")); assertNull(Comms.toE164("845-555-12a4"))
+        assertEquals("••••1234", Comms.mask("+18455551234"))
+    }
+    @Test fun eventsKeptInMemoryOnce() {
+        val msgs = mutableListOf<Comms.Msg>()
+        val ev = Comms.event(listOf("event: sms.received", "data: {\"id\":7,\"peer\":\"+18455551234\",\"text\":\"Hi\",\"at\":5}"))!!
+        assertEquals("sms.received", ev.first)
+        Comms.apply(msgs, ev.first, ev.second); Comms.apply(msgs, ev.first, ev.second)
+        assertEquals(1, msgs.size)
+        msgs.add(Comms.Msg("+18455551234", "out", "Yo", 9, 8, "queued"))
+        Comms.apply(msgs, "sms.status", JSONObject("""{"id":8,"status":"delivered"}"""))
+        assertEquals("delivered", msgs[1].status)
+        assertEquals(listOf("+18455551234"), Comms.threads(msgs).map { it.peer }); assertEquals("Yo", Comms.threads(msgs)[0].last.text)
+        assertNull(Comms.event(listOf(": keep-alive")))
+    }
+    @Test fun callHistory() {
+        val c = Comms.calls(JSONObject("""{"calls":[{"id":1,"direction":"in","peerLast4":"2231","status":"missed","startedAt":1,"seen":0},{"id":2,"direction":"out","peerLast4":"","status":"completed","durationS":75,"seen":1}]}"""))
+        assertEquals("Missed · ••••2231", Comms.callLine(c[0])); assertEquals("Outgoing · ••••???? · 1m 15s", Comms.callLine(c[1])); assertTrue(c[1].seen)
+    }
+}

@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · MOBILE-37 part 5: Messages and calls in the Android app (Android 4.36)
+
+- CommsScreen.kt: the website's Comms Drawer (public/pages/comms.js) as a native screen, over the same /api/comms routes. It shows only for members who were given a number (GET /api/comms/status); Account → Messages lists it only for them.
+- Texts: the live stream (GET /api/comms/events) while the screen is open; conversations by number, shown masked; New message with the website's number check (toE164) and, for someone new, the "This person agreed to receive text messages from me" confirmation the server requires; STOP and START show as notes; sent texts show their status.
+- Privacy, as the website's design: the server keeps a text only until a device says it has it. The app saves no text on the phone and never sends that acknowledgement, so the browser's inbox still receives and keeps the history; leaving the screen clears what it showed. A text sent from the app is not in the browser's history (the browser keeps only its own sends).
+- Calls: the history (missed calls marked seen, as the website); placing or answering a call needs the website's softphone and microphone, so "Call from the website" opens the browser.
+- CommsTest; shot 74. Not tried against a real number: the text line is still off (TEXT-01, the owner's switch).
+
 ## 2026-12-28 · Claude · WS-01: a new Workspace, in the Watchlists place in the menu
 
 - Workspace is an everyday menu entry where Watchlists was. Watchlists is the tab beside it, and can also be a panel on a board. Old addresses (#/watchlists, #/chart/workspace) still open the right page.
