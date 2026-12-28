@@ -12,7 +12,7 @@ export const PAINS = [
   ['Revenge trading after a loss', 'Jumping straight back in, bigger, to win the money back.', 'The tilt meter on this page watches for quick re-entries and bigger size after a loss. Risk controls add a cool-down after a losing trade.', [['#/risk', 'Risk controls']]],
   ['Overtrading', 'Far more trades than planned, each paying the spread.', 'Set a most-trades number in your day plan and turn on "Hold me to this plan": buys stop when you reach it. Selling always works.', []],
   ['A bad day turns into a disaster', 'No line where the day ends.', 'A daily loss limit stops new buys for the day; the kill switch stops everything at once.', [['#/risk', 'Daily loss limit']]],
-  ['Margin and buying-power surprises', 'Brokers apply intraday margin rules: day-trading buying power can shrink during the day, and a margin call can still stop new trades.', 'The active desk shows the buying power your broker reports. A daily loss limit keeps one bad day from turning into a margin call.', [['#/active', 'Active trading desk'], ['#/margin', 'Margin center']]],
+  ['Margin and buying-power surprises', 'Brokers apply intraday margin rules: day-trading buying power can shrink during the day, and a margin call can still stop new trades.', 'The margin meter on this page shows how much room is left and what an order would do to it. A daily loss limit keeps one bad day from turning into a margin call.', [['#/active', 'Active trading desk'], ['#/margin', 'Margin center']]],
   ['Hidden costs', 'Spreads, slippage and fees that the screen never adds up.', 'Execution & routing shows the price you got against the quote, and every plan price is shown before you pay.', [['#/execution', 'Execution & routing']]],
   ['Trading without a plan', 'No stop, no size rule, no setup.', 'The day plan on this page (setups, the one rule, when to stop), the position size calculator, and guardian stops that sell at your level.', [['#/tradetools', 'Position size calculator']]],
   ['Slow or frozen apps at the open', 'The moment that matters most is when apps fail.', 'Hotkeys and a price ladder on the active desk, a live status page, and a queue that keeps automated orders instead of losing them when a broker is briefly down.', [['#/active', 'Active trading desk'], ['/status', 'System status']]],
@@ -23,7 +23,7 @@ export const PAINS = [
 const LEVEL = { calm: ['Calm', 'pos'], warm: ['Warming up', 'warn'], hot: ['Tilt risk high', 'neg'] };
 
 async function daytrader(view) {
-  view.innerHTML = `<div class="pagehead"><div><h1>Day trading hub</h1><p class="mu" style="margin:4px 0 0">Plan the day, notice tilt before it costs you, know your day trades left, and review the day. Everything here is about your process; nothing predicts the market.</p></div></div>
+  view.innerHTML = `<div class="pagehead"><div><h1>Day trading hub</h1><p class="mu" style="margin:4px 0 0">Plan the day, notice tilt before it costs you, see how much margin room is left, and review the day. Everything here is about your process; nothing predicts the market.</p></div></div>
     <div id="dtOut"><div class="card"><div class="skel"><div class="h1"></div><div></div><div class="box"></div></div></div></div>`;
   let d; try { d = await H.api('/daycoach'); } catch (e) { H.$('#dtOut', view).innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
   const out = H.$('#dtOut', view); if (!out) return;
@@ -39,6 +39,7 @@ async function daytrader(view) {
       ${t.level === 'hot' && !d.limits.kill ? '<p><a class="btn small" href="#/risk">Open risk controls (kill switch, cool-down)</a></p>' : ''}
     </section>
   </div>
+  <section class="card" id="dtMargin"><p class="mu">Loading margin room…</p></section>
   <section class="card" id="dtGaps"><p class="mu">Loading gaps…</p></section>
   <section class="card" aria-labelledby="dtPlanH"><h2 id="dtPlanH">Today's plan</h2>
     ${d.block ? `<p class="banner warn">${esc(d.block)}</p>` : ''}
@@ -73,6 +74,7 @@ async function daytrader(view) {
   </section>`;
   H.api('/daycoach/ready').then(r => readyHtml(r, { links: true }), e => `<p class="err">${esc(e.message)}</p>`).then(h => { const el = H.$('#dtReady', view); if (el) el.innerHTML = h; });
   const say = (id, msg, err) => { const el = H.$(id, view); if (el) { el.textContent = msg; el.className = err ? 'err' : 'mu'; } };
+  import('../margin-room.js').then(m => m.marginRoom(H.$('#dtMargin', view), H)).catch(() => {});
   import('../gap-plan.js').then(m => m.gapCard(H.$('#dtGaps', view), H)).catch(() => {});
   H.$('#dtPlan', view).onsubmit = async e => {
     e.preventDefault();

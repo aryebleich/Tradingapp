@@ -318,7 +318,7 @@ async function marginPage(view, q) {
       <li><b>Where your order goes:</b> your brokerage routes it; Brightolio never sends orders to an exchange itself. Brokers publish where orders go and how well they were filled (SEC Rules 605 and 606). Your own fills and the quote at the moment you sent them are in <a href="#/execution">Execution & routing</a>.</li>
       <li><b>Level II depth</b> (every price level with its size) is shown for crypto on the Chart page; for stocks it needs a paid exchange data feed.</li>
     </ul></div>${NOTE}`;
-  { const c = document.createElement('div'); c.className = 'card'; c.id = 'mgCard'; (H.$('#macct', view)?.closest('.card') || view.firstElementChild).after(c); await marginSwitch(account, c, () => H.render()); }
+  { const c = document.createElement('div'); c.className = 'card'; c.id = 'mgCard'; (H.$('#macct', view)?.closest('.card') || view.firstElementChild).after(c); await marginSwitch(account, c, () => H.render()); const m2 = document.createElement('div'); m2.className = 'card'; c.after(m2); import('../margin-room.js').then(x => x.marginRoom(m2, H, { account, pick: false })).catch(() => {}); }
   H.$('#macct', view).onchange = e => (location.hash = `#/margin?account=${e.target.value}&symbol=${sym}`);
   H.$('#qf', view).onsubmit = e => { e.preventDefault(); location.hash = `#/margin?account=${account}&symbol=${encodeURIComponent(H.$('[name=s]', e.target).value.trim().toUpperCase())}`; };
 }

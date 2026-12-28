@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · MARGIN-02: intraday margin meter
+
+- The Day trading hub and the Margin center show how much room an account has before an intraday margin deficit: room left, what is required, what is borrowed, the lowest room seen today and the fall that would use it up.
+- "Try an order" shows what buying or selling would do to the room. Leveraged funds ask for more and carry their risk note; crypto can't be bought with borrowed money. It sends nothing.
+- Alpaca accounts use the broker's own requirement. Other accounts use a 30% estimate and say so.
+- The rule in plain words: it replaced the pattern-day-trader rule on 2026-06-04, and brokers have until 2027-10-20 to switch.
+- Fixed: the hub and two guides still told members to check "day trades left" and the $25,000 rule, which are gone.
+- Tests: test/margin-room.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · FREEZE-03: the order ticket and market lists no longer wait for a stalled data source
 
 - Measured with a data provider that accepts requests and never answers: the ticket's price took 24 seconds, then 8 seconds each time. Now the first answer takes 3.5 seconds and the next ones are immediate. The ticket shows the last good price (up to 10 minutes old) with its time and "live prices are not answering", never an old bid or ask. Orders still price themselves.

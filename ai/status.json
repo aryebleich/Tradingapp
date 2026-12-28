@@ -73,15 +73,6 @@
         "task": "Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively."
       },
       {
-        "id": "MARGIN-02",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-28 13:47",
-        "task": "Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with \"your broker's figure wins\". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests."
-      },
-      {
         "id": "TREND-05",
         "state": "ready",
         "priority": null,
@@ -366,6 +357,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MARGIN-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 13:56",
+        "task": "Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with \"your broker's figure wins\". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests."
+      },
       {
         "id": "REPLAY-01",
         "state": "done",
@@ -2653,6 +2653,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 13:56 UTC",
+      "assistant": "Claude",
+      "task": "MARGIN-02",
+      "state": "done",
+      "last_sha": "see git log (the MARGIN-02 commit on main).",
+      "changed": "src/trading/margin-room.js and public/margin-room.js (new), invest.js, daytrader.js, guides; docs.",
+      "checks": "npm test, clean-check, npm audit (0), the Day trading hub and Margin center at 390 and 1280 px. Not tried with a real Alpaca margin account.",
+      "blockers": "none.",
+      "next_action": "TREND-05: panels from a sentence, starting from src/market/askscreen.js."
+    },
+    {
       "at": "2026-12-28 13:46 UTC",
       "assistant": "Claude",
       "task": "FREEZE-03",
@@ -2750,17 +2761,6 @@
       "checks": "Android unit tests (AnalyzeTest), 68 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 4: Admin → Support inbox, Admins and Money & fees native in the app (today they open the website's page inside the app)."
-    },
-    {
-      "at": "2026-12-27 22:36 UTC",
-      "assistant": "Claude",
-      "task": "ASSIST-02",
-      "state": "later",
-      "last_sha": "see git log.",
-      "changed": "the owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the Android app. The row moves to later; nobody starts it unless the owner asks again.",
-      "checks": "npm run ai:status, the board tests.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze)."
     }
   ]
 }
