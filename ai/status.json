@@ -73,15 +73,6 @@
         "task": "Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively."
       },
       {
-        "id": "TREND-05",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-28 13:47",
-        "task": "Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes \"stocks up over 3% on twice their usual volume\" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests."
-      },
-      {
         "id": "MOBILE-26",
         "state": "ready",
         "priority": null,
@@ -357,6 +348,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TREND-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 14:06",
+        "task": "Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes \"stocks up over 3% on twice their usual volume\" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests."
+      },
       {
         "id": "MARGIN-02",
         "state": "done",
@@ -2653,6 +2653,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 14:06 UTC",
+      "assistant": "Claude",
+      "task": "TREND-05",
+      "state": "done",
+      "last_sha": "see git log (the TREND-05 commit on main).",
+      "changed": "src/market/panels.js and public/panels.js (new), scanner.js, build.js, growth.js, theme.css; docs.",
+      "checks": "npm test, clean-check, the Scanner and the Active desk at 390 and 1280 px in a browser with sample prices. The AI reading of a sentence was not tried with a real AI key.",
+      "blockers": "none.",
+      "next_action": "GROW-08: write docs/research/creator-program.md, then the rules page behind a legal gate that is off."
+    },
+    {
       "at": "2026-12-28 13:56 UTC",
       "assistant": "Claude",
       "task": "MARGIN-02",
@@ -2750,17 +2761,6 @@
       "checks": "npm test, clean-check, both pages in a browser at 390 and 1280 px with stand-in prices.",
       "blockers": "none.",
       "next_action": "FREEZE-03 from 2026-12-28: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
-    },
-    {
-      "at": "2026-12-27 23:03 UTC",
-      "assistant": "Claude",
-      "task": "FREEZE-04",
-      "state": "done",
-      "last_sha": "see git log (the FREEZE-04 commit on main).",
-      "changed": "src/core/gate.js (new), src/alpaca/data.js and http.js, src/market/institutions.js, src/market/stock.js, src/admin/trust.js, test/data-gate.test.js.",
-      "checks": "npm test, clean-check, a browser crawl of every page as admin (1280 px) and free member (390 px) with the data provider working and hanging.",
-      "blockers": "none.",
-      "next_action": "REPLAY-01: a market replay page (registry T-17) that also replays a member's own closed trade (J-11)."
     }
   ]
 }

@@ -61,7 +61,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 01:09 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
-| TREND-05 | ready | P2 | Claude | — | 2026-12-28 13:47 | Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes "stocks up over 3% on twice their usual volume" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
 | GROW-08 | ready | P3 | Grok | — | — | From GROW-04: creator program research (FINRA Rule 2210 and influencer rules, labels for paid partnerships) and a rules page with per-creator referral links behind a legal-gate switch, off by default (needs-legal-review). Done when the note and the switched-off page exist. |
@@ -92,6 +91,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| TREND-05 | done | P2 | Claude | Claude | 2026-12-28 14:06 | Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes "stocks up over 3% on twice their usual volume" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests. |
 | MARGIN-02 | done | P2 | Claude | Claude | 2026-12-28 13:56 | Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with "your broker's figure wins". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests. |
 | REPLAY-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): market replay with pretend money and Replay on a member's own closed trade (registry T-17, J-11) | — |
 | WATCH-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): account alerts before a limit trips and a report after the close, both off until a member turns them on (registry AL-06, J-10, AL-14) | — |
@@ -371,9 +371,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 13:56 UTC | FREEZE-03 server side and MARGIN-02 done (8:37 run) | TREND-05: panels from a sentence |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 14:06 UTC | FREEZE-03 server side, MARGIN-02 and TREND-05 done (8:37 run) | GROW-08: creator program research and switched-off page |
 
 ## Hand-offs
+
+### 2026-12-28 14:06 UTC · Claude · TREND-05 · done
+- **Last SHA:** see `git log` (the TREND-05 commit on main).
+- **Changed:** src/market/panels.js and public/panels.js (new), scanner.js, build.js, growth.js, theme.css; docs.
+- **Checks:** npm test, clean-check, the Scanner and the Active desk at 390 and 1280 px in a browser with sample prices. The AI reading of a sentence was not tried with a real AI key.
+- **Blockers:** none.
+- **Next action:** GROW-08: write docs/research/creator-program.md, then the rules page behind a legal gate that is off.
 
 ### 2026-12-28 13:56 UTC · Claude · MARGIN-02 · done
 - **Last SHA:** see `git log` (the MARGIN-02 commit on main).

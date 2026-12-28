@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · TREND-05: panels made from a sentence
+
+- On the Scanner and the Active trading desk, a member writes what they want to see ("stocks up over 3% on twice their usual volume") and gets a list. They check the rule and keep it: up to 12 panels, which can be renamed, moved and removed, and refresh every 90 seconds.
+- Every panel shows its exact rule, how each figure is worked out, how many stocks were checked, and where and when the prices are from. Words a panel can't check are listed as not used.
+- Twelve figures (change today, over a week, a month and 3 months; price; volume against usual; dollars traded; distance from the 52-week high; 20, 50 and 200-day averages; RSI) over eight lists, including the most traded stocks, leveraged ETFs (with their risk note) and the member's watchlist.
+- Fixed rules read the sentence. AI is asked only when they find nothing, within the member's daily AI quota, and its answer can only use the same figures. A panel never places an order.
+- The Active trading desk no longer mentions the old day-trade rule.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · MARGIN-02: intraday margin meter
 
 - The Day trading hub and the Margin center show how much room an account has before an intraday margin deficit: room left, what is required, what is borrowed, the lowest room seen today and the fall that would use it up.

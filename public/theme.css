@@ -2428,3 +2428,9 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 body.confirming #nav, body.confirming #tabs, body.confirming #top { display: none; } .confirmcard .linkbtn { background: none; border: 0; padding: 0; margin: 0; color: var(--ac, #1d4ed8); text-decoration: underline; font: inherit; min-height: 0; box-shadow: none; } .confirmcard [name=code] { font-size: 22px; letter-spacing: .3em; }
 .deskstrip .warn-t { color: var(--warn-ink); font-weight: 600; } /* FREEZE-03 */
 .dt-meter.mr-watch span { background: var(--warn); } .dt-meter.mr-tight span, .dt-meter.mr-over span { background: var(--rd-fill); } /* MARGIN-02 */
+/* TREND-05: panels from a sentence */
+.pn-ask { align-items: flex-end; } .pn-ask .grow { flex: 1 1 240px; } .pn-ex { margin: 6px 0 10px; }
+.pn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.pn { border: 1px solid var(--bd); border-radius: 12px; padding: 12px; min-width: 0; } .pn-new { margin-bottom: 12px; border-color: var(--ac); }
+.pn-head { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; } .pn-head h3 { margin: 0; overflow-wrap: anywhere; } .pn-act { display: flex; gap: 4px; } .pn-rule { margin: 6px 0; font-size: 13.5px; }
+@media (max-width: 640px) { .pn-t th, .pn-t td { padding-left: 4px; padding-right: 4px; font-size: 12.5px; } .pn-t th { font-size: 10px; letter-spacing: 0; } .pn { padding: 10px; } }
