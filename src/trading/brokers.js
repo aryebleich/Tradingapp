@@ -364,8 +364,8 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   const expected = +order.expectedPrice > 0 ? +order.expectedPrice : null, signalAt = +order.signalAt || (expected ? now() : null);
   const intent = (brokerId, acct) => (expected || source !== 'web') && brokerId
     ? run('INSERT INTO order_intents (user_id, account, broker_order_id, symbol, side, expected_price, signal_at, source, why, at) VALUES (?,?,?,?,?,?,?,?,?,?)', userId, acct, String(brokerId), symbol, side, expected, signalAt, source, cleanWhy(order.why), now()).catch(() => {}) : null;
-  if (adv && isExt(account)) throw bad400('Stop, trailing-stop and bracket orders are available on Alpaca and practice accounts here');
   if (isSnap(account)) { const r = await snapSend(userId, account, order.snapPreview); await intent(r.id, account); return r; }
+  if (adv && isExt(account)) throw bad400('Stop, trailing-stop and bracket orders are available on Alpaca and practice accounts here');
   if (isExt(account)) {
     return withExt(userId, account, async (b, c, save) => {
       // Other brokerages take whole shares. A sell beyond what is held opens a short; a buy

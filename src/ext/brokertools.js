@@ -48,8 +48,8 @@ export function combine(rows) {
     t.equity += r.equity; t.cash += r.cash;
     for (const p of r.positions) {
       const c = coin(p), type = c ? 'crypto' : /option|future/.test(p.kind || '') || /\d{6}[CP]\d{8}$/.test(p.symbol) ? 'other' : 'stocks', key = (c ? 'c:' : 's:') + (c || p.symbol);
-      const h = by.get(key) || { symbol: c || p.symbol, type, qty: 0, value: 0, pnl: 0, at: [] };
-      h.qty += +p.qty || 0; h.value += +p.value || 0; h.pnl += +p.pnl || 0; if (!h.at.includes(r.name)) h.at.push(r.name); by.set(key, h);
+      const h = by.get(key) || { symbol: c || p.symbol, type, qty: 0, value: 0, pnl: 0, at: [], can: 0, view: 0 };
+      h.qty += +p.qty || 0; h.value += +p.value || 0; h.pnl += +p.pnl || 0; if (!h.at.includes(r.name)) h.at.push(r.name); h[r.viewOnly ? 'view' : 'can'] += +p.qty || 0; by.set(key, h);
       t[type] += +p.value || 0; t.pnl += +p.pnl || 0;
     }
   }

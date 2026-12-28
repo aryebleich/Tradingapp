@@ -15,6 +15,7 @@ import { encrypt, tryDecrypt, sha256, safeEqual, randomToken } from '../core/cry
 import { startState, finishState } from '../core/connect-state.js';
 import { legalGate } from '../core/legal-gates.js';
 import { isPaid } from '../trading/fees.js';
+import { toolFor } from '../admin/brokertools.js';
 
 const env = k => String(process.env[k] || '').trim();
 const bad = (m, status = 400, more = {}) => Object.assign(new Error(m), { status, ...more });
@@ -155,7 +156,7 @@ async function need(userId, account) {
   const row = isSnap(account) ? await one(ROW + ' AND a.user_id = ? AND a.id = ?', userId, rowId(account)) : null, user = row && await snapUser(userId);
   if (!user) throw bad('That broker account is not linked. Open Brokerages to link it.', 409);
   if (row.disabled) throw bad(`${row.broker} needs you to sign in again. Open Brokerages and tap Reconnect.`, 409);
-  return { row, user, path: `/accounts/${encodeURIComponent(row.account_id)}` };
+  return { row, user, u, path: `/accounts/${encodeURIComponent(row.account_id)}` };
 }
 
 // ---------- balances, positions, orders ----------
@@ -185,7 +186,7 @@ async function readOrders({ user, path }) {
   return list(await call('GET', path + '/orders/all', { user })).slice(0, 100).map(o => {
     const leg = o.legs?.[0] || {}, status = statusOf(o.status);
     return { id: text(o.brokerage_order_id, 120), symbol: o.legs?.length > 1 ? symOf(leg.instrument) + ' +' + (o.legs.length - 1) : symOf(leg.instrument), side: /SELL/i.test(leg.action) ? 'sell' : 'buy', qty: num(o.total_quantity) ?? num(leg.total_quantity),
-      status, price: num(o.execution_price) ?? num(leg.execution_price), limit: num(o.order_type?.limit_price), at: o.time_placed || o.time_updated || null, canCancel: ['open', 'partially filled'].includes(status) };
+      status, price: num(o.execution_price) ?? num(leg.execution_price), limit: num(o.order_type?.limit_price), stop: num(o.order_type?.stop_price), at: o.time_placed || o.time_updated || null, canCancel: ['open', 'partially filled'].includes(status) };
   });
 }
 /** The account's money and share movements from one day to another, oldest first (BTOOL-01). SnapTrade refreshes them once a day. */
@@ -206,7 +207,7 @@ export async function transactions(userId, account, from, to) {
 /** withExt() for a SnapTrade account: the same shape as the other brokers' adapters. */
 export async function adapter(userId, account) {
   const a = await need(userId, account);
-  return [{ id: account, name: nameOf(a.row), shorts: false, summary: () => cached('s:' + account, () => readSummary(a)), orders: () => cached('o:' + account, () => readOrders(a)), place: () => { throw bad('Confirm this order first', 409); } }, { live: !a.row.paper }];
+  return [{ id: account, name: nameOf(a.row), shorts: false, summary: async () => ({ ...await cached('s:' + account, () => readSummary(a)), stops: !!a.row.trade && toolFor('stopOrders', a.u) }), orders: () => cached('o:' + account, () => readOrders(a)), place: () => { throw bad('Confirm this order first', 409); } }, { live: !a.row.paper }];
 }
 
 // ---------- orders: review, confirm, send ----------
@@ -219,17 +220,25 @@ export async function gateOrder(userId, account, order, source) {
     if (!p || p.exp < now()) throw bad('That review is out of date. Review the order again.', 409);
     return { ...JSON.parse(p.body), snapPreview: p };
   }
-  if (order.type && !['market', 'limit'].includes(order.type)) throw bad('This account takes market and limit orders here. Use your broker\'s own app for stop orders.');
-  if (order.order_class === 'bracket' || order.extended_hours || ['opg', 'cls'].includes(order.time_in_force)) throw bad('This account takes plain market and limit orders in regular hours here.');
-  return { symbol: order.symbol, side: order.side, qty: order.qty, notional: order.notional, type: order.type === 'limit' ? 'limit' : 'market', limit_price: order.limit_price, time_in_force: order.time_in_force === 'gtc' ? 'gtc' : 'day', why: order.why, allowWashSale: order.allowWashSale === true };
+  const stops = ['stop', 'stop_limit'].includes(order.type);
+  if (stops && !toolFor('stopOrders', await one('SELECT id, role FROM users WHERE id = ?', userId))) throw bad('This account takes market and limit orders here. Use your broker\'s own app for stop orders.');
+  if (order.type && !stops && !['market', 'limit'].includes(order.type)) throw bad('This account takes market, limit and stop orders here. Use your broker\'s own app for other types.');
+  if (order.order_class === 'bracket' || order.extended_hours || ['opg', 'cls'].includes(order.time_in_force)) throw bad('This account takes single orders in regular hours here, without an attached target or stop.');
+  return { symbol: order.symbol, side: order.side, qty: order.qty, notional: order.notional, type: stops || order.type === 'limit' ? order.type : 'market', limit_price: order.limit_price, ...(stops ? { stop_price: order.stop_price } : {}), time_in_force: order.time_in_force === 'gtc' ? 'gtc' : 'day', why: order.why, allowWashSale: order.allowWashSale === true };
 }
 /** Asks the broker what the order would cost and stops there: the error carries the review the member must confirm. */
 export async function review(userId, account, o, lastPrice) {
   const a = await need(userId, account);
   if (!a.row.trade) throw bad(`${a.row.broker} is linked to view only. To trade, link it again with "View and trade" if the broker allows it.`, 409);
   if (/[/]/.test(o.symbol)) throw bad('Crypto orders are not available in this account here yet.');
-  const limit = o.type === 'limit' ? +o.limit_price : null; if (o.type === 'limit' && !(limit > 0)) throw bad('Enter the limit price');
-  const price = limit || await lastPrice(o.symbol), qty = o.qty > 0 ? +o.qty : Math.floor(o.notional / price);
+  const isStop = ['stop', 'stop_limit'].includes(o.type), limit = ['limit', 'stop_limit'].includes(o.type) ? +o.limit_price : null, stop = isStop ? +o.stop_price : null;
+  if (limit !== null && !(limit > 0)) throw bad('Enter the limit price'); if (isStop && !(stop > 0)) throw bad('Enter the stop price');
+  if (isStop) { // on the wrong side of the market a stop would trade at once
+    const last = await lastPrice(o.symbol);
+    if (o.side === 'sell' ? stop >= last : stop <= last) throw bad(`${o.symbol} is at about ${usd(last)}. A ${o.side} stop goes ${o.side === 'sell' ? 'below' : 'above'} the price, or it would trade right away.`);
+    if (limit !== null && (o.side === 'sell' ? limit > stop : limit < stop)) throw bad(o.side === 'sell' ? 'Set the limit at or below the stop, or the sale may never happen.' : 'Set the limit at or above the stop, or the buy may never happen.');
+  }
+  const price = limit || stop || await lastPrice(o.symbol), qty = o.qty > 0 ? +o.qty : Math.floor(o.notional / price);
   if (!Number.isInteger(qty)) throw bad('This account takes whole shares only here.');
   if (!(qty >= 1)) throw bad('Amount is less than one share');
   if (o.side === 'sell') {
@@ -238,7 +247,7 @@ export async function review(userId, account, o, lastPrice) {
   }
   const uni = list(await call('POST', a.path + '/symbols', { user: a.user, body: { substring: o.symbol } })).find(s => (s?.symbol === o.symbol || s?.raw_symbol === o.symbol) && (s.currency?.code || 'USD') === 'USD' && UUID.test(s.id || ''));
   if (!uni) throw bad(`${a.row.broker} does not list ${o.symbol} for this account.`, 404);
-  const sent = { account_id: a.row.account_id, action: o.side === 'sell' ? 'SELL' : 'BUY', universal_symbol_id: uni.id, order_type: limit ? 'Limit' : 'Market', time_in_force: limit && o.time_in_force === 'gtc' ? 'GTC' : 'Day', price: limit, stop: null, units: qty };
+  const sent = { account_id: a.row.account_id, action: o.side === 'sell' ? 'SELL' : 'BUY', universal_symbol_id: uni.id, order_type: isStop ? (limit ? 'StopLimit' : 'Stop') : limit ? 'Limit' : 'Market', time_in_force: (limit || isStop) && o.time_in_force === 'gtc' ? 'GTC' : 'Day', price: limit, stop, units: qty };
   let trade = null, fees = null, fx = null, cash = null, note = null;
   try {
     const d = await call('POST', '/trade/impact', { user: a.user, body: sent, wait: 25000 }), i = list(d?.trade_impacts)[0] || {};
@@ -248,11 +257,11 @@ export async function review(userId, account, o, lastPrice) {
     if (!e.http || e.http === 401 || e.http === 403 || e.http === 429 || e.http >= 500) throw e;
     note = `${a.row.broker} gave no estimate for this order${e.why ? ` (${e.why})` : ''}. Its fees and the cash left are not known.`;
   }
-  const token = randomToken(24), body = { symbol: o.symbol, side: o.side, qty, type: limit ? 'limit' : 'market', ...(limit ? { limit_price: limit } : {}), time_in_force: sent.time_in_force.toLowerCase(), why: o.why, allowWashSale: o.allowWashSale };
+  const token = randomToken(24), body = { symbol: o.symbol, side: o.side, qty, type: o.type || 'market', ...(limit ? { limit_price: limit } : {}), ...(stop ? { stop_price: stop } : {}), time_in_force: sent.time_in_force.toLowerCase(), why: o.why, allowWashSale: o.allowWashSale };
   await run('DELETE FROM snap_previews WHERE exp < ?', now() - 864e5);
   await run('INSERT INTO snap_previews (id, user_id, account, trade_id, body, sent, exp) VALUES (?,?,?,?,?,?,?)', sha256(token), userId, account, trade, JSON.stringify(body), JSON.stringify(sent), now() + PREVIEW_MS);
   const cost = qty * price;
-  throw bad('Review this order and confirm it. Nothing was sent.', 409, { snapReview: { token, broker: nameOf(a.row), live: !a.row.paper, symbol: o.symbol, side: o.side, qty, type: body.type, tif: sent.time_in_force === 'GTC' ? 'Good till canceled' : 'Today only', limit,
+  throw bad('Review this order and confirm it. Nothing was sent.', 409, { snapReview: { token, broker: nameOf(a.row), live: !a.row.paper, symbol: o.symbol, side: o.side, qty, type: body.type, tif: sent.time_in_force === 'GTC' ? 'Good till canceled' : 'Today only', limit, stop: stop ? usd(stop) : null,
     price: usd(price), amount: usd(cost), fees: fees == null ? null : usd(fees), fx: fx ? usd(fx) : null, total: fees == null ? null : usd(o.side === 'buy' ? cost + fees + (fx || 0) : cost - fees - (fx || 0)), cash: cash == null ? null : usd(cash), note, minutes: 4, raw: { amount: cost, fees: fees == null ? null : fees + (fx || 0) } } });
 }
 /** Sends the order the member confirmed. Each review works once, so a double tap can't buy twice. */
@@ -272,7 +281,28 @@ export async function send(userId, account, preview) {
   clear(account);
   const status = statusOf(r?.status), price = num(r?.execution_price);
   if (status === 'rejected') throw bad(`${a.row.broker} refused this order.`, 409);
-  return { id: text(r?.brokerage_order_id, 120) || null, status, symbol: o.symbol, side: o.side, qty: o.qty, broker: account, live: !a.row.paper, ...(status === 'filled' && price > 0 ? { price } : {}), ...(o.limit_price ? { type: 'limit', limitPrice: o.limit_price } : {}) };
+  if (status !== 'filled' && r?.brokerage_order_id && toolFor('fillNotice', a.u)) await run('INSERT OR IGNORE INTO snap_watch (account, order_id, user_id, symbol, side, qty, at) VALUES (?,?,?,?,?,?,?)', account, text(r.brokerage_order_id, 120), userId, o.symbol, o.side, o.qty, now()).catch(() => {});
+  return { id: text(r?.brokerage_order_id, 120) || null, status, symbol: o.symbol, side: o.side, qty: o.qty, broker: account, live: !a.row.paper, ...(status === 'filled' && price > 0 ? { price } : {}), ...(o.limit_price || o.stop_price ? { type: o.type, ...(o.limit_price ? { limitPrice: o.limit_price } : {}), ...(o.stop_price ? { stopPrice: o.stop_price } : {}) } : {}) };
+}
+
+// ---------- orders left waiting at the broker (SNAP-02) ----------
+const ENDED = { filled: 'was filled', canceled: 'was canceled', 'partly filled, rest canceled': 'was filled in part, and the rest was canceled', rejected: 'was refused by the broker', expired: 'ended without a fill' };
+/** Every 10 minutes: a member hears once when an order they left at a linked broker is filled or ended. */
+export async function watchOrders({ notify } = {}) {
+  if (!snapReady()) return 0; let n = 0;
+  await run("DELETE FROM snap_watch WHERE at < ? OR account NOT IN (SELECT 'snap:' || id FROM snap_accounts)", now() - 100 * 864e5);
+  for (const g of await all('SELECT account, user_id FROM snap_watch GROUP BY account, user_id ORDER BY MIN(at) LIMIT 300')) {
+    try {
+      const a = await need(g.user_id, g.account); if (!toolFor('fillNotice', a.u)) continue;
+      const list = new Map((await readOrders(a)).map(o => [o.id, o]));
+      for (const w of await all('SELECT * FROM snap_watch WHERE account = ? AND user_id = ?', g.account, g.user_id)) {
+        const o = list.get(w.order_id), how = o && ENDED[o.status]; if (!how || !(await run('DELETE FROM snap_watch WHERE account = ? AND order_id = ?', w.account, w.order_id)).changes) continue;
+        notify ||= (await import('../messaging/webpush.js')).pushToUser; clear(g.account); n++;
+        await notify(g.user_id, { title: `${w.side === 'sell' ? 'Sell' : 'Buy'} order ${o.status === 'filled' ? 'filled' : 'ended'}: ${w.symbol}`, body: `Your order to ${w.side} ${w.qty} ${w.symbol} at ${nameOf(a.row)} ${how}${o.price > 0 && /fill/.test(o.status) ? ` at ${usd(o.price)}` : ''}.`, url: '/app#/orders', kind: 'orders' }).catch(() => {});
+      }
+    } catch (e) { console.warn('snaptrade orders', g.user_id, e.message); }
+  }
+  return n;
 }
 
 // ---------- webhooks ----------

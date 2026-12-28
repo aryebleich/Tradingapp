@@ -68,6 +68,7 @@ export const JOBS = [
     return n;
   }],
   // SNAP-01: broken links, sign-ins nobody finished, and links that end with Pro.
+  ['snaporders', 10, async () => (await import('../ext/snaptrade.js')).watchOrders()], // SNAP-02
   ['snaptrade', 30, async t => (await import('../ext/snaptrade.js')).snapUpkeep(t)],
   // Guardian: stop-loss / take-profit on whole accounts, every 5 minutes.
   ['guard', 5, async () => {

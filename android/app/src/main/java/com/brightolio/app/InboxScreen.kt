@@ -51,6 +51,8 @@ object Links {
         if (u.scheme != "https" || !u.host.equals(host, ignoreCase = true)) return null
         val path = u.rawPath.orEmpty().ifEmpty { "/" }
         if (path != "/app" && !path.startsWith("/app/")) return null
+        // Back from a broker's sign-in in the browser tab (SNAP-02): the answer rides in the query, and the website's page finishes it.
+        if (u.rawQuery.orEmpty().startsWith("snap=")) return "/app?" + u.rawQuery
         return "/app" + (u.rawFragment?.let { "#$it" } ?: "")
     }
 
@@ -68,6 +70,7 @@ object Links {
     /** Where a site path goes in the app. */
     fun target(path: String): Target {
         val route = path.substringBefore('?')
+        if (path.startsWith("/app?snap=")) return Target.Open(Screen.Web(path))
         return when (route) {
             "/app", "/app#", "/app#/", "/app#/dashboard" -> Target.Tab(Tab.Home)
             "/app#/orders", "/app#/positions" -> Target.Tab(Tab.Activity)

@@ -376,6 +376,15 @@
         "task": "Owner request: Visa debit card test build on Stripe Issuing, test keys only, switch off. Built and tested against a stand-in; the owner adds test keys (OWN-20). The clear and glowing card is on hold (registry P-23)"
       },
       {
+        "id": "SNAP-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 03:30",
+        "task": "Owner request: deeper SnapTrade. View-only accounts look different and can't trade; stop orders, AI bots and end-of-order notices behind three switches (off); broker sign-in in a browser tab in the Android app. Tested against a stand-in (registry T-52)"
+      },
+      {
         "id": "FREEZE-04",
         "state": "done",
         "priority": null,
@@ -2613,6 +2622,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 03:30 UTC",
+      "assistant": "Claude",
+      "task": "SNAP-02",
+      "state": "done",
+      "last_sha": "see git log (the SNAP-02 commit on main).",
+      "changed": "src/ai/ownbots.js (new), aibots.js, snaptrade.js, brokers.js, simple.js, allbrokers.js, snap.js, aitrade.js, app.js; switches stopOrders, ownBots and fillNotice. Android 4.31 (small, for the session that owns android/): WebSession.outside() also sends snaptrade.com to a browser tab, Links keeps the ?snap= answer, and Brokers has a \"More brokers\" row. verified.js: the three-day cutoff follows New York days (its test failed every evening from 7 PM New York).",
+      "checks": "npm test, clean-check, pages at 390 and 1280 px. SnapTrade was a stand-in; the Android change was built only by CI and not tried on a phone.",
+      "blockers": "none for the code; the switches are the owner's (OWN-19).",
+      "next_action": "FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
+    },
+    {
       "at": "2026-12-28 01:09 UTC",
       "assistant": "Codex",
       "task": "MOBILE-28",
@@ -2710,17 +2730,6 @@
       "checks": "npm test, clean-check, pages at 390 and 1280 px.",
       "blockers": "none.",
       "next_action": "part 3: orders by text and Telegram, the automatic journal and the verified leaderboard. For the Android rows: #/allbrokers and #/brightcash are in the catalog and open as web pages."
-    },
-    {
-      "at": "2026-12-27 18:41 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-01",
-      "state": "done",
-      "last_sha": "see git log (the SNAP-01 commit on main).",
-      "changed": "src/ext/snaptrade.js, public/pages/snap.js, /api/snaptrade, /webhooks/snaptrade, the review step in placeOrder() and in app.js, Admin → Brokerage accounts card, legal gate snapTrade.",
-      "checks": "npm test, clean-check, signatures compared with SnapTrade's SDK, pages at 390 and 1280 px.",
-      "blockers": "none for the code; real use waits for OWN-19.",
-      "next_action": "(the Android rows) in the app, open the address from POST /api/snaptrade/start in a Chrome tab (broker sign-ins often refuse web views). It comes back to https://app.brightolio.com/app?snap=…&status=…&connection_id=…, which the app's links already catch: pass those three to POST /api/snaptrade/finish as state, status, connection (202 {wait} means ask again after 2 seconds). GET /api/accounts leaves these accounts out; ?all=1 includes them with manual: true. An order there answers 409 with snapReview: show it, then send the same order again with snapConfirm = snapReview.token."
     }
   ]
 }

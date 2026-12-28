@@ -82,7 +82,7 @@ export async function runVerified(t = now(), deps) {
   return k;
 }
 export async function board(period = 'm3', t = now()) {
-  const until = iso(t - LATE * DAY), out = [];
+  const until = nyTime(t - LATE * DAY).day, out = [];
   for (const m of await all('SELECT user_id FROM verified_members WHERE on_list = 1')) {
     const rows = await all('SELECT account, day, equity, flow FROM verified_days WHERE user_id = ? ORDER BY day', m.user_id), seen = rows.filter(r => r.day <= until), last = seen.at(-1)?.day;
     if (!last || t - Date.parse(last) > 12 * DAY || seen.filter(r => r.day === last).reduce((s, r) => s + r.equity, 0) < MIN_VALUE) continue;

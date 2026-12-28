@@ -629,6 +629,11 @@ class AppLinksTest {
         assertEquals("/app#/strategies", Links.pathOf("https://app.brightolio.com/app#/strategies", base))
         assertEquals("/app#/trade?symbol=NVDA", Links.pathOf("https://APP.brightolio.com/app#/trade?symbol=NVDA", base))
         assertEquals("/app", Links.pathOf("https://app.brightolio.com/app", base))
+        // SNAP-02: the return from a broker's sign-in keeps its answer, and the website's page finishes it.
+        assertEquals("/app?snap=abc&status=SUCCESS", Links.pathOf("https://app.brightolio.com/app?snap=abc&status=SUCCESS", base))
+        assertEquals("/app", Links.pathOf("https://app.brightolio.com/app?utm=x", base))
+        assertNull(Links.pathOf("https://evil.example/app?snap=abc", base))
+        assertEquals(Links.Target.Open(Screen.Web("/app?snap=abc")), Links.target("/app?snap=abc"))
         assertNull(Links.pathOf("http://app.brightolio.com/app#/x", base))
         assertNull(Links.pathOf("https://evil.example/app#/x", base))
         assertNull(Links.pathOf("https://app.brightolio.com.evil.example/app#/x", base))

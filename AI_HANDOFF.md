@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | Claude | active | main | 2026-12-27 22:38 UTC | MOBILE-37 part 4: Admin → Support inbox, Admins and Money & fees native in the app (today they open the website's page inside the app). |
-| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-27 16:13 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 01:09 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Codex | ready | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -94,6 +94,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | REPLAY-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): market replay with pretend money and Replay on a member's own closed trade (registry T-17, J-11) | — |
 | WATCH-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): account alerts before a limit trips and a report after the close, both off until a member turns them on (registry AL-06, J-10, AL-14) | — |
 | CARD-01 | done | P1 | Claude | Claude | 2026-12-27 23:43 | Owner request: Visa debit card test build on Stripe Issuing, test keys only, switch off. Built and tested against a stand-in; the owner adds test keys (OWN-20). The clear and glowing card is on hold (registry P-23) | — |
+| SNAP-02 | done | P1 | Claude | Claude | 2026-12-28 03:30 | Owner request: deeper SnapTrade. View-only accounts look different and can't trade; stop orders, AI bots and end-of-order notices behind three switches (off); broker sign-in in a browser tab in the Android app. Tested against a stand-in (registry T-52) | — |
 | FREEZE-04 | done | P1 | Claude | Claude | 2026-12-27 23:03 | Owner request (make sure the website is reliable): every page crawled with the data provider working and hanging; waits capped at 8 to 12 s, a gate per kind of data that fails at once during an outage, incomplete stock pages kept one minute instead of hours, market prices on the status page | — |
 | BTOOL-01 | done | P1 | Claude | Claude | 2026-12-27 19:50 | Owner request: ten tools across linked brokers and Bright Cash, each behind its own switch (off): one screen, crypto, calendar, idle cash, Bright Cash, rebalance, tax losses, strategies, text and Telegram orders, automatic journal, verified results. Done and tested against stand-ins; the owner tries each and turns it on (OWN-19). |
 | MOBILE-36 | done | P2 | Claude | Claude | 2026-12-25 17:17 | Beta notice in the Android app: the server's text as a closable message on Home and sign-in or sign-up, and the label as a tag next to the name; gone when the Admin switch is off. Done in Android 4.25. |
@@ -370,6 +371,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-28 03:30 UTC · Claude · SNAP-02 · done
+- **Last SHA:** see `git log` (the SNAP-02 commit on main).
+- **Changed:** src/ai/ownbots.js (new), aibots.js, snaptrade.js, brokers.js, simple.js, allbrokers.js, snap.js, aitrade.js, app.js; switches stopOrders, ownBots and fillNotice. Android 4.31 (small, for the session that owns android/): WebSession.outside() also sends snaptrade.com to a browser tab, Links keeps the ?snap= answer, and Brokers has a "More brokers" row. verified.js: the three-day cutoff follows New York days (its test failed every evening from 7 PM New York).
+- **Checks:** npm test, clean-check, pages at 390 and 1280 px. SnapTrade was a stand-in; the Android change was built only by CI and not tried on a phone.
+- **Blockers:** none for the code; the switches are the owner's (OWN-19).
+- **Next action:** FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under "Fix first".
 
 ### 2026-12-28 01:09 UTC · Codex · MOBILE-28 · ready
 - **Last SHA:** 2d1bbc18

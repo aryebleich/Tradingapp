@@ -4,6 +4,18 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · SNAP-02: more from linked brokers
+
+- View only or can trade, said everywhere: badges on Positions, Trade, Home, Every broker and the account pickers. A view-only account has no ticket, no Close buttons and no Close all; its rows carry a dashed edge.
+- Stop and stop-limit orders at linked brokers, with the broker's estimate and one confirm. A stop on the wrong side of the price is refused. Trailing stops and brackets stay in the broker's own app.
+- AI bots (regular buys, grid, plain English) can use a linked broker. The bot prepares the order and sends one notice a day; the member reviews and confirms it. A trade counts only once it was really sent. Whole shares only; no scalping.
+- A notice when a limit or stop order left at a linked broker is filled, canceled, refused or expired (checked every 10 minutes).
+- Each of the three is its own switch in Admin → Brokerage accounts, off to start.
+- Android 4.31: the broker's sign-in opens in a browser tab, and the link is finished back in the app.
+- Fixed: the Verified results cutoff used UTC days, so from 7 PM New York it showed a day too early.
+- Tests: test/snaptrade2.test.js, against a stand-in for SnapTrade; no real order was sent.
+- Rollback: turn the switches off; or revert the commit (table snap_watch can stay).
+
 ## 2026-12-27 · Claude · CARD-01: Brightolio debit card, a test build
 
 - Accounts → Test card (#/accounts/debitcard): a virtual Visa card with pretend money on Stripe Issuing's test mode. Up to three cards, lock, close, a daily limit, a low-balance notice, and a pretend purchase.

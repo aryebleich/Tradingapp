@@ -12,11 +12,11 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 372 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 373 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 42 | 9 | 0 |
+| 1. Professional trading terminal | 43 | 9 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 372 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 21 | 8 | 1 |
-| **All** | **227** | **105** | **40** |
+| **All** | **228** | **105** | **40** |
 
 ### The 20 biggest gaps
 
@@ -120,6 +120,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-49 | Brightolio in Telegram for members (BTOOL-01): link a chat in Settings, then prices, alerts, balances and orders with the same commands and PIN; off until the owner's switch | done | src/messaging/telegram-members.js, src/messaging/telegram.js, public/pages/settings.js, /api/telegram, /webhooks/telegram, test/brokertools3.test.js | — | Terminal | Free | member | 4/2 |
 | T-50 | Automatic journal (BTOOL-01): trades made at linked brokers are added every day, with a review of the week on Sunday; the AI gets counts, never amounts; off until the owner's switch | done | src/wealth/autojournal.js, public/pages/analytics.js, /api/auto-journal, test/brokertools3.test.js | — | Portfolio | Pro | member | 4/2 |
 | T-51 | Verified results (BTOOL-01): members who join show percentages from all their real accounts together, deposits taken out, three days late, under an alias; off until the owner's switch | done | src/trading/verified.js, public/pages/social.js, /api/verified, tables verified_days and verified_members, test/brokertools3.test.js | — | Social | Free | member | 4/2 |
+| T-52 | Linked brokers, part 2 (SNAP-02): stop and stop-limit orders, AI bots that prepare orders the member confirms, a notice when a waiting order ends (each behind its own switch, off); view-only accounts and positions marked everywhere, without trade buttons; the broker sign-in in a browser tab in the Android app | done | src/ai/ownbots.js, src/ext/snaptrade.js, src/ai/aibots.js, public/pages/simple.js, public/pages/allbrokers.js, /api/aibots, table snap_watch, test/snaptrade2.test.js | — | AutoTrade | Pro | member | 4/2 |
 
 ## 2. Brightolio AI
 
