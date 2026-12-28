@@ -19,7 +19,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | Codex | active | ai/task-mobile-37 | 2026-12-28 08:10 UTC | Claude or Grok: take MOBILE-37 from ai/task-mobile-37 |
+| MOBILE-37 | Claude | active | main | 2026-12-28 13:48 UTC | MOBILE-37 part 4, second half: Admin → Money & fees native in the app (public/pages/admin-main.js 'admin-money' plus owner.js moneyExtras). |
 | FREEZE-03 | Codex | active | ai/task-freeze-03 | 2026-12-24 18:46 UTC | Claude or Grok: take FREEZE-03 from ai/task-freeze-03 |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 01:09 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,7 +47,7 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-28 13:43 | — | Android session: MOBILE-37. The website session has FREEZE-03. Part 4: Admin Support inbox, Admins, Money & fees native (taken back from the Codex loop, which made no change) | — |
+| Claude | MOBILE-37 | active | 2026-12-28 13:48 | — | Android session: MOBILE-37. The website session has FREEZE-03. 4.33: Support inbox and Admins native; next Money & fees | — |
 | Codex | — | idle | 2026-12-28 13:43 | — | MOBILE-37 is back with Claude | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
@@ -57,7 +57,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | active | P1 | Claude | Claude | 2026-12-28 13:43 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
+| MOBILE-37 | active | P1 | Claude | Claude | 2026-12-28 13:48 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | FREEZE-03 | active | P2 | Claude | Claude | 2026-12-28 13:38 | From FREEZE-02: from 2026-12-28, read Admin → Hosting "Last 7 days" (or GET /api/client-perf/admin → week) and fix its "Fix first" page or route. Done when that page has no stuck loads in the next week. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 01:09 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
@@ -372,6 +372,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-25 13:40 UTC | HOME-02F done (8:37 run) | EXEC-02; fix the most repeated error in Admin → Analytics → System health |
 
 ## Hand-offs
+
+### 2026-12-28 13:48 UTC · Claude · MOBILE-37 · active (part 4, first half)
+- **Last SHA:** see `git log` (the MOBILE-37 Support inbox and Admins commit on main).
+- **Changed:** Android 4.33: AdminPagesScreen.kt (Support inbox, Admins), Screen.SupportInbox and Screen.Admins, Native and Admin.screenOf routes. Taken back from the Codex loop, which had changed nothing.
+- **Checks:** Android unit tests (AdminPagesTest), 70 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** MOBILE-37 part 4, second half: Admin → Money & fees native in the app (public/pages/admin-main.js 'admin-money' plus owner.js moneyExtras).
 
 ### 2026-12-28 08:10 UTC · Codex · MOBILE-37 · ready
 - **Last SHA:** f3e34338

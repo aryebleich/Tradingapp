@@ -680,7 +680,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertEquals(Screen.SupportInbox, Admin.screenOf("admin-support")); assertEquals(Screen.Admins, Admin.screenOf("admin-admins")); assertEquals(Screen.Admins, Native.screenFor("/app#/admin-admins")); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -1022,5 +1022,18 @@ class AnalyzeTest {
         assertEquals(Analyze.Line("Yearly cost", "0.03%", "\$3 a year per \$10,000"), r.fundamentals[0]); assertEquals("S&P 500", r.fundamentals[1].value)
         assertEquals("Next report: 2027-01-29 · analysts expect EPS \$2.35 and revenue \$124B", r.earnings.next)
         assertEquals(listOf("Q4 2026" to "Missed", "Q3" to "In line"), r.earnings.history.map { it.period to it.result })
+    }
+}
+
+class AdminPagesTest {
+    @Test fun openMessagesOnly() {
+        val m = AdminPages.open(JSONArray("""[{"id":3,"status":"open","name":"A","email":"a@x.co","subject":"Hi","body":"B","at":5},{"id":2,"status":"closed","email":"b@x.co","body":"C"}]"""))
+        assertEquals(listOf(3L), m.map { it.id }); assertEquals("Hi", m[0].subject)
+    }
+    @Test fun adminLists() {
+        val a = AdminPages.admins(JSONObject("""{"builtIn":["o@x.co"],"fromEnv":["o@x.co","e@x.co"],"added":["n@x.co"],"phones":{"builtIn":["+1•••1234"],"added":["+18455551234"]}}"""))
+        assertEquals(listOf("o@x.co" to "Owner", "e@x.co" to "ADMIN_EMAIL", "n@x.co" to null), a.emails.map { it.value to it.builtIn })
+        assertEquals(listOf("Owner", null), a.phones.map { it.builtIn }); assertEquals("phone", a.phones[1].kind)
+        assertTrue(AdminPages.validEmail(" a@b.co ")); assertFalse(AdminPages.validEmail("a@b"))
     }
 }

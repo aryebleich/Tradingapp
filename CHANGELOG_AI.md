@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · MOBILE-37 part 4 (first half): Support inbox and Admins in the Android app (Android 4.33)
+
+- AdminPagesScreen.kt: Admin → Support inbox as a native screen: each open message with its subject, sender, date and text, Reply by email (opens the phone's mail app with "Re: subject") and Done (POST /api/admin/messages/:id, as the website's button). Admin → Overview's "Open support" count opens it.
+- Admin → Admins as a native screen: admin emails and phones, the owner's marked and not removable, Add and Remove each confirmed first (GET, POST and DELETE /api/admin/site/admins). Every call goes through the admin security question, as the rest of Admin in the app.
+- "/app#/admin-support" and "/app#/admin-admins" open them. AdminPagesTest; shots 69 and 70. Money & fees is the rest of part 4.
+
 ## 2026-12-28 · Claude · EMAIL-01: confirm your email at sign-up
 
 - Behind a switch in Admin → Users, off to start. New members who sign up with an email and password enter a 6-digit code we email, on the website and in the Android app (4.32).
