@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · MARGIN-02: intraday margin meter
+
+- The Day trading hub and the Margin center show how much room an account has before an intraday margin deficit: room left, what is required, what is borrowed, the lowest room seen today and the fall that would use it up.
+- "Try an order" shows what buying or selling would do to the room. Leveraged funds ask for more and carry their risk note; crypto can't be bought with borrowed money. It sends nothing.
+- Alpaca accounts use the broker's own requirement. Other accounts use a 30% estimate and say so.
+- The rule in plain words: it replaced the pattern-day-trader rule on 2026-06-04, and brokers have until 2027-10-20 to switch.
+- Fixed: the hub and two guides still told members to check "day trades left" and the $25,000 rule, which are gone.
+- Tests: test/margin-room.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · MOBILE-37 part 4 (first half): Support inbox and Admins in the Android app (Android 4.33)
 
 - AdminPagesScreen.kt: Admin → Support inbox as a native screen: each open message with its subject, sender, date and text, Reply by email (opens the phone's mail app with "Re: subject") and Done (POST /api/admin/messages/:id, as the website's button). Admin → Overview's "Open support" count opens it.

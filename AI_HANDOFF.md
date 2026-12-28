@@ -61,7 +61,6 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 01:09 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
-| MARGIN-02 | ready | P2 | Claude | — | 2026-12-28 13:47 | Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with "your broker's figure wins". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests. |
 | TREND-05 | ready | P2 | Claude | — | 2026-12-28 13:47 | Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes "stocks up over 3% on twice their usual volume" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
@@ -93,6 +92,7 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| MARGIN-02 | done | P2 | Claude | Claude | 2026-12-28 13:56 | Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with "your broker's figure wins". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests. |
 | REPLAY-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): market replay with pretend money and Replay on a member's own closed trade (registry T-17, J-11) | — |
 | WATCH-01 | done | P2 | Claude | Claude | 2026-12-27 23:13 | Owner request (add features): account alerts before a limit trips and a report after the close, both off until a member turns them on (registry AL-06, J-10, AL-14) | — |
 | CARD-01 | done | P1 | Claude | Claude | 2026-12-27 23:43 | Owner request: Visa debit card test build on Stripe Issuing, test keys only, switch off. Built and tested against a stand-in; the owner adds test keys (OWN-20). The clear and glowing card is on hold (registry P-23) | — |
@@ -371,9 +371,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 13:46 UTC | FREEZE-03 server side done (8:37 run) | take the first ready row that isn't an Android row |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 13:56 UTC | FREEZE-03 server side and MARGIN-02 done (8:37 run) | TREND-05: panels from a sentence |
 
 ## Hand-offs
+
+### 2026-12-28 13:56 UTC · Claude · MARGIN-02 · done
+- **Last SHA:** see `git log` (the MARGIN-02 commit on main).
+- **Changed:** src/trading/margin-room.js and public/margin-room.js (new), invest.js, daytrader.js, guides; docs.
+- **Checks:** npm test, clean-check, npm audit (0), the Day trading hub and Margin center at 390 and 1280 px. Not tried with a real Alpaca margin account.
+- **Blockers:** none.
+- **Next action:** TREND-05: panels from a sentence, starting from src/market/askscreen.js.
 
 ### 2026-12-28 13:48 UTC · Claude · MOBILE-37 · active (part 4, first half)
 - **Last SHA:** see `git log` (the MOBILE-37 Support inbox and Admins commit on main).

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 374 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 375 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 374 features.
 | 3. Advanced market scanners | 15 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
-| 6. Complete portfolio management | 18 | 5 | 0 |
+| 6. Complete portfolio management | 19 | 5 | 0 |
 | 7. Financial news and intelligence center | 8 | 5 | 3 |
 | 8. Advanced options trading | 12 | 2 | 1 |
 | 9. Fundamental research terminal | 10 | 5 | 1 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 374 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 22 | 8 | 1 |
-| **All** | **229** | **105** | **40** |
+| **All** | **230** | **105** | **40** |
 
 ### The 20 biggest gaps
 
@@ -250,6 +250,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | P-21 | Bank linking, deposits and withdrawals for brokerage accounts (ACH-02) | done | src/routes/alpaca.js /broker/ach (typed numbers, or Plaid Link → Alpaca processor token; the Plaid item's token kept encrypted and removed with the bank), /broker/transfers (ACH in and out with an Idempotency-Key per transfer, Alpaca's 403/409/422 and name-mismatch refusals in plain words, frozen withdrawals when the account is locked), src/alpaca/broker.js idemKey/bankError, the Bank accounts and Transfers cards on #/broker (public/pages/trading.js: statuses and reasons), test/ach-plaid.test.js, test/alpaca.test.js | — | Portfolio | Free | — | 4/2 |
 | P-22 | Investments at other firms, view only (Akoya, AKO-01) | partial | src/wealth/akoya.js, public/pages/firms.js, /api/akoya, /oauth/akoya/callback, #/money | Built and tested against a stand-in; the owner's Akoya account, keys and agreement, then the switch (OWN-17, Legal gates L-AKO1) | Portfolio | Free | legal | 4/2 |
 | P-23 | Brightolio Visa debit card, test build on Stripe Issuing (CARD-01): virtual cards, a real-time check of every purchase, test bank transfers in, refills from Bright Cash practice positions | partial | src/ext/debitcard.js, src/core/card-gate.js, public/pages/debitcard.js, /api/debit-card, /webhooks/stripe-issuing, #/debitcard, test/debitcard.test.js, tables card_accounts, card_cards, card_auths, card_ledger and card_deposits | Test keys only; real cards need Stripe's approval of a consumer prepaid program and a legal review (OWN-20, L-CARD1) | Portfolio | Free | legal | 4/2 |
+| P-24 | Intraday margin meter (MARGIN-02) | done | src/trading/margin-room.js, GET /api/invest/margin/room, public/margin-room.js on #/daytrader and #/margin: room before an intraday margin deficit, the lowest of the day, and what one order would do; test/margin-room.test.js | — | Portfolio | Free | — | 4/2 |
 
 ## 7. Financial news and intelligence center
 

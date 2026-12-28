@@ -13,7 +13,9 @@
 // investment adviser).
 import express from 'express';
 import { getBars, lastPrice, accountSummary } from '../trading/brokers.js';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
+import { getSetting, setSetting } from '../core/settings.js';
+import { nyTime } from '../core/time.js';
 import { profile, UNIVERSE } from '../market/fundamentals.js';
 import { earnings, eventsEnabled } from '../market/events.js';
 
@@ -209,6 +211,22 @@ export const investRouter = (() => {
     const account = req.query.account || 'paper', s = await accountSummary(req.user.id, account).catch(() => null);
     const prices = {}; await Promise.all(INVERSE.map(async ([sym]) => { prices[sym] = await lastPrice(sym, req.user.id).catch(() => null); }));
     res.json({ account, equity: s?.equity ?? null, paths: shortPaths(s ? { ...s, account } : { account }), inverse: INVERSE.map(([symbol, index, x]) => ({ symbol, index, leverage: x, price: r2(prices[symbol]) })), shorts: (s?.positions || []).filter(p => p.qty < 0) });
+  });
+  // MARGIN-02: the room before an intraday margin deficit, and what one order would do to it. Reads only.
+  r.get('/margin/room', async (req, res) => {
+    if (!rateLimit('mroom:' + req.user.id, 60, 60e3)) throw bad('Too many requests; try again in a minute', 429);
+    const M = await import('../trading/margin-room.js'), account = String(req.query.account || 'paper').slice(0, 60), c = await marginCenter(req.user.id, account);
+    const acct = { equity: c.equity, cash: c.cash, long: c.long, short: c.short, maintenance: c.maintenance }, base = M.room(acct), t = Date.now(), day = nyTime(t).day;
+    const lows = (await getSetting(req.user.id, 'marginLows', {})) || {}, low = M.lowest(lows[account], day, base.room, t);
+    if (low !== lows[account]) await setSetting(req.user.id, 'marginLows', { ...Object.fromEntries(Object.entries(lows).filter(([, x]) => x?.day === day).slice(-20)), [account]: low });
+    const out = { account, live: c.live, estimated: !c.broker, now: base, low, rules: M.RULES };
+    if (req.query.symbol) {
+      const symbol = String(req.query.symbol).trim().toUpperCase(), side = req.query.side === 'sell' ? 'sell' : 'buy', qty = +req.query.qty;
+      if (!SYM.test(symbol)) throw bad('Check the symbol'); if (!(qty > 0 && qty <= 1e7)) throw bad('Check the number of shares');
+      const price = await lastPrice(symbol, req.user.id), value = price * qty, rate = M.rateFor(symbol), held = c.positions.find(p => p.symbol === symbol)?.value || 0;
+      out.order = { symbol, side, qty, price: r2(price), value: r2(value), rate, leveraged: rate > M.HOUSE }; out.after = M.after(acct, { side, value, held, rate });
+    }
+    res.json(out);
   });
   r.get('/margin', async (req, res) => res.json(await marginCenter(req.user.id, req.query.account || 'paper')));
   return r;

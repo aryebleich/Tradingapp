@@ -2427,3 +2427,4 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 /* EMAIL-01: only the code screen until the address is confirmed */
 body.confirming #nav, body.confirming #tabs, body.confirming #top { display: none; } .confirmcard .linkbtn { background: none; border: 0; padding: 0; margin: 0; color: var(--ac, #1d4ed8); text-decoration: underline; font: inherit; min-height: 0; box-shadow: none; } .confirmcard [name=code] { font-size: 22px; letter-spacing: .3em; }
 .deskstrip .warn-t { color: var(--warn-ink); font-weight: 600; } /* FREEZE-03 */
+.dt-meter.mr-watch span { background: var(--warn); } .dt-meter.mr-tight span, .dt-meter.mr-over span { background: var(--rd-fill); } /* MARGIN-02 */
