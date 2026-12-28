@@ -143,3 +143,4 @@ Read from search summaries of the press coverage, not from the companies' own pa
   - [DeFi Rate: Moomoo joins the brokerage push into prediction markets](https://defirate.com/news/moomoo-joins-retail-brokerage-push-into-prediction-markets/) (read 2026-12-08)
   - [The Epoch Times: cyberattack allowed unauthorized trades at a Japanese brokerage](https://www.theepochtimes.com/bright/new-type-of-cyberattack-allowed-unauthorized-trades-at-japanese-brokerage-no-user-info-required-6107858) (read 2026-12-08; single source)
   - [IntentDefend: GMO desktop cloud breach and FX account takeovers](https://intentdefend.com/blog/gmo-onamae-desktop-cloud-breach-fx-account-takeover) (read 2026-12-08)
+- **Done since (2026-12-28):** alerts on panels (TREND-06), a year's look back at a panel's rule (TREND-07) and a Workspace of draggable panels with 26 chart types (WS-01). Next: WS-02, which puts the saved panels on the Workspace.

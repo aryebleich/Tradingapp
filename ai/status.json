@@ -91,6 +91,15 @@
         "task": "Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing."
       },
       {
+        "id": "WS-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-28 23:46",
+        "task": "Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests."
+      },
+      {
         "id": "TREND-08",
         "state": "ready",
         "priority": null,
@@ -107,6 +116,15 @@
         "claimedBy": null,
         "updated": null,
         "task": "Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass."
+      },
+      {
+        "id": "GOAL-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Codex",
+        "claimedBy": null,
+        "updated": "2026-12-28 23:46",
+        "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
       }
     ],
     "blocked": [
@@ -246,15 +264,6 @@
         "claimedBy": null,
         "updated": null,
         "task": "Item 20. 1- and 5-minute backtests for the leveraged ETF day strategies; depends on how much minute history the data plan gives. Done when the trio has a tested minute-bar backtest."
-      },
-      {
-        "id": "GOAL-01",
-        "state": "later",
-        "priority": 48,
-        "suggested": "Codex",
-        "claimedBy": null,
-        "updated": null,
-        "task": "Item 42. Goals (home, education, retirement) tied to the S&P 500 plan, with the range of outcomes and no promised return. Done when a goal shows its monthly amount and range."
       },
       {
         "id": "QUIZ-01",
@@ -2697,7 +2706,7 @@
       "changed": "src/market/panels.js (lookBack), public/panels.js, src/market/scanner.js (loadBars takes a number of days); docs.",
       "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px, light and dark. Not seen with live market prices yet.",
       "blockers": "none.",
-      "next_action": "refresh docs/research/tech-trends.md and queue its next best ideas as ready web rows; TREND-08 is suggested for Codex."
+      "next_action": "WS-02, starting with the saved panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list). TREND-08 and GOAL-01 are suggested for Codex."
     },
     {
       "at": "2026-12-28 21:46 UTC",
