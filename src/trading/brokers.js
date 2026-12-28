@@ -2,6 +2,7 @@
 import { cleanWhy } from './why.js';
 import { credRow } from '../core/memo.js';
 import * as DS from '../market/datasources.js';
+import { gated } from '../core/gate.js';
 import { recordCommission } from '../billing/revenue.js';
 import { one, all, run, now, tx } from '../core/db.js';
 import { nyTime } from '../core/time.js';
@@ -77,17 +78,25 @@ function cache(max) {
 }
 const barCache = cache(300), quoteCache = cache(500);
 
+// The gate the other Alpaca stock prices use (src/core/gate.js): while Alpaca doesn't answer, the next source is asked
+// at once instead of after another full wait (FREEZE-03).
+const stockData = (c, path, timeout) => gated('data v2/stocks', async () => {
+  const r = await fetch(DATA + path, { headers: hdr(c), signal: AbortSignal.timeout(+process.env.DATA_TIMEOUT_MS || timeout) });
+  if (r.status >= 500) throw Object.assign(new Error(`Alpaca data ${r.status}`), { status: r.status });
+  return { ok: r.ok, status: r.status, body: r.ok ? await r.json() : null };
+});
 async function alpacaBars(c, symbol, start) {
   const closes = [], dates = []; let tok = '';
   do {
-    const r = await fetch(`${DATA}/stocks/${encodeURIComponent(symbol)}/bars?timeframe=1Day&start=${start}&limit=10000&adjustment=all&feed=iex${tok ? '&page_token=' + tok : ''}`, { headers: hdr(c), signal: AbortSignal.timeout(15000) });
+    const r = await stockData(c, `/stocks/${encodeURIComponent(symbol)}/bars?timeframe=1Day&start=${start}&limit=10000&adjustment=all&feed=iex${tok ? '&page_token=' + tok : ''}`, 12000);
     if (!r.ok) throw new Error(`Alpaca data ${r.status}`);
-    const d = await r.json();
+    const d = r.body;
     for (const b of d.bars || []) { closes.push(b.c); dates.push(b.t.slice(0, 10)); }
     tok = d.next_page_token || '';
   } while (tok);
   if (!closes.length) throw unknownSymbol(symbol);
-  if (closes.length < 260) throw new Error(`${symbol} has only ${closes.length} days of history since ${start}; pick an earlier start date.`);
+  // A request for the last few days or months is short on purpose; only a long one can be too short.
+  if (closes.length < 260 && Date.now() - Date.parse(start) > 400 * 864e5) throw new Error(`${symbol} has only ${closes.length} days of history since ${start}; pick an earlier start date.`);
   return { closes, dates, source: 'alpaca' };
 }
 
@@ -98,8 +107,8 @@ DS.registerAlpaca({
   enabled: () => true,
   async quote(symbol, userId) {
     const c = await dataCred(userId); if (!c) return null;
-    const r = await fetch(`${DATA}/stocks/${encodeURIComponent(symbol)}/trades/latest?feed=iex`, { headers: hdr(c), signal: AbortSignal.timeout(8000) });
-    return r.ok ? (await r.json()).trade?.p || null : null;
+    const r = await stockData(c, `/stocks/${encodeURIComponent(symbol)}/trades/latest?feed=iex`, 8000);
+    return r.body?.trade?.p || null;
   },
   async bars(symbol, start, userId) {
     const c = await dataCred(userId); if (!c) return null;

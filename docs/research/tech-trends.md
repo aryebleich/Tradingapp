@@ -103,7 +103,21 @@ No mainstream new order type for stocks appeared in the sources this round; the 
 - **Asset and company profiles:** ASSET-01, done.
 - **Small-screen terminals:** DEV-CYD.
 
+## 9. Update 2026-12-28
+
+Read from search summaries of the press coverage, not from the companies' own pages, so details are provisional.
+
+- **Screens made from a sentence.** Public opened a waitlist on 2026-12-15 for Public Pro: a workspace run by voice or text, where the member describes a tool (unusual volume, open-interest spikes) and gets a panel for it; also backtests, paper trading, options heatmaps and agents that follow the member's rules. Press notes that it doesn't yet explain how a generated tool calculates its numbers. Brightolio already has screening by sentence (A-15) and plain-English bots (AT-01). What is missing is a panel made from a sentence that stays on the member's desk and always shows its exact rule. Queued as TREND-05.
+- **Intraday margin, phase-in.** FINRA's new intraday margin standard replaced the pattern-day-trader rule on 2026-06-04; brokers have until 2027-10-20 to switch, so two brokers can treat the same day differently. A deficit is worked out from the worst point of the day. A member who makes a practice of paying late and misses the fifth business day can be frozen from adding to it for up to 90 days. Queued as MARGIN-02.
+- **Automatic investing for free.** Firstrade announced commission-free recurring investments for January 2027. Brightolio has recurring investments.
+
 ## Sources
+- Added 2026-12-28 (search summaries):
+  - [FinanceFeeds: Public's AI agents that build tools](https://financefeeds.com/public-takes-on-active-trading-platforms-with-ai-agents-that-build-tools-and-execute-strategies/)
+  - [Finance Magnates: Public will let traders build their own desks](https://financemagnates.com/forex/public-will-let-traders-vibe-code-their-own-trading-desks)
+  - [FINRA Regulatory Notice 26-10: intraday margin standards](https://www.finra.org/rules-guidance/notices/26-10)
+  - [Federal Register, 2026-04-17: the approved rule text](https://www.federalregister.gov/documents/2026/04/17/2026-07485/self-regulatory-organizations-financial-industry-regulatory-authority-inc-notice-of-filing-of)
+  - [FF News: Firstrade recurring investments](https://ffnews.com/news/firstrade-to-launch-no-fee-recurring-investment-on-mobile-app-in-january-2027-af801fe6)
 
 - [CNBC: startups and brokers build AI agents to trade 24/7 (2026-07-28)](https://www.cnbc.com/2026/07/28/ai-agents-build-to-trade-24/7-the-future-of-wall-street.html)
 - [Cryptonomist: Robinhood AI trading agents (2026-09-30)](https://en.cryptonomist.ch/2026/09/30/robinhood-ai-trading-agents/)

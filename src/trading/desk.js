@@ -6,7 +6,7 @@
 //  - holding: what the chosen account holds of the symbol (for "Sell all" and the sell check);
 //  - costs: commission, SEC and FINRA fees on sales, the bid/ask spread and an estimate of
 //    slippage, from rates the owner keeps current in Admin → Market data → Trading fees.
-import { shared } from '../core/shared-cache.js';
+import { sharedSoon } from '../core/shared-cache.js';
 import express from 'express';
 import { one, all } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
@@ -98,21 +98,24 @@ export const deskRouter = (() => {
     // Everyone looking at the same symbol shares one trip to the data sources (src/core/shared-cache.js):
     // the price and the bid/ask are fetched together, kept 1 s, and for 2 s more the last ones are
     // shown at once while one refresh runs. Orders never use this: they price themselves.
-    const live = await shared(`desk:quote:${symbol}`, 1000, 2000, async () => {
+    // The last price known is found in the same trip, and the whole trip has one short wait: a source that hangs shows the
+    // last good price with its time instead of holding the ticket (FREEZE-03).
+    const own = holding(req.user.id, account, symbol); own.catch(() => {});
+    const live = await sharedSoon(`desk:quote:${symbol}`, 1000, 2000, async () => {
       let q = null;
       try { q = await DS.quote(symbol, req.user.id); } catch (e) { if (e.status === 404) throw bad(`Unknown symbol ${symbol}`, 404); }
+      if (!(q?.price > 0)) { const { lastPrice } = await import('./brokers.js'); q = { price: await lastPrice(symbol, req.user.id), source: 'Last known price (no live source)' }; }
       const { quoteAt } = await import('./execution.js');
-      return { q, nb: await quoteAt(symbol, q?.price).catch(() => null) };
-    });
-    let q = live.q, nb = live.nb;
-    if (!q) { const { lastPrice } = await import('./brokers.js'); q = { price: await lastPrice(symbol, req.user.id), source: 'Last known price (no live source)' }; }
+      return { q, nb: await quoteAt(symbol, q.price).catch(() => null) };
+    }, { wait: 3500, keep: 10 * 60e3 });
+    const q = live.v.q, nb = live.late ? null : live.v.nb; // an old bid and ask are never shown
     const ms = Date.now() - t0;
     let bid = null, ask = null, bidSize = null, askSize = null;
     // A bid/ask far from the live price is stale or from another market: not shown.
     if (nb?.bid && nb?.ask && q.price > 0 && Math.abs((nb.bid + nb.ask) / 2 - q.price) / q.price <= 0.03) { bid = nb.bid; ask = nb.ask; bidSize = nb.bidSize ?? null; askSize = nb.askSize ?? null; }
     const qty = +req.query.qty || 0, side = req.query.side === 'sell' ? 'sell' : 'buy';
-    const sess = session(), fresh = DS.PROVIDERS[q.source] ? DS.freshness(q.source, sess.open || symbol.includes('/')) : { level: 'unknown', label: DS.FRESH_LABELS.unknown };
-    res.json({ symbol, price: q.price, source: DS.PROVIDERS[q.source]?.name || q.source, sourceId: q.source, latencyMs: ms, freshness: fresh, bid, ask, bidSize, askSize, feed: nb?.feed || null, holding: await holding(req.user.id, account, symbol), session: session(),
+    const sess = session(), fresh = DS.PROVIDERS[q.source] && !live.late ? DS.freshness(q.source, sess.open || symbol.includes('/')) : { level: 'unknown', label: DS.FRESH_LABELS.unknown };
+    res.json({ symbol, price: q.price, source: DS.PROVIDERS[q.source]?.name || q.source, sourceId: q.source, latencyMs: ms, freshness: fresh, bid, ask, bidSize, askSize, feed: nb?.feed || null, ...(live.late ? { late: true, at: live.at } : {}), holding: await own, session: session(),
       // A limit or stop order is valued at its own price.
       costs: qty ? costs({ side, qty, price: +req.query.price > 0 ? +req.query.price : q.price, bid, ask, type: req.query.type || 'market' }) : null, ...(/^snap:/.test(String(req.query.account || '')) ? { brokerFees: true } : {}), fees: fees(), orderLatency: await latencies(req.user.id) });
   });
