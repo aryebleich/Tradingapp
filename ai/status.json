@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-28 20:21",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "WS-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-28 20:19",
-        "task": "Owner request (2026-12-28): a much better Workspace with many more chart types, free dragging and resizing, in the menu where Watchlists was; Watchlists stays as a tab beside it. Done when it works at 390 and 1280 px with tests."
       }
     ],
     "paused": [],
@@ -357,6 +348,15 @@
       }
     ],
     "done": [
+      {
+        "id": "WS-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 20:41",
+        "task": "Owner request (2026-12-28): a much better Workspace with many more chart types, free dragging and resizing, in the menu where Watchlists was; Watchlists stays as a tab beside it. Done when it works at 390 and 1280 px with tests."
+      },
       {
         "id": "TREND-06",
         "state": "done",
@@ -2689,6 +2689,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 20:41 UTC",
+      "assistant": "Claude",
+      "task": "WS-01",
+      "state": "done",
+      "last_sha": "see git log (the WS-01 commit on main).",
+      "changed": "public/pages/workspace.js, public/ws-core.js, public/ws-charts.js, the menu (public/app.js, src/admin/sections.js), src/core/settings.js (boards); the old page left public/pages/protect.js.",
+      "checks": "npm test, clean-check; dragging, resizing, undo, saving, the ticket (paper) and all chart types in a browser at 390 and 1280 px, light and dark. Not tried with live market prices or on a real phone.",
+      "blockers": "none.",
+      "next_action": "TREND-07, look back at a panel's rule (public/panels.js)."
+    },
+    {
       "at": "2026-12-28 20:21 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2786,17 +2797,6 @@
       "checks": "Android unit tests (AdminPagesTest), 70 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 4, second half: Admin → Money & fees native in the app (public/pages/admin-main.js 'admin-money' plus owner.js moneyExtras)."
-    },
-    {
-      "at": "2026-12-28 13:46 UTC",
-      "assistant": "Claude",
-      "task": "FREEZE-03",
-      "state": "blocked",
-      "last_sha": "see git log (the FREEZE-03 commit on main; taken over from Codex, whose branch held no code).",
-      "changed": "src/core/shared-cache.js (sharedSoon), desk.js, overview.js, brokers.js (price and history calls behind the outage gate; previous close from Alpaca), orderdesk.js, theme.css; docs/research/tech-trends.md.",
-      "checks": "npm test, clean-check, server timings with a hanging provider before and after, the Trade page at 390 and 1280 px.",
-      "blockers": "the \"Fix first\" page of the last 7 days is only visible to an admin.",
-      "next_action": "Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
     }
   ]
 }

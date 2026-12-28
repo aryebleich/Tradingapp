@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · WS-01: a new Workspace, in the Watchlists place in the menu
+
+- Workspace is an everyday menu entry where Watchlists was. Watchlists is the tab beside it, and can also be a panel on a board. Old addresses (#/watchlists, #/chart/workspace) still open the right page.
+- 26 chart types: candles, hollow, Heikin-Ashi, volume candles, bars, high-low, line, dots, step, area, high-low-close area, baseline, columns, Renko, three-line break, Kagi, point and figure, volume profile, compare, ratio, scatter, fall from the high, volatility, spread of returns, seasons and a daily calendar. Every indicator of the Chart page works on them (up to 5 a chart); zoom, move back in time, log scale, 9 timeframes.
+- Panels move and resize freely on a 12-column board, with a mouse, a finger or the arrow keys. Others make room or swap places. Escape cancels, Undo goes back, Lock holds everything still. Drag a chart type from the tray to its place, or a symbol from a list onto a chart.
+- Up to 8 boards with ready-made ones, link colors (panels change symbol together and share the crosshair), one panel big, full screen. New panels: orders, heatmap of a list, notes.
+- The order ticket opens the same review step as the Trade page before anything is sent. Before, it used a plain browser question.
+- The earlier layout becomes the board "My workspace"; its stored copy is untouched. Rollback: revert the commit.
+- Tests: test/workspace.test.js.
+
 ## 2026-12-28 · Claude · EMAIL-01 in the Android app: the email flows match the website (Android 4.35)
 
 - The owner asked (through another session) for the app to use the website's email flows fully: the sign-up code, sending a new code, and password reset.

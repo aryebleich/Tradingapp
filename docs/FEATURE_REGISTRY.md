@@ -83,7 +83,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-12 | Options strategy builder | done | src/trading/options.js, public/pages/optionslab.js, #/optionslab | — | Terminal | Pro | — | 4/3 |
 | T-13 | Extended-hours trading | partial | src/alpaca/trading.js (extended_hours), src/trading/active.js; overnight per symbol from the broker asset data, src/market/overnight.js + GET /api/alpaca/assets/:symbol/overnight (TREND-04); NMS 23/5 (2026-12-06): DAY/GTC limit orders, overnight_tradable/overnight_halted order guard with a 7:55 PM ET asset sync, 8-9 PM ATS-only note, optional SIP+ATS quote merge (ALPACA_OVERNIGHT_FEED) | Extended hours on every broker that offers it, and in the paper simulator | Terminal | Free | — | 3/2 |
 | T-14 | Multi-broker order execution | done | src/ext/brokers.js, src/trading/brokers.js, #/brokers | — | Terminal | Free | — | 5/4 |
-| T-15 | Customizable trading workspaces | done | public/app.js workspace, #/workspace | Saved to the account (today partly per device) | Terminal | Pro | — | 3/2 |
+| T-15 | Customizable trading workspaces (WS-01): 8 boards, 26 chart types, panels to drag, resize and link | done | public/pages/workspace.js, public/ws-core.js, public/ws-charts.js, #/workspace, GET/PUT /api/prefs/boards; test/workspace.test.js | — | Terminal | Pro | — | 4/2 |
 | T-16 | Trading hotkeys and the price ladder | done | public/pages/ladder.js (LADDER-01: price ladder on both Trade pages, best bid and ask for stocks with the feed named, the full crypto book grouped per row, a click fills the ticket with a limit order and never sends it, held still while pointed at or tapped), public/pages/hotkeys.js (Buy, Sell, Cancel all, Close all; set up on #/active, off by default, practice money first, real money only with its own switch and always through the review and the server step-up), public/pages/commands.js and public/pages/search.js (the Ctrl+K command bar) | US stock depth (Level II) needs a licensed feed (OWN-06); pinning the ladder beside the ticket | Terminal | Elite | — | 4/2 |
 | T-17 | Market replay | done | src/trading/marketreplay.js, public/pages/marketreplay.js, public/replay-core.js (REPLAY-01: a past day bar by bar with pretend money, "Surprise me"), #/chart/marketreplay; the chart's own Replay button | 1-minute bars; short selling and options in the practice | Terminal | Free | — | 3/4 |
 | T-18 | Paper trading | done | src/trading/brokers.js paper simulator, src/trading/paperorders.js, #/trade | — | Terminal | Free | — | 5/1 |
@@ -833,3 +833,4 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | voice-admin.js | A-16 |
 | wealth.js | P-15 |
 | when.js | AT-15 |
+| workspace.js | T-15, AP-07 |

@@ -731,3 +731,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-28 (GROW-08): creators earn only the plan credit every member gets for an invited subscriber. Pay per trade or per funded account is what regulators fined, so it is not offered.
 - 2026-12-28 (BRK-01): no broker rate is built into the site, because published lists disagree. An admin enters each one from the broker's own page, and it is hidden after 45 days.
 - 2026-12-28 (TREND-06): panel alerts go to the app and push only, so an active list can't use up a member's text credits.
+- 2026-12-28 (WS-01): "in place of watchlist" means the Workspace takes the Watchlists spot in the menu; Watchlists stays as the tab beside it, because no feature is removed.

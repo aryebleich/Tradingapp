@@ -553,7 +553,7 @@ async function showUpgrade(feature) {
 // Pages of add-ons the user can switch off (Settings → Add-ons) leave the menu when off.
 const ADDON_PAGES = { brief: 'brief', taxpilot: 'taxPilot' };
 // The menu: the everyday pages always show; every other group starts folded and opens with its arrow.
-const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['watchlists', 'Watchlists'], ['markets', 'Market overview'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
+const CORE = [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['workspace', 'Workspace'], ['markets', 'Market overview'], ['funding', 'Plans & billing']]; // Plans & billing always shown (owner request)
 // The owner's own business books (Admin only): payroll, invoices, bookkeeping and the rest.
 const BIZ_NAV = ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]];
 // The menu is organized by what members want to do (docs/archive/STRUCTURE_AUDIT.md). Pages that do one job
@@ -576,7 +576,8 @@ const HUBS = {
   scanner: ['Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
   ai: ['AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
   options: ['Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
-  chart: ['Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)'], ['marketreplay', 'Market replay']]],
+  workspace: ['Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]],
+  chart: ['Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]],
   text: ['Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]],
   wealth: ['Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income'], ['divreceived', 'Dividends received']]],
   portfolios: ['Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
@@ -867,6 +868,7 @@ async function render(opts) {
   while (cleanups.length) { try { cleanups.pop()(); } catch {} }
   const [route, q] = (location.hash.slice(2) || 'dashboard').split('?');
   // A page that was merged into another: its old address opens its tab there (bookmarks keep working).
+  if (route === 'chart/workspace') { location.replace('#/workspace'); return; } // its address until WS-01
   if (MERGED_INTO[route]) { location.replace(`#/${MERGED_INTO[route]}/${route}${q !== undefined ? '?' + q : ''}`); return; }
   const page = pageOf(route), entry = entryOf(route);
   if (ME && !PREFETCH) freshHide();
@@ -2125,6 +2127,7 @@ lazyRoutes(() => import('./pages/billing.js'), 'registerBilling', KIT, ["funding
 lazyRoutes(() => import('./pages/settings.js'), 'registerSettings', KIT, ["settings"]);
 // The owner's main admin tabs (pages/admin-main.js).
 async function adminPage(view, tab) { const m = await import('./pages/admin-main.js'); m.setup(KIT); return m.adminPage(view, tab); }
+lazyRoutes(() => import('./pages/workspace.js'), 'registerWorkspace', shared, ["workspace"]);
 lazyRoutes(() => import('./pages/studio.js'), 'registerStudio', shared, ["ai", "agents", "code"]);
 lazyRoutes(() => import('./pages/aichat.js'), 'registerAiChat', shared, ["admin-aichat"]);
 lazyRoutes(() => import('./pages/tradetools.js'), 'registerTradeTools', shared, ["tradetools"]);

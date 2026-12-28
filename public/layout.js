@@ -28,7 +28,7 @@ function tidy(root) {
     box.setAttribute('aria-label', name.trim().slice(0, 80));
     t.replaceWith(box); box.append(t);
   }
-  for (const el of all('.mu, .wbody')) {
+  for (const el of all('.mu')) {
     if (el.closest(SKIP) || el.children.length) continue;
     const s = el.textContent.trim();
     const loading = /^Loading\b.*(…|\.\.\.)$/.test(s);

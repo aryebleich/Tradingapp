@@ -16,7 +16,7 @@ test('the Android catalog lists every page of the website menu, with the same na
   const kt = fs.readFileSync('android/app/src/main/java/com/brightolio/app/CatalogScreen.kt', 'utf8');
   const inApp = new Map([...kt.matchAll(/P\("([a-z0-9-]+)", "((?:[^"\\]|\\.)*)"\)/g)].map(m => [m[1], m[2].replace(/\\(.)/g, '$1')]));
   const CORE = literal('CORE'), NAV = literal('NAV'), HUBS = literal('HUBS');
-  const pages = [...CORE, ...NAV.flatMap(([, items]) => items.flatMap(([k, t]) => (HUBS[k] ? HUBS[k][1] : [[k, t]])))];
+  const pages = [CORE, ...NAV.map(([, items]) => items)].flatMap(items => items.flatMap(([k, t]) => (HUBS[k] ? HUBS[k][1] : [[k, t]])));
   assert.ok(pages.length > 50);
   const missing = pages.filter(([k]) => !inApp.has(k)).map(([k]) => k);
   assert.deepEqual(missing, [], `add these website pages to Catalog.GROUPS in CatalogScreen.kt: ${missing.join(', ')}`);
