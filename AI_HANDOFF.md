@@ -20,7 +20,7 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | Claude | active | main | 2026-12-28 17:46 UTC | MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone. |
-| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 01:09 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
+| MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
 | DEVICE-01 | Claude | blocked | main | 2026-12-15 13:45 UTC | Owner: say when to build the #/terminal paper prototype. |
@@ -377,6 +377,13 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 | Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 18:53 UTC | GROW-08, BRK-01 (both off) and TREND-06 done (13:37 run) | TREND-07: look back at a panel's rule |
 
 ## Hand-offs
+
+### 2026-12-28 20:09 UTC · Claude · EMAIL-01 · done
+- **Last SHA:** see `git log` (the code screen commit on main).
+- **Changed:** public/theme.css: the emailed-code screen is centered on desktops.
+- **Checks:** npm test, clean-check, the screen at 390, 768, 1280 and 1920 px, a wrong code and a right code.
+- **Blockers:** none.
+- **Next action:** TREND-07: look back at a panel's rule over the last year, starting from runSpec in src/market/panels.js.
 
 ### 2026-12-28 19:05 UTC · Codex · MOBILE-28 · ready
 - **Last SHA:** 98d6e364

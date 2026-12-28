@@ -2440,3 +2440,10 @@ body.confirming #nav, body.confirming #tabs, body.confirming #top { display: non
 #pkAdm details { border-top: 1px solid var(--bd); padding: 10px 0; } #pkAdm summary { cursor: pointer; }
 /* GROW-08 */
 #crAdm .ablist li { flex-wrap: wrap; } #crAdm .ablist .row { flex: none; gap: 8px; } #crAdm .ablist button { white-space: nowrap; }
+/* EMAIL-01 on a desktop: the menu is hidden, so its column goes too and the code card sits in the middle. */
+@media (min-width: 901px) {
+  body.confirming #shell { grid-template-columns: minmax(0, 1fr); }
+  .confirmcard { width: 100%; max-width: 460px; padding: 36px 40px 28px; } .confirmcard b { overflow-wrap: anywhere; }
+  .confirmcard [name=code] { text-align: center; padding-block: 14px; font-variant-numeric: tabular-nums; } .confirmcard #ceForm button { width: 100%; margin-top: 12px; }
+  .confirmcard .err:empty { min-height: 0; margin: 0; } .confirmcard #ceForm + p { margin-top: 20px; } .confirmcard details { margin: 14px 0 18px; } .confirmcard summary { cursor: pointer; }
+}

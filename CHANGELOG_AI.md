@@ -4,6 +4,11 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · EMAIL-01: the code screen at sign-up on a desktop
+
+- Fixed: the card was squeezed into the hidden menu's column, 172 px wide at the left edge. It is now centered and 460 px wide, with a centered code and a full-width Confirm button. Phones and tablets look exactly as before.
+- CSS only (public/theme.css). Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · TREND-06: alerts when a stock enters a panel
 
 - Each saved panel has "Tell me when a stock enters", off by default, on for up to 3 panels. Checked every 5 minutes while the US market is open.
