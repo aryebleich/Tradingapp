@@ -2424,3 +2424,5 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .pill.viewonly { background: transparent; border: 1px dashed currentColor; } .pill.cantrade { background: rgba(22, 163, 74, .14); }
 .ablist span.pill { display: inline-block; width: auto; font-size: 11.5px; }
 .ablist li.vo, .viewonly-list tbody tr { border-inline-start: 3px dashed rgba(100, 116, 139, .55); padding-inline-start: 10px; } .viewonly-card { border: 1px dashed rgba(100, 116, 139, .6); } .botask { margin-top: 6px; } .botask button { margin: 0 0 0 6px; }
+/* EMAIL-01: only the code screen until the address is confirmed */
+body.confirming #nav, body.confirming #tabs, body.confirming #top { display: none; } .confirmcard .linkbtn { background: none; border: 0; padding: 0; margin: 0; color: var(--ac, #1d4ed8); text-decoration: underline; font: inherit; min-height: 0; box-shadow: none; } .confirmcard [name=code] { font-size: 22px; letter-spacing: .3em; }

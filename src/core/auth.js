@@ -12,6 +12,7 @@ import { pagesHidden } from '../admin/brokertools.js'; // BTOOL-01
 import { questionGate } from '../admin/adminquestions.js'; // SEC-27
 import { fromReq, noteUse } from './signupfrom.js'; // ACCT-02, ACCT-04
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
+import { confirmOn, mustConfirm, stillMust, sendCode, confirmRouter } from './email-confirm.js'; // EMAIL-01
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
 const noteEmailError = msg => siteSet('emailError', { msg: String(msg).slice(0, 300), at: now() }).catch(() => {});
@@ -145,7 +146,7 @@ export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? que
 
 export const publicUser = u => u && ({
   id: u.id, email: u.email, role: u.role, hide: [...sectionsOff(), ...pagesHidden(u)], beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
-  previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, pendingPlan: pendingView(u), planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
+  previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, ...(mustConfirm(u) ? { confirmEmail: true } : {}), planStatus: u.plan_status, pendingPlan: pendingView(u), planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
 });
 
 export const router = express.Router();
@@ -184,8 +185,11 @@ router.post('/register', async (req, res) => {
   if (await one('SELECT id FROM users WHERE email = ?', email)) return res.status(409).json({ error: 'Email already registered' });
   const id = await createUser({ email, password, ref: req.body.ref, ...fromReq(req) });
   await audit(id, 'register', fromReq(req), req.ip);
-  // No confirmation step: the account works at once. A welcome email points to the first steps.
-  sendEmail(email, 'Welcome to Brightolio', `Your account is ready, with a $100,000 paper account to practice.\n\nGet started: ${appUrl(req)}/app#/dashboard${betaLine()}\n\nIf you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('welcome email', e.message));
+  // EMAIL-01: with the Admin switch on, a code confirms the address before the account can act (admins aside).
+  const confirm = confirmOn() && (await one('SELECT role FROM users WHERE id = ?', id)).role !== 'admin';
+  if (confirm) { await run('UPDATE users SET email_needed = 1 WHERE id = ?', id); await sendCode({ id, email }).catch(() => {}); } // not sent: the next screen can send it again
+  // Without it the account works at once. A welcome email points to the first steps.
+  else sendEmail(email, 'Welcome to Brightolio', `Your account is ready, with a $100,000 paper account to practice.\n\nGet started: ${appUrl(req)}/app#/dashboard${betaLine()}\n\nIf you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('welcome email', e.message));
   await createSession(res, req, id, false);
   res.json({ user: publicUser(await one('SELECT * FROM users WHERE id = ?', id)) });
 });
@@ -331,7 +335,7 @@ async function noticesFor(u) {
   if (n?.text) out.push({ id: 'notice', text: String(n.text).slice(0, 300), at: n.at || null });
   return out;
 }
-router.get('/me', async (req, res) => res.json({ user: req.user ? { ...publicUser(req.user), addons: await (await import('../billing/addons.js')).addonsFor(req.user.id), notices: await noticesFor(req.user), trialNotice: (await import('../billing/trial-notice.js')).trialNotice(req.user), trialEmails: (await (await import('./settings.js')).getSetting(req.user.id, 'trialEmails', false)) === true, mfa: await (await import('./mfa-policy.js')).mfaStatus(req.user) } : null, mfaPending: !!req.pending }));
+router.get('/me', async (req, res) => res.json({ user: req.user ? { ...publicUser(req.user), ...(mustConfirm(req.user) && !(await stillMust(req.user)) ? { confirmEmail: false, emailVerified: true } : {}), addons: await (await import('../billing/addons.js')).addonsFor(req.user.id), notices: await noticesFor(req.user), trialNotice: (await import('../billing/trial-notice.js')).trialNotice(req.user), trialEmails: (await (await import('./settings.js')).getSetting(req.user.id, 'trialEmails', false)) === true, mfa: await (await import('./mfa-policy.js')).mfaStatus(req.user) } : null, mfaPending: !!req.pending }));
 router.delete('/notice', requireUser, async (req, res) => {
   const { setSetting } = await import('./settings.js');
   await setSetting(req.user.id, 'notice', null);
@@ -403,8 +407,9 @@ export async function userByEmail(email) {
   return null;
 }
 
-// Members are never asked to confirm their email address (the owner, 2026-12-13). /verify stays only so a
-// link sent before then still opens.
+// Confirming the address at sign-up is a code (src/core/email-confirm.js, the owner's switch). /verify stays only so a
+// link sent before 2026-12-13 still opens.
+router.use('/confirm-email', confirmRouter({ rateLimit }));
 router.post('/verify', async (req, res) => {
   const u = await one('SELECT id FROM users WHERE verify_hash = ?', sha256(String(req.body.token || '')));
   if (!u) return res.status(400).json({ error: 'This link is invalid or was already used' });

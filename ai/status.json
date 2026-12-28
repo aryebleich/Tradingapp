@@ -385,6 +385,15 @@
         "task": "Owner request: deeper SnapTrade. View-only accounts look different and can't trade; stop orders, AI bots and end-of-order notices behind three switches (off); broker sign-in in a browser tab in the Android app. Tested against a stand-in (registry T-52)"
       },
       {
+        "id": "EMAIL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 03:58",
+        "task": "Owner request: new members confirm their email at sign-up with a 6-digit code, on the website and in the Android app (4.32). Switch in Admin → Users, off (registry SEC-29)"
+      },
+      {
         "id": "FREEZE-04",
         "state": "done",
         "priority": null,
@@ -2622,6 +2631,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 03:58 UTC",
+      "assistant": "Claude",
+      "task": "EMAIL-01",
+      "state": "done",
+      "last_sha": "see git log (the EMAIL-01 commit on main).",
+      "changed": "src/core/email-confirm.js (new), auth.js, server.js (gate and admin route), brokers.js, public/pages/confirm-email.js, app.js, admin-main.js; Android 4.32: ConfirmEmailScreen in App.kt, shown while /api/auth/me says user.confirmEmail (for the session that owns android/).",
+      "checks": "npm test, clean-check, the whole sign-up in a browser, pages at 390 and 1280 px. The email service was a stand-in; the Android screen was built only by CI.",
+      "blockers": "none for the code; the owner turns it on in Admin → Users.",
+      "next_action": "FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
+    },
+    {
       "at": "2026-12-28 03:30 UTC",
       "assistant": "Claude",
       "task": "SNAP-02",
@@ -2719,17 +2739,6 @@
       "checks": "npm test, clean-check, pages at 390 and 1280 px. The real SnapTrade, Telegram and phone networks were not called.",
       "blockers": "none. Every switch is off until the owner turns it on.",
       "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
-    },
-    {
-      "at": "2026-12-27 19:20 UTC",
-      "assistant": "Claude",
-      "task": "BTOOL-01",
-      "state": "active (parts 1 and 2 done)",
-      "last_sha": "see git log (the newest BTOOL-01 commit on main).",
-      "changed": "src/ext/brokertools.js, src/admin/brokertools.js, src/trading/orderplan.js, brightcash.js, rules.js, levtrio-own.js, src/wealth/taxpilot.js, src/rotation/ownbroker.js, and their pages.",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px.",
-      "blockers": "none.",
-      "next_action": "part 3: orders by text and Telegram, the automatic journal and the verified leaderboard. For the Android rows: #/allbrokers and #/brightcash are in the catalog and open as web pages."
     }
   ]
 }

@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · EMAIL-01: confirm your email at sign-up
+
+- Behind a switch in Admin → Users, off to start. New members who sign up with an email and password enter a 6-digit code we email, on the website and in the Android app (4.32).
+- Until then they can look but not change anything: no orders, deposits, broker links, bots or keys. The server enforces it. Google and GitHub sign-ins count as confirmed; existing members and admins are not asked.
+- A mistyped address can be corrected on the same screen. A new code replaces the old one.
+- Turning the switch on sends the owner a test email first, and stays off if the email service refuses it. If email stops being set up, nobody is locked out.
+- Tests: test/emailconfirm.test.js, against a stand-in for the email service.
+- Rollback: turn the switch off.
+
 ## 2026-12-28 · Claude · SNAP-02: more from linked brokers
 
 - View only or can trade, said everywhere: badges on Positions, Trade, Home, Every broker and the account pickers. A view-only account has no ticket, no Close buttons and no Close all; its rows carry a dashed edge.

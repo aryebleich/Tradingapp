@@ -852,6 +852,7 @@ api.use(auth.sessionMiddleware);
 // (before the sign-in checks that follow, so a broken sign-in can still be reported).
 api.post('/client-errors', (req, res, next) => import('./src/core/clienterrors.js').then(m => m.clientErrorsHandler({ rateLimit: auth.rateLimit })(req, res), next));
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
+api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
@@ -957,6 +958,8 @@ api.get('/admin/broker-tools', async (req, res) => res.json(toolsAdmin())); // B
 api.put('/admin/broker-tools/:id', async (req, res) => res.json(await setTool(req.user, req.params.id, req.body?.on, req.ip)));
 api.get('/admin/debit-card', async (req, res) => res.json(await cardAdmin())); // CARD-01
 api.post('/admin/debit-card/test', async (req, res) => res.json(await cardAdmin({ test: true })));
+api.get('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).confirmAdmin())); // EMAIL-01
+api.put('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).setConfirm(req.body?.on, req.user)));
 api.get('/admin/snaptrade', async (req, res) => res.json(await snapAdmin())); // SNAP-01
 api.post('/admin/snaptrade/test', async (req, res) => res.json(await snapAdmin({ test: true })));
 api.get('/admin/daffy/charities', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).searchCharities(req.query.q)));

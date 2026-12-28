@@ -202,6 +202,7 @@ async function apiCall(path, opts = {}, retried) {
   // Session expired (or signed out in another tab): go back to sign-in instead of showing errors.
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
   if (r.status === 402 && d.upgrade) showUpgrade(d.feature);
+  if (r.status === 403 && d.confirmEmail && ME && !PREFETCH) { ME.confirmEmail = true; location.hash = '#/confirm'; } // EMAIL-01
   if (r.status === 403 && d.mfaSetupRequired && location.hash !== '#/security') location.hash = '#/security';
   // SEC-27: the owner's pages may ask a security question first; then the request runs again.
   if (r.status === 403 && d.adminQuestion && !retried && !PREFETCH) {
@@ -893,10 +894,13 @@ async function render(opts) {
     scrollTo(0, 0);
   }
   if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
+  // EMAIL-01: a new member enters the emailed code before anything else opens.
+  if (ME?.confirmEmail && !['confirm', 'verify', 'reset'].includes(route)) { if (!PREFETCH) location.hash = '#/confirm'; return; }
   if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
   // Signed in, the legal links live at the bottom of the menu: the page has no footer that could move.
   document.body.classList.toggle('signedin', !!ME); document.body.classList.toggle('signedout', !ME);
   $('#top').hidden = !ME; $('#nav').hidden = !ME; $('#tabs').hidden = !ME; $('#closeAllBtn').hidden = !ME;
+  document.body.classList.toggle('confirming', !!ME?.confirmEmail);
   $('#inboxBtn').hidden = !ME; if (ME && !PREFETCH) inboxCount();
   // Owner: switch between the full owner view and the view of each plan.
   const va = $('#viewAs'); va.hidden = ME?.role !== 'admin';
@@ -1542,6 +1546,7 @@ routes.reset = (view, q) => {
     <button>Save password</button><div class="err"></div></form>`;
   act($('button', view), async () => { await api('/auth/reset', { body: { ...form(view), token: q.get('token') } }); setTimeout(() => (location.hash = '#/login'), 1500); return 'Password changed. You can sign in now.'; });
 };
+routes.confirm = async (view, q) => (await import('./pages/confirm-email.js')).confirm(view, q, { $, api, act, esc, done: async () => { ME = (await api('/auth/me')).user; location.hash = '#/start'; } });
 routes.verify = async (view, q) => {
   try { await api('/auth/verify', { body: { token: q.get('token') } }); if (ME) ME.emailVerified = true; view.innerHTML = `<div class="card auth"><h2>Email confirmed</h2><p><a href="#/dashboard">Continue</a></p></div>`; }
   catch (e) { view.innerHTML = `<div class="card auth"><h2>Link problem</h2><p class="err">${esc(e.message)}</p></div>`; }
