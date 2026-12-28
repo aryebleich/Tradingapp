@@ -1049,3 +1049,21 @@ class AdminMoneyTest {
         assertTrue(AdminMoney.parse(JSONObject("{}"), null).stats.isEmpty())
     }
 }
+
+class ResetTest {
+    private val base = "https://app.brightolio.com"
+    @Test fun readsOnlyOurResetLinks() {
+        assertEquals("abcDEF0123456789_-xy", Reset.token("$base/app#/reset?token=abcDEF0123456789_-xy", base))
+        assertEquals("abcDEF0123456789xy", Reset.token("$base/app/#/reset?x=1&token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("https://evil.example/app#/reset?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("http://app.brightolio.com/app#/reset?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("$base/app#/dashboard?token=abcDEF0123456789xy", base))
+        assertNull(Reset.token("$base/app#/reset?token=short", base))
+        assertNull(Reset.token("$base/app#/reset?token=bad%20token%3Cscript%3E00", base))
+    }
+    @Test fun passwordRuleAndNotes() {
+        assertTrue(Reset.strong("Abcdefghi1")); assertFalse(Reset.strong("abcdefghi1")); assertFalse(Reset.strong("Abcdefgh1"))
+        assertTrue(Reset.sentNote("a@b.co", JSONObject()).contains("a@b.co"))
+        assertTrue(Reset.sentNote("a@b.co", JSONObject().put("unavailable", true)).startsWith("Password emails are not working"))
+    }
+}

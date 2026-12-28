@@ -175,6 +175,8 @@ class Shots {
     }
     @Test fun welcome() { bare { Welcome {} }; shot("9-welcome") }
     @Test fun signIn() { bare { SignIn(null) {} }; shot("10-sign-in") }
+    @Test fun resetPassword() { bare { ResetPasswordScreen("abcdefghijklmnopqrstuv", {}, {}) }; rule.waitForIdle(); shot("72-reset-password") }
+    @Test fun confirmEmail() { bare { ConfirmEmailScreen("new.member@example.com", {}, {}) }; rule.waitForIdle(); shot("73-confirm-email") }
     @Test fun signInBeta() {
         Fake.beta = true
         try { bare { SignIn(null) {} }; rule.waitUntil(8000) { rule.onAllNodesWithText("BETA").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("61-beta-sign-in") } finally { Fake.beta = false }

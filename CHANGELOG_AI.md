@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · EMAIL-01 in the Android app: the email flows match the website (Android 4.35)
+
+- The owner asked (through another session) for the app to use the website's email flows fully: the sign-up code, sending a new code, and password reset.
+- Already in the app since 4.32: the "Check your email" code screen, Send a new code and Wrong address?. Checked against src/core/email-confirm.js; the six code boxes no longer run off narrow phones (they share the width).
+- New, ResetPassword.kt: the reset link from the email (/app#/reset?token=..., only on the app's own https site) opens "Choose a new password" in the app, signed in or not; it was dropped before, because a link waiting to open was only used after sign-in. Saving calls POST /api/auth/reset, as the website; every device is signed out, and the sign-in screen says the password is changed. The token stays in memory only.
+- "Send reset link" now says when the server can't send password emails (its "unavailable" answer), not that a link is on its way.
+- A change the server refuses until the email is confirmed (403 with confirmEmail) now opens the code screen, instead of only showing the error.
+- ResetTest (only our own https links, token checks, password rule); shots 72 (reset) and 73 (code screen). Not tried on a real phone with a real email yet.
+
 ## 2026-12-28 · Claude · EMAIL-01: the code screen at sign-up on a desktop
 
 - Fixed: the card was squeezed into the hidden menu's column, 172 px wide at the left edge. It is now centered and 460 px wide, with a centered code and a full-width Confirm button. Phones and tablets look exactly as before.

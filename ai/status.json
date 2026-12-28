@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-28 17:46",
+      "updated": "2026-12-28 20:21",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. 4.34: Money & fees native (part 4 done); next part 5, Messages and calls",
+      "next": "Android session: MOBILE-37. 4.35: the email flows (reset link, code screen) match the website; next part 5, Messages and calls",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-28 17:46",
+        "updated": "2026-12-28 20:21",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2680,6 +2680,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 20:21 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (EMAIL-01 in the app)",
+      "last_sha": "see git log (the Android 4.35 email-flows commit on main).",
+      "changed": "Android 4.35: ResetPassword.kt (the emailed reset link opens a native screen), Api.confirmNeeded (a 403 confirmEmail opens the code screen), the forgot-password \"unavailable\" note, CodeBoxes share the width.",
+      "checks": "Android unit tests (ResetTest), 73 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none. Not tried on a real phone with a real email: the owner can test it after the Play update (sign up with email and password with Admin → Users → confirm email on; then Forgot password).",
+      "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
+    },
+    {
       "at": "2026-12-28 20:09 UTC",
       "assistant": "Claude",
       "task": "EMAIL-01",
@@ -2777,17 +2788,6 @@
       "checks": "npm test, clean-check, server timings with a hanging provider before and after, the Trade page at 390 and 1280 px.",
       "blockers": "the \"Fix first\" page of the last 7 days is only visible to an admin.",
       "next_action": "Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
-    },
-    {
-      "at": "2026-12-28 08:10 UTC",
-      "assistant": "Codex",
-      "task": "MOBILE-37",
-      "state": "ready",
-      "last_sha": "f3e34338",
-      "changed": "see the commits (taken over from Claude)",
-      "checks": "see the run",
-      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
-      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
     }
   ]
 }

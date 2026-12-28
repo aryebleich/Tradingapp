@@ -95,6 +95,7 @@ class MainActivity : FragmentActivity() {
     private fun readCode(i: Intent?) {
         val d = i?.data ?: return
         if (d.scheme == "brightolio" && d.host == "signin") { handoff.value = d.getQueryParameter("code"); return }
+        Reset.token(d.toString(), Api.base)?.let { Reset.pending.value = it; return } // a password-reset link from the email
         // An app shortcut, or a Brightolio link from a text, email or notification (App Links): the matching screen.
         val go = Shortcuts.parse(d.toString()) ?: Links.pathOf(d.toString(), Api.base)?.let { Shortcuts.Go.Link(it) }
         if (go != null) Shortcuts.pending.value = go
