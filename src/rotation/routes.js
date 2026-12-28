@@ -11,6 +11,9 @@ import { publicName } from '../core/crypto.js';
 import { Market, tickersOf, backtest } from './engine.js';
 import { parse, mine, validateSpec, walkdown, execute, templatesList, ACCOUNTS, decidePending, nyNow, marginMultiple } from './runner.js';
 import { realityFor, winRateSplit } from './reality.js';
+import { reviewStrategy } from './ownbroker.js';
+import { ownAccounts } from '../trading/orderplan.js';
+import { isSnap } from '../ext/snaptrade.js';
 import { adviserFor } from '../admin/site.js';
 import { realCopyAllowed, legalGate } from '../core/legal-gates.js';
 
@@ -128,15 +131,18 @@ router.get('/:id', async (req, res) => {
   const runs = await all('SELECT kind, summary, at FROM strategy_runs WHERE strategy_id = ? ORDER BY id DESC LIMIT 30', s.id);
   if (s.state.pending && s.state.pending.day !== nyNow().day) s.state = { ...s.state, pending: undefined };
   const bp = bpById(s.templateId);
-  res.json({ ...s, template: bp ? { id: bp.id, name: bp.name, tagline: bp.tagline, about: bp.about } : templatesList().find(t => t.id === s.templateId) || null, runs, reality: await realityFor(s), limits: limits(req.user), plan: planOf(req.user), autoRealAllowed: !s.templateId || (adviserFor(req.user) && legalGate('copyTrading')) });
+  res.json({ ...s, template: bp ? { id: bp.id, name: bp.name, tagline: bp.tagline, about: bp.about } : templatesList().find(t => t.id === s.templateId) || null, runs, own: await ownAccounts(req.user.id, 'ownStrategies'), reality: await realityFor(s), limits: limits(req.user), plan: planOf(req.user), autoRealAllowed: !s.templateId || (adviserFor(req.user) && legalGate('copyTrading')) });
 });
 
 router.put('/:id', async (req, res) => {
   const s = await mine(req.params.id, req.user.id), b = req.body, base = baseOf(s), lim = limits(req.user);
   const spec = b.spec ? checkDesign(b.spec, base, lim) : s.design;
   const account = b.account ?? s.account;
-  if (!ACCOUNTS.includes(account)) throw bad('Pick an account');
-  const mode = ['auto', 'manual', 'approve'].includes(b.mode) ? b.mode : s.mode;
+  const snap = isSnap(account);
+  if (snap ? !(await ownAccounts(req.user.id, 'ownStrategies')).some(a => a.id === account) : !ACCOUNTS.includes(account)) throw bad('Pick an account');
+  let mode = ['auto', 'manual', 'approve'].includes(b.mode) ? b.mode : s.mode;
+  if (snap && mode === 'auto') { if (b.mode === 'auto') throw bad('At this broker you confirm every order. Choose "Approve each trade".', 409); mode = 'approve'; }
+  if (account !== s.account && (snap || isSnap(s.account))) for (const k of ['holdings', 'highs', 'pending', 'unfinished', 'sentAt']) delete s.state[k]; // shares stay where they are
   // Following a strategy by hand or approving each trade is the user's own trading: every plan.
   // Trading by itself on a real account is automation (paid plans).
   if (account !== 'paper' && mode === 'auto' && !isPaid(req.user)) throw upgrade('Running strategies on your brokerage account');
@@ -151,7 +157,7 @@ router.put('/:id', async (req, res) => {
   const state = { ...s.state, ...(b.throttle !== undefined ? { throttle: !!b.throttle } : {}) };
   // Margin: what the plan allows and what the account allows today.
   let leverage = s.leverage;
-  if (b.leverage !== undefined) {
+  if (snap) leverage = 1; else if (b.leverage !== undefined) {
     leverage = pct(b.leverage, 1, 1, 4);
     if (leverage > 1) {
       if (lim.margin <= 1) throw upgrade('Margin in strategies');
@@ -170,7 +176,7 @@ router.put('/:id', async (req, res) => {
   if (mode !== 'manual' && isDesign(spec) && !materializeOk(spec)) throw bad('Choose every ticker before it can run by itself');
   await run('UPDATE user_strategies SET name = ?, spec = ?, account = ?, allocation = ?, cash_buffer = ?, mode = ?, whole_shares = ?, stop_pct = ?, run_at = ?, state = ?, leverage = ?, public = ?, published_at = ?, notes = ? WHERE id = ?',
     String(b.name ?? s.name).trim().slice(0, 60) || s.name, JSON.stringify(spec), account, pct(b.allocation, s.allocation, 1, 100), pct(b.cashBuffer, s.cashBuffer, 0, 90),
-    mode, b.wholeShares === undefined ? (s.wholeShares ? 1 : 0) : (b.wholeShares ? 1 : 0), stop, runAt, JSON.stringify(state), leverage, pub ? 1 : 0, pub ? (s.publishedAt || now()) : null, notes, s.id);
+    mode, snap ? 1 : b.wholeShares === undefined ? (s.wholeShares ? 1 : 0) : (b.wholeShares ? 1 : 0), stop, runAt, JSON.stringify(state), leverage, pub ? 1 : 0, pub ? (s.publishedAt || now()) : null, notes, s.id);
   res.json(parse(await one('SELECT * FROM user_strategies WHERE id = ?', s.id)));
 });
 
@@ -206,6 +212,8 @@ router.post('/:id/execute', async (req, res) => {
   const s = await mine(req.params.id, req.user.id);
   res.json(await execute(s, req.user.id, { overrides: req.body.overrides || {} }));
 });
+// On the member's own broker: the review of today's orders; the confirm goes to /api/order-plans.
+router.post('/:id/review', async (req, res) => res.json(await reviewStrategy(await mine(req.params.id, req.user.id), req.user.id, { overrides: req.body?.overrides || {} })));
 // "Approve each trade": approve (place) or skip the orders prepared today.
 router.post('/:id/approve', async (req, res) => {
   const s = await mine(req.params.id, req.user.id);

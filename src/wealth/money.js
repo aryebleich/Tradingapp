@@ -68,7 +68,7 @@ export async function overview(user) {
     wallets.push({ id: w.id, chain: w.chain, name: CHAINS[w.chain].name, address: w.address, label: w.label, amount: w.amount, price: px, value: px != null && w.amount != null ? r2(w.amount * px) : null, checkedAt: w.checked_at });
   }
   const brokerage = [];
-  for (const a of await accountsFor(user.id).catch(() => [])) {
+  for (const a of await accountsFor(user.id, { manual: true }).catch(() => [])) {
     if (a.id === 'paper' || a.connected === false) continue;
     const s = await accountSummary(user.id, a.id).catch(() => null);
     if (s) brokerage.push({ id: a.id, name: a.name || a.id, value: r2(s.equity) });

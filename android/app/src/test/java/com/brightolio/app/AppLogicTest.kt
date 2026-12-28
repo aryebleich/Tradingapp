@@ -675,7 +675,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -952,5 +952,70 @@ class TopBarTest {
         val b = TopBar.body("mode:adviser", "pw")
         assertEquals(true, b.getBoolean("adviser")); assertTrue(b.getBoolean("confirmed")); assertEquals("pw", b.getString("password")); assertEquals("pw", b.getString("confirm"))
         assertEquals("pro", TopBar.body("plan:pro", "").getString("plan"))
+    }
+}
+
+class AccountsTest {
+    @Test fun parsesTheCombinedView() {
+        val d = JSONObject("""{"live":false,"totals":{"count":1,"equity":100,"dayPl":1,"dayPlPct":1,"unrealized":5,"cash":20,"buyingPower":40,
+            "positions":[{"symbol":"SPY","qty":2,"value":80,"weight":80,"pnl":5,"pnlPct":6.6,"accounts":["alpaca"]}]},
+            "groups":[{"id":3,"name":"Kids","accounts":["alpaca:2"]}],"history":{"baseValue":90,"points":[{"t":1,"equity":90},{"t":2,"equity":null},{"t":3,"equity":100}]},
+            "accounts":[{"id":"alpaca","label":"Main","counted":true,"equity":100,"share":100,"positions":1},
+                        {"id":"alpaca:2","label":"Old","counted":false,"why":"Paper account (not added to real money)","number":null,"positions":null},
+                        {"id":"alpaca:3","label":"Omni","counted":false,"why":"Master (omnibus) account: its value is the sum of its sub accounts."}]}""")
+        val v = Accounts.parse(d)
+        assertEquals(1, v.totals.count); assertEquals(100.0, v.totals.equity!!, 0.0)
+        assertEquals(listOf(90.0, 100.0), v.points); assertEquals(90.0, v.base!!, 0.0)
+        assertEquals(Accounts.Group("3", "Kids", listOf("alpaca:2")), v.groups.single())
+        assertEquals(1, v.holdings.single().accounts)
+        assertNull(v.accounts[1].number); assertNull(v.accounts[1].positions)
+        assertEquals(listOf("Counted", "Not added", "Master · not added"), v.accounts.map { Accounts.status(it) })
+        assertEquals("Duplicate · not added", Accounts.status(v.accounts[1].copy(why = "the same Alpaca account")))
+        assertFalse(Accounts.removable("alpaca")); assertTrue(Accounts.removable("alpaca:2"))
+        assertEquals("""{"name":"Kids","accounts":["alpaca:2"]}""", Accounts.groupBody(" Kids ", listOf("alpaca:2")).toString())
+    }
+}
+
+class ResearchTest {
+    private val sc = Plain.screen(JSONObject("""{"year":"2025","sectors":["Tech","Banks"],
+        "criteria":[{"id":"marketCap","name":"Size","unit":"${'$'}B","scale":1e9,"about":"a"},{"id":"pe","name":"P/E","unit":"x","about":"b"}],
+        "rows":[{"symbol":"BIG","sector":"Tech","marketCap":3.0e12,"pe":40},{"symbol":"BANK","sector":"Banks","marketCap":5.0e11,"pe":11},{"symbol":"NOPE","sector":"Tech","marketCap":1e9,"pe":null}]}"""))
+    @Test fun screensAsTheServerDoes() {
+        assertEquals(3, Plain.apply(sc, emptyMap(), null).size)
+        assertEquals(listOf("BIG", "BANK"), Plain.apply(sc, mapOf("marketCap" to (200.0 to null)), null).map { it.symbol }) // billions, as shown
+        assertEquals(listOf("BANK"), Plain.apply(sc, mapOf("pe" to (0.0 to 15.0)), null).map { it.symbol }) // a missing number never passes a filter
+        assertEquals(listOf("BIG", "NOPE"), Plain.apply(sc, emptyMap(), "Tech").map { it.symbol })
+        val (f, sector) = Plain.asked(JSONObject("""{"filters":{"pe":[null,20],"marketCap":[100,null]},"sector":"Tech"}"""))
+        assertEquals(null to 20.0, f["pe"]); assertEquals(100.0 to null, f["marketCap"]); assertEquals("Tech", sector)
+    }
+    @Test fun filingNewsAndCost() {
+        val withAi = Plain.filing(JSONObject("""{"company":"X","form":"10-K","filed":"2026-02-01","period":"2025-12-31","url":"https://sec.gov/x","summary":{"plain":"P","business":"B","risks":["r1"],"numbers":[],"watch":["w"]}}"""))
+        assertEquals("P", withAi.plain); assertEquals(listOf("r1"), withAi.risks); assertTrue(withAi.excerpts.isEmpty())
+        val noAi = Plain.filing(JSONObject("""{"company":"X","summary":null,"note":"AI summaries are off","excerpts":{"business":"Makes things","riskFactors":"","mdna":"Grew"}}"""))
+        assertNull(noAi.plain); assertEquals(listOf("The business" to "Makes things…", "Management's discussion" to "Grew…"), noAi.excerpts)
+        assertEquals("No recent news found.", Plain.news(JSONObject("""{"items":[]}""")).message)
+        assertEquals(listOf("a" to listOf(1, 2)), Plain.news(JSONObject("""{"items":[{"n":1,"headline":"h"}],"summary":{"points":[{"text":"a","refs":[1,2]}]}}""")).points)
+        assertEquals("AI summary: costs 2 credits · you have 1,400", Plain.costText(2, 1400.0)); assertEquals("", Plain.costText(0, 5.0))
+        assertTrue(Plain.safe("https://sec.gov")); assertFalse(Plain.safe("javascript:alert(1)"))
+    }
+}
+
+class AnalyzeTest {
+    @Test fun aCompany() {
+        val r = Analyze.parse("X", JSONObject("""{"profile":{"company":{"name":"X Corp","industry":"Software"},"ratios":{"pe":20.04,"marketCap":2.5e11,"capClass":{"name":"Large cap","about":"big"}},
+            "fundamentals":{"netIncome":10,"equity":40,"revenueGrowth":-3.25}},"technical":{"price":10,"change1y":5,"trend":"Up","notes":["n1"]},"earnings":{"available":false,"note":"No data"}}"""))
+        assertEquals("X Corp", r.name); assertEquals("Software · Large cap", r.about); assertFalse(r.isFund)
+        val f = r.fundamentals.associate { it.label to it.value }
+        assertEquals("20", f["P/E (price / earnings)"]); assertEquals("25%", f["Return on equity"]); assertEquals("-3.3%", f["Revenue growth"]); assertEquals("\$250B", f["Market value"])
+        assertEquals("-", f["P/B (price / book)"]); assertEquals(listOf("n1"), r.notes)
+        assertFalse(r.earnings.available); assertEquals("No data", r.earnings.note)
+    }
+    @Test fun aFundAndEarnings() {
+        val r = Analyze.parse("VOO", JSONObject("""{"profile":{"name":"Vanguard S&P 500","etf":{"expenseRatio":0.03,"index":"S&P 500"}},"technical":null,
+            "earnings":{"available":true,"next":{"date":"2027-01-29","epsEstimate":2.35,"revenueEstimate":1.24e11},"history":[{"quarter":4,"year":2026,"estimate":1.6,"eps":1.5},{"period":"Q3","estimate":1,"eps":1}]}}"""))
+        assertTrue(r.isFund); assertNull(r.technical)
+        assertEquals(Analyze.Line("Yearly cost", "0.03%", "\$3 a year per \$10,000"), r.fundamentals[0]); assertEquals("S&P 500", r.fundamentals[1].value)
+        assertEquals("Next report: 2027-01-29 · analysts expect EPS \$2.35 and revenue \$124B", r.earnings.next)
+        assertEquals(listOf("Q4 2026" to "Missed", "Q3" to "In line"), r.earnings.history.map { it.period to it.result })
     }
 }

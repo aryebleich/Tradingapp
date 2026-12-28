@@ -8,8 +8,9 @@ import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTot
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '../messaging/notify.js';
 import { PLANS } from '../trading/fees.js';
 import { sectionsOff } from '../admin/sections.js'; // SECT-01
+import { pagesHidden } from '../admin/brokertools.js'; // BTOOL-01
 import { questionGate } from '../admin/adminquestions.js'; // SEC-27
-import { fromReq } from './signupfrom.js'; // ACCT-02
+import { fromReq, noteUse } from './signupfrom.js'; // ACCT-02, ACCT-04
 import { betaNotice, betaLine } from '../admin/beta.js'; // BETA-01
 import { isOwner, addedAdminEmails, isAdminPhone, normalizePhone, freshSite, siteSet } from '../admin/site.js';
 // The last email the service refused (wrong sender, unverified domain), shown in Admin → Setup.
@@ -84,7 +85,7 @@ export async function sessionMiddleware(req, res, next) {
         const plan = await savedPreviewPlan(u.id); if (typeof plan === 'string' && Object.hasOwn(PLANS, plan)) { u.previewPlan = plan; u.plan = plan; u.plan_status = plan === 'free' ? null : 'active'; }
         const adv = await savedPreviewPlan(u.id, 'previewAdviser'); if (typeof adv === 'boolean') u.previewAdviser = adv;
       }
-      if (s.mfa_pending) req.pending = u; else req.user = u;
+      if (s.mfa_pending) req.pending = u; else { req.user = u; if (u) noteUse(req, u); }
     }
   }
   next();
@@ -143,7 +144,7 @@ export const requireUser = (req, res, next) => req.user ? next() : res.status(40
 export const requireAdmin = (req, res, next) => req.user?.role === 'admin' ? questionGate(req, res, next) : res.status(403).json({ error: 'Admin only' });
 
 export const publicUser = u => u && ({
-  id: u.id, email: u.email, role: u.role, hide: sectionsOff(), beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
+  id: u.id, email: u.email, role: u.role, hide: [...sectionsOff(), ...pagesHidden(u)], beta: betaNotice(), totpEnabled: !!u.totp_enabled, phone: u.phone, phoneVerified: !!u.phone_verified,
   previewPlan: u.previewPlan || null, previewAdviser: typeof u.previewAdviser === 'boolean' ? u.previewAdviser : null, hasPin: !!u.pin_hash, hasPassword: u.password_set !== 0, google: !!u.google_sub, github: !!u.github_id, emailVerified: !!u.email_verified, planStatus: u.plan_status, pendingPlan: pendingView(u), planInterval: u.plan_interval, trialUsed: !!u.trial_used, refCode: u.ref_code, plan: u.plan, planRenews: u.plan_renews, taxBracket: u.tax_bracket, stateTax: u.state_tax,
 });
 
@@ -153,13 +154,13 @@ const DUMMY_HASH = hashSecret('timing-equalizer');
 
 // Creates a user with a $100,000 paper account. Without a password (Google sign-up) the stored
 // hash is of a random secret nobody knows, so password sign-in stays impossible until one is set.
-export async function createUser({ email, password, ref, googleSub = null, verified = false }) {
+export async function createUser({ email, password, ref, googleSub = null, verified = false, from = null }) {
   // Admin is whoever matches ADMIN_EMAIL; outside production the first account also qualifies.
   const admin = adminByEmail({ email, email_verified: verified, google_sub: googleSub }) || (!adminEmails().length && process.env.NODE_ENV !== 'production' && !await one('SELECT id FROM users LIMIT 1'));
   // Referral: ?ref=CODE on the sign-up link credits whoever invited this user once they pay.
   const referrer = /^[a-z0-9]{6,12}$/.test(String(ref || '')) ? await one('SELECT id FROM users WHERE ref_code = ?', ref) : null;
-  const r = await run('INSERT INTO users (email, pass_hash, password_set, google_sub, email_verified, role, created_at, ref_code, referred_by) VALUES (?,?,?,?,?,?,?,?,?)',
-    email, hashSecret(password || randomToken()), password ? 1 : 0, googleSub, verified ? 1 : 0, admin ? 'admin' : 'user', now(), newRefCode(), referrer?.id ?? null);
+  const r = await run('INSERT INTO users (email, pass_hash, password_set, google_sub, email_verified, role, created_at, ref_code, referred_by, signup_from, web_at, app_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+    email, hashSecret(password || randomToken()), password ? 1 : 0, googleSub, verified ? 1 : 0, admin ? 'admin' : 'user', now(), newRefCode(), referrer?.id ?? null, from, from === 'web' ? now() : null, from === 'app' ? now() : null);
   const id = Number(r.lastInsertRowid);
   await run('INSERT INTO paper_accounts (user_id, cash, start_cash) VALUES (?,?,?)', id, 100000, 100000);
   await run('INSERT INTO fee_state (user_id, account, high_water, net_contrib) VALUES (?,?,?,?)', id, 'paper', 100000, 100000);
@@ -181,7 +182,7 @@ router.post('/register', async (req, res) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
   if (!validPassword(password)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
   if (await one('SELECT id FROM users WHERE email = ?', email)) return res.status(409).json({ error: 'Email already registered' });
-  const id = await createUser({ email, password, ref: req.body.ref });
+  const id = await createUser({ email, password, ref: req.body.ref, ...fromReq(req) });
   await audit(id, 'register', fromReq(req), req.ip);
   // No confirmation step: the account works at once. A welcome email points to the first steps.
   sendEmail(email, 'Welcome to Brightolio', `Your account is ready, with a $100,000 paper account to practice.\n\nGet started: ${appUrl(req)}/app#/dashboard${betaLine()}\n\nIf you did not sign up, reply to this email and we will remove the account.`).catch(e => console.warn('welcome email', e.message));
@@ -244,7 +245,7 @@ router.post('/phone/start', async (req, res) => {
     u = await one("SELECT id FROM users WHERE role = 'admin' ORDER BY id LIMIT 1")
       || (emails.length ? await one(`SELECT id FROM users WHERE email_verified = 1 AND email IN (${emails.map(() => '?').join(',')}) ORDER BY id LIMIT 1`, ...emails) : null)
       || (await all('SELECT id, email, email_verified, google_sub FROM users ORDER BY id LIMIT 500')).find(adminByEmail);
-    if (!u) { const id = await createUser({ email: `owner.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid`, verified: true }); await run("UPDATE users SET role = 'admin' WHERE id = ?", id); u = { id }; }
+    if (!u) { const id = await createUser({ email: `owner.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid`, verified: true, ...fromReq(req) }); await run("UPDATE users SET role = 'admin' WHERE id = ?", id); u = { id }; }
   }
   // Same answer whether or not the number has an account, so the form cannot reveal who signed up.
   let devCode;
@@ -289,6 +290,7 @@ router.get('/app-handoff', async (req, res) => {
   await run('DELETE FROM app_handoffs WHERE expires_at < ?', now());
   await run('INSERT INTO app_handoffs (code_hash, user_id, expires_at) VALUES (?,?,?)', sha256(code), req.user.id, now() + 120e3);
   await audit(req.user.id, 'app_handoff', null, req.ip);
+  res.append('Set-Cookie', 'qp_from=; Path=/; Max-Age=0'); // from here on, this browser counts as the website again
   res.set('Cache-Control', 'no-store').set('Referrer-Policy', 'no-referrer')
     .set('Content-Security-Policy', "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'");
   res.type('html').send(handoffPage(code));
@@ -487,6 +489,7 @@ router.get('/export', requireUser, async (req, res) => {
 export const KEEP_ON_DELETE = ['audit_log', 'exec_audit']; // security log and the hash-chained order log
 export async function deleteUserData(userId) {
   await import('../wealth/akoya.js').then(m => m.revokeAll(userId)).catch(() => {}); // AKO-01: linked firms stop sharing
+  await import('../ext/snaptrade.js').then(m => m.forget(userId)).catch(() => {}); // SNAP-01: the member is deleted at SnapTrade too
   // Every table that holds a user_id, found at run time so new features are never left behind
   // (hosted libSQL does not always enforce ON DELETE CASCADE). The security audit log and the
   // order audit chain are kept, as records the law can require.

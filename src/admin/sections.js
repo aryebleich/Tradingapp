@@ -20,7 +20,7 @@ export const SECTIONS = [
     ['calendar', 'Calendar & events']]],
   ['Trade tools', [
     ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'],
-    ['chart', 'Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)']]],
+    ['chart', 'Chart', [['chart', 'Chart'], ['workspace', 'Workspace (several charts)'], ['marketreplay', 'Market replay']]],
     ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
     ['short', 'Short selling'], ['tradetools', 'Planning tools'],
     ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],
@@ -45,7 +45,7 @@ export const SECTIONS = [
     ['money', 'All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
     ['retirement', 'Retirement & IRAs']]],
   ['Account & help', [
-    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages']]],
+    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
     ['referrals', 'Invite & earn'], ['learn', 'Learning center'],
     ['security', 'Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
     ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],

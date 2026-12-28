@@ -186,7 +186,7 @@ export async function getAnalysis(user, account, { refresh = false } = {}) {
   return { ...data, nextAt: data.at + every, everyMin: every / 60e3, cost: c.cost, charged };
 }
 
-const okAccount = a => (a === 'all' || a === 'paper' || a === 'alpaca' || /^alpaca:\d{1,3}$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
+const okAccount = a => (a === 'all' || a === 'paper' || a === 'alpaca' || /^(alpaca:\d{1,3}|snap:\d{1,9})$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
 export const pnlWhyRouter = (() => {
   const r = express.Router();
   r.use(requireUser);

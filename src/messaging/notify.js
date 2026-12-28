@@ -108,8 +108,7 @@ export async function cardFunding(paymentIntentId) {
 export const refund = paymentIntent => stripe('/refunds', { payment_intent: paymentIntent }, `qp-refund-${paymentIntent}`);
 
 // https://docs.stripe.com/webhooks#verify-manually
-export function verifyStripe(raw, header) {
-  const secret = env('STRIPE_WEBHOOK_SECRET');
+export function verifyStripe(raw, header, secret = env('STRIPE_WEBHOOK_SECRET')) {
   if (!secret || !header) return false;
   const kv = header.split(',').map(p => p.trim().split('=')), t = kv.find(([k]) => k === 't')?.[1];
   if (!t || !(Math.abs(Date.now() / 1000 - +t) <= 300)) return false;

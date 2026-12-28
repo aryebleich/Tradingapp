@@ -13,6 +13,7 @@ export const COMPONENTS = {
   web: 'Website and app',
   database: 'Database',
   trading: 'Trading connection',
+  data: 'Market prices',
   automation: 'Bots, schedules and alerts',
   notifications: 'Email and text messages',
 };
@@ -35,6 +36,9 @@ export async function checkAll(t = now()) {
   try { await one('SELECT 1 AS ok'); out.database = { ok: true, ms: Date.now() - t0 }; } catch { out.database = { ok: false, ms: Date.now() - t0 }; }
   const open = breakerStates().filter(b => b.state === 'open');
   out.trading = { ok: !open.length, ms: null };
+  // One real price, so a stalled data provider shows here before members ask (FREEZE-04). No data source set up: nothing to check.
+  const D = await import('../alpaca/data.js');
+  if (D.dataEnabled()) { const t1 = Date.now(); let ok = false; try { ok = !!(await D.latest(['SPY']))?.SPY; } catch {} out.data = { ok, ms: Date.now() - t1 }; }
   // Background work has run in the last 30 minutes (the scheduler claims a slot for each job it runs).
   const last = await one('SELECT MAX(at) at FROM job_runs').catch(() => null);
   out.automation = { ok: !last?.at || t - last.at < 30 * 60e3, ms: null };
@@ -53,7 +57,7 @@ export async function publicStatus(t = now()) {
   const incidents = (await all('SELECT * FROM incidents WHERE resolved_at IS NULL OR resolved_at >= ? ORDER BY started_at DESC', t - 14 * DAY)).map(parseIncident);
   const openInc = incidents.filter(i => i.status !== 'resolved');
   const today = Math.floor(t / DAY);
-  const components = Object.entries(COMPONENTS).map(([k, name]) => {
+  const components = Object.entries(COMPONENTS).filter(([k]) => k !== 'data' || latest.some(x => x.component === 'data')).map(([k, name]) => {
     const days = [];
     for (let d = today - 89; d <= today; d++) { const r = rows.find(x => x.component === k && x.d === d); days.push(r ? +(r.good / r.n * 100).toFixed(2) : null); }
     const good = rows.filter(x => x.component === k).reduce((s, x) => s + x.good, 0), n = rows.filter(x => x.component === k).reduce((s, x) => s + x.n, 0);

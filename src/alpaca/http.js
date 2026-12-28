@@ -47,8 +47,9 @@ export async function request(base, path, { auth, method = 'GET', query, body, t
         signal: AbortSignal.timeout(timeout),
       });
     } catch (e) {
-      if (attempt < 1 && method === 'GET') { await sleep(500); continue; }
-      throw new AlpacaError(503, 'Could not reach Alpaca. Please try again.');
+      // One more try after a dropped connection, not after a full wait: a second wait only keeps the page empty longer (FREEZE-04).
+      if (attempt < 1 && method === 'GET' && e.name !== 'TimeoutError') { await sleep(500); continue; }
+      throw Object.assign(new AlpacaError(503, 'Could not reach Alpaca. Please try again.'), { timedOut: e.name === 'TimeoutError' });
     }
     // Rate limited: honour Retry-After once for reads.
     if (r.status === 429 && attempt < 1 && method === 'GET') { await sleep(Math.min(5000, (+r.headers.get('retry-after') || 1) * 1000)); continue; }

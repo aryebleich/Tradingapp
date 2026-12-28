@@ -3,6 +3,7 @@
 // that turns the top holdings into a rule-based portfolio. 13F data is reported up to 45 days
 // after each quarter ends, so it shows what a manager held then, not today.
 import { dbCached } from '../core/memo.js';
+import { gated } from '../core/gate.js';
 import express from 'express';
 import { one, run, now } from '../core/db.js';
 import { requireUser, rateLimit } from '../core/auth.js';
@@ -23,11 +24,11 @@ const DATA = () => (process.env.SEC_DATA_URL || 'https://data.sec.gov').replace(
 const WWW = () => (process.env.SEC_WWW_URL || 'https://www.sec.gov').replace(/\/$/, '');
 // The SEC asks automated clients to identify themselves with a contact address.
 const UA = () => ({ 'User-Agent': `Brightolio ${process.env.SEC_CONTACT || process.env.ADMIN_EMAIL || 'support@quantpocket.app'}`, Accept: 'application/json, text/xml, */*' });
-export async function get(url, type = 'json') {
-  const r = await fetch(url, { headers: UA(), signal: AbortSignal.timeout(20000) });
+export const get = (url, type = 'json') => gated('sec', async () => {
+  const r = await fetch(url, { headers: UA(), signal: AbortSignal.timeout(+process.env.DATA_TIMEOUT_MS || 12000) });
   if (!r.ok) throw Object.assign(new Error(`SEC EDGAR answered ${r.status}`), { status: r.status === 404 ? 404 : 502 });
   return type === 'json' ? r.json() : r.text();
-}
+});
 // The cache table with an in-memory front (src/core/memo.js): repeat reads never reach the database.
 const cached = dbCached;
 

@@ -336,7 +336,7 @@ export function registerHotline(app, { twilioOk, twiml }) {
     if (req.query.p !== hmac(`${phone}|pin|${pin}|${t.x}`)) return twiml(res, gather(`/twilio/voice/signup/pin${q(t)}`, 'The PINs did not match. Choose a 4-digit PIN.', { digits: 4, timeout: 15 }) + bye('Goodbye.'));
     if (await userByPhone(phone)) return twiml(res, bye('This number already has an account. Goodbye.'));
     // The account's sign-in is the phone number; the user can add an email later in the app.
-    const id = await createUser({ email: `p${phone.replace(/\D/g, '')}.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid` });
+    const id = await createUser({ email: `p${phone.replace(/\D/g, '')}.${randomToken(4).toLowerCase().replace(/[^a-z0-9]/g, '')}@phone.invalid`, from: 'call' });
     await run('UPDATE users SET phone = NULL WHERE phone = ? AND phone_verified = 0', phone);
     await run('UPDATE users SET phone = ?, phone_verified = 1, pin_hash = ? WHERE id = ?', phone, hashSecret(pin), id);
     await audit(id, 'hotline_signup', { verified: /^outbound/.test(req.body.Direction || '') ? 'call-back' : 'caller-id' }, phone);

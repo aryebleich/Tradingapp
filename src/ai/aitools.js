@@ -157,7 +157,7 @@ export async function compare(user, a, b) {
 }
 
 // ---------- routes ----------
-const okAccount = a => (a === 'all' || a === 'paper' || a === 'alpaca' || /^alpaca:\d{1,3}$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
+const okAccount = a => (a === 'all' || a === 'paper' || a === 'alpaca' || /^(alpaca:\d{1,3}|snap:\d{1,9})$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
 // Each answer says what it was built on and how sure it is (src/ai/ai-evidence.js, registry A-19).
 const ev = (data, a) => ({ ...a, evidence: evidence({ by: a?.engine ? 'ai' : 'rules', data }) });
 export const aiToolsRouter = (() => {

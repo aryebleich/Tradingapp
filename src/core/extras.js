@@ -40,7 +40,7 @@ export async function extrasFor(userId) {
 const need = k => async (req, res, next) => ((await extrasFor(req.user.id))[k] ? next() : res.status(403).json({ error: `Switch on "${EXTRAS[k][0]}" in Settings first` }));
 
 // ---------- data ----------
-const acctId = a => (a === 'paper' || a === 'alpaca' || /^alpaca:\d{1,3}$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
+const acctId = a => (a === 'paper' || a === 'alpaca' || /^(alpaca:\d{1,3}|snap:\d{1,9})$/.test(a) || ['tradier', 'tastytrade', 'schwab', 'tradestation'].includes(a) ? a : 'paper');
 const summary = async (userId, account) => (await import('../trading/brokers.js')).accountSummary(userId, account);
 const fillsOf = (userId, account) => all('SELECT symbol, side, qty, price, at FROM fills WHERE user_id = ? AND account = ? ORDER BY at', userId, account);
 async function daily(symbol, days, userId) {

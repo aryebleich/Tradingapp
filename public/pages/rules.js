@@ -1,20 +1,21 @@
 // Rules across accounts: a target mix for several accounts, checked on a schedule; the trades wait
 // for one approval tap, with options for drift, cash, whole shares, buy-only and taxes.
+import { reviewPlan } from './orderplan.js';
 let H;
 export function registerRules(routes, helpers) { H = helpers; routes.rules = page; }
 const SCHED = { monthly: 'Every month', quarterly: 'Every 3 months', yearly: 'Once a year', manual: 'Only when I ask' };
 
 async function page(view, q) {
-  const [d, accts] = await Promise.all([H.api('/rules'), H.accounts()]);
+  const [d, base] = await Promise.all([H.api('/rules'), H.accounts()]), accts = [...base, ...d.own], linked = r => r.accounts.some(a => /^snap:/.test(a));
   const edit = q.get('edit') ? d.rules.find(r => r.id === +q.get('edit')) : null;
   view.innerHTML = `<div class="pagehead"><div><h1>Rules across accounts</h1><p class="mu" style="margin:4px 0 0">One mix for several accounts, for example 60% stocks and 40% bonds. When it drifts, Brightolio works out the trades across your accounts and they wait for your one-tap approval.</p></div></div>
   ${d.rules.map(r => `<div class="card rulecard" data-id="${r.id}"><div class="row" style="justify-content:space-between;align-items:center"><div><h2 style="margin:0">${H.esc(r.name)}</h2>
       <p class="mu" style="margin:4px 0 0">${r.targets.map(t => `${H.esc(t.symbol)} ${t.pct}%`).join(' · ')} · ${r.accounts.map(a => H.esc(H.acctLabel(accts.find(x => x.id === a) || { id: a, name: a }))).join(', ')} · ${SCHED[r.schedule]}${r.active ? '' : ' · paused'}</p></div>
-      <div class="row" style="gap:6px"><button class="small ghost" data-preview="${r.id}">Check now</button><a href="#/rules?edit=${r.id}"><button class="small ghost">Edit</button></a></div></div>
+      <div class="row" style="gap:6px"><button class="small ghost" data-preview="${r.id}">Check now</button>${linked(r) ? `<button class="small" data-review="${r.id}">Rebalance</button>` : ''}<a href="#/rules?edit=${r.id}"><button class="small ghost">Edit</button></a></div></div>
     ${r.pending ? `<div class="approvebox" style="margin-top:12px"><b>${r.pending.orders.length} trades are waiting for your approval</b> <span class="mu">(drifted ${r.pending.drift} points; prepared ${H.date(r.pending.at)})</span>
       <table class="slim">${r.pending.orders.map(o => `<tr><td>${H.esc(H.acctLabel(accts.find(x => x.id === o.account) || { id: o.account, name: o.account }))}</td><td><b>${o.side.toUpperCase()}</b> <span data-no-tr>${H.esc(o.symbol)}</span></td><td style="text-align:end">${o.qty ? o.qty + ' shares' : ''} ${H.money(o.dollars)}</td></tr>`).join('')}</table>
-      <div class="row" style="gap:8px;margin-top:8px"><button data-approve="${r.id}">Approve all trades</button><button class="ghost" data-skip="${r.id}">Skip</button></div><div class="err"></div></div>` : ''}
-    <div id="pv${r.id}"></div></div>`).join('')}
+      <div class="row" style="gap:8px;margin-top:8px">${linked(r) ? `<button data-review="${r.id}">Review these trades</button>` : `<button data-approve="${r.id}">Approve all trades</button>`}<button class="ghost" data-skip="${r.id}">Skip</button></div><div class="err"></div></div>` : ''}
+    <div id="pv${r.id}"></div><div class="err" role="status"></div></div>`).join('')}
   <form class="card" id="rf"><h2>${edit ? 'Edit ' + H.esc(edit.name) : 'New rule'}</h2>
     ${edit ? '' : `<div class="chips" style="margin-bottom:10px">${Object.entries(d.templates).map(([k, t]) => `<button type="button" data-tpl="${k}">${H.esc(t.name)}</button>`).join('')}</div>`}
     <label>Name<input name="name" value="${H.esc(edit?.name || '60/40 stocks and bonds')}" maxlength="60"></label>
@@ -52,10 +53,11 @@ async function page(view, q) {
     const p = await H.api(`/rules/${b.dataset.preview}/preview`), out = H.$('#pv' + b.dataset.preview, view);
     out.innerHTML = `<div class="tablewrap" style="margin-top:12px"><table class="slim"><tr><th>Holding</th><th>Now</th><th>Target</th><th>Now %</th><th>Target %</th></tr>${p.rows.map(x => `<tr><td data-no-tr>${H.esc(x.symbol)}</td><td>${H.money(x.current)}</td><td>${H.money(x.target)}</td><td>${x.currentPct}%</td><td>${x.targetPct}%</td></tr>`).join('')}</table></div>
       <p>${p.needed ? `Off by up to <b>${p.drift}</b> points: ${p.orders.length} trades would bring it back.` : `Off by up to ${p.drift} points: within your limit, no trades needed.`}</p>
-      ${p.orders.length ? `<button data-prep="${b.dataset.preview}">Prepare these ${p.orders.length} trades for approval</button><div class="err"></div>` : ''}`;
+      ${p.orders.length && linked(d.rules.find(r => r.id === +b.dataset.preview)) ? '<p class="mu">Tap Rebalance to see every order with its cost before you confirm.</p>' : p.orders.length ? `<button data-prep="${b.dataset.preview}">Prepare these ${p.orders.length} trades for approval</button><div class="err"></div>` : ''}`;
     const prep = H.$('[data-prep]', out); if (prep) H.act(prep, async () => { await H.api(`/rules/${prep.dataset.prep}/prepare`, { body: {} }); H.render(); return ''; });
     return '';
   }));
+  H.$$('[data-review]', view).forEach(b => H.act(b, async () => { reviewPlan(H, await H.api(`/rules/${b.dataset.review}/review`, { body: {} }), { done: () => H.render() }); return ''; }));
   H.$$('[data-approve]', view).forEach(b => H.act(b, async () => {
     if (!confirm('Place all these trades now?')) return '';
     const r = await H.api(`/rules/${b.dataset.approve}/approve`, { body: {} });

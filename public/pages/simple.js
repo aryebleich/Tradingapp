@@ -5,7 +5,7 @@ import * as OD from './orderdesk.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
 import { scheduledFor, scheduledCells, wireScheduled, SCHEDULED_NOTE } from './when.js';
-const acctName = async H => { const a = (await H.accounts()).find(x => x.id === H.state.account); return a ? H.acctLabel(a) : 'Paper account'; };
+const acctName = async H => { const a = (await H.accounts(false, true)).find(x => x.id === H.state.account); return a ? H.acctLabel(a) : 'Paper account'; };
 const badge = a => (a.live ? '<span class="pill warn">LIVE MONEY</span>' : '<span class="pill">Practice money</span>');
 const failed = (view, title, e, H) => { view.innerHTML = `<h1>${title}</h1><div class="card"><p class="err">${H.esc(e.message)}</p><a href="#/brokers"><button type="button" class="ghost">Choose your brokerage</button></a></div>`; };
 

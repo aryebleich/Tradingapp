@@ -31,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.CreditCard
 import androidx.compose.material.icons.outlined.Fingerprint
@@ -72,6 +73,7 @@ private data class Link(val icon: ImageVector, val title: String, val path: Stri
 private val MONEY = listOf(
     Link(Icons.Outlined.CreditCard, "Plans & billing", "/app#/funding"),
     Link(Icons.Outlined.AccountBalance, "Brokerages & accounts (connect real money)", "/app#/brokers"),
+    Link(Icons.Outlined.AccountBalanceWallet, "All accounts and groups", "/app#/accounts"),
     Link(Icons.Outlined.AutoGraph, "Strategies & bots", "/app#/strategies"),
 )
 private val LEARN = listOf(

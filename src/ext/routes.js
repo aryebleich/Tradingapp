@@ -5,12 +5,14 @@ import { extraAlpaca } from '../alpaca/connections.js';
 import { audit } from '../core/db.js';
 import { requireUser } from '../core/auth.js';
 import { EXT, catalog, getExtCred, saveExtCred, removeExtCred, withExt } from './brokers.js';
+import { snapAccounts } from './snaptrade.js';
 import { finishState } from '../core/connect-state.js';
 import { tradingFor } from '../alpaca/connections.js';
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 
-export async function accountsFor(userId) {
+// manual: also the accounts where the member confirms every order (SnapTrade, SNAP-01); automations never list them.
+export async function accountsFor(userId, { manual = false } = {}) {
   const out = [{ id: 'paper', name: 'Paper account', live: false, connected: true }];
   const t = await tradingFor(userId).catch(() => null);
   out.push({ id: 'alpaca', name: 'Alpaca', live: !!t?.live, connected: !!t });
@@ -19,6 +21,7 @@ export async function accountsFor(userId) {
     const c = await getExtCred(userId, b.id);
     out.push({ id: b.id, name: b.name, live: !!c?.live, connected: !!c });
   }
+  if (manual) out.push(...await snapAccounts(userId));
   return out;
 }
 

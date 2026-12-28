@@ -67,6 +67,8 @@ export const JOBS = [
     for (const w of await all('SELECT * FROM crypto_wallets')) { const a = await M.walletAmount(w.chain, w.address).catch(() => null); if (a != null) { await run('UPDATE crypto_wallets SET amount = ?, checked_at = ? WHERE id = ?', a, now(), w.id); n++; } }
     return n;
   }],
+  // SNAP-01: broken links, sign-ins nobody finished, and links that end with Pro.
+  ['snaptrade', 30, async t => (await import('../ext/snaptrade.js')).snapUpkeep(t)],
   // Guardian: stop-loss / take-profit on whole accounts, every 5 minutes.
   ['guard', 5, async () => {
     const r = await runGuardian({ summarize: accountSummary, place: placeOrder });
@@ -90,6 +92,11 @@ export const JOBS = [
   ['scanners', 1, t => runScanners(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('../market/stock.js')).runValueAlerts()],
+  ['brokertools', 60, async t => (await import('../ext/brokertools.js')).runBrokerTools(t)], // BTOOL-01
+  ['autojournal', 30, async t => (await import('../wealth/autojournal.js')).runJournal(t)],
+  ['verified', 30, async t => (await import('../trading/verified.js')).runVerified(t)],
+  ['accountwatch', 15, async t => (await import('../wealth/accountwatch.js')).runWatch(t), 'tradingDay'], // WATCH-01
+  ['debitcard', 30, async t => (await import('../ext/debitcard.js')).runCards(t)], // CARD-01, test mode only
   ['reminders', 15, async t => (await import('../wealth/income.js')).runReminders(t)],
   // AI morning news picks: picks at 9:00, members at 9:35, stops and the close (New York time).
   ['newspicks', 5, async t => (await import('../market/newspicks.js')).tick(t), 'tradingDay'],
