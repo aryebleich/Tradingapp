@@ -57,7 +57,7 @@ test('linking: the firm\'s own page, a state tied to the member, and accounts in
   assert.deepEqual([u.pathname, q.get('connector'), q.get('response_type'), q.get('scope')], ['/auth', 'fid', 'code', 'openid offline_access profile']); assert.doesNotMatch(u.href, /top-secret/);
   const state = q.get('state');
   await assert.rejects(K.finish(owner, { code: 'good', state }), /expired/, "another person's sign-in is refused");
-  await assert.rejects(K.finish(jane, { code: 'good', state: state.slice(0, -2) + 'xx' }), /expired/);
+  await assert.rejects(K.finish(jane, { code: 'good', state: state.slice(0, -2) + (state.endsWith('xx') ? 'yy' : 'xx') }), /expired/);
   await assert.rejects(K.finish(jane, { code: 'wrong', state }), /did not accept/);
   assert.equal(await K.finish(jane, { code: 'good', state }), 'Fidelity');
   const t = F.seen.filter(x => x.path === '/token').at(-1); assert.match(t.auth, /^Basic /); assert.match(t.q.get('redirect_uri'), /\/oauth\/akoya\/callback$/);
