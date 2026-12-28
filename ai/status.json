@@ -9,7 +9,7 @@
       "state": "active",
       "updated": "2026-12-28 13:43",
       "lastSha": null,
-      "next": "Android app only. Part 4: Admin Support inbox, Admins, Money & fees native (taken back from the Codex loop, which made no change)",
+      "next": "Android session: MOBILE-37. The website session has FREEZE-03. Part 4: Admin Support inbox, Admins, Money & fees native (taken back from the Codex loop, which made no change)",
       "reset": null
     },
     {
@@ -41,6 +41,15 @@
         "claimedBy": "Claude",
         "updated": "2026-12-28 13:43",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
+      {
+        "id": "FREEZE-03",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 13:38",
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       }
     ],
     "paused": [],
@@ -71,15 +80,6 @@
         "claimedBy": null,
         "updated": "2026-12-24 22:17",
         "task": "Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively."
-      },
-      {
-        "id": "FREEZE-03",
-        "state": "ready",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": null,
-        "updated": "2026-12-24 18:46",
-        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       },
       {
         "id": "MOBILE-26",
