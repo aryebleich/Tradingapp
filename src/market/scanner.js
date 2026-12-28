@@ -31,18 +31,18 @@ export const symbolsOf = u => (UNIVERSES[u] ? UNIVERSES[u].symbols : String(u ||
 const since = days => new Date(Date.now() - days * 864e5).toISOString();
 
 // Bars with open/high/low/close when a market-data source is configured; daily closes otherwise.
-export async function loadBars(userId, symbols, timeframe = '1Day') {
+export async function loadBars(userId, symbols, timeframe = '1Day', daysBack = 400) {
   const out = {};
   if (D.dataEnabled()) {
     try {
-      const days = timeframe === '1Day' ? 400 : timeframe === '1Hour' ? 30 : 8;
+      const days = timeframe === '1Day' ? daysBack : timeframe === '1Hour' ? 30 : 8;
       const b = await D.bars(symbols, { timeframe, start: since(days), limit: 10000 });
       for (const [s, rows] of Object.entries(b || {})) if (rows?.length) out[s] = { ohlc: rows.map(r => ({ o: r.o, h: r.h, l: r.l, c: r.c, v: r.v, t: r.t })), closes: rows.map(r => r.c), source: 'alpaca' };
     } catch (e) { console.warn('scanner bars', e.message); }
   }
   if (timeframe !== '1Day') return out; // intraday needs the market-data source
   for (const s of symbols) if (!out[s]) {
-    try { const b = await getBars(s, new Date(Date.now() - 2 * 365 * 864e5).toISOString().slice(0, 10), userId); out[s] = { ohlc: null, closes: b.closes, source: b.source }; } catch {}
+    try { const b = await getBars(s, new Date(Date.now() - Math.max(2 * 365, daysBack) * 864e5).toISOString().slice(0, 10), userId); out[s] = { ohlc: null, closes: b.closes, dates: b.dates, source: b.source }; } catch {}
   }
   return out;
 }

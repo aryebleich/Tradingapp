@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · TREND-07: look back a year at a panel's rule
+
+- Every saved panel has "Look back a year": on how many days of the last year stocks on the list met the rule, and how they moved over the next 1, 5 and 20 trading days, always beside the same stocks on all days.
+- Losses show as clearly as gains: 8 in 10 results as a bar around zero, then the middle, average, share that rose, worst and best. A rule met on fewer than 20 different days says that is too few.
+- Each day uses only that day and the days before it; today is left out because its bar is not finished. The limits are written under it, sample prices are marked, and leveraged lists keep their risk note.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · MOBILE-37 part 5: Messages and calls in the Android app (Android 4.36)
 
 - CommsScreen.kt: the website's Comms Drawer (public/pages/comms.js) as a native screen, over the same /api/comms routes. It shows only for members who were given a number (GET /api/comms/status); Account → Messages lists it only for them.

@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-28 21:46",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "TREND-07",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-28 23:37",
-        "task": "Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests."
       }
     ],
     "paused": [],
@@ -348,6 +339,15 @@
       }
     ],
     "done": [
+      {
+        "id": "TREND-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 23:41",
+        "task": "Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests."
+      },
       {
         "id": "WS-01",
         "state": "done",
@@ -2689,6 +2689,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 23:41 UTC",
+      "assistant": "Claude",
+      "task": "TREND-07",
+      "state": "done",
+      "last_sha": "see git log (the TREND-07 commit on main).",
+      "changed": "src/market/panels.js (lookBack), public/panels.js, src/market/scanner.js (loadBars takes a number of days); docs.",
+      "checks": "npm test, clean-check, npm audit, the Scanner at 390 and 1280 px, light and dark. Not seen with live market prices yet.",
+      "blockers": "none.",
+      "next_action": "refresh docs/research/tech-trends.md and queue its next best ideas as ready web rows; TREND-08 is suggested for Codex."
+    },
+    {
       "at": "2026-12-28 21:46 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2786,17 +2797,6 @@
       "checks": "npm test, clean-check, the Scanner and the Active desk at 390 and 1280 px in a browser with sample prices. The AI reading of a sentence was not tried with a real AI key.",
       "blockers": "none.",
       "next_action": "GROW-08: write docs/research/creator-program.md, then the rules page behind a legal gate that is off."
-    },
-    {
-      "at": "2026-12-28 13:56 UTC",
-      "assistant": "Claude",
-      "task": "MARGIN-02",
-      "state": "done",
-      "last_sha": "see git log (the MARGIN-02 commit on main).",
-      "changed": "src/trading/margin-room.js and public/margin-room.js (new), invest.js, daytrader.js, guides; docs.",
-      "checks": "npm test, clean-check, npm audit (0), the Day trading hub and Margin center at 390 and 1280 px. Not tried with a real Alpaca margin account.",
-      "blockers": "none.",
-      "next_action": "TREND-05: panels from a sentence, starting from src/market/askscreen.js."
     }
   ]
 }

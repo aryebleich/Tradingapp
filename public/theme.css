@@ -2422,6 +2422,9 @@ body.confirming #nav, body.confirming #tabs, body.confirming #top { display: non
 .deskstrip .warn-t { color: var(--warn-ink); font-weight: 600; } /* FREEZE-03 */
 .dt-meter.mr-watch span { background: var(--warn); } .dt-meter.mr-tight span, .dt-meter.mr-over span { background: var(--rd-fill); } /* MARGIN-02 */
 /* TREND-05: panels from a sentence */
+.pn [data-look] { margin: 8px 0; } .pn-bk .num { white-space: nowrap; } .pn-bt { width: 100%; min-width: 0; } .pn-bt th, .pn-bt td { padding-left: 2px !important; padding-right: 2px !important; white-space: nowrap; } .pn-look { border-top: 1px solid var(--bd); margin-top: 10px; padding-top: 8px; } .pn-ah { margin: 10px 0; } .pn-bk { display: grid; grid-template-columns: 92px minmax(0, 1fr) 132px; gap: 8px; align-items: center; font-size: 13px; padding: 3px 0; } .pn-bk .num { text-align: end; font-variant-numeric: tabular-nums; }
+.pn-bar { position: relative; height: 14px; background: linear-gradient(var(--mu), var(--mu)) center / 1px 100% no-repeat, var(--bg2); border-radius: 4px; } .pn-bar i { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; background: var(--ac); opacity: .45; } .pn-bk + .pn-bk .pn-bar i { background: var(--mu); } .pn-bar b { position: absolute; top: 0; bottom: 0; width: 3px; margin-left: -1px; border-radius: 2px; background: var(--tx); }
+@media (max-width: 640px) { .pn-bk { grid-template-columns: 84px minmax(0, 1fr) 118px; font-size: 12px; gap: 6px; } }
 .pn-ask { align-items: flex-end; } .pn-ask .grow { flex: 1 1 240px; } .pn-ex { margin: 6px 0 10px; }
 .pn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
 .pn { border: 1px solid var(--bd); border-radius: 12px; padding: 12px; min-width: 0; } .pn-new { margin-bottom: 12px; border-color: var(--ac); }
