@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-28",
-      "state": "active",
-      "updated": "2026-12-28 19:04",
-      "lastSha": "81717d7",
-      "next": "Working on MOBILE-28 in GitHub Actions (run 52364517515).",
+      "state": "ready",
+      "updated": "2026-12-28 19:05",
+      "lastSha": "98d6e364",
+      "next": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28",
       "reset": null
     },
     {
@@ -41,19 +41,19 @@
         "claimedBy": "Claude",
         "updated": "2026-12-28 17:46",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "MOBILE-28",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-28 19:04",
-        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-28",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-28 19:05",
+        "task": "Owner request (\"Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app\"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done."
+      },
       {
         "id": "MOBILE-34",
         "state": "ready",
@@ -2680,6 +2680,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 19:05 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-28",
+      "state": "ready",
+      "last_sha": "98d6e364",
+      "changed": "see the commits",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
+    },
+    {
       "at": "2026-12-28 18:53 UTC",
       "assistant": "Claude",
       "task": "TREND-06",
@@ -2776,17 +2787,6 @@
       "changed": "src/core/email-confirm.js (new), auth.js, server.js (gate and admin route), brokers.js, public/pages/confirm-email.js, app.js, admin-main.js; Android 4.32: ConfirmEmailScreen in App.kt, shown while /api/auth/me says user.confirmEmail (for the session that owns android/).",
       "checks": "npm test, clean-check, the whole sign-up in a browser, pages at 390 and 1280 px. The email service was a stand-in; the Android screen was built only by CI.",
       "blockers": "none for the code; the owner turns it on in Admin → Users.",
-      "next_action": "FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
-    },
-    {
-      "at": "2026-12-28 03:30 UTC",
-      "assistant": "Claude",
-      "task": "SNAP-02",
-      "state": "done",
-      "last_sha": "see git log (the SNAP-02 commit on main).",
-      "changed": "src/ai/ownbots.js (new), aibots.js, snaptrade.js, brokers.js, simple.js, allbrokers.js, snap.js, aitrade.js, app.js; switches stopOrders, ownBots and fillNotice. Android 4.31 (small, for the session that owns android/): WebSession.outside() also sends snaptrade.com to a browser tab, Links keeps the ?snap= answer, and Brokers has a \"More brokers\" row. verified.js: the three-day cutoff follows New York days (its test failed every evening from 7 PM New York).",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px. SnapTrade was a stand-in; the Android change was built only by CI and not tried on a phone.",
-      "blockers": "none for the code; the switches are the owner's (OWN-19).",
       "next_action": "FREEZE-03 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
     }
   ]
