@@ -138,4 +138,9 @@ Measured in Chromium with a 4x CPU slowdown (about a mid-range phone). Each of t
 ## 2026-12-27: when a data provider hangs (FREEZE-04)
 
 - Test: a local server whose data provider accepts requests and never answers, opened over HTTP/2 as in production. Before: /api/market/overview 42 s, /api/stock/:symbol/card 39 to 43 s, /api/desk/quote 44 s, others 30 s. After, once the outage is 25 seconds old: 113 of 136 member pages settle within 9 s; the slowest are /api/desk/quote and /api/market/overview/world (16 to 24 s, in the background).
-- Still open: those two ask several kinds of data one after the other.
+- Those two were fixed on 2026-12-28 (FREEZE-03, below).
+
+## 2026-12-28: the quote and the market lists while a provider hangs (FREEZE-03)
+
+- `sharedSoon` (src/core/shared-cache.js): the shared cache with one short wait for the whole load. When the source is late or down it gives the last good answer with `late: true` and its time; a load that is already late is not waited for again.
+- Server times, provider hanging after a good answer. /api/desk/quote: 24.0 s, then 8.0 s before; 3.5 s, then 7 ms after. With no earlier answer: a clear 503 after 3.5 s, then at once. /api/market/overview/world with nothing cached: about 4 s.

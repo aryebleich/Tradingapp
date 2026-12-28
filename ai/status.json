@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-28 13:48",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "FREEZE-03",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-28 13:38",
-        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week."
       }
     ],
     "paused": [],
@@ -80,6 +71,24 @@
         "claimedBy": null,
         "updated": "2026-12-24 22:17",
         "task": "Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively."
+      },
+      {
+        "id": "MARGIN-02",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-28 13:47",
+        "task": "Intraday margin meter (docs/research/tech-trends.md, section 9): for the chosen account, how much room is left before an intraday margin deficit, the change an order would make, the lowest room of the day and what the rule means, in plain words with \"your broker's figure wins\". Done when it shows on the Day trading hub for paper and Alpaca accounts, with tests."
+      },
+      {
+        "id": "TREND-05",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-28 13:47",
+        "task": "Panels from a sentence (docs/research/tech-trends.md, section 9): the member writes \"stocks up over 3% on twice their usual volume\" and gets a panel that stays on their desk, always showing its exact rule and where the data comes from; rules first, AI only for what they miss, never an order. Done when a panel can be made, renamed, moved and removed, with tests."
       },
       {
         "id": "MOBILE-26",
@@ -128,6 +137,15 @@
       }
     ],
     "blocked": [
+      {
+        "id": "FREEZE-03",
+        "state": "blocked",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-28 13:46",
+        "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
+      },
       {
         "id": "TEXT-01",
         "state": "blocked",
@@ -2539,6 +2557,10 @@
   },
   "blockers": [
     {
+      "id": "FREEZE-03",
+      "task": "From FREEZE-02: from 2026-12-28, read Admin → Hosting \"Last 7 days\" (or GET /api/client-perf/admin → week) and fix its \"Fix first\" page or route. Done when that page has no stuck loads in the next week. The server side is done (2026-12-28): the ticket price and the market lists no longer wait for a stalled source. What is left needs the week's figures, which only an admin can see: Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
+    },
+    {
       "id": "TEXT-01",
       "task": "Stock texting on Brightolio's Telnyx number (SMS_FROM_NUMBER in Admin → Keys): members on a verified phone get the hotline commands (quotes, watchlist, alerts, balance, positions, orders, paper orders) by text, with STOP and HELP; orders stay on paper behind the legal gate liveByText (L-TXT1); the line is off until the owner turns it on in Admin → Calls, texts & email. Merged to main on the owner's yes (2026-12-17). Done when deployed green and the owner turns the line on."
     },
@@ -2642,6 +2664,17 @@
       "next_action": "MOBILE-37 part 4, second half: Admin → Money & fees native in the app (public/pages/admin-main.js 'admin-money' plus owner.js moneyExtras)."
     },
     {
+      "at": "2026-12-28 13:46 UTC",
+      "assistant": "Claude",
+      "task": "FREEZE-03",
+      "state": "blocked",
+      "last_sha": "see git log (the FREEZE-03 commit on main; taken over from Codex, whose branch held no code).",
+      "changed": "src/core/shared-cache.js (sharedSoon), desk.js, overview.js, brokers.js (price and history calls behind the outage gate; previous close from Alpaca), orderdesk.js, theme.css; docs/research/tech-trends.md.",
+      "checks": "npm test, clean-check, server timings with a hanging provider before and after, the Trade page at 390 and 1280 px.",
+      "blockers": "the \"Fix first\" page of the last 7 days is only visible to an admin.",
+      "next_action": "Owner: copy the \"Fix first\" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI."
+    },
+    {
       "at": "2026-12-28 08:10 UTC",
       "assistant": "Codex",
       "task": "MOBILE-37",
@@ -2728,17 +2761,6 @@
       "checks": "Android unit tests (AnalyzeTest), 68 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 4: Admin → Support inbox, Admins and Money & fees native in the app (today they open the website's page inside the app)."
-    },
-    {
-      "at": "2026-12-27 22:36 UTC",
-      "assistant": "Claude",
-      "task": "ASSIST-02",
-      "state": "later",
-      "last_sha": "see git log.",
-      "changed": "the owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the Android app. The row moves to later; nobody starts it unless the owner asks again.",
-      "checks": "npm run ai:status, the board tests.",
-      "blockers": "none.",
-      "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze)."
     }
   ]
 }

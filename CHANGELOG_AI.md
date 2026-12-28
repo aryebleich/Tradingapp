@@ -9,6 +9,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - AdminPagesScreen.kt: Admin → Support inbox as a native screen: each open message with its subject, sender, date and text, Reply by email (opens the phone's mail app with "Re: subject") and Done (POST /api/admin/messages/:id, as the website's button). Admin → Overview's "Open support" count opens it.
 - Admin → Admins as a native screen: admin emails and phones, the owner's marked and not removable, Add and Remove each confirmed first (GET, POST and DELETE /api/admin/site/admins). Every call goes through the admin security question, as the rest of Admin in the app.
 - "/app#/admin-support" and "/app#/admin-admins" open them. AdminPagesTest; shots 69 and 70. Money & fees is the rest of part 4.
+## 2026-12-28 · Claude · FREEZE-03: the order ticket and market lists no longer wait for a stalled data source
+
+- Measured with a data provider that accepts requests and never answers: the ticket's price took 24 seconds, then 8 seconds each time. Now the first answer takes 3.5 seconds and the next ones are immediate. The ticket shows the last good price (up to 10 minutes old) with its time and "live prices are not answering", never an old bid or ask. Orders still price themselves.
+- Market lists (indexes, sectors, world markets, leveraged ETFs, watchlists) wait at most about 4 seconds for the whole list and keep the last good row (up to 30 minutes old), marked as the last known price.
+- The main price call and the price history went around the outage gate from FREEZE-04; they use it now, so the next data source is asked at once.
+- Fixed: the previous close and the day's change were empty when only Alpaca answered, because a request for the last two weeks was refused as "too little history".
+- Research: docs/research/tech-trends.md, December update (one-sentence screens and scans, intraday margin phase-in).
+- Tests: test/soon.test.js. Rollback: revert the commit.
 
 ## 2026-12-28 · Claude · EMAIL-01: confirm your email at sign-up
 

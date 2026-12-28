@@ -7,7 +7,7 @@ import { getSetting, setSetting } from '../core/settings.js';
 import { validSymbol } from '../trading/brokers.js';
 import * as DS from './datasources.js';
 import { session } from '../trading/desk.js';
-import { shared } from '../core/shared-cache.js';
+import { sharedSoon } from '../core/shared-cache.js';
 
 const bad = (m, s = 400) => Object.assign(new Error(m), { status: s });
 export const INDEXES = [['SPY', 'S&P 500'], ['QQQ', 'Nasdaq-100'], ['DIA', 'Dow 30'], ['IWM', 'Small caps'], ['TLT', 'Long bonds'], ['GLD', 'Gold']];
@@ -26,7 +26,16 @@ const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Ne
 // One symbol: live price, previous close, change, source and freshness. Shared by everyone
 // (src/core/shared-cache.js): one fetch per symbol at a time, kept 30 seconds, and for 2 minutes more the
 // last row is shown at once while one refresh runs, so an expiry never makes everyone wait.
-export const row = (symbol, userId) => shared(`overview:${symbol}`, 30e3, 120e3, () => fetchRow(symbol, userId));
+// FREEZE-03: a source that hangs or is down gives the last good row with its time (up to 30 minutes old), never a long
+// wait and never an empty row over a good one.
+const none = new Map(); // symbol -> no price until (so a symbol without one isn't asked for on every request)
+export async function row(symbol, userId, { wait = 4000 } = {}) {
+  if (none.get(symbol) > Date.now()) return { symbol, error: 'No data' };
+  try {
+    const r = await sharedSoon(`overview:${symbol}`, 30e3, 120e3, async () => { const x = await fetchRow(symbol, userId); if (x.price == null && !x.error) throw Object.assign(new Error('No data'), { status: 503, empty: true }); return x; }, { wait });
+    return r.late ? { ...r.v, late: true, freshness: { level: 'unknown', label: DS.FRESH_LABELS.unknown } } : r.v;
+  } catch (e) { if (e.empty) { if (none.size > 2000) none.clear(); none.set(symbol, Date.now() + 15e3); } return { symbol, error: 'No data' }; }
+}
 async function fetchRow(symbol, userId) {
   const sess = session(), crypto = symbol.includes('/');
   let q = null, b = null;
@@ -42,8 +51,9 @@ async function fetchRow(symbol, userId) {
   return r;
 }
 export async function rows(symbols, userId) {
-  const out = [];
-  for (let i = 0; i < symbols.length; i += 6) out.push(...await Promise.all(symbols.slice(i, i + 6).map(s => row(s, userId).catch(() => ({ symbol: s, error: 'No data' })))));
+  // One wait for the whole list, not one for every six symbols.
+  const out = [], end = Date.now() + 4000;
+  for (let i = 0; i < symbols.length; i += 6) out.push(...await Promise.all(symbols.slice(i, i + 6).map(s => row(s, userId, { wait: Math.max(50, end - Date.now()) }).catch(() => ({ symbol: s, error: 'No data' })))));
   return out;
 }
 const named = (list, data) => list.map(([s, name]) => ({ name, ...(data.find(d => d.symbol === s) || { symbol: s }) }));

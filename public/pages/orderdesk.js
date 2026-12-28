@@ -158,7 +158,7 @@ export function bearishAlternatives(symbol) {
 export function deskStrip(d, { session = true } = {}) {
   const s = d.session, until = t => { const m = Math.max(0, Math.round((t - Date.now()) / 60000)); return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : `${Math.floor(m / 60)}h ${m % 60}m`; };
   return `<div class="deskstrip">${session ? `<span class="sess ${s.open ? 'on' : ''}"><i></i>${esc((s.label || marketStatus().label))} <span class="mu">(${s.open ? `in ${until(s.nextClose)}` : `in ${until(s.nextOpen)}`})</span></span>` : ''}
-    <span>Last <b class="num">${usd(d.price)}</b></span>${d.bid ? `<span>Bid <b class="num">${usd(d.bid)}</b> · Ask <b class="num">${usd(d.ask)}</b></span>` : ''}
+    <span>Last <b class="num">${usd(d.price)}</b></span>${d.late ? `<span class="warn-t">from ${new Date(d.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}: live prices are not answering</span>` : ''}${d.bid ? `<span>Bid <b class="num">${usd(d.bid)}</b> · Ask <b class="num">${usd(d.ask)}</b></span>` : ''}
     <span title="Where the price came from and how long it took">${esc(d.source)} · <b class="num">${d.latencyMs} ms</b></span>${d.orderLatency ? `<span title="Your orders: time from sending to the broker accepting it">Order ack <b class="num">${d.orderLatency.medianMs} ms</b> median</span>` : ''}</div>`;
 }
 
