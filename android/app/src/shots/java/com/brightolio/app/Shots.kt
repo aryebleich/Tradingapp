@@ -289,6 +289,7 @@ class Shots {
     @Test fun analyze() { app(true) { it.open(Screen.Analyze("AAPL")) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Apple Inc.").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("68-analyzer") }
     @Test fun supportInbox() { app(true) { it.open(Screen.SupportInbox) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Can't link my Alpaca account").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("69-support-inbox") }
     @Test fun admins() { app(true) { it.open(Screen.Admins) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Admin phones").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("70-admins") }
+    @Test fun adminMoney() { app(true) { it.open(Screen.AdminMoney) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Fees due").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("71-money-and-fees") }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -346,6 +347,8 @@ object Fake {
             .put("earnings", JSONObject().put("available", true).put("next", JSONObject().put("date", "2027-01-29").put("when", "after the close").put("epsEstimate", 2.35).put("revenueEstimate", 1.24e11))
                 .put("score", JSONObject().put("summary", "Beat expectations in 4 of the last 4 quarters."))
                 .put("history", JSONArray().put(JSONObject().put("period", "Q4 2026").put("estimate", 1.6).put("eps", 1.64).put("surprisePct", 2.5)).put(JSONObject().put("period", "Q3 2026").put("estimate", 1.43).put("eps", 1.46).put("surprisePct", 2.1))))
+        path == "/admin/site/money" -> JSONObject().put("stats", JSONObject().put("depositFees", 412.5).put("commissions", 0).put("referredSignups", 38).put("referredPaying", 9))
+            .put("leaders", JSONArray().put(JSONObject().put("email", "ana@example.com").put("invited", 12).put("paying", 4)))
         path == "/admin/site/admins" -> JSONObject().put("builtIn", JSONArray().put("ow•••@example.com")).put("fromEnv", JSONArray()).put("added", JSONArray().put("helper@example.com"))
             .put("phones", JSONObject().put("builtIn", JSONArray().put("+1•••••••1234")).put("added", JSONArray()))
         path == "/public/features" -> JSONObject().put("beta", if (beta) BETA else JSONObject.NULL)
@@ -485,7 +488,12 @@ object Fake {
             .put("earnings", JSONArray()).put("headlines", JSONArray()).put("note", "")
         path == "/admin/summary" -> JSONObject().put("funnel", JSONObject().put("mrr", 1240).put("arr", 14880).put("revenue30", 1310).put("conversion", 4.2)
                 .put("signups", 312).put("connected", 88).put("traded", 141).put("trialing", 9).put("paying", 13))
-            .put("pendingTransfers", JSONArray()).put("feesDue", JSONArray())
+            .put("pendingTransfers", JSONArray().put(JSONObject().put("id", 21).put("email", "lee@example.com").put("amount", 500).put("at", 1766880000000L)))
+            .put("feesDue", JSONArray().put(JSONObject().put("id", 20).put("email", "kim@example.com").put("amount", 18.4).put("memo", "Performance fee, November")))
+            .put("mrr", 1240).put("byKind", JSONArray().put(JSONObject().put("kind", "performance_fee").put("status", "due").put("total", 18.4)).put(JSONObject().put("kind", "performance_fee").put("status", "collected").put("total", 96)))
+            .put("payments", JSONArray().put(JSONObject().put("name", "Bank transfer").put("via", "Stripe ACH").put("cost", "0.8%, at most \$5").put("on500", 4).put("enabled", true))
+                .put(JSONObject().put("name", "Debit card").put("via", "Helcim").put("cost", "about 0.5% + 25¢").put("on500", 2.75).put("enabled", false)))
+            .put("depositFee", JSONObject().put("percent", 1).put("fixed", 0).put("collected", 412.5))
             .put("users", JSONArray()
                 .put(JSONObject().put("id", 4).put("email", "dana@example.com").put("nickname", "QuietOtter").put("plan", "pro").put("role", "user").put("totp_enabled", 1).put("phone_verified", 1).put("google", 1).put("created_at", 1766620800000))
                 .put(JSONObject().put("id", 3).put("email", "test+3@example.com").put("nickname", "SwiftHeron").put("plan", "free").put("role", "user").put("totp_enabled", 0).put("phone_verified", 0).put("google", 0).put("created_at", 1766534400000))

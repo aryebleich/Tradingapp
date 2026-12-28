@@ -4,6 +4,12 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · MOBILE-37 part 4 done: Money & fees in the Android app (Android 4.34)
+
+- AdminMoneyScreen (AdminPagesScreen.kt): Admin → Money & fees as a native screen: monthly recurring revenue and performance fees due and collected, Assess performance fees now, Fees due with Collected or Waive, card deposits awaiting brokerage transfer with Mark transferred. Each is confirmed first and only records what was done by hand (POST /api/admin/ledger/:id, as the website's buttons); no money moves from the app.
+- Also the money levers' figures (deposit fees, partner commission, referrals), the payment processors with their cost on $500, and the top referrers. Changing a fee, Stripe or a plan stays on the website's page, one tap away. Admin → Overview's "To transfer" opens it.
+- AdminMoneyTest; shot 71. This finishes MOBILE-37 part 4 (Support inbox, Admins, Money & fees).
+
 ## 2026-12-28 · Claude · TREND-05: panels made from a sentence
 
 - On the Scanner and the Active trading desk, a member writes what they want to see ("stocks up over 3% on twice their usual volume") and gets a list. They check the rule and keep it: up to 12 panels, which can be renamed, moved and removed, and refresh every 90 seconds.

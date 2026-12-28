@@ -69,6 +69,7 @@ object Native {
             "/app#/admin-users" -> Screen.AdminUsers
             "/app#/admin-support" -> Screen.SupportInbox
             "/app#/admin-admins" -> Screen.Admins
+            "/app#/admin-money" -> if ("web=1" in path) null else Screen.AdminMoney
             "/app#/newspicks", "/app#/signals/newspicks" -> Screen.AiPicks
             "/app#/learn" -> Screen.Learn
             "/app#/dividends", "/app#/wealth/dividends" -> Screen.Dividends

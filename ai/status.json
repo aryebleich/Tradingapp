@@ -7,9 +7,9 @@
       "name": "Claude",
       "task": "MOBILE-37",
       "state": "active",
-      "updated": "2026-12-28 13:48",
+      "updated": "2026-12-28 17:46",
       "lastSha": null,
-      "next": "Android session: MOBILE-37. The website session has FREEZE-03. 4.33: Support inbox and Admins native; next Money & fees",
+      "next": "Android session: MOBILE-37. 4.34: Money & fees native (part 4 done); next part 5, Messages and calls",
       "reset": null
     },
     {
@@ -39,7 +39,7 @@
         "priority": null,
         "suggested": "Claude",
         "claimedBy": "Claude",
-        "updated": "2026-12-28 13:48",
+        "updated": "2026-12-28 17:46",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
       }
     ],
@@ -2653,6 +2653,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 17:46 UTC",
+      "assistant": "Claude",
+      "task": "MOBILE-37",
+      "state": "active (part 4 done)",
+      "last_sha": "see git log (the MOBILE-37 Money & fees commit on main).",
+      "changed": "Android 4.34: AdminMoneyScreen in AdminPagesScreen.kt, Screen.AdminMoney, \"/app#/admin-money\" (with web=1 still the website's page).",
+      "checks": "Android unit tests (AdminMoneyTest), 71 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
+      "blockers": "none.",
+      "next_action": "MOBILE-37 part 5: the Messages and calls panel native in the app, without saving anyone's text history on the phone."
+    },
+    {
       "at": "2026-12-28 14:06 UTC",
       "assistant": "Claude",
       "task": "TREND-05",
@@ -2750,17 +2761,6 @@
       "checks": "npm test, clean-check, pages at 390 and 1280 px. Stripe was a stand-in; not tried with real test keys yet.",
       "blockers": "none for the code; trying it for real waits for OWN-20.",
       "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
-    },
-    {
-      "at": "2026-12-27 23:13 UTC",
-      "assistant": "Claude",
-      "task": "REPLAY-01 and WATCH-01",
-      "state": "done",
-      "last_sha": "see git log (the REPLAY-01 commit on main).",
-      "changed": "src/trading/marketreplay.js, src/wealth/accountwatch.js, public/pages/marketreplay.js, public/replay-core.js, cards in public/pages/analytics.js, the menu, test/market-replay.test.js.",
-      "checks": "npm test, clean-check, both pages in a browser at 390 and 1280 px with stand-in prices.",
-      "blockers": "none.",
-      "next_action": "FREEZE-03 from 2026-12-28: read Admin → Hosting \"Last 7 days\" and fix its \"Fix first\" page."
     }
   ]
 }

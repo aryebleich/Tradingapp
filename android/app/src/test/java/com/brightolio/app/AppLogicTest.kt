@@ -680,7 +680,7 @@ class CatalogTest {
         assertTrue(Catalog.visible(emptySet(), "zzzz").isEmpty())
         val byKey = Catalog.ALL.associateBy { it.key }
         assertTrue(byKey.getValue("riskview").native); assertTrue(byKey.getValue("orders").native)
-        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertEquals(Screen.SupportInbox, Admin.screenOf("admin-support")); assertEquals(Screen.Admins, Admin.screenOf("admin-admins")); assertEquals(Screen.Admins, Native.screenFor("/app#/admin-admins")); assertFalse(byKey.getValue("congress").native)
+        assertTrue(byKey.getValue("bots").native); assertTrue(byKey.getValue("earn").native); assertTrue(byKey.getValue("accounts").native); assertTrue(byKey.getValue("research").native); assertTrue(byKey.getValue("analyze").native); assertEquals(Screen.SupportInbox, Admin.screenOf("admin-support")); assertEquals(Screen.Admins, Admin.screenOf("admin-admins")); assertEquals(Screen.Admins, Native.screenFor("/app#/admin-admins")); assertEquals(Screen.AdminMoney, Admin.screenOf("admin-money")); assertFalse(byKey.getValue("congress").native)
     }
 }
 
@@ -1035,5 +1035,17 @@ class AdminPagesTest {
         assertEquals(listOf("o@x.co" to "Owner", "e@x.co" to "ADMIN_EMAIL", "n@x.co" to null), a.emails.map { it.value to it.builtIn })
         assertEquals(listOf("Owner", null), a.phones.map { it.builtIn }); assertEquals("phone", a.phones[1].kind)
         assertTrue(AdminPages.validEmail(" a@b.co ")); assertFalse(AdminPages.validEmail("a@b"))
+    }
+}
+
+class AdminMoneyTest {
+    @Test fun readsTheSummary() {
+        val m = AdminMoney.parse(JSONObject("""{"mrr":100,"byKind":[{"kind":"performance_fee","status":"due","total":5},{"kind":"performance_fee","status":"due","total":2.5},{"kind":"subscription","status":"due","total":9}],
+            "feesDue":[{"id":1,"email":"a@x.co","amount":7.5,"memo":null}],"pendingTransfers":[],"payments":[{"name":"Card","via":"H","cost":"1%","on500":5,"enabled":true}],"depositFee":{"percent":1.5,"fixed":0.3,"collected":2}}"""),
+            JSONObject("""{"stats":{"depositFees":2,"commissions":0,"referredSignups":3,"referredPaying":1},"leaders":[{"email":"r@x.co","invited":3,"paying":1}]}"""))
+        assertEquals(7.5, m.feesDue, 1e-9); assertEquals(0.0, m.feesCollected, 1e-9)
+        assertEquals("", m.due[0].memo); assertEquals("1.5% + \$0.30", m.serviceFee)
+        assertEquals("3", m.stats.toMap()["Signups from referrals"]); assertEquals(1, m.leaders[0].paying)
+        assertTrue(AdminMoney.parse(JSONObject("{}"), null).stats.isEmpty())
     }
 }

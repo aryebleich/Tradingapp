@@ -159,3 +159,122 @@ private fun EntryRow(e: AdminPages.Entry, onRemove: () -> Unit) {
         if (e.builtIn != null) Tag(e.builtIn, Pal.muted) else TextButton(onClick = onRemove) { Text("Remove", color = Pal.down) }
     }
 }
+
+/**
+ * Admin → Money & fees in the app (MOBILE-37 part 4; the website's admin-money in public/pages/admin-main.js plus the
+ * money levers' figures from owner.js moneyExtras). It shows the figures and the bookkeeping lists, and records what
+ * was done by hand (fee collected or waived, deposit transferred), each confirmed. Recording moves no money. Changing a
+ * fee, Stripe or a plan stays on the website's page.
+ */
+object AdminMoney {
+    data class Line(val id: Long, val email: String, val amount: Double, val memo: String, val at: Long)
+    data class Processor(val name: String, val via: String, val cost: String, val on500: Double, val enabled: Boolean)
+    data class Referrer(val email: String, val invited: Int, val paying: Int)
+    data class Money(val mrr: Double, val feesDue: Double, val feesCollected: Double, val due: List<Line>, val transfers: List<Line>,
+                     val processors: List<Processor>, val serviceFee: String, val serviceCollected: Double,
+                     val stats: List<Pair<String, String>>, val leaders: List<Referrer>)
+
+    private fun line(o: JSONObject) = Line(o.optLong("id"), o.optString("email"), o.num("amount") ?: 0.0, o.optString("memo").takeIf { it != "null" }.orEmpty(), o.optLong("at"))
+
+    fun fee(percent: Double, fixed: Double) = "${Analyze.n(percent)}%" + if (fixed > 0) " + " + Fmt.money(fixed) else ""
+
+    fun parse(s: JSONObject, m: JSONObject?): Money {
+        val kinds = s.optJSONArray("byKind")?.objects().orEmpty()
+        fun total(kind: String, status: String) = kinds.filter { it.optString("kind") == kind && it.optString("status") == status }.sumOf { it.num("total") ?: 0.0 }
+        val df = s.optJSONObject("depositFee") ?: JSONObject()
+        val st = m?.optJSONObject("stats")
+        return Money(
+            s.num("mrr") ?: 0.0, total("performance_fee", "due"), total("performance_fee", "collected"),
+            s.optJSONArray("feesDue")?.objects().orEmpty().map(::line), s.optJSONArray("pendingTransfers")?.objects().orEmpty().map(::line),
+            s.optJSONArray("payments")?.objects().orEmpty().map { Processor(it.optString("name"), it.optString("via"), it.optString("cost"), it.num("on500") ?: 0.0, it.optBoolean("enabled")) },
+            fee(df.num("percent") ?: 0.0, df.num("fixed") ?: 0.0), df.num("collected") ?: 0.0,
+            if (st == null) emptyList() else listOf(
+                "Deposit fees collected" to Fmt.money(st.num("depositFees") ?: 0.0), "Partner commission (expected)" to Fmt.money(st.num("commissions") ?: 0.0),
+                "Signups from referrals" to (st.optInt("referredSignups")).toString(), "Referred and paying" to st.optInt("referredPaying").toString(),
+            ),
+            m?.optJSONArray("leaders")?.objects().orEmpty().map { Referrer(it.optString("email"), it.optInt("invited"), it.optInt("paying")) },
+        )
+    }
+}
+
+@Composable
+fun AdminMoneyScreen() {
+    val app = LocalApp.current
+    val act = rememberAction()
+    val data = rememberLoaded(app.version) { AdminAsk.guarded { AdminMoney.parse(Api.obj("/admin/summary"), runCatching { Api.obj("/admin/site/money") }.getOrNull()) } }
+    var ask by remember { mutableStateOf<Triple<String, String, suspend () -> String>?>(null) }
+    Column(Modifier.fillMaxSize()) {
+        BackHeader("Money & fees") { app.back() }
+        val d = data.data
+        when {
+            d == null && data.error == null -> Box(Modifier.padding(20.dp)) { SkeletonRows(5) }
+            d == null -> Box(Modifier.padding(20.dp)) { Problem(data.error ?: "", data::refresh) }
+            else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()) {
+                ActionResult(act, Modifier.padding(horizontal = 20.dp))
+                Glass(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth()) {
+                    Stats(listOf("Monthly recurring revenue" to Fmt.money(d.mrr), "Performance fees due" to Fmt.money(d.feesDue), "Performance fees collected" to Fmt.money(d.feesCollected)))
+                    SoftButton("Assess performance fees now", Modifier.fillMaxWidth().padding(top = 10.dp)) {
+                        ask = Triple("Assess performance fees now?", "Works out each account's performance fee and adds it to Fees due. Nothing is charged from here.") {
+                            val r = AdminAsk.guarded { (Api.call("POST", "/admin/assess-fees", JSONObject()) as? JSONArray ?: JSONArray()) }
+                            app.version++; "Assessed ${r.length()} accounts, ${Fmt.money(r.objects().sumOf { it.num("fee") ?: 0.0 })} in new fees"
+                        }
+                    }
+                }
+                Section("Fees due", modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    if (d.due.isEmpty()) Text("None", color = Pal.muted)
+                    for (l in d.due) Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(l.email, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            Text(Fmt.money(l.amount), style = MaterialTheme.typography.titleSmall.merge(Num))
+                        }
+                        if (l.memo.isNotBlank()) Text(l.memo, style = MaterialTheme.typography.bodySmall, color = Pal.muted)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
+                            SoftButton("Collected", Modifier.weight(1f), tint = Pal.up) { ask = Triple("Mark ${Fmt.money(l.amount)} collected?", "Records that you collected this fee from ${l.email}. No money moves from here.") { ledger(l.id, "collected"); app.version++; "Marked collected" } }
+                            SoftButton("Waive", Modifier.weight(1f), tint = Pal.muted) { ask = Triple("Waive ${Fmt.money(l.amount)}?", "${l.email} will not owe this fee.") { ledger(l.id, "waived"); app.version++; "Waived" } }
+                        }
+                    }
+                }
+                Section("Card deposits awaiting brokerage transfer", modifier = Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    if (d.transfers.isEmpty()) Text("None", color = Pal.muted)
+                    for (l in d.transfers) Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(l.email, style = MaterialTheme.typography.bodyMedium)
+                            Text("${Fmt.money(l.amount)} · ${Admin.date(l.at)}", style = MaterialTheme.typography.bodySmall.merge(Num), color = Pal.muted)
+                        }
+                        TextButton(onClick = { ask = Triple("Mark ${Fmt.money(l.amount)} transferred?", "Records that you sent this deposit from ${l.email} to their brokerage account. No money moves from here.") { ledger(l.id, "transferred"); app.version++; "Marked transferred" } }) { Text("Mark transferred") }
+                    }
+                }
+                if (d.stats.isNotEmpty()) Section("Money levers", "Change the fees and referral rewards on the website's page.", Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    Stats(d.stats)
+                }
+                Section("Payment processors", "What each way of taking a \$500 deposit costs you. Your service fee: ${d.serviceFee} · collected so far ${Fmt.money(d.serviceCollected)}.", Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    for (p in d.processors) Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(p.name, style = MaterialTheme.typography.bodyMedium)
+                            Text("${p.via} · ${p.cost} · ${Fmt.money(p.on500)} on \$500", style = MaterialTheme.typography.bodySmall, color = Pal.muted)
+                        }
+                        Tag(if (p.enabled) "On" else "Not set up", if (p.enabled) Pal.up else Pal.muted)
+                    }
+                }
+                if (d.leaders.isNotEmpty()) Section("Top referrers", "Thank your best referrers personally; a free month of Pro costs you little and brings more friends.", Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    for (r in d.leaders) Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(r.email, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text("${r.invited} invited · ${r.paying} paying", style = MaterialTheme.typography.bodySmall.merge(Num), color = Pal.muted)
+                    }
+                }
+                SoftButton("Fees, Stripe and plans on the website", Modifier.padding(horizontal = 20.dp, vertical = 12.dp).fillMaxWidth(), tint = Pal.muted) { app.open(Screen.Web("/app#/admin-money")) }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+    ask?.let { (title, text, run) ->
+        AlertDialog(
+            onDismissRequest = { ask = null },
+            title = { Text(title) }, text = { Text(text) },
+            confirmButton = { TextButton(onClick = { ask = null; act.run { run() } }) { Text("Confirm") } },
+            dismissButton = { TextButton(onClick = { ask = null }) { Text("Cancel") } },
+        )
+    }
+}
+
+private suspend fun ledger(id: Long, status: String) { AdminAsk.guarded { Api.post("/admin/ledger/$id", JSONObject().put("status", status)) } }
