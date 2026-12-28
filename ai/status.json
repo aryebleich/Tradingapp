@@ -15,10 +15,10 @@
     {
       "name": "Codex",
       "task": "MOBILE-37",
-      "state": "active",
-      "updated": "2026-12-28 08:09",
-      "lastSha": "51f57dc",
-      "next": "Working on MOBILE-37 in GitHub Actions (run 52253977508).",
+      "state": "ready",
+      "updated": "2026-12-28 08:10",
+      "lastSha": "f3e34338",
+      "next": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37",
       "reset": null
     },
     {
@@ -32,19 +32,18 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "MOBILE-37",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Codex",
-        "updated": "2026-12-28 08:09",
-        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
+      {
+        "id": "MOBILE-37",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-28 08:10",
+        "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -2631,6 +2630,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-28 08:10 UTC",
+      "assistant": "Codex",
+      "task": "MOBILE-37",
+      "state": "ready",
+      "last_sha": "f3e34338",
+      "changed": "see the commits (taken over from Claude)",
+      "checks": "see the run",
+      "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
+      "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
+    },
+    {
       "at": "2026-12-28 03:58 UTC",
       "assistant": "Claude",
       "task": "EMAIL-01",
@@ -2728,17 +2738,6 @@
       "checks": "Android unit tests (ResearchTest), 67 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
       "blockers": "none.",
       "next_action": "MOBILE-37 part 3, last piece: the Stock & fund analyzer native (the website's #/analyze), then part 4 (Admin → Support inbox, Admins, Money & fees native)."
-    },
-    {
-      "at": "2026-12-27 19:50 UTC",
-      "assistant": "Claude",
-      "task": "BTOOL-01",
-      "state": "done",
-      "last_sha": "see git log (the newest BTOOL-01 commit on main).",
-      "changed": "part 3: src/messaging/confirm-order.js, telegram-members.js, telegram.js, commands.js, src/wealth/autojournal.js, src/trading/verified.js, and their cards on Settings, Insights and Top traders.",
-      "checks": "npm test, clean-check, pages at 390 and 1280 px. The real SnapTrade, Telegram and phone networks were not called.",
-      "blockers": "none. Every switch is off until the owner turns it on.",
-      "next_action": "FREEZE-03 from 2026-12-28 on branch ai/task-freeze-03: read the week in Admin → Hosting and fix the page under \"Fix first\"."
     }
   ]
 }
