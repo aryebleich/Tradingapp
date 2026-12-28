@@ -12,7 +12,7 @@ export async function panelsCard(el, H) {
   el.innerHTML = `<h2>My panels</h2><p class="mu">Describe a list in your own words and keep it here. Every panel shows its exact rule.</p>
     <form class="row pn-ask"><label class="grow">What do you want to see?<input name="text" maxlength="300" required placeholder="${EXAMPLES[0]}"></label><button>Make the panel</button></form><p class="err" role="alert"></p>
     <div class="chips pn-ex">${EXAMPLES.map(x => `<button type="button" class="chip">${x}</button>`).join('')}</div><div data-try aria-live="polite"></div><div class="pn-grid" data-list></div>
-    <p class="mu small-print">A panel lists stocks that meet a rule. It is not a recommendation and never places an order.</p>`;
+    <p class="mu small-print">A panel lists stocks that meet a rule. It is not a recommendation and never places an order. Alerts come in the app and as a push notification, checked every 5 minutes while the US market is open, and name a stock once a day for each panel.</p>`;
   const f = el.querySelector('form'), box = el.querySelector('[data-list]'), tryBox = el.querySelector('[data-try]'); f.onsubmit = e => e.preventDefault();
   let panels = [];
   const fill = async id => {
@@ -20,12 +20,13 @@ export async function panelsCard(el, H) {
     try { const d = await H.api(`/scanners/panels/${id}/list`); if (b.isConnected) b.innerHTML = list(d.result); } catch (e) { if (b.isConnected) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
   };
   const draw = () => {
-    box.innerHTML = panels.map((p, i) => `<section class="pn" data-panel="${p.id}" aria-label="${esc(p.name)}"><div class="pn-head"><h3 data-no-tr>${esc(p.name)}</h3><span class="pn-act"><button type="button" class="small ghost" data-mv="-1" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="small ghost" data-mv="1" aria-label="Move down" ${i < panels.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="small ghost" data-ren>Rename</button><button type="button" class="small ghost" data-del>Remove</button></span></div>${rule(p)}<div data-body><p class="mu">Loading…</p></div>${how(p)}<p class="err" role="alert"></p></section>`).join('');
+    box.innerHTML = panels.map((p, i) => `<section class="pn" data-panel="${p.id}" aria-label="${esc(p.name)}"><div class="pn-head"><h3 data-no-tr>${esc(p.name)}</h3><span class="pn-act"><button type="button" class="small ghost" data-mv="-1" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button><button type="button" class="small ghost" data-mv="1" aria-label="Move down" ${i < panels.length - 1 ? '' : 'disabled'}>↓</button><button type="button" class="small ghost" data-ren>Rename</button><button type="button" class="small ghost" data-del>Remove</button></span></div>${rule(p)}<label class="check"><input type="checkbox" data-al ${p.alert ? 'checked' : ''}> Tell me when a stock enters</label><div data-body><p class="mu">Loading…</p></div>${how(p)}<p class="err" role="alert"></p></section>`).join('');
     for (const s of box.querySelectorAll('[data-panel]')) {
       const id = s.dataset.panel, p = panels.find(x => x.id === id), err = s.querySelector('.err'), go = async fn => { err.textContent = ''; try { await fn(); } catch (e) { err.textContent = e.message; } };
       s.querySelectorAll('[data-mv]').forEach(b => (b.onclick = () => go(async () => { panels = (await H.api('/scanners/panels/' + id, { method: 'PATCH', body: { move: +b.dataset.mv } })).panels; draw(); })));
       s.querySelector('[data-ren]').onclick = () => { const h = s.querySelector('h3'), w = document.createElement('form'); w.className = 'row'; w.innerHTML = '<input name="name" maxlength="60" aria-label="Panel name"><button class="small">Save</button>'; w.name.value = p.name; h.replaceWith(w); w.name.focus();
         w.onsubmit = e => { e.preventDefault(); go(async () => { panels = (await H.api('/scanners/panels/' + id, { method: 'PATCH', body: { name: new FormData(w).get('name') } })).panels; draw(); }); }; };
+      const al = s.querySelector('[data-al]'); al.onchange = () => go(async () => { const on = al.checked; al.disabled = true; try { panels = (await H.api('/scanners/panels/' + id, { method: 'PATCH', body: { alert: on } })).panels; } catch (e) { al.checked = !on; throw e; } finally { al.disabled = false; } });
       s.querySelector('[data-del]').onclick = () => go(async () => { await H.api('/scanners/panels/' + id, { method: 'DELETE' }); panels = panels.filter(x => x.id !== id); draw(); });
     }
     panels.forEach(p => fill(p.id));

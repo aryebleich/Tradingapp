@@ -41,3 +41,19 @@ test('make, keep, rename, move and remove; other members never see them', async 
   assert.equal((await a('/scanners/panels', { spec: { conds: [] } })).status, 400); assert.equal((await a('/scanners/panels/try', { text: 'best stocks to buy' })).status, 400); assert.equal((await srv.client()('/scanners/panels')).status, 401);
   for (let i = 0; i < 11; i++) await a('/scanners/panels', { spec: t.body.spec }); assert.equal((await a('/scanners/panels', { spec: t.body.spec })).status, 400, 'twelve at most');
 });
+test('TREND-06: a notice when a stock enters a panel, once a day, never from old or sample prices', async () => {
+  const { entered, noticeText, runPanelAlerts, DAY_NOTICES } = await import('../src/market/panels.js'), { one } = await import('../src/core/db.js');
+  let e = entered(undefined, ['A'], 'd1'); assert.deepEqual(e.fresh, [], 'the first look only remembers'); e = entered(e.state, ['A', 'B'], 'd1'); assert.deepEqual(e.fresh, ['B']);
+  e = entered(entered(e.state, ['A'], 'd1').state, ['A', 'B'], 'd1'); assert.deepEqual(e.fresh, [], 'once a day'); e = entered(entered(e.state, [], 'd2').state, ['B'], 'd2'); assert.deepEqual(e.fresh, ['B'], 'again the next day');
+  assert.deepEqual(entered({ day: 'd2', in: [], told: [], sent: DAY_NOTICES }, ['Z'], 'd2').fresh, []); assert.match(noticeText('x', ['A', 'B', 'C', 'D', 'E', 'F'], 'r'), /and 1 more now meet .*lose value/);
+  const c = srv.client(); await c.signup('pc@example.com'); const uid = (await one("SELECT id FROM users WHERE email = 'pc@example.com'")).id, spec = parsePanel('mega caps up 3%'), ids = [];
+  for (let i = 0; i < 4; i++) ids.push((await c('/scanners/panels', { spec, name: 'P' + i })).body.id);
+  const inbox = async () => (await one("SELECT COUNT(*) n FROM inbox WHERE user_id = ? AND title = 'Panel alert'", uid)).n;
+  let calls = 0; const look = (syms, more) => ({ run: async () => { calls++; return { rows: syms.map(symbol => ({ symbol })), source: 'alpaca', ...more }; } }), T = Date.UTC(2026, 5, 10, 15);
+  await runPanelAlerts(T, look(['A'])); assert.equal(calls, 0, 'off until switched on');
+  assert.equal((await c('/scanners/panels/' + ids[0], { alert: true }, 'PATCH')).body.panels[0].alert, true); await runPanelAlerts(T, look(['A'])); assert.equal(await inbox(), 0);
+  for (const bad of [{ late: true }, { instead: 'x' }, { source: 'synthetic' }, { source: null }]) await runPanelAlerts(T, look(['A', 'Q'], bad)); assert.equal(await inbox(), 0);
+  assert.equal(await runPanelAlerts(T, look(['A', 'B'])), 1); assert.equal(await runPanelAlerts(T, look(['A', 'B'])), 0); assert.equal(await inbox(), 1);
+  for (const i of [1, 2]) await c('/scanners/panels/' + ids[i], { alert: true }, 'PATCH'); assert.equal((await c('/scanners/panels/' + ids[3], { alert: true }, 'PATCH')).status, 400, 'three at most');
+  await c('/scanners/panels/' + ids[0], { alert: false }, 'PATCH'); assert.equal(await runPanelAlerts(T, look(['A', 'B', 'C'])), 0, 'switched off, and the two new ones only remember');
+});

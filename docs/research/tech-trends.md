@@ -111,6 +111,8 @@ Read from search summaries of the press coverage, not from the companies' own pa
 - **Intraday margin, phase-in.** FINRA's new intraday margin standard replaced the pattern-day-trader rule on 2026-06-04; brokers have until 2027-10-20 to switch, so two brokers can treat the same day differently. A deficit is worked out from the worst point of the day. A member who makes a practice of paying late and misses the fifth business day can be frozen from adding to it for up to 90 days. Built as MARGIN-02 (2026-12-28): the intraday margin meter on the Day trading hub and the Margin center.
 - **Automatic investing for free.** Firstrade announced commission-free recurring investments for January 2027. Brightolio has recurring investments.
 
+- **Next for panels (2026-12-28):** panel alerts are built (TREND-06). Queued: a look back at what followed when a rule was met (TREND-07) and speaking a panel (TREND-08).
+
 ## Sources
 - Added 2026-12-28 (search summaries):
   - [FinanceFeeds: Public's AI agents that build tools](https://financefeeds.com/public-takes-on-active-trading-platforms-with-ai-agents-that-build-tools-and-execute-strategies/)

@@ -4,6 +4,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · TREND-06: alerts when a stock enters a panel
+
+- Each saved panel has "Tell me when a stock enters", off by default, on for up to 3 panels. Checked every 5 minutes while the US market is open.
+- It comes as an in-app message and a push notification, never as a text or email, so it uses no credits. Each stock is named once a day per panel, at most 10 notices a day per panel.
+- The first check only remembers what is already there. Nothing is sent from old, sample or stand-in prices.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
 ## 2026-12-28 · Claude · GROW-08 creator program and BRK-01 broker perks (both off)
 
 - **Creator program** (#/creators): rules, a draft check that flags promises and a missing paid label, the member's link once an admin approves them, and a record of every post. Creators earn the same plan credit as Invite & earn and nothing per trade, deposit or account. Admin → Money & fees lists creators and posts. Off for members behind the legal gate "Creator program" (L-CRE1).

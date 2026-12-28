@@ -730,3 +730,4 @@ Risk accepted: an order placed while the database is being copied could miss the
 - 2026-12-28 (TREND-05): a panel is a checked rule over a fixed list of figures, not generated code, so its numbers can always be explained and an AI answer can't run anything. Words that can't be checked are shown as not used instead of being guessed at.
 - 2026-12-28 (GROW-08): creators earn only the plan credit every member gets for an invited subscriber. Pay per trade or per funded account is what regulators fined, so it is not offered.
 - 2026-12-28 (BRK-01): no broker rate is built into the site, because published lists disagree. An admin enters each one from the broker's own page, and it is hidden after 45 days.
+- 2026-12-28 (TREND-06): panel alerts go to the app and push only, so an active list can't use up a member's text credits.

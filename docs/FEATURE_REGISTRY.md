@@ -12,13 +12,13 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 378 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 379 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
 | 1. Professional trading terminal | 43 | 9 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
-| 3. Advanced market scanners | 16 | 6 | 0 |
+| 3. Advanced market scanners | 17 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
 | 5. Institutional financial intelligence | 5 | 7 | 4 |
 | 6. Complete portfolio management | 19 | 6 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 378 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 22 | 8 | 1 |
-| **All** | **231** | **107** | **40** |
+| **All** | **232** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -172,6 +172,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | S-17 | Cryptocurrency scanner | done | src/market/scanner.js (crypto at any hour), #/scanner | — | Scanner | Free | — | 3/2 |
 | S-18 | Custom scanner builder | done | src/market/scanner.js, src/trading/engine.js rule language, #/scanner | — | Scanner | Free | — | 5/3 |
 | S-20 | Panels from a sentence (TREND-05) | done | src/market/panels.js (/api/scanners/panels), public/panels.js on #/scanner and #/active: words to an exact rule over fixed figures, kept, renamed, moved, removed; test/panels.test.js | — | Scanner | Free | — | 4/3 |
+| S-21 | Panel alerts (TREND-06): a notice when a stock enters a saved panel | done | src/market/panels.js runPanelAlerts (job panelalerts), public/panels.js, user_settings key panelSeen; test/panels.test.js | — | Scanner | Free | — | 4/2 |
 | S-19 | Financial market heatmaps | done | src/tradetools/math.js sector heatmap (#/tradetools); the market map on #/markets (public/treemap.js: the largest US companies by sector, sized by market value from SEC shares × price, coloured by today's move; UX-03) | — | Scanner | Free | — | 4/2 |
 
 ## 4. Automated trading ecosystem

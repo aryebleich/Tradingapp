@@ -5,7 +5,7 @@
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { requireUser, rateLimit } from '../core/auth.js';
-import { one } from '../core/db.js';
+import { all, one } from '../core/db.js';
 import { getSetting, setSetting } from '../core/settings.js';
 import { sharedSoon } from '../core/shared-cache.js';
 import { rsi } from './ta.js';
@@ -126,17 +126,17 @@ async function symbolsFor(list, userId) {
   const ma = D.dataEnabled() ? await D.mostActives('volume', 100).catch(() => null) : null, l = (ma?.most_actives || []).map(x => x.symbol).filter(s => /^[A-Z.]{1,6}$/.test(s)).slice(0, 60);
   return l.length ? l : null;
 }
-export async function runPanel(spec, userId) {
+export async function runPanel(spec, userId, limit = 25) {
   let symbols = await symbolsFor(spec.list, userId), instead = null;
   if (!symbols) { symbols = (await import('./scanner.js')).UNIVERSES.mega.symbols; instead = 'The most traded list is not available right now, so this looks through US mega caps.'; }
-  if (!symbols.length) return { ...runSpec(spec, {}), looked: 0, at: Date.now(), source: null };
+  if (!symbols.length) return { ...runSpec(spec, {}, limit), looked: 0, at: Date.now(), source: null };
   // Everyone looking at the same symbols shares one load, kept a minute (src/core/shared-cache.js).
   const got = await sharedSoon('panel:' + symbols.join(','), 60e3, 60e3, async () => {
     const { loadBars } = await import('./scanner.js'), b = await loadBars(userId, symbols, '1Day'); if (!Object.keys(b).length) throw bad('Prices are not available right now. Try again in a minute.', 503);
     return { bars: Object.fromEntries(Object.entries(b).map(([s, x]) => [s, (x.ohlc || x.closes.map(c => ({ c, v: NaN }))).slice(-260).map(k => ({ c: k.c, v: k.v }))])), source: [...new Set(Object.values(b).map(x => x.source))].join(', ') };
   }, { wait: 9000 });
   const risk = spec.list === 'leveraged' ? (await import('../trading/leveraged.js')).RISK_NOTE : null;
-  return { ...runSpec(spec, got.v.bars), looked: symbols.length, at: got.at, late: got.late, source: got.v.source, instead, risk };
+  return { ...runSpec(spec, got.v.bars, limit), looked: symbols.length, at: got.at, late: got.late, source: got.v.source, instead, risk };
 }
 
 // ---------- saved panels ----------
@@ -144,12 +144,42 @@ export async function runPanel(spec, userId) {
 const saved = async uid => { const r = await one("SELECT v FROM user_settings WHERE user_id = ? AND k = 'panels'", uid); try { const l = JSON.parse(r?.v || '[]'); return Array.isArray(l) ? l : []; } catch { return []; } };
 const save = (uid, l) => setSetting(uid, 'panels', l);
 const nameOf = (v, dflt) => String(v || '').replace(/\s+/g, ' ').trim().slice(0, 60) || dflt;
-const out = p => ({ id: p.id, name: p.name, text: p.text, spec: p.spec, ...describe(p.spec) });
+const out = p => ({ id: p.id, name: p.name, text: p.text, spec: p.spec, alert: p.alert === true, ...describe(p.spec) });
+
+// ---------- TREND-06: a notice when a stock enters a panel ----------
+// In the app and as a push notification only, so it never spends text credits. The first look after switching it on only
+// remembers what is there. A stock is named once a day per panel, a panel sends at most DAY_NOTICES a day, and nothing is
+// sent from old, stand-in or sample prices.
+export const MAX_ALERTS = 3, DAY_NOTICES = 10;
+/** Pure: what the panel held at the last look and holds now → the new state and the stocks to name. */
+export function entered(was, now, day) {
+  const s = was && Array.isArray(was.in) ? was : null, told = s?.day === day ? s.told : [], sent = s?.day === day ? s.sent : 0;
+  const fresh = s && sent < DAY_NOTICES ? now.filter(x => !s.in.includes(x) && !told.includes(x)) : [];
+  return { fresh, state: { day, in: now, told: [...told, ...fresh], sent: sent + (fresh.length ? 1 : 0) } };
+}
+export const noticeText = (name, list, risk) => `${list.slice(0, 5).join(', ')}${list.length > 5 ? ` and ${list.length - 5} more` : ''} now ${list.length === 1 ? 'meets' : 'meet'} the rule of your panel "${name}".${risk ? ' Leveraged funds can lose value fast and are meant for short holding periods.' : ''}`;
+/** Every 5 minutes while the US market is open (src/core/jobs.js). Stops after `budget`; whoever waited longest is first. */
+export async function runPanelAlerts(t = Date.now(), { run: look = runPanel, budget = 180e3 } = {}) {
+  const { nyTime } = await import('../core/time.js'), { pushToUser } = await import('../messaging/webpush.js'), day = nyTime(t).day, end = Date.now() + budget; let sent = 0;
+  const parse = v => { try { return JSON.parse(v) || {}; } catch { return {}; } };
+  const users = (await all("SELECT p.user_id id, p.v, s.v st FROM user_settings p LEFT JOIN user_settings s ON s.user_id = p.user_id AND s.k = 'panelSeen' WHERE p.k = 'panels' AND p.v LIKE '%\"alert\":true%'")).map(u => ({ id: u.id, list: parse(u.v), st: parse(u.st) })).sort((a, b) => (a.st.at || 0) - (b.st.at || 0));
+  for (const u of users) {
+    if (Date.now() > end) break; const next = { at: t, p: {} };
+    for (const p of (Array.isArray(u.list) ? u.list : []).filter(x => x.alert === true).slice(0, MAX_ALERTS)) {
+      const was = u.st.p?.[p.id], r = await look(cleanSpec(p.spec), u.id, 1000).catch(() => null);
+      if (!r || r.late || r.instead || !r.source || /synthetic/.test(r.source)) { if (was) next.p[p.id] = was; continue; }
+      const e = entered(was, r.rows.map(x => x.symbol), day); next.p[p.id] = e.state;
+      if (e.fresh.length) { await setSetting(u.id, 'panelSeen', { ...u.st, p: { ...u.st.p, ...next.p } }); await pushToUser(u.id, { title: 'Panel alert', body: noticeText(p.name, e.fresh, r.risk), url: '/app#/scanner', kind: 'alerts' }).catch(() => {}); sent++; }
+    }
+    await setSetting(u.id, 'panelSeen', next);
+  }
+  return sent;
+}
 
 export const panelsRouter = (() => {
   const r = express.Router(); r.use(requireUser);
   const limit = (key, n, ms) => (req, res, next) => (rateLimit(`panels${key}:${req.user.id}`, n, ms) ? next() : next(bad('Too many requests; try again in a minute', 429)));
-  r.get('/', async (req, res) => res.json({ panels: (await saved(req.user.id)).map(out), max: MAX_PANELS }));
+  r.get('/', async (req, res) => res.json({ panels: (await saved(req.user.id)).map(out), max: MAX_PANELS, maxAlerts: MAX_ALERTS }));
   // A sentence → its rule and today's list. Nothing is saved.
   r.post('/try', limit('try', 30, 600e3), async (req, res) => {
     const text = String(req.body?.text || '').replace(/\s+/g, ' ').trim().slice(0, 300); if (!text) throw bad('Write what you want to see, for example "stocks up over 3% on twice their usual volume".');
@@ -171,10 +201,11 @@ export const panelsRouter = (() => {
     await save(req.user.id, [...l, p]); res.json(out(p));
   });
   r.get('/:id/list', limit('run', 120, 60e3), async (req, res) => { const p = (await saved(req.user.id)).find(x => x.id === req.params.id); if (!p) throw bad('Panel not found', 404); res.json({ ...out(p), result: await runPanel(cleanSpec(p.spec), req.user.id) }); });
-  // { name } renames it; { move: -1 | 1 } moves it one place.
+  // { name } renames it; { move: -1 | 1 } moves it one place; { alert } turns its notices on or off (TREND-06).
   r.patch('/:id', limit('', 60, 600e3), async (req, res) => {
     const l = await saved(req.user.id), i = l.findIndex(x => x.id === req.params.id); if (i < 0) throw bad('Panel not found', 404);
     if (req.body?.name !== undefined) l[i] = { ...l[i], name: nameOf(req.body.name, l[i].name) };
+    if (typeof req.body?.alert === 'boolean') { if (req.body.alert && !l[i].alert && l.filter(p => p.alert).length >= MAX_ALERTS) throw bad(`Alerts can be on for ${MAX_ALERTS} panels. Turn one off first.`); l[i] = { ...l[i], alert: req.body.alert }; }
     const to = i + (req.body?.move === 1 ? 1 : req.body?.move === -1 ? -1 : 0); if (to !== i && to >= 0 && to < l.length) l.splice(to, 0, l.splice(i, 1)[0]);
     await save(req.user.id, l); res.json({ panels: l.map(out) });
   });
