@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.AccountBalance
+import androidx.compose.material.icons.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.AutoGraph
 import androidx.compose.material.icons.outlined.Bolt
@@ -89,6 +90,8 @@ private val TOOLS = listOf(
     Tool(Icons.Outlined.WbSunny, "AI morning picks", "", Screen.AiPicks),
     Tool(Icons.Outlined.Article, "Weekly brief", "", Screen.Brief),
     Tool(Icons.Outlined.SmartToy, "Bots & AI agents", "", Screen.Bots),
+    Tool(Icons.Outlined.ManageSearch, "Research & news", "", Screen.Research()),
+    Tool(Icons.Outlined.Insights, "Stock & fund analyzer", "", Screen.Analyze()),
     Tool(Icons.Outlined.CalendarMonth, "Calendar", "", Screen.Calendar),
     Tool(Icons.Outlined.Payments, "Dividends", "", Screen.Dividends),
     Tool(Icons.Outlined.Receipt, "Taxes", "", Screen.Tax),

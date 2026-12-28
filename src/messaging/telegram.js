@@ -24,7 +24,9 @@ export const isOn = () => siteGet(KEY, null)?.on === true;
 
 // ---------- Telegram's Bot API ----------
 const REASONS = { 401: 'Telegram does not accept the bot token. Copy it again from BotFather and save it in Keys.', 404: 'Telegram does not accept the bot token. Copy it again from BotFather and save it in Keys.', 403: 'Telegram says this chat blocked the bot. Open the bot in Telegram, tap Start, and link again.', 429: 'Telegram asks for a short pause. Try again in a minute.' };
-async function call(method, body = {}, { retry = true } = {}) {
+export const hasToken = () => !!token();
+export const tokenMark = () => hash(token()).slice(0, 24);
+export async function call(method, body = {}, { retry = true } = {}) {
   const t = token(); if (!t) throw fail('Save TELEGRAM_BOT_TOKEN in Keys first.', 409);
   const form = body instanceof FormData; let r, j;
   try {
@@ -38,7 +40,7 @@ async function call(method, body = {}, { retry = true } = {}) {
   throw fail(hook ? 'Another service already receives this bot\'s messages. Disconnect it there, or make a new bot for Brightolio.' : REASONS[r.status] || `Telegram refused the request (${r.status}).`, 502, { telegram: r.status });
 }
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-const sendText = (chat, text) => call('sendMessage', { chat_id: chat, text: cut(text, 4000), link_preview_options: { is_disabled: true } });
+export const sendText = (chat, text) => call('sendMessage', { chat_id: chat, text: cut(text, 4000), link_preview_options: { is_disabled: true } });
 function sendPhoto(chat, png, caption) {
   const f = new FormData(); f.set('chat_id', String(chat)); f.set('caption', cut(caption, 1000)); f.set('photo', new Blob([png], { type: 'image/png' }), 'chart.png');
   return call('sendPhoto', f);
@@ -53,16 +55,23 @@ export async function startLink(userId) {
   await save(userId, { ...(await load(userId)), pending: { h: hash(code), exp: now() + CODE_MS } });
   return { url: `https://t.me/${encodeURIComponent(me.username)}?start=${code}`, bot: me.username, minutes: CODE_MS / 60e3 };
 }
+export const chatOf = async userId => (await load(userId)).chat || null;
+export const unlink = userId => save(userId, {});
+/** One "/start <code>" message: links the chat to the account that made the code. A chat belongs to one account. */
+export async function linkFrom(m) {
+  const code = String(m?.text || '').match(/^\/start ([\w-]{20,64})$/)?.[1]; if (!code || m.chat?.type !== 'private' || m.from?.is_bot) return null;
+  const rows = (await all("SELECT s.user_id, s.v, u.role FROM user_settings s JOIN users u ON u.id = s.user_id WHERE s.k = ?", KEY)).map(r => { try { return { id: r.user_id, role: r.role, v: JSON.parse(r.v) }; } catch { return null; } }).filter(Boolean);
+  const w = rows.find(x => x.v.pending?.exp > now() && x.v.pending.h === hash(code)); if (!w) return null;
+  for (const x of rows) if (x.id !== w.id && x.v.chat?.id === m.chat.id) await save(x.id, {});
+  await save(w.id, { chat: { id: m.chat.id, name: cut([m.chat.first_name, m.chat.last_name].filter(Boolean).join(' ') || m.chat.username || 'Telegram', 60), at: now() } }); // the code is used up
+  await audit(w.id, 'telegram_linked');
+  await sendText(m.chat.id, w.role === 'admin' ? 'This chat is linked to Brightolio. Your updates will arrive here once they are turned on in Admin.' : 'This chat is linked to your Brightolio account. Send HELP for the list of commands. Not you? Unlink it in Settings.').catch(() => {});
+  return w.id;
+}
 export async function checkLink(userId) {
+  if ((await import('../admin/brokertools.js')).toolOn('telegramTrade')) return !!(await load(userId)).chat; // messages arrive by themselves (telegram-members.js)
   const updates = await call('getUpdates', { timeout: 0, limit: 100, allowed_updates: ['message'] });
-  const waiting = (await all("SELECT s.user_id, s.v FROM user_settings s JOIN users u ON u.id = s.user_id WHERE s.k = ? AND u.role = 'admin'", KEY)).map(r => ({ id: r.user_id, v: JSON.parse(r.v) })).filter(x => x.v.pending?.exp > now());
-  for (const m of updates.map(u => u.message)) {
-    const code = String(m?.text || '').match(/^\/start ([\w-]{20,64})$/)?.[1]; if (!code || m.chat?.type !== 'private' || m.from?.is_bot) continue;
-    const w = waiting.find(x => x.v.pending?.h === hash(code)); if (!w) continue;
-    w.v = { chat: { id: m.chat.id, name: cut([m.chat.first_name, m.chat.last_name].filter(Boolean).join(' ') || m.chat.username || 'Telegram', 60), at: now() } }; // the code is used up
-    await save(w.id, w.v); await audit(w.id, 'telegram_linked');
-    await sendText(m.chat.id, 'This chat is linked to Brightolio. Your updates will arrive here once they are turned on in Admin.').catch(() => {});
-  }
+  for (const u of updates) await linkFrom(u.message);
   if (updates.length) await call('getUpdates', { offset: updates.at(-1).update_id + 1, timeout: 0, limit: 1, allowed_updates: ['message'] }).catch(() => {}); // read and done
   return !!(await load(userId)).chat;
 }

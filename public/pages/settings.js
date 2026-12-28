@@ -28,6 +28,23 @@ async function taxSettings(f) {
   });
 }
 
+// BTOOL-01: the member's own Telegram chat. The card shows only while Telegram is available.
+async function telegramCard(el) {
+  const draw = d => {
+    if (!d?.available || !el?.isConnected) return; el.hidden = false;
+    el.innerHTML = `<h2>Telegram</h2><p class="mu">${d.linked ? `Linked to ${esc(d.name || 'your chat')}. Send HELP there for the list of commands.` : 'Ask for prices, set alerts and check your accounts in a Telegram chat, with the same commands as by text.'}</p>
+      ${d.linked ? '<button type="button" class="ghost" id="tgOff">Unlink</button>' : '<button type="button" id="tgOn">Link Telegram</button>'}<div id="tgGo"></div><div class="err"></div>
+      <p class="mu small-print">${d.hasPin ? 'Orders need' : 'To place orders, set a trading PIN in the Phone card first. Orders need'} your PIN. A real order is sent only after you review it and confirm. We delete your message with the PIN from the chat when Telegram lets us. Bot chats are not end-to-end encrypted, so Telegram can read them.</p>`;
+    if (d.linked) act($('#tgOff', el), async () => { draw(await api('/telegram/link', { method: 'DELETE' })); return ''; });
+    else act($('#tgOn', el), async () => {
+      const r = await api('/telegram/link', { body: {} });
+      $('#tgGo', el).innerHTML = `<p><a class="btn" href="${String(r.url).startsWith('https://t.me/') ? esc(r.url) : '#'}" target="_blank" rel="noopener noreferrer">Open Telegram and tap Start</a></p><p class="mu small-print">The link works once, for ${+r.minutes} minutes. Do not share it.</p><button type="button" class="ghost" id="tgDone">I tapped Start</button>`;
+      act($('#tgDone', el), async () => { const n = await api('/telegram'); if (!n.linked) throw new Error('Not linked yet. Tap Start in Telegram, then try again.'); draw(n); return ''; });
+      return '';
+    });
+  };
+  draw(await api('/telegram').catch(() => null));
+}
 export function registerSettings(own, kit) {
   setup(kit);
   // ---------- settings ----------
@@ -73,6 +90,7 @@ export function registerSettings(own, kit) {
         <p class="mu small-print">By verifying this number you agree to get texts from Brightolio: sign-in codes, the alerts you set, replies to what you text us and, if you choose them, account-setup reminders. No marketing texts. Message frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to opt out. <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
         <label>Code<input name="code" inputmode="numeric"></label><button type="button" id="phv">Verify</button><div class="err"></div>
         <h3>Trading PIN</h3>${isPaid(h.me()) ? '' : `<p class="mu small-print">Trading by text and phone: <a href="#/funding">${esc(unlockLabel('Trading by text and phone'))}</a></p>`}${pw ? '' : '<p class="mu">Add a password in the Password card first.</p>'}<label>Account password<input type="password" name="pinpw"></label><label>New PIN (4-8 digits)<input name="pin" inputmode="numeric"></label><button type="button" id="pinb">Save PIN</button><div class="err"></div></form>
+      <div class="card" id="tgMine" hidden></div>
       <form class="card" id="taxs"><h2>Taxes</h2><p class="mu" style="margin-top:0">Where you live and roughly what you earn set your tax rates automatically, and they update every January.</p>
         <div id="taxBox"><p class="mu">Loading…</p></div></form>
       <form class="card" id="pw"><h2>${pw ? 'Password' : 'Add a password'}</h2>${h.me().google ? '<p class="mu"><span class="pill">Google</span> Sign in with Google is connected.</p>' : ''}${h.me().github ? '<p class="mu"><span class="pill">GitHub</span> Sign in with GitHub is connected.</p>' : ''}
@@ -98,7 +116,7 @@ export function registerSettings(own, kit) {
     act($('button', ph), async () => { const r = await api('/phone', { body: { phone: ph.phone.value } }); await refreshMe(); return r.devCode ? `SMS is off on this server - your dev code is ${r.devCode}` : 'Code sent'; }, $$('.err', ph)[0]);
     act($('#phv', view), async () => { await api('/phone/verify', { body: { code: ph.code.value } }); await refreshMe(); return 'Phone verified'; }, $$('.err', ph)[0]);
     act($('#pinb', view), async () => { await api('/pin', { body: { password: ph.pinpw.value, pin: ph.pin.value } }); await refreshMe(); return 'PIN saved'; }, $$('.err', ph)[1]);
-    taxSettings($('#taxs', view));
+    taxSettings($('#taxs', view)); telegramCard($('#tgMine', view));
     act($('button', $('#pw', view)), async () => { await api('/auth/password', { body: form($('#pw', view)) }); if (!pw) { await refreshMe(); render.soon(1200); } return pw ? 'Password changed' : 'Password saved'; });
     $$('[data-s]', view).forEach(b => (b.onclick = async () => { await api('/auth/sessions/' + b.dataset.s, { method: 'DELETE' }); render(); }));
     const soa = $('#signoutAll', view); if (soa) soa.onclick = async () => { if (!confirm('Sign out on every device, this one included? Your scheduled orders keep running.')) return; await api('/auth/sessions/signout-all', { body: {} }).catch(() => {}); location.hash = '#/login'; location.reload(); };

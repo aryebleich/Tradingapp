@@ -29,7 +29,7 @@ export async function hasSecondFactor(user) {
   return ((await one('SELECT COUNT(*) n FROM passkeys WHERE user_id = ?', user.id))?.n || 0) > 0;
 }
 async function liveTrading(user) {
-  try { const { accountsFor } = await import('../ext/routes.js'); return (await accountsFor(user.id)).some(a => a.connected && a.live); } catch { return false; }
+  try { const { accountsFor } = await import('../ext/routes.js'); return (await accountsFor(user.id, { manual: true })).some(a => a.connected && a.live); } catch { return false; }
 }
 export async function inScope(user, p = mfaPolicy(), { isLive = liveTrading } = {}) {
   if (!user) return false;

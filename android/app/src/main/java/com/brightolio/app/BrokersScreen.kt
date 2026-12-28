@@ -70,6 +70,7 @@ fun BrokersScreen() {
     val accounts = rememberLoaded("accts", app.version) { app.loadAccounts(); app.accounts }
     val status = rememberLoaded("alpst", app.version) { runCatching { Api.obj("/alpaca/status") }.getOrNull() }
     val list = rememberLoaded("brk", app.version) { Api.arr("/brokerages").objects().map(Brokers::parse) }
+    val more = rememberLoaded("snap", app.version) { runCatching { Api.obj("/snaptrade").optBoolean("on") }.getOrDefault(false) }
     val balances = remember { mutableStateMapOf<String, Account?>() }
     var confirm by remember { mutableStateOf<Brokerage?>(null) }
 
@@ -122,6 +123,16 @@ fun BrokersScreen() {
                 list.data == null && list.error == null -> item { Column(Modifier.padding(20.dp)) { SkeletonRows(3) } }
                 list.data == null -> item { Column(Modifier.padding(20.dp)) { Problem(list.error ?: "", list::refresh) } }
                 else -> for (b in list.data!!) item(key = b.id) { BrokerCard(b, onDisconnect = { confirm = b }) { app.version++ } }
+            }
+            // SNAP-02: brokers linked through SnapTrade, on the website's page; the broker's sign-in opens in a browser tab.
+            if (more.data == true) item {
+                Glass(Modifier.padding(horizontal = 20.dp, vertical = 8.dp).fillMaxWidth(), padding = 8.dp) {
+                    ListRow(
+                        "More brokers", "Link accounts at other brokers, to view or to trade", Modifier.padding(horizontal = 8.dp),
+                        leading = { Icon(Icons.Outlined.AccountBalance, null, tint = MaterialTheme.colorScheme.primary) },
+                        onClick = { app.open(Screen.Web("/app#/brokers?web=1")) },
+                    )
+                }
             }
             item {
                 Text(

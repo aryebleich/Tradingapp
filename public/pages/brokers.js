@@ -37,7 +37,9 @@ async function brokers(view, q) {
         : `<p class="mu" style="font-size:13px">Not available yet on this server: the owner needs to register a ${H.esc(b.name)} developer app first.</p>`}
     </div>`).join('')}
   </div>
+  <div id="snapSlot"></div>
   <p class="mu" style="font-size:12px">Keys and tokens are encrypted before they are stored, and you can disconnect at any time (also revoke access at the broker). Orders on these brokerages are whole shares only. Live accounts trade real money.</p>`;
+  import('./snap.js').then(m => m.snapCard(H.$('#snapSlot', view), H)).catch(() => {}); // SNAP-01
   for (const card of H.$$('[data-b]', view)) {
     const id = card.dataset.b, f = H.$('form', card);
     if (f) H.act(H.$('button', f), async () => { const r = await H.api(`/brokerages/${id}/connect`, { body: H.form(f) }); H.render.soon(900); return `Connected (${r.live ? 'live' : 'test'} account)`; });

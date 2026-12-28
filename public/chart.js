@@ -109,7 +109,7 @@ async function chartPage(view, q) {
   const popout = q.get('popout') === '1';
   document.body.classList.toggle('popout', popout);
   H.onLeave(() => document.body.classList.remove('popout'));
-  const accts = await H.accounts();
+  const accts = await H.accounts(false, true);
   const IND = { regime: 'Bull / bear', sma20: 'SMA 20', sma50: 'SMA 50', ema20: 'EMA 20', bb: 'Bollinger', vol: 'Volume', rsi: 'RSI', macd: 'MACD', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)' };
   view.innerHTML = `<div class="charttop">
       ${popout ? '' : '<h1 style="margin:0">Chart</h1>'}

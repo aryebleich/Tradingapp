@@ -2,6 +2,7 @@
 // chains (with Greeks and IV) and corporate actions. Uses the platform data key (header auth)
 // or, when only Broker API keys are configured, the data sandbox with Basic auth.
 import { URLS, request, paged } from './http.js';
+import { gated } from '../core/gate.js';
 import { brokerEnabled, brokerAuth } from './broker.js';
 import { shared } from '../core/shared-cache.js';
 import { isOvernight, isAtsOnly } from '../market/market-calendar.js';
@@ -17,8 +18,10 @@ const src = () => {
   if (!s) throw Object.assign(new Error('Market data is not configured (set ALPACA_KEY_ID / ALPACA_SECRET or Broker API keys).'), { status: 503 });
   return s;
 };
-const get = (path, query) => { const s = src(); return request(s.base, path, { auth: s.auth, query }); };
-const getPaged = (path, query, key, maxPages) => { const s = src(); return paged(s.base, path, { auth: s.auth, query }, key, maxPages); };
+// Each kind of data (stocks, options, news…) has its own gate, so one that stops answering can't hold up every page (src/core/gate.js).
+const WAIT = () => +process.env.DATA_TIMEOUT_MS || 8000, kindOf = path => 'data ' + path.split('/').slice(1, 3).join('/');
+const get = (path, query) => { const s = src(); return gated(kindOf(path), () => request(s.base, path, { auth: s.auth, query, timeout: WAIT() })); };
+const getPaged = (path, query, key, maxPages) => { const s = src(); return gated(kindOf(path), () => paged(s.base, path, { auth: s.auth, query, timeout: Math.max(WAIT(), 12000) }, key, maxPages)); };
 
 const feed = () => process.env.ALPACA_STOCK_FEED || 'iex';
 // Overnight data (NMS 23/5, since 2026-12-06). With ALPACA_OVERNIGHT_FEED=sip (Algo Trader Plus: SIP is

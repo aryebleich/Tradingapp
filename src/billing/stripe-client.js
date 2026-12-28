@@ -92,8 +92,8 @@ export function assertKeyAllowed(key = process.env.STRIPE_SECRET_KEY || '') {
 const RETRY = new Set([408, 409, 429, 500, 502, 503, 504]);
 // method GET or POST; params a flat object (Stripe's bracket names, e.g. 'metadata[kind]'). A retry
 // (network error, 429 or 5xx, once) is only made when it is safe: a GET, or a POST with an idempotency key.
-export async function stripeRequest(method, path, params = {}, { idempotencyKey, version, timeoutMs = 20000 } = {}) {
-  const key = process.env.STRIPE_SECRET_KEY;
+export async function stripeRequest(method, path, params = {}, { idempotencyKey, version, timeoutMs = 20000, key: own } = {}) {
+  const key = own || process.env.STRIPE_SECRET_KEY; // own: the debit card's separate test key (CARD-01)
   if (!key) throw Object.assign(new Error('Payments are not set up yet.'), { status: 503, detail: 'STRIPE_SECRET_KEY is not set' });
   assertKeyAllowed(key);
   const get = method === 'GET', qs = get && Object.keys(params).length ? '?' + new URLSearchParams(params) : '';

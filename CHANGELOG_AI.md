@@ -4,6 +4,123 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · EMAIL-01: confirm your email at sign-up
+
+- Behind a switch in Admin → Users, off to start. New members who sign up with an email and password enter a 6-digit code we email, on the website and in the Android app (4.32).
+- Until then they can look but not change anything: no orders, deposits, broker links, bots or keys. The server enforces it. Google and GitHub sign-ins count as confirmed; existing members and admins are not asked.
+- A mistyped address can be corrected on the same screen. A new code replaces the old one.
+- Turning the switch on sends the owner a test email first, and stays off if the email service refuses it. If email stops being set up, nobody is locked out.
+- Tests: test/emailconfirm.test.js, against a stand-in for the email service.
+- Rollback: turn the switch off.
+
+## 2026-12-28 · Claude · SNAP-02: more from linked brokers
+
+- View only or can trade, said everywhere: badges on Positions, Trade, Home, Every broker and the account pickers. A view-only account has no ticket, no Close buttons and no Close all; its rows carry a dashed edge.
+- Stop and stop-limit orders at linked brokers, with the broker's estimate and one confirm. A stop on the wrong side of the price is refused. Trailing stops and brackets stay in the broker's own app.
+- AI bots (regular buys, grid, plain English) can use a linked broker. The bot prepares the order and sends one notice a day; the member reviews and confirms it. A trade counts only once it was really sent. Whole shares only; no scalping.
+- A notice when a limit or stop order left at a linked broker is filled, canceled, refused or expired (checked every 10 minutes).
+- Each of the three is its own switch in Admin → Brokerage accounts, off to start.
+- Android 4.31: the broker's sign-in opens in a browser tab, and the link is finished back in the app.
+- Fixed: the Verified results cutoff used UTC days, so from 7 PM New York it showed a day too early.
+- Tests: test/snaptrade2.test.js, against a stand-in for SnapTrade; no real order was sent.
+- Rollback: turn the switches off; or revert the commit (table snap_watch can stay).
+
+## 2026-12-27 · Claude · CARD-01: Brightolio debit card, a test build
+
+- Accounts → Test card (#/accounts/debitcard): a virtual Visa card with pretend money on Stripe Issuing's test mode. Up to three cards, lock, close, a daily limit, a low-balance notice, and a pretend purchase.
+- Every purchase is checked against the balance before Stripe answers the shop. The app gives itself 1.4 seconds; no answer in time is a decline.
+- Money in: a test bank transfer, or a refill from the member's Bright Cash list. Refills sell practice positions only, after the member confirms, and the money moves on the settlement day. The practice account keeps its cash too in this test.
+- Test keys only: a live key, card or webhook event is refused in code. Off for members until the owner's switch (Legal gates), and it needs its own keys (OWN-20).
+- Before real cards: Stripe's approval of a consumer prepaid program, a bank partner, identity checks and a legal review (L-CARD1). The clear and glowing card is on hold.
+- Tests: test/debitcard.test.js, against a stand-in for Stripe; not tried with real test keys yet.
+- Rollback: turn the switch off or remove the test key; or revert the commit.
+
+## 2026-12-27 · Claude · REPLAY-01 and WATCH-01: market replay, account alerts and a daily report
+
+- Market replay (Chart → Market replay, #/chart/marketreplay): a past day plays bar by bar and the member buys and sells with pretend money, then sees the result against holding. "Surprise me" hides the stock and the day until the end. The practice stays in the browser; no order is placed or stored.
+- Insights, Journal: "Replay" on a closed trade shows it on the chart of its time, with the best and worst moment while it was held.
+- Risk controls: "Account alerts and daily report". A notice when an account falls a chosen % from its high, one position grows too large, or a day's loss nears the member's own daily limit; each one once, until the account recovers. After the close, a short report (Pro). Both are off until the member turns them on. They go to the inbox and to notifications, never by email or text. Members who switched on the pause for chosen holy days get none then.
+- Tests: test/market-replay.test.js. Pages looked at on 390 and 1280 px. Prices came from a stand-in; not tried with the live data provider yet.
+- Rollback: Admin → Sections hides Market replay; or revert the commit.
+
+## 2026-12-27 · Claude · FREEZE-04: pages stay usable when a data provider stalls
+
+- Every page was opened in a real browser as an admin and as a free member (over 3,000 page views with tabs): no crash, no broken text, no sideways scrolling.
+- With the market-data provider hanging, requests waited 30 seconds and later ones waited again; some pages took up to 45 seconds. Now a wait is at most 8 to 12 seconds and is not repeated; after two of them, requests fail at once for 10 seconds and then one request checks again (src/core/gate.js; one gate per kind of data, one for SEC filings).
+- Measured while the provider hangs: 113 of 136 member pages finish loading within 9 seconds. Before, almost none did.
+- Fixed: a stock card or stock page that failed to load was kept for 3 to 6 hours, and a real company showed "no SEC filings" when the SEC list could not be read. Incomplete answers are now tried again after a minute.
+- People who ask for the same stock at the same moment share one load.
+- The status page checks a real market price every five minutes.
+- Tests: test/data-gate.test.js. Rollback: revert the commit.
+
+## 2026-12-27 · Claude · MOBILE-37 part 3: the Stock & fund analyzer in the Android app (Android 4.30); ASSIST-02 skipped
+
+- The owner answered the question asked since 2026-12-23: skip the Alpaca Assist browser screen in the app. ASSIST-02 moved to later; nobody starts it unless the owner asks again.
+- AnalyzeScreen.kt: the website's analyzer overview (#/analyze) as a native screen, from GET /api/invest/analyze/:symbol: price, one-year change, trend and volatility; fundamentals with the website's explanations (a fund's yearly cost per $10,000, what it tracks, minimum and management; a company's P/E, P/B, P/S, earnings per share, growth, margin, return on equity and size); technical analysis (averages, RSI, 52-week range, 1, 3 and 6 months, MACD) with its notes; earnings against expectations, the next report and each quarter's Beat, Missed or In line. Trade, Chart, Research and Compare from the top; information, not a recommendation.
+- Markets → Stock & fund analyzer and every "/app#/analyze" link (with ?symbol=); the other analyzer sections (compare, earnings) open the website's page. AnalyzeTest; shot 68. This finishes MOBILE-37 part 3.
+
+## 2026-12-27 · Claude · MOBILE-37 part 3: Research & news in the Android app (Android 4.29)
+
+- ResearchScreen.kt (object Plain): the website's Plain-language research page (#/research) as a native screen. Look up a company: its news in short, each point numbered to its headline, every headline opening its source; and the latest 10-K or 10-Q in plain words, an AI summary that costs credits, so it runs only when the member taps Summarize, with the cost and balance from GET /api/credits shown first, as on the website. Without AI on the server, the opening lines of each section with the note.
+- Find stocks by the numbers (GET /api/plain-research/screen): presets, sectors, min and max for each number (the same filtering as the server's applyCriteria, tested), and Ask in plain words (POST /api/plain-research/ask), whose filters are shown and can be changed. A stock passing a screen is not a recommendation. Tapping a company looks it up.
+- Opens from Markets → Research & news and every "/app#/research" link (with ?symbol=). ResearchTest; shot 67.
+
+## 2026-12-27 · Claude · BTOOL-01 part 3: orders by text and Telegram, automatic journal, verified results (switches off)
+
+- Orders by text: with the switch on, an order on a real account answers with the broker's estimate. CONFIRM and the PIN, from the same place and within four minutes, sends it once. Practice orders work as before. The legal gate "Real-money orders by text" still applies on the Telnyx line and in Telegram.
+- Telegram: members link their own chat with a one-time link in Settings and use the same commands, free. Messages arrive at one signed address, only while the switch is on. Messages that end in a PIN are deleted from the chat.
+- Automatic journal: trades made at linked brokers come into Insights, Journal once a day, each one once. A review of the week goes out on Sunday; the AI gets counts and habits, never amounts, brokers or symbols.
+- Verified results on Top traders: joined on purpose, all real accounts together, deposits and withdrawals taken out, three days late, percentages under the public alias.
+- Not tried against the real SnapTrade, Telegram or phone networks yet; the tests use stand-ins.
+- Tests: test/brokertools3.test.js. Pages looked at on 390 and 1280 px.
+- Rollback: the four switches in Admin → Brokerage accounts → Tools across brokers, or revert the commit.
+
+## 2026-12-27 · Claude · BTOOL-01 part 2: rebalance, tax losses and strategies on members' own brokers (switches off)
+
+- Rules across accounts can include a linked broker: Rebalance shows every order across all accounts of the rule and sends them after one confirm. The older one-tap approve never sends to a linked broker.
+- Tax-saving autopilot also looks at linked brokers (retirement accounts left out): the member ticks the holdings, sees the estimated loss, and the 31-day guard follows.
+- Strategies can use a linked broker in "Approve each trade": the orders are prepared, a notice goes out, the member confirms. A trailing stop there sends a notice and prepares the sale. The leveraged ETF trio works the same way, after 20 finished paper days.
+- Buys use only cash that is already there; the rest comes in a second review.
+- Tests: test/ownbroker.test.js. Pages looked at on 390 and 1280 px.
+- Rollback: the three switches in Admin → Brokerage accounts → Tools across brokers, or revert the commit.
+
+## 2026-12-27 · Claude · BTOOL-01 part 1: Every broker, Bright Cash (switches off)
+
+- Owner request: ten tools on top of the SnapTrade link, and cash from a list of stocks ("Bright Cash"). Part 1: every broker on one screen (free shows one broker, Pro all), stocks with crypto and one move alert on everything held, the 30-day dividend and earnings calendar, idle cash, and Bright Cash.
+- src/trading/orderplan.js is the shared review: a list of up to 15 orders, checked and priced (the broker's own estimate in SnapTrade accounts), confirmed once, sent once, sales before buys. The next tools use it too.
+- Admin → Brokerage accounts → Tools across brokers has one switch for each, all off; admins see the tools to test them. Pages that have nothing switched on are not in members' menus.
+- Tests: test/brokertools.test.js; test/snapfake.js is the shared stand-in for SnapTrade. Pages looked at on 390 and 1280 px.
+- Rollback: switches off, or revert the commit; the new tables can stay.
+
+## 2026-12-27 · Claude · SNAP-01: more brokers through SnapTrade (switch off)
+
+- Owner request: the SnapTrade integration. src/ext/snaptrade.js signs its own requests (compared with SnapTrade's SDK on seven calls: all match), links brokers for Pro members, reads balances, holdings and orders, and removes links. Brokerages has a "More brokers" card (public/pages/snap.js).
+- Orders: the ticket sends the order, the server runs the guardrails, asks the broker what it would cost and answers with a review; the member confirms, and exactly that order is sent once. View-only links, fractions, stops, more than is held, and every automation are refused with the reason.
+- These accounts show in the account switcher, Trade, Positions, Orders, Chart and All my money, not in the pickers for strategies.
+- Admin → Brokerage accounts shows the next steps, a check of the keys, members this month and the bill to expect. Legal gate "More brokers (SnapTrade)" is off and cannot be turned on without both keys; until then only admins see the card.
+- Tests: test/snaptrade.test.js (a fake SnapTrade that checks every signature). Pages looked at on 390 and 1280 px. Not tried with the real SnapTrade: no keys yet.
+- Rollback: turn the switch off, or revert the commit; the new tables can stay.
+
+## 2026-12-27 · Claude · MOBILE-37 part 3: All accounts in the Android app (Android 4.28)
+
+- AccountsScreen.kt: the website's All accounts page (#/accounts) as a native screen, from GET /api/combined: real or paper money (never added together), the views (all accounts and each group), total value, today, open profit, cash, buying power, the value line by period, each account with Counted / Duplicate / Master / Not added and why, its share, Open (switches the app to it) and Remove for accounts added with their own keys (confirmed; nothing changes at Alpaca), and the holdings across the accounts.
+- Groups are made, changed and deleted in the app (POST, PUT, DELETE /api/combined/groups). Adding API keys, an account's type and Equalize accounts (which moves money) stay on the website page, one tap away.
+- Reached from Account → Money & trading, from the account sheet on Home, and from every "/app#/accounts" link. AccountsTest; shot 66.
+
+## 2026-12-27 · Claude · ACCT-04
+
+- Admin → Overview splits every account by type (real person, signed up only, tester, bot, admin) and by app only, website only or both. Each number opens Admin → Users filtered to it, which has the same two lists.
+- Where an account was opened is saved at sign-up, for every way to sign up, with its first website and app use. A sign-up in the phone's browser that the app started counts as the app.
+- "Not sure" and "likely" are gone. Older accounts are worked out once from stored records.
+- Tests: test/beta-accounts.test.js. Rollback: revert; the three columns on users can stay.
+
+## 2026-12-27 · Claude · MOBILE-37 part 3: How to earn in the Android app (Android 4.27)
+
+- EarnScreen.kt: the website's "How investing can earn money" page (#/earn) as a native screen: the six honest ways, what can go wrong with each, the "try it" links (which open the app's own screens where it has them), "Before real money" and the education-not-advice line. No return figures or promises, as on the website.
+- The wording is the website's, generated from public/pages/earn.js; a new test in test/android-catalog.test.js fails when the two differ.
+- Reached from Account → Learn and from every "/app#/earn" link. The Codex loop had re-labelled MOBILE-37 on 2026-12-25 without changes; taken back.
+- Shot 65.
+
 ## 2026-12-25 · Claude · EXEC-02
 
 - Execution & routing has a new card, "What you paid in spread": each fill against the middle of the bid and ask recorded when the order was sent, brokerage and practice orders apart, and how many filled orders could not be checked and why.

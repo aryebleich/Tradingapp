@@ -44,3 +44,16 @@ test('the Android Admin lists every page of the website Admin menu', () => {
   const missing = pages.filter(k => !inApp.has(k));
   assert.deepEqual(missing, [], `add these Admin pages to Admin.GROUPS in AdminScreen.kt: ${missing.join(', ')}`);
 });
+
+test('the Android How to earn screen has the website wording, word for word', async () => {
+  const { WAYS } = await import('../public/pages/earn.js');
+  const kt = fs.readFileSync(new URL('../android/app/src/main/java/com/brightolio/app/EarnScreen.kt', import.meta.url), 'utf8');
+  const has = s => kt.includes(JSON.stringify(s));
+  for (const w of WAYS) {
+    for (const s of [w.id, w.title, w.how, w.risk]) assert.ok(has(s), `EarnScreen.kt is missing: ${s}`);
+    for (const [r, t] of w.try) assert.ok(kt.includes(`${JSON.stringify(r)} to ${JSON.stringify(t)}`), `EarnScreen.kt is missing the link ${r}`);
+  }
+  assert.equal((kt.match(/^\s+Way\("/gm) || []).length, WAYS.length, 'the app lists the same number of ways');
+  const web = fs.readFileSync(new URL('../public/pages/earn.js', import.meta.url), 'utf8').replace(/\\'/g, "'");
+  for (const m of [...kt.matchAll(/^\s+"([^"]+)",$/gm), ...kt.matchAll(/const val (?:INTRO|FINE) = "([^"]+)"/g)]) assert.ok(web.includes(m[1]), `the website no longer says: ${m[1]}`);
+});

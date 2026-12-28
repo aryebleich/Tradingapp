@@ -81,11 +81,23 @@ import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOr
 import { startCheckout } from './src/billing/checkout.js';
 import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
+import { brokerToolsRouter } from './src/ext/brokertools.js';
+import { toolsAdmin, setTool } from './src/admin/brokertools.js';
+import { planRouter } from './src/trading/orderplan.js';
+import { journalRouter } from './src/wealth/autojournal.js';
+import { watchRouter } from './src/wealth/accountwatch.js';
+import { replayRouter } from './src/trading/marketreplay.js';
+import { verifiedRouter } from './src/trading/verified.js';
+import { telegramRouter, telegramHook } from './src/messaging/telegram-members.js';
+import { snapRouter, snapWebhook, snapAdmin } from './src/ext/snaptrade.js';
+import { cardRouter, cardWebhook, cardAdmin } from './src/ext/debitcard.js';
+import { cardReady } from './src/core/card-gate.js';
 import { akoyaRouter, akoyaCallback } from './src/wealth/akoya.js';
 import { addonsRouter } from './src/billing/addons.js';
 import { altLiveRouter } from './src/trading/altlive.js';
 import { briefRouter } from './src/wealth/brief.js';
 import { taxPilotRouter } from './src/wealth/taxpilot.js';
+import { trioOwnRouter } from './src/trading/levtrio-own.js';
 import { router as exportsRouter } from './src/wealth/exports.js';
 import { rulesRouter } from './src/trading/rules.js';
 import { combinedRouter } from './src/trading/consolidate.js';
@@ -455,7 +467,8 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'same-origin');
   // Pyodide (the code lab's Python) loads only from its own jsdelivr folder; Plaid Link from cdn.plaid.com.
-  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://secure.helcim.app https://cdn.jsdelivr.net/pyodide/ https://cdn.plaid.com; frame-src 'self' https://secure.helcim.app https://cdn.plaid.com; connect-src 'self' https://cdn.jsdelivr.net/pyodide/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.authorize.net https://test.authorize.net");
+  res.setHeader('Content-Security-Policy', "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://secure.helcim.app https://cdn.jsdelivr.net/pyodide/ https://cdn.plaid.com; frame-src 'self' https://secure.helcim.app https://cdn.plaid.com; connect-src 'self' https://cdn.jsdelivr.net/pyodide/; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://checkout.stripe.com https://accept.authorize.net https://test.authorize.net"
+    .replace(/(script-src|frame-src|connect-src) 'self'/g, (m, k) => (cardReady() ? `${m} ${k === 'connect-src' ? 'https://api.stripe.com' : 'https://js.stripe.com'}` : m))); // CARD-01: Stripe shows the test card's number
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(self), geolocation=()'); // microphone: the web dialer (src/sms-voice), same origin only
   if (process.env.NODE_ENV === 'production') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
@@ -495,6 +508,9 @@ app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), asy
   res.json({ received: true });
   setImmediate(() => W.processEvent(ev).catch(() => {}));
 });
+app.post('/webhooks/telegram', express.raw({ type: '*/*', limit: '100kb' }), telegramHook); // BTOOL-01
+app.post('/webhooks/snaptrade', express.raw({ type: '*/*', limit: '200kb' }), snapWebhook); // SNAP-01
+app.post('/webhooks/stripe-issuing', express.raw({ type: '*/*', limit: '500kb' }), cardWebhook); // CARD-01, test events only
 app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
   const raw = req.body.toString('utf8');
   // The signature is checked on the raw body before anything is parsed or trusted.
@@ -836,6 +852,7 @@ api.use(auth.sessionMiddleware);
 // (before the sign-in checks that follow, so a broken sign-in can still be reported).
 api.post('/client-errors', (req, res, next) => import('./src/core/clienterrors.js').then(m => m.clientErrorsHandler({ rateLimit: auth.rateLimit })(req, res), next));
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
+api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
@@ -875,6 +892,15 @@ api.use('/values', valuesRouter);
 api.use('/alts', altsRouter);
 api.use('/money', moneyRouter);
 api.use('/akoya', akoyaRouter); // AKO-01
+api.use('/snaptrade', snapRouter); // SNAP-01
+api.use('/debit-card', cardRouter); // CARD-01
+api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
+api.use('/order-plans', planRouter);
+api.use('/auto-journal', journalRouter);
+api.use('/account-watch', watchRouter); // WATCH-01
+api.use('/market-replay', replayRouter); // REPLAY-01
+api.use('/verified', verifiedRouter);
+api.use('/telegram', telegramRouter);
 api.use('/public', trustPublicRouter);
 // Everything under /api/admin is for admins only: one gate in front of it all, so a page or route
 // added later can never be reached by a regular user. (The business books have their own gate:
@@ -928,6 +954,14 @@ api.get('/admin/daffy', async (req, res) => {
   const D = await import('./src/wealth/daffy.js'), G = await import('./src/core/legal-gates.js');
   res.json({ ...(await D.summary()), givingOn: G.legalGate('daffyGiving'), unlocked: (await import('./src/admin/server-admin.js')).isUnlocked(req), min: D.MIN_DONATION });
 });
+api.get('/admin/broker-tools', async (req, res) => res.json(toolsAdmin())); // BTOOL-01
+api.put('/admin/broker-tools/:id', async (req, res) => res.json(await setTool(req.user, req.params.id, req.body?.on, req.ip)));
+api.get('/admin/debit-card', async (req, res) => res.json(await cardAdmin())); // CARD-01
+api.post('/admin/debit-card/test', async (req, res) => res.json(await cardAdmin({ test: true })));
+api.get('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).confirmAdmin())); // EMAIL-01
+api.put('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).setConfirm(req.body?.on, req.user)));
+api.get('/admin/snaptrade', async (req, res) => res.json(await snapAdmin())); // SNAP-01
+api.post('/admin/snaptrade/test', async (req, res) => res.json(await snapAdmin({ test: true })));
 api.get('/admin/daffy/charities', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).searchCharities(req.query.q)));
 api.get('/admin/daffy/charities/:ein', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).charity(req.params.ein)));
 api.post('/admin/daffy/donations', async (req, res) => {
@@ -989,6 +1023,7 @@ api.use('/brief', briefRouter);
 // Your holdings today (AITOOLS-05, src/wealth/mybrief.js): free, the member's own practice holdings and watchlist.
 api.use('/mybrief', myBriefRouter);
 api.use('/taxpilot', taxPilotRouter);
+api.use('/levtrio-own', trioOwnRouter);
 api.use('/rules', rulesRouter);
 api.use('/exports', exportsRouter); // EXPORT-01
 api.use('/combined', combinedRouter);
@@ -1113,8 +1148,8 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
   res.json({ previewPlan: plan, previewAdviser: adviser });
 });
 api.get('/queue', U, async (req, res) => res.json(await userQueue(req.user.id)));
-api.get('/accounts', U, async (req, res) => res.json(await accountsFor(req.user.id)));
-const wrap = fn => async (req, res) => Promise.resolve(fn(req, res)).catch(e => (e.name === 'StripeError' && logStripe(e.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: e.stripeStatus, type: e.type, code: e.code, declineCode: e.declineCode, requestId: e.requestId }), res.status(e.status || 400).json({ error: e.message, ...(e.upgrade ? { upgrade: true, feature: e.feature } : {}), ...(e.needsAck ? { needsAck: e.needsAck } : {}), ...(e.needsLesson ? { needsLesson: e.needsLesson } : {}), ...(e.locked ? { locked: true } : {}) })));
+api.get('/accounts', U, async (req, res) => res.json(await accountsFor(req.user.id, { manual: req.query.all === '1' })));
+const wrap = fn => async (req, res) => Promise.resolve(fn(req, res)).catch(e => (e.name === 'StripeError' && logStripe(e.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: e.stripeStatus, type: e.type, code: e.code, declineCode: e.declineCode, requestId: e.requestId }), res.status(e.status || 400).json({ error: e.message, ...(e.upgrade ? { upgrade: true, feature: e.feature } : {}), ...(e.snapReview ? { snapReview: e.snapReview } : {}), ...(e.needsAck ? { needsAck: e.needsAck } : {}), ...(e.needsLesson ? { needsLesson: e.needsLesson } : {}), ...(e.locked ? { locked: true } : {}) })));
 const acct = req => { const a = req.query.account || req.body?.account; return ACCOUNT_IDS.includes(a) || (a === 'smart' && req.method === 'POST' && req.path === '/orders') ? a : 'paper'; };
 // 402 with upgrade: true makes the app show the upgrade window instead of a plain error.
 const upgrade = feature => Object.assign(new Error(`${feature} is part of the Pro plan`), { status: 402, upgrade: true, feature });
@@ -1236,7 +1271,8 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
   if (!ACCOUNT_IDS.includes(a) && !/^alpaca/.test(a)) throw Object.assign(new Error('Pick an account'), { status: 400 });
   if (String(req.body?.confirmWord || '').trim().toUpperCase() !== 'CLOSE') throw Object.assign(new Error('Type CLOSE to confirm'), { status: 400 });
   const { accountsFor } = await import('./src/ext/routes.js');
-  const acct = (await accountsFor(req.user.id)).find(x => x.id === a);
+  const acct = (await accountsFor(req.user.id, { manual: true })).find(x => x.id === a);
+  if (acct?.manual) throw Object.assign(new Error('You confirm every order in this account yourself, so its positions are closed one at a time from the Positions page.'), { status: 409 });
   if (!acct?.connected) throw Object.assign(new Error('That account is not connected'), { status: 409 });
   if (acct.live && !auth.confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   const results = [];
@@ -1840,7 +1876,7 @@ api.use((err, req, res, _next) => {
   if (err.name === 'StripeError') logStripe(err.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: err.stripeStatus, type: err.type, code: err.code, declineCode: err.declineCode, requestId: err.requestId });
   else if (!err.status || (err.status >= 500 && err.status !== 503)) console.error(`[${req.id}] ${req.method} ${req.path}`, err);
   else if (err.status === 503) console.warn(`[${req.id}] 503 ${req.method} ${req.path}: ${err.message}`);
-  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}) });
+  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}), ...(err.snapReview ? { snapReview: err.snapReview } : {}) });
 });
 // The developer API (personal API keys, no cookies, so no CSRF header): before the session API.
 app.use('/api/v1', v1Router({ accountsFor, accountSummary }));

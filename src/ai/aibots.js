@@ -17,6 +17,9 @@ import { aiLimits, upgrade, useQuota } from './aiplans.js';
 import { rsiSeries, smaSeries } from '../rotation/indicators.js';
 import { session } from '../trading/desk.js';
 import { MODELS } from '../../public/model-mixes.js';
+import { isSnap } from '../ext/snaptrade.js';
+import { ownAccounts } from '../trading/orderplan.js';
+const own = () => import('./ownbots.js'); // SNAP-02: on a linked broker the member confirms every order
 
 const bad = (msg, status = 400) => Object.assign(new Error(msg), { status });
 export const KINDS = { dca: 'Dollar-cost averaging', grid: 'Grid', scalp: 'Scalping', rule: 'Plain-English rules' };
@@ -299,10 +302,12 @@ async function alignedCloses(symbols, userId, years) {
 }
 const S = b => { try { return JSON.parse(b.state || '{}'); } catch { return {}; } };
 
-export async function stepBot(b, deps, t = now()) {
+// save: false hands back { note, st } instead of keeping the state (src/ai/ownbots.js).
+export async function stepBot(b, deps, t = now(), { save = true } = {}) {
   const cfg = JSON.parse(b.config), st = S(b), user = await one('SELECT * FROM users WHERE id = ?', b.user_id);
   if (!user) return 'no user';
-  const lim = aiLimits(user);
+  const lim = aiLimits(user), whole = isSnap(b.account); // a linked broker takes whole shares
+  if (whole && b.kind === 'scalp') return 'paused: scalping can\'t run on this account';
   if (b.account !== 'paper' && !lim.botsLive) return 'paused: AI bots on real accounts need the Pro plan';
   if (!crypto(b.symbol) && !session(t).open) return 'waiting for the market to open';
   // Regular buys and grids have no protective exit: they wait out a paused day. Scalping and rule bots go on, so their stops work.
@@ -319,17 +324,19 @@ export async function stepBot(b, deps, t = now()) {
       for (const x of syms) px[x] = await deps.lastPrice(x, b.user_id);
       st.u ||= {};
       const k = (st.k || 0) + 1, r = dcaStep(cfg, k, st.u, px, b.symbol), done = [];
-      for (const [x, d] of Object.entries(r.split)) {
+      for (const [x, d0] of Object.entries(r.split)) {
+        const d = whole ? Math.sign(d0) * Math.floor(Math.abs(d0) / px[x]) * px[x] : d0;
         if (Math.abs(d) < 1) continue;
         if (d > 0) {
-          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'buy', notional: +d.toFixed(2), why: `"${b.name}": the regular buy, every ${cfg.everyDays} days${r.target != null ? `, up to its target of $${r.target.toFixed(0)}` : ''}.` }, 'aibot');
+          await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'buy', ...(whole ? { qty: Math.round(d / px[x]) } : { notional: +d.toFixed(2) }), why: `"${b.name}": the regular buy, every ${cfg.everyDays} days${r.target != null ? `, up to its target of $${r.target.toFixed(0)}` : ''}.` }, 'aibot');
           st.u[x] = (st.u[x] || 0) + d / px[x]; st.spent = (st.spent || 0) + d; done.push(`$${d.toFixed(0)} ${x}`);
         } else {
-          const q = +Math.min(st.u[x] || 0, -d / px[x]).toFixed(4); if (q <= 0) continue;
+          const q0 = +Math.min(st.u[x] || 0, -d / px[x]).toFixed(4), q = whole ? Math.floor(q0) : q0; if (q <= 0) continue;
           await deps.placeOrder(b.user_id, b.account, { symbol: x, side: 'sell', qty: q, why: `"${b.name}": worth $${(r.value ?? 0).toFixed(0)}, above its target of $${(r.target ?? 0).toFixed(0)}, or ${x} was above its share.` }, 'aibot');
           st.u[x] -= q; st.spent = (st.spent || 0) - q * px[x]; done.push(`${q} ${x}`);
         }
       }
+      if (whole && !done.length && Object.values(r.split).some(d => d > 1)) return 'waiting: one share costs more than this buy, and this account takes whole shares';
       Object.assign(st, { k, lastBuy: t, target: r.target, lastValue: r.value });
       note = done.length ? `${r.usd >= 0 ? 'bought' : 'sold'} ${done.join(', ')}${r.target != null ? ` (target $${r.target.toFixed(0)}, worth $${r.value.toFixed(0)} before)` : ''}`
         : r.target != null ? `on or above the target ($${r.value.toFixed(0)} against $${r.target.toFixed(0)}): no buy this time` : 'no trade';
@@ -338,8 +345,9 @@ export async function stepBot(b, deps, t = now()) {
     const due = !st.lastBuy || t - st.lastBuy >= cfg.everyDays * 864e5 - 60e3;
     const avg = st.units ? st.spent / st.units : null, dip = cfg.dipPct && avg && price <= avg * (1 - cfg.dipPct / 100) && (!st.lastDip || t - st.lastDip > 3 * 864e5);
     if (due || dip) {
-      const usd = due ? cfg.amountUsd : cfg.dipExtraUsd || cfg.amountUsd;
-      await order('buy', { notional: usd, why: due ? `the regular buy, every ${cfg.everyDays} days` : `the price of ${usdWhy(price)} was ${cfg.dipPct}% or more below your average of ${usdWhy(avg)}` });
+      const want = due ? cfg.amountUsd : cfg.dipExtraUsd || cfg.amountUsd, shares = Math.floor(want / price), usd = whole ? +(shares * price).toFixed(2) : want;
+      if (whole && shares < 1) return 'waiting: one share costs more than this buy, and this account takes whole shares';
+      await order('buy', { ...(whole ? { qty: shares } : { notional: usd }), why: due ? `the regular buy, every ${cfg.everyDays} days` : `the price of ${usdWhy(price)} was ${cfg.dipPct}% or more below your average of ${usdWhy(avg)}` });
       Object.assign(st, { units: (st.units || 0) + usd / price, spent: (st.spent || 0) + usd, [due ? 'lastBuy' : 'lastDip']: t });
       note = `bought $${usd} at ${price.toFixed(2)}${due ? '' : ' (dip)'}`;
     }
@@ -369,10 +377,12 @@ export async function stepBot(b, deps, t = now()) {
       const why = cfg.exit.some(x => holds(x, c, i, cache, h.vol)) ? 'sell rule' : cfg.stopPct && r <= -cfg.stopPct / 100 ? 'stop loss' : cfg.targetPct && r >= cfg.targetPct / 100 ? 'take profit' : cfg.holdDays && days >= cfg.holdDays ? 'holding time' : null;
       if (why) { await order('sell', { qty: st.pos.qty, why: `${why === 'sell rule' ? cfg.exit.filter(x => holds(x, c, i, cache, h.vol)).map(describe).join(' and ') : why} (${(r * 100).toFixed(2)}% since the buy)` }); note = `sold at ${price.toFixed(2)} (${why}, ${(r * 100).toFixed(2)}%)`; st.pos = null; }
     } else if (cfg.entry.every(x => holds(x, c, i, cache, h.vol))) {
-      const qty = cfg.amount.qty || +(cfg.amount.notional / price).toFixed(crypto(b.symbol) ? 6 : 4);
+      const raw = cfg.amount.qty || +(cfg.amount.notional / price).toFixed(crypto(b.symbol) ? 6 : 4), qty = whole ? Math.floor(raw) : raw;
+      if (!(qty > 0)) return 'waiting: one share costs more than this buy, and this account takes whole shares';
       await order('buy', { qty, why: `${cfg.entry.map(describe).join(' and ')} (price ${usdWhy(price)})` }); st.pos = { qty, price, at: t }; note = `bought ${qty} at ${price.toFixed(2)}`;
     }
   }
+  if (!save) return { note, st };
   await run('UPDATE ai_bots SET state = ? WHERE id = ?', JSON.stringify(st), b.id);
   return note;
 }
@@ -390,7 +400,7 @@ export async function runAiBots(t = now(), deps) {
     const claim = await run('UPDATE ai_bots SET last_run = ? WHERE id = ? AND (last_run IS ? OR last_run = ?)', t, b.id, b.last_run, b.last_run);
     if (!claim.changes) continue;
     let result;
-    try { result = await stepBot(b, deps, t); } catch (e) { result = e.paused ? 'paused today, no new buys' : 'error: ' + e.message.slice(0, 200); }
+    try { result = isSnap(b.account) ? await (await own()).stepOwn(b, deps, t) : await stepBot(b, deps, t); } catch (e) { result = e.paused ? 'paused today, no new buys' : 'error: ' + e.message.slice(0, 200); }
     await run('UPDATE ai_bots SET last_result = ? WHERE id = ?', `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC · ${result}`, b.id);
     if (/^(bought|sold)/.test(result)) { const { notifyUser } = await import('../messaging/notify-user.js'); await notifyUser(b.user_id, `AI bot "${b.name}" ${result} ${b.symbol}`).catch(() => {}); }
     ran++;
@@ -415,7 +425,7 @@ export const aiBotsRouter = (() => {
   const out = b => ({ ...b, config: JSON.parse(b.config), state: S(b) });
   r.get('/', async (req, res) => {
     const bots = (await all('SELECT * FROM ai_bots WHERE user_id = ? ORDER BY id DESC', req.user.id)).map(out);
-    res.json({ bots, limits: aiLimits(req.user), kinds: KINDS, templates: TEMPLATES, active: bots.filter(b => b.active).length });
+    res.json({ bots, limits: aiLimits(req.user), kinds: KINDS, templates: TEMPLATES, active: bots.filter(b => b.active).length, own: await ownAccounts(req.user.id, 'ownBots') });
   });
   r.post('/parse', async (req, res) => {
     const lim = aiLimits(req.user);
@@ -444,6 +454,7 @@ export const aiBotsRouter = (() => {
     const account = String(b.account || 'paper');
     if (account !== 'paper' && !lim.botsLive) throw upgrade('AI bots on real accounts', p => p.botsLive);
     const config = checkConfig(kind, b.config), symbol = kind === 'dca' && config.mix ? `MIX${config.mix}` : sym(b.symbol);
+    if (isSnap(account)) { if (crypto(symbol)) throw bad('Crypto orders are not available in this account here yet.'); await (await own()).checkOwn(req.user.id, account, kind, config); }
     const every = Math.max(lim.botEveryMin, kind === 'rule' ? 1380 : Math.round(+b.everyMin || (kind === 'dca' ? 1380 : kind === 'grid' ? 15 : 5)));
     const r2 = await run('INSERT INTO ai_bots (user_id, kind, name, account, symbol, config, every_min, created_at) VALUES (?,?,?,?,?,?,?,?)', req.user.id, kind, String(b.name || `${KINDS[kind]} · ${symbol}`).slice(0, 60), account, symbol, JSON.stringify(config), every, now());
     await audit(req.user.id, 'aibot_created', { kind, symbol, account }, req.ip);
@@ -455,10 +466,17 @@ export const aiBotsRouter = (() => {
       const n2 = (await one('SELECT COUNT(*) n FROM ai_bots WHERE user_id = ? AND active = 1 AND id != ?', req.user.id, b.id)).n;
       if (n2 >= lim.bots) throw upgrade(`More than ${lim.bots} AI bot${lim.bots === 1 ? '' : 's'} running at once`, p => p.bots > lim.bots);
       if (b.account !== 'paper' && !lim.botsLive) throw upgrade('AI bots on real accounts', p => p.botsLive);
+      if (isSnap(b.account)) await (await own()).checkOwn(req.user.id, b.account, b.kind, JSON.parse(b.config));
     }
     const every = body.everyMin !== undefined ? Math.max(lim.botEveryMin, b.kind === 'rule' ? 1380 : Math.round(n(body.everyMin, 1, 10080, 'Minutes between checks'))) : b.every_min;
     await run('UPDATE ai_bots SET active = ?, name = ?, every_min = ? WHERE id = ?', body.active === undefined ? b.active : body.active ? 1 : 0, body.name ? String(body.name).slice(0, 60) : b.name, every, b.id);
     res.json(out(await one('SELECT * FROM ai_bots WHERE id = ?', b.id)));
+  });
+  // On a linked broker: the bot's orders at today's price; the confirm goes to /api/order-plans.
+  r.post('/:id/review', async (req, res) => {
+    const b = await mine(req, req.params.id); if (!isSnap(b.account)) throw bad('This bot doesn\'t run on a broker account you linked.', 409);
+    if (!aiLimits(req.user).botsLive) throw upgrade('AI bots on real accounts', p => p.botsLive);
+    res.json(await (await own()).reviewBot(b, req.user.id, await import('../trading/brokers.js')));
   });
   r.delete('/:id', async (req, res) => { const b = await mine(req, req.params.id); await run('DELETE FROM ai_bots WHERE id = ?', b.id); res.json({ ok: true }); });
   // Marketplace: bots people shared (name, rules and description; never their account or results).

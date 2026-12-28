@@ -193,7 +193,7 @@ async function fundPicker(view) {
 
 // ---------- earnings vs expectations ----------
 async function earningsPage(view, q) {
-  const syms = q.get('symbols') || '', accts = await H.accounts(), account = q.get('account') || H.state.account || 'paper';
+  const syms = q.get('symbols') || '', accts = await H.accounts(false, true), account = q.get('account') || H.state.account || 'paper';
   view.innerHTML = head('Earnings vs expectations', 'How companies did against what analysts expected: beats, misses and the size of the surprise, for your holdings or any symbols.')
   + `<form class="card row" id="ef" style="align-items:flex-end"><label>Account<select name="account">${H.accountOptions(accts, account)}</select></label><label style="flex:2">Or symbols<input name="symbols" value="${H.esc(syms)}" placeholder="AAPL, MSFT, NVDA" data-no-tr></label><button>Show</button></form><div id="eo"><p class="mu">Loading…</p></div>`;
   H.$('#ef', view).onsubmit = e => { e.preventDefault(); const v = H.form(e.target); location.hash = `#/earnings?account=${v.account}&symbols=${encodeURIComponent(v.symbols)}`; };
@@ -232,7 +232,7 @@ export async function marginSwitch(account, el, after) {
   return m;
 }
 async function shortPage(view, q) {
-  const accts = await H.accounts(), account = q.get('account') || H.state.account || 'paper', tab = q.get('tab') || 'desk', sym = (q.get('symbol') || '').toUpperCase();
+  const accts = await H.accounts(false, true), account = q.get('account') || H.state.account || 'paper', tab = q.get('tab') || 'desk', sym = (q.get('symbol') || '').toUpperCase();
   const tabs = [['desk', 'Short desk'], ['screen', 'Screener'], ['mine', 'My shorts'], ['hedge', 'Hedge my holdings'], ['ways', 'Ways to short']];
   const go = (t, extra = '') => (location.hash = `#/short?account=${encodeURIComponent(account)}&tab=${t}${extra}`);
   view.innerHTML = head('Short selling', 'Profit from falling prices with a plan: borrow and squeeze checks, position size from your risk, margin and the price of a margin call, AI analysis, a screener of weak stocks, and cover levels for open shorts.')
@@ -298,7 +298,7 @@ async function shortPage(view, q) {
 
 // ---------- margin center ----------
 async function marginPage(view, q) {
-  const accts = await H.accounts(), account = q.get('account') || H.state.account || 'paper', sym = (q.get('symbol') || 'SPY').toUpperCase();
+  const accts = await H.accounts(false, true), account = q.get('account') || H.state.account || 'paper', sym = (q.get('symbol') || 'SPY').toUpperCase();
   const [m, qt] = await Promise.all([H.api('/invest/margin?account=' + encodeURIComponent(account)), H.api(`/desk/quote/${encodeURIComponent(sym)}?account=${encodeURIComponent(account)}`).catch(() => null)]);
   const Q = m.qualifies, b = m.broker;
   const spread = qt?.bid && qt?.ask ? qt.ask - qt.bid : null;

@@ -46,6 +46,7 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -325,6 +326,7 @@ private fun AccountSheet(onClose: () -> Unit) {
                 }
             }
             ScopeChoices(onPicked = onClose)
+            if (app.accounts.any { it.optString("id").startsWith("alpaca") }) TextButton(onClick = { app.open(Screen.Accounts); onClose() }, modifier = Modifier.padding(top = 4.dp)) { Text("All accounts and groups →") }
             Spacer(Modifier.height(10.dp))
             val open = web()
             SoftButton("Connect a brokerage", Modifier.fillMaxWidth()) { open("/app#/brokers"); onClose() }

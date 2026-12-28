@@ -1,5 +1,6 @@
 // Add-ons: the switches in Settings (and the phone line language), the weekly money brief, and the
 // tax-saving autopilot. Live property values, cap tables and K-1s are in altlive.js.
+import { reviewPlan } from './orderplan.js';
 let H;
 const stat = (k, v, c = '') => `<div class="stat"><span>${k}</span><b class="${c}">${v}</b></div>`;
 export function registerAddons(routes, helpers) {
@@ -69,16 +70,16 @@ async function brief(view, q) {
 async function taxpilot(view, q) {
   let d;
   try { d = await H.api('/taxpilot'); } catch (e) { const o = off(e, 'Tax-saving autopilot'); if (o) { view.innerHTML = o; return; } throw e; }
-  const accts = await H.accounts(), o = d.options, p = d.pending;
+  const accts = [...await H.accounts(), ...(d.accounts || [])], o = d.options, p = d.pending, can = c => d.review && !c.wash && !c.viewOnly;
   const name = id => H.acctLabel(accts.find(a => a.id === id) || { id, name: id });
   view.innerHTML = `<div class="pagehead"><div><h1>Tax-saving autopilot</h1><p class="mu" style="margin:4px 0 0">All year, across all your accounts: sell holdings that are down to book the loss for taxes (tax-loss harvesting), keep the money invested in a similar fund, and never trip the wash-sale rule. Nothing trades until you approve.</p></div></div>
   <div class="card"><div class="stats">${stat('Losses harvested so far', H.money(d.harvested))}${stat('Could harvest now', H.money(d.candidates.filter(c => !c.wash).reduce((s, c) => s + c.loss, 0)))}${stat('Tax it could save (about)', H.money(d.candidates.filter(c => !c.wash).reduce((s, c) => s + c.taxSaved, 0)))}</div>
     ${p ? `<div class="approvebox"><b>${p.trades.length} trades ready</b> <span class="mu">(prepared ${H.date(p.at)}; about ${H.money(p.taxSaved)} less tax)</span>
       <table class="slim">${p.trades.map(t => `<tr><td>${H.esc(name(t.account))}</td><td>Sell <b data-no-tr>${H.esc(t.symbol)}</b> (${t.qty} shares, loss ${H.money(t.loss)})</td><td>${t.swap ? `then buy <b data-no-tr>${H.esc(t.swap)}</b>` : '<span class="mu">stays in cash</span>'}</td></tr>`).join('')}</table>
       <div class="row" style="gap:8px;margin-top:8px"><button id="approve">Approve all</button><button class="ghost" id="skip">Skip</button></div><div class="err"></div></div>` : ''}
-    <h3>Holdings at a loss</h3><div class="tablewrap"><table class="slim"><tr><th>Account</th><th>Holding</th><th>Loss</th><th>Tax saved (about)</th><th>Similar fund</th><th></th></tr>
-      ${d.candidates.map(c => `<tr><td>${H.esc(name(c.account))}</td><td data-no-tr><b>${H.esc(c.symbol)}</b></td><td class="neg">${H.money(-c.loss)} (${c.lossPct}%)</td><td>${H.money(c.taxSaved)} <span class="mu">${c.longTerm ? 'long-term' : 'short-term'}</span></td><td data-no-tr>${H.esc(c.swap || '-')}</td><td>${c.wash ? `<span class="mu">${H.esc(c.wash)}</span>` : ''}</td></tr>`).join('') || '<tr><td colspan="6" class="mu">Nothing is down enough to be worth harvesting right now.</td></tr>'}</table></div>
-    ${!p && d.candidates.some(c => !c.wash) ? '<button id="prep">Prepare these trades for approval</button><div class="err"></div>' : ''}</div>
+    <h3>Holdings at a loss</h3><div class="tablewrap"><table class="slim"><tr>${d.review ? '<th>Sell</th>' : ''}<th>Account</th><th>Holding</th><th>Loss</th><th>Tax saved (about)</th><th>Similar fund</th><th></th></tr>
+      ${d.candidates.map(c => `<tr>${d.review ? `<td><input type="checkbox" data-tl="${H.esc(c.account)}|${H.esc(c.symbol)}" ${can(c) ? '' : 'disabled'} aria-label="Sell ${H.esc(c.symbol)}"></td>` : ''}<td>${H.esc(name(c.account))}</td><td data-no-tr><b>${H.esc(c.symbol)}</b></td><td class="neg">${H.money(-c.loss)} (${c.lossPct}%)</td><td>${H.money(c.taxSaved)} <span class="mu">${c.termKnown === false ? 'if held a year or less' : c.longTerm ? 'long-term' : 'short-term'}</span></td><td data-no-tr>${H.esc(c.swap || '-')}</td><td>${c.wash ? `<span class="mu">${H.esc(c.wash)}</span>` : c.viewOnly ? '<span class="mu">View only: sell it in your broker\'s app</span>' : ''}</td></tr>`).join('') || '<tr><td colspan="7" class="mu">Nothing is down enough to be worth harvesting right now.</td></tr>'}</table></div>
+    ${d.review && d.candidates.some(can) ? '<button id="tlGo" type="button">Review the sales you picked</button><div class="err" role="status"></div>' : !p && !d.review && d.candidates.some(c => !c.wash) ? '<button id="prep">Prepare these trades for approval</button><div class="err"></div>' : ''}</div>
   ${Object.keys(d.blocked).length ? `<div class="card"><h2>Wash-sale guard</h2><p class="mu">Buying these back in any real account is stopped until the date shown, so the tax loss counts.</p><table class="slim">${Object.entries(d.blocked).map(([s, u]) => `<tr><td data-no-tr><b>${H.esc(s)}</b></td><td>until ${new Date(u).toLocaleDateString()}</td><td><button class="small ghost" data-unblock="${H.esc(s)}">Remove guard</button></td></tr>`).join('')}</table></div>` : ''}
   <form class="card" id="tpo"><h2>Settings</h2>
     <div class="row"><label>Harvest losses of at least ($)<input name="minLoss" type="number" min="1" value="${o.minLoss}"></label><label>and at least (%)<input name="minLossPct" type="number" min="0" max="90" step="0.5" value="${o.minLossPct}"></label></div>
@@ -88,6 +89,10 @@ async function taxpilot(view, q) {
   <form class="card" id="lotf"><h2>Best order to sell lots</h2><p class="mu" style="margin-top:0">When you sell part of a holding bought at different times and prices, which shares you sell changes the tax. This compares selling the lowest-tax lots first with first-in-first-out and highest-cost-first.</p>
     <div class="row"><label>Account<select name="account">${H.accountOptions ? H.accountOptions(accts) : accts.map(a => `<option value="${H.esc(a.id)}">${H.esc(H.acctLabel(a))}</option>`).join('')}</select></label><label>Symbol<input name="symbol" required dir="ltr" placeholder="AAPL"></label><label>Shares to sell<input name="qty" type="number" min="0" step="any" placeholder="all"></label><button style="align-self:flex-end">Compare</button></div><div class="err"></div><div id="lotOut"></div>
     <p class="mu small-print">Tell your broker which lots to sell (specific identification) before you sell; many brokers, Alpaca included, use first-in-first-out unless you change the account's cost-basis method. Estimates only; the 1099-B from your broker is the official record. Not tax advice.</p></form>`;
+  if (H.$('#tlGo', view)) H.act(H.$('#tlGo', view), async () => {
+    const keys = H.$$('[data-tl]:checked', view).map(c => c.dataset.tl); if (!keys.length) throw new Error('Tick the holdings you want to sell first.');
+    reviewPlan(H, await H.api('/taxpilot/review', { body: { keys } }), { done: () => H.render() }); return '';
+  });
   if (H.$('#prep', view)) H.act(H.$('#prep', view), async () => { await H.api('/taxpilot/prepare', { body: {} }); H.render(); return ''; });
   if (H.$('#approve', view)) H.act(H.$('#approve', view), async () => {
     if (!confirm('Sell these holdings now to book the losses?')) return '';

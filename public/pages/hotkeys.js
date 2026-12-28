@@ -76,7 +76,7 @@ async function onKey(e) {
 export const runHotkey = (act, cfg, helpers) => { H = helpers; return run(act, clean(cfg)); };
 async function run(act, cfg) {
   const account = H.state.account;
-  const acct = (await H.accounts()).find(a => a.id === account) || { id: account };
+  const acct = (await H.accounts(false, true)).find(a => a.id === account) || { id: account };
   if (acct.live && !cfg.live) { FX.toast({ kind: 'info', title: 'Hotkeys are for practice money', body: 'Turn on "Also on real-money accounts" on the Active trading desk to use them here.', href: '#/active' }); return; }
   if (act === 'flatten') { document.getElementById('closeAllBtn')?.click(); return; } // the header's own typed confirmation
   if (act === 'cancel') return cancelAll(account, acct);

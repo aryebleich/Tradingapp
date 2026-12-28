@@ -90,5 +90,5 @@ test('a pasted statement is read on the device, and the letter holds back privat
 test('texting OPEN leads straight into the assistant while it is on', async () => {
   assert.match(textReply({ member: true }), /open-account\?src=text\n/); assert.match(textReply({}), /starts right after/); assert.match(textReply({}), /STOP/);
   await saveSettings({ assistant: false, assistText: false }); assert.doesNotMatch(textReply({}), /src=text/);
-  assert.match(fs.readFileSync('public/app.js', 'utf8'), /const NEXT_OK = \/\^#\\\/\(assist\|open-account\)/);
+  assert.match(fs.readFileSync('public/app.js', 'utf8'), /const NEXT_OK = \/\^#\\\/\(assist\|open-account\|brokers\)/);
 });
