@@ -87,11 +87,11 @@ object WebSession {
         CookieManager.getInstance().flush()
     }
 
-    /** Google's sign-in pages refuse web views; they open in a browser tab. */
+    /** Google's sign-in pages refuse web views, and so do many brokers' (linked through SnapTrade); they open in a browser tab. */
     fun outside(uri: Uri): Boolean {
         val s = uri.scheme.orEmpty()
         if (s != "http" && s != "https") return true
-        return uri.host.orEmpty().let { it == "accounts.google.com" || it.endsWith(".accounts.google.com") }
+        return uri.host.orEmpty().let { it == "accounts.google.com" || it.endsWith(".accounts.google.com") || it == "snaptrade.com" || it.endsWith(".snaptrade.com") }
     }
 }
 

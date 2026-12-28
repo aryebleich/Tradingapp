@@ -16,6 +16,7 @@ import { isPaid } from '../trading/fees.js';
 import { killed } from '../trading/risk.js';
 import { notifyUser } from '../messaging/notify-user.js';
 import * as D from '../alpaca/data.js';
+import { panelsRouter } from './panels.js';
 
 export const UNIVERSES = {
   dow30: { name: 'Dow 30', symbols: 'AAPL AMGN AMZN AXP BA CAT CRM CSCO CVX DIS GS HD HON IBM JNJ JPM KO MCD MMM MRK MSFT NKE NVDA PG SHW TRV UNH V VZ WMT'.split(' ') },
@@ -143,6 +144,8 @@ export async function runIntradayBots(t = now()) {
 export const scannerRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
+  // Panels from a sentence (TREND-05, src/market/panels.js).
+  r.use('/panels', panelsRouter);
   r.get('/meta', (req, res) => res.json({ universes: Object.fromEntries(Object.entries(UNIVERSES).map(([k, v]) => [k, { name: v.name, count: v.symbols.length }])), patterns: PATTERNS, timeframes: Object.keys(TF), intraday: D.dataEnabled() }));
   // Premarket and after-hours movers (src/market/extscan.js). Free shows the top 5; paid plans the full list.
   // Gaps and the opening-range plan (GAP-01, src/market/gapplan.js).

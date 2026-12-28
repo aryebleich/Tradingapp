@@ -2,6 +2,7 @@
 import { cleanWhy } from './why.js';
 import { credRow } from '../core/memo.js';
 import * as DS from '../market/datasources.js';
+import { gated } from '../core/gate.js';
 import { recordCommission } from '../billing/revenue.js';
 import { one, all, run, now, tx } from '../core/db.js';
 import { nyTime } from '../core/time.js';
@@ -14,6 +15,7 @@ import { breaker, chaos, isOutage, shedding } from '../core/reliability.js';
 import { enqueue, AUTOMATED } from './orderqueue.js';
 import { quoteAt, auditAppend, improvementBps, routePlan } from './execution.js';
 import crypto from 'node:crypto';
+import { needConfirmed } from '../core/email-confirm.js';
 import { isSnap, gateOrder, review as snapReview, send as snapSend } from '../ext/snaptrade.js';
 import { tradingSession } from '../market/market-calendar.js';
 
@@ -76,17 +78,25 @@ function cache(max) {
 }
 const barCache = cache(300), quoteCache = cache(500);
 
+// The gate the other Alpaca stock prices use (src/core/gate.js): while Alpaca doesn't answer, the next source is asked
+// at once instead of after another full wait (FREEZE-03).
+const stockData = (c, path, timeout) => gated('data v2/stocks', async () => {
+  const r = await fetch(DATA + path, { headers: hdr(c), signal: AbortSignal.timeout(+process.env.DATA_TIMEOUT_MS || timeout) });
+  if (r.status >= 500) throw Object.assign(new Error(`Alpaca data ${r.status}`), { status: r.status });
+  return { ok: r.ok, status: r.status, body: r.ok ? await r.json() : null };
+});
 async function alpacaBars(c, symbol, start) {
   const closes = [], dates = []; let tok = '';
   do {
-    const r = await fetch(`${DATA}/stocks/${encodeURIComponent(symbol)}/bars?timeframe=1Day&start=${start}&limit=10000&adjustment=all&feed=iex${tok ? '&page_token=' + tok : ''}`, { headers: hdr(c), signal: AbortSignal.timeout(15000) });
+    const r = await stockData(c, `/stocks/${encodeURIComponent(symbol)}/bars?timeframe=1Day&start=${start}&limit=10000&adjustment=all&feed=iex${tok ? '&page_token=' + tok : ''}`, 12000);
     if (!r.ok) throw new Error(`Alpaca data ${r.status}`);
-    const d = await r.json();
+    const d = r.body;
     for (const b of d.bars || []) { closes.push(b.c); dates.push(b.t.slice(0, 10)); }
     tok = d.next_page_token || '';
   } while (tok);
   if (!closes.length) throw unknownSymbol(symbol);
-  if (closes.length < 260) throw new Error(`${symbol} has only ${closes.length} days of history since ${start}; pick an earlier start date.`);
+  // A request for the last few days or months is short on purpose; only a long one can be too short.
+  if (closes.length < 260 && Date.now() - Date.parse(start) > 400 * 864e5) throw new Error(`${symbol} has only ${closes.length} days of history since ${start}; pick an earlier start date.`);
   return { closes, dates, source: 'alpaca' };
 }
 
@@ -97,8 +107,8 @@ DS.registerAlpaca({
   enabled: () => true,
   async quote(symbol, userId) {
     const c = await dataCred(userId); if (!c) return null;
-    const r = await fetch(`${DATA}/stocks/${encodeURIComponent(symbol)}/trades/latest?feed=iex`, { headers: hdr(c), signal: AbortSignal.timeout(8000) });
-    return r.ok ? (await r.json()).trade?.p || null : null;
+    const r = await stockData(c, `/stocks/${encodeURIComponent(symbol)}/trades/latest?feed=iex`, 8000);
+    return r.body?.trade?.p || null;
   },
   async bars(symbol, start, userId) {
     const c = await dataCred(userId); if (!c) return null;
@@ -227,6 +237,7 @@ const needMargin = () => Object.assign(new Error("Short selling needs margin. Sw
 // A push receipt for every real-money order (src/messaging/receipts.js); never blocks or fails the order.
 const receipt = (userId, o) => { if (o.account !== 'paper') import('../messaging/receipts.js').then(R => R.orderReceipt(userId, o)).catch(() => {}); };
 export async function placeOrder(userId, account, order, source = 'manual') {
+  await needConfirmed(userId); // EMAIL-01: also covers orders that don't come through the site (phone, bots)
   // SNAP-01: these accounts take only an order the member reviewed and confirmed (src/ext/snaptrade.js).
   if (isSnap(account)) order = await gateOrder(userId, account, order, source);
   const symbol = String(order.symbol || '').trim().toUpperCase();
@@ -364,8 +375,8 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
   const expected = +order.expectedPrice > 0 ? +order.expectedPrice : null, signalAt = +order.signalAt || (expected ? now() : null);
   const intent = (brokerId, acct) => (expected || source !== 'web') && brokerId
     ? run('INSERT INTO order_intents (user_id, account, broker_order_id, symbol, side, expected_price, signal_at, source, why, at) VALUES (?,?,?,?,?,?,?,?,?,?)', userId, acct, String(brokerId), symbol, side, expected, signalAt, source, cleanWhy(order.why), now()).catch(() => {}) : null;
-  if (adv && isExt(account)) throw bad400('Stop, trailing-stop and bracket orders are available on Alpaca and practice accounts here');
   if (isSnap(account)) { const r = await snapSend(userId, account, order.snapPreview); await intent(r.id, account); return r; }
+  if (adv && isExt(account)) throw bad400('Stop, trailing-stop and bracket orders are available on Alpaca and practice accounts here');
   if (isExt(account)) {
     return withExt(userId, account, async (b, c, save) => {
       // Other brokerages take whole shares. A sell beyond what is held opens a short; a buy

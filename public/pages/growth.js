@@ -163,9 +163,11 @@ PAGES.passive = async (view, q) => {
 // ---------- Active trading desk ----------
 PAGES.active = async (view, q) => {
   const account = q.get('account') || H.state.account || 'paper';
-  view.innerHTML = head('Active trading desk', 'Your trading day on one screen: the session, buying power, the day-trade rule, positions, today\'s movers and your automatic engines.') + `<form class="row card" style="align-items:flex-end">${await acctSel('acAcct', account)}<p><a href="#/trade">New order →</a> · <a href="#/chart">Chart →</a></p></form><div id="aco">${skel}</div>`;
+  view.innerHTML = head('Active trading desk', 'Your trading day on one screen: the session, buying power, positions, your own panels, today\'s movers and your automatic engines.') + `<form class="row card" style="align-items:flex-end">${await acctSel('acAcct', account)}<p><a href="#/trade">New order →</a> · <a href="#/chart">Chart →</a></p></form><div id="aco">${skel}</div>`;
   H.$('#acAcct', view).onchange = e => (location.hash = '#/active?account=' + encodeURIComponent(e.target.value));
   const out = H.$('#aco', view);
+  // The member's own panels (TREND-05) stay under the desk, whatever the account's broker answers.
+  { const el = document.createElement('div'); el.className = 'card'; el.id = 'myPanels'; out.after(el); import('../panels.js').then(m => m.panelsCard(el, H)).catch(() => {}); }
   let d; try { d = await H.api('/active?account=' + encodeURIComponent(account)); } catch (e) { out.innerHTML = `<div class="card"><p class="err">${H.esc(e.message)}</p></div>`; return; }
   const M = d.money, S = d.session, sig = v => (v == null ? '' : v > 0 ? 'pos' : v < 0 ? 'neg' : '');
   const mv = (t, list) => `<div><h3>${t}</h3>${list?.length ? `<ul class="plain">${list.map(x => `<li><a href="#/analyze?symbol=${encodeURIComponent(x.symbol)}" data-no-tr>${H.esc(x.symbol)}</a> <span class="${sig(x.pct)}">${x.pct > 0 ? '+' : ''}${n(x.pct, 1)}%</span> <a class="small-print" href="#/trade?symbol=${encodeURIComponent(x.symbol)}">Trade</a></li>`).join('')}</ul>` : '<p class="mu">-</p>'}</div>`;

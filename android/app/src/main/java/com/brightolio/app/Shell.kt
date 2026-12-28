@@ -132,6 +132,9 @@ sealed interface Screen {
     data class Analyze(val symbol: String? = null) : Screen
     data object Admin : Screen
     data object AdminUsers : Screen
+    data object SupportInbox : Screen
+    data object Admins : Screen
+    data object AdminMoney : Screen
     /** A page of the website inside the app, signed in (WebScreen.kt). */
     data class Web(val path: String) : Screen
 }
@@ -310,6 +313,9 @@ fun MainShell(app: AppState) {
                             Screen.Bots -> BotsScreen()
                             Screen.Invite -> InviteScreen()
                             Screen.Earn -> EarnScreen()
+                            Screen.SupportInbox -> SupportInboxScreen()
+                            Screen.Admins -> AdminsScreen()
+                            Screen.AdminMoney -> AdminMoneyScreen()
                             Screen.Accounts -> AccountsScreen()
                             is Screen.Research -> ResearchScreen(s.symbol)
                             is Screen.Analyze -> AnalyzeScreen(s.symbol)

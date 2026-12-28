@@ -68,6 +68,7 @@ export const JOBS = [
     return n;
   }],
   // SNAP-01: broken links, sign-ins nobody finished, and links that end with Pro.
+  ['snaporders', 10, async () => (await import('../ext/snaptrade.js')).watchOrders()], // SNAP-02
   ['snaptrade', 30, async t => (await import('../ext/snaptrade.js')).snapUpkeep(t)],
   // Guardian: stop-loss / take-profit on whole accounts, every 5 minutes.
   ['guard', 5, async () => {
@@ -92,6 +93,7 @@ export const JOBS = [
   ['scanners', 1, t => runScanners(t)],
   // Saved growth-at-a-price filters with alerts: new matches, once a day.
   ['valueAlerts', 1440, async () => (await import('../market/stock.js')).runValueAlerts()],
+  ['panelalerts', 5, async t => (await import('../market/panels.js')).runPanelAlerts(t), 'session'], // TREND-06
   ['brokertools', 60, async t => (await import('../ext/brokertools.js')).runBrokerTools(t)], // BTOOL-01
   ['autojournal', 30, async t => (await import('../wealth/autojournal.js')).runJournal(t)],
   ['verified', 30, async t => (await import('../trading/verified.js')).runVerified(t)],

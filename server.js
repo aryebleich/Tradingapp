@@ -81,6 +81,7 @@ import { paperOrdersRouter, place as placePaperOrder, cancelAll as cancelPaperOr
 import { startCheckout } from './src/billing/checkout.js';
 import * as PT from './src/messaging/paytexts.js'; // PAY-04
 import * as BP from './src/billing/bankpay.js'; // PAY-03
+import { creatorsRouter, creatorsAdmin, decide as decideCreator } from './src/billing/creators.js';
 import { brokerToolsRouter } from './src/ext/brokertools.js';
 import { toolsAdmin, setTool } from './src/admin/brokertools.js';
 import { planRouter } from './src/trading/orderplan.js';
@@ -852,6 +853,7 @@ api.use(auth.sessionMiddleware);
 // (before the sign-in checks that follow, so a broken sign-in can still be reported).
 api.post('/client-errors', (req, res, next) => import('./src/core/clienterrors.js').then(m => m.clientErrorsHandler({ rateLimit: auth.rateLimit })(req, res), next));
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
+api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
@@ -894,6 +896,7 @@ api.use('/akoya', akoyaRouter); // AKO-01
 api.use('/snaptrade', snapRouter); // SNAP-01
 api.use('/debit-card', cardRouter); // CARD-01
 api.use('/broker-tools', brokerToolsRouter); // BTOOL-01
+api.use('/creators', creatorsRouter); // GROW-08
 api.use('/order-plans', planRouter);
 api.use('/auto-journal', journalRouter);
 api.use('/account-watch', watchRouter); // WATCH-01
@@ -955,8 +958,14 @@ api.get('/admin/daffy', async (req, res) => {
 });
 api.get('/admin/broker-tools', async (req, res) => res.json(toolsAdmin())); // BTOOL-01
 api.put('/admin/broker-tools/:id', async (req, res) => res.json(await setTool(req.user, req.params.id, req.body?.on, req.ip)));
+api.get('/admin/creators', async (req, res) => res.json(await creatorsAdmin())); // GROW-08
+api.put('/admin/creators/:kind/:id', async (req, res) => res.json(await decideCreator(req.user, req.params.kind, req.params.id, req.body, req.ip)));
+api.get('/admin/broker-perks', async (req, res) => res.json((await import('./src/ext/perks.js')).perksAdmin())); // BRK-01
+api.put('/admin/broker-perks/:id', async (req, res) => res.json(await (await import('./src/ext/perks.js')).setPerk(req.user, req.params.id, req.body, req.ip)));
 api.get('/admin/debit-card', async (req, res) => res.json(await cardAdmin())); // CARD-01
 api.post('/admin/debit-card/test', async (req, res) => res.json(await cardAdmin({ test: true })));
+api.get('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).confirmAdmin())); // EMAIL-01
+api.put('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).setConfirm(req.body?.on, req.user)));
 api.get('/admin/snaptrade', async (req, res) => res.json(await snapAdmin())); // SNAP-01
 api.post('/admin/snaptrade/test', async (req, res) => res.json(await snapAdmin({ test: true })));
 api.get('/admin/daffy/charities', async (req, res) => res.json(await (await import('./src/wealth/daffy.js')).searchCharities(req.query.q)));
@@ -1644,7 +1653,7 @@ api.get('/referrals', U, wrap(async (req, res) => {
   const invited = await one('SELECT COUNT(*) n, SUM(CASE WHEN referral_rewarded = 1 THEN 1 ELSE 0 END) paid FROM users WHERE referred_by = ?', req.user.id);
   const credit = await one("SELECT COALESCE(SUM(amount), 0) total FROM ledger WHERE user_id = ? AND kind = 'referral_credit'", req.user.id);
   const m = moneySettings();
-  res.json({ code, link: `${PUBLIC_URL}/?ref=${code}`, invited: invited.n || 0, paying: invited.paid || 0, credit: credit.total, reward: m.referralCredit, friendDays: TRIAL_DAYS + m.friendTrialBonusDays, milestones: m.milestones, next: nextMilestone(invited.paid || 0) });
+  res.json({ code, link: `${PUBLIC_URL}/?ref=${code}`, invited: invited.n || 0, paying: invited.paid || 0, credit: credit.total, reward: m.referralCredit, friendDays: TRIAL_DAYS + m.friendTrialBonusDays, milestones: m.milestones, next: nextMilestone(invited.paid || 0), creators: (await import('./src/core/legal-gates.js')).legalGate('creatorProgram') });
 }));
 api.post('/funding/deposit', U, wrap(async (req, res) => {
   const amount = +req.body.amount, a = acct(req);

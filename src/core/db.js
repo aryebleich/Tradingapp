@@ -1345,11 +1345,19 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS card_deposits_user ON card_deposits(user_id, state)',
   'CREATE TABLE IF NOT EXISTS verified_members (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, on_list INTEGER NOT NULL DEFAULT 0, last_day TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS verified_days (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL, day TEXT NOT NULL, equity REAL NOT NULL, flow REAL NOT NULL DEFAULT 0, PRIMARY KEY (user_id, account, day))',
+  // SNAP-02: orders left waiting at a linked broker, until they end and the member is told.
+  'CREATE TABLE IF NOT EXISTS snap_watch (account TEXT NOT NULL, order_id TEXT NOT NULL, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, side TEXT NOT NULL, qty REAL NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (account, order_id))',
   'CREATE TABLE IF NOT EXISTS snap_events (id TEXT PRIMARY KEY, type TEXT, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_gone (uid TEXT PRIMARY KEY, client TEXT NOT NULL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
   // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
   'ALTER TABLE users ADD COLUMN signup_from TEXT',
+  'ALTER TABLE users ADD COLUMN email_needed INTEGER NOT NULL DEFAULT 0', // EMAIL-01: signed up while the switch was on
+  'CREATE TABLE IF NOT EXISTS email_codes (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT, expires INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 0, day_at INTEGER NOT NULL)',
+  // GROW-08: the creator program (src/billing/creators.js).
+  "CREATE TABLE IF NOT EXISTS creators (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, channel TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'waiting', rules_v TEXT NOT NULL, agreed_at INTEGER NOT NULL, note TEXT NOT NULL DEFAULT '')",
+  "CREATE TABLE IF NOT EXISTS creator_posts (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, url TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'waiting', note TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL)",
+  'CREATE INDEX IF NOT EXISTS ix_creator_posts_user ON creator_posts (user_id)',
   'ALTER TABLE users ADD COLUMN web_at INTEGER',
   'ALTER TABLE users ADD COLUMN app_at INTEGER',
   // VON-02: how many automatic replies went out each day, for the whole number.

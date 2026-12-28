@@ -4,6 +4,79 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-28 · Claude · TREND-06: alerts when a stock enters a panel
+
+- Each saved panel has "Tell me when a stock enters", off by default, on for up to 3 panels. Checked every 5 minutes while the US market is open.
+- It comes as an in-app message and a push notification, never as a text or email, so it uses no credits. Each stock is named once a day per panel, at most 10 notices a day per panel.
+- The first check only remembers what is already there. Nothing is sent from old, sample or stand-in prices.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · GROW-08 creator program and BRK-01 broker perks (both off)
+
+- **Creator program** (#/creators): rules, a draft check that flags promises and a missing paid label, the member's link once an admin approves them, and a record of every post. Creators earn the same plan credit as Invite & earn and nothing per trade, deposit or account. Admin → Money & fees lists creators and posts. Off for members behind the legal gate "Creator program" (L-CRE1).
+- **What your brokers offer** on Every broker: interest on cash, IRA match, currencies and foreign exchanges, with a yearly estimate for the member's own cash. Off behind its switch in Admin → Brokerage accounts. No rate is built in: published lists disagree, so an admin copies each broker's terms with the link and date, and a rate is hidden after 45 days.
+- Research: docs/research/creator-program.md, docs/research/broker-perks.md.
+- Tests: test/creators.test.js, test/perks.test.js. Rollback: revert the commit; the two new tables can stay.
+
+## 2026-12-28 · Claude · MOBILE-37 part 4 done: Money & fees in the Android app (Android 4.34)
+
+- AdminMoneyScreen (AdminPagesScreen.kt): Admin → Money & fees as a native screen: monthly recurring revenue and performance fees due and collected, Assess performance fees now, Fees due with Collected or Waive, card deposits awaiting brokerage transfer with Mark transferred. Each is confirmed first and only records what was done by hand (POST /api/admin/ledger/:id, as the website's buttons); no money moves from the app.
+- Also the money levers' figures (deposit fees, partner commission, referrals), the payment processors with their cost on $500, and the top referrers. Changing a fee, Stripe or a plan stays on the website's page, one tap away. Admin → Overview's "To transfer" opens it.
+- AdminMoneyTest; shot 71. This finishes MOBILE-37 part 4 (Support inbox, Admins, Money & fees).
+
+## 2026-12-28 · Claude · TREND-05: panels made from a sentence
+
+- On the Scanner and the Active trading desk, a member writes what they want to see ("stocks up over 3% on twice their usual volume") and gets a list. They check the rule and keep it: up to 12 panels, which can be renamed, moved and removed, and refresh every 90 seconds.
+- Every panel shows its exact rule, how each figure is worked out, how many stocks were checked, and where and when the prices are from. Words a panel can't check are listed as not used.
+- Twelve figures (change today, over a week, a month and 3 months; price; volume against usual; dollars traded; distance from the 52-week high; 20, 50 and 200-day averages; RSI) over eight lists, including the most traded stocks, leveraged ETFs (with their risk note) and the member's watchlist.
+- Fixed rules read the sentence. AI is asked only when they find nothing, within the member's daily AI quota, and its answer can only use the same figures. A panel never places an order.
+- The Active trading desk no longer mentions the old day-trade rule.
+- Tests: test/panels.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · MARGIN-02: intraday margin meter
+
+- The Day trading hub and the Margin center show how much room an account has before an intraday margin deficit: room left, what is required, what is borrowed, the lowest room seen today and the fall that would use it up.
+- "Try an order" shows what buying or selling would do to the room. Leveraged funds ask for more and carry their risk note; crypto can't be bought with borrowed money. It sends nothing.
+- Alpaca accounts use the broker's own requirement. Other accounts use a 30% estimate and say so.
+- The rule in plain words: it replaced the pattern-day-trader rule on 2026-06-04, and brokers have until 2027-10-20 to switch.
+- Fixed: the hub and two guides still told members to check "day trades left" and the $25,000 rule, which are gone.
+- Tests: test/margin-room.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · MOBILE-37 part 4 (first half): Support inbox and Admins in the Android app (Android 4.33)
+
+- AdminPagesScreen.kt: Admin → Support inbox as a native screen: each open message with its subject, sender, date and text, Reply by email (opens the phone's mail app with "Re: subject") and Done (POST /api/admin/messages/:id, as the website's button). Admin → Overview's "Open support" count opens it.
+- Admin → Admins as a native screen: admin emails and phones, the owner's marked and not removable, Add and Remove each confirmed first (GET, POST and DELETE /api/admin/site/admins). Every call goes through the admin security question, as the rest of Admin in the app.
+- "/app#/admin-support" and "/app#/admin-admins" open them. AdminPagesTest; shots 69 and 70. Money & fees is the rest of part 4.
+## 2026-12-28 · Claude · FREEZE-03: the order ticket and market lists no longer wait for a stalled data source
+
+- Measured with a data provider that accepts requests and never answers: the ticket's price took 24 seconds, then 8 seconds each time. Now the first answer takes 3.5 seconds and the next ones are immediate. The ticket shows the last good price (up to 10 minutes old) with its time and "live prices are not answering", never an old bid or ask. Orders still price themselves.
+- Market lists (indexes, sectors, world markets, leveraged ETFs, watchlists) wait at most about 4 seconds for the whole list and keep the last good row (up to 30 minutes old), marked as the last known price.
+- The main price call and the price history went around the outage gate from FREEZE-04; they use it now, so the next data source is asked at once.
+- Fixed: the previous close and the day's change were empty when only Alpaca answered, because a request for the last two weeks was refused as "too little history".
+- Research: docs/research/tech-trends.md, December update (one-sentence screens and scans, intraday margin phase-in).
+- Tests: test/soon.test.js. Rollback: revert the commit.
+
+## 2026-12-28 · Claude · EMAIL-01: confirm your email at sign-up
+
+- Behind a switch in Admin → Users, off to start. New members who sign up with an email and password enter a 6-digit code we email, on the website and in the Android app (4.32).
+- Until then they can look but not change anything: no orders, deposits, broker links, bots or keys. The server enforces it. Google and GitHub sign-ins count as confirmed; existing members and admins are not asked.
+- A mistyped address can be corrected on the same screen. A new code replaces the old one.
+- Turning the switch on sends the owner a test email first, and stays off if the email service refuses it. If email stops being set up, nobody is locked out.
+- Tests: test/emailconfirm.test.js, against a stand-in for the email service.
+- Rollback: turn the switch off.
+
+## 2026-12-28 · Claude · SNAP-02: more from linked brokers
+
+- View only or can trade, said everywhere: badges on Positions, Trade, Home, Every broker and the account pickers. A view-only account has no ticket, no Close buttons and no Close all; its rows carry a dashed edge.
+- Stop and stop-limit orders at linked brokers, with the broker's estimate and one confirm. A stop on the wrong side of the price is refused. Trailing stops and brackets stay in the broker's own app.
+- AI bots (regular buys, grid, plain English) can use a linked broker. The bot prepares the order and sends one notice a day; the member reviews and confirms it. A trade counts only once it was really sent. Whole shares only; no scalping.
+- A notice when a limit or stop order left at a linked broker is filled, canceled, refused or expired (checked every 10 minutes).
+- Each of the three is its own switch in Admin → Brokerage accounts, off to start.
+- Android 4.31: the broker's sign-in opens in a browser tab, and the link is finished back in the app.
+- Fixed: the Verified results cutoff used UTC days, so from 7 PM New York it showed a day too early.
+- Tests: test/snaptrade2.test.js, against a stand-in for SnapTrade; no real order was sent.
+- Rollback: turn the switches off; or revert the commit (table snap_watch can stay).
+
 ## 2026-12-27 · Claude · CARD-01: Brightolio debit card, a test build
 
 - Accounts → Test card (#/accounts/debitcard): a virtual Visa card with pretend money on Stripe Issuing's test mode. Up to three cards, lock, close, a daily limit, a low-balance notice, and a pretend purchase.

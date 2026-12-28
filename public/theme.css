@@ -2420,3 +2420,23 @@ table.stack caption { text-align: left; } @media (max-width: 720px) { table.stac
 .dccard { position: relative; aspect-ratio: 1.586; max-width: 340px; border-radius: 16px; padding: 18px; color: #fff; background: linear-gradient(135deg, #172554, #1d4ed8); display: grid; grid-template: auto 1fr auto / 1fr auto; align-items: end; } .dccard.off { background: #475569; }
 .dcname { font-weight: 700; font-size: 18px; align-self: start; } .dctest { align-self: start; font-size: 12px; font-weight: 700; border: 1px solid #fff; border-radius: 6px; padding: 1px 7px; } .dcnum { grid-column: 1 / -1; font-size: 18px; letter-spacing: .04em; min-height: 26px; margin-bottom: 8px; } .dcexp { display: flex; gap: 18px; } .dcexp span { min-width: 44px; min-height: 22px; } .dcvisa { font-weight: 800; font-size: 20px; }
 .dcbtns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; } .dcbtns button { margin: 0; min-height: 40px; } .dcgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 0 16px; align-items: start; }
+/* SNAP-02: accounts and positions you only see here, against ones you can trade */
+.pill.viewonly { background: transparent; border: 1px dashed currentColor; } .pill.cantrade { background: rgba(22, 163, 74, .14); }
+.ablist span.pill { display: inline-block; width: auto; font-size: 11.5px; }
+.ablist li.vo, .viewonly-list tbody tr { border-inline-start: 3px dashed rgba(100, 116, 139, .55); padding-inline-start: 10px; } .viewonly-card { border: 1px dashed rgba(100, 116, 139, .6); } .botask { margin-top: 6px; } .botask button { margin: 0 0 0 6px; }
+/* EMAIL-01: only the code screen until the address is confirmed */
+body.confirming #nav, body.confirming #tabs, body.confirming #top { display: none; } .confirmcard .linkbtn { background: none; border: 0; padding: 0; margin: 0; color: var(--ac, #1d4ed8); text-decoration: underline; font: inherit; min-height: 0; box-shadow: none; } .confirmcard [name=code] { font-size: 22px; letter-spacing: .3em; }
+.deskstrip .warn-t { color: var(--warn-ink); font-weight: 600; } /* FREEZE-03 */
+.dt-meter.mr-watch span { background: var(--warn); } .dt-meter.mr-tight span, .dt-meter.mr-over span { background: var(--rd-fill); } /* MARGIN-02 */
+/* TREND-05: panels from a sentence */
+.pn-ask { align-items: flex-end; } .pn-ask .grow { flex: 1 1 240px; } .pn-ex { margin: 6px 0 10px; }
+.pn-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.pn { border: 1px solid var(--bd); border-radius: 12px; padding: 12px; min-width: 0; } .pn-new { margin-bottom: 12px; border-color: var(--ac); }
+.pn-head { display: flex; flex-wrap: wrap; gap: 6px; justify-content: space-between; align-items: center; } .pn-head h3 { margin: 0; overflow-wrap: anywhere; } .pn-act { display: flex; gap: 4px; } .pn-rule { margin: 6px 0; font-size: 13.5px; }
+@media (max-width: 640px) { .pn-t th, .pn-t td { padding-left: 4px; padding-right: 4px; font-size: 12.5px; } .pn-t th { font-size: 10px; letter-spacing: 0; } .pn { padding: 10px; } }
+/* BRK-01: what brokers offer */
+.pk-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); margin: 12px 0; } .pk-amt { max-width: 260px; }
+.pk-grid h3 { margin: 0 0 6px; } .pk-grid dl { margin: 0; } .pk-grid dt { color: var(--mu); font-size: 12.5px; margin-top: 8px; } .pk-grid dd { margin: 0; overflow-wrap: anywhere; } .pk-grid dd .mu { display: block; font-size: 12.5px; }
+#pkAdm details { border-top: 1px solid var(--bd); padding: 10px 0; } #pkAdm summary { cursor: pointer; }
+/* GROW-08 */
+#crAdm .ablist li { flex-wrap: wrap; } #crAdm .ablist .row { flex: none; gap: 8px; } #crAdm .ablist button { white-space: nowrap; }

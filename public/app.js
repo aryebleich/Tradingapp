@@ -202,6 +202,7 @@ async function apiCall(path, opts = {}, retried) {
   // Session expired (or signed out in another tab): go back to sign-in instead of showing errors.
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
   if (r.status === 402 && d.upgrade) showUpgrade(d.feature);
+  if (r.status === 403 && d.confirmEmail && ME && !PREFETCH) { ME.confirmEmail = true; location.hash = '#/confirm'; } // EMAIL-01
   if (r.status === 403 && d.mfaSetupRequired && location.hash !== '#/security') location.hash = '#/security';
   // SEC-27: the owner's pages may ask a security question first; then the request runs again.
   if (r.status === 403 && d.adminQuestion && !retried && !PREFETCH) {
@@ -327,7 +328,7 @@ async function accounts(force, all) {
   if (force || !ACCTS || Date.now() - ACCTS.at > 60e3) { ACCTS = { at: Date.now(), list: await api('/accounts?all=1').catch(() => [{ id: 'paper', name: 'Paper account', connected: true }]) }; if (typeof drawModeBtn === 'function') drawModeBtn(); }
   return all ? ACCTS.list : ACCTS.list.filter(a => !a.manual);
 }
-const acctLabel = a => (a.id === 'paper' ? 'Paper account' : `${a.name}${a.live ? ' (live)' : a.id === 'alpaca' ? '' : ' (test)'}`);
+const acctLabel = a => (a.id === 'paper' ? 'Paper account' : `${a.name}${a.viewOnly ? ' (view only)' : a.live ? ' (live)' : a.id === 'alpaca' ? '' : ' (test)'}`);
 const accountOptions = (list, selected, paid = true) => list.filter(a => a.connected || a.id === selected || a.id === 'alpaca')
   .map(a => `<option value="${a.id}" ${a.id === selected ? 'selected' : ''}>${esc(acctLabel(a))}${accountPlanSuffix(a.id, paid)}${!a.connected ? ' · not connected' : ''}</option>`).join('');
 // Real money (the live account) is the default; the choice is remembered per browser.
@@ -893,10 +894,13 @@ async function render(opts) {
     scrollTo(0, 0);
   }
   if (!ME && !['login', 'login-phone', 'register', 'mfa', 'forgot', 'reset', 'verify', 'open-account'].includes(route)) { if (route === 'assist' || (route === 'brokers' && sessionStorage.getItem('qp_snap'))) keepNext(); location.hash = '#/login'; return; }
+  // EMAIL-01: a new member enters the emailed code before anything else opens.
+  if (ME?.confirmEmail && !['confirm', 'verify', 'reset'].includes(route)) { if (!PREFETCH) location.hash = '#/confirm'; return; }
   if (!ME && route === 'open-account') keepNext(); // a link from a text message: back here after signing in
   // Signed in, the legal links live at the bottom of the menu: the page has no footer that could move.
   document.body.classList.toggle('signedin', !!ME); document.body.classList.toggle('signedout', !ME);
   $('#top').hidden = !ME; $('#nav').hidden = !ME; $('#tabs').hidden = !ME; $('#closeAllBtn').hidden = !ME;
+  document.body.classList.toggle('confirming', !!ME?.confirmEmail);
   $('#inboxBtn').hidden = !ME; if (ME && !PREFETCH) inboxCount();
   // Owner: switch between the full owner view and the view of each plan.
   const va = $('#viewAs'); va.hidden = ME?.role !== 'admin';
@@ -1380,7 +1384,7 @@ function modeSwitch() {
   const live = (ACCTS?.list || []).filter(a => a.id !== 'paper' && (a.connected || a.id === 'alpaca'));
   const isLive = state.account !== 'paper';
   return `<div class="modeswitch"><div class="seg" id="modeSeg"><button class="${isLive ? '' : 'on'}" data-mode="paper">Paper</button><button class="${isLive ? 'on live' : ''}" data-mode="live">Live</button></div>
-    ${isLive && live.filter(a => a.connected).length > 1 ? `<select id="liveAcct" aria-label="Live account">${live.filter(a => a.connected).map(a => `<option value="${a.id}" ${a.id === state.account ? 'selected' : ''}>${esc(a.name)}</option>`).join('')}</select>` : ''}</div>`;
+    ${isLive && live.filter(a => a.connected).length > 1 ? `<select id="liveAcct" aria-label="Live account">${live.filter(a => a.connected).map(a => `<option value="${a.id}" ${a.id === state.account ? 'selected' : ''}>${esc(a.name)}${a.viewOnly ? ' (view only)' : ''}</option>`).join('')}</select>` : ''}</div>`;
 }
 // The switch lives behind a small Paper / Live button in the header and opens when tapped, so it
 // is there on every page without taking room in the menu.
@@ -1392,10 +1396,11 @@ function drawModeBtn() {
   const broker = state.account !== 'paper', real = broker && !!acct?.live;
   // The broker's name rides along on wide screens ("Alpaca · Test money"); phones keep the one word.
   const who = broker && acct?.name ? `<span class="long">${esc(String(acct.name).replace(/\s*\(.*\)$/, ''))} · </span>` : '';
-  const text = who + (real ? 'Live' : broker ? 'Test<span class="long"> money</span>' : 'Paper');
-  b.innerHTML = `<i class="mdot ${real ? 'live' : broker ? 'test' : ''}" aria-hidden="true"></i><span>${text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
-  b.classList.toggle('live', real);
-  b.title = real ? 'Live: orders use real money in your brokerage account' : broker ? 'Your brokerage account, with test money' : 'Paper: practice money';
+  const text = who + (broker && acct?.viewOnly ? 'View<span class="long"> only</span>' : real ? 'Live' : broker ? 'Test<span class="long"> money</span>' : 'Paper');
+  b.innerHTML = `<i class="mdot ${acct?.viewOnly ? 'test' : real ? 'live' : broker ? 'test' : ''}" aria-hidden="true"></i><span>${text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+  b.classList.toggle('live', real && !acct.viewOnly);
+  $('#closeAllBtn').hidden = !ME || !!acct?.viewOnly; // nothing can be closed from here
+  b.title = acct?.viewOnly ? 'View only: orders can\'t be sent to this account' : real ? 'Live: orders use real money in your brokerage account' : broker ? 'Your brokerage account, with test money' : 'Paper: practice money';
   b.onclick = e => { e.stopPropagation(); toggleModePop(); };
 }
 function toggleModePop(force) {
@@ -1541,6 +1546,7 @@ routes.reset = (view, q) => {
     <button>Save password</button><div class="err"></div></form>`;
   act($('button', view), async () => { await api('/auth/reset', { body: { ...form(view), token: q.get('token') } }); setTimeout(() => (location.hash = '#/login'), 1500); return 'Password changed. You can sign in now.'; });
 };
+routes.confirm = async (view, q) => (await import('./pages/confirm-email.js')).confirm(view, q, { $, api, act, esc, done: async () => { ME = (await api('/auth/me')).user; location.hash = '#/start'; } });
 routes.verify = async (view, q) => {
   try { await api('/auth/verify', { body: { token: q.get('token') } }); if (ME) ME.emailVerified = true; view.innerHTML = `<div class="card auth"><h2>Email confirmed</h2><p><a href="#/dashboard">Continue</a></p></div>`; }
   catch (e) { view.innerHTML = `<div class="card auth"><h2>Link problem</h2><p class="err">${esc(e.message)}</p></div>`; }
@@ -1731,7 +1737,7 @@ async function homeBasic() {
   };
   return {
     a, live: !!a.live, paper: state.account === 'paper', acct: state.account,
-    pill: a.live ? '<span class="pill warn">LIVE MONEY</span>' : state.account === 'paper' ? '<span class="pill">Paper</span>' : '<span class="pill">Live account, test money</span>',
+    pill: a.viewOnly ? '<span class="pill viewonly">View only</span>' : a.live ? '<span class="pill warn">LIVE MONEY</span>' : state.account === 'paper' ? '<span class="pill">Paper</span>' : '<span class="pill">Live account, test money</span>',
     n: nums(a), plTitle: 'Profit or loss since the account started',
     priceInfo: a.priceInfo,
     positions: a.positions.map(p => ({ symbol: p.symbol, qty: p.qty, avg: p.avgPrice, price: p.price, value: p.value, day: p.dayPl ?? null, pl: p.pnl, plPct: p.avgPrice && p.qty ? p.pnl / Math.abs(p.avgPrice * p.qty) * 100 : null })),
@@ -1944,7 +1950,9 @@ function preBuyCard(box, symbol, { compact = false } = {}) {
 }
 
 // The order ticket used on Home and on the simple Trade page (paper and the other brokerages).
-const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="card ticket" id="ticket"><h2>Trade</h2>
+// An account linked to view only has no ticket (SNAP-02).
+const viewOnlyCard = `<div class="card viewonly-card" id="ticket"><h2>View only</h2><p>You see this account here, but orders can't be sent to it. Trade in your broker's own app, or pick another account.</p><p class="mu">Some brokers allow trading from here: link the account again and choose "View and trade".</p><a href="#/brokers"><button type="button" class="ghost">Linked brokers</button></a></div>`;
+const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => a.viewOnly ? viewOnlyCard : `<form class="card ticket" id="ticket"><h2>Trade</h2>
       <div id="deskStrip"></div>
       <div class="row"><label>Symbol<input name="symbol" value="${esc(symbol)}" required autocomplete="off" dir="ltr"></label>
         <label>Order type<select name="type">${['market', 'limit', 'stop', 'stop_limit'].map(t => `<option value="${t}">${{ market: 'Market', limit: 'Limit', stop: 'Stop', stop_limit: 'Stop limit' }[t]}</option>`).join('')}</select></label></div>
@@ -1965,6 +1973,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => `<form class="
 // The quick ticket: order types, the desk strip, a guide to the chosen type, costs, what the
 // account holds (with "Sell all") and, for sells of something not held, the alternatives.
 function wireQuickTicket(t, view, a) {
+  if (!t?.elements) return; // view only: a card, not a form
   const st = { side: 'buy', type: 'market', last: null };
   FX.wireTicket(t, FX.orderReady); // the ticket glows while in use and when the order is ready
   let tmr = null, seq = 0;
@@ -2038,7 +2047,7 @@ function wireQuickTicket(t, view, a) {
     let r;
     if (st.type !== 'market' && !br && state.account === 'alpaca') r = await api('/alpaca/orders', { body: { ...f, time_in_force: f.time_in_force || 'day' } });
     // Limit orders go to every brokerage; stop orders only where they are supported here.
-    else if (!['market', 'limit'].includes(st.type) && state.account !== 'paper') throw new Error('Stop orders on this account: use the brokerage\'s own app for now. Market and limit orders work here.');
+    else if (!['market', 'limit'].includes(st.type) && state.account !== 'paper' && !a.stops) throw new Error('Stop orders on this account: use the brokerage\'s own app for now. Market and limit orders work here.');
     else r = await api('/orders', { body: { ...f, account: state.account } });
     render.soon(900);
     return `${r.side || f.side} ${r.symbol || f.symbol}: ${r.status}${r.price ? ' @ ' + money(r.price) : r.fillPrice ? ' @ ' + money(r.fillPrice) : ''}`;
@@ -2090,6 +2099,7 @@ function lazyRoutes(load, fn, helpers, keys) {
 // Trading pages (pages/trading.js, 120 KB) load the first time one opens (APP-01). Home asks it whether
 // Alpaca is connected through alpacaReady below, which loads it and gives it the same helpers first.
 const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
+lazyRoutes(() => import('./creators.js'), 'registerCreators', TRADING_KIT, ['creators']); // GROW-08
 lazyRoutes(() => import('./assist.js'), 'registerAssist', TRADING_KIT, ['assist']); // ASSIST-01
 lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "watchlists", "calendar"]);
 async function alpacaReady(view) { const m = await import('./pages/trading.js'); m.registerTrading({}, TRADING_KIT); return m.alpacaReady(view); }

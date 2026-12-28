@@ -84,7 +84,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
 
-private enum class Phase { Loading, Welcome, SignedOut, Mfa, SignedIn }
+private enum class Phase { Loading, Welcome, SignedOut, Mfa, Confirm, SignedIn }
 
 /** The fingerprint / face / screen-lock gate, run by MainActivity. */
 class LockControl(val unlocked: State<Boolean>, val unlock: (onError: (String) -> Unit) -> Unit)
@@ -103,6 +103,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
             val u = me.optJSONObject("user")
             user = u
             phase = when {
+                u != null && u.optBoolean("confirmEmail") -> Phase.Confirm // EMAIL-01
                 u != null -> Phase.SignedIn
                 me.optBoolean("mfaPending") -> Phase.Mfa
                 else -> Phase.SignedOut
@@ -146,6 +147,7 @@ fun App(handoff: MutableState<String?>, prefs: Prefs, onTheme: (ThemeMode) -> Un
             Phase.Welcome -> Welcome { prefs.welcomed = true; phase = Phase.SignedOut }
             Phase.SignedOut -> SignIn(error) { scope.launch { error = null; refreshMe() } }
             Phase.Mfa -> MfaScreen(onDone = { scope.launch { refreshMe() } }, onCancel = { Api.forget(); phase = Phase.SignedOut })
+            Phase.Confirm -> ConfirmEmailScreen(user?.optString("email").orEmpty(), onDone = { scope.launch { refreshMe() } }, onCancel = signOut)
             Phase.SignedIn -> {
                 if (prefs.appLock && !lock.unlocked.value) LockScreen(lock, signOut)
                 else {
@@ -468,6 +470,69 @@ private fun MfaScreen(onDone: () -> Unit, onCancel: () -> Unit) {
                 Banner(err, Pal.down)
                 Spacer(Modifier.height(8.dp))
                 Text("Cancel", color = Pal.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onCancel).padding(12.dp))
+            }
+        }
+    }
+}
+
+/** EMAIL-01: a new member enters the 6-digit code we emailed (only while the owner's switch is on). */
+@Composable
+private fun ConfirmEmailScreen(first: String, onDone: () -> Unit, onCancel: () -> Unit) {
+    val scope = rememberCoroutineScope()
+    var email by rememberSaveable { mutableStateOf(first) }
+    var edit by rememberSaveable { mutableStateOf(false) }
+    var typed by rememberSaveable { mutableStateOf("") }
+    var code by remember { mutableStateOf("") }
+    var err by remember { mutableStateOf<String?>(null) }
+    var note by remember { mutableStateOf<String?>(null) }
+    var busy by remember { mutableStateOf(false) }
+    fun act(call: suspend () -> Unit) {
+        if (busy) return
+        busy = true; err = null; note = null
+        scope.launch {
+            try { withTimeout(30_000) { call() } }
+            catch (e: ApiException) { if (e.data?.optBoolean("done") == true) onDone() else err = e.message; code = "" }
+            catch (e: TimeoutCancellationException) { err = SLOW; code = "" }
+            finally { busy = false }
+        }
+    }
+    BackHandler { if (edit) edit = false else onCancel() }
+    Backdrop {
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+        ) {
+            Column(Modifier.widthIn(max = 420.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text("Check your email", style = MaterialTheme.typography.headlineMedium)
+                Spacer(Modifier.height(6.dp))
+                if (edit) {
+                    Text("Type the right address and we'll send a new code.", color = Pal.muted, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(18.dp))
+                    OutlinedTextField(
+                        typed, { typed = it.trim() }, label = { Text("Email") }, singleLine = true, shape = RoundedCornerShape(16.dp), colors = fieldColors(),
+                        modifier = Modifier.fillMaxWidth(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Done),
+                    )
+                    Spacer(Modifier.height(16.dp))
+                    GradientButton(if (busy) "Sending…" else "Send a code", enabled = typed.contains("@") && typed.contains(".") && !busy, busy = busy) {
+                        act { val r = Api.post("/auth/confirm-email/email", JSONObject().put("email", typed)); email = r.optString("email", typed); edit = false; code = ""; note = "A new code is on its way." }
+                    }
+                    BackLink("Back") { edit = false; err = null }
+                } else {
+                    Text("Enter the 6-digit code we sent to $email.", color = Pal.muted, textAlign = TextAlign.Center)
+                    Spacer(Modifier.height(24.dp))
+                    CodeBoxes(code)
+                    Spacer(Modifier.height(18.dp))
+                    Keypad(decimal = false) { k ->
+                        if (!busy) code = KeyInput.press(code, k, decimals = 0, maxLen = 6)
+                        if (code.length == 6 && !busy) act { Api.post("/auth/confirm-email", JSONObject().put("code", code)); onDone() }
+                    }
+                    BackLink("Send a new code") { act { Api.post("/auth/confirm-email/resend"); code = ""; note = "A new code is on its way. The earlier one no longer works." } }
+                    BackLink("Wrong address?") { typed = ""; err = null; note = null; edit = true }
+                }
+                Banner(note, MaterialTheme.colorScheme.primary)
+                Banner(err, Pal.down)
+                Spacer(Modifier.height(8.dp))
+                Text("Sign out", color = Pal.muted, style = MaterialTheme.typography.labelLarge, modifier = Modifier.clip(RoundedCornerShape(10.dp)).pressable(onClick = onCancel).padding(12.dp))
             }
         }
     }

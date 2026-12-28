@@ -113,6 +113,8 @@ async function moneyExtras(view) {
   <div class="card tablewrap"><h2>Top referrers</h2><table><tr><th>User</th><th>Invited</th><th>Paying</th></tr>${money.leaders.map(l => `<tr><td data-no-tr>${H.esc(l.email)}</td><td>${l.invited}</td><td>${l.paying}</td></tr>`).join('') || '<tr><td colspan="3" class="mu">No referrals yet</td></tr>'}</table>
     <p class="mu small-print">Thank your best referrers personally; a free month of Pro costs you little and brings more friends.</p></div>
 
+  <section class="card" id="crAdm"></section>
+
   <div class="card"><h2>Ways you earn now</h2><div class="stats">
     <div class="stat"><span>Monthly recurring revenue</span><b class="kpi">${H.money(f.mrr)}</b></div>
     <div class="stat"><span>Annual run rate</span><b>${H.money(f.arr)}</b></div>
@@ -135,6 +137,7 @@ async function moneyExtras(view) {
       <li>Open brokerage accounts for customers inside Brightolio (Broker API): each one can earn partner commission and the revenue share in your Alpaca contract.</li>
     </ul></div>`;
   view.append(el);
+  import('./creators-admin.js').then(m => m.creatorsCard(H, H.$('#crAdm', el))).catch(e => { H.$('#crAdm', el).textContent = e.message; }); // GROW-08
   const mf = H.$('#money', view);
   const ex = () => { const p = +mf.depositFeePercent.value || 0, fx = +mf.depositFeeFixed.value || 0, cap = +mf.depositFeeCap.value || 0; let fee = 1000 * p / 100 + (p || fx ? fx : 0); if (cap) fee = Math.min(fee, cap); H.$('#feeEx', view).textContent = H.money(fee); };
   mf.oninput = ex; ex();

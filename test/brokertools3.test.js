@@ -56,7 +56,7 @@ test('Telegram: a one-time link, the signed address, and PIN messages are delete
   tg.length = 0; await on('telegramTrade', false); assert.equal(tg[0][0], 'deleteWebhook'); assert.equal((await post({})).status, 401);
 });
 
-const day = (t, n) => new Date(t - n * DAY).toISOString().slice(0, 10), tx = (type, date, symbol, units, price, amount = 0) => ({ type, date, description: '', instrument: symbol && { kind: 'stock', symbol }, amount: String(amount), price: price && String(price), units: String(units) });
+const day = (t, n) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(t - n * DAY), tx = (type, date, symbol, units, price, amount = 0) => ({ type, date, description: '', instrument: symbol && { kind: 'stock', symbol }, amount: String(amount), price: price && String(price), units: String(units) });
 test('the journal reads each trade once and reviews the week without amounts for the AI', async () => {
   await on('journal'); const t = Date.parse('2026-12-20T23:30:00Z'); // a Sunday, 6:30 PM in New York
   F.tx = [tx('CONTRIBUTION', day(t, 9), null, 0, null, 500), tx('SELL', day(t, 3), 'AAPL', -5, 110), tx('BUY', day(t, 5), 'AAPL', 3, 100), tx('BUY', day(t, 5), 'AAPL', 3, 100), tx('BUY_TO_OPEN', day(t, 5), 'AAPL', 1, 2)];
