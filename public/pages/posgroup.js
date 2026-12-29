@@ -122,7 +122,8 @@ export function mountAssets(H, el, rows, classes, opts) {
 // member on the server (user setting posPrefs); cleanPrefs is used by the page and the server alike.
 export const PREF_COLS = [['qty', 'Quantity'], ['price', 'Price'], ['value', 'Value'], ['weight', 'Weight'], ['pe', 'P/E ratio'], ['day', 'Today'], ['pl', 'Total P/L']];
 export const GROUP_BY = ['none', 'strategy', 'asset'];
-export const PREF_DEFAULTS = Object.freeze({ grouped: false, groupBy: 'none', cols: PREF_COLS.map(c => c[0]).filter(c => c !== 'pe'), density: 'comfortable', sub: true, hideUnder: 0, sections: 'remember' });
+export const PREF_DEFAULTS = Object.freeze({ grouped: false, groupBy: 'none', cols: PREF_COLS.map(c => c[0]).filter(c => c !== 'pe'), density: 'comfortable', sub: true, hideUnder: 0, sections: 'remember', sort: 'last', pnl: 'both', start: 'one' });
+export const SORT_DEFAULTS = [['last', 'As I left it on this device'], ['value|desc', 'Largest value first'], ['day|desc', 'Best today first'], ['day|asc', 'Worst today first'], ['pl|desc', 'Largest profit first'], ['pl|asc', 'Largest loss first'], ['symbol|asc', 'Symbol, A to Z']];
 export function cleanPrefs(p = {}) {
   const d = PREF_DEFAULTS, ok = new Set(PREF_COLS.map(c => c[0]));
   const cols = Array.isArray(p.cols) ? PREF_COLS.map(c => c[0]).filter(c => p.cols.includes(c)) : d.cols;
@@ -138,6 +139,9 @@ export function cleanPrefs(p = {}) {
     sub: p.sub == null ? d.sub : !!p.sub,
     hideUnder: Number.isFinite(hu) && hu > 0 ? Math.min(1e6, Math.round(hu * 100) / 100) : 0,
     sections: ['remember', 'open', 'closed'].includes(p.sections) ? p.sections : d.sections,
+    sort: SORT_DEFAULTS.some(x => x[0] === p.sort) ? p.sort : d.sort, // POS-07
+    pnl: ['both', 'usd', 'pct'].includes(p.pnl) ? p.pnl : d.pnl,
+    start: p.start === 'all' ? 'all' : 'one',
   };
 }
 
@@ -148,20 +152,28 @@ export function settingsDialog(H, prefs) {
     const d = document.createElement('dialog');
     d.className = 'pg-dlg pg-set';
     d.setAttribute('aria-labelledby', 'pgSetT');
+    const sel = (name, list, v) => `<select name="${name}">${list.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('')}</select>`, hint = t => `<span class="mu small-print">${t}</span>`;
+    const pick = (v, t, about) => `<label class="switch-row"><input type="radio" name="groupBy" value="${v}"${chk(p.groupBy === v)}> <span><b>${t}</b><br>${hint(about)}</span></label>`;
+    const line = (t, field, about = '') => `<label class="pg-line"><span><b>${t}</b>${about ? hint(about) : ''}</span>${field}</label>`;
     d.innerHTML = `<form method="dialog"><h2 id="pgSetT">Positions settings</h2>
-      <fieldset><legend>View</legend>
-        <label class="switch-row"><input type="radio" name="groupBy" value="none"${chk(p.groupBy === 'none')}> <span><b>Combined</b><br><span class="mu small-print">Every position in one list.</span></span></label>
-        <label class="switch-row"><input type="radio" name="groupBy" value="asset"${chk(p.groupBy === 'asset')}> <span><b>Group by asset type</b><br><span class="mu small-print">Stocks vs bonds first, then single companies vs ETFs and funds, then each sector (or a fund's category, such as Treasury or short-term bonds). Each level shows its value, day change, P&amp;L and share of the total.</span></span></label>
-        <label class="switch-row"><input type="radio" name="groupBy" value="strategy"${chk(p.groupBy === 'strategy')}> <span><b>Group by strategy</b><br><span class="mu small-print">A section for each strategy with its own value, day change and P&amp;L, adding up to the combined total. Positions opened without a strategy go under Unassigned.</span></span></label>
-        <label class="pg-inline">Sections start<select name="sections"><option value="remember"${p.sections === 'remember' ? ' selected' : ''}>as I left them</option><option value="open"${p.sections === 'open' ? ' selected' : ''}>open</option><option value="closed"${p.sections === 'closed' ? ' selected' : ''}>collapsed</option></select></label>
+      <fieldset><legend>Grouping and sorting</legend>
+        ${pick('none', 'Single list', 'Every position in one list.')}
+        ${pick('asset', 'Group by asset type', 'Stocks, bonds and the rest, then companies or funds, then sector.')}
+        ${pick('strategy', 'Group by strategy', 'A section for each strategy. Positions you opened yourself go under Unassigned.')}
+        ${line('Sections open', sel('sections', [['remember', 'As I left them'], ['open', 'All open'], ['closed', 'All closed']], p.sections), 'When the list is grouped.')}
+        ${line('Sort by', sel('sort', SORT_DEFAULTS, p.sort), 'You can still sort by any column on the page.')}
       </fieldset>
       <fieldset><legend>Columns</legend><div class="pg-cols">${PREF_COLS.map(([k, t]) => `<label class="pg-chk"><input type="checkbox" name="col" value="${k}"${chk(p.cols.includes(k))}> ${t}</label>`).join('')}</div>
         <p class="mu small-print">The symbol always shows. With every column off, Value stays.</p></fieldset>
+      <fieldset><legend>Profit and loss</legend>
+        ${line('Show as', sel('pnl', [['both', 'Dollars and percent'], ['usd', 'Dollars only'], ['pct', 'Percent only']], p.pnl), 'Today is measured from the last close, Total P/L from your average price.')}
+      </fieldset>
       <fieldset><legend>Display</legend>
-        <label class="pg-inline">Row spacing<select name="density"><option value="comfortable"${p.density === 'comfortable' ? ' selected' : ''}>Comfortable</option><option value="compact"${p.density === 'compact' ? ' selected' : ''}>Compact</option></select></label>
-        <label class="pg-chk"><input type="checkbox" name="sub"${chk(p.sub)}> Show the detail lines (average price, cost, percents)</label>
-        <label class="pg-inline">Hide positions worth less than<span class="pg-usd">$<input name="hideUnder" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="${p.hideUnder || ''}" placeholder="0"></span></label>
-        <p class="mu small-print">Hidden positions still count in every total, and the list says how many are hidden.</p></fieldset>
+        ${line('Row spacing', sel('density', [['comfortable', 'Comfortable'], ['compact', 'Compact']], p.density))}
+        <label class="pg-line"><span><b>Detail lines</b>${hint('Average price and cost under the main numbers.')}</span><input type="checkbox" name="sub"${chk(p.sub)}></label>
+        ${line('Hide positions under', `<span class="pg-usd">$<input name="hideUnder" type="number" min="0" max="1000000" step="0.01" inputmode="decimal" value="${p.hideUnder || ''}" placeholder="0"></span>`, 'They still count in every total, and the list says how many are hidden.')}</fieldset>
+      <fieldset><legend>Brokers</legend>
+        ${line('Open Positions with', sel('start', [['one', 'The account in use'], ['all', 'All brokers together']], p.start), 'With two or more brokers connected.')}</fieldset>
       <div class="row pg-set-btns"><button type="button" class="ghost" data-reset>Reset to defaults</button><span style="flex:1"></span><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes">Save</button></div></form>`;
     document.body.append(d);
     H.$('[data-reset]', d).onclick = () => { d.returnValue = 'reset'; d.close('reset'); };
@@ -171,6 +183,7 @@ export function settingsDialog(H, prefs) {
         groupBy: H.$('[name=groupBy]:checked', d)?.value || 'none', sections: H.$('[name=sections]', d).value,
         cols: H.$$('[name=col]:checked', d).map(x => x.value), density: H.$('[name=density]', d).value,
         sub: H.$('[name=sub]', d).checked, hideUnder: H.$('[name=hideUnder]', d).value,
+        sort: H.$('[name=sort]', d).value, pnl: H.$('[name=pnl]', d).value, start: H.$('[name=start]', d).value,
       }) : null);
       d.remove();
     };
@@ -244,7 +257,7 @@ export function detailDialog(H, p, { grp, account, acctName }) {
 // the gear. grp: the /posstrategy answer (null when it failed: the combined list, as before).
 export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account, acctName, live }) {
   const g = grp || null;
-  let prefs = cleanPrefs(g?.prefs || {}), classes = null;
+  let prefs = cleanPrefs(g?.prefs || {}), classes = null; if (g) keepStart(prefs);
   const draw = () => {
     const el = H.$('#posList', view); if (!el) return;
     const o = { ...opts, prefs };
@@ -272,10 +285,23 @@ export function mountWithStrategies(H, view, { rows, mopts, mount, grp, account,
   if (gear) gear.onclick = async () => {
     const next = await settingsDialog(H, prefs);
     if (!next || JSON.stringify(next) === JSON.stringify(prefs)) return;
-    if (next.groupBy === 'strategy' && !g) alert('Strategies could not be loaded, so the list stays combined for now. Your settings are saved.');
-    prefs = next; if (g) g.prefs = next; draw();
+    if (next.groupBy === 'strategy' && !g) alert('Strategies could not be loaded, so the positions stay in a single list for now. Your settings are saved.');
+    prefs = next; if (g) g.prefs = next; keepStart(next); draw();
     H.api('/posstrategy/prefs', { method: 'POST', body: next }).catch(e => alert(e.message));
   };
+}
+// Which list Positions opens with (POS-07), remembered on the device so the page knows before it loads.
+const START = 'qp_pos_start';
+export const keepStart = p => { try { localStorage.setItem(START, p.start); } catch { /* private window */ } };
+export async function startsWithAll(H) {
+  let v = null; try { v = localStorage.getItem(START); } catch { /* private window */ }
+  if (!v) { const r = await H.api('/posstrategy?account=paper&symbols=').catch(() => null); if (!r) return false; const p = cleanPrefs(r.prefs); keepStart(p); v = p.start; }
+  return v === 'all';
+}
+/** The same settings from the page with all brokers. */
+export async function openSettings(H) {
+  const r = await H.api('/posstrategy?account=paper&symbols='), next = await settingsDialog(H, r.prefs); if (!next) return false;
+  await H.api('/posstrategy/prefs', { method: 'POST', body: next }); keepStart(next); return true;
 }
 export const gearHtml = '<button type="button" class="small ghost pg-gear" id="posGear" aria-haspopup="dialog" title="Positions settings" aria-label="Positions settings"><span aria-hidden="true">⚙</span></button>';
 export const detailBtn = (H, sym) => `<button class="small ghost" data-pdet="${H.esc(sym)}">Details</button>`;

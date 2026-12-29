@@ -548,6 +548,11 @@ console.log('Settings → Language');
   await step('private markets', async () => {
     await go('#/private', '#add'); await p.fill('#add [name=name]', 'Seed round'); await p.fill('#add [name=invested]', '5000'); await p.fill('#add [name=value]', '8000'); await p.click('#add button'); await p.waitForSelector('text=Seed round');
   });
+  await step('an order notice needs no tick, and a quick ticket opens from Positions', async () => {
+    await go('#/trade?symbol=KO', '#ticket .okpre [data-oset]'); await p.selectOption('#ticket [name=type]', 'limit'); await p.fill('#ticket [name=qty]', '1'); await p.fill('#ticket [name=limit_price]', '9000'); await p.waitForSelector('#qLook .okw.stop');
+    await p.click('#qPlace'); await p.waitForSelector('.orderreview .okw.stop'); if (await p.$('.orderreview input[required]')) throw new Error('the notice asks for a tick'); await p.click('.orderreview button[value=yes]'); await p.waitForSelector('.orderreview', { state: 'detached' });
+    await go('#/positions?broker=one', '#posList [data-qo]'); await p.click('#posList [data-qo]'); await p.waitForSelector('#qSheet #ticket [name=qty]'); await p.click('#qsX'); await p.waitForSelector('#qSheet', { state: 'detached' });
+  });
   await step('brokers: a card for each, and all brokers in one list', async () => { await go('#/accounts/brokers', '.bk-card'); await p.waitForFunction(() => location.hash === '#/brokers'); await p.waitForSelector('.bk-acct[data-a="paper"]'); await go('#/positions?broker=all', 'text=No broker is connected.'); await go('#/orders?broker=all', 'text=No broker is connected.'); });
   await step('all my money and a crypto wallet form', async () => { await go('#/money', '#wf'); await p.waitForSelector('text=Cash flow'); });
   await step('all accounts: add a sub account, group, equalize preview', async () => {

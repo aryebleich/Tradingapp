@@ -52,7 +52,7 @@ async function brokers(view, q) {
   <div id="snapSlot"></div>
   <p class="mu small-print">"View only" options show with their value; trade them at your broker. Keys and sign-ins are encrypted, and you can disconnect at any time (also end the access at the broker). Real accounts trade real money.</p>`;
   import('./snap.js').then(m => m.snapCard($('#snapSlot'), H)).catch(() => {}); // SNAP-01
-  for (const li of H.$$('.bk-acct', view)) H.$$('[data-go2]', li).forEach(b => (b.onclick = () => pickAccount(H, li.dataset.a, b.dataset.go2)));
+  for (const li of H.$$('.bk-acct', view)) H.$$('[data-go2]', li).forEach(b => (b.onclick = () => pickAccount(H, li.dataset.a, b.dataset.go2 === 'positions' ? 'positions?broker=one' : b.dataset.go2)));
   const load = async fresh => {
     const r = await H.api('/broker-hub/balances' + (fresh ? '?fresh=1' : '')); if (!view.isConnected) return;
     for (const a of r.accounts) {

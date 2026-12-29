@@ -50,10 +50,37 @@
         "claimedBy": null,
         "updated": "2026-12-29 17:49",
         "task": "Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests"
+      },
+      {
+        "id": "PAY-05",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29): members pay on Brightolio, not on a page of Stripe's. Plan, credit packs and bank payments open Stripe's own payment form inside the page. Done when no member payment leaves the site, card numbers only reach Stripe's fields, 3D Secure and receipts work, it stays behind the live-payments switch, and it is live with tests"
+      },
+      {
+        "id": "PAY-06",
+        "state": "active",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29, \"1\"): members manage their own billing in the app: change the card, switch plan, see and download invoices, cancel or resume. Done when each works under Plans & billing with a clear confirmation, Stripe's own portal is only a fallback, and it is live with tests"
       }
     ],
     "paused": [],
     "ready": [
+      {
+        "id": "LINK-01",
+        "state": "ready",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29, \"Integrate sections as needed\"): shortcuts inside Charts and Options, and links between chart, ticket, option chain, strategy builder, orders and positions, without a longer menu. Done when each of those pages leads to the next step for the same symbol, at 360 px too; with tests"
+      },
       {
         "id": "MOBILE-28",
         "state": "ready",
@@ -411,6 +438,24 @@
       }
     ],
     "done": [
+      {
+        "id": "EXEC-03",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29): the tick on the limit order notice is optional, and sending orders is quicker and more professional. Done when no price notice needs a tick, a notice can be hidden and shown again, one-tap orders exist for practice money and are off at first, orders can be saved, and a quick ticket opens from lists; with tests"
+      },
+      {
+        "id": "POS-07",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 18:33",
+        "task": "Owner request (2026-12-29): a better name for \"Combined\" in Positions settings, and a more professional panel. Done when the option is called Single list and the panel has grouped sections, a sort order, profit and loss as dollars or percent, a first list, and a reset; with tests"
+      },
       {
         "id": "BROK-01",
         "state": "done",
@@ -2950,6 +2995,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 18:33 UTC",
+      "assistant": "Claude",
+      "task": "EXEC-03, POS-07",
+      "state": "done",
+      "last_sha": "see git log (the EXEC-03 commit on main).",
+      "changed": "new public/orderprefs.js (GET/PUT /api/prefs/orders); the notices, saved orders and order settings in public/orderkit.js; the quick ticket (quickOrder, any button with data-qo) in public/app.js; the Positions settings in public/pages/posgroup.js.",
+      "checks": "npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 390 and 1280 px.",
+      "blockers": "none. Android session: /api/posstrategy prefs gained sort, pnl and start.",
+      "next_action": "PAY-05: Stripe's embedded checkout inside Plans & billing."
+    },
+    {
       "at": "2026-12-29 18:54 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3047,17 +3103,6 @@
       "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new pages at 320, 360, 390 and 1280 px. Not tried: the real BLS and BEA calendar files (this container cannot reach them; a built-in list of dates stands in when they fail), a real release day, the licensed stream.",
       "blockers": "none. Announced earnings dates and expected earnings need the Finnhub key; forecasts need its paid plan and the switch.",
       "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
-    },
-    {
-      "at": "2026-12-29 13:47 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (My panels)",
-      "last_sha": "see git log (the Android 4.38 commit on main).",
-      "changed": "Android 4.38: PanelsScreen.kt (TREND-05, 06, 07: panels from a sentence, alerts, the one-year look-back); Markets → My panels and the Scanner.",
-      "checks": "Android unit tests (PanelsTest), 77 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none.",
-      "next_action": "the website's Workspace (WS-01) in the app: read public/workspace*.js and bring its saved layouts and chart types to a native screen."
     }
   ]
 }

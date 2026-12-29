@@ -16,7 +16,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 400 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
-| 1. Professional trading terminal | 46 | 8 | 0 |
+| 1. Professional trading terminal | 47 | 7 | 0 |
 | 2. Brightolio AI | 19 | 1 | 0 |
 | 3. Advanced market scanners | 18 | 6 | 0 |
 | 4. Automated trading ecosystem | 20 | 4 | 0 |
@@ -35,7 +35,7 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 400 features.
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **252** | **108** | **40** |
+| **All** | **253** | **107** | **40** |
 
 ### The 20 biggest gaps
 
@@ -78,7 +78,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | T-07 | Market depth visualization | partial | public/chart.js ladder | A depth chart; stock depth needs the Level II license | Terminal | Elite | licensed | 3/3 |
 | T-08 | Time and sales | done | public/pages/tape.js (TAPE-01: on the Trade page under the price ladder; the latest trades newest first with time, price, size and exchange, the tick test colours each print, size filters All/100+/1K+/10K+ for stocks and All/0.1+/1+/10+ for crypto, a summary of volume, VWAP and uptick share, pauses while looked at, refreshes only while visible; the free IEX feed is named), src/alpaca/data.js tape, GET /api/alpaca/data/tape | — | Terminal | Pro | member | 4/2 |
 | T-09 | Advanced order types | done | src/trading/paperorders.js, src/alpaca/trading.js, public/pages/orderdesk.js, #/trade (Max and 25/50/75% of buying power in the dollar box, costs and price source in the review, the Trade tools card) | — | Terminal | Free | — | 5/3 |
-| T-10 | One-click trading | partial | public/chart.js click-to-trade | An opt-in one-click mode for paper first, step-up before live (never the default) | Terminal | Pro | — | 3/2 |
+| T-10 | One-click trading | done | public/orderprefs.js, public/orderkit.js, public/app.js (quick ticket), public/chart.js, GET/PUT /api/prefs/orders; test/orderprefs.test.js | Real money always keeps the review; one tap is for practice and test money (EXEC-03) | Terminal | Free | — | 3/2 |
 | T-11 | Options chains | done | src/trading/optionsdesk.js, public/pages/optionsdesk.js, #/options | — | Terminal | Free | member | 5/3 |
 | T-12 | Options strategy builder | done | src/trading/options.js, public/pages/optionslab.js, #/optionslab | — | Terminal | Pro | — | 4/3 |
 | T-13 | Extended-hours trading | partial | src/alpaca/trading.js (extended_hours), src/trading/active.js; overnight per symbol from the broker asset data, src/market/overnight.js + GET /api/alpaca/assets/:symbol/overnight (TREND-04); NMS 23/5 (2026-12-06): DAY/GTC limit orders, overnight_tradable/overnight_halted order guard with a 7:55 PM ET asset sync, 8-9 PM ATS-only note, optional SIP+ATS quote merge (ALPACA_OVERNIGHT_FEED) | Extended hours on every broker that offers it, and in the paper simulator | Terminal | Free | — | 3/2 |

@@ -62,7 +62,7 @@ export async function positions(view, q, H) {
   };
   PB.mountHistory(H, H.$('#posHist', view), a.history || []);
   const mopts = { key: 'qp_pos_view', cash: +a.cash || 0, file: 'positions-' + account, bind: wire,
-    actions: p => a.viewOnly ? `<span class="pill viewonly">View only</span> ${PG.detailBtn(H, p.symbol)}` : `${PG.detailBtn(H, p.symbol)} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` };
+    actions: p => a.viewOnly ? `<span class="pill viewonly">View only</span> ${PG.detailBtn(H, p.symbol)}` : `${PG.detailBtn(H, p.symbol)} ${OK.quickBtn(p.symbol, 'Trade')} <button class="small ghost" data-close="${H.esc(p.symbol)}" data-qty="${p.qtyAvailable}">Close</button> <button class="small ghost" data-later="${H.esc(p.symbol)}" data-qty="${p.qty}">Close later</button>` };
   // Positions grouped by strategy (POS-03).
   PG.mountWithStrategies(H, view, { rows, mopts, mount: PB.mountPositions, grp: await grpP, account, acctName: name, live: !!a.live });
 }

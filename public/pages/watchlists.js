@@ -3,6 +3,7 @@
 // (src/market/watchlists.js); with an Alpaca account connected, the lists saved there show beside them.
 import * as W from '../watch-core.js';
 import * as FX from '../fx.js';
+import { quickBtn } from '../orderkit.js';
 import * as LP from '../live-prices.js';
 import * as DP from '../display.js';
 import { freshBadge } from '../fresh.js';
@@ -69,7 +70,7 @@ async function watchlists(view, q) {
   const flag = s => `<button type="button" class="wl-flag f${w.flags[s] || 0}" data-flag="${esc(s)}" aria-label="${esc(s)}: ${W.FLAGS[w.flags[s] || 0]}. Next color" title="${W.FLAGS[w.flags[s] || 0]}" ${lock ? 'disabled' : ''}>${w.flags[s] ? `<span>${W.FLAGS[w.flags[s]][0]}</span>` : ''}</button>`;
   const row = s => `<tr data-s="${esc(s)}">${mine ? `<td class="wl-g"><button type="button" class="wl-grip" data-grip="${esc(s)}" aria-label="Move ${esc(s)}. Use the up and down arrow keys." ${lock ? 'disabled' : ''}>${GRIP}</button></td>` : ''}<td class="wl-s">${mine ? flag(s) : ''}<a href="#/trade?symbol=${enc(s)}"><b data-no-tr>${esc(s)}</b></a>${w.notes[s] && !cols().includes('note') ? `<button type="button" class="wl-n" data-note="${esc(s)}" title="${esc(w.notes[s])}" aria-label="Note on ${esc(s)}: ${esc(w.notes[s])}"><span data-no-tr>${esc(w.notes[s])}</span></button>` : ''}</td>
     ${cols().map(c => `<td data-c="${c}" class="${right(c) ? 'num' : ''}${c === 'spark' ? ' fx-sparkcell' : ''}" data-label="${esc(W.colName(c))}">${text(s, c)}</td>`).join('')}
-    <td class="wl-a"><a class="btnlink" href="#/chart?symbol=${enc(s)}">Chart</a><a class="btnlink" href="#/trade?symbol=${enc(s)}">Trade</a>${mine ? `<button type="button" class="small ghost" data-more="${esc(s)}" aria-label="More for ${esc(s)}">More</button>` : ''}<button type="button" class="small ghost" data-rm="${esc(s)}" aria-label="Remove ${esc(s)}" ${lock ? 'disabled' : ''}>Remove</button></td></tr>`;
+    <td class="wl-a"><a class="btnlink" href="#/chart?symbol=${enc(s)}">Chart</a>${quickBtn(s, 'Trade')}${mine ? `<button type="button" class="small ghost" data-more="${esc(s)}" aria-label="More for ${esc(s)}">More</button>` : ''}<button type="button" class="small ghost" data-rm="${esc(s)}" aria-label="Remove ${esc(s)}" ${lock ? 'disabled' : ''}>Remove</button></td></tr>`;
   const th = (k, t, num) => { const on = w.sort?.k === k; return `<th class="${num ? 'num' : ''}" ${on ? `aria-sort="${w.sort.dir === 'up' ? 'ascending' : 'descending'}"` : ''} title="${esc(W.colAbout(k) || t)}">${mine && k !== 'spark' && k !== 'src' ? `<button type="button" class="sortbtn${on ? ' on' : ''}" data-sort="${k}">${esc(t)}<span aria-hidden="true">${on ? (w.sort.dir === 'up' ? '▲' : '▼') : ''}</span></button>` : esc(t)}</th>`; };
   const SWN = { r: 'swR', l: 'swL' }, sw = () => { const g = DP.get(); return { r: g.swR, l: g.swL }; };
   function draw() {

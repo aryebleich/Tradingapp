@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · EXEC-03 and POS-07: quicker orders, better Positions settings
+
+- **Notices before an order need no tick.** The text stays, with an optional "Don't show this again". Order settings brings a notice back. A halt in trading always shows. No broker and no rule asks for a tick on these price notices. The server still refuses a limit far from the market from the API and automations, and Risk controls can still block it for the member too.
+- **One-tap orders**, off at first, for practice and test money only. With a serious notice the review still opens. Real-money orders always open the review; Ctrl or Cmd with Enter sends from there, and a held Enter key never sends.
+- **Saved orders** on the tickets: side, type, size and how long; never a price.
+- **A quick ticket** opens over the page from Positions and watchlists, and with a shortcut (Shift+T, when hotkeys are on).
+- **Positions settings:** "Combined" is now "Single list". Sections for grouping and sorting, columns, profit and loss (dollars, percent or both), display and brokers (open with one account or all brokers), with hints and a reset.
+- Tests: test/orderprefs.test.js and a browser step. Rollback: revert the commit.
 ## 2026-12-29 · Claude · Closed positions leave the app's lists at once (Android 4.41)
 
 - Agreed with the security inspection session (POS-07): it builds GET /api/positions/held on the server and the website; the app part is this session's.

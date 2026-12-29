@@ -21,6 +21,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | Claude | active | main | 2026-12-29 18:54 UTC | when /api/positions/held is on main, check a close on the paper account in the app; then the Workspace (WS-01) as a native screen. |
 | BROK-01 | Claude | active | main | 2026-12-29 18:00 UTC | PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first. |
+| PAY-05 | Claude | active | main | 2026-12-29 18:33 | — |
+| PAY-06 | Claude | active | main | 2026-12-29 18:33 | — |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-29 18:52 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -60,6 +62,9 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | --- | --- | --- | --- | --- | --- | --- |
 | MOBILE-37 | active | P1 | Claude | Claude | 2026-12-29 18:54 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | BROK-01 | active | P1 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests | — |
+| PAY-05 | active | P1 | Claude | Claude | 2026-12-29 18:33 | Owner request (2026-12-29): members pay on Brightolio, not on a page of Stripe's. Plan, credit packs and bank payments open Stripe's own payment form inside the page. Done when no member payment leaves the site, card numbers only reach Stripe's fields, 3D Secure and receipts work, it stays behind the live-payments switch, and it is live with tests | — |
+| PAY-06 | active | P1 | Claude | Claude | 2026-12-29 18:33 | Owner request (2026-12-29, "1"): members manage their own billing in the app: change the card, switch plan, see and download invoices, cancel or resume. Done when each works under Plans & billing with a clear confirmation, Stripe's own portal is only a fallback, and it is live with tests | — |
+| LINK-01 | ready | P1 | Claude | — | 2026-12-29 18:33 | Owner request (2026-12-29, "Integrate sections as needed"): shortcuts inside Charts and Options, and links between chart, ticket, option chain, strategy builder, orders and positions, without a longer menu. Done when each of those pages leads to the next step for the same symbol, at 360 px too; with tests | — |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-29 18:52 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
@@ -99,6 +104,8 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| EXEC-03 | done | P1 | Claude | — | 2026-12-29 18:33 | Owner request (2026-12-29): the tick on the limit order notice is optional, and sending orders is quicker and more professional. Done when no price notice needs a tick, a notice can be hidden and shown again, one-tap orders exist for practice money and are off at first, orders can be saved, and a quick ticket opens from lists; with tests | — |
+| POS-07 | done | P1 | Claude | — | 2026-12-29 18:33 | Owner request (2026-12-29): a better name for "Combined" in Positions settings, and a more professional panel. Done when the option is called Single list and the panel has grouped sections, a sort order, profit and loss as dollars or percent, a first list, and a reset; with tests | — |
 | BROK-01 | done | P1 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): brokers as an own section, always shown, more professional, and tied into Positions, Orders, Trade and Net Worth. Done when each broker has a card with its state, what it supports, balance and sync time; a default account can be picked; Positions and Orders filter by broker; and it is live with tests | — |
 | NAV-03 | done | P2 | Claude | — | 2026-12-29 17:49 | Owner request (2026-12-29): the All my money section is now called Net Worth. Done when the menu, page, links, search and the Android list say so, and it is live | — |
 | NAV-02 | done | P1 | Claude | — | 2026-12-29 17:35 | Owner request (2026-12-29): Charts and Options in a better place in the menu, because they have no sub-sections. Done when the single pages stand together at the top and only groups follow, with a browser step, and it is live | — |
@@ -405,10 +412,16 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 18:00 UTC | NAV-02, NAV-03 and BROK-01 done | PRO-11 (advanced charts) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 18:33 UTC | EXEC-03 and POS-07 done | PAY-05 and PAY-06 (payments and billing inside the app) |
 
 ## Hand-offs
 
+### 2026-12-29 18:33 UTC · Claude · EXEC-03, POS-07 · done
+- **Last SHA:** see `git log` (the EXEC-03 commit on main).
+- **Changed:** new public/orderprefs.js (GET/PUT /api/prefs/orders); the notices, saved orders and order settings in public/orderkit.js; the quick ticket (`quickOrder`, any button with data-qo) in public/app.js; the Positions settings in public/pages/posgroup.js.
+- **Checks:** npm test, clean-check, npm audit, the browser and phone suites, and the pages at 320, 390 and 1280 px.
+- **Blockers:** none. Android session: `/api/posstrategy` prefs gained sort, pnl and start.
+- **Next action:** PAY-05: Stripe's embedded checkout inside Plans & billing.
 ### 2026-12-29 18:54 UTC · Claude · MOBILE-37 · active (POS-07 app part)
 - **Last SHA:** see `git log` (the Android 4.41 commit on main).
 - **Changed:** Android 4.41: Repo.kt Held and WatchHeld on Home and Activity, for GET /api/positions/held (the server part is the security inspection session's, branch claude/sharp-maxwell-c5vz64).

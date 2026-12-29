@@ -2099,6 +2099,8 @@ form.auth button.link { background: none; border: 0; box-shadow: none; padding: 
 .pg-bar { gap: 6px; justify-content: flex-end; margin: 0 0 8px; }
 .pg-set .switch-row > span { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .pg-set .switch-row input, .pg-set .pg-chk input { flex: 0 0 auto; width: 18px; height: 18px; }
+.pg-line { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; padding: 9px 0; border-top: 1px solid var(--bd); margin: 0; } .pg-line:first-of-type { border-top: 0; } .pg-line > span:first-child { min-width: 0; } .pg-line b, .pg-line .mu { display: block; font-weight: 400; } .pg-line b { font-weight: 600; } .pg-line select { width: auto; max-width: 52%; margin: 0; } @media (max-width: 480px) { .pg-line:not(:has(> input)) { flex-wrap: wrap; } .pg-line > span:first-child:not(:last-child) { flex: 1 1 auto; } .pg-line select { max-width: 100%; width: 100%; } }
+.pg-line > input[type=checkbox] { width: 20px; height: 20px; flex: none; margin: 0; }
 .pg-set .pg-set-btns { position: sticky; bottom: -1px; background: var(--card, #fff); padding: 10px 0 2px; border-top: 1px solid var(--bd); }
 @media (max-width: 480px) {
   .pg-set .pg-set-btns > span { display: none; }

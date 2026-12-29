@@ -16,6 +16,7 @@ import { registerAddons } from './pages/addons.js';
 import * as OD from './pages/orderdesk.js';
 import { riskSlot, liveChecks } from './riskpreview.js';
 import * as OK from './orderkit.js';
+import { canTap } from './orderprefs.js';
 import { isFinal, stateKey, stateName, trailStop } from './order-core.js';
 import { stageButton, stageSlot, wireStage } from './pages/staging.js';
 import { bracketHtml, wireBracket } from './pages/brackets.js';
@@ -89,7 +90,7 @@ const TOPIC_PATHS = { watchlists: /^\/(watchlists|market\/overview)/, alerts: /^
 const forgetTopic = t => { const re = TOPIC_PATHS[t] || (t.startsWith('prefs:') ? new RegExp(`^/prefs/${t.slice(6)}`) : null); if (re) for (const k of [...SWR.keys()]) if (re.test(k)) SWR.delete(k); };
 const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d, at = k.at, used = 0] of k.e) if (Date.now() - at < 864e5) SWR.set(p, { at, used, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
 const keepSave = () => { if (keepTimer || PREFETCH) return; /* not put off again and again while the background loader works */ keepTimer = setTimeout(() => { keepTimer = null; if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && v.json.length < 60000).sort((a, b) => (a[1].used || 0) - (b[1].used || 0)).slice(-60).map(([k, v]) => [k, v.data, v.at, v.used || 0]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
-const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem(LAST_KEY); localStorage.removeItem('qp_hdr_scope'); } catch {} };
+const keepClear = () => { SWR.clear(); OK.forgetMine(); try { localStorage.removeItem('qp_pos_start'); } catch { /* private window */ } commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem(LAST_KEY); localStorage.removeItem('qp_hdr_scope'); } catch {} };
 // Orders sent from any ticket: a toast when they fill, wait or are rejected (public/fx.js).
 const ORDER_PATH = /^\/(orders|alpaca\/orders|paper\/orders)$/;
 async function api(path, opts = {}, retried) {
@@ -264,7 +265,7 @@ async function apiCall(path, opts = {}, retried) {
   // Speed bump: read the risk notice (a 10-second wait), then the order is sent again once.
   // SNAP-01: this account's orders are sent only after the member confirms the broker's review of that exact order.
   if (r.status === 409 && d.needsConfirm === 'price' && !retried && !PREFETCH) { // X-07: a limit far through the market
-    sentEnd(); if (!await OK.confirmPrice(d.error)) throw new Error('The order was not sent.');
+    sentEnd(); if (!await OK.confirmPrice(api, d.error)) throw new Error('The order was not sent.');
     return apiCall(path, { ...opts, body: { ...opts.body, confirmPrice: true } }, true);
   }
   if (r.status === 409 && d.snapReview && !PREFETCH) {
@@ -1674,7 +1675,9 @@ routes.mfa = view => {
 // onOpen({ dialog, ok }) lets a caller keep its part of the dialog up to date (Equalize positions);
 // the password, the tick box and the buttons stay the same for every caller.
 // risk: { symbol, side, qty | notional, price?, stop?, target? } adds the costs, buying power, risk and checks (U-06).
-function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '', risk = null, look = [] }) {
+// tap: a ticket that may skip this review on practice money, when the member turned that on (EXEC-01).
+async function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the order', html = '', risk = null, look = [], tap = false }) {
+  if (tap && canTap(await OK.loadMine(api), (await accounts(false, true).catch(() => [])).find(a => a.id === account), look)) return true;
   // P-07: the connection to the brokerage is opened while the member reads.
   if (/^alpaca/.test(account || '')) api('/orders/warm?account=' + encodeURIComponent(account)).catch(() => {});
   if (risk) html += riskSlot(api, { account, ...risk });
@@ -1688,13 +1691,13 @@ function reviewOrder({ account, title, rows = [], note = '', okText = 'Send the 
       <div class="tablewrap"><table>${rows.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td data-no-tr>${esc(v)}</td></tr>`).join('')}
         <tr><th scope="row">Account</th><td data-no-tr>${esc(acct?.name || account || '')}</td></tr></table></div>
       ${html}
-      ${OK.lookHtml(look, { ticks: true })}
+      ${OK.lookHtml(look, { offer: true })}
       ${note ? `<p class="mu small-print">${esc(note)}</p>` : ''}
       <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no" formnovalidate>Cancel</button><button value="yes"${/place|send/i.test(okText) ? ' class="fx-beam fx-big fx-on"' : ''}>${esc(okText)}</button></div></form>`;
     document.body.append(d);
-    d.onclose = () => { resolve(d.returnValue === 'yes'); d.remove(); };
-    d.showModal();
-    d.querySelector('button[value=no]').focus();
+    d.onclose = () => { const yes = d.returnValue === 'yes', m = d.querySelector('[name=mute]:checked'); if (yes && m) OK.keepMute(api, m.value); resolve(yes); d.remove(); };
+    OK.reviewKeys(d); d.showModal();
+    d.querySelector(`button[value=${live || look.some(w => w.level === 'stop') ? 'no' : 'yes'}]`).focus(); // practice money: Enter sends
   });
 }
 // admin: an admin action, where being signed in as the admin is enough.
@@ -2055,6 +2058,7 @@ const ticketHtml = (a, symbol = 'SPY', { tools = false } = {}) => a.viewOnly ? v
       <div class="row"><label>Symbol<input name="symbol" value="${esc(symbol)}" required autocomplete="off" dir="ltr"></label>
         <label>Order type<select name="type">${['market', 'limit', 'stop', 'stop_limit', ...(OK.canEdit(state.account) ? ['trailing_stop'] : [])].map(t => `<option value="${t}">${OD.ORDER_TYPES[t].name}</option>`).join('')}</select></label></div>
       <div class="seg" id="qSide"><button type="button" class="buy on" data-s="buy">Buy</button><button type="button" class="sell" data-s="sell">Sell</button></div><input type="hidden" name="side" value="buy">
+      ${OK.presetSlot()}
       <p class="tkovn" id="qOvn" aria-live="polite"></p><div id="qHold"></div>
       <div class="row"><label>Shares<input name="qty" type="number" step="any" min="0"></label><label class="qnot">or Dollars${OD.amountField('step="any" min="0"')}</label></div>${OD.fracChips()}<p class="mu small-print amtnote" id="qMaxNote" aria-live="polite"></p>${OK.sizeHtml()}
       <div class="row qpx"><label class="qlim" hidden>Limit price<input name="limit_price" type="number" step="any" min="0"></label><label class="qstp" hidden>Stop price<input name="stop_price" type="number" step="any" min="0"></label><label class="qtrl" hidden>Trail %<input name="trail_percent" type="number" step="any" min="0" placeholder="5"></label><label class="qtrl" hidden>or Trail $<input name="trail_price" type="number" step="any" min="0"></label><label class="qtif" hidden>Good for<select name="time_in_force"><option value="day">Today (Day)</option><option value="gtc">Until cancelled (GTC)</option></select></label></div>
@@ -2127,6 +2131,12 @@ function wireQuickTicket(t, view, a) {
   t.oninput = e => { if (e.target.name === 'limit_price') st.auto = null; if (e.target.name === 'trail_percent' && e.target.value) t.trail_price.value = ''; if (e.target.name === 'trail_price' && e.target.value) t.trail_percent.value = ''; if (e.target.name !== 'type') schedule(); if (e.target.name === 'notional' || e.target.name === 'qty') $('#qMaxNote', t).textContent = ''; B.refresh(); };
   OD.wireMax(t, { api, account: () => state.account, side: () => st.side, hold: () => st.hold, price: () => st.last, note: $('#qMaxNote', t),
     onFill: v => { t.qty.value = ''; t.notional.value = v.toFixed(2); schedule(); } });
+  OK.wirePresets($('.okpre', t), api, () => { const f = form(t); return { side: st.side, type: st.type, qty: f.qty, notional: f.notional, trail: f.trail_percent, tif: f.time_in_force }; }, p => {
+    $(`#qSide [data-s="${p.side}"]`, t).click(); if (![...t.type.options].some(o => o.value === p.type)) return; t.type.value = st.type = p.type; layout();
+    t.qty.value = p.qty || ''; t.notional.value = p.notional || ''; if (p.trail) t.trail_percent.value = p.trail; if (p.tif) t.time_in_force.value = p.tif; schedule();
+  });
+  const word = () => { if (t.isConnected) $('#qPlace', t).textContent = W.isNow() && canTap(OK.mine(), { live: !!a.live }) ? `${st.side === 'sell' ? 'Sell' : 'Buy'} now` : 'Review order'; else document.removeEventListener('qp:orderprefs', word); };
+  OK.loadMine(api).then(word); document.addEventListener('qp:orderprefs', word); t.addEventListener('click', () => setTimeout(word)); t.addEventListener('change', () => setTimeout(word));
   layout(); refresh();
   // When: now, or scheduled (at a time, before the close, at the next open, after a delay).
   const W = wireWhen(t, { api, order: () => { const f = form(t); return { account: state.account, symbol: f.symbol.trim().toUpperCase(), side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }; } });
@@ -2149,15 +2159,15 @@ function wireQuickTicket(t, view, a) {
     if (!W.isNow()) {
       if (br) throw new Error('To schedule a bracket, use the Scheduled trades page.');
       if (!['market', 'limit'].includes(st.type)) throw new Error('Only market and limit orders can be scheduled from here.');
-      const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}`;
+      const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}`;
       const msg = await reviewAndSchedule(api, W, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.notional || undefined, orderType: st.type, limitPrice: +f.limit_price || undefined }, { what, live: a.live });
       return msg;
     }
     if (st.side === 'sell' && !f.allow_short && st.hold && +f.qty > (st.hold.available ?? st.hold.qty) + 1e-9) throw new Error(st.hold.qty > 0 ? `You can sell up to ${st.hold.available ?? st.hold.qty} ${f.symbol}` : `You do not own ${f.symbol} in this account`);
-    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? ' limit ' + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${f.trail_percent ? ` trail ${+f.trail_percent}%` : f.trail_price ? ' trail ' + money(+f.trail_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
+    const what = `${f.side.toUpperCase()} ${f.qty ? f.qty + ' shares of' : money(+f.notional) + ' of'} ${f.symbol} · ${OD.ORDER_TYPES[st.type].name}${f.limit_price ? (st.type === 'limit' ? ' ' : ' limit ') + money(+f.limit_price) : ''}${f.stop_price ? ' stop ' + money(+f.stop_price) : ''}${f.trail_percent ? ` trail ${+f.trail_percent}%` : f.trail_price ? ' trail ' + money(+f.trail_price) : ''}${st.type !== 'market' || br ? ' · ' + (f.time_in_force === 'gtc' ? 'GTC' : 'Day') : ''}`;
     // A dialog of ours, not the browser's confirm, so the costs, fees and price source sit next to the button.
     const look = lookNow();
-    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ...(br ? [['Target', money(br.take_profit.limit_price)], ['Stop', money(br.stop_loss.stop_price)]] : []), ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss.stop_price, target: br.take_profit.limit_price } : {}) }), okText: 'Place order', look }))) return '';
+    if (!(await reviewOrder({ account: state.account, title: 'Review order', rows: [['Order', what], ...(br ? [['Target', money(br.take_profit.limit_price)], ['Stop', money(br.stop_loss.stop_price)]] : []), ['Mode', a.live ? 'Live: real money' : state.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage']], html: OD.reviewCosts(st.desk?.sym === f.symbol ? st.desk : null, st.side) + riskSlot(api, { account: state.account, symbol: f.symbol, side: st.side, qty: +f.qty || undefined, notional: +f.qty ? undefined : +f.notional || undefined, price: +f.limit_price || +f.stop_price || undefined, ...(br ? { stop: br.stop_loss.stop_price, target: br.take_profit.limit_price } : {}) }), okText: 'Place order', look, tap: true }))) return '';
     Object.assign(f, OK.ticked(look));
     if (f.allow_short) { f.allowShort = true; f.allow_short = true; }
     let r;
@@ -2165,11 +2175,24 @@ function wireQuickTicket(t, view, a) {
     // Limit orders go to every brokerage; stop orders only where they are supported here.
     else if (!['market', 'limit'].includes(st.type) && state.account !== 'paper' && !a.stops) throw new Error('Stop orders on this account: use the brokerage\'s own app for now. Market and limit orders work here.');
     else r = await api('/orders', { body: { ...f, account: state.account } });
-    render.soon(900);
+    t.dispatchEvent(new CustomEvent('qp:placed')); render.soon(900);
     return `${(r.side || f.side) === 'sell' ? 'Sell' : 'Buy'} ${r.symbol || f.symbol}: ${r.status}${r.price ? ' @ ' + money(r.price) : r.fillPrice ? ' @ ' + money(r.fillPrice) : ''}`;
   });
   act($('#quote', t), async () => { await refresh(); return st.last ? `${form(t).symbol.toUpperCase()} ${money(st.last)}` : ''; });
 }
+
+// EXEC-01: a small ticket over any page, for the account in use: #qSheet. Any button with data-qo="SYMBOL" opens it.
+async function quickOrder(symbol, side = 'buy') {
+  if (document.querySelector('dialog[open]')) return; const d = document.createElement('dialog'), done = () => { if (d.open) d.close(); }; d.className = 'secure qsheet'; d.id = 'qSheet'; d.setAttribute('aria-label', 'Quick order');
+  d.innerHTML = `<div class="qs-head"><b class="mu" id="qsAcct"></b><button type="button" class="ghost small" id="qsX">Close</button></div><div id="qsBody"><p class="mu">Loading…</p></div>`;
+  document.body.append(d); d.onclose = () => { removeEventListener('hashchange', done); d.remove(); }; $('#qsX', d).onclick = done; addEventListener('hashchange', done); d.showModal();
+  try {
+    const [a, list] = await Promise.all([api('/account?account=' + encodeURIComponent(state.account)), accounts(false, true)]), acct = list.find(x => x.id === state.account); if (!d.open) return;
+    $('#qsAcct', d).textContent = `${acct ? acctLabel(acct) : 'Paper account'}`; $('#qsBody', d).innerHTML = ticketHtml(a, symbol); const t = $('#ticket', d); wireQuickTicket(t, d, a);
+    if (t.elements) { if (side === 'sell') $('#qSide [data-s="sell"]', t).click(); t.qty.focus(); t.addEventListener('qp:placed', () => setTimeout(done, 60)); }
+  } catch (e) { const b = $('#qsBody', d); if (b) b.innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+if (!PREFETCH) document.addEventListener('click', e => { const b = e.target.closest?.('[data-qo]'); if (b) { e.preventDefault(); quickOrder(b.dataset.qo, b.dataset.qs); } });
 
 // ---------- admin ----------
 // Owner pages: one route per section so each has its own place in the menu.
@@ -2224,7 +2247,7 @@ async function alpacaReady(view) { const m = await import('./pages/trading.js');
 for (const k of ['trade', 'positions', 'orders']) {
   const full = routes[k];
   routes[k] = async (view, q) => {
-    await accounts(); const bar = import('./pages/brokerbar.js'), all = k !== 'trade' && q.get('broker') === 'all'; // BROK-01: the broker picker, and all brokers in one list
+    await accounts(); const bar = import('./pages/brokerbar.js'), all = k !== 'trade' && (q.get('broker') === 'all' || (k === 'positions' && !q.has('broker') && (ACCTS?.list || []).filter(a => a.connected && a.id !== 'paper').length > 1 && await (await import('./pages/posgroup.js')).startsWithAll(shared))); // BROK-01: the broker picker, and all brokers in one list
     if (all) await (await bar)[k === 'orders' ? 'allOrders' : 'allPositions'](view, q, shared);
     else await (/^alpaca/.test(state.account) ? full(view, q) : (await import('./pages/simple.js'))[k](view, q, { ...shared, ticketHtml, wireQuickTicket }));
     await (await bar).brokerBar(view, k, shared, all).catch(() => {});
@@ -2235,7 +2258,7 @@ const marketTabs = on => hubTabs(on); // the Marketplace tabs are a merged page'
 // The line under every AI answer: how sure it is, what it was built on, and that it promises nothing
 // (src/ai/ai-evidence.js, registry A-19).
 const evidenceHtml = ev => (ev ? `<p class="mu small-print evidence">${esc(ev.confidenceText)}${ev.basis?.length ? ` Based on: ${esc(ev.basis.join(', '))}.` : ''} ${esc(ev.notAdvice)}</p>` : '');
-const shared = { reviewOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
+const shared = { reviewOrder, quickOrder, setTheme: t => setTheme(t), pnlTotals, evidenceHtml, adminUnlocked, safeUrl, preBuyCard, upgrade: feature => showUpgrade(feature), related: (items, here) => relatedHtml(items, here || ''), extras: () => EXTRAS, setExtras: on => { EXTRAS = on; render.navKey = null; }, marketTabs, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, onLeave, render, refreshMe, accounts, accountOptions, acctLabel, state, adminTabs, adminPage, secureConfirm, me: () => ME, paid: () => isPaid(ME), showRecoveryCodes };
 // APP-01: pages moved out of this file, loaded the first time they open. KIT is what they use from here;
 // ME, CFG and the theme change while the app runs, so they are read through functions.
 const KIT = { routes, shared, me: () => ME, cfg: () => CFG, setCfg: v => (CFG = v), theme: () => theme, $, $$, EVENT_LABELS, LANGS, PREFS, R, RICH_STATES, accountOptions, accounts, act, adminGroup, api, chartSeen, cls, currentLang, date, drawChart, esc, form, helpOn, isPaid, money, money0, num, pct, preBuyCard, refreshMe, render, reviewAndSchedule, secureConfirm, setCalm, setLang, setTheme, showRecoveryCodes, state, subscribed, toastsOn, unlockLabel, whenHtml, wireWhen };
@@ -2290,7 +2313,7 @@ routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view
 // and security, connections, your data. Each card keeps its form and its buttons; only its place changes.
 const SET_SECTIONS = [
   ['look', 'Display and language', ['Settings in their own pages', 'Theme', 'Text size, spacing and contrast', 'Help for beginners', 'Page guides', 'News pop-ups', 'Portfolio numbers', 'Chart colors', 'Calm mode', 'Language', 'The same on all your devices']],
-  ['trade', 'Trading and taxes', ['Taxes', 'Add-ons']],
+  ['trade', 'Trading and taxes', ['Order entry', 'Taxes', 'Add-ons']],
   ['signin', 'Sign-in and security', ['Password', 'Add a password', 'Two-factor authentication', 'Passkeys', 'Phone for SMS & hotline']],
   ['history', 'Sessions and security log', ['Active sessions', 'Security log']],
   ['links', 'Connections', ['Your brokerage', 'QuantConnect']],
@@ -2347,7 +2370,7 @@ function addGear(view, route) {
     view.prepend(note);
   }
   // U-09: the whole app's text size, spacing, contrast and motion, next to the theme.
-  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); if (!$('#syncCard', view)) dc.after(SYNC.syncCard({ esc, api, act })); }
+  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); dc.insertAdjacentHTML('afterend', '<div class="card" id="orderCard"><h2>Order entry</h2><p class="mu" style="margin-top:0">One-tap orders on practice money, the notices you see before an order, and your saved orders.</p><button type="button" class="small ghost">Order settings</button></div>'); $('#orderCard button', view).onclick = () => OK.settings(api); if (!$('#syncCard', view)) dc.after(SYNC.syncCard({ esc, api, act })); }
   const cards = $$('.card', view).filter(c => !c.classList.contains('pguide') && (c.parentElement === view || (c.parentElement.classList.contains('grid') && c.parentElement.parentElement === view)));
   const title = c => (c.querySelector('h2')?.textContent || '').trim();
   const secs = [['extras', 'Optional features', []], ...SET_SECTIONS.map(([id, t, names]) => [id, t, cards.filter(c => names.includes(title(c)))])];
