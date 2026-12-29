@@ -2408,6 +2408,12 @@ lazyRoutes(() => import('./pages/inbox.js'), 'registerInbox', { $, $$, esc, api 
   const el = document.createElement('div'); el.className = 'card'; el.id = 'installGuide'; view.append(el);
   (await import('./pages/push.js')).installGuide(el, shared);
 }; }
+// Which emails to get (MAIL-01, pages/mailchoices.js).
+{ const base = routes.settings; routes.settings = async (view, q) => {
+  await base(view, q);
+  const el = document.createElement('div'); el.className = 'card'; el.id = 'mailChoices'; view.append(el);
+  (await import('./pages/mailchoices.js')).mailChoices(el, shared).catch(e => { el.innerHTML = `<p class="err">${esc(e.message)}</p>`; });
+}; }
 // Offline: say so once, and that watchlists show what was saved on the last visit (public/sw.js).
 { const note = () => { let n = document.getElementById('offlineNote'); if (navigator.onLine) { n?.remove(); return; }
     if (!n) { n = document.createElement('div'); n.id = 'offlineNote'; n.className = 'banner'; n.setAttribute('role', 'status'); n.textContent = "You're offline. Watchlists, boards and charts show what was saved on your last visit, with its time. Trading and changes need a connection."; document.body.prepend(n); } };

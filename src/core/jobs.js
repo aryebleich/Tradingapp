@@ -150,6 +150,10 @@ export const JOBS = [
   ['newsfeed', 2, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/newsfeed.js')).ingest(t))],
   // The reminder the day before earnings and ex-dividend days, opt-in (src/market/mydates.js).
   ['eventremind', 60, async t => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/mydates.js')).runReminders(t)), 'tradingDay'],
+  // Email (MAIL-01, src/messaging/email.js): portfolio summaries after the close, news to members who asked for it, and the daily tidy-up.
+  ['emaildigest', 15, async t => (await import('../messaging/email.js')).runDigests(t), 'tradingDay'],
+  ['emailnews', 2, async t => (await import('../messaging/email.js')).runNews(t)],
+  ['emailtidy', 1440, async t => (await import('../messaging/email.js')).tidy(t)],
   // Insider Form 4 filings from SEC EDGAR's latest-filings feed (src/market/insiders.js), every 30 minutes.
   ['insiders', 30, async () => (process.env.FREE_DATA === 'off' ? 0 : (await import('../market/insiders.js')).ingest())],
   // Congressional trades (I-03): the House Clerk's PTR index and PDFs plus the Senate eFD PTRs (I-03S), every 6 hours (src/market/congress.js).

@@ -65,6 +65,7 @@ import { marketRouter } from './src/market/market.js';
 import { optionsRouter } from './src/trading/options.js';
 import { sentimentRouter } from './src/market/sentiment.js';
 import { newsFeedRouter } from './src/market/newsfeed.js';
+import * as MAIL from './src/messaging/email.js';
 import { valuesRouter } from './src/wealth/values.js';
 import { altsRouter } from './src/wealth/alts.js';
 import { moneyRouter } from './src/wealth/money.js';
@@ -514,6 +515,8 @@ app.post('/api/webhooks/openai', express.raw({ type: '*/*', limit: '1mb' }), asy
 });
 app.post('/webhooks/telegram', express.raw({ type: '*/*', limit: '100kb' }), telegramHook); // BTOOL-01
 app.post('/webhooks/snaptrade', express.raw({ type: '*/*', limit: '200kb' }), snapWebhook); // SNAP-01
+app.post('/webhooks/resend', express.raw({ type: '*/*', limit: '200kb' }), (req, res, next) => MAIL.resendWebhook(req, res).catch(next)); // MAIL-01
+app.use('/email/off', MAIL.unsubRouter); // the unsubscribe link in emails
 app.post('/webhooks/stripe-issuing', express.raw({ type: '*/*', limit: '500kb' }), cardWebhook); // CARD-01, test events only
 app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (req, res) => {
   const raw = req.body.toString('utf8');
@@ -616,6 +619,7 @@ app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), async (r
     await SE.tagLivemode(ev);   // test-mode payments stay out of revenue reports
     await SE.commitOrder(ev);   // remember how far this subscription / customer's invoices have got
     await SE.finishEvent(ev);
+    MAIL.payReceipt(ev).catch(() => {}); // MAIL-01
     PT.payNotice(ev); // PAY-04: picture texts, after everything is saved
   } catch (e) {
     await SE.failEvent(ev).catch(() => {}); // Stripe will deliver it again
@@ -971,6 +975,8 @@ api.get('/admin/broker-perks', async (req, res) => res.json((await import('./src
 api.put('/admin/broker-perks/:id', async (req, res) => res.json(await (await import('./src/ext/perks.js')).setPerk(req.user, req.params.id, req.body, req.ip)));
 api.get('/admin/debit-card', async (req, res) => res.json(await cardAdmin())); // CARD-01
 api.post('/admin/debit-card/test', async (req, res) => res.json(await cardAdmin({ test: true })));
+api.use('/admin/email', MAIL.mailAdminRouter); // MAIL-01
+api.use('/email-choices', MAIL.mailPrefsRouter);
 api.get('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).confirmAdmin())); // EMAIL-01
 api.put('/admin/email-confirm', async (req, res) => res.json(await (await import('./src/core/email-confirm.js')).setConfirm(req.body?.on, req.user)));
 api.get('/admin/snaptrade', async (req, res) => res.json(await snapAdmin())); // SNAP-01

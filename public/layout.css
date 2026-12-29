@@ -466,3 +466,4 @@ html.lv2 #view .dash-title { margin-bottom: var(--s3); }
 }
 @media (pointer: coarse) and (max-width: 400px) { html.lv2 #view .dash-ranges { gap: 0; } }
 @media (pointer: coarse) and (max-width: 371px) { html.lv2 #view .dash-ranges { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } } /* seven of 44 px don't fit in one row */
+html.lv2 .card code { overflow-wrap: anywhere; } /* long web addresses in the setup notes, 320 px */

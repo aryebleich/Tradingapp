@@ -81,6 +81,8 @@ const K = [
   ['SQUARE_ACCESS_TOKEN', 'Payments', 'Square payments.', 'optional', 'https://developer.squareup.com/apps'],
   // Email and SMS
   ['RESEND_API_KEY', 'Email and SMS', 'Resend: sign-in codes, receipts and alerts by email.', 'recommended', 'https://resend.com/api-keys', v => ({ url: 'https://api.resend.com/domains', headers: bearer(v) })],
+  ['RESEND_WEBHOOK_SECRET', 'Email and SMS', 'Resend tells the app which emails arrived, bounced or were marked as spam. Admin → Calls, texts & email → Connect saves it by itself.', 'recommended', 'https://resend.com/webhooks'],
+  ['EMAIL_REPLY_TO', 'Email and SMS', 'Where replies to the app\'s emails go. Empty: the contact address in Admin → SEO.', 'optional', null],
   ['EMAIL_FROM', 'Email and SMS', 'The sender of the app\'s emails ("Brightolio <hi@…>").', 'optional', null],
   ['TWILIO_ACCOUNT_SID', 'Email and SMS', 'Twilio: SMS alerts and the phone line (the account SID).', 'optional', 'https://console.twilio.com/', (v, get) => ({ url: `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(v)}.json`, headers: { authorization: 'Basic ' + Buffer.from(`${v}:${get('TWILIO_AUTH_TOKEN')}`).toString('base64') } })],
   ['TWILIO_AUTH_TOKEN', 'Email and SMS', 'Twilio auth token (also checks that phone-line requests really come from Twilio).', 'optional', 'https://console.twilio.com/', (v, get) => get('TWILIO_ACCOUNT_SID') ? ({ url: `https://api.twilio.com/2010-04-01/Accounts/${encodeURIComponent(get('TWILIO_ACCOUNT_SID'))}.json`, headers: { authorization: 'Basic ' + Buffer.from(`${get('TWILIO_ACCOUNT_SID')}:${v}`).toString('base64') } }) : null],

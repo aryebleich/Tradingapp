@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 396 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 398 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 396 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 25 | 15 | 5 |
+| 16. Brightolio Enterprise | 26 | 16 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **249** | **107** | **40** |
+| **All** | **250** | **108** | **40** |
 
 ### The 20 biggest gaps
 
@@ -57,12 +57,12 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | 12 | AC-08 | AI financial tutor | partial | 4/2 |
 | 13 | E-33 | Creator program (GROW-08): rules, draft check, approved creators' links, a record of posts | partial | 4/2 |
 | 14 | E-44 | Licensed news stream and economic forecasts (PRO-10; L-NEWS1) | partial | 4/2 |
-| 15 | AP-02 | iPhone application | partial | 4/2 |
-| 16 | AP-03 | Windows application | partial | 4/2 |
-| 17 | AP-04 | Mac application | partial | 4/2 |
-| 18 | SEC-06 | DDoS protection | partial | 4/2 |
-| 19 | SEC-08 | Disaster recovery | partial | 4/2 |
-| 20 | SEC-11 | Market data validation | partial | 4/2 |
+| 15 | E-46 | News emails to members who asked for them (MAIL-01; L-MAIL1) | partial | 4/2 |
+| 16 | AP-02 | iPhone application | partial | 4/2 |
+| 17 | AP-03 | Windows application | partial | 4/2 |
+| 18 | AP-04 | Mac application | partial | 4/2 |
+| 19 | SEC-06 | DDoS protection | partial | 4/2 |
+| 20 | SEC-08 | Disaster recovery | partial | 4/2 |
 <!-- summary:end -->
 
 ## 1. Professional trading terminal
@@ -480,6 +480,8 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-42 | Watchlists, Workspace and sync (PRO-09): folders, columns, flags, notes, quick add, row swipes; Home layouts; panel windows; the same on every open screen | done | src/core/sync.js, src/market/watchlists.js, public/sync.js, public/watch-core.js, public/quickadd.js, public/home-cards.js, public/ws-windows.js, public/pages/watchlists.js, /api/sync; test/sync.test.js | - | Enterprise | Free | — | 4/2 |
 | E-43 | Calendars and news (PRO-10): economic, earnings and dividend calendars, the live news feed, filing and word alerts, reminders the day before, chart marks | done | src/market/econ.js, src/market/newsfeed.js, src/market/mydates.js, public/events-core.js, public/pages/newsfeed.js, public/pages/calendars.js, #/news, #/calendar; test/calnews.test.js | - | Enterprise | Free | — | 4/2 |
 | E-44 | Licensed news stream and economic forecasts (PRO-10; L-NEWS1) | partial | src/market/newsfeed.js (startWire), src/market/econ.js (forecasts); Admin, Security, Legal gates: licensedNews | Off until the data agreement allows it | Enterprise | Free | legal | 4/2 |
+| E-45 | Email (MAIL-01): branded emails, member choices, one-click unsubscribe, delivery reports, sign-in and security notices, receipts, order updates, portfolio summary | done | src/messaging/email.js, src/messaging/email-html.js, public/pages/mailcard.js (#/admin-comms), public/pages/mailchoices.js (#/settings), /webhooks/resend, /email/off; test/email.test.js | New kinds are off until switched on in Admin | Enterprise | Free | — | 4/2 |
+| E-46 | News emails to members who asked for them (MAIL-01; L-MAIL1) | partial | src/messaging/email.js (runNews), public/pages/mailcard.js; Admin, Security, Legal gates: newsletter | Off until the owner turns it on and saves the postal address | Terminal | Free | legal | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
@@ -823,6 +825,8 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | admin-ask.js | SEC-27 |
 | pnlwhy.js | A-03 |
 | profile.js | SO-01 |
+| mailcard.js | E-45, E-46 |
+| mailchoices.js | E-45 |
 | push.js | AL-12, AP-02 |
 | posbox.js | P-02 |
 | protect.js | SEC-01 |

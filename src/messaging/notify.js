@@ -120,15 +120,10 @@ export function verifyStripe(raw, header, secret = env('STRIPE_WEBHOOK_SECRET'))
 // Transactional email through Resend (free tier: 3,000/month). Without a key the message is
 // logged, which is enough for local development.
 export const emailEnabled = () => !!env('RESEND_API_KEY');
-export async function sendEmail(to, subject, text) {
+// o (src/messaging/email.js): { kind, userId, code, button, table }. The kind decides the member's choice that applies and the footer.
+export async function sendEmail(to, subject, text, o = {}) {
   // Accounts opened by phone have a placeholder address until the user adds a real one.
   if (/\.invalid$/i.test(String(to))) return { skipped: true };
-  if (!emailEnabled()) { console.log(process.env.NODE_ENV === 'production' ? `[email disabled] not sent: ${subject}` : `[email disabled] to ${to}: ${subject}\n${text}`); return { simulated: true }; }
-  const r = await fetch(`${(env('RESEND_API_URL') || 'https://api.resend.com').replace(/\/$/, '')}/emails`, {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + env('RESEND_API_KEY'), 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: env('EMAIL_FROM') || 'Brightolio <onboarding@resend.dev>', to: [to], subject, text }),
-  });
-  if (!r.ok) throw new Error('Email ' + r.status + ' ' + (await r.text()).slice(0, 200));
-  return r.json();
+  if (!emailEnabled()) { console.log(process.env.NODE_ENV === 'production' ? `[email disabled] not sent: ${o.kind || 'account'}` : `[email disabled] to ${to}: ${subject}\n${text}`); return { simulated: true }; }
+  return (await import('./email.js')).send(to, subject, text, o);
 }

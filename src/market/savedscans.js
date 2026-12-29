@@ -32,7 +32,7 @@ async function tell(u, s, msg, quiet, deps) {
   if (quiet) return; const N = deps.notify || await import('../messaging/notify.js'); let texted = false;
   const covered = u.role === 'admin' && a.via.includes('push') && await import('../messaging/vonage.js').then(V => V.covers(u.id)).catch(() => false); // an admin's notices already come as a text
   if (!covered && a.via.includes('text') && u.phone && u.phone_verified && isPaid(u) && await (deps.spend || (await import('../billing/credits.js')).trySpend)(u, 'sms', { memo: 'scan alert' }).catch(() => false)) texted = await N.sendSms(u.phone, msg).then(() => true, () => false);
-  if ((a.via.includes('email') || (a.via.includes('text') && !texted)) && u.email) await N.sendEmail(u.email, 'Brightolio: ' + msg.slice(0, 60), msg).catch(e => console.warn('email', e.message));
+  if ((a.via.includes('email') || (a.via.includes('text') && !texted)) && u.email) await N.sendEmail(u.email, 'Brightolio: ' + msg.slice(0, 60), msg, { kind: 'alerts', userId: u.id }).catch(e => console.warn('email', e.message));
 }
 async function buy(s, r, t) {
   if (!(s.action === 'buy' && s.account && s.notional > 0)) return 'alert'; if (await killed(s.user_id)) return 'skipped: kill switch on'; if (s.account !== 'paper' && !isPaid(s)) return 'skipped: real-account scanners need Pro';

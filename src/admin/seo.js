@@ -44,6 +44,8 @@ export const BROKER_NAMES = { alpaca: 'Alpaca', schwab: 'Charles Schwab', tastyt
 const BROKER_AUTO = { schwab: () => !!(process.env.SCHWAB_APP_KEY && process.env.SCHWAB_APP_SECRET), tradestation: () => !!(process.env.TRADESTATION_CLIENT_ID && process.env.TRADESTATION_CLIENT_SECRET) };
 export const brokerLive = (id, s = settings()) => { const v = s.brokers?.[id]; return v === 'live' || (v !== 'soon' && (BROKER_AUTO[id]?.() ?? true)); };
 export const settings = () => ({ ...DEFAULTS, ...(siteGet('seo', {}) || {}) });
+/** The public contact address (Admin → SEO); replies to the app's emails go there (src/messaging/email.js). */
+export const aboutEmail = () => settings().about?.email || DEFAULTS.about.email;
 export const base = () => (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const strip = s => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&[a-z#0-9]+;/gi, ' ').replace(/\s+/g, ' ').trim();

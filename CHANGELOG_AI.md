@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · MAIL-01: everything Resend offers, in one place
+
+- Every email now has the Brightolio look (light and dark), with a plain-text copy, one clear button, and replies going to the contact address. No open or click tracking.
+- Settings, Emails: members choose alerts, reports, order updates and the portfolio summary. Each optional email has a one-click unsubscribe that works without signing in. Codes and account messages always come.
+- Delivery reports from Resend (signed): what arrived, bounced or was marked as spam, in Admin → Calls, texts & email. Addresses that bounce are no longer written to, except for codes; the member sees why and can try again.
+- New kinds, each off until switched on in Admin: new sign-in, security changes, payment receipts, real-money order updates, and a daily or weekly portfolio summary for members who choose it. Admin shows and sends a sample of each.
+- News to members: only to confirmed members who asked for it, with the postal address, behind the legal gate "News emails to members" (off).
+- On Resend's free plan the last part of the day's 100 emails is kept for codes and security messages. A failed send is tried again with the same key, so nobody gets it twice.
+- Fixed: Admin → Calls, texts & email was wider than a 360 px phone.
+- Tests: test/email.test.js and one browser step. Rollback: revert the commit; the tables email_log, email_blocked, signin_marks, email_once and email_news can stay.
+
 ## 2026-12-29 · Claude · PRO-10: calendars and news (M-01 to M-05)
 
 - News (#/news): a live feed of company filings (SEC 8-K, 10-Q, 10-K, in plain words by their official category), Federal Reserve and SEC releases, and the headlines the site already had. Filter by holdings, a watchlist, symbols, kind or a word; new items arrive by themselves, wait while a summary is open, and can ring for chosen symbols or words. The sentiment view and the brief are the second tab. The News panel in Workspace and the News card on Home use the same feed.

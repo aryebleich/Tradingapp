@@ -32,7 +32,7 @@ export async function sendCode(u) {
   const r = await run('UPDATE email_codes SET code_hash = ?, expires = ?, tries = 0, sends = sends + 1 WHERE user_id = ? AND sends < ?', hash(u.id, u.email, code), t + LIFE, u.id, SENDS);
   if (!r.changes) throw bad('We sent several codes today already. Use the newest one, or try again tomorrow.', 429);
   try {
-    await sendEmail(u.email, `Your Brightolio code: ${code}`, `Welcome to Brightolio. Your code is ${code}\n\nEnter it on the sign-up screen to finish. It works for one hour.\n\nWe never ask for this code by phone or message. If you did not sign up, ignore this email: nobody can use the account without the code.`);
+    await sendEmail(u.email, `Your Brightolio code: ${code}`, `Welcome to Brightolio. Your code is ${code}\n\nEnter it on the sign-up screen to finish. It works for one hour.\n\nWe never ask for this code by phone or message. If you did not sign up, ignore this email: nobody can use the account without the code.`, { kind: 'code', userId: u.id, code });
   } catch (e) {
     console.warn('confirm email', e.message); await siteSet('emailError', { msg: e.message.slice(0, 300), at: t }).catch(() => {});
     throw bad('We could not send the email. Check the address, or try again in a few minutes.', 502);

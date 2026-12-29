@@ -263,6 +263,7 @@ console.log('Desktop (1360x900)');
     const over = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (over > 0) throw new Error('the page is wider than the screen');
   });
   await step('calendar & events', async () => { await p.goto(B + '/app#/calendar'); await p.waitForSelector('text=Early close'); await p.waitForSelector('text=dividend'); });
+  await step('email choices', async () => { await p.goto(B + '/app#/settings'); await p.waitForSelector('#mailChoices [data-mc=alerts]'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); await p.click('#mailChoices [data-mc=alerts]'); await p.waitForSelector('#mailChoices .mcmsg.ok'); });
   await step('admin: every owner page is in the menu and opens', async () => {
     for (const [k, h] of [['admin', 'Funnel'], ['admin-users', 'Changing a plan here'], ['admin-money', 'Payment processors'], ['admin-support', 'Support inbox'], ['admin-setup', 'Alpaca Broker API']]) {
       await navTo(p, k); await p.waitForSelector(`.admintabs button.on`); await p.waitForSelector(`text=${h}`);

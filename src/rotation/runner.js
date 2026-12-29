@@ -307,7 +307,7 @@ async function notifyUser(userId, msg) {
   await import('../messaging/webpush.js').then(W => W.pushToUser(userId, { title: 'Reality Check', body: msg, url: '/app#/strategies', kind: 'alerts' })).catch(() => {});
   const u = await one('SELECT email, phone, phone_verified FROM users WHERE id = ?', userId);
   if (u?.phone && u.phone_verified) await sendSms(u.phone, msg).catch(e => console.warn('sms', e.message));
-  else if (u?.email) await sendEmail(u.email, 'Brightolio Reality Check', msg).catch(e => console.warn('email', e.message));
+  else if (u?.email) await sendEmail(u.email, 'Brightolio Reality Check', msg, { kind: 'alerts', userId }).catch(e => console.warn('email', e.message));
 }
 
 export const templatesList = () => TEMPLATES.map(t => ({ id: t.id, name: t.name, tagline: t.tagline, kind: t.kind, rebalance: t.rebalance, risk: t.risk, qc: t.qc, about: t.about, note: t.note || null }));

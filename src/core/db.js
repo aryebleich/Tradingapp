@@ -1398,6 +1398,18 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS ix_news_items_seen ON news_items (seen_at)',
   'CREATE TABLE IF NOT EXISTS news_symbols (symbol TEXT NOT NULL, at INTEGER NOT NULL, id TEXT NOT NULL, PRIMARY KEY (symbol, at, id))',
   'CREATE INDEX IF NOT EXISTS ix_news_symbols_at ON news_symbols (at)',
+  // MAIL-01 (src/messaging/email.js): what happened to each email (never its words or the full address), addresses that bounced or
+  // complained, one-way marks of a member's browsers and networks, receipts already sent, and news messages with the place reached.
+  'CREATE TABLE IF NOT EXISTS email_log (id TEXT PRIMARY KEY, user_id INTEGER, kind TEXT, to_mask TEXT, status TEXT NOT NULL, note TEXT, at INTEGER NOT NULL, updated_at INTEGER)',
+  'CREATE INDEX IF NOT EXISTS ix_email_log_at ON email_log (at)',
+  'CREATE INDEX IF NOT EXISTS ix_email_log_user ON email_log (user_id)',
+  'CREATE TABLE IF NOT EXISTS email_blocked (email TEXT PRIMARY KEY, reason TEXT NOT NULL, note TEXT, at INTEGER NOT NULL)',
+  'CREATE TABLE IF NOT EXISTS signin_marks (user_id INTEGER NOT NULL, mark TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (user_id, mark))',
+  'CREATE INDEX IF NOT EXISTS ix_signin_marks_at ON signin_marks (at)',
+  'CREATE TABLE IF NOT EXISTS email_once (id TEXT PRIMARY KEY, user_id INTEGER, at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_email_once_user ON email_once (user_id)',
+  'CREATE INDEX IF NOT EXISTS ix_email_once_at ON email_once (at)',
+  'CREATE TABLE IF NOT EXISTS email_news (id INTEGER PRIMARY KEY AUTOINCREMENT, subject TEXT NOT NULL, body TEXT NOT NULL, status TEXT NOT NULL, last_user INTEGER NOT NULL DEFAULT 0, sent INTEGER NOT NULL DEFAULT 0, note TEXT, created_by INTEGER, created_at INTEGER NOT NULL, done_at INTEGER)',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).
@@ -1671,8 +1683,11 @@ function wrote(sql, args) {
 on('write', ({ t, args }) => { for (const h of writeHooks) { try { h(t, args, true); } catch {} } });
 export const now = () => Date.now();
 
+/** fn(userId, event) after every security-log entry (src/messaging/email.js tells members about some of them). */
+const auditHooks = []; export const onAudit = fn => { auditHooks.push(fn); };
 export async function audit(userId, event, detail, ip) {
   await run('INSERT INTO audit_log (user_id, event, detail, ip, at) VALUES (?,?,?,?,?)', userId ?? null, event, detail ? JSON.stringify(detail) : null, ip ?? null, now());
+  for (const f of auditHooks) try { f(userId, event); } catch { /* a notice never stops the log */ }
 }
 
 // Runs fn inside a write transaction; fn receives one/all/run bound to it.

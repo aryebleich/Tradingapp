@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 13:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "MAIL-01",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 15:58",
-        "task": "Owner request (2026-12-29): get every benefit of the Resend email service. Branded emails, member choices with one-click unsubscribe, delivery reports and bounced addresses in Admin, sign-in and security notices, receipts, order emails, portfolio summary, and news to members who ask (new kinds behind Admin switches, off). Done when each works on a mock Resend, with tests, and is live"
       }
     ],
     "paused": [],
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "MAIL-01",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 16:00",
+        "task": "Owner request (2026-12-29): get every benefit of the Resend email service. Branded emails, member choices with one-click unsubscribe, delivery reports and bounced addresses in Admin, sign-in and security notices, receipts, order emails, portfolio summary, and news to members who ask (new kinds behind Admin switches, off). Done when each works on a mock Resend, with tests, and is live"
+      },
       {
         "id": "PRO-10",
         "state": "done",
@@ -2896,6 +2896,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 16:00 UTC",
+      "assistant": "Claude",
+      "task": "MAIL-01",
+      "state": "done",
+      "last_sha": "see git log (the MAIL-01 commit on main).",
+      "changed": "new src/messaging/email.js and email-html.js, public/pages/mailcard.js (Admin, Calls, texts & email) and mailchoices.js (Settings), /webhooks/resend, /email/off, /api/email-choices, /api/admin/email; every sender passes its kind; legal-gates.js (newsletter, off); test/email.test.js.",
+      "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new cards at 320, 360, 390 and 1280 px, light and dark. All against a stand-in for Resend: no real email was sent. Not tried: a real delivery report, how the page looks in Gmail and Outlook.",
+      "blockers": "none. Owner: Admin → Calls, texts & email → Connect delivery reports, then the kinds to turn on; the postal address before any news email.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
+    },
+    {
       "at": "2026-12-29 14:00 UTC",
       "assistant": "Claude",
       "task": "PRO-10",
@@ -2993,17 +3004,6 @@
       "checks": "npm test, clean-check, the browser suite, and the Chart page at 360, 390 and 1280 px, light and dark, with touch, keyboard and sample prices. Not tried: a real phone, real prices through a trading session, a real trading halt.",
       "blockers": "none. Left for later: bars shorter than a minute (C-08, need the data switch), a default template per account or per workspace (CH-01).",
       "next_action": "PRO-05, order basics on paper, starting with its IDs in docs/PRO_SPEC.md compared with src/trading/paperorders.js and public/pages/orderdesk.js."
-    },
-    {
-      "at": "2026-12-29 04:11 UTC",
-      "assistant": "Claude",
-      "task": "PRO-03",
-      "state": "done",
-      "last_sha": "see git log (the PRO-03 commit on main).",
-      "changed": "public/display.js (new), src/trading/ordererrors.js (new), src/core/design-tokens.js, public/theme.css, styles.css, layout.css, public/app.js, public/pages/search.js, public/riskpreview.js, src/trading/riskpreview.js, src/admin/sections.js, src/alpaca/http.js and the tickets (home, Trade, Workspace, hotkeys).",
-      "checks": "npm test, clean-check, 18 pages at 360, 390 and 1280 px with normal and large text, dark and high contrast: no sideways scrolling. Not tried: a real brokerage's refusal of an order (the wording is tested with sample answers).",
-      "blockers": "none. U-01 stays partly done: some pages still have colors of their own, to replace as each page is worked on.",
-      "next_action": "PRO-04, the chart core, starting with its IDs in docs/PRO_SPEC.md compared with public/chart.js."
     }
   ]
 }
