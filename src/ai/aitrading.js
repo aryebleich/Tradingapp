@@ -77,7 +77,7 @@ export async function placePaper(user, input, ip) {
   }
   if (o.type !== 'market') {
     const { place } = await import('../trading/paperorders.js');
-    const r = await place(user.id, { symbol: o.symbol, side: o.side, type: o.type, qty: o.qty, limit_price: o.limit_price, stop_price: o.stop_price, time_in_force: o.time_in_force });
+    const r = await place(user.id, { symbol: o.symbol, side: o.side, type: o.type, qty: o.qty, limit_price: o.limit_price, stop_price: o.stop_price, time_in_force: o.time_in_force, source: 'ai' });
     await audit(user.id, 'paper_order', { id: r.id, type: r.type, status: r.status, source: 'ai' }, ip);
     return { destination: dest.name, id: r.id, symbol: r.symbol, status: r.status === 'filled' ? 'filled' : 'open (waiting for its price)', filledQty: r.status === 'filled' ? r.qty : 0, avgPrice: r.fillPrice || null };
   }
@@ -243,7 +243,7 @@ export const aiTradingRouter = (() => {
     // Turning it on, or raising the limit, needs the password (or the email for accounts without one).
     const max = b.maxOrder === undefined ? cur.maxOrder : Math.round(+b.maxOrder);
     if (!(max >= 10 && max <= 1000000)) throw bad('Set a limit per order from $10 to $1,000,000');
-    if ((b.enabled && !cur.enabled) || max > cur.maxOrder) { if (!confirmsIdentity(req.user, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401); }
+    if ((b.enabled && !cur.enabled) || max > cur.maxOrder) { if (!await confirmsIdentity(req.user, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401); }
     const accounts = await liveAccounts(req.user.id), account = b.account === undefined ? cur.account : b.account || null;
     if (account && !accounts.some(a => a.id === account)) throw bad('That real-money account is not connected');
     const next = { enabled: b.enabled === undefined ? cur.enabled : !!b.enabled, maxOrder: max, account };

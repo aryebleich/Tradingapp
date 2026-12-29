@@ -19,7 +19,8 @@ Rebuilt by `npm run ai:status`. Start every session by continuing the first row:
 
 | Task | Owner | State | Branch | Last update (UTC) | Next action |
 | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | Claude | active | main | 2026-12-28 21:46 UTC | MOBILE-37 part 6: the My business pages native in the app (start with the business dashboard and invoices). |
+| PRO-08 | main | active | main | 2026-12-29 10:55 | — |
+| MOBILE-37 | Claude | ready | main | 2026-12-29 02:41 UTC | the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner). |
 | MOBILE-28 | Codex | ready | ai/task-mobile-28 | 2026-12-28 19:05 UTC | Claude or Grok: take MOBILE-28 from ai/task-mobile-28 |
 | FREEZE-03 | Claude | blocked | main | 2026-12-28 13:46 UTC | Owner: copy the "Fix first" line from Admin → Hosting → Last 7 days into Admin → AI team → Ask AI. |
 | TEXT-01 | Claude | blocked | main | 2026-12-17 03:06 UTC | Owner: turn the text line on in Admin → Calls, texts & email once the deploy is green |
@@ -47,8 +48,8 @@ Development, ranked: ~~UX-01~~ (done 2026-11-30 01:59) · AITOOLS-01 · HOME-02 
 
 | Assistant | Task | State | Updated (UTC) | Last SHA | Next action | Reset (UTC) |
 | --- | --- | --- | --- | --- | --- | --- |
-| Claude | MOBILE-37 | active | 2026-12-28 21:46 | — | Android session: MOBILE-37. The website session has WS-01. 4.36: Messages and calls native (part 5 done); next part 6, My business | — |
-| Codex | MOBILE-37 | active | 2026-12-29 02:25 | 10978b6 | Working on MOBILE-37 in GitHub Actions (run 52432935464). | — |
+| Claude | MOBILE-37 | active | 2026-12-29 02:41 | — | Android session: MOBILE-37. 4.37: two-factor required and the margin meter from the website; next the stock panels (TREND-05 to 07) | — |
+| Codex | MOBILE-37 | active | 2026-12-29 11:01 | ffd6e6c | Working on MOBILE-37 in GitHub Actions (run 52506482828). | — |
 | Grok | RES-03 | done | 2026-11-26 22:13 | a545db7 | Idle. FEAT-02 and FEAT-03 are ready from the research note. | — |
 
 ## Queue
@@ -57,12 +58,21 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 
 | ID | State | Priority | Suggested | Claimed by | Updated (UTC) | Task and done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-29 02:25 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
+| PRO-08 | active | P2 | Claude | main | 2026-12-29 10:55 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options core: O-01 to O-17, P-09, X-03, MB-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| MOBILE-37 | active | P1 | Claude | Codex | 2026-12-29 11:01 | Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, "Choose what this shows" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native. |
 | MOBILE-28 | ready | P1 | Claude | — | 2026-12-28 19:05 | Owner request ("Inspect app.brightolio.com, take all features that still don't exist and turn them on in the Android app"). Every section of the website's menu (NAV and HUBS in public/app.js) is listed in the app's All features catalog, grouped as on the website, opening the app's own screen when it has one and the website page inside the app otherwise; sections switched off in Admin (user.hide) stay hidden; a test fails when the website gains a section the app does not list. Then native screens for the most used missing pages, one per push (AI assistant, calendar and earnings, dividends). Done when the remaining most-used pages (Tax autopilot, Portfolios) open natively; catalog, AI assistant, calendar, dividends, taxes and bots are done. |
 | MOBILE-34 | ready | P2 | Claude |  | 2026-12-24 22:17 | Positions round two in the app: Close all (with the website's confirmation), Close later (the website's scheduled close) and add cash evenly / trim all / equalize (POST /api/equalize/spread/preview and run, password step). Rank 7. Done when all three work on the paper account with confirmations. |
 | MOBILE-35 | ready | P2 | Claude |  | 2026-12-24 22:17 | Earnings native in the app: the calendar, expected vs reported, and the call summary. Rank 8. Done when /app#/earnings opens natively. |
 | MOBILE-26 | ready | P2 | Claude | — | — | Order lists in the Android app (STAGE-01's GET/POST /api/staging): add orders to a list from the ticket, review the list, then send it together through the same Review and Confirm step (the step-up check stays). Done when a list of two orders can be built, reviewed and sent on the practice account in the app. |
 | MOBILE-27 | ready | P3 | Claude | — | — | Price-alert notifications in the Android app open the alert's stock (the notification's link goes through the app's link reader from MOBILE-24), and the Updates screen gets the website's mute choices (GET/PUT /api/inbox/prefs). Done when a tapped alert opens its stock and a muted kind stops showing. |
+| PRO-09 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Watchlists, workspace and sync: A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-10 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-11 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced charts: C-03 to C-05, C-09, C-10, C-15 to C-17, C-19, C-20, CH-08 to CH-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-12 | ready | P2 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Advanced orders and execution analytics: E-07 to E-14, E-18, E-20, X-01, X-05, X-08, X-10, U-05. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-13 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Scripting and automation: A-01 to A-07. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-14 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Options depth: O-18 to O-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-15 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Beginner mode and feature parity: U-03, U-10, MB-05, MB-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-16 | ready | P3 | Claude | — | 2026-12-29 02:53 | Owner request (2026-12-29), docs/PRO_SPEC.md. Licensed data features, built switched off: M-06 to M-10, S-05, S-07, S-08, S-17. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
 | WS-02 | ready | P1 | Claude | — | 2026-12-28 23:46 | Workspace round two: the member's saved panels (TREND-05) as a Workspace panel, their open orders and average entry price as lines on the Workspace charts, and sharing a board as a link that copies only its layout (no notes, no accounts). Lines only show; nothing is sent from a chart. Done when all three work at 390 and 1280 px with tests. |
 | TREND-08 | ready | P3 | Codex | — | 2026-12-28 18:53 | Speak a panel: a microphone button beside the sentence box on the Scanner, using the browser's own speech input, hidden where it is missing; the text is shown to edit first. Done when it works at 390 and 1280 px and nothing is sent without a tap. |
 | MB-08 | ready | P3 | Codex | — | — | Yiddish for the momentum breakout page (#/breakout): titles, tabs, settings labels, the reality note and the journal lines, in the yi- dictionary files. Done when the page reads in Yiddish with no English left except symbols and numbers, and the i18n tests pass. |
@@ -91,7 +101,18 @@ Suggested assistant: Claude for big multi-file changes and careful reviews, Code
 | TICK-01 | later | 19 | Claude | — | — | The tick engine (Part B): a design note in DECISIONS.md first, reviewed by Grok for market realism, then the build. Done when the design is agreed and the first slice is tested. |
 | CHAT-04 | later | 20 | Codex | — | — | A live check of the Codex activity stream in Admin → AI chat, with one short test message. Done when the result is written here (no message text in logs). |
 | PARTA-1 | later | 21 | Claude | — | — | Part A items A1, A3, A4, A7 and A8 (definitions in DECISIONS.md and CHANGELOG_AI.md). Done when each one is a commit. |
+| PRO-07 | done | P2 | Claude | — | 2026-12-29 09:22 | Owner request (2026-12-29), docs/PRO_SPEC.md. Scanner engine: S-01 to S-04, S-06, S-09 to S-16, S-18 to S-20. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-06 | done | P2 | Claude | Claude | 2026-12-29 08:15 | Owner request (2026-12-29), docs/PRO_SPEC.md. Mobile pass on the website: MB-01, MB-02, MB-03, MB-06, MB-08 (the spec's IDs, not this board's). Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-05 | done | P1 | Claude | Claude | 2026-12-29 06:07 | Owner request (2026-12-29), docs/PRO_SPEC.md. Order basics on paper: E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-04 | done | P1 | Claude | Claude | 2026-12-29 04:52 | Owner request (2026-12-29), docs/PRO_SPEC.md. Chart core: C-01, C-02, C-06 to C-08, C-11 to C-14, C-18, CH-01 to CH-07, P-04. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-03 | done | P1 | Claude | Claude | 2026-12-29 04:11 | Owner request (2026-12-29), docs/PRO_SPEC.md. Design system and navigation: U-01, U-02, U-04, U-06, U-09. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-02 | done | P1 | Claude | Claude | 2026-12-29 03:45 | Owner request (2026-12-29), docs/PRO_SPEC.md. Speed foundations: P-01, P-02, P-03, P-05, P-10. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md. |
+| PRO-01 | done | P1 | Claude | Claude | 2026-12-29 03:14 | Owner request (2026-12-29), step 1 of docs/PRO_SPEC.md: the website fixes W-01 to W-07 (clean sign-up page, credit pack prices, phone menu, no blank sections, About page and contact email, honest broker labels, better company pages). Done when all seven are live. |
+| WS-03 | done | P1 | Claude | Claude | 2026-12-29 02:34 | Owner request: no limit on Workspace boards; more charts, first a map of the member's own positions (size: market value, color: today's move); a more professional look. |
 | SEC-30 | done | P1 | Claude | Claude | 2026-12-29 02:16 | Owner request: Admin → Security chooses whether two-factor sign-in is optional (as today) or required for users, with who it applies to and how many days they get. |
+| SEC-32 | done | P2 | Claude | Claude | 2026-12-29 02:42 | Node.js 26 LTS on the server, in CI and in the dev container; 22 and 24 still allowed for local work. Quantum-safe passkeys where a device has them. |
+| SEC-33 | done | P3 | Claude | Claude | 2026-12-29 02:42 | Password hash at OWASP's minimum, off the main thread; old hashes renewed at sign-in; four timing holes around sign-in and phone codes closed. |
+| SEC-31 | done | P0 | Claude | Claude | 2026-12-29 02:23 | Owner request: attack review of everything added since SEC-28, and readiness for quantum computers. Links and codes tied to their address, automatic Caddy updates, weekly quantum-safe check. |
 | TREND-07 | done | P2 | Claude | Claude | 2026-12-28 23:41 | Look back at a panel's rule (TREND-05): on how many days of the last year each stock met it, and the spread of moves over the next 1, 5 and 20 trading days beside the same stocks on all days, losses shown as clearly as gains, with the limits (today's list of stocks, daily bars, no costs) and no promise. Done when a saved panel shows it, with tests. |
 | WS-01 | done | P1 | Claude | Claude | 2026-12-28 20:41 | Owner request (2026-12-28): a much better Workspace with many more chart types, free dragging and resizing, in the menu where Watchlists was; Watchlists stays as a tab beside it. Done when it works at 390 and 1280 px with tests. |
 | TREND-06 | done | P2 | Claude | Claude | 2026-12-28 18:53 | Panel alerts: tell a member when a stock enters one of their saved panels (TREND-05), at most one notice per stock a day, off until they switch it on. Done when the alert works from src/market/panels.js with tests. |
@@ -377,9 +398,92 @@ The scheduled tasks that continue this work. Each run updates its line, so the n
 
 | Run | Where it works | When (New York) | Last run (UTC) | State | Next run should |
 | --- | --- | --- | --- | --- | --- |
-| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-28 23:41 UTC | TREND-07 done (18:37 run); WS-01 before it | WS-02 (Workspace round two) |
+| Claude check-in (Claude Code scheduled task, this chat) | aryebleich/Tradingapp, main | 8:37, 13:37, 18:37 weekdays | 2026-12-29 09:22 UTC | PRO-07 done | PRO-08 (options core) |
 
 ## Hand-offs
+
+### 2026-12-29 09:22 UTC · Claude · PRO-07 · done
+- **Last SHA:** see `git log` (the PRO-07 commit on main).
+- **Changed:** new public/scan-core.js (figures, conditions, ready-made scans; shared by page and server), src/market/scanstate.js (a year of bars per stock as a small state), marketscan.js (nightly build, today's prices on top, scans, breadth, options), savedscans.js (save, folders, share, schedule, alerts), public/pages/scan.js (the page); build.js, scanner.js, db.js, jobs.js; test/marketscan.test.js.
+- **Checks:** npm test, clean-check, npm audit, the mobile suite on the scanner page, 320 to 1280 px, light and dark, and a made-up market of 5,500 stocks (20 MB of memory, a few milliseconds a scan). Not tried: real live prices through a full market day, and a real alert by phone, email or text.
+- **Blockers:** none. The first whole-market list is built a few minutes after the deploy; sectors and filing dates fill in over the first nights, implied volatility rank after 60 trading days.
+- **Next action:** PRO-08, options core: compare O-01 to O-17, P-09, X-03 and MB-04 in docs/PRO_SPEC.md with public/pages/optionsdesk.js and optionslab.js first.
+
+### 2026-12-29 08:15 UTC · Claude · PRO-06 · done
+- **Last SHA:** see `git log` (the PRO-06 commit on main).
+- **Changed:** new public/tabbar.js (the phone's bottom bar), net.js (weak connection), bars-pack.js (smaller price history); public/chart.js, chart-shapes.js, chart-data.js, live-prices.js, display.js, app.js, app.html, layout.css, theme.css; src/alpaca/stream.js, src/routes/alpaca.js; test/mobile-pro.test.js and test/e2e/mobile.mjs, which now fails when a button or field inside a page is under 44 px on a touch screen.
+- **Checks:** npm test, clean-check, the browser suite, every menu page at 360, 375, 390, 393, 414 and 740 px sideways, light and dark, and two new finger flows (the bar with the symbol; drawing, undo, turning the phone). All on simulated phones. Not tried: a real iPhone or Android phone, a real weak connection, live prices in market hours.
+- **Blockers:** none. For the Android app: GET /api/alpaca/data/bars takes `compact=1` (public/bars-pack.js has the format) and /api/alpaca/stream takes `pace=slow`; both are optional and the old answers are unchanged.
+- **Next action:** PRO-07, the scanner: compare its IDs in docs/PRO_SPEC.md with public/pages/scanner.js and src/market/ first.
+
+### 2026-12-29 06:07 UTC · Claude · PRO-05 · done
+- **Last SHA:** see `git log` (the PRO-05 commit on main).
+- **Changed:** new public/order-core.js, orderkit.js, chart-orders.js, src/trading/ordercenter.js, protect.js, orderlog.js, src/market/halts.js; src/trading/paperorders.js (change in place, trailing stops, steps), risk.js, brokers.js, desk.js, src/routes/alpaca.js, server.js, and the trade, orders, positions, chart and risk pages.
+- **Checks:** npm test, clean-check, the browser suite, and the trade, orders, fills, chart and positions pages at 360, 390 and 1280 px, light and dark. Not tried: a real brokerage account (changes, partial fills, refusals), the exchanges' halt list with a real halt, a drag on a real phone.
+- **Blockers:** none. For the Android app: an order or a change whose limit is 10% or more through the market now answers 409 with `needsConfirm: "price"`; send it again with `confirmPrice: true` after asking the member. New reads: /api/orders/one, /orders/chart, /orders/fills; PATCH /api/paper/orders/:id changes an order.
+- **Next action:** PRO-06, the mobile pass: compare its IDs in docs/PRO_SPEC.md with the pages at 360 px first.
+
+### 2026-12-29 04:52 UTC · Claude · PRO-04 · done
+- **Last SHA:** see `git log` (the PRO-04 commit on main).
+- **Changed:** public/chart.js (rebuilt), chart-core.js, chart-data.js, chart-shapes.js, chart-store.js, chart-panels.js and src/market/ind-alerts.js (new), public/chartsync.js, indicators.js, src/market/chartdrawings.js, price-alerts.js, src/alpaca/data.js, src/core/scheduler.js, src/core/settings.js, the plan texts (8 charts per layout).
+- **Checks:** npm test, clean-check, the browser suite, and the Chart page at 360, 390 and 1280 px, light and dark, with touch, keyboard and sample prices. Not tried: a real phone, real prices through a trading session, a real trading halt.
+- **Blockers:** none. Left for later: bars shorter than a minute (C-08, need the data switch), a default template per account or per workspace (CH-01).
+- **Next action:** PRO-05, order basics on paper, starting with its IDs in docs/PRO_SPEC.md compared with src/trading/paperorders.js and public/pages/orderdesk.js.
+
+### 2026-12-29 04:11 UTC · Claude · PRO-03 · done
+- **Last SHA:** see `git log` (the PRO-03 commit on main).
+- **Changed:** public/display.js (new), src/trading/ordererrors.js (new), src/core/design-tokens.js, public/theme.css, styles.css, layout.css, public/app.js, public/pages/search.js, public/riskpreview.js, src/trading/riskpreview.js, src/admin/sections.js, src/alpaca/http.js and the tickets (home, Trade, Workspace, hotkeys).
+- **Checks:** npm test, clean-check, 18 pages at 360, 390 and 1280 px with normal and large text, dark and high contrast: no sideways scrolling. Not tried: a real brokerage's refusal of an order (the wording is tested with sample answers).
+- **Blockers:** none. U-01 stays partly done: some pages still have colors of their own, to replace as each page is worked on.
+- **Next action:** PRO-04, the chart core, starting with its IDs in docs/PRO_SPEC.md compared with public/chart.js.
+
+### 2026-12-29 03:45 UTC · Claude · PRO-02 · done
+- **Last SHA:** see `git log` (the PRO-02 commit on main).
+- **Changed:** public/live-prices.js (new), public/pages/trading.js, public/fx.js, public/indicators.js, public/chart.js, public/ws-charts.js, public/app.js, public/sw.js, public/freeze-guard.js, src/core/client-perf.js, public/pages/admin-ops.js, public/error-report.js.
+- **Checks:** npm test, clean-check, and timings in a browser with the processor slowed 4 times (PERFORMANCE.md). Not tried on a real low-end phone, or with a live price feed.
+- **Blockers:** none.
+- **Next action:** PRO-03, starting with U-01 (one set of design tokens in public/theme.css, then the pages that still use their own sizes and colors).
+
+### 2026-12-29 03:14 UTC · Claude · PRO-01 · done
+- **Last SHA:** see `git log` (the PRO-01 commit on main).
+- **Changed:** public/app.js (sign-in pages stand alone), scripts/home.py, home_en.py, pages.py and the pages they write, public/site.js, public/site.css, src/admin/seo.js, src/market/stockpage.js, src/market/company-summaries.js (new), public/pages/admin-ops.js, .github/workflows/pages.yml (copies about.html).
+- **Checks:** npm test, clean-check and the phone flows passed; the local end-to-end run hit its time limit partway (its one real failure, Workspace 7 px too wide at 320 px, is fixed), so read the CI run. Pages checked at 360, 390 and 1280 px. The company summaries are not yet checked against each company's own pages, and each page says so.
+- **Blockers:** none. Owner, when ready (Admin → SEO → About, contact and brokers): who runs Brightolio, the company name, and the price chart switch, which needs a data license that covers public pages. Credit pack prices are in Admin → Prices.
+- **Next action:** PRO-02, starting with P-02 (find and fix long tasks over 50 ms on the chart pages, public/ws-charts.js and public/pages/chart.js).
+
+### 2026-12-29 02:41 UTC · Claude · MOBILE-37 · active (the website's latest)
+- **Last SHA:** see `git log` (the Android 4.37 commit on main).
+- **Changed:** Android 4.37: TwoStep.kt (SEC-30 required two-factor: grace notice, set-up screen, 403 mfaSetupRequired), MarginRoomScreen.kt (MARGIN-02), Markets → Intraday margin room.
+- **Checks:** Android unit tests (MarginRoomTest), 76 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.
+- **Blockers:** none.
+- **Next action:** the stock panels in the app: panels from a sentence, alerts when a stock enters one, and the one-year look-back (TREND-05, 06, 07 on the website's Scanner).
+### 2026-12-29 02:42 UTC · Claude · SEC-32, SEC-33 · done
+- **Last SHA:** see `git log` (the SEC-32 commit on main).
+- **Changed:** .node-version, Dockerfile, dev container; src/core/crypto.js and every caller of its password checks (now async), src/core/auth.js, server.js (phone code); test/password-hash.test.js; docs.
+- **Checks:** npm test on Node.js 26, clean-check; sign-in with old hashes, both kinds of passkey.
+- **Blockers:** none. Going back to a version before SEC-33 would stop renewed passwords from working: to undo, keep src/core/crypto.js and change only COST or the Node.js version.
+- **Next action:** Codex reviews SEC-31 to SEC-33 (above all the awaited password checks).
+
+### 2026-12-29 02:34 UTC · Claude · WS-03 · done
+- **Last SHA:** see `git log` (the WS-03 commit on main).
+- **Changed:** public/ws-panels.js (new), public/ws-core.js, public/ws-charts.js, public/pages/workspace.js, public/theme.css, server.js (a larger request for /api/prefs/boards only).
+- **Checks:** npm test, clean-check, the page at 390, 1280 and 1440 px in light and dark, 43 boards, and the WS-01 drag, resize, undo and keyboard checks again. Today's moves were filled in by the test; not seen with live prices yet.
+- **Blockers:** none.
+- **Next action:** WS-02, starting with the saved Scanner panels as a Workspace panel (public/pages/workspace.js, GET /api/scanners/panels/:id/list).
+
+### 2026-12-29 02:23 UTC · Claude · SEC-31 · done
+- **Last SHA:** see `git log` (the SEC-31 commit on main).
+- **Changed:** src/core/auth.js, email-confirm.js, crypto.js, db.js (users.reset_to), src/messaging/smssignup.js, src/admin/backup.js; deploy/vm/setup.sh and update.sh (automatic Caddy updates; this changes one apt settings file on the server at the next deploy, so that the program behind HTTPS gets security fixes); scripts/pq-check.mjs and security.yml; docs.
+- **Checks:** npm test, clean-check, npm audit; every admin route in server.js refuses visitors and members. SEC-30 reviewed: no problem found.
+- **Blockers:** none.
+- **Next action:** Codex reviews SEC-31, then SEC-32 (Node.js LTS).
+
+### 2026-12-29 02:26 UTC · Codex · MOBILE-37 · ready
+- **Last SHA:** c41315cd
+- **Changed:** see the commits (taken over from Claude)
+- **Checks:** see the run
+- **Blockers:** Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)
+- **Next action:** Claude or Grok: take MOBILE-37 from ai/task-mobile-37
 
 ### 2026-12-29 02:16 UTC · Claude · SEC-30 · done
 - **Last SHA:** see `git log` (the SEC-30 commit on main).

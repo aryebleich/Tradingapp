@@ -79,7 +79,7 @@ adminQuestionsRouter.put('/', go(async req => {
   if (items.some(x => x.a.length < 2)) throw bad('Answer all three questions (2 letters or more each).');
   if (new Set(items.map(x => x.a)).size < items.length) throw bad('Use a different answer for each question.');
   await run('INSERT INTO admin_questions (user_id, items, set_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET items = excluded.items, set_at = excluded.set_at, fails = 0, fail_at = 0',
-    req.user.id, JSON.stringify(items.map(x => ({ id: x.id, h: hashSecret(x.a) }))), now());
+    req.user.id, JSON.stringify(await Promise.all(items.map(async x => ({ id: x.id, h: await hashSecret(x.a) })))), now());
   // Every other signed-in device has to answer the new questions.
   await run('DELETE FROM admin_confirms WHERE user_id = ?', req.user.id);
   await audit(req.user.id, 'admin_questions_set', null, req.ip); await passQuestions(req, 'set');
@@ -96,7 +96,7 @@ adminQuestionsRouter.post('/answer', go(async req => {
   const t = now(), took = await run('UPDATE admin_questions SET fails = CASE WHEN fail_at < ? THEN 1 ELSE fails + 1 END, fail_at = CASE WHEN fail_at < ? THEN ? ELSE fail_at END WHERE user_id = ? AND (fails < ? OR fail_at < ?)', t - TRY_MS, t - TRY_MS, t, req.user.id, TRIES, t - TRY_MS);
   if (!took.changes) throw bad('Too many wrong answers. Wait 15 minutes, or confirm with Google.', 429);
   const item = pick(q, req, await confirmed(req));
-  if (!verifySecret(clean(req.body?.answer), item.h)) { await audit(req.user.id, 'admin_question_wrong', null, req.ip); throw bad('That is not the saved answer.', 400); }
+  if (!await verifySecret(clean(req.body?.answer), item.h)) { await audit(req.user.id, 'admin_question_wrong', null, req.ip); throw bad('That is not the saved answer.', 400); }
   await passQuestions(req, 'answer');
   return { ok: true };
 }));

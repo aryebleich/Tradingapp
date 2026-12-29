@@ -28,6 +28,7 @@ export const PAGES = [
   { key: 'insurance', path: '/insurance', file: 'insurance.html', lang: 'en', name: 'Insurance', priority: 0.5 },
   { key: 'features', path: '/features', file: 'features.html', lang: 'en', name: 'The platform', priority: 0.8 },
   { key: 'contact', path: '/contact', file: 'contact.html', lang: 'en', name: 'Contact', priority: 0.5 },
+  { key: 'about', path: '/about', file: 'about.html', lang: 'en', name: 'About', priority: 0.5 },
   { key: 'terms', path: '/terms', file: 'terms.html', lang: 'en', name: 'Terms', priority: 0.3 },
   { key: 'privacy', path: '/privacy', file: 'privacy.html', lang: 'en', name: 'Privacy', priority: 0.3 },
   { key: 'risk', path: '/risk', file: 'risk.html', lang: 'en', name: 'Risk Disclosure', priority: 0.3 },
@@ -35,7 +36,13 @@ export const PAGES = [
 // The public ticker pages (SEO-02, src/market/stockpage.js) are made from code, not a file: the owner can retitle
 // the /stocks index and hide all of them from search engines here.
 export const STOCK_PAGES = { key: 'stocks', path: '/stocks', name: 'Company profiles (/stocks and every /stock/<TICKER> page)', priority: 0.7 };
-export const DEFAULTS = { pages: {}, google: '', bing: '', yandex: '', twitter: '', sameAs: [], orgName: 'Brightolio', faq: true, indexnowKey: '', lastPing: null };
+export const DEFAULTS = { pages: {}, google: '', bing: '', yandex: '', twitter: '', sameAs: [], orgName: 'Brightolio', faq: true, indexnowKey: '', lastPing: null,
+  about: { who: '', company: '', email: 'info@brightolio.com' }, brokers: {}, stockChart: false };
+// The brokers named on the public pages. 'auto' is live when members can link it today: Schwab and TradeStation need
+// Brightolio's own app keys, the others are linked with the member's own.
+export const BROKER_NAMES = { alpaca: 'Alpaca', schwab: 'Charles Schwab', tastytrade: 'tastytrade', tradier: 'Tradier', tradestation: 'TradeStation' };
+const BROKER_AUTO = { schwab: () => !!(process.env.SCHWAB_APP_KEY && process.env.SCHWAB_APP_SECRET), tradestation: () => !!(process.env.TRADESTATION_CLIENT_ID && process.env.TRADESTATION_CLIENT_SECRET) };
+export const brokerLive = (id, s = settings()) => { const v = s.brokers?.[id]; return v === 'live' || (v !== 'soon' && (BROKER_AUTO[id]?.() ?? true)); };
 export const settings = () => ({ ...DEFAULTS, ...(siteGet('seo', {}) || {}) });
 export const base = () => (process.env.PUBLIC_URL || '').replace(/\/$/, '');
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -58,6 +65,13 @@ export async function saveSettings(b = {}) {
     if (wrong) throw bad(`"${wrong}" is not a full https:// address`);
     out.sameAs = list;
   }
+  if (b.about) {
+    const t = (v, n) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, n), email = t(b.about.email, 120);
+    if (email && !/^[\w.+-]+@[\w-]+(\.[\w-]+)+$/.test(email)) throw bad('That contact email address is not complete');
+    out.about = { who: t(b.about.who, 400), company: t(b.about.company, 120), email: email || DEFAULTS.about.email };
+  }
+  if (b.brokers) out.brokers = Object.fromEntries(Object.keys(BROKER_NAMES).map(k => [k, ['live', 'soon'].includes(b.brokers[k]) ? b.brokers[k] : 'auto']));
+  if ('stockChart' in b) out.stockChart = b.stockChart === true;
   if (!out.indexnowKey) out.indexnowKey = randomToken(24).replace(/[^a-zA-Z0-9]/g, '').slice(0, 32);
   await siteSet('seo', out);
   return out;
@@ -82,11 +96,26 @@ export function jsonLd(page, html, s = settings(), b = base()) {
 const titleOf = html => strip(/<title>([\s\S]*?)<\/title>/.exec(html)?.[1] || '');
 const descOf = html => /<meta name="description" content="([^"]*)"/.exec(html)?.[1] || '';
 
+// What the owner sets in Admin → SEO, written into the page: who runs Brightolio, the contact address, and which brokers
+// can be linked today ("Coming soon" beside the others).
+export function publicFacts(html, lang = 'en', s = settings()) {
+  const soonText = lang === 'yi' ? 'קומט באלד' : 'Coming soon', ids = Object.keys(BROKER_NAMES), and = l => (l.length > 1 ? `${l.slice(0, -1).join(', ')} and ${l.at(-1)}` : l[0] || '');
+  const live = ids.filter(k => brokerLive(k, s)), soon = ids.filter(k => !live.includes(k)), short = k => (k === 'schwab' ? 'Schwab' : BROKER_NAMES[k]);
+  const line = [...live.map(k => `<b>${short(k)}</b>`), ...soon.map(k => `<b>${short(k)}</b> <em class="soon">${soonText}</em>`)].join(' · ');
+  const text = [live.length ? `${and(live.map(k => BROKER_NAMES[k]))}.` : '', soon.length ? `${and(soon.map(k => BROKER_NAMES[k]))} ${soon.length > 1 ? 'are' : 'is'} coming soon.` : ''].filter(Boolean).join(' ');
+  const a = { ...DEFAULTS.about, ...s.about }, who = [a.who && `<p>${esc(a.who)}</p>`, a.company && `<p>Brightolio is a product of ${esc(a.company)}.</p>`].filter(Boolean).join('');
+  return html.replace(/<span data-brokers="line">[\s\S]*?<\/span>/g, () => `<span data-brokers="line">${line}</span>`)
+    .replace(/<span data-brokers="text">[\s\S]*?<\/span>/g, () => text)
+    .replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (m, x, j, y) => x + j.replace('Alpaca, tastytrade and Tradier. Charles Schwab and TradeStation are coming soon.', () => text) + y)
+    .replace(/<div data-about="who" hidden><\/div>/g, () => (who ? `<h2>Who runs Brightolio</h2>${who}` : ''))
+    .replace(/<a data-about="email"[^>]*>[^<]*<\/a>/g, () => `<a href="mailto:${esc(a.email)}">${esc(a.email)}</a>`);
+}
+
 // The page as served: the owner's title and description, and every tag search engines read.
 export function transform(html, key, s = settings(), b = base()) {
   const page = PAGES.find(p => p.key === key); if (!page) return html;
   const o = s.pages[key] || {};
-  let out = html;
+  let out = publicFacts(html, page.lang, s);
   if (o.title) out = out.replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(o.title)}</title>`).replace(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(o.title)}$2`);
   if (o.description) out = out.replace(/(<meta name="description" content=")[^"]*(")/, `$1${esc(o.description)}$2`).replace(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(o.description)}$2`);
   if (!b) return out;
@@ -182,7 +211,7 @@ export function seoAdminRouter({ onChange } = {}) {
   r.use(requireUser, requireAdmin);
   r.get('/', async (req, res) => {
     const AI = await import('../ai/aiaccess.js'), ai = AI.settings();
-    res.json({ settings: { ...settings(), indexnowKey: await indexnowKey() }, base: base(), pages: [...PAGES, STOCK_PAGES], audit: await auditSite(settings(), ai), ai: { search: ai.search, aiSearch: ai.aiSearch !== false, llmsOn: ai.llmsOn, llms: ai.llms } });
+    res.json({ settings: { ...settings(), indexnowKey: await indexnowKey() }, brokersLive: Object.fromEntries(Object.keys(BROKER_NAMES).map(k => [k, brokerLive(k, { ...settings(), brokers: {} })])), brokerNames: BROKER_NAMES, base: base(), pages: [...PAGES, STOCK_PAGES], audit: await auditSite(settings(), ai), ai: { search: ai.search, aiSearch: ai.aiSearch !== false, llmsOn: ai.llmsOn, llms: ai.llms } });
   });
   r.put('/', async (req, res) => {
     const b = req.body || {}, out = await saveSettings(b);

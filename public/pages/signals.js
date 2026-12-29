@@ -49,7 +49,7 @@ function hookForm(h, paid) {
       <label>Max position per ticker ($)<input name="maxPosition" type="number" min="0" step="any" placeholder="No limit" value="${v('maxPosition')}"></label>
       <label>Max trades per day<input name="maxTradesDay" type="number" min="1" step="1" placeholder="No limit" value="${v('maxTradesDay')}"></label>
     </div>
-    <p class="mu" style="font-size:13px">Long only: sells never go below zero shares, and "exit" sells the whole position.</p>
+    <p class="mu" style="font-size:var(--t-sm)">Long only: sells never go below zero shares, and "exit" sells the whole position.</p>
     <div class="row"><button>${h ? 'Save changes' : 'Create webhook'}</button>${h ? '<button type="button" class="ghost" id="cancelEdit">Cancel</button>' : ''}</div><div class="err"></div></form>`;
 }
 
@@ -68,12 +68,12 @@ async function signals(view, q) {
   <div id="hooks">${hooks.map(h => `
     <div class="card hook ${h.enabled ? '' : 'off'}" data-id="${h.id}">
       <div class="hookhead"><div><h2 style="margin:0">${H.esc(h.name)}</h2>
-        <div class="mu" style="font-size:13px">${h.accounts.map(a => `<span class="pill">${H.esc(nm(a))}</span>`).join(' ')}
+        <div class="mu" style="font-size:var(--t-sm)">${h.accounts.map(a => `<span class="pill">${H.esc(nm(a))}</span>`).join(' ')}
         ${h.sizeMode === 'signal' ? 'Size from alert' : h.sizeMode === 'qty' ? `${h.size} shares` : `${H.money(h.size)} per order`}
         ${h.maxPosition ? ` · max ${H.money(h.maxPosition)}/ticker` : ''}${h.maxTradesDay ? ` · ${h.maxTradesDay} trades/day` : ''}${h.symbols ? ` · ${H.esc(h.symbols)}` : ''}</div></div>
         <label class="switch" title="${h.enabled ? 'On' : 'Paused'}"><input type="checkbox" data-pause ${h.enabled ? 'checked' : ''}><i></i></label></div>
       ${h.broken ? '<p class="err">This webhook\'s URL can no longer be read (the server\'s encryption key changed). Delete it and create a new one.</p>' : `<div class="refbox"><input readonly value="${H.esc(h.url)}" aria-label="Webhook URL"><button class="small" data-copy="${H.esc(h.url)}">Copy URL</button></div>`}
-      <p class="mu" style="font-size:12px;margin:6px 0 0">Keep this URL private: anyone who has it can send orders within this webhook's rules. ${h.lastAt ? 'Last signal ' + H.date(h.lastAt) : 'No signals yet'}.</p>
+      <p class="mu" style="font-size:var(--t-xs);margin:6px 0 0">Keep this URL private: anyone who has it can send orders within this webhook's rules. ${h.lastAt ? 'Last signal ' + H.date(h.lastAt) : 'No signals yet'}.</p>
       <div class="row" style="margin-top:12px"><button class="small ghost" data-test>Send test signal</button><a class="small" href="#/signals?edit=${h.id}"><button class="small ghost" type="button">Edit</button></a><button class="small ghost" data-rotate>New URL</button><button class="small ghost danger-t" data-del>Delete</button></div>
     </div>`).join('') || ''}</div>
   ${hooks.length < limit || editing ? hookForm(editing, paid) : `<div class="card upsellcard"><h2>You are using ${hooks.length} of ${limit} webhook${limit > 1 ? 's' : ''}</h2><p class="mu">${paid ? 'Delete one to create another.' : 'Pro includes 10 webhooks and can send alerts to your Alpaca account.'}</p>${paid ? '' : `<a href="#/funding"><button type="button">${H.esc(unlockLabel('More than one webhook'))}</button></a>`}</div>`}
@@ -83,11 +83,11 @@ async function signals(view, q) {
     <pre id="tpl">${H.esc(TEMPLATES['TradingView strategy'])}</pre><button class="small ghost" id="copyTpl">Copy message</button>
     ${hooks[0] ? `<details style="margin-top:12px"><summary class="mu">Send from a script, Zapier or an AI agent</summary><pre>curl -X POST ${H.esc(hooks[0].url)} \\
   -H "Content-Type: application/json" \\
-  -d '{"ticker":"AAPL","action":"buy","quantity":1}'</pre><p class="mu" style="font-size:13px">In Zapier use <b>Webhooks by Zapier → POST</b> with the same URL and fields.</p></details>` : ''}</div>
+  -d '{"ticker":"AAPL","action":"buy","quantity":1}'</pre><p class="mu" style="font-size:var(--t-sm)">In Zapier use <b>Webhooks by Zapier → POST</b> with the same URL and fields.</p></details>` : ''}</div>
   <div class="card tablewrap"><h2>Signal log</h2><table><tr><th>When</th><th>Webhook</th><th>Signal</th><th>Result</th><th>Details</th></tr>
     ${log.map(r => `<tr><td>${H.date(r.at)}</td><td>${H.esc(r.hook || '(deleted)')}${r.test ? ' <span class="pill">test</span>' : ''}</td><td>${r.action ? `<b>${H.esc(r.action.toUpperCase())}</b> ${H.esc(r.symbol)}` : '-'}</td>
       <td><span class="pill ${STATUS[r.status]?.[1] || ''}">${STATUS[r.status]?.[0] || H.esc(r.status)}</span></td>
-      <td class="mu" style="font-size:13px">${r.detail.error ? H.esc(r.detail.error) : (r.detail.results || []).map(x => `${H.esc(nm(x.account))}: ${x.ok ? `${x.side} ${x.qty != null ? +(+x.qty).toFixed(4) + ' sh' : H.money(x.notional)}${x.price ? ' @ ' + H.money(x.price) : ''}` : H.esc(x.error)}`).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No signals yet. Send a test signal from a webhook above.</td></tr>'}</table></div>`;
+      <td class="mu" style="font-size:var(--t-sm)">${r.detail.error ? H.esc(r.detail.error) : (r.detail.results || []).map(x => `${H.esc(nm(x.account))}: ${x.ok ? `${x.side} ${x.qty != null ? +(+x.qty).toFixed(4) + ' sh' : H.money(x.notional)}${x.price ? ' @ ' + H.money(x.price) : ''}` : H.esc(x.error)}`).join('<br>')}</td></tr>`).join('') || '<tr><td colspan="5" class="mu">No signals yet. Send a test signal from a webhook above.</td></tr>'}</table></div>`;
 
   tvGuide(H.$('#tvs', view), H, hooks.find(h => h.url));
   // Webhook cards

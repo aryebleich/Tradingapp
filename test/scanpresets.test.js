@@ -61,9 +61,8 @@ test('the route and the page: one tap per preset, the note shown, free sees 5', 
   const sc = fs.readFileSync('src/market/scanner.js', 'utf8');
   assert.match(sc, /r\.post\('\/preset'/); assert.match(sc, /matches: paid \? matches : matches\.slice\(0, 5\)/);
   assert.match(sc, /c: r\.c, v: r\.v, t: r\.t/, 'volume is kept with the bars');
-  const pg = fs.readFileSync('public/pages/build.js', 'utf8');
-  for (const k of Object.keys(SP.PRESETS)) assert.match(pg, new RegExp(`\\['${k}', '`), k);
-  assert.match(pg, /H\.api\('\/scanners\/preset'/); assert.match(pg, /Candidates, not recommendations\./);
+  // PRO-07: the page's ready-made scans run on the whole market (public/pages/scan.js, public/scan-core.js); this route stays for the apps.
+  const pg = fs.readFileSync('public/pages/scan.js', 'utf8'); assert.match(pg, /Candidates, not recommendations\./); assert.match(pg, /P\.risk/);
 });
 
 test('AITOOLS-04: why it matched, the figures from the same bars, and the route and button', () => {
@@ -77,6 +76,6 @@ test('AITOOLS-04: why it matched, the figures from the same bars, and the route 
   assert.equal(SP.explain(b.slice(0, 10)), null);
   assert.equal(SP.explain(up.slice(0, 30).map(c => ({ c, v: NaN }))).relVol, null, 'no volume: no volume figure, nothing invented');
   assert.match(fs.readFileSync('src/market/scanner.js', 'utf8'), /r\.get\('\/why\/:symbol'/);
-  const pg = fs.readFileSync('public/pages/build.js', 'utf8');
-  assert.match(pg, /data-why="\$\{H\.esc\(r\.symbol\)\}" aria-expanded="false">Why\?<\/button>/); assert.match(pg, /H\.api\('\/scanners\/why\/' \+ encodeURIComponent/);
+  const pg = fs.readFileSync('public/pages/scan.js', 'utf8');
+  assert.match(pg, /data-why="\$\{esc\(r\.s\)\}" aria-expanded="false">Why\?<\/button>/); assert.match(pg, /H\.api\('\/scanners\/why\/' \+ encodeURIComponent/);
 });

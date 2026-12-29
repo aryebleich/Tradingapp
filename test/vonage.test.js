@@ -102,7 +102,7 @@ test('automatic replies: members only, by their verified phone, on practice mone
   assert.match(await ask('BAL'), /Paper: equity \$100,000/); assert.equal(sent[0].to, '18455550101'); assert.equal(sent.length, 1);
   const help = await ask('help'); assert.match(help, /STOP to opt out/); assert.ok(/^[\x00-\x7f]*$/.test(help), 'plain characters only');
   // Orders: never without the PIN, never on a real account, and a PIN is never logged.
-  assert.match(await ask('BUY 1 AAPL'), /needs your PIN/); const { hashSecret } = await import('../src/core/crypto.js'); await DB.run('UPDATE users SET pin_hash = ? WHERE id = ?', hashSecret('739154'), member.id);
+  assert.match(await ask('BUY 1 AAPL'), /needs your PIN/); const { hashSecret } = await import('../src/core/crypto.js'); await DB.run('UPDATE users SET pin_hash = ? WHERE id = ?', await hashSecret('739154'), member.id);
   assert.match(await ask('BUY 1 AAPL LIVE 739154'), /practice account for now/); assert.ok(!logs.join('\n').includes('739154'));
   assert.match(await ask('AAPL CHART'), /AAPL/); assert.equal(sent.length, 1); assert.equal(sent[0].message_type, 'image'); refuse = b => b.channel === 'mms' && 403; await ask('CHART AAPL'); assert.deepEqual(sent.map(x => x.channel), ['sms'], 'no pictures: the words'); refuse = null;
   assert.match(await ask('ALERT AAPL 250'), /alert you in the app when AAPL/);

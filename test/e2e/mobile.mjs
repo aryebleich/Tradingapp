@@ -100,6 +100,8 @@ async function audit(p) {
     const smallChrome = chrome.filter(e => { const r = e.getBoundingClientRect(); return (r.width < 43.5 || r.height < 43.5) && e.type !== 'checkbox'; }).map(name);
     const inline = e => e.tagName === 'A' && e.closest('p, li, td, footer, label, .small-print, .mu') && !e.closest('#nav, #tabs');
     const smallContent = tappable.filter(e => !chrome.includes(e) && !inline(e) && e.type !== 'checkbox' && e.type !== 'radio').filter(e => { const r = e.getBoundingClientRect(); return r.width < 24 || r.height < 24; }).length;
+    // MB-03: every button, field and fold-out inside the page is a 44 px target too. Text buttons inside a sentence are text.
+    const smallTap = tappable.filter(e => !chrome.includes(e) && (/^(BUTTON|SELECT|INPUT|SUMMARY)$/.test(e.tagName) || e.matches('a.btn, a.btnlink, a.btn-link, a.btnlike, a.chip, .chips a, .tkstrip a')) && !/^(checkbox|radio|range)$/.test(e.type) && !e.matches('.link, .linkbtn, .help, .gl')).filter(e => { const r = e.getBoundingClientRect(); return r.width < 43.5 || r.height < 43.5; }).map(e => { const r = e.getBoundingClientRect(); return `${name(e) || e.tagName + "." + (e.parentElement.className || e.parentElement.tagName)} ${Math.round(r.width)}x${Math.round(r.height)}`; });
     const smallInputs = [...document.querySelectorAll('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=hidden]), select, textarea')].filter(shown).filter(e => parseFloat(getComputedStyle(e).fontSize) < 16).map(name);
     // The footer must end above the tab bar when the page is scrolled to the bottom.
     const tabs = document.querySelector('#tabs'), foot = document.querySelector('body > footer');
@@ -107,7 +109,7 @@ async function audit(p) {
     if (tabs && foot && shown(tabs) && shown(foot)) { scrollTo(0, document.documentElement.scrollHeight); const fr = foot.getBoundingClientRect(), tr = tabs.getBoundingClientRect(); const last = [...foot.childNodes].filter(n => n.textContent.trim()).pop(); const rg = document.createRange(); rg.selectNodeContents(last || foot); const text = rg.getBoundingClientRect(); underTabs = text.bottom > tr.top + 1 && fr.bottom > tr.top; scrollTo(0, 0); }
     // Dialogs taller than the screen without their own scroll.
     const tallDialogs = [...document.querySelectorAll('dialog[open]')].filter(d => d.getBoundingClientRect().height > H + 1 && getComputedStyle(d).overflowY === 'visible').length;
-    return { wide, scrollWidth: document.documentElement.scrollWidth, width: W, out, disclaimers: disc.length, discWhere: disc.map(name), smallChrome, smallContent, smallInputs, underTabs, tallDialogs, h: document.documentElement.scrollHeight };
+    return { wide, scrollWidth: document.documentElement.scrollWidth, width: W, out, disclaimers: disc.length, discWhere: disc.map(name), smallChrome, smallContent, smallTap, smallInputs, underTabs, tallDialogs, h: document.documentElement.scrollHeight };
   }, DISCLAIMER_MARK);
 }
 
@@ -147,6 +149,7 @@ for (const v of VARIANTS) {
       if (r.underTabs) fails.push(`${at}: the footer ends under the bottom tab bar`);
       if (r.smallInputs.length) fails.push(`${at}: inputs under 16 px (${r.smallInputs.slice(0, 3).join(' | ')})`);
       if (r.smallChrome.length) fails.push(`${at}: tap targets under 44 px (${[...new Set(r.smallChrome)].slice(0, 4).join(' | ')})`);
+      if (r.smallTap.length) fails.push(`${at}: buttons or fields under 44 px (${[...new Set(r.smallTap)].slice(0, 6).join(' | ')})`);
       if (r.tallDialogs) fails.push(`${at}: a dialog taller than the screen that cannot scroll`);
     }
     await p.close();
@@ -225,6 +228,27 @@ if (!ONLY && !LIVE) {
     const link = await p.$('#nav .navcore a[href^="#/"]:not(.on)') || await p.$('#nav a[href^="#/"]:not(.on)'); const href = await link.getAttribute('href');
     await link.tap(); await p.waitForFunction(h => location.hash.startsWith(h), href, { timeout: 10000 }); await p.waitForTimeout(400);
     if (await p.isVisible('#nav.open')) throw new Error('the menu stayed open after tapping ' + href);
+  });
+  // PRO-06: MB-01, MB-02 and MB-08 with real touches.
+  const finger = await ctx.newCDPSession(p), touch = (type, x, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  // Chrome drops a tap that comes within 0.3 seconds of a sideways swipe on a touch-action: pan-y element, on any page; a finger is not that fast.
+  const slide = async (x0, y0, x1, y1) => { await touch('touchStart', x0, y0); for (let i = 1; i <= 6; i++) { await touch('touchMove', x0 + (x1 - x0) * i / 6, y0 + (y1 - y0) * i / 6); await p.waitForTimeout(16); } await touch('touchEnd'); await p.waitForTimeout(400); };
+  await flow('the bottom bar keeps the symbol, by tap and by swipe', async () => {
+    await p.goto(B + '/app#/chart?symbol=MSFT'); await p.waitForSelector('.cwrap canvas'); await p.tap('#tabs a[data-r=trade]'); await p.waitForFunction(() => location.hash === '#/trade?symbol=MSFT');
+    await p.waitForSelector('#view h1'); const y = await p.$eval('#tabs', e => e.getBoundingClientRect().y + 24);
+    await slide(250, y, 130, y); await p.waitForFunction(() => location.hash === '#/positions' && document.querySelector('#tabs a.on')?.dataset.r === 'positions', null, { timeout: 10000 });
+    await slide(130, y, 250, y); await p.waitForFunction(() => location.hash === '#/trade?symbol=MSFT', null, { timeout: 10000 });
+  });
+  await flow('draw on the chart with a finger, undo, and turn the phone', async () => {
+    await p.goto(B + '/app#/chart?symbol=MSFT'); await p.waitForSelector('.cwrap canvas'); await p.waitForFunction(() => /\d/.test(document.querySelector('.chead .ohlc')?.textContent || ''), null, { timeout: 15000 });
+    const drawn = () => p.evaluate(() => Object.entries(localStorage).filter(([k]) => k.startsWith('qp_draw:MSFT')).some(([, v]) => JSON.parse(v).d.length > 0));
+    await p.tap('[data-tool=trend]'); await p.waitForSelector('.cdraw [data-a=stop]'); await p.$eval('.cwrap canvas', e => e.scrollIntoView({ block: 'center' }));
+    const b = await p.$eval('.cwrap canvas', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y }; });
+    await slide(b.x + 60, b.y + 110, b.x + 190, b.y + 70); await p.waitForSelector('.cdraw [data-a=del]'); if (!await drawn()) throw new Error('nothing was drawn');
+    await p.tap('.cdraw [data-a=undo]'); await p.waitForSelector('.cdraw', { state: 'hidden' }); if (await drawn()) throw new Error('undo left the drawing');
+    const was = p.viewportSize(); await p.setViewportSize({ width: 740, height: 360 }); await p.waitForSelector('#chartRoot.cfull', { timeout: 5000 }); await fits('chart on its side');
+    const h = await p.$eval('.cwrap canvas', e => e.clientHeight); if (h < 180) throw new Error(`the chart is only ${h}px high on its side`);
+    await p.setViewportSize(was); await p.waitForSelector('#chartRoot:not(.cfull)', { timeout: 5000 });
   });
   await flow('dashboard', async () => { await p.goto(B + '/app#/dashboard'); await p.waitForSelector('#view h1'); await fits('dashboard'); });
   await flow('order ticket with the company overview, review, cancel', async () => {

@@ -1,4 +1,5 @@
 // Market data + broker adapters: Alpaca (paper/live) and the built-in paper simulator.
+import { shortBy } from './ordererrors.js';
 import { cleanWhy } from './why.js';
 import { credRow } from '../core/memo.js';
 import * as DS from '../market/datasources.js';
@@ -263,6 +264,7 @@ export async function placeOrder(userId, account, order, source = 'manual') {
   // During a surge, automated orders wait in the queue so manual trading and risk controls stay fast.
   if (AUTOMATED(source) && !order._fromQueue && shedding()) return enqueue(userId, account, { ...order, symbol, side }, source, 'server under heavy load');
   const ref = crypto.randomUUID(), quote = await quoteAt(symbol, D_ENABLED() ? null : await lastPrice(symbol, userId).catch(() => null));
+  await (await import('./protect.js')).protectOrder(userId, account, { symbol, side, type: order.type, limit: order.limit_price, confirmed: order.confirmPrice === true, byHand: order.byHand === true }, source, quote); // X-07
   await auditAppend(userId, 'order', { event: 'sent', orderRef: ref, venue: account, symbol, side, qty: q || null, notional: n || null, source, quote, at: now() });
   let r;
   try { r = await breaker(account).run(async () => { await chaos(); return sendOrder(userId, account, symbol, side, q, n, source, order); }); }
@@ -426,15 +428,14 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     return { id: o.id, status: o.status, symbol, side, broker: account, live: t.live, ...(lim ? { type: 'limit', limitPrice: lim.price } : {}), ...(adv ? { type: adv.bracket ? 'bracket' : adv.type } : {}) };
   }
   if (adv) {
-    // Practice account: stop and stop-limit orders wait in the paper order book (checked every minute).
-    if (adv.type === 'trailing_stop') throw bad400('Trailing-stop orders are available on Alpaca accounts; the practice account takes limit, stop, stop-limit and bracket orders');
-    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty: adv.qty, type: adv.type, limit_price: adv.limit, stop_price: adv.stop, time_in_force: adv.tif, why: order.why, ...(adv.bracket ? { bracket: { tp: adv.tp, sl: adv.sl, slLimit: adv.slLimit } } : {}) });
+    // Practice account: stop, stop-limit and trailing-stop orders wait in the paper order book (checked every minute).
+    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty: adv.qty, type: adv.type, limit_price: adv.limit, stop_price: adv.stop, trail_percent: adv.trailPct, trail_price: adv.trailPrice, time_in_force: adv.tif, why: order.why, source, ...(adv.bracket ? { bracket: { tp: adv.tp, sl: adv.sl, slLimit: adv.slLimit } } : {}) });
     return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty: po.qty, broker: 'paper', live: false, type: adv.bracket ? 'bracket' : adv.type, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
   }
   if (lim) {
     // Practice account: the limit order stays open until the price reaches it (checked every minute).
     const qty = q > 0 ? q : +(n / lim.price).toFixed(6);
-    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty, type: 'limit', limit_price: lim.price, time_in_force: lim.tif, why: order.why });
+    const po = await (await import('./paperorders.js')).place(userId, { symbol, side, qty, type: 'limit', limit_price: lim.price, time_in_force: lim.tif, why: order.why, source });
     return { id: 'po' + po.id, status: po.status === 'filled' ? 'filled' : 'open', symbol, side, qty, broker: 'paper', live: false, type: 'limit', limitPrice: lim.price, ...(po.fillPrice ? { price: po.fillPrice } : {}) };
   }
   const price = await lastPrice(symbol, userId);
@@ -453,7 +454,7 @@ async function sendOrder(userId, account, symbol, side, q, n, source, order) {
     if (side === 'buy') {
       const a = await one('SELECT cash FROM paper_accounts WHERE user_id = ?', userId);
       const marginRoom = margin ? await roomIn(t.all, a.cash) : 0;
-      if (qty * price > Math.max(a.cash, margin ? marginRoom : 0) + 1e-6) throw new Error(margin ? `Not enough buying power ($${Math.max(a.cash, marginRoom).toFixed(2)} with margin)` : `Not enough paper cash ($${a.cash.toFixed(2)}). Switch on margin for this account to borrow.`);
+      if (qty * price > Math.max(a.cash, margin ? marginRoom : 0) + 1e-6) throw new Error(margin ? shortBy(qty * price, Math.max(a.cash, marginRoom)) : `${shortBy(qty * price, a.cash)} This is practice money. You can switch on margin for this account to borrow.`);
     } else {
       const p = await one("SELECT qty FROM positions WHERE user_id = ? AND account = 'paper' AND symbol = ?", userId, symbol);
       const held = p?.qty || 0;
@@ -505,8 +506,14 @@ export async function listOrders(userId, account) {
   const rows = await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling', 'held') ORDER BY id DESC", userId), held = rows.filter(o => o.status === 'held');
   // A bracket's exits show inside their waiting entry, and as orders of their own once it fills.
   const bracketText = o => { if (o.parent_id) return ` · bracket ${o.role}`; const x = held.filter(h => h.parent_id === o.id); return x.length ? ` · bracket: target ${x.find(h => h.role === 'target')?.limit_price}, stop ${x.find(h => h.role === 'stop')?.stop_price}` : ''; };
-  const open = rows.filter(o => o.status !== 'held').map(o => ({ id: 'po' + o.id, orderId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: o.limit_price || o.stop_price, status: 'open', type: o.type, source: `${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''} · ${o.tif.toUpperCase()}${bracketText(o)}`, bracket: bracketText(o).slice(3) || undefined, at: o.created_at }));
-  return [...open, ...(await all("SELECT id, symbol, side, qty, price, source, price_source AS priceSource, at FROM fills WHERE user_id = ? AND account = 'paper' ORDER BY id DESC LIMIT 50", userId)).map(f => ({ ...f, status: 'filled' }))];
+  const open = rows.filter(o => o.status !== 'held').map(o => ({ id: 'po' + o.id, orderId: o.id, bookId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: o.limit_price || o.stop_price, status: 'open', type: o.type, limitPrice: o.limit_price, stopPrice: o.stop_price, tif: o.tif, triggered: !!o.triggered, role: o.role || undefined, ...(o.type === 'trailing_stop' ? { trailPct: o.trail_pct, trailPrice: o.trail_price } : {}), source: `${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''} · ${o.tif.toUpperCase()}${bracketText(o)}`, bracket: bracketText(o).slice(3) || undefined, at: o.created_at }));
+  // What ended without a fill is listed too, with its reason, and a fill of a waiting order knows its order (E-16).
+  const [fills, ended] = await Promise.all([
+    all("SELECT id, symbol, side, qty, price, source, price_source AS priceSource, at FROM fills WHERE user_id = ? AND account = 'paper' ORDER BY id DESC LIMIT 50", userId),
+    all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('filled', 'cancelled', 'expired', 'rejected') ORDER BY id DESC LIMIT 60", userId)]);
+  const book = f => { const o = String(f.source || '').startsWith('paper-') && ended.find(x => x.status === 'filled' && x.symbol === f.symbol && x.side === f.side && x.fill_price === f.price && Math.abs(x.filled_at - f.at) < 10e3); return o ? { bookId: o.id } : {}; };
+  const gone = ended.filter(o => o.status !== 'filled').slice(0, 30).map(o => ({ id: 'px' + o.id, bookId: o.id, symbol: o.symbol, side: o.side, qty: o.qty, price: null, status: o.status, type: o.type, reason: o.note || null, asked: o.limit_price || o.stop_price, at: o.created_at }));
+  return [...open, ...[...fills.map(f => ({ ...f, status: 'filled', ...book(f) })), ...gone].sort((a, b) => b.at - a.at)];
 }
 
 export async function portfolioHistory(userId, account) {

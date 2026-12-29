@@ -69,6 +69,7 @@ import { moneyRouter } from './src/wealth/money.js';
 import { trustPublicRouter, trustAdminRouter } from './src/admin/trust.js';
 import { luachRouter } from './src/wealth/luach.js';
 import { deskRouter } from './src/trading/desk.js';
+import { orderCenter } from './src/trading/ordercenter.js';
 import { fundamentalsRouter } from './src/market/fundamentals.js';
 import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/wealth/taxrates.js';
@@ -661,6 +662,7 @@ app.use(['/api/alpaca/broker/accounts', '/api/alpaca/broker/documents'], express
 app.use('/api/admin/site/readme', express.json({ limit: '700kb' })); // the private README editor
 app.use('/api/admin/site/phone/clips', express.json({ limit: '2200kb' })); // Yiddish voice recordings
 app.use('/api/altlive/k1', express.json({ limit: '6mb' })); // K-1 PDFs
+app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
 app.use(express.json({ limit: '200kb' }));
@@ -855,7 +857,7 @@ api.post('/client-errors', (req, res, next) => import('./src/core/clienterrors.j
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
-api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
+api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/positions/close-symbol', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
@@ -1118,7 +1120,7 @@ api.put('/admin/streams', auth.requireUser, auth.requireAdmin, async (req, res) 
 // Open questions from the audit: the owner records each answer and its status (Admin → SEO).
 api.get('/admin/questions', async (req, res) => { const Q = await import('./src/admin/questions.js'); res.json(Q.questionList()); });
 api.put('/admin/questions/:id', async (req, res) => { const Q = await import('./src/admin/questions.js'); const q = await Q.saveQuestion(req.params.id, req.body || {}); q ? res.json(q) : res.status(404).json({ error: 'Unknown question' }); });
-api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => htmlCache.clear() }));
+api.use('/admin/seo', SEO.seoAdminRouter({ onChange: () => { htmlCache.clear(); import('./src/market/stockpage.js').then(m => m.clearCache()).catch(() => {}); } }));
 api.use('/admin/site', adminSiteRouter);
 api.get('/admin/issues', (req, res) => res.json({ issues: listIssues() }));
 api.delete('/admin/issues', async (req, res) => { await clearIssues(); res.json({ ok: true }); });
@@ -1145,7 +1147,7 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
   const plan = Object.hasOwn(PLANS, b.plan) ? b.plan : null, adviser = typeof b.adviser === 'boolean' ? b.adviser : null;
   if (plan || adviser !== null) {
     if (b.confirmed !== true) throw Object.assign(new Error('Confirm the preview first'), { status: 400 });
-    if (!auth.confirmsAdmin(req, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+    if (!await auth.confirmsAdmin(req, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   }
   for (const [k, v] of [['previewPlan', plan], ['previewAdviser', adviser]]) {
     if (v !== null) await setSetting(req.user.id, k, v); else await run('DELETE FROM user_settings WHERE user_id = ? AND k = ?', req.user.id, k);
@@ -1155,7 +1157,7 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
 });
 api.get('/queue', U, async (req, res) => res.json(await userQueue(req.user.id)));
 api.get('/accounts', U, async (req, res) => res.json(await accountsFor(req.user.id, { manual: req.query.all === '1' })));
-const wrap = fn => async (req, res) => Promise.resolve(fn(req, res)).catch(e => (e.name === 'StripeError' && logStripe(e.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: e.stripeStatus, type: e.type, code: e.code, declineCode: e.declineCode, requestId: e.requestId }), res.status(e.status || 400).json({ error: e.message, ...(e.upgrade ? { upgrade: true, feature: e.feature } : {}), ...(e.snapReview ? { snapReview: e.snapReview } : {}), ...(e.needsAck ? { needsAck: e.needsAck } : {}), ...(e.needsLesson ? { needsLesson: e.needsLesson } : {}), ...(e.locked ? { locked: true } : {}) })));
+const wrap = fn => async (req, res) => Promise.resolve(fn(req, res)).catch(e => (e.name === 'StripeError' && logStripe(e.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: e.stripeStatus, type: e.type, code: e.code, declineCode: e.declineCode, requestId: e.requestId }), res.status(e.status || 400).json({ error: e.message, ...(e.upgrade ? { upgrade: true, feature: e.feature } : {}), ...(e.snapReview ? { snapReview: e.snapReview } : {}), ...(e.needsConfirm ? { needsConfirm: e.needsConfirm } : {}), ...(e.needsAck ? { needsAck: e.needsAck } : {}), ...(e.needsLesson ? { needsLesson: e.needsLesson } : {}), ...(e.locked ? { locked: true } : {}) })));
 const acct = req => { const a = req.query.account || req.body?.account; return ACCOUNT_IDS.includes(a) || (a === 'smart' && req.method === 'POST' && req.path === '/orders') ? a : 'paper'; };
 // 402 with upgrade: true makes the app show the upgrade window instead of a plain error.
 const upgrade = feature => Object.assign(new Error(`${feature} is part of the Pro plan`), { status: 402, upgrade: true, feature });
@@ -1261,11 +1263,15 @@ api.get('/account', U, wrap(async (req, res) => {
   // light=1 (the header's P&L chip): no history, which is the heavy part.
   res.json({ ...s, priceInfo: priceInfo(a, true, (s?.positions || []).map(p => p.symbol)), history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
+// One order with its steps, the chart's orders, every fill, cancel by symbol, close one symbol (src/trading/ordercenter.js).
+api.use(orderCenter({ accountOf: acct, manualAccount: async (id, a) => !!(await (await import('./src/ext/routes.js')).accountsFor(id, { manual: true })).find(x => x.id === a)?.manual }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
   const a = acct(req);
   // Paper limit, stop and stop-limit orders wait for their price (src/trading/paperorders.js).
-  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type) && req.body.order_class !== 'bracket') { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
+  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type) && req.body.order_class !== 'bracket') {
+    if (req.body.type === 'limit') await (await import('./src/trading/protect.js')).protectOrder(req.user.id, a, { symbol: req.body.symbol, side: req.body.side === 'sell' ? 'sell' : 'buy', type: 'limit', limit: req.body.limit_price, confirmed: req.body.confirmPrice === true }, 'web', { last: await lastPrice(String(req.body.symbol || '').trim().toUpperCase(), req.user.id).catch(() => null) });
+    const o = await placePaperOrder(req.user.id, { ...req.body, source: 'web' }); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
   const r = await placeOrder(req.user.id, a, req.body, 'web');
   await audit(req.user.id, 'order', { ...r }, req.ip);
   res.json(r);
@@ -1280,7 +1286,7 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
   const acct = (await accountsFor(req.user.id, { manual: true })).find(x => x.id === a);
   if (acct?.manual) throw Object.assign(new Error('You confirm every order in this account yourself, so its positions are closed one at a time from the Positions page.'), { status: 409 });
   if (!acct?.connected) throw Object.assign(new Error('That account is not connected'), { status: 409 });
-  if (acct.live && !auth.confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+  if (acct.live && !await auth.confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   const results = [];
   if (/^alpaca/.test(a)) {
     const { tradingForAccount } = await import('./src/alpaca/connections.js');
@@ -1471,6 +1477,7 @@ api.get('/alerts', U, async (req, res) => res.json(await all('SELECT * FROM aler
 api.post('/alerts', U, wrap(async (req, res) => {
   const a = (await import('./src/market/price-alerts.js')).parseAlert(req.body || {});
   if (Number((await one('SELECT COUNT(*) AS n FROM alerts WHERE user_id = ? AND active = 1', req.user.id))?.n || 0) >= 200) throw Object.assign(new Error('You have 200 active alerts; delete some first.'), { status: 400 });
+  if (a.kind === 'ind' && Number((await one("SELECT COUNT(*) AS n FROM alerts WHERE user_id = ? AND active = 1 AND kind = 'ind'", req.user.id))?.n || 0) >= 50) throw Object.assign(new Error('You have 50 active indicator alerts; delete some first.'), { status: 400 });
   await run('INSERT INTO alerts (user_id, symbol, op, price, kind, repeat, quiet_min, line, created_at) VALUES (?,?,?,?,?,?,?,?,?)', req.user.id, a.symbol, a.op, a.price, a.kind, a.repeat, a.quiet_min, a.line ?? null, now());
   (await import('./src/market/streams.js')).resetAlertCache?.();
   res.json({ ok: true });
@@ -1523,22 +1530,23 @@ api.post('/phone', U, wrap(async (req, res) => {
   if (await one('SELECT id FROM users WHERE phone = ? AND id != ?', phone, req.user.id)) throw new Error('Number already linked to another account');
   if (!auth.rateLimit('phone:' + req.user.id, 5, 3600e3)) throw new Error('Too many codes requested');
   const code = String(crypto.randomInt(100000, 1000000));
-  await run('UPDATE users SET phone = ?, phone_verified = 0, phone_code = ?, phone_code_expires = ? WHERE id = ?', phone, hashSecret(code), now() + 10 * 60e3, req.user.id);
+  await run('UPDATE users SET phone = ?, phone_verified = 0, phone_code = ?, phone_code_expires = ? WHERE id = ?', phone, await hashSecret(code), now() + 10 * 60e3, req.user.id);
   const sent = await N.sendSms(phone, `Brightolio code: ${code}`);
   res.json({ ok: true, devCode: sent.simulated && process.env.NODE_ENV !== 'production' ? code : undefined });
 }));
 api.post('/phone/verify', U, wrap(async (req, res) => {
   if (!auth.rateLimit('phonev:' + req.user.id, 5, 15 * 60e3)) throw new Error('Too many attempts. Request a new code in 15 minutes.');
   if (!req.user.phone_code || req.user.phone_code_expires < now()) throw new Error('This code expired. Request a new one.');
-  if (!verifySecret(String(req.body.code || ''), req.user.phone_code)) throw new Error('Wrong code');
-  await run('UPDATE users SET phone_verified = 1, phone_code = NULL WHERE id = ?', req.user.id);
+  if (!await verifySecret(String(req.body.code || ''), req.user.phone_code)) throw new Error('Wrong code');
+  // Only for the number this code went to: it may have been changed while the code was checked.
+  if (!(await run('UPDATE users SET phone_verified = 1, phone_code = NULL WHERE id = ? AND phone = ? AND phone_code = ?', req.user.id, req.user.phone, req.user.phone_code)).changes) throw new Error('This code expired. Request a new one.');
   await audit(req.user.id, 'phone_verified', null, req.ip);
   res.json({ ok: true });
 }));
 api.post('/pin', U, needPlan('Trading by text and phone'), wrap(async (req, res) => {
-  if (!verifySecret(String(req.body.password || ''), req.user.pass_hash)) throw new Error('Wrong password');
+  if (!await verifySecret(String(req.body.password || ''), req.user.pass_hash)) throw new Error('Wrong password');
   if (!/^\d{4,8}$/.test(String(req.body.pin))) throw new Error('PIN must be 4-8 digits');
-  await run('UPDATE users SET pin_hash = ? WHERE id = ?', hashSecret(String(req.body.pin)), req.user.id);
+  await run('UPDATE users SET pin_hash = ? WHERE id = ?', await hashSecret(String(req.body.pin)), req.user.id);
   res.json({ ok: true });
 }));
 api.post('/command', U, wrap(async (req, res) => res.json({ reply: await smsReply(req.user, String(req.body.text || '')) })));
@@ -1882,7 +1890,7 @@ api.use((err, req, res, _next) => {
   if (err.name === 'StripeError') logStripe(err.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: err.stripeStatus, type: err.type, code: err.code, declineCode: err.declineCode, requestId: err.requestId });
   else if (!err.status || (err.status >= 500 && err.status !== 503)) console.error(`[${req.id}] ${req.method} ${req.path}`, err);
   else if (err.status === 503) console.warn(`[${req.id}] 503 ${req.method} ${req.path}: ${err.message}`);
-  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}), ...(err.snapReview ? { snapReview: err.snapReview } : {}) });
+  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsConfirm ? { needsConfirm: err.needsConfirm } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}), ...(err.snapReview ? { snapReview: err.snapReview } : {}) });
 });
 // The developer API (personal API keys, no cookies, so no CSRF header): before the session API.
 app.use('/api/v1', v1Router({ accountsFor, accountSummary }));
@@ -1894,11 +1902,12 @@ const htmlCache = new Map();
 // Public pages: the owner's SEO settings (titles, descriptions, canonical, structured data) applied.
 const page = base => async (req, res) => {
   const file = base;
-  if (!htmlCache.has(file) || process.env.NODE_ENV !== 'production') {
+  // Read again every 5 minutes: a change in Admin may have been saved by the other server process.
+  if (!(Date.now() - htmlCache.get(file)?.at < 3e5) || process.env.NODE_ENV !== 'production') {
     const raw = (await fs.readFile(path.join(pub, file), 'utf8')).replace('content="og-brightolio.png"', `content="${PUBLIC_URL}/og-brightolio.png"`);
-    htmlCache.set(file, SEO.transform(raw, base.replace(/\.html$/, ''), SEO.settings(), PUBLIC_URL));
+    htmlCache.set(file, { at: Date.now(), html: SEO.transform(raw, base.replace(/\.html$/, ''), SEO.settings(), PUBLIC_URL) });
   }
-  res.type('html').set('X-QP-Build', BUILD).send(htmlCache.get(file));
+  res.type('html').set('X-QP-Build', BUILD).send(htmlCache.get(file).html);
 };
 // The app page lists every module it imports (modulepreload), so the browser downloads them all at
 // once instead of one import level after another.
@@ -2004,9 +2013,9 @@ app.get('/app', async (req, res) => {
 if (process.env.NODE_ENV !== 'test') import('./src/core/client-perf.js').then(m => m.start()).catch(() => {});
 app.get(['/', '/index.html', '/pricing'], page('index.html'));
 app.get(['/yi', '/yi.html'], page('yi.html'));
-for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
+for (const p of ['terms', 'privacy', 'risk', 'contact', 'status', 'security', 'insurance', 'features', 'about']) app.get(['/' + p, `/${p}.html`], page(p + '.html'));
 // Public ticker pages (SEO-02): /stocks and /stock/<TICKER> for a fixed list of tickers, from public filings only.
-{ const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {} });
+{ const SP = await import('./src/market/stockpage.js'); const h = SP.stockPages({ base: () => PUBLIC_URL, off: () => !!SEO.settings().pages?.stocks?.noindex, custom: () => SEO.settings().pages?.stocks || {}, chart: () => SEO.settings().stockChart === true });
   app.get('/stocks', h.index); app.get('/stock/:sym', (req, res, next) => h.stock(req, res, next).catch(next)); }
 // Shared cards (GROW-06): the public page and its picture.
 { const SC = await import('./src/billing/sharecards.js'); const h = SC.sharePages({ base: () => PUBLIC_URL });

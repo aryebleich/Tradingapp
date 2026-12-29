@@ -293,6 +293,8 @@ class Shots {
     @Test fun admins() { app(true) { it.open(Screen.Admins) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Admin phones").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("70-admins") }
     @Test fun adminMoney() { app(true) { it.open(Screen.AdminMoney) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Fees due").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("71-money-and-fees") }
     @Test fun comms() { Fake.comms = true; try { app(true) { it.open(Screen.Comms) }; rule.waitUntil(8000) { rule.onAllNodesWithText("New message").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("74-messages-and-calls") } finally { Fake.comms = false } }
+    @Test fun marginRoom() { app(true) { it.open(Screen.MarginRoom) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Room left").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("75-margin-room") }
+    @Test fun mfaSetup() { bare { MfaSetupScreen(JSONObject().put("hasPassword", true), {}, {}) }; rule.waitForIdle(); shot("76-two-factor-required") }
     @Test fun earn() { app(true) { it.open(Screen.Earn) }; rule.waitUntil(8000) { rule.onAllNodesWithText("How investing can earn money").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("65-how-to-earn") }
     @Test fun admin() { app(true) { it.open(Screen.Admin) }; rule.waitUntil(8000) { rule.onAllNodesWithText("Monthly recurring").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("59-admin") }
     @Test fun adminUsers() { app(true) { it.open(Screen.AdminUsers) }; rule.waitUntil(8000) { rule.onAllNodesWithText("REAL PERSON").fetchSemanticsNodes().isNotEmpty() }; rule.waitForIdle(); shot("60-admin-users") }
@@ -351,6 +353,10 @@ object Fake {
             .put("earnings", JSONObject().put("available", true).put("next", JSONObject().put("date", "2027-01-29").put("when", "after the close").put("epsEstimate", 2.35).put("revenueEstimate", 1.24e11))
                 .put("score", JSONObject().put("summary", "Beat expectations in 4 of the last 4 quarters."))
                 .put("history", JSONArray().put(JSONObject().put("period", "Q4 2026").put("estimate", 1.6).put("eps", 1.64).put("surprisePct", 2.5)).put(JSONObject().put("period", "Q3 2026").put("estimate", 1.43).put("eps", 1.46).put("surprisePct", 2.1))))
+        path.startsWith("/invest/margin/room") -> JSONObject().put("account", "paper").put("live", false).put("estimated", true)
+            .put("now", JSONObject().put("equity", 24800).put("required", 9120).put("room", 15680).put("usedPct", 37).put("loan", 6200).put("borrowed", true).put("fallPct", 41.2).put("level", "watch"))
+            .put("low", JSONObject().put("room", 14210).put("at", 1766932200000L))
+            .put("rules", JSONArray().put(JSONArray().put("What it is").put("Your room is your equity minus what your broker requires you to keep for the positions you hold. Below zero, you have an intraday margin deficit.")))
         path == "/comms/status" -> JSONObject().put("enabled", Fake.comms).put("configured", true).put("number", "+18455550142")
         path == "/comms/calls" -> JSONObject().put("calls", JSONArray().put(JSONObject().put("id", 1).put("direction", "in").put("peerLast4", "2231").put("status", "missed").put("startedAt", 1766900000000L).put("seen", 0)))
         path == "/admin/site/money" -> JSONObject().put("stats", JSONObject().put("depositFees", 412.5).put("commissions", 0).put("referredSignups", 38).put("referredPaying", 9))

@@ -203,7 +203,7 @@ export const paperStops = {
     const o = await one('SELECT status, fill_price FROM paper_orders WHERE id = ? AND user_id = ?', id, userId);
     return o ? { status: o.status, price: o.fill_price } : { status: 'gone' };
   },
-  async cancel(userId, id) { return (await run("UPDATE paper_orders SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'open'", id, userId)).changes > 0; },
+  async cancel(userId, id) { return (await import('./paperorders.js')).cancelOne(userId, id); },
 };
 const stopsFor = (account, deps) => (deps.stops !== undefined ? deps.stops : account === 'paper' && !deps.placeOrder ? paperStops : null);
 async function placeStop(userId, stops, t, qty, stop, tag) {
@@ -342,7 +342,7 @@ export async function buySignal(user, b = {}, deps = {}) {
     const accts = deps.accounts || (await (await import('../ext/routes.js')).accountsFor(user.id));
     if (!accts.some(a => a.id === account && a.connected)) throw bad('That account is not connected.');
     if (b.understood !== true) throw bad('Confirm that you understand this trades real money and can lose it.');
-    if (!confirmsIdentity(user, b)) throw bad('Enter your password to trade real money.', 401);
+    if (!await confirmsIdentity(user, b)) throw bad('Enter your password to trade real money.', 401);
   }
   const { settings } = await settingsFor(user.id), s = real ? liveScaled(settings, live) : settings;
   const { data, index, events } = await marketData(user.id, s, deps);
@@ -428,7 +428,7 @@ export const breakoutRouter = (() => {
     const cur = await liveFor(req.user.id);
     if (cur.account && cur.account !== account && (await one("SELECT COUNT(*) AS n FROM breakout_trades WHERE user_id = ? AND account = ? AND status = 'open'", req.user.id, cur.account)).n) throw bad('Live trades are still open on the other account. Wait for them to close, or close them on Positions, before moving.', 409);
     if (b.understood !== true) throw bad('Confirm that you understand this trades real money and can lose it.');
-    if (!confirmsIdentity(req.user, b)) throw bad('Enter your password to turn on real money.', 401);
+    if (!await confirmsIdentity(req.user, b)) throw bad('Enter your password to turn on real money.', 401);
     const { settings } = await settingsFor(req.user.id);
     await setSetting(req.user.id, 'breakout_live', { on: true, account, scalePct, since: new Date().toISOString().slice(0, 10), sig: sigOf(settings), paidDay: cur.paidDay || null });
     await audit(req.user.id, 'breakout.live', { on: true, account, scalePct }, req.ip).catch(() => {});

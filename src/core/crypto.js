@@ -1,20 +1,31 @@
 // Password hashing (scrypt), AES-256-GCM for broker keys at rest, TOTP (RFC 6238).
 import crypto from 'node:crypto';
 
-const SCRYPT = { N: 1 << 15, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
+// Passwords, PINs and codes: scrypt at OWASP's minimum (N=2^15, r=8, p=3; SEC-33), off the main thread, so a sign-in
+// never holds up the other requests. Stored as scrypt$N,r,p$salt$key. Hashes from before SEC-33 (scrypt$salt$key, p=1)
+// still work and are renewed at the next password sign-in.
+// Both functions are async: ALWAYS await them, because a promise counts as true (test/password-hash.test.js checks).
+const COST = { N: 1 << 15, r: 8, p: 3 }, MEM = 64 * 1024 * 1024;
+const TAG = `${COST.N},${COST.r},${COST.p}`;
+const scrypt = (secret, salt, { N, r, p }) => new Promise((ok, no) => crypto.scrypt(String(secret), salt, 32, { N, r, p, maxmem: MEM }, (e, k) => (e ? no(e) : ok(k))));
 
-export function hashSecret(secret) {
+export async function hashSecret(secret) {
   const salt = crypto.randomBytes(16);
-  const key = crypto.scryptSync(secret, salt, 32, SCRYPT);
-  return `scrypt$${salt.toString('base64')}$${key.toString('base64')}`;
+  return `scrypt$${TAG}$${salt.toString('base64')}$${(await scrypt(secret, salt, COST)).toString('base64')}`;
 }
-export function verifySecret(secret, stored) {
+export async function verifySecret(secret, stored) {
   if (!stored) return false;
-  const [, s, k] = stored.split('$');
-  const key = crypto.scryptSync(secret, Buffer.from(s, 'base64'), 32, SCRYPT);
-  const want = Buffer.from(k, 'base64');
+  const x = String(stored).split('$'), old = x.length === 3;
+  const [N, r, p] = old ? [COST.N, COST.r, 1] : String(x[1]).split(',').map(Number), [s, k] = x.slice(-2);
+  if (x[0] !== 'scrypt' || x.length < 3 || !(N && r && p)) { await scrypt(secret, 'no-password', COST); return false; }
+  const key = await scrypt(secret, Buffer.from(s, 'base64'), { N, r, p }), want = Buffer.from(k, 'base64');
+  // The rest of today's work, so an old hash doesn't answer faster than an unknown address does.
+  if (p < COST.p) await scrypt(secret, 'same-time', { ...COST, p: COST.p - p });
   return want.length === key.length && crypto.timingSafeEqual(key, want);
 }
+export const needsRehash = stored => /^scrypt\$/.test(stored || '') && String(stored).split('$')[1] !== TAG;
+// For accounts without a password (Google, GitHub, phone): random bytes in place of a hash, so no password fits.
+export const noPassword = () => `scrypt$${TAG}$${crypto.randomBytes(16).toString('base64')}$${crypto.randomBytes(32).toString('base64')}`;
 
 // ENCRYPTION_KEY: 64 hex chars, or any random string of 32+ characters (hashed to 256 bits).
 function masterKey() {
@@ -32,7 +43,7 @@ export function encrypt(obj) {
 }
 export function decrypt(blob) {
   const [iv, tag, data] = blob.split('.').map(s => Buffer.from(s, 'base64'));
-  const d = crypto.createDecipheriv('aes-256-gcm', masterKey(), iv);
+  const d = crypto.createDecipheriv('aes-256-gcm', masterKey(), iv, { authTagLength: 16 }); // never a shortened tag
   d.setAuthTag(tag);
   return JSON.parse(Buffer.concat([d.update(data), d.final()]).toString('utf8'));
 }

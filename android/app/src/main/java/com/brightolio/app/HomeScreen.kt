@@ -98,6 +98,7 @@ fun HomeScreen(pad: PaddingValues) {
                 }
             }
             item { BetaMessage(Beta.parse(app.user), app.prefs, Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
+            TwoStep.notice(app.user)?.let { n -> item { Banner(n, Pal.live, Modifier.padding(horizontal = 20.dp, vertical = 4.dp).pressable(label = "Account & security") { app.open(Screen.Security) }) } }
             item { Hero(acct, onPick = { picking = true }) }
             item {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 18.dp), horizontalArrangement = Arrangement.SpaceBetween) {

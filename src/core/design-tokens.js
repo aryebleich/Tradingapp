@@ -17,6 +17,8 @@ export const COLORS = {
     'gr-fill': '#15803d', 'rd-fill': '#d93036', 'ac-fill': '#2563eb',
     // Text on a 12-18% tint of its own colour (pills, risk badges) needs one step darker.
     'gr-ink': '#0b6d36', 'rd-ink': '#a83438', 'warn-ink': '#8e4e00', 'ac-ink': '#1e40af', 'cap-on-dark': '#9aa4bd',
+    // Done, connected, switched on: teal, so green and red stay for gains and losses (U-01).
+    ok: '#0e7490', 'ok-ink': '#0b5d74',
     ink: '#061223', ink2: '#0b2140',
     // Paper (practice money) and live (real money): the two account modes, labelled everywhere.
     paper: '#6d3fd1', live: '#b42318',
@@ -26,16 +28,29 @@ export const COLORS = {
     ac: '#60a5fa', ac2: '#22d3ee', gr: '#22c55e', rd: '#f05252', warn: '#f5b041',
     'gr-fill': '#15803d', 'rd-fill': '#d93036', 'ac-fill': '#2563eb',
     'gr-ink': '#22c55e', 'rd-ink': '#ff7a7a', 'warn-ink': '#f5b041', 'ac-ink': '#93c5fd', 'cap-on-dark': '#9aa4bd',
+    ok: '#22d3ee', 'ok-ink': '#67e8f9',
     ink: '#061223', ink2: '#0b2140',
     paper: '#b69cff', live: '#ff7b72',
   },
+};
+// The high-contrast theme (U-09, R-08): text at 7:1 or more (WCAG AAA) and borders that can be seen.
+export const HIGH = {
+  light: { bg: '#ffffff', bg2: '#f0f2f6', card: '#ffffff', tx: '#000000', mu: '#38435a', bd: '#5d6a85', input: '#ffffff', ac: '#0f37a3', ac2: '#0a4a5e', gr: '#07522a', rd: '#8f1418', warn: '#6b3a00',
+    'gr-ink': '#07522a', 'rd-ink': '#8f1418', 'warn-ink': '#6b3a00', 'ac-ink': '#0f37a3', ok: '#0a4a5e', 'ok-ink': '#0a4a5e', paper: '#4b1fa8', live: '#8a1a10' },
+  dark: { bg: '#000000', bg2: '#10141f', card: '#05070d', tx: '#ffffff', mu: '#cfd6e6', bd: '#8a96b0', input: '#000000', ac: '#a9cdff', ac2: '#7be7f7', gr: '#5ee893', rd: '#ffa0a0', warn: '#ffd27a',
+    'gr-ink': '#5ee893', 'rd-ink': '#ffa0a0', 'warn-ink': '#ffd27a', 'ac-ink': '#a9cdff', ok: '#7be7f7', 'ok-ink': '#7be7f7', paper: '#d3c4ff', live: '#ffa99f' },
 };
 // The public pages sit on white, with their own band colour; everything else is shared.
 // Public pages: white with soft slate bands in light mode, deep navy in dark mode.
 export const SITE = { light: { bg: '#ffffff', bg2: '#f4f7fb', bd: '#e2e8f0', mu: '#5b6b82' }, dark: { bg: '#050b16', bg2: '#0a1424', card: '#0d1a2e', bd: '#1a2a42', mu: '#8fa1bb' } };
 
 // Type sizes (px). --t-2xl is the page h1; 12px is the smallest any disclosure may be (tests enforce it).
-export const TYPE = { xs: 12, sm: 13.5, md: 15, lg: 18, xl: 22, '2xl': 28, '3xl': 36, display: 'clamp(34px, 5.2vw, 56px)' };
+// 2xs is for marks on small charts and badges, never for a disclosure; `in` is the size of a form field.
+export const TYPE = { '2xs': 11, xs: 12, sm: 13, base: 14, md: 15, in: 16, lg: 18, h2: 20, xl: 22, stat: 26, '2xl': 28, '3xl': 36, display: 'clamp(34px, 5.2vw, 56px)' };
+// The app's text size and spacing settings (U-09, public/display.js): <html data-text> and <html data-space> set
+// --fs and --sp, and every type and spacing token is multiplied by them.
+export const TEXT_SCALE = { s: 0.92, l: 1.125, xl: 1.25, xxl: 1.4 };
+export const SPACE_SCALE = { compact: 0.7, roomy: 1.35 };
 export const LEADING = { tight: 1.15, snug: 1.35, body: 1.55 };
 // Spacing: a 4 px base, --s1 to --s8.
 export const SPACE = [4, 8, 12, 16, 24, 32, 48, 64];
@@ -64,7 +79,7 @@ export const FIXED = {
 // Text colours that must reach WCAG AA (4.5:1) on their surfaces, in both themes.
 export const CONTRAST = [
   ['tx', 'bg'], ['tx', 'card'], ['mu', 'bg'], ['mu', 'card'], ['mu', 'bg2'], ['ac', 'card'], ['ac', 'bg'],
-  ['gr', 'card'], ['rd', 'card'], ['warn', 'card'], ['warn', 'bg'], ['paper', 'card'], ['live', 'card'],
+  ['gr', 'card'], ['rd', 'card'], ['warn', 'card'], ['warn', 'bg'], ['paper', 'card'], ['live', 'card'], ['ok', 'card'], ['ok-ink', 'card'],
 ];
 // The colour tokens no other stylesheet may define again (the test checks styles.css and layout.css).
 export const COLOR_NAMES = Object.keys(COLORS.light);
@@ -76,15 +91,24 @@ export function tokensCss(kind = 'app') {
   const site = kind === 'site';
   const light = { ...COLORS.light, ...(site ? SITE.light : {}) }, dark = { ...COLORS.dark, ...(site ? SITE.dark : {}) };
   const sl = { ...SHADOWS.light, ...(site ? { shadow: SITE_SHADOW.light } : {}) }, sd = { ...SHADOWS.dark, ...(site ? { shadow: SITE_SHADOW.dark } : {}) };
+  // The app multiplies sizes by its text and spacing settings; the public pages don't have those settings.
+  const scaled = (o, by) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, site || !/^[\d.]+px$/.test(v) ? v : k === 't-in' ? `max(${v}, calc(${v} * var(--${by})))` : `calc(${v} * var(--${by}))`]));
   const shared = [
-    vars(Object.fromEntries(SPACE.map((v, i) => [`s${i + 1}`, v + 'px']))),
-    vars(px(TYPE, 't-')), vars(px(LEADING, 'lh-')), vars(RADII), vars(WIDTHS), vars(ICONS) + ` --tap: ${TAP};`, vars(FIXED),
+    ...(site ? [] : ['--fs: 1; --sp: 1;']),
+    vars(scaled(Object.fromEntries(SPACE.map((v, i) => [`s${i + 1}`, v + 'px'])), 'sp')),
+    vars(scaled(px(TYPE, 't-'), 'fs')), vars(Object.fromEntries(Object.entries(LEADING).map(([k, v]) => ['lh-' + k, v]))), vars(RADII), vars(WIDTHS), vars(ICONS) + ` --tap: ${TAP};`, vars(FIXED),
   ].join('\n  ');
   return [
     '/* tokens:start: generated by scripts/tokens.mjs from src/core/design-tokens.js (DESIGN_SYSTEM.md). Edit there, then run npm run tokens. */',
     `:root {\n  ${shared}\n  ${vars(light)}\n  ${vars(sl)}\n  color-scheme: light;\n}`,
     `@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"]) { ${vars(dark)} ${vars(sd)} color-scheme: dark; }\n}`,
     `:root[data-theme="dark"] { ${vars(dark)} ${vars(sd)} color-scheme: dark; }`,
+    ...(site ? [] : [
+      ...Object.entries(TEXT_SCALE).map(([k, v]) => `:root[data-text="${k}"] { --fs: ${v}; }`), ...Object.entries(SPACE_SCALE).map(([k, v]) => `:root[data-space="${k}"] { --sp: ${v}; }`),
+      `:root[data-contrast="high"] { ${vars(HIGH.light)} }`,
+      `@media (prefers-color-scheme: dark) {\n  :root[data-contrast="high"]:not([data-theme="light"]) { ${vars(HIGH.dark)} }\n}`,
+      `:root[data-contrast="high"][data-theme="dark"] { ${vars(HIGH.dark)} }`,
+    ]),
     '/* tokens:end */',
   ].join('\n');
 }

@@ -2,6 +2,7 @@
 // see the payoff at expiry and on any date with implied-volatility what-if sliders, send all legs
 // as one order, scan for income trades, and run income bots (covered calls, cash-secured puts, the
 // wheel) with built-in risk controls.
+import { fontPx } from '../display.js';
 import { canvasNote } from '../i18n.js';
 import { optionCheck, checkHtml } from '../option-check.js';
 let H;
@@ -33,7 +34,7 @@ function payoffChart(canvas, p, spot, at = null) {
     g.beginPath(); p.atExpiry.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.strokeStyle = col; g.lineWidth = 2; g.stroke(); g.restore();
   }
   g.setLineDash([5, 4]); g.strokeStyle = C('--ac'); g.lineWidth = 1.5; g.beginPath(); p.atDate.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke(); g.setLineDash([]);
-  g.font = '11px Inter, system-ui, sans-serif'; g.fillStyle = C('--mu'); g.textAlign = 'center';
+  g.font = `${fontPx(11)}px Inter, system-ui, sans-serif`; g.fillStyle = C('--mu'); g.textAlign = 'center';
   for (let k = 0; k <= 4; k++) { const i = Math.round(k / 4 * (p.prices.length - 1)); g.fillText(p.prices[i].toFixed(0), X(i), h - 2); }
   if (spot) { const x = xOf(spot); g.strokeStyle = C('--tx'); g.globalAlpha = 0.5; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.globalAlpha = 1; g.fillStyle = C('--tx'); g.fillText('now ' + spot.toFixed(2), x, 10); }
   if (at && spot && Math.abs(at - spot) > 0.005) { const x = xOf(at); g.strokeStyle = C('--ac'); g.setLineDash([2, 3]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, h - 14); g.stroke(); g.setLineDash([]); }

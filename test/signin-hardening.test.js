@@ -42,7 +42,7 @@ test('a texted reset code changes the password but never proves the email, so it
 
 test('an emailed reset link still proves the address and gives the owner admin', async () => {
   const c = srv.client(), email = 'bossperson+mail@gmail.com'; await c.signup(email);
-  await run('UPDATE users SET reset_hash = ?, reset_expires = ? WHERE email = ?', sha256('link-token'), now() + 6e5, email);
+  await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = email WHERE email = ?', sha256('link-token'), now() + 6e5, email);
   assert.equal((await c('/auth/reset', { token: 'link-token', password: 'Str0ngPassword2' })).status, 200);
   await c('/auth/login', { email, password: 'Str0ngPassword2' }); assert.equal((await c('/auth/me')).body.user.role, 'admin');
 });

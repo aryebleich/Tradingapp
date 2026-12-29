@@ -107,7 +107,7 @@ export const serverAdminRouter = (() => {
   r.post('/unlock', async (req, res) => {
     if (!rateLimit('srvunlock:' + req.user.id, 8, 15 * 60e3)) throw bad('Too many attempts', 429);
     const viaGoogle = req.body?.google === true && googlePending(req);
-    if (!viaGoogle && !confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 403);
+    if (!viaGoogle && !await confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 403);
     if (req.user.totp_enabled && !verifyTotp(req.user.totp_secret, req.body?.code)) throw bad('Enter the code from your authenticator app', 403);
     if (!req.sessionHash) throw bad('Sign in again', 403);
     unlocked.set(req.sessionHash, Date.now()); if (viaGoogle) googleOk.delete(req.sessionHash);

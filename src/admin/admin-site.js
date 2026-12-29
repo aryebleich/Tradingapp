@@ -146,7 +146,7 @@ adminSiteRouter.post('/env/import', stepUp, wrap(async (req, res) => {
 // The real values, as a .env file. Asks for the password (or email, for Google-only accounts).
 // Key values are never sent to a browser any more (Admin → Keys): the export answers 410.
 adminSiteRouter.post('/env/export', wrap(async (req, res) => {
-  if (!confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+  if (!await confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   await audit(req.user.id, 'env_export_refused', null, req.ip);
   return res.status(410).json({ error: 'Keys are never downloaded: they stay on the server. Use Admin → Keys to replace one, or "Copy to the server .env".' });
 }));

@@ -11,24 +11,29 @@ import { rateLimit } from '../core/auth.js';
 const KEY = 'sections_off';
 // [group, [[entry, name, [[page, name], ...tabs]]]]. An entry without tabs is one page.
 export const SECTIONS = [
-  ['Everyday', [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['trade', 'Trade'], ['positions', 'Positions'], ['orders', 'Orders'], ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]], ['markets', 'Market overview'], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Home', [['dashboard', 'Home'], ['start', 'Get started'], ['earn', 'How to earn'], ['funding', 'Plans & billing'], ['extras', 'My tools']]],
+  ['Trade', [
+    ['trade', 'Trade'],
+    ['positions', 'Positions'],
+    ['orders', 'Orders'],
+    ['daytrader', 'Day trading hub'],
+    ['active', 'Active trading desk'],
+    ['short', 'Short selling'],
+    ['tradetools', 'Planning tools'],
+    ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],
+  ['Charts', [
+    ['workspace', 'Workspace', [['workspace', 'Workspace (several charts)'], ['watchlists', 'Watchlists']]],
+    ['chart', 'Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]]]],
+  ['Scan', [
+    ['scanner', 'Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
+    ['markets', 'Market overview']]],
+  ['Options', [
+    ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]]]],
   ['Research', [
     ['analyze', 'Stock & fund analyzer', [['analyze', 'Stock & fund analyzer'], ['earnings', 'Earnings vs expectations'], ['compare', 'Compare stocks']]],
     ['research', 'Research & news', [['research', 'Plain-language research'], ['news', 'News & sentiment'], ['intel', 'Market intelligence'], ['regime', 'Market regime'], ['institutions', 'Institutional portfolios'], ['insiders', 'Insider trades'], ['congress', 'Congressional trades'], ['categories', 'Companies by category'], ['rates', 'Rates vs stocks']]],
-    ['scanner', 'Scanners', [['scanner', 'Scanner'], ['leaders', 'New leaders'], ['valuescan', 'Growth at a price'], ['divscan', 'Dividends'], ['momentum', 'Momentum ranking']]],
     ['ai', 'AI assistant', [['ai', 'AI assistant'], ['aitools', 'AI tools']]],
     ['calendar', 'Calendar & events']]],
-  ['Trade tools', [
-    ['daytrader', 'Day trading hub'], ['active', 'Active trading desk'],
-    ['chart', 'Chart', [['chart', 'Chart'], ['marketreplay', 'Market replay']]],
-    ['options', 'Options', [['options', 'Options desk'], ['optionslab', 'Options lab']]],
-    ['short', 'Short selling'], ['tradetools', 'Planning tools'],
-    ['text', 'Phone & text', [['text', 'Text commands'], ['hotline', 'Phone hotline']]]]],
-  ['Invest', [
-    ['wealth', 'Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income'], ['divreceived', 'Dividends received']]],
-    ['portfolios', 'Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
-    ['invest', 'Futures, bonds & more', [['invest', 'Futures, funds & savings'], ['alpaca-tools', 'Bonds, rates & crypto'], ['tokenized', 'Tokenized securities']]],
-    ['values', 'Values investing'], ['spend', 'Invest as you spend']]],
   ['Automate', [
     ['strategies', 'Strategies', [['strategies', 'Strategy library'], ['playbooks', 'Playbooks'], ['backtest', 'Backtest'], ['breakout', 'Momentum breakout'], ['levorb', 'Leveraged ETF breakout'], ['highdiv', 'High dividend']]],
     ['levtrio', 'Leveraged ETF trio'],
@@ -38,17 +43,25 @@ export const SECTIONS = [
     ['pairs', 'Pairs & stat arb', [['pairs', 'Pairs trading'], ['statarb', 'Statistical arbitrage'], ['livepairs', 'Live ratio'], ['ofi', 'Order flow (OFI) lab']]],
     ['marketplace', 'Marketplace', [['marketplace', 'Overview'], ['traders', 'Top traders'], ['aimarket', 'AI strategy marketplace'], ['sharedstrategies', 'Strategies'], ['sharedportfolios', 'Portfolios'], ['signalchannels', 'Signal channels']]],
     ['developers', 'Developers', [['developers', 'Developer API'], ['agenthub', 'Agents & API'], ['code', 'Code lab'], ['quantconnect', 'Cloud algorithms'], ['alpaca-dev', 'Alpaca AI & CLI tools']]]]],
-  ['Track & plan', [
+  ['Invest', [
+    ['wealth', 'Investing toolkit', [['wealth', 'Investing toolkit'], ['sp500', 'S&P 500 plan'], ['lowcost', 'Low-cost index & mutual funds'], ['passive', 'Passive investing'], ['dividends', 'Dividends & income'], ['divreceived', 'Dividends received']]],
+    ['portfolios', 'Portfolios', [['portfolios', 'Portfolios'], ['robo', 'Automated portfolios'], ['aifunds', 'AI long/short portfolios'], ['rules', 'Rules across accounts']]],
+    ['invest', 'Futures, bonds & more', [['invest', 'Futures, funds & savings'], ['alpaca-tools', 'Bonds, rates & crypto'], ['tokenized', 'Tokenized securities']]],
+    ['values', 'Values investing'],
+    ['spend', 'Invest as you spend'],
+    ['retirement', 'Retirement & IRAs']]],
+  ['Account', [
+    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
     ['insights', 'Performance', [['insights', 'Insights & journal'], ['longterm', 'Long-term view'], ['execution', 'Execution & routing'], ['brief', 'Weekly brief']]],
     ['riskview', 'Risk', [['riskview', 'Portfolio & risk'], ['risk', 'Risk controls'], ['margin', 'Margin center'], ['diversify', 'Diversification']]],
     ['tax', 'Taxes', [['tax', 'Taxes'], ['taxpilot', 'Tax autopilot']]],
     ['money', 'All my money', [['money', 'All my money'], ['private', 'Private markets'], ['currencies', 'Currencies']]],
-    ['retirement', 'Retirement & IRAs']]],
-  ['Account & help', [
-    ['accounts', 'Accounts', [['accounts', 'All accounts'], ['account', 'Alpaca account'], ['brokers', 'Other brokerages'], ['allbrokers', 'Every broker'], ['brightcash', 'Bright Cash'], ['debitcard', 'Test card']]],
-    ['referrals', 'Invite & earn'], ['learn', 'Learning center'],
+    ['referrals', 'Invite & earn'],
+    ['learn', 'Learning center'],
     ['security', 'Security & protection', [['security', 'Security & help'], ['protection', 'Investor protection']]],
-    ['android', 'Android app'], ['inbox', 'Inbox'], ['settings', 'Settings']]],
+    ['android', 'Android app'],
+    ['inbox', 'Inbox'],
+    ['settings', 'Settings']]],
   ['My business', [['business', 'Business dashboard'], ['invoices', 'Invoices & payments'], ['books', 'Bookkeeping'], ['bank', 'Bank & receipts'], ['inventory', 'Inventory'], ['payroll', 'Payroll'], ['bizreports', 'Financial reports']]],
 ];
 // Always on: nobody can be locked out, and the promise on the site holds (cancel in Plans & billing,

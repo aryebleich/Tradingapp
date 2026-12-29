@@ -4,7 +4,7 @@ import { tableCache } from './memo.js';
 import express from 'express';
 import crypto from 'node:crypto';
 import { one, all, run, now, audit, tx } from './db.js';
-import { hashSecret, verifySecret, randomToken, sha256, newTotpSecret, verifyTotp } from './crypto.js';
+import { hashSecret, verifySecret, needsRehash, noPassword, randomToken, sha256, newTotpSecret, verifyTotp } from './crypto.js';
 import { sendEmail, emailEnabled, sendSms, twilioEnabled as smsEnabled } from '../messaging/notify.js';
 import { PLANS } from '../trading/fees.js';
 import { sectionsOff } from '../admin/sections.js'; // SECT-01
@@ -130,7 +130,7 @@ export const adminByEmail = u => !!u && isAdminEmail(u.email) && (!!u.email_veri
  *  first, so every way in they could have left behind goes (SEC-28). An account that is already an admin only loses
  *  its password and sessions, as before. */
 export async function claimAccount(u) {
-  await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', hashSecret(randomToken()), u.id);
+  await run('UPDATE users SET pass_hash = ?, password_set = 0 WHERE id = ?', noPassword(), u.id);
   await run('DELETE FROM sessions WHERE user_id = ?', u.id);
   await run('DELETE FROM app_handoffs WHERE user_id = ?', u.id);
   if (u.role === 'admin') return;
@@ -151,17 +151,18 @@ export const publicUser = u => u && ({
 
 export const router = express.Router();
 const newRefCode = () => randomToken(9).toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 8).padEnd(8, '7');
-const DUMMY_HASH = hashSecret('timing-equalizer');
+const DUMMY_HASH = noPassword();
 
 // Creates a user with a $100,000 paper account. Without a password (Google sign-up) the stored
 // hash is of a random secret nobody knows, so password sign-in stays impossible until one is set.
 export async function createUser({ email, password, ref, googleSub = null, verified = false, from = null }) {
+  const passHash = password ? await hashSecret(password) : noPassword(); // first: nothing below may wait on it
   // Admin is whoever matches ADMIN_EMAIL; outside production the first account also qualifies.
   const admin = adminByEmail({ email, email_verified: verified, google_sub: googleSub }) || (!adminEmails().length && process.env.NODE_ENV !== 'production' && !await one('SELECT id FROM users LIMIT 1'));
   // Referral: ?ref=CODE on the sign-up link credits whoever invited this user once they pay.
   const referrer = /^[a-z0-9]{6,12}$/.test(String(ref || '')) ? await one('SELECT id FROM users WHERE ref_code = ?', ref) : null;
   const r = await run('INSERT INTO users (email, pass_hash, password_set, google_sub, email_verified, role, created_at, ref_code, referred_by, signup_from, web_at, app_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
-    email, hashSecret(password || randomToken()), password ? 1 : 0, googleSub, verified ? 1 : 0, admin ? 'admin' : 'user', now(), newRefCode(), referrer?.id ?? null, from, from === 'web' ? now() : null, from === 'app' ? now() : null);
+    email, passHash, password ? 1 : 0, googleSub, verified ? 1 : 0, admin ? 'admin' : 'user', now(), newRefCode(), referrer?.id ?? null, from, from === 'web' ? now() : null, from === 'app' ? now() : null);
   const id = Number(r.lastInsertRowid);
   await run('INSERT INTO paper_accounts (user_id, cash, start_cash) VALUES (?,?,?)', id, 100000, 100000);
   await run('INSERT INTO fee_state (user_id, account, high_water, net_contrib) VALUES (?,?,?,?)', id, 'paper', 100000, 100000);
@@ -173,8 +174,9 @@ export async function createUser({ email, password, ref, googleSub = null, verif
 // ADMIN-OPEN (the owner's choice, 2026-12-22): a signed-in admin is not asked for the password or Google again in
 // Admin. Only a real sign-in session counts (never an API key).
 export const adminSession = req => req.user?.role === 'admin' && !!req.sessionHash;
-export const confirmsAdmin = (req, body) => adminSession(req) || confirmsIdentity(req.user, body);
-export const confirmsIdentity = (u, body) => u.password_set === 0 || verifySecret(String(body.password || ''), u.pass_hash);
+export const confirmsAdmin = async (req, body) => adminSession(req) || await confirmsIdentity(req.user, body);
+// Async like verifySecret: ALWAYS await both, a promise counts as true.
+export const confirmsIdentity = async (u, body) => u.password_set === 0 || await verifySecret(String(body.password || ''), u.pass_hash);
 
 router.post('/register', async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
@@ -183,7 +185,8 @@ router.post('/register', async (req, res) => {
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
   if (!validPassword(password)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
   if (await one('SELECT id FROM users WHERE email = ?', email)) return res.status(409).json({ error: 'Email already registered' });
-  const id = await createUser({ email, password, ref: req.body.ref, ...fromReq(req) });
+  const id = await createUser({ email, password, ref: req.body.ref, ...fromReq(req) }).catch(e => { if (/UNIQUE/i.test(e.message)) return null; throw e; });
+  if (!id) return res.status(409).json({ error: 'Email already registered' }); // the same form sent twice
   await audit(id, 'register', fromReq(req), req.ip);
   // EMAIL-01: with the Admin switch on, a code confirms the address before the account can act (admins aside).
   const confirm = confirmOn() && (await one('SELECT role FROM users WHERE id = ?', id)).role !== 'admin';
@@ -198,16 +201,26 @@ const knownAddress = async (id, ip) => !!await one("SELECT 1 FROM audit_log WHER
   && (await one("SELECT COUNT(*) n FROM audit_log WHERE user_id = ? AND ip = ? AND event = 'login_failed' AND at > ?", id, ip, now() - LOCK_MS)).n < MAX_FAILS;
 router.post('/login', async (req, res) => {
   if (!rateLimit('login:' + req.ip, 20, 15 * 60e3)) return res.status(429).json({ error: 'Too many attempts, try later' });
-  const u = await userByEmail(req.body.email);
+  let u = await userByEmail(req.body.email);
   // Wrong passwords pause password sign-in only, and not from an address this account has signed in from before,
   // unless the wrong ones came from there too. A stranger's guesses can't keep the owner out (SEC-28).
   if (u && u.locked_until > now() && !await knownAddress(u.id, req.ip)) return res.status(423).json({ error: 'Too many wrong passwords. Wait 15 minutes, or sign in with Google or a passkey.' });
   // Hash against a dummy when the email is unknown so response time does not reveal registered emails.
-  if (!verifySecret(String(req.body.password || ''), u?.pass_hash || DUMMY_HASH) || !u) {
-    if (u) {
-      const fails = u.failed_logins + 1;
-      await run('UPDATE users SET failed_logins = ?, locked_until = ? WHERE id = ?', fails >= MAX_FAILS ? 0 : fails, fails >= MAX_FAILS ? now() + LOCK_MS : 0, u.id);
-      await audit(u.id, 'login_failed', null, req.ip);
+  const password = String(req.body.password || ''), tried = u;
+  let ok = await verifySecret(password, u?.pass_hash || DUMMY_HASH) && !!u;
+  // A hash from before SEC-33 is renewed now that the password is known.
+  if (ok && needsRehash(u.pass_hash)) await run('UPDATE users SET pass_hash = ? WHERE id = ? AND pass_hash = ?', await hashSecret(password), u.id, u.pass_hash);
+  // Checking takes a moment: if the password was changed meanwhile, it has to be the new one.
+  for (let i = 0; ok; i++) {
+    const cur = await one('SELECT * FROM users WHERE id = ?', u.id), same = cur?.pass_hash === u.pass_hash; u = cur;
+    if (same) break;
+    ok = !!cur && i < 3 && await verifySecret(password, cur.pass_hash);
+  }
+  if (!ok) {
+    if (tried) {
+      // Counted in the database, so guesses sent together all count.
+      await run('UPDATE users SET locked_until = CASE WHEN failed_logins + 1 >= ? THEN ? ELSE locked_until END, failed_logins = CASE WHEN failed_logins + 1 >= ? THEN 0 ELSE failed_logins + 1 END WHERE id = ?', MAX_FAILS, now() + LOCK_MS, MAX_FAILS, tried.id);
+      await audit(tried.id, 'login_failed', null, req.ip);
     }
     return res.status(401).json({ error: 'Wrong email or password' });
   }
@@ -359,7 +372,7 @@ router.post('/totp/enable', requireUser, async (req, res) => {
   res.json({ ok: true, ...(recoveryCodes ? { recoveryCodes } : {}) });
 });
 router.post('/totp/disable', requireUser, async (req, res) => {
-  if (!confirmsIdentity(req.user, req.body)) return res.status(401).json({ error: req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password' });
+  if (!await confirmsIdentity(req.user, req.body)) return res.status(401).json({ error: req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password' });
   await run('UPDATE users SET totp_enabled = 0, totp_secret = NULL WHERE id = ?', req.user.id);
   await audit(req.user.id, 'totp_disabled', null, req.ip);
   res.json({ ok: true });
@@ -367,9 +380,9 @@ router.post('/totp/disable', requireUser, async (req, res) => {
 
 router.post('/password', requireUser, async (req, res) => {
   // Google-only accounts have no current password to check; they are adding their first one.
-  if (req.user.password_set !== 0 && !verifySecret(String(req.body.current || ''), req.user.pass_hash)) return res.status(401).json({ error: 'Wrong current password' });
+  if (req.user.password_set !== 0 && !await verifySecret(String(req.body.current || ''), req.user.pass_hash)) return res.status(401).json({ error: 'Wrong current password' });
   if (!validPassword(req.body.next)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
-  await run('UPDATE users SET pass_hash = ?, password_set = 1 WHERE id = ?', hashSecret(req.body.next), req.user.id);
+  await run('UPDATE users SET pass_hash = ?, password_set = 1 WHERE id = ?', await hashSecret(req.body.next), req.user.id);
   await run('DELETE FROM sessions WHERE user_id = ? AND token_hash != ?', req.user.id, req.sessionHash);
   await audit(req.user.id, 'password_changed', null, req.ip);
   res.json({ ok: true });
@@ -431,7 +444,7 @@ router.post('/forgot', async (req, res) => {
     let devCode;
     if (u && rateLimit('forgotsms:' + phone, 3, 3600e3)) {
       const code = String(crypto.randomInt(100000, 1000000));
-      await run('UPDATE users SET reset_hash = ?, reset_expires = ? WHERE id = ?', sha256('sms:' + code), now() + 15 * 60e3, u.id);
+      await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = NULL WHERE id = ?', sha256('sms:' + code), now() + 15 * 60e3, u.id);
       const sent = await sendSms(phone, `Brightolio password reset code: ${code} (valid 15 minutes)`).catch(e => { console.warn('reset sms', e.message); return {}; });
       if (sent.simulated && process.env.NODE_ENV !== 'production') devCode = code;
       await audit(u.id, 'password_reset_requested', { by: 'sms' }, req.ip);
@@ -443,7 +456,7 @@ router.post('/forgot', async (req, res) => {
   const u = await userByEmail(req.body.email);
   if (u) {
     const token = randomToken();
-    await run('UPDATE users SET reset_hash = ?, reset_expires = ? WHERE id = ?', sha256(token), now() + 3600e3, u.id);
+    await run('UPDATE users SET reset_hash = ?, reset_expires = ?, reset_to = ? WHERE id = ?', sha256(token), now() + 3600e3, u.email, u.id);
     await sendEmail(u.email, 'Reset your Brightolio password',
       `Someone asked to reset your password.\n\nChoose a new one (link valid for 1 hour):\n${appUrl(req)}/app#/reset?token=${token}\n\nIf this was not you, ignore this message.`)
       .catch(e => { console.warn('reset email', e.message); noteEmailError(e.message); });
@@ -463,10 +476,12 @@ router.post('/reset', async (req, res) => {
     // A texted code is stored as "sms:<code>" and only counts together with its phone number, above.
     const token = String(req.body.token || '');
     u = token.startsWith('sms:') ? null : await one('SELECT * FROM users WHERE reset_hash = ? AND reset_expires > ?', sha256(token), now());
-    if (!u) return res.status(400).json({ error: 'This link is invalid or expired' });
+    // SEC-31: a link works only while the account still has the address it was sent to.
+    if (!u || (u.reset_to && u.reset_to !== u.email)) return res.status(400).json({ error: 'This link is invalid or expired' });
   }
   if (!validPassword(req.body.password)) return res.status(400).json({ error: 'Password needs 10+ characters with upper, lower and a digit' });
-  await run('UPDATE users SET pass_hash = ?, password_set = 1, reset_hash = NULL, reset_expires = NULL, failed_logins = 0, locked_until = 0, email_verified = CASE WHEN ? THEN 1 ELSE email_verified END WHERE id = ?', hashSecret(req.body.password), req.body.phone ? 0 : 1, u.id); // a text proves the phone, never the email (SEC-28)
+  const done = await run('UPDATE users SET pass_hash = ?, password_set = 1, reset_hash = NULL, reset_expires = NULL, reset_to = NULL, failed_logins = 0, locked_until = 0, email_verified = CASE WHEN email = ? THEN 1 ELSE email_verified END WHERE id = ? AND reset_hash = ?', await hashSecret(req.body.password), req.body.phone ? null : u.reset_to, u.id, u.reset_hash); // a text proves the phone, never the email (SEC-28); a link proves only the address it went to (SEC-31)
+  if (!done.changes) return res.status(400).json({ error: 'This link is invalid or expired' }); // used a moment ago
   await run('DELETE FROM sessions WHERE user_id = ?', u.id);
   await audit(u.id, 'password_reset', null, req.ip);
   res.json({ ok: true });
@@ -526,7 +541,7 @@ export async function deleteUserData(userId) {
   return { tables: tables.length };
 }
 router.post('/delete', requireUser, async (req, res) => {
-  if (!confirmsIdentity(req.user, req.body)) return res.status(401).json({ error: req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password' });
+  if (!await confirmsIdentity(req.user, req.body)) return res.status(401).json({ error: req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password' });
   await audit(null, 'account_deleted', { id: req.user.id }, req.ip);
   await deleteUserData(req.user.id);
   setCookie(res, '', 0);

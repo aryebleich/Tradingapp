@@ -44,11 +44,11 @@ async function pairs(view, q) {
   <div class="card tablewrap"><h2>Pair bots</h2>
     <p class="mu" style="margin-top:0">A pair bot checks its pair every trading day at 3:45 pm New York time and trades when the gap crosses your levels.</p>
     <table><tr><th>Pair</th><th>Account</th><th>Mode</th><th>Money</th><th>Position</th><th>Last run</th><th></th></tr>
-    ${bots.map(b => `<tr data-bot="${b.id}"><td><b>${H.esc(b.a)} / ${H.esc(b.b)}</b><div class="mu" style="font-size:12px">enter ${b.params.entryZ} · exit ${b.params.exitZ} · stop ${b.params.stopZ}</div></td><td>${H.esc(H.acctLabel(accts.find(a => a.id === b.account) || { id: b.account, name: b.account }))}</td>
+    ${bots.map(b => `<tr data-bot="${b.id}"><td><b>${H.esc(b.a)} / ${H.esc(b.b)}</b><div class="mu" style="font-size:var(--t-xs)">enter ${b.params.entryZ} · exit ${b.params.exitZ} · stop ${b.params.stopZ}</div></td><td>${H.esc(H.acctLabel(accts.find(a => a.id === b.account) || { id: b.account, name: b.account }))}</td>
       <td>${b.mode === 'neutral' ? 'Market-neutral' : 'Long only'}</td><td>${H.money(b.capital)}</td><td>${b.state.pos ? `${b.state.qa ? `${b.state.qa > 0 ? 'Long' : 'Short'} ${Math.abs(b.state.qa)} ${H.esc(b.a)}` : ''} ${b.state.qb ? `${b.state.qb > 0 ? 'Long' : 'Short'} ${Math.abs(b.state.qb)} ${H.esc(b.b)}` : ''}` : 'Flat'}</td>
-      <td class="mu" style="font-size:13px">${b.last_run ? `${H.esc(b.last_run)}: ${H.esc(b.last_summary || '')}` : 'Not yet'}</td>
+      <td class="mu" style="font-size:var(--t-sm)">${b.last_run ? `${H.esc(b.last_run)}: ${H.esc(b.last_summary || '')}` : 'Not yet'}</td>
       <td><label class="switch" title="${b.active ? 'On' : 'Paused'}"><input type="checkbox" data-act ${b.active ? 'checked' : ''}><i></i></label> <button class="small ghost" data-run>Run now</button> <button class="small ghost danger-t" data-del>Delete</button></td></tr>`).join('') || '<tr><td colspan="7" class="mu">No pair bots yet. Analyze a pair, then start a bot from the result.</td></tr>'}</table></div>
-  <p class="mu" style="font-size:12px">Pairs that moved together in the past can stop doing so (a merger, a lawsuit, a new product). The stop level and the time limit exist for that. Short selling needs a margin account and has borrowing costs; the paper account trades the long-only version. Backtests are hypothetical.</p>`;
+  <p class="mu" style="font-size:var(--t-xs)">Pairs that moved together in the past can stop doing so (a merger, a lawsuit, a new product). The stop level and the time limit exist for that. Short selling needs a margin account and has borrowing costs; the paper account trades the long-only version. Backtests are hypothetical.</p>`;
   const f = H.$('#pf', view), body = () => { const d = H.form(f); return { ...d, a: d.a.trim().toUpperCase(), b: d.b.trim().toUpperCase() }; };
   H.act(H.$('button', f), async () => {
     const r = await H.api('/pairs/analyze', { body: body() });
@@ -56,17 +56,17 @@ async function pairs(view, q) {
     H.$('#out', view).innerHTML = `<div class="card"><h2>${H.esc(r.a)} / ${H.esc(r.b)} <span class="pill ${r.cointegrated ? 'pos' : 'neg'}">${H.esc(r.verdict)}</span></h2>
       <div class="stats">
         <div class="stat"><span>Today's z-score</span><b class="${Math.abs(r.z) >= r.params.entryZ ? 'neg' : ''}">${f2(r.z)}</b></div>
-        <div class="stat"><span>Signal</span><b class="${sc}" style="font-size:15px">${st}</b></div>
+        <div class="stat"><span>Signal</span><b class="${sc}" style="font-size:var(--t-md)">${st}</b></div>
         <div class="stat"><span>Hedge ratio (β)</span><b>${f2(r.beta)}</b></div>
         <div class="stat"><span>Half-life</span><b>${Number.isFinite(r.halfLife) ? r.halfLife.toFixed(1) + ' days' : 'never'}</b></div>
         <div class="stat"><span>Correlation</span><b>${f2(r.correlation)}</b></div>
         <div class="stat"><span>Cointegration t-stat</span><b>${f2(r.adf)}</b></div></div>
       <h3 style="margin-top:18px">z-score of the gap, last ${r.params.lookback} days</h3><canvas id="zc" style="height:220px"></canvas>
-      <p class="mu" style="font-size:12px">Red lines: enter at ±${r.params.entryZ}. Dashed: exit at ±${r.params.exitZ}. Cointegration t-stat below -3.34 means the gap has reliably closed in the past (5% level). Data: ${H.esc(r.source.join(', '))}.</p>
+      <p class="mu" style="font-size:var(--t-xs)">Red lines: enter at ±${r.params.entryZ}. Dashed: exit at ±${r.params.exitZ}. Cointegration t-stat below -3.34 means the gap has reliably closed in the past (5% level). Data: ${H.esc(r.source.join(', '))}.</p>
       <h3>Backtest ${r.backtest.from} to ${r.backtest.to} <span class="mu" style="font-weight:500">(hedge ratio re-fitted monthly on past data only, 0.05% cost per trade)</span></h3>
       <div class="tablewrap"><table><tr><th>Version</th><th>Return per year</th><th>Worst drop</th><th>Sharpe</th><th>Trades</th><th>Win rate</th></tr>
         ${[['Market-neutral (long + short)', r.backtest.neutral], ['Long only (buy the cheap one)', r.backtest.longOnly]].map(([n, b]) => `<tr><td>${n}</td><td class="${H.cls(b.m.cagr)}">${pc(b.m.cagr)}</td><td class="neg">-${b.m.dd.toFixed(1)}%</td><td>${f2(b.m.sharpe)}</td><td>${b.trades}</td><td>${b.winRate == null ? '-' : b.winRate.toFixed(0) + '%'}</td></tr>`).join('')}</table></div>
-      <canvas id="pc" style="height:200px"></canvas><p class="mu" style="font-size:12px">Colored: market-neutral. Grey: long only.</p>${periodHtml(r.backtest.neutral.curve, { bench: r.backtest.longOnly.curve, benchName: 'Long only' })}
+      <canvas id="pc" style="height:200px"></canvas><p class="mu" style="font-size:var(--t-xs)">Colored: market-neutral. Grey: long only.</p>${periodHtml(r.backtest.neutral.curve, { bench: r.backtest.longOnly.curve, benchName: 'Long only' })}
       <form id="botf" class="botf"><h3>Run this pair automatically</h3><div class="pairrow">
         <label>Account<select name="account">${H.accountOptions(accts, 'paper', paid)}</select></label>
         <label>Mode<select name="mode"><option value="long_only">Long only (no shorting)</option><option value="neutral">Market-neutral (needs margin)</option></select></label>
@@ -190,7 +190,7 @@ async function statarb(view, q) {
     <label>Common move<select name="factor"><option value="basket">Equal-weight basket</option><option value="pca">First principal component (PCA)</option></select></label></div>
     <button>Analyze basket</button>
     <label class="chk" style="display:inline-flex;margin-inline-start:12px"><input type="checkbox" id="live" ${lim.refresh ? '' : 'disabled'}> Live: refresh ${lim.refresh ? `every ${lim.refresh} seconds` : unlockLabel('Live statistical arbitrage refresh')}</label>
-    <p class="mu" style="font-size:12.5px;margin:8px 0 0">Your plan: up to ${lim.symbols} stocks${lim.refresh ? `, live every ${lim.refresh} s` : ', refresh by hand'}. ${Object.entries(info.plans).filter(([k]) => k !== 'free').map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)}: ${v.symbols} stocks, every ${v.refresh} s`).join(' · ')}.</p>
+    <p class="mu" style="font-size:var(--t-xs);margin:8px 0 0">Your plan: up to ${lim.symbols} stocks${lim.refresh ? `, live every ${lim.refresh} s` : ', refresh by hand'}. ${Object.entries(info.plans).filter(([k]) => k !== 'free').map(([k, v]) => `${k[0].toUpperCase() + k.slice(1)}: ${v.symbols} stocks, every ${v.refresh} s`).join(' · ')}.</p>
     <div class="err"></div></form>
   <div id="sOut"></div>
   <form class="card" id="scanf"><h2>Scan the market for pairs</h2><p class="mu" style="margin-top:0">Loads every stock you choose, finds the ones that move together, tests each pair for a lasting relationship, and ranks the ones stretched apart today. You can watch it work.</p>
@@ -206,7 +206,7 @@ async function statarb(view, q) {
     const [label, get, max, fmt] = METRICS[metric], cell = new Map(r.matrix.map(c => [c.a + '|' + c.b, c]));
     const find = (a, b) => cell.get(a + '|' + b) || cell.get(b + '|' + a);
     return `<div class="seg" id="metric">${Object.entries(METRICS).map(([k, v]) => `<button type="button" data-m="${k}" class="${k === metric ? 'on' : ''}">${v[0].split(' (')[0]}</button>`).join('')}</div>
-      <p class="mu" style="font-size:13px">${H.esc(label)}. Click a square to open that pair.</p>
+      <p class="mu" style="font-size:var(--t-sm)">${H.esc(label)}. Click a square to open that pair.</p>
       <div class="tablewrap"><table class="heat" dir="ltr"><tr><th></th>${r.symbols.map(s => `<th>${H.esc(s)}</th>`).join('')}</tr>
       ${r.symbols.map(a => `<tr><th>${H.esc(a)}</th>${r.symbols.map(b => { if (a === b) return '<td class="diag"></td>'; const c = find(a, b), v = get(c); return `<td style="background:${heat(metric === 'adf' ? -(v + 2) : v, metric === 'adf' ? 4 : max)}" title="${H.esc(a)} / ${H.esc(b)}" data-a="${H.esc(a)}" data-b="${H.esc(b)}" class="${metric === 'adf' && c.cointegrated ? 'co' : ''}">${fmt(v)}</td>`; }).join('')}</tr>`).join('')}</table></div>`;
   };
@@ -214,12 +214,12 @@ async function statarb(view, q) {
     if (keepBacktest && last?.backtest) r.backtest = last.backtest;
     last = r;
     const b = r.backtest;
-    out.innerHTML = `<div class="card"><h2>Pair matrix <span class="mu" style="font-weight:500;font-size:14px">as of ${H.esc(r.asOf)}</span></h2><div id="mx">${drawMatrix(r)}</div></div>
+    out.innerHTML = `<div class="card"><h2>Pair matrix <span class="mu" style="font-weight:500;font-size:var(--t-base)">as of ${H.esc(r.asOf)}</span></h2><div id="mx">${drawMatrix(r)}</div></div>
       <div class="card tablewrap"><h2>Signals today</h2><table><tr><th>Stock</th><th>s-score</th><th></th><th>Beta to basket</th><th>Half-life</th><th>Signal</th></tr>
       ${[...r.scores].sort((x, y) => x.s - y.s).map(x => `<tr><td><b>${H.esc(x.symbol)}</b></td><td>${f2(x.s)}</td><td style="min-width:120px"><div class="sbar" dir="ltr"><i style="${x.s < 0 ? 'right:50%' : 'left:50%'};width:${Math.min(50, Math.abs(x.s) / 3 * 50)}%" class="${x.s < 0 ? 'lo' : 'hi'}"></i></div></td><td>${f2(x.beta)}</td><td>${x.halfLife != null ? x.halfLife + ' days' : '-'}</td><td><span class="pill ${SSIG[x.signal][1]}">${x.meanReverting ? SSIG[x.signal][0] : 'Not mean-reverting'}</span></td></tr>`).join('')}</table>
-      <p class="mu" style="font-size:12px">s-score: how many standard deviations a stock sits from its own normal level against the basket. Stocks whose residual does not pull back within half the window are skipped.</p></div>
+      <p class="mu" style="font-size:var(--t-xs)">s-score: how many standard deviations a stock sits from its own normal level against the basket. Stocks whose residual does not pull back within half the window are skipped.</p></div>
       ${b ? `<div class="card"><h2>Backtest ${H.esc(b.from)} to ${H.esc(b.to)}</h2><div class="stats"><div class="stat"><span>Return per year</span><b class="${H.cls(b.m.cagr)}">${pc(b.m.cagr)}</b></div><div class="stat"><span>Worst drop</span><b class="neg">-${b.m.dd.toFixed(1)}%</b></div><div class="stat"><span>Sharpe</span><b>${f2(b.m.sharpe)}</b></div><div class="stat"><span>Trades</span><b>${b.trades}</b></div></div>
-        <canvas id="sc" style="height:200px"></canvas><p class="mu" style="font-size:12px">Long and short positions, equal money each, re-fitted every day on past data only, 0.05% cost per trade. Short selling needs a margin account. Data: ${H.esc(r.source.join(', '))}.</p>
+        <canvas id="sc" style="height:200px"></canvas><p class="mu" style="font-size:var(--t-xs)">Long and short positions, equal money each, re-fitted every day on past data only, 0.05% cost per trade. Short selling needs a margin account. Data: ${H.esc(r.source.join(', '))}.</p>
         <button type="button" class="ghost" id="toPy">Run it in Python (code lab)</button></div>` : ''}`;
     if (b) { H.drawChart(H.$('#sc', view), b.curve, { base: 10000 }); H.$('#toPy', view).onclick = () => { try { sessionStorage.setItem('qp_code_draft', JSON.stringify({ name: 'Statistical arbitrage', code: statArbPython(r.symbols, r.params) })); } catch {} location.hash = '#/code'; }; }
     wire();

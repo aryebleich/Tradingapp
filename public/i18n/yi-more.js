@@ -1135,7 +1135,7 @@ export default {
  "Scanners every 5 minutes, portfolios & signal mirroring": "אויטאמאטישע סקענערס יעדע 5 מינוט, פארטפאוליא מענעדזשמענט, און סיגנאל מיארינג",
  "Optimizer, walk-forward testing & code lab": "אפטימייזער, וואלק-פארווערד טעסטינג, און די קאוד לאב",
  "For active traders": "פאר אקטיווע טרעידערס",
- "4-chart layouts and pop-out windows": "לעי-אאוטס פון פיר טשארטס און פאפ-אוט ווינדאוס",
+ "8-chart layouts and pop-out windows": "לעי-אאוטס פון אכט טשארטס און פאפ-אוט ווינדאוס",
  "25 automatic strategies & 25 webhooks": "25 אויטאמאטישע סטראטעגיעס און 25 וועבהוקס",
  "Option income bots & multi-leg orders": "אפשען אינקאם באטס און מולטי-לעג ארדערס",
  "Tax-loss harvesting & Schedule D": "טעקס-לאס הארוועסטינג און סקעדזשול D",

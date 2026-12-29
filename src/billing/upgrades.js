@@ -51,7 +51,7 @@ upgradesRouter.post('/upgrades', wrap(async (req, res) => {
   const b = req.body || {}, kind = String(b.kind || ''), to = String(b.to || '');
   if (!KINDS.includes(kind)) throw bad('Pick an upgrade');
   if (String(b.typed || '').trim().toUpperCase() !== 'UPGRADE') throw bad('Type UPGRADE to confirm');
-  if (!confirmsAdmin(req, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
+  if (!await confirmsAdmin(req, b)) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401);
   let what;
   if (kind === 'mode') {
     const on = to === 'adviser';

@@ -75,7 +75,7 @@ export function encryptBackup(buf, key = backupKey()) {
 }
 export function decryptBackup(buf, key = backupKey()) {
   if (buf.subarray(0, 4).toString() !== 'BFB1') throw new Error('Not a Brightolio backup');
-  const d = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(4, 16)); d.setAuthTag(buf.subarray(16, 32));
+  const d = crypto.createDecipheriv('aes-256-gcm', key, buf.subarray(4, 16), { authTagLength: 16 }); d.setAuthTag(buf.subarray(16, 32));
   return zlib.gunzipSync(Buffer.concat([d.update(buf.subarray(32)), d.final()]));
 }
 export async function uploadDaily(file) {

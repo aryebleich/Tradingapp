@@ -3,11 +3,13 @@
 // these pages opens (lazyRoutes in app.js). `h` is the app's page kit: ME, CFG and the theme are read
 // through it (they change while the app runs), the rest are the app's own helpers.
 let h, routes, $, $$, accountOptions, accounts, act, api, esc, form, isPaid, money, num, render, reviewAndSchedule, unlockLabel, whenHtml, wireWhen;
+import { condText } from '../chart-core.js';
 // ALERT-02: an alert in plain words.
 const alertText = a => {
   const k = a.kind || 'price', S = `<b>${esc(a.symbol)}</b>`;
   if (k === 'price') return `${S} ${a.op} ${money(a.price)}`;
   if (k === 'trend') return `${S} crosses ${a.op} a <a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">trend line</a> you drew (${money(a.price)} when set)`;
+  if (k === 'ind') { try { return `${S}: ${esc(condText(JSON.parse(a.line)))} (<a href="#/chart?symbol=${encodeURIComponent(a.symbol)}">chart</a>)`; } catch { return `${S}: an indicator alert`; } }
   if (k === 'sma') return `${S} crosses ${a.op} its ${+a.price}-day average`;
   return `${S} ${a.op === 'above' ? 'up' : 'down'} ${+a.price}% from ${k === 'pct_close' ? "yesterday's close" : "today's open"}`;
 };
@@ -62,7 +64,7 @@ export function registerSchedule(own, kit) {
       <div class="row"><label>Price condition<select name="condOp"><option value="">None: always run</option><option value="above">Only if the price is above</option><option value="below">Only if the price is below</option></select></label>
         <label id="cpL" hidden>Price level<input name="condPrice" type="number" step="any" min="0"></label></div>
       ${whenHtml({ repeat: true, locked: isPaid(h.me()) ? '' : 'Scheduled orders · ' + unlockLabel('Scheduled trades'), kinds: [['at', 'At a date and time'], ['close', 'Before the close'], ['open', 'At the next open'], ['delay', 'After a delay']] })}
-      <p class="mu" style="font-size:12.5px;margin:4px 0 10px">Times are New York (exchange) time. Weekends and market holidays are skipped; on early-close days the market closes at 1:00 PM. An order that cannot be sent within its window is cancelled, never sent late.</p>
+      <p class="mu" style="font-size:var(--t-xs);margin:4px 0 10px">Times are New York (exchange) time. Weekends and market holidays are skipped; on early-close days the market closes at 1:00 PM. An order that cannot be sent within its window is cancelled, never sent late.</p>
       <p class="mu" id="editing" hidden></p>
       <div class="row"><button id="schGo">Review</button><button type="button" class="ghost" id="schStop" hidden>Stop editing</button></div><div class="err"></div></form>
     <div class="card tablewrap"><table><tr><th>#</th><th>Order</th><th>Account</th><th>When</th><th>Next run</th><th>Run history</th><th></th></tr>
@@ -213,7 +215,7 @@ export function registerSchedule(own, kit) {
   own.referrals = async view => {
     const r = await api('/referrals');
     view.innerHTML = `<h1>Invite & earn</h1>
-    <div class="card" style="background:var(--grad);color:#fff;border:0"><h2 style="color:#fff;font-size:20px">${refHeadline(r)}</h2>
+    <div class="card" style="background:var(--grad);color:#fff;border:0"><h2 style="color:#fff;font-size:var(--t-h2)">${refHeadline(r)}</h2>
       <p style="margin:0;opacity:.9">${refBody(r)}</p></div>
     <div class="card"><h2>Your invite link</h2><div class="refbox"><input id="reflink" readonly value="${esc(r.link)}" aria-label="Your invite link"><button id="copy">Copy</button>${navigator.share ? '<button class="ghost" id="share">Share</button>' : ''}</div><div class="err"></div></div>
     <div class="card"><div class="stats">

@@ -31,9 +31,9 @@ async function library(view) {
   <div class="pagehead"><h1>Strategy builder</h1><p class="mu" style="margin:4px 0 0">Build your own strategies. Start from a design (or from one rule), choose your own tickers, and change every rule and number. Then follow it by hand, approve each trade, or let it run.</p></div>
   ${mine.strategies.length ? `<div class="card tablewrap"><h2>My strategies</h2><table><tr><th>Name</th><th>Status</th><th>Runs</th><th>Account</th><th>Money</th><th>Last result</th><th>Reality Check</th><th></th></tr>
     ${mine.strategies.map(s => `<tr><td><a href="#/strategy?id=${s.id}"><b>${H.esc(s.name)}</b></a>${s.public ? ' <span class="pill">Public</span>' : ''}</td><td>${s.ready ? '<span class="pill pos">Ready</span>' : `<span class="pill warn" title="${H.esc((s.missing || []).join(', '))}">Needs tickers</span>`}</td><td>${s.mode === 'auto' ? '<span class="pill pos">Automatic</span>' : s.mode === 'approve' ? '<span class="pill">You approve</span>' : '<span class="pill">By hand</span>'}</td><td>${accName(s.account)}</td><td>${s.allocation}%</td>
-      <td class="mu" style="font-size:13px">${s.lastResult ? H.esc(s.lastResult.summary) : 'Not run yet'}</td><td>${rcPill(s.reality)}</td><td><a href="#/strategy?id=${s.id}"><button class="small ghost" type="button">Open</button></a></td></tr>`).join('')}</table>
-    <p class="mu" style="font-size:12px;margin-bottom:0">${mine.strategies.length} of ${mine.limits.saved} saved · ${mine.strategies.filter(s => s.mode !== 'manual').length} of ${mine.limits.auto} automatic or approve-each-trade</p></div>` : ''}
-  ${mine.strategies.length > 1 ? `<div class="card"><h2>Portfolio split <span class="mu" style="font-weight:500;font-size:14px">win-rate weighted, 10%–70% each</span></h2>
+      <td class="mu" style="font-size:var(--t-sm)">${s.lastResult ? H.esc(s.lastResult.summary) : 'Not run yet'}</td><td>${rcPill(s.reality)}</td><td><a href="#/strategy?id=${s.id}"><button class="small ghost" type="button">Open</button></a></td></tr>`).join('')}</table>
+    <p class="mu" style="font-size:var(--t-xs);margin-bottom:0">${mine.strategies.length} of ${mine.limits.saved} saved · ${mine.strategies.filter(s => s.mode !== 'manual').length} of ${mine.limits.auto} automatic or approve-each-trade</p></div>` : ''}
+  ${mine.strategies.length > 1 ? `<div class="card"><h2>Portfolio split <span class="mu" style="font-weight:500;font-size:var(--t-base)">win-rate weighted, 10%–70% each</span></h2>
     <p class="mu" style="margin-top:0">Strategies that win more often get more money. Win rates come from each strategy's live daily results.</p>
     <div class="funnel">${mine.split.map(x => `<div class="bar"><span>${H.esc(x.name)}</span><i style="width:${x.allocation}%"></i><b>${x.allocation}%</b></div>`).join('')}</div>
     <button class="ghost" id="applySplit" style="margin-top:12px">Use these allocations</button><div class="err"></div></div>` : ''}
@@ -44,22 +44,22 @@ async function library(view) {
       <div class="libhead"><h3>${H.esc(t.name)}</h3><span class="pill ${RISK[t.risk] || ''}">${H.esc(t.risk)} risk</span></div>
       <p class="mu tag">${H.esc(t.tagline)} · ${REB[t.rebalance]}</p>
       <p class="about">${H.esc(t.about)}</p>
-      <p class="mu" style="font-size:13px">${t.kind === 'tree' ? `${t.sleeves} sleeve${t.sleeves === 1 ? '' : 's'} · ${t.steps} step${t.steps === 1 ? '' : 's'} · ` : ''}${slotCount(t)}</p>
+      <p class="mu" style="font-size:var(--t-sm)">${t.kind === 'tree' ? `${t.sleeves} sleeve${t.sleeves === 1 ? '' : 's'} · ${t.steps} step${t.steps === 1 ? '' : 's'} · ` : ''}${slotCount(t)}</p>
       <label style="margin:6px 0">Name<input data-name="${t.id}" value="${H.esc(t.id === 'bp_blank' ? 'My strategy' : t.name)}" maxlength="60"></label>
       <button data-use="${t.id}">Start with this design</button><div class="err"></div>
     </div>`).join('')}</div>
   <div class="card"><h2>Community strategies</h2><p class="mu" style="margin-top:0">Strategies other people chose to publish: their rules and tickers (never their account or money). Copy one, then make it your own. <a href="#/marketplace/sharedstrategies">All shared strategies in the Marketplace →</a></p>
-    ${community.length ? `<div class="tablewrap"><table><tr><th>Name</th><th>By</th><th>Tickers</th><th>Backtest</th><th></th></tr>${community.map(c => `<tr><td><b>${H.esc(c.name)}</b>${c.notes ? `<div class="mu" style="font-size:12px;max-width:360px">${H.esc(c.notes)}</div>` : ''}</td><td class="mu">${H.esc(c.by)}${c.mine ? ' (you)' : ''}</td><td data-no-tr style="font-size:13px">${H.esc(c.tickers.join(', '))}</td>
+    ${community.length ? `<div class="tablewrap"><table><tr><th>Name</th><th>By</th><th>Tickers</th><th>Backtest</th><th></th></tr>${community.map(c => `<tr><td><b>${H.esc(c.name)}</b>${c.notes ? `<div class="mu" style="font-size:var(--t-xs);max-width:360px">${H.esc(c.notes)}</div>` : ''}</td><td class="mu">${H.esc(c.by)}${c.mine ? ' (you)' : ''}</td><td data-no-tr style="font-size:var(--t-sm)">${H.esc(c.tickers.join(', '))}</td>
       <td>${c.backtest ? `${pc(c.backtest.cagr)}/yr · worst ${pc(-c.backtest.dd)} <span class="mu">(${c.backtest.years}y)</span>` : '<span class="mu">-</span>'}</td><td>${c.mine ? '' : `<button class="small ghost" data-copy="${c.id}">Copy</button>`}</td></tr>`).join('')}</table></div>` : '<p class="mu">Nothing published yet. Publish one of yours from its Settings.</p>'}<div class="err"></div></div>
   <details class="card"><summary><b>What each plan includes</b> <span class="mu">(you are on ${H.esc(plans.plans.find(p => p.id === plans.current)?.label || plans.current)})</span></summary>
     <div class="tablewrap"><table><tr><th></th>${plans.plans.map(p => `<th class="${p.id === plans.current ? 'pos' : ''}">${H.esc(p.label)}</th>`).join('')}</tr>${plans.rows.map(r => `<tr><td>${H.esc(r[0])}</td>${r.slice(1).map((v, i) => `<td class="${plans.plans[i].id === plans.current ? 'on' : ''}">${H.esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>
     ${!plans.top ? '<a href="#/funding"><button class="small ghost" type="button">See plans</button></a>' : ''}</details>
-  <p class="mu" style="font-size:12px">Backtests are hypothetical and leveraged ETFs can lose most of their value quickly. Results shown are not a promise of future returns.</p>`;
+  <p class="mu" style="font-size:var(--t-xs)">Backtests are hypothetical and leveraged ETFs can lose most of their value quickly. Results shown are not a promise of future returns.</p>`;
   H.$$('[data-use]', view).forEach(b => H.act(b, async () => { const name = H.$(`[data-name="${b.dataset.use}"]`, view)?.value; const s = await H.api('/library', { body: { blueprintId: b.dataset.use, name } }); location.hash = '#/strategy?id=' + s.id; return ''; }));
   H.$$('[data-copy]', view).forEach(b => H.act(b, async () => { const s = await H.api(`/library/community/${b.dataset.copy}/copy`, { body: {} }); location.hash = '#/strategy?id=' + s.id; return ''; }));
   if (H.$('#applySplit', view)) H.act(H.$('#applySplit', view), async () => { await H.api('/library/split/apply', { body: { items: mine.split } }); H.render.soon(800); return 'Allocations updated'; });
 }
-const rcPill = r => { const [t, c] = RC[r.status] || [r.status, '']; return `<span class="pill ${c}">${t}</span>${r.days ? ` <span class="mu" style="font-size:12px">${r.days}d · ${pc(r.cumReturn)}</span>` : ''}`; };
+const rcPill = r => { const [t, c] = RC[r.status] || [r.status, '']; return `<span class="pill ${c}">${t}</span>${r.days ? ` <span class="mu" style="font-size:var(--t-xs)">${r.days}d · ${pc(r.cumReturn)}</span>` : ''}`; };
 
 // ---------- one strategy ----------
 
@@ -80,7 +80,7 @@ async function detail(view, q) {
     <p class="mu" style="margin:4px 0 0">${H.esc(s.template?.tagline || '')} · ${REB[spec.rebalance] || ''}${spec.rebalance === 'weekly' ? ` (${['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'][spec.weekday]})` : ''}</p></div>
     <div class="seg" id="modeSeg"><button data-m="manual" class="${s.mode === 'manual' ? 'on' : ''}">By hand</button><button data-m="approve" class="${s.mode === 'approve' ? 'on' : ''}">Approve each trade</button><button data-m="auto" class="${s.mode === 'auto' ? 'on' : ''}">Automatic</button></div></div>
   <nav class="related" aria-label="Related"><span>Related</span><button type="button" class="link" data-go="#bt">Backtest it</button><button type="button" class="link" data-go="#settings">Run it as a bot</button>${s.public ? '<a href="#/marketplace/sharedstrategies">Find it in the Marketplace</a>' : '<button type="button" class="link" data-go="#settings">Share it in the Marketplace</button>'}<a href="#/bots">My bots</a><a href="#/riskview/risk">Risk controls for automated trading</a></nav>
-    ${s.autoRealAllowed ? '' : `<p class="banner" style="font-size:13px">${s.account !== 'paper' && s.mode === 'auto' ? '<b>On this real account, each rebalance waits for your approval.</b> ' : ''}Ready-made strategies run automatically on the paper account. On a real account choose <b>Approve each trade</b>: on every rebalance day Brightolio works out the orders, tells you by text or email, and you approve them with one tap (or follow it by hand).</p>`}
+    ${s.autoRealAllowed ? '' : `<p class="banner" style="font-size:var(--t-sm)">${s.account !== 'paper' && s.mode === 'auto' ? '<b>On this real account, each rebalance waits for your approval.</b> ' : ''}Ready-made strategies run automatically on the paper account. On a real account choose <b>Approve each trade</b>: on every rebalance day Brightolio works out the orders, tells you by text or email, and you approve them with one tap (or follow it by hand).</p>`}
   ${s.state?.pending ? `<div class="card approvebox" id="pending"><h2>Waiting for your approval</h2><p class="mu" style="margin-top:0">Prepared ${H.date(s.state.pending.at)} for ${accName(s.account)}. ${own ? 'You see every order with its cost before you confirm.' : 'Approving places these orders now, at current prices.'} They expire at the close.</p>
     <ul class="cal-list">${s.state.pending.orders.map(o => `<li><b>${o.side.toUpperCase()}</b> ${o.qty} <b data-no-tr>${H.esc(o.ticker)}</b>${o.price ? ` <span class="mu">about ${H.money(o.price)}</span>` : ''}</li>`).join('')}</ul>
     <div class="row" style="gap:8px"><button id="approveGo">${own ? 'Review the orders' : 'Approve and place orders'}</button><button class="ghost" id="approveSkip" type="button">Skip today</button></div><div class="err"></div></div>` : ''}
@@ -105,15 +105,15 @@ async function detail(view, q) {
         <label>Trade at (New York time)<input name="runAt" type="time" min="09:30" max="15:55" value="${String(Math.floor(s.runAt / 60)).padStart(2, '0')}:${String(s.runAt % 60).padStart(2, '0')}"></label></div>
         <label class="chk2"><input type="checkbox" name="wholeShares" ${s.wholeShares ? 'checked' : ''}> Whole shares only</label>
         <label>Margin<select name="leverage">${[1, 1.25, 1.5, 2].map(x => `<option value="${x}" ${x === (s.leverage || 1) ? 'selected' : ''} ${x > margin.allowed && x !== (s.leverage || 1) ? 'disabled' : ''}>${x === 1 ? 'No margin (1x)' : `${x}x`}${x > margin.allowed ? (x > (margin.planMax || 1) ? ' (upgrade)' : ' (not on this account)') : ''}</option>`).join('')}</select></label>
-        <p class="mu" style="font-size:12px;margin-top:-4px">${H.esc(margin.why || '')} Margin borrows money: gains and losses grow, and you pay interest.</p>
+        <p class="mu" style="font-size:var(--t-xs);margin-top:-4px">${H.esc(margin.why || '')} Margin borrows money: gains and losses grow, and you pay interest.</p>
         <label class="chk2"><input type="checkbox" name="public" ${s.public ? 'checked' : ''} ${lim.publish ? '' : 'disabled'}> Publish to the community${lim.publish ? '' : ' (Pro plan)'}</label>
         <label>Description for others (optional)<textarea name="notes" rows="2" maxlength="1000">${H.esc(s.notes || '')}</textarea></label>
-        <p class="mu" style="font-size:12px;margin-top:-4px">Publishing shows the name, description, rules and tickers. Never your account, money or results in your account.</p>
-        ${s.own?.length ? '<p class="mu" style="font-size:12px">On a broker account you linked, you confirm every order. We prepare them and send you a notice.</p>' : ''}
+        <p class="mu" style="font-size:var(--t-xs);margin-top:-4px">Publishing shows the name, description, rules and tickers. Never your account, money or results in your account.</p>
+        ${s.own?.length ? '<p class="mu" style="font-size:var(--t-xs)">On a broker account you linked, you confirm every order. We prepare them and send you a notice.</p>' : ''}
         <button>Save settings</button><div class="err"></div>
-        <p class="mu" style="font-size:12px">Automatic mode trades on each rebalance day at this time, using today's prices as the close. The recorded backtests had no stops except where noted; adding one changes the results.</p></form>
+        <p class="mu" style="font-size:var(--t-xs)">Automatic mode trades on each rebalance day at this time, using today's prices as the close. The recorded backtests had no stops except where noted; adding one changes the results.</p></form>
       <div class="card" id="reality"></div>
-      <div class="card tablewrap"><h2>History</h2><table>${s.runs.map(r => `<tr><td class="mu" style="white-space:nowrap">${H.date(r.at)}</td><td><span class="pill ${r.kind === 'error' ? 'neg' : r.kind === 'stop' ? 'warn' : ''}">${H.esc(r.kind)}</span></td><td style="font-size:13px">${H.esc(r.summary)}</td></tr>`).join('') || '<tr><td class="mu">No runs yet.</td></tr>'}</table>
+      <div class="card tablewrap"><h2>History</h2><table>${s.runs.map(r => `<tr><td class="mu" style="white-space:nowrap">${H.date(r.at)}</td><td><span class="pill ${r.kind === 'error' ? 'neg' : r.kind === 'stop' ? 'warn' : ''}">${H.esc(r.kind)}</span></td><td style="font-size:var(--t-sm)">${H.esc(r.summary)}</td></tr>`).join('') || '<tr><td class="mu">No runs yet.</td></tr>'}</table>
         <button class="small ghost danger-t" id="del" type="button" style="margin-top:10px">Delete strategy</button><div class="err"></div></div>
     </div>
   </div>`;
@@ -128,10 +128,10 @@ async function detail(view, q) {
     }
     try { last = await H.api(`/library/${id}/walkdown`, { body: { overrides, ...(draft ? { spec } : {}) } }); }
     catch (e) { w.innerHTML = `<h2>Today's walkdown</h2><div class="err">${H.esc(e.message)}</div>`; return; }
-    w.innerHTML = `<h2>Today's walkdown <span class="mu" style="font-weight:500;font-size:13px">${last.day}${last.rebalanceDay ? '' : ' · not a rebalance day'}${draft ? ' · preview of unsaved rules' : ''}</span></h2>
-      <p class="mu" style="margin-top:0;font-size:13px">Values fill in from market data${last.source?.length ? ` (${H.esc(last.source.join(', '))})` : ''}. ${spec.kind === 'tree' ? 'Type your own number in any value box to override it.' : ''}</p>
+    w.innerHTML = `<h2>Today's walkdown <span class="mu" style="font-weight:500;font-size:var(--t-sm)">${last.day}${last.rebalanceDay ? '' : ' · not a rebalance day'}${draft ? ' · preview of unsaved rules' : ''}</span></h2>
+      <p class="mu" style="margin-top:0;font-size:var(--t-sm)">Values fill in from market data${last.source?.length ? ` (${H.esc(last.source.join(', '))})` : ''}. ${spec.kind === 'tree' ? 'Type your own number in any value box to override it.' : ''}</p>
       ${walkHtml(last)}
-      ${Object.keys(last.failed || {}).length ? `<p class="err" style="font-size:13px">No data for: ${H.esc(Object.keys(last.failed).join(', '))}</p>` : ''}
+      ${Object.keys(last.failed || {}).length ? `<p class="err" style="font-size:var(--t-sm)">No data for: ${H.esc(Object.keys(last.failed).join(', '))}</p>` : ''}
       ${Object.keys(overrides).length ? '<button class="small ghost" id="clearOv" type="button">Clear typed values</button>' : ''}`;
     H.$$('input[data-k]', w).forEach(i => i.addEventListener('change', () => { if (i.value === '') delete overrides[i.dataset.k]; else overrides[i.dataset.k] = +i.value; refresh(draft); }));
     if (H.$('#clearOv', w)) H.$('#clearOv', w).onclick = () => { overrides = {}; refresh(draft); };
@@ -142,11 +142,11 @@ async function detail(view, q) {
     const o = H.$('#orders', view), c = last.capital || {};
     const act = last.orders.filter(x => x.action !== 'HOLD');
     o.innerHTML = `<h2>Orders</h2>
-      ${c.error ? `<div class="err">${H.esc(c.error)}</div>` : `<p class="mu" style="margin-top:0;font-size:13px">${accName(s.account)} worth ${H.money(c.equity)} · this strategy trades ${H.money(c.investable)}${c.throttle < 1 ? ` <span class="pill warn">Reality Check throttle ${c.throttle * 100}%</span>` : ''}</p>`}
+      ${c.error ? `<div class="err">${H.esc(c.error)}</div>` : `<p class="mu" style="margin-top:0;font-size:var(--t-sm)">${accName(s.account)} worth ${H.money(c.equity)} · this strategy trades ${H.money(c.investable)}${c.throttle < 1 ? ` <span class="pill warn">Reality Check throttle ${c.throttle * 100}%</span>` : ''}</p>`}
       <div class="tablewrap"><table><tr><th>Ticker</th><th>Weight</th><th>Target $</th><th>Price</th><th>Target shares</th><th>Held</th><th>Order</th><th>Stop</th></tr>
       ${last.orders.map(x => `<tr><td><b>${H.esc(x.ticker)}</b></td><td>${(x.weight * 100).toFixed(1)}%</td><td>${H.money(x.dollars)}</td><td>${f2(x.price)}</td><td>${x.shares}</td><td>${x.have}</td>
         <td><span class="pill ${x.action === 'BUY' ? 'pos' : x.action === 'SELL' ? 'neg' : ''}">${x.action}${x.delta ? ' ' + Math.abs(x.delta) : ''}</span></td><td class="mu">${last.stops[x.ticker] ? `${last.stops[x.ticker].stopPct}%` : '-'}</td></tr>`).join('') || '<tr><td colspan="8" class="mu">No position today: stay in cash.</td></tr>'}</table></div>
-      <p class="mu" style="font-size:12px">Stop column: suggested trailing stop ≈ 3.5 × the ticker's daily volatility (6%–35%).</p>
+      <p class="mu" style="font-size:var(--t-xs)">Stop column: suggested trailing stop ≈ 3.5 × the ticker's daily volatility (6%–35%).</p>
       <button id="exec" ${act.length && !c.error ? '' : 'disabled'}>${own ? 'Review' : 'Place'} ${act.length} order${act.length === 1 ? '' : 's'}${own ? '' : ' now'}</button><div class="err"></div>`;
     H.act(H.$('#exec', o), async () => {
       if (own) return review({ overrides });
@@ -160,9 +160,9 @@ async function detail(view, q) {
     if (spec.kind === 'tree') return w.sleeves.map(sl => `
       ${spec.sleeves.length > 1 ? `<h3 class="sleeve">${H.esc(sl.name)} <span class="mu">${Math.round(sl.weight * 100)}%</span></h3>` : ''}
       <div class="tablewrap"><table class="walk"><tr><th>#</th><th>Signal</th><th>Value</th><th>2nd value</th><th>Decision</th></tr>
-      ${sl.path.map(p => `<tr class="${p.rebuilt ? 'rebuilt' : ''}"><td><b>${H.esc(p.id)}</b></td><td>${H.esc(p.label)}${p.rebuilt ? ' <span class="pill warn" title="Not spelled out in the original rules">check</span>' : ''}<div class="mu" style="font-size:12px">${H.esc(p.rule || '')}</div></td>
+      ${sl.path.map(p => `<tr class="${p.rebuilt ? 'rebuilt' : ''}"><td><b>${H.esc(p.id)}</b></td><td>${H.esc(p.label)}${p.rebuilt ? ' <span class="pill warn" title="Not spelled out in the original rules">check</span>' : ''}<div class="mu" style="font-size:var(--t-xs)">${H.esc(p.rule || '')}</div></td>
         <td>${valBox(p, 'a')}</td><td>${valBox(p, 'b')}</td><td class="${p.next?.startsWith('@') ? 'pos' : ''}">${H.esc(p.decision)}</td></tr>
-        ${p.votes ? p.votes.map(v => `<tr class="sub"><td></td><td class="mu" style="font-size:13px">${H.esc(v.label)}</td><td>${f2(v.va)}</td><td>${f2(v.vb)}</td><td>${v.ok ? '✅ 1 vote' : '❌ 0 votes'}</td></tr>`).join('') : ''}`).join('')}
+        ${p.votes ? p.votes.map(v => `<tr class="sub"><td></td><td class="mu" style="font-size:var(--t-sm)">${H.esc(v.label)}</td><td>${f2(v.va)}</td><td>${f2(v.vb)}</td><td>${v.ok ? '✅ 1 vote' : '❌ 0 votes'}</td></tr>`).join('') : ''}`).join('')}
       </table></div>
       <div class="result ${sl.ticker ? 'done' : 'wait'}">${sl.ticker ? `DONE → BUY <b>${H.esc(sl.ticker)}</b> (${Math.round(sl.weight * 100)}%)` : H.esc(sl.error || 'Needs a rule')}</div>`).join('');
     if (spec.kind === 'momentum') return `<p>Rebalance day: <b>${w.rebalanceDay ? 'yes' : 'no, keep the current stock'}</b>. Top ${spec.params.top} by ${spec.params.lookback}-day return:</p>
@@ -333,7 +333,7 @@ async function detail(view, q) {
         <div class="stat"><span>Worst drop</span><b class="neg">-${r.m.dd.toFixed(1)}%</b></div><div class="stat"><span>Sharpe</span><b>${f2(r.m.sharpe)}</b></div>
         <div class="stat"><span>Total return</span><b class="${H.cls(r.m.ret)}">${pc(r.m.ret, 0)}</b></div><div class="stat"><span>Switches</span><b>${r.switches}</b></div></div>
         <canvas id="btChart"></canvas>
-        <p class="mu" style="font-size:12px">${r.from} to ${r.to}${draft ? ' · unsaved rules' : ''}. Decides at each close, earns the next day's return, 0.05% cost per trade. Grey: S&amp;P 500 (SPY). Data: ${H.esc((r.sources || []).join(', '))}.${spec.kind === 'macro' ? ' Uses the automatic predictions (typed predictions cannot be replayed).' : ''}${Object.keys(r.failed || {}).length ? ` No data for ${H.esc(Object.keys(r.failed).join(', '))}.` : ''} Hypothetical results with hindsight.</p>
+        <p class="mu" style="font-size:var(--t-xs)">${r.from} to ${r.to}${draft ? ' · unsaved rules' : ''}. Decides at each close, earns the next day's return, 0.05% cost per trade. Grey: S&amp;P 500 (SPY). Data: ${H.esc((r.sources || []).join(', '))}.${spec.kind === 'macro' ? ' Uses the automatic predictions (typed predictions cannot be replayed).' : ''}${Object.keys(r.failed || {}).length ? ` No data for ${H.esc(Object.keys(r.failed).join(', '))}.` : ''} Hypothetical results with hindsight.</p>
         ${periodHtml(r.curve, { bench: r.bhCurve, dates: r.dates, benchName: 'S&P 500' })}
         ${s.template?.qc ? `<p class="note">QuantConnect reported ${pc(s.template.qc.cagr5y, 0)} a year for this strategy, and ${pc(s.template.qc.oos3m)} in the 3 months after. Compare those with this backtest before trusting either.</p>` : ''}`;
       H.drawChart(H.$('#btChart', out), r.curve, { base: 10000, compare: r.bhCurve });
@@ -359,7 +359,7 @@ async function detail(view, q) {
         ${rc.expectedReturn != null ? `<div class="stat"><span>Backtest expected</span><b>${pc(rc.expectedReturn)}</b></div>` : ''}<div class="stat"><span>Win rate</span><b>${rc.winRate == null ? '-' : rc.winRate.toFixed(0) + '%'}</b></div></div>
       ${rcHistory(rc.history)}
       <label class="chk2" style="margin-top:12px"><input type="checkbox" id="throttle" ${rc.throttle ? 'checked' : ''}> Auto-throttle: trade 50% while on Watch, 0% while Drifting</label>
-      <p class="mu" style="font-size:12px">Every trading day the strategy's live result is compared with its backtest. If the two drift apart (a sign the backtest was over-fitted or the market changed), you get a text or email, and with auto-throttle on, the money it trades is cut automatically.</p>`;
+      <p class="mu" style="font-size:var(--t-xs)">Every trading day the strategy's live result is compared with its backtest. If the two drift apart (a sign the backtest was over-fitted or the market changed), you get a text or email, and with auto-throttle on, the money it trades is cut automatically.</p>`;
     H.$('#throttle', view).onchange = async e => { await H.api('/library/' + id, { method: 'PUT', body: { throttle: e.target.checked } }); };
   }
   realityHtml(s.reality);

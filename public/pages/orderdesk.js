@@ -53,7 +53,7 @@ export function costBox(c, side, ownFees = false) { // ownFees: the broker sets 
     ${side === 'sell' ? row('SEC + FINRA fees', usd(c.regulatory, 4), 'Regulatory fees on sales: SEC Section 31 and the FINRA trading activity fee') : ''}
     ${c.spread != null ? row('Spread', `${usd(c.spread, 4)} (${c.spreadBps} bps)`, 'The gap between the best bid and ask') : ''}
     ${c.halfSpread ? row('Crossing the spread', usd(c.halfSpread)) : ''}${c.slippage ? row('Expected slippage', usd(c.slippage), 'Fast markets and large orders can fill a little worse than the quote') : ''}
-    ${row(ownFees ? '<b>Cost before commission</b>' : '<b>Estimated total cost</b>', `<b>${usd(c.total)}</b>`)}</div>`;
+    ${row(ownFees ? '<b>Cost before commission</b>' : '<b>Cost of trading</b>', `<b>${usd(c.total)}</b>`)}</div>`;
 }
 // The review step (UX-02 trust): the costs and fees, and the price with its source and time, shown
 // before "Place order", not only in the ticket above it.

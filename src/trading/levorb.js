@@ -173,7 +173,7 @@ export function brokerFor(userId, account, deps = {}) {
     },
     async cancel(id) {
       const p = paperId(id);
-      if (p) return run("UPDATE paper_orders SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'open'", p, userId);
+      if (p) return (await import('./paperorders.js')).cancelOne(userId, p);
       return (await T()).cancelOrder(id).catch(e => (/422|not cancelable|already/i.test(e.message) ? null : Promise.reject(e)));
     },
     // Moves the protective stop (price, shares) and returns the order id that now holds it.
@@ -577,7 +577,7 @@ export async function buyNow(user, b = {}, deps = {}) {
     const accts = deps.accounts || await (await import('../ext/routes.js')).accountsFor(user.id);
     if (!accts.some(a => a.id === account && a.connected)) throw bad('That account is not connected.');
     if (b.understood !== true) throw bad('Confirm that you understand this trades a 3x leveraged ETF with real money and can lose it.');
-    if (!confirmsIdentity(user, b)) throw bad('Enter your password to trade real money.', 401);
+    if (!await confirmsIdentity(user, b)) throw bad('Enter your password to trade real money.', 401);
   }
   const t = deps.t || now(), snap = await scanNow(user.id, t, deps, account), c = snap.cands.find(x => x.etf === etf);
   if (!c) throw bad(`${etf || 'That fund'} is not a candidate today.`, 409);
@@ -757,7 +757,7 @@ export const levorbRouter = (() => {
     const credits = await creditBalance(req.user);
     if (credits.total < liveCost()) throw bad(`You need ${liveCost()} credits for a live trading day; you have ${credits.total}.`, 402);
     if (b.understood !== true) throw bad('Confirm that you understand this trades leveraged ETFs with real money and can lose it.');
-    if (!confirmsIdentity(req.user, b)) throw bad('Enter your password to turn on real money.', 401);
+    if (!await confirmsIdentity(req.user, b)) throw bad('Enter your password to turn on real money.', 401);
     await patchConfig(req.user.id, { mode: 'live', liveConfirmed: true, account, liveScalePct: scalePct, liveCapUsd: Math.min(1e7, capUsd) });
     await audit(req.user.id, 'levorb.live', { on: true, account, scalePct, capUsd }, req.ip).catch(() => {});
     res.json({ ok: true, note: 'Live starts with the next trading day that has not begun yet.' });

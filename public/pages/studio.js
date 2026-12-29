@@ -89,7 +89,7 @@ async function assistant(view) {
   const obox = H.$('#orderBox', view);
   const showOrder = o => {
     if (o.live) return showLive(o);
-    obox.innerHTML = `<div class="card draft paperorder"><h2>Practice order</h2><p style="font-size:16px;margin:4px 0 10px">${H.esc(o.summary)}</p>
+    obox.innerHTML = `<div class="card draft paperorder"><h2>Practice order</h2><p style="font-size:var(--t-in);margin:4px 0 10px">${H.esc(o.summary)}</p>
       <div class="kv"><span>Symbol</span><span data-no-tr>${H.esc(o.symbol)}</span><span>Kind</span><span>${H.esc(o.assetClass)}</span><span>Side</span><span>${o.side === 'buy' ? 'Buy' : 'Sell'}</span>
       <span>Amount</span><span>${o.dollars ? H.money(o.dollars) : H.esc(String(o.qty))}</span><span>Order type</span><span>${H.esc(o.type.replace('_', ' '))}${o.limit_price ? ' · limit ' + H.money(o.limit_price) : ''}${o.stop_price ? ' · stop ' + H.money(o.stop_price) : ''}</span></div>
       <div class="row" style="gap:8px;margin-top:10px"><button type="button" id="poGo">Place paper order</button><button type="button" class="ghost" id="poNo">Cancel</button></div><div class="err"></div>
@@ -105,7 +105,7 @@ async function assistant(view) {
   };
   // A REAL-MONEY order (Pro, turned on below): one tap, then one confirmation.
   const showLive = o => {
-    obox.innerHTML = `<div class="card draft liveorder"><h2>Real-money order <span class="pill warn">LIVE MONEY</span></h2><p style="font-size:16px;margin:4px 0 10px">${H.esc(o.summary)}</p>
+    obox.innerHTML = `<div class="card draft liveorder"><h2>Real-money order <span class="pill warn">LIVE MONEY</span></h2><p style="font-size:var(--t-in);margin:4px 0 10px">${H.esc(o.summary)}</p>
       <div class="kv"><span>Account</span><span>${H.esc(o.destination)}</span><span>Symbol</span><span data-no-tr>${H.esc(o.symbol)}</span><span>Side</span><span>${o.side === 'buy' ? 'Buy' : 'Sell'}</span>
       <span>Amount</span><span>${o.dollars ? H.money(o.dollars) : H.esc(String(o.qty))}</span><span>Order type</span><span>${H.esc(o.type.replace('_', ' '))}${o.limit_price ? ' · limit ' + H.money(o.limit_price) : ''}${o.stop_price ? ' · stop ' + H.money(o.stop_price) : ''}</span><span>Your limit</span><span>${H.money(o.maxOrder)} per order</span></div>
       <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="danger" id="loGo">Place real order</button><button type="button" class="ghost" id="loNo">Cancel</button></div><div class="err"></div>

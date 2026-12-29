@@ -29,6 +29,8 @@ function tidy(root) {
     t.replaceWith(box); box.append(t);
   }
   for (const el of all('.mu')) {
+    // A line that was loading and now holds the result (with a badge or a link in it) is no longer a skeleton.
+    if (el.children.length && el.classList.contains('lv2-load') && !/^Loading\b/.test(el.textContent.trim())) { el.classList.remove('lv2-load'); el.removeAttribute('role'); }
     if (el.closest(SKIP) || el.children.length) continue;
     const s = el.textContent.trim();
     const loading = /^Loading\b.*(…|\.\.\.)$/.test(s);

@@ -11,11 +11,13 @@ const PAGES = new Map(), MAX_PAGES = 200, since = Date.now();
 const page = r => (typeof r === 'string' && /^[a-z0-9-]{1,40}$/.test(r) ? r : null);
 const ms = v => (Number.isFinite(+v) && +v >= 0 ? Math.min(600e3, Math.round(+v)) : null);
 
+// Short hitches, 50 to 200 ms (P-02): only how many.
+const hit = v => Math.min(2000, Math.max(0, Math.round(+v.hitches) || 0));
 // One report's page in the saved shape (same filters as record).
 function one1(v) {
   const t = (Array.isArray(v.tasks) ? v.tasks : []).slice(0, 50).map(ms).filter(x => x != null && x >= 200);
   const l = (Array.isArray(v.slow) ? v.slow : []).slice(0, 10).map(ms).filter(x => x != null && x >= 3000);
-  return { tasks: t.length, over1s: t.filter(x => x >= 1000).length, worstTask: Math.max(0, ...t), stuck: Math.min(10, Math.max(0, Math.round(+v.stuck) || 0)), slow: l.length, worstLoad: Math.max(0, ...l) };
+  return { tasks: t.length, hitches: hit(v), over1s: t.filter(x => x >= 1000).length, worstTask: Math.max(0, ...t), stuck: Math.min(10, Math.max(0, Math.round(+v.stuck) || 0)), slow: l.length, worstLoad: Math.max(0, ...l) };
 }
 // Pure: one report into the totals. report: { pages: { route: { tasks: [ms], stuck: n, slow: [ms] } } }
 export function record(report, store = PAGES, t = Date.now()) {
@@ -23,8 +25,9 @@ export function record(report, store = PAGES, t = Date.now()) {
   for (const [k, v] of Object.entries(report?.pages || {}).slice(0, 20)) {
     const r = page(k); if (!r || !v || typeof v !== 'object') continue;
     if (!store.has(r) && store.size >= MAX_PAGES) continue;
-    const a = store.get(r) || { tasks: 0, worstTask: 0, over1s: 0, stuck: 0, slow: 0, worstLoad: 0, at: 0 };
+    const a = store.get(r) || { tasks: 0, hitches: 0, worstTask: 0, over1s: 0, stuck: 0, slow: 0, worstLoad: 0, at: 0 };
     for (const d of (Array.isArray(v.tasks) ? v.tasks : []).slice(0, 50).map(ms).filter(x => x != null && x >= 200)) { a.tasks++; a.worstTask = Math.max(a.worstTask, d); if (d >= 1000) a.over1s++; }
+    a.hitches += hit(v);
     a.stuck += Math.min(10, Math.max(0, Math.round(+v.stuck) || 0));
     for (const d of (Array.isArray(v.slow) ? v.slow : []).slice(0, 10).map(ms).filter(x => x != null && x >= 3000)) { a.slow++; a.worstLoad = Math.max(a.worstLoad, d); }
     a.at = t; store.set(r, a); n++;
@@ -45,7 +48,7 @@ export const reset = () => { PAGES.clear(); DELTA.clear(); };
 // 10 minutes (and pruned after 30 days); Admin → Hosting reads the last 7 days from there.
 const DELTA = new Map();
 const DAY = d => new Date(d).toISOString().slice(0, 10);
-const addPage = (a, b) => ({ tasks: (a.tasks || 0) + (b.tasks || 0), over1s: (a.over1s || 0) + (b.over1s || 0), stuck: (a.stuck || 0) + (b.stuck || 0), slow: (a.slow || 0) + (b.slow || 0),
+const addPage = (a, b) => ({ tasks: (a.tasks || 0) + (b.tasks || 0), hitches: (a.hitches || 0) + (b.hitches || 0), over1s: (a.over1s || 0) + (b.over1s || 0), stuck: (a.stuck || 0) + (b.stuck || 0), slow: (a.slow || 0) + (b.slow || 0),
   worstTask: Math.max(a.worstTask || 0, b.worstTask || 0), worstLoad: Math.max(a.worstLoad || 0, b.worstLoad || 0) });
 const addRoute = (a, b) => ({ n: (a.n || 0) + b.n, sum: (a.sum || 0) + b.sum, max: Math.max(a.max || 0, b.max), b: b.b.map((x, i) => x + (a.b?.[i] || 0)) });
 let flushing = null;

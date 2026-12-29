@@ -16,7 +16,7 @@ const hide = async c => (await c('/auth/me')).body.user.hide.filter(p => !['allb
 test('the switches are the same sections as the menu, tab by tab', () => {
   const grab = (name, end) => { const i = app.indexOf(`const ${name} = `); return new Function(`return ${app.slice(i + `const ${name} = `.length, app.indexOf(end, i) + end.length - 1)}`)(); };
   const CORE = grab('CORE', ']];'), BIZ = grab('BIZ_NAV', ']]];').slice(0, 2), NAV = grab('NAV', '\n];'), HUBS = grab('HUBS', '\n};');
-  const want = [['Everyday', [...CORE, ['extras', 'My tools']]], ...NAV, BIZ].map(([g, items]) => [g, items.map(([k, t]) => (HUBS[k] ? [k, t, HUBS[k][1]] : [k, t]))]);
+  const want = [['Home', [...CORE, ['extras', 'My tools']]], ...NAV, BIZ].map(([g, items]) => [g, items.map(([k, t]) => (HUBS[k] ? [k, t, HUBS[k][1]] : [k, t]))]);
   assert.deepEqual(SECTIONS, want, 'a new menu entry or tab also needs its switch in src/admin/sections.js');
   assert.equal(new Set(PAGES).size, PAGES.length);
 });

@@ -25,7 +25,7 @@ YI = {
     'AI assistant: 300 messages a day': 'AI אסיסטענט: 300 מעסעדזשעס א טאג',
     'Optimizer, walk-forward testing &amp; code lab': 'אפטימייזער, פאראויס טעסטינג און קאוד לאבאראטאריע',
     'For active traders': 'פאר אקטיווע טרעידערס',
-    '4-chart layouts and pop-out windows': 'לעיאוטס מיט 4 טשארטס און ארויסגענומענע פענצטער',
+    '8-chart layouts and pop-out windows': 'לעיאוטס מיט 8 טשארטס און ארויסגענומענע פענצטער',
     '25 automatic strategies &amp; 25 webhooks': '25 אויטאמאטישע סטראטעגיעס און 25 וועבהוקס',
     'Option income bots &amp; multi-leg orders': 'אפשאן אינקאם באטס און מולטי-לעג ארדערס',
     'Tax-loss harvesting &amp; Schedule D': 'שטייער-פארלוסט האַרוועסטינג און Schedule D',
@@ -405,7 +405,8 @@ YI.update({
  'Can I trade with real money on the free plan?': 'קען איך טרעידן מיט עכטע געלט אויפן בחינם פלאן?',
  'Yes. Connect your own brokerage account and place your own orders on any plan, including Starter. Automatic strategies, bots and webhooks on real accounts are part of the paid plans.': 'יא. פארבינדט אייער אייגענע בראוקער קאנטע און שטעלט אריין אייערע אייגענע ארדערס אויף יעדן פלאן, אויך סטארטער. אויטאמאטישע סטראטעגיעס, באטס און וועבהוקס אויף עכטע קאנטעס זענען א טייל פון די באצאלטע פלענער.',
  'Live trading on your own brokerage (your own orders)': 'לייוו טרעידינג אויף אייער אייגענע בראוקערעדזש (אייערע אייגענע ארדערס)',
- 'Automated trading on Alpaca, Schwab, tastytrade, Tradier &amp; TradeStation': 'אויטאמאטישע טרעידינג אויף Alpaca, Schwab, tastytrade, Tradier און TradeStation',
+ 'Automated trading on your connected brokerage': 'אויטאמאטישע טרעידינג אויף אייער פארבונדענעם בראוקער',
+ 'About': 'וועגן אונז',
 })
 
 # Why different, security, plan comparison, Learn the basics, new FAQ

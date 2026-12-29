@@ -79,7 +79,7 @@ const unlockHighRisk = p => p.evaluate(async () => {
 });
 // Home's ticket: "Review order" opens our review dialog (costs, fees, price source); "Place order" sends it.
 const placeTicket = async p => { await p.click('#qPlace'); await p.waitForSelector('dialog.orderreview[open]', { timeout: 15000 }); await p.click('dialog.orderreview[open] button[value=yes]'); };
-const confirmDialog = async (p, tap) => { await p.waitForSelector('dialog[open]'); await p[tap ? 'tap' : 'click']('dialog[open] button[value=yes]'); };
+const confirmDialog = async (p, tap) => { await p.waitForSelector('dialog[open]'); const yes = async () => { for (const c of await p.$$('dialog[open] input[type=checkbox][required]')) await c.check(); await p[tap ? 'tap' : 'click']('dialog[open] button[value=yes]'); }; await yes(); if (await p.waitForSelector('dialog[open] >> text=Check the price', { timeout: 1500 }).catch(() => null)) await yes(); }; // the ticks a member gives for a price far from the market (PRO-05)
 
 // ---------- desktop ----------
 console.log('Desktop (1360x900)');
@@ -154,7 +154,7 @@ console.log('Desktop (1360x900)');
   });
   await step('bracket order', async () => {
     await p.goto(B + '/app#/trade?symbol=AAPL'); await p.waitForSelector('#tk');
-    await p.selectOption('#tk [name=type]', 'limit'); await p.click('#tk summary'); await p.selectOption('#tk [name=order_class]', 'bracket');
+    await p.selectOption('#tk [name=type]', 'limit'); await p.click('#tk details:not(.oksize) > summary'); await p.selectOption('#tk [name=order_class]', 'bracket');
     await p.fill('#tk [name=qty]', '2'); await p.fill('#tk [name=limit_price]', '100'); await p.fill('#tk [name=take_profit_price]', '120'); await p.fill('#tk [name=stop_loss_price]', '90');
     await p.click('#review'); await confirmDialog(p); await p.waitForSelector('#tkErr.ok');
   });
@@ -164,7 +164,7 @@ console.log('Desktop (1360x900)');
   });
   await step('modify, cancel, cancel all', async () => {
     await p.goto(B + '/app#/orders'); await p.waitForSelector('[data-mod]');
-    await p.click('[data-mod][data-type=limit]'); await p.fill('dialog[open] [name=limit_price]', '149'); await p.click('dialog[open] button[value=yes]'); await p.waitForTimeout(800);
+    await p.click('[data-mod][data-type=limit]'); await p.fill('dialog[open] [name=limit_price]', '108'); await p.click('dialog[open] button[value=yes]'); await p.waitForTimeout(800);
     const before = await p.$$eval('[data-cancel]', e => e.length); await p.click('[data-cancel] >> nth=0'); await p.waitForTimeout(800);
     if (!((await p.$$eval('[data-cancel]', e => e.length)) < before)) throw new Error('cancel did not remove the order');
     await p.click('#cancelAll'); await confirmDialog(p); await p.waitForTimeout(1200);
@@ -499,8 +499,8 @@ console.log('Settings → Language');
     await p.waitForSelector('.msg.user', { timeout: 5000 }).catch(async () => { throw new Error(`the question was not sent; the form was ${await p.$('#ask[data-e2e]') ? 'not ' : ''}replaced after it appeared`); });
     await p.waitForSelector('.msg.assistant:not(.typing)', { timeout: 20000 });
   });
-  await step('scanner runs', async () => { await go('#/scanner', '#scan'); await p.fill('#scan textarea[name=rules]', 'Close > 0'); await p.click('#runScan'); await p.waitForSelector('#scanOut table', { timeout: 30000 }); });
-  await step('scanner saves', async () => { await p.click('#saveScan button'); await okText('#saveScan'); });
+  await step('scanner runs', async () => { await go('#/scanner', '#scn [data-p]'); await p.selectOption('#scn [data-list]', 'dow30'); await p.waitForSelector('#scn .sc-t, #scn [data-out] .empty', { timeout: 30000 }); await p.click('#scn [data-edit]'); await p.waitForSelector('.sc-sheet [data-add]'); await p.selectOption('.sc-sheet [data-add]', 'rule'); await p.fill('.sc-sheet [data-rl]', 'Close > 0'); await p.click('.sc-sheet [data-ok]'); await p.waitForSelector('.sc-conds:has-text("Close > 0")'); await p.waitForSelector('#scn .sc-t, #scn [data-out] .empty', { timeout: 30000 }); });
+  await step('scanner saves', async () => { await p.click('#scn [data-save]'); await p.waitForSelector('.sc-sheet form'); await p.fill('.sc-sheet [name=name]', 'E2E scan'); await p.click('.sc-sheet form .sc-foot button'); await p.waitForSelector('#myScans .sc-saved:has-text("E2E scan")', { timeout: 15000 }); });
   await step('portfolio backtest and save', async () => {
     await go('#/portfolios', '#bk'); await p.selectOption('#bk select[name=universe]', 'etfs'); await p.click('#bkTest'); await p.waitForSelector('#bkCh', { timeout: 60000 });
     await p.click('#bkSave button'); await p.waitForSelector('[data-a=deploy]', { timeout: 30000 });
@@ -648,6 +648,17 @@ console.log('Settings → Language');
     await (await p.$('#ticket')).screenshot({ path: path.join(OUT, 'order-type-box.png') });
     await placeTicket(p); await p.waitForFunction(() => /open/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
     await go('#/dashboard', '[data-pcancel]'); await p.click('[data-pcancel]'); await p.waitForTimeout(800);
+  });
+  await step('orders (PRO-05): change in place, its steps, the fills, and a line dragged on the chart', async () => {
+    await go('#/dashboard', '#ticket'); await p.fill('#ticket [name=symbol]', 'SPY'); await p.waitForTimeout(900); await p.selectOption('#ticket [name=type]', 'limit'); await p.fill('#ticket [name=qty]', '1');
+    await p.waitForSelector('#ticket .okpx button'); await p.fill('#ticket [name=limit_price]', '104.3'); await placeTicket(p); // inside the stand-in bars, so its line is on screen await p.waitForFunction(() => /open/.test(document.querySelector('#ticket .ok')?.textContent || ''), null, { timeout: 15000 });
+    await go('#/orders?status=open', '[data-pedit]'); await p.click('[data-pedit]'); await p.fill('dialog[open] [name=qty]', '2'); await p.click('dialog[open] button[value=yes]'); await p.waitForSelector('dialog[open]', { state: 'detached' });
+    await p.waitForTimeout(600); await p.click('[data-steps]'); await p.waitForSelector('dialog[open] .oksteps'); if (!/shares 1 to 2/.test(await p.textContent('dialog[open]'))) throw new Error('the change is not in the steps'); await p.click('dialog[open] button[value=no]');
+    await go('#/chart?symbol=SPY', '#chOwn .chorders'); await p.waitForTimeout(1500); const cv = p.locator('#grid canvas').first(); await cv.scrollIntoViewIfNeeded(); const b = await cv.boundingBox(), x = b.x + b.width * 0.7; let y = 0;
+    for (let k = 10; k < b.height * 0.75 && !y; k += 3) { await p.mouse.move(x, b.y + k); if (await cv.evaluate(e => e.style.cursor) === 'ns-resize') y = b.y + k + 2; } if (!y) throw new Error('no order line on the chart');
+    await p.mouse.down(); await p.mouse.move(x, y + 15, { steps: 4 }); await p.mouse.up(); await p.waitForSelector('dialog[open]'); if (!/Move the limit/.test(await p.textContent('dialog[open]'))) throw new Error('a drag did not ask'); await p.click('dialog[open] button[value=yes]'); await p.waitForSelector('dialog[open]', { state: 'detached' });
+    await go('#/orders?status=open', '#cancelAll'); await p.click('#cancelAll'); await p.click('dialog[open] button[value=yes]'); await p.waitForSelector('[data-pedit]', { state: 'detached' });
+    await go('#/orders?status=fills', '#fillsBox .oklist');
   });
   await setPlan('features@example.com', 'pro');
   await step('schedule from the quick ticket: after a delay; the review states the timing and that the price may differ; then cancel it', async () => {

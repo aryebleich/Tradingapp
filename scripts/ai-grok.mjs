@@ -69,7 +69,7 @@ const sh = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: ROOT, encoding:
 // npm test and the clean check; the tail of the output when either fails.
 function checks() {
   const t = sh(process.execPath, ['--import', './test/setup.js', '--test', '--test-force-exit', ...fs.readdirSync(path.join(ROOT, 'test')).filter(f => f.endsWith('.test.js')).map(f => 'test/' + f)]);
-  if (t.status !== 0) return { ok: false, log: (t.stdout + t.stderr).split('\n').filter(l => /not ok|error|Error|expected|actual/.test(l)).slice(0, 60).join('\n') };
+  if (t.status !== 0) return { ok: false, log: (t.stdout + t.stderr).split('\n').filter(l => /not ok|✖|error|Error|expected|actual/.test(l)).slice(0, 60).join('\n') };
   const c = sh(process.execPath, ['scripts/clean-check.mjs']);
   if (c.status !== 0) return { ok: false, log: (c.stdout + c.stderr).slice(-3000) };
   return { ok: true };

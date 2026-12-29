@@ -14,6 +14,7 @@ These rules apply to all three assistants on this repo: **Claude** (Claude Code)
 - [docs/ASSET_PROFILES_FEATURE.md](docs/ASSET_PROFILES_FEATURE.md): **Interactive Asset & Company Overview** feature specification (click any ticker → detailed company/fund profile drawer). High owner priority.
 - [docs/research/master-plan.md](docs/research/master-plan.md): the owner's master plan (its prices and revenue figures are proposals to test).
 - [docs/MASTER_ROADMAP.md](docs/MASTER_ROADMAP.md): the phases and the status of each.
+- [docs/PRO_SPEC.md](docs/PRO_SPEC.md): the owner's pro feature checklist (2026-12-29), by ID, with the status of each.
 - [docs/FEATURE_REGISTRY.md](docs/FEATURE_REGISTRY.md): every feature, with its status, files, tier, product and legal or data flag. **Every pull request that adds or changes a feature updates its row**; `npm test` fails when a page or route isn't listed (`node scripts/registry.mjs` rebuilds the summary).
 - [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md): how the parts fit (modules, data flow, hosting, brokers, AI, jobs).
 - [docs/SECURITY_REQUIREMENTS.md](docs/SECURITY_REQUIREMENTS.md): the security requirements and what is in place.

@@ -23,7 +23,7 @@ test('Home shows the source and time under the positions, and the header calls o
 test('the order review shows the costs, fees and the price with its source and time before "Place order"', async () => {
   const OD = await import('../public/pages/orderdesk.js');
   const h = OD.reviewCosts({ price: 101.5, source: 'Alpaca IEX', at: Date.UTC(2026, 11, 3, 15), costs: { value: 1015, commission: 0, regulatory: 0.03, total: 1015.4, halfSpread: 0.2, slippage: 0.2 } }, 'sell');
-  for (const s of ['Costs and fees', 'Commission', 'SEC + FINRA fees', 'Estimated total cost', 'Alpaca IEX', 'as of', 'fill price can differ']) assert.ok(h.includes(s), s);
+  for (const s of ['Costs and fees', 'Commission', 'SEC + FINRA fees', 'Cost of trading', 'Alpaca IEX', 'as of', 'fill price can differ']) assert.ok(h.includes(s), s);
   assert.match(OD.reviewCosts(null, 'buy'), /could not be estimated/);
   assert.ok(!OD.reviewCosts({ price: 1, source: '<img src=x onerror=1>', costs: { value: 1, total: 1 } }, 'buy').includes('<img'), 'the source is escaped');
   const app = fs.readFileSync('public/app.js', 'utf8'), tr = fs.readFileSync('public/pages/trading.js', 'utf8');

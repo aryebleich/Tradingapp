@@ -172,3 +172,12 @@ Layout v2 keeps the last disclosures clear of the tab bar (bottom padding plus t
 ## Always on
 
 The layout layer is part of every page (`<html class="lv2">`, `layout.css`, `layout.js`). There is no flag. It is checked on every merge by `test/layout/gate.sh` against the golden baseline (`test/golden/`).
+
+## Display settings and one scale (PRO-03, 2026-12-29)
+
+- **Type:** every font size in the app's stylesheets and pages is a token (`--t-2xs` 11, `xs` 12, `sm` 13, `base` 14, `md` 15, `in` 16 for form fields, `lg` 18, `h2` 20, `xl` 22, `stat` 26, `2xl` 28, `3xl` 36). `test/display.test.js` fails on a new raw size. Radii are the five `--r` tokens.
+- **Text size and spacing:** Settings → Display sets `<html data-text>` (`s`, `l`, `xl`, `xxl`) and `<html data-space>` (`compact`, `roomy`). The type tokens are multiplied by `--fs`, the spacing tokens by `--sp`. Form fields never go under 16 px, so phones don't zoom in. Text on a canvas uses `fontPx()` from public/display.js.
+- **High contrast:** `<html data-contrast="high">`, or the device's own "more contrast" setting. Text reaches 7:1 in light and dark.
+- **Motion:** `<html data-motion="reduce">` stops animation everywhere; code asks `calm()` from public/display.js.
+- **Colour meaning:** `--gr` and `--rd` are gains and losses (and the buy and sell buttons). Done, connected and switched on use `--ok` (teal). Errors and stops stay red, always with a word or a mark.
+

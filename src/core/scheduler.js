@@ -208,9 +208,9 @@ export async function runBots(t = now()) {
 }
 
 // Price, percent-move and moving-average alerts (src/market/price-alerts.js, ALERT-02).
-export async function runAlerts(t = now()) {
-  const P = await import('../market/price-alerts.js'), { dailyBars } = await import('../trading/scripts.js');
-  return P.runPriceAlerts({ lastPrice, dailyBars, notify: (u, m) => notify(u, m), t });
+export async function runAlerts(t = now(), closed = false) {
+  const P = await import('../market/price-alerts.js'), { dailyBars } = await import('../trading/scripts.js'), { tfBars } = await import('../market/ind-alerts.js');
+  return P.runPriceAlerts({ lastPrice, dailyBars, tfBars, notify: (u, m) => notify(u, m), t, closed });
 }
 
 export async function snapshotAll() {
@@ -249,7 +249,8 @@ let lastAlerts = 0, lastStops = 0, lastAuto = 0;
 export async function runDueJobs(t = now()) {
   // Maintenance never pauses trading or the automations (owner, 2026-12-03); the switch is only a note in Admin.
   const n = nyTime(t), trading = isTradingDay(n.day), out = { orders: await runScheduledOrders(t), bots: await runBots(t) };
-  if (marketOpen(t) && t - lastAlerts > 5 * 60e3) { lastAlerts = t; await runAlerts(); }
+  // With the market closed only indicator alerts that can still finish a bar are checked (crypto, and a stock's daily close).
+  if (t - lastAlerts > 5 * 60e3) { lastAlerts = t; await runAlerts(t, !marketOpen(t)); }
   // Library strategies: automatic rebalances (checked every 5 minutes in the session on trading days;
   // each runs once a day after its time), trailing stops, and the after-close record for Reality Check.
   if (trading && n.minutes >= 570 && n.minutes <= 975 && t - lastAuto >= 5 * 60e3) { lastAuto = t; out.strategies = await runAuto(t, claimOnce).catch(e => (console.error('strategies', e), 0)); }

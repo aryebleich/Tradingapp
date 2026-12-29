@@ -83,7 +83,7 @@ async function run(act, cfg) {
   const symbol = currentSymbol();
   if (!symbol) { FX.toast({ kind: 'info', title: 'Open a stock first', body: 'Hotkeys trade the stock on the Trade page or in the ticket.' }); return; }
   const body = { account, symbol, side: act, qty: cfg.qty, type: 'market' };
-  if (acct.live && !(await H.reviewOrder({ account, title: 'Hotkey order', rows: [['Order', `${act.toUpperCase()} ${cfg.qty} shares of ${symbol} · Market`], ['Mode', 'Live: real money']], okText: 'Place order' }))) return;
+  if (acct.live && !(await H.reviewOrder({ account, title: 'Hotkey order', rows: [['Order', `${act.toUpperCase()} ${cfg.qty} shares of ${symbol} · Market`], ['Mode', 'Live: real money']], risk: { symbol, side: act, qty: +cfg.qty }, okText: 'Place order' }))) return;
   await H.api('/orders', { body }); // the toast comes from the order call itself (public/fx.js)
   setTimeout(() => H.render({ quiet: true }), 900);
 }

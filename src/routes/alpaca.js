@@ -19,6 +19,7 @@ import { checkOrder, logOrder, getRisk } from '../trading/risk.js';
 import { widensStop } from '../trading/riskpreview.js';
 import { isPaid } from '../trading/fees.js';
 import { recordCommission } from '../billing/revenue.js';
+import { pack } from '../../public/bars-pack.js'; // MB-06
 import { applyStatus, adoptAccount, history, kycBus, feedStatus } from '../alpaca/kyc.js';
 
 export const router = express.Router();
@@ -258,6 +259,7 @@ export async function placeAlpacaOrder(user, t, input, { ip, source = 'web' } = 
   const chk = await checkOrder(user.id, 'alpaca', { symbol: body.symbol || '', side: body.side || 'buy', qty: +body.qty || 0, notional: +body.notional || 0, limitPrice: +body.limit_price || 0, order_class: body.order_class, legs: body.legs, ...(['bracket', 'oto'].includes(body.order_class) ? { stopLoss: +body.stop_loss?.stop_price || 0, takeProfit: +body.take_profit?.limit_price || 0 } : {}) }, source, riskDeps(user.id));
   if (chk?.resize && !body.order_class) { if (chk.resize.notional && body.notional) body.notional = chk.resize.notional.toFixed(2); else if (chk.resize.qty && body.qty) body.qty = String(chk.resize.qty); }
   const ref = crypto.randomUUID(), quote = body.symbol ? await quoteAt(body.symbol, null) : null;
+  if (body.symbol) await (await import('../trading/protect.js')).protectOrder(user.id, 'alpaca', { symbol: body.symbol, side: body.side, type: body.type, limit: body.limit_price, confirmed: input?.confirmPrice === true }, source, quote); // X-07
   await auditAppend(user.id, 'order', { event: 'sent', orderRef: ref, venue: 'alpaca', symbol: body.symbol || 'mleg', legs: body.legs || null, side: body.side || null, qty: body.qty || null, notional: body.notional || null, type: body.type, limitPrice: body.limit_price || null, source, quote, at: Date.now() });
   let o;
   try { o = await breaker('alpaca').run(async () => { await chaos(); return t.placeOrder(body); }); }
@@ -281,6 +283,7 @@ router.patch('/orders/:id', async (req, res) => {
     const why = widensStop(cur, change, held);
     if (why) throw Object.assign(new Error(why), { status: 409, risk: true });
   }
+  if (change.limit_price) { const cur = await t.order(req.params.id); if (cur?.symbol) await (await import('../trading/protect.js')).protectOrder(req.user.id, 'alpaca', { symbol: cur.symbol, side: cur.side, type: cur.type, limit: change.limit_price, confirmed: req.body?.confirmPrice === true }, 'web', await quoteAt(cur.symbol, null)); } // X-07
   const o = await t.replaceOrder(req.params.id, change);
   await audit(req.user.id, 'alpaca_order_replaced', { id: req.params.id, newId: o.id }, req.ip);
   res.json(o);
@@ -390,7 +393,7 @@ const dataLimit = async req => {
   if (!rateLimit('data:' + req.user.id, 240, 60e3)) throw Object.assign(new Error('Too many market data requests'), { status: 429 });
   await (await import('../market/datalicense.js')).checkData(req.user);
 };
-router.get('/data/bars', async (req, res) => { await dataLimit(req); res.json(await D.bars(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit })); });
+router.get('/data/bars', async (req, res) => { await dataLimit(req); const d = await D.barsKept(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit }); res.json(req.query.compact === '1' ? Object.fromEntries(Object.entries(d).map(([s, rows]) => [s, pack(rows)])) : d); }); // compact: MB-06, the web charts
 router.get('/data/orderbook', async (req, res) => {
   await dataLimit(req);
   const sym = symParam(req.query.symbol);

@@ -264,7 +264,7 @@ export async function runEqualize(t = now()) {
 export const equalizeRouter = (() => {
   const r = express.Router();
   r.use(requireUser);
-  const pw = (req) => { if (!confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401); };
+  const pw = async (req) => { if (!await confirmsIdentity(req.user, req.body || {})) throw bad(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password', 401); };
   r.get('/', async (req, res) => {
     const s = await settingsFor(req.user.id);
     const list = await loadAccounts(req.user.id);
@@ -278,7 +278,7 @@ export const equalizeRouter = (() => {
     const options = { driftPct: n(o.driftPct, 1, 0, 50), cashPct: o.cashPct === '' || o.cashPct == null ? null : n(o.cashPct, 0, 0, 90), minTrade: n(o.minTrade, 25, 1, 100000), wholeShares: !!o.wholeShares };
     const mode = b.mode === 'auto' ? 'auto' : 'approve';
     // Trades placed by themselves every morning: only after the password.
-    if (mode === 'auto' && !!b.daily && !(cur.mode === 'auto' && cur.daily)) pw(req);
+    if (mode === 'auto' && !!b.daily && !(cur.mode === 'auto' && cur.daily)) await pw(req);
     await run(`INSERT INTO equalize (user_id, accounts, model, options, daily, mode) VALUES (?,?,?,?,?,?)
       ON CONFLICT(user_id) DO UPDATE SET accounts = excluded.accounts, model = excluded.model, options = excluded.options, daily = excluded.daily, mode = excluded.mode`,
       req.user.id, JSON.stringify(accounts), model, JSON.stringify(options), b.daily ? 1 : 0, mode);
@@ -288,7 +288,7 @@ export const equalizeRouter = (() => {
   r.post('/preview', async (req, res) => res.json(await preview(req.user.id, { ...(await settingsFor(req.user.id)), ...(req.body?.accounts ? { accounts: req.body.accounts } : {}), ...(req.body?.model ? { model: req.body.model } : {}) })));
   // Equalize now: worked out again with this moment's prices, then placed.
   r.post('/run', async (req, res) => {
-    pw(req);
+    await pw(req);
     const p = await preview(req.user.id, await settingsFor(req.user.id));
     if (!p.orders.length) return res.json({ results: [], message: 'Your accounts already hold the same mix.' });
     const results = await place(req.user.id, p.orders, 'equalize');
@@ -298,7 +298,7 @@ export const equalizeRouter = (() => {
     res.json({ results });
   });
   r.post('/approve', async (req, res) => {
-    pw(req);
+    await pw(req);
     const s = await settingsFor(req.user.id);
     if (!s.pending) throw bad('Nothing is waiting for approval', 404);
     if (now() - s.pending.at > 864e5) { await run('UPDATE equalize SET pending = NULL WHERE user_id = ?', req.user.id); throw bad('These trades are from an earlier day. Preview again for today\'s prices.', 410); }
@@ -312,7 +312,7 @@ export const equalizeRouter = (() => {
   r.post('/positions/preview', async (req, res) => res.json(await positionsPlan(req.user.id, req.body || {}, { save: !!req.body?.remember })));
   // Run: the plan is rebuilt here from the account and the exclude list; orders sent by the browser are never used.
   r.post('/positions/run', async (req, res) => {
-    pw(req);
+    await pw(req);
     const { orders: _ignored, ...b } = req.body || {};
     const p = await positionsPlan(req.user.id, b, { save: true });
     if (!p.orders.length) return res.json({ results: [], message: 'Every holding already has about the same amount.' });
@@ -324,7 +324,7 @@ export const equalizeRouter = (() => {
   // account; orders sent by the browser are never used.
   r.post('/spread/preview', async (req, res) => res.json(await spreadPlan(req.user.id, req.body || {})));
   r.post('/spread/run', async (req, res) => {
-    pw(req);
+    await pw(req);
     const { orders: _ignored, ...b } = req.body || {};
     const p = await spreadPlan(req.user.id, b);
     if (!p.orders.length) return res.json({ results: [], skipped: p.skipped, message: `No trade comes to $${p.minTrade.toFixed(2)} or more, so nothing was placed.` });

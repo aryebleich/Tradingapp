@@ -29,7 +29,7 @@ const G = {
   marketreplay: ['Market replay', 'Pick a stock and a past day. The chart plays forward bar by bar and you decide when to buy and sell, with pretend money. At the end you see how you did against simply holding. In the journal, Replay shows one of your own trades on its chart.', 
     ['Pick a symbol and a day, or press Surprise me.', 'Press Play, or go one bar at a time.', 'Buy and sell when you think it is right, then look at the result.'], 'Nothing here places an order or touches your accounts.'],
   chart: ['Reading a chart', 'Each bar or candle shows a period: where the price opened, its high, its low and where it closed.',
-    ['Choose the time range at the top (one day, a month, a year...).', 'Add an indicator such as a moving average: the average price over the last days, which smooths out the noise.', 'Volume under the chart shows how many shares changed hands.', 'To be told when the price gets somewhere, right-click or long-press that price (or pick the 🔔 tool): your alert shows as a dashed line.'],
+    ['Choose the time range at the top (one day, a month, a year...).', 'Add an indicator such as a moving average: the average price over the last days, which smooths out the noise.', 'Volume under the chart shows how many shares changed hands.', 'To be told when the price gets somewhere, right-click or long-press that price (or pick the 🔔 tool): your alert shows as a dashed line.', 'The gear on an indicator changes its length and colors, and sets alerts on it.'],
     'Patterns on a chart describe the past. They do not guarantee where the price goes next.'],
   scanner: ['The scanner', 'Searches the market for stocks that match rules you choose, such as "up more than 3% today" or "price above its 50-day average".',
     ['Start from a ready-made scan.', 'Open a result to see its chart and details before doing anything.', 'Save a scan to get an alert when a new stock matches.'],
@@ -68,7 +68,7 @@ const G = {
     'A receipt for an order or a new key you do not recognize: open Security & protection and lock your account. We keep your latest 300 messages.'],
   bots: ['Bots', 'A bot follows a strategy for you, checking its rules once a day near the close and placing the orders it calls for.',
     ['Start a bot on the practice account and watch it for a few weeks.', 'Every action it takes is listed, with the reason.', 'You can pause or stop it at any time.'],
-    'A bot does exactly what its rules say, also in unusual markets. Risk controls (Track & plan → Risk → Risk controls) set limits it cannot cross.'],
+    'A bot does exactly what its rules say, also in unusual markets. Risk controls (Account → Risk → Risk controls) set limits it cannot cross.'],
   schedule: ['Scheduled trades', 'Places an order automatically at a time you choose, once or on a repeat, for example $100 of an index fund every Monday (dollar-cost averaging).',
     ['Pick the symbol, the amount and when.', 'Choose market (at the price then) or limit (only at your price or better).'],
     'A scheduled order uses the account you pick. Make sure there is enough cash in it.'],
@@ -184,6 +184,8 @@ const put = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStor
 for (const [k, v] of Object.entries(MORE)) if (!G[k]) G[k] = v;
 export const GUIDE_PAGES = Object.keys(G);
 export const guideFor = route => G[route] || null;
+// Every guide as [page, its title, what the page is for]: the help articles in the search (U-04).
+export const guideList = () => Object.entries(G).map(([k, g]) => [k, g[0], g[1]]);
 export const hasGuide = route => !!G[route];
 // The Settings switch: off hides the first-time hints (the dot and "New here? Tap i"); the "i" always stays.
 export const guidesOff = () => get('qp_guides') === 'off' || get('qp_help') === 'off';

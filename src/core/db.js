@@ -1352,6 +1352,7 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS snap_months (month TEXT NOT NULL, member INTEGER NOT NULL, PRIMARY KEY (month, member))',
   // ACCT-04 (src/core/signupfrom.js): where the account was opened, and its first use on the website and in the app.
   'ALTER TABLE users ADD COLUMN signup_from TEXT',
+  'ALTER TABLE users ADD COLUMN reset_to TEXT', // SEC-31: the address a reset link was emailed to; it proves only that one
   'ALTER TABLE users ADD COLUMN email_needed INTEGER NOT NULL DEFAULT 0', // EMAIL-01: signed up while the switch was on
   'CREATE TABLE IF NOT EXISTS email_codes (user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE, code_hash TEXT, expires INTEGER NOT NULL DEFAULT 0, tries INTEGER NOT NULL DEFAULT 0, sends INTEGER NOT NULL DEFAULT 0, day_at INTEGER NOT NULL)',
   // GROW-08: the creator program (src/billing/creators.js).
@@ -1508,6 +1509,25 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS hdiv_runs (month TEXT PRIMARY KEY, day TEXT NOT NULL, picks TEXT NOT NULL, trades TEXT NOT NULL, costs REAL, note TEXT, ai INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hdiv_nav (day TEXT PRIMARY KEY, equity REAL NOT NULL, cash REAL NOT NULL, divs REAL NOT NULL DEFAULT 0, spy REAL, schd REAL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hdiv_events (key TEXT PRIMARY KEY, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, counted TEXT)',
+  // PRO-05: trailing stops on the practice account (the trail and the best price since it was placed), who placed the
+  // order, and every step of an order with its time and reason.
+  'ALTER TABLE paper_orders ADD COLUMN trail_price REAL',
+  'ALTER TABLE paper_orders ADD COLUMN trail_pct REAL',
+  'ALTER TABLE paper_orders ADD COLUMN water REAL',
+  'ALTER TABLE paper_orders ADD COLUMN source TEXT',
+  `CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL,
+    order_id TEXT NOT NULL, state TEXT NOT NULL, note TEXT, qty REAL, price REAL, at INTEGER NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS order_events_order ON order_events (user_id, account, order_id)',
+  // PRO-07: the whole-market scanner (src/market/marketscan.js) and scans saved with conditions, schedule and alerts.
+  'CREATE TABLE IF NOT EXISTS scan_store (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)',
+  'ALTER TABLE scanners ADD COLUMN spec TEXT',
+  'ALTER TABLE scanners ADD COLUMN folder TEXT',
+  'ALTER TABLE scanners ADD COLUMN note TEXT',
+  'ALTER TABLE scanners ADD COLUMN times TEXT',
+  'ALTER TABLE scanners ADD COLUMN alert TEXT',
+  'ALTER TABLE scanners ADD COLUMN state TEXT',
+  'ALTER TABLE scanners ADD COLUMN share_code TEXT',
+  'CREATE UNIQUE INDEX IF NOT EXISTS scanners_share ON scanners (share_code)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)
