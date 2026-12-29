@@ -203,6 +203,9 @@ async function risk(view) {
     <h3>Rules for each trade</h3><p class="mu small-print">Checked on entries that carry a stop, such as bracket orders. Every order review also shows what the order could lose before you send it.</p>
     <div class="row"><label>Most to lose at the stop (% of account)<input name="riskPct" type="number" min="0" max="100" step="0.1" value="${s.riskPct || 0}"></label><label>Smallest reward to risk (2 means 2:1)<input name="minRewardRisk" type="number" min="0" max="20" step="0.1" value="${s.minRewardRisk || 0}"></label></div>
     <label class="chk"><input type="checkbox" name="lockStops" ${s.lockStops ? 'checked' : ''}> Lock my stops: a protective stop can be moved closer to the price, never further away (Alpaca accounts; you can still cancel it)</label>
+    <h3>Price protection</h3><p class="mu small-print">For orders that look like a mistake. 0 turns a check off.</p>
+    <div class="row"><label>Limit price this % or more through the market<input name="bandPct" type="number" min="0" max="90" step="0.5" value="${s.bandPct ?? 10}"></label><label>When that happens<select name="bandMode"><option value="confirm"${s.bandMode === 'block' ? '' : ' selected'}>Ask me to confirm</option><option value="block"${s.bandMode === 'block' ? ' selected' : ''}>Refuse the order</option></select></label><label>Ask for a tick when the spread is wider than (%)<input name="spreadPct" type="number" min="0" max="50" step="0.1" value="${s.spreadPct ?? 1}"></label></div>
+    <label class="chk"><input type="checkbox" name="haltPause" ${s.haltPause !== false ? 'checked' : ''}> Automation buys nothing in a stock while its trading is halted (sells still go out). Automated orders far through the market are always refused.</label>
     <h3>Automatic stop-loss and take-profit</h3><p class="mu small-print">Checked every 5 minutes on the accounts you tick: a position down (or up) this much from your average price is sold.</p>
     <div class="row"><label>Sell when down %<input name="guardStopPct" type="number" min="0" max="95" step="0.1" value="${s.guardStopPct}"></label><label>Sell when up %<input name="guardTakePct" type="number" min="0" step="0.1" value="${s.guardTakePct}"></label></div>
     <div class="chips">${accts.filter(a => a.connected).map(a => `<label class="chk"><input type="checkbox" name="ga" value="${a.id}" ${s.guardAccounts.includes(a.id) ? 'checked' : ''}>${H.esc(H.acctLabel(a))}</label>`).join('')}</div>
@@ -219,7 +222,7 @@ async function risk(view) {
     return on ? `Trading stopped${r.cancelled ? `, ${r.cancelled} open orders cancelled` : ''}.` : 'Trading is back on.';
   });
   const f = H.$('#rk', view);
-  H.act(H.$('button', f), async () => { await H.api('/risk', { method: 'PUT', body: { ...H.form(f), guardAccounts: H.$$('[name=ga]:checked', f).map(i => i.value) } }); return 'Saved'; });
+  H.act(H.$('button', f), async () => { await H.api('/risk', { method: 'PUT', body: { ...H.form(f), haltPause: f.haltPause.checked, guardAccounts: H.$$('[name=ga]:checked', f).map(i => i.value) } }); return 'Saved'; });
 }
 
 // ---------- values investing: screens, maaser, Shabbos and Yom Tov ----------

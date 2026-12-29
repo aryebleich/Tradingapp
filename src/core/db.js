@@ -1509,6 +1509,15 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS hdiv_runs (month TEXT PRIMARY KEY, day TEXT NOT NULL, picks TEXT NOT NULL, trades TEXT NOT NULL, costs REAL, note TEXT, ai INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hdiv_nav (day TEXT PRIMARY KEY, equity REAL NOT NULL, cash REAL NOT NULL, divs REAL NOT NULL DEFAULT 0, spy REAL, schd REAL, at INTEGER NOT NULL)',
   'CREATE TABLE IF NOT EXISTS hdiv_events (key TEXT PRIMARY KEY, type TEXT NOT NULL, symbol TEXT NOT NULL, day TEXT NOT NULL, rate REAL NOT NULL, amount REAL NOT NULL DEFAULT 0, counted TEXT)',
+  // PRO-05: trailing stops on the practice account (the trail and the best price since it was placed), who placed the
+  // order, and every step of an order with its time and reason.
+  'ALTER TABLE paper_orders ADD COLUMN trail_price REAL',
+  'ALTER TABLE paper_orders ADD COLUMN trail_pct REAL',
+  'ALTER TABLE paper_orders ADD COLUMN water REAL',
+  'ALTER TABLE paper_orders ADD COLUMN source TEXT',
+  `CREATE TABLE IF NOT EXISTS order_events (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, account TEXT NOT NULL,
+    order_id TEXT NOT NULL, state TEXT NOT NULL, note TEXT, qty REAL, price REAL, at INTEGER NOT NULL)`,
+  'CREATE INDEX IF NOT EXISTS order_events_order ON order_events (user_id, account, order_id)',
   // DEP-01: member deposits are written down as off (Admin → Security → Legal gates). Runs on every start but
   // only adds the switch when it is missing, so the owner's later choice is never overwritten.
   `INSERT INTO site_settings (k, v, updated_at) VALUES ('legalGates', '{"memberDeposits":{"on":false}}', CAST(strftime('%s', 'now') AS INTEGER) * 1000)

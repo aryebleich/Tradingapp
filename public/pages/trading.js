@@ -11,6 +11,8 @@ import * as OD from './orderdesk.js';
 import { riskSlot, liveChecks } from '../riskpreview.js';
 import { stageButton, stageSlot, wireStage } from './staging.js';
 import { templateRow, outcomeLine } from './brackets.js';
+import * as OK from '../orderkit.js';
+import { trailStop } from '../order-core.js';
 import * as FX from '../fx.js';
 import * as LD from './ladder.js';
 import * as TP from './tape.js';
@@ -72,7 +74,9 @@ async function needConnection(view, title) {
 }
 
 // Modal confirm with HTML body; resolves true/false.
-function confirmBox(title, html, okText = 'Confirm', danger = false) {
+// look: what order-core.js found worth a second look; its serious lines ask for a tick first.
+function confirmBox(title, html, okText = 'Confirm', danger = false, look = []) {
+  if (look.length) return OK.ask({ title, html: html + OK.lookHtml(look, { ticks: true }), ok: okText, danger }).then(Boolean);
   return new Promise(resolve => {
     const d = document.createElement('dialog');
     d.innerHTML = `<h2>${H.esc(title)}</h2><div>${html}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="ghost" value="no">Cancel</button><button class="${danger ? 'danger' : ''}${/^place/i.test(okText) ? ' fx-beam fx-big fx-on' : ''}" value="yes">${H.esc(okText)}</button></div>`;
@@ -665,8 +669,8 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         <label>Order type<select name="type">${typesFor.map(([v, n]) => `<option value="${v}" ${v === t ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <div id="tkGuide">${kind === 'option' ? '' : OD.guide(t, st.side, lastPx())}</div><div id="tkHold"></div>
         ${dollars ? `<div class="chips" style="margin-top:8px"><button type="button" data-m="qty" class="${st.mode === 'qty' ? 'on' : ''}">${kind === 'crypto' ? 'Quantity' : 'Shares'}</button><button type="button" data-m="notional" class="${st.mode === 'notional' ? 'on' : ''}">Dollars</button></div>` : ''}
-        ${st.mode === 'notional' ? `<label>Amount (USD)${OD.amountField('min="1" step="0.01" required')}</label>${OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>` : `<label>${kind === 'option' ? 'Contracts' : kind === 'crypto' ? 'Quantity' : 'Shares'}${kind === 'option' ? `<input name="qty" type="number" min="0" step="1" value="${+q.get('qty') > 0 ? +q.get('qty') : ''}" required>` : OD.qtyField('min="0" step="any" required', +q.get('qty') > 0 ? +q.get('qty') : '')}</label>${kind === 'option' ? '' : OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>`}
-        ${needLimit ? '<label>Limit price<input name="limit_price" type="number" step="any" min="0" required></label>' : ''}
+        ${st.mode === 'notional' ? `<label>Amount (USD)${OD.amountField('min="1" step="0.01" required')}</label>${OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>` : `<label>${kind === 'option' ? 'Contracts' : kind === 'crypto' ? 'Quantity' : 'Shares'}${kind === 'option' ? `<input name="qty" type="number" min="0" step="1" value="${+q.get('qty') > 0 ? +q.get('qty') : ''}" required>` : OD.qtyField('min="0" step="any" required', +q.get('qty') > 0 ? +q.get('qty') : '')}</label>${kind === 'option' ? '' : OD.fracChips()}<p class="mu small-print amtnote" id="tkMaxNote" aria-live="polite"></p>`}${st.mode === 'qty' ? OK.sizeHtml() : ''}
+        ${needLimit ? '<label>Limit price<input name="limit_price" type="number" step="any" min="0" required></label>' + OK.priceChips() : ''}
         ${needStop ? '<label>Stop price<input name="stop_price" type="number" step="any" min="0" required></label>' : ''}
         ${t === 'trailing_stop' ? '<div class="row"><label>Trail %<input name="trail_percent" type="number" step="any" min="0"></label><label>or Trail $<input name="trail_price" type="number" step="any" min="0"></label></div>' : ''}
         <label>Time in force<select name="time_in_force">${tifFor.map(([v, n]) => `<option value="${v}">${n}</option>`).join('')}</select></label>
@@ -679,7 +683,7 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
         </details>` : ''}
         ${kind === 'option' ? `<label>Position intent<select name="position_intent"><option value="">Automatic</option><option value="${st.side}_to_open">${st.side === 'buy' ? 'Buy' : 'Sell'} to open</option><option value="${st.side}_to_close">${st.side === 'buy' ? 'Buy' : 'Sell'} to close</option></select></label>` : ''}
         ${kind === 'stock' && st.side === 'sell' ? `<label class="check"><input type="checkbox" name="allow_short" ${q.get('short') === '1' ? 'checked' : ''}> ${H.state?.account === 'paper' ? 'Sell short (needs margin switched on)' : 'Sell short (needs margin switched on and approved by the brokerage)'} · <a href="#/short">Short-selling desk</a></label>` : ''}
-        <div id="tkCost"></div><div id="tkBear"></div>${kind === 'option' ? '' : '<div id="tkChecks" aria-live="polite"></div>'}
+        <div id="tkCost"></div><div id="tkBear"></div>${kind === 'option' ? '' : '<div id="tkLook" aria-live="polite"></div><div id="tkChecks" aria-live="polite"></div>'}
         <div class="kv" style="margin-top:12px"><span>Estimated ${st.side === 'buy' ? 'cost' : 'proceeds'}</span><span id="est">-</span>
           ${acct ? `<span>Buying power</span><span>${usd(kind === 'option' ? acct.optionsBuyingPower ?? acct.buyingPower : kind === 'crypto' ? acct.nonMarginableBuyingPower ?? acct.cash : acct.buyingPower)}</span>` : ''}</div>
         ${kind === 'stock' ? whenHtml({ locked: !H.paid() ? 'Scheduled orders · ' + unlockLabel('Scheduled trades') : '' }) : ''}
@@ -708,6 +712,10 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const px = +f.limit_price?.value || +f.stop_price?.value || lastPx(), mult = kind === 'option' ? 100 : 1;
       H.$('#est', box).textContent = st.mode === 'notional' ? usd(+f.notional.value || 0) : px && +f.qty?.value ? `~${usd(px * f.qty.value * mult)}` : '-';
     };
+    // The second look, price buttons and size from risk (E-01 to E-05, X-02).
+    const lookNow = () => (st.desk && f.order_class?.value !== 'oco' ? OK.lookOf({ ...H.form(f), symbol, side: st.side, type: st.type }, st.desk, { account: H.state?.account }) : []);
+    const look = () => { if (H.$('.okpx', box)) OK.drawPriceChips(H.$('.okpx', box), st.desk, p => { f.limit_price.value = p; f.oninput(); }); OK.drawLook(H.$('#tkLook', box), lookNow(), { type: st.type, desk: st.desk, onLimit: st.cls === 'simple' || st.cls === 'bracket' ? p => { const q0 = +f.qty?.value || Math.floor((+f.notional?.value || 0) / p) || ''; st.type = 'limit'; st.mode = 'qty'; draw(); const n = H.$('#tk', box); n.limit_price.value = p; n.qty.value = q0; n.oninput(); } : null }); };
+    const size = OK.wireSize(box, () => ({ side: st.side, entry: +f.limit_price?.value || (st.side === 'buy' && +f.stop_price?.value) || lastPx(), stop: +f.stop_loss_price?.value || (st.side === 'sell' && +f.stop_price?.value) || (st.type === 'trailing_stop' && lastPx() ? trailStop({ side: st.side, water: lastPx(), pct: +f.trail_percent.value, amount: +f.trail_price.value }, symbol) : null), equity: +acct?.equity || 0, power: +(kind === 'option' ? acct?.optionsBuyingPower ?? acct?.buyingPower : acct?.buyingPower) || 0, guard: st.desk?.guard, held: st.hold?.qty || 0, mult: kind === 'option' ? 100 : 1, step: kind === 'crypto' ? 0.0001 : 1, unit: kind === 'option' ? 'contract' : kind === 'crypto' ? 'coin' : 'share' }), (n, stop) => { f.qty.value = n; if (f.stop_loss_price && st.cls !== 'simple') f.stop_loss_price.value = stop; f.oninput(); });
     // The desk: source and speed of the price, what the account holds, costs, guide.
     let dt = null, dseq = 0;
     const desk = async () => {
@@ -719,13 +727,15 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       H.$('#tkDesk', box).innerHTML = OD.deskStrip(d);
       H.$('#tkHold', box).innerHTML = OD.holdingLine(d.holding, symbol, st.side);
       H.$('#tkGuide', box).innerHTML = OD.guide(st.type, st.side, d.price, f.limit_price?.value, f.stop_price?.value);
+      if (f.limit_price && !f.limit_price.value && document.activeElement !== f.limit_price && st.preset !== st.type) { st.preset = st.type; f.limit_price.value = OK.startPrice(d) ?? ''; est(); } // E-02: starts at the middle
+      look(); size();
       H.$('#tkCost', box).innerHTML = OD.costBox(d.costs, st.side);
       H.$('#tkBear', box).innerHTML = st.side === 'sell' && kind === 'stock' && !(d.holding?.qty > 0) ? OD.bearishAlternatives(symbol) : '';
       const all = H.$('#sellAll', box); if (all) all.onclick = () => { st.mode = 'qty'; if (f.qty) { f.qty.value = d.holding.available ?? d.holding.qty; est(); desk(); } };
     };
     // U-06: buying power, risk at the stop and the checks above the review button, while the order is typed.
     const checks = H.$('#tkChecks', box) ? liveChecks(H.$('#tkChecks', box), H.api, () => { const qty = +f.qty?.value, notional = +f.notional?.value; if (f.order_class?.value === 'oco' || !(qty > 0 || notional > 0)) return null; return { account: H.state?.account || 'alpaca', symbol, side: st.side, ...(qty > 0 ? { qty } : { notional }), price: +f.limit_price?.value || +f.stop_price?.value || undefined, stop: +f.stop_loss_price?.value || undefined, target: +f.take_profit_price?.value || undefined }; }) : () => {};
-    f.oninput = e => { est(); checks(); clearTimeout(dt); dt = setTimeout(desk, 350); if (/^(notional|qty)$/.test(e?.target?.name || '') && H.$('#tkMaxNote', box)) H.$('#tkMaxNote', box).textContent = ''; }; est(); desk();
+    f.oninput = e => { est(); checks(); look(); size(); clearTimeout(dt); dt = setTimeout(desk, 350); if (/^(notional|qty)$/.test(e?.target?.name || '') && H.$('#tkMaxNote', box)) H.$('#tkMaxNote', box).textContent = ''; }; est(); desk();
     OD.wireMax(box, { api: H.api, account: () => H.state?.account || 'alpaca', side: () => st.side, hold: () => st.hold, price: lastPx, note: H.$('#tkMaxNote', box),
       onFill: v => {
         if (f.notional) f.notional.value = v.toFixed(2);
@@ -757,7 +767,9 @@ function renderTicket(box, symbol, kind, acct, lastPx, q, onPlaced) {
       const live = H.$('.pill.warn', document.getElementById('top')) ? '<p class="warn"><b>This is a LIVE order with real money.</b></p>' : '';
       const desc = `${o.side.toUpperCase()} ${o.notional ? usd(+o.notional) + ' of' : o.qty} ${H.esc(symbol)} · ${o.type.replace('_', ' ')}${o.limit_price ? ' @ ' + o.limit_price : ''}${o.stop_price ? ' stop ' + o.stop_price : ''}${o.trail_percent ? ' trail ' + o.trail_percent + '%' : o.trail_price ? ' trail $' + o.trail_price : ''} · ${o.time_in_force.toUpperCase()}`;
       const extra = o.order_class !== 'simple' ? `<p>${o.order_class.toUpperCase()}${o.take_profit_price ? ' · take-profit ' + o.take_profit_price : ''}${o.stop_loss_price ? ' · stop-loss ' + o.stop_loss_price : ''}</p>` : '';
-      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell'))) return;
+      const seen = lookNow();
+      if (!(await confirmBox('Review order', `${live}<p><b>${desc}</b></p>${extra}<p class="mu">Estimated: ${H.esc(H.$('#est', box).textContent)}</p>${kind === 'stock' ? OD.reviewCosts(st.desk, st.side) : ''}${kind === 'option' || o.order_class === 'oco' ? '' : riskSlot(H.api, { account, symbol, side: st.side, qty: +o.qty || undefined, notional: +o.notional || undefined, price: +o.limit_price || +o.stop_price || undefined, stop: +o.stop_loss_price || undefined, target: +o.take_profit_price || undefined })}`, 'Place order', st.side === 'sell', seen))) return;
+      Object.assign(o, OK.ticked(seen));
       const r = await A('/orders', { body: o });
       onPlaced();
       return `Order ${r.status}. ID ${String(r.id).slice(0, 8)}…`;
@@ -782,8 +794,8 @@ function orderRow(o, sub) {
   return `<tr class="${sub ? 'sub' : ''}"><td>${sub ? '↳ ' : ''}${H.date(o.submitted_at || o.created_at)}</td><td>${what}</td><td class="${o.side === 'buy' ? 'pos' : 'neg'}">${H.esc(o.side || '')}</td>
     <td>${H.esc((o.type || '').replace('_', ' '))}${o.order_class && o.order_class !== 'simple' && !sub ? ` <span class="pill">${H.esc(o.order_class)}</span>` : ''}</td>
     <td class="num">${o.qty ? fmt(+o.qty, +o.qty % 1 ? 4 : 0) : o.notional ? usd(+o.notional) : '-'}${+o.filled_qty ? ` <span class="mu">(${fmt(+o.filled_qty, +o.filled_qty % 1 ? 4 : 0)} filled${o.filled_avg_price ? ' @ ' + fmt(+o.filled_avg_price) : ''})</span>` : ''}</td>
-    <td>${px || '-'}</td><td>${H.esc((o.time_in_force || '').toUpperCase())}</td><td>${H.esc(o.status)}</td>
-    <td>${open ? `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Modify</button> <button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''}</td></tr>`;
+    <td>${px || '-'}</td><td>${H.esc((o.time_in_force || '').toUpperCase())}</td><td>${OK.pill(o.status, +o.filled_qty, +o.qty)}</td>
+    <td><span class="okacts">${open ? `${o.order_class === 'mleg' ? '' : `<button class="small ghost" data-mod="${H.esc(o.id)}" data-type="${H.esc(o.type)}">Change</button> `}<button class="small ghost" data-cancel="${H.esc(o.id)}">Cancel</button>` : ''} <button class="small ghost" data-steps="${H.esc(o.id)}">Steps</button></span></td></tr>`;
 }
 // A scheduled order (it runs later on the server) as a row of the same table, marked Scheduled.
 function scheduledRow(o) {
@@ -801,19 +813,15 @@ function ordersTable(list, sched = []) {
   const rows = sched.map(scheduledRow).join('') + list.map(o => orderRow(o) + (o.legs || []).map(l => orderRow(l, true)).join('')).join('');
   return `<table><tr><th>Submitted</th><th>Symbol</th><th>Side</th><th>Type</th><th class="num">Qty</th><th>Prices</th><th>TIF</th><th>Status</th><th></th></tr>${rows}</table>`;
 }
-function wireOrderActions(el, reload) {
+// The account these pages act on: the Alpaca account chosen in the side panel.
+const alpAcct = () => (/^alpaca/.test(H.state?.account || '') ? H.state.account : 'alpaca');
+function wireOrderActions(el, reload, list = []) {
+  const all = list.flatMap(o => [o, ...(o.legs || [])]), of = id => all.find(o => String(o.id) === id);
+  H.$$('[data-steps]', el).forEach(b => (b.onclick = () => OK.showSteps(H.api, alpAcct(), b.dataset.steps)));
   H.$$('[data-cancel]', el).forEach(b => (b.onclick = async () => { b.disabled = true; try { await A('/orders/' + b.dataset.cancel, { method: 'DELETE' }); } catch (e) { alert(e.message); } reload(); }));
   H.$$('[data-mod]', el).forEach(b => (b.onclick = async () => {
-    const t = b.dataset.type;
-    const f = await formBox('Modify order', `<label>New quantity<input name="qty" type="number" step="any" min="0"></label>
-      ${['limit', 'stop_limit'].includes(t) ? '<label>New limit price<input name="limit_price" type="number" step="any" min="0"></label>' : ''}
-      ${['stop', 'stop_limit'].includes(t) ? '<label>New stop price<input name="stop_price" type="number" step="any" min="0"></label>' : ''}
-      ${t === 'trailing_stop' ? '<label>New trail<input name="trail" type="number" step="any" min="0"></label>' : ''}
-      <label>Time in force<select name="time_in_force"><option value="">Unchanged</option><option value="day">Day</option><option value="gtc">GTC</option></select></label>`, 'Replace order');
-    if (!f) return;
-    for (const k of Object.keys(f)) if (f[k] === '') delete f[k];
-    try { await A('/orders/' + b.dataset.mod, { body: f, method: 'PATCH' }); } catch (e) { alert(e.message); }
-    reload();
+    const o = of(b.dataset.mod); if (!o) return; // sent to the brokerage as a change, not as a cancel and a new order (X-04)
+    if (await OK.editOrder(H.api, alpAcct(), { id: o.id, symbol: o.symbol, side: o.side, type: o.type, qty: +o.qty, limitPrice: +o.limit_price || null, stopPrice: +o.stop_price || null, trailPct: +o.trail_percent || null, trailPrice: +o.trail_price || null, tif: o.time_in_force })) reload();
   }));
 }
 
@@ -822,19 +830,25 @@ async function orders(view, q) {
   if (!s) return;
   const status = q.get('status') || 'open';
   view.innerHTML = `<div class="row" style="justify-content:space-between"><h1>Orders</h1><div class="row">
-    <div class="chips" id="orderTabs">${[['open', 'Open'], ['closed', 'Filled & closed'], ['all', 'All']].map(([k, t]) => `<button data-k="${k}" class="${k === status ? 'on' : ''}">${t}</button>`).join('')}</div>
-    <button class="danger small" id="cancelAll">Cancel all open</button></div></div>
+    <div class="chips" id="orderTabs">${[['open', 'Open'], ['closed', 'Filled & closed'], ['all', 'All'], ['fills', 'Fills']].map(([k, t]) => `<button data-k="${k}" class="${k === status ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <select id="cancelSym" aria-label="Cancel the open orders of one symbol" hidden></select><button class="danger small" id="cancelAll">Cancel all open</button></div></div>
     <div class="card tablewrap" id="list"><p class="mu">Loading…</p></div>`;
   H.$$('#orderTabs button', view).forEach(b => (b.onclick = () => (location.hash = '#/orders?status=' + b.dataset.k)));
+  if (status === 'fills') { H.$('#cancelAll', view).hidden = true; return OK.fillsView(H.$('#list', view), H.api, alpAcct()); } // E-17
+  const symSel = H.$('#cancelSym', view); symSel.onchange = async () => {
+    const s = symSel.value; symSel.value = ''; if (!s || !(await confirmBox(`Cancel the open orders for ${s}?`, '<p>Every open order for this symbol on this account will be cancelled.</p>', 'Cancel them', true))) return;
+    try { await H.api('/orders/cancel', { body: { account: alpAcct(), symbol: s } }); } catch (e) { alert(e.message); } load();
+  };
   // Open and All also list this account's scheduled orders, marked Scheduled, at the top.
   const sched = schedCache(H.state?.account || 'alpaca');
   const load = async (force) => {
     const [list, sc] = await Promise.all([A('/orders?status=' + status + '&limit=200'), status === 'closed' ? [] : sched(force === true)]);
     const el = H.$('#list', view); if (!el) return;
     el.innerHTML = list.length || sc.length ? ordersTable(list, sc) + (sc.length ? `<p class="mu small-print">${SCHEDULED_NOTE}</p>` : '') : '<div class="empty"><b>No orders here.</b><a href="#/trade">Place a trade</a></div>';
-    wireOrderActions(el, load); wireScheduled(el, H.api, () => load(true));
+    wireOrderActions(el, load, list); wireScheduled(el, H.api, () => load(true));
     // A red button with nothing to cancel only invites a mistake: shown when there is something to cancel.
     const ca = H.$('#cancelAll', view); if (ca) ca.hidden = status === 'closed' || (status === 'open' && !list.length);
+    const syms = [...new Set(list.filter(o => OPEN_STATUSES.includes(o.status) && o.symbol).map(o => o.symbol))], k = syms.join(); if (symSel.dataset.k !== k) { symSel.dataset.k = k; symSel.hidden = syms.length < 2; symSel.innerHTML = '<option value="">Cancel one symbol…</option>' + syms.map(s => `<option>${H.esc(s)}</option>`).join(''); }
   };
   await load();
   every(5000, load);
@@ -883,9 +897,10 @@ async function positions(view) {
     const cell = H.$(`tr[data-sym="${CSS.escape(back[u.symbol] || u.symbol)}"] [data-px]`, view);
     if (cell && u.price != null) { const old = +cell.textContent.replace(/,/g, ''); cell.textContent = fmt(u.price); flash(cell, u.price, old); }
   });
+  const closeLine = s => { const p = rows.find(x => x.symbol === s); return p?.price ? `<div class="kv"><span>${p.qty < 0 ? 'Buying back all of it' : 'Selling all of it'}</span><span><b>${fmt(Math.abs(p.qty), p.qty % 1 ? 4 : 0)} at about ${usd(p.price)}</b></span><span>Worth about</span><span>${usd(Math.abs(p.qty) * p.price * (p.mult || 1))}</span></div>` : ''; }; // X-09
   const wire = () => {
     H.$$('[data-close]', view).forEach(b => (b.onclick = async () => {
-      const f = await formBox(`Close ${b.dataset.close}`, `<p class="mu">Available: ${b.dataset.qty}</p>
+      const f = await formBox(`Close ${b.dataset.close}`, `${closeLine(b.dataset.close)}<p class="mu">Available: ${b.dataset.qty}</p>
         <label>How much<select name="mode"><option value="all">Entire position</option><option value="qty">A quantity</option><option value="percentage">A percentage</option></select></label>
         <label>Quantity or percent (for partial)<input name="amount" type="number" step="any" min="0"></label>`, 'Close position');
       if (!f) return;

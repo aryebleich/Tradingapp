@@ -101,7 +101,7 @@ export function cleanLook(v) {
 }
 
 // ---------- indicators on the chart (C-11 to C-14, CH-07) ----------
-export const MAX_STUDIES = 12, OVERLAYS = { regime: true, vol: true, pat: true, ai: false, oil: false };
+export const MAX_STUDIES = 12, OVERLAYS = { regime: true, vol: true, pat: true, ai: false, oil: false, ord: true };
 export function cleanStudy(s) {
   const d = byId(s?.id); if (!d) return null;
   const o = { k: /^[a-z0-9]{6,12}$/.test(s.k || '') ? s.k : uid(), id: d.id, params: cleanParams(d.id, s.params) }, c = Array.isArray(s.c) ? s.c.slice(0, 8).map(x => (HEX.test(x || '') ? x.toLowerCase() : null)) : [];

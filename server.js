@@ -69,6 +69,7 @@ import { moneyRouter } from './src/wealth/money.js';
 import { trustPublicRouter, trustAdminRouter } from './src/admin/trust.js';
 import { luachRouter } from './src/wealth/luach.js';
 import { deskRouter } from './src/trading/desk.js';
+import { orderCenter } from './src/trading/ordercenter.js';
 import { fundamentalsRouter } from './src/market/fundamentals.js';
 import { instrumentsRouter } from './src/trading/instruments.js';
 import { taxRatesRouter } from './src/wealth/taxrates.js';
@@ -856,7 +857,7 @@ api.post('/client-errors', (req, res, next) => import('./src/core/clienterrors.j
 api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGate()(req, res, next), next));
 api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
-api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/staging/send'], stepUpGuard);
+api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/positions/close-symbol', '/staging/send'], stepUpGuard);
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
@@ -1156,7 +1157,7 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
 });
 api.get('/queue', U, async (req, res) => res.json(await userQueue(req.user.id)));
 api.get('/accounts', U, async (req, res) => res.json(await accountsFor(req.user.id, { manual: req.query.all === '1' })));
-const wrap = fn => async (req, res) => Promise.resolve(fn(req, res)).catch(e => (e.name === 'StripeError' && logStripe(e.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: e.stripeStatus, type: e.type, code: e.code, declineCode: e.declineCode, requestId: e.requestId }), res.status(e.status || 400).json({ error: e.message, ...(e.upgrade ? { upgrade: true, feature: e.feature } : {}), ...(e.snapReview ? { snapReview: e.snapReview } : {}), ...(e.needsAck ? { needsAck: e.needsAck } : {}), ...(e.needsLesson ? { needsLesson: e.needsLesson } : {}), ...(e.locked ? { locked: true } : {}) })));
+const wrap = fn => async (req, res) => Promise.resolve(fn(req, res)).catch(e => (e.name === 'StripeError' && logStripe(e.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: e.stripeStatus, type: e.type, code: e.code, declineCode: e.declineCode, requestId: e.requestId }), res.status(e.status || 400).json({ error: e.message, ...(e.upgrade ? { upgrade: true, feature: e.feature } : {}), ...(e.snapReview ? { snapReview: e.snapReview } : {}), ...(e.needsConfirm ? { needsConfirm: e.needsConfirm } : {}), ...(e.needsAck ? { needsAck: e.needsAck } : {}), ...(e.needsLesson ? { needsLesson: e.needsLesson } : {}), ...(e.locked ? { locked: true } : {}) })));
 const acct = req => { const a = req.query.account || req.body?.account; return ACCOUNT_IDS.includes(a) || (a === 'smart' && req.method === 'POST' && req.path === '/orders') ? a : 'paper'; };
 // 402 with upgrade: true makes the app show the upgrade window instead of a plain error.
 const upgrade = feature => Object.assign(new Error(`${feature} is part of the Pro plan`), { status: 402, upgrade: true, feature });
@@ -1262,11 +1263,15 @@ api.get('/account', U, wrap(async (req, res) => {
   // light=1 (the header's P&L chip): no history, which is the heavy part.
   res.json({ ...s, priceInfo: priceInfo(a, true, (s?.positions || []).map(p => p.symbol)), history: req.query.light ? [] : await portfolioHistory(req.user.id, a).catch(() => []) });
 }));
+// One order with its steps, the chart's orders, every fill, cancel by symbol, close one symbol (src/trading/ordercenter.js).
+api.use(orderCenter({ accountOf: acct, manualAccount: async (id, a) => !!(await (await import('./src/ext/routes.js')).accountsFor(id, { manual: true })).find(x => x.id === a)?.manual }));
 api.get('/orders', U, wrap(async (req, res) => res.json(await listOrders(req.user.id, acct(req)))));
 api.post('/orders', U, wrap(async (req, res) => {
   const a = acct(req);
   // Paper limit, stop and stop-limit orders wait for their price (src/trading/paperorders.js).
-  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type) && req.body.order_class !== 'bracket') { const o = await placePaperOrder(req.user.id, req.body); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
+  if (a === 'paper' && PAPER_TYPES.includes(req.body?.type) && req.body.order_class !== 'bracket') {
+    if (req.body.type === 'limit') await (await import('./src/trading/protect.js')).protectOrder(req.user.id, a, { symbol: req.body.symbol, side: req.body.side === 'sell' ? 'sell' : 'buy', type: 'limit', limit: req.body.limit_price, confirmed: req.body.confirmPrice === true }, 'web', { last: await lastPrice(String(req.body.symbol || '').trim().toUpperCase(), req.user.id).catch(() => null) });
+    const o = await placePaperOrder(req.user.id, { ...req.body, source: 'web' }); await audit(req.user.id, 'paper_order', { id: o.id, type: o.type, status: o.status }, req.ip); return res.json({ ...o, status: o.status === 'filled' ? 'filled' : 'open (waiting for its price)' }); }
   const r = await placeOrder(req.user.id, a, req.body, 'web');
   await audit(req.user.id, 'order', { ...r }, req.ip);
   res.json(r);
@@ -1885,7 +1890,7 @@ api.use((err, req, res, _next) => {
   if (err.name === 'StripeError') logStripe(err.status >= 500 ? 'error' : 'warn', 'request_failed', { rid: req.id, method: req.method, path: req.path, status: err.stripeStatus, type: err.type, code: err.code, declineCode: err.declineCode, requestId: err.requestId });
   else if (!err.status || (err.status >= 500 && err.status !== 503)) console.error(`[${req.id}] ${req.method} ${req.path}`, err);
   else if (err.status === 503) console.warn(`[${req.id}] 503 ${req.method} ${req.path}: ${err.message}`);
-  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}), ...(err.snapReview ? { snapReview: err.snapReview } : {}) });
+  res.status(err.status || 400).json({ error: err.expose === false ? 'Something went wrong' : err.message, ...(err.upgrade ? { upgrade: true, feature: err.feature } : {}), ...(err.attest ? { attest: true } : {}), ...(err.dataPro ? { dataPro: true } : {}), ...(err.needsConfirm ? { needsConfirm: err.needsConfirm } : {}), ...(err.needsAck ? { needsAck: err.needsAck } : {}), ...(err.needsLesson ? { needsLesson: err.needsLesson } : {}), ...(err.locked ? { locked: true } : {}), ...(err.shed ? { shed: true } : {}), ...(err.snapReview ? { snapReview: err.snapReview } : {}) });
 });
 // The developer API (personal API keys, no cookies, so no CSRF header): before the session API.
 app.use('/api/v1', v1Router({ accountsFor, accountSummary }));

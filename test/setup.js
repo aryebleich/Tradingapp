@@ -13,6 +13,7 @@ process.env.FREE_DATA = 'off';
 // Live price streams never reach Alpaca's real servers from tests (an open connection would keep
 // the test process running after its tests end). A file can still point it at its own fake.
 process.env.ALPACA_STREAM_URL ||= 'ws://127.0.0.1:1';
+process.env.HALTS_URL ||= 'http://127.0.0.1:1/halts'; // and never the exchanges' halt list
 // Tests never reach a real AI service.
 for (const k of ['GROQ_API_KEY', 'GEMINI_API_KEY', 'OPENROUTER_API_KEY', 'AI_BASE_URL', 'AI_API_KEY', 'AI_PROVIDER', 'AI_MODEL']) delete process.env[k];
 // Parallel test files load the machine; load shedding is tested on its own (reliability.test.js).

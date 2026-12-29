@@ -203,7 +203,7 @@ export const paperStops = {
     const o = await one('SELECT status, fill_price FROM paper_orders WHERE id = ? AND user_id = ?', id, userId);
     return o ? { status: o.status, price: o.fill_price } : { status: 'gone' };
   },
-  async cancel(userId, id) { return (await run("UPDATE paper_orders SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'open'", id, userId)).changes > 0; },
+  async cancel(userId, id) { return (await import('./paperorders.js')).cancelOne(userId, id); },
 };
 const stopsFor = (account, deps) => (deps.stops !== undefined ? deps.stops : account === 'paper' && !deps.placeOrder ? paperStops : null);
 async function placeStop(userId, stops, t, qty, stop, tag) {

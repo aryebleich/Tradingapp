@@ -112,12 +112,12 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| E-01 | Market orders | to check | |
-| E-02 | Limit orders | to check | |
-| E-03 | Stop orders | to check | |
-| E-04 | Stop-limit orders | to check | |
-| E-05 | Trailing stop orders | to check | |
-| E-06 | Bracket orders | to check | |
+| E-01 | Market orders | done |  |
+| E-02 | Limit orders | done | Extended hours with an Alpaca account |
+| E-03 | Stop orders | done |  |
+| E-04 | Stop-limit orders | done |  |
+| E-05 | Trailing stop orders | done | Alpaca's own trailing stop on Alpaca accounts |
+| E-06 | Bracket orders | done | Editing the entry moves both exits on the practice account; at Alpaca each part is edited on its own |
 | E-07 | OCO orders | to check | |
 | E-08 | Conditional orders | to check | |
 | E-09 | Multi-leg options orders | to check | |
@@ -126,11 +126,11 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | E-12 | Price-walking limit orders | to check | |
 | E-13 | Pre-market trading | to check | |
 | E-14 | After-hours trading | to check | |
-| E-15 | Order modification and cancellation | to check | |
-| E-16 | Real-time order status | to check | |
-| E-17 | Trade execution history | to check | |
+| E-15 | Order modification and cancellation | done | Practice and Alpaca accounts; other brokerages: in their own app |
+| E-16 | Real-time order status | done | Not tried with a real brokerage account yet |
+| E-17 | Trade execution history | done | Fees are an estimate |
 | E-18 | Advanced order templates | to check | |
-| E-19 | Position entry and exit visualization | to check | |
+| E-19 | Position entry and exit visualization | done |  |
 | E-20 | Automatic trade execution | to check | |
 
 ## Market intelligence and research
@@ -173,8 +173,8 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | P-04 | Fast multi-chart loading | done |  |
 | P-05 | Low resource use | done | Tried with a slowed processor; a real low-end phone is still to do |
 | P-06 | Instant workspace switching | to check | |
-| P-07 | Fast order submission | to check | |
-| P-08 | Instant execution feedback | to check | |
+| P-07 | Fast order submission | done |  |
+| P-08 | Instant execution feedback | done |  |
 | P-09 | Fast options chains | to check | |
 | P-10 | Indicator optimization | done | Kept results; slowest 11 ms on 5,000 bars |
 
@@ -213,14 +213,14 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
 | X-01 | Custom hotkeys | to check | |
-| X-02 | Automatic position sizing | to check | |
+| X-02 | Automatic position sizing | done |  |
 | X-03 | Visual options builder | to check | |
-| X-04 | Easy order modification | to check | |
+| X-04 | Easy order modification | done |  |
 | X-05 | Advanced automation | to check | |
-| X-06 | Transparent order status | to check | |
-| X-07 | Volatility protection | to check | |
+| X-06 | Transparent order status | done |  |
+| X-07 | Volatility protection | done | The halt list is not tried against a real halt yet |
 | X-08 | Execution quality analytics | to check | |
-| X-09 | One-click position closing | to check | |
+| X-09 | One-click position closing | done |  |
 | X-10 | Custom order templates | to check | |
 
 ## Mobile app

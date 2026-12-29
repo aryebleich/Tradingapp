@@ -4,6 +4,20 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-05: order basics on paper (E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08)
+
+- Tickets: buttons for the bid, middle and ask, a limit that starts at the middle, and a second look before sending: wide spread, closed market, halted stock, a stop on the wrong side, a stop-limit that can't fill, a limit far through the market. Serious ones need a tick. A costly market order offers a limit order.
+- Trailing stops on the practice account, by percent or dollars: the trigger follows the best price and never moves back.
+- Size by risk: dollars or percent at risk and a stop give the shares, with the math, capped by the member's limits and buying power.
+- Orders change in place (price, size, stop, trail, time) from the Orders page, the Home page and the chart. A new entry price of a bracket moves its target and stop by the same amount (practice account). Cancel one, one symbol, or all.
+- Order steps: sent, accepted, changed, partly filled, filled, cancelled, refused, each with its time and the reason. "Sent" shows at once; after 4 seconds without an answer it says so and keeps checking. A practice order that fills, is refused or ends later goes to the inbox and by push.
+- Fills tab: every fill with fees, order number, filters, a CSV file and a link to its bar on the chart.
+- Chart: average cost with the open gain or loss, working orders as lines to drag (with a confirmation), marks where the member bought and sold, a label at the edge for an order outside the prices on screen, and the same orders as a list.
+- Closing: the confirmation shows what is sold and for about how much; closing one symbol cancels its orders first. Close all lists every position.
+- Risk controls: price protection (10% through the market asks, or refuses when chosen; automations are always refused), a spread limit, and no automated buys in a halted stock.
+- Fixed on the way: with the kill switch on, "Close all positions" on the practice account was blocked although the switch says you can still sell by hand. Orders that ended without a fill weren't listed.
+- Tests: test/order-basics.test.js. Rollback: revert the commit (the new columns and the order_events table can stay).
+
 ## 2026-12-29 · Claude · PRO-04: the chart core (C-01, C-02, C-06 to C-08, C-11 to C-14, C-18, CH-01 to CH-07, P-04)
 
 - C-01: the last bar moves with live prices. Scale: regular, logarithmic or percent; hours outside the session shaded or hidden; time gaps shown or hidden; drag the price scale to stretch it. One line under the chart says when the market is closed, the connection dropped (with the last update), saved prices are shown, or a busy chart had no trades for ten minutes. Phones: pinch, long-press crosshair with an alert offer, full screen sideways.

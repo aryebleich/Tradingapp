@@ -32,17 +32,7 @@
     }
   ],
   "queue": {
-    "active": [
-      {
-        "id": "PRO-05",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 05:43",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Order basics on paper: E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
-      }
-    ],
+    "active": [],
     "paused": [],
     "ready": [
       {
@@ -456,6 +446,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-05",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": "Claude",
+        "updated": "2026-12-29 06:07",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Order basics on paper: E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-04",
         "state": "done",
@@ -2887,6 +2886,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 06:07 UTC",
+      "assistant": "Claude",
+      "task": "PRO-05",
+      "state": "done",
+      "last_sha": "see git log (the PRO-05 commit on main).",
+      "changed": "new public/order-core.js, orderkit.js, chart-orders.js, src/trading/ordercenter.js, protect.js, orderlog.js, src/market/halts.js; src/trading/paperorders.js (change in place, trailing stops, steps), risk.js, brokers.js, desk.js, src/routes/alpaca.js, server.js, and the trade, orders, positions, chart and risk pages.",
+      "checks": "npm test, clean-check, the browser suite, and the trade, orders, fills, chart and positions pages at 360, 390 and 1280 px, light and dark. Not tried: a real brokerage account (changes, partial fills, refusals), the exchanges' halt list with a real halt, a drag on a real phone.",
+      "blockers": "none. For the Android app: an order or a change whose limit is 10% or more through the market now answers 409 with needsConfirm: \"price\"; send it again with confirmPrice: true after asking the member. New reads: /api/orders/one, /orders/chart, /orders/fills; PATCH /api/paper/orders/:id changes an order.",
+      "next_action": "PRO-06, the mobile pass: compare its IDs in docs/PRO_SPEC.md with the pages at 360 px first."
+    },
+    {
       "at": "2026-12-29 04:52 UTC",
       "assistant": "Claude",
       "task": "PRO-04",
@@ -2984,17 +2994,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-37 from ai/task-mobile-37"
-    },
-    {
-      "at": "2026-12-29 02:16 UTC",
-      "assistant": "Claude",
-      "task": "SEC-30",
-      "state": "done",
-      "last_sha": "see git log (the SEC-30 commit on main).",
-      "changed": "src/core/mfa-policy.js (scope \"members\"; the account lock always answers), public/pages/owner.js (Optional or Required), public/pages/protect.js (authenticator set-up on the Security page). Still optional until the owner changes it.",
-      "checks": "npm test, clean-check, both pages in a browser: required, a member past the deadline, a wrong and a right code, back to optional.",
-      "blockers": "none.",
-      "next_action": "in the Android app, open the Security screen when an answer is 403 with mfaSetupRequired (Api.kt, SecurityScreen.kt); today it only shows the message."
     }
   ]
 }

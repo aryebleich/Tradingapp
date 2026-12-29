@@ -173,7 +173,7 @@ export function brokerFor(userId, account, deps = {}) {
     },
     async cancel(id) {
       const p = paperId(id);
-      if (p) return run("UPDATE paper_orders SET status = 'cancelled' WHERE id = ? AND user_id = ? AND status = 'open'", p, userId);
+      if (p) return (await import('./paperorders.js')).cancelOne(userId, p);
       return (await T()).cancelOrder(id).catch(e => (/422|not cancelable|already/i.test(e.message) ? null : Promise.reject(e)));
     },
     // Moves the protective stop (price, shares) and returns the order id that now holds it.

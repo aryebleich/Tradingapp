@@ -27,9 +27,13 @@ export const DEFAULTS = {
   riskPct: 0,            // RISK-01: the most an entry may lose at its stop, % of the account (0 = off)
   minRewardRisk: 0,      // ... the smallest reward to risk for entries with a stop and a target (0 = off)
   lockStops: false,      // ... a protective stop can be tightened, never widened
+  bandPct: 10,           // X-07: a limit this % or more through the market is confirmed or refused (0 = off)
+  bandMode: 'confirm',   // ... 'confirm' asks a person first, 'block' refuses; automations are always refused
+  spreadPct: 1,          // ... the review asks for a tick when the bid and ask are this % or more apart (0 = off)
+  haltPause: true,       // ... automations open nothing in a halted stock
   tiered: true,          // graduated size limits in volatile markets instead of outright bans
 };
-const MANUAL = new Set(['web', 'manual', 'sms', 'hotline']);
+const MANUAL = new Set(['web', 'manual', 'sms', 'hotline', 'close-all']); // 'close-all': the member's own Close all button
 // A resting practice order that reached its price. With the kill switch on, a stop or target that is already
 // waiting still sells, as it would at a brokerage; buys stay blocked.
 const RESTING = /^paper-/;
@@ -53,6 +57,7 @@ export function cleanSettings(b) {
     maxBuyUsdDay: num(b.maxBuyUsdDay, 1e8), maxBuyUsdWeek: num(b.maxBuyUsdWeek, 1e8),
     cooldownMin: b.cooldownMin === undefined ? 15 : Math.min(1440, Math.max(0, Math.round(+b.cooldownMin || 0))), tiered: b.tiered !== false,
     riskPct: num(b.riskPct, 100), minRewardRisk: num(b.minRewardRisk, 20), lockStops: b.lockStops === true || b.lockStops === 'on',
+    bandPct: num(b.bandPct, 90), bandMode: b.bandMode === 'block' ? 'block' : 'confirm', spreadPct: num(b.spreadPct, 50), haltPause: b.haltPause !== false && b.haltPause !== 'off',
     guardAccounts: (Array.isArray(b.guardAccounts) ? b.guardAccounts : String(b.guardAccounts || 'paper').split(',')).map(s => String(s).trim()).filter(Boolean).slice(0, 10),
   };
 }
@@ -60,7 +65,7 @@ export async function saveRisk(userId, body) {
   const s = cleanSettings(body || {});
   // A client that doesn't know the entry rules yet (an older app) must not switch them off by leaving them out.
   const cur = await getRisk(userId);
-  for (const k of ['riskPct', 'minRewardRisk', 'lockStops']) if (body?.[k] === undefined) s[k] = cur[k];
+  for (const k of ['riskPct', 'minRewardRisk', 'lockStops', 'bandPct', 'bandMode', 'spreadPct', 'haltPause']) if (body?.[k] === undefined) s[k] = cur[k];
   await run('INSERT INTO risk_settings (user_id, settings, updated_at) VALUES (?,?,?) ON CONFLICT(user_id) DO UPDATE SET settings = excluded.settings, updated_at = excluded.updated_at', userId, JSON.stringify(s), now());
   return s;
 }

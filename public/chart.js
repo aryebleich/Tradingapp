@@ -14,6 +14,8 @@ import * as SH from './chart-shapes.js';
 import { history, older } from './chart-data.js';
 import { Drawings } from './chart-store.js';
 import * as P from './chart-panels.js';
+import { OrderLayer } from './chart-orders.js';
+import * as OK from './orderkit.js';
 import { hub } from './live-prices.js';
 import { lineAt, cleanLine, sameLine } from './trendline.js';
 import { nyParts, isTradingDay, PRE_MIN, AFTER_END_MIN } from './market-calendar.js';
@@ -98,7 +100,7 @@ async function chartPage(view, q) {
   document.body.classList.toggle('popout', popout);
   H.onLeave(() => document.body.classList.remove('popout'));
   const accts = await H.accounts(false, true);
-  const IND = { regime: 'Bull / bear', vol: 'Volume', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)' };
+  const IND = { regime: 'Bull / bear', vol: 'Volume', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)', ord: 'My orders, buys and sells' };
   const quick = ['5Min', '15Min', '1Hour', '1Day', '1Week'], opt = l => l.map(t => `<option value="${t}">${K.tfInfo(t).label}</option>`).join('');
   view.innerHTML = `<div id="chartRoot"><div class="charttop">
       ${popout ? '' : '<h1 style="margin:0">Chart</h1>'}
@@ -304,29 +306,41 @@ async function chartPage(view, q) {
   // Order ticket + order-book ladder for the active chart.
   let timer = null; H.onLeave(() => clearInterval(timer));
   const sideEl = H.$('#side', view);
+  const ownList = () => { const el = H.$('#chOwn', sideEl), o = panels[active]?.orders; if (!el || !o) return; el.innerHTML = o.listHtml(); o.wireList(el, m => panels[active].say(m)); };
   function side(price) {
     const sym = cfg.symbols[active] || 'SPY', crypto = sym.includes('/'), alp = accts.find(a => a.id === 'alpaca' && a.connected);
     sideEl.innerHTML = `<div class="card"><h2>Trade ${H.esc(sym)}</h2><form id="tk">
       <div class="seg"><button type="button" class="buy on" data-side="buy">Buy</button><button type="button" class="sell" data-side="sell">Sell</button></div>
       <label>Account<select name="account">${H.accountOptions(accts, alp ? 'alpaca' : 'paper')}<option value="smart">Smart route (best of my brokerages)</option></select></label>
       <div class="row"><label>Quantity<input name="qty" type="number" step="any" min="0" value="1"></label><label class="lim">Limit price<input name="limit" type="number" step="any" value="${price ? price.toFixed(price < 10 ? 4 : 2) : ''}" placeholder="market"></label></div>
+      ${OK.priceChips()}${OK.sizeHtml()}<div class="tklook" aria-live="polite"></div>
       <button>Review order</button><div class="err"></div>
       <p class="mu small-print">Pick the $ tool and click the chart, or click a price in the ladder, to set a limit price. Without one the order fills at the market price. Nothing is sent before you confirm it.</p></form></div>
+      <div id="chOwn"></div>
       <div class="card"><h2>${crypto ? 'Order book' : 'Top of book'}</h2><div id="dom" class="dom mu">Loading...</div></div>`;
     const tk = H.$('#tk', sideEl); let sideV = 'buy';
-    H.$$('[data-side]', tk).forEach(b => (b.onclick = () => { sideV = b.dataset.side; H.$$('[data-side]', tk).forEach(x => x.classList.toggle('on', x === b)); }));
+    H.$$('[data-side]', tk).forEach(b => (b.onclick = () => { sideV = b.dataset.side; H.$$('[data-side]', tk).forEach(x => x.classList.toggle('on', x === b)); look(); }));
+    ownList();
+    // The desk's bid and ask, the size from risk and the second look (E-01, E-02, X-02), as in every other ticket.
+    let desk = null, acct = null, dt = null; const setLim = v => { tk.limit.value = v; look(); };
+    const lookNow = () => (desk ? OK.lookOf({ symbol: sym, side: sideV, type: +tk.limit.value > 0 ? 'limit' : 'market', limit_price: tk.limit.value }, desk, { account: tk.account.value }) : []);
+    const size = OK.wireSize(tk, () => ({ side: sideV, entry: +tk.limit.value || desk?.price, equity: +acct?.equity || 0, power: +(acct?.buyingPower ?? acct?.cash) || 0, guard: desk?.guard, held: 0, step: crypto ? 0.0001 : 1, unit: crypto ? 'coin' : 'share' }), n => { tk.qty.value = n; look(); });
+    const look = () => { if (!tk.isConnected) return; OK.drawPriceChips(H.$('.okpx', tk), desk, setLim); OK.drawLook(H.$('.tklook', tk), lookNow(), { type: +tk.limit.value > 0 ? 'limit' : 'market', desk, onLimit: setLim }); size(); };
+    const readDesk = () => { const a = tk.account.value; if (a === 'smart' || !H.me()) return; H.api(`/desk/quote/${encodeURIComponent(sym)}?account=${encodeURIComponent(a)}&side=${sideV}&type=${+tk.limit.value > 0 ? 'limit' : 'market'}&qty=${+tk.qty.value || ''}`).then(d => { desk = d; look(); }).catch(() => {}); H.api(`/account?account=${encodeURIComponent(a)}&light=1`).then(x => { acct = x; size(); }).catch(() => {}); };
+    tk.addEventListener('input', () => { clearTimeout(dt); dt = setTimeout(look, 150); }); tk.account.onchange = () => { desk = null; readDesk(); }; readDesk();
     H.act(H.$('button:not([type])', tk), async () => {
       const f = H.form(tk), lim = +f.limit || 0, a = accts.find(x => x.id === f.account);
       if (!(+f.qty > 0)) throw new Error('Enter a quantity');
       if (lim && f.account === 'smart') throw new Error('Smart route sends market orders only. Clear the limit price, or pick one account.');
       const mode = f.account === 'smart' ? 'The brokerage with the best price for this order' : a?.live ? 'Live: real money' : f.account === 'paper' ? 'Paper: practice money' : 'Test money at your brokerage';
-      if (!(await H.reviewOrder({ account: f.account, title: 'Review order', rows: [['Order', `${sideV.toUpperCase()} ${f.qty} ${sym} · ${lim ? 'Limit ' + H.money(lim) : 'Market'} · ${crypto ? 'GTC' : 'Day'}`], ['Mode', mode]], risk: f.account === 'smart' ? null : { symbol: sym, side: sideV, qty: +f.qty, price: lim || undefined } }))) return;
+      const seen = f.account === 'smart' ? [] : lookNow();
+      if (!(await H.reviewOrder({ account: f.account, title: 'Review order', rows: [['Order', `${sideV.toUpperCase()} ${f.qty} ${sym} · ${lim ? 'Limit ' + H.money(lim) : 'Market'} · ${crypto ? 'GTC' : 'Day'}`], ['Mode', mode]], look: seen, risk: f.account === 'smart' ? null : { symbol: sym, side: sideV, qty: +f.qty, price: lim || undefined } }))) return;
       const tif = crypto ? 'gtc' : 'day';
       if (f.account === 'alpaca') {
-        const r = await H.api('/alpaca/orders', { body: { symbol: sym, side: sideV, qty: f.qty, type: lim ? 'limit' : 'market', limit_price: lim || undefined, time_in_force: tif } });
+        const r = await H.api('/alpaca/orders', { body: { symbol: sym, side: sideV, qty: f.qty, type: lim ? 'limit' : 'market', limit_price: lim || undefined, time_in_force: tif, ...OK.ticked(seen) } });
         return `Order ${r.status}`;
       }
-      const r = await H.api('/orders', { body: { account: f.account, symbol: sym, side: sideV, qty: f.qty, ...(lim ? { type: 'limit', limit_price: lim, time_in_force: tif } : {}) } });
+      const r = await H.api('/orders', { body: { account: f.account, symbol: sym, side: sideV, qty: f.qty, ...(lim ? { type: 'limit', limit_price: lim, time_in_force: tif, ...OK.ticked(seen) } : {}) } });
       return `${r.side || sideV} ${r.symbol || sym}: ${r.status}${r.price ? ' @ ' + H.money(r.price) : ''}${r.routedTo ? ' via ' + r.routedTo : ''}${r.notes ? ' · ' + r.notes.join(' ') : ''}`;
     });
     clearInterval(timer);
@@ -346,6 +360,12 @@ async function chartPage(view, q) {
     };
     dom(); timer = setInterval(dom, 3000);
   }
+  // E-19: the member's own orders beside the ticket; every chart reads them again after an order, and every 20 seconds while one waits.
+  panels.forEach(p => (p.orders.onLoad = () => { if (p.i === active) ownList(); }));
+  const rereadOrders = () => panels.forEach(p => { if (p.cv.isConnected) p.orders.load(true); }), tick = setInterval(() => { if (!document.hidden) panels.forEach(p => p.orders.d?.orders.length && !p.orders.drag && p.orders.load()); }, 20000);
+  document.addEventListener('qp:orders', rereadOrders); H.onLeave(() => { document.removeEventListener('qp:orders', rereadOrders); clearInterval(tick); });
+  // From a fill in the history (E-17): the chart opens on its bar.
+  const fillAt = +q.get('at'); if (fillAt > 0) { const p = panels[active]; let n = 0; const t = setInterval(() => { if (++n > 40 || !p.cv.isConnected) return clearInterval(t); if (!p.bars.length) return; clearInterval(t); if (fillAt < p.bars[0].t) return p.say('This trade is older than the bars on screen. Pick a longer timeframe to see it.'); const i = p.indexAt(p.slotOfT(fillAt)), b = p.bars; p.showRange({ from: b[Math.max(0, i - 50)].t, to: b[Math.min(b.length - 1, i + 25)].t }); p.mouse = null; p.kb = i; p.draw(); }, 250); }
   panels.forEach(p => (p.onPrice = price => { setActive(p.i); side(price); H.$('[name=qty]', sideEl)?.focus({ preventScroll: true }); }));
   // ALERT-03: set or remove a price alert from the chart. The scheduler and the live stream send it.
   panels.forEach(p => (p.onAlert = (price, near, { moveTo = null, line = null } = {}) => {
@@ -414,11 +434,12 @@ class Panel {
     cv.addEventListener('dblclick', e => { const G = this.geom(); if (this.pt(e).x > G.w - G.axis) { this.yr = null; this.draw(); } });
     cv.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; clearTimeout(this.lp); this.mouse = null; this.draw(); this.onCross?.(null); });
     // While a finger holds the crosshair or a drawing, the page must not scroll away under it.
-    cv.addEventListener('touchmove', e => { if (this.cross || this.edit || this.temp || this.pinch || this.moving?.drag || this.page.root.classList.contains('cfull')) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', e => { if (this.cross || this.edit || this.temp || this.pinch || this.orders.drag || this.moving?.drag || this.page.root.classList.contains('cfull')) e.preventDefault(); }, { passive: false });
     cv.addEventListener('keydown', e => this.key(e));
     cv.addEventListener('blur', () => { if (this.kb != null) { this.kb = null; this.mouse = null; this.draw(); } });
     this.cursor();
   }
+  get orders() { return (this.ords ||= new OrderLayer(this, H)); }
   get sym() { return this.cfg.symbols[this.i] || 'SPY'; }
   get tf() { return CS.paneTf(this.cfg, this.i); }
   get info() { return K.tfInfo(this.tf); }
@@ -529,7 +550,7 @@ class Panel {
       if (!shown) { note.innerHTML = `${H.esc(e.message)} <button type="button" class="ghost small" data-again>Try again</button>`; H.$('[data-again]', note).onclick = () => this.load({ keep: kr }); }
       else this.status();
     }
-    this.loadAlerts(); this.draw();
+    this.loadAlerts(); this.orders.load(); this.draw();
   }
   label() { this.cv.setAttribute('aria-label', `Price chart of ${this.sym}, ${this.info.label} bars. Left and right arrows read bar by bar, plus and minus zoom, Shift with an arrow moves the chart, A sets an alert.`); }
   about(d) {
@@ -683,6 +704,7 @@ class Panel {
     const S = this.scale(G), o = { color: C('--ac'), fmt, card: C('--card'), font: 11 + L.font }, ed = this.edit?.cur; F();
     for (const d of this.drawings) SH.drawShape(g, S, ed?.id === d.id ? ed : d, { ...o, sel: d.id === this.sel });
     if (this.temp) SH.drawShape(g, S, this.temp, { ...o, sel: true });
+    if (ind.ord) this.orders.draw(g, G, C, right);
     for (const a of this.alerts) drawAlert(g, G, this.moving?.id === a.id ? { ...a, op: 'move to', price: this.moving.price } : a);
     for (const a of this.trends) drawTrendAlert(g, G, a, b, this.sym);
     g.restore();
@@ -704,7 +726,7 @@ class Panel {
       if (y > 0 && y < G.priceH) tag(y, ptext(G.P(y)), C('--tx'), C('--card'));
       const tl = tlabel(x0.t, this.tf, true), tw = g.measureText(tl).width + 12, tx = Math.max(G.axisL + tw / 2, Math.min(right - tw / 2, X)); g.fillStyle = C('--tx'); g.fillRect(tx - tw / 2, G.h - 19, tw, 18); g.fillStyle = C('--card'); g.textAlign = 'center'; g.fillText(tl, tx, G.h - 6); g.textAlign = 'left';
       const pat = ind.pat ? this.marks().pats.filter(p => p.i === at).map(p => PATTERNS[p.name]) : [], ch = at ? (x0.c / b[at - 1].c - 1) * 100 : 0;
-      ro.textContent = `${tl}  O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}`;
+      ro.textContent = `${tl}  O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
     } else { const ch = b.length > 1 ? (z.c / b.at(-2).c - 1) * 100 : 0; ro.textContent = `${fmt(z.c)}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${this.isOpenBar() ? '  · bar still open' : ''}`; }
     this.bar();
   }
@@ -747,7 +769,7 @@ class Panel {
     this.page.focus(this.i);
     if (!this.bars.length || e.button > 0) return;
     const m = this.pt(e), G = this.geom(), tool = this.tool(), touch = e.pointerType === 'touch', px = touch ? 14 : 6; this.kb = null;
-    if (touch) { this.touches.set(e.pointerId, m); if (this.touches.size === 2) { clearTimeout(this.lp); this.drag = this.edit = this.moving = null; if (!this.temp?.follow) this.temp = null; const [a, b] = [...this.touches.values()]; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; return; } }
+    if (touch) { this.touches.set(e.pointerId, m); if (this.touches.size === 2) { clearTimeout(this.lp); this.orders.cancel(); this.drag = this.edit = this.moving = null; if (!this.temp?.follow) this.temp = null; const [a, b] = [...this.touches.values()]; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; return; } }
     if (m.x > G.w - G.axis && m.y < G.priceH && tool === 'none') { this.axisDrag = { y: m.y, r: [G.lo, G.hi] }; this.cv.setPointerCapture(e.pointerId); return; }
     if (m.y > G.priceH && tool !== 'none') return;
     if (touch) { clearTimeout(this.lp); this.lpAt = m; this.lp = setTimeout(() => { if (this.tool() !== 'none' && !this.temp) return this.alertAt(e, m); this.drag = this.edit = null; this.cross = true; this.mouse = m; this.cv.setPointerCapture(e.pointerId); this.draw(); }, 420); }
@@ -756,6 +778,8 @@ class Panel {
     if (tool === 'none') {
       const S = this.scale(G), hit = m.y < G.priceH ? SH.under(this.drawings, m.x, m.y, S, { sel: this.sel, px }) : null;
       if (hit) { this.pick(hit.d.id); if (!hit.d.lock) { this.edit = { d: hit.d, k: hit.k, m, cur: hit.d }; this.cv.setPointerCapture(e.pointerId); } return; }
+      const own = this.cfg.ov.ord && m.y < G.priceH && !this.orders.drag && this.orders.hit(m, G, touch ? 10 : 5); // E-19: a working order's line
+      if (own) { clearTimeout(this.lp); this.orders.start(own, m); this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = own.fixed ? 'pointer' : 'ns-resize'; return; }
       const grab = m.y < G.priceH && CS.nearAlert(this.alerts, m.y, G.Y, px);
       if (grab) { this.moving = { id: grab.id, alert: grab, from: m.y, price: grab.price, drag: true }; this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = 'ns-resize'; return; }
       if (this.sel) this.pick(null);
@@ -779,9 +803,10 @@ class Panel {
     if (this.lpAt && Math.hypot(m.x - this.lpAt.x, m.y - this.lpAt.y) > 8) { clearTimeout(this.lp); this.lpAt = null; }
     if (this.axisDrag) { const f = Math.exp((m.y - this.axisDrag.y) / 160), [a, z] = this.axisDrag.r, c = (a + z) / 2; this.yr = [c - (c - a) * f, c + (z - c) * f]; this.draw(); return; }
     if (!touch || this.cross) { this.mouse = m; this.onCross?.(this.bars[G.I(m.x)]?.t ?? null); }
+    if (this.orders.drag && !this.orders.drag.wait) { this.orders.move(m, G); this.draw(); return; }
     if (this.moving?.drag) { if (Math.abs(m.y - this.moving.from) > 3) { this.moving.moved = true; this.moving.price = CS.alertPrice(G.P(Math.max(G.top, Math.min(G.priceH - 1, m.y)))); } this.draw(); return; }
     if (this.edit) { const E = this.edit; if (!E.on && Math.hypot(m.x - E.m.x, m.y - E.m.y) < 4) return; E.on = true; E.cur = E.k && E.d.type !== 'hline' && E.d.type !== 'vline' ? { ...E.d, [E.k]: this.spot(m, G) } : SH.moved(E.d, E.k, m.x - E.m.x, m.y - E.m.y, this.scale(G)); if (E.d.type === 'hline' && this.page.magnet()) E.cur.a = { t: E.cur.a.t, p: this.spot(m, G).p }; this.draw(); return; }
-    if (!touch && !this.drag && !this.temp && this.tool() === 'none') { const S = this.scale(G), h = m.y < G.priceH && SH.under(this.drawings, m.x, m.y, S, { sel: this.sel }); this.cv.style.cursor = m.x > G.w - G.axis ? 'ns-resize' : h ? (h.k ? 'crosshair' : 'move') : CS.nearAlert(this.alerts, m.y, G.Y, 6) ? 'ns-resize' : 'grab'; }
+    if (!touch && !this.drag && !this.temp && this.tool() === 'none') { const S = this.scale(G), h = m.y < G.priceH && SH.under(this.drawings, m.x, m.y, S, { sel: this.sel }); this.cv.style.cursor = m.x > G.w - G.axis ? 'ns-resize' : h ? (h.k ? 'crosshair' : 'move') : this.cfg.ov.ord && m.y < G.priceH && this.orders.hit(m, G, 5) || CS.nearAlert(this.alerts, m.y, G.Y, 6) ? 'ns-resize' : 'grab'; }
     if (this.drag) { this.view.end = this.drag.end - (m.x - this.drag.x) / G.bw; if (this.drag.yr) { const d = (m.y - this.drag.y) / (G.priceH - G.top) * (G.hi - G.lo); this.yr = this.drag.yr.map(v => v + d); } this.bound(); this.onRange?.(); }
     else if (this.temp) this.temp[this.temp.step] = this.spot(m, G);
     this.draw();
@@ -792,6 +817,7 @@ class Panel {
     if (this.axisDrag) { this.axisDrag = null; return; }
     // The crosshair stays after a long press, with the alert offered at that price.
     if (this.cross) { this.cross = false; this.lastAlert = 0; this.alertAt(e, m); this.draw(); return; }
+    if (this.orders.drag && !this.orders.drag.wait) { this.cursor(); this.orders.end(); this.draw(); return; }
     if (this.moving?.drag) { const mv = this.moving; mv.drag = false; this.cursor(); if (mv.moved) this.onAlert?.(mv.price, mv.alert, { moveTo: mv.price }); else this.moving = null; this.draw(); return; }
     if (this.edit) { const E = this.edit; this.edit = null; if (E.on) this.change(E.d.id, () => E.cur); this.draw(); return; }
     if (this.drag) { if (e.pointerType === 'touch' && Math.hypot(m.x - this.drag.x, m.y - this.drag.y) < 6) this.mouse = this.mouse ? null : m; this.drag = null; this.cursor(); this.draw(); }
