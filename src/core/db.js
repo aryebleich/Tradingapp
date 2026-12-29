@@ -1388,6 +1388,10 @@ const MIGRATIONS = [
   'CREATE INDEX IF NOT EXISTS intraday_log_user ON intraday_log (user_id, at)',
   // CHART-01: chart drawings saved to the account, per symbol and timeframe (src/market/chartdrawings.js).
   'CREATE TABLE IF NOT EXISTS chart_drawings (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, symbol TEXT NOT NULL, tf TEXT NOT NULL, data TEXT NOT NULL, updated_at INTEGER NOT NULL, PRIMARY KEY (user_id, symbol, tf))',
+  // A-10 (src/core/sync.js): when each synced topic of a member last changed and on which screen, and the versions other screens replaced.
+  'CREATE TABLE IF NOT EXISTS sync_marks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, topic TEXT NOT NULL, at INTEGER NOT NULL, screen TEXT, device TEXT, PRIMARY KEY (user_id, topic))',
+  'CREATE TABLE IF NOT EXISTS sync_history (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, saved_at INTEGER NOT NULL, device TEXT)',
+  'CREATE INDEX IF NOT EXISTS ix_sync_history_user ON sync_history (user_id, k, id)',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).

@@ -12,7 +12,7 @@ How to read a row:
 <!-- summary:start -->
 ## Summary
 
-Rebuilt by `node scripts/registry.mjs` from the rows below: 393 features.
+Rebuilt by `node scripts/registry.mjs` from the rows below: 394 features.
 
 | Section | Done | Partial | Missing |
 | --- | --- | --- | --- |
@@ -31,11 +31,11 @@ Rebuilt by `node scripts/registry.mjs` from the rows below: 393 features.
 | 13. Brightolio Academy | 2 | 9 | 2 |
 | 14. Professional trade journal | 10 | 2 | 1 |
 | 15. Advanced alerts and monitoring | 14 | 1 | 1 |
-| 16. Brightolio Enterprise | 23 | 14 | 5 |
+| 16. Brightolio Enterprise | 24 | 14 | 5 |
 | 17. Brightolio Developer Cloud | 1 | 6 | 5 |
 | 18. Mobile and desktop ecosystem | 6 | 5 | 1 |
 | 19. Security and infrastructure | 26 | 8 | 1 |
-| **All** | **247** | **106** | **40** |
+| **All** | **248** | **106** | **40** |
 
 ### The 20 biggest gaps
 
@@ -477,6 +477,7 @@ Missing or partial rows with the highest value for the effort (V/E), licensed ro
 | E-39 | Mobile pass (PRO-06): bottom bar that keeps the symbol, finger drawing with a magnifier, chart on its side, 44 px targets, lighter charts on a weak connection | done | public/tabbar.js, net.js, bars-pack.js, chart.js, layout.css; test/mobile-pro.test.js, test/e2e/mobile.mjs | Simulated phones only; a real phone is not tried yet | Enterprise | Free | — | 4/2 |
 | E-40 | Whole-market scanner (PRO-07): conditions with AND, OR and groups, ready-made scans, saved scans with schedule and alerts, breadth, option contracts | done | public/scan-core.js, public/pages/scan.js, src/market/marketscan.js, scanstate.js, savedscans.js, /api/scanners/market; test/marketscan.test.js | Volume is one exchange (IEX) until the data subscription; not tried through a full live market day yet | Enterprise | Free | — | 4/2 |
 | E-41 | Options suite (PRO-08): fast chain with pickable columns, analysis (put/call, max pain, volatility), 25 strategies on a risk graph with strikes to drag, Greeks and chances in words | done | public/options-core.js, public/optcharts.js, public/pages/optchain.js, optbuild.js, optvol.js, src/trading/optiondata.js, /api/optdesk; test/options-core.test.js, test/options-data.test.js | Real-time quotes wait for the data subscription (OWN-06) | Enterprise | Free | — | 4/2 |
+| E-42 | Watchlists, Workspace and sync (PRO-09): folders, columns, flags, notes, quick add, row swipes; Home layouts; panel windows; the same on every open screen | done | src/core/sync.js, src/market/watchlists.js, public/sync.js, public/watch-core.js, public/quickadd.js, public/home-cards.js, public/ws-windows.js, public/pages/watchlists.js, /api/sync; test/sync.test.js | - | Enterprise | Free | — | 4/2 |
 | DATA-01 | Licensed data: non-professional attestation and monthly usage count | done | src/market/datalicense.js (the exchanges' five questions and a typed-name signature, professional answers refused, a per-member monthly count per licensed feed written once a minute; GET /api/datalicense/me, POST /attest rate-limited, GET /admin admin only with a CSV), the check in every member data route (src/routes/alpaca.js dataLimit), public/data-attest.js (the questions dialog after a 428, the report card on #/admin-data), tables data_attestations and data_usage, the gate dataLicensing (L-DATA1, off), test/datalicense.test.js | — | Intelligence | Free | legal | 4/2 |
 
 ## 17. Brightolio Developer Cloud
@@ -768,6 +769,7 @@ Every page and route of the app, with the registry rows it serves (the test fail
 | optbuild.js | E-41 |
 | optchain.js | E-41 |
 | optvol.js | E-41 |
+| watchlists.js | E-42 |
 | scan.js | E-40 |
 | business.js | E-06 |
 | chatmd.js | A-01 |

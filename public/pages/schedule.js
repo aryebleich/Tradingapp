@@ -4,6 +4,8 @@
 // through it (they change while the app runs), the rest are the app's own helpers.
 let h, routes, $, $$, accountOptions, accounts, act, api, esc, form, isPaid, money, num, render, reviewAndSchedule, unlockLabel, whenHtml, wireWhen;
 import { condText } from '../chart-core.js';
+import { onSync, sayChanged } from '../sync.js';
+let unsync = () => {};
 // ALERT-02: an alert in plain words.
 const alertText = a => {
   const k = a.kind || 'price', S = `<b>${esc(a.symbol)}</b>`;
@@ -25,6 +27,9 @@ export function registerSchedule(own, kit) {
   // ---------- scheduled trades + alerts ----------
   own.schedule = async view => {
     const [rows, alerts, accts] = await Promise.all([api('/schedule'), api('/alerts'), accounts()]);
+    // A-10: an alert changed on another screen shows here at once, unless something is being typed.
+    unsync(); let typed = false; view.oninput = () => (typed = true);
+    unsync = onSync('alerts', d => { if (!view.isConnected || !/^#\/(schedule|signals)/.test(location.hash)) return unsync(); sayChanged(d, 'Alerts'); if (!typed && !document.querySelector('dialog[open]')) render(); });
     const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
     const when = o => {
       if (o.when_kind === 'close') return o.close_offset ? `${o.close_offset} min before the close` : `At the close${o.tif === 'cls' ? ' (closing auction)' : ''}`;

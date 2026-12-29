@@ -2,16 +2,16 @@
 // downloads in the background. Pages and the API use the network. Each deploy has its own build
 // number (X-QP-Build on the app page): a new one empties the cache before the page's code loads.
 // The installable app (queue row APP-02):
-//   - Offline: the app page and the member's watchlists are kept from the last visit, so they open
+//   - Offline: the app page, the member's watchlists with their prices, boards, Home layouts and chart settings are kept from the last visit, so they open
 //     without a connection (marked X-QP-Offline so the page can say "Offline: last saved ...").
 //     Signing out empties that copy ('qp-clear-user').
 //   - Push: a notification the member turned on (src/messaging/webpush.js) is shown; tapping it opens the page.
 const CACHE = 'qp-static', OFFLINE = 'qp-offline';
-const KEEP_OFFLINE = /^\/api\/(?:alpaca\/)?watchlists(\/[\w-]+)?$/;
+const KEEP_OFFLINE = /^\/api\/(?:(?:alpaca\/)?watchlists(\/[\w-]+(\/(prices|figures))?)?|prefs\/(boards|charts|home))$/; // A-10: read-only without a connection
 let build = null;
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
-const offlineCopy = async (key, r) => { if (r.ok) await (await caches.open(OFFLINE)).put(key, r.clone()); return r; };
+const offlineCopy = async (key, r) => { if (r.ok) { const h = new Headers(r.headers); h.set('X-QP-Saved', String(Date.now())); const c = r.clone(); await (await caches.open(OFFLINE)).put(key, new Response(await c.blob(), { status: c.status, headers: h })); } return r; };
 const SHELL_MS = 600, saved = async key => (await (await caches.open(OFFLINE)).match(key)) || null;
 const fromOffline = async key => {
   const hit = await (await caches.open(OFFLINE)).match(key);
@@ -38,7 +38,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (KEEP_OFFLINE.test(u.pathname)) {
-    e.respondWith(fetch(e.request).then(r => offlineCopy(u.pathname, r)).catch(() => fromOffline(u.pathname)));
+    e.respondWith(fetch(e.request).then(r => offlineCopy(u.pathname + u.search, r)).catch(() => fromOffline(u.pathname + u.search)));
     return;
   }
   if (!/\.(js|css|svg|png|webp|woff2?)$/.test(u.pathname) || u.pathname === '/sw.js' || u.pathname === '/config.js') return;

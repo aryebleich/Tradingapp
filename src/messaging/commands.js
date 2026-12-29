@@ -130,7 +130,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       if (cmd !== 'LIST') {
         if (!syms.length) return `Add the symbol: ${cmd} AAPL`;
         list = cmd === 'WATCH' ? [...new Set([...list, ...syms])].slice(0, 30) : list.filter(x => !syms.includes(x));
-        await setSetting(user.id, 'marketWatch', list);
+        await setSetting(user.id, 'marketWatch', list); await (await import('../core/sync.js')).touched(user.id, 'watchlists', { device: 'A text message' });
       }
       if (!list.length) return 'Your watchlist is empty. Text WATCH AAPL to add one.';
       const rows = await Promise.all(list.slice(0, 12).map(async x => { const p = await lastPrice(x, user.id).catch(() => null); return `${x} ${p ? money(p) : '-'}`; }));

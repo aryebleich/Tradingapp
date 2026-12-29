@@ -4,6 +4,7 @@
 // the homepage and the private README are not searched.
 import { TERMS } from './glossary.js';
 import { parseCommand } from './commands.js';
+import { addButton, quickAdd } from '../quickadd.js';
 let H, pages = [], INDS = null, GUIDES = null;
 // Indicators and help articles come with the first search, so opening the app stays light.
 const loadMore = () => Promise.all([import('../indicators.js').then(m => (INDS = m.INDICATORS.map(x => ({ id: x.id, name: x.name, group: x.group, words: `${x.name} ${x.id} ${x.group} indicator`.toLowerCase() })))), import('./guides.js').then(m => (GUIDES = m.guideList().map(([k, t, about]) => ({ k, t, about, words: `${t} ${about} help guide how`.toLowerCase() }))))]).catch(() => {});
@@ -65,10 +66,10 @@ function open() {
     const sec = (title, all, rows = all.filter(Boolean)) => (rows.length ? `<h4>${title}</h4>${rows.join('')}` : '');
     const row = (url, main, sub, attr = '') => H.hrefOff?.(url) ? '' : `<a href="${H.esc(url)}" class="sitem" role="option"${attr}><b>${main}</b>${sub ? `<span class="mu">${sub}</span>` : ''}</a>`;
     const cmds = parseCommand(q);
-    res.innerHTML = sec('Do', cmds.map(c => (c.kind === 'theme' ? `<a href="#" class="sitem scmd" role="option" data-theme-set="${H.esc(c.theme)}"><b>${H.esc(c.label)}</b><span class="mu">${H.esc(c.sub)}</span></a>` : row(c.url, `<span class="scmd-ic" aria-hidden="true">${c.kind === 'trade' ? '⇄' : '→'}</span>${H.esc(c.label)}`, H.esc(c.sub)).replace('class="sitem"', 'class="sitem scmd"'))))
+    res.innerHTML = sec('Do', cmds.map(c => (c.kind === 'theme' ? `<a href="#" class="sitem scmd" role="option" data-theme-set="${H.esc(c.theme)}"><b>${H.esc(c.label)}</b><span class="mu">${H.esc(c.sub)}</span></a>` : c.kind === 'watch' ? `<a href="#" class="sitem scmd" role="option" data-wl="${H.esc(c.symbol)}"><b>${H.esc(c.label)}</b><span class="mu">${H.esc(c.sub)}</span></a>` : row(c.url, `<span class="scmd-ic" aria-hidden="true">${c.kind === 'trade' ? '⇄' : '→'}</span>${H.esc(c.label)}`, H.esc(c.sub)).replace('class="sitem"', 'class="sitem scmd"'))))
       + sec('Recent', last.map(x => row(x.url, H.esc(x.t), H.esc(x.s || ''), x.g ? ' data-guide="1"' : ''))) + (last.length ? '<button type="button" class="link small" id="sforget">Clear recent</button>' : '')
       + (late ? '' : tools(sec))
-      + sec('Stocks, funds & futures', (server?.symbols || []).map(s => row(s.url, `<img class="tlogo" alt="" width="18" height="18" loading="lazy" src="/logo/${encodeURIComponent(String(s.symbol).replace('/', '-'))}"><span data-no-tr>${H.esc(s.symbol)}</span>`, `${H.esc(s.name)} · ${H.esc(s.kind)}`).replace('</a>', `</a><button type="button" class="small ghost sabout" data-profile="${H.esc(s.symbol)}" aria-label="About ${H.esc(s.symbol)}">About</button>`)))
+      + sec('Stocks, funds & futures', (server?.symbols || []).map(s => row(s.url, `<img class="tlogo" alt="" width="18" height="18" loading="lazy" src="/logo/${encodeURIComponent(String(s.symbol).replace('/', '-'))}"><span data-no-tr>${H.esc(s.symbol)}</span>`, `${H.esc(s.name)} · ${H.esc(s.kind)}`).replace('</a>', `</a><button type="button" class="small ghost sabout" data-profile="${H.esc(s.symbol)}" aria-label="About ${H.esc(s.symbol)}">About</button>${addButton(H.esc, s.symbol, '')}`)))
       + sec('Settings', sets.map(x => row(x.url, H.esc(x.name), H.esc(x.where))))
       + sec('Indicators', inds.map(x => row(`#/chart?add=${encodeURIComponent(x.id)}`, H.esc(x.name), `${H.esc(x.group)} · adds it to the chart`)))
       + sec('Help', helps.map(x => row(`#/${x.k}`, H.esc(x.t), H.esc(String(x.about).slice(0, 110)), ' data-guide="1"')))
@@ -77,9 +78,9 @@ function open() {
       + sec('Glossary', terms.map(([k, v]) => `<div class="sitem term"><b>${H.esc(k)}</b><span class="mu">${H.esc(String(v).slice(0, 160))}</span></div>`))
       || (q ? `<p class="mu">${server ? 'Nothing found.' : 'Searching…'}</p>` : '<p class="mu">Try a command: <b>buy 10 AAPL</b>, <b>sell $500 TSLA</b>, <b>chart NVDA</b>, <b>go to portfolio</b>, <b>dark mode</b>. Or search tools, stocks, funds, indicators, settings, help and your strategies.</p>');
     first = res.querySelector('a.sitem'); sel = 0; mark();
-    res.querySelectorAll('a.sitem').forEach(a => (a.onclick = e => { e.preventDefault(); if (a.dataset.themeSet) { H.setTheme?.(a.dataset.themeSet); d.close(); return; } go(a); }));
+    res.querySelectorAll('a.sitem').forEach(a => (a.onclick = e => { e.preventDefault(); if (a.dataset.themeSet) { H.setTheme?.(a.dataset.themeSet); d.close(); return; } if (a.dataset.wl) { d.close(); quickAdd(H, a.dataset.wl); return; } go(a); }));
     res.querySelector('#sforget')?.addEventListener('click', () => { forget(); render('', null); inp.focus(); });
-    res.querySelectorAll('.sabout').forEach(b => b.addEventListener('click', () => { d.close(); d.remove(); }, { capture: true })); // ASSET-01: the profile drawer opens after the search closes
+    res.querySelectorAll('.sabout, .wlb').forEach(b => b.addEventListener('click', () => { d.close(); d.remove(); }, { capture: true })); // ASSET-01: the profile drawer opens after the search closes
   };
   inp.oninput = () => {
     const q = inp.value.trim(); render(q, null); clearTimeout(tmr);

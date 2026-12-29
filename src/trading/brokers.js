@@ -501,7 +501,7 @@ export async function listOrders(userId, account) {
   if (isAlpaca(account)) {
     const t = await requireTradingFor(userId, account);
     syncAlpacaFills(userId, account).catch(e => console.warn('alpaca sync', e.message));
-    return (await t.orders({ status: 'all', limit: 50, nested: false })).map(o => ({ id: o.id, symbol: o.symbol, side: o.side, qty: +o.qty || null, notional: +o.notional || null, status: o.status, price: +o.filled_avg_price || null, at: o.submitted_at }));
+    return (await t.orders({ status: 'all', limit: 50, nested: false })).map(o => ({ id: o.id, symbol: o.symbol, side: o.side, ...(o.order_class === 'mleg' ? { spread: (o.legs || []).length || true } : {}), qty: +o.qty || null, notional: +o.notional || null, status: o.status, price: +o.filled_avg_price || null, at: o.submitted_at }));
   }
   const rows = await all("SELECT * FROM paper_orders WHERE user_id = ? AND status IN ('open', 'filling', 'held') ORDER BY id DESC", userId), held = rows.filter(o => o.status === 'held');
   // A bracket's exits show inside their waiting entry, and as orders of their own once it fills.

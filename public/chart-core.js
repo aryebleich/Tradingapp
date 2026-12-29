@@ -131,7 +131,8 @@ export function cleanCharts(v) {
   const tpl = list(v?.tpl, x => ({ ...base(x), ...(tfOk(x?.tf) ? { tf: x.tf } : {}) }));
   const lay = list(v?.lay, x => { const n = LAYOUTS.includes(+x?.layout) ? +x.layout : 1, pad = (l, ok, d) => Array.from({ length: n }, (_, i) => (ok(l?.[i]) ? l[i] : d)); return { ...base(x), layout: n, tf: tfOk(x?.tf) ? x.tf : '1Day', symbols: pad(x?.symbols, symOk, 'SPY'), tfs: pad(x?.tfs, tfOk, tfOk(x?.tf) ? x.tf : '1Day'), groups: pad(x?.groups, g => [0, 1, 2, 3, 4].includes(g), 1), link: Object.fromEntries(['symbol', 'tf', 'crosshair', 'range'].map(k => [k, x?.link?.[k] === true])) }; });
   const def = {}; for (const k of Object.keys(SYM_TYPES)) if (tpl.some(t => t.id === v?.def?.[k])) def[k] = v.def[k];
-  return { tpl, lay, def };
+  const l = v?.last, last = Number.isFinite(+l?.at) && +l.at > 0 ? { at: +l.at, look: cleanLook(l.look), ind: cleanOverlays(l.ind), studies: cleanStudies(l.studies) } : null; // A-10: what was used last, on any device
+  return { tpl, lay, def, ...(last ? { last } : {}) };
 }
 
 // ---------- indicator alerts (C-11 to C-14) ----------

@@ -5,6 +5,7 @@ import { PATTERNS } from '../patterns.js';
 import { INDICATORS, GROUPS as IND_GROUPS, compute, byId } from '../indicators.js';
 import { freshBadge } from '../fresh.js';
 import { unlockLabel } from '../paid-controls.js';
+import { onSync } from '../sync.js';
 
 const COLS_KEY = 'qp_scan_cols', TF_NAMES = { '5Min': '5 minutes', '15Min': '15 minutes', '30Min': '30 minutes', '1Hour': 'Hourly', '4Hour': '4 hours', '1Day': 'Daily', '1Week': 'Weekly' };
 const UNIT_IN = { $: '$', '%': '%', x: 'times', n: '', sh: 'shares', $M: '$ millions', $B: '$ billions' }, EVERY = [5, 15, 30, 60, 240, 1440], everyName = m => (m < 60 ? `${m} minutes` : m === 60 ? 'hour' : m === 1440 ? 'day' : `${m / 60} hours`);
@@ -210,7 +211,7 @@ export async function scanCard(el, H, q = new URLSearchParams()) {
   $('[data-run]').onclick = () => scan(); $('[data-edit]').onclick = build; $('[data-save]').onclick = () => saveSheet(null);
   $('[data-upd]').onclick = async e => { const s = editing; e.target.disabled = true; say(''); try { await api('/saved/' + s.id, { method: 'PUT', body: { ...s, spec: { ...spec, cols: out?.spec.cols || spec.cols } } }); await loadSaved(); editing = saved.find(x => x.id === s.id) || null; drawRule(); H.toast?.('Saved'); } catch (x) { say(x.message); } e.target.disabled = false; }; $('[data-live]').onchange = e => { if (e.target.checked) scan({ quiet: !!out }); else { clearTimeout(timer); const s = $('[data-next]'); if (s) s.textContent = ''; } };
   const f = $('.sc-ask'); f.onsubmit = async e => { e.preventDefault(); const er = $('[data-askerr]'), b = f.querySelector('button'); er.textContent = ''; b.disabled = true; try { const d = await api('/words', { body: { text: f.text.value } }); preset = null; spec = C.cleanSpec({ ...d.spec, list: C.isWhole(d.spec) && !meta.ready ? 'mega' : d.spec.list }); drawGroups(); drawAbout(); drawContracts(); if (d.unused.length) er.textContent = `Not used, because the scanner can't check it: ${d.unused.join(', ')}.`; scan(); } catch (x) { er.textContent = x.message; } b.disabled = false; };
-  drawGroups(); drawRule(); loadSaved();
+  drawGroups(); drawRule(); loadSaved(); const unsync = onSync('scans', () => (listEl.isConnected ? loadSaved() : unsync())); // A-10: a scan saved on another screen
   const code = q.get('shared'), want = q.get('preset');
   if (code) try { const s = await api('/shared/' + encodeURIComponent(code)); spec = s.spec; if (C.isWhole(spec) && !meta.ready) spec.list = 'mega'; $('[data-about]').innerHTML = `<p class="banner">You opened a shared scan: <b data-no-tr>${esc(s.name)}</b>. Check its conditions, then save it to keep a copy.</p>`; scan(); } catch (e) { say(e.message); }
   else if (want && Object.hasOwn(C.PRESETS, want)) { group = C.PRESETS[want].group; pick(want); }

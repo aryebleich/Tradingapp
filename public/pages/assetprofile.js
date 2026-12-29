@@ -3,6 +3,7 @@
 // asset type, sector), a risk banner on leveraged funds, the overview, key products or holdings, and the member's own
 // position with a concentration warning above 15% of the account. Esc or the backdrop closes it; focus returns to the
 // button that opened it. Information, not advice.
+import { addButton } from '../quickadd.js';
 const CONCENTRATION = 15;
 let open = null;
 
@@ -65,6 +66,7 @@ export async function openAssetProfile(H, symbol, opener = document.activeElemen
       <div class="ap-actions"><a class="btn-link" href="#/analyze?symbol=${encodeURIComponent(sym)}">Full stock page →</a><a class="btn-link" href="#/trade?symbol=${encodeURIComponent(sym)}">Trade</a></div>
       <p class="mu small-print ap-note">A plain summary written by Brightolio (checked ${H.esc(r.reviewed || '')}). Information, not advice.</p>`;
   }
+  d.querySelectorAll('.ap-actions').forEach(x => { x.insertAdjacentHTML('beforeend', addButton(H.esc, sym)); x.lastElementChild.addEventListener('click', () => close(), { capture: true }); }); // A-08
   d.querySelectorAll('.ap-actions a').forEach(a => (a.onclick = () => close()));
 }
 

@@ -4,6 +4,17 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-09: watchlists, Workspace and sync (A-08 to A-10, U-07, U-08, P-06, MB-07, MB-09)
+
+- Watchlists: up to 1,000 lists in folders, up to 14 columns of the member's choice (price, change, volume, indicators, company figures, next earnings), sorting, six named color flags, notes. Rows and lists are dragged or moved with the arrow keys. Removing a symbol or deleting a list can be undone.
+- Quick add: a star next to a symbol in the search, the stock profile and the chart, "watch NVDA" in the search, and Shift+W.
+- On a phone a swipe on a row opens the ticket or a price alert; both directions can be changed in Settings, Display.
+- Sync: watchlists, boards, Home layouts, chart settings, drawings, saved scans and alerts show on the member's other open screens within a second or two. The latest change wins; the one it replaced is named and can be brought back (ten versions, 30 days, Settings). Without a connection the saved copy shows with its time and nothing can be changed.
+- Home: choose, order and fold the cards, and keep several layouts (Morning scan, Day trading, Long term). Without a layout Home is as before.
+- Workspace: scanner and price ladder panels, panels that fold, limit orders in its ticket, a Morning scan board. The last boards stay in memory, so switching takes about 10 ms. A panel can open in its own window, linked by symbol and account, and opens where it stood.
+- Fixed: notes typed on a board after a panel was added or removed could be lost. Recent orders showed an options spread with no name and the side "undefined". The Watchlists help said an Alpaca account was needed.
+- Tests: test/sync.test.js, additions to workspace, watchlists and sw tests, two browser steps. Rollback: revert the commit; the two new tables (sync_marks, sync_history) can stay.
+
 ## 2026-12-29 · Claude · PRO-08: options, rebuilt (O-01 to O-17, P-09, X-03, MB-04)
 
 - Chain: every listed expiration, weekly, monthly and long-term. Strikes near the price load first, the rest follows, and only the rows on screen are refreshed. 15 columns to pick, filters by strike range and moneyness, arrow keys. On a phone: one side at a time, swipe to change it, tap for the contract card with the next strike one tap or swipe away.

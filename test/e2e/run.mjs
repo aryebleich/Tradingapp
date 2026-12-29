@@ -243,6 +243,18 @@ console.log('Desktop (1360x900)');
     await p.fill('#add [name=symbol]', 'MSFT'); await p.click('#add button'); await p.waitForSelector('tr[data-s=MSFT]');
     await p.click('[data-rm=MSFT]'); await p.waitForTimeout(800); if (await p.$('tr[data-s=MSFT]')) throw new Error('not removed');
   });
+  await step('watchlist folders, columns, flags, undo and quick add (PRO-09)', async () => {
+    await p.click('.chips button:has-text("Tech")'); await p.fill('#add [name=symbol]', 'MSFT, NVDA'); await p.click('#add button'); await p.waitForSelector('tr[data-s=NVDA]'); await p.waitForTimeout(1500);
+    await p.click('[data-flag=NVDA]'); await p.waitForSelector('[data-flag=NVDA].f1'); await p.focus('[data-grip=NVDA]'); await p.keyboard.press('ArrowUp'); await p.waitForFunction(() => document.querySelector('.wltable tbody tr').dataset.s === 'NVDA');
+    await p.click('[data-rm=NVDA]'); await p.click('.fx-toast:has-text("NVDA removed") .fx-act'); await p.waitForSelector('[data-flag=NVDA].f1');
+    await p.click('#wlSet'); await p.fill('.wl-dlg [name=folder]', 'Growth'); await p.keyboard.press('Enter'); await p.waitForSelector('[data-fold=Growth]');
+    await p.click('[data-more=NVDA]'); await p.click('.wl-dlg [data-wladd=NVDA]'); await p.waitForSelector('dialog.wladd input:checked'); await p.click('dialog.wladd button[data-x]');
+  });
+  await step('Home layouts (MB-07) and Workspace folding, switching and windows (PRO-09)', async () => {
+    await p.goto(B + '/app#/dashboard'); await p.$$eval('.fx-toast', l => l.forEach(x => x.remove())); await p.click('.hc-edit'); await p.click('.hc-dlg [data-t=morning]'); await p.click('.hc-dlg button[data-x]'); await p.waitForSelector('[data-card=watch]'); await p.click('.hc-bar button:has-text("Standard")'); await p.waitForSelector('[data-card=watch]', { state: 'detached' });
+    await p.goto(B + '/app#/workspace'); await p.waitForSelector('.wpanel canvas'); await p.click('.wpanel [data-fold]'); await p.waitForSelector('.wpanel.fold'); await p.click('.wpanel.fold [data-fold]'); await p.waitForSelector('.wpanel.fold', { state: 'detached' });
+    const [w] = await Promise.all([p.waitForEvent('popup'), p.click('.wpanel:has(canvas) [data-out]')]); await w.waitForSelector('.wpanel canvas'); await p.waitForSelector('.wp-away'); await p.click('[data-back]'); await p.waitForSelector('.wp-away', { state: 'detached' });
+  });
   await step('calendar & events', async () => { await p.goto(B + '/app#/calendar'); await p.waitForSelector('text=Early close'); await p.waitForSelector('text=dividend'); });
   await step('admin: every owner page is in the menu and opens', async () => {
     for (const [k, h] of [['admin', 'Funnel'], ['admin-users', 'Changing a plan here'], ['admin-money', 'Payment processors'], ['admin-support', 'Support inbox'], ['admin-setup', 'Alpaca Broker API']]) {

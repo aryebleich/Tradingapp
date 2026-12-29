@@ -127,6 +127,7 @@ body > footer:not(.site) { display: none; }
 html.lv2 body:is(.signedin, .signedout) > footer { display: block; max-width: var(--w-page); margin: 0 auto; padding: var(--s4) var(--s6) var(--s5);
   font-size: var(--t-xs); line-height: 1.55; color: var(--mu); border-top: 1px solid var(--bd); }
 html.lv2 body.popout > footer { display: none !important; }
+body.ws-pop footer { display: none !important; }
 /* signed in, the page area is a full screen tall, so the footer starts below the first screen and never shifts while a page loads */
 html.lv2 body.signedin #view { min-height: 100vh; min-height: 100dvh; }
 
@@ -433,11 +434,6 @@ html.lv2 .inds .chk { flex: 0 0 auto; white-space: nowrap; align-items: center; 
   table.stack.ordtable td:nth-child(8) { grid-area: 5 / 1 / auto / -1; justify-content: flex-start; color: var(--mu); font-size: var(--t-xs); }
   table.stack.ordtable td:nth-child(2) { flex-wrap: nowrap; }
   /* a watchlist row: symbol and price on top, trend and change under them, then the actions */
-  table.stack.wltable tr:not(.head) { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
-  table.stack.wltable td::before { content: none; }
-  table.stack.wltable td:nth-child(1) { font-size: var(--t-in); } table.stack.wltable td:nth-child(2) { font-size: var(--t-in); font-weight: 700; justify-content: flex-end; }
-  table.stack.wltable td:nth-child(3) { grid-area: 2 / 2; justify-content: flex-end; } table.stack.wltable td:nth-child(4) { grid-area: 2 / 1; justify-content: flex-start; }
-  table.stack.wltable td:nth-child(5), table.stack.wltable td:nth-child(6) { grid-column: 1 / -1; justify-content: flex-start; }
 }
 @media (max-width: 640px) { html.lv2 .chartgrid .pill { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; display: inline-block; } }
 /* the second half of the name was dark blue on the dark header */

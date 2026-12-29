@@ -25,6 +25,9 @@ import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
 import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
+import * as SYNC from './sync.js'; // A-10
+import { wireQuickAdd } from './quickadd.js'; // A-08
+import * as HC from './home-cards.js'; // MB-07
 import * as TB from './tabbar.js'; // MB-08: the bar at the bottom of a phone
 import * as DP from './display.js'; // U-09: text size, spacing, contrast, motion
 import * as CMD from './pages/commands.js';
@@ -56,7 +59,7 @@ const date = t => new Date(t).toLocaleString();
 // only reads, and hands every answer to the visible app.
 const PREFETCH = window.parent !== window && new URLSearchParams(location.search).has('prefetch');
 if (PREFETCH) Object.assign(window, { alert: () => {}, confirm: () => false, prompt: () => null });
-const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings)/; // charts keep their own copy (chart-data.js)
+const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync)/; // charts keep their own copy (chart-data.js)
 const KEEP_KEY = 'qp_keep', LAST_KEY = 'qp_last';
 // P-01: the app opens on the page used last on this device (within 12 hours; Settings can turn it off).
 // Only the page's name is kept, never an admin page, and signing out forgets it.
@@ -81,7 +84,10 @@ let commsFor = null; // the user the SMS and voice drawer was started for
 let swrOn = false, swrRedraw = null, keepTimer = null;
 // Small saves (seen markers, settings of one area) only forget that area; anything else forgets all.
 // Counting a visit changes nothing a page shows, so it must not empty the memory (it did on every page until 2026-12-29).
-const LIGHT = /^\/(prefs|learn\/ack|sponsored|a\/track)(\/|$)/;
+const LIGHT = /^\/(prefs|watchlists|learn\/ack|sponsored|a\/track)(\/|$)/;
+// A-10: another screen changed a topic: what this one remembers of it is read again.
+const TOPIC_PATHS = { watchlists: /^\/(watchlists|market\/overview)/, alerts: /^\/alerts/, scans: /^\/scanners/ };
+const forgetTopic = t => { const re = TOPIC_PATHS[t] || (t.startsWith('prefs:') ? new RegExp(`^/prefs/${t.slice(6)}`) : null); if (re) for (const k of [...SWR.keys()]) if (re.test(k)) SWR.delete(k); };
 const keepLoad = uid => { try { const k = JSON.parse(sessionStorage.getItem(KEEP_KEY) || 'null'); if (!k || k.uid !== uid || Date.now() - k.at > 864e5) return; for (const [p, d, at = k.at, used = 0] of k.e) if (Date.now() - at < 864e5) SWR.set(p, { at, used, data: d, json: JSON.stringify(d), ok: true, p: Promise.resolve(d), kept: true }); } catch {} };
 const keepSave = () => { if (keepTimer || PREFETCH) return; /* not put off again and again while the background loader works */ keepTimer = setTimeout(() => { keepTimer = null; if (!ME) return; try { const e = [...SWR].filter(([, v]) => v.ok && v.json.length < 60000).sort((a, b) => (a[1].used || 0) - (b[1].used || 0)).slice(-60).map(([k, v]) => [k, v.data, v.at, v.used || 0]); sessionStorage.setItem(KEEP_KEY, JSON.stringify({ uid: ME.email || ME.phone, at: Date.now(), e })); } catch {} }, 1500); };
 const keepClear = () => { SWR.clear(); commsFor = null; document.dispatchEvent(new Event('qp:signout')); try { navigator.serviceWorker?.controller?.postMessage('qp-clear-user'); } catch {} try { sessionStorage.removeItem(KEEP_KEY); localStorage.removeItem('qp_me'); localStorage.removeItem(LAST_KEY); localStorage.removeItem('qp_hdr_scope'); } catch {} };
@@ -123,7 +129,7 @@ async function apiOnce(path, opts = {}, retried) {
     if (!(await (await import('./pages/extras.js')).beforeOrder(shared, opts.body))) throw new Error('The order was not sent.');
   }
   if (!get && ACCTS && !LIGHT.test(path)) ACCTS.at = 0; // a change may have connected or removed an account: the list is read again
-  if (!get) { if (LIGHT.test(path)) { const top = path.split('/')[1]; for (const k of [...SWR.keys()]) if (k.split(/[/?]/)[1] === top) SWR.delete(k); } else SWR.clear(); }
+  if (!get) { if (LIGHT.test(path)) { const top = path.split('/')[1]; for (const k of [...SWR.keys()]) if (k.split(/[/?]/)[1] === top || (top === 'watchlists' && k.startsWith('/market/overview'))) SWR.delete(k); } else SWR.clear(); }
   else if (!SWR_SKIP.test(path)) {
     const hit = SWR.get(path), age = hit ? Date.now() - hit.at : Infinity, used = () => { const h = SWR.get(path); if (h && !PREFETCH) h.used = Date.now(); }; // what the person opened is kept first
     if (hit) used();
@@ -233,15 +239,18 @@ function mfaBanner() {
 }
 async function apiCall(path, opts = {}, retried) {
   // A call the overloaded server refused (503, shed) is tried again quietly (public/shed-retry.js).
+  const wr = opts.method ? opts.method !== 'GET' : !!opts.body;
+  if (wr && SYNC.offline()) throw Object.assign(new Error('You are offline. Nothing was sent or changed.'), { offline: true }); // A-10: read-only without a connection
   const { r, data: d } = await withShedRetry(async () => {
     const method = opts.method || (opts.body ? 'POST' : 'GET');
     const r = await fetchWithin('/api' + path, {
       method,
-      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp' },
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'qp', ...SYNC.headers(path, wr) },
       body: opts.body ? JSON.stringify(opts.body) : undefined,
     }, { write: method !== 'GET', ms: opts.timeoutMs });
     return { r, status: r.status, retryAfter: r.headers.get('retry-after'), data: await r.json().catch(() => ({})) };
   });
+  SYNC.answered(path, r);
   maintenanceBanner(false); // never shown (owner, 2026-12-03): maintenance does not pause trading
   // Session expired (or signed out in another tab): go back to sign-in instead of showing errors.
   if (r.status === 401 && ME && !path.startsWith('/auth/')) { keepClear(); ME = null; location.hash = '#/login'; }
@@ -1901,8 +1910,8 @@ routes.dashboard = async (view, q) => {
   if (!src) return;
   if (src.error) { view.innerHTML = `<h1>Portfolio</h1><div class="card"><p class="err">${esc(src.error)}</p><a href="#/settings">Open Settings</a></div>`; return; }
   const P = PREFS.portfolio, range = homeRange(q), a = src.a, n = src.n;
-  const [approvals, switcher, since, START] = await Promise.all([approvalItems().catch(() => ''), homeSwitcher().catch(() => ''),
-    P.mode !== 'live' ? sinceLastLook(src.acct, n.equity).then(sinceStat) : '', import('./pages/start.js').then(m => m.startDone()).catch(() => true)]);
+  const [approvals, switcher, since, START, homeCards] = await Promise.all([approvalItems().catch(() => ''), homeSwitcher().catch(() => ''),
+    P.mode !== 'live' ? sinceLastLook(src.acct, n.equity).then(sinceStat) : '', import('./pages/start.js').then(m => m.startDone()).catch(() => true), api('/prefs/home').catch(() => null)]);
   const fresh = !START && state.account === 'paper' && src.positions.length === 0;
   // Toward the first trade, then the first strategy: the trade step jumps to the ticket on this page.
   const steps = [[src.positions.length > 0 || state.account !== 'paper', 'Place your first paper trade', '#/dashboard', '#ticket'], [!!localStorage.getItem('qp_seen_strategies'), 'Try a ready-made strategy', '#/strategies'],
@@ -1942,7 +1951,7 @@ routes.dashboard = async (view, q) => {
       ${ticketHtml(a, 'SPY', { tools: true })}
       ${mydaySlot}
       <div class="dash-slot" data-slot="pnlwhy"><div class="card skelcard" aria-hidden="true"><div class="skel"><div class="h1"></div><div></div><div></div><div></div><div class="w60"></div></div></div></div>
-      ${src.side}
+      ${src.side ? `<div data-card="side">${src.side}</div>` : ''}
     </div>
   </div>
   ${todo ? `<div class="ob-wrap" id="onboard"><button type="button" class="ghost small ob-hide" id="hideOnboard" title="Hide this list for good">Hide</button><details class="card onboard" open><summary class="ob-head"><div><h2>Get started</h2><p class="mu">${done} of ${steps.length} done</p></div></summary>
@@ -1952,6 +1961,7 @@ routes.dashboard = async (view, q) => {
   ${src.paper ? '<div class="card dash-paper"><div class="dash-ch"><h2>Paper account</h2></div><p class="mu" style="margin-top:0">Practice money: start again from $100,000 at any time. Your orders and positions in the paper account are cleared.</p><button class="ghost small" id="reset">Reset paper account</button></div>' : ''}
   </div>`;
   homeClock(view); // the one clock, in the title row
+  if (homeCards) HC.setup(view, homeCards.value, shared); // MB-07
   const sw = $('#homeAcct', view);
   if (sw) sw.onchange = () => { const v = sw.value; if (v.startsWith('view:')) { location.hash = '#/accounts' + (v.length > 5 ? '?view=' + encodeURIComponent(v.slice(5)) : ''); return; } setAccount(v); };
   if ($('#trialLater', view)) $('#trialLater', view).onclick = () => { try { localStorage.setItem('qp_trialcard_hidden', '1'); } catch {} $('#trialCard', view)?.remove(); };
@@ -2000,7 +2010,7 @@ routes.dashboard = async (view, q) => {
   if ($('#reset', view)) act($('#reset', view), async () => { if (confirm('Reset paper account to $100,000?')) { await api('/paper/reset', { body: {} }); render(); } });
   const orders = (await api('/orders?account=' + state.account).catch(() => [])).slice(0, 10);
   if (!$('#orders', view)) return;
-  $('#orders', view).innerHTML = `<table class="dash-ot"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Status</th><th>Source</th></tr>${orders.map(o => `<tr><td data-c="time">${date(o.at)}</td><td data-c="symbol">${esc(o.symbol)}</td><td data-c="side">${o.side}</td><td data-c="qty">${o.qty ? num(o.qty, 4) : money(o.notional)}</td><td data-c="price">${o.price ? money(o.price) : '-'}</td><td data-c="status">${OK.pill(o.status)}${o.orderId && state.account === 'paper' ? ` <button class="small ghost" data-pedit="${o.orderId}">Change</button> <button class="small ghost" data-pcancel="${o.orderId}">Cancel</button>` : ''}</td><td data-c="source">${esc(o.source || '')}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty"><b>No orders yet.</b><a href="#/dashboard" data-go="#ticket">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table>`;
+  $('#orders', view).innerHTML = `<table class="dash-ot"><tr><th>Time</th><th>Symbol</th><th>Side</th><th>Qty</th><th>Price</th><th>Status</th><th>Source</th></tr>${orders.map(o => `<tr><td data-c="time">${date(o.at)}</td><td data-c="symbol">${o.spread ? `${o.spread > 1 ? `${o.spread}-leg` : 'Options'} spread` : esc(o.symbol)}</td><td data-c="side">${o.side || '-'}</td><td data-c="qty">${o.qty ? num(o.qty, 4) : money(o.notional)}</td><td data-c="price">${o.price ? money(o.price) : '-'}</td><td data-c="status">${OK.pill(o.status)}${o.orderId && state.account === 'paper' ? ` <button class="small ghost" data-pedit="${o.orderId}">Change</button> <button class="small ghost" data-pcancel="${o.orderId}">Cancel</button>` : ''}</td><td data-c="source">${esc(o.source || '')}</td></tr>`).join('') || `<tr><td colspan="7"><div class="empty"><b>No orders yet.</b><a href="#/dashboard" data-go="#ticket">${state.account === 'paper' ? 'Place a practice trade' : 'Place a trade with the ticket'}</a></div></td></tr>`}</table>`;
   $$('[data-pedit]', view).forEach(b => (b.onclick = async () => { const o = orders.find(x => String(x.orderId) === b.dataset.pedit); if (await OK.editOrder(api, 'paper', { ...o, id: o.orderId })) render(); }));
   $$('[data-pcancel]', view).forEach(b => act(b, async () => { await api('/paper/orders/' + b.dataset.pcancel, { method: 'DELETE' }); render(); return ''; }));
 };
@@ -2207,7 +2217,8 @@ function lazyRoutes(load, fn, helpers, keys) {
 const TRADING_KIT = { paid: () => isPaid(ME), safeUrl, evidenceHtml, reviewOrder, pnlTotals, accountBoxes, preBuyCard, secureConfirm, accounts, $, $$, esc, money, pct, num, cls, date, api, form, act, drawChart, approvalsBanner, statementRow, wireStatement, prefs: () => PREFS.portfolio, sinceLastLook, sinceStat, onLeave, render, updateBadge, me: () => ME, refreshMe, state };
 lazyRoutes(() => import('./creators.js'), 'registerCreators', TRADING_KIT, ['creators']); // GROW-08
 lazyRoutes(() => import('./assist.js'), 'registerAssist', TRADING_KIT, ['assist']); // ASSIST-01
-lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "watchlists", "calendar"]);
+lazyRoutes(() => import('./pages/trading.js'), 'registerTrading', TRADING_KIT, ["account", "open-account", "portfolio", "trade", "orders", "positions", "markets", "options", "optionschain", "calendar"]);
+lazyRoutes(() => import('./pages/watchlists.js'), 'registerWatchlists', TRADING_KIT, ["watchlists"]); // A-08
 async function alpacaReady(view) { const m = await import('./pages/trading.js'); m.registerTrading({}, TRADING_KIT); return m.alpacaReady(view); }
 // Trade, Positions and Orders follow the account chosen in the side panel: the full screens for an
 // Alpaca account, simple pages (pages/simple.js) for practice money and the other brokerages.
@@ -2273,7 +2284,7 @@ routes.extras = async (view, q) => (await import('./pages/extras.js')).page(view
 // Settings in sections: optional features first, then how it looks, trading and taxes, sign-in
 // and security, connections, your data. Each card keeps its form and its buttons; only its place changes.
 const SET_SECTIONS = [
-  ['look', 'Display and language', ['Settings in their own pages', 'Theme', 'Text size, spacing and contrast', 'Help for beginners', 'Page guides', 'News pop-ups', 'Portfolio numbers', 'Chart colors', 'Calm mode', 'Language']],
+  ['look', 'Display and language', ['Settings in their own pages', 'Theme', 'Text size, spacing and contrast', 'Help for beginners', 'Page guides', 'News pop-ups', 'Portfolio numbers', 'Chart colors', 'Calm mode', 'Language', 'The same on all your devices']],
   ['trade', 'Trading and taxes', ['Taxes', 'Add-ons']],
   ['signin', 'Sign-in and security', ['Password', 'Add a password', 'Two-factor authentication', 'Passkeys', 'Phone for SMS & hotline']],
   ['history', 'Sessions and security log', ['Active sessions', 'Security log']],
@@ -2331,7 +2342,7 @@ function addGear(view, route) {
     view.prepend(note);
   }
   // U-09: the whole app's text size, spacing, contrast and motion, next to the theme.
-  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); }
+  if (!$('#displayCard', view)) { const dc = DP.displayCard({ esc, onChange: v => api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}) }), th = $('#themeCard', view); th ? th.after(dc) : view.prepend(dc); if (!$('#syncCard', view)) dc.after(SYNC.syncCard({ esc, api, act })); }
   const cards = $$('.card', view).filter(c => !c.classList.contains('pguide') && (c.parentElement === view || (c.parentElement.classList.contains('grid') && c.parentElement.parentElement === view)));
   const title = c => (c.querySelector('h2')?.textContent || '').trim();
   const secs = [['extras', 'Optional features', []], ...SET_SECTIONS.map(([id, t, names]) => [id, t, cards.filter(c => names.includes(title(c)))])];
@@ -2399,7 +2410,7 @@ lazyRoutes(() => import('./pages/inbox.js'), 'registerInbox', { $, $$, esc, api 
 }; }
 // Offline: say so once, and that watchlists show what was saved on the last visit (public/sw.js).
 { const note = () => { let n = document.getElementById('offlineNote'); if (navigator.onLine) { n?.remove(); return; }
-    if (!n) { n = document.createElement('div'); n.id = 'offlineNote'; n.className = 'banner'; n.setAttribute('role', 'status'); n.textContent = "You're offline. Watchlists show what was saved on your last visit; trading needs a connection."; document.body.prepend(n); } };
+    if (!n) { n = document.createElement('div'); n.id = 'offlineNote'; n.className = 'banner'; n.setAttribute('role', 'status'); n.textContent = "You're offline. Watchlists, boards and charts show what was saved on your last visit, with its time. Trading and changes need a connection."; document.body.prepend(n); } };
   addEventListener('offline', note); addEventListener('online', note); }
 lazyRoutes(() => import('./pages/insiders.js'), 'registerInsiders', shared, ["insiders"]);
 lazyRoutes(() => import('./pages/categories.js'), 'registerCategories', shared, ["categories"]);
@@ -2437,6 +2448,7 @@ lazyRoutes(() => import('./pages/growth.js'), 'registerGrowth', shared, ["divers
 // Static files are cached for instant repeat visits (sw.js); pages and data always come fresh.
 if (!PREFETCH && 'serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 // The hidden copy opens with the app; a few seconds later it starts loading every section.
+if (!PREFETCH) { SYNC.start({ api, signedIn: () => !!ME && !ME.confirmEmail, forget: forgetTopic }); wireQuickAdd(shared); }
 if (!PREFETCH) { pfFrameEarly(); setTimeout(() => prefetchAll(), 3000); }
 
 (async () => {

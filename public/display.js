@@ -7,9 +7,11 @@ export const CHOICES = {
   space: [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']],
   contrast: [['auto', 'Like my device'], ['normal', 'Normal'], ['high', 'High contrast']],
   motion: [['auto', 'Like my device'], ['reduce', 'Reduced']],
+  swR: [['trade', 'Trade'], ['alert', 'Alert'], ['chart', 'Chart'], ['flag', 'Color flag'], ['off', 'Nothing']], // MB-09: a swipe on a watchlist row
+  swL: [['trade', 'Trade'], ['alert', 'Alert'], ['chart', 'Chart'], ['flag', 'Color flag'], ['off', 'Nothing']],
   bar: [['trade', 'Watchlist and Charts'], ['home', 'Home first']], // MB-08 (tabbar.js)
 };
-export const DEFAULTS = { text: 'm', space: 'normal', contrast: 'auto', motion: 'auto', bar: 'trade' };
+export const DEFAULTS = { text: 'm', space: 'normal', contrast: 'auto', motion: 'auto', bar: 'trade', swR: 'trade', swL: 'alert' };
 // Only known values; anything else falls back to the default.
 export const clean = v => Object.fromEntries(Object.entries(DEFAULTS).map(([k, d]) => [k, CHOICES[k].some(([id]) => id === v?.[k]) ? v[k] : d]));
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -49,6 +51,7 @@ export function displayCard({ esc, onChange = () => {} }) {
   const draw = () => {
     el.innerHTML = `<h2>Text size, spacing and contrast</h2>
       ${field('text', 'Text size', CHOICES.text, now.text)}${field('space', 'Spacing', CHOICES.space, now.space)}${field('contrast', 'Contrast', CHOICES.contrast, now.contrast)}${field('motion', 'Motion', CHOICES.motion, now.motion)}${field('bar', 'Bar at the bottom of a phone', CHOICES.bar, now.bar)}
+      ${field('swR', 'Swipe a watchlist row to the right', CHOICES.swR, now.swR)}${field('swL', 'Swipe a watchlist row to the left', CHOICES.swL, now.swL)}
       <p class="mu">Changes show at once, on every page. <button type="button" class="small ghost" data-reset>Back to normal</button></p>`;
   };
   const pick = (k, v) => { set({ [k]: v }); onChange(get()); draw(); el.querySelector(`[data-f="${k}"][data-v="${v}"]`)?.focus(); };

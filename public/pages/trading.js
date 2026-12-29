@@ -5,7 +5,7 @@ import * as TM from '../treemap.js';
 import { openHelper, clearDetails } from '../alpaca-open.js';
 import { contactAlpacaButton, ALP_MARK, connectPanel, wireConnect, connectBanner } from '../alpaca-ui.js';
 // Alpaca trading pages: brokerage account & KYC, portfolio, trade ticket, orders, positions,
-// markets & news, option chains, watchlists, calendar & corporate actions.
+// markets & news, option chains, calendar & corporate actions.
 import { canvasNote } from '../i18n.js';
 import * as OD from './orderdesk.js';
 import { riskSlot, liveChecks } from '../riskpreview.js';
@@ -27,7 +27,7 @@ export function registerTrading(routes, helpers) {
   H = helpers;
   // The options desk (pages/optionsdesk.js) takes the Options page; this chain with its multi-leg
   // order builder stays as the spread builder.
-  Object.assign(routes, { account, 'open-account': openAccount, portfolio, trade, orders, positions, markets, options, optionschain: options, watchlists, calendar });
+  Object.assign(routes, { account, 'open-account': openAccount, portfolio, trade, orders, positions, markets, options, optionschain: options, calendar });
 }
 
 // ---------- shared helpers ----------
@@ -39,7 +39,6 @@ const isCrypto = s => s.includes('/');
 const isOption = s => /^[A-Z]{1,6}\d{6}[CP]\d{8}$/.test(s);
 const safeUrl = u => (/^https?:\/\//i.test(u || '') ? u : '#');
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 60000); return m < 60 ? `${m}m ago` : m < 1440 ? `${Math.round(m / 60)}h ago` : new Date(t).toLocaleDateString(); };
-const SK = '<span class="fx-sk"></span>'; // a shimmering placeholder while a number loads
 const OPEN_STATUSES = ['new', 'accepted', 'pending_new', 'partially_filled', 'held', 'accepted_for_bidding', 'pending_replace', 'calculated'];
 
 // Live quotes over the tab's one shared stream (public/live-prices.js); let go when the page changes.
@@ -1178,55 +1177,6 @@ async function options(view, q) {
     drawBuilder();
   };
   drawBuilder();
-}
-
-// =====================================================================
-// Watchlists: create, rename, delete; add/remove symbols; live prices
-// =====================================================================
-// Lists kept on Brightolio work with every account (src/market/watchlists.js); with an Alpaca account connected, the
-// lists saved there show beside them.
-async function watchlists(view, q) {
-  const [own, alp] = await Promise.all([H.api('/watchlists'), A('/status').then(s => (s.active ? A('/watchlists') : [])).catch(() => [])]);
-  const lists = [...own, ...(alp || [])], id = lists.some(w => w.id === q.get('id')) ? q.get('id') : lists[0].id;
-  const mine = own.some(w => w.id === id), base = (mine ? '/watchlists/' : '/alpaca/watchlists/') + encodeURIComponent(id), fixed = id === 'main';
-  view.innerHTML = `<div class="row" style="justify-content:space-between"><h1>Watchlists</h1><form id="nw" class="row"><input name="name" placeholder="New watchlist name" aria-label="New watchlist name" maxlength="64" required style="max-width:220px"><button class="small">Create</button></form></div>
-    <div class="err" id="nwErr"></div>
-    <div class="chips" style="margin-bottom:12px">${lists.map(w => `<button type="button" data-id="${H.esc(w.id)}" class="${w.id === id ? 'on' : ''}" aria-pressed="${w.id === id}">${H.esc(w.name)}${w.own ? '' : ' · Alpaca'}</button>`).join('')}</div>
-    <div id="wl"></div>`;
-  H.$('#nw', view).onsubmit = async e => { e.preventDefault(); try { const w = await H.api('/watchlists', { body: H.form(e.target) }); location.hash = '#/watchlists?id=' + w.id; } catch (err) { H.$('#nwErr', view).textContent = err.message; } };
-  H.$$('.chips [data-id]', view).forEach(b => (b.onclick = () => (location.hash = '#/watchlists?id=' + encodeURIComponent(b.dataset.id))));
-  const w = mine ? own.find(x => x.id === id) : await H.api(base);
-  const syms = (w.assets || []).map(a => a.symbol);
-  const box = H.$('#wl', view);
-  box.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2>${H.esc(w.name)}</h2>${fixed ? '<span class="mu small-print">Also on Market overview</span>' : '<div class="row"><button class="small ghost" id="ren">Rename</button><button class="small danger" id="del">Delete</button></div>'}</div>
-    <form id="add" class="row"><input name="symbol" placeholder="Add symbol (AAPL, BTC/USD)" aria-label="Add a symbol" autocomplete="off" required style="max-width:240px"><button class="small">Add</button></form><div class="err" id="wlErr"></div>
-    ${syms.length ? `<div class="tablewrap"><table class="wltable"><tr><th>Symbol</th><th class="num">Last</th><th class="num">Today</th><th>30 days</th><th>Price source</th><th></th></tr>
-    ${syms.map(s => `<tr data-s="${H.esc(s)}"><td><a href="#/trade?symbol=${encodeURIComponent(s)}"><b data-no-tr>${H.esc(s)}</b></a></td><td class="num" data-px>${SK}</td><td class="num" data-chg>${SK}</td><td class="fx-sparkcell" data-spark><span class="fx-sk wide"></span></td><td data-src>${SK}</td>
-      <td><a class="btnlink" href="#/chart?symbol=${encodeURIComponent(s)}">Chart</a> <a class="btnlink" href="#/trade?symbol=${encodeURIComponent(s)}">Trade</a> <button type="button" class="small ghost" data-rm="${H.esc(s)}" aria-label="Remove ${H.esc(s)}">Remove</button></td></tr>`).join('')}</table></div>`
-      : '<div class="empty"><b>This list is empty.</b> <span class="mu">Add a symbol above, or find one with a</span> <a href="#/scanner">scanner →</a></div>'}</div>`;
-  const row = sym => H.$(`tr[data-s="${CSS.escape(sym)}"]`, box), prev = {};
-  const change = (r, pct) => { const c = H.$('[data-chg]', r); c.textContent = pct == null ? '-' : H.pct(pct, 2); c.className = 'num ' + H.cls(pct); };
-  // Every price carries its source and how fresh it is; without one the row says so instead of showing a number.
-  const put = d => d.forEach(p => { const r = row(p.symbol); if (!r) return; prev[p.symbol] = p.prevClose;
-    H.$('[data-px]', r).textContent = p.price == null ? '-' : fmt(p.price); change(r, p.price == null ? null : p.changePct);
-    H.$('[data-src]', r).innerHTML = p.error || p.price == null ? `<span class="mu small-print">${H.esc(p.error || 'No price yet')}</span>` : freshBadge(p.freshness, p.source || '');
-    if (p.closes) H.$('[data-spark]', r).innerHTML = FX.sparkline(p.closes, { label: `${p.symbol}, last 30 days` }) || '<span class="mu">-</span>'; });
-  const prices = async () => {
-    if (mine) return put(await H.api(base + '/prices'));
-    put(await H.api('/market/overview/quotes?symbols=' + encodeURIComponent(syms.slice(0, 30).join(','))));
-    const b = await A(`/data/bars?symbols=${encodeURIComponent(syms.join(','))}&timeframe=1Day&start=${new Date(Date.now() - 45 * 864e5).toISOString().slice(0, 10)}`).catch(() => ({}));
-    for (const s of syms) { const c = H.$('[data-spark]', row(s)); if (c) c.innerHTML = FX.sparkline((b[s] || []).slice(-30).map(x => x.c), { label: `${s}, last 30 days` }) || '<span class="mu">-</span>'; }
-  };
-  if (syms.length) {
-    prices().catch(e => { H.$('#wlErr', box).textContent = e.message; }).finally(() => { for (const c of box.querySelectorAll('td .fx-sk')) c.replaceWith('-'); });
-    const wlLive = live(syms.slice(0, LP.MAX), u => { const r = row(u.symbol); if (!r || u.price == null) return; const el = H.$('[data-px]', r), old = +el.textContent.replace(/,/g, ''); el.textContent = fmt(u.price); flash(el, u.price, old); if (prev[u.symbol]) change(r, (u.price / prev[u.symbol] - 1) * 100); });
-    liveRows(syms.map(row).filter(Boolean), r => r.dataset.s, wlLive);
-  }
-  H.$('#add', box).onsubmit = async e => { e.preventDefault(); try { await H.api(base + '/assets', { body: H.form(e.target) }); H.render(); } catch (err) { H.$('#wlErr', box).textContent = err.message; } };
-  H.$$('[data-rm]', box).forEach(b => H.act(b, async () => { await H.api(`${base}/assets/${encodeURIComponent(b.dataset.rm)}`, { method: 'DELETE' }); H.render(); return ''; }));
-  if (fixed) return;
-  H.$('#ren', box).onclick = async () => { const f = await formBox('Rename watchlist', `<label>Name<input name="name" value="${H.esc(w.name)}" required></label>`); if (f) { await H.api(base, { body: f, method: 'PUT' }); H.render(); } };
-  H.$('#del', box).onclick = async () => { if (await confirmBox('Delete watchlist?', `<p>Delete <b>${H.esc(w.name)}</b>?</p>`, 'Delete', true)) { await H.api(base, { method: 'DELETE' }); location.hash = '#/watchlists'; } };
 }
 
 // =====================================================================

@@ -6,6 +6,7 @@ import * as SEO from './src/admin/seo.js';
 import { agentsRouter } from './src/ai/agents.js';
 import { overviewRouter } from './src/market/overview.js';
 import { watchlistsRouter } from './src/market/watchlists.js';
+import { syncRouter, syncNotices } from './src/core/sync.js';
 import { portfolioRiskRouter } from './src/wealth/portfoliorisk.js';
 import { adminUsersRouter } from './src/admin/adminusers.js';
 import { retirementRouter, isIra, ACCOUNT_TYPES } from './src/wealth/retirement.js';
@@ -662,6 +663,7 @@ app.use(['/api/alpaca/broker/accounts', '/api/alpaca/broker/documents'], express
 app.use('/api/admin/site/readme', express.json({ limit: '700kb' })); // the private README editor
 app.use('/api/admin/site/phone/clips', express.json({ limit: '2200kb' })); // Yiddish voice recordings
 app.use('/api/altlive/k1', express.json({ limit: '6mb' })); // K-1 PDFs
+app.use('/api/watchlists', express.json({ limit: '1mb' })); // a list with its notes (A-08)
 app.use('/api/prefs/boards', express.json({ limit: '5mb' })); // the Workspace: any number of boards (WS-03)
 app.use('/api/biz/receipts', express.json({ limit: '4mb' })); // receipt photos
 app.use('/api/biz/bank/import', express.json({ limit: '3mb' })); // bank CSV files
@@ -858,6 +860,7 @@ api.use((req, res, next) => import('./src/core/mfa-policy.js').then(P => P.mfaGa
 api.use((req, res, next) => import('./src/core/email-confirm.js').then(E => E.emailGate(req, res, next), next)); // EMAIL-01: after sign-up, nothing changes until the emailed code is entered
 // A session flagged by the behavior check confirms itself before trading or moving money.
 api.use(['/orders', '/alpaca/orders', '/alpaca/positions', '/alpaca/broker/transfers', '/fleet/inbox', '/ai/live-order', '/positions/close-all', '/positions/close-symbol', '/staging/send'], stepUpGuard);
+api.use(syncNotices); // A-10: a member's other open screens hear about a change that was saved
 api.use('/auth/google-app', googleAppRouter);
 api.use('/auth', auth.router);
 api.use('/alpaca', alpacaRouter);
@@ -1090,6 +1093,7 @@ api.use('/aisignals', aiSignalsRouter);
 api.use('/intel', intelRouter);
 api.use('/chartai', chartCopilotRouter);
 api.use('/chart/drawings', chartDrawingsRouter);
+api.use('/sync', syncRouter); // A-10
 api.get('/aiplans', (req, res) => res.json(aiPlanTable()));
 api.use('/aifunds', aiFundsRouter);
 api.use('/admin/aiteam', aiTeamRouter);

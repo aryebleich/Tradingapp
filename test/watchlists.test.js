@@ -30,9 +30,9 @@ test('limits: names, symbols, sizes, and My watchlist stays', async () => {
   assert.equal((await c('/watchlists', { name: ' ' })).status, 400);
   for (const symbol of ['', '<b>', 'TOO LONG NAME']) assert.equal((await c('/watchlists/main/assets', { symbol })).status, 400, symbol);
   assert.equal((await c('/watchlists/main', null, 'DELETE')).status, 400);
-  const many = Array.from({ length: 51 }, (_, i) => 'A' + String.fromCharCode(65 + i % 26) + String.fromCharCode(65 + Math.floor(i / 26)));
+  const many = Array.from({ length: 201 }, (_, i) => 'A' + String.fromCharCode(65 + i % 26) + String.fromCharCode(65 + Math.floor(i / 26)));
   assert.equal((await c('/watchlists', { name: 'Big', symbols: many })).status, 400);
-  assert.equal((await c('/watchlists', { name: 'Big', symbols: many.slice(0, 50) })).status, 200);
+  assert.equal((await c('/watchlists', { name: 'Big', symbols: many.slice(0, 200) })).status, 200);
 });
 
 test('prices come with their source, or say there is none', async () => {

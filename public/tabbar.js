@@ -59,7 +59,7 @@ export function point(view, page) {
 function go(d) { const n = step(tabs(), now, d); if (n) location.hash = hrefOf(n, stored()); return !!n; }
 
 // Things that move sideways themselves, or hold something typed, keep the finger.
-const KEEPS = 'canvas, input, select, textarea, form, dialog, video, iframe, [draggable=true], [role=slider], .cwrap, .chead, .cpager, .ctools, .cset';
+const KEEPS = 'canvas, input, select, textarea, form, dialog, video, iframe, [draggable=true], [data-swipe], [role=slider], .cwrap, .chead, .cpager, .ctools, .cset';
 function keeps(el) {
   if (el.closest(KEEPS)) return true;
   for (let e = el; e && e.id !== 'view'; e = e.parentElement) if (e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX)) return true;

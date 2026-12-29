@@ -159,9 +159,9 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | A-05 | Paper trading simulator | to check | |
 | A-06 | Virtual portfolio tracking | to check | |
 | A-07 | Historical strategy performance analysis | to check | |
-| A-08 | Customizable watchlists | to check | |
-| A-09 | Customizable trading workspace | to check | |
-| A-10 | Cross-device synchronization | to check | |
+| A-08 | Customizable watchlists | done | The next-earnings column needs the Finnhub key |
+| A-09 | Customizable trading workspace | done |  |
+| A-10 | Cross-device synchronization | done | The Android app shares watchlists and alerts through the same account; its own screens are the Android rows |
 
 ## Performance and speed
 
@@ -172,7 +172,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | P-03 | Real-time data streaming | done | One stream per tab (Server-Sent Events); positions beyond 30 update with the page |
 | P-04 | Fast multi-chart loading | done |  |
 | P-05 | Low resource use | done | Tried with a slowed processor; a real low-end phone is still to do |
-| P-06 | Instant workspace switching | to check | |
+| P-06 | Instant workspace switching | done |  |
 | P-07 | Fast order submission | done |  |
 | P-08 | Instant execution feedback | done |  |
 | P-09 | Fast options chains | done | Rows on screen are refreshed every 5 seconds from one shared answer, not a live stream |
@@ -188,8 +188,8 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | U-04 | Universal search | done | Recent items are kept per device |
 | U-05 | One-click actions | to check | |
 | U-06 | Smart order entry | done | Options tickets show their own check; Smart route picks the account first, so no buying power is shown |
-| U-07 | Flexible workspace | to check | |
-| U-08 | Window management | to check | |
+| U-07 | Flexible workspace | done |  |
+| U-08 | Window management | done | Browsers open several windows only after a press, so closed ones come back with a Reopen button |
 | U-09 | Readable interface | done | Settings → Display and language |
 | U-10 | Unified experience | to check | |
 
@@ -233,7 +233,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | MB-04 | Advanced mobile options chain | done | Checked at 320 and 360 px in the browser, not on a real phone yet |
 | MB-05 | Consistent updates | to check | |
 | MB-06 | Fast mobile charts | done | Weak connection tried in tests only |
-| MB-07 | Mobile workspace customization | to check | |
+| MB-07 | Mobile workspace customization | done |  |
 | MB-08 | Unified navigation | done | Menu stays as a sixth tab; the earlier bar is a choice in Settings |
-| MB-09 | Flexible mobile interface | to check | |
+| MB-09 | Flexible mobile interface | done | Checked at 360 px in the browser, not on a real phone yet |
 | MB-10 | Cross-platform feature parity | to check | |

@@ -1,7 +1,7 @@
 // WS-01: the Workspace without a screen: the layout (a 12-column board where panels push each other out of the way and
 // float up), the ready-made boards, and the bars behind the chart types that don't use time (Renko, Kagi, line break,
 // point and figure). Used by public/pages/workspace.js, by the server to check a saved board (src/core/settings.js), and tests.
-export const COLS = 12, MAX_PANELS = 24, MAX_BOARDS = 1000 /* no limit a member meets; it only keeps one request a sane size */, MIN_W = 3, MIN_H = 3, MAX_H = 24, MAX_IND = 5, MAX_CMP = 5;
+export const COLS = 12, MAX_PANELS = 24, MAX_BOARDS = 1000 /* no limit a member meets; it only keeps one request a sane size */, MIN_W = 3, MIN_H = 3, MAX_H = 24, FOLD_H = 2 /* rows of a folded panel */, MAX_IND = 5, MAX_CMP = 5;
 export const TFS = { '1Min': ['1m', 2], '5Min': ['5m', 6], '15Min': ['15m', 15], '30Min': ['30m', 30], '1Hour': ['1h', 45], '4Hour': ['4h', 180], '1Day': ['1D', 730], '1Week': ['1W', 3650], '1Month': ['1M', 7300] };
 // need: 'ohlc' = wrong without real highs and lows; 'vol' = needs volume; cmp = takes other symbols; day = always daily bars.
 export const KINDS = {
@@ -32,7 +32,8 @@ export const TYPES = {
   posbars: { name: 'Gain and loss by position', group: 'My account', w: 4, h: 7, about: 'Bars left and right of zero, since you bought or today.' }, equity: { name: 'Account value', group: 'My account', w: 6, h: 7, about: 'The value of the account at the end of each day. Deposits and withdrawals move it too.' },
   positions: { name: 'Positions', group: 'My account', w: 4, h: 6, about: 'Each position with its value and gain.' }, orders: { name: 'Orders', group: 'My account', w: 4, h: 6, about: 'The latest orders.' }, risk: { name: 'Risk status', group: 'My account', w: 3, h: 4, about: 'Whether trading is on, and buys today.' },
   watch: { name: 'Watchlist', group: 'Market and tools', w: 3, h: 9, list: true, about: 'A list with prices. Drag a symbol onto a chart.' }, heat: { name: 'Heatmap of a list', group: 'Market and tools', w: 4, h: 7, list: true, about: 'Every symbol of a list, colored by today\'s move.' }, movers: { name: 'Biggest moves of a list', group: 'Market and tools', w: 4, h: 7, list: true, about: 'The largest moves today, up and down.' }, news: { name: 'Headlines', group: 'Market and tools', w: 4, h: 7, sym: true, about: 'News about one symbol.' },
-  ticket: { name: 'Order ticket', group: 'Market and tools', w: 3, h: 9, sym: true, about: 'Buy or sell. You review every order first.' }, notes: { name: 'Notes', group: 'Market and tools', w: 3, h: 6, about: 'Your notes for this board.' },
+  scan: { name: 'Scanner', group: 'Market and tools', w: 4, h: 8, about: 'A ready-made scan of the whole market, read again every minute. Drag a symbol onto a chart.' },
+  ticket: { name: 'Order ticket', group: 'Market and tools', w: 3, h: 9, sym: true, about: 'Buy or sell. You review every order first.' }, ladder: { name: 'Price ladder', group: 'Market and tools', w: 3, h: 10, sym: true, about: 'The prices around the last one with the bid and ask. A press fills the order ticket of the same symbol on this board; it sends nothing.' }, notes: { name: 'Notes', group: 'Market and tools', w: 3, h: 6, about: 'Your notes for this board.' },
 };
 export const TYPE_GROUPS = ['My account', 'Market and tools'];
 
@@ -42,7 +43,7 @@ const byPlace = (a, b) => a.y - b.y || a.x - b.x;
 /** The board after `movedId` was put somewhere: the others make room, then everything floats up.
  * from: where it was before, so a panel that stood beside it can swap sides. New objects. */
 export function settle(list, movedId = null, from = null) {
-  const L = list.map(p => { const w = clampN(p.w, MIN_W, COLS, 6), h = clampN(p.h, MIN_H, MAX_H, 6); return { ...p, w, h, x: clampN(p.x, 0, COLS - w, 0), y: clampN(p.y, 0, 5000, 0) }; });
+  const L = list.map(p => { const w = clampN(p.w, MIN_W, COLS, 6), h = p.f ? FOLD_H : clampN(p.h, MIN_H, MAX_H, 6); return { ...p, w, h, x: clampN(p.x, 0, COLS - w, 0), y: clampN(p.y, 0, 5000, 0) }; });
   const moved = L.find(p => p.id === movedId), placed = moved ? [moved] : [];
   for (const p of L.filter(q => q !== moved).sort(byPlace)) { 
     // It stood beside the moved panel: it takes the other side when there is room.
@@ -67,8 +68,10 @@ const idOk = v => (/^[a-z0-9]{1,12}$/.test(String(v ?? '')) ? String(v) : null);
 export const newId = () => Math.random().toString(36).slice(2, 9).padEnd(4, '0');
 export function cleanPanel(p, indOk = () => true) {
   if (!p || !Object.hasOwn(TYPES, String(p.t))) return null;
-  const T = TYPES[p.t], w = clampN(p.w, MIN_W, COLS, T.w), o = { id: idOk(p.id) || newId(), t: p.t, x: clampN(p.x, 0, COLS - w, 0), y: clampN(p.y, 0, 500, 0), w, h: clampN(p.h, MIN_H, MAX_H, T.h), g: clampN(p.g, 0, 4, 0) };
+  const T = TYPES[p.t], w = clampN(p.w, MIN_W, COLS, T.w), o = { id: idOk(p.id) || newId(), t: p.t, x: clampN(p.x, 0, COLS - w, 0), y: clampN(p.y, 0, 500, 0), w, h: p.f === true ? FOLD_H : clampN(p.h, MIN_H, MAX_H, T.h), g: clampN(p.g, 0, 4, 0) };
   if (p.o != null) o.o = clampN(p.o, 0, 99, 0);
+  if (p.f === true) { o.f = true; o.u = clampN(p.u, MIN_H, MAX_H, T.h); } // folded to its title; u = its height when open
+  if (p.t === 'scan') o.q = /^[a-z0-9]{1,20}$/i.test(String(p.q ?? '')) ? String(p.q) : 'unusual';
   if (T.sym) o.s = sym(p.s, 'SPY');
   if (T.list) o.l = String(p.l ?? '').replace(/[^A-Za-z0-9-]/g, '').slice(0, 40) || 'main';
   if (p.t === 'posbars') o.m = p.m === 'day' ? 'day' : 'open';
@@ -98,6 +101,7 @@ export const TEMPLATES = {
   charts: ['Six charts', 'Six symbols side by side.', ['SPY', 'QQQ', 'DIA', 'IWM', 'GLD', 'BTC/USD'].map((s, i) => P('chart', i % 3 * 4, Math.floor(i / 3) * 8, 4, 8, { s }))],
   compare: ['Compare', 'Two symbols: together in percent, their ratio, and how closely they move.', [P('chart', 0, 0, 12, 9, { k: 'compare', c: ['QQQ', 'GLD'] }), P('chart', 0, 9, 4, 8, { k: 'ratio', s: 'QQQ', c: ['SPY'] }), P('chart', 4, 9, 4, 8, { k: 'scatter', s: 'QQQ', c: ['SPY'] }), P('chart', 8, 9, 4, 8, { k: 'drawdown' })]],
   study: ['Study one stock', 'Trend, falls, seasons and the spread of returns of one symbol.', [P('chart', 0, 0, 8, 9, { g: 1, tf: '1Week', k: 'area' }), P('chart', 8, 0, 4, 9, { g: 1, k: 'histogram' }), P('chart', 0, 9, 6, 8, { g: 1, k: 'seasonality' }), P('chart', 6, 9, 6, 8, { g: 1, k: 'calendar' }), P('chart', 0, 17, 6, 7, { g: 1, k: 'drawdown' }), P('chart', 6, 17, 6, 7, { g: 1, k: 'volatility' })]],
+  scan: ['Morning scan', 'What moves today, a chart, the price ladder and a ticket.', [P('scan', 0, 0, 4, 9, { g: 1, q: 'gap' }), P('chart', 4, 0, 8, 9, { g: 1, tf: '5Min', i: ['vwap'] }), P('scan', 0, 9, 4, 9, { g: 1, q: 'unusual' }), P('ladder', 4, 9, 4, 10, { g: 1 }), P('ticket', 8, 9, 4, 10, { g: 1 })]],
   empty: ['Empty', 'Start with nothing and add your own panels.', []],
 };
 export const fromTemplate = (id, name) => { const T = TEMPLATES[Object.hasOwn(TEMPLATES, id) ? id : 'everyday']; return { id: newId(), name: name || T[0], panels: T[2].map(p => cleanPanel({ ...p, id: newId() })) }; };
