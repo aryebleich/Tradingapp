@@ -1150,3 +1150,22 @@ class ReplayTest {
         assertEquals("/market-replay?symbol=BRK.B&day=2026-12-28", Replay.query("BRK.B", "2026-12-28"))
     }
 }
+
+class AccountWatchTest {
+    @Test fun readsAndSends() {
+        val v = AccountWatch.parse(JSONObject("""{"settings":{"on":false,"report":true,"accounts":["paper","gone"],"dropPct":10,"posPct":25.5,"lossPct":80},"accounts":[{"id":"paper","name":"Practice account"},{"id":"a","name":"A"}],"paid":false,"hasLossLimit":false}"""))
+        assertEquals(listOf("paper"), AccountWatch.picked(v)); assertEquals("10", AccountWatch.show(10.0)); assertEquals("25.5", AccountWatch.show(v.settings.posPct)); assertFalse(v.paid)
+        val one = AccountWatch.parse(JSONObject("""{"settings":{},"accounts":[{"id":"paper","name":"P"}]}"""))
+        assertEquals(listOf("paper"), AccountWatch.picked(one)); assertEquals(10.0, one.settings.dropPct, 1e-9)
+        val b = AccountWatch.body(true, false, " 5 ", "", "80", listOf("paper"))
+        assertTrue(b.getBoolean("on")); assertEquals("5", b.getString("dropPct")); assertEquals("", b.getString("posPct")); assertEquals("paper", b.getJSONArray("accounts").getString(0))
+    }
+}
+
+class EmailConfirmTest {
+    @Test fun readsTheSwitch() {
+        val x = EmailConfirm.parse(JSONObject("""{"on":true,"working":false,"missing":"Add an email key first.","waiting":3,"about":"a"}"""))
+        assertTrue(x.on); assertFalse(x.working); assertEquals("Add an email key first.", x.missing); assertEquals(3, x.waiting); assertEquals("New members must confirm their email", x.name)
+        assertNull(EmailConfirm.parse(JSONObject("""{"missing":null}""")).missing)
+    }
+}

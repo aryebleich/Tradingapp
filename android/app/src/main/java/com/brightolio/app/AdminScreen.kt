@@ -334,6 +334,7 @@ fun AdminUsersScreen() {
                         }
                     }
                 }
+                item { EmailConfirmCard() }
                 item {
                     Glass(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth().animateContentSize()) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

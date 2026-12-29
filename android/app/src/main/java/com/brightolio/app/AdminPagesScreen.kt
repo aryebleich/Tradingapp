@@ -278,3 +278,32 @@ fun AdminMoneyScreen() {
 }
 
 private suspend fun ledger(id: Long, status: String) { AdminAsk.guarded { Api.post("/admin/ledger/$id", JSONObject().put("status", status)) } }
+
+/** EMAIL-01's switch (the website's Admin → Users card, GET and PUT /admin/email-confirm). Off until the owner turns it on here or there. */
+object EmailConfirm {
+    data class State(val on: Boolean, val working: Boolean, val missing: String?, val waiting: Int, val title: String, val name: String, val about: String)
+    fun parse(d: JSONObject) = State(d.optBoolean("on"), d.optBoolean("working"), d.optString("missing").takeIf { it.isNotBlank() && it != "null" }, d.optInt("waiting"),
+        d.optString("title", "Confirm email at sign-up"), d.optString("name", "New members must confirm their email"), d.optString("about"))
+}
+
+@Composable
+internal fun EmailConfirmCard() {
+    val got = rememberLoaded("email-confirm") { AdminAsk.guarded { EmailConfirm.parse(Api.obj("/admin/email-confirm")) } }
+    val act = rememberAction()
+    val x = got.data
+    got.error?.let { if (x == null) Banner("Email confirmation switch: $it", Pal.down, Modifier.padding(horizontal = 20.dp)) }
+    if (x != null) Glass(Modifier.padding(horizontal = 20.dp, vertical = 6.dp).fillMaxWidth()) {
+        Text(x.title, style = MaterialTheme.typography.titleSmall)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
+            Text(x.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            androidx.compose.material3.Switch(x.on, enabled = !act.busy, onCheckedChange = { on ->
+                act.run { got.data = AdminAsk.guarded { EmailConfirm.parse(Api.call("PUT", "/admin/email-confirm", JSONObject().put("on", on)) as? JSONObject ?: JSONObject()) }; if (on) "On. A test email is on its way to you." else "Off" }
+            })
+        }
+        if (x.about.isNotBlank()) Text(x.about, style = MaterialTheme.typography.bodySmall, color = Pal.muted)
+        x.missing?.let { Banner(it, Pal.live) }
+        if (x.on && !x.working) Banner("It is on, but email isn't working, so nobody is asked right now.", Pal.live)
+        if (x.waiting > 0) Text("${x.waiting} waiting to confirm", style = MaterialTheme.typography.bodySmall, color = Pal.muted)
+        ActionResult(act)
+    }
+}
