@@ -70,14 +70,14 @@ test('tax: FIFO lots, long/short term and wash sales', () => {
   assert.match(form8949Csv(s.rows), /,W,20,0,Short/);
 });
 
-test('crypto: TOTP matches RFC 6238 vector, AES round trip, scrypt', () => {
+test('crypto: TOTP matches RFC 6238 vector, AES round trip, scrypt', async () => {
   const secret = base32Encode(Buffer.from('12345678901234567890'));
   assert.equal(base32Decode(secret).toString(), '12345678901234567890');
   assert.equal(totp(secret, 59e3), '287082');
   assert.ok(verifyTotp(secret, totp(secret)));
   assert.deepEqual(decrypt(encrypt({ k: 'a', s: 'b' })), { k: 'a', s: 'b' });
-  const h = hashSecret('1234');
-  assert.ok(verifySecret('1234', h) && !verifySecret('4321', h));
+  const h = await hashSecret('1234');
+  assert.ok(await verifySecret('1234', h) && !await verifySecret('4321', h));
 });
 
 test('AI keyword builder produces runnable rules', () => {

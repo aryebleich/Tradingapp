@@ -1146,7 +1146,7 @@ api.put('/admin/preview-plan', U, auth.requireAdmin, async (req, res) => {
   const plan = Object.hasOwn(PLANS, b.plan) ? b.plan : null, adviser = typeof b.adviser === 'boolean' ? b.adviser : null;
   if (plan || adviser !== null) {
     if (b.confirmed !== true) throw Object.assign(new Error('Confirm the preview first'), { status: 400 });
-    if (!auth.confirmsAdmin(req, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+    if (!await auth.confirmsAdmin(req, b)) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   }
   for (const [k, v] of [['previewPlan', plan], ['previewAdviser', adviser]]) {
     if (v !== null) await setSetting(req.user.id, k, v); else await run('DELETE FROM user_settings WHERE user_id = ? AND k = ?', req.user.id, k);
@@ -1281,7 +1281,7 @@ api.post('/positions/close-all', U, wrap(async (req, res) => {
   const acct = (await accountsFor(req.user.id, { manual: true })).find(x => x.id === a);
   if (acct?.manual) throw Object.assign(new Error('You confirm every order in this account yourself, so its positions are closed one at a time from the Positions page.'), { status: 409 });
   if (!acct?.connected) throw Object.assign(new Error('That account is not connected'), { status: 409 });
-  if (acct.live && !auth.confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
+  if (acct.live && !await auth.confirmsIdentity(req.user, req.body || {})) throw Object.assign(new Error(req.user.password_set === 0 ? 'Type your email address to confirm' : 'Wrong password'), { status: 401 });
   const results = [];
   if (/^alpaca/.test(a)) {
     const { tradingForAccount } = await import('./src/alpaca/connections.js');
@@ -1524,22 +1524,23 @@ api.post('/phone', U, wrap(async (req, res) => {
   if (await one('SELECT id FROM users WHERE phone = ? AND id != ?', phone, req.user.id)) throw new Error('Number already linked to another account');
   if (!auth.rateLimit('phone:' + req.user.id, 5, 3600e3)) throw new Error('Too many codes requested');
   const code = String(crypto.randomInt(100000, 1000000));
-  await run('UPDATE users SET phone = ?, phone_verified = 0, phone_code = ?, phone_code_expires = ? WHERE id = ?', phone, hashSecret(code), now() + 10 * 60e3, req.user.id);
+  await run('UPDATE users SET phone = ?, phone_verified = 0, phone_code = ?, phone_code_expires = ? WHERE id = ?', phone, await hashSecret(code), now() + 10 * 60e3, req.user.id);
   const sent = await N.sendSms(phone, `Brightolio code: ${code}`);
   res.json({ ok: true, devCode: sent.simulated && process.env.NODE_ENV !== 'production' ? code : undefined });
 }));
 api.post('/phone/verify', U, wrap(async (req, res) => {
   if (!auth.rateLimit('phonev:' + req.user.id, 5, 15 * 60e3)) throw new Error('Too many attempts. Request a new code in 15 minutes.');
   if (!req.user.phone_code || req.user.phone_code_expires < now()) throw new Error('This code expired. Request a new one.');
-  if (!verifySecret(String(req.body.code || ''), req.user.phone_code)) throw new Error('Wrong code');
-  await run('UPDATE users SET phone_verified = 1, phone_code = NULL WHERE id = ?', req.user.id);
+  if (!await verifySecret(String(req.body.code || ''), req.user.phone_code)) throw new Error('Wrong code');
+  // Only for the number this code went to: it may have been changed while the code was checked.
+  if (!(await run('UPDATE users SET phone_verified = 1, phone_code = NULL WHERE id = ? AND phone = ? AND phone_code = ?', req.user.id, req.user.phone, req.user.phone_code)).changes) throw new Error('This code expired. Request a new one.');
   await audit(req.user.id, 'phone_verified', null, req.ip);
   res.json({ ok: true });
 }));
 api.post('/pin', U, needPlan('Trading by text and phone'), wrap(async (req, res) => {
-  if (!verifySecret(String(req.body.password || ''), req.user.pass_hash)) throw new Error('Wrong password');
+  if (!await verifySecret(String(req.body.password || ''), req.user.pass_hash)) throw new Error('Wrong password');
   if (!/^\d{4,8}$/.test(String(req.body.pin))) throw new Error('PIN must be 4-8 digits');
-  await run('UPDATE users SET pin_hash = ? WHERE id = ?', hashSecret(String(req.body.pin)), req.user.id);
+  await run('UPDATE users SET pin_hash = ? WHERE id = ?', await hashSecret(String(req.body.pin)), req.user.id);
   res.json({ ok: true });
 }));
 api.post('/command', U, wrap(async (req, res) => res.json({ reply: await smsReply(req.user, String(req.body.text || '')) })));

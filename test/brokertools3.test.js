@@ -15,7 +15,7 @@ before(async () => {
   DB = await import('../src/core/db.js'); C = await import('../src/core/crypto.js'); MT = await import('../src/messaging/member-text.js'); TM = await import('../src/messaging/telegram-members.js'); T3 = await import('../src/messaging/telegram.js'); J = await import('../src/wealth/autojournal.js'); V = await import('../src/trading/verified.js');
   const { siteSet } = await import('../src/admin/site.js');
   await siteSet('legalGates', { snapTrade: { on: true }, liveByText: { on: true } });
-  await DB.run("UPDATE users SET plan = 'pro', plan_status = 'active', pin_hash = ? WHERE id = ?", C.hashSecret('4321'), member.id);
+  await DB.run("UPDATE users SET plan = 'pro', plan_status = 'active', pin_hash = ? WHERE id = ?", await C.hashSecret('4321'), member.id);
   acct = await linkFor(M, async () => (await DB.one('SELECT uid FROM snap_users WHERE user_id = ?', member.id)).uid);
 });
 after(() => { srv.close(); fake.close(); bot.close(); });

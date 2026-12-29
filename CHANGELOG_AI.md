@@ -12,6 +12,13 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 - SEC-31 is server-side only; the reset link the app reads is unchanged.
 - Next from the website, in later versions: the stock panels from a sentence with their alerts and one-year look-back (TREND-05 to 07), the new Workspace (WS-01), market replay and account alerts (REPLAY-01, WATCH-01).
 - MarginRoomTest (with the two-factor rules); shots 75 and 76.
+## 2026-12-29 · Claude · SEC-32 and SEC-33: Node.js 26 and stronger password hashing
+
+- The server, CI and dev container run Node.js 26 (LTS until April 2029); 22 ends in April 2027. New passkeys can use quantum-safe ML-DSA keys on devices that have them; existing passkeys are unchanged.
+- Passwords, PINs and codes are hashed at OWASP's current minimum (three times the work), off the main thread. Existing passwords keep working and are renewed at the next password sign-in.
+- Closed: a sign-in with the old password that outlived a password change; wrong passwords sent together counting as one; a phone code confirming a number changed meanwhile; the same sign-up sent twice giving an error page. Older hashes don't answer faster than unknown addresses.
+- Tests: test/password-hash.test.js, including one that refuses a password check without await.
+- Rollback: do not go back to a version before this one, because renewed passwords would stop working there. Change COST in src/core/crypto.js or the Node.js version instead.
 
 ## 2026-12-29 · Claude · WS-03: Workspace with any number of boards, a map of your positions and more charts
 

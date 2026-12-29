@@ -54,7 +54,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
   if (mine?.many) return `You linked more than one account there. Add its last digits: ${Object.keys(own).filter(k => k.startsWith(word + '-')).join(' or ')}.`;
   // Placing your own orders by text works on every plan; recurring buys (DCA) on a real account are automation (Pro).
   if (account !== 'paper' && !isPaid(user) && cmd === 'DCA') return 'Recurring buys on a brokerage account are part of Pro. Try it free for 14 days in the app under Plans & billing.';
-  const pinOk = () => pinVerified || (user.pin_hash && verifySecret(args[args.length - 1], user.pin_hash));
+  const pinOk = async () => pinVerified || (user.pin_hash && await verifySecret(args[args.length - 1], user.pin_hash));
   const needPin = 'That needs your PIN at the end. Set one in Settings > Phone.';
 
   // Stock look-ups: "AAPL", "AAPL CHART", "AAPL EARNINGS", "AAPL NEWS" (or "CHART AAPL"...).
@@ -86,7 +86,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
         const odd = args.slice(3).find(x => /[A-Z]/.test(x)); if (odd && isTicker(args[2])) return `"${odd}" is not one of your linked accounts, so nothing was sent.${Object.keys(own).length ? ` Yours: ${Object.keys(own).join(', ')}.` : ''}`;
         if (account !== 'paper') return args[1] && args[2] ? reviewByText(user, via, account, cmd.toLowerCase(), args[1], args[2]) : `Write it like this: ${cmd} 5 AAPL ${word}`;
       }
-      if (!pinOk()) return needPin;
+      if (!await pinOk()) return needPin;
       const [, amt, sym] = args;
       if (!amt || !sym) return 'Usage: BUY 5 AAPL 1234 or BUY $100 AAPL 1234';
       const order = amt.startsWith('$') ? { notional: +amt.slice(1) } : { qty: +amt };
@@ -96,7 +96,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
     case 'DCA': {
       if (mine) return 'You confirm every order in that account yourself, so recurring buys are not possible there.';
       if (account !== 'paper' && !liveAllowed) return LIVE_OFF;
-      if (!pinOk()) return needPin;
+      if (!await pinOk()) return needPin;
       const [, amt, sym, freq = 'WEEKLY'] = args;
       const repeat = { DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly' }[freq] || 'weekly';
       if (!amt?.startsWith('$') || !sym) return 'Usage: DCA $50 SPY WEEKLY 1234';
@@ -109,7 +109,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       return rows.length ? rows.map(o => `#${o.id} ${o.side} ${o.qty ?? '$' + o.notional} ${o.symbol} ${o.repeat} next ${new Date(o.next_run).toISOString().slice(0, 16)}Z`).join('\n') : 'No scheduled trades.';
     }
     case 'CANCEL': {
-      if (!pinOk()) return needPin;
+      if (!await pinOk()) return needPin;
       const r = await run('UPDATE scheduled_orders SET active = 0 WHERE id = ? AND user_id = ?', +args[1], user.id);
       return r.changes ? `Cancelled #${args[1]}.` : 'Not found.';
     }
@@ -118,7 +118,7 @@ export async function handleCommand(user, text, { pinVerified = false, liveAllow
       return rows.length ? rows.map(b => `#${b.id} ${b.name} ${b.symbol} on ${b.deployed}${b.last_action ? ' - ' + b.last_action : ''}`).join('\n') : 'No bots running.';
     }
     case 'PAUSE': {
-      if (!pinOk()) return needPin;
+      if (!await pinOk()) return needPin;
       await run('UPDATE strategies SET deployed = NULL WHERE user_id = ?', user.id);
       await run('UPDATE scheduled_orders SET active = 0 WHERE user_id = ?', user.id);
       return 'All bots and scheduled trades paused.';

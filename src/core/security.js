@@ -166,7 +166,7 @@ export function securityRouter({ cancelAlpaca }) {
   r.post('/behavior', (req, res) => res.json({ ok: true, stepUp: false }));
   r.post('/step-up', async (req, res) => {
     if (!rateLimit('stepup:' + req.user.id, 8, 15 * 60e3)) throw bad('Too many attempts', 429);
-    if (!verifySecret(String(req.body.password || ''), req.user.pass_hash || '') ) throw bad('Wrong password', 401);
+    if (!await verifySecret(String(req.body.password || ''), req.user.pass_hash || '') ) throw bad('Wrong password', 401);
     if (req.user.totp_enabled && !verifyTotp(req.user.totp_secret, req.body.code)) throw bad('Enter the code from your authenticator app', 401);
     stepUp.delete(req.sessionHash); await audit(req.user.id, 'step_up_ok', null, req.ip);
     res.json({ ok: true });
@@ -175,7 +175,7 @@ export function securityRouter({ cancelAlpaca }) {
   r.post('/lock', async (req, res) => res.json(await lockAccount(req.user.id, req.body.reason || 'locked by the user', { cancelAlpaca, ip: req.ip })));
   r.post('/unlock', async (req, res) => {
     if (!rateLimit('unlock:' + req.user.id, 6, 15 * 60e3)) throw bad('Too many attempts', 429);
-    if (!verifySecret(String(req.body.password || ''), req.user.pass_hash || '')) throw bad('Wrong password', 401);
+    if (!await verifySecret(String(req.body.password || ''), req.user.pass_hash || '')) throw bad('Wrong password', 401);
     if (req.user.totp_enabled && !verifyTotp(req.user.totp_secret, req.body.code)) throw bad('Enter the code from your authenticator app', 401);
     await setSetting(req.user.id, 'lock', { on: false, at: now() });
     await audit(req.user.id, 'account_unlocked', null, req.ip);
