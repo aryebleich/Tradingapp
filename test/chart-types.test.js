@@ -7,6 +7,7 @@ import * as SH from '../public/chart-shapes.js';
 import { cleanDrawings } from '../public/chartsync.js';
 const DAY = 864e5, t0 = Date.UTC(2026, 0, 28), bar = (c, i, h = c, l = c) => ({ t: t0 + i * DAY, o: c, h, l, c, v: 100 }), of = l => l.map((c, i) => bar(c, i)), pts = { boxBy: 'pts', boxPts: 1 };
 
+const LV = await import('../public/chart-levels.js'), CA = await import('../public/chartai.js'), PT = await import('../public/patterns.js'), { firedAt } = await import('../src/market/ind-alerts.js');
 test('C-03: Heikin-Ashi averages each bar and never changes the real bars', () => {
   const b = [{ t: 1, o: 10, h: 12, l: 9, c: 11, v: 5 }, { t: 2, o: 11, h: 14, l: 10, c: 13, v: 5 }], was = JSON.stringify(b), h = T.heikin(b);
   assert.equal(h[1].c, 12); assert.equal(h[1].o, (h[0].o + h[0].c) / 2); assert.equal(JSON.stringify(b), was); assert.match(T.typeNote('heikin'), /averaged prices, not trades/);
@@ -37,7 +38,6 @@ test('C-15, C-16: own levels, the extension from the pullback, and alerts on the
 });
 
 // ---------- C-17, C-19, C-20 ----------
-const LV = await import('../public/chart-levels.js'), CA = await import('../public/chartai.js'), PT = await import('../public/patterns.js'), { firedAt } = await import('../src/market/ind-alerts.js');
 const walk = l => l.map((c, i) => ({ t: t0 + i * DAY, o: l[i - 1] ?? c, h: Math.max(c, l[i - 1] ?? c) + 0.2, l: Math.min(c, l[i - 1] ?? c) - 0.2, c, v: 1000 }));
 test('C-19: volume by price adds up, with the busiest price, the value area and thin prices', () => {
   const b = [...Array(20).fill(0).map((_, i) => bar(10, i, 11, 9)), bar(15, 20, 20, 10)], V = LV.profile(b, { rows: 22 }); assert.ok(Math.abs(V.total - 2100) < 1e-6); assert.ok(V.price(V.poc) < 11.1);

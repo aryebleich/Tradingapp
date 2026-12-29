@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-30 · Claude · PRO-11, part 3: the indicator library (C-09)
+
+- **Every one of the 129 indicators now says in one plain sentence what it shows.** Search looks in the names and the sentences; categories, "Most used", "On the chart" and starred favorites (kept on the account) make the list short. Add and Remove are on each row.
+- **Each indicator can be kept to some bars only:** minutes, hours, days, or weeks and months.
+- **Alerts on every line of an indicator** (the upper, middle and lower band, %K against %D), plus "Your own condition": a line, above or below, a number.
+- **Fixed:** the library's window was cut off on the right on a computer; on some indicators it offered an alert on zero that could never come (the average true range).
+- New: public/indicator-notes.js, test/chart-library.test.js. No new route. Rollback: revert the commit.
+
 ## 2026-12-30 · Claude · PRO-11, part 2: levels with a score, more chart patterns, volume by price
 
 - **Support and resistance (C-17):** found from turns of the price, prices where much was traded and round numbers, and scored by how often the price turned back there. Point at a level to read why; a list under the chart draws it as a line, sets an alert, or hides the levels on that chart only.

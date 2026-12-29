@@ -3,6 +3,7 @@
 // is drawn at once. The page (chart.js) owns the settings; this file only edits them.
 import { INDICATORS, GROUPS, byId, limits, cleanParams } from './indicators.js';
 import * as K from './chart-core.js';
+import { NOTES, TOP } from './indicator-notes.js';
 import * as CS from './chartsync.js';
 import * as SH from './chart-shapes.js';
 
@@ -41,15 +42,27 @@ export function ask({ title, label, hint = '', value = '', max = 40, ok = 'Save'
   });
 }
 /** The list of indicators, with a search. add(id) returns a message when it can't be added. */
-export function library({ H, cfg, add }) {
-  const dlg = document.createElement('dialog'); dlg.className = 'secure indlib'; dlg.setAttribute('aria-labelledby', 'ilH');
-  const has = () => new Set(cfg.studies.map(s => s.id));
-  dlg.innerHTML = `<form method="dialog"><h2 id="ilH">Indicators <span class="mu">${INDICATORS.length}</span></h2><input name="q" placeholder="Search: RSI, bands, volume…" aria-label="Search indicators" autocomplete="off"><div class="indlist">${GROUPS.map(g => `<h3>${H.esc(g)}</h3>${INDICATORS.filter(x => x.group === g).map(x => `<button type="button" class="ghost small indadd${has().has(x.id) ? ' on' : ''}" data-id="${x.id}" data-n="${H.esc(x.name.toLowerCase())} ${x.id}">${H.esc(x.name)} <span class="mu">${x.pane === 'price' ? 'on price' : 'own pane'}</span></button>`).join('')}`).join('')}</div><div class="err" role="alert"></div><div class="row"><button value="close" class="ghost">Done</button></div></form>`;
+/** C-09: every indicator with a plain sentence, by category, with the member's favorites first in reach. */
+export function library({ H, cfg, add, remove, fav, setFav }) {
+  const dlg = document.createElement('dialog'), { esc } = H, stars = new Set(fav()); let cat = stars.size ? 'fav' : 'top'; dlg.className = 'secure indlib'; dlg.setAttribute('aria-labelledby', 'ilH');
+  const CATS = [['top', 'Most used'], ['fav', 'Favorites'], ['all', 'All'], ['on', 'On the chart'], ...GROUPS.map(g => [g, g])], find = Object.fromEntries(INDICATORS.map(x => [x.id, `${x.name} ${x.id} ${x.group} ${NOTES[x.id] || ''}`.toLowerCase()]));
+  dlg.innerHTML = `<form method="dialog"><h2 id="ilH">Indicators <span class="mu">${INDICATORS.length}</span></h2><input name="q" type="search" placeholder="Search: RSI, bands, volume…" aria-label="Search indicators" autocomplete="off">
+    <div class="chips indcats" role="group" aria-label="Categories">${CATS.map(([k, t]) => `<button type="button" class="chip" data-cat="${esc(k)}">${esc(t)}</button>`).join('')}</div>
+    <p class="mu small-print" role="status" data-n></p><ul class="indlist"></ul><div class="err" role="alert"></div><div class="row"><button value="close" class="ghost">Done</button></div></form>`;
   (document.fullscreenElement || document.body).append(dlg); dlg.showModal();
-  const q = dlg.querySelector('[name=q]'); q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); dlg.querySelector('.indadd:not([hidden])')?.click(); } };
-  q.oninput = () => { const v = q.value.trim().toLowerCase(); dlg.querySelectorAll('.indadd').forEach(b => (b.hidden = !!v && !b.dataset.n.includes(v))); dlg.querySelectorAll('.indlist h3').forEach(h => { let n = h.nextElementSibling, any = false; while (n && n.tagName !== 'H3') { if (!n.hidden) any = true; n = n.nextElementSibling; } h.hidden = !any; }); };
-  dlg.querySelectorAll('.indadd').forEach(b => (b.onclick = () => { const why = add(b.dataset.id); dlg.querySelector('.err').textContent = why || ''; if (!why) b.classList.add('on'); }));
-  dlg.onclose = () => dlg.remove();
+  const q = dlg.querySelector('[name=q]'), ul = dlg.querySelector('.indlist'), err = dlg.querySelector('.err'), has = id => cfg.studies.filter(s => s.id === id).length;
+  const list = () => { const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean); if (words.length) return INDICATORS.filter(x => words.every(w => find[x.id].includes(w))).sort((a, b) => (TOP.includes(b.id) - TOP.includes(a.id)) || (b.id === words[0]) - (a.id === words[0])); return cat === 'top' ? TOP.map(byId) : INDICATORS.filter(x => (cat === 'all' ? true : cat === 'fav' ? stars.has(x.id) : cat === 'on' ? has(x.id) : x.group === cat)); };
+  const row = x => { const n = has(x.id), st = stars.has(x.id); return `<li data-id="${x.id}"><button type="button" class="ghost small star${st ? ' on' : ''}" data-star aria-pressed="${st}" aria-label="Favorite: ${esc(x.name)}">${st ? '★' : '☆'}</button><div><b>${esc(x.name)}</b> <span class="mu small-print">${x.pane === 'price' ? 'on price' : 'own pane'}</span><p class="mu">${esc(NOTES[x.id] || '')}</p></div><span class="acts">${n ? `<button type="button" class="ghost small" data-rm aria-label="Remove ${esc(x.name)}">Remove</button>` : ''}<button type="button" class="ghost small indadd" data-add aria-label="${n ? 'Add another' : 'Add'}: ${esc(x.name)}">${n ? 'Add another' : 'Add'}</button></span></li>`; };
+  const draw = () => { const l = list(); ul.innerHTML = l.map(row).join('') || `<li class="mu">${q.value.trim() ? 'No indicator matches. Try a shorter word, such as “trend” or “volume”.' : cat === 'fav' ? 'Tap a star to keep an indicator here.' : 'None yet.'}</li>`; dlg.querySelector('[data-n]').textContent = `${l.length} shown`; dlg.querySelectorAll('[data-cat]').forEach(b => { const on = !q.value.trim() && b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); };
+  const again = (id, sel) => { const top = ul.scrollTop; draw(); ul.scrollTop = top; (ul.querySelector(`[data-id="${id}"] ${sel}`) || ul.querySelector(`[data-id="${id}"] [data-add]`) || q).focus(); };
+  q.oninput = draw; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); ul.querySelector('[data-add]')?.click(); } };
+  dlg.querySelectorAll('[data-cat]').forEach(b => (b.onclick = () => { q.value = ''; cat = b.dataset.cat; draw(); ul.scrollTop = 0; }));
+  ul.onclick = async e => {
+    const b = e.target.closest('button'), id = b?.closest('li')?.dataset.id; if (!id) return; err.textContent = '';
+    if ('add' in b.dataset) { const why = add(id); err.textContent = why || ''; again(id, '[data-add]'); } else if ('rm' in b.dataset) { remove(id); again(id, '[data-add]'); }
+    else { const on = !stars.has(id); on ? stars.add(id) : stars.delete(id); again(id, '[data-star]'); try { await setFav([...stars]); } catch (x) { on ? stars.delete(id) : stars.add(id); draw(); err.textContent = `Your favorites were not saved: ${x.message}`; } }
+  };
+  dlg.onclose = () => dlg.remove(); draw();
 }
 
 const NAMES = { length: 'Length', fast: 'Fast', slow: 'Slow', signal: 'Signal', mult: 'Standard deviations', source: 'Price used', average: 'Kind of average', upper: 'Overbought level', lower: 'Oversold level', smooth: 'Smoothing line (0 = off)', from: 'Starts again', anchor: 'Anchored at', l1: 'Average 1', l2: 'Average 2', l3: 'Average 3', l4: 'Average 4', l5: 'Average 5 (0 = off)', l6: 'Average 6 (0 = off)' };
@@ -98,28 +111,31 @@ export function settings({ H, el, cfg, lib, applied, active, useTemplate, render
       return `<div class="cslide"><label for="cs_${n}">${esc(nice(n))}</label><input type="range" id="cs_${n}" min="${lo}" max="${top}" step="${step}" value="${v}" data-r="${n}"><input type="number" min="${lo}" max="${hi}" step="${step}" value="${v}" data-n="${n}" aria-label="${esc(nice(n))}, exact"></div>`;
     };
     const lines = (p?.studies?.().find(x => x.st === st)?.r.lines || [{ name: d.name }]).slice(0, 8), higher = K.TF_MAIN.filter(t => K.tfInfo(t).min > K.tfInfo(p.tf).min || t === st.tf);
-    open('study', esc(d.name), `<fieldset><legend>Settings</legend>${Object.entries(st.params).map(field).join('') || '<p class="mu">Nothing to set.</p>'}
+    open('study', esc(d.name), `<p class="mu small-print">${esc(NOTES[d.id] || '')}</p><fieldset><legend>Settings</legend>${Object.entries(st.params).map(field).join('') || '<p class="mu">Nothing to set.</p>'}
         <label>Worked out on<select data-sel="tf"><option value="">The chart's own bars</option>${higher.map(t => `<option value="${t}"${t === st.tf ? ' selected' : ''}>${K.tfInfo(t).label} bars</option>`).join('')}</select></label>${st.tf ? '<p class="mu small-print">A longer bar counts once it is finished, so past values never change.</p>' : ''}</fieldset>
       <fieldset><legend>Lines</legend>${lines.map((l, j) => (l.hist ? '' : color(String(j), esc(l.name), st.c?.[j], colorOf(st, k, j)))).join('')}${pick('w', 'Line width', [1, 2, 3, 4].map(w => [w, `${w} px`]), st.w || 1)}</fieldset>
+      <fieldset><legend>Shown on bars of</legend><div class="cons">${Object.entries(K.SPANS).map(([n, t]) => `<label class="chk"><input type="checkbox" data-on="${n}"${!st.on || st.on.includes(n) ? ' checked' : ''}>${t}</label>`).join('')}</div></fieldset>
       <div class="row"><button type="button" class="ghost" data-reset>Reset to defaults</button><button type="button" data-tpl>Save as template</button></div>
       <fieldset><legend>Alerts</legend><div data-alerts class="calerts"></div></fieldset><div class="err" role="alert"></div>`);
     const set = (n, v, again) => { st.params = cleanParams(st.id, { ...st.params, [n]: v }); applied(); alerts(st); if (again) study(st); };
     $$('[data-r]', el).forEach(x => (x.oninput = () => { $(`[data-n="${x.dataset.r}"]`, el).value = x.value; set(x.dataset.r, x.value); })); $$('[data-n]', el).forEach(x => (x.onchange = () => { set(x.dataset.n, x.value); const v = st.params[x.dataset.n], r = $(`[data-r="${x.dataset.n}"]`, el); x.value = v; r.max = Math.max(+r.max, v); r.value = v; }));
     $$('[data-chk]', el).forEach(x => (x.onchange = () => set(x.dataset.chk.slice(2), x.checked ? 1 : 0)));
     $$('[data-sel]', el).forEach(x => (x.onchange = () => { const n = x.dataset.sel; if (n === 'tf') { if (x.value) st.tf = x.value; else delete st.tf; applied(); study(st); } else if (n === 'w') { st.w = +x.value; applied(); } else { if (n === 'p:from' && x.value === 'anchor' && !st.params.anchor) st.params.anchor = p?.bars.at(-Math.min(60, p.bars.length))?.t || 0; set(n.slice(2), x.value, n === 'p:from'); } }));
+    $$('[data-on]', el).forEach(x => (x.onchange = () => { const on = $$('[data-on]:checked', el).map(y => y.dataset.on).join(''); if (!on) { x.checked = true; $('.err', el).textContent = 'Keep at least one. To take it off the chart for now, use the eye beside its name.'; return; } $('.err', el).textContent = ''; if (on.length === 4) delete st.on; else st.on = on; applied(); }));
     const an = $('[data-anchor]', el); if (an) an.onchange = () => { const t = Date.parse(an.value); if (t) set('anchor', t); };
     $$('[data-col]', el).forEach(x => { x.oninput = () => { st.c = Array.from({ length: 8 }, (_, j) => (j === +x.dataset.col ? x.value : st.c?.[j] || null)); applied(); }; x.onchange = () => study(st); }); $$('[data-clr]', el).forEach(x => (x.onclick = () => { st.c[+x.dataset.clr] = null; applied(); study(st); }));
-    $('[data-reset]', el).onclick = () => { st.params = cleanParams(st.id, {}); delete st.c; delete st.w; delete st.tf; applied(); study(st); }; $('[data-tpl]', el).onclick = () => newTemplate(); alerts(st);
+    $('[data-reset]', el).onclick = () => { st.params = cleanParams(st.id, {}); delete st.c; delete st.w; delete st.tf; delete st.on; applied(); study(st); }; $('[data-tpl]', el).onclick = () => newTemplate(); alerts(st);
   }
   /** The alerts of an indicator: the ones this symbol has, and the ones that can be set. */
   let alertT = 0; const alerts = st => { clearTimeout(alertT); alertT = setTimeout(() => alertsNow(st), 200); };
   async function alertsNow(st) {
     const box = $('[data-alerts]', el), p = active(); if (!box || who !== st || !p) return; if (!H.me()) { box.innerHTML = '<p class="mu">Sign in to set alerts.</p>'; return; }
-    const list = K.alertChoices(st, cfg.studies.filter(s => !s.hide && !s.tf === !st.tf), p.tf), tf = st.tf || p.tf; if (!list.length) { box.innerHTML = ''; return; }
+    const list = K.alertChoices(st, cfg.studies.filter(s => !s.hide && !s.tf === !st.tf), p.tf), tf = st.tf || p.tf, names = K.lineNames(st.id, st.params), onPrice = byId(st.id).pane === 'price';
     const all = (await H.api('/alerts').catch(() => [])).filter(a => a.kind === 'ind' && a.symbol === p.sym && +a.active === 1); if (who !== st || !box.isConnected) return;
     const same = c => { const t = K.condText(c); return all.find(a => { try { return K.condText(JSON.parse(a.line)) === t; } catch { return false; } }); };
     box.innerHTML = K.tfInfo(tf).min < K.ALERT_MIN ? `<p class="mu">Indicator alerts need bars of ${K.ALERT_MIN} minutes or longer.</p>`
-      : `<ul>${list.map((x, i) => { const on = same(x.cond); return `<li><span>${esc(x.label)}</span><button type="button" class="ghost small${on ? ' on' : ''}" data-al="${i}"${on ? ` data-id="${on.id}"` : ''} aria-label="${on ? 'Remove the alert' : 'Alert me'}: ${esc(x.label)}">${on ? 'Remove alert' : 'Alert me'}</button></li>`; }).join('')}</ul>${tick('rep', 'Alert me every time, not only once', st.rep)}<p class="mu small-print">For ${esc(p.sym)}, when a ${K.tfInfo(tf).label} bar finishes. Checked about every 5 minutes; it comes to your <a href="#/inbox">inbox</a>.</p>`;
+      : `<ul>${list.map((x, i) => { const on = same(x.cond); return `<li><span>${esc(x.label)}</span><button type="button" class="ghost small${on ? ' on' : ''}" data-al="${i}"${on ? ` data-id="${on.id}"` : ''} aria-label="${on ? 'Remove the alert' : 'Alert me'}: ${esc(x.label)}">${on ? 'Remove alert' : 'Alert me'}</button></li>`; }).join('')}</ul><div class="cown" role="group" aria-label="Your own condition"><b>Your own condition</b><div class="row">${names.length > 1 ? `<select data-own="a" aria-label="Line">${names.slice(0, 8).map((n, i) => `<option value="${i}">${esc(n)}</option>`).join('')}</select>` : ''}<select data-own="op" aria-label="Crosses"><option value="up">crosses above</option><option value="down">crosses below</option></select><input data-own="v" type="number" step="any" inputmode="decimal" placeholder="${onPrice ? 'A price' : 'A value'}" aria-label="${onPrice ? 'Price' : 'Value'}"><button type="button" class="ghost small" data-own="go">Alert me</button></div></div>${tick('rep', 'Alert me every time, not only once', st.rep)}<p class="mu small-print">For ${esc(p.sym)}, when a ${K.tfInfo(tf).label} bar finishes. Checked about every 5 minutes; it comes to your <a href="#/inbox">inbox</a>.</p>`;
+    const own = k => $(`[data-own=${k}]`, box), go = own('go'); if (go) go.onclick = async () => { const v = own('v').value; $('.err', el).textContent = ''; if (v === '') { $('.err', el).textContent = 'Type the number to watch.'; own('v').focus(); return; } go.disabled = true; try { await H.api('/alerts', { method: 'POST', body: { symbol: p.sym, kind: 'ind', cond: { tf, a: { id: st.id, params: st.params, line: +(own('a')?.value || 0) }, op: own('op').value, b: { v: +v } }, repeat: rep.checked } }); reload(); go.textContent = 'Alert set'; own('v').value = ''; setTimeout(() => { if (go.isConnected) { go.textContent = 'Alert me'; go.disabled = false; } }, 1500); } catch (e) { $('.err', el).textContent = e.message; go.disabled = false; } };
     const rep = $('[data-chk=rep]', box); if (rep) rep.onchange = () => { Object.defineProperty(st, 'rep', { value: rep.checked, configurable: true, writable: true, enumerable: false }); };
     $$('[data-al]', box).forEach(b => (b.onclick = async () => { b.disabled = true; $('.err', el).textContent = ''; try { if (b.dataset.id) await H.api('/alerts/' + b.dataset.id, { method: 'DELETE' }); else await H.api('/alerts', { method: 'POST', body: { symbol: p.sym, kind: 'ind', cond: list[+b.dataset.al].cond, repeat: rep.checked } }); reload(); await alertsNow(st); $(`[data-al="${b.dataset.al}"]`, box)?.focus(); } catch (e) { $('.err', el).textContent = e.message; b.disabled = false; } }));
   }

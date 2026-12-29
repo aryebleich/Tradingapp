@@ -45,7 +45,7 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 | C-06 | Line, area and bar charts | done |  |
 | C-07 | Multiple chart layouts | done | 8 charts on the paid plan, 1 on Starter |
 | C-08 | Multi-timeframe analysis | partly | 1 minute to 1 month and any own minutes or hours. Seconds wait for the data switch |
-| C-09 | Indicator library | to check | |
+| C-09 | Indicator library | done | 129 indicators; the way to 400+ is member-made ones (C-10) |
 | C-10 | Custom indicator creation | to check | |
 | C-11 | Moving averages | done | Alerts on bars of 5 minutes or longer |
 | C-12 | RSI | done |  |

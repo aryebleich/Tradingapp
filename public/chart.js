@@ -302,7 +302,7 @@ async function chartPage(view, q) {
   const panel = P.settings({ H, el: H.$('#cset', view), cfg, lib, applied, active: () => panels[active], setTool, useTemplate, render: () => H.render(), save, saveLib: async () => { if (!signedIn) return keep('qp_charts', lib.v); sayReplaced((await putCharts()).replaced, 'your chart layouts', async () => { lib.v = K.cleanCharts((await H.api('/prefs/charts')).value); }); }, maxLayout, reload: () => { panels.forEach(p => { p.loadAlerts(); }); } });
   drawStudies();
   H.$('#setBtn', view).onclick = () => panel.look(); H.$('#savBtn', view).onclick = () => panel.saved();
-  H.$('#indBtn', view).onclick = () => P.library({ H, cfg, root, add: id => { if (cfg.studies.length >= K.MAX_STUDIES) return `Up to ${K.MAX_STUDIES} indicators at a time. Remove one first.`; cfg.studies.push(K.cleanStudy({ id })); applied(false); return ''; } });
+  H.$('#indBtn', view).onclick = () => P.library({ H, cfg, root, fav: () => lib.v.fav || [], setFav: list => { lib.v.fav = list; return signedIn ? putCharts() : keep('qp_charts', lib.v); }, remove: id => { cfg.studies = cfg.studies.filter(s => s.id !== id); panel.close('study'); applied(false); }, add: id => { if (cfg.studies.length >= K.MAX_STUDIES) return `Up to ${K.MAX_STUDIES} indicators at a time. Remove one first.`; cfg.studies.push(K.cleanStudy({ id })); applied(false); return ''; } });
   // Replay: the active chart is cut back to a point in its history, then plays forward bar by bar.
   const rpBar = H.$('#rpBar', view); let rpTimer = null;
   const rpPanel = () => panels[active];
@@ -553,7 +553,7 @@ class Panel {
   /** The indicators to draw, each { st, k, r }. A longer timeframe is worked out on its own bars and laid on these. */
   studies() {
     return this.cfg.studies.map((st, k) => {
-      if (st.hide) return null; const h = st.tf && K.tfInfo(st.tf).min > this.info.min ? st.tf : null;
+      if (!K.shown(st, this.tf)) return null; const h = st.tf && K.tfInfo(st.tf).min > this.info.min ? st.tf : null;
       try {
         if (!h) return { st, k, r: computeKept(st.id, this.bars, st.params) };
         const e = this.htf.get(h); if (!e) { this.loadHtf(h); return null; } if (!e.bars?.length) return null;
@@ -700,7 +700,7 @@ class Panel {
   }
   // Layout: price pane on top, one pane below for each indicator with its own scale.
   geom() {
-    const w = this.cv.clientWidth, h = this.cv.clientHeight, L = this.cfg.look, subs = this.cfg.studies.filter(x => !x.hide && byId(x.id)?.pane === 'sub').slice(0, 6).length + (this.script && !this.script.r.overlay && this.script.r.plots.length ? 1 : 0), sub = subs ? Math.min(90, h * (subs > 2 ? 0.52 : 0.4) / subs) : 0;
+    const w = this.cv.clientWidth, h = this.cv.clientHeight, L = this.cfg.look, subs = this.cfg.studies.filter(x => K.shown(x, this.tf) && byId(x.id)?.pane === 'sub').slice(0, 6).length + (this.script && !this.script.r.overlay && this.script.r.plots.length ? 1 : 0), sub = subs ? Math.min(90, h * (subs > 2 ? 0.52 : 0.4) / subs) : 0;
     // Price scale on both sides (left one dropped on narrow screens to keep room for the candles).
     const axis = 58 + Math.max(0, L.font) * 4, axisL = L.left && w >= 520 ? axis : 0, top = 6, priceH = h - subs * sub - 22;
     const V = this.view, s0 = V.end - V.n, bw = (w - axis - axisL) / Math.max(V.n, 1);

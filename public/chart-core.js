@@ -3,7 +3,7 @@
 // indicator alert can watch. Used by the Chart page, by the server (src/core/settings.js, src/market/ind-alerts.js) and tests.
 import { CHART_PATTERNS } from './chartai.js';
 import { PATTERNS } from './patterns.js';
-import { byId, cleanParams } from './indicators.js';
+import { byId, cleanParams, compute } from './indicators.js';
 import { nyParts, isTradingDay, sessionOf, PRE_MIN, AFTER_END_MIN } from './market-calendar.js';
 
 const SESS = new Map(), sess = day => { let s = SESS.get(day); if (s === undefined) { if (SESS.size > 9000) SESS.clear(); SESS.set(day, s = sessionOf(day)); } return s; };
@@ -110,8 +110,14 @@ export function cleanStudy(s) {
   const d = byId(s?.id); if (!d) return null;
   const o = { k: /^[a-z0-9]{6,12}$/.test(s.k || '') ? s.k : uid(), id: d.id, params: cleanParams(d.id, s.params) }, c = Array.isArray(s.c) ? s.c.slice(0, 8).map(x => (HEX.test(x || '') ? x.toLowerCase() : null)) : [];
   if (c.some(Boolean)) o.c = c; if ([1, 2, 3, 4].includes(+s.w)) o.w = +s.w; if (s.hide === true) o.hide = true; if (tfOk(s.tf)) o.tf = s.tf;
-  return o;
+  if (typeof s.on === 'string') { const on = Object.keys(SPANS).filter(x => s.on.includes(x)).join(''); if (on && on.length < 4) o.on = on; } return o;
 }
+/** C-09: the kinds of bars an indicator is shown on; every kind unless the member picks some. */
+export const SPANS = { m: 'Minutes', h: 'Hours', d: 'Days', w: 'Weeks and months' };
+export const shown = (st, tf) => { if (st.hide) return false; if (!st.on) return true; const n = tfInfo(tf)?.min || 1440; return st.on.includes(n < 60 ? 'm' : n < 1440 ? 'h' : n === 1440 ? 'd' : 'w'); };
+const LINES = new Map(), TINY = Array.from({ length: 3 }, (_, i) => ({ t: i * DAY, o: 1, h: 2, l: 1, c: 1, v: 1 }));
+/** The names of an indicator's lines, in order. */
+export function lineNames(id, params) { const k = id + JSON.stringify(params || {}); if (!LINES.has(k)) { if (LINES.size > 500) LINES.clear(); let n = []; try { n = compute(id, TINY, params).lines.map(l => l.name); } catch { /* one line, without a name */ } LINES.set(k, n); } return LINES.get(k); }
 export const cleanStudies = l => (Array.isArray(l) ? l : []).slice(0, MAX_STUDIES).map(cleanStudy).filter(Boolean);
 /** The averages, bands, RSI and MACD that used to be fixed check boxes become indicators the member can edit. */
 export function fromOldInd(ind = {}) {
@@ -132,11 +138,12 @@ const symOk = s => typeof s === 'string' && /^[A-Z0-9][A-Z0-9.\-/]{0,14}$/.test(
 export const SYM_TYPES = { all: 'Every chart', stock: 'Stocks', etf: 'ETFs', crypto: 'Crypto' };
 export function cleanCharts(v) {
   const base = x => ({ id: idOf(x?.id), name: name(x?.name), look: cleanLook(x?.look), ind: cleanOverlays(x?.ind), studies: cleanStudies(x?.studies) }), list = (l, f) => (Array.isArray(l) ? l : []).slice(0, MAX_SAVED).map(f).filter(x => x.name);
+  const fav = [...new Set((Array.isArray(v?.fav) ? v.fav : []).filter(id => typeof id === 'string' && byId(id)))].slice(0, 200); // C-09: starred indicators
   const tpl = list(v?.tpl, x => ({ ...base(x), ...(tfOk(x?.tf) ? { tf: x.tf } : {}) }));
   const lay = list(v?.lay, x => { const n = LAYOUTS.includes(+x?.layout) ? +x.layout : 1, pad = (l, ok, d) => Array.from({ length: n }, (_, i) => (ok(l?.[i]) ? l[i] : d)); return { ...base(x), layout: n, tf: tfOk(x?.tf) ? x.tf : '1Day', symbols: pad(x?.symbols, symOk, 'SPY'), tfs: pad(x?.tfs, tfOk, tfOk(x?.tf) ? x.tf : '1Day'), groups: pad(x?.groups, g => [0, 1, 2, 3, 4].includes(g), 1), link: Object.fromEntries(['symbol', 'tf', 'crosshair', 'range'].map(k => [k, x?.link?.[k] === true])) }; });
   const def = {}; for (const k of Object.keys(SYM_TYPES)) if (tpl.some(t => t.id === v?.def?.[k])) def[k] = v.def[k];
   const l = v?.last, last = Number.isFinite(+l?.at) && +l.at > 0 ? { at: +l.at, look: cleanLook(l.look), ind: cleanOverlays(l.ind), studies: cleanStudies(l.studies) } : null; // A-10: what was used last, on any device
-  return { tpl, lay, def, ...(last ? { last } : {}) };
+  return { tpl, lay, def, ...(fav.length ? { fav } : {}), ...(last ? { last } : {}) };
 }
 
 // ---------- indicator alerts (C-11 to C-14) ----------
@@ -160,7 +167,7 @@ export function cleanCond(raw) {
   if (!['up', 'down'].includes(raw.op)) throw bad('Pick crosses above or crosses below.');
   return { tf: info.tf, a, op: raw.op, b };
 }
-const short = s => { if (s.price) return 'the price'; if ('v' in s) return String(+(+s.v).toFixed(4)); const d = byId(s.id), n = d.name.replace(/ \(.*/, ''), abbr = /\(([A-Z0-9%]{2,6})\)/.exec(d.name)?.[1] || n, p = s.params || {}; const L = { macd: ['MACD', 'its signal line'], bb: ['the upper Bollinger Band', 'the middle Bollinger Band', 'the lower Bollinger Band'], ribbon: [1, 2, 3, 4, 5, 6].map(i => `the ${p[`l${i}`]}-bar average of the ribbon`) }[s.id]; return L?.[s.line] || `${abbr}${p.length ? ` ${p.length}` : ''}`; };
+const short = s => { if (s.price) return 'the price'; if ('v' in s) return String(+(+s.v).toFixed(4)); const d = byId(s.id), n = d.name.replace(/ \(.*/, ''), abbr = /\(([A-Z0-9%]{2,6})\)/.exec(d.name)?.[1] || n, p = s.params || {}; const L = { macd: ['MACD', 'its signal line'], bb: ['the upper Bollinger Band', 'the middle Bollinger Band', 'the lower Bollinger Band'], ribbon: [1, 2, 3, 4, 5, 6].map(i => `the ${p[`l${i}`]}-bar average of the ribbon`) }[s.id]; const own = `${abbr}${p.length ? ` ${p.length}` : ''}`; return L?.[s.line] || (s.line ? `the ${lineNames(s.id, p)[s.line] || 'other'} line of ${own}` : own); };
 /** The condition in plain words, for the list, the message and the chart. */
 export function condText(c) {
   const on = `on ${tfInfo(c.tf)?.label || c.tf} bars`; if (c.pat || c.candle) return `${(CHART_PATTERNS[c.pat] || PATTERNS[c.candle]).toLowerCase()} pattern ${on} (a match, not a prediction)`; if (c.div) return `${c.div === 'bull' ? 'bullish' : 'bearish'} RSI divergence ${on}`;
@@ -173,8 +180,8 @@ export function alertChoices(st, others = [], tf = '1Day') {
   else if (st.id === 'macd') { both(['MACD crosses', 'its signal line'], me(0), me(1)); both(['MACD crosses', 'zero'], me(0), { v: 0 }); }
   else if (d.pane === 'price') {
     if (st.id === 'bb') { both(['Price closes', 'the upper band'], { price: true }, me(0)); both(['Price closes', 'the lower band'], { price: true }, me(2)); }
-    else both(['Price crosses', 'this line'], { price: true }, me(0));
+    else { const n = lineNames(st.id, st.params), one = n.length < 2 || st.id === 'supertrend'; (one ? [0] : n.map((_, i) => i).slice(0, 4)).forEach(i => both(['Price crosses', one ? 'this line' : `the “${n[i]}” line`], { price: true }, me(i))); }
     for (const o of others) if (o.k !== st.k && byId(o.id)?.group === 'Moving averages' && d.group === 'Moving averages') both(['This average crosses', short({ id: o.id, params: o.params, line: 0 })], me(0), { id: o.id, params: o.params, line: 0 });
-  } else for (const l of (d.levels || [0]).slice(0, 3)) both([`${short(me())} crosses`, String(l)], me(0), { v: l });
+  } else { for (const l of (d.levels || []).slice(0, 3)) both([`${short(me())} crosses`, String(l)], me(0), { v: l }); const n = lineNames(st.id, st.params); if (n.length > 1 && !/^(Volume|Hist)/i.test(n[1])) both([`“${n[0]}” crosses`, `“${n[1]}”`], me(0), me(1)); }
   return out;
 }
