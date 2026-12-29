@@ -25,6 +25,7 @@ import { whenHtml, wireWhen, reviewAndSchedule } from './pages/when.js';
 import { startBell } from './pages/bell.js';
 import { registerStart } from './pages/start.js';
 import { initSearch } from './pages/search.js';
+import * as TB from './tabbar.js'; // MB-08: the bar at the bottom of a phone
 import * as DP from './display.js'; // U-09: text size, spacing, contrast, motion
 import * as CMD from './pages/commands.js';
 import * as FX from './fx.js';
@@ -986,8 +987,7 @@ async function render(opts) {
     };
   }
   if (!quiet) setMenu(false); // a background refresh leaves an open phone menu open
-  $$('#tabs a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === entry || ((route === '' || route === 'start') && a.dataset.r === 'dashboard')));
-  if (ME) { const t = $$('#tabs a[data-r]'); t.forEach(a => (a.hidden = pageOff(a.dataset.r))); $('#tabs').style.gridTemplateColumns = ME.hide?.length ? `repeat(${t.filter(a => !a.hidden).length + 1}, minmax(0, 1fr))` : ''; if (pageOff('inbox')) $('#inboxBtn').hidden = true; }
+  if (ME) { TB.mark(page, entry, pageOff); if (pageOff('inbox')) $('#inboxBtn').hidden = true; if (!PREFETCH && !quiet) TB.tell({ onBack: () => { const v = DP.set({ bar: 'home' }); TB.mark(page, entry, pageOff); api('/prefs/display', { method: 'PUT', body: { value: v } }).catch(() => {}); } }); }
   if (ME) {
     // Signing in for the Android app: back to the app once signed in here.
     if (sessionStorage.getItem('qp_next') === 'handoff') { sessionStorage.removeItem('qp_next'); location.href = '/api/auth/app-handoff'; return; }
@@ -1034,7 +1034,7 @@ async function render(opts) {
     // A section that is off: a short page instead. Admins can still open it by its address.
     if (ME && ME.role !== 'admin' && pageOff(page)) { view.innerHTML = OFF_PAGE; document.title = 'Brightolio'; if (swap) show(); return; }
     // Owner pages open only for admins (the server refuses their data to anyone else too).
-    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
+    try { await (routes[ownerOnly(page) ? 'dashboard' : page] || routes.dashboard)(view, new URLSearchParams(q)); if (render.seq === mine && view.isConnected) { if (page === 'trade') CMD.prefillTicket(view, new URLSearchParams(q)); addHubTabs(view, page); addRelated(view, page); addDayChip(view, page); addGear(view, page); TB.point(view, page); { const t = pageTitle(view, page); document.title = t ? `${t} · Brightolio` : 'Brightolio'; } if (render.tracked !== page) { render.tracked = page; api('/a/track', { body: { route: page } }).catch(() => {}); } } } finally { if (render.seq === mine) swrOn = false; }
     if (!PREFETCH && !quiet && ME?.role === 'admin' && /^admin/.test(page)) import('./pages/admin-ask.js').then(m => m.questionCard(view, api, page === 'admin-security')).catch(() => {});
     if (!PREFETCH && ME) addGuide(view, ownerOnly(page) || !routes[page] ? 'dashboard' : page);
     if (swap) {
@@ -1270,6 +1270,7 @@ layoutSwitch.onclick = () => {
 narrowLayout.addEventListener('change', updateLayoutSwitch);
 applyLayoutPreference();
 $('#menuBtn').onclick = () => setMenu(!$('#nav').classList.contains('open'));
+TB.setup();
 $('#moreTab').onclick = e => { e.preventDefault(); setMenu(!$('#nav').classList.contains('open')); };
 $('#scrim').onclick = () => setMenu(false);
 addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });

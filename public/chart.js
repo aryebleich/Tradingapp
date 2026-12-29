@@ -12,6 +12,8 @@ import * as CS from './chartsync.js';
 import * as K from './chart-core.js';
 import * as SH from './chart-shapes.js';
 import { history, older } from './chart-data.js';
+import { weak, onWeak } from './net.js'; // MB-06
+import { remember } from './tabbar.js'; // MB-08: the symbol goes along to the other tabs
 import { Drawings } from './chart-store.js';
 import * as P from './chart-panels.js';
 import { OrderLayer } from './chart-orders.js';
@@ -84,18 +86,21 @@ async function chartPage(view, q) {
   // Before PRO-04 the averages, bands, RSI and MACD were fixed check boxes; they become indicators that can be edited.
   cfg.studies = saved0 ? K.cleanStudies([...(cfg.ov && saved0.ov ? [] : K.fromOldInd({ sma20: true, sma50: true, rsi: true, ...saved0.ind })), ...(saved0.studies || [])]) : START();
   cfg.link = CS.links(cfg); cfg.tf = K.tfOk(cfg.tf) ? cfg.tf : '1Day'; cfg.tfs = Array.isArray(cfg.tfs) ? cfg.tfs.map(t => (K.tfOk(t) ? t : cfg.tf)) : [];
-  cfg.symbols = DEF.symbols.map((s, i) => (CS.symOk(cfg.symbols?.[i]) ? cfg.symbols[i] : s)); cfg.magnet = cfg.magnet === true;
+  cfg.symbols = DEF.symbols.map((s, i) => (CS.symOk(cfg.symbols?.[i]) ? cfg.symbols[i] : s)); 
+  // MB-02: with a finger, points snap to the candles unless the member turned the magnet off.
+  cfg.magSet = cfg.magSet === true; cfg.magnet = cfg.magSet || !COARSE.matches ? cfg.magnet === true : true;
   const lib = { v: K.cleanCharts(signedIn ? (await H.api('/prefs/charts').catch(() => null))?.value : load('qp_charts', null)) };
   const useTemplate = t => { cfg.look = K.cleanLook(t.look); cfg.ov = K.cleanOverlays(t.ind); cfg.studies = K.cleanStudies(t.studies); if (t.tf) { cfg.tf = t.tf; cfg.tfs = cfg.tfs.map(() => t.tf); } };
   if (!saved0) { const t = lib.v.tpl.find(x => x.id === lib.v.def.all); if (t) useTemplate(t); }
-  if (q.get('symbol') && CS.symOk(q.get('symbol').toUpperCase())) CS.setSymbol(cfg, 0, q.get('symbol').toUpperCase());
+  // A symbol that is already in one of the charts opens that chart; the others stay as they are.
+  let active = 0; if (q.get('symbol') && CS.symOk(q.get('symbol').toUpperCase())) { const s = q.get('symbol').toUpperCase(), k = K.LAYOUTS.includes(cfg.layout) ? cfg.symbols.slice(0, cfg.layout).indexOf(s) : -1; if (k >= 0) active = k; else CS.setSymbol(cfg, 0, s); }
   if (K.tfOk(q.get('tf'))) cfg.tf = q.get('tf');
   // Search → an indicator (#/chart?add=rsi): it is added to the chart, once.
   if (byId(q.get('add')) && !cfg.studies.some(x => x.id === q.get('add')) && cfg.studies.length < K.MAX_STUDIES) cfg.studies.push(K.cleanStudy({ id: q.get('add') }));
   if (q.get('layout')) cfg.layout = +q.get('layout');
   // Charts per layout: 1 on Starter, 8 on the paid plan (src/billing/sale.js).
   const me = H.me(), maxLayout = (me?.role === 'admin' && !me?.previewPlan) || H.paid() ? 8 : 1;
-  if (!K.LAYOUTS.includes(cfg.layout)) cfg.layout = 1; cfg.layout = Math.min(cfg.layout, maxLayout);
+  if (!K.LAYOUTS.includes(cfg.layout)) cfg.layout = 1; cfg.layout = Math.min(cfg.layout, maxLayout); if (active >= cfg.layout) active = 0;
   const popout = q.get('popout') === '1';
   document.body.classList.toggle('popout', popout);
   H.onLeave(() => document.body.classList.remove('popout'));
@@ -133,9 +138,9 @@ async function chartPage(view, q) {
       <div class="err" id="scErr"></div><div id="scOut"></div>
       <details class="mu small-print"><summary>What you can write</summary><p>indicator("Name", overlay=false) or strategy("Name") · len = input(14, "Length") · ta.sma / ema / wma / rma / rsi / macd / bb / stoch / atr / tr / stdev / highest / lowest / change / roc / mom / sum / crossover / crossunder / cci / mfi / obv / vwap / adx / dmi / supertrend / psar · ind("keltner", "Upper", length=20) for any of the ${INDICATORS.length} indicators · open high low close volume hl2 hlc3 ohlc4 bar_index · close[1] = the bar before · a ? b : c · and or not · plot(series, "Title", color=color.blue) · hline(70) · strategy.entry("Long", strategy.long, when=cond) · strategy.close("Long", when=cond) · alertcondition(cond, "Message"). Backtests enter and exit at the next bar's open, all money in, no fees. Brightolio Script is its own language with a familiar style; it is not TradingView's Pine Script.</p></details></div>
     <div class="chartside" id="side"></div>`;
-  let tool = 'none', active = 0, gone = false;
-  const panels = [], root = H.$('#chartRoot', view), phone = matchMedia('(max-width: 640px)'), esc = H.esc;
-  const save = () => { const { tf, tfs, link, layout, symbols, ov, studies, look, groups, magnet, ownTf } = cfg; keep('qp_chart', { tf, tfs, link, layout, symbols, ov, studies, look, groups, magnet, ownTf }); };
+  let tool = 'none', gone = false;
+  const panels = [], root = H.$('#chartRoot', view), phone = matchMedia('(max-width: 640px), (max-height: 520px) and (pointer: coarse)'), esc = H.esc;
+  const save = () => { const { tf, tfs, link, layout, symbols, ov, studies, look, groups, magnet, magSet, ownTf } = cfg; keep('qp_chart', { tf, tfs, link, layout, symbols, ov, studies, look, groups, magnet, magSet, ownTf }); };
   const redraw = () => panels.forEach(p => p.draw());
   // ---------- drawings, one store per symbol and timeframe ----------
   const stores = new Map();
@@ -150,7 +155,8 @@ async function chartPage(view, q) {
   const undoState = () => { const s = panels[active]?.store?.steps; const u = H.$('#undo', view); if (!u) return; u.disabled = !s?.canUndo; H.$('#redo', view).disabled = !s?.canRedo; };
   const setTool = t => { tool = t; H.$$('[data-tool]', view).forEach(x => { x.classList.toggle('on', x.dataset.tool === t); x.setAttribute('aria-pressed', String(x.dataset.tool === t)); }); panels.forEach(p => { p.temp = null; if (t !== 'none') p.pick(null); p.cursor(); p.draw(); }); };
   const grid = H.$('#grid', view), sees = typeof IntersectionObserver === 'function' ? new IntersectionObserver(l => { for (const e of l) { const p = panels.find(x => x.el === e.target); if (p) { p.seen = e.isIntersecting; if (p.seen && p.want) p.load(); follow(); } } }, { rootMargin: '200px' }) : null;
-  const page = { cfg, tool: () => tool, focus: i => setActive(i), storeOf, done: () => { if (tool !== 'none') setTool('none'); undoState(); }, magnet: () => cfg.magnet, style: load('qp_drawstyle', {}), root, panels };
+  const page = { cfg, tool: () => tool, focus: i => setActive(i), storeOf, done: () => { if (tool !== 'none') setTool('none'); undoState(); }, magnet: () => cfg.magnet, style: load('qp_drawstyle', {}), root, panels,
+    active: () => active, press: id => H.$('#' + id, view).click(), stop: () => setTool('none') };
   for (let i = 0; i < cfg.layout; i++) {
     const el = document.createElement('div'); el.className = 'card cpanel';
     el.innerHTML = `<div class="chead">${cfg.layout > 1 ? `<button type="button" class="cgroup" data-g></button>` : ''}<input class="csym" value="${esc(cfg.symbols[i])}" aria-label="Symbol" autocapitalize="characters" autocomplete="off" spellcheck="false" data-no-tr><span class="ptf mu small-print" data-no-tr></span><span class="ohlc mu" data-no-tr></span><span class="capbadge"></span><span class="regbadge"></span></div><div class="cwrap"><canvas tabindex="0"></canvas><div class="cdraw" role="toolbar" aria-label="Selected drawing" hidden></div></div><div class="calert" role="group" aria-label="Price alert" hidden></div><div class="cstate small-print" role="status"></div><div class="cnote mu small-print"></div>`;
@@ -161,9 +167,11 @@ async function chartPage(view, q) {
     p.syncNote = msg => { const n = H.$('.cnote', el); if (!n) return; n.querySelector('.syncerr')?.remove(); if (msg) n.insertAdjacentHTML('beforeend', ` <span class="syncerr err">Drawings are saved on this device, but not yet on your account: ${esc(msg)}</span>`); };
     const gb = H.$('[data-g]', el); if (gb) { const show = () => { const g = CS.groupOf(cfg, i); gb.className = `cgroup g${g}`; gb.title = `Link color: ${CS.GROUP_NAMES[g]}. Charts of the same color follow each other.`; gb.setAttribute('aria-label', gb.title); }; show(); gb.onclick = () => { const again = CS.setGroup(cfg, i, (CS.groupOf(cfg, i) + 1) % 5); save(); show(); H.$('.csym', el).value = cfg.symbols[i]; if (again) p.load(); tfButtons(); }; }
     // Phones show one chart at a time: a swipe on its header goes to the next.
-    let sx = null; const hd = H.$('.chead', el); hd.addEventListener('pointerdown', e => { sx = e.target.matches('input') ? null : e.clientX; }); hd.addEventListener('pointerup', e => { if (sx != null && phone.matches && Math.abs(e.clientX - sx) > 40) go(e.clientX < sx ? 1 : -1); sx = null; });
+    swipe(H.$('.chead', el));
   }
-  const setActive = i => { if (active === i) return; panels[active].pick(null); active = i; panels.forEach((p, j) => p.el.classList.toggle('active', j === i)); tfButtons(); side(); undoState(); pager(); };
+  function swipe(hd) { let sx = null; hd.addEventListener('pointerdown', e => { sx = e.target.matches('input') ? null : e.clientX; }); hd.addEventListener('pointerup', e => { if (sx != null && phone.matches && Math.abs(e.clientX - sx) > 40) go(e.clientX < sx ? 1 : -1); sx = null; }); hd.addEventListener('pointercancel', () => { sx = null; }); }
+  swipe(H.$('#pager', view));
+  const setActive = i => { if (active === i) return; panels[active].pick(null); active = i; panels.forEach((p, j) => p.el.classList.toggle('active', j === i)); tfButtons(); side(); undoState(); pager(); remember(cfg.symbols[i]); };
   const pager = () => { const e = H.$('#pgAt', view); if (e) e.textContent = `${panels[active].sym} · ${active + 1} of ${cfg.layout}`; };
   const go = d => { setActive((active + d + cfg.layout) % cfg.layout); if (panels[active].want) panels[active].load(); panels[active].draw(); };
   H.$('#pgPrev', view).onclick = () => go(-1); H.$('#pgNext', view).onclick = () => go(1);
@@ -177,7 +185,7 @@ async function chartPage(view, q) {
     if (!CS.symOk(sym)) { H.$('.csym', panels[i].el).value = cfg.symbols[i]; return; }
     const changed = CS.setSymbol(cfg, i, sym); save();
     changed.forEach(j => { const p = panels[j]; if (!p) return; H.$('.csym', p.el).value = sym; p.load(); });
-    if (changed.includes(active)) side(); follow(); pager(); autoTemplate(sym);
+    if (changed.includes(active)) { side(); remember(sym); } follow(); pager(); autoTemplate(sym);
     if (share && cfg.link.symbol) bc?.postMessage({ type: 'symbol', sym });
   };
   // CH-01: a default template for stocks, ETFs or crypto is put on when the symbol becomes one.
@@ -211,7 +219,7 @@ async function chartPage(view, q) {
     btn.disabled = false;
   };
   cpClear.onclick = () => { panels.forEach(p => { p.copilot = null; p.draw(); }); cpOut.hidden = true; cpClear.hidden = true; };
-  panels[0].el.classList.add('active');
+  panels[active].el.classList.add('active'); remember(cfg.symbols[active]);
   // ---------- live prices: one shared stream for the tab; each symbol's bars move once, whatever the number of charts ----------
   let liveOn = null, liveAt = 0; const lastPx = new Map();
   const live = hub.subscribe([], u => {
@@ -221,9 +229,12 @@ async function chartPage(view, q) {
   const follow = () => live.set(panels.filter(p => p.seen !== false && (!phone.matches || p.i === active)).map(p => p.sym)); H.onLeave(() => live.stop());
   // Once a minute the newest bars are read again (volume, corrections), only for charts on screen while their market trades.
   const again = setInterval(() => { if (document.hidden || gone) return; for (const p of panels) if (p.seen !== false && p.bars.length && !p.full && (p.sym.includes('/') || marketAwake())) p.refresh(); }, 60e3); H.onLeave(() => clearInterval(again));
+  // MB-06: nothing is loaded in the background; back on screen after a minute or more, the charts catch up at once.
+  let away = 0; const onBack = () => { if (document.hidden) { away = Date.now(); return; } if (away && Date.now() - away > 60e3) for (const p of panels) if (p.seen !== false && p.bars.length && !p.full) p.refresh(); away = 0; };
+  document.addEventListener('visibilitychange', onBack); H.onLeave(() => document.removeEventListener('visibilitychange', onBack)); H.onLeave(onWeak(() => panels.forEach(p => p.status())));
   // P-04: the chart being used first, then the others when the page is idle or they come into view.
   panels.forEach(p => { p.want = true; sees?.observe(p.el); }); panels[active].load(); H.onLeave(() => sees?.disconnect());
-  const idle = globalThis.requestIdleCallback || (f => setTimeout(f, 300)); if (!phone.matches || !sees) panels.slice(1).forEach((p, k) => idle(() => setTimeout(() => !gone && p.want && p.load(), k * 120)));
+  const idle = globalThis.requestIdleCallback || (f => setTimeout(f, 300)); if (!phone.matches || !sees) panels.filter(p => p.i !== active).forEach((p, k) => idle(() => setTimeout(() => !gone && p.want && p.load(), k * 120)));
   follow(); if (saved0) symType(panels[0].sym).then(t => { lastType ??= t; }); else autoTemplate(panels[0].sym);
 
   H.$$('[data-tf]', view).forEach(b => (b.onclick = () => setTf(b.dataset.tf)));
@@ -234,7 +245,7 @@ async function chartPage(view, q) {
   H.$('#ctype', view).value = cfg.look.type; H.$('#ctype', view).onchange = e => { cfg.look.type = e.target.value; applied(false); };
   H.$$('[data-tool]', view).forEach(b => (b.onclick = () => setTool(b.dataset.tool)));
   H.$('#undo', view).onclick = () => { panels[active].pick(null); panels[active].store?.undo(); undoState(); }; H.$('#redo', view).onclick = () => { panels[active].pick(null); panels[active].store?.redo(); undoState(); };
-  H.$('#magnet', view).onclick = e => { cfg.magnet = !cfg.magnet; save(); e.currentTarget.classList.toggle('on', cfg.magnet); e.currentTarget.setAttribute('aria-pressed', String(cfg.magnet)); };
+  H.$('#magnet', view).onclick = e => { cfg.magnet = !cfg.magnet; cfg.magSet = true; save(); panels[active].tbar = null; panels[active].draw(); e.currentTarget.classList.toggle('on', cfg.magnet); e.currentTarget.setAttribute('aria-pressed', String(cfg.magnet)); };
   const onKey = e => { if (e.target.closest?.('input, textarea, select, dialog, [contenteditable]')) return; if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'z') { e.preventDefault(); H.$(e.shiftKey ? '#redo' : '#undo', view).click(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); H.$('#redo', view).click(); } else if (e.key === 'Escape') { if (tool !== 'none') setTool('none'); else if (!H.$('#cset', view).hidden) panel.close(); else if (root.classList.contains('cfull')) full(false); } };
   addEventListener('keydown', onKey); H.onLeave(() => { gone = true; removeEventListener('keydown', onKey); stores.forEach(s => s.stop()); });
   const retry = () => stores.forEach(s => { if (s.dirty && s.fails < 99) s.send(); }); addEventListener('online', retry); H.onLeave(() => removeEventListener('online', retry));
@@ -242,11 +253,19 @@ async function chartPage(view, q) {
   H.$$('[data-ind]', view).forEach(c => (c.onchange = () => { cfg.ov[c.dataset.ind] = c.checked; save(); redraw(); }));
 
   // ---------- full screen (a phone turns sideways) ----------
-  const full = async on => {
-    if (on) { try { await root.requestFullscreen(); await screen.orientation?.lock?.('landscape').catch(() => {}); } catch { /* an iPhone has no full screen for pages: the chart fills the window instead */ } }
+  let turning = false, byTurn = false;
+  const full = async (on, turned = false) => {
+    turning = true; byTurn = on && turned;
+    if (on && turned) { /* turned by hand: the chart fills the window; the browser allows its own full screen only after a tap */ }
+    else if (on) { try { await root.requestFullscreen(); await screen.orientation?.lock?.('landscape').catch(() => {}); } catch { /* an iPhone has no full screen for pages: the chart fills the window instead */ } }
     else if (document.fullscreenElement) await document.exitFullscreen().catch(() => {});
-    root.classList.toggle('cfull', on); document.body.classList.toggle('haschartfull', on); H.$('#fullBtn', view).setAttribute('aria-pressed', String(on)); H.$('#fullBtn', view).textContent = on ? '⛶ Leave full screen' : '⛶ Full screen'; setTimeout(redraw, 60);
+    root.classList.toggle('cfull', on); document.body.classList.toggle('haschartfull', on); H.$('#fullBtn', view).setAttribute('aria-pressed', String(on)); H.$('#fullBtn', view).textContent = on ? '⛶ Leave full screen' : '⛶ Full screen'; setTimeout(() => { turning = false; onTurn(true); }, 60);
   };
+  // MB-01: a phone turned sideways shows the chart alone, and turned back it shows the page again.
+  const side90 = matchMedia('(orientation: landscape) and (max-height: 520px) and (pointer: coarse)'), sideways = () => (screen.orientation?.type || '').startsWith('landscape') || Math.abs(globalThis.orientation || 0) === 90;
+  // again: right after a change, for a phone that was turned back meanwhile. It never opens the full screen the member just left.
+  const onTurn = again => { if (turning || gone || document.querySelector('dialog[open]')) return; const is = root.classList.contains('cfull'); if (again !== true && side90.matches && sideways() && !is) full(true, true); else if (!side90.matches && is && byTurn) full(false); else redraw(); };
+  side90.addEventListener('change', onTurn); H.onLeave(() => side90.removeEventListener('change', onTurn));
   H.$('#fullBtn', view).onclick = () => full(!root.classList.contains('cfull'));
   const onFull = () => { if (!document.fullscreenElement && root.classList.contains('cfull')) full(false); }; document.addEventListener('fullscreenchange', onFull); H.onLeave(() => { document.removeEventListener('fullscreenchange', onFull); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); document.body.classList.remove('haschartfull'); });
 
@@ -283,7 +302,7 @@ async function chartPage(view, q) {
   src.value = load('qp_script', SCRIPT_EXAMPLE);
   let saved = [], savedId = null;
   const loadSaved = async () => { saved = await H.api('/scripts').catch(() => []); H.$('#scSaved', view).innerHTML = '<option value="">Saved scripts…</option>' + saved.map(x => `<option value="${x.id}">${H.esc(x.name)} · ${H.esc(x.symbol)}${x.alert ? ' · alert' : ''}</option>`).join(''); };
-  H.$('#scBtn', view).onclick = () => { scCard.hidden = !scCard.hidden; if (!scCard.hidden) { loadSaved(); src.focus(); } };
+  H.$('#scBtn', view).onclick = () => { if (root.classList.contains('cfull')) full(false); scCard.hidden = !scCard.hidden; if (!scCard.hidden) { loadSaved(); src.focus(); } };
   const runIt = () => {
     scErr.textContent = ''; keep('qp_script', src.value);
     const p = panels[active]; if (!p.bars.length) { scErr.textContent = 'The chart has no prices yet'; return; }
@@ -418,6 +437,7 @@ async function chartPage(view, q) {
 
 const marketAwake = (t = Date.now()) => { const p = nyParts(t); return isTradingDay(p.day) && p.minutes >= PRE_MIN && p.minutes < AFTER_END_MIN; };
 const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), DAYISH = ['1Day', '1Week', '1Month'];
+const COARSE = matchMedia('(pointer: coarse)'), LOUPE = 52, ZOOM = 2.2;
 const DASH = { dash: [3, 3], dots: [1, 3], solid: [] };
 
 class Panel {
@@ -429,12 +449,12 @@ class Panel {
     cv.addEventListener('pointerdown', e => this.down(e));
     cv.addEventListener('pointermove', e => this.move(e));
     cv.addEventListener('pointerup', e => this.up(e));
-    cv.addEventListener('pointercancel', e => { clearTimeout(this.lp); this.touches.delete(e.pointerId); this.pinch = this.moving = this.drag = this.edit = this.axisDrag = null; if (!this.temp?.follow) this.temp = null; this.cross = false; this.cursor(); this.draw(); });
+    cv.addEventListener('pointercancel', e => { clearTimeout(this.lp); this.touches.delete(e.pointerId); this.pinch = this.moving = this.drag = this.edit = this.axisDrag = this.aim = this.look = null; if (!this.temp?.follow) this.temp = null; this.cross = false; this.cursor(); this.draw(); });
     cv.addEventListener('contextmenu', e => { e.preventDefault(); if (e.pointerType !== 'touch' && !this.touches.size) this.alertAt(e); });
     cv.addEventListener('dblclick', e => { const G = this.geom(); if (this.pt(e).x > G.w - G.axis) { this.yr = null; this.draw(); } });
     cv.addEventListener('pointerleave', e => { if (e.pointerType === 'touch') return; clearTimeout(this.lp); this.mouse = null; this.draw(); this.onCross?.(null); });
     // While a finger holds the crosshair or a drawing, the page must not scroll away under it.
-    cv.addEventListener('touchmove', e => { if (this.cross || this.edit || this.temp || this.pinch || this.orders.drag || this.moving?.drag || this.page.root.classList.contains('cfull')) e.preventDefault(); }, { passive: false });
+    cv.addEventListener('touchmove', e => { if (this.cross || this.edit || this.temp || this.aim || this.pinch || this.orders.drag || this.moving?.drag || this.page.root.classList.contains('cfull')) e.preventDefault(); }, { passive: false });
     cv.addEventListener('keydown', e => this.key(e));
     cv.addEventListener('blur', () => { if (this.kb != null) { this.kb = null; this.mouse = null; this.draw(); } });
     this.cursor();
@@ -572,7 +592,7 @@ class Panel {
       else if (this.lost && marketAwake()) text = `Reconnecting. Last update ${clock(this.lost)}.`;
       else if (!this.sym.includes('/') && !marketAwake()) text = `Market closed. Last bar ${tlabel(z.t, this.tf, true)}.`;
       else if (q) text = `No trades for ${q} minutes. Trading may be halted, or the price source is behind.`;
-      else if (this.tickAt > Date.now() - 6e4) text = 'Prices are updating.';
+      else if (this.tickAt > Date.now() - 6e4) text = weak() ? 'Weak connection: prices update every 2 seconds.' : 'Prices are updating.';
     }
     if (el.dataset.t === text) return; el.dataset.t = text; el.textContent = text; if (again) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ghost small'; b.textContent = 'Try again'; b.onclick = () => this.refresh(); el.append(' ', b); }
   }
@@ -701,7 +721,7 @@ class Panel {
       g.fillStyle = up ? '#16a34a' : '#dc2626'; g.beginPath(); g.moveTo(X, y + (up ? -7 : 7)); g.lineTo(X - 5, y + (up ? 3 : -3)); g.lineTo(X + 5, y + (up ? 3 : -3)); g.fill();
     }
     // drawings
-    const S = this.scale(G), o = { color: C('--ac'), fmt, card: C('--card'), font: 11 + L.font }, ed = this.edit?.cur; F();
+    const S = this.scale(G), o = { color: C('--ac'), fmt, card: C('--card'), font: 11 + L.font, grip: COARSE.matches ? 9 : 5 }, ed = this.edit?.cur; F();
     for (const d of this.drawings) SH.drawShape(g, S, ed?.id === d.id ? ed : d, { ...o, sel: d.id === this.sel });
     if (this.temp) SH.drawShape(g, S, this.temp, { ...o, sel: true });
     if (ind.ord) this.orders.draw(g, G, C, right);
@@ -728,7 +748,7 @@ class Panel {
       const pat = ind.pat ? this.marks().pats.filter(p => p.i === at).map(p => PATTERNS[p.name]) : [], ch = at ? (x0.c / b[at - 1].c - 1) * 100 : 0;
       ro.textContent = `${tl}  O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
     } else { const ch = b.length > 1 ? (z.c / b.at(-2).c - 1) * 100 : 0; ro.textContent = `${fmt(z.c)}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${this.isOpenBar() ? '  · bar still open' : ''}`; }
-    this.bar();
+    this.loupe(g, G, C, ptext); this.bar();
   }
   isOpenBar() { return !this.full && this.ohlc && K.forming(this.bars.at(-1), this.info, this.sym); }
   /** The prices in the chosen style (C-02, C-06). A bar that is still open is drawn lighter, and so is one with no volume. */
@@ -762,21 +782,42 @@ class Panel {
   }
   pt(e) { const r = this.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
   /** The time and price under the pointer; with the magnet on, the nearest open, high, low or close of that bar. */
-  spot(m, G) { const s = G.S(m.x), i = this.indexAt(s), p = G.P(Math.max(G.top, Math.min(G.priceH, m.y))); return { t: this.tOfSlot(s), p: this.page.magnet() && s < this.total ? SH.snap(this.bars[i], p, { y: G.Y }) : p }; }
+  spot(m, G) {
+    const s = G.S(m.x), i = this.indexAt(s), p = G.P(Math.max(G.top, Math.min(G.priceH, m.y))), q = this.page.magnet() && s < this.total ? SH.snap(this.bars[i], p, { y: G.Y }, this.finger ? 24 : 12) : p;
+    return { t: q !== p && this.finger ? this.bars[i].t : this.tOfSlot(s), p: q };
+  }
+  // ---------- MB-02: the magnifier. While a finger places or moves a point, what is under it shows enlarged in the far corner. ----------
+  loupe(g, G, C, ptext) {
+    const m = this.look; if (!m) return; const cv = this.cv, k = cv.width / cv.clientWidth, r = LOUPE, half = r / ZOOM, right = G.w - G.axis, cx = m.x > (G.axisL + right) / 2 ? G.axisL + r + 6 : right - r - 6, cy = r + 6, at = this.spot(m, G), S = this.scale(G);
+    const y = Math.max(G.top, Math.min(G.priceH, m.y)), px = Math.max(G.axisL, Math.min(right, m.x)); g.save(); g.beginPath(); g.arc(cx, cy, r, 0, 7); g.clip(); g.fillStyle = this.cfg.look.bg || C('--card'); g.fillRect(cx - r, cy - r, r * 2, r * 2);
+    g.drawImage(cv, (px - half) * k, (y - half) * k, half * 2 * k, half * 2 * k, cx - r, cy - r, r * 2, r * 2);
+    const X = cx + (S.x(at.t) - px) * ZOOM, Y = cy + (S.y(at.p) - y) * ZOOM; g.strokeStyle = C('--ac'); g.lineWidth = 1; g.beginPath(); g.moveTo(X, cy - r); g.lineTo(X, cy + r); g.moveTo(cx - r, Y); g.lineTo(cx + r, Y); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(X, Y, 5, 0, 7); g.stroke(); g.restore();
+    g.strokeStyle = C('--ac'); g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.stroke();
+    const b = this.bars[this.indexAt(G.S(m.x))], hit = b && [['O', b.o], ['H', b.h], ['L', b.l], ['C', b.c]].find(x => x[1] === at.p), text = `${hit ? hit[0] + ' ' : ''}${ptext(at.p)}`; g.font = `${fontPx(12)}px Inter, system-ui, sans-serif`; g.textAlign = 'center';
+    const w = g.measureText(text).width + 14; g.fillStyle = C('--tx'); g.fillRect(cx - w / 2, cy + r + 4, w, 20); g.fillStyle = C('--card'); g.fillText(text, cx, cy + r + 18);
+  }
+  /** The finger let go: the point goes where the magnifier showed it. */
+  land(m) { const a = this.aim, G = this.geom(), at = this.spot(m, G); this.aim = this.look = null; if (a === 'point') this.point(at); else this.put(a, at); this.draw(); }
+  put(tool, at) {
+    if (tool === 'trade') { this.page.done(); this.onPrice?.(at.p); return; }
+    if (tool === 'hline' || tool === 'vline') return this.add({ type: tool, a: at });
+    if (tool === 'text') P.ask({ title: 'Text note', label: 'Your note', max: 120, ok: 'Add the note' }, H).then(txt => (txt ? this.add({ type: 'text', a: at, txt }) : this.page.done()));
+  }
   add(d) { const st = this.page.style, n = { id: K.uid(), ...d, ...(st.col ? { col: st.col } : {}), ...(st.w ? { w: st.w } : {}) }; delete n.follow; delete n.step; if (this.drawings.length >= CS.MAX_DRAWINGS) return this.say(`Up to ${CS.MAX_DRAWINGS} drawings per symbol. Erase one first.`); this.store.set([...this.drawings, n]); this.temp = null; this.page.done(); this.pick(n.id); }
   change(id, f) { const l = this.drawings, d = l.find(x => x.id === id); if (d) this.store.set(l.map(x => (x === d ? f(d) : x))); }
   down(e) {
     this.page.focus(this.i);
     if (!this.bars.length || e.button > 0) return;
-    const m = this.pt(e), G = this.geom(), tool = this.tool(), touch = e.pointerType === 'touch', px = touch ? 14 : 6; this.kb = null;
-    if (touch) { this.touches.set(e.pointerId, m); if (this.touches.size === 2) { clearTimeout(this.lp); this.orders.cancel(); this.drag = this.edit = this.moving = null; if (!this.temp?.follow) this.temp = null; const [a, b] = [...this.touches.values()]; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; return; } }
+    const m = this.pt(e), G = this.geom(), tool = this.tool(), touch = e.pointerType === 'touch', px = touch ? 14 : 6; this.kb = null; this.finger = touch;
+    if (touch) { this.touches.set(e.pointerId, m); if (this.touches.size === 2) { clearTimeout(this.lp); this.orders.cancel(); this.drag = this.edit = this.moving = this.aim = this.look = null; if (!this.temp?.follow) this.temp = null; const [a, b] = [...this.touches.values()]; this.pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) }; return; } }
     if (m.x > G.w - G.axis && m.y < G.priceH && tool === 'none') { this.axisDrag = { y: m.y, r: [G.lo, G.hi] }; this.cv.setPointerCapture(e.pointerId); return; }
     if (m.y > G.priceH && tool !== 'none') return;
-    if (touch) { clearTimeout(this.lp); this.lpAt = m; this.lp = setTimeout(() => { if (this.tool() !== 'none' && !this.temp) return this.alertAt(e, m); this.drag = this.edit = null; this.cross = true; this.mouse = m; this.cv.setPointerCapture(e.pointerId); this.draw(); }, 420); }
+    if (touch && tool === 'none') { clearTimeout(this.lp); this.lpAt = m; this.lp = setTimeout(() => { this.drag = this.edit = null; this.cross = true; this.mouse = m; this.cv.setPointerCapture(e.pointerId); this.draw(); }, 420); }
     if (tool === 'alert') { this.alertAt(e); return; }
     // ALERT-04: grab an alert line and drag it to a new price; the box then asks before it is saved.
     if (tool === 'none') {
-      const S = this.scale(G), hit = m.y < G.priceH ? SH.under(this.drawings, m.x, m.y, S, { sel: this.sel, px }) : null;
+      const S = this.scale(G), hit = m.y < G.priceH ? SH.under(this.drawings, m.x, m.y, S, { sel: this.sel, px, grip: touch ? 24 : 0 }) : null;
+      if (hit?.k) clearTimeout(this.lp); // a point held still is being moved, not asked for an alert
       if (hit) { this.pick(hit.d.id); if (!hit.d.lock) { this.edit = { d: hit.d, k: hit.k, m, cur: hit.d }; this.cv.setPointerCapture(e.pointerId); } return; }
       const own = this.cfg.ov.ord && m.y < G.priceH && !this.orders.drag && this.orders.hit(m, G, touch ? 10 : 5); // E-19: a working order's line
       if (own) { clearTimeout(this.lp); this.orders.start(own, m); this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = own.fixed ? 'pointer' : 'ns-resize'; return; }
@@ -786,13 +827,12 @@ class Panel {
       this.drag = { x: m.x, y: m.y, end: this.view.end, yr: this.yr && [...this.yr] }; if (!touch) this.cv.setPointerCapture(e.pointerId); this.cv.style.cursor = 'grabbing'; return;
     }
     const at = this.spot(m, G);
-    if (tool === 'trade') { this.page.done(); this.onPrice?.(at.p); return; }
+    if (touch && (['trade', 'hline', 'vline', 'text'].includes(tool) || this.temp?.follow)) { this.cv.setPointerCapture(e.pointerId); this.aim = this.temp?.follow ? 'point' : tool; this.look = m; if (this.aim === 'point') this.temp[this.temp.step] = at; this.draw(); return; }
     if (tool === 'erase') { const h = SH.under(this.drawings, m.x, m.y, this.scale(G), { px }); if (h) { if (h.d.lock) this.say('This drawing is locked. Pick it with the pointer and unlock it first.'); else { this.store.set(this.drawings.filter(d => d !== h.d)); this.draw(); } } return; }
-    if (tool === 'hline' || tool === 'vline') return this.add({ type: tool, a: at });
-    if (tool === 'text') { e.preventDefault(); P.ask({ title: 'Text note', label: 'Your note', max: 120, ok: 'Add the note' }, H).then(txt => (txt ? this.add({ type: 'text', a: at, txt }) : this.page.done())); return; }
+    if (['trade', 'hline', 'vline', 'text'].includes(tool)) { e.preventDefault(); return this.put(tool, at); }
     this.cv.setPointerCapture(e.pointerId);
     if (this.temp?.follow) { this.point(at); return; } // the next point of a drawing made by separate taps
-    this.temp = { type: tool, a: at, b: at, step: 'b' }; this.placed = m;
+    this.temp = { type: tool, a: at, b: at, step: 'b' }; this.placed = m; if (touch) { this.look = m; this.draw(); }
   }
   /** One more point of the drawing in progress. */
   point(at) { const t = this.temp; if (t.step === 'b') { if (t.a.t === t.b.t && Math.abs(t.a.p - at.p) < 1e-9) return; t.b = at; if (t.type !== 'channel') return this.add(t); t.step = 'c'; t.c = at; t.follow = true; } else { t.c = at; this.add(t); } }
@@ -803,6 +843,8 @@ class Panel {
     if (this.lpAt && Math.hypot(m.x - this.lpAt.x, m.y - this.lpAt.y) > 8) { clearTimeout(this.lp); this.lpAt = null; }
     if (this.axisDrag) { const f = Math.exp((m.y - this.axisDrag.y) / 160), [a, z] = this.axisDrag.r, c = (a + z) / 2; this.yr = [c - (c - a) * f, c + (z - c) * f]; this.draw(); return; }
     if (!touch || this.cross) { this.mouse = m; this.onCross?.(this.bars[G.I(m.x)]?.t ?? null); }
+    if (touch && (this.aim || this.temp || this.edit?.k)) this.look = m;
+    if (this.aim) { if (this.aim === 'point') this.temp[this.temp.step] = this.spot(m, G); this.draw(); return; }
     if (this.orders.drag && !this.orders.drag.wait) { this.orders.move(m, G); this.draw(); return; }
     if (this.moving?.drag) { if (Math.abs(m.y - this.moving.from) > 3) { this.moving.moved = true; this.moving.price = CS.alertPrice(G.P(Math.max(G.top, Math.min(G.priceH - 1, m.y)))); } this.draw(); return; }
     if (this.edit) { const E = this.edit; if (!E.on && Math.hypot(m.x - E.m.x, m.y - E.m.y) < 4) return; E.on = true; E.cur = E.k && E.d.type !== 'hline' && E.d.type !== 'vline' ? { ...E.d, [E.k]: this.spot(m, G) } : SH.moved(E.d, E.k, m.x - E.m.x, m.y - E.m.y, this.scale(G)); if (E.d.type === 'hline' && this.page.magnet()) E.cur.a = { t: E.cur.a.t, p: this.spot(m, G).p }; this.draw(); return; }
@@ -814,6 +856,8 @@ class Panel {
   up(e) {
     clearTimeout(this.lp); this.lpAt = null; const m = this.pt(e); this.touches.delete(e.pointerId);
     if (this.pinch) { if (!this.touches.size) this.pinch = null; return; }
+    if (this.aim) return this.land(m);
+    this.look = null;
     if (this.axisDrag) { this.axisDrag = null; return; }
     // The crosshair stays after a long press, with the alert offered at that price.
     if (this.cross) { this.cross = false; this.lastAlert = 0; this.alertAt(e, m); this.draw(); return; }
@@ -837,14 +881,24 @@ class Panel {
   // ---------- the selected drawing and its small toolbar ----------
   pick(id) { if (this.sel === id) return; this.sel = id; this.edit = null; this.tbar = null; this.cursor(); this.draw(); }
   bar() {
-    const el = H.$('.cdraw', this.el), d = this.sel && this.drawings.find(x => x.id === this.sel); if (!d) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; this.tbar = null; } if (this.sel) this.sel = null; return; }
-    const key = JSON.stringify([d.id, d.col, d.w, d.dash, d.lock, d.only]); if (this.tbar === key) return; const had = el.contains(document.activeElement) ? document.activeElement.dataset.a : null; this.tbar = key; el.hidden = false;
+    const el = H.$('.cdraw', this.el), d = this.sel && this.drawings.find(x => x.id === this.sel), touch = COARSE.matches; el.classList.toggle('away', !!(this.look || this.edit?.on));
+    if (!d && touch && this.tool() !== 'none' && this.page.active() === this.i) return this.placing(el);
+    if (!d) { if (!el.hidden) { el.hidden = true; el.innerHTML = ''; this.tbar = null; } if (this.sel) this.sel = null; return; }
+    const key = JSON.stringify([d.id, d.col, d.w, d.dash, d.lock, d.only, touch && [this.store.steps?.canUndo, this.store.steps?.canRedo]]); if (this.tbar === key) return; const had = el.contains(document.activeElement) ? document.activeElement.dataset.a : null; this.tbar = key; el.hidden = false;
     const b = (a, label, text, on) => `<button type="button" class="ghost small${on ? ' on' : ''}" data-a="${a}" title="${label}" aria-label="${label}"${on == null ? '' : ` aria-pressed="${on}"`}>${text}</button>`;
-    el.innerHTML = `<label class="cdcol" title="Color"><input type="color" data-c value="${d.col || '#2563eb'}" aria-label="Color"></label><select data-w aria-label="Width" title="Width">${SH.WIDTHS.map(w => `<option value="${w}"${(d.w || 2) === w ? ' selected' : ''}>${w} px</option>`).join('')}</select>${b('dash', 'Dashed', '┄', !!d.dash)}${b('lock', d.lock ? 'Unlock' : 'Lock', d.lock ? '🔒' : '🔓', !!d.lock)}${b('only', `Show only on ${this.info.label}. Off: on every timeframe`, `Only ${this.info.label}`, !!d.only)}${b('dup', 'Duplicate', '⧉')}${SH.alertOf(d, d.a.p) ? b('alert', 'Alert me when the price gets here', '🔔') : ''}${d.type === 'text' ? b('txt', 'Edit the text', '✎') : ''}${b('del', 'Delete', '🗑')}`;
+    el.innerHTML = `${touch ? this.undoHtml() : ''}<label class="cdcol" title="Color"><input type="color" data-c value="${d.col || '#2563eb'}" aria-label="Color"></label><select data-w aria-label="Width" title="Width">${SH.WIDTHS.map(w => `<option value="${w}"${(d.w || 2) === w ? ' selected' : ''}>${w} px</option>`).join('')}</select>${b('dash', 'Dashed', '┄', !!d.dash)}${b('lock', d.lock ? 'Unlock' : 'Lock', d.lock ? '🔒' : '🔓', !!d.lock)}${b('only', `Show only on ${this.info.label}. Off: on every timeframe`, `Only ${this.info.label}`, !!d.only)}${b('dup', 'Duplicate', '⧉')}${SH.alertOf(d, d.a.p) ? b('alert', 'Alert me when the price gets here', '🔔') : ''}${d.type === 'text' ? b('txt', 'Edit the text', '✎') : ''}${b('del', 'Delete', '🗑')}`;
     const set = f => this.change(d.id, f), flip = k => set(x => { const y = { ...x }; if (y[k]) delete y[k]; else y[k] = true; return y; }), style = o => { Object.assign(this.page.style, o); keep('qp_drawstyle', this.page.style); };
     H.$('[data-c]', el).onchange = e => { style({ col: e.target.value }); set(x => ({ ...x, col: e.target.value })); }; H.$('[data-w]', el).onchange = e => { style({ w: +e.target.value }); set(x => ({ ...x, w: +e.target.value })); };
-    const act = { dash: () => flip('dash'), lock: () => flip('lock'), only: () => flip('only'), del: () => { if (d.lock) return this.say('This drawing is locked. Unlock it first.'); this.store.set(this.drawings.filter(x => x.id !== d.id)); this.pick(null); }, dup: () => { const G = this.geom(), n = { ...SH.moved(d, null, 24, 24, this.scale(G)), id: K.uid() }; delete n.lock; this.store.set([...this.drawings, n]); this.pick(n.id); }, alert: () => { const G = this.geom(), a = SH.alertOf(d, this.mouse ? G.P(this.mouse.y) : this.bars.at(-1).c); this.onAlert?.(CS.alertPrice(a.price ?? this.bars.at(-1).c), null, a.line ? { line: a.line } : {}); }, txt: () => P.ask({ title: 'Text note', label: 'Your note', max: 120, value: d.txt, ok: 'Save' }, H).then(t => t && set(x => ({ ...x, txt: t }))) };
+    const act = { undo: () => this.page.press('undo'), redo: () => this.page.press('redo'), dash: () => flip('dash'), lock: () => flip('lock'), only: () => flip('only'), del: () => { if (d.lock) return this.say('This drawing is locked. Unlock it first.'); this.store.set(this.drawings.filter(x => x.id !== d.id)); this.pick(null); }, dup: () => { const G = this.geom(), n = { ...SH.moved(d, null, 24, 24, this.scale(G)), id: K.uid() }; delete n.lock; this.store.set([...this.drawings, n]); this.pick(n.id); }, alert: () => { const G = this.geom(), a = SH.alertOf(d, this.mouse ? G.P(this.mouse.y) : this.bars.at(-1).c); this.onAlert?.(CS.alertPrice(a.price ?? this.bars.at(-1).c), null, a.line ? { line: a.line } : {}); }, txt: () => P.ask({ title: 'Text note', label: 'Your note', max: 120, value: d.txt, ok: 'Save' }, H).then(t => t && set(x => ({ ...x, txt: t }))) };
     H.$$('[data-a]', el).forEach(x => (x.onclick = act[x.dataset.a])); if (had) H.$(`[data-a="${had}"]`, el)?.focus();
+  }
+  undoHtml() { const s = this.store?.steps, b = (a, t, x, on) => `<button type="button" class="ghost small" data-a="${a}" aria-label="${t}" title="${t}"${on ? '' : ' disabled'}>${x}</button>`; return b('undo', 'Undo', '↶', s?.canUndo) + b('redo', 'Redo', '↷', s?.canRedo); }
+  /** On a touch screen, while a drawing tool is on: what to do next, undo, the magnet and a way out, under the thumb. */
+  placing(el) {
+    const t = this.tool(), n = SH.TOOLS[t]?.[1], say = t === 'erase' ? 'Tap a drawing to erase it' : t === 'alert' ? 'Tap the price for your alert' : t === 'trade' ? 'Tap the price for your order' : this.temp?.step === 'c' ? 'Now tap the width' : this.temp?.follow ? 'Now tap the second point' : n > 1 ? 'Drag, or tap the first point' : 'Hold and slide to the place, then let go', mag = this.page.magnet();
+    const key = JSON.stringify([t, say, mag, this.store?.steps?.canUndo, this.store?.steps?.canRedo]); if (this.tbar === key) return; this.tbar = key; el.hidden = false;
+    el.innerHTML = `<span class="cdsay" role="status">${say}</span>${this.undoHtml()}<button type="button" class="ghost small${mag ? ' on' : ''}" data-a="magnet" aria-pressed="${mag}" title="Snap to the candles" aria-label="Snap to the candles">🧲</button><button type="button" class="ghost small" data-a="stop">Cancel</button>`;
+    const act = { undo: () => this.page.press('undo'), redo: () => this.page.press('redo'), magnet: () => this.page.press('magnet'), stop: () => this.page.stop() }; H.$$('[data-a]', el).forEach(x => (x.onclick = act[x.dataset.a]));
   }
   // The dashed part of a trend-line alert, under the pointer.
   onRay(a, m, G) { const t = this.bars[G.I(m.x)]?.t, v = t >= a.line.a.t ? lineAt(a.line, t, this.sym) : null; return v != null && Math.abs(G.Y(v) - m.y) <= 8; }

@@ -93,7 +93,7 @@ export function push(update) {
     const m = { S: update.symbol };
     if (!c.symbols.has(m.S)) continue;
     c.pending.set(m.S, { ...(c.pending.get(m.S) || {}), ...update });
-    c.timer ||= setTimeout(() => flush(c), 500);
+    c.timer ||= setTimeout(() => flush(c), c.pace);
   }
 }
 function flush(c) {
@@ -112,7 +112,8 @@ export function sseHandler(req, res) {
   const via = usingAlpaca() ? { source: `Alpaca (${(process.env.ALPACA_STOCK_FEED || 'iex').toUpperCase()})`, realtime: true } : hub.provider() ? { source: hub.status().available[hub.provider()].name, realtime: hub.status().available[hub.provider()].realtime } : null;
   res.write(`event: hello\ndata: ${JSON.stringify({ live: streamEnabled(), symbols: [...symbols], ...(via || {}) })}\n\n`);
   if (!streamEnabled()) return res.end();
-  const c = { res, symbols, pending: new Map(), timer: null, uid };
+  // MB-06: a weak connection asks for one message every 2 seconds.
+  const c = { res, symbols, pending: new Map(), timer: null, uid, pace: req.query.pace === 'slow' ? 2000 : 500 };
   clients.add(c);
   syncAll();
   const ping = setInterval(() => res.write(': ping\n\n'), 25000);

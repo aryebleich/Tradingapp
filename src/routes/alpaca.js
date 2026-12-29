@@ -19,6 +19,7 @@ import { checkOrder, logOrder, getRisk } from '../trading/risk.js';
 import { widensStop } from '../trading/riskpreview.js';
 import { isPaid } from '../trading/fees.js';
 import { recordCommission } from '../billing/revenue.js';
+import { pack } from '../../public/bars-pack.js'; // MB-06
 import { applyStatus, adoptAccount, history, kycBus, feedStatus } from '../alpaca/kyc.js';
 
 export const router = express.Router();
@@ -392,7 +393,7 @@ const dataLimit = async req => {
   if (!rateLimit('data:' + req.user.id, 240, 60e3)) throw Object.assign(new Error('Too many market data requests'), { status: 429 });
   await (await import('../market/datalicense.js')).checkData(req.user);
 };
-router.get('/data/bars', async (req, res) => { await dataLimit(req); res.json(await D.barsKept(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit })); });
+router.get('/data/bars', async (req, res) => { await dataLimit(req); const d = await D.barsKept(req.query.symbols, { timeframe: req.query.timeframe, start: req.query.start, end: req.query.end, limit: req.query.limit }); res.json(req.query.compact === '1' ? Object.fromEntries(Object.entries(d).map(([s, rows]) => [s, pack(rows)])) : d); }); // compact: MB-06, the web charts
 router.get('/data/orderbook', async (req, res) => {
   await dataLimit(req);
   const sym = symParam(req.query.symbol);

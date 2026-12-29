@@ -4,6 +4,8 @@
 // Signing out deletes it. Prices only: nothing about the account is stored here.
 import { tfInfo } from './chart-core.js';
 import { group } from './ws-core.js';
+import { unpack } from './bars-pack.js'; // MB-06
+import { weak, timed } from './net.js';
 
 const DAY = 864e5, FRESH = 20e3, MAX_MEM = 24, MAX_DISK = 60, MAX_BARS = 20000, DB = 'brightolio-bars';
 const mem = new Map();
@@ -18,7 +20,10 @@ export function mergeBars(old, add) {
   for (const b of over.slice(0, -1)) { const n = at.get(b.t); if (n && Math.abs(n.c / b.c - 1) > 0.0002) return null; }
   return [...old.slice(0, k), ...add];
 }
-export const toBars = rows => rows.map(r => ({ t: Date.parse(r.t), o: +r.o, h: +r.h, l: +r.l, c: +r.c, v: +r.v || 0 })).filter(b => b.t && b.c > 0);
+export const toBars = rows => unpack(rows).filter(b => b.t && b.c > 0);
+
+/** How far back the first request goes: on a weak connection less than half, but enough for a 200-day average; the rest comes when the chart is moved back. */
+export const firstDays = (info, light) => (light ? Math.max(5, Math.min(info.days, Math.round(info.days * 0.45))) : info.days);
 
 // ---------- the copy on this device ----------
 let dbp = null;
@@ -34,10 +39,11 @@ if (typeof document !== 'undefined') document.addEventListener('qp:signout', () 
 // ---------- asking ----------
 const iso = t => new Date(t).toISOString().slice(0, 16) + ':00Z';
 async function fetchBars(api, sym, info, start, end, tail = false) {
-  let err = null;
+  let err = null; const t0 = Date.now();
   try {
-    const d = await api(`/alpaca/data/bars?symbols=${encodeURIComponent(sym)}&timeframe=${info.tf}&start=${iso(start)}${end ? `&end=${iso(end)}` : ''}&limit=10000`), rows = d[sym] || Object.values(d)[0];
-    if (rows?.length) return { bars: toBars(rows), ohlc: true, source: 'Alpaca' };
+    const d = await api(`/alpaca/data/bars?symbols=${encodeURIComponent(sym)}&timeframe=${info.tf}&start=${iso(start)}${end ? `&end=${iso(end)}` : ''}&limit=10000&compact=1`), rows = d[sym] || Object.values(d)[0];
+    if (tail) timed(Date.now() - t0);
+    if (rows?.length || rows?.t?.length) return { bars: toBars(rows), ohlc: true, source: 'Alpaca' };
     if (end || tail) return { bars: [], ohlc: true };
   } catch (e) { err = e; }
   if (tail) throw err; // real candles are kept rather than replaced by daily closes
@@ -58,7 +64,7 @@ export async function history(api, sym, tf, { onKept = () => {}, since = null } 
     mem.set(k, e = { bars: [], ohlc: true, at: 0, sym, info }); while (mem.size > MAX_MEM) mem.delete(mem.keys().next().value);
     const d = await ask('readonly', s => s.get(k)); if (d?.bars?.length && !e.bars.length && Date.now() - d.at < 30 * DAY) { Object.assign(e, { bars: d.bars, source: d.source, saved: d.at }); onKept(e); }
   }
-  const start = Math.min(since ?? Infinity, Date.now() - info.days * DAY), need = e.bars.length && since != null && since < e.bars[0].t - info.ms * 5 && !e.done;
+  const start = Math.min(since ?? Infinity, Date.now() - firstDays(info, weak()) * DAY), need = e.bars.length && since != null && since < e.bars[0].t - info.ms * 5 && !e.done;
   if (e.p) { await e.p; if (!need) return e; }
   else if (Date.now() - e.at < FRESH && !need) return e;
   e.p = (async () => {

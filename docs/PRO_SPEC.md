@@ -227,13 +227,13 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| MB-01 | Professional mobile charts | to check | |
-| MB-02 | Touch-friendly drawing | to check | |
-| MB-03 | Adaptive interface | to check | |
+| MB-01 | Professional mobile charts | done | An iPhone has no page full screen: there the chart fills the window when turned |
+| MB-02 | Touch-friendly drawing | done | Not tried on a real phone yet |
+| MB-03 | Adaptive interface | done | The mobile suite fails on a target under 44 px |
 | MB-04 | Advanced mobile options chain | to check | |
 | MB-05 | Consistent updates | to check | |
-| MB-06 | Fast mobile charts | to check | |
+| MB-06 | Fast mobile charts | done | Weak connection tried in tests only |
 | MB-07 | Mobile workspace customization | to check | |
-| MB-08 | Unified navigation | to check | |
+| MB-08 | Unified navigation | done | Menu stays as a sixth tab; the earlier bar is a choice in Settings |
 | MB-09 | Flexible mobile interface | to check | |
 | MB-10 | Cross-platform feature parity | to check | |

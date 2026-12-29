@@ -4,6 +4,16 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-06: the mobile pass on the website (MB-01, MB-02, MB-03, MB-06, MB-08)
+
+- Bottom bar: Watchlist, Charts, Trade, Positions, Orders and Menu. The symbol being looked at goes along to Charts and Trade, and its rows stand out in the lists. A swipe along the bar, or across one of these pages, moves to the neighbor. Members who know the earlier bar are told once, with a button that keeps it; the choice is in Settings → Display and language. Home is the first page under Menu.
+- Drawing with a finger: a magnifier shows the point under the finger with its price, points snap to the candles (the magnet starts on for touch), larger handles, and a floating toolbar above the bottom bar with undo, redo, the magnet and what to do next. A line or note is placed when the finger lets go.
+- Turning the phone sideways on the chart shows the chart alone, with the tools in a column beside it and everything else in one row above; turning it back brings the page back. With several charts, a swipe on the header or the pager goes to the next, also sideways.
+- Touch targets: every button, field and fold-out is at least 44 by 44 px on a touch screen; the mobile suite fails on a smaller one.
+- Lighter charts: price history is sent in a packed form without rounding (less than half the size before compression). On a weak connection live prices come every 2 seconds and a chart loads less history first, the rest when it is moved back. Back from the background, a chart catches up at once.
+- Fixed on the way: on a phone the chart's settings sheet was fixed to the page instead of the screen, so it could open out of sight. Opening Charts for a symbol that is already in one of several charts no longer changes the first one.
+- Tests: test/mobile-pro.test.js, two finger flows in test/e2e/mobile.mjs. Rollback: revert the commit (nothing in the database changed).
+
 ## 2026-12-29 · Claude · PRO-05: order basics on paper (E-01 to E-06, E-15 to E-17, E-19, X-02, X-04, X-06, X-07, X-09, P-07, P-08)
 
 - Tickets: buttons for the bid, middle and ask, a limit that starts at the middle, and a second look before sending: wide spread, closed market, halted stock, a stop on the wrong side, a stop-limit that can't fill, a limit far through the market. Serious ones need a tick. A costly market order offers a limit order.

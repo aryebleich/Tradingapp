@@ -4,7 +4,9 @@
 //   - Prices that arrive together are drawn once per screen refresh, the newest per symbol.
 //   - The connection closes in a background tab or with the phone's screen off, and opens again on return.
 //   - A dropped connection comes back by itself, waiting longer after each failure (1 s up to 1 minute).
+//   - On a weak connection the server sends every 2 seconds instead of twice a second (MB-06, net.js).
 //   - `set` changes the symbols (a list that scrolls follows only the rows on screen).
+import { weak, onWeak } from './net.js';
 export const MAX = 30, HIDE_MS = 5000, SETTLE_MS = 60, SHRINK_MS = 4000;
 
 // Pure: every wanted symbol once, the newest asker first (its symbols win when there are more than the server takes).
@@ -17,9 +19,9 @@ export const waitMs = (fails, rnd = Math.random) => Math.round(Math.min(60e3, 10
 
 // env is the browser; tests pass a stand-in.
 export function createHub(env = {}) {
-  const w = { ES: globalThis.EventSource, doc: globalThis.document, frame: f => (globalThis.requestAnimationFrame || (g => setTimeout(g, 16)))(f), later: (f, ms) => setTimeout(f, ms), cancel: t => clearTimeout(t), ...env };
+  const w = { ES: globalThis.EventSource, doc: globalThis.document, frame: f => (globalThis.requestAnimationFrame || (g => setTimeout(g, 16)))(f), later: (f, ms) => setTimeout(f, ms), cancel: t => clearTimeout(t), weak, onWeak, ...env };
   const subs = new Set();
-  let es = null, old = null, have = new Set(), fails = 0, timer = null, due = 0, hideT = null, asleep = false, off = false, pending = new Map(), raf = false, state = null;
+  let es = null, old = null, have = new Set(), fails = 0, timer = null, due = 0, hideT = null, asleep = false, off = false, light = false, pending = new Map(), raf = false, state = null;
 
   const tell = on => { state = on; for (const s of subs) s.state(on); };
   const shut = x => { if (x) { x.onmessage = x.onerror = null; x.close(); } };
@@ -32,11 +34,12 @@ export function createHub(env = {}) {
   function sync() {
     const want = wantedOf(subs);
     if (!want.length || asleep) { drop(); return; }
-    if (es && want.every(x => have.has(x)) && have.size === want.length) return;
+    const slow = !!w.weak();
+    if (es && slow === light && want.every(x => have.has(x)) && have.size === want.length) return;
     // The old connection goes on until the new one says hello, so no price is missed in between.
     shut(old); old = es; if (old) old.onerror = null;
-    const next = new w.ES('/api/alpaca/stream?symbols=' + encodeURIComponent(want.join(',')));
-    es = next; have = new Set(want); off = false;
+    const next = new w.ES('/api/alpaca/stream?symbols=' + encodeURIComponent(want.join(',')) + (slow ? '&pace=slow' : ''));
+    light = slow; es = next; have = new Set(want); off = false;
     next.onmessage = e => {
       fails = 0; if (state !== true) tell(true);
       let l; try { l = JSON.parse(e.data); } catch { return; }
@@ -52,6 +55,8 @@ export function createHub(env = {}) {
     else { w.cancel(hideT); if (asleep) { asleep = false; plan(0); } }
   };
   w.doc?.addEventListener?.('visibilitychange', onVis);
+  // MB-06: a weak connection gets the slower, smaller stream, and the full one again when it is better.
+  w.onWeak(() => { if (es) plan(SHRINK_MS); });
 
   return {
     subscribe(symbols, fn, onState = () => {}) {

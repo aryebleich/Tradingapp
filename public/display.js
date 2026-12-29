@@ -7,8 +7,9 @@ export const CHOICES = {
   space: [['compact', 'Compact'], ['normal', 'Normal'], ['roomy', 'Roomy']],
   contrast: [['auto', 'Like my device'], ['normal', 'Normal'], ['high', 'High contrast']],
   motion: [['auto', 'Like my device'], ['reduce', 'Reduced']],
+  bar: [['trade', 'Watchlist and Charts'], ['home', 'Home first']], // MB-08 (tabbar.js)
 };
-export const DEFAULTS = { text: 'm', space: 'normal', contrast: 'auto', motion: 'auto' };
+export const DEFAULTS = { text: 'm', space: 'normal', contrast: 'auto', motion: 'auto', bar: 'trade' };
 // Only known values; anything else falls back to the default.
 export const clean = v => Object.fromEntries(Object.entries(DEFAULTS).map(([k, d]) => [k, CHOICES[k].some(([id]) => id === v?.[k]) ? v[k] : d]));
 const stored = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -26,7 +27,7 @@ export function apply() {
   const d = document.documentElement.dataset;
   const put = (k, v) => { if (v) d[k] = v; else delete d[k]; };
   put('text', now.text !== 'm' && now.text); put('space', now.space !== 'normal' && now.space);
-  put('contrast', highContrast() && 'high'); put('motion', calm() && 'reduce');
+  put('contrast', highContrast() && 'high'); put('motion', calm() && 'reduce'); put('bar', now.bar === 'home' && 'home');
 }
 export function set(patch, { keep = true } = {}) {
   now = clean({ ...now, ...patch });
@@ -47,7 +48,7 @@ export function displayCard({ esc, onChange = () => {} }) {
   const field = (k, label, list, cur) => `<fieldset class="dc-f"><legend>${label}</legend><div class="seg" role="radiogroup" aria-label="${label}">${list.map(([id, name]) => `<button type="button" role="radio" data-f="${k}" data-v="${id}" aria-checked="${id === cur}" tabindex="${id === cur ? 0 : -1}" class="${id === cur ? 'on' : ''}">${esc(name)}</button>`).join('')}</div></fieldset>`;
   const draw = () => {
     el.innerHTML = `<h2>Text size, spacing and contrast</h2>
-      ${field('text', 'Text size', CHOICES.text, now.text)}${field('space', 'Spacing', CHOICES.space, now.space)}${field('contrast', 'Contrast', CHOICES.contrast, now.contrast)}${field('motion', 'Motion', CHOICES.motion, now.motion)}
+      ${field('text', 'Text size', CHOICES.text, now.text)}${field('space', 'Spacing', CHOICES.space, now.space)}${field('contrast', 'Contrast', CHOICES.contrast, now.contrast)}${field('motion', 'Motion', CHOICES.motion, now.motion)}${field('bar', 'Bar at the bottom of a phone', CHOICES.bar, now.bar)}
       <p class="mu">Changes show at once, on every page. <button type="button" class="small ghost" data-reset>Back to normal</button></p>`;
   };
   const pick = (k, v) => { set({ [k]: v }); onChange(get()); draw(); el.querySelector(`[data-f="${k}"][data-v="${v}"]`)?.focus(); };

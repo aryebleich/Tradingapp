@@ -131,9 +131,9 @@ body.noscroll { overflow: hidden; }
 #connBadge .long { display: inline; }
 
 @media (max-width: 900px) {
-  #tabs:not([hidden]) { display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
+  #tabs:not([hidden]) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: fixed; z-index: 25; left: 0; right: 0; bottom: 0;
     background: var(--card); border-top: 1px solid var(--bd); padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
-  #tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: var(--t-2xs); color: var(--mu); text-decoration: none; border-radius: var(--r-sm); min-height: 48px; justify-content: center; }
+  #tabs a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; font-size: min(var(--t-2xs), 3.1vw); color: var(--mu); text-decoration: none; border-radius: var(--r-sm); min-height: 48px; justify-content: center; }
   #tabs a.on { color: var(--ac); font-weight: 600; }
   #tabs svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }

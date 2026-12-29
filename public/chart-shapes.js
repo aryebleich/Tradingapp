@@ -43,8 +43,8 @@ export function onShape(d, x, y, S, px = 6) {
   return pieces(d, S).some(s => dist(x, y, s) <= px);
 }
 /** What is under the pointer: { d, k } (k = a point) or null. The newest drawing first; the points of the selected one first of all. */
-export function under(list, x, y, S, { sel = null, px = 6 } = {}) {
-  const s = list.find(d => d.id === sel); if (s && !s.lock) { const h = handles(s, S).find(q => Math.hypot(q.x - x, q.y - y) <= px + 5); if (h) return { d: s, k: h.k }; }
+export function under(list, x, y, S, { sel = null, px = 6, grip = 0 } = {}) {
+  const s = list.find(d => d.id === sel); if (s && !s.lock) { const h = handles(s, S).find(q => Math.hypot(q.x - x, q.y - y) <= Math.max(grip, px + 5)); if (h) return { d: s, k: h.k }; }
   for (let i = list.length - 1; i >= 0; i--) if (onShape(list[i], x, y, S, px)) return { d: list[i], k: null }; return null;
 }
 /** The shape after a point (or, with k null, all of it) moved by dx, dy pixels from where it was. */
@@ -60,7 +60,7 @@ export function alertOf(d, near) {
   if (d.type === 'fib') { const L = FIBS.map(r => d.b.p + (d.a.p - d.b.p) * r); return { price: L.reduce((m, v) => (Math.abs(v - near) < Math.abs(m - near) ? v : m), L[0]) }; }
   return null;
 }
-export function drawShape(g, S, d, { color, font = 11, fmt, card = '#fff', sel = false }) {
+export function drawShape(g, S, d, { color, font = 11, fmt, card = '#fff', sel = false, grip = 5 }) {
   const col = d.col || color, P = pieces(d, S); g.save(); g.strokeStyle = g.fillStyle = col; g.lineWidth = d.w || 1.5; if (d.dash) g.setLineDash([6, 4]);
   const stroke = s => { g.beginPath(); g.moveTo(s[0], s[1]); g.lineTo(s[2], s[3]); g.stroke(); };
   if (d.type === 'text') { const b = textBox(d, S); g.setLineDash([]); g.font = `${font + 1}px Inter, system-ui, sans-serif`; b.w = Math.min(260, g.measureText(d.txt || '').width + 14); g.fillStyle = card; g.globalAlpha = 0.92; g.beginPath(); g.roundRect(b.x, b.y, b.w, b.h, 5); g.fill(); g.globalAlpha = 1; g.lineWidth = 1; g.stroke(); g.fillStyle = col; g.textAlign = 'left'; g.fillText(d.txt || '', b.x + 7, b.y + 16, 246); }
@@ -71,7 +71,7 @@ export function drawShape(g, S, d, { color, font = 11, fmt, card = '#fff', sel =
     if (d.type === 'arrow' && P[0]) { const [x1, y1, x2, y2] = P[0], r = Math.atan2(y2 - y1, x2 - x1), L = 8 + (d.w || 1.5) * 2; g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - L * Math.cos(r - 0.45), y2 - L * Math.sin(r - 0.45)); g.lineTo(x2 - L * Math.cos(r + 0.45), y2 - L * Math.sin(r + 0.45)); g.fill(); }
     if (d.type === 'hline') { g.textAlign = 'left'; g.fillText(fmt(d.a.p), S.left + 4, P[0][1] - 4); }
   }
-  if (sel) { g.setLineDash([]); g.lineWidth = 2; for (const h of handles(d, S)) { g.beginPath(); g.arc(h.x, h.y, 5, 0, 7); g.fillStyle = d.lock ? col : card; g.fill(); g.strokeStyle = col; g.stroke(); } }
+  if (sel) { g.setLineDash([]); g.lineWidth = 2; for (const h of handles(d, S)) { g.beginPath(); g.arc(h.x, h.y, grip, 0, 7); g.fillStyle = d.lock ? col : card; g.fill(); g.strokeStyle = col; g.stroke(); } }
   g.restore();
 }
 

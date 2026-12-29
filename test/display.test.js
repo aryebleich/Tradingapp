@@ -51,7 +51,8 @@ test('U-02: every tool is in one menu group only', () => {
   assert.equal(new Set(all).size, all.length);
   assert.deepEqual(NAV.map(g => g[0]), ['Trade', 'Charts', 'Scan', 'Options', 'Research', 'Automate', 'Invest', 'Account']);
   for (const k of ['trade', 'positions', 'orders', 'retirement', 'watchlists', 'settings']) assert.ok(all.includes(k), k);
-  assert.equal(read('public/app.html').match(/<nav id="tabs"[\s\S]*?<\/nav>/)[0].match(/<a /g).length, 5);
+  // MB-08: Home (only when a member picks the earlier bar), Watchlist, Charts, Trade, Positions, Orders and Menu.
+  assert.equal(read('public/app.html').match(/<nav id="tabs"[\s\S]*?<\/nav>/)[0].match(/<a /g).length, 7);
 });
 
 test('U-04: a name match comes before a related word, and short words match word starts only', () => {
