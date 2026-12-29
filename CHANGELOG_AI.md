@@ -4,6 +4,15 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · PRO-10: calendars and news (M-01 to M-05)
+
+- News (#/news): a live feed of company filings (SEC 8-K, 10-Q, 10-K, in plain words by their official category), Federal Reserve and SEC releases, and the headlines the site already had. Filter by holdings, a watchlist, symbols, kind or a word; new items arrive by themselves, wait while a summary is open, and can ring for chosen symbols or words. The sentiment view and the brief are the second tab. The News panel in Workspace and the News card on Home use the same feed.
+- Alerts: a new kind for a word or name in the news, and the news kind now also covers filings.
+- Economic calendar (#/calendar?tab=economic): jobs, CPI, PCE, GDP, PPI, retail sales, JOLTS, jobless claims, and the Fed, ECB, Bank of England and Bank of Japan decisions, with importance, the value before, the result, a timeline of the market day and filters. Big reports also show on the month.
+- Earnings calendar: dates for holdings and watchlists, estimates marked as such, past surprises and the price move after each report. Dividend calendar: ex, record and pay days, amount, yield and the cash for the shares held. Both have a reminder the day before, off until turned on.
+- Charts: E and D marks on daily and weekly bars.
+- New Admin switch "Licensed news and forecasts" (off): the headline stream and economic forecasts.
+- Tests: test/calnews.test.js and one browser step. Rollback: revert the commit; the tables news_items and news_symbols can stay.
 ## 2026-12-29 · Claude · My panels in the Android app (Android 4.38)
 
 - Scheduled run. The website's panels from a sentence (TREND-05), their alerts (TREND-06) and the one-year look-back (TREND-07) are now native: PanelsScreen.kt on /api/scanners/panels.

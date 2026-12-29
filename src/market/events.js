@@ -50,6 +50,9 @@ export async function earningsCalendar(from, to, symbols = null) {
   return (d.earningsCalendar || []).filter(e => !want || want.has(e.symbol)).map(e => ({ date: e.date, symbol: e.symbol, when: HOURS[e.hour] || '', epsEstimate: e.epsEstimate, quarter: e.quarter }));
 }
 
+// Economic releases with forecasts: on Finnhub's paid plans only (src/market/econ.js asks for it behind the licensed news switch).
+export const economic = async (from, to) => (await finnhub('/calendar/economic', { from, to })).economicCalendar || [];
+
 // Change over 1 week, 1 month and 1 year from daily closes, with today's price.
 export async function performance(symbol, userId) {
   const b = await getBars(symbol, day(Date.now() - 400 * 86400e3), userId);
@@ -82,14 +85,29 @@ export function earningsText(e) {
 
 // ---------- API: a month of events for the calendar ----------
 import express from 'express';
-import { requireUser } from '../core/auth.js';
+import { requireUser, rateLimit } from '../core/auth.js';
+import { addDays, nyParts } from './market-calendar.js';
 import { accountSummary } from '../trading/brokers.js';
 import { tradingForAccount } from '../alpaca/connections.js';
 
 // Earnings shown for the user's holdings and the best-known large companies.
-const WELL_KNOWN = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'JPM', 'V', 'WMT', 'COST', 'NFLX', 'AMD'];
+export const WELL_KNOWN = ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'GOOGL', 'META', 'TSLA', 'AVGO', 'JPM', 'V', 'WMT', 'COST', 'NFLX', 'AMD'];
 export const eventsRouter = express.Router();
 eventsRouter.use(requireUser);
+const limited = (req, n = 40) => { if (!rateLimit('evcal:' + req.user.id, n, 60e3)) throw Object.assign(new Error('Too many requests; try again in a minute'), { status: 429 }); };
+const scopeOf = v => (/^(held|lists|mine|big|list:[a-z0-9]{1,40})$/.test(String(v || '')) ? String(v) : 'mine');
+const symOf = v => { const s = String(v || '').toUpperCase(); if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(s)) throw Object.assign(new Error('Check the symbol'), { status: 400 }); return s; };
+// PRO-10 (M-03 to M-05): src/market/econ.js and src/market/mydates.js.
+eventsRouter.get('/economic', async (req, res) => {
+  limited(req); const E = await import('./econ.js'), day = nyParts().day, from = /^20\d\d-\d\d-\d\d$/.test(req.query.from || '') && Number.isFinite(Date.parse(req.query.from)) ? req.query.from : day, n = Math.min(45, Math.max(1, +req.query.days || 14));
+  res.json(await E.economicCalendar(from, addDays(from, n - 1)));
+});
+eventsRouter.get('/earnings', async (req, res) => { limited(req); res.json(await (await import('./mydates.js')).earningsList(req.user.id, { scope: scopeOf(req.query.scope) })); });
+eventsRouter.get('/earnings/:symbol', async (req, res) => { limited(req); res.json(await (await import('./mydates.js')).earningsOf(symOf(req.params.symbol), req.user.id)); });
+eventsRouter.get('/dividends', async (req, res) => { limited(req); res.json(await (await import('./mydates.js')).dividendList(req.user.id, { scope: scopeOf(req.query.scope) })); });
+eventsRouter.get('/marks/:symbol', async (req, res) => { limited(req, 120); res.json(await (await import('./mydates.js')).marksOf(symOf(req.params.symbol))); });
+eventsRouter.get('/reminders', async (req, res) => res.json(await (await import('./mydates.js')).reminders(req.user.id)));
+eventsRouter.put('/reminders', async (req, res) => { limited(req); res.json(await (await import('./mydates.js')).saveReminders(req.user.id, req.body || {})); });
 eventsRouter.get('/month', async (req, res) => {
   const ym = /^\d{4}-\d{2}$/.test(req.query.ym || '') ? req.query.ym : new Date().toISOString().slice(0, 7);
   const from = `${ym}-01`, to = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).toISOString().slice(0, 10);

@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 13:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "PRO-10",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "main",
-        "updated": "2026-12-29 13:45",
-        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
       }
     ],
     "paused": [],
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "PRO-10",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 14:00",
+        "task": "Owner request (2026-12-29), docs/PRO_SPEC.md. Research calendars and news: M-01 to M-05, free or delayed sources first. Compare each ID with the code first, bring what exists up to the spec, build what is missing, and set the status of each ID there. Done when every ID in it is done or waiting in docs/PRO_SPEC.md."
+      },
       {
         "id": "PRO-09",
         "state": "done",
@@ -2887,6 +2887,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 14:00 UTC",
+      "assistant": "Claude",
+      "task": "PRO-10",
+      "state": "done",
+      "last_sha": "see git log (the PRO-10 commit on main).",
+      "changed": "new src/market/econ.js, newsfeed.js, mydates.js, public/events-core.js, public/pages/newsfeed.js, calendars.js; event-alerts.js (filings and words), chart.js (E and D marks), trading.js (month), workspace.js, home-cards.js, sync.js, legal-gates.js (licensedNews, off); test/calnews.test.js.",
+      "checks": "npm test, clean-check, npm audit, the browser suite, the phone suite, and the new pages at 320, 360, 390 and 1280 px. Not tried: the real BLS and BEA calendar files (this container cannot reach them; a built-in list of dates stands in when they fail), a real release day, the licensed stream.",
+      "blockers": "none. Announced earnings dates and expected earnings need the Finnhub key; forecasts need its paid plan and the switch.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js first."
+    },
+    {
       "at": "2026-12-29 13:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -2984,17 +2995,6 @@
       "checks": "npm test, clean-check, 18 pages at 360, 390 and 1280 px with normal and large text, dark and high contrast: no sideways scrolling. Not tried: a real brokerage's refusal of an order (the wording is tested with sample answers).",
       "blockers": "none. U-01 stays partly done: some pages still have colors of their own, to replace as each page is worked on.",
       "next_action": "PRO-04, the chart core, starting with its IDs in docs/PRO_SPEC.md compared with public/chart.js."
-    },
-    {
-      "at": "2026-12-29 03:45 UTC",
-      "assistant": "Claude",
-      "task": "PRO-02",
-      "state": "done",
-      "last_sha": "see git log (the PRO-02 commit on main).",
-      "changed": "public/live-prices.js (new), public/pages/trading.js, public/fx.js, public/indicators.js, public/chart.js, public/ws-charts.js, public/app.js, public/sw.js, public/freeze-guard.js, src/core/client-perf.js, public/pages/admin-ops.js, public/error-report.js.",
-      "checks": "npm test, clean-check, and timings in a browser with the processor slowed 4 times (PERFORMANCE.md). Not tried on a real low-end phone, or with a live price feed.",
-      "blockers": "none.",
-      "next_action": "PRO-03, starting with U-01 (one set of design tokens in public/theme.css, then the pages that still use their own sizes and colors)."
     }
   ]
 }

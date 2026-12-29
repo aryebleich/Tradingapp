@@ -109,7 +109,7 @@ async function chartPage(view, q) {
   document.body.classList.toggle('popout', popout);
   H.onLeave(() => document.body.classList.remove('popout'));
   const accts = await H.accounts(false, true);
-  const IND = { regime: 'Bull / bear', vol: 'Volume', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)', ord: 'My orders, buys and sells' };
+  const IND = { regime: 'Bull / bear', vol: 'Volume', pat: 'Candle patterns', ai: 'Auto support, resistance & chart patterns', oil: 'Options levels (walls, max pain, gamma flip)', ord: 'My orders, buys and sells', ev: 'Earnings and dividends' };
   const quick = ['5Min', '15Min', '1Hour', '1Day', '1Week'], opt = l => l.map(t => `<option value="${t}">${K.tfInfo(t).label}</option>`).join('');
   view.innerHTML = `<div id="chartRoot"><div class="charttop">
       ${popout ? '' : '<h1 style="margin:0">Chart</h1>'}
@@ -267,7 +267,7 @@ async function chartPage(view, q) {
   }));
   if (fromOther) setTimeout(() => { if (!gone) sayChanged({ device: 'another device' }, 'Chart settings', () => { takeLast({ look: fromOther.look, ind: fromOther.ov, studies: fromOther.studies, at: Date.now() }); applied(); }); }, 800);
   H.$$('[data-l]', view).forEach(b => (b.onclick = () => { if (b.dataset.locked) { location.hash = '#/funding'; return; } cfg.layout = +b.dataset.l; save(); H.render(); }));
-  H.$$('[data-ind]', view).forEach(c => (c.onchange = () => { cfg.ov[c.dataset.ind] = c.checked; save(); redraw(); }));
+  H.$$('[data-ind]', view).forEach(c => (c.onchange = () => { cfg.ov[c.dataset.ind] = c.checked; save(); redraw(); if (c.dataset.ind === 'ev') panels.forEach(p => p.loadDates()); }));
 
   // ---------- full screen (a phone turns sideways) ----------
   let turning = false, byTurn = false;
@@ -587,7 +587,18 @@ class Panel {
       if (!shown) { note.innerHTML = `${H.esc(e.message)} <button type="button" class="ghost small" data-again>Try again</button>`; H.$('[data-again]', note).onclick = () => this.load({ keep: kr }); }
       else this.status();
     }
-    this.loadAlerts(); this.orders.load(); this.draw();
+    this.loadAlerts(); this.orders.load(); this.loadDates(); this.draw();
+  }
+  // M-04, M-05: the days the company reported and went ex-dividend, as small letters at the bottom of daily and weekly bars.
+  async loadDates() {
+    const sym = this.sym, daily = this.tf === '1Day' || this.tf === '1Week'; if (!daily || !H.me() || sym.includes('/') || !this.cfg.ov.ev) return; if (this.dates?.symbol === sym) return;
+    try { const d = await H.api('/events/marks/' + encodeURIComponent(sym)); if (sym === this.sym) { this.dates = d; this.evKey = ''; this.draw(); } } catch { /* the chart works without them */ }
+  }
+  /** Bar index → [{ k: 'E' | 'D', t: text }]. */
+  dayMarks() {
+    const b = this.bars, d = this.dates; if (!d || d.symbol !== this.sym || !b.length) return null; const key = `${b.length}:${b[0].t}:${b.at(-1).t}`; if (this.evKey === key) return this.evMap; const m = new Map(), days = b.map(x => (typeof x.t === 'number' ? new Date(x.t < 1e12 ? x.t * 1000 : x.t).toISOString() : String(x.t)).slice(0, 10));
+    const at = day => { if (day < days[0]) return -1; let lo = 0, hi = days.length; while (lo < hi) { const c = (lo + hi) >> 1; if (days[c] < day) lo = c + 1; else hi = c; } const i = this.tf === '1Week' ? (days[lo] === day ? lo : lo - 1) : lo; return i < days.length && (this.tf === '1Week' ? Date.parse(day) - Date.parse(days[i]) < 7 * 864e5 : Date.parse(days[i]) - Date.parse(day) < 5 * 864e5) ? i : -1; };
+    const put = (i, x) => { if (i >= 0) m.has(i) ? m.get(i).push(x) : m.set(i, [x]); }; d.earnings.forEach(x => put(at(x), { k: 'E', t: 'reported earnings' })); d.dividends.forEach(x => put(at(x.ex), { k: 'D', t: `ex-dividend $${x.rate}` })); this.evKey = key; return (this.evMap = m);
   }
   label() { this.cv.setAttribute('aria-label', `Price chart of ${this.sym}, ${this.info.label} bars. Left and right arrows read bar by bar, plus and minus zoom, Shift with an arrow moves the chart, A sets an alert.`); }
   about(d) {
@@ -725,6 +736,9 @@ class Panel {
         g.fillStyle = bull ? C('--gr') : C('--rd'); g.beginPath(); g.moveTo(X, y + (bull ? -5 : 5)); g.lineTo(X - 4, y + (bull ? 3 : -3)); g.lineTo(X + 4, y + (bull ? 3 : -3)); g.fill();
       }
     }
+    // the days of earnings reports (E) and ex-dividends (D)
+    const EV = ind.ev && daily ? this.dayMarks() : null;
+    if (EV) { g.font = '700 9px Inter, system-ui, sans-serif'; g.textAlign = 'center'; for (const [i, l] of EV) if (i >= G.from && i < G.to) l.slice(0, 2).forEach((x, j) => { const X = G.X(i), Y = G.priceH - 9 - j * 17; g.fillStyle = C('--card'); g.strokeStyle = x.k === 'E' ? C('--ac') : C('--mu'); g.lineWidth = 1.4; g.beginPath(); g.arc(X, Y, 7, 0, 7); g.fill(); g.stroke(); g.fillStyle = C('--tx'); g.fillText(x.k, X, Y + 3.2); }); F(); }
     // automatic structure (support/resistance zones, trendlines, chart patterns) and co-pilot answers
     if (ind.ai) drawAi(g, G, b, this.autoLayer(), C);
     if (this.copilot) drawAi(g, G, b, this.copilot, C);
@@ -763,7 +777,7 @@ class Panel {
       if (y > 0 && y < G.priceH) tag(y, ptext(G.P(y)), C('--tx'), C('--card'));
       const tl = tlabel(x0.t, this.tf, true), tw = g.measureText(tl).width + 12, tx = Math.max(G.axisL + tw / 2, Math.min(right - tw / 2, X)); g.fillStyle = C('--tx'); g.fillRect(tx - tw / 2, G.h - 19, tw, 18); g.fillStyle = C('--card'); g.textAlign = 'center'; g.fillText(tl, tx, G.h - 6); g.textAlign = 'left';
       const pat = ind.pat ? this.marks().pats.filter(p => p.i === at).map(p => PATTERNS[p.name]) : [], ch = at ? (x0.c / b[at - 1].c - 1) * 100 : 0;
-      ro.textContent = `${tl}  O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
+      ro.textContent = `${tl}  O ${fmt(x0.o)}  H ${fmt(x0.h)}  L ${fmt(x0.l)}  C ${fmt(x0.c)}${this.ohlc ? '  V ' + compact(x0.v) : ''}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${ses[at] ? ses[at] === 'pre' ? '  · before the open' : '  · after hours' : ''}${at === b.length - 1 && this.isOpenBar() ? '  · bar still open' : ''}${pat.length ? '  · ' + pat.join(', ') : ''}${ind.ev && this.evMap?.get(at) && this.dayMarks() ? '  · ' + this.evMap.get(at).map(x => x.t).join(', ') : ''}${ind.ord ? this.orders.at(at) : ''}`;
     } else { const ch = b.length > 1 ? (z.c / b.at(-2).c - 1) * 100 : 0; ro.textContent = `${fmt(z.c)}  ${ch >= 0 ? '+' : ''}${ch.toFixed(2)}%${this.isOpenBar() ? '  · bar still open' : ''}`; }
     this.loupe(g, G, C, ptext); this.bar();
   }

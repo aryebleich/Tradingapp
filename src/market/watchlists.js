@@ -46,9 +46,9 @@ async function save(uid, w) {
 const spark = (s, uid) => shared(`watchspark:${s}`, 36e5, 36e5, async () => (await DS.bars(s, new Date(Date.now() - 50 * 864e5).toISOString().slice(0, 10), uid))?.closes?.slice(-30) || []).catch(() => []);
 const day = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
 /** The next earnings date of each symbol, from the calendar of the coming three months (one read, shared by everyone for six hours). */
-async function earnings(symbols) {
+export async function earnings(symbols) {
   const E = await import('./events.js'); if (!E.eventsEnabled()) return null;
-  const list = await shared(`earncal:${day(Date.now())}`, 6 * 36e5, 24 * 36e5, async () => { const by = {}; for (let k = 0; k < 90; k += 15) for (const e of await E.earningsCalendar(day(Date.now() + k * 864e5), day(Date.now() + (k + 14) * 864e5))) if (e.symbol && (!by[e.symbol] || e.date < by[e.symbol].date)) by[e.symbol] = { date: e.date, when: e.when }; return by; }).catch(() => null);
+  const list = await shared(`earncal:${day(Date.now())}`, 6 * 36e5, 24 * 36e5, async () => { const by = {}; for (let k = 0; k < 90; k += 15) for (const e of await E.earningsCalendar(day(Date.now() + k * 864e5), day(Date.now() + (k + 14) * 864e5))) if (e.symbol && (!by[e.symbol] || e.date < by[e.symbol].date)) by[e.symbol] = { date: e.date, when: e.when, eps: e.epsEstimate ?? null, quarter: e.quarter ?? null }; return by; }).catch(() => null);
   return list && Object.fromEntries(symbols.filter(s => list[s]).map(s => [s, list[s]]));
 }
 

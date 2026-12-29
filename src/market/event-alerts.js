@@ -15,13 +15,14 @@ import { LEV_ETFS } from '../../public/levorb-core.js';
 const LEVERAGED = new Set(LEV_ETFS.map(x => x.s));
 export const LEV_NOTE = ' Leveraged fund: it resets daily and can lose value fast over several days; high risk, never a safe holding.';
 
-export const KINDS = { news: 'News about it', volume: 'Volume spike', insider: 'Insider buy or sale (Form 4)', congress: 'Trade by a member of Congress' };
+export const KINDS = { news: 'News and company filings about it', keyword: 'A word or name in the news', volume: 'Volume spike', insider: 'Insider buy or sale (Form 4)', congress: 'Trade by a member of Congress' };
 const MAX_PER_USER = 25;
 const ok = s => /^[A-Z][A-Z0-9.\-]{0,9}$/.test(s);
 
 export async function addAlert(userId, { symbol, kind, factor = 3 } = {}) {
-  symbol = String(symbol || '').trim().toUpperCase();
-  if (!ok(symbol)) throw Object.assign(new Error('Check the symbol'), { status: 400 });
+  // A word alert keeps the word where the others keep the symbol.
+  symbol = kind === 'keyword' ? String(symbol || '').trim().toLowerCase().replace(/\s+/g, ' ') : String(symbol || '').trim().toUpperCase();
+  if (kind === 'keyword' ? !/^[\p{L}\p{N}][\p{L}\p{N} &.'\-]{2,39}$/u.test(symbol) : !ok(symbol)) throw Object.assign(new Error(kind === 'keyword' ? 'Enter a word or name of 3 to 40 letters' : 'Check the symbol'), { status: 400 });
   if (!Object.hasOwn(KINDS, kind)) throw Object.assign(new Error('Pick what to be alerted on'), { status: 400 });
   const f = Math.min(10, Math.max(1.5, +factor || 3));
   if ((await one('SELECT COUNT(*) n FROM event_alerts WHERE user_id = ? AND active = 1', userId)).n >= MAX_PER_USER) throw Object.assign(new Error(`Up to ${MAX_PER_USER} event alerts at a time.`), { status: 400 });
@@ -50,7 +51,7 @@ export async function runEventAlerts(t = Date.now(), { D, send } = {}) {
   send ||= async (userId, msg) => (await import('../messaging/notify-user.js')).notifyUser(userId, msg);
   const rows = await all('SELECT * FROM event_alerts WHERE active = 1');
   if (!rows.length) return 0;
-  let sent = await filingAlerts(rows, t, send);
+  let sent = await filingAlerts(rows, t, send) + await feedAlerts(rows, t, send);
   D ||= await import('../alpaca/data.js');
   if (D.dataEnabled && !D.dataEnabled()) return sent;
   // News: one request for every watched symbol; a headline is sent once per alert (last_key keeps the newest id).
@@ -81,6 +82,20 @@ export async function runEventAlerts(t = Date.now(), { D, send } = {}) {
       await send(r.user_id, `${r.symbol} volume spike: about ${ratio}x its usual volume for this time of day. Volume alone says nothing about direction.${LEVERAGED.has(r.symbol) ? LEV_NOTE : ''} Information, not advice.`).catch(() => {});
       sent++;
     }
+  }
+  return sent;
+}
+
+// The news feed (PRO-10): company filings about a watched symbol, and a watched word in a filing's or an agency's title or in a
+// headline. Everything first seen since the alert's last message (or since it was made), one message per alert and run.
+export async function feedAlerts(rows, t, send, { headlines } = {}) {
+  const mine = rows.filter(r => r.kind === 'news' || r.kind === 'keyword'); if (!mine.length) return 0; const N = await import('./newsfeed.js'), from = r => Math.max(+r.last_sent_at || 0, r.created_at || 0), since = Math.max(t - 864e5, Math.min(...mine.map(from)));
+  const items = await N.seenSince(since, t).catch(() => []), heads = mine.some(r => r.kind === 'keyword') ? (await (headlines || N.headlines)(null, 50).catch(() => ({ items: [] }))).items.map(x => ({ ...x, seen: x.at })) : []; let sent = 0;
+  for (const r of mine) {
+    const word = r.kind === 'keyword' ? new RegExp(`(^|[^\\p{L}\\p{N}])${r.symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^\\p{L}\\p{N}])`, 'iu') : null;
+    const hits = (word ? [...items, ...heads].filter(x => word.test(x.title)) : items.filter(x => x.symbols.includes(r.symbol))).filter(x => x.seen > from(r)).sort((a, b) => b.at - a.at); if (!hits.length) continue;
+    if (!(await run('UPDATE event_alerts SET last_sent_at = ? WHERE id = ? AND active = 1 AND COALESCE(last_sent_at, 0) = ?', t, r.id, +r.last_sent_at || 0)).changes) continue; r.last_sent_at = t;
+    await send(r.user_id, `${word ? `"${r.symbol}" in the news` : `${r.symbol} filing`}: ${hits[0].title.slice(0, 140)}${hits.length > 1 ? ` (+${hits.length - 1} more)` : ''}. ${hits[0].source}. Information, not advice. Turn this alert off in Alerts.`).catch(() => {}); sent++;
   }
   return sent;
 }

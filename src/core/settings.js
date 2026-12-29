@@ -1,5 +1,6 @@
 // Small per-user settings (JSON values by key): routing preferences, trading speed bumps,
 // lessons finished, the workspace layout, the behavioral sign-in profile.
+import { cleanNews } from '../../public/events-core.js';
 import { one, run, now } from './db.js';
 import { tableCache } from './memo.js';
 // Read on nearly every request: cached 60 seconds per user and key (dropped on every write).
@@ -25,7 +26,7 @@ import { cleanCharts } from '../../public/chart-core.js'; // CH-01: chart templa
 import { cleanHome } from '../../public/home-core.js'; // MB-07: the cards on Home, in several layouts
 import { requireUser } from './auth.js';
 const LANG_CODES = ['en', 'en-plain', 'yi', 'es', 'fr', 'de', 'pt', 'ru', 'he', 'ar', 'zh']; // the languages the app has (public/i18n.js LANGS)
-const PREFS = { charts: v => cleanCharts(v), home: v => cleanHome(v), display: v => cleanDisplay(v), lang: v => (LANG_CODES.includes(v) ? v : 'en'), boards: v => cleanBoards(v, id => !!byId(id)), workspace: v => (Array.isArray(v) ? v.slice(0, 16).map(p => ({ w: String(p.w || '').slice(0, 20), size: p.size === 2 ? 2 : 1, sym: String(p.sym || '').toUpperCase().slice(0, 12) })) : []), calm: v => !!v,
+const PREFS = { charts: v => cleanCharts(v), home: v => cleanHome(v), news: v => cleanNews(v), display: v => cleanDisplay(v), lang: v => (LANG_CODES.includes(v) ? v : 'en'), boards: v => cleanBoards(v, id => !!byId(id)), workspace: v => (Array.isArray(v) ? v.slice(0, 16).map(p => ({ w: String(p.w || '').slice(0, 20), size: p.size === 2 ? 2 : 1, sym: String(p.sym || '').toUpperCase().slice(0, 12) })) : []), calm: v => !!v,
   // Portfolio numbers: update live, show the change since the last look, or both; hide "Today".
   portfolio: v => ({ mode: ['live', 'since', 'both'].includes(v?.mode) ? v.mode : 'live', hideToday: !!v?.hideToday, ...(v?.onboardHidden ? { onboardHidden: true } : {}) }), // onboardHidden: Home's Get started list hidden for good
   // Chart colors: gain/loss (default), one color, a color the user picks, or colorful (blended states).

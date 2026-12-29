@@ -208,9 +208,9 @@ async function workspace(view, q) {
       const l = await H.api('/orders?account=' + encodeURIComponent(H.state.account || 'paper')); if (!alive(p, b)) return; const o = (Array.isArray(l) ? l : l.orders || []).slice(0, 30);
       b.innerHTML = `${o.length ? `<ul class="wp-list">${o.map(x => row(`<b data-no-tr>${esc(x.symbol)}</b> ${esc(x.side || '')}`, esc(x.qty != null ? String(+(+x.qty).toFixed(4)) : x.notional ? H.money(x.notional) : ''), `<span class="mu">${esc(x.status || '')}</span>`)).join('')}</ul>` : '<p class="mu">No orders in this account.</p>'}<a href="#/orders">All orders</a>`;
     },
-    async news(p, b) {
-      const n = await H.api('/news/sentiment?symbols=' + encodeURIComponent(p.s)); if (!alive(p, b)) return;
-      b.innerHTML = `<ul class="news">${n.items.slice(0, 15).map(i => `<li><a href="${esc(H.safeUrl(i.url))}" target="_blank" rel="noopener noreferrer">${esc(i.headline)}</a></li>`).join('') || '<li class="mu">No headlines</li>'}</ul>`;
+    async news(p, b, again) {
+      const { newsList } = await import('./newsfeed.js'); if (!alive(p, b)) return; if (again && b.nf?.s === p.s) return b.nf.load(true); b.nf?.stop(); b.innerHTML = ''; // new items arrive by themselves
+      b.nf = Object.assign(newsList(H, b, () => ({ scope: 'sym', symbols: p.s, kinds: ['news', 'filing'] })), { s: p.s }); H.onLeave(b.nf.stop); await b.nf.load();
     },
     async risk(p, b) {
       const r = await H.api('/risk'); if (!alive(p, b)) return;

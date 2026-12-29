@@ -59,7 +59,7 @@ const date = t => new Date(t).toLocaleString();
 // only reads, and hands every answer to the visible app.
 const PREFETCH = window.parent !== window && new URLSearchParams(location.search).has('prefetch');
 if (PREFETCH) Object.assign(window, { alert: () => {}, confirm: () => false, prompt: () => null });
-const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync)/; // charts keep their own copy (chart-data.js)
+const SWR = new Map(), SWR_SKIP = /^\/(auth|alpaca\/stream|notifications|admin\/agents|sponsored|alpaca\/data\/bars|chart\/drawings|sync|newsfeed)/; // charts keep their own copy (chart-data.js)
 const KEEP_KEY = 'qp_keep', LAST_KEY = 'qp_last';
 // P-01: the app opens on the page used last on this device (within 12 hours; Settings can turn it off).
 // Only the page's name is kept, never an admin page, and signing out forgets it.

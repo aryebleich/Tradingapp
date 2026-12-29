@@ -38,6 +38,8 @@ export function deviceOf(ua = '') {
 const conns = new Map(), MAX_SCREENS = 12; // userId -> Set<{ res, screen }>
 function deliver(userId, m) { for (const c of conns.get(userId) || []) { if (c.screen && c.screen === m.screen) continue; try { c.res.write(`event: changed\ndata: ${JSON.stringify({ topic: m.topic, about: m.about || undefined, at: m.at, device: m.device })}\n\n`); c.res.flush?.(); } catch { /* closed: its own close event removes it */ } } }
 busOn('sync', m => deliver(m.userId, m));
+/** Something public that is the same for everyone (news items): to every open screen of this process. */
+export function broadcast(event, data) { const t = `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`; for (const set of conns.values()) for (const c of set) { try { c.res.write(t); c.res.flush?.(); } catch { /* closed */ } } }
 /** Something of this member changed. screen: the one that changed it (it already shows the change). */
 export async function touched(userId, topic, { about = '', screen = '', device = 'Brightolio' } = {}) {
   const at = now(); await run('INSERT INTO sync_marks (user_id, topic, at, screen, device) VALUES (?,?,?,?,?) ON CONFLICT(user_id, topic) DO UPDATE SET at = excluded.at, screen = excluded.screen, device = excluded.device', userId, topic, at, screen, device);

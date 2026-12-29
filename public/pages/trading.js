@@ -1183,9 +1183,11 @@ async function options(view, q) {
 // Calendar & events: clock, trading days, corporate actions
 // =====================================================================
 async function calendar(view, q) {
+  const K = await import('./calendars.js'); if (q.get('tab')) return K.draw(H, view, q.get('tab')); // PRO-10: economic, earnings and dividend calendars
   const ym = /^\d{4}-\d{2}$/.test(q.get('m') || '') ? q.get('m') : new Date().toISOString().slice(0, 7);
   const sym = (q.get('symbol') || '').toUpperCase();
-  const mon = await H.api('/events/month?ym=' + ym).catch(e => ({ error: e.message, ipos: [], earnings: [], actions: [] }));
+  const ECON = { fomc: 'Fed', jobs: 'Jobs', cpi: 'CPI', pce: 'PCE', gdp: 'GDP', ppi: 'PPI', retail: 'Retail', jolts: 'JOLTS', ecb: 'ECB', boe: 'BoE', boj: 'BoJ' };
+  const [mon, econ] = await Promise.all([H.api('/events/month?ym=' + ym).catch(e => ({ error: e.message, ipos: [], earnings: [], actions: [] })), H.api(`/events/economic?from=${ym}-01&days=${new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7), 0)).getUTCDate()}`).catch(() => null)]);
   const conn = await A('/status').then(s => !!(s.active && !(s.active.type === 'broker' && s.broker.account?.status !== 'ACTIVE'))).catch(() => false);
   const [clock, days, ann] = conn ? await Promise.all([A('/clock').catch(() => null), A('/calendar').catch(() => []), A('/announcements' + (sym ? '?symbol=' + encodeURIComponent(sym) : '')).catch(e => ({ error: e.message }))]) : [null, [], null];
   const shift = k => { const d = new Date(Date.UTC(+ym.slice(0, 4), +ym.slice(5, 7) - 1 + k, 1)); return d.toISOString().slice(0, 7); };
@@ -1196,6 +1198,7 @@ async function calendar(view, q) {
   (mon.earnings || []).forEach(e => add(e.date, { k: held.has(e.symbol) ? 'earn held' : 'earn', t: e.symbol, d: `${e.symbol} earnings${e.when ? ' ' + e.when : ''}${e.epsEstimate != null ? ` · EPS est. $${(+e.epsEstimate).toFixed(2)}` : ''}`, link: e.symbol }));
   (mon.ipos || []).forEach(i => add(i.date, { k: 'ipo', t: i.symbol || i.name, d: `IPO: ${i.name}${i.symbol ? ` (${i.symbol})` : ''}${i.exchange ? ' on ' + i.exchange : ''}${i.price ? ' · $' + i.price : ''}${i.status ? ' · ' + i.status : ''}`, link: i.symbol }));
   (mon.actions || []).forEach(a => add(a.date, { k: a.type === 'dividend' || /div/i.test(a.type) ? 'div' : 'split', t: a.symbol, d: `${a.symbol} ${a.type}${a.detail ? ' ' + a.detail : ''} (ex-date)`, link: a.symbol }));
+  (econ?.events || []).filter(e => e.imp > 1).forEach(e => add(e.day, { k: 'econ', t: ECON[e.id] || e.name, d: `${e.name}${e.ref ? ` (${e.ref})` : ''}${e.timed ? ', ' + new Date(e.at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' New York time' : ''}`, more: '#/calendar?tab=economic' }));
   const open = mon.tradingDays ? new Map(mon.tradingDays.map(d => [d.date, d])) : null;
   const first = new Date(ym + '-01T12:00:00Z'), lead = first.getUTCDay(), last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
   const today = new Date().toLocaleDateString('en-CA');
@@ -1210,11 +1213,11 @@ async function calendar(view, q) {
   }
   const title = new Date(ym + '-15T12:00:00Z').toLocaleDateString([], { month: 'long', year: 'numeric', timeZone: 'UTC' });
   const early = d => d.close && d.close < '16:00';
-  view.innerHTML = `<div class="pagehead"><div><h1>📅 Calendar & events</h1><p class="mu" style="margin:4px 0 0">Earnings, IPOs, dividends, splits and market holidays for the month.</p></div></div>
+  view.innerHTML = `<div class="pagehead"><div><h1>📅 Calendar & events</h1><p class="mu" style="margin:4px 0 0">Earnings, IPOs, dividends, splits, big economic reports and market holidays for the month.</p></div></div>${K.tabBar('')}
   <div class="card">
     <div class="row cal-head"><a href="#/calendar?m=${shift(-1)}"><button type="button" class="ghost small" aria-label="Previous month">‹</button></a><h2 style="margin:0;min-width:180px;text-align:center">${H.esc(title)}</h2><a href="#/calendar?m=${shift(1)}"><button type="button" class="ghost small" aria-label="Next month">›</button></a>
       ${ym !== today.slice(0, 7) ? `<a href="#/calendar"><button type="button" class="ghost small">Today</button></a>` : ''}</div>
-    <div class="cal-legend"><span><i class="ev earn held"></i>Earnings (you own it)</span><span><i class="ev earn"></i>Earnings</span><span><i class="ev ipo"></i>IPO</span><span><i class="ev div"></i>Dividend</span><span><i class="ev split"></i>Split or other action</span></div>
+    <div class="cal-legend"><span><i class="ev earn held"></i>Earnings (you own it)</span><span><i class="ev earn"></i>Earnings</span><span><i class="ev ipo"></i>IPO</span><span><i class="ev div"></i>Dividend</span><span><i class="ev split"></i>Split or other action</span><span><i class="ev econ"></i>Economic report</span></div>
     ${mon.enabled === false ? `<p class="banner">${H.me()?.role === 'admin' ? 'Earnings dates and IPOs appear once FINNHUB_API_KEY is in Admin → Keys.' : 'Earnings dates and IPOs are not available right now.'}</p>` : mon.error ? `<p class="err">${H.esc(mon.error)}</p>` : ''}
     <div class="cal" dir="ltr">${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(d => `<div class="cal-w">${d}</div>`).join('')}${cells.join('')}</div>
     <div id="calDay"></div>
@@ -1234,7 +1237,7 @@ async function calendar(view, q) {
   const showDay = ds => {
     const ev = byDay[ds] || [];
     H.$$('.cal-d', view).forEach(c => c.classList.toggle('sel', c.dataset.day === ds));
-    H.$('#calDay', view).innerHTML = `<h3 style="margin:16px 0 6px">${new Date(ds + 'T12:00:00Z').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })}</h3>${ev.length ? `<ul class="cal-list">${ev.map(e => `<li><i class="ev ${e.k}"></i><span data-no-tr>${H.esc(e.d)}</span>${e.link ? ` <a href="#/trade?symbol=${encodeURIComponent(e.link)}">Trade</a>` : ''}</li>`).join('')}</ul>` : '<p class="mu">Nothing scheduled.</p>'}`;
+    H.$('#calDay', view).innerHTML = `<h3 style="margin:16px 0 6px">${new Date(ds + 'T12:00:00Z').toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })}</h3>${ev.length ? `<ul class="cal-list">${ev.map(e => `<li><i class="ev ${e.k}"></i><span data-no-tr>${H.esc(e.d)}</span>${e.link ? ` <a href="#/trade?symbol=${encodeURIComponent(e.link)}">Trade</a>` : ''}${e.more ? ` <a href="${e.more}">Details</a>` : ''}</li>`).join('')}</ul>` : '<p class="mu">Nothing scheduled.</p>'}`;
   };
   H.$$('.cal-d[data-day]', view).forEach(c => (c.onclick = () => showDay(c.dataset.day)));
   const firstEv = Object.keys(byDay).filter(d => d >= today).sort()[0];

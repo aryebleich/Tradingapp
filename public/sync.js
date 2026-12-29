@@ -22,6 +22,8 @@ export const offline = () => navigator.onLine === false;
 function tell(topic, about, at, device) { if (at && at <= (known.get(topic) || 0)) return; if (at) known.set(topic, at); forget(topic); document.dispatchEvent(new CustomEvent(KEY, { detail: { topic, about, at, device } })); }
 /** A page that shows a topic: fn({ topic, about, at, device }) when another screen changed it. Returns the stop function. */
 export function onSync(topics, fn) { const l = [].concat(topics), h = e => { if (l.includes(e.detail.topic)) fn(e.detail); }; document.addEventListener(KEY, h); return () => document.removeEventListener(KEY, h); }
+/** New news items as they arrive: fn([item…]). Returns the stop function. */
+export function onNews(fn) { const h = e => fn(e.detail); document.addEventListener('bo:news', h); return () => document.removeEventListener('bo:news', h); }
 async function catchUp() {
   try { const s = await api('/sync/state'); if (since) for (const [t, at] of Object.entries(s.marks)) if (at > Math.max(since, known.get(t) || 0)) tell(t, '', at, ''); since = Math.max(since, s.now); } catch { /* the next connection asks again */ }
 }
@@ -29,6 +31,7 @@ function connect() {
   if (es || Date.now() < refused || !signedIn() || document.hidden || offline() || typeof EventSource !== 'function') return;
   es = new EventSource(`/api/sync/stream?screen=${SCREEN}`); es.addEventListener('hello', catchUp);
   es.addEventListener('changed', e => { try { const m = JSON.parse(e.data); tell(m.topic, m.about || '', m.at, m.device); since = Math.max(since, m.at); } catch { /* not ours */ } });
+  es.addEventListener('news', e => { try { const l = JSON.parse(e.data); document.dispatchEvent(new CustomEvent('bo:news', { detail: l })); } catch { /* not ours */ } });
   es.onerror = () => { if (es?.readyState === 2) { drop(); refused = Date.now() + 15e3; setTimeout(connect, 15100); } }; // the browser tries again by itself unless the server refused
 }
 function drop() { es?.close(); es = null; }

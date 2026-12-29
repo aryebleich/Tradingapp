@@ -1392,6 +1392,12 @@ const MIGRATIONS = [
   'CREATE TABLE IF NOT EXISTS sync_marks (user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, topic TEXT NOT NULL, at INTEGER NOT NULL, screen TEXT, device TEXT, PRIMARY KEY (user_id, topic))',
   'CREATE TABLE IF NOT EXISTS sync_history (id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, k TEXT NOT NULL, v TEXT NOT NULL, at INTEGER NOT NULL, saved_at INTEGER NOT NULL, device TEXT)',
   'CREATE INDEX IF NOT EXISTS ix_sync_history_user ON sync_history (user_id, k, id)',
+  // PRO-10 (src/market/newsfeed.js): company filings and agency releases of the last 30 days, and the symbols each one is about. Public data.
+  'CREATE TABLE IF NOT EXISTS news_items (id TEXT PRIMARY KEY, kind TEXT NOT NULL, source TEXT NOT NULL, form TEXT, title TEXT NOT NULL, summary TEXT, url TEXT, symbols TEXT, at INTEGER NOT NULL, seen_at INTEGER NOT NULL)',
+  'CREATE INDEX IF NOT EXISTS ix_news_items_at ON news_items (at)',
+  'CREATE INDEX IF NOT EXISTS ix_news_items_seen ON news_items (seen_at)',
+  'CREATE TABLE IF NOT EXISTS news_symbols (symbol TEXT NOT NULL, at INTEGER NOT NULL, id TEXT NOT NULL, PRIMARY KEY (symbol, at, id))',
+  'CREATE INDEX IF NOT EXISTS ix_news_symbols_at ON news_symbols (at)',
   // Rows read (every row a query scans costs time): an index for every WHERE column the app filters
   // on. user_id on every table that has it, then the scheduler's, housekeeping's and lookups' columns
   // (READS_AUDIT.md lists the full scans these remove).

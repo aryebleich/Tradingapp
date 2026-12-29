@@ -137,11 +137,11 @@ The owner's request of 2026-12-29: bring every feature below up to a professiona
 
 | ID | Feature | Status | Notes |
 | --- | --- | --- | --- |
-| M-01 | Real-time market news | to check | |
-| M-02 | Live financial news streaming | to check | |
-| M-03 | Economic calendar | to check | |
-| M-04 | Earnings calendar | to check | |
-| M-05 | Dividend calendar | to check | |
+| M-01 | Real-time market news | done | Summaries of filings come from their official category; headlines keep the source summary |
+| M-02 | Live financial news streaming | done | Filings and official releases arrive within about two minutes; the instant headline stream waits behind the switch Licensed news and forecasts |
+| M-03 | Economic calendar | done | Forecasts need a licensed source (same switch); the column is empty until then |
+| M-04 | Earnings calendar | done | Announced dates and estimates need the Finnhub key; without it dates are estimates from past SEC reports and say so |
+| M-05 | Dividend calendar | done |  |
 | M-06 | Analyst upgrades and downgrades | to check | |
 | M-07 | Institutional block trade alerts | to check | |
 | M-08 | Market breadth indicators | to check | |
