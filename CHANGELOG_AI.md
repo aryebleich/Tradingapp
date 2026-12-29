@@ -4,6 +4,14 @@ One entry per task: what changed, why, test results, release tag, rollback. Newe
 
 ---
 
+## 2026-12-29 · Claude · BROK-02: add a broker, and choose one
+
+- **On top of Brokers:** "Add a broker" with search, the brokers that can be linked now first, then the ones where an account can be opened now and linked later. It remembers where the member stopped, on that device.
+- **Help me choose:** what to buy, which kind of account, and trade or only see. It lists only brokers that offer all of it, in alphabetical order, with the ones that work here first. No ranking and no paid places.
+- **A page for each of 14 brokers** (Fidelity, Schwab, Robinhood, Vanguard and others): what to have ready, how to open the account with steps to tick off, the broker's address to check, how to link it, and how to end the access. Facts carry their date and links (docs/research/broker-guide.md).
+- **Tell me when I can link it:** one message when linking opens. Admin → Brokerage accounts shows how many wait for each broker.
+- The connect forms moved into these pages; linked brokers keep their cards. Tests: test/brokerguide.test.js. Rollback: revert the commit (the broker_waits table can stay).
+
 ## 2026-12-29 · Claude · Chart types in the Android app (Android 4.42)
 
 - Scheduled run. The website's Workspace (WS-01) is a board of draggable panels for a big screen; on the phone its chart types come as one native screen, ChartTypesScreen.kt (Markets → Chart types), on the same /api/alpaca/data/bars as the app's charts.

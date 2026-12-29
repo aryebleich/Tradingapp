@@ -41,15 +41,6 @@
         "claimedBy": "Claude",
         "updated": "2026-12-29 21:47",
         "task": "Owner request (from another session, 2026-12-25): the app gets everything the website has, and web-view pages become native. Order: (1) Admin hub and Users, done in 4.24; (2) the top bar: beta badge (MOBILE-36), live/paper switch, \"Choose what this shows\" for the total, Owner view; footer links (Terms, Privacy, Risk Disclosure, Support) and the trading risk notice in Account; (3) How to earn, Accounts, Research & news, Stock & fund analyzer native; (4) Admin → Support inbox, Admins, Money & fees native; (5) the Messages and calls panel (texts and calls), without saving anyone's text history; (6) My business pages; (7) the rest of the ~70 website pages, most used first. Plans & billing stays the website's page until OWN-16 (Google Play billing rules). Done when every website menu item is in the app and the most used ones are native."
-      },
-      {
-        "id": "BROK-02",
-        "state": "active",
-        "priority": null,
-        "suggested": "Claude",
-        "claimedBy": "Claude",
-        "updated": "2026-12-29 22:37",
-        "task": "Owner request (2026-12-29): a better flow to add a broker, on top of Brokers, and a path to choose one with exact steps to open an account (Fidelity and others) and link it. Done when a member can search or be guided to a broker, sees what to prepare, how to open it, how to link it and how to end the access, with sources and the date checked; at 360 px, with tests"
       }
     ],
     "paused": [],
@@ -411,6 +402,15 @@
       }
     ],
     "done": [
+      {
+        "id": "BROK-02",
+        "state": "done",
+        "priority": null,
+        "suggested": "Claude",
+        "claimedBy": null,
+        "updated": "2026-12-29 22:42",
+        "task": "Owner request (2026-12-29): a better flow to add a broker, on top of Brokers, and a path to choose one with exact steps to open an account (Fidelity and others) and link it. Done when a member can search or be guided to a broker, sees what to prepare, how to open it, how to link it and how to end the access, with sources and the date checked; at 360 px, with tests"
+      },
       {
         "id": "QBO-01",
         "state": "done",
@@ -3030,6 +3030,17 @@
   ],
   "handoffs": [
     {
+      "at": "2026-12-29 22:42 UTC",
+      "assistant": "Claude",
+      "task": "BROK-02",
+      "state": "done",
+      "last_sha": "see git log (the BROK-02 commit on main).",
+      "changed": "Brokers starts with \"Add a broker\" (search and two lists), \"Help me choose\" (three questions, public/pages/broker-fit.js) and a page for each of 14 brokers: what to prepare, opening, linking, ending the access (public/pages/addbroker.js, src/ext/brokerguide.js). \"Tell me when I can link it\" (table broker_waits, job brokerwaits). The connect forms moved from the cards into those pages.",
+      "checks": "npm test, clean-check, npm audit, the pages at 320, 390 and 1280 px and dark. Not tried: a real sign-in at any broker.",
+      "blockers": "linking Fidelity, Robinhood, Vanguard, Webull and E*TRADE needs OWN-19.",
+      "next_action": "PRO-11: compare C-03 to C-05 in docs/PRO_SPEC.md with public/chart.js and public/chart-core.js, then build what is missing."
+    },
+    {
       "at": "2026-12-29 21:47 UTC",
       "assistant": "Claude",
       "task": "MOBILE-37",
@@ -3127,17 +3138,6 @@
       "checks": "see the run",
       "blockers": "Codex can only be asked on a pull request, and GitHub refused to open one (OWN-08)",
       "next_action": "Claude or Grok: take MOBILE-28 from ai/task-mobile-28"
-    },
-    {
-      "at": "2026-12-29 18:26 UTC",
-      "assistant": "Claude",
-      "task": "MOBILE-37",
-      "state": "active (account alerts, email switch)",
-      "last_sha": "see git log (the Android 4.40 commit on main).",
-      "changed": "Android 4.40: AccountWatchScreen.kt (WATCH-01), the EMAIL-01 owner switch on Admin → Users (AdminPagesScreen.kt EmailConfirmCard).",
-      "checks": "Android unit tests (AccountWatchTest, EmailConfirmTest), 80 screenshot tests, the speed check, assembleRelease and bundleRelease, npm test, clean-check.",
-      "blockers": "none. Owner: turn on \"New members must confirm their email\" (Admin → Users, website or app) to require the code at sign-up.",
-      "next_action": "the website's Workspace (WS-01, public/pages/workspace.js, ws-core.js, ws-charts.js) as a native screen."
     }
   ]
 }

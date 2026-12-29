@@ -1,6 +1,6 @@
 // BROK-01: the broker picker on Trade, Positions and Orders, and those two pages for all brokers at once
 // (#/positions?broker=all, #/orders?broker=all). Data: src/ext/brokerhub.js.
-const SHORT = { alpaca: 'Al', tradier: 'Tr', tastytrade: 'tt', schwab: 'CS', tradestation: 'TS', paper: 'P' };
+const SHORT = { alpaca: 'Al', tradier: 'Tr', tastytrade: 'tt', schwab: 'CS', tradestation: 'TS', paper: 'P', coinbase: 'Co', etrade: 'E*', fidelity: 'Fi', firstrade: 'Ft', ibkr: 'IB', public: 'Pu', robinhood: 'Rh', vanguard: 'Va', webull: 'We' };
 /** A broker's mark: its letters in our own style. Brokers' logos are their trademarks, so they are not copied here. */
 export const logo = (id, esc) => `<span class="bk-logo" data-bk="${esc(/^alpaca/.test(id) ? 'alpaca' : SHORT[id] ? id : 'other')}" aria-hidden="true">${esc(/^alpaca/.test(id) ? 'Al' : SHORT[id] || String(id).slice(0, 2))}</span>`;
 /** Makes an account the one in view, on this device, and opens a page (or draws this one again). */
